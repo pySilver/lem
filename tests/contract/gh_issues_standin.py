@@ -49,9 +49,18 @@ def option(words: list[str], name: str) -> str | None:
     return words[words.index(name) + 1] if name in words else None
 
 
+def unknown(repo: str) -> Refused:
+    """What GitHub says of a repository it does not know."""
+    return Refused(
+        f"GraphQL: Could not resolve to a Repository with the name '{repo}'. (repository)"
+    )
+
+
 def issue_of(state: State, repo: str, number: str) -> dict[str, Any]:
-    """The issue `number` of `repo`, or gh's refusal."""
-    found = state["repos"].get(repo, {}).get("issues", {}).get(number)
+    """The issue `number` of `repo`, or gh's refusal of the repository or of the number."""
+    if repo not in state["repos"]:
+        raise unknown(repo)
+    found = state["repos"][repo].get("issues", {}).get(number)
     if found is None:
         raise Refused(
             "GraphQL: Could not resolve to an issue or pull request with the number of "

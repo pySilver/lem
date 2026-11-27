@@ -8,9 +8,8 @@ import msgspec
 
 from lem.adapters.forge_gh_shell import last_words
 from lem.adapters.tracker_gh_json import VIEW, GhComment, GhIssue, comment_of, issue_of
-from lem.adapters.tracker_gh_shell import GH, GhRun
+from lem.adapters.tracker_gh_shell import GhRun
 from lem.kernel.errors import Refusal
-from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
     from lem.adapters.tracker_gh_facts import Comment, Issue
@@ -47,7 +46,7 @@ class IssueReads(GhRun):
                 f"give the number or the address of an issue of {repo}",
             )
         if ran.returncode:
-            raise Unanswered(GH, last_words(ran))
+            raise self.unanswered(ran)
         return issue_of(msgspec.json.decode(ran.stdout, type=GhIssue))
 
     def comments(self, repo: str, number: int) -> tuple[Comment, ...]:
