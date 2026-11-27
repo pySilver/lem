@@ -38,12 +38,19 @@ flowchart TD
 1. **The measure of today.** Serves criteria 5 and 6, and gives the evidence of 1 to 3.
    - A demo list longer than the screen, beside the demo afternoon in `tests/fixtures/board/`: 8
      tasks in one column and 15 backlog items, each with demo words only (no real task, branch or
-     person). The demo afternoon itself stays as it is, since the pictures of criterion 9 show it.
-   - A browser test that opens that list at 1440×900 on today's stylesheets and counts the cards
-     the column shows whole and the Backlog items it shows whole, each with its title, its ask, its
-     actor and its acts. It writes N and M into the test as constants and asserts "N or more" and
-     "M or more". It also asserts that no text of a card or a row is cut (no clamp that hides a
-     word the card shows whole today, no overflow past its box).
+     person). Every card of the list has an ask, a state line and at least one chip, and every
+     item has tags and a place, so that each part the count names is there on every row. The demo
+     afternoon itself stays as it is, since the pictures of criterion 9 show it.
+   - A browser test that opens that list at 1440×900 on today's stylesheets and counts the rows
+     each view shows whole, in the state the view opens with. A card (`article.tc` of
+     `tasks.html`) is whole when its box lies inside the visible box of its `.col-body`, and its
+     title, ask, state line, time, chips and actor bar are inside the card and not cut. A Backlog
+     item is the closed `details.bl-item` of `backlog.html`, as the view opens: whole when its
+     `summary` (title, tags, place) lies inside the view's visible box and is not cut. An item's
+     acts (Start a task, Drop) are in its body, which opens on a tap; the test of criterion 6
+     opens an item and finds them. The test writes N and M into the test as constants and asserts
+     "N or more" and "M or more". It also asserts that no text of a card or a row is cut (no clamp
+     that hides a word the card shows whole today, no overflow past its box).
    - A browser test for criterion 6: at 375×812, 390×844, 430×932, a tablet of 820×1180 and
      1440×900, in light and dark, each act and way in of the example (Approve, Build, Drop, Help,
      Park, Skip, "start a task", the note field, the keys T, W, B and A) is there, visible, and
