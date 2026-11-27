@@ -47,13 +47,19 @@ flowchart TD
 ## Tasks
 
 1. **The cleanup of an ended task reads git alone.** Serves criteria 1, 2 and 4.
-   - `src/lem/app/landing/world.py`: `gather` takes a keyword that leaves out the read of the
-     pull request (`pull_identity.in_world`); the fetch and every git read stay, since
-     `clean.ended` needs `local_in_base` against origin's base as it is now.
+   - `src/lem/app/landing/world.py`: a function beside `empty_cleanup`, the world of an ended
+     task's cleanup, which reads only what that cleanup reads: `origin` (the settings' rules and
+     origin's base), `in_worktree` (the tip and whether the worktree is clean) and `branches`
+     (the local branch and whether origin's base holds it). It reads no branch checks
+     (`branch_checks.gathered`), no carried items (`item_carry.gathered`), no review item
+     (`review_item.gathered`) and no pull request (`pull_identity.in_world`): `clean.decide`,
+     `clean.ended` and `clean.facts_of` read none of them, and `branch_checks.commands` can refuse
+     a dropped task whose tip holds a `.lem/settings.toml` it cannot read (question 3 of the talk).
+     `gather` stays as it is.
    - `src/lem/app/landing/step.py:opened`: for the verb `clean` on a task whose status is in
-     `phases.ENDS`, gather with that keyword off. A landed task's cleanup keeps the read of
-     GitHub: `clean.landed` is not in this task. `empty_cleanup` may fold into the same branch
-     when that reads simpler; its behavior stays.
+     `phases.ENDS`, that world in place of `gather`. A landed task's cleanup keeps `gather` and
+     its read of GitHub: `clean.landed` is not in this task. `empty_cleanup` may fold into the
+     same branch when that reads simpler; its behavior stays.
    - Read the whole clean path to its end (`clean.run`, `merge_step.ran`, `step_reply`,
      `frame.Context.again`) and confirm that no other call reaches the forge for an ended task.
      `merge_step.ran` takes `phases.settled` after the act, so `step.looked` (a second `gather`)
@@ -86,6 +92,12 @@ flowchart TD
 
 ## Decisions
 
+- An ended task's cleanup reads a world of its own, made only of what `clean.decide` and
+  `clean.facts_of` read, and not `gather` with one read left out: each read the cleanup does not
+  use is one more way for it to fail, as the pull request's read failed on the Mac mini and as
+  `branch_checks.commands` refuses a tip whose settings do not parse. Rests on
+  `model/landing/clean.py` and `app/landing/clean.py`, which read no other field of the world for
+  a dropped or answered task (question 3 of the talk).
 - The refusal gets its own code, `unknown-repo`, and does not share `not-github`: `not-github` says
   that origin names no repository on GitHub, and here origin names one that GitHub does not know or
   does not show; the two fixes differ. Rests on `forge_gh_origin.py` and the investigator's cause 2.
