@@ -13,22 +13,37 @@ Size: full, because two sites, the docs and the landing page, get a switch of th
    1. A reader with a new browser opens https://pysilver.github.io/lem/docs/install/ and sees the system button shown as on.
    2. The pointer rests on the middle button, and its name "dark" shows; a screen reader reads the three as "light", "dark" and "system".
    3. On a phone 375 pixels wide, the same three buttons are in the header, with no menu to open.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_a_first_visit_has_system_pressed_and_each_button_gives_its_name` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_the_three_buttons_stand_in_the_header_of_a_phone_beside_the_search` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_the_landing_page_has_the_three_buttons_with_system_pressed_at_a_first_visit` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_the_brand_the_links_and_the_switch_stand_on_one_line_of_a_phone` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_site.py::test_each_docs_page_has_lems_switch_of_the_scheme_and_no_palette_of_zensicals` in `tests/unit/guides/test_site.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_site.py::test_the_landing_page_has_the_same_switch_in_its_bar_and_keys_its_dark_on_it` in `tests/unit/guides/test_site.py`
 2. With system on, a page follows the device's scheme at every visit and while it is open, with no click and no reload.
    1. At 10:00 macOS is light. The reader opens the docs, and they are light.
    2. At 20:00 macOS is dark. The reader opens the docs again, and they are dark.
    3. A docs tab opened at 09:00 stays open all day. At 20:00 macOS turns dark, and the open tab turns dark with no reload.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_with_system_on_the_page_follows_the_device_with_no_reload` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
 3. A browser that saved a scheme before this change follows the device after it.
    1. The owner's Safari saved "light" at his first visit in the day, and he never clicked anything.
    2. After the release, macOS is dark, and he opens the docs.
    3. The docs are dark, and the system button is marked.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_a_scheme_zensical_saved_before_the_switch_gives_way_to_the_device` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
 4. A reader's pick holds on each page of both sites and on each later visit, in the same browser.
    1. The reader clicks dark on https://pysilver.github.io/lem/, and the landing page turns dark.
    2. The reader opens https://pysilver.github.io/lem/docs/phone/. It is dark, and the dark button is marked.
    3. The next day, with macOS light, the reader opens the landing page. It is still dark.
    4. The reader clicks system on a docs page. Both sites follow macOS again.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_a_pick_on_the_landing_page_holds_on_the_docs_and_later_until_system_on_the_docs` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
 5. In dark, the header shows the night mark, the favicon is the night one and each board picture is its dark file; in light, each is the light one. This follows the page's scheme, not the device: a reader picks dark while macOS is light, and `docs/phone.md` shows `phone-dark.png`, not `phone-light.png`.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_dark_picked_while_the_device_is_light_shows_the_night_mark_favicon_and_pictures` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_dark_picked_on_the_landing_page_while_the_device_is_light_shows_each_dark_file` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_home.py::test_the_tab_icon_is_the_figure_alone_by_day_and_by_night` in `tests/unit/guides/test_home.py`
 6. Each page and each chart reads in both schemes at every width that `tests/browser/test_site_layout.py` opens. A click of dark on a page with a Pele chart draws the chart in the dark colors, with no reload.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_a_click_of_dark_turns_a_chart_with_no_reload` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_scheme.py::test_dark_picked_on_the_landing_page_while_the_device_is_light_shows_each_dark_file` in `tests/browser/test_site_scheme.py`, `tests/browser/site_server.py`
 7. The board stays as it is: dark only, with no switch. After the change, the board of `lem serve` at http://127.0.0.1:4536/ shows the same dark page as before, and no theme button.
+   - no test: the branch changes no file of the board (`git diff --stat main...HEAD -- skills/lem/assets src/lem/board` prints nothing), so no test can fail on the base; `unit.board.pages.test_routes.test_a_board_page_has_no_switch_of_the_sites_scheme` in `tests/unit/board/pages/test_routes.py` guards it against a later change.
 
 ## How it works
 
