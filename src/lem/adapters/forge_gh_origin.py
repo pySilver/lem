@@ -25,8 +25,7 @@ def not_github(checkout: Path) -> Refusal:
     where = shlex.quote(str(checkout))
     return Refusal(
         "not-github",
-        f"origin of {checkout} is not a repository on GitHub, or there is none: a task ends "
-        "as a GitHub pull request, the one way Lem lands",
+        f"origin of {checkout} is not a repository on GitHub, or there is none: {LANDS}",
         f"point origin at the repository on GitHub (git -C {where} remote set-url origin "
         "git@github.com:OWNER/REPO.git), push the base there, then run the step again",
     )

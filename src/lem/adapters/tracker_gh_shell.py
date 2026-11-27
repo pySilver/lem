@@ -117,8 +117,7 @@ class GhRun:
         if repo is None:
             raise Refusal(
                 "not-github",
-                f"origin is {url}, which is not a repository on GitHub, and Lem reads "
-                "the issues of origin",
+                f"origin is {url}, which is not a repository on GitHub, and {READS}",
                 f"point origin at the repository on GitHub ({SET_ORIGIN}), then run "
                 "this again",
             )
