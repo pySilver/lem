@@ -225,6 +225,18 @@ def test_an_origin_that_is_not_on_github_is_refused_by_name(tmp_path: Path) -> N
     assert world.calls() == []
 
 
+def test_a_repository_that_github_does_not_know_is_refused_not_a_fault(
+    tmp_path: Path,
+) -> None:
+    world = gh_world(tmp_path)
+    gone = "git@github.com:owner/gone.git"
+    run_git(world.repo.checkout, "config", "remote.origin.url", gone)
+    run_git(world.repo.checkout, "config", f"url.{world.repo.origin}.insteadOf", gone)
+    with pytest.raises(Refusal):
+        world.forge.find_pulls("fix-the-login", "main")
+    assert world.calls()[0][world.calls()[0].index("--repo") + 1] == "owner/gone"
+
+
 def test_a_lost_reply_before_the_merge_is_no_refusal(tmp_path: Path) -> None:
     world = gh_world(tmp_path)
     head = world.push("fix-the-login", {"a.txt": b"a\n"})
