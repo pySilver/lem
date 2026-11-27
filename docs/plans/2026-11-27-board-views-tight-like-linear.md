@@ -103,6 +103,13 @@ flowchart TD
      fewer. It names its allowed exceptions by selector (the actor bar's 3 px, the focus ring) and
      no others. Task 3 adds `board.css` to it. A unit test for criterion 8: the six hues' values in
      `lem.css`. The contrast of criterion 8 is task 1's browser test.
+   - A device's inset is no spacing value of Lem's. The board's `head` macro
+     (`src/lem/board/templates/assets.html`) sets `viewport-fit=cover`, and `board.css` adds
+     `env(safe-area-inset-top)` or `env(safe-area-inset-bottom)` to a length in seven rules, such as
+     `padding: 12px 16px max(12px, env(safe-area-inset-bottom)) 18px` on the phone sheet's
+     `.cf-foot`. In `max(A, env(...))` and `calc(A + env(...))` the test checks the term A against
+     the 4 px steps and skips the `env()` term; every `env()` term of today stays, so that a sheet's
+     foot never lies under the phone's home bar.
    - Files: `skills/lem/assets/lem.css`, `skills/lem/assets/handover.html`,
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
