@@ -85,6 +85,12 @@ flowchart TD
    - Files: `tests/fixtures/board/` (a new module), `tests/browser/` (one or two new test files,
      and `server.py` or `board_ui.py` only when the list needs a way in).
 2. **The shared scale.** Serves criteria 1, 2, 3 and 8 for every page but the board.
+   - First, before any value of the scale is chosen, load the `frontend-design` skill: the owner
+     named it for this work (`directions.md`). It is the plugin `frontend-design@claude-plugins-official`;
+     where the session lists it, the Skill tool's `frontend-design:frontend-design`, else its
+     `SKILL.md` read by its path in that plugin's folder, which `~/.claude/plugins/installed_plugins.json`
+     names. The lead's brief names it, and `directions.md` by its path: a builder loads only the
+     skills its brief names (`agents/lem-builder.md`).
    - In `skills/lem/assets/lem.css`: the tokens of the scale. Five text sizes in all, the 13 px
      body, the 14 px body on the phone (below 701 px, the board's phone breakpoint) and the 16 px
      of a text field among them, so two sizes are free for the builder (for example 11 and 12 px,
@@ -116,6 +122,7 @@ flowchart TD
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
 3. **The board under the scale.** Serves criteria 1 to 8 for the board's views and a task's panel.
+   - First, load the `frontend-design` skill as task 2 does, before any layout is chosen.
    - `skills/lem/assets/board.css`, `skills/lem/assets/push.css` and, where a class or a wrapper is
      needed, the templates of `src/lem/board/templates/`: the density and the exactness of Linear,
      on the tokens of task 2. The `head` macro of `src/lem/board/templates/assets.html` loads
