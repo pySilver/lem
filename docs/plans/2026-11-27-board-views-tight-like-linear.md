@@ -108,8 +108,14 @@ flowchart TD
    - On the phone (below 701 px) the tap targets keep today's heights: `.wi`, `.vbtn` and the act
      buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px.
    - The sheet of a merge review: at 390×664 a review with four reasons still does not fit, and
-     `tests/browser/test_sheets.py` passes unchanged. When the new type makes it fit, that is a
-     conflict with criterion 7's example: stop and report it, and do not change the test's reasons.
+     `tests/browser/test_sheets.py` passes unchanged. Its
+     `test_merge_approval_requires_a_read_to_the_end_and_resets_after_a_new_proposal` asserts that
+     the body scrolls for the first proposal, for the new one with four reasons and for the one
+     with three. `read` in `tools/board-kit/controllers/sheet.js` takes a body that ends within
+     `SLACK` (4 px) of the bottom as read, so the builder reads each of the three bodies in the
+     browser after the restyle and reports by how many pixels each overflows. When one of them
+     fits, or overflows by `SLACK` or less, that is a conflict with criterion 7's example: stop and
+     report it, and change neither the test's reasons nor `SLACK`.
    - `tests/browser/test_joined_switcher.py` pins a 13 px host name: it stays true with the 13 px
      body.
    - The tests of task 1 pass: N cards or more and M items or more, and every act at every width.
