@@ -4,8 +4,10 @@ copy with a lease (`ForgeRefs`).
 A text goes to `gh` on its standard input (`--body-file -`), never as an argument, whatever its
 length. A merge pins the head it names (`--match-head-commit`), and its answer is read back from
 the forge: merged, taken by a queue, or refused in GitHub's words; a rebase merge's base is the
-commit before the first one it replayed. The copy of a branch is deleted by a push with a lease
-on the commit named, so a push that came in between stops it.
+commit before the first one it replayed. A merge call that GitHub answers with no such
+repository is that refusal at once, with no read after it that could lose the answer. The copy
+of a branch is deleted by a push with a lease on the commit named, so a push that came in
+between stops it.
 """
 
 import subprocess
@@ -14,7 +16,7 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from lem.adapters import forge_gh_history
+from lem.adapters import forge_gh_history, forge_gh_origin
 from lem.adapters.forge_gh_shell import (
     FIELDS,
     JSON,
@@ -107,6 +109,10 @@ class Pulls(Gh):
         words = (*pinned, "--subject", text.subject, *BODY)
         called = (PR, "merge", str(number), *words)
         ran = self.tried(*called, given=text.body)
+        if ran.returncode and forge_gh_origin.UNKNOWN.search(
+            f"{ran.stderr}\n{ran.stdout}"
+        ):
+            raise forge_gh_origin.unknown_repo(self.checkout, self.named())
         return outcome(ran, self.viewed(number, replayed))
 
 

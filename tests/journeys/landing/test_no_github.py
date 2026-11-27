@@ -7,7 +7,8 @@ git reaches through `url.<origin>.insteadOf` but GitHub does not know, which `gh
 "Could not resolve to a Repository" (two-mac-trial on the Mac mini, 2026-11-27); and an address
 git cannot reach at all, so a fetch would fail. Beside them: a checkout with no origin base, an
 answered task, a dropped task whose pull request is open on the forge, and the owner's row of the
-dropped task's cleanup, which leaves with its worktree.
+dropped task's cleanup, which leaves with its worktree. Before the drop, the step that asks GitHub
+there is refused `unknown-repo`, with exit 1.
 """
 
 import dataclasses
@@ -44,6 +45,7 @@ SAID = "GraphQL: Could not resolve to a Repository with the name 'owner/gone'. (
 GH = f'#!/bin/sh\necho "{SAID}" >&2\nexit 1\n'
 DROP = command("task", "move", "SLUG", "dropped", "--line", "the owner stops the trial")
 CLEAN = command("land", "clean", "SLUG")
+NEXT = command("land", "next", "SLUG")
 # Origin's base in the test's checkout, as its last fetch wrote it.
 ORIGIN_BASE = "refs/remotes/origin/main"
 # The row of a dropped task whose cleanup no session runs.
@@ -76,6 +78,24 @@ def gh_forge(
     ports = dataclasses.replace(wiring.bound(place), forge=forge_gh.bind(place))
     monkeypatch.setattr(wiring, "bound", lambda place: ports)
     return ports
+
+
+def test_the_next_step_of_a_ready_task_where_github_does_not_know_the_repository_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """Criterion 3: before the drop, `lem land next SLUG` asks GitHub for the task's pull
+    request, and GitHub's "Could not resolve to a Repository" is the refusal `unknown-repo`
+    with exit 1, the repository by name and the way on, not a fault."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "start")
+    gh_forge(monkeypatch, world, "unknown")
+    found = NEXT(capsys, world)
+    assert (found["code"], found["ok"]) == (1, False), found
+    refusal = found["refusal"]
+    assert refusal["code"] == "unknown-repo"
+    assert "GitHub does not know the repository owner/gone" in refusal["why"]
+    assert "create owner/gone on GitHub" in refusal["fix"]
+    assert f"git -C {world.checkout} remote set-url origin" in refusal["fix"]
 
 
 def kept_branch(cleaned: Envelope, world: World) -> None:
