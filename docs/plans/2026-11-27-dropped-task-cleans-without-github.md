@@ -83,9 +83,15 @@ flowchart TD
      login cannot read). Its fix: create it on GitHub, or point origin at a repository GitHub knows, with the
      `git -C CHECKOUT remote set-url origin ...` line of `forge_gh_origin.not_github`, then run the
      step again. Each text says "the owner" where it names a person.
-   - Read the merge call (`forge_gh_pulls.py:merge`, `outcome`, `denied`) to its end: say in the
-     report whether those words can reach `denied` and become `Unanswered` there, and if they can,
-     make them the same refusal there too, with a contract case.
+   - The merge call needs no change of its own (question 2 of the talk). The merge step opens
+     through `step.opened` and `gather`, whose `pull_identity.in_world` reads the pull request on
+     record by `forge.pull`; a rebase merge reads `commits`; and after the call `Pulls.merge`
+     reads the pull request again by `viewed`. Each of these goes through `Gh.said`, so with the
+     fix above a repository GitHub does not know is the `unknown-repo` refusal before
+     `outcome` runs. The words reach `denied` only when GitHub knows the repository for the read
+     before the call and the read after it, and not for the call between them; there they hold
+     `graphql:`, so `denied` gives `rule` and `reconcile.refused` the `github` refusal for that
+     tip. That window is not guarded, and no contract case is written for it.
    - Tests: the investigator's contract case in `tests/contract/test_forge.py` checks the code
      `unknown-repo` and that the why names `owner/gone`; one case in
      `tests/journeys/landing/test_no_github.py` where `lem land next SLUG` before the drop exits 1
