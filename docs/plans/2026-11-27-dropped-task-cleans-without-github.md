@@ -1,0 +1,103 @@
+# A dropped task cleans where GitHub does not know the repository
+
+careful: yes, because the topic "Lem changes a developer's repository without his word: ... a
+removed worktree or branch" is in reach: task 1 lets `lem land clean` remove an ended task's
+worktree with no look at GitHub, where it looked before.
+
+## Acceptance criteria
+
+Size: full, because the fix has two rules in two layers (the cleanup and the GitHub adapter), and it changes when `lem land clean` removes a worktree.
+
+1. The cleanup of a task that ended, dropped or answered, reads git alone and asks GitHub nothing, so a repository that GitHub does not know cleans like any other.
+   1. The repository's origin names `git@github.com:pySilver/lem-two-mac-trial.git`, git reaches a local folder in its place, and GitHub has no such repository.
+   2. The owner drops `two-mac-jump`; its worktree is there, its branch `docs/two-mac-jump` has one commit of its own, and it has no pull request.
+   3. `lem land clean two-mac-jump` exits 0 and removes the worktree.
+   4. The branch stays, and the result says how to delete it, as for a dropped task in a repository on GitHub.
+2. A dropped task whose pull request is open on GitHub is cleaned the same way: the worktree goes, and the pull request stays on GitHub as it is, for the owner.
+3. When GitHub answers that it does not know the repository, every command of Lem that asked it ends with exit 1 and a refusal that names the repository and the way on, never with exit 3 and a traceback: `lem land next two-mac-jump` before the drop says that GitHub does not know `pySilver/lem-two-mac-trial`, and to create it on GitHub or point origin at a repository GitHub knows.
+4. After the cleanup, "Waits for you" on the board has no row for the task: the row "No session cleans the dropped task" for `two-mac-jump` leaves once its worktree is gone.
+
+## How it works
+
+Today every `lem land clean` of a task with a branch reads the world through
+`app/landing/world.py:gather`, whose last step asks GitHub for the task's pull request
+(`pull_identity.in_world`). For a dropped or answered task nothing reads that answer:
+`model/landing/clean.py:ended` decides from git alone, and `phases.settled` gives the due step
+`clean` from the record alone. After the fix the cleanup of an ended task stops before that step.
+
+1. The owner drops `two-mac-jump` on the Mac mini.
+2. `lem land clean two-mac-jump` fetches origin through `insteadOf`, and reads the worktree and
+   the branches from git.
+3. It asks GitHub nothing.
+4. `clean.ended` keeps the branch with its own commit and removes the worktree.
+5. The board's row "No session cleans the dropped task" leaves, since its rule
+   (`model/owner/need.py:needs_agent`) reads only whether the worktree is there.
+
+```mermaid
+flowchart TD
+  A["lem land clean SLUG"] --> B{"The task is dropped or answered?"}
+  B -->|"yes"| C["Fetch origin, read git"]
+  C --> D["The worktree goes, a branch with its own commits stays"]
+  B -->|"no, it landed"| E["Fetch origin, read git, ask GitHub"]
+  E --> F{"GitHub knows the repository?"}
+  F -->|"yes"| G["The landed cleanup as today"]
+  F -->|"no"| H["Exit 1: GitHub does not know OWNER/NAME, and the way on"]
+```
+
+## Tasks
+
+1. **The cleanup of an ended task reads git alone.** Serves criteria 1, 2 and 4.
+   - `src/lem/app/landing/world.py`: `gather` takes a keyword that leaves out the read of the
+     pull request (`pull_identity.in_world`); the fetch and every git read stay, since
+     `clean.ended` needs `local_in_base` against origin's base as it is now.
+   - `src/lem/app/landing/step.py:opened`: for the verb `clean` on a task whose status is in
+     `phases.ENDS`, gather with that keyword off. A landed task's cleanup keeps the read of
+     GitHub: `clean.landed` is not in this task. `empty_cleanup` may fold into the same branch
+     when that reads simpler; its behavior stays.
+   - Read the whole clean path to its end (`clean.run`, `merge_step.ran`, `step_reply`,
+     `frame.Context.again`) and confirm that no other call reaches the forge for an ended task.
+     `merge_step.ran` takes `phases.settled` after the act, so `step.looked` (a second `gather`)
+     is not reached; check it, do not trust this line.
+   - Tests in `tests/journeys/landing/test_no_github.py`: the investigator's two cases
+     (commit `3d871bbe`) pass; one more for an answered task; one for criterion 2, a dropped task
+     whose record holds an open pull request (`landing.pull`), where the clean exits 0, the
+     worktree is gone, and the forge stand-in shows the pull request open and got no call; one for
+     criterion 4, where `lem waiting` (or the board's rows, whichever the journeys already read)
+     shows no row for the task after the clean. Where a lower level holds a case as well, put it
+     there (`AGENTS.md`, "Checks": one journey for the path).
+2. **GitHub's "does not know the repository" is a refusal.** Serves criterion 3.
+   - `src/lem/adapters/forge_gh_shell.py:unanswered`: gh's words "Could not resolve to a
+     Repository" become a refusal with the code `unknown-repo`, beside the one for no login. Its
+     why names `OWNER/NAME` from `Gh.named()` and says that GitHub does not know it, or that gh's
+     login cannot see it (untested: GitHub may give the same words for a private repository the
+     login cannot read). Its fix: create it on GitHub, or point origin at a repository GitHub knows, with the
+     `git -C CHECKOUT remote set-url origin ...` line of `forge_gh_origin.not_github`, then run the
+     step again. Each text says "the owner" where it names a person.
+   - Read the merge call (`forge_gh_pulls.py:merge`, `outcome`, `denied`) to its end: say in the
+     report whether those words can reach `denied` and become `Unanswered` there, and if they can,
+     make them the same refusal there too, with a contract case.
+   - Tests: the investigator's contract case in `tests/contract/test_forge.py` checks the code
+     `unknown-repo` and that the why names `owner/gone`; one case in
+     `tests/journeys/landing/test_no_github.py` where `lem land next SLUG` before the drop exits 1
+     with that refusal, not 3.
+   - `skills/lem/stages/land.md`, step 6, the sentence on `not-github`: add that a repository
+     GitHub does not know is refused too (`unknown-repo`), with its own way on, which the session
+     tells the owner once.
+
+## Decisions
+
+- The refusal gets its own code, `unknown-repo`, and does not share `not-github`: `not-github` says
+  that origin names no repository on GitHub, and here origin names one that GitHub does not know or
+  does not show; the two fixes differ. Rests on `forge_gh_origin.py` and the investigator's cause 2.
+- The fetch stays in an ended task's cleanup: it is git, the criteria name only GitHub, and
+  `clean.ended` keeps a branch unless origin's base holds its tip, which needs origin's base as
+  it is now.
+- The landed cleanup keeps its read of GitHub: no criterion names it, and a landed task has passed
+  through GitHub by its pull request.
+
+## What this plan does not verify
+
+- A run on the Mac mini: the journeys stand in for it with `insteadOf` over a local bare
+  repository, as the trial repository has it (`mac-mini-probe.txt` of the task).
+- A private repository that gh's login cannot see: that GitHub gives it the same words is
+  untested here and rests on reasoning alone, so the why names both causes.
