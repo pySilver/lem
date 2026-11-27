@@ -62,13 +62,18 @@ flowchart TD
      `--tile`, which is `--bg` today. In light and dark, on each view and a task's panel, the test
      finds each mark in one of the six hues (the actor bar's inset shadow, a dot, a chip, a count,
      a state's text) and computes its contrast against the computed background under it. It runs
-     on the base commit and writes the lowest value of each kind of mark into the test as a
-     constant; after the change each kind keeps at least that. A card moved from `--tile` to
-     `--card-hi` lowers the actor bar's value, and the test fails.
+     on the base commit and writes the value of each mark into the test as a constant, by the
+     mark's place (its card or row, and its kind); after the change each mark keeps at least its
+     own value, since criterion 8 says "each colored mark" (logged decision 10). A card moved from
+     `--tile` to `--card-hi` lowers its actor bar's value, and the test fails.
    - A browser test for the tap targets of criterion 4: at 390×844 on the base commit it measures
-     the rendered height and width of `.wi`, `.vbtn`, the act buttons of a sheet, `.btn`, `.ibtn`,
-     `.sr` and a question page's `.hd-btn`, and writes the values into the test; after the change
-     each keeps at least that (task 3 names why a stylesheet count cannot hold it).
+     the rendered height and width of every element the owner taps on each view, a task's panel
+     and a question page, found by its role (a link, a button, a `summary`, a tab, a text field):
+     `.wi`, `.vbtn`, the act buttons of a sheet, `.btn`, `.ibtn`, `.sr`, the task tabs
+     `.app .ptab` (`#ptabs` of `src/lem/board/templates/task/panel.html`) and a question page's
+     `.hd-btn` among them. It writes the values into the test by each element's place; after the
+     change each keeps at least that (task 3 names why a stylesheet count cannot hold it;
+     logged decision 9).
    - These tests pass on the base commit by design: they guard "at least as many", "every act
      stays" and "at least today's contrast", and the restyle of tasks 2 and 3 must not make them
      red. They are no criterion's test line (decision 5).
@@ -77,7 +82,8 @@ flowchart TD
      dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
      shows, flat in `media/` and ending in `-before.png` (`media/tasks-light-1440-before.png`): the
      board's pair matcher (`PAIR` in `src/lem/board/views/panel/shots.py`) pairs
-     `media/NAME-before.png` with `media/NAME-after.png` and finds no picture in a subfolder.
+     `media/NAME-before.png` with `media/NAME-after.png` by the name before `-before` or
+     `-after` (logged decision 7).
    - A count of today into the task directory's `measure-before.md`: the distinct text sizes, the
      border widths, the spacing values and the radii of `lem.css`, `board.css`, `push.css`,
      `skills/lem-ask/runtime/ask.css` and the style of `handover.html`, with the command that made
@@ -118,6 +124,8 @@ flowchart TD
      `.cf-foot`. In `max(A, env(...))` and `calc(A + env(...))` the test checks the term A against
      the 4 px steps and skips the `env()` term; every `env()` term of today stays, so that a sheet's
      foot never lies under the phone's home bar.
+   - Once task 3 adds `board.css`, the test also asserts that the bottom padding of the merge
+     sheet's scrolling body (`.app .cf-sheet[data-js-sheet] .cf-body`) is 8 px or more (logged decision 8).
    - Files: `skills/lem/assets/lem.css`, `skills/lem/assets/handover.html`,
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
@@ -134,8 +142,9 @@ flowchart TD
    - The current tab and the selected card show by a fill or a color, not by a thicker line. The
      actor bar stays `inset 3px 0 0`.
    - On the phone (below 701 px) the tap targets keep today's heights: `.wi`, `.vbtn` and the act
-     buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px, and a question page's `.hd-btn`,
-     whose phone rule in `ask.css` sets padding and no height. A stylesheet count cannot see a
+     buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px, the task tabs `.app .ptab` (about
+     43 px from their padding, border and text), every other element the owner taps, and a
+     question page's `.hd-btn`, whose phone rule in `ask.css` sets padding and no height. A stylesheet count cannot see a
      height that padding and type make, so task 1 measures each of these in the browser at 390×844
      on the base commit (the box's rendered height and width) and writes the values into a browser
      test (task 1's); after the change each keeps at least that. `check_layout` in
@@ -154,7 +163,10 @@ flowchart TD
      `SLACK` (4 px) of the bottom as read, so the builder reads each of the three bodies in the
      browser after the restyle and reports by how many pixels each overflows. When one of them
      fits, or overflows by `SLACK` or less, that is a conflict with criterion 7's example: stop and
-     report it, and change neither the test's reasons nor `SLACK`.
+     report it, and change neither the test's reasons nor `SLACK`. The bottom padding of the
+     scrolling body (`.app .cf-sheet[data-js-sheet] .cf-body`, 18 px today) stays above `SLACK`,
+     8 px or more, so that an overflow of `SLACK` or less is padding and never text; task 2's
+     stylesheet test asserts it (logged decision 8).
    - `tests/browser/test_joined_switcher.py` pins a 13 px host name: it stays true with the 13 px
      body.
    - The tests of task 1 pass: N cards or more and M items or more, and every act at every width.
@@ -166,6 +178,14 @@ flowchart TD
      the task's "Done when" asks for.
    - The chart's base size of decision 4: `tools/board-kit/charts.js` and the built
      `skills/lem/assets/vendor/board-app.js`.
+   - A rendered count of text sizes (logged decision 11): a browser test reads the computed `font-size`
+     of every text that the board's four views, a task's panel, a question page and
+     `handover.html` show, in light and dark, at 1440×900 and 390×844, and asserts five sizes or
+     fewer in all, 13, 14 and 16 px among them. It skips every text inside an `svg` (each chart and
+     diagram of the board and of the question page, inline or open in `.cl-pane`, where `copyOf`
+     in `tools/board-kit/controllers/chart.js` puts its copy) and the question's samples
+     (`.hd-sample`). Sizes set by a script or an inline style outside an `svg` count. It fails on
+     the base commit, so it is a test line of criterion 1.
    - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`,
      `tools/board-kit/charts.js`, `skills/lem/assets/vendor/board-app.js`, templates in
      `src/lem/board/templates/` only where the look needs them, the tests named above.
@@ -201,8 +221,9 @@ flowchart TD
 4. **What counts as a text size** is each `font-size`, and the size of each `font` shorthand, in
    the stylesheets the pages load, in px, also inside a media query, and the size the browser uses
    for each text of the page's own look. Two kinds of text are drawings, which the counts of
-   criteria 1 to 3 leave out, and a rendered count skips them by their box:
-   - the text inside a chart's SVG (`.chart-svg`), which Pele draws from one base size and scales
+   criteria 1 to 3 leave out, and the rendered count of task 3 skips them (logged decision 11): every
+   text inside an `svg`, and the question's samples:
+   - the text inside a chart's SVG (`.chart-svg`, and its open copy in `.cl-pane`), which Pele draws from one base size and scales
      by 0.875 and 0.75 for its own parts, and which the owner pans and zooms. Its base size moves
      from 13.5 px (`draw` in `tools/board-kit/charts.js`) to the 13 px body, so that a chart's
      main text is the page's; task 3 builds `skills/lem/assets/vendor/board-app.js` again with
@@ -218,7 +239,7 @@ flowchart TD
    of criteria 4 to 8 gets `- no test: a guard of what must not get worse, which passes on the base
    by design; held in the suite the checks run by TEST`, with each test that holds it by its file
    and name. Criteria 1 to 3 get the tests that fail on the base commit (the stylesheet count of
-   task 2 and the rendered text fields of task 3), and criterion 9 gets `- no test:` with its
+   task 2, and the rendered text fields and the rendered count of text sizes of task 3), and criterion 9 gets `- no test:` with its
    reason, the pictures and their alt texts.
 
 ## What this plan will not verify
@@ -260,35 +281,42 @@ review before the pull request reads each settled position as a claim.
    choice. The plan (repair c667d598): a row is whole in the state the view opens with, a card
    inside its `.col-body` with its parts uncut, a Backlog item as its closed `summary`; the acts
    of an item are found by criterion 6's test. The reviewer: the open item's text (`.bl-text` in
-   `.bl-body`) is text whole today by criterion 5, and a clamp on it passes both tests.
-   `stages/plan.md`, step 5, takes it.
+   `.bl-body`) is text whole today by criterion 5, and a clamp on it passes both tests. The
+   ladder: the gate judged it cheap (one assertion, which nobody sees before the merge, and the
+   owner merges), so the kept decision stands: logged decision 12, option A. The judge recommended
+   B.
 4. **What keeps the read gate when a merge sheet nearly fits** (`SLACK` and `read` in
    `tools/board-kit/controllers/sheet.js`). Open, a design choice. The plan (repair 08d1713f, and
    a refutation): the builder reads the overflow of the test's three bodies and stops when one
    fits or overflows by `SLACK` or less; a bottom padding of 4 px or more on `.cf-body` (18 px
    today, `board.css` line 1166) keeps an overflow of `SLACK` or less inside the padding. The
    reviewer: task 3 leaves that padding open and 0 is on the scale, so another review can end
-   4 px under the fold and be read at scroll 0 while the demo checks pass. `stages/plan.md`,
-   step 5, takes it.
+   4 px under the fold and be read at scroll 0 while the demo checks pass. The ladder: the gate
+   judged it checkable by `read` and criterion 7: logged decision 8, option B, a bottom padding of
+   8 px or more, asserted by the stylesheet test.
 5. **What the size count includes after the browser renders the page** (decision 4; `draw` in
    `tools/board-kit/charts.js`, `block` in `skills/lem-ask/runtime/ask.js`). Open, a design
    choice. The plan (repair 0d73ccb8, a change of decision 4): a chart's SVG text and a
    question's samples are drawings outside the counts, and the chart's base moves to 13 px. The
    reviewer: closed at the cause as a decision, but no task runs the rendered count that
    decision 4 defines, and `.chart-svg` does not name the copy that `copyOf` in
-   `tools/board-kit/controllers/chart.js` puts in `.cl-pane`. `stages/plan.md`, step 5, takes it.
+   `tools/board-kit/controllers/chart.js` puts in `.cl-pane`. The ladder: the gate judged it
+   checkable (sizes set by script: `charts.js` line 125, `ask.js` lines 186 and 328): logged
+   decision 11, option B, a rendered count in task 3 that skips every text inside an `svg`.
 6. **How the contrast test covers the surface under a mark** (`--tile` in `board.css`). Open, a
    design choice. The plan (repair e7cdf2cf): a browser test reads each mark in one of the six
    hues against the computed background under it, with a floor for each kind of mark. The
    reviewer: a floor per kind hides a loss on one mark (the light green task bar from 3.31 to
    2.84 on `--card-hi`, the teal one at 2.81; the defender did not recompute these), and
-   criterion 8 says "each colored mark". `stages/plan.md`, step 5, takes it.
+   criterion 8 says "each colored mark". The ladder: the gate judged it checkable by criterion
+   8's words: logged decision 10, option B, a floor for each mark by its place.
 7. **What checks a phone control's size as rendered** (`.hd-btn` in `ask.css`, `.bl-bar input`).
    Open, a design choice. The plan (repairs 808977e6 and c983c917): task 1 measures the rendered
    boxes of `.wi`, `.vbtn`, a sheet's act buttons, `.btn`, `.ibtn`, `.sr` and `.hd-btn`, and
    every text field renders at 16 px on the phone. The reviewer: the task tabs, `.app .ptab`
-   (`board.css` line 738, about 43 px high today), are a tap target the list leaves out.
-   `stages/plan.md`, step 5, takes it.
+   (`board.css` line 738, about 43 px high today), are a tap target the list leaves out. The
+   ladder: the gate judged it checkable by criterion 4's "each": logged decision 9, option B,
+   every element the owner taps, found by its role, `.ptab` among them.
 8. **A device's inset in a length** (`env(safe-area-inset-bottom)` on `.cf-foot`). Settled: the
    test checks the term beside `env()` and every `env()` term stays. Repair 0eeb94fb. Settled by
    the two, not checked by the review.
@@ -296,7 +324,9 @@ review before the pull request reads each settled position as a claim.
    `src/lem/board/views/panel/shots.py`). Open, a design choice. The plan (repair f3474f5c): flat
    names `media/NAME-before.png` and `media/NAME-after.png`, linked from the reports. The
    reviewer: the pairs work, but the plan's clause "finds no picture in a subfolder" is false,
-   since `.+` takes a slash. `stages/plan.md`, step 5, takes it.
+   since `.+` takes a slash. The ladder: the gate judged it checkable, and `shots` gave one pair
+   for `media/phone/tasks-before.png` and `media/phone/tasks-after.png`: logged decision 7,
+   option B, the clause removed.
 10. **Which brief tells a builder to load `frontend-design`** (`agents/lem-builder.md`, the rule on
     skills). Settled: tasks 2 and 3 load it first, and the lead's brief names it. Repair
     eb97e5ec. Settled by the two, not checked by the review.
@@ -322,3 +352,7 @@ review before the pull request reads each settled position as a claim.
   and the built `board-app.js` (5); the pictures after and their links in the reports (9).
 - Decisions: decision 4, the drawings outside the count (5); decision 5, the guard criteria (1,
   7); "What this plan will not verify": the missing `tests/all.sh` (1).
+- After the talk, the ladder's picks (each by the gate, level 0): task 1's pair names (7) and
+  floor for each mark (10) and tap targets found by role (9); task 2's padding floor of the
+  merge sheet (8); task 3's padding floor (8), `.ptab` (9) and rendered count of text sizes (11);
+  decision 4's skip list (11). Question 3 kept the plan (12).
