@@ -96,9 +96,13 @@ flowchart TD
      `unknown-repo` and that the why names `owner/gone`; one case in
      `tests/journeys/landing/test_no_github.py` where `lem land next SLUG` before the drop exits 1
      with that refusal, not 3.
-   - `skills/lem/stages/land.md`, step 6, the sentence on `not-github`: add that a repository
-     GitHub does not know is refused too (`unknown-repo`), with its own way on, which the session
-     tells the owner once.
+   - `skills/lem/stages/land.md`: the sentence on `not-github` moves out of step 6 into the
+     paragraph after the block of `lem land next SLUG` and `lem land STEP SLUG`, the one that says
+     what a refusal is, and names both codes: a repository whose origin is not on GitHub
+     (`not-github`) or that GitHub does not know (`unknown-repo`) is refused at the first command
+     that asks GitHub, `lem land next SLUG` of a `ready` task among them (`app/landing/next.py:due_with`
+     gathers the world with the forge), and the session tells the owner the refusal's fix once.
+     Step 6 keeps no sentence of its own on it (question 4 of the talk).
 
 ## Decisions
 
