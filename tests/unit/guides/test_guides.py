@@ -90,7 +90,7 @@ def test_the_site_leaves_out_the_maintainers_files_of_docs_and_those_are_there()
         assert (DOCS / name).exists(), name
 
 
-def test_the_site_is_built_into_site_with_no_web_font_and_no_switch_of_the_theme() -> (
+def test_the_site_is_built_into_site_with_no_web_font_and_no_toggle_of_zensicals() -> (
     None
 ):
     project = CONFIG["project"]
