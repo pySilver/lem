@@ -57,7 +57,11 @@ flowchart TD
      (`review_item.gathered`) and no pull request (`pull_identity.in_world`): `clean.decide`,
      `clean.ended` and `clean.facts_of` read none of them, and `branch_checks.commands` can refuse
      a dropped task whose tip holds a `.lem/settings.toml` it cannot read (question 3 of the talk).
-     `gather` stays as it is.
+     `gather` stays as it is. Origin's base is read as this machine last fetched it, and a
+     checkout with no `refs/remotes/origin/BASE` is no refusal there (decision 5): `origin`'s
+     `no-base` stays for every other step, and this world takes the missing base as a fact,
+     so "origin's base holds the tip" is not shown, the branch stays with its `git branch -D`
+     line, and the worktree goes. `merge_world.branch_facts` still reads the local base branch.
    - `src/lem/app/landing/step.py:opened`: for the verb `clean` on a task whose status is in
      `phases.ENDS`, that world in place of `gather`. A landed task's cleanup keeps `gather` and
      its read of GitHub: `clean.landed` is not in this task. `empty_cleanup` may fold into the
@@ -69,7 +73,10 @@ flowchart TD
    - Tests in `tests/journeys/landing/test_no_github.py`: the investigator's two cases
      (commit `3d871bbe`) pass; one more for an answered task; one where git cannot reach
      origin at all (its `insteadOf` names a folder that is gone), so that a fetch would fail, and
-     the clean still exits 0 (question 1); one for criterion 2, a dropped task
+     the clean still exits 0 (question 1); one where the checkout has no
+     `refs/remotes/origin/BASE` (a task cut from the local base after a failed fetch,
+     `app/tasks/heads.py:fetched`): the clean exits 0, the worktree is gone and the branch stays
+     with its `git branch -D` line (decision 5); one for criterion 2, a dropped task
      whose record holds an open pull request (`landing.pull`), where the clean exits 0, the
      worktree is gone, and the forge stand-in shows the pull request open and got no call; one for
      criterion 4 that shows the row first and then its absence (question 5 of the talk): the
@@ -93,17 +100,22 @@ flowchart TD
      login cannot read). Its fix: create it on GitHub, or point origin at a repository GitHub knows, with the
      `git -C CHECKOUT remote set-url origin ...` line of `forge_gh_origin.not_github`, then run the
      step again. Each text says "the owner" where it names a person.
-   - The merge call needs no change of its own (question 2 of the talk). The merge step opens
-     through `step.opened` and `gather`, whose `pull_identity.in_world` reads the pull request on
-     record by `forge.pull`; a rebase merge reads `commits`; and after the call `Pulls.merge`
-     reads the pull request again by `viewed`. Each of these goes through `Gh.said`, so with the
-     fix above a repository GitHub does not know is the `unknown-repo` refusal before
-     `outcome` runs. The words reach `denied` only when GitHub knows the repository for the read
-     before the call and the read after it, and not for the call between them; there they hold
-     `graphql:`, so `denied` gives `rule` and `reconcile.refused` the `github` refusal for that
-     tip. That window is not guarded, and no contract case is written for it.
+   - `src/lem/adapters/forge_gh_pulls.py:Pulls.merge` gets a rule of its own (decision 6,
+     question 2 of the talk). The merge step's reads before the call (`gather`'s
+     `pull_identity.in_world` by `forge.pull`, and `commits` for a rebase merge) and the read
+     after it (`viewed`) go through `Gh.said`, so the fix above covers them. The call itself goes
+     through `tried`, and `Pulls.merge` reads `viewed` before `outcome` judges the call's words:
+     when GitHub knew the repository for the read before the call and not for the call, the
+     words hold `graphql:` and `denied` gives `rule`, or a lost connection on `viewed` gives
+     `Unanswered`, exit 3. Criterion 3 binds that command too. So when the call's own words are
+     gh's "Could not resolve to a Repository", `Pulls.merge` raises the same `unknown-repo`
+     refusal before the read after the call. `merge_called.called` wrote the intent before the
+     call, and it stays on the record as after any raise, for the reconcile. Every other word of
+     the call keeps its path (`outcome`, `denied`).
    - Tests: the investigator's contract case in `tests/contract/test_forge.py` checks the code
-     `unknown-repo` and that the why names `owner/gone`; one case in
+     `unknown-repo` and that the why names `owner/gone`; a contract case where the merge call
+     gets those words and the read after it would lose its connection, and the merge raises
+     `unknown-repo`; one case in
      `tests/journeys/landing/test_no_github.py` where `lem land next SLUG` before the drop exits 1
      with that refusal, not 3.
    - `skills/lem/stages/land.md`: the sentence on `not-github` moves out of step 6 into the
@@ -138,8 +150,9 @@ The list, as the reviewer gave it, and how each question ended:
    `step.opened` and `next.due_with`: in such a checkout every landing step refuses `no-base`
    already, the result is exit 1 with nothing removed, and the push of its fix writes
    `origin/BASE`. It held a second time and closed as a **design choice**: the cleanup with no
-   fetch, against the cleanup with the fetch. The ladder takes it (`stages/plan.md`, step 5); its
-   decision is in "Decisions".
+   fetch, against the cleanup with the fetch. The ladder took it (`stages/plan.md`, step 5):
+   decision 5, by the gate (cheap), chose a third option, no fetch and a missing origin base no
+   refusal for an ended task, which keeps the plan's decision and removes the reviewer's case.
 2. **The merge call's own path** (criterion 3; `forge_gh_pulls.py:Pulls.merge`, `outcome`,
    `denied`, `reconcile.py:refused`): task 2's bullet asked the wrong question. Repaired in
    f0a8e573: the bullet now says that the reads before and after the call go through `Gh.said` and
@@ -151,7 +164,9 @@ The list, as the reviewer gave it, and how each question ended:
    the merge is `Unanswered` by design, and the next command gets `unknown-repo`. It closed as a
    **design choice**: the merge path as the repaired bullet leaves it, against a rule in
    `Pulls.merge` that keeps GitHub's answer to the call when the read after it fails. The ladder
-   takes it; its decision is in "Decisions".
+   took it: decision 6, by the gate, chose the rule in `Pulls.merge`, since approved criterion 3
+   binds every command that got GitHub's answer. The reviewer's position won; the defender's
+   refutation did not hold.
 3. **The cleanup keeps reads it does not use** (task 1; `branch_checks.gathered`, `commands`): a
    dropped task whose tip holds a `.lem/settings.toml` that does not parse is refused before
    `clean.ended` runs. Repaired in b31414e8: an ended task's cleanup reads a world of its own,
@@ -167,7 +182,10 @@ The list, as the reviewer gave it, and how each question ended:
    by the two, not checked by the review.
 
 Mechanisms the repairs added: none. Repair 1 and repair 3 changed a decision of the plan (both
-`root`); no layer stayed.
+`root`); no layer stayed. After the talk, the ladder's decision 6 adds one rule, in
+`Pulls.merge`, which sits on approved criterion 3; decision 5 adds one, a missing origin base as a
+fact of the ended cleanup's world, which sits on the reversed fetch (question 1) and on
+`clean.ended`, which keeps a branch no base is shown to hold.
 
 Raised, not argued: none. Additions refused as unpriced: none.
 
@@ -178,6 +196,9 @@ What changed in the plan, by question and by task:
   criterion 4 shows the row before the clean (question 5).
 - Task 2: the merge bullet says what the reads show, and asks for no contract case (question 2);
   the `land.md` sentence moves to the paragraph on refusals (question 4).
+- After the talk, by the ladder: task 1's world takes a missing origin base as a fact, with its
+  test (decision 5); task 2's merge bullet becomes a rule in `Pulls.merge`, with its contract case
+  (decision 6).
 - "How it works", its chart and "Decisions": the fetch is gone from an ended task's cleanup
   (question 1), and a decision names the cleanup's own world (question 3).
 
@@ -204,7 +225,12 @@ a claim.
   a base whose history was rewritten on origin since the last fetch, which this plan does not
   guard. The worktree goes either way. Rests on `model/landing/clean.py:ended` and
   `app/landing/merge_world.py:branch_facts`, which read the base only through `local_in_base` and
-  the local base branch.
+  the local base branch. A checkout with no `refs/remotes/origin/BASE` cleans too: the worktree
+  goes and the branch stays (decision 5, taken by the gate after the talk; options: refuse
+  `no-base` as every other step, fetch first, or this).
+- The merge call keeps GitHub's answer to it: its own "Could not resolve to a Repository" is the
+  `unknown-repo` refusal before the read after the call, since criterion 3 says "every command of
+  Lem that asked it ends with exit 1" (decision 6, taken by the gate after the talk).
 - The landed cleanup keeps its read of GitHub: no criterion names it, and a landed task has passed
   through GitHub by its pull request.
 
