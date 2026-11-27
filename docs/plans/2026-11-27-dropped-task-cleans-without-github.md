@@ -31,8 +31,9 @@ uses, from this machine's git, with no fetch: a fetch of an origin on GitHub ask
    machine last fetched it, from git.
 3. It fetches nothing and asks GitHub nothing.
 4. `clean.ended` keeps the branch with its own commit and removes the worktree.
-5. The board's row "No session cleans the dropped task" leaves, since its rule
-   (`model/owner/need.py:needs_agent`) reads only whether the worktree is there.
+5. The board's row "No session cleans the dropped task" leaves, since for an ended task its rule
+   (`model/owner/need.py:needs_agent`) holds only while the worktree is there; the row also needs
+   a session gone past `GRACE` (`need.need`).
 
 ```mermaid
 flowchart TD
