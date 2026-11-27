@@ -14,11 +14,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 PICK = re.compile(
-    r"(?:pick:[ \t]*(?P<pick>\S[^\n]*?)|(?P<none>none fits))[ \t]*\n\s*why:[ \t]*(?P<why>\S.*)",
+    r"(?:pick:[ \t]*(?P<pick>\S[^\n]*?)|(?P<none>none fits))[ \t]*\n\s*why:\s*(?P<why>\S.*)",
     re.IGNORECASE | re.DOTALL,
 )
 OPEN = re.compile(
-    r"answer:[ \t]*(?P<answer>\S.*?)\n\s*why:[ \t]*(?P<why>\S.*)",
+    r"answer:[ \t]*(?P<answer>\S.*?)\n\s*why:\s*(?P<why>\S.*)",
     re.IGNORECASE | re.DOTALL,
 )
 
