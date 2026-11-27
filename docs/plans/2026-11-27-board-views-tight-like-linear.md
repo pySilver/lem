@@ -144,8 +144,8 @@ flowchart TD
      the note field (`.act-field input, textarea`), the search field (`.search-field input`), the
      backlog's filter (`.bl-bar input`, which takes `font: inherit`, 14 px today) and a question
      page's note (`.hd-text textarea`). The test reads the computed `font-size` of every `input`
-     that takes text and every `textarea` a page shows at 390×844; the backlog's filter makes it fail on the base commit,
-     so it is a test line of criterion 1.
+     that takes text and every `textarea` a page shows at 390×844; the backlog's filter makes it
+     fail on the base commit, so it is a test line of criterion 1.
    - The sheet of a merge review: at 390×664 a review with four reasons still does not fit, and
      `tests/browser/test_sheets.py` passes unchanged. Its
      `test_merge_approval_requires_a_read_to_the_end_and_resets_after_a_new_proposal` asserts that
@@ -212,8 +212,7 @@ flowchart TD
      as the 19 px sample of `skills/lem-ask/templates/design-tokens.json`). It shows a value he
      picks, and drawn at the page's sizes it would show him a wrong one.
 5. **Criteria 4 to 8 are guards, and their tests are no criterion's test line.** Their tests
-   (task 1's count and acts, the rendered heights of task 3, `tests/browser/test_sheets.py`, the
-   contrast test) hold what must not get worse, so they pass on the base commit by design. A test
+   (task 1's count, acts, tap targets and contrast, and `tests/browser/test_sheets.py`) hold what must not get worse, so they pass on the base commit by design. A test
    line under a criterion must fail on the base commit: `lem criteria red` refuses one that passes
    there (`problem_of` in `src/lem/model/landing/checks_red.py`). So at the end of the build each
    of criteria 4 to 8 gets `- no test: a guard of what must not get worse, which passes on the base
