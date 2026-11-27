@@ -122,7 +122,10 @@ flowchart TD
    - The unit test of task 2 reads `board.css` and `push.css` too.
    - The pictures after, into the task directory's `media/after/`, with the same names, sizes and
      data as `media/before/`, and `measure-after.md` with the same count.
-   - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`, templates in
+   - The chart's base size of decision 4: `tools/board-kit/charts.js` and the built
+     `skills/lem/assets/vendor/board-app.js`.
+   - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`,
+     `tools/board-kit/charts.js`, `skills/lem/assets/vendor/board-app.js`, templates in
      `src/lem/board/templates/` only where the look needs them, the tests named above.
 4. **The pictures for a visitor.** Serves criterion 9; the documentation task.
    - Make `assets/screens/` again from the new look with the command in the docstring of
@@ -155,8 +158,17 @@ flowchart TD
    size of criterion 1 and the tap targets of criterion 4 apply to the same widths.
 4. **What counts as a text size** is each `font-size`, and the size of each `font` shorthand, in
    the stylesheets the pages load, in px, also inside a media query, and the size the browser uses
-   for each text the pages show. Text drawn inside a chart by Pele counts when its size comes from
-   these stylesheets.
+   for each text of the page's own look. Two kinds of text are drawings, which the counts of
+   criteria 1 to 3 leave out, and a rendered count skips them by their box:
+   - the text inside a chart's SVG (`.chart-svg`), which Pele draws from one base size and scales
+     by 0.875 and 0.75 for its own parts, and which the owner pans and zooms. Its base size moves
+     from 13.5 px (`draw` in `tools/board-kit/charts.js`) to the 13 px body, so that a chart's
+     main text is the page's; task 3 builds `skills/lem/assets/vendor/board-app.js` again with
+     `npm --prefix tools/board-kit run build -- --keep-icons`;
+   - a sample that a question's spec asks the owner to judge (the `type`, `radius` and `gap`
+     previews that `block` in `skills/lem-ask/runtime/ask.js` draws at the spec's own values, such
+     as the 19 px sample of `skills/lem-ask/templates/design-tokens.json`). It shows a value he
+     picks, and drawn at the page's sizes it would show him a wrong one.
 5. **Criteria 4 to 8 are guards, and their tests are no criterion's test line.** Their tests
    (task 1's count and acts, the rendered heights of task 3, `tests/browser/test_sheets.py`, the
    contrast test) hold what must not get worse, so they pass on the base commit by design. A test
