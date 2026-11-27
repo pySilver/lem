@@ -230,3 +230,95 @@ flowchart TD
 - That the guards of decision 5 run at the landing: `.lem/settings.toml` names `bash tests/all.sh`
   as the checks' one command, and the branch holds no `tests/all.sh` (an outside defect for the
   report, not this plan's to repair).
+
+## Plan talk
+
+### Who argued the plan
+
+- The reviewer: Codex, GPT 6.2 Sol at high effort, as its pane's status line showed it ("GPT 6.2
+  Sol high"). Its seat is `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`. It sat alone, with
+  no stand-in.
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed it
+  ("Opus 5.5 high"). The two are of different families.
+
+Seven turns, ten questions, all in the reviewer's first list. Agreement carries no authority: the
+review before the pull request reads each settled position as a claim.
+
+### The list and how each question ended
+
+1. **What evidence Lem accepts for the guard criteria** (decision 5; `problem_of` in
+   `src/lem/model/landing/checks_red.py`). Settled: criteria 4 to 8 are guards whose tests pass on
+   the base by design and get a `no test:` line that names them; the whole suite in the checks is
+   their proof (`skills/lem/stages/build.md`, step 1), and a missing `tests/all.sh` fails the
+   checks (`passed=not code` in `outcome_of`, `src/lem/app/landing/checks_run.py`). Repair
+   b14bf392, a change of decision 5; the reviewer: closed, at the cause. Settled by the two, not
+   checked by the review.
+2. **`push.css` is outside the work and the count** (the `head` macro of
+   `src/lem/board/templates/assets.html`). Settled: tasks 1 to 3 take it. Repair 4427499d.
+   Settled by the two, not checked by the review.
+3. **What a whole row is in the before count** (`backlog.html`, `tasks.html`). Open, a design
+   choice. The plan (repair c667d598): a row is whole in the state the view opens with, a card
+   inside its `.col-body` with its parts uncut, a Backlog item as its closed `summary`; the acts
+   of an item are found by criterion 6's test. The reviewer: the open item's text (`.bl-text` in
+   `.bl-body`) is text whole today by criterion 5, and a clamp on it passes both tests.
+   `stages/plan.md`, step 5, takes it.
+4. **What keeps the read gate when a merge sheet nearly fits** (`SLACK` and `read` in
+   `tools/board-kit/controllers/sheet.js`). Open, a design choice. The plan (repair 08d1713f, and
+   a refutation): the builder reads the overflow of the test's three bodies and stops when one
+   fits or overflows by `SLACK` or less; a bottom padding of 4 px or more on `.cf-body` (18 px
+   today, `board.css` line 1166) keeps an overflow of `SLACK` or less inside the padding. The
+   reviewer: task 3 leaves that padding open and 0 is on the scale, so another review can end
+   4 px under the fold and be read at scroll 0 while the demo checks pass. `stages/plan.md`,
+   step 5, takes it.
+5. **What the size count includes after the browser renders the page** (decision 4; `draw` in
+   `tools/board-kit/charts.js`, `block` in `skills/lem-ask/runtime/ask.js`). Open, a design
+   choice. The plan (repair 0d73ccb8, a change of decision 4): a chart's SVG text and a
+   question's samples are drawings outside the counts, and the chart's base moves to 13 px. The
+   reviewer: closed at the cause as a decision, but no task runs the rendered count that
+   decision 4 defines, and `.chart-svg` does not name the copy that `copyOf` in
+   `tools/board-kit/controllers/chart.js` puts in `.cl-pane`. `stages/plan.md`, step 5, takes it.
+6. **How the contrast test covers the surface under a mark** (`--tile` in `board.css`). Open, a
+   design choice. The plan (repair e7cdf2cf): a browser test reads each mark in one of the six
+   hues against the computed background under it, with a floor for each kind of mark. The
+   reviewer: a floor per kind hides a loss on one mark (the light green task bar from 3.31 to
+   2.84 on `--card-hi`, the teal one at 2.81; the defender did not recompute these), and
+   criterion 8 says "each colored mark". `stages/plan.md`, step 5, takes it.
+7. **What checks a phone control's size as rendered** (`.hd-btn` in `ask.css`, `.bl-bar input`).
+   Open, a design choice. The plan (repairs 808977e6 and c983c917): task 1 measures the rendered
+   boxes of `.wi`, `.vbtn`, a sheet's act buttons, `.btn`, `.ibtn`, `.sr` and `.hd-btn`, and
+   every text field renders at 16 px on the phone. The reviewer: the task tabs, `.app .ptab`
+   (`board.css` line 738, about 43 px high today), are a tap target the list leaves out.
+   `stages/plan.md`, step 5, takes it.
+8. **A device's inset in a length** (`env(safe-area-inset-bottom)` on `.cf-foot`). Settled: the
+   test checks the term beside `env()` and every `env()` term stays. Repair 0eeb94fb. Settled by
+   the two, not checked by the review.
+9. **How the report shows the pairs of pictures** (`PAIR` in
+   `src/lem/board/views/panel/shots.py`). Open, a design choice. The plan (repair f3474f5c): flat
+   names `media/NAME-before.png` and `media/NAME-after.png`, linked from the reports. The
+   reviewer: the pairs work, but the plan's clause "finds no picture in a subfolder" is false,
+   since `.+` takes a slash. `stages/plan.md`, step 5, takes it.
+10. **Which brief tells a builder to load `frontend-design`** (`agents/lem-builder.md`, the rule on
+    skills). Settled: tasks 2 and 3 load it first, and the lead's brief names it. Repair
+    eb97e5ec. Settled by the two, not checked by the review.
+
+### Mechanisms, raised and refused
+
+- No repair added a guard, a job, an invalidation, a cache, a flag, a sync or a retry to the
+  product. Two repairs changed a decision of the plan: question 1 (decision 5, closed at the
+  cause) and question 5 (decision 4). No decision was named by two questions.
+- No question was raised after the first turn, and no addition was refused as unpriced.
+
+### What changed in the plan
+
+- Task 1: the demo list gives every row each counted part (3); a whole row in the state each view
+  opens with (3); the browser tests of contrast (6) and of the rendered tap targets (7) move
+  here; the pictures go flat into `media/` as pairs (9); the count reads `push.css` (2); its
+  tests are no criterion's test line (1).
+- Task 2: loads `frontend-design` first (10); the hues' values only in its unit test, contrast in
+  task 1 (6); a device's inset in a length (8).
+- Task 3: loads `frontend-design` first (10); `push.css` and the `.app` layer from line 544 (2);
+  the rendered tap targets, `.hd-btn` among them, and the 16 px text fields on the phone (7); the
+  stop on the three bodies of the merge test and `SLACK` (4); the chart's base size, `charts.js`
+  and the built `board-app.js` (5); the pictures after and their links in the reports (9).
+- Decisions: decision 4, the drawings outside the count (5); decision 5, the guard criteria (1,
+  7); "What this plan will not verify": the missing `tests/all.sh` (1).
