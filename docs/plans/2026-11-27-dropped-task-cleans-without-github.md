@@ -23,12 +23,13 @@ Today every `lem land clean` of a task with a branch reads the world through
 `app/landing/world.py:gather`, whose last step asks GitHub for the task's pull request
 (`pull_identity.in_world`). For a dropped or answered task nothing reads that answer:
 `model/landing/clean.py:ended` decides from git alone, and `phases.settled` gives the due step
-`clean` from the record alone. After the fix the cleanup of an ended task stops before that step.
+`clean` from the record alone. After the fix the cleanup of an ended task reads only what it
+uses, from this machine's git, with no fetch: a fetch of an origin on GitHub asks GitHub too.
 
 1. The owner drops `two-mac-jump` on the Mac mini.
-2. `lem land clean two-mac-jump` fetches origin through `insteadOf`, and reads the worktree and
-   the branches from git.
-3. It asks GitHub nothing.
+2. `lem land clean two-mac-jump` reads the worktree, the branches and origin's base as this
+   machine last fetched it, from git.
+3. It fetches nothing and asks GitHub nothing.
 4. `clean.ended` keeps the branch with its own commit and removes the worktree.
 5. The board's row "No session cleans the dropped task" leaves, since its rule
    (`model/owner/need.py:needs_agent`) reads only whether the worktree is there.
@@ -36,7 +37,7 @@ Today every `lem land clean` of a task with a branch reads the world through
 ```mermaid
 flowchart TD
   A["lem land clean SLUG"] --> B{"The task is dropped or answered?"}
-  B -->|"yes"| C["Fetch origin, read git"]
+  B -->|"yes"| C["Read git as last fetched, no fetch"]
   C --> D["The worktree goes, a branch with its own commits stays"]
   B -->|"no, it landed"| E["Fetch origin, read git, ask GitHub"]
   E --> F{"GitHub knows the repository?"}
@@ -48,7 +49,8 @@ flowchart TD
 
 1. **The cleanup of an ended task reads git alone.** Serves criteria 1, 2 and 4.
    - `src/lem/app/landing/world.py`: a function beside `empty_cleanup`, the world of an ended
-     task's cleanup, which reads only what that cleanup reads: `origin` (the settings' rules and
+     task's cleanup, with no fetch of origin (question 1 of the talk, "Decisions"), which reads
+     only what that cleanup reads: `origin` (the settings' rules and
      origin's base), `in_worktree` (the tip and whether the worktree is clean) and `branches`
      (the local branch and whether origin's base holds it). It reads no branch checks
      (`branch_checks.gathered`), no carried items (`item_carry.gathered`), no review item
@@ -65,7 +67,9 @@ flowchart TD
      `merge_step.ran` takes `phases.settled` after the act, so `step.looked` (a second `gather`)
      is not reached; check it, do not trust this line.
    - Tests in `tests/journeys/landing/test_no_github.py`: the investigator's two cases
-     (commit `3d871bbe`) pass; one more for an answered task; one for criterion 2, a dropped task
+     (commit `3d871bbe`) pass; one more for an answered task; one where git cannot reach
+     origin at all (its `insteadOf` names a folder that is gone), so that a fetch would fail, and
+     the clean still exits 0 (question 1); one for criterion 2, a dropped task
      whose record holds an open pull request (`landing.pull`), where the clean exits 0, the
      worktree is gone, and the forge stand-in shows the pull request open and got no call; one for
      criterion 4, where `lem waiting` (or the board's rows, whichever the journeys already read)
@@ -101,9 +105,16 @@ flowchart TD
 - The refusal gets its own code, `unknown-repo`, and does not share `not-github`: `not-github` says
   that origin names no repository on GitHub, and here origin names one that GitHub does not know or
   does not show; the two fixes differ. Rests on `forge_gh_origin.py` and the investigator's cause 2.
-- The fetch stays in an ended task's cleanup: it is git, the criteria name only GitHub, and
-  `clean.ended` keeps a branch unless origin's base holds its tip, which needs origin's base as
-  it is now.
+- An ended task's cleanup does not fetch: it reads origin's base as this machine last fetched
+  it. A fetch of an origin on GitHub asks GitHub, and it fails (`Unanswered`, exit 3) when GitHub
+  deleted the repository or the machine is offline, which criterion 1's "asks GitHub nothing"
+  rules out (question 1 of the talk). A base as last fetched can only hold fewer commits than the
+  base now, so `clean.ended` keeps a branch that a fresh base would let go, with its
+  `git branch -D` line, and never deletes one that a fresh base would keep; the one exception is
+  a base whose history was rewritten on origin since the last fetch, which this plan does not
+  guard. The worktree goes either way. Rests on `model/landing/clean.py:ended` and
+  `app/landing/merge_world.py:branch_facts`, which read the base only through `local_in_base` and
+  the local base branch.
 - The landed cleanup keeps its read of GitHub: no criterion names it, and a landed task has passed
   through GitHub by its pull request.
 
