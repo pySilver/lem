@@ -72,10 +72,12 @@ flowchart TD
    - These tests pass on the base commit by design: they guard "at least as many", "every act
      stays" and "at least today's contrast", and the restyle of tasks 2 and 3 must not make them
      red. They are no criterion's test line (decision 5).
-   - The pictures of today, into the task directory's `media/before/` (not into git): each view
+   - The pictures of today, into the task directory's `media/` (not into git): each view
      (Tasks, Waits for you, Backlog, Activity, a task's panel) at 1440×900 and 390×844 in light and
      dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
-     shows.
+     shows, flat in `media/` and ending in `-before.png` (`media/tasks-light-1440-before.png`): the
+     board's pair matcher (`PAIR` in `src/lem/board/views/panel/shots.py`) pairs
+     `media/NAME-before.png` with `media/NAME-after.png` and finds no picture in a subfolder.
    - A count of today into the task directory's `measure-before.md`: the distinct text sizes, the
      border widths, the spacing values and the radii of `lem.css`, `board.css`, `push.css`,
      `skills/lem-ask/runtime/ask.css` and the style of `handover.html`, with the command that made
@@ -150,8 +152,11 @@ flowchart TD
      body.
    - The tests of task 1 pass: N cards or more and M items or more, and every act at every width.
    - The unit test of task 2 reads `board.css` and `push.css` too.
-   - The pictures after, into the task directory's `media/after/`, with the same names, sizes and
-     data as `media/before/`, and `measure-after.md` with the same count.
+   - The pictures after, into the task directory's `media/`, each with the name of its before and
+     `-after.png` in place of `-before.png`, the same size and the same data, and `measure-after.md`
+     with the same count. The builder's report links each pair by its path, and the lead's report
+     shows them under "What the owner gets" (`skills/lem/stages/build.md`, "The report"), which
+     the task's "Done when" asks for.
    - The chart's base size of decision 4: `tools/board-kit/charts.js` and the built
      `skills/lem/assets/vendor/board-app.js`.
    - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`,
