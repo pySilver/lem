@@ -1,0 +1,150 @@
+# The board's views, tight like Linear
+
+careful: yes, because the topic "A change bends a ruling of the owner" is in reach: tasks 2 and 3 restyle every page for the owner, and the ruling "The monitor is required ... as beautiful as it is now or better" is a judgment only his eye makes; task 3 also changes when the merge sheet's text scrolls, which turns its Approve on (`tools/board-kit/controllers/sheet.js`), so a person merges it.
+
+## Acceptance criteria
+
+Size: full, because it restyles the two shared stylesheets, `lem.css` and `board.css`, and with them every page Lem shows the owner.
+
+1. Every page that links `lem.css` (the board's four views and a task's panel, a question page, the hand-over page) has body text of 13 px and uses five text sizes or fewer in all. Example: `board.css` uses 19 sizes today, among them 13, 12.5, 12, 11.5 and 11 px; after, the board, a question page and `handover.html` together use five sizes or fewer, the 13 px body among them. A text field the owner types into on the phone stays 16 px and counts as one of the five, so that iOS does not zoom in when he types a note. On the phone the body text is 14 px, also one of the five, and browser zoom still makes every page larger.
+2. Every border and divider is 1 px wide. Example: a task card, a row of "Waits for you" and a tab have 1 px lines, where today the board also has lines of 1.5, 2, 2.5 and 3 px. The colored actor bar on the left of a task card stays 3 px, since it marks who acts and is no border, and the ring that shows the keyboard focus stays visible. The current tab and the selected card show by a fill or a color, not by a thicker line, and the 1 px lines stay visible in dark.
+3. All padding, margins and gaps are in steps of 4 px, and corners use three radius values or fewer, the full round of a pill among them. Example: a task card's padding of 10, 12, 11 and 14 px today becomes values such as 8 and 12 px; the 12 radius values of today become three.
+4. On a phone, each button and each row the owner taps stays as large as today, 40 to 44 px high, while the text, lines and spacing around it follow criteria 1 to 3. Example: on a 390×844 phone the act buttons of a sheet, such as Approve and Drop, are still 44 px high, and an icon button is still 40×40 px.
+5. On the computer, a screen shows at least as many tasks and rows as today, and no text is cut that is whole today.
+   1. The owner opens the board at 1440×900 with 8 tasks in one column and 15 backlog items.
+   2. Today the column shows N cards whole and the Backlog view M items.
+   3. After, the column shows N cards or more and the Backlog view M items or more, each with its title, its ask, its actor and its acts.
+   4. N and M are counted on today's pictures of the same list, the actor and the wait time of a card stay as easy to see at a glance as today, and a board with one task looks complete.
+6. Every act and every way in stays, in light and dark, at the three phone widths, a tablet and a computer. Example: Approve, Build, Drop, Help, Park, Skip, "start a task", the note field and the keys T, W, B and A all work after the change as before.
+7. A merge sheet whose text is longer than the screen still turns on Approve only after the owner scrolled to its end. Example: on a 390×664 phone a merge review with four reasons does not fit, and Approve stays off until he reaches the fourth reason.
+8. The six hues of the palette stay, in light and dark: a page may change the shade of a line or a background, but no new color comes in and none goes. Example: each of the six hues keeps its value in `lem.css`, so the board's colors for a careful task or a green pull request are the ones of today. Each colored mark keeps at least today's contrast against its background, in light and dark.
+9. A visitor of the landing page and the docs sees the board as it now is: the pictures in `assets/screens/` (board, task, backlog and phone, light and dark) are made again from the new look, and each alt text still says what its picture shows. The pictures show the example tasks of the demo afternoon, with no real task, branch or person, and they stay in Lem's own repository.
+
+## How it works
+
+The four tasks run one after another, and each one reads what the one before it left.
+
+```mermaid
+flowchart TD
+  A["Task 1: the long demo list, the counts and pictures of today"] --> B["Task 2: the shared scale in lem.css, the question page and the hand-over page"]
+  B --> C["Task 3: the board under the scale, at every width"]
+  C --> D["Task 4: the pictures of the landing page and the docs, and the pictures after"]
+  A -->|"N, M and the pictures before"| C
+  A -->|"the pictures before"| D
+```
+
+## Tasks
+
+1. **The measure of today.** Serves criteria 5 and 6, and gives the evidence of 1 to 3.
+   - A demo list longer than the screen, beside the demo afternoon in `tests/fixtures/board/`: 8
+     tasks in one column and 15 backlog items, each with demo words only (no real task, branch or
+     person). The demo afternoon itself stays as it is, since the pictures of criterion 9 show it.
+   - A browser test that opens that list at 1440×900 on today's stylesheets and counts the cards
+     the column shows whole and the Backlog items it shows whole, each with its title, its ask, its
+     actor and its acts. It writes N and M into the test as constants and asserts "N or more" and
+     "M or more". It also asserts that no text of a card or a row is cut (no clamp that hides a
+     word the card shows whole today, no overflow past its box).
+   - A browser test for criterion 6: at 375×812, 390×844, 430×932, a tablet of 820×1180 and
+     1440×900, in light and dark, each act and way in of the example (Approve, Build, Drop, Help,
+     Park, Skip, "start a task", the note field, the keys T, W, B and A) is there, visible, and
+     works. Reuse what `tests/browser/test_views.py`, `test_keys.py`, `test_sheets.py` and
+     `test_cards.py` already open; add only what they do not reach.
+   - Both tests pass on the base commit by design: they guard "at least as many" and "every act
+     stays", and the restyle of tasks 2 and 3 must not make them red.
+   - The pictures of today, into the task directory's `media/before/` (not into git): each view
+     (Tasks, Waits for you, Backlog, Activity, a task's panel) at 1440×900 and 390×844 in light and
+     dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
+     shows.
+   - A count of today into the task directory's `measure-before.md`: the distinct text sizes, the
+     border widths, the spacing values and the radii of `lem.css`, `board.css`,
+     `skills/lem-ask/runtime/ask.css` and the style of `handover.html`, with the command that made
+     it.
+   - Files: `tests/fixtures/board/` (a new module), `tests/browser/` (one or two new test files,
+     and `server.py` or `board_ui.py` only when the list needs a way in).
+2. **The shared scale.** Serves criteria 1, 2, 3 and 8 for every page but the board.
+   - In `skills/lem/assets/lem.css`: the tokens of the scale. Five text sizes in all, the 13 px
+     body, the 14 px body on the phone (below 701 px, the board's phone breakpoint) and the 16 px
+     of a text field among them, so two sizes are free for the builder (for example 11 and 12 px,
+     for a label and a meta line); no size above 16 px. The spacing tokens in steps of 4 px. Three
+     radii, the pill among them. One line width, 1 px, with line colors that stay visible in dark.
+     The shared parts (`.btn`, `.card`, `.tabs`, `.tab`, `.chip`, the header) take the tokens.
+     The six hues keep their values; a background or a line may change its shade only when each
+     hue keeps at least today's contrast against it, in light and dark (criterion 8).
+   - The comment at the top of `lem.css` says what the look is after the change (it says "text at
+     16 px" and "No text is smaller than 12 px" today; `outside.md` names the second as false).
+   - `skills/lem/assets/handover.html` takes the scale.
+   - The question page, `skills/lem-ask/runtime/ask.css`, takes the same sizes, line width,
+     spacing steps and radii. Its colors stay its own (it reads the agterm theme), since it does
+     not link `lem.css` (decision 1 below).
+   - A unit test that reads the stylesheets and holds the rules: the text sizes of `lem.css`,
+     `ask.css` and `handover.html` together are five or fewer, 13, 14 and 16 px among them; every
+     border width is 1 px; every padding, margin and gap is a multiple of 4 px; three radii or
+     fewer. It names its allowed exceptions by selector (the actor bar's 3 px, the focus ring) and
+     no others. Task 3 adds `board.css` to it. A unit test for criterion 8: the six hues' values,
+     and each hue's contrast against `--bg`, `--card` and `--card-hi` in both palettes, at least
+     today's (computed by the test, today's values written into it).
+   - Files: `skills/lem/assets/lem.css`, `skills/lem/assets/handover.html`,
+     `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
+     assets).
+3. **The board under the scale.** Serves criteria 1 to 8 for the board's views and a task's panel.
+   - `skills/lem/assets/board.css` and, where a class or a wrapper is needed, the templates of
+     `src/lem/board/templates/`: the density and the exactness of Linear, on the tokens of task 2.
+     Both layers of `board.css` (the base rules from line 1, the `.app` rules of the served board
+     from line 694) follow the scale; an edit of only the first layer may have no effect.
+   - The current tab and the selected card show by a fill or a color, not by a thicker line. The
+     actor bar stays `inset 3px 0 0`.
+   - On the phone (below 701 px) the tap targets keep today's heights: `.wi`, `.vbtn` and the act
+     buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px.
+   - The sheet of a merge review: at 390×664 a review with four reasons still does not fit, and
+     `tests/browser/test_sheets.py` passes unchanged. When the new type makes it fit, that is a
+     conflict with criterion 7's example: stop and report it, and do not change the test's reasons.
+   - `tests/browser/test_joined_switcher.py` pins a 13 px host name: it stays true with the 13 px
+     body.
+   - The tests of task 1 pass: N cards or more and M items or more, and every act at every width.
+   - The unit test of task 2 reads `board.css` too.
+   - The pictures after, into the task directory's `media/after/`, with the same names, sizes and
+     data as `media/before/`, and `measure-after.md` with the same count.
+   - Files: `skills/lem/assets/board.css`, templates in `src/lem/board/templates/` only where the
+     look needs them, the tests named above.
+4. **The pictures for a visitor.** Serves criterion 9; the documentation task.
+   - Make `assets/screens/` again from the new look with the command in the docstring of
+     `tests/browser/test_showcase.py` (`UPDATE_LEM_SCREENS=1`), which writes board, task, backlog
+     and phone, light and dark, from the demo afternoon.
+   - Read each alt text and caption that shows them: `landing/index.html`, `docs/index.md`,
+     `docs/phone.md`, `docs/when-lem-needs-you.md` (and any other page that a search for
+     `assets/screens` or `screens/` finds). Each still says what its picture shows; correct the
+     words that the new look makes false.
+   - Correct each other text the change makes false: a guide or `tools/board-kit/README.md` that
+     describes the board's sizes or room, and `docs/settings.md` if it names a size. Build the docs
+     (`.venv/bin/zensical build --clean`) and look at the pages that show the pictures at a phone
+     width and a computer width.
+   - Files: `assets/screens/*.png`, and the pages above where a word is false.
+
+## Decisions of the plan
+
+1. **The question page takes the scale, and keeps its colors.** The approved criterion 1 names "a
+   question page" among the pages that link `lem.css`, but `src/lem/cli/ask/html.py` builds that
+   page with `skills/lem-ask/runtime/ask.css` inline and no `lem.css`, and its colors come from
+   the agterm theme. The plan gives `ask.css` the same sizes, line width, spacing and radii, and
+   leaves its colors and its link as they are. It rests on the owner's "y" to Q1 ("every Lem
+   page") and on the criterion's example, which counts a question page among the five sizes.
+   Linking `lem.css` there would bring Lem's palette into a page that shows the agterm theme
+   today, a change of colors criterion 8 does not ask for. The missing link is a defect against the
+   ruling "A page for the owner has the board's look", outside this request: `outside.md`.
+2. **The focus ring is no border.** Criterion 2 asks that the ring "stays visible", not that it is
+   1 px: it keeps today's width.
+3. **The phone's breakpoint stays at 701 px**, and the 14 px body is below it, so that the phone
+   size of criterion 1 and the tap targets of criterion 4 apply to the same widths.
+4. **What counts as a text size** is each `font-size`, and the size of each `font` shorthand, in
+   the stylesheets the pages load, in px, also inside a media query, and the size the browser uses
+   for each text the pages show. Text drawn inside a chart by Pele counts when its size comes from
+   these stylesheets.
+5. **The tests of criteria 5 and 6 pass on the base commit**, since they guard what must not get
+   worse; the test of criteria 1 to 3 fails on the base commit, which shows that it holds its rule.
+
+## What this plan will not verify
+
+- That the new look is "perfect" and as dense and exact as Linear: only the owner's eye can say
+  it, so the call is careful and he merges.
+- That iOS Safari does not zoom in on a 16 px field: the tests read the size in Chromium, not on an
+  iPhone.
