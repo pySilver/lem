@@ -114,6 +114,76 @@ flowchart TD
      gathers the world with the forge), and the session tells the owner the refusal's fix once.
      Step 6 keeps no sentence of its own on it (question 4 of the talk).
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line
+  showed "GPT 6.2 Sol high". It sat alone, with no stand-in. Another family than the defender's.
+- the defender: Claude Code; its pane's status line showed "Opus 5.5 high".
+
+The talk had 7 turns: the first message, the list of five questions, the five repairs, two
+holds, two refutations, two second holds, and the close.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The fetch of an ended task's cleanup asks GitHub too** (criterion 1, the decision to keep the
+   fetch; `world.py:gather`, `git_cli_acts.py:fetch`): with origin on github.com and the
+   repository deleted, or the machine offline, the fetch fails as `Unanswered`, exit 3, and the
+   worktree and its row stay. Repaired in 2c643171, at the cause: the decision "the fetch stays"
+   was reversed, and the cleanup reads origin's base as last fetched. The reviewer then found an
+   issue in the changed decision: a checkout with no `origin/BASE` (a task cut from the local base
+   after a failed fetch, `app/tasks/heads.py:fetched`) whose origin answers at the cleanup gets
+   `no-base` from `world.origin`, and its worktree stays. Refuted with `destination.missing`,
+   `step.opened` and `next.due_with`: in such a checkout every landing step refuses `no-base`
+   already, the result is exit 1 with nothing removed, and the push of its fix writes
+   `origin/BASE`. It held a second time and closed as a **design choice**: the cleanup with no
+   fetch, against the cleanup with the fetch. The ladder takes it (`stages/plan.md`, step 5); its
+   decision is in "Decisions".
+2. **The merge call's own path** (criterion 3; `forge_gh_pulls.py:Pulls.merge`, `outcome`,
+   `denied`, `reconcile.py:refused`): task 2's bullet asked the wrong question. Repaired in
+   f0a8e573: the bullet now says that the reads before and after the call go through `Gh.said` and
+   so give `unknown-repo`, and that the words reach `denied` (as `rule`) only in a window that is
+   not guarded. The reviewer held it twice: a repository deleted after the locked read, then a lost
+   connection on the read after the call, gives exit 3, while criterion 3 binds the command that got
+   GitHub's answer; `merge_called.py:called` writes the intent before the call. Refuted with
+   `denied`'s docstring and `test_a_lost_reply_before_the_merge_is_no_refusal`: a lost reply around
+   the merge is `Unanswered` by design, and the next command gets `unknown-repo`. It closed as a
+   **design choice**: the merge path as the repaired bullet leaves it, against a rule in
+   `Pulls.merge` that keeps GitHub's answer to the call when the read after it fails. The ladder
+   takes it; its decision is in "Decisions".
+3. **The cleanup keeps reads it does not use** (task 1; `branch_checks.gathered`, `commands`): a
+   dropped task whose tip holds a `.lem/settings.toml` that does not parse is refused before
+   `clean.ended` runs. Repaired in b31414e8: an ended task's cleanup reads a world of its own,
+   `origin`, `in_worktree` and `branches` only. Closed, at the cause. Settled by the two, not
+   checked by the review.
+4. **The stage tells the owner at step 6, but the refusal comes at `lem land next`**
+   (`skills/lem/stages/land.md`; `next.py:due_with`). Repaired in c58885e4: the sentence moves
+   to the paragraph on refusals and names both codes. Closed. Settled by the two, not checked by
+   the review.
+5. **The test of criterion 4 could pass with no row at all** (`need.need`, `needs_agent`,
+   `scope.scoped`): a read with no session, or inside `GRACE`, has no row with the worktree there.
+   Repaired in 12efd174: the case shows the row before the clean and none after. Closed. Settled
+   by the two, not checked by the review.
+
+Mechanisms the repairs added: none. Repair 1 and repair 3 changed a decision of the plan (both
+`root`); no layer stayed.
+
+Raised, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: its own world for an ended task's cleanup, with no fetch and no read the cleanup does
+  not use (questions 1 and 3); a test where git cannot reach origin (question 1); the test of
+  criterion 4 shows the row before the clean (question 5).
+- Task 2: the merge bullet says what the reads show, and asks for no contract case (question 2);
+  the `land.md` sentence moves to the paragraph on refusals (question 4).
+- "How it works", its chart and "Decisions": the fetch is gone from an ended task's cleanup
+  (question 1), and a decision names the cleanup's own world (question 3).
+
+Agreement carries no authority: the review before the pull request reads each settled position as
+a claim.
+
 ## Decisions
 
 - An ended task's cleanup reads a world of its own, made only of what `clean.decide` and
