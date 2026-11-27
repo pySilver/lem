@@ -217,6 +217,23 @@ def test_get_and_head_at_the_same_address(
         assert get.text.startswith("<!doctype html>")
 
 
+BOARD_PAGES = [(url, label) for url, label, _ in PAGES if not label.endswith("asset")]
+
+
+@pytest.mark.parametrize(
+    ("url", "label"), BOARD_PAGES, ids=[label for _, label in BOARD_PAGES]
+)
+def test_a_board_page_has_no_switch_of_the_sites_scheme(
+    client: TestClient, url: str, label: str
+) -> None:
+    """The site's light, dark and system switch stays off the board, which is dark only."""
+    nodes = Parsed(client.get(url).text).root.all()
+    assert nodes, label
+    scripts = [node.attrs.get("src") or "" for node in nodes if node.tag == "script"]
+    assert not [src for src in scripts if src.endswith("lem-scheme.js")], label
+    assert not [node for node in nodes if "data-lem-scheme-switch" in node.attrs], label
+
+
 def test_task_link_can_request_just_the_turbo_frame(client: TestClient) -> None:
     answer = client.get(f"{TASK}/overview", headers={"Turbo-Frame": "task"})
     assert answer.status_code == 200
