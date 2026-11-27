@@ -202,11 +202,13 @@ Each module's docstring says what it does and why; this list says where each thi
 - `zensical.toml`, `overrides/` and `docs/assets/`: the docs. Zensical, a dev dependency pinned in
   `uv.lock`, builds `docs/` into `_site/docs/`; `overrides/` holds the page menu and the header,
   whose site name links the landing page as the logo does, and `docs/assets/` the docs' style in
-  the board's six hues and the chart script that draws each `mermaid` block with Pele. Its
-  pictures and `pele.js` are links to the files of `assets/` and `skills/lem/assets/vendor/`.
+  the board's six hues, the chart script that draws each `mermaid` block with Pele, and
+  `lem-scheme.js`, the switch of light, dark and system in the header, which the landing page
+  shares. Its pictures and `pele.js` are links to the files of `assets/` and
+  `skills/lem/assets/vendor/`.
 - `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
-  install lines of `docs/install.md` and links into the docs, with no guide text. Its one script is
-  the copy buttons. `redirects.py` writes a page at each old address of a guide, `/lem/NAME/`, that
+  install lines of `docs/install.md` and links into the docs, with no guide text. Its own script
+  is the copy buttons, and it loads the scheme switch from `docs/assets/`. `redirects.py` writes a page at each old address of a guide, `/lem/NAME/`, that
   leads to `/lem/docs/NAME/`. `.github/workflows/pages.yml`, started by hand only, builds the docs,
   puts the landing page and those pages in `_site/` and publishes them.
 - `tests/`: the levels of "Checks". `fakes/` holds a stand-in for each port, `fixtures/` the board's
