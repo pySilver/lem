@@ -236,6 +236,38 @@ def test_each_docs_page_has_lems_switch_of_the_scheme_and_no_palette_of_zensical
     assert wrong == [], "\n".join(wrong)
 
 
+def test_the_landing_page_has_the_same_switch_in_its_bar_and_keys_its_dark_on_it(
+    landing: Path,
+) -> None:
+    # The owner, 2026-11-27: the landing page gets "some header set of buttons (switch)", the
+    # docs' own, so that a pick on one site holds on the other.
+    text = (landing / "index.html").read_text(encoding="utf-8")
+    tags = built.read(landing / "index.html").tags
+    head, body = text.split("</head>", 1)
+    bar = body.split('<header class="top">', 1)[1].split("</header>", 1)[0]
+    switches = [tag for tag in tags if "data-lem-scheme-switch" in tag.attributes]
+    scripts = [
+        tag.attributes["src"]
+        for tag in tags
+        if tag.name == "script" and "lem-scheme.js" in tag.attributes.get("src", "")
+    ]
+    icons = [
+        tag.attributes.get("href", "")
+        for tag in tags
+        if tag.name == "link" and "icon" in tag.attributes.get("rel", "").split()
+    ]
+    assert len(switches) == 1
+    assert bar.index("data-lem-scheme-switch") > bar.index("</nav>")
+    assert scripts == ["docs/assets/lem-scheme.js"]
+    assert f'src="{scripts[0]}"' in head
+    assert (landing / "docs/assets/lem-scheme.js").is_file()
+    assert icons == ["docs/assets/lem-mark.svg"]
+    # The page's dark values follow the page's scheme, which the switch sets, not the device's.
+    style = (landing / "style.css").read_text(encoding="utf-8")
+    assert ':root[data-lem-scheme="dark"]' in style
+    assert "prefers-color-scheme" not in style
+
+
 def test_each_lem_line_of_the_site_is_one_the_tree_takes(site: Path) -> None:
     wrong = []
     lines = 0

@@ -1,10 +1,12 @@
 /* Lem's landing page, at / on GitHub Pages: the pitch, the scene, the install and the way into the
    docs at /docs/. The look is the board's (skills/lem/assets/lem.css): its six hues and its light and
-   dark values, its round boxes and the system type, so no font comes from another host. The page
-   follows the visitor's theme, light or dark, and has no switch. Phone first: each rule is for a
-   phone, and the media queries at the end widen the page for a tablet and a computer. */
+   dark values, its round boxes and the system type, so no font comes from another host. The scheme
+   comes from the switch in the bar, light, dark or system, which the docs share: the docs' script
+   docs/assets/lem-scheme.js sets data-lem-scheme="light|dark" on <html>, and the dark values below
+   key on it. Phone first: each rule is for a phone, and the media queries at the end widen the page
+   for a tablet and a computer. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --lead: #33a6a0;
   --lem: #9a5d9e;
   --you: #b4902e;
@@ -37,23 +39,22 @@
   --fog-foot: 40%;
   --fog-from: 76%;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1a1813;
-    --card: #23221d;
-    --card-hi: #2b2924;
-    --line: #312f2b;
-    --line-strong: #474642;
-    --fg: #e7e7e7;
-    --dim: #9d9d9b;
-    --accent-ink: #cab57c;
-    --ok-ink: color-mix(in srgb, var(--ok) 70%, var(--fg));
-    --bad-ink: color-mix(in srgb, var(--bad) 70%, var(--fg));
-    --shadow: rgba(0, 0, 0, .7);
-    --fog-top: 72%;
-    --fog-foot: 70%;
-    --fog-from: 66%;
-  }
+:root[data-lem-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1813;
+  --card: #23221d;
+  --card-hi: #2b2924;
+  --line: #312f2b;
+  --line-strong: #474642;
+  --fg: #e7e7e7;
+  --dim: #9d9d9b;
+  --accent-ink: #cab57c;
+  --ok-ink: color-mix(in srgb, var(--ok) 70%, var(--fg));
+  --bad-ink: color-mix(in srgb, var(--bad) 70%, var(--fg));
+  --shadow: rgba(0, 0, 0, .7);
+  --fog-top: 72%;
+  --fog-foot: 70%;
+  --fog-from: 66%;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -71,21 +72,37 @@ code { font-family: var(--mono); font-size: .9em; }
 p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); border: 1px solid var(--line); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--gate); outline-offset: 2px; border-radius: 4px; }
 
-/* ---- the bar over the sky: Lem's figure and name, and the way to the docs ---- */
+/* ---- the bar over the sky: Lem's figure and name, the way to the docs and the switch ---- */
 .top {
   position: absolute; z-index: 2; top: 0; left: 0; right: 0;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  display: flex; align-items: center; gap: 10px;
   padding: 12px var(--gutter);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) var(--fog-top), transparent), transparent);
 }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.brand { display: flex; flex: none; align-items: center; gap: 8px; margin-right: auto; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
 .brand picture, .brand img { display: block; width: 26px; height: 26px; }
 /* On a phone the scene shows the word Lem at its centre and the tall figure under the bar's left
-   end: the bar there holds only the links, at its right. */
+   end: the bar there shows only the links and the switch, at its right. */
 .brand { visibility: hidden; }
-.top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 550; }
+.top nav { display: flex; gap: 14px; font-size: 15px; font-weight: 550; }
 .top nav a { color: var(--fg); text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
+/* the switch of the scheme, which lem-scheme.js fills with three buttons: light, dark and system.
+   One quiet round box at the bar's right end, as the docs' header has it (lem-site.css), and the
+   button that is on in the page's color with a line. The box is the page's card, so its icons read
+   over the day's and the night's sky. On a phone of 375 px it stands on the line of the links. */
+.lem-scheme-switch {
+  display: flex; flex: none; gap: 2px; padding: 2px;
+  background: color-mix(in srgb, var(--card) 86%, transparent); border: 1px solid var(--line); border-radius: 999px;
+}
+.lem-scheme-button {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
+  color: var(--dim); cursor: pointer; background: none; border: 1px solid transparent; border-radius: 999px;
+}
+.lem-scheme-button svg { width: 15px; height: 15px; }
+.lem-scheme-button:hover { color: var(--fg); }
+.lem-scheme-button[aria-pressed="true"] { color: var(--fg); background: var(--bg); border-color: var(--line-strong); }
+.lem-scheme-button:focus-visible { outline: 2px solid var(--gate); outline-offset: 1px; }
 
 /* ---- the opening: the scene from edge to edge, cut at its sides and never squeezed, then the words ---- */
 .opening { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -178,7 +195,7 @@ footer p { margin: 0; }
    phone's 6 px bezel). */
 @media (min-width: 720px) {
   :root { --gutter: 32px; }
-  .top { padding-top: 18px; padding-bottom: 18px; }
+  .top { gap: 22px; padding-top: 18px; padding-bottom: 18px; }
   .top nav { gap: 26px; }
   .for { font-size: 19px; }
   .sub { font-size: 17px; }
