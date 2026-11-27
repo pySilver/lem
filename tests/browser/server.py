@@ -29,7 +29,7 @@ from lem.ports.terminal import Pane
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
     from pathlib import Path
 
     import pytest
@@ -84,9 +84,10 @@ class Board:
         return tasks.read(self.state, slug)
 
 
-def afternoon(folder: Path) -> Path:
-    """Put the demo's files in a real repository for the acts that need Git."""
-    checkout = beside.lay(folder)
+def afternoon(folder: Path, lay: Callable[[Path], Path] = beside.lay) -> Path:
+    """Put the demo's files, or those `lay` writes, in a real repository for the acts that need
+    Git."""
+    checkout = lay(folder)
     beside.write(checkout / ".gitignore", ".lem/state/\n.lem/worktrees/\n")
     beside.write(
         checkout / "invoice/footer.py", "def footer(order):\n    return order.address\n"
@@ -168,11 +169,14 @@ def stream_link(served: ASGIApp, silent: Event) -> ASGIApp:
 
 
 @contextmanager
-def serve(folder: Path, patch: pytest.MonkeyPatch) -> Generator[Board]:
-    """Hold a kernel-assigned port from bind through shutdown."""
+def serve(
+    folder: Path, patch: pytest.MonkeyPatch, lay: Callable[[Path], Path] = beside.lay
+) -> Generator[Board]:
+    """Hold a kernel-assigned port from bind through shutdown, over the afternoon or the
+    workspace that `lay` writes."""
     assert os.environ["LEM_SERVE"] == "off"
     home = folder / "lem-home"
-    checkout = afternoon(folder)
+    checkout = afternoon(folder, lay)
     terminal = terminal_for(checkout)
     forge = LocalForge(ModelGit(checkout), name="acme/shop")
     with socket(AF_INET, SOCK_STREAM) as listener:
