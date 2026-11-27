@@ -245,18 +245,22 @@ def test_the_sections_stand_in_order_and_hold_no_pitch_of_the_landing_page(
 def test_the_tab_icon_is_the_figure_alone_by_day_and_by_night(
     site: Path, landing: Path
 ) -> None:
-    for page, assets in ((site, "./assets/"), (landing, "docs/assets/")):
-        icons = re.findall(r'<link rel="icon"[^>]*>', home(page))
-        assert len(icons) == 3
-        assert f'href="{assets}lem-mark.svg"' in icons[0] and "media" not in icons[0]
-        assert (
-            f'href="{assets}lem-mark-night.svg"' in icons[1]
-            and "(prefers-color-scheme: dark)" in icons[1]
-        )
-        assert (
-            f'href="{assets}lem-mark.svg"' in icons[2]
-            and "(prefers-color-scheme: light)" in icons[2]
-        )
+    # The docs: one link, the day mark, which lem-scheme.js sets to the night mark in dark (the
+    # browser level, tests/browser/test_site_scheme.py, holds that).
+    icons = re.findall(r'<link rel="icon"[^>]*>', home(site))
+    assert icons == ['<link rel="icon" href="./assets/lem-mark.svg">']
+    # The landing page: the day mark, and one link for each scheme of the device.
+    icons = re.findall(r'<link rel="icon"[^>]*>', home(landing))
+    assert len(icons) == 3
+    assert 'href="docs/assets/lem-mark.svg"' in icons[0] and "media" not in icons[0]
+    assert (
+        'href="docs/assets/lem-mark-night.svg"' in icons[1]
+        and "(prefers-color-scheme: dark)" in icons[1]
+    )
+    assert (
+        'href="docs/assets/lem-mark.svg"' in icons[2]
+        and "(prefers-color-scheme: light)" in icons[2]
+    )
 
 
 def png_size(path: Path) -> tuple[int, int]:

@@ -38,6 +38,10 @@ OWN_LINE_WIDTH = 960
 LEAD_MOST_PX = 40
 # A box edge that differs by less than this is the same edge (sub-pixel rounding).
 SLACK = 0.5
+# The connections that may wait for the server. With the five of Python's default, a page that
+# asks for its files at once had some of them dropped (the bundle that wraps each table, the night
+# mark), and the settings page's table ran past the edge of a phone (2026-11-27).
+WAITING = 128
 
 # What the page reports: its width, the page menu's control, the text boxes of the headings and
 # paragraphs, the code blocks and their copy buttons, the lead's size, and text that is cut.
@@ -180,9 +184,10 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, list[s
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             pass
 
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", 0), partial(Quiet, directory=str(result.root))
-    )
+    class Server(ThreadingHTTPServer):
+        request_queue_size = WAITING
+
+    server = Server(("127.0.0.1", 0), partial(Quiet, directory=str(result.root)))
     Thread(target=server.serve_forever, daemon=True).start()
     try:
         # A page at an old address of a guide only leads to the guide, which the loop opens.

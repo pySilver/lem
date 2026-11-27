@@ -1,8 +1,8 @@
 /* Lem's site: Zensical's page in the board's look (skills/lem/assets/lem.css). The six hues have
    the same values as there, and the light and the dark palette take lem.css's values of --bg,
-   --card, --fg, --dim and --line. Zensical picks the palette by the visitor's theme
-   (zensical.toml), with no switch. The type is the system's: zensical.toml sets font = false,
-   so no font comes from another host. */
+   --card, --fg, --dim and --line. The scheme comes from the header's switch of light, dark and
+   system (lem-scheme.js), which sets data-md-color-scheme on <body>: "default" or "slate". The type
+   is the system's: zensical.toml sets font = false, so no font comes from another host. */
 :root {
   --lead: #33a6a0;
   --lem: #9a5d9e;
@@ -75,6 +75,28 @@
 }
 
 .md-header { box-shadow: 0 1px 0 var(--lem-line); }
+
+/* the logo (overrides/partials/logo.html): the day mark in light, the night mark in dark. Zensical
+   gives each logo's picture display: block at up to four classes (.md-nav .md-nav__title .md-logo
+   img), which only !important outranks. */
+[data-md-color-scheme="default"] .lem-mark-night, [data-md-color-scheme="slate"] .lem-mark-day { display: none !important; }
+
+/* the switch of the scheme (lem-scheme.js fills overrides/partials/header.html's element): three
+   small round buttons in one quiet box, as the page menu's button is, and the one that is on in
+   the page's own color with a line. It keeps its place beside the search button on a phone of
+   375 px, with no menu to open. */
+.lem-scheme-switch {
+  align-self: center; gap: .1rem; margin: 0 .2rem; padding: .1rem;
+  background: var(--lem-card); border: 1px solid var(--lem-line); border-radius: 999px;
+}
+.lem-scheme-button {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; padding: 0;
+  color: var(--lem-dim); cursor: pointer; background: none; border: 1px solid transparent; border-radius: 999px;
+}
+.lem-scheme-button svg { width: .75rem; height: .75rem; }
+.lem-scheme-button:hover { color: var(--lem-fg); }
+.lem-scheme-button[aria-pressed="true"] { color: var(--lem-fg); background: var(--lem-bg); border-color: var(--lem-line-strong); }
+.lem-scheme-button:focus-visible { outline: 2px solid var(--gate); outline-offset: 1px; }
 .md-typeset h1, .md-typeset h2, .md-typeset h3 { color: var(--lem-fg); font-weight: 700; letter-spacing: -.012em; }
 .md-typeset code { border-radius: 6px; }
 .md-typeset table:not([class]) { border: 1px solid var(--lem-line); border-radius: 10px; }

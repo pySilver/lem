@@ -1,7 +1,13 @@
-{#- Zensical's own header, partials/header.html of zensical_ui, with one change: the site name is
-    a link to where the logo goes, the landing page (extra.homepage of zensical.toml). On a narrow
+{#- Zensical's own header, partials/header.html of zensical_ui, with two changes. The site name is
+    a link to where the logo goes, the landing page (extra.homepage of zensical.toml): on a narrow
     screen the theme hides the header's logo, and the site name is the way back to the landing
-    page. tests/unit/guides/test_site.py fails when Zensical's header no longer matches this copy. -#}
+    page. And in place of Zensical's palette form and its palette script stands Lem's switch of
+    light, dark and system: lem-scheme.js fills it, and the inline call sets the scheme on <body>
+    before the page paints. Zensical's form saved the scheme of a first visit under its key
+    __palette and showed it on every later visit; with no form, its bundle mounts no palette and
+    nothing reads that key. Zensical makes even one palette entry a list, so its own header would
+    still show the form. tests/unit/guides/test_site.py fails when Zensical's header no longer
+    matches this copy. -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
   {% set class = class ~ " md-header--shadow md-header--lifted" %}
@@ -36,14 +42,8 @@
         </div>
       </div>
     </div>
-    {% if config.theme.palette %}
-      {% if not config.theme.palette is mapping %}
-        {% include "partials/palette.html" %}
-      {% endif %}
-    {% endif %}
-    {% if not config.theme.palette is mapping %}
-      {% include "partials/javascripts/palette.html" %}
-    {% endif %}
+    <div class="md-header__option" data-lem-scheme-switch></div>
+    <script>window.lemScheme && window.lemScheme.apply()</script>
     {% if config.extra.alternate %}
       {% include "partials/alternate.html" %}
     {% endif %}

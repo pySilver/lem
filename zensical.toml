@@ -60,16 +60,13 @@ features = [
   "search.highlight",
 ]
 
-# Light or dark by the visitor's theme, with no switch: neither entry has a toggle.
-[[project.theme.palette]]
-media = "(prefers-color-scheme: light)"
+# The scheme is Lem's script's, docs/assets/lem-scheme.js: the header's switch of light, dark and
+# system drives it, and it sets data-md-color-scheme on <body> to "default" or "slate". This one
+# entry is the scheme <body> starts with, and the light page a reader with no script keeps; it also
+# makes Zensical load palette.css, which holds the rules of "slate". The header
+# (overrides/partials/header.html) has no palette form of Zensical's, so nothing saves a scheme.
+[project.theme.palette]
 scheme = "default"
-primary = "custom"
-accent = "custom"
-
-[[project.theme.palette]]
-media = "(prefers-color-scheme: dark)"
-scheme = "slate"
 primary = "custom"
 accent = "custom"
 
