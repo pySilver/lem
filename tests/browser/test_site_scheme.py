@@ -10,15 +10,13 @@ GitHub Pages serves it: the docs under /docs/, so Zensical's keys of localStorag
 """
 
 import json
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread
 from typing import TYPE_CHECKING
 
 import pytest
 from playwright.sync_api import expect
 
 from browser.board_ui import box, in_screen
+from browser.site_server import served
 from unit.guides import built
 
 if TYPE_CHECKING:
@@ -43,9 +41,6 @@ ZENSICAL_LIGHT = {
         "accent": "custom",
     },
 }
-# A page that loads its many files at once outran the five connections that wait by default, and
-# the server dropped some of them (the night mark, the bundle, on 2026-11-27).
-WAITING = 128
 SCHEME = "() => [document.documentElement.dataset.lemScheme, document.body.dataset.mdColorScheme]"
 PRESSED = """() => [...document.querySelectorAll('.md-header [data-lem-scheme-pick]')]
   .map(button => [button.title, button.getAttribute('aria-pressed')])"""
@@ -59,19 +54,8 @@ def docs(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     result = built.build(tmp_path_factory.mktemp("site-scheme"))
     assert result.code == 0, result.said
 
-    class Server(ThreadingHTTPServer):
-        request_queue_size = WAITING
-
-    server = Server(
-        ("127.0.0.1", 0),
-        partial(SimpleHTTPRequestHandler, directory=str(result.root)),
-    )
-    Thread(target=server.serve_forever, daemon=True).start()
-    try:
-        yield f"http://127.0.0.1:{server.server_address[1]}/docs/"
-    finally:
-        server.shutdown()
-        server.server_close()
+    with served(result.root) as address:
+        yield f"{address}docs/"
 
 
 def opened(page: Page, address: str) -> None:
