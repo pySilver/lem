@@ -3,8 +3,9 @@ held or due (`landing.md` C).
 
 The world is gathered fresh by `app/landing/world.py` before each step: the worktree, origin's
 base and the task's branch there, the forge's pull request, the settings of the main checkout and
-the moment. A stage's `holds` reads it with the record and says `Held` or `Due`; nothing here
-starts a process or reads a clock.
+the moment; the cleanup of a task that ended reads less, from git alone
+(`app/landing/cleanup_world.py`). A stage's `holds` reads it with the record and says `Held` or
+`Due`; nothing here starts a process or reads a clock.
 """
 
 from typing import Literal

@@ -4,7 +4,8 @@
 Origin is fetched first, from the main checkout, so origin's base and the task's branch there
 are as they are now. The pull request is the one on record, by its number, else every open one
 on the task's branch (a run cut off after the forge made it wrote none down). A feature's world
-holds its parts too (`app/tasks/parts.py`).
+holds its parts too (`app/tasks/parts.py`). The cleanup of a task that ended reads less, in
+`app/landing/cleanup_world.py`.
 """
 
 from typing import TYPE_CHECKING
@@ -45,13 +46,18 @@ def rules(workspace: Workspace) -> facts.Rules:
     )
 
 
+def based(ports: Ports, workspace: Workspace, record: Record) -> facts.Rules:
+    """The settings a landing reads, with the task's base: the one the landing recorded,
+    else a part's feature branch, else the settings' (`bases.chosen`)."""
+    return replace(rules(workspace), base=bases.chosen(ports.git, workspace, record))
+
+
 def origin(
     ports: Ports, workspace: Workspace, record: Record, now: Moment
 ) -> facts.World:
-    """The world of origin's base, before the worktree and the branches are read: the base
-    the landing recorded, else a part's feature branch, else the settings' (`bases.chosen`)."""
+    """The world of origin's base, before the worktree and the branches are read."""
+    found = based(ports, workspace, record)
     git = ports.git
-    found = replace(rules(workspace), base=bases.chosen(git, workspace, record))
     base = git.remote_head(workspace.checkout, found.base)
     if base is None:
         raise destination.missing(found.base)
@@ -64,24 +70,10 @@ def origin(
     )
 
 
-def empty_cleanup(
-    workspace: Workspace, record: Record, now: Moment
-) -> facts.World | None:
-    """An ended task whose worktree and branch were never made needs no look at origin."""
-    task = record.task
-    if task.branch is not None or record.landing is not None:
-        return None
-    path = workspace.lem / where.WORKTREES / task.slug
-    if path.exists() or path.is_symlink():
-        return None
-    return facts.World(
-        rules=facts.Rules(base=""), branch="", base="", base_tree="", now=now
-    )
-
-
 def in_worktree(ports: Ports, path: Path, world: facts.World) -> facts.World:
     """The worktree's facts: its tip and tree, clean, a rebase or a merge in progress, and
-    whether it holds origin's base. A worktree that is not there leaves them unset."""
+    whether it holds origin's base (never, with no base). A worktree that is not there leaves
+    them unset."""
     git = ports.git
     tip = git.tip(path, "HEAD") if path.is_dir() else None
     if tip is None:
@@ -93,12 +85,13 @@ def in_worktree(ports: Ports, path: Path, world: facts.World) -> facts.World:
         clean=git.clean(path),
         rebasing=git.rebase_state(path) is not None,
         merging=git.merge_head(path) is not None,
-        base_in_tip=git.is_ancestor(path, world.base, tip),
+        base_in_tip=bool(world.base) and git.is_ancestor(path, world.base, tip),
     )
 
 
 def branches(ports: Ports, checkout: Path, world: facts.World) -> facts.World:
-    """Origin's task branch and the local one, and what holds each."""
+    """Origin's task branch and the local one, and what holds each (origin's base holds
+    nothing when there is none)."""
     git = ports.git
     remote = git.remote_head(checkout, world.branch)
     local = git.tip(checkout, f"refs/heads/{world.branch}")
@@ -108,7 +101,9 @@ def branches(ports: Ports, checkout: Path, world: facts.World) -> facts.World:
         remote=remote,
         remote_in_tip=bool(remote and tip and git.is_ancestor(checkout, remote, tip)),
         local=local,
-        local_in_base=bool(local and git.is_ancestor(checkout, local, world.base)),
+        local_in_base=bool(
+            local and world.base and git.is_ancestor(checkout, local, world.base)
+        ),
     )
 
 

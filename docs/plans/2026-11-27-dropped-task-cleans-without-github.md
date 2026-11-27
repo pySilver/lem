@@ -49,7 +49,8 @@ flowchart TD
 ## Tasks
 
 1. **The cleanup of an ended task reads git alone.** Serves criteria 1, 2 and 4.
-   - `src/lem/app/landing/world.py`: a function beside `empty_cleanup`, the world of an ended
+   - `src/lem/app/landing/cleanup_world.py`, beside `world.py` (whose members wemake caps at
+     seven): a function beside `empty_cleanup`, which moves there, the world of an ended
      task's cleanup, with no fetch of origin (question 1 of the talk, "Decisions"), which reads
      only what that cleanup reads: `origin` (the settings' rules and
      origin's base), `in_worktree` (the tip and whether the worktree is clean) and `branches`
