@@ -13,17 +13,17 @@ Size: full, because the fix has two rules in two layers (the cleanup and the Git
    2. The owner drops `two-mac-jump`; its worktree is there, its branch `docs/two-mac-jump` has one commit of its own, and it has no pull request.
    3. `lem land clean two-mac-jump` exits 0 and removes the worktree.
    4. The branch stays, and the result says how to delete it, as for a dropped task in a repository on GitHub.
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_a_dropped_task_is_cleaned_where_github_does_not_know_the_repository` in `tests/journeys/landing/test_no_github.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_an_answered_task_is_cleaned_where_github_does_not_know_the_repository` in `tests/journeys/landing/test_no_github.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_a_checkout_with_no_origin_base_cleans_the_worktree_and_keeps_the_branch` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_a_dropped_task_is_cleaned_where_github_does_not_know_the_repository` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_an_answered_task_is_cleaned_where_github_does_not_know_the_repository` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_a_checkout_with_no_origin_base_cleans_the_worktree_and_keeps_the_branch` in `tests/journeys/landing/test_no_github.py`
 2. A dropped task whose pull request is open on GitHub is cleaned the same way: the worktree goes, and the pull request stays on GitHub as it is, for the owner.
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_a_dropped_tasks_open_pull_request_stays_on_the_forge_and_its_cleanup_asks_nothing` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_a_dropped_tasks_open_pull_request_stays_on_the_forge_and_its_cleanup_asks_nothing` in `tests/journeys/landing/test_no_github.py`
 3. When GitHub answers that it does not know the repository, every command of Lem that asked it ends with exit 1 and a refusal that names the repository and the way on, never with exit 3 and a traceback: `lem land next two-mac-jump` before the drop says that GitHub does not know `pySilver/lem-two-mac-trial`, and to create it on GitHub or point origin at a repository GitHub knows.
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_forge.py::test_a_repository_that_github_does_not_know_is_refused_not_a_fault tests/contract/test_forge.py::test_a_merge_that_github_answers_with_no_such_repository_keeps_that_answer` in `tests/contract/test_forge.py`, `tests/contract/gh_standin.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_tracker.py::test_a_repository_that_github_does_not_know_is_refused_not_a_fault` in `tests/contract/test_tracker.py`, `tests/contract/gh_issues_standin.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_the_next_step_of_a_ready_task_where_github_does_not_know_the_repository_is_refused` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level contract tests/contract/test_forge.py::test_a_repository_that_github_does_not_know_is_refused_not_a_fault tests/contract/test_forge.py::test_a_merge_that_github_answers_with_no_such_repository_keeps_that_answer` in `tests/contract/test_forge.py`, `tests/contract/gh_standin.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level contract tests/contract/test_tracker.py::test_a_repository_that_github_does_not_know_is_refused_not_a_fault` in `tests/contract/test_tracker.py`, `tests/contract/gh_issues_standin.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_the_next_step_of_a_ready_task_where_github_does_not_know_the_repository_is_refused` in `tests/journeys/landing/test_no_github.py`
 4. After the cleanup, "Waits for you" on the board has no row for the task: the row "No session cleans the dropped task" for `two-mac-jump` leaves once its worktree is gone.
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_no_github.py::test_the_owners_row_of_the_dropped_task_leaves_with_its_worktree` in `tests/journeys/landing/test_no_github.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level journeys tests/journeys/landing/test_no_github.py::test_the_owners_row_of_the_dropped_task_leaves_with_its_worktree` in `tests/journeys/landing/test_no_github.py`
 
 ## How it works
 
