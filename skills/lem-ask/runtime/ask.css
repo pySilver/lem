@@ -208,6 +208,8 @@ body {
 .hd-prev .hd-card { background: transparent; border: 0; padding: 0; }
 .hd-opt.on .hd-prev { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .hd-body { padding: 12px 16px; }
+/* a row of a list or an inline chip has its padding on the option itself, so its body adds none */
+.hd-opts.list .hd-body, .hd-opts.inline .hd-body { padding: 0; }
 .hd-opts.compare .hd-pc { grid-template-columns: 1fr; }
 
 /* inline chips */
