@@ -85,10 +85,11 @@ from there too. The script:
 **Zensical's palette becomes one entry and gives up the choice.** With two entries, Zensical's
 bundle saves the scheme of the first visit under its key `__palette` and shows it on every later
 visit (`zensical_ui/templates/assets/javascripts/bundle.9e76c64c.min.js`, functions `uf` and `wc`,
-the scout's report). With one entry (`[project.theme.palette]`, a table), its header includes no
-palette form and no palette script (`overrides/partials/header.html`: both includes sit under
-`if not config.theme.palette is mapping`), and nothing reads `__palette` any more. That is what
-makes criterion 3 hold, with no code that cleans an old key. Zensical's `palette.css` still loads,
+the scout's report). Zensical 0.1.3 makes one table (`[project.theme.palette]`) into a list of one
+entry (`zensical/config.py`, lines 883 to 887, found by task 1's builder), so the table alone still
+gives the palette form and its script. The header copy (`overrides/partials/header.html`) puts
+Lem's switch in the place of that palette block, and then nothing reads `__palette` any more. That
+is what makes criterion 3 hold, with no code that cleans an old key. Zensical's `palette.css` still loads,
 so its `slate` rules stay [checked: `base.html` loads it under `if config.theme.palette`].
 
 **The body's scheme is set before the text paints.** The script loads in `<head>`, where no
