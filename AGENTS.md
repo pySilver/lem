@@ -208,8 +208,9 @@ Each module's docstring says what it does and why; this list says where each thi
   `skills/lem/assets/vendor/`.
 - `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
   install lines of `docs/install.md` and links into the docs, with no guide text. Its own script
-  is the copy buttons, and it loads the scheme switch from `docs/assets/`. `redirects.py` writes a page at each old address of a guide, `/lem/NAME/`, that
-  leads to `/lem/docs/NAME/`. `.github/workflows/pages.yml`, started by hand only, builds the docs,
+  is the copy buttons, and it loads the scheme switch from `docs/assets/`. `redirects.py` writes a
+  page at each old address of a guide, `/lem/NAME/`, that leads to `/lem/docs/NAME/`.
+  `.github/workflows/pages.yml`, started by hand only, builds the docs,
   puts the landing page and those pages in `_site/` and publishes them.
 - `tests/`: the levels of "Checks". `fakes/` holds a stand-in for each port, `fixtures/` the board's
   afternoon of example tasks and an expert's real answer, and `ledger/` the behavior ledger of the Lem before, with the fate of

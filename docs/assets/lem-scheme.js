@@ -3,8 +3,8 @@
    "dark"; no key is system. Both sites are on one origin, so a pick on one holds on the other.
 
    The page loads this script in <head>, with no defer, so the scheme is on <html> before the text
-   paints: data-lem-scheme="light|dark" and the color-scheme, which the landing page's style keys
-   on. On a page of the docs, whose <body> has Zensical's data-md-color-scheme, it also sets that
+   paints: data-lem-scheme="light|dark", which the landing page's style keys on, and the
+   color-scheme. On a page of the docs, whose <body> has Zensical's data-md-color-scheme, it also sets that
    to "default" or "slate", which Zensical's style and lem-site.css key on; the docs' header calls
    window.lemScheme.apply() right after its switch, since <body> does not exist yet in <head>.
 
