@@ -35,7 +35,7 @@ flowchart TD
 
 ## Tasks
 
-1. **The measure of today.** Serves criteria 5, 6 and 8, and gives the evidence of 1 to 3.
+1. **The measure of today.** Serves criteria 4, 5, 6 and 8, and gives the evidence of 1 to 3.
    - A demo list longer than the screen, beside the demo afternoon in `tests/fixtures/board/`: 8
      tasks in one column and 15 backlog items, each with demo words only (no real task, branch or
      person). Every card of the list has an ask, a state line and at least one chip, and every
@@ -65,6 +65,10 @@ flowchart TD
      on the base commit and writes the lowest value of each kind of mark into the test as a
      constant; after the change each kind keeps at least that. A card moved from `--tile` to
      `--card-hi` lowers the actor bar's value, and the test fails.
+   - A browser test for the tap targets of criterion 4: at 390×844 on the base commit it measures
+     the rendered height and width of `.wi`, `.vbtn`, the act buttons of a sheet, `.btn`, `.ibtn`,
+     `.sr` and a question page's `.hd-btn`, and writes the values into the test; after the change
+     each keeps at least that (task 3 names why a stylesheet count cannot hold it).
    - These tests pass on the base commit by design: they guard "at least as many", "every act
      stays" and "at least today's contrast", and the restyle of tasks 2 and 3 must not make them
      red. They are no criterion's test line (decision 5).
@@ -114,7 +118,18 @@ flowchart TD
    - The current tab and the selected card show by a fill or a color, not by a thicker line. The
      actor bar stays `inset 3px 0 0`.
    - On the phone (below 701 px) the tap targets keep today's heights: `.wi`, `.vbtn` and the act
-     buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px.
+     buttons 44 px, `.btn` 40 px, `.ibtn` 40×40 px, `.sr` 48 px, and a question page's `.hd-btn`,
+     whose phone rule in `ask.css` sets padding and no height. A stylesheet count cannot see a
+     height that padding and type make, so task 1 measures each of these in the browser at 390×844
+     on the base commit (the box's rendered height and width) and writes the values into a browser
+     test (task 1's); after the change each keeps at least that. `check_layout` in
+     `tests/browser/test_cards.py` accepts 24 px, and it is not this test.
+   - Every text field the owner types into renders at 16 px on the phone, read in the browser:
+     the note field (`.act-field input, textarea`), the search field (`.search-field input`), the
+     backlog's filter (`.bl-bar input`, which takes `font: inherit`, 14 px today) and a question
+     page's note (`.hd-text textarea`). The test reads the computed `font-size` of every `input`
+     that takes text and every `textarea` a page shows at 390×844; the backlog's filter makes it fail on the base commit,
+     so it is a test line of criterion 1.
    - The sheet of a merge review: at 390×664 a review with four reasons still does not fit, and
      `tests/browser/test_sheets.py` passes unchanged. Its
      `test_merge_approval_requires_a_read_to_the_end_and_resets_after_a_new_proposal` asserts that
