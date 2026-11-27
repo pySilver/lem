@@ -72,8 +72,18 @@ flowchart TD
      the clean still exits 0 (question 1); one for criterion 2, a dropped task
      whose record holds an open pull request (`landing.pull`), where the clean exits 0, the
      worktree is gone, and the forge stand-in shows the pull request open and got no call; one for
-     criterion 4, where `lem waiting` (or the board's rows, whichever the journeys already read)
-     shows no row for the task after the clean. Where a lower level holds a case as well, put it
+     criterion 4 that shows the row first and then its absence (question 5 of the talk): the
+     row has preconditions beside the worktree (`model/owner/need.py:need`: a recorded session
+     that is gone from the terminal, not parked, and more than `GRACE`, two minutes, after the
+     drop or the session's start), so a read with no session or inside the grace has no row
+     whether the worktree is there or not. The case records the task's session as gone, reads
+     the list at a time past `GRACE` with the worktree there and finds "No session cleans the
+     dropped task" for the task, then runs the clean and reads it again at that time and finds
+     none. The rule of the row alone is
+     `tests/unit/board/views/test_cases_owner.py::test_a_merged_or_closed_task_lacks_its_session_only_while_its_worktree_stays`;
+     this case is the link from the clean to it, on the state folder the clean wrote
+     (`app/owner/looking.py:look_of` reads `here.worktree(slug)`). The builder puts it at the
+     lowest level that reads that state folder and controls the session and the clock. Where a lower level holds a case as well, put it
      there (`AGENTS.md`, "Checks": one journey for the path).
 2. **GitHub's "does not know the repository" is a refusal.** Serves criterion 3.
    - `src/lem/adapters/forge_gh_shell.py:unanswered`: gh's words "Could not resolve to a
