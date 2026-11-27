@@ -19,6 +19,7 @@ Size: full, because it restyles the two shared stylesheets, `lem.css` and `board
 7. A merge sheet whose text is longer than the screen still turns on Approve only after the owner scrolled to its end. Example: on a 390×664 phone a merge review with four reasons does not fit, and Approve stays off until he reaches the fourth reason.
 8. The six hues of the palette stay, in light and dark: a page may change the shade of a line or a background, but no new color comes in and none goes. Example: each of the six hues keeps its value in `lem.css`, so the board's colors for a careful task or a green pull request are the ones of today. Each colored mark keeps at least today's contrast against its background, in light and dark.
 9. A visitor of the landing page and the docs sees the board as it now is: the pictures in `assets/screens/` (board, task, backlog and phone, light and dark) are made again from the new look, and each alt text still says what its picture shows. The pictures show the example tasks of the demo afternoon, with no real task, branch or person, and they stay in Lem's own repository.
+10. Each act and each link shows once in one card, one row or one bar of the board, and a task's panel shows "Open the session" once. Example: today the "Now" card of a task's panel can show "Open the session" in its answer and again in its footer, and the panel's header can show it a third time; after, the panel shows it once, and the session still opens from there.
 
 ## How it works
 
@@ -129,8 +130,23 @@ flowchart TD
    - Files: `skills/lem/assets/lem.css`, `skills/lem/assets/handover.html`,
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
-3. **The board under the scale.** Serves criteria 1 to 8 for the board's views and a task's panel.
+3. **The board under the scale.** Serves criteria 1 to 8 and 10 for the board's views and a task's panel.
    - First, load the `frontend-design` skill as task 2 does, before any layout is chosen.
+   - Each act and each link once (criterion 10, the owner's word in the build, decision 6). A task's
+     panel can show "Open the session" three times today: in a way of the "Now" card
+     (`ways` in `src/lem/board/templates/forms.html`, `way.jump`), in that card's footer
+     (`now.foot.jump` in `src/lem/board/templates/task/now.html`) and in the panel's header
+     (`head.acts.session` in `src/lem/board/templates/task/head.html`), and a fact can carry one
+     more (`fact.jump` in `src/lem/board/templates/task/shared.html`). Find where the view models
+     of `src/lem/board/views/` set each of these, and keep one for each place the owner sees at one
+     time: the panel shows "Open the session" once, where the owner acts, and the session still
+     opens from there (criterion 6). Look in each view, each row of "Waits for you", each card and
+     each sheet for any other act or link that shows twice in one card, row or bar, and keep one.
+     A browser test opens the demo afternoon's tasks in each view and a task's panel, in each
+     state the demo has, at 1440×900 and 390×844, and asserts that no card, row, bar or panel
+     holds two acts or links with the same name and target; it fails on the base commit, so it is
+     criterion 10's test line. The unit tests of the view models that set a `jump` change with
+     them.
    - `skills/lem/assets/board.css`, `skills/lem/assets/push.css` and, where a class or a wrapper is
      needed, the templates of `src/lem/board/templates/`: the density and the exactness of Linear,
      on the tokens of task 2. The `head` macro of `src/lem/board/templates/assets.html` loads
@@ -188,7 +204,8 @@ flowchart TD
      the base commit, so it is a test line of criterion 1.
    - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`,
      `tools/board-kit/charts.js`, `skills/lem/assets/vendor/board-app.js`, templates in
-     `src/lem/board/templates/` only where the look needs them, the tests named above.
+     `src/lem/board/templates/` where the look or criterion 10 needs them, the view models of
+     `src/lem/board/views/` that set a duplicate act or link, the tests named above.
 4. **The pictures for a visitor.** Serves criterion 9; the documentation task.
    - Make `assets/screens/` again from the new look with the command in the docstring of
      `tests/browser/test_showcase.py` (`UPDATE_LEM_SCREENS=1`), which writes board, task, backlog
