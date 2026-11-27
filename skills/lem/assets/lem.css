@@ -3,22 +3,39 @@
    (handover.html) link this one file and load lem.js beside it, so that they cannot drift apart. A
    stage copies both beside its page.
 
-   The look is Lem's landing page's (site/style.css): warm light and dark backgrounds, the ochre of
-   the logo as the one accent, text at 16 px with a line height of 1.6, small labels as monospace
-   eyebrows, round cards with room inside and between them. The parts: the header, one button
-   (.btn), one card (.card), one tab bar (.tabs, .tab) and one chip (.chip), in two palettes of
-   Lem's own. The six actor colors only as small marks (a dot, a bar, a border, an icon), never as a
-   surface. No text is smaller than 12 px. */
+   The look is tight and exact, in the manner of Linear: warm light and dark backgrounds, the ochre
+   of the logo as the one accent, and one small scale that every page of Lem keeps.
+   - Five text sizes and no others: 11, 12, 13, 14 and 16 px (--text-xs to --text-xl). The body is
+     13 px, and 14 px on a phone (under 701 px, the board's phone width). A field the owner types
+     into takes --text-field, 16 px on a phone, so that iOS does not zoom in. No size is above
+     16 px: a title shows by its weight, not by its size.
+   - Labels are words in sentence case, 12 px and dim, never spaced capitals.
+   - Every line is 1 px. A state shows by a fill or a color, never by a thicker line. Two marks are
+     no line: the actor's bar of 3 px (inset 3px 0 0), which says who acts, and the focus ring of
+     2 px.
+   - Every padding, margin and gap is a step of 4 px (--s1 to --s6).
+   - Three corners: 4 px for a control or a part of a line (a button, a field, a code), 8 px for a
+     surface that holds content (a card, a box, a picture), and the full round of a pill or a dot.
+   The parts: the header, one button (.btn), one card (.card), one tab bar (.tabs, .tab) and one
+   chip (.chip), in two palettes of Lem's own. The six actor colors only as small marks (a dot, a
+   bar, a border, an icon), never as a surface. tests/unit/board/pages/test_scale.py holds the
+   scale. */
 
 /* ---- tokens ---- */
 
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
-  /* the spacing scale */
+  /* the five text sizes: a count or a key, a label or a meta line, the body, a heading (and the
+     body on a phone), a title (and a field on a phone) */
+  --text-xs: 11px; --text-sm: 12px; --text-md: 13px; --text-lg: 14px; --text-xl: 16px;
+  --text-body: var(--text-md);
+  /* the size of a field the owner types into: a page sets it on each of its fields */
+  --text-field: var(--text-md);
+  /* the spacing scale, in steps of 4 px */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
-  /* radii: a chip of text, a control, a card (the landing page's cards are 14 px) */
-  --r-sm: 6px; --r: 10px; --r-lg: 14px;
+  /* the three corners: a control or a part of a line, a surface, a pill or a dot */
+  --r-sm: 4px; --r-lg: 8px; --r-pill: 999px;
   /* Lem's own hues, from its logo: the ochre of the field, the rust of the small figures, the teal of
      the dark ground, with a moss, a blue and a mauve beside them. The same in both palettes, and only
      ever a mark: the exact steps passed scripts/validate_palette.js of the dataviz skill for
@@ -85,22 +102,26 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 16px/1.6 var(--sans);
+  font: var(--text-body)/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
+/* a phone: the body a step larger, and a field large enough that iOS does not zoom in when the
+   owner types into it */
+@media (max-width: 700px) { :root { --text-body: var(--text-lg); --text-field: var(--text-xl); } }
 .page {
   --actor: var(--quiet);
   max-width: 1480px;
   margin: 0 auto;
-  padding: 32px 32px 36px;
+  padding: var(--s6) var(--s5);
   display: flex;
   flex-direction: column;
-  gap: var(--s5);
+  gap: var(--s4);
 }
+@media (max-width: 700px) { .page { padding: var(--s4); } }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .dim { color: var(--dim); }
 .faint { color: var(--faint); }
-.small { font-size: 14px; }
+.small { font-size: var(--text-sm); }
 b { font-weight: 650; }
 .ic { width: 16px; height: 16px; flex: none; }
 [hidden] { display: none !important; }
@@ -126,127 +147,129 @@ button { font: inherit; color: inherit; }
 
 /* The buttons stand in a column of their own at the top right, and no text moves them: the title,
    the ask and the chips wrap inside the first column, whatever their length. */
-.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s3) var(--s6); }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s3) var(--s5); }
 .top > .ident { grid-column: 1; }
 .top-right { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); }
 .top-right:empty { display: none; }
 @media (max-width: 520px) { .top { grid-template-columns: minmax(0, 1fr); } .top-right { grid-column: 1; grid-row: 2; justify-self: end; } }
-.ident { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-items: center; }
-.mark { grid-row: 1 / span 4; align-self: start; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-strong), 0 12px 30px -14px color-mix(in srgb, var(--you) 55%, transparent); }
+.ident { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s4); align-items: center; }
+/* the logo, the one mark of the page that is not a word: its warm shadow is Lem's */
+.mark { grid-row: 1 / span 4; align-self: start; width: 48px; height: 48px; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px -12px color-mix(in srgb, var(--you) 55%, transparent); }
 .mark svg { display: block; width: 100%; height: 100%; }
 .ident > :not(.mark) { grid-column: 2; min-width: 0; }
-/* the landing page's eyebrow: monospace, 12 px, upper case and spaced */
-.eyebrow { display: flex; align-items: center; gap: var(--s2); font: 650 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.beacon { width: 8px; height: 8px; border-radius: 50%; color: var(--you); background: currentColor; animation: ping 2s ease-out infinite; flex: none; }
+/* a label: words in sentence case, 12 px and dim */
+.eyebrow { display: flex; align-items: center; gap: var(--s2); font-size: var(--text-sm); font-weight: 500; line-height: 16px; color: var(--dim); }
+.beacon { width: 8px; height: 8px; border-radius: var(--r-pill); color: var(--you); background: currentColor; animation: ping 2s ease-out infinite; flex: none; }
 .beacon.bad { color: var(--bad); }
 /* The title takes two lines at most, and shows whole when the owner points at it or moves the focus
    to it: it then lies over what is under it, so nothing on the page moves. The slot keeps the
    place of the two lines with an invisible copy of the text (`data-title`). */
-.title { position: relative; display: grid; margin: 6px 0 6px; font-size: 30px; line-height: 1.2; font-weight: 720; letter-spacing: -.018em; }
+.title { position: relative; display: grid; margin: var(--s1) 0; font-size: var(--text-xl); line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
 .title::before, .title > h1 { grid-area: 1 / 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .title::before { content: attr(data-title); visibility: hidden; }
 h1 { margin: 0; font: inherit; letter-spacing: inherit; border-radius: var(--r-sm); }
 .title > h1:is(:hover, :focus) {
-  position: absolute; inset: -8px -12px auto; z-index: 6; padding: 8px 12px; -webkit-line-clamp: unset; overflow: visible;
+  position: absolute; inset: -8px -12px auto; z-index: 6; padding: var(--s2) var(--s3); -webkit-line-clamp: unset; overflow: visible;
   background: var(--card); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-pop);
 }
 .title > h1:focus:not(:focus-visible) { outline: none; }
-.ask { margin: 0 0 var(--s3); color: var(--dim); font-size: 17px; max-width: 80ch; overflow-wrap: anywhere; }
+.ask { margin: 0 0 var(--s2); color: var(--dim); max-width: 80ch; overflow-wrap: anywhere; }
 .ask:empty { display: none; }
-.meta { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.meta { display: flex; flex-wrap: wrap; gap: var(--s1); }
 
 /* ---- one button ---- */
 
 .btn {
-  appearance: none; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--fg); cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: var(--r);
+  appearance: none; font-size: var(--text-md); font-weight: 500; line-height: 1.3; color: var(--fg); cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 28px; padding: var(--s1) var(--s3); border-radius: var(--r-sm);
   background: var(--bg); border: 1px solid var(--line-strong);
 }
 .btn:hover { background: var(--card-hi); border-color: color-mix(in srgb, var(--you) 60%, var(--line-strong)); }
-.btn .ic { width: 15px; height: 15px; }
+.btn .ic { width: 14px; height: 14px; }
 .btn.back .ic { transform: rotate(180deg); }
 
 /* ---- one card ---- */
 
-.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 24px; min-width: 0; }
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4); min-width: 0; }
 
-/* ---- one tab bar ---- */
+/* ---- one tab bar: the current tab shows by its fill, not by a line under it ---- */
 
-.tabs { display: flex; gap: var(--s2); border-bottom: 1px solid var(--line); padding: 0 2px; }
+.tabs { display: flex; gap: var(--s1); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
 .tab {
-  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 12px; font-size: 15px; font-weight: 600; color: var(--dim);
+  appearance: none; background: none; border: 0; border-radius: var(--r-sm); cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: 28px; padding: var(--s1) var(--s2);
+  font-size: var(--text-md); font-weight: 500; color: var(--dim);
 }
-.tab:hover { color: var(--fg); }
-.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
-.tab em { font: 600 12px var(--mono); font-style: normal; color: var(--dim); }
+.tab:hover { color: var(--fg); background: var(--card); }
+.tab[aria-selected="true"] { color: var(--fg); background: var(--card-hi); }
+.tab em { font: 500 var(--text-xs) var(--mono); font-style: normal; color: var(--dim); }
 
 /* ---- one chip ---- */
 
 .chip {
-  display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 999px; max-width: 100%;
-  border: 1px solid var(--line); background: var(--card); color: var(--dim); font-size: 13px; line-height: 1.5;
+  display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); border-radius: var(--r-pill); max-width: 100%;
+  border: 1px solid var(--line); background: var(--card); color: var(--dim); font-size: var(--text-sm); line-height: 1.5;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.chip .ic { width: 14px; height: 14px; }
+.chip .ic { width: 12px; height: 12px; }
 .chip b { color: var(--fg); font-weight: 600; }
 .chip.ok { color: color-mix(in srgb, var(--ok) 58%, var(--fg)); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .chip.bad { color: color-mix(in srgb, var(--bad) 58%, var(--fg)); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 .chip.you { color: color-mix(in srgb, var(--you) 58%, var(--fg)); border-color: color-mix(in srgb, var(--you) 55%, transparent); }
 
 /* ---- a page to read: the onboarding's hand-over and any other document a stage shows ---- */
-.doc { max-width: 1080px; gap: var(--s5); }
-.doc .ask { font-size: 17px; }
+.doc { max-width: 1080px; }
 .doc .box {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 24px 24px;
-  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4) var(--s5);
+  display: flex; flex-direction: column; gap: var(--s2); min-width: 0;
 }
+/* the box the owner answers in carries the actor's bar of "you", as a task card does */
 .doc .box.you { border-color: color-mix(in srgb, var(--you) 55%, var(--line)); box-shadow: inset 3px 0 0 var(--you); }
 .doc .box.quiet { background: transparent; }
-.doc h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -.012em; }
-.doc h2 .n { color: var(--faint); font-weight: 500; margin-left: 6px; }
+.doc h2 { margin: 0; font-size: var(--text-lg); line-height: 1.4; font-weight: 650; letter-spacing: -.005em; }
+.doc h2 .n { color: var(--faint); font-weight: 500; font-size: var(--text-sm); margin-left: var(--s2); }
 .doc p { margin: 0; max-width: 72ch; overflow-wrap: anywhere; }
-.doc ul, .doc ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.doc ul, .doc ol { margin: 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: var(--s1); }
 .doc li { overflow-wrap: anywhere; }
-.doc code, .doc pre { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
-.doc code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.doc code, .doc pre { font-family: var(--mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.doc code { padding: 0 var(--s1); border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
 /* A page of Lem's is read, not scrolled: a long command wraps, so the owner sees all of it before he
    runs it, and a soft wrap is no newline in what he copies. */
-.doc pre { margin: 0; padding: 12px 16px; border-radius: var(--r); background: var(--card-hi); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc pre { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
 .doc pre code { padding: 0; border: 0; background: none; }
-.doc blockquote { margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--line-strong); color: var(--dim); max-width: 72ch; }
-.doc blockquote p + p { margin-top: 8px; }
+.doc blockquote { margin: 0; padding: 0 0 0 var(--s3); border-left: 1px solid var(--line-strong); color: var(--dim); max-width: 72ch; }
+.doc blockquote p + p { margin-top: var(--s2); }
 /* a link in a page to read, in the accent */
 .doc a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.doc a:hover { text-decoration-thickness: 2px; }
+.doc a:hover { color: var(--accent-hover); }
 /* a picture in a page to read, as wide as its box at most */
-.doc img { display: block; align-self: flex-start; max-width: 100%; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
-.doc table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.doc th { text-align: left; font: 650 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding: 0 14px 8px 0; border-bottom: 1px solid var(--line-strong); }
-.doc td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.doc img { display: block; align-self: flex-start; max-width: 100%; height: auto; border-radius: var(--r-lg); border: 1px solid var(--line); }
+.doc table { width: 100%; border-collapse: collapse; }
+.doc th { text-align: left; font-size: var(--text-sm); font-weight: 500; color: var(--dim); padding: 0 var(--s4) var(--s2) 0; border-bottom: 1px solid var(--line-strong); }
+.doc td { padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
 .doc tr:last-child td { border-bottom: 0; }
 .doc td:first-child { font-weight: 600; white-space: nowrap; }
 .doc td.from { color: var(--dim); }
 
 /* the three words the owner answers with */
-.doc .replies { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4); }
-.doc .reply { border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 16px 18px 18px; background: var(--bg); display: flex; flex-direction: column; gap: var(--s1); }
-.doc .reply b { font-family: var(--mono); font-size: 15px; color: color-mix(in srgb, var(--you) 58%, var(--fg)); }
-.doc .reply span { color: var(--dim); font-size: 15px; }
+.doc .replies { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s2); }
+.doc .reply { border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: var(--s3) var(--s4); background: var(--bg); display: flex; flex-direction: column; gap: var(--s1); }
+.doc .reply b { font-family: var(--mono); color: color-mix(in srgb, var(--you) 58%, var(--fg)); }
+.doc .reply span { color: var(--dim); }
 
 /* one line each for what the machine has and lacks. Columns, not a grid: a long row makes only its
    own column longer, where a grid row would take the height of its longest cell. A row's text sits
    beside its name when all of it fits on that line, and goes under the name when it does not. */
-.doc .rows { list-style: none; padding: 0; display: block; columns: 300px; column-gap: 24px; }
-.doc .row { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; min-width: 0; padding-left: 18px; margin-bottom: 8px; break-inside: avoid; }
-.doc .row::before { content: ""; position: absolute; left: 0; top: calc(.8em - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.doc .rows { list-style: none; padding: 0; display: block; columns: 300px; column-gap: var(--s5); }
+.doc .row { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); min-width: 0; padding-left: var(--s4); margin-bottom: var(--s1); break-inside: avoid; }
+.doc .row::before { content: ""; position: absolute; left: 0; top: calc(.75em - 4px); width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--ok); }
 .doc .row.absent::before { background: var(--bad); }
-.doc .row.optional::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
+.doc .row.optional::before { background: transparent; box-shadow: inset 0 0 0 1px var(--faint); }
 .doc .row b { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.doc .row span { flex: 1 1 auto; color: var(--dim); font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.doc .row span { flex: 1 1 auto; color: var(--dim); min-width: 0; overflow-wrap: anywhere; }
 
-/* the files to read first, each with what the owner does with it */
+/* the files to read first, in the order the owner reads them, each with what he does with it */
 .doc .reads { list-style: none; padding: 0; counter-reset: read; gap: var(--s3); }
-.doc .reads li { counter-increment: read; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; align-items: baseline; }
-.doc .reads li::before { content: counter(read); grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--bg); background: var(--accent-ink); }
-.doc .reads li span { color: var(--dim); font-size: 15px; }
+.doc .reads li { counter-increment: read; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 var(--s3); align-items: baseline; }
+.doc .reads li::before { content: counter(read); grid-row: span 2; width: 20px; height: 20px; border-radius: var(--r-pill); display: grid; place-items: center; font: 600 var(--text-xs)/1 var(--mono); color: var(--bg); background: var(--accent-ink); }
+.doc .reads li span { color: var(--dim); }
