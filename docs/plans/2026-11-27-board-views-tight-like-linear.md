@@ -35,7 +35,7 @@ flowchart TD
 
 ## Tasks
 
-1. **The measure of today.** Serves criteria 5 and 6, and gives the evidence of 1 to 3.
+1. **The measure of today.** Serves criteria 5, 6 and 8, and gives the evidence of 1 to 3.
    - A demo list longer than the screen, beside the demo afternoon in `tests/fixtures/board/`: 8
      tasks in one column and 15 backlog items, each with demo words only (no real task, branch or
      person). Every card of the list has an ask, a state line and at least one chip, and every
@@ -56,9 +56,18 @@ flowchart TD
      Park, Skip, "start a task", the note field, the keys T, W, B and A) is there, visible, and
      works. Reuse what `tests/browser/test_views.py`, `test_keys.py`, `test_sheets.py` and
      `test_cards.py` already open; add only what they do not reach.
-   - Both tests pass on the base commit by design: they guard "at least as many" and "every act
-     stays", and the restyle of tasks 2 and 3 must not make them red. They are no criterion's test
-     line (decision 5).
+   - A browser test for the contrast of criterion 8. A mark's surface is the computed background
+     of the box it sits on, and `board.css` paints most of them through its own tokens (`--tile`,
+     `--tile-hi`, `--tray`, `--side`), each a `color-mix` of `lem.css`'s: a light task card is
+     `--tile`, which is `--bg` today. In light and dark, on each view and a task's panel, the test
+     finds each mark in one of the six hues (the actor bar's inset shadow, a dot, a chip, a count,
+     a state's text) and computes its contrast against the computed background under it. It runs
+     on the base commit and writes the lowest value of each kind of mark into the test as a
+     constant; after the change each kind keeps at least that. A card moved from `--tile` to
+     `--card-hi` lowers the actor bar's value, and the test fails.
+   - These tests pass on the base commit by design: they guard "at least as many", "every act
+     stays" and "at least today's contrast", and the restyle of tasks 2 and 3 must not make them
+     red. They are no criterion's test line (decision 5).
    - The pictures of today, into the task directory's `media/before/` (not into git): each view
      (Tasks, Waits for you, Backlog, Activity, a task's panel) at 1440×900 and 390×844 in light and
      dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
@@ -88,9 +97,8 @@ flowchart TD
      `ask.css` and `handover.html` together are five or fewer, 13, 14 and 16 px among them; every
      border width is 1 px; every padding, margin and gap is a multiple of 4 px; three radii or
      fewer. It names its allowed exceptions by selector (the actor bar's 3 px, the focus ring) and
-     no others. Task 3 adds `board.css` to it. A unit test for criterion 8: the six hues' values,
-     and each hue's contrast against `--bg`, `--card` and `--card-hi` in both palettes, at least
-     today's (computed by the test, today's values written into it).
+     no others. Task 3 adds `board.css` to it. A unit test for criterion 8: the six hues' values in
+     `lem.css`. The contrast of criterion 8 is task 1's browser test.
    - Files: `skills/lem/assets/lem.css`, `skills/lem/assets/handover.html`,
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
