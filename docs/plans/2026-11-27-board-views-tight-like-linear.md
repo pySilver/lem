@@ -50,7 +50,8 @@ flowchart TD
      works. Reuse what `tests/browser/test_views.py`, `test_keys.py`, `test_sheets.py` and
      `test_cards.py` already open; add only what they do not reach.
    - Both tests pass on the base commit by design: they guard "at least as many" and "every act
-     stays", and the restyle of tasks 2 and 3 must not make them red.
+     stays", and the restyle of tasks 2 and 3 must not make them red. They are no criterion's test
+     line (decision 5).
    - The pictures of today, into the task directory's `media/before/` (not into git): each view
      (Tasks, Waits for you, Backlog, Activity, a task's panel) at 1440×900 and 390×844 in light and
      dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
@@ -139,8 +140,16 @@ flowchart TD
    the stylesheets the pages load, in px, also inside a media query, and the size the browser uses
    for each text the pages show. Text drawn inside a chart by Pele counts when its size comes from
    these stylesheets.
-5. **The tests of criteria 5 and 6 pass on the base commit**, since they guard what must not get
-   worse; the test of criteria 1 to 3 fails on the base commit, which shows that it holds its rule.
+5. **Criteria 4 to 8 are guards, and their tests are no criterion's test line.** Their tests
+   (task 1's count and acts, the rendered heights of task 3, `tests/browser/test_sheets.py`, the
+   contrast test) hold what must not get worse, so they pass on the base commit by design. A test
+   line under a criterion must fail on the base commit: `lem criteria red` refuses one that passes
+   there (`problem_of` in `src/lem/model/landing/checks_red.py`). So at the end of the build each
+   of criteria 4 to 8 gets `- no test: a guard of what must not get worse, which passes on the base
+   by design; held in the suite the checks run by TEST`, with each test that holds it by its file
+   and name. Criteria 1 to 3 get the tests that fail on the base commit (the stylesheet count of
+   task 2 and the rendered text fields of task 3), and criterion 9 gets `- no test:` with its
+   reason, the pictures and their alt texts.
 
 ## What this plan will not verify
 
@@ -148,3 +157,6 @@ flowchart TD
   it, so the call is careful and he merges.
 - That iOS Safari does not zoom in on a 16 px field: the tests read the size in Chromium, not on an
   iPhone.
+- That the guards of decision 5 run at the landing: `.lem/settings.toml` names `bash tests/all.sh`
+  as the checks' one command, and the branch holds no `tests/all.sh` (an outside defect for the
+  report, not this plan's to repair).
