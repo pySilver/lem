@@ -57,7 +57,7 @@ flowchart TD
      dark, the long list at 1440×900, a question page and `handover.html`. Name each by what it
      shows.
    - A count of today into the task directory's `measure-before.md`: the distinct text sizes, the
-     border widths, the spacing values and the radii of `lem.css`, `board.css`,
+     border widths, the spacing values and the radii of `lem.css`, `board.css`, `push.css`,
      `skills/lem-ask/runtime/ask.css` and the style of `handover.html`, with the command that made
      it.
    - Files: `tests/fixtures/board/` (a new module), `tests/browser/` (one or two new test files,
@@ -88,10 +88,14 @@ flowchart TD
      `skills/lem-ask/runtime/ask.css`, a new test in `tests/unit/` (beside the tests of the board's
      assets).
 3. **The board under the scale.** Serves criteria 1 to 8 for the board's views and a task's panel.
-   - `skills/lem/assets/board.css` and, where a class or a wrapper is needed, the templates of
-     `src/lem/board/templates/`: the density and the exactness of Linear, on the tokens of task 2.
-     Both layers of `board.css` (the base rules from line 1, the `.app` rules of the served board
-     from line 694) follow the scale; an edit of only the first layer may have no effect.
+   - `skills/lem/assets/board.css`, `skills/lem/assets/push.css` and, where a class or a wrapper is
+     needed, the templates of `src/lem/board/templates/`: the density and the exactness of Linear,
+     on the tokens of task 2. The `head` macro of `src/lem/board/templates/assets.html` loads
+     `lem.css`, `board.css` and `push.css` on every board page, and `push.css` styles the rows of
+     `push.html` in "Waits for you" and in the phone's drawer (`.push-top b` at 14.5 px, a gap of
+     14 px today). Both layers of `board.css` (the base rules from line 1, the `.app` rules of the
+     served board from line 544) follow the scale; an edit of only the first layer may have no
+     effect.
    - The current tab and the selected card show by a fill or a color, not by a thicker line. The
      actor bar stays `inset 3px 0 0`.
    - On the phone (below 701 px) the tap targets keep today's heights: `.wi`, `.vbtn` and the act
@@ -102,11 +106,11 @@ flowchart TD
    - `tests/browser/test_joined_switcher.py` pins a 13 px host name: it stays true with the 13 px
      body.
    - The tests of task 1 pass: N cards or more and M items or more, and every act at every width.
-   - The unit test of task 2 reads `board.css` too.
+   - The unit test of task 2 reads `board.css` and `push.css` too.
    - The pictures after, into the task directory's `media/after/`, with the same names, sizes and
      data as `media/before/`, and `measure-after.md` with the same count.
-   - Files: `skills/lem/assets/board.css`, templates in `src/lem/board/templates/` only where the
-     look needs them, the tests named above.
+   - Files: `skills/lem/assets/board.css`, `skills/lem/assets/push.css`, templates in
+     `src/lem/board/templates/` only where the look needs them, the tests named above.
 4. **The pictures for a visitor.** Serves criterion 9; the documentation task.
    - Make `assets/screens/` again from the new look with the command in the docstring of
      `tests/browser/test_showcase.py` (`UPDATE_LEM_SCREENS=1`), which writes board, task, backlog
