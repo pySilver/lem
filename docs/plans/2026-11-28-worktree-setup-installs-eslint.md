@@ -11,7 +11,7 @@ Size: full, because the change edits `.lem/settings.toml`, which the landing cal
    2. It runs `uv sync --locked`, then `npm ci`, in that worktree.
    3. The worktree has `node_modules/.bin/eslint` before the builder starts.
    4. The full level's ESLint gate reads the task's JavaScript, and does not fail with "run npm ci at the root of the checkout".
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_repository.py::test_a_new_worktrees_setup_installs_the_suite_and_eslint` in `tests/unit/core/test_repository.py`, `.lem/settings.toml`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_repository.py::test_a_new_worktrees_setup_installs_the_suite_and_eslint` in `tests/unit/core/test_repository.py`
 
 ## Tasks
 
