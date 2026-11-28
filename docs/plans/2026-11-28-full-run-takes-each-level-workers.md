@@ -57,6 +57,36 @@ flowchart TD
    - **No time in the queue.** Each log holds the run's standard error too. A log with the line `waits for the full run that holds` timed a wait for the lock, and it does not count: that run goes again. For the idle pair, both runs go again, back to back.
    - **The skipped cases named.** The measurement writes both `total:` lines of the idle pair. When their skipped counts differ (the hook timing cases of `tests/hooks/test_cost.py` read the load when they run), it names each `SKIP` line that is in one log only. Write each time, the load around it, its `total:` line and its commit into this plan under `## Measurement`, beside the busy runs of 61 and 72 minutes of 2026-11-27/28 (the check of board-answered-question-closes and `/tmp/lem-cleanup/full-ecf6d880.log`), with the command and the log path each comes from. Files: this plan.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `gpt-6.2-sol` at `high` effort, as its pane's status line showed ("GPT 6.2 Sol high"), on the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. It was the only reviewer, with no stand-in.
+- The defender: Claude Code, Opus 5.5 at `high` effort, as its pane's status line showed.
+
+The talk had 7 turns and 7 questions, under its bound of 30. The turns are in `talk-turns.md` in the task directory.
+
+The list, numbered as the reviewer gave it:
+
+1. **The stop reaches every worker, for both callers.** Open, a design choice. Repaired in 506c1b73 (task 1, "The stop"), a layer over the decision "one child per level", which rests on criterion 1. The reviewer refuted the repair's own text twice. The defender's refutation of a second KeyboardInterrupt held: the landing's stop sends SIGTERM to the whole group and then SIGKILL (`procs.stop_group` with `whole_group=True`, from `checks_output.grouped`). Two points of the reviewer's stood. First, a SIGTERM sent to the entry alone, between the fork and the return of `Popen`, finds no child reference, so the handler raises while pytest starts, and the lock goes with pytest alive (`tests/__main__.py`, `run_in_child`, which today records the stop and passes it on after `Popen` returns). Second, the probe's one case reaches one worker only (`xdist/scheduler/load.py`, `LoadScheduling.schedule`), so it cannot show four workers gone. The two positions: the plan as written (cite: criterion 6 and `procs.stop_group`, which covers the landing), against a stop that covers the child's start and a probe that checks every worker's pid (cite: `run_in_child` and the xdist scheduler). `stages/plan.md`, step 5, takes it.
+2. **A level with no result.** Settled, closed by the reviewer as a layer over the decision "the counts reach the entry through a file", which rests on existing code (the `Lines` plugin and the `completed` mark of `run_pytest`). Repaired in 53c77f00 (task 1). Settled by the two, not checked by the review.
+3. **The lock of a full run in a throwaway tree.** Settled, at the cause. Repaired in 7157fba4 (task 1: `scratch` writes `FULL_LOCK` as a file of the tree). Settled by the two, not checked by the review.
+4. **A level with no folder.** Settled, at the cause. Repaired in a8c8032b (task 1: the levels of today's full selection, and a `level NAME: no folder, not run` line). The reviewer held it once, against criteria 1 and 4. It closed on the refutation: a missing folder is a wrong call before collection (`tests/__main__.py`, `parser.error`), and `tests/unit/core/test_entry.py`, `test_gates_runs_the_gates_file_and_full_every_level_with_a_folder`, holds today's rule. Settled by the two, not checked by the review.
+5. **The state check before the total.** Settled, at the cause. Repaired in f4fe23f7 (task 1 and the chart), so the `total:` line stays the last line that `checks_run.outcome_of` reads. Settled by the two, not checked by the review.
+6. **The timed runs are comparable.** Open, a design choice. Repaired in 5ea72b7a (task 2: `npm ci` in both worktrees, no time in the queue, and the skipped cases named), a layer over the decision "the idle pair waits for an idle machine; the busy run does not", which rests on the owner's pick of the proposals (decision 2). The reviewer held the skip rule twice. Equal skip counts can hide two different skipped sets of the five load-bound timing cases (`tests/hooks/test_cost.py`, `test_a_selector_takes_at_most_55_ms_at_p95`). The p95 budget does not bound one slow call below the helper's 30-second timeout (`tests/hooks/claude_code.py`). The two positions: name the skip differences only when the counts differ (cite: five cases of 30 hook runs each, against full runs of minutes, and both logs keep every `SKIP` line), against always compare the skipped names of the idle pair (cite: the p95 rule of `p95` and the 30-second timeout). `stages/plan.md`, step 5, takes it.
+7. **The "Checks" section of `AGENTS.md`.** Settled. Repaired in c55ac3b4 (task 1's files). Settled by the two, not checked by the review.
+
+The mechanisms the repairs added:
+
+- Task 1, the stop's handlers from before the lock to the last line: a layer over "one child per level" (criterion 1), still open as question 1.
+- Task 1, the rule of a level with no result: a layer over "the counts reach the entry through a file" (existing code), closed.
+- Task 1, the scratch copy's own lock: at the cause.
+- Task 2, the three rules of comparison: a layer over "the idle pair waits for an idle machine" (decision 2), still open as question 6.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan: task 1 took the repairs of questions 1, 2, 3, 4, 5 and 7, and the chart took question 5. Task 2 and "What this does not verify" took question 6.
+
 ## Decisions
 
 - **Sequential levels, not levels at the same time.** The ask asks for each level's own workers. Two levels at once would add the load the lock exists to keep down (two full runs at once took the load over 400: the comment on `FULL_LOCK` in `tests/levels.py`). The time saved is the four workers of unit and journeys and no other change of how a case runs. An unmeasured estimate from the times in the ask: gates 12 s, unit about 140 s, model about 50 s, histories 55 s, journeys 368 s, hooks about 25 s, browser 79 to 461 s, and contract unmeasured, about 12 to 20 minutes against 41.5 to 72 minutes.
