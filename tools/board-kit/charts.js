@@ -122,7 +122,7 @@ export async function draw (root = document) {
         images: false,
         fontFamily: css.getPropertyValue('--sans').trim(),
         fontFamilyMono: css.getPropertyValue('--mono').trim(),
-        fontSize: 13.5,
+        fontSize: 13,
       })
       const box = chart.querySelector(':scope > .chart-svg')
       box.innerHTML = svg

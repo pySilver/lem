@@ -2,7 +2,8 @@
 board's views, tight like Linear, criteria 1, 2, 3 and 8): five text sizes in all, the 13 px body
 and the 14 px body of a phone among them, and the 16 px of a field; one line width, 1 px, but for
 the actor's bar and the focus ring, each named here by its selector; padding, margins and gaps in
-steps of 4 px; three corners, the pill among them; and the six hues at their values.
+steps of 4 px; three corners, the pill among them; and the six hues at their values. Beside them,
+the merge sheet's scrolling body on a phone ends in 8 px of padding or more.
 
 A size is each `font-size` and the size of each `font`, also inside a media query, with every
 `var()` read as each value its custom property takes. A device's inset (`env()`) is no value of
@@ -16,13 +17,24 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[4]
 LEM = "skills/lem/assets/lem.css"
+BOARD = "skills/lem/assets/board.css"
+PUSH = "skills/lem/assets/push.css"
 ASK = "skills/lem-ask/runtime/ask.css"
 HANDOVER = "skills/lem/assets/handover.html"
-# Every page for the owner but the board: the shared look, a question page and the hand-over
-# page. The hand-over page links lem.css and has no style of its own.
-SHEETS = (LEM, ASK, HANDOVER)
-# The custom properties each sheet reads: its own, and a page's those of lem.css, which it links.
-READS = {LEM: (LEM,), ASK: (ASK,), HANDOVER: (LEM, HANDOVER)}
+# Every page for the owner: the shared look, the board's two sheets (the `head` macro of
+# src/lem/board/templates/assets.html loads lem.css, board.css and push.css on every board page),
+# a question page and the hand-over page. The hand-over page links lem.css and has no style of
+# its own.
+SHEETS = (LEM, BOARD, PUSH, ASK, HANDOVER)
+# The custom properties each sheet reads: its own, and those of the sheets its page loads before
+# it.
+READS = {
+    LEM: (LEM,),
+    BOARD: (LEM, BOARD),
+    PUSH: (LEM, BOARD, PUSH),
+    ASK: (ASK,),
+    HANDOVER: (LEM, HANDOVER),
+}
 PHONE = "(max-width: 700px)"
 BODY, PHONE_BODY, FIELD = 13.0, 14.0, 16.0
 MOST_SIZES = 5
@@ -30,17 +42,53 @@ LINE = 1.0
 STEP = 4
 MOST_CORNERS = 3
 PILL = 999.0
-# The marks that are no line, each by its sheet and selector, with its width: the actor's bar,
-# which says who acts (3 px), and the ring of the keyboard's focus (2 px).
+# The marks that are no line, each by its sheet and selector, with its widths: the actor's bar,
+# which says who acts (3 px), and the ring of the keyboard's focus (2 px), which on the board is also
+# the ring of the mark the keys move over the cards and rows (cursor.js).
+BAR, RING = 3.0, 2.0
+BOARD_BARS = (
+    ".notice",
+    ".tc",
+    ".tc.sel",
+    ".verdict",
+    ".dec",
+    ".ws-item.a-you",
+    ".app .wrow",
+    ".approve",
+    ".confirm",
+    ".app .sr",
+)
+BOARD_RINGS = (
+    ".bl-item.cur",
+    ".app .tc:has(.tc-link:focus-visible)",
+    ".app .tc[data-js-cur]",
+    ".app .bl-item[data-js-cur]",
+    ".cl-stage:focus-visible",
+    ".act-field input:focus, .act-field textarea:focus",
+)
+BOARD_BOTH = (
+    ".app .tc.sel[data-js-cur]",
+    ".app .wrow[data-js-cur]",
+    ".app .wstack[data-js-cur] > summary",
+    ".app .sr[data-js-cur]",
+)
 NOT_LINES = {
-    (LEM, ".doc .box.you"): 3.0,
-    (LEM, ":focus-visible"): 2.0,
-    (ASK, ".hd-opt.hl"): 2.0,
-    (ASK, ".hd-text textarea:focus"): 2.0,
-    (ASK, ".hd-ctl input[type=range]:focus::-webkit-slider-thumb"): 2.0,
-    (ASK, '.hd[data-style="minimal"] .hd-opts.list .hd-opt.hl'): 2.0,
-    (ASK, '.hd[data-style="bold"] .hd-opt.hl'): 2.0,
+    (LEM, ".doc .box.you"): {BAR},
+    (LEM, ":focus-visible"): {RING},
+    (ASK, ".hd-opt.hl"): {RING},
+    (ASK, ".hd-text textarea:focus"): {RING},
+    (ASK, ".hd-ctl input[type=range]:focus::-webkit-slider-thumb"): {RING},
+    (ASK, '.hd[data-style="minimal"] .hd-opts.list .hd-opt.hl'): {RING},
+    (ASK, '.hd[data-style="bold"] .hd-opt.hl'): {RING},
+    **{(BOARD, selector): {BAR} for selector in BOARD_BARS},
+    **{(BOARD, selector): {RING} for selector in BOARD_RINGS},
+    **{(BOARD, selector): {BAR, RING} for selector in BOARD_BOTH},
 }
+# The scrolling body of the merge sheet on a phone: its bottom padding stays above `SLACK` (4 px) of
+# `read` in tools/board-kit/controllers/sheet.js, so that a body that ends that near its foot ends
+# in padding and never in text (the plan's decision 8).
+SHEET_BODY = ".app .cf-sheet[data-js-sheet] .cf-body"
+SHEET_FLOOR = 8.0
 # The six hues of Lem's palette, the same in light and in dark (criterion 8).
 HUES = {
     "--lead": "#33a6a0",
@@ -258,24 +306,24 @@ def test_every_line_is_1_px_but_the_actors_bar_and_the_focus_ring() -> None:
     wrong = []
     for sheet in SHEETS:
         for rule in rules_of(sheet):
-            allowed = NOT_LINES.get((sheet, rule.selector), LINE)
+            allowed = NOT_LINES.get((sheet, rule.selector), set())
             wrong += [
                 (sheet, rule.selector, rule.prop, rule.value)
                 for width in line_widths(rule)
-                if width not in {0, LINE, allowed}
+                if width not in {0, LINE} | allowed
             ]
     assert not wrong, wrong
 
 
 def test_the_marks_that_are_no_line_are_there() -> None:
-    for (sheet, selector), width in NOT_LINES.items():
+    for (sheet, selector), allowed in NOT_LINES.items():
         widths = {
             found
             for rule in rules_of(sheet)
             if rule.selector == selector
             for found in line_widths(rule)
         }
-        assert width in widths, (sheet, selector)
+        assert allowed <= widths, (sheet, selector)
 
 
 def test_every_padding_margin_and_gap_is_a_step_of_4_px() -> None:
@@ -316,3 +364,19 @@ def test_the_six_hues_keep_their_values_in_light_and_in_dark() -> None:
     ]
     assert palettes
     assert not [rule for rule in palettes if rule.prop in HUES]
+
+
+def test_the_merge_sheets_body_ends_in_8_px_of_padding_on_a_phone() -> None:
+    known = definitions(BOARD)
+    bottoms = [
+        rule.value.split()
+        for rule in rules_of(BOARD)
+        if rule.selector == SHEET_BODY
+        and rule.media == PHONE
+        and rule.prop == "padding"
+    ]
+    assert bottoms, f"{SHEET_BODY} sets no padding on a phone"
+    for parts in bottoms:
+        bottom = parts[2] if len(parts) > 2 else parts[0]
+        for value in resolved(bottom, known, PHONE):
+            assert pixels(value) >= SHEET_FLOOR, parts
