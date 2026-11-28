@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from lem.store.places import common_dir
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping, Sequence
+    from collections.abc import Generator, Mapping, Sequence
 
 # The levels with a folder of their own, in the order a full run takes them.
 FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "browser")
@@ -130,7 +130,7 @@ def changed(state: Path | None, before: frozenset[str]) -> str | None:
 
 
 @contextmanager
-def full_run_lock(path: Path) -> Iterator[None]:
+def full_run_lock(path: Path) -> Generator[None]:
     """Hold the machine's lock of a full run; wait, and say so, while another run holds it."""
     with path.open("a") as held:
         try:
