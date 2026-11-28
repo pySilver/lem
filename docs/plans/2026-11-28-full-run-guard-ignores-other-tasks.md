@@ -10,13 +10,19 @@ Size: full, because the guard moves from a listing after the run to the writers 
    1. The landing of task A starts `.venv/bin/python -I -B tests --level full` in its worktree at 01:42.
    2. At 02:04 task B, in its own session, takes a landing step and leaves `tasks/B/step.lock` in the main checkout's `.lem/state`; task C opens, with its folder, `task.json` and `sessions.jsonl`.
    3. The run ends with every case passed, and it exits 0.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_another_tasks_acts_in_the_checkouts_state_during_a_run_do_not_fail_it` in `tests/unit/core/test_runner.py`
 2. A case that writes into the checkout's Lem state through Lem still fails the run, and its failure names the path it reached. A case whose own code writes a file into that folder by a path it builds itself is not caught; the pull request says so.
    1. A case opens a task through the store, a command of Lem or the session hook, with the checkout's `.lem/state` as its place.
    2. The write does not happen: the case fails with "a test reached PATH, outside its own folder ROOT".
    3. The run exits 1, and its lines show that case as FAIL.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_case_that_reaches_outside_the_runs_root_fails_and_names_the_path tests/unit/core/test_runner.py::test_a_trip_that_no_case_took_fails_the_run_on_standard_error` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_guard.py` in `tests/unit/core/test_guard.py`, `tests/fakes/trips.py`
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_session_start.py::test_a_task_folder_outside_the_tests_root_takes_no_line_and_keeps_the_trip` in `tests/hooks/test_session_start.py`
 3. A landing check that is red although every case passed keeps the reason in its record, so that a repair builder sees why it is red.
    1. A command of the checks prints `total: 120 collected, 120 passed, 0 failed` on standard output, then `FAIL the run left a lock behind` on standard error, and exits 1.
    2. The check's record gives its last line as `FAIL the run left a lock behind`, not the line of the totals, and the pull request's list of checks and the board show that line.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks.py::test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_the_lines` in `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks_ended.py tests/unit/landing/test_checks.py tests/unit/board/views/test_timeline.py` in `tests/unit/landing/test_checks_ended.py`, `tests/unit/landing/test_checks.py`, `tests/unit/board/views/test_timeline.py`
 
 ## Tasks
 
