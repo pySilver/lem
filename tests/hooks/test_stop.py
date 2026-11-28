@@ -94,7 +94,9 @@ def test_stop_restores_the_mark_and_stops_after_the_overlay_closes(
             node["htmlOverlays"] = []
         agterm.change(sessions=[node])
 
-    monkeypatch.setattr(stop_agterm.time, "sleep", in_parallel)
+    # The recheck's own sleep only: `subprocess` waits for each agtermctl call through
+    # `time.sleep`, and a busy machine would spend a step of the recheck there.
+    monkeypatch.setattr(stop_agterm, "sleep", in_parallel)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
     assert agterm.calls().count(MARK) == 2
@@ -131,7 +133,7 @@ def test_the_latest_status_choice_holds(
     agterm, env = setup(tmp_path, name)
     if word is not None:
         (tmp_path / "lem-ask" / WAIT_WORD).write_text(word)
-    monkeypatch.setattr(stop_agterm.time, "sleep", lambda _delay: None)
+    monkeypatch.setattr(stop_agterm, "sleep", lambda _delay: None)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
     marks = [call for call in agterm.calls() if call[:2] == ["session", "status"]]
@@ -154,7 +156,7 @@ def test_stop_leaves_the_mark_alone_after_the_board_answers(
             }
         )
     )
-    monkeypatch.setattr(stop_agterm.time, "sleep", lambda _delay: None)
+    monkeypatch.setattr(stop_agterm, "sleep", lambda _delay: None)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
     assert agterm.calls() == [["tree", "--json"], ["tree", "--json"]]
@@ -173,7 +175,7 @@ def test_stop_is_silent_when_the_status_call_fails(
 ) -> None:
     agterm, env = setup(tmp_path)
     agterm.change(stop_after_second_tree=True)
-    monkeypatch.setattr(stop_agterm.time, "sleep", lambda _delay: None)
+    monkeypatch.setattr(stop_agterm, "sleep", lambda _delay: None)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
     assert capsys.readouterr() == ("", "")

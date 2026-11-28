@@ -2,8 +2,8 @@
 
 import json
 import subprocess
-import time
 from tempfile import gettempdir
+from time import monotonic, sleep
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.hooks import agterm_process, stop_cards, where
@@ -80,9 +80,9 @@ def restore_open(environ: Mapping[str, str], session: str) -> None:
 
 def recheck(terminal: Terminal, folder: Path, page: str, task: str | None) -> None:
     """Restore only this question's mark, and only until it ends or goes quiet."""
-    started = time.monotonic()
+    started = monotonic()
     for offset in RECHECKS:
-        time.sleep(max(0, started + offset - time.monotonic()))
+        sleep(max(0, started + offset - monotonic()))
         pending = terminal.current(folder)
         if pending is None or pending.id != page or stop_cards.ended(task, page):
             return
