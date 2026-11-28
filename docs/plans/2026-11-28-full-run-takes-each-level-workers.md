@@ -1,0 +1,61 @@
+# The full level runs each level with the workers it takes alone
+
+careful: yes, because the full level is this repository's landing check, so a run that loses a failed level from its `total:` line or exits 0 after one failed makes a pull request say green when a check failed (topics 1 and 7 of `.lem/settings.toml`).
+
+## Acceptance criteria
+
+Size: full, because the one test entry changes how its landing check runs, counts and stops, and the change is measured before and after.
+
+1. A full run runs each level the way that level runs alone: the unit and journeys levels on four workers, every other level in one process, one level after the other in the order gates, unit, model, histories, contract, journeys, hooks, browser.
+2. A full run prints one line for each level and ends with one line that adds up its levels: a run whose unit level collects 3 cases and whose model level collects 2 prints `level unit: collected 3, passed 3, skipped 0, failed 0` after the unit level, `level model: collected 2, ...` after the model level, and `total: collected 5, ...` as its last line, and no other line of its output starts with `total:`.
+3. A failed case in one level fails the whole run, the levels after it still run, and the last line names the level.
+   1. The model level has one failing case.
+   2. The levels after it, up to browser, still run.
+   3. The last line says `failed 1 (model 1)`, and the run exits with status 1.
+4. A level that collects no case, or a test file that does not collect, fails the full run, as it fails that level alone.
+5. One full run at a time on a machine: a full run holds `/tmp/lem-full-run.lock` from its first level to its last, and a second full run waits for it and says that it waits.
+6. A full run that is stopped stops and says so, also while it waits for the lock.
+   1. A SIGTERM, the stop Lem's checks send, comes during the unit level.
+   2. The unit level ends, no later level starts, and no worker process of the run stays.
+   3. The last line says `stopped during unit`, and the run exits with status 143, the usual status of a SIGTERM.
+   4. A SIGTERM while the run waits for the lock ends it with status 143 and no level run.
+7. In a full run the ESLint gate fails when `node_modules` is missing, where any other level skips it, as today.
+8. A full run takes less time than before, and the pull request shows by how much: one run on the base commit and one on this branch, back to back on an idle machine, and one run on this branch while other work keeps the machine busy, beside the busy runs of 61 and 72 minutes of 2026-11-27/28, each with its time, its load and its log.
+
+## How it works
+
+The entry takes the lock once, then runs one child process for each level, each with that level's own selection and workers, and adds up their counts.
+
+```mermaid
+flowchart TD
+  A["--level full starts"] --> B["It takes the machine's full-run lock"]
+  B --> C["It lists the checkout's own Lem state"]
+  C --> D["It runs the next level as that level runs alone"]
+  D --> L["It prints one line for that level"]
+  L --> E{"Stopped?"}
+  E -->|"yes"| F["No later level starts: the last line says stopped during that level, exit 143"]
+  E -->|"no"| G{"A level left?"}
+  G -->|"yes"| D
+  G -->|"no"| H["It prints one total line of all the levels, with each failed level named"]
+  H --> I{"A failed case, a problem or changed state?"}
+  I -->|"yes"| J["Exit 1"]
+  I -->|"no"| K["Exit 0"]
+```
+
+## Tasks
+
+1. **The full level runs level by level.** Serves criteria 1 to 7. `tests/__main__.py` runs `--level full` as one child pytest process for each level of `levels.FOLDERS`, gates first, each with the selection `levels.selection` gives that level and the workers `levels.parallel` gives it, all inside one `levels.lock_of("full")` and one state listing (`levels.real_state`, `levels.listing`, `levels.changed`) around the whole run. Each child tells the entry its counts and problems through a file in its own temporary root (beside the `completed` mark), never by a parse of its printed lines. In a full run the child's own last line does not start with `total:`: after each level the entry prints `level NAME: collected N, passed N, skipped N, failed N`, and at the end the one `total:` line, with collected, passed, skipped and failed summed, each level with a failure named after them (`failed 1 (model 1)`), and a `not collected N` part when a file did not collect. It exits 1 when any level failed, had a problem, or the state changed. Each child still knows it is part of a full run, so `tests/gates.py` keeps failing the ESLint gate there. A SIGTERM during a level reaches that level's child and its xdist workers, no worker process stays, no later level starts, the last line says `stopped during NAME`, and the entry exits 143; a SIGTERM while the entry waits for the lock ends it with 143 and no level run. A Ctrl-C (SIGINT) still reaches the level's pytest as today, and it too starts no later level. `--snapshots` with `--level full` keeps one process per level. Files: `tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, and the cases in `tests/unit/core/test_entry.py` and `tests/unit/core/test_runner.py`. Its tests run the entry on small throwaway test trees (as `test_runner.py` does now), never the real suite.
+2. **The measurement.** Serves criterion 8. First the busy run: one `.venv/bin/python -I -B tests --level full` in this task's worktree while other work keeps the machine busy, with its log as `measure/full-after-busy.log` in the task directory. Then, when no full run holds `/tmp/lem-full-run.lock` and the load average of 1 minute is under 10 on the 10 cores, the idle pair: the same command in a worktree of the base commit, then at once in this task's worktree, as `measure/full-before.log` and `measure/full-after.log`. Each run goes under `/usr/bin/time -p`, with `uptime` before and after. Write each time, the load around it, its `total:` line and its commit into this plan under `## Measurement`, beside the busy runs of 61 and 72 minutes of 2026-11-27/28 (the check of board-answered-question-closes and `/tmp/lem-cleanup/full-ecf6d880.log`), with the command and the log path each comes from. Files: this plan.
+
+## Decisions
+
+- **Sequential levels, not levels at the same time.** The ask asks for each level's own workers. Two levels at once would add the load the lock exists to keep down (two full runs at once took the load over 400: the comment on `FULL_LOCK` in `tests/levels.py`). The time saved is the four workers of unit and journeys and no other change of how a case runs. An unmeasured estimate from the times in the ask: gates 12 s, unit about 140 s, model about 50 s, histories 55 s, journeys 368 s, hooks about 25 s, browser 79 to 461 s, and contract unmeasured, about 12 to 20 minutes against 41.5 to 72 minutes.
+- **The counts reach the entry through a file, not the printed lines.** A line format is a contract with no type; the `Lines` plugin already holds every count, and a file in the child's root goes away with that root.
+- **The lock stays.** The ask keeps one lock. The ruling "Landings run in parallel, and the machine's load decides when checks start" (2026-11-20, 2026-11-22) stands beside it as today; this task shortens what each landing holds, and reopens nothing.
+- **The idle pair waits for an idle machine; the busy run does not.** Five landings wait on the lock now. A run of the old level takes about an hour of that lock (41.5 to 72 minutes on 2026-11-27/28, from the ask), so the idle pair waits until no full run holds it and runs back to back. The busy run of the new level is short and is compared with the busy runs of 2026-11-27/28, at the owner's pick of the proposals (decision 2).
+- **A case run at the cross of two levels is not looked for.** In one process today, a `unittest.TestCase` imported into a test file of another level fails as a duplicate. Run by level, that duplicate is caught inside a level only. The failure it would add is a case run and counted twice, never a red run read as green. Test files import helpers across levels today (`unit.landing.worlds`, `contract.agterm_standin`, `unit.guides`: 37 import lines that cross a level folder, by a grep of `tests/` on 2026-11-28); task 1's builder checks once that none of them brings a `unittest.TestCase` into a test file of another level, and says what it found in its report. Left out.
+
+## What this does not verify
+
+- The time of a full run on a loaded machine: criterion 8 is measured on an idle one only.
+- The state guard's false red when another task writes into `.lem/state` during a run: the task `full-run-guard-ignores-other-tasks` fixes it, and the measurement may hit it; its `total:` line still gives the counts and the time.
