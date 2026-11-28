@@ -20,7 +20,7 @@ import msgspec
 
 from lem.adapters.claude_plugin import PLUGIN, Installs, claude_home
 from lem.cli.uninstall.rules import table
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -59,7 +59,7 @@ type Scopes = tuple[Scope, ...]
 def installs(home: Path) -> Scopes:
     """The scopes that install `lem@lem`, from Claude Code's list."""
     listed = claude_home(os.environ) / "plugins" / "installed_plugins.json"
-    folders.inside_test_root(listed)
+    fence.inside_test_root(listed)
     try:
         found = msgspec.json.decode(listed.read_bytes(), type=Installs)
     except FileNotFoundError:
@@ -113,7 +113,7 @@ def removed(words: tuple[str, ...], scope: Scope, report: Report) -> None:
 
 def ran_in(folder: Path, words: tuple[str, ...]) -> None:
     """One `claude` call; refused when there is no `claude` or the call fails."""
-    folders.inside_test_root(folder)
+    fence.inside_test_root(folder)
     program = shutil.which("claude")
     line = " ".join(("claude", *words))
     if program is None:

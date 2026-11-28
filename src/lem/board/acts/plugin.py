@@ -5,7 +5,7 @@ from pathlib import Path
 
 from lem.adapters import claude_plugin
 from lem.hooks import versions
-from lem.kernel import folders, paths
+from lem.kernel import fence, paths
 from lem.kernel.errors import Refusal
 
 
@@ -19,7 +19,7 @@ def checked(checkout: Path) -> None:
         raise Refusal(
             "plugin-version", "Claude Code lists Lem's plugin without its path", fix
         )
-    folders.inside_test_root(Path(installed.folder))
+    fence.inside_test_root(Path(installed.folder))
     behind = versions.behind(installed.folder, str(paths.root()))
     if behind is not None:
         raise Refusal("plugin-version", f"{behind}.", fix)

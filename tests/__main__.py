@@ -4,7 +4,9 @@ pytest runs in a child process, with no `PYTEST_*` variable and no PYTHONPATH: t
 shell sets `PYTEST_ADDOPTS=-p agterm_hud -p peer_planning_pytest`, PYTHONPATH and
 PYTEST_XDIST_AUTO_NUM_WORKERS, and a runner that obeys them stops at once. The child writes a
 mark when pytest returns, so a case that calls `os._exit` fails the run instead of passing it.
-The levels and what each runs are in levels.py.
+After the child ended, a trip of the fence that no case took (`lem.kernel.fence`, the file
+`reached` in the run's root) fails the run, with its line on standard error. The levels and what
+each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
 other, each as that level runs alone; it prints a line after each level and ends with one
@@ -19,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager, suppress
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -147,7 +150,7 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
                 stop.pass_on(child)
             code = child.wait()
         stop.child = None
-        return levels.ended_of(name, root, code)
+        return replace(levels.ended_of(name, root, code), untaken=untaken(root))
 
 
 def run_level(level: str, args: list[str]) -> int:
@@ -161,7 +164,7 @@ def run_level(level: str, args: list[str]) -> int:
     if ended.why == levels.NO_MARK and not ended.code:
         print("the test process exited before pytest returned", file=sys.stderr)
         return 1
-    return ended.code
+    return ended.code or int(ended.untaken)
 
 
 def run_levels(stop: Stop, snapshots: list[str]) -> int:
@@ -207,6 +210,18 @@ def run_full(snapshots: list[str]) -> int:
         except Stopped:
             print("stopped while it waited for the lock", flush=True)
             return stop.status()
+
+
+def untaken(root: Path) -> bool:
+    """Print each trip of the fence that no case took, on standard error: a process outside
+    every case reached a path outside the run's root. Whether there was one."""
+    from lem.kernel import fence
+
+    trips = fence.left(root)
+    for trip in trips:
+        where = trip.case or "outside every case of pytest"
+        print(f"FAIL {trip.said()}, and no case took it ({where})", file=sys.stderr)
+    return bool(trips)
 
 
 def main() -> int:

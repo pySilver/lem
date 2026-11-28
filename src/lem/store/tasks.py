@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.kernel import files, locks, release
+from lem.kernel import fence, files, locks, release
 from lem.kernel.errors import Fault, Refusal
 from lem.records.record import SCHEMA, Record
 from lem.store import guard, places, task_file
@@ -78,6 +78,7 @@ def create(state: Path, record: Record) -> Record:
     slug = record.task.slug
     folder = places.task_folder(state, slug)
     guard.writable(state)
+    fence.inside_test_root(folder)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / RECORD
     with locks.held(folder / LOCK):

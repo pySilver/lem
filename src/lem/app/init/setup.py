@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from lem.app.init import draft, origin
 from lem.app.init.checkout import locked, main_checkout
 from lem.app.init.legacy import Migration
-from lem.kernel import files, folders
+from lem.kernel import fence, files
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 from lem.settings import places
@@ -62,7 +62,7 @@ def inside(checkout: Path, relative: Path) -> Path:
             f"{path.parent} leads out of {checkout}",
             f"make {path.parent} a folder of the checkout, then run init again",
         )
-    folders.inside_test_root(path.parent.resolve())
+    fence.inside_test_root(path.parent.resolve())
     return path
 
 

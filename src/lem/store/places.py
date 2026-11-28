@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 from lem.store import guard
 
@@ -47,6 +47,7 @@ def locks_folder(state: Path) -> Path:
     """The folder of the workspace's shared locks (the claim, the merge, the serial checks),
     made when it is not there."""
     folder = state / "locks"
+    fence.inside_test_root(folder)
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -85,7 +86,7 @@ def checkout_of(folder: Path) -> Path:
             "run it inside a repository's checkout, or name one with lem --repo PATH",
         )
     checkout = common_dir(found).parent
-    folders.inside_test_root(checkout)
+    fence.inside_test_root(checkout)
     return checkout
 
 

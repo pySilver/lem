@@ -4,12 +4,16 @@ server's start, and the task's state after a compaction."""
 
 import json
 import os
+import shutil
+import tempfile
 import time
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
+from fakes.trips import tripped
 from lem.hooks import (
     claims,
     corrections,
@@ -23,13 +27,22 @@ from lem.hooks import (
     versions,
     where,
 )
-from lem.kernel import folders, paths
+from lem.hooks import fence as hook_fence
+from lem.kernel import fence, folders, paths
 from lem.records import sessions as records
 from lem.records.corrections import Correction
 from lem.store import sessions
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from collections.abc import Iterator
+
+
+@pytest.fixture
+def outside() -> Iterator[Path]:
+    """A folder outside the test's own root, removed after the case."""
+    folder = Path(tempfile.mkdtemp(prefix="lem-outside-", dir="/tmp"))
+    yield folder
+    shutil.rmtree(folder)
 
 
 def test_a_worktree_reaches_the_state_of_its_main_checkout(tmp_path: Path) -> None:
@@ -206,6 +219,17 @@ def test_a_state_folder_with_only_its_ignore_file_is_marked(tmp_path: Path) -> N
     (home / ".gitignore").write_text("*\n")
     assert marker.ours(str(home), frozenset()) is False
     assert (marker.FORM, where.MARKER) == (folders.FORM, folders.MARKER)
+
+
+def test_a_folder_outside_the_tests_root_is_never_marked_and_keeps_the_trip(
+    outside: Path,
+) -> None:
+    absent = outside / "state"
+    assert marker.ours(str(absent), marker.STATE_EMPTY) is False
+    tripped(absent)
+    assert list(outside.iterdir()) == []
+    names = (hook_fence.TEST_ROOT, hook_fence.REACHED, hook_fence.CASE)
+    assert names == (fence.TEST_ROOT, fence.REACHED, fence.CASE)
 
 
 def test_one_message_is_claimed_once_and_a_stale_claim_gives_way(

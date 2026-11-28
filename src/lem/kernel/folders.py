@@ -8,34 +8,20 @@ files of Lem 0.3 (`events.jsonl` and task folders with no `task.json`; `owner.js
 ruling: "The release of the reshape reads no record of the Lem before it: his repositories start
 over"; the move of the old files is his act at the cutover, which `lem doctor` names.
 
-The test entry names its temporary root in `LEM_TEST_ROOT`; while it is set, a folder outside it
-is a fault, so that no test reaches the real state or home that the owner's board server reads.
+While the test entry names its temporary root, a folder outside it is a fault (`kernel.fence`).
 """
 
-import os
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.kernel import files, paths
-from lem.kernel.errors import Fault, Refusal
+from lem.kernel import fence, files, paths
+from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from pathlib import Path
 
 MARKER = "lem-state.json"
 FORM = b'{"form": 1}\n'
-# The variable the test entry sets to its temporary root.
-TEST_ROOT = "LEM_TEST_ROOT"
-
-
-def inside_test_root(path: Path) -> None:
-    """Fault when a test reaches `path` outside its own temporary root."""
-    root = os.environ.get(TEST_ROOT)
-    if root and not path.resolve().is_relative_to(Path(root).resolve()):
-        raise Fault(
-            f"a test reached {path}, outside its own folder {root}: give it a repository "
-            "and a home of its own (tests/fakes/repo.py, the entry's HOME)"
-        )
 
 
 def form(folder: Path, empty: frozenset[str]) -> str:
@@ -63,7 +49,7 @@ def older(folder: Path, what: str) -> Refusal:
 def marked(folder: Path, empty: frozenset[str], what: str) -> None:
     """Make `folder` a folder of this Lem before a write: refused when it holds the files of
     the Lem before, given the marker when absent or empty."""
-    inside_test_root(folder)
+    fence.inside_test_root(folder)
     found = form(folder, empty)
     if found == "old":
         raise older(folder, what)

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.cli.doctor.checkouts import files_of, table_of
-from lem.kernel import folders
+from lem.kernel import fence
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -70,7 +70,7 @@ def install_of(key: str, entry: Entry) -> Install | None:
     else:
         return None
     if entry.folder:
-        folders.inside_test_root(Path(entry.folder))
+        fence.inside_test_root(Path(entry.folder))
     return Install(
         key=key,
         scope=entry.scope,

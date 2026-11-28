@@ -546,6 +546,113 @@ def test_a_test_case_imported_into_two_files_is_a_duplicate(
     )
 
 
+# Cases that reach a folder outside the run's root (`lem.kernel.fence`) through the store, a
+# command of Lem and the session hook as Claude Code runs it, each in a place of its own under
+# the scratch checkout, and none of them looking at what the fence did.
+REACHING = """\
+import os
+import subprocess
+import sys
+from contextlib import suppress
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, {tests!r})
+from hooks.claude_code import hooked, started, workspace
+from lem.kernel.errors import Fault
+from lem.store import places
+
+OUTSIDE = Path(os.environ["CALLER_HOME"]).parent / "outside"
+
+
+def test_store():
+    with suppress(Fault):
+        places.state_of(OUTSIDE / "store")
+
+
+def test_command():
+    (OUTSIDE / "command" / ".git").mkdir(parents=True)
+    subprocess.run(
+        [sys.prefix + "/bin/lem", "--repo", str(OUTSIDE / "command"), "task", "open",
+         "x", "--ask", "a probe"],
+        capture_output=True, check=False, timeout=60,
+    )
+
+
+def test_hook():
+    workspace(OUTSIDE / "hook")
+    hooked("session-start", started(OUTSIDE / "hook"))
+
+
+@pytest.fixture
+def cleanup():
+    yield
+    with suppress(Fault):
+        places.state_of(OUTSIDE / "cleanup")
+
+
+def test_cleanup(cleanup):
+    pass
+
+
+def test_pass():
+    pass
+"""
+
+
+def test_a_case_that_reaches_outside_the_runs_root_fails_and_names_the_path(
+    tmp_path: Path,
+) -> None:
+    scratch(tmp_path, test_reach=REACHING.format(tests=str(TESTS)))
+    ran = run_entry(tmp_path, "--level", "unit")
+    outside = tmp_path.resolve() / "outside"
+    reached = {
+        "store": outside / "store" / ".lem" / "state",
+        "command": outside / "command",
+        "hook": outside / "hook" / ".lem" / "state" / "tasks" / "fix-the-login",
+        "cleanup": outside / "cleanup" / ".lem" / "state",
+    }
+    lines = ran.stdout.splitlines()
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    for case, path in reached.items():
+        said = (
+            f"FAIL unit.test_reach.test_{case}: a test reached {path}, outside its own "
+        )
+        assert any(line.startswith(said) for line in lines), ran.stdout
+    assert "ok   unit.test_reach.test_pass" in lines
+    assert lines[-1] == "total: collected 5, passed 1, skipped 0, failed 4"
+    assert not (outside / "store").exists()
+    assert sorted(path.name for path in (outside / "command").iterdir()) == [".git"]
+    assert not (reached["hook"] / "sessions.jsonl").exists()
+    assert not (outside / "cleanup").exists()
+    assert ran.stderr == ""
+
+
+def test_a_trip_that_no_case_took_fails_the_run_on_standard_error(
+    tmp_path: Path,
+) -> None:
+    scratch(
+        tmp_path,
+        test_astray=(
+            "import os\n"
+            "import subprocess\n"
+            "import sys\n\n"
+            "def test_astray():\n"
+            '    env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}\n'
+            "    code = 'from pathlib import Path; from lem.kernel import fence; "
+            'fence.inside_test_root(Path("/"))\'\n'
+            '    subprocess.run([sys.executable, "-c", code], env=env, check=False,'
+            " capture_output=True)\n"
+        ),
+    )
+    ran = run_entry(tmp_path, "--level", "unit")
+    assert_results(ran, 1, "collected 1", "ok   unit.test_astray.test_astray")
+    (said,) = ran.stderr.splitlines()
+    assert said.startswith("FAIL a test reached /, outside its own folder "), said
+    assert said.endswith(", and no case took it (outside every case of pytest)"), said
+
+
 def test_a_run_that_changes_the_checkouts_own_state_fails_and_names_what_changed(
     tmp_path: Path,
 ) -> None:

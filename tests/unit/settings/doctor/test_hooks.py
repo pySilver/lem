@@ -3,10 +3,11 @@ the modules of `lem-hook` in the app, `hooks/run`'s look for `lem-hook`, and the
 registered in more than one place."""
 
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
+from fakes.trips import tripped
 from lem.cli.doctor import plugins
 from lem.cli.doctor.correction_hook import correction_hook_rows
 from lem.cli.doctor.hook_bin import lem_hook_row, plugin_folder
@@ -15,9 +16,6 @@ from lem.cli.doctor.hook_modules import hook_modules_row
 from lem.kernel import paths
 from lem.kernel.errors import Fault
 from unit.settings.doctor.stage import Stage, script
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 PLUGIN_LINE = '/bin/sh "$CLAUDE_PLUGIN_ROOT/hooks/run" {} 2>/dev/null || :'
 SELECTED = ("main", "corrections", "serve", "session", "precompact", "stop")
@@ -314,3 +312,4 @@ def test_a_plugin_folder_outside_the_tests_own_folder_is_never_read(
     stage.plugins({"plugins": {"lem@lem": listed}})
     with pytest.raises(Fault, match="outside its own folder"):
         plugins.installs(stage.home)
+    tripped(Path("/opt/homebrew/opt/lem/libexec"))

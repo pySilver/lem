@@ -3,7 +3,7 @@
 import os
 from typing import TYPE_CHECKING
 
-from lem.kernel import folders, locks
+from lem.kernel import fence, folders, locks
 from lem.kernel.errors import Refusal
 from lem.settings import edit, places, reading
 from lem.settings.load import machine_of
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 def read(home: Path) -> dict[str, int]:
     """Read the checked table, before any call to a peer."""
-    folders.inside_test_root(home)
+    fence.inside_test_root(home)
     return machine_of(home, os.environ).peers
 
 

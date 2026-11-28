@@ -4,13 +4,13 @@ It touches no file of another checkout, follows no link, and a folder it cannot 
 session silent."""
 
 import json
-from typing import TYPE_CHECKING
+import shutil
+import tempfile
+from pathlib import Path
 
+from fakes.trips import tripped
 from hooks.claude_code import ROOT, SLUG, hooked, started, workspace
 from lem.store import sessions
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def test_a_tasks_session_is_put_on_record_in_one_framed_line_the_store_reads(
@@ -155,3 +155,17 @@ def test_a_link_at_the_environment_file_or_the_sessions_file_is_never_followed(
     )
     assert (ran.returncode, ran.stdout) == (0, b"")
     assert target.read_text() == "kept\n"
+
+
+def test_a_task_folder_outside_the_tests_root_takes_no_line_and_keeps_the_trip() -> (
+    None
+):
+    outside = Path(tempfile.mkdtemp(prefix="lem-outside-", dir="/tmp"))
+    try:
+        folder = workspace(outside / "repo")
+        ran = hooked("session-start", started(outside / "repo"))
+        assert (ran.returncode, ran.stdout) == (0, b"")
+        tripped(folder)
+        assert not (folder / sessions.SESSIONS).exists()
+    finally:
+        shutil.rmtree(outside)

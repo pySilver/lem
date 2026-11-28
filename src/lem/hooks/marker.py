@@ -9,7 +9,7 @@ write of a command (`notes/core.md`, "The hooks' look at the marker").
 import io
 import os
 
-from lem.hooks import raw, where
+from lem.hooks import fence, raw, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -53,8 +53,11 @@ def has(folder: str) -> bool:
 
 def ours(folder: str, empty: frozenset[str]) -> bool:
     """Whether this Lem may write into `folder`: it holds the marker, or it is absent or holds
-    only the names `empty`, and is marked now. False for a folder of the Lem before; OSError when
-    the folder cannot be made or marked."""
+    only the names `empty`, and is marked now. False for a folder of the Lem before, and under the
+    tests for a folder outside the run's root (`hooks.fence`); OSError when the folder cannot be
+    made or marked."""
+    if not fence.inside(folder):
+        return False
     if has(folder):
         return True
     try:

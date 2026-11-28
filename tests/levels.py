@@ -170,17 +170,18 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 @dataclass(frozen=True)
 class Ended:
     """How the child of one level of a full run ended: its exit status, its counts when it has
-    a result, and why it has none."""
+    a result, why it has none, and whether it left a trip of the fence that no case took."""
 
     name: str
     code: int
     counts: dict[str, int] | None = None
     why: str = ""
+    untaken: bool = False
 
     @property
     def failed(self) -> bool:
         """Whether the level fails the full run."""
-        if self.counts is None or self.code:
+        if self.counts is None or self.code or self.untaken:
             return True
         return any(self.counts[key] for key in ("failed", "uncollected", "problems"))
 

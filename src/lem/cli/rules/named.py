@@ -7,7 +7,7 @@ its own branch, and its rules are the ones its branch holds.
 import os
 from pathlib import Path
 
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 
 NO_NAMES = ("", ".", "..")
@@ -24,7 +24,7 @@ def checkout_of(folder: Path) -> Path:
             f"{start} is in no git repository",
             "run it inside a repository's checkout, or name one with lem --repo PATH",
         )
-    folders.inside_test_root(found)
+    fence.inside_test_root(found)
     return found
 
 

@@ -12,7 +12,7 @@ import msgspec
 
 from lem.adapters.claude_plugin import claude_home
 from lem.cli.doctor import reads
-from lem.kernel import files, folders
+from lem.kernel import fence, files
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -35,7 +35,7 @@ def own(look: Look) -> Rules:
 def table(path: Path) -> Table:
     """The JSON object of a settings file; empty when there is no file, refused when it does
     not read as one."""
-    folders.inside_test_root(path)
+    fence.inside_test_root(path)
     try:
         return msgspec.json.decode(path.read_bytes(), type=dict[str, object])
     except FileNotFoundError:

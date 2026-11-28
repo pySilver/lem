@@ -7,7 +7,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 from lem.board import machine, publish, stopping, tailnet, tailscale
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -51,7 +51,7 @@ def door_closed(home: Path, report: Report) -> None:
 def removed(folder: Path, report: Report) -> None:
     """Remove one of Lem's folders, when it is there."""
     with report.step(str(folder), f"the owner removes {folder} by hand"):
-        folders.inside_test_root(folder)
+        fence.inside_test_root(folder)
         if folder.exists():
             shutil.rmtree(folder)
             report.gone(str(folder))

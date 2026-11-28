@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.board import machine
-from lem.kernel import folders
+from lem.kernel import fence, folders
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -35,7 +35,7 @@ def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 def free_port() -> Callable[[], int]:
     """Give each server a loopback port the tests keep for it until the run ends."""
-    claims = Path(os.environ[folders.TEST_ROOT]) / "journey-ports"
+    claims = Path(os.environ[fence.TEST_ROOT]) / "journey-ports"
     claims.mkdir(exist_ok=True)
 
     def claim() -> int:

@@ -15,13 +15,14 @@ import pytest
 from fakes.command import lem
 from fakes.records import MOMENT, noted, record
 from fakes.repo import RealRepo
-from lem.kernel import folders, logs
+from fakes.trips import tripped
+from lem.kernel import fence, files, folders, locks, logs
 from lem.kernel.errors import Fault, Refusal
 from lem.records.sessions import SessionLine
 from lem.store import guard, owner, places, sessions, steps, tasks, workspace
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[3]
 CHECKOUT_STATE = (
@@ -43,7 +44,7 @@ def listing(state: Path) -> list[str]:
 
 
 def test_a_test_starts_in_a_folder_of_no_repository_under_its_own_root() -> None:
-    root = Path(os.environ[folders.TEST_ROOT]).resolve()
+    root = Path(os.environ[fence.TEST_ROOT]).resolve()
     assert Path.cwd().resolve().is_relative_to(root)
     with pytest.raises(Refusal) as refused:
         places.workspace(Path.cwd())
@@ -60,13 +61,14 @@ def test_a_test_starts_in_a_folder_of_no_repository_under_its_own_root() -> None
 
 class StartsElsewhere(unittest.TestCase):
     def test_a_unittest_case_starts_under_the_root_too(self) -> None:
-        root = Path(os.environ[folders.TEST_ROOT]).resolve()
+        root = Path(os.environ[fence.TEST_ROOT]).resolve()
         self.assertTrue(Path.cwd().resolve().is_relative_to(root))
 
 
 def test_the_checkout_this_test_runs_in_is_no_workspace_of_a_test() -> None:
     with pytest.raises(Fault, match="outside its own folder"):
         places.workspace(ROOT)
+    tripped(places.common_dir(ROOT / ".git").parent)
 
 
 def test_a_store_write_outside_the_tests_root_is_a_fault() -> None:
@@ -74,9 +76,103 @@ def test_a_store_write_outside_the_tests_root_is_a_fault() -> None:
     try:
         with pytest.raises(Fault, match="outside its own folder"):
             tasks.create(outside, record())
+        tripped(outside)
         assert list(outside.iterdir()) == []
     finally:
         shutil.rmtree(outside)
+
+
+@pytest.fixture
+def outside() -> Iterator[Path]:
+    """A folder outside the test's own root, which a link may name, removed after the case."""
+    folder = Path(tempfile.mkdtemp(prefix="lem-outside-", dir="/tmp"))
+    yield folder
+    shutil.rmtree(folder)
+
+
+def kernel_writer(name: str, path: Path) -> None:
+    """Write `path` by the kernel's writer `name`."""
+    if name == "held":
+        with locks.held(path):
+            return
+    if name == "tried":
+        with locks.tried(path):
+            return
+    writers = {
+        "write_whole": files.write_whole,
+        "publish": files.publish,
+        "append_frame": files.append_frame,
+    }
+    writers[name](path, b"{}")
+
+
+@pytest.mark.parametrize(
+    "name", ["write_whole", "publish", "append_frame", "held", "tried"]
+)
+def test_a_kernel_writer_follows_no_link_out_of_the_tests_root(
+    tmp_path: Path, outside: Path, name: str
+) -> None:
+    linked = tmp_path / "linked"
+    linked.symlink_to(outside)
+    with pytest.raises(Fault, match="outside its own folder"):
+        kernel_writer(name, linked / "written")
+    tripped(outside / "written")
+    assert list(outside.iterdir()) == []
+
+
+def marked_state(folder: Path) -> Path:
+    """A state folder of this Lem, with its marker."""
+    state = folder / "state"
+    state.mkdir()
+    (state / folders.MARKER).write_bytes(folders.FORM)
+    return state
+
+
+def test_a_new_task_follows_no_link_of_the_state_out_of_the_tests_root(
+    tmp_path: Path, outside: Path
+) -> None:
+    state = marked_state(tmp_path)
+    (state / "tasks").symlink_to(outside)
+    with pytest.raises(Fault, match="outside its own folder"):
+        tasks.create(state, record())
+    tripped(outside / "fix-the-login")
+    assert list(outside.iterdir()) == []
+
+
+def test_a_step_lock_follows_no_link_of_a_task_out_of_the_tests_root(
+    tmp_path: Path, outside: Path
+) -> None:
+    state = marked_state(tmp_path)
+    (state / "tasks").mkdir()
+    (state / "tasks" / "fix-the-login").symlink_to(outside)
+    with (
+        pytest.raises(Fault, match="outside its own folder"),
+        steps.step(state, "fix-the-login", "base", MOMENT),
+    ):
+        pass
+    tripped(outside / steps.LOCK)
+    assert list(outside.iterdir()) == []
+
+
+def test_the_shared_locks_follow_no_link_out_of_the_tests_root(
+    tmp_path: Path, outside: Path
+) -> None:
+    state = marked_state(tmp_path)
+    (state / "locks").symlink_to(outside)
+    with pytest.raises(Fault, match="outside its own folder"):
+        places.locks_folder(state)
+    tripped(outside)
+
+
+def test_the_ignore_file_follows_no_link_out_of_the_tests_root(
+    tmp_path: Path, outside: Path
+) -> None:
+    state = marked_state(tmp_path)
+    (state / ".gitignore").symlink_to(outside / "ignored")
+    with pytest.raises(Fault, match="outside its own folder"):
+        guard.writable(state)
+    tripped(outside / "ignored")
+    assert list(outside.iterdir()) == []
 
 
 def test_a_command_with_no_folder_runs_in_the_tests_own_and_never_in_the_checkout() -> (
