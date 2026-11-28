@@ -15,27 +15,40 @@ Size: full, because the change edits `.lem/settings.toml`, which the landing cal
 ## Tasks
 
 1. `checks.setup` in `.lem/settings.toml` is `["uv sync --locked", "npm ci"]`, and its comment says
-   what each command gives the worktree. A unit test holds the list, and the journey that makes a
-   worktree of Lem expects both commands. Serves criterion 1. Files: `.lem/settings.toml`,
-   `tests/unit/core/test_repository.py`, `tests/journeys/test_task_proofs.py`.
+   what each command gives the worktree. A unit test holds the list. The journey that makes a
+   worktree of Lem expects both commands with exit 0, finds `node_modules/.bin/eslint` in the new
+   worktree, and runs that ESLint on the worktree with exit 0. The builder runs the journey once
+   with both caches given and keeps its output in the task directory. Serves criterion 1. Files:
+   `.lem/settings.toml`, `tests/unit/core/test_repository.py`, `tests/journeys/test_task_proofs.py`.
 
 ## Decisions
 
 - **Plain `npm ci`, as `AGENTS.md`, "Checks", writes it** [decided, the lead]. Measured in this
   task's worktree on 2026-11-28: `npm ci` took 1.37 s real (`/usr/bin/time -p`), with the packages
-  in the machine's npm cache. The check of the criteria runs `checks.setup` in a fresh worktree on
-  each side (`src/lem/app/landing/checks_red_run.py`, `setup`), so a landing pays it two or three
-  times. `npm ci` asks the registry for its audit; the comment says the setup needs the network
+  in the machine's npm cache. Once the change is on `main`, a task pays it once when Lem makes its
+  worktree (`src/lem/app/tasks/worktree.py`, `made`), and twice in each run of the check of the
+  criteria that has a test to run, once in the fresh worktree of each side
+  (`src/lem/app/landing/checks_red_run.py`, `Run.setup`). This task's own landing pays it nowhere:
+  both reads take the main checkout's list (`src/lem/app/landing/checks_criteria.py`, `inputs`).
+  `npm ci` asks the registry for its audit; the comment says the setup needs the network
   for that, and does not repeat the line that the setup needs no network.
 - **The unit test reads the repository's own settings file** [decided, the lead]. It fails on the
   base, where the list has one command, and passes on the branch: the check of the criteria needs
-  that. The journey `test_lems_own_setup_installs_the_suite_in_its_new_worktree` runs only with
-  `UV_CACHE_DIR` given, so it cannot be the criterion's proof.
+  that. No test that needs `node_modules` can be the criterion's test in this task's landing:
+  both sides of the check of the criteria run the main checkout's list, which has no `npm ci` yet
+  (`src/lem/app/landing/checks_criteria.py`, `inputs`), so it fails on the branch too. The journey
+  `test_lems_own_setup_installs_the_suite_in_its_new_worktree` runs only with its caches given, so
+  it cannot be the criterion's proof either. It is the evidence of steps 3 and 4 of the criterion:
+  it runs `lem task worktree` on a copy of the branch's tracked files, so it reads the branch's
+  list, and it runs the ESLint that the setup installed. The builder's run of it, with its output
+  in the task directory, is that evidence, and the report names it.
 - **The journey under its own home** [decided, the lead]. The test entry gives each test its own
-  `HOME` (`tests/conftest.py`, `isolate`), so its npm cache is empty. The journey points
-  `npm_config_cache` at the cache it is given, as it does with `UV_CACHE_DIR`, and with
-  `npm_config_offline=true`, or skips with the reason when none is given. The builder chooses
-  which from what the journey can reach.
+  `HOME` (`tests/conftest.py`, `isolate`), so its npm cache is empty. The journey runs only when
+  the caller gives both `UV_CACHE_DIR` and `npm_config_cache`, and sets `UV_OFFLINE=1` and
+  `npm_config_offline=true` as it sets `UV_OFFLINE` today. It keeps its one skip: the condition
+  and the reason's string name both caches, and the line `pytest.skip(` stays as it is, so the
+  change adds no mark of the bar (`src/lem/model/landing/bar_marks.py`, `BAR_MARKS`, counts a
+  mark only on a line that did not have it). No second skip call.
 
 ## What it will not verify
 
