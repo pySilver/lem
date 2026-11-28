@@ -25,22 +25,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[3]
-CHECKOUT_STATE = (
-    places.common_dir(
-        next(
-            above / ".git"
-            for above in (ROOT, *ROOT.parents)
-            if (above / ".git").exists()
-        )
-    ).parent
-    / ".lem"
-    / "state"
-)
-
-
-def listing(state: Path) -> list[str]:
-    """Every path under `state`, for a look that no write happened."""
-    return sorted(str(path.relative_to(state)) for path in state.rglob("*"))
 
 
 def test_a_test_starts_in_a_folder_of_no_repository_under_its_own_root() -> None:
@@ -178,11 +162,10 @@ def test_the_ignore_file_follows_no_link_out_of_the_tests_root(
 def test_a_command_with_no_folder_runs_in_the_tests_own_and_never_in_the_checkout() -> (
     None
 ):
-    before = listing(CHECKOUT_STATE) if CHECKOUT_STATE.is_dir() else []
     ran = lem("task", "open", "x", "--ask", "a probe")
-    assert ran.code != 0
-    after = listing(CHECKOUT_STATE) if CHECKOUT_STATE.is_dir() else []
-    assert after == before
+    refusal = ran.envelope()["refusal"]
+    assert isinstance(refusal, dict), ran.stdout
+    assert (ran.code, refusal["code"]) == (1, "no-repository")
     with pytest.raises(AssertionError, match="outside the test's own folder"):
         lem("task", "open", "x", "--ask", "a probe", cwd=ROOT)
 

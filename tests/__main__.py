@@ -171,8 +171,6 @@ def run_levels(stop: Stop, snapshots: list[str]) -> int:
     """Run each level of a full run, one after the other, under the lock the caller holds."""
     import levels
 
-    state = levels.real_state(HERE)
-    before = levels.listing(state)
     ended: list[levels.Ended] = []
     for name, chosen in levels.full_levels(HERE):
         if stop.came():
@@ -190,11 +188,8 @@ def run_levels(stop: Stop, snapshots: list[str]) -> int:
         if stop.came():
             print(f"stopped during {name}", flush=True)
             return stop.status()
-    harm = levels.changed(state, before)
-    if harm is not None:
-        print(harm, file=sys.stderr, flush=True)
-    print(levels.total_line(ended, state_changed=harm is not None), flush=True)
-    return int(harm is not None or any(one.failed for one in ended))
+    print(levels.total_line(ended), flush=True)
+    return int(any(one.failed for one in ended))
 
 
 def run_full(snapshots: list[str]) -> int:
@@ -256,16 +251,9 @@ def main() -> int:
     if called.level == "full":
         return run_full(snapshots)
     workers = levels.parallel(called.level, snapshots=bool(snapshots))
-    state = levels.real_state(HERE)
-    before = levels.listing(state)
-    code = run_level(
+    return run_level(
         called.level, ["--lem-level", called.level, *workers, *snapshots, *chosen]
     )
-    harm = levels.changed(state, before)
-    if harm is not None:
-        print(harm, file=sys.stderr)
-        return code or 1
-    return code
 
 
 if __name__ == "__main__":

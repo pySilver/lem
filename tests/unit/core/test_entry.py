@@ -99,10 +99,10 @@ def test_the_total_adds_up_the_levels_and_names_each_that_failed() -> None:
         "level model: collected 3, passed 2, skipped 0, failed 1"
     )
     assert (gates.failed, model.failed) == (False, True)
-    assert levels.total_line([gates], state_changed=False) == (
+    assert levels.total_line([gates]) == (
         "total: collected 1, passed 1, skipped 0, failed 0"
     )
-    assert levels.total_line([gates, model], state_changed=False) == (
+    assert levels.total_line([gates, model]) == (
         "total: collected 4, passed 3, skipped 0, failed 1 (model 1)"
     )
     uncollected = levels.Ended(
@@ -121,10 +121,15 @@ def test_the_total_adds_up_the_levels_and_names_each_that_failed() -> None:
     )
     ended = [gates, empty, model, lost, uncollected, crashed]
     assert all(one.failed for one in ended[1:])
-    assert levels.total_line(ended, state_changed=True) == (
+    assert levels.total_line(ended) == (
         "total: collected 8, passed 7, skipped 0, failed 1 (model 1), "
-        "not collected 2 (hooks 2), problems in unit, browser, no result 1 (journeys), "
-        "state changed"
+        "not collected 2 (hooks 2), problems in unit, browser, no result 1 (journeys)"
+    )
+    # A level that left a trip of the fence no case took fails with every case passed.
+    strayed = levels.Ended("contract", 0, green, untaken=True)
+    assert strayed.failed
+    assert levels.total_line([gates, strayed]) == (
+        "total: collected 4, passed 4, skipped 0, failed 0, problems in contract"
     )
 
 

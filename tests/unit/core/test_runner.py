@@ -629,23 +629,24 @@ def test_a_case_that_reaches_outside_the_runs_root_fails_and_names_the_path(
     assert ran.stderr == ""
 
 
+# A case whose subprocess trips the fence with no case of pytest named, so no case takes the trip.
+ASTRAY = (
+    "import os\n"
+    "import subprocess\n"
+    "import sys\n\n"
+    "def test_astray():\n"
+    '    env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}\n'
+    "    code = 'from pathlib import Path; from lem.kernel import fence; "
+    'fence.inside_test_root(Path("/"))\'\n'
+    '    subprocess.run([sys.executable, "-c", code], env=env, check=False,'
+    " capture_output=True)\n"
+)
+
+
 def test_a_trip_that_no_case_took_fails_the_run_on_standard_error(
     tmp_path: Path,
 ) -> None:
-    scratch(
-        tmp_path,
-        test_astray=(
-            "import os\n"
-            "import subprocess\n"
-            "import sys\n\n"
-            "def test_astray():\n"
-            '    env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}\n'
-            "    code = 'from pathlib import Path; from lem.kernel import fence; "
-            'fence.inside_test_root(Path("/"))\'\n'
-            '    subprocess.run([sys.executable, "-c", code], env=env, check=False,'
-            " capture_output=True)\n"
-        ),
-    )
+    scratch(tmp_path, test_astray=ASTRAY)
     ran = run_entry(tmp_path, "--level", "unit")
     assert_results(ran, 1, "collected 1", "ok   unit.test_astray.test_astray")
     (said,) = ran.stderr.splitlines()
@@ -653,35 +654,121 @@ def test_a_trip_that_no_case_took_fails_the_run_on_standard_error(
     assert said.endswith(", and no case took it (outside every case of pytest)"), said
 
 
-def test_a_run_that_changes_the_checkouts_own_state_fails_and_names_what_changed(
+# A case of the run that waits while another task of the checkout acts in its state: it says it
+# waits by a file, and goes on when the other task's process says by a file that it is done.
+MEANWHILE = """\
+import os
+import time
+from pathlib import Path
+
+HANDSHAKE = Path(os.environ["CALLER_HOME"]).parent / "handshake"
+
+
+def test_waits():
+    (HANDSHAKE / "waiting").touch()
+    deadline = time.monotonic() + 50
+    while not (HANDSHAKE / "done").is_file():
+        assert time.monotonic() < deadline, "the other task did not act"
+        time.sleep(0.05)
+"""
+# Another task of the checkout, in a process of its own: when the run's case waits, it takes a
+# landing step in task b, which leaves its step lock, and opens task c.
+ANOTHER_TASK = """\
+import sys
+import time
+from pathlib import Path
+
+handshake, state = Path(sys.argv[1]), Path(sys.argv[2])
+deadline = time.monotonic() + 55
+while not (handshake / "waiting").is_file():
+    if time.monotonic() > deadline:
+        sys.exit("the run's case did not wait")
+    time.sleep(0.05)
+(state / "tasks" / "b").mkdir()
+(state / "tasks" / "b" / "step.lock").touch()
+(state / "tasks" / "c").mkdir()
+(state / "tasks" / "c" / "task.json").write_text("{}")
+(state / "tasks" / "c" / "sessions.jsonl").write_text("{}\\n")
+(handshake / "done").touch()
+"""
+
+
+def test_another_tasks_acts_in_the_checkouts_state_during_a_run_do_not_fail_it(
     tmp_path: Path,
 ) -> None:
-    tests = scratch(
-        tmp_path,
-        test_harm=(
-            "import os\n"
-            "from pathlib import Path\n\n"
-            "def test_harm():\n"
-            '    state = Path(os.environ["CALLER_HOME"]).parent / ".lem" / "state"\n'
-            '    (state / "tasks" / "x").mkdir()\n'
-            '    (state / "tasks" / "x" / "task.json").write_text("{}")\n'
-        ),
-    )
+    scratch(tmp_path, test_meanwhile=MEANWHILE)
     run_git(tmp_path, "init", "--quiet")
-    (tmp_path / ".lem" / "state" / "tasks" / "kept").mkdir(parents=True)
-    assert tests.is_dir()
-    ran = run_entry(tmp_path, "--level", "unit")
-    assert ran.returncode == 1, ran.stdout + ran.stderr
-    assert "ok   unit.test_harm.test_harm" in ran.stdout
-    state = (tmp_path / ".lem" / "state").resolve()
-    assert (
-        f"FAIL the run changed the checkout's own Lem state {state}: added tasks/x, "
-        "tasks/x/task.json; removed nothing"
-    ) in ran.stderr
-    (tmp_path / "tests" / "unit" / "test_harm.py").write_text(
-        "def test_pass():\n    pass\n"
+    state = tmp_path / ".lem" / "state"
+    (state / "tasks" / "a").mkdir(parents=True)
+    handshake = tmp_path / "handshake"
+    handshake.mkdir()
+    other = [sys.executable, "-I", "-c", ANOTHER_TASK, str(handshake), str(state)]
+    with subprocess.Popen(other, stderr=subprocess.PIPE, text=True) as acting:
+        ran = run_entry(tmp_path, "--level", "unit")
+        _, said = acting.communicate(timeout=60)
+    assert acting.returncode == 0, said
+    assert_results(ran, 0, "collected 1", "ok   unit.test_meanwhile.test_waits")
+    assert ran.stderr == ""
+    assert sorted(
+        str(path.relative_to(state)) for path in (state / "tasks").rglob("*")
+    ) == [
+        "tasks/a",
+        "tasks/b",
+        "tasks/b/step.lock",
+        "tasks/c",
+        "tasks/c/sessions.jsonl",
+        "tasks/c/task.json",
+    ]
+
+
+# Cases that open a task with the scratch checkout's own state as its place, through the store
+# and through a command of Lem run in the checkout.
+OPENING = """\
+import os
+import subprocess
+import sys
+from contextlib import suppress
+from pathlib import Path
+
+sys.path.insert(0, {tests!r})
+from fakes.records import record
+from lem.kernel.errors import Fault
+from lem.store import tasks
+
+CHECKOUT = Path(os.environ["CALLER_HOME"]).parent
+
+
+def test_store():
+    with suppress(Fault):
+        tasks.create(CHECKOUT / ".lem" / "state", record("x"))
+
+
+def test_command():
+    subprocess.run(
+        [sys.prefix + "/bin/lem", "task", "open", "y", "--ask", "a probe"],
+        cwd=CHECKOUT, capture_output=True, check=False, timeout=60,
     )
-    assert run_entry(tmp_path, "--level", "unit").returncode == 0
+"""
+
+
+def test_a_case_that_opens_a_task_in_the_checkouts_own_state_fails_the_run(
+    tmp_path: Path,
+) -> None:
+    scratch(tmp_path, test_opening=OPENING.format(tests=str(TESTS)))
+    run_git(tmp_path, "init", "--quiet")
+    state = tmp_path / ".lem" / "state"
+    (state / "tasks" / "a").mkdir(parents=True)
+    ran = run_entry(tmp_path, "--level", "unit")
+    lines = ran.stdout.splitlines()
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    for case, path in (
+        ("store", state.resolve()),
+        ("command", tmp_path.resolve()),
+    ):
+        said = f"FAIL unit.test_opening.test_{case}: a test reached {path}, outside its own "
+        assert any(line.startswith(said) for line in lines), ran.stdout
+    assert lines[-1] == "total: collected 2, passed 0, skipped 0, failed 2"
+    assert sorted(path.name for path in (state / "tasks").iterdir()) == ["a"]
 
 
 def test_a_level_of_a_full_run_writes_its_counts_and_prints_no_total(
@@ -884,35 +971,19 @@ def test_a_level_with_no_result_fails_a_full_run_whose_later_levels_still_run(
     )
 
 
-def test_a_full_run_that_changes_the_state_says_so_before_its_total(
-    tmp_path: Path,
-) -> None:
-    full_scratch(
-        tmp_path,
-        {
-            "unit/test_harm.py": (
-                "import os\n"
-                "from pathlib import Path\n\n"
-                "def test_harm():\n"
-                '    state = Path(os.environ["CALLER_HOME"]).parent / ".lem" / "state"\n'
-                '    (state / "tasks" / "x").mkdir()\n'
-            ),
-        },
+def test_a_trip_that_no_case_took_fails_its_level_of_a_full_run(tmp_path: Path) -> None:
+    full_scratch(tmp_path, {"unit/test_astray.py": ASTRAY, "hooks/test_h.py": PASSING})
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    said = ran.stdout.splitlines()
+    assert "level unit: collected 1, passed 1, skipped 0, failed 0" in said
+    assert "level hooks: collected 1, passed 1, skipped 0, failed 0" in said
+    assert said[-1] == (
+        "total: collected 3, passed 3, skipped 0, failed 0, problems in unit"
     )
-    run_git(tmp_path, "init", "--quiet")
-    (tmp_path / ".lem" / "state" / "tasks" / "kept").mkdir(parents=True)
-    with start_entry(tmp_path, "--level", "full", merged=True) as entry:
-        output, _ = entry.communicate(timeout=60)
-    assert entry.returncode == 1, output
-    said = output.splitlines()
-    state = (tmp_path / ".lem" / "state").resolve()
-    assert said[-2:] == [
-        (
-            f"FAIL the run changed the checkout's own Lem state {state}: added tasks/x; "
-            "removed nothing"
-        ),
-        "total: collected 2, passed 2, skipped 0, failed 0, state changed",
-    ]
+    (trip,) = ran.stderr.splitlines()
+    assert trip.startswith("FAIL a test reached /, outside its own folder "), trip
+    assert trip.endswith(", and no case took it (outside every case of pytest)"), trip
 
 
 LOCK_HELD = """\
