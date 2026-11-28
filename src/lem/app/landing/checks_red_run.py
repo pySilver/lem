@@ -60,10 +60,17 @@ def exit_of(
 
 def lacking(tests: Tests, place: Path) -> Lacked:
     """The script file each test starts that the worktree lacks, or None."""
-    scripts = [checks_red.Command(test.command).script() for test in tests]
-    there = [name is None or (place / name).is_file() for name in scripts]
-    rows = zip(there, scripts, strict=True)
-    return tuple(None if found else name for found, name in rows)
+    commands = [checks_red.Command(test.command) for test in tests]
+    return tuple(
+        None if script_there(command, place) else command.script()
+        for command in commands
+    )
+
+
+def script_there(command: checks_red.Command, place: Path) -> bool:
+    """Whether the worktree holds one of the files of the command's script
+    (`Command.script_files`); False for a command that starts none."""
+    return any((place / name).is_file() for name in command.script_files())
 
 
 def outcome(test: RedTest, passed: int, failed: int, lacked: str | None) -> RedTest:

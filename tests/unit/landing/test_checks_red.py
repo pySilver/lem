@@ -1,15 +1,20 @@
 """The rules of the check that each criterion's tests pass on the branch and fail on the base
 (`model/landing/checks_red.py`): which test runs under the serial lock, which script file a test
-starts, what went wrong with a test from its two exits, and the refusals of a run that may not
-start or did not hold."""
+starts and whether a worktree lacks it (`app/landing/checks_red_run.py`), what went wrong with a
+test from its two exits, and the refusals of a run that may not start or did not hold."""
 
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 import pytest
 
+from lem.app.landing import checks_red_run
 from lem.model.landing import checks_red
 from lem.records.criterion import Criterion, CriterionTest
 from lem.records.red import Inputs, Red, RedTest, WithoutTest
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 TIP = "a" * 40
 BASE = "b" * 40
@@ -105,6 +110,39 @@ def test_the_script_file_a_shell_or_python_starts_is_named(
     command: str, script: str | None
 ) -> None:
     assert checks_red.Command(command).script() == script
+
+
+@pytest.mark.parametrize(
+    ("command", "files"),
+    [
+        ("sh tests/a.sh", ("tests/a.sh",)),
+        ("bash tests", ("tests",)),
+        ("python3 tests/a.py", ("tests/a.py", "tests/a.py/__main__.py")),
+        (".venv/bin/python -I -B tests --level unit", ("tests", "tests/__main__.py")),
+        ("python3 -m pytest tests", ()),
+        ("make test", ()),
+    ],
+)
+def test_python_s_script_may_be_a_folder_that_holds_a_main_and_a_shell_s_only_a_file(
+    command: str, files: tuple[str, ...]
+) -> None:
+    assert checks_red.Command(command).script_files() == files
+
+
+def test_a_folder_is_a_lacked_script_unless_python_runs_its_main(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "__main__.py").write_text("")
+    (tmp_path / "bare").mkdir()
+    commands = (
+        ".venv/bin/python -I -B tests --level unit",
+        "python3 bare",
+        "sh tests",
+        "python3 -m pytest",
+    )
+    tests = tuple(RedTest(criterion=1, command=command) for command in commands)
+    assert checks_red_run.lacking(tests, tmp_path) == (None, "bare", "tests", None)
 
 
 @pytest.mark.parametrize(
