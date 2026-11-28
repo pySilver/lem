@@ -1,7 +1,8 @@
-"""What the test entry runs for each level, the full run's lock, the gates' skip, and the two
-commands of pyproject.toml."""
+"""What the test entry runs for each level, how a full run reads and adds up its levels, the
+full run's lock, the gates' skip, and the two commands of pyproject.toml."""
 
 import fcntl
+import json
 import os
 import subprocess
 import sys
@@ -33,6 +34,98 @@ def test_gates_runs_the_gates_file_and_full_every_level_with_a_folder(
         str(tmp_path / "unit"),
         str(tmp_path / "contract"),
     ]
+
+
+def test_a_full_run_takes_gates_then_each_level_in_order_and_names_those_with_no_folder(
+    tmp_path: Path,
+) -> None:
+    for name in ("unit", "ledger", "contract"):
+        (tmp_path / name).mkdir()
+    assert levels.full_levels(tmp_path) == [
+        ("gates", [str(tmp_path / "gates.py")]),
+        ("unit", [str(tmp_path / "unit"), str(tmp_path / "ledger")]),
+        ("model", None),
+        ("histories", None),
+        ("contract", [str(tmp_path / "contract")]),
+        ("journeys", None),
+        ("hooks", None),
+        ("browser", None),
+    ]
+    assert levels.parallel("unit", snapshots=False) == levels.parallel(
+        "journeys", snapshots=False
+    )
+    assert levels.parallel("unit", snapshots=False)[-1] == "4"
+    for name in ("gates", "model", "histories", "contract", "hooks", "browser"):
+        assert levels.parallel(name, snapshots=False) == []
+    assert levels.parallel("unit", snapshots=True) == []
+
+
+COUNTS = {
+    "collected": 3,
+    "passed": 2,
+    "skipped": 0,
+    "failed": 1,
+    "uncollected": 0,
+    "problems": 0,
+}
+
+
+def test_a_level_has_a_result_only_when_it_exited_marked_and_left_counts_that_read(
+    tmp_path: Path,
+) -> None:
+    assert levels.ended_of("unit", tmp_path, -9) == levels.Ended(
+        "unit", 137, why="ended by signal 9"
+    )
+    assert levels.ended_of("unit", tmp_path, 0) == levels.Ended(
+        "unit", 0, why="no completed mark"
+    )
+    (tmp_path / levels.COMPLETED).touch()
+    counts = tmp_path / levels.COUNTS
+    for written in (None, "{", "[]", '{"collected": 1}', '{"collected": "x"}'):
+        if written is not None:
+            counts.write_text(written)
+        assert levels.ended_of("unit", tmp_path, 1) == levels.Ended(
+            "unit", 1, why="no counts"
+        ), written
+    counts.write_text(json.dumps(COUNTS))
+    assert levels.ended_of("unit", tmp_path, 1) == levels.Ended("unit", 1, COUNTS)
+
+
+def test_the_total_adds_up_the_levels_and_names_each_that_failed() -> None:
+    green = {**COUNTS, "passed": 3, "failed": 0}
+    gates = levels.Ended("gates", 0, {**green, "collected": 1, "passed": 1})
+    model = levels.Ended("model", 1, COUNTS)
+    assert levels.level_line(model) == (
+        "level model: collected 3, passed 2, skipped 0, failed 1"
+    )
+    assert (gates.failed, model.failed) == (False, True)
+    assert levels.total_line([gates], state_changed=False) == (
+        "total: collected 1, passed 1, skipped 0, failed 0"
+    )
+    assert levels.total_line([gates, model], state_changed=False) == (
+        "total: collected 4, passed 3, skipped 0, failed 1 (model 1)"
+    )
+    uncollected = levels.Ended(
+        "hooks",
+        1,
+        {**green, "collected": 1, "passed": 1, "uncollected": 2, "problems": 3},
+    )
+    assert levels.level_line(uncollected) == (
+        "level hooks: collected 1, passed 1, skipped 0, failed 0, not collected 2"
+    )
+    empty = levels.Ended("unit", 1, dict.fromkeys(levels.COUNTED, 0) | {"problems": 1})
+    crashed = levels.Ended("browser", 3, green)
+    lost = levels.Ended("journeys", 137, why="ended by signal 9")
+    assert levels.level_line(lost) == (
+        "level journeys: no result (exit 137), ended by signal 9"
+    )
+    ended = [gates, empty, model, lost, uncollected, crashed]
+    assert all(one.failed for one in ended[1:])
+    assert levels.total_line(ended, state_changed=True) == (
+        "total: collected 8, passed 7, skipped 0, failed 1 (model 1), "
+        "not collected 2 (hooks 2), problems in unit, browser, no result 1 (journeys), "
+        "state changed"
+    )
 
 
 def test_a_level_runs_its_folder_or_the_paths_inside_it(tmp_path: Path) -> None:

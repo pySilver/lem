@@ -115,7 +115,8 @@ npm ci                                               # ESLint and neostandard, f
 
 `tests/__main__.py` is the one entry, and `tests/levels.py` says what each level runs: `gates`,
 `unit`, `model`, `histories`, `contract`, `journeys`, `hooks`, `browser`, and `full`, every level
-at once. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
+one after the other under the one lock, each with the workers it takes alone (four for `unit` and
+`journeys`), a line after each level and one `total:` line at the end. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
 board server or Lem's home folder. A run counts only when its passed and skipped cases add up to
 the cases it collected, and a selection that collects nothing fails. A level that reaches its
 30-minute time limit fails. The test entry does not enforce that limit.
