@@ -98,7 +98,7 @@ YOU = Column(
             ask="Show a refund as a line of its own on the receipt",
             status="open",
             look="you",
-            line=f"Waits for the merge: pull request [#44]({pull(44)})",
+            line="Waits for the merge: pull request #44",
             line_title="not green",
             since=since(448, "7h 28m", "in this state since 08:32"),
             chips=(
@@ -208,7 +208,7 @@ DONE = Column(
             ask='The footer says "Terms and condtions"',
             status="landed",
             look="done",
-            line=f"Landed: main: pull request [#41]({pull(41)}) is merged",
+            line="Landed: main: pull request #41 is merged",
             since=gone(32, "32m ago", "ended 15:28"),
             chips=(
                 kind("fix", "the footer shows a typo today"),
@@ -224,7 +224,7 @@ DONE = Column(
             ask="Print the order date on the invoice",
             status="landed",
             look="done",
-            line=f"Landed: main: pull request [#38]({pull(38)}) is merged",
+            line="Landed: main: pull request #38 is merged",
             since=gone(160, "2h 40m ago", "ended 13:20"),
             chips=(
                 kind("feat", "the invoice gets a new line"),

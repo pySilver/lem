@@ -1,13 +1,14 @@
 """The facts of a task's header (`board_task.facts` on `main`): its type and track, its careful
 call, what it waits for, its park, then the facts of `places.py`; a fact with nothing to say is
-left out."""
+left out. The fact Pull request is the header's link to it: what the task waits for names it in
+words."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.head import Fact
 from lem.board.views import telling, words
 from lem.board.views.panel import places
-from lem.board.views.panel.common import careful_of, closed, stamp, track_of
+from lem.board.views.panel.common import careful_of, closed, pull_of, stamp, track_of
 from lem.board.views.panel.waiting import waits_for
 from lem.records.holds import Parked
 
@@ -69,10 +70,12 @@ def waits_fact(seen: Seen, rows: Rows) -> Fact | None:
     if waiting is None:
         return None
     title = f"Where you answer: {waiting.where}" if waiting.where else None
+    pull = pull_of(seen.record)
+    text = words.unlinked(waiting.text, pull.url) if pull else waiting.text
     return Fact(
         key="waits",
         term="Waits for",
-        text=waiting.text,
+        text=text,
         yours=waiting.yours,
         title=title,
     )

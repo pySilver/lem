@@ -58,8 +58,7 @@ def cards_said(count: int) -> str | None:
 
 
 def parked(world: World, seen: Seen) -> Put | None:
-    """A parked task's first line: since when, why in the owner's words, and the line that
-    brings it back."""
+    """A parked task's first line: since when, and why in the owner's words."""
     task = seen.record.task
     hold = task.hold
     if not isinstance(hold, Parked):
@@ -67,5 +66,4 @@ def parked(world: World, seen: Seen) -> Put | None:
     return Put(
         since=stamp(world, hold.since),
         why=parked_why(seen),
-        resume=f"/lem resume {task.slug}",
     )

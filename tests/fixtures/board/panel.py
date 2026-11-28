@@ -51,13 +51,14 @@ HEAD = TaskHead(
     title="Refund line on receipt",
     key_line=KeyLine(link=PULL, word="not green", look="you", icon="code-pull-request"),
     acts=HeadActs(
+        jump=SESSION,
         merge=Link(
             href=f"{BASE}/tasks/{SLUG}/merge",
             label="Merge #44…",
             icon="code-pull-request",
             press="risk",
             frame=True,
-        )
+        ),
     ),
     ask="Show a refund as a line of its own on the receipt",
     facts=(
@@ -76,7 +77,7 @@ HEAD = TaskHead(
         Fact(
             key="waits",
             term="Waits for",
-            text=f"Read the merge review; Merge the pull request [#44]({pull(44)})",
+            text="Read the merge review; Merge the pull request #44",
             yours=True,
             title=f"Where you answer: {WHERE}",
         ),
@@ -94,7 +95,6 @@ HEAD = TaskHead(
             text=SLUG,
             mono=True,
             title=f"The agterm session of the task: {SESSION}",
-            jump=SESSION,
         ),
         Fact(
             key="time",
@@ -210,7 +210,6 @@ OVERVIEW = Overview(
             updated=gone(448, "7h 28m ago"),
             timer=since(448, "7h 28m"),
             note="in this state",
-            jump=SESSION,
         ),
     ),
     phases=Phases(

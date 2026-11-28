@@ -86,7 +86,8 @@ def test_a_merge_is_offered_while_open_and_not_while_the_forge_calls_it_conflict
     )
     found = panel(conflicting, SLUG, "overview")
     assert found.head is not None
-    assert found.head.acts is None
+    assert found.head.acts is not None
+    assert found.head.acts.merge is None
     step = panel(conflicting, SLUG, "merge")
     assert step.merge is None
     assert step.not_now is not None

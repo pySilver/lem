@@ -31,8 +31,7 @@ class Fact(Input, frozen=True, kw_only=True):
     """A fact of the header (Type, Careful, Waits for, Parked, Branch, Pull request, Session, In
     this state) or of the merge step: its key and term, its word in bold, its text, whether the
     text is a name in monospace, whether it is the owner's (his look), its hover, its link, its
-    time, the line under it, the words a button copies, and the agterm session a button jumps
-    to (on this Mac only)."""
+    time, the line under it, and the words a button copies."""
 
     key: Plain
     term: Plain
@@ -45,13 +44,15 @@ class Fact(Input, frozen=True, kw_only=True):
     when: When | None = None
     sub: Inline | None = None
     copy: Plain | None = None
-    jump: Plain | None = None
 
 
 class HeadActs(Input, frozen=True, kw_only=True):
-    """The owner's acts in the header, where the page may act: open a session, the link to the
-    merge's confirm step (`Merge #44…`), or the merge that runs now."""
+    """The owner's acts in the header: the agterm session a button jumps to (on this Mac only),
+    and where the page may act, open a session, the link to the merge's confirm step
+    (`Merge #44…`), or the merge that runs now. The header is the panel's one place of each: a
+    tab, a card or a fact of the panel shows none of them again."""
 
+    jump: Plain | None = None
     session: ActForm | None = None
     merge: Link | None = None
     merging: bool = False

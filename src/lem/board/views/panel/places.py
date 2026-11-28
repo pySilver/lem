@@ -53,13 +53,13 @@ def pull_fact(seen: Seen) -> Fact | None:
 
 
 def session_fact(world: World, seen: Seen) -> Fact | None:
-    """The task's session in agterm with its jump while it lives; while none lives and the
-    task goes on, that none runs, and when the last one opened."""
+    """The task's session in agterm while it lives (its jump is the header's); while none lives
+    and the task goes on, that none runs, and when the last one opened."""
     session, task = seen.session, seen.record.task
     if session is None:
         return None
     if session.live:
-        return live_fact(world, seen)
+        return live_fact(seen)
     if closed(task):
         return None
     opens = [act.at for act in seen.acts if isinstance(act, Open)]
@@ -67,8 +67,8 @@ def session_fact(world: World, seen: Seen) -> Fact | None:
     return Fact(key=SESSION, term="Session", text="none runs", yours=True, sub=sub)
 
 
-def live_fact(world: World, seen: Seen) -> Fact:
-    """The task's live session by its name, with its agterm id and, on this Mac, its jump."""
+def live_fact(seen: Seen) -> Fact:
+    """The task's live session by its name, with its agterm id."""
     agterm = sessions.jump_of(seen.acts, seen.session) or ""
     opened = sessions.acted(seen.acts)
     return Fact(
@@ -77,7 +77,6 @@ def live_fact(world: World, seen: Seen) -> Fact:
         text=opened.name if opened else seen.record.task.slug,
         mono=True,
         title=f"The agterm session of the task: {agterm}",
-        jump=agterm if world.viewer.local and agterm else None,
     )
 
 

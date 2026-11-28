@@ -301,13 +301,15 @@ def test_a_parked_task_says_since_when_why_and_how_it_comes_back(
     assert found.parked.why == (
         "The owner parked it: wait for the merchants' association to confirm the fee date"
     )
-    assert found.parked.resume == f"/lem resume {FEE}"
     assert found.breaker is not None
     assert not found.breaker.waits
     assert found.breaker.where == (
         "The task is parked: this breaker waits for nobody until you bring it back."
     )
     assert found.breaker.answer is None
+    assert found.breaker.ways == ()
+    typed = [line.command for way in found.now.ways for line in way.typed]
+    assert typed == [f"/lem resume {FEE}", f"/lem drop {FEE}"]
     assert (found.now.who, found.now.head) == (
         "Nobody acts",
         "Parked: nobody works on it until you bring it back",

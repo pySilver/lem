@@ -1,7 +1,8 @@
 """The ways from a thing that waits for the owner to where he answers it (`board_task.
-session_action` and `inbox_action` on `main`): the jump to the task's session while it lives,
-`Open a session` while none does, and, while he is away, the task's thread in the Inbox or why
-the phone cannot open it."""
+session_action` and `inbox_action` on `main`): the task's session while it lives, that none does,
+and, while he is away, the task's thread in the Inbox or why the phone cannot open it. The jump
+to the session and `Open a session` are the header's (`acts.head_acts`): a way names the session
+in words, so that the panel shows each act once."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -21,17 +22,16 @@ GONE = MappingProxyType({True: "{first}: open{again} one here.", False: "{first}
 
 
 def session_way(world: World, seen: Seen) -> Way | None:
-    """The task's live session and its jump, or `Open a session`, or None."""
+    """The task's live session, or that none runs while the board opens one, or None."""
     session = seen.session
     if session and session.live:
         opened = sessions.acted(seen.acts)
         name = opened.name if opened else seen.record.task.slug
         said = f"The task’s session, “{name}”, is in agterm on the Mac."
-        return Way(said=said, jump=jump_of(world, seen))
+        return Way(said=said)
     if not opening.opens(world, seen):
         return None
-    form = opening.session_form(world, seen) if world.viewer.may_act else None
-    return Way(said="No session of the task runs now.", form=form)
+    return Way(said="No session of the task runs now.")
 
 
 def jump_of(world: World, seen: Seen) -> str | None:
@@ -69,7 +69,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
 def asked_way(world: World, seen: Seen, link: Link) -> Way:
     """A question in the Inbox: he answers in the task's session or there."""
     answer = "Answer in the task’s session on the Mac, or in the Inbox."
-    return Way(said=answer, jump=jump_of(world, seen), link=link, kind=INBOX)
+    return Way(said=answer, link=link, kind=INBOX)
 
 
 def session_ways(world: World, seen: Seen) -> tuple[Way, ...]:
@@ -79,12 +79,11 @@ def session_ways(world: World, seen: Seen) -> tuple[Way, ...]:
 
 
 def gone_way(world: World, seen: Seen, link: Link) -> Way:
-    """A note of a task no session can take a reply to: why, with `Open a session` where the
-    page may act."""
+    """A note of a task no session can take a reply to: why, and, where the page may act, that
+    the header opens one."""
     opens = opening.opens(world, seen) and world.viewer.may_act
-    form = opening.session_form(world, seen) if opens else None
     said = f"{gone_first(seen, opens=opens)} The Inbox has a note, not a question."
-    return Way(said=said, link=link, form=form, kind=INBOX)
+    return Way(said=said, link=link, kind=INBOX)
 
 
 def gone_first(seen: Seen, *, opens: bool) -> str:
