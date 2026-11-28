@@ -11,6 +11,7 @@ Size: full, because the change edits `.lem/settings.toml`, which the landing cal
    2. It runs `uv sync --locked`, then `npm ci`, in that worktree.
    3. The worktree has `node_modules/.bin/eslint` before the builder starts.
    4. The full level's ESLint gate reads the task's JavaScript, and does not fail with "run npm ci at the root of the checkout".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_repository.py::test_a_new_worktrees_setup_installs_the_suite_and_eslint` in `tests/unit/core/test_repository.py`, `.lem/settings.toml`
 
 ## Tasks
 
@@ -44,8 +45,8 @@ Size: full, because the change edits `.lem/settings.toml`, which the landing cal
   in the task directory, is that evidence, and the report names it.
 - **The journey under its own home** [decided, the lead]. The test entry gives each test its own
   `HOME` (`tests/conftest.py`, `isolate`), so its npm cache is empty. The journey runs only when
-  the caller gives both `UV_CACHE_DIR` and `npm_config_cache`, and sets `UV_OFFLINE=1` and
-  `npm_config_offline=true` as it sets `UV_OFFLINE` today. It keeps its one skip: the condition
+  the caller gives both `UV_CACHE_DIR` and `NPM_CONFIG_CACHE`, and sets `UV_OFFLINE=1` and
+  `NPM_CONFIG_OFFLINE=true` as it sets `UV_OFFLINE` today. It keeps its one skip: the condition
   and the reason's string name both caches, and the line `pytest.skip(` stays as it is, so the
   change adds no mark of the bar (`src/lem/model/landing/bar_marks.py`, `BAR_MARKS`, counts a
   mark only on a line that did not have it). No second skip call.

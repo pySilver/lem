@@ -1,7 +1,7 @@
 """The repository's own rules that core holds: the package's version is the plugin's, the
 marketplace clones the release's tag over HTTPS, one
-hatchling builds and checks it, CI starts by hand only, and no command leaves bytecode in the
-checkout."""
+hatchling builds and checks it, a new worktree's setup installs the suite and ESLint, CI starts by
+hand only, and no command leaves bytecode in the checkout."""
 
 import importlib.metadata
 import json
@@ -50,6 +50,13 @@ def test_the_build_backend_and_the_dev_tools_name_one_hatchling() -> None:
     assert backend == tools
     assert len(backend) == 1
     assert "==" in backend[0]
+
+
+def test_a_new_worktrees_setup_installs_the_suite_and_eslint() -> None:
+    # The full level's ESLint gate needs node_modules in the task's worktree, so the setup Lem
+    # runs there installs it after the .venv (tests/gates.py, the ESLint gate).
+    settings = tomllib.loads((ROOT / ".lem" / "settings.toml").read_text())
+    assert settings["checks"]["setup"] == ["uv sync --locked", "npm ci"]
 
 
 def test_ci_starts_by_hand_only() -> None:

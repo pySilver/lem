@@ -72,11 +72,13 @@ def test_the_setup_source_includes_a_local_edit_to_a_tracked_file(
 def test_lems_own_setup_installs_the_suite_in_its_new_worktree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    if not os.environ.get("UV_CACHE_DIR"):
+    if not (os.environ.get("UV_CACHE_DIR") and os.environ.get("NPM_CONFIG_CACHE")):
         pytest.skip(
-            "give UV_CACHE_DIR with the locked packages for a fresh offline install"
+            "give UV_CACHE_DIR and NPM_CONFIG_CACHE with the locked packages"
+            " for a fresh offline install"
         )
     monkeypatch.setenv("UV_OFFLINE", "1")
+    monkeypatch.setenv("NPM_CONFIG_OFFLINE", "true")
     monkeypatch.setenv("UV_PYTHON", sys.executable)
     checkout = (tmp_path / "lem").resolve()
     checkout.mkdir()
@@ -92,8 +94,14 @@ def test_lems_own_setup_installs_the_suite_in_its_new_worktree(
     )
     made = worktree.envelope()["result"]
     assert isinstance(made, dict)
-    assert made["setup"] == [{"command": "uv sync --locked", "exit": 0}]
+    assert made["setup"] == [
+        {"command": "uv sync --locked", "exit": 0},
+        {"command": "npm ci", "exit": 0},
+    ]
     local = Path(made["worktree"])
+    eslint = local / "node_modules" / ".bin" / "eslint"
+    assert eslint.is_file()
+    subprocess.run([eslint, "."], cwd=local, check=True, timeout=300)
     version = subprocess.check_output([local / ".venv/bin/lem", "version"], cwd=local)
     assert json.loads(version)["root"] == str(local)
     checks = subprocess.check_output(
