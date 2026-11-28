@@ -702,8 +702,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .workspace-list { display: flex; flex-direction: column; gap: var(--s5); }
 .app .machine { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .app.plain .doc .machine > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); overflow-wrap: anywhere;
-  font: 650 var(--text-sm)/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.app .machine > h2 em { font: 500 var(--text-sm)/1.4 var(--sans); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--faint); }
+  font: 600 var(--text-sm)/1.4 var(--sans); color: var(--dim); }
+.app .machine > h2 em { font-weight: 500; font-style: normal; color: var(--faint); }
 .app .workspace { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name tags" "path tags"; gap: 0 var(--s3); align-items: center;
   min-width: 0; padding: var(--s2) var(--s3); background: var(--tile); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color .15s, background-color .15s; }
 .app .workspace > :is(a, b) { grid-area: name; justify-self: start; min-width: 0;font-size: var(--text-body); font-weight: 600; line-height: 20px; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
