@@ -3,9 +3,12 @@
 The entry (`tests/__main__.py`) registers `Setup` before pytest reads its arguments; a direct run of
 pytest, and each worker of pytest-xdist, gets it from `pytest_addoption` below, with a temporary
 folder of its own. The lines are the controller's: with xdist it reads the cases each worker
-collected and the reports each worker sends, and a worker prints nothing.
+collected and the reports each worker sends, and a worker prints nothing. Run by the entry, the
+controller also writes its counts into the entry's root, where a full run reads them; a level of
+a full run prints no `total:` line, since the full run prints the one total of all its levels.
 """
 
+import json
 import os
 import shlex
 import sys
@@ -19,7 +22,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.kernel.folders import TEST_ROOT
-from levels import LEVELS
+from levels import COUNTS, LEVELS
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -90,7 +93,9 @@ class Setup:
             "--lem-lines", action="store_true", help="print a line for each case"
         )
         parser.addoption(
-            "--lem-level", choices=LEVELS, help="the level the entry runs (levels.py)"
+            "--lem-level",
+            choices=LEVELS,
+            help="the level the entry runs (levels.py); each level of a full run gets full",
         )
 
     @pytest.hookimpl(tryfirst=True)
@@ -104,7 +109,13 @@ class Setup:
             # The terminal plugin stays, for the options other plugins read (inline-snapshot
             # reads --color); its reporter, which would print over the lines, is blocked.
             config.pluginmanager.set_blocked("terminalreporter")
-            config.pluginmanager.register(Lines(config.rootpath))
+            config.pluginmanager.register(
+                Lines(
+                    config.rootpath,
+                    counts_file=None if self.root is None else self.root / COUNTS,
+                    part=config.getoption("lem_level") == "full",
+                )
+            )
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
@@ -227,8 +238,13 @@ def reason(report: pytest.TestReport) -> str:
 class Lines:
     """Count the collected cases, give each one result line, and add them up at the end."""
 
-    def __init__(self, rootdir: Path) -> None:
+    def __init__(
+        self, rootdir: Path, *, counts_file: Path | None = None, part: bool = False
+    ) -> None:
         self.rootdir = rootdir
+        # Where the counts go for the entry, and whether this run is one level of a full run.
+        self.counts_file = counts_file
+        self.part = part
         self.names: dict[str, str] = {}
         self.collections: list[tuple[str, ...]] = []
         self.results: set[str] = set()
@@ -384,6 +400,17 @@ class Lines:
         )
         return f"{total}, not collected {uncollected}"
 
+    def summary(self) -> dict[str, int]:
+        """The counts a full run reads (levels.COUNTED), once `add_up` has run."""
+        return {
+            "collected": len(self.names),
+            "passed": self.counts["ok"],
+            "skipped": self.counts["SKIP"],
+            "failed": self.counts["FAIL"],
+            "uncollected": len(self.uncollected),
+            "problems": len(self.problems),
+        }
+
     @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
         if self.deselected:
@@ -395,7 +422,10 @@ class Lines:
         for detail in [*self.problems, *self.diagnostics]:
             if detail:
                 print(indent(detail, "  "), flush=True)
-        print(total, flush=True)
+        if self.counts_file is not None:
+            self.counts_file.write_text(json.dumps(self.summary()))
+        if not self.part:
+            print(total, flush=True)
         if session.exitstatus in (
             pytest.ExitCode.OK,
             pytest.ExitCode.NO_TESTS_COLLECTED,

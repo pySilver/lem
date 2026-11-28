@@ -1,16 +1,24 @@
 """The entry's lines and exit status, run on a scratch copy of it with a small suite of probes:
 one line for each case, a failed subtest fails its case, `os._exit` fails the run, the caller's
 pytest, Lem, Jev and git variables never reach a case, a selection that collects nothing fails,
-and so does one in which a file does not collect."""
+and so does one in which a file does not collect. A full run of a scratch tree runs its levels one
+after the other, adds them up in one `total:` line, holds the tree's own lock and stops on a
+SIGTERM."""
 
+import fcntl
+import json
 import os
 import re
+import select
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from typing import IO
 from unittest.mock import Mock
 
 import pytest
@@ -126,13 +134,22 @@ def probe_lines(level: str) -> list[str]:
     ]
 
 
+# The machine's lock of a full run, and the lock of a scratch tree's own full run in its place,
+# so that a scratch full run never waits for the real one that runs this file.
+MACHINE_LOCK = 'FULL_LOCK = Path("/tmp/lem-full-run.lock")\n'
+TREE_LOCK = 'FULL_LOCK = Path(__file__).parent / "full-run.lock"\n'
+
+
 def scratch(work: Path, level: str = "unit", **files: str) -> Path:
-    """A checkout in `work` with a copy of the entry, the real .venv, and `files` in the
-    folder of `level`; its folder of tests."""
+    """A checkout in `work` with a copy of the entry, whose full run holds a lock of the tree,
+    the real .venv, and `files` in the folder of `level`; its folder of tests."""
     tests = work / "tests"
     (tests / level).mkdir(parents=True)
     for name in ENTRY_FILES:
         shutil.copy(TESTS / name, tests / name)
+    text = (TESTS / "levels.py").read_text()
+    assert text.count(MACHINE_LOCK) == 1, "levels.py names the machine's lock once"
+    (tests / "levels.py").write_text(text.replace(MACHINE_LOCK, TREE_LOCK))
     shutil.copy(ROOT / "pyproject.toml", work / "pyproject.toml")
     (work / ".venv").symlink_to(ROOT / ".venv")
     for name, text in files.items():
@@ -140,10 +157,8 @@ def scratch(work: Path, level: str = "unit", **files: str) -> Path:
     return tests
 
 
-def run_entry(
-    work: Path, *args: str, **caller: str
-) -> subprocess.CompletedProcess[str]:
-    """Run the scratch entry with the variables a caller's shell would hand it."""
+def entry_env(work: Path, **caller: str) -> dict[str, str]:
+    """The variables a caller's shell would hand the scratch entry."""
     env = dict(os.environ)
     env.update(
         caller,
@@ -160,14 +175,38 @@ def run_entry(
         folder = work / name
         folder.mkdir(exist_ok=True)
         env[name] = env["CALLER_" + name] = str(folder)
+    return env
+
+
+def run_entry(
+    work: Path, *args: str, **caller: str
+) -> subprocess.CompletedProcess[str]:
+    """Run the scratch entry with the variables a caller's shell would hand it."""
     return subprocess.run(
         [sys.executable, "-I", "-B", str(work / "tests"), *args],
         cwd=work,
-        env=env,
+        env=entry_env(work, **caller),
         capture_output=True,
         text=True,
         timeout=60,
         check=False,
+    )
+
+
+def start_entry(
+    work: Path, *args: str, merged: bool = False, own_group: bool = False
+) -> subprocess.Popen[str]:
+    """Start the scratch entry, its standard error in a pipe of its own or `merged` into its
+    output, as the landing reads it, and in a process group of its own when `own_group`, as the
+    landing starts it."""
+    return subprocess.Popen(
+        [sys.executable, "-I", "-B", str(work / "tests"), *args],
+        cwd=work,
+        env=entry_env(work),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT if merged else subprocess.PIPE,
+        text=True,
+        start_new_session=own_group,
     )
 
 
@@ -536,3 +575,382 @@ def test_a_run_that_changes_the_checkouts_own_state_fails_and_names_what_changed
         "def test_pass():\n    pass\n"
     )
     assert run_entry(tmp_path, "--level", "unit").returncode == 0
+
+
+def test_a_level_of_a_full_run_writes_its_counts_and_prints_no_total(
+    tmp_path: Path,
+) -> None:
+    counts = tmp_path / "counts.json"
+    with redirect_stdout(StringIO()) as output:
+        lines = Lines(Path(), counts_file=counts, part=True)
+        lines.collected(["tests/unit/test_good.py::test_pass"])
+        lines.counts["ok"] = 1
+        lines.results.add("tests/unit/test_good.py::test_pass")
+        lines.pytest_sessionfinish(
+            Mock(spec=pytest.Session, exitstatus=pytest.ExitCode.OK)
+        )
+    assert output.getvalue() == "collected 1\n"
+    assert json.loads(counts.read_text()) == {
+        "collected": 1,
+        "passed": 1,
+        "skipped": 0,
+        "failed": 0,
+        "uncollected": 0,
+        "problems": 0,
+    }
+
+
+def recorded(level: str, count: int) -> str:
+    """`count` passing cases, each of which writes its level, its xdist worker and the count of
+    workers into the file `ran` beside the scratch checkout."""
+    case = (
+        "def test_{n}():\n"
+        '    worker = os.environ.get("PYTEST_XDIST_WORKER", "main")\n'
+        '    workers = os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1")\n'
+        '    with (Path(os.environ["CALLER_HOME"]).parent / "ran").open("a") as ran:\n'
+        '        ran.write(f"{level} {{worker}} {{workers}}\\n")\n\n'
+    )
+    return "import os\nfrom pathlib import Path\n\n" + "".join(
+        case.format(n=n, level=level) for n in range(count)
+    )
+
+
+PASSING = "def test_pass():\n    pass\n"
+
+
+def full_scratch(work: Path, files: dict[str, str], gate: str = PASSING) -> Path:
+    """A scratch checkout for a full run: its gates file holds `gate`, and each of `files`,
+    named by its path in the folder of tests (`unit/test_a.py`), holds its text."""
+    tests = scratch(work, next(iter(files)).split("/")[0])
+    (tests / "gates.py").write_text(gate)
+    for name, text in files.items():
+        (tests / name).parent.mkdir(exist_ok=True)
+        (tests / name).write_text(text)
+    return tests
+
+
+def ran_levels(work: Path) -> list[list[str]]:
+    """The lines of the file `ran`, each split into its level, worker and count of workers."""
+    ran = work / "ran"
+    return (
+        [line.split() for line in ran.read_text().splitlines()] if ran.exists() else []
+    )
+
+
+def test_a_full_run_runs_each_level_as_it_runs_alone_and_adds_them_up(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "unit/test_a.py": recorded("unit", 3),
+            "model/test_b.py": recorded("model", 2),
+            "journeys/test_c.py": recorded("journeys", 1),
+        },
+        gate=recorded("gates", 1),
+    )
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    said = ran.stdout.splitlines()
+    assert [line for line in said if line.startswith("level ")] == [
+        "level gates: collected 1, passed 1, skipped 0, failed 0",
+        "level unit: collected 3, passed 3, skipped 0, failed 0",
+        "level model: collected 2, passed 2, skipped 0, failed 0",
+        "level histories: no folder, not run",
+        "level contract: no folder, not run",
+        "level journeys: collected 1, passed 1, skipped 0, failed 0",
+        "level hooks: no folder, not run",
+        "level browser: no folder, not run",
+    ]
+    assert said[-1] == "total: collected 7, passed 7, skipped 0, failed 0"
+    assert [line for line in said if line.startswith("total:")] == [said[-1]]
+    # Each level's line comes after its cases' lines and before the next level's.
+    order = [
+        line.removeprefix("ok   ").split(".")[0] if line.startswith("ok ") else line
+        for line in said
+        if line.startswith(("ok ", "level gates", "level unit", "level model"))
+    ]
+    assert order == [
+        "gates",
+        "level gates: collected 1, passed 1, skipped 0, failed 0",
+        *["unit"] * 3,
+        "level unit: collected 3, passed 3, skipped 0, failed 0",
+        *["model"] * 2,
+        "level model: collected 2, passed 2, skipped 0, failed 0",
+        "journeys",
+    ]
+    cases = ran_levels(tmp_path)
+    assert [level for level, _, _ in cases] == [
+        "gates",
+        *["unit"] * 3,
+        *["model"] * 2,
+        "journeys",
+    ]
+    for level, worker, workers in cases:
+        if level in {"unit", "journeys"}:
+            assert (worker[:2], workers) == ("gw", "4"), cases
+        else:
+            assert (worker, workers) == ("main", "1"), cases
+
+
+def test_a_failed_case_fails_the_full_run_and_the_later_levels_still_run(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "unit/test_a.py": PASSING,
+            "model/test_b.py": (
+                f"{PASSING}\ndef test_fail():\n    raise AssertionError('model fails')\n"
+            ),
+            "histories/test_c.py": PASSING,
+            "hooks/test_d.py": PASSING,
+            "browser/test_e.py": PASSING,
+        },
+    )
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    said = ran.stdout.splitlines()
+    assert "FAIL model.test_b.test_fail: AssertionError: model fails" in said
+    assert [line for line in said if line.startswith("level ")][2:] == [
+        "level model: collected 2, passed 1, skipped 0, failed 1",
+        "level histories: collected 1, passed 1, skipped 0, failed 0",
+        "level contract: no folder, not run",
+        "level journeys: no folder, not run",
+        "level hooks: collected 1, passed 1, skipped 0, failed 0",
+        "level browser: collected 1, passed 1, skipped 0, failed 0",
+    ]
+    assert said[-1] == "total: collected 7, passed 6, skipped 0, failed 1 (model 1)"
+
+
+def test_a_level_that_collects_nothing_or_a_file_that_does_not_collect_fails_a_full_run(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "unit/helper.py": "VALUE = 1\n",
+            "model/test_import.py": 'raise ValueError("bad import")\n',
+            "model/test_good.py": PASSING,
+            "hooks/test_h.py": PASSING,
+        },
+    )
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    said = ran.stdout.splitlines()
+    assert "  the selection collected no cases" in said
+    assert "  collection failed: tests/model/test_import.py" in said
+    assert [line for line in said if line.startswith("level ")] == [
+        "level gates: collected 1, passed 1, skipped 0, failed 0",
+        "level unit: collected 0, passed 0, skipped 0, failed 0",
+        # A collection error stops pytest before any case runs, as in a level alone.
+        "level model: collected 1, passed 0, skipped 0, failed 0, not collected 1",
+        "level histories: no folder, not run",
+        "level contract: no folder, not run",
+        "level journeys: no folder, not run",
+        "level hooks: collected 1, passed 1, skipped 0, failed 0",
+        "level browser: no folder, not run",
+    ]
+    assert said[-1] == (
+        "total: collected 3, passed 2, skipped 0, failed 0, not collected 1 (model 1), "
+        "problems in unit"
+    )
+
+
+def test_a_level_with_no_result_fails_a_full_run_whose_later_levels_still_run(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "model/test_exit.py": "import os\n\ndef test_exit():\n    os._exit(0)\n",
+            "hooks/test_h.py": PASSING,
+        },
+    )
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    said = ran.stdout.splitlines()
+    assert "level model: no result (exit 0), no completed mark" in said
+    assert "level hooks: collected 1, passed 1, skipped 0, failed 0" in said
+    assert said[-1] == (
+        "total: collected 2, passed 2, skipped 0, failed 0, no result 1 (model)"
+    )
+
+
+def test_a_full_run_that_changes_the_state_says_so_before_its_total(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "unit/test_harm.py": (
+                "import os\n"
+                "from pathlib import Path\n\n"
+                "def test_harm():\n"
+                '    state = Path(os.environ["CALLER_HOME"]).parent / ".lem" / "state"\n'
+                '    (state / "tasks" / "x").mkdir()\n'
+            ),
+        },
+    )
+    run_git(tmp_path, "init", "--quiet")
+    (tmp_path / ".lem" / "state" / "tasks" / "kept").mkdir(parents=True)
+    with start_entry(tmp_path, "--level", "full", merged=True) as entry:
+        output, _ = entry.communicate(timeout=60)
+    assert entry.returncode == 1, output
+    said = output.splitlines()
+    state = (tmp_path / ".lem" / "state").resolve()
+    assert said[-2:] == [
+        (
+            f"FAIL the run changed the checkout's own Lem state {state}: added tasks/x; "
+            "removed nothing"
+        ),
+        "total: collected 2, passed 2, skipped 0, failed 0, state changed",
+    ]
+
+
+LOCK_HELD = """\
+import fcntl
+import os
+from pathlib import Path
+
+def test_the_lock_is_held():
+    here = Path(os.environ["CALLER_HOME"]).parent
+    with (here / "ran").open("a") as ran:
+        ran.write("held\\n")
+    with (here / "tests" / "full-run.lock").open("a") as other:
+        try:
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+    raise AssertionError("the full run does not hold its lock")
+"""
+
+
+def wait_for(stream: IO[str], text: str, seconds: float = 30) -> str:
+    """The first line of `stream` that holds `text`, within `seconds`."""
+    deadline = time.monotonic() + seconds
+    while (left := deadline - time.monotonic()) > 0:
+        if select.select([stream], [], [], left)[0]:
+            line = stream.readline()
+            if text in line:
+                return line
+            if not line:
+                break
+    raise AssertionError(f"no line with {text!r} in {seconds} s")
+
+
+def test_a_full_run_waits_for_the_lock_and_holds_it_from_its_first_level_to_its_last(
+    tmp_path: Path,
+) -> None:
+    tests = full_scratch(tmp_path, {"browser/test_lock.py": LOCK_HELD}, gate=LOCK_HELD)
+    lock = tests / "full-run.lock"
+    with lock.open("a") as first:
+        fcntl.flock(first, fcntl.LOCK_EX)
+        entry = start_entry(tmp_path, "--level", "full")
+        assert entry.stderr is not None
+        wait_for(entry.stderr, f"waits for the full run that holds {lock}")
+        assert entry.poll() is None
+        assert not (tmp_path / "ran").exists()
+    with entry:
+        output, _ = entry.communicate(timeout=60)
+    assert entry.returncode == 0, output
+    said = output.splitlines()
+    assert said[0] == "collected 1"
+    assert "level gates: collected 1, passed 1, skipped 0, failed 0" in said
+    assert "level browser: collected 1, passed 1, skipped 0, failed 0" in said
+    assert said[-1] == "total: collected 2, passed 2, skipped 0, failed 0"
+    assert (tmp_path / "ran").read_text() == "held\nheld\n"
+
+
+SLEEPERS = (
+    "import os\nimport time\nfrom pathlib import Path\n\n"
+    "def sleep():\n"
+    '    with (Path(os.environ["CALLER_HOME"]).parent / "pids").open("a") as pids:\n'
+    '        pids.write(f"{os.getpid()}\\n")\n'
+    "    time.sleep(60)\n\n"
+) + "".join(f"def test_{n}():\n    sleep()\n\n" for n in range(8))
+
+
+def alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.mark.parametrize("sent_to", ["entry", "group"])
+def test_a_sigterm_ends_the_level_that_runs_starts_no_later_one_and_leaves_no_worker(
+    tmp_path: Path, sent_to: str
+) -> None:
+    # `kill PID` reaches the entry alone, which passes it on; the landing's stop reaches the
+    # whole group, the entry, the level's child and its workers at once.
+    full_scratch(
+        tmp_path,
+        {"unit/test_sleep.py": SLEEPERS, "model/test_after.py": recorded("model", 1)},
+        gate=recorded("gates", 1),
+    )
+    pids_file = tmp_path / "pids"
+    group = sent_to == "group"
+    with start_entry(tmp_path, "--level", "full", own_group=group) as entry:
+        deadline = time.monotonic() + 45
+        pids: set[int] = set()
+        while len(pids) < 4 and time.monotonic() < deadline:
+            time.sleep(0.2)
+            if pids_file.exists():
+                pids = {int(pid) for pid in pids_file.read_text().split()}
+        assert len(pids) == 4, pids
+        if group:
+            os.killpg(entry.pid, signal.SIGTERM)
+        else:
+            entry.send_signal(signal.SIGTERM)
+        output, errors = entry.communicate(timeout=60)
+    assert entry.returncode == 143, output + errors
+    said = output.splitlines()
+    assert said[-1] == "stopped during unit"
+    assert said[-2].startswith("level unit: collected 8, passed 0"), said[-2]
+    assert not any(line.startswith(("level model", "total:")) for line in said)
+    assert [level for level, _, _ in ran_levels(tmp_path)] == ["gates"]
+    assert [pid for pid in pids if alive(pid)] == []
+
+
+def test_a_sigterm_while_the_full_run_waits_for_the_lock_ends_it(
+    tmp_path: Path,
+) -> None:
+    tests = full_scratch(tmp_path, {"unit/test_a.py": recorded("unit", 1)})
+    with (tests / "full-run.lock").open("a") as first:
+        fcntl.flock(first, fcntl.LOCK_EX)
+        with start_entry(tmp_path, "--level", "full") as entry:
+            assert entry.stderr is not None
+            wait_for(entry.stderr, "waits for the full run that holds")
+            entry.send_signal(signal.SIGTERM)
+            output, _ = entry.communicate(timeout=30)
+    assert (entry.returncode, output) == (143, "stopped while it waited for the lock\n")
+    assert not (tmp_path / "ran").exists()
+
+
+def test_the_eslint_gate_fails_in_a_full_run_where_the_gates_level_skips_it(
+    tmp_path: Path,
+) -> None:
+    tests = full_scratch(
+        tmp_path,
+        {"unit/test_a.py": PASSING},
+        gate="from eslint_gate import test_eslint_holds_the_javascript_to_its_style\n",
+    )
+    shutil.copy(TESTS / "gates.py", tests / "eslint_gate.py")
+    (tmp_path / "eslint.config.mjs").touch()
+    case = "gates.test_eslint_holds_the_javascript_to_its_style"
+    alone = run_entry(tmp_path, "--level", "gates")
+    assert alone.returncode == 0, alone.stdout + alone.stderr
+    assert f"SKIP {case}: no {tmp_path / 'node_modules' / '.bin' / 'eslint'}" in (
+        alone.stdout
+    )
+    full = run_entry(tmp_path, "--level", "full")
+    assert full.returncode == 1, full.stdout + full.stderr
+    failed = [line for line in full.stdout.splitlines() if line.startswith("FAIL ")]
+    assert len(failed) == 1, full.stdout
+    assert failed[0].startswith(f"FAIL {case}: Failed: no ")
+    assert failed[0].endswith("run npm ci at the root of the checkout")
+    assert full.stdout.splitlines()[-1] == (
+        "total: collected 2, passed 1, skipped 0, failed 1 (gates 1)"
+    )
