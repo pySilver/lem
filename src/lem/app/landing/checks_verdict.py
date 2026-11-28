@@ -117,9 +117,10 @@ class Judgment(Evidence):
     def ran(self) -> Verdict:
         """The commands, and the judgment."""
         outcomes = self.commanded()
-        failed = tuple(outcome.command for outcome in outcomes if not outcome.passed)
+        failed = tuple(outcome for outcome in outcomes if not outcome.passed)
         if failed:
-            return Verdict(run=self.evidence("red"), refusal=checks_ended.red(failed))
+            refusal = checks_ended.red(failed, self.context.folder)
+            return Verdict(run=self.evidence("red"), refusal=refusal)
         return self.judged()
 
     def judged(self) -> Verdict:

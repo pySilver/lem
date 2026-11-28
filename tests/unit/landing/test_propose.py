@@ -600,6 +600,25 @@ def test_a_check_that_passed_in_silence_shows_its_exit() -> None:
     )
 
 
+def test_a_red_check_shows_its_red_line_on_standard_error_not_its_totals() -> None:
+    # Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks: the record keeps
+    # the last line of the one file both streams went to.
+    from lem.records.landing.checks import Outcome
+
+    red = Outcome(
+        command="tests --level full",
+        exit=1,
+        last="FAIL the run left a lock behind",
+        output="checks/r1-1-f187cff1ecaa.log",
+        passed=False,
+    )
+    record = with_landing(small(), checked=replace(CHECKED, outcomes=(red,)))
+    assert (
+        "- check, `tests --level full`: FAIL the run left a lock behind"
+        in text_of(record, SMALL_NOTES).splitlines()
+    )
+
+
 def test_the_criteria_with_their_tests_the_check_line_and_tests_taken_from_the_polish_pass() -> (
     None
 ):

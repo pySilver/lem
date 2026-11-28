@@ -4,7 +4,7 @@ merge, each written on a change, not on every look."""
 
 from typing import Literal
 
-from lem.records.base import Frozen, Moment, Sha, Slug, Tagged
+from lem.records.base import Frozen, Moment, Sha, Slug, Tagged, TaskPath
 from lem.records.landing.review import Reviewed
 
 
@@ -52,11 +52,14 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
 
 
 class CommandEnd(Frozen, frozen=True, kw_only=True):
-    """One command's end in a check run: its name, whether it passed, its last line."""
+    """One command's end in a check run: its name, whether it passed, its last line, and the
+    file of its whole output in the task's folder, which an end written before Lem kept it
+    does not have."""
 
     name: str
     passed: bool
     last: str
+    output: TaskPath | None = None
 
 
 class CheckEnd(Tagged, tag="check-end", frozen=True, kw_only=True):

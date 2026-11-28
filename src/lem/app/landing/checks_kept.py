@@ -38,7 +38,12 @@ def end_of(record: Record, world: World, verdict: Verdict, at: Moment) -> CheckE
         review=after.step == "read",
     )
     commands = tuple(
-        CommandEnd(name=outcome.command, passed=outcome.passed, last=outcome.last)
+        CommandEnd(
+            name=outcome.command,
+            passed=outcome.passed,
+            last=outcome.last,
+            output=outcome.output,
+        )
         for outcome in run.outcomes
     )
     return CheckEnd(

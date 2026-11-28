@@ -13,7 +13,7 @@ import msgspec
 
 from lem.model.landing import checks_said
 from lem.records.base import Frozen, Moment
-from lem.records.journal.landing import CheckEnd
+from lem.records.journal.landing import CheckEnd, CommandEnd
 from lem.store import survey
 
 if TYPE_CHECKING:
@@ -27,7 +27,9 @@ SHORT = 9
 
 class Ended(Frozen, frozen=True, kw_only=True):
     """The task's last run of the checks: when it ended, its tip, its result, how long it ran,
-    its line, and the line for a session that did not start it."""
+    its line, the line for a session that did not start it, and each command that failed with
+    its last line and the file of its output in the task's folder, which a repair builder
+    starts from."""
 
     at: Moment
     tip: str | None = None
@@ -35,6 +37,7 @@ class Ended(Frozen, frozen=True, kw_only=True):
     seconds: int | None = None
     say: str
     resumed: str
+    failed: tuple[CommandEnd, ...] = ()
 
 
 def seconds_of(record: Record, at: Moment) -> int | None:
@@ -60,6 +63,7 @@ def ended_of(record: Record) -> Ended | None:
         seconds=seconds_of(record, end.at),
         say=end.say,
         resumed=checks_said.resumed(record.task.slug, end.at, end.outcome),
+        failed=tuple(command for command in end.commands if not command.passed),
     )
 
 
