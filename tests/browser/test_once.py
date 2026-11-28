@@ -31,10 +31,11 @@ HOLDERS = (
     "article.tc, .wrow, .wstack, .bl-item, .push, .bar, .mbar, .side, .status, #panel"
 )
 # Each holder that shows two acts or links of one name and one target, as `[holder, name,
-# target, places]`, each place the nearest element of an act's parent that has an id or a class. An act is a visible link, button or summary; its target is where a link goes,
-# what a button posts or opens (its form's action, its own `formaction`, its name and value) and
-# the controller's act it starts with its parameters. A link that is a run of a sentence's text
-# counts as well: the owner reads it there.
+# target, places]`, each place the nearest element of an act's parent that has an id or a class.
+# An act is a visible link, button or summary; its target is where a link goes, what a button
+# posts or opens (its form's action, its own `formaction`, its name and value) and the
+# controller's act it starts with its parameters and values. A link that is a run of a sentence's
+# text counts as well: the owner reads it there.
 TWICE = r"""(holders) => {
   const shown = node => node.getClientRects().length &&
     getComputedStyle(node).visibility !== 'hidden' && !node.closest('[hidden]')
