@@ -57,7 +57,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(world, seen, link),)
+        return (asked_way(link),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
@@ -66,7 +66,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
     return (*session_ways(world, seen), note)
 
 
-def asked_way(world: World, seen: Seen, link: Link) -> Way:
+def asked_way(link: Link) -> Way:
     """A question in the Inbox: he answers in the task's session or there."""
     answer = "Answer in the task’s session on the Mac, or in the Inbox."
     return Way(said=answer, link=link, kind=INBOX)
