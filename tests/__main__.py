@@ -208,8 +208,9 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def untaken(root: Path) -> bool:
-    """Print each trip of the fence that no case took, on standard error: a process outside
-    every case reached a path outside the run's root. Whether there was one."""
+    """Print each trip of the fence that no case took, on standard error: a process reached a
+    path outside the run's root outside every case, or after the phase of the case it names
+    ended. Whether there was one."""
     from lem.kernel import fence
 
     trips = fence.left(root)

@@ -1,11 +1,12 @@
 """The test entry's fence in a hook, on the standard library only: `kernel.fence` holds the rule
 and the line of a trip, and a hook, which imports nothing of the app, keeps both here.
 
-While `LEM_TEST_ROOT` names the run's temporary root, a hook writes nothing into a folder outside
-it. A hook exits 0 whatever happens, so a trip cannot fail the case that ran the hook by its exit:
-it appends the line of `kernel.fence.Trip` to `ROOT/reached` under the file's lock, with the case
-that `PYTEST_CURRENT_TEST` names, and the tests' `Setup` plugin fails that case on it. Outside the
-tests the variable is not set, and the look costs one read of the environment.
+While `LEM_TEST_ROOT` names the run's temporary root, a hook writes nothing into a state folder or
+a home outside it: `where.task_folder` and `marker.ours` ask here. A hook exits 0 whatever
+happens, so a trip cannot fail the case that ran the hook by its exit: it appends the line of
+`kernel.fence.Trip` to `ROOT/reached` under the file's lock, with the case that
+`PYTEST_CURRENT_TEST` names, and the tests' `Setup` plugin fails that case on it. Outside the tests
+the variable is not set, and the look costs one read of the environment.
 """
 
 import os

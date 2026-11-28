@@ -7,7 +7,8 @@ of `records.sessions.SessionLine` and a line end, in one write on a file opened 
 that two writers never mix their bytes. The line says what the hook saw: the Claude Code session
 (`session_id`), its transcript (`transcript_path`), the source, and the agterm session it runs in
 (`AGTERM_SESSION_ID`). A hook never writes `task.json` and never waits on a lock. Under the
-tests it appends nothing outside the run's root (`hooks.fence`, through `where.task_folder`). After
+tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
+`where.task_folder`). After
 a compaction it gives the task's record and handoff (`precompact.restored`).
 
 In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names,

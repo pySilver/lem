@@ -2,9 +2,10 @@
 outside it is a fault, so that no test reaches the real state or home that the owner's board
 server reads.
 
-Every writer of a state folder or of Lem's home passes here with the path it writes, resolved, so
-that a link under a test's own folder carries no write past it: `kernel.files`, `kernel.locks`,
-the store's own opens, the folders' markers, and each reader of a workspace.
+The kernel's writers (`kernel.files`, `kernel.locks`), the store's own opens and the folders'
+markers pass here with the path they write, resolved, so that a link under a test's own folder
+carries none of their writes past it; each reader of a workspace passes here with the workspace.
+A write of the app layer that opens its file itself is fenced only at its state folder.
 
 A trip can end where no case looks: a hook exits 0 whatever happens, a command that faults exits
 3 to a case that may not read its code, and a loop of the board logs a fault and goes on. So each
@@ -12,8 +13,9 @@ trip first appends one line to `ROOT/reached`, the JSON of `Trip`: the path, the
 case that pytest names in `PYTEST_CURRENT_TEST` in the process that tripped, which a case's
 subprocesses inherit. The tests' `Setup` plugin takes the lines of each case after each of its
 phases and fails that case with them; the entry fails the run on a line no case took. A hook
-writes the same line on the standard library alone (`hooks.fence`). Each writer and reader holds
-the file's lock, so a reader that takes its own lines out loses no other's.
+writes the same line on the standard library alone (`hooks.fence`). Each writer, and the reader
+that takes a case's lines out, holds the file's lock, so that reader loses no other's line; the
+entry reads the file once more without the lock, after every case ended.
 """
 
 import fcntl
