@@ -7,7 +7,7 @@
 <div class="workspace-list">{% for host in board.boxes | map(attribute='host') | unique(case_sensitive=true) %}
 <section class="machine"{% if host %} aria-label="{{ host }}"{% endif %}>{% if host %}<h2>{{ host }}{% if host == board.host %} <em>this machine</em>{% endif %}</h2>{% endif %}
 {% for box in board.boxes if box.host == host %}
-<article class="workspace{% if box.waits %} you{% endif %}{% if not box.href %} off{% endif %}" id="{{ box.id }}"{% if box.title %} title="{{ box.title }}"{% endif %}>
+<article class="workspace box{% if box.waits %} you{% endif %}{% if not box.href %} off{% endif %}" id="{{ box.id }}"{% if box.title %} title="{{ box.title }}"{% endif %}>
 {% if box.href %}<a href="{{ box.href | address }}">{{ box.name }}</a>{% else %}<b>{{ box.name }}</b>{% endif %}
 <small>{{ box.path }}</small><span class="workspace-tags">{% for chip in box.chips %}{{ p.chip(chip, false) }}{% endfor %}</span>
 </article>

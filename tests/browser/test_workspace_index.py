@@ -29,6 +29,9 @@ if TYPE_CHECKING:
 # Three iPhone widths, an iPad's and a laptop's, each with its screen's height.
 SCREENS = ((375, 812), (390, 844), (430, 932), (768, 1024), (1280, 900))
 PHONE_WIDTH = 430
+# A row's corner: the radius of a tile of the board (`--r-lg` of lem.css), which no browser's own
+# look has.
+TILE_RADIUS = "8px"
 # The owner's second Mac, by the name it had on his board (2026-11-27).
 PEER = "macbook-pro-slvr"
 LONG = "a-repository-whose-name-is-longer-than-a-phone-is-wide"
@@ -139,7 +142,7 @@ def faults(width: int, found: dict[str, Any]) -> list[str]:
 def row_faults(row: dict[str, Any]) -> list[str]:
     """What is wrong with one workspace's row: its look, its mark, its parts."""
     lines = []
-    if row["radius"] != "10px":
+    if row["radius"] != TILE_RADIUS:
         lines.append(f"{row['id']} has no look of its own ({row['radius']})")
     if row["you"] and "inset" not in row["shadow"]:
         lines.append(f"{row['id']} waits for the owner and has no mark")

@@ -223,7 +223,8 @@ h1 { margin: 0; font: inherit; letter-spacing: inherit; border-radius: var(--r-s
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4) var(--s5);
   display: flex; flex-direction: column; gap: var(--s2); min-width: 0;
 }
-/* the box the owner answers in carries the actor's bar of "you", as a task card does */
+/* a box the owner answers in, or one where something waits for him (a row of the page of every
+   workspace), carries the actor's bar of "you", as a task card does */
 .doc .box.you { border-color: color-mix(in srgb, var(--you) 55%, var(--line)); box-shadow: inset 3px 0 0 var(--you); }
 .doc .box.quiet { background: transparent; }
 @media (max-width: 700px) { .doc .box { padding: var(--s3); } }
