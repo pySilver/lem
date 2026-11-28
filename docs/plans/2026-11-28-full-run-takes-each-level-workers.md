@@ -7,31 +7,31 @@ careful: yes, because the full level is this repository's landing check, so a ru
 Size: full, because the one test entry changes how its landing check runs, counts and stops, and the change is measured before and after.
 
 1. A full run runs each level the way that level runs alone: the unit and journeys levels on four workers, every other level in one process, one level after the other in the order gates, unit, model, histories, contract, journeys, hooks, browser.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_full_run_runs_each_level_as_it_runs_alone_and_adds_them_up` in `tests/unit/core/test_runner.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_entry.py::test_a_full_run_takes_gates_then_each_level_in_order_and_names_those_with_no_folder` in `tests/unit/core/test_entry.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_full_run_runs_each_level_as_it_runs_alone_and_adds_them_up` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_entry.py::test_a_full_run_takes_gates_then_each_level_in_order_and_names_those_with_no_folder` in `tests/unit/core/test_entry.py`
 2. A full run prints one line for each level and ends with one line that adds up its levels: a run whose unit level collects 3 cases and whose model level collects 2 prints `level unit: collected 3, passed 3, skipped 0, failed 0` after the unit level, `level model: collected 2, ...` after the model level, and `total: collected 5, ...` as its last line, and no other line of its output starts with `total:`.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_full_run_runs_each_level_as_it_runs_alone_and_adds_them_up` in `tests/unit/core/test_runner.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_level_of_a_full_run_writes_its_counts_and_prints_no_total` in `tests/unit/core/test_runner.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_entry.py::test_the_total_adds_up_the_levels_and_names_each_that_failed` in `tests/unit/core/test_entry.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_full_run_runs_each_level_as_it_runs_alone_and_adds_them_up` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_level_of_a_full_run_writes_its_counts_and_prints_no_total` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_entry.py::test_the_total_adds_up_the_levels_and_names_each_that_failed` in `tests/unit/core/test_entry.py`
 3. A failed case in one level fails the whole run, the levels after it still run, and the last line names the level.
    1. The model level has one failing case.
    2. The levels after it, up to browser, still run.
    3. The last line says `failed 1 (model 1)`, and the run exits with status 1.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_failed_case_fails_the_full_run_and_the_later_levels_still_run` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_failed_case_fails_the_full_run_and_the_later_levels_still_run` in `tests/unit/core/test_runner.py`
 4. A level that collects no case, or a test file that does not collect, fails the full run, as it fails that level alone.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_level_that_collects_nothing_or_a_file_that_does_not_collect_fails_a_full_run` in `tests/unit/core/test_runner.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_level_with_no_result_fails_a_full_run_whose_later_levels_still_run` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_level_that_collects_nothing_or_a_file_that_does_not_collect_fails_a_full_run` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_level_with_no_result_fails_a_full_run_whose_later_levels_still_run` in `tests/unit/core/test_runner.py`
 5. One full run at a time on a machine: a full run holds `/tmp/lem-full-run.lock` from its first level to its last, and a second full run waits for it and says that it waits.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_full_run_waits_for_the_lock_and_holds_it_from_its_first_level_to_its_last` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_full_run_waits_for_the_lock_and_holds_it_from_its_first_level_to_its_last` in `tests/unit/core/test_runner.py`
 6. A full run that is stopped stops and says so, also while it waits for the lock.
    1. A SIGTERM, the stop Lem's checks send, comes during the unit level.
    2. The unit level ends, no later level starts, and no worker process of the run stays.
    3. The last line says `stopped during unit`, and the run exits with status 143, the usual status of a SIGTERM.
    4. A SIGTERM while the run waits for the lock ends it with status 143 and no level run.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_sigterm_ends_the_level_that_runs_starts_no_later_one_and_leaves_no_worker` in `tests/unit/core/test_runner.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_sigterm_while_the_full_run_waits_for_the_lock_ends_it` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_sigterm_ends_the_level_that_runs_starts_no_later_one_and_leaves_no_worker` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_a_sigterm_while_the_full_run_waits_for_the_lock_ends_it` in `tests/unit/core/test_runner.py`
 7. In a full run the ESLint gate fails when `node_modules` is missing, where any other level skips it, as today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_the_eslint_gate_fails_in_a_full_run_where_the_gates_level_skips_it` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests/__main__.py --level unit tests/unit/core/test_runner.py::test_the_eslint_gate_fails_in_a_full_run_where_the_gates_level_skips_it` in `tests/unit/core/test_runner.py`
 8. A full run takes less time than before, and the pull request shows by how much: one run on the base commit and one on this branch, back to back on an idle machine, and one run on this branch while other work keeps the machine busy, beside the busy runs of 61 and 72 minutes of 2026-11-27/28, each with its time, its load and its log.
    - no test: a measurement, which no test can repeat against the base; the plan's `## Measurement` section gives the three runs, each with its log in the task directory's `measure/`
 
