@@ -58,3 +58,46 @@ Size: full, because the change edits `.lem/settings.toml`, which the landing cal
 - A machine with no `node`: there `npm ci` fails and `lem task worktree` refuses with its fix, as
   it would for a failed `uv sync` (`src/lem/app/tasks/setup.py`). Lem's own tasks run on the
   owner's Mac, which has `node` v26.9.0.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high, as its pane's status line showed (seat
+  `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`). It sat alone; no stand-in.
+- The defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+Five turns, within the bound of 18. The reviewer's list, as it came:
+
+1. **Plain `npm ci` and criterion 1, step 3.** With `NODE_ENV=production` in the environment, npm
+   leaves out the `devDependencies`, where ESLint is, and the setup passes with no ESLint.
+   Refuted: the mechanism is true (npm 11.19.1, `@npmcli/config` `definitions.js`, the default of
+   `omit`), but its input is not here: `NODE_ENV` and npm's `omit` are unset on the owner's Mac,
+   there is no `.npmrc`, nothing in `src/`, `tests/`, `hooks/` or `.lem/` sets them, and the full
+   level's gate fails by name (`tests/gates.py`, `test_eslint_holds_the_javascript_to_its_style`).
+   Settled, settled by the two, not checked by the review.
+2. **The journey under its own home.** A second `pytest.skip` call for the npm cache is a new mark
+   of the bar, which the landing refuses with no reason in the plan. Repaired: the journey keeps
+   its one skip, for both caches, with the `pytest.skip(` line unchanged
+   (`src/lem/model/landing/bar_marks.py`, `new_marks`). Settled, settled by the two, not checked by
+   the review.
+3. **Task 1 and the choice of criterion test.** No planned run showed that ESLint reads the
+   JavaScript in a fresh worktree. Repaired: the journey finds `node_modules/.bin/eslint` in the
+   worktree it made and runs it with exit 0; the builder runs it once with both caches and keeps
+   its output; the plan says why no test that needs `node_modules` can be the criterion's test in
+   this landing (`src/lem/app/landing/checks_criteria.py`, `inputs`). Settled, settled by the two,
+   not checked by the review.
+4. **Plain `npm ci` and the cost stated in Decisions.** "Two or three times" counted no run
+   exactly. Repaired: the cost is counted by run, and this task's own landing pays nothing. Settled,
+   settled by the two, not checked by the review.
+
+Mechanisms the repairs added: none. Repairs 2 and 3 changed decisions of the plan ("The journey
+under its own home", which left the choice to the builder, and "The unit test reads the
+repository's own settings file"), and the reviewer called both "closed, at the cause". Decision
+"Plain `npm ci`" was named by questions 1 and 4.
+
+Raised, not argued: none. Additions refused as unpriced: none (question 1's `--include=dev` was
+not added, since its input is not realistic here).
+
+What changed in the plan: task 1 (the journey runs the installed ESLint, and the builder keeps
+that run), and the three decisions, by questions 2, 3 and 4 (commit `690651bb`).
