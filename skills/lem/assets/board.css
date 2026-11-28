@@ -169,8 +169,8 @@ html, body { height: 100%; overflow: hidden; }
 .tc { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; cursor: pointer; text-align: left;
   background: var(--tile); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: inset 3px 0 0 var(--actor); }
 .tc:hover { background: var(--tile-hi); border-color: var(--line-strong); }
-/* the card of the panel that is open: its line in the accent, and a ring in the accent outside it */
-.tc.sel { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--actor), 0 0 0 1px var(--accent); }
+/* the card of the panel that is open: its 1 px line in the accent */
+.tc.sel { border-color: var(--accent); }
 .tc:focus-visible { outline-offset: 1px; }
 .tc.s-queued, .tc.s-dropped { border-style: dashed; }
 .tc.s-dropped .tc-title { color: var(--faint); text-decoration: line-through; }

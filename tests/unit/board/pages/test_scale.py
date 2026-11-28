@@ -49,7 +49,6 @@ BAR, RING = 3.0, 2.0
 BOARD_BARS = (
     ".notice",
     ".tc",
-    ".tc.sel",
     ".verdict",
     ".dec",
     ".ws-item.a-you",
