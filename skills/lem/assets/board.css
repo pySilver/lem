@@ -1106,15 +1106,18 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .p-head.open .p-fold .chev { transform: rotate(180deg); }
 .app .p-head:not(.open) .p-fold .on-open, .app .p-head.open .p-fold .on-closed { display: none; }
 .app .p-more { display: contents; }
+/* where the key line shows, it alone links the pull request, so the link stays put when the details open */
 @media (max-width: 700px), (max-height: 600px) {
   .app .p-sum { display: flex; }
   .app .p-head:not(.open) .p-more { display: none; }
   .app .p-head.open .p-more { display: flex; flex-direction: column; gap: 8px; }
+  .app .p-more #fact-pr > * { display: none; }
 }
 /* an HTML page opened among the artifacts: the same fold, so that the page has the panel's height */
 .app .panel.page-open .p-sum { display: flex; }
 .app .panel.page-open .p-head:not(.open) .p-more { display: none; }
 .app .panel.page-open .p-head.open .p-more { display: flex; flex-direction: column; gap: 8px; }
+.app .panel.page-open .p-more #fact-pr > * { display: none; }
 /* on a phone the header scrolls away with the page, and only the tab bar stays at the top */
 @media (max-width: 700px) {
   .app .panel { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }

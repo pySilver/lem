@@ -6,8 +6,9 @@ phone's."""
 from typing import TYPE_CHECKING
 
 import pytest
+from playwright.sync_api import expect
 
-from browser.board_ui import WAIT, visit
+from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE
 from browser.test_kept import SETTLED
 from fixtures.board import beside
@@ -97,3 +98,46 @@ def test_each_act_and_link_shows_once_in_its_card_row_bar_and_panel(
     assert not twice, (
         f"These show an act or a link twice (holder, name, target, places): {twice}"
     )
+
+
+def pull_places(page: Page, url: str) -> list[str]:
+    """The class of the nearest holder of each visible link to `url` in the panel's header."""
+    links = page.locator(f'#p-head a[href="{url}"]:visible')
+    return [
+        link.evaluate("node => node.closest('.p-key, .p-more').className.split(' ')[0]")
+        for link in links.all()
+    ]
+
+
+@pytest.mark.parametrize(
+    ("screen", "tail"),
+    ((PHONE, ""), (DESKTOP, "/artifacts/page.html")),
+    ids=("phone", "page-open"),
+)
+def test_the_header_links_the_pull_request_once_in_its_key_line_with_details_open(
+    board: Board, window: OpenWindow, screen: tuple[int, int], tail: str
+) -> None:
+    landing = board.record(RECEIPT).landing
+    assert landing is not None and landing.pull is not None
+    url = landing.pull.url
+    page = window(screen, phone=screen == PHONE).pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, board.task(RECEIPT, tail), "#panel")
+    head = page.locator("#p-head")
+    expect(head.locator("#p-more")).to_be_hidden()
+    assert pull_places(page, url) == ["p-key"]
+    head.locator(".p-fold").click()
+    expect(head.locator("#p-more")).to_be_visible()
+    assert pull_places(page, url) == ["p-key"]
+
+
+def test_a_computer_with_no_page_open_links_the_pull_request_in_the_details(
+    board: Board, window: OpenWindow
+) -> None:
+    landing = board.record(RECEIPT).landing
+    assert landing is not None and landing.pull is not None
+    page = window(DESKTOP).pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, board.task(RECEIPT), "#panel")
+    expect(page.locator("#p-sum")).to_be_hidden()
+    assert pull_places(page, landing.pull.url) == ["p-more"]
