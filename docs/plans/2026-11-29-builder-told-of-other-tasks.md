@@ -10,35 +10,45 @@ and six tasks of 2026-11-27 and 11-28 each filed their own item for one defect.
 
 Size: full, because the change adds a command, widens the check before an item is filed, and changes the builders' standing rules and three stage texts.
 
-1. When the lead writes a builder's brief, the brief names each other open task whose branch changes a file that the plan names for that builder's task, with the other task's slug, its stage and the files in common.
+1. When the lead writes a builder's brief, the brief names each other open task of Lem in this repository whose branch changes a file that the plan names for that builder's task, with the other task's slug, its stage and the files in common, and the task's pull request names the same tasks; a branch that is no Lem task is never named.
    1. Task `gift-note` is building, and its branch changes `shop/export.py`.
    2. The plan of task `export-dates` names `shop/export.py` and `shop/report.py` for its task 1.
    3. The lead writes the brief of task 1's builder.
    4. The brief says: another open task changes your files: `gift-note` (building): `shop/export.py`.
+   5. The pull request of `export-dates` names `gift-note` and `shop/export.py` too.
 2. A task that ended, a task with no branch yet, and a task whose branch shares no file with the builder's task are not named; when no task is named, the brief says nothing of other tasks.
    1. Task `gift-note` landed yesterday, and task `invoice-logo` is building on `shop/invoice.py` only.
    2. Task `report-totals` is queued and has no branch.
    3. The brief of `export-dates` task 1 (`shop/export.py`, `shop/report.py`) names none of them, and has no line about other tasks.
-3. When Lem cannot read another open task's branch or its base, the brief names that task with the reason, so that the builder knows its facts are not complete: task `gift-note`, whose branch is on no machine here, is named as "`gift-note` (building): not read, its branch is not here".
-4. The fast track's builder gets the same facts: before its first edit, it asks for the other open tasks that change the files it expects to change, and its report names each one it found.
-5. A builder that is told of another task keeps to its own brief: it reads and edits no file of that task's worktree or branch, and changes no file its brief does not name to keep clear of it; where its change and the other task's change meet in one file, its report says where.
-6. Before an agent files a backlog item, the items that other open tasks' branches add count as open items, with the task that adds each.
+3. When Lem cannot read another open task's branch or its base, the brief names that task with the reason, so that the builder knows its facts are not complete: task `gift-note`, whose branch is not on this machine, is named as "`gift-note` (building): not read, its branch is not here".
+4. The fast track's builder runs Lem's check for the other open tasks twice: before its first edit, on the files it expects to change, and before its report, on the files it changed; its report names each task the checks found, and says nothing of other tasks when they found none.
+   1. Task `gift-note` is building, and its branch changes `shop/export.py`.
+   2. The fast track's builder of `export-header` expects to change `shop/report.py` only, and the first check finds no task.
+   3. Its change ends up in `shop/export.py` too, and the second check finds `gift-note`.
+   4. Its report names `gift-note` and `shop/export.py`.
+5. A builder that is told of another task keeps to its own brief: it reads and edits no file of that task's worktree or branch, and changes no file its brief does not name to keep clear of it; where its change and the other task's change meet in one file, its report says where, and the pull request says it too.
+6. Before an agent files a backlog item, the items that other open tasks' branches add count as open items, with the task that adds each, and the pull request names the other task's item it relied on; with no other task open, nothing changes.
    1. Task `red-check` is building, and its branch adds `docs/backlog/the-red-check-reads-a-folder-as-missing.md`.
    2. The builder of task `serve-restart` meets the same defect and runs the check before it files an item.
    3. The check names the item of `red-check`'s branch, with `red-check` beside it.
    4. The builder names that item in its report and files no second item.
+   5. The pull request of `serve-restart` names that item and `red-check`.
+7. When a task is dropped, Lem names each backlog item its branch adds that never landed, so that the owner can keep it: task `red-check` is dropped, and Lem says that its branch adds `docs/backlog/the-red-check-reads-a-folder-as-missing.md`, which the base does not have.
 
 ## How it works
+
+The lead writes a builder's brief, and Lem's check reads each other open task of this repository:
 
 ```mermaid
 flowchart TD
   A["The lead writes a builder's brief"] --> B["Lem reads each other open task with a branch"]
-  B --> C{"Its branch changes a file of the builder's task?"}
+  B --> F{"Lem can read its branch and its base?"}
+  F -->|"no"| G["The brief names the task with the reason"]
+  F -->|"yes"| C{"Its branch changes a file of the builder's task?"}
   C -->|"yes"| D["The brief names the task, its stage and the files in common"]
   C -->|"no"| E["The brief says nothing of it"]
-  B --> F{"Lem cannot read its branch or its base?"}
-  F -->|"yes"| G["The brief names the task with the reason"]
   D --> H["The builder keeps to its brief and says where the changes meet"]
+  H --> I["The pull request names the task and where the changes meet"]
 ```
 
 ## Tasks
@@ -52,42 +62,70 @@ flowchart TD
    `changed_paths` from the merge base to the tip. The result lists each task whose changed
    paths meet the PATHs (a PATH that ends in `/` meets every path under it): its `slug`, its
    `status`, its `branch` and its `files` in common. A task whose tip, base or merge base does
-   not read is listed with `files: []` and a `why`, never left out (criterion 3). The paths of
-   one task's branch against its base are one function of the use case, which task 2 calls too.
+   not read is listed with `files: []` and a `why`, never left out (criterion 3). Only the tasks
+   of Lem's state folder are read, so a branch that is no Lem task is never named. The paths of
+   one task's branch against its base are one function of the app, which tasks 2 and 3 call too.
    It writes nothing: it does not call `where.worktree`, which makes the worktrees' folder. Unit
    cases on `tests/fakes/git.py` (`ModelGit`) for each rule of criteria 1 to 3, and one contract
    or journey case in a throwaway repository with two tasks' branches. Files:
    `src/lem/app/tasks/overlaps.py`, `src/lem/cli/task/overlaps.py`, `src/lem/cli/task/verbs.py`,
    `tests/unit/cli/tree.json`, new test files under `tests/unit/task/` and `tests/journeys/` or
    `tests/contract/`.
-2. **`lem land alike` reads the items that other open tasks' branches add.** Serves criterion 6.
-   `src/lem/app/landing/alike.py`, `asked_of`: beside the items at the task's own tip
-   (`backlog.at_tip`), the items each other open task's branch adds to the backlog folder (at its
-   tip, not at its merge base: the rule of `filed_of` in `src/lem/board/views/branch.py`), read
-   with task 1's function. Jev scores them with the others, and each such item in `alike` and in
-   `read` carries the slug of the task that adds it (a new key `task`, absent for an item of the
-   own tip). An item one of those branches adds and the own tip holds too is one item. Unit
-   cases for an item of another branch named, an item of an ended task left out, and the same
-   path in both. Files: `src/lem/app/landing/alike.py`, `src/lem/model/landing/alike.py` when the
-   key goes there, the tests of `alike` under `tests/unit/landing/`.
-3. **The texts: the brief, the builder's rules, the fast track and the docs.** Serves criteria
-   1, 4, 5 and 6. After tasks 1 and 2, since the texts name their command lines.
+2. **The items that other open tasks' branches add count as open items.** Serves criterion 6.
+   - `lem land alike` (`src/lem/app/landing/alike.py`, `asked_of`): beside the items at the
+     task's own tip (`backlog.at_tip`), the items each other open task's branch adds to the
+     backlog folder (at its tip, not at its merge base: the rule of `filed_of` in
+     `src/lem/board/views/branch.py`), read with task 1's function. Jev scores them with the
+     others, and each such item in `alike` and in `read` carries the slug of the task that adds it
+     (a new key `task`, absent for an item of the own tip). An item one of those branches adds and
+     the own tip holds too is one item.
+   - `lem land propose`: a line of the notes that names the path of an item another open task's
+     branch adds passes the `no-bar-call` gate as one that names an item of the tip does
+     (`src/lem/model/landing/propose.py`, `written`, with `facts.in_tip` from
+     `src/lem/app/landing/propose_seen.py`), so that the pull request names the item it relied on.
+   Unit cases for an item of another branch named by `alike`, an item of an ended task left out,
+   the same path in both, and a notes line that names another task's item passing the gate.
+   Files: `src/lem/app/landing/alike.py`, `src/lem/model/landing/alike.py` when the key goes
+   there, `src/lem/app/landing/propose_seen.py`, the tests of each under `tests/unit/landing/`.
+3. **The clean of a dropped task names the items its branch adds that never landed.** Serves
+   criterion 7. `lem land clean` (`src/lem/app/landing/clean.py`), which every dropped task takes
+   (the drop of `skills/lem/stages/correct.md`, and step 3 of a wake for a dropped task in
+   `skills/lem/prompts/session.md`), lists in its result each item of the backlog folder that the
+   task's branch adds and its base does not have, read with task 1's function before the branch is
+   deleted, and its `say` names them with the way to keep one (the branch, which stays when it has
+   commits of its own). The result is output only: no key of a record changes. Unit cases for a
+   dropped task with one such item, a landed task (no list), and a dropped task with none. Files:
+   `src/lem/app/landing/clean.py`, `src/lem/model/landing/clean.py` when the rule goes there, and
+   their tests under `tests/unit/landing/`.
+4. **The texts: the brief, the builders' rules, the fast track, the notes and the docs.** Serves
+   criteria 1, 4, 5, 6 and 7. After tasks 1 to 3, since the texts name their command lines.
    - `skills/lem/stages/build.md`, step 1: the lead runs `lem --repo WORKTREE task overlaps SLUG
      PATH ...` with the files the plan names for the task, and puts one line in the brief for each
      task it lists, `another open task changes your files: SLUG (STATUS): PATH ...`, or `SLUG
      (STATUS): not read, WHY`; with none listed the brief has no such line. Beside the line about
-     another builder of the same task, which stays.
-   - `skills/lem/prompts/small.md`: before its first edit, the fast track's builder runs the same
-     command with the files it expects to change, and its report names each task listed.
+     another builder of the same task, which stays. "The report": its "worth a look" part names
+     each other open task a brief named, its files in common and where the changes meet, beside
+     its three places.
+   - `skills/lem/prompts/small.md`: the fast track's builder runs the same command before its
+     first edit, on the files it expects to change, and again before its report, on the files it
+     changed; its report names each task the checks found, and says nothing of other tasks when
+     they found none.
    - `agents/lem-builder.md`: rule 1 says that a task named in the brief is a fact, not a part of
-     the work (criterion 5, in the rule's own words); rule 6's first question, "Held by an open
+     the work: the builder reads and edits nothing of that task's worktree or branch, changes no
+     file its brief does not name to keep clear of it, and says in its report where the changes
+     meet (criterion 5, in the rule's own words); rule 6's first question, "Held by an open
      item?", counts the items that `lem land alike` names from other open tasks' branches.
    - `skills/lem/stages/polish.md` and `skills/lem/prompts/landing.md` (polish item 5): an item
      that `alike` names from another open task's branch is an open item too, a line of "Seen, not
-     filed" with that task's slug.
+     filed" with its path and that task's slug.
+   - `skills/lem/stages/land.md`, step 6: the notes' `## Worth a look` carries the report's lines
+     on other open tasks, and the fast track's notes carry its builder's.
+   - `skills/lem/stages/correct.md`, "drop", and `skills/lem/prompts/session.md`, "A wake-up"
+     step 4: the line that tells the owner the task ended names each item that `lem land clean`
+     listed.
    - `docs/pull-request.md`, "A second look by Jev", and `docs/flow.md`, the sentence on the
      plan's builders: what each now reads, in STE.
-   Files: those six.
+   Files: those nine.
 
 ## Decisions of the plan
 
@@ -101,10 +139,16 @@ flowchart TD
   A fetch for each brief would add a network wait to each builder's start; a branch that is not
   here is named with its reason (criterion 3). Rests on the cost rule of `AGENTS.md`, "what it
   costs a developer on a small task".
+- **The pull request takes the overlap from the report.** The landing already writes the notes
+  from `report.md` and the fast track's builder's reply (`stages/land.md`, step 6), so the lines
+  ride on "worth a look" and need no new heading, no new gate and no new record.
+- **The unlanded items are named at `lem land clean`.** Every dropped task takes it, whether the
+  owner dropped it in a session or closed its pull request on GitHub, and it runs while the branch
+  is still there.
 - **The board stays as it is.** Its `filed_of` reads the same facts for the page, and a move of it
   into the app is a refactor outside the task (rule 6 of `agents/lem-builder.md`).
 - **A brief with no other task has no line.** An empty line about other tasks costs every brief a
-  line that says nothing. The owner's item asks for facts about tasks that exist.
+  line that says nothing.
 - **The facts never stop or queue a task.** The ruling "An ask waits for another task when it
   needs that task's result, not when it names the same code" stands; the line only lets the
   builder keep clear. "Lem is a companion, not a gate".
