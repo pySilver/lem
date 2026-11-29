@@ -55,7 +55,7 @@ body {
 .hd-title { font-size: var(--text-md); font-weight: 500; color: var(--muted); margin: 0; line-height: 1.5; }
 .hd-prompt { font-size: var(--text-xl); font-weight: 650; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 8px; max-width: 46em; text-wrap: balance; }
 .hd-hint { color: var(--muted); margin: 0 0 16px; max-width: 60em; }
-.hd-recsum { border: 1px solid color-mix(in srgb, var(--rec) 35%, transparent); background: color-mix(in srgb, var(--rec) 8%, transparent); padding: 8px 12px; border-radius: var(--r-lg); margin: 0 0 12px; }
+.hd-recsum { border: 1px solid var(--rec); background: color-mix(in srgb, var(--rec) 8%, transparent); padding: 8px 12px; border-radius: var(--r-lg); margin: 0 0 12px; }
 .hd-recsum b.lab { color: var(--rec); font-weight: 650; margin-right: 8px; }
 
 /* question tabs, carrying the answer given so far */
@@ -101,10 +101,10 @@ body {
 .hd-btitle { font-size: var(--text-sm); color: var(--muted); font-weight: 600; margin-bottom: 4px; }
 .hd-btitle.path { font-family: var(--mono); font-weight: 500; }
 .hd-row { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.hd-callout { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-lg); padding: 8px 12px; background: var(--panel); }
-.hd-callout.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.hd-callout.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
-.hd-callout.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.hd-callout { border: 1px solid var(--accent); border-radius: var(--r-lg); padding: 8px 12px; background: var(--panel); }
+.hd-callout.warn { border-color: var(--warn); }
+.hd-callout.bad { border-color: var(--bad); }
+.hd-callout.ok { border-color: var(--ok); }
 .hd-tablewrap { max-width: 100%; overflow-x: auto; }
 .hd-table { border-collapse: collapse; width: 100%; }
 .hd-table th, .hd-table td { text-align: left; padding: 4px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
