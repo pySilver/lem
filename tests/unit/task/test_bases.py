@@ -296,3 +296,32 @@ def test_a_resumed_part_stays_a_part_of_its_feature(resumed: str) -> None:
     else:
         task = resumes.breaker_task(old, f"{PART}-2", 1, MOMENT)
     assert (task.slug, task.part_of) == (f"{PART}-2", FEATURE)
+
+
+def test_the_base_by_name_takes_the_recorded_one_with_no_look_at_git(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path, STABLE)
+    started = opened()
+    started = replace(started, task=replace(started.task, part_of="gone"))
+    assert bases.by_name(where, started) == "main"
+
+
+def test_the_base_by_name_of_a_task_is_the_settings_and_of_a_part_its_features_branch(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path, STABLE)
+    assert bases.by_name(where, record(status="building")) == "stable"
+    feature(where)
+    assert bases.by_name(where, part()) == FEATURE_BRANCH
+
+
+@pytest.mark.parametrize("feature_branch", [None, "unread"])
+def test_the_base_by_name_of_a_part_whose_feature_names_no_branch_is_empty(
+    tmp_path: Path, feature_branch: str | None
+) -> None:
+    where = workspace(tmp_path, STABLE)
+    feature(where, branch=None)
+    if feature_branch == "unread":
+        (where.state / "tasks" / FEATURE / "task.json").write_text("{")
+    assert not bases.by_name(where, part())

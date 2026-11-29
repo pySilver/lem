@@ -38,6 +38,25 @@ def chosen(git: Git, workspace: Workspace, record: Record) -> str:
     return feature_branch(git, workspace, record.task)
 
 
+def by_name(workspace: Workspace, record: Record) -> str:
+    """The task's base by name alone, with no fetch and no refusal: the one the landing
+    recorded, else a part's feature branch as the feature's record names it, else the
+    settings'. A part whose feature has no branch on record, or no record that reads, has
+    none: the empty name. A reader that must not fetch takes this, not `chosen`, whose
+    `on_origin` fetches for a part."""
+    recorded = destination.recorded(record.landing)
+    if recorded is not None:
+        return recorded
+    feature = record.task.part_of
+    if feature is None:
+        return base_of(team_of(workspace.checkout))
+    try:
+        found = feature_of(workspace, record.task.slug, feature)
+    except Refusal:
+        return ""
+    return found.branch or ""
+
+
 def bound(workspace: Workspace, record: Record) -> str:
     """The task's base, with the git of the workspace bound for this call."""
     return chosen(ports.bound(workspace).git, workspace, record)
