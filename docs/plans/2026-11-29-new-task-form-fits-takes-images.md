@@ -339,3 +339,7 @@ What changed in the plan, by question and by task:
   `media/`: no test stops the server inside that window. The record then names files that stay
   whole under `incoming/TOKEN/` of the state folder, and nothing moves them (decision 3 of the
   record, the question gate's pick).
+
+## The bar
+
+- `tests/unit/board/views/test_activity.py`: its one case of the page `/new` leaves with the page and its module `board/views/activity/new_task.py`, which criterion 1 removes; the form now stands in the frame, `tests/unit/board/views/test_frame.py` holds the action, the box `words` with its id and 5 rows (through `frame.NEW_TASK`) and no form where the page may not act, and `tests/unit/board/pages/test_sections.py` holds the buttons "Start the task" and Cancel; the busy word "Starting…" is now only in `new-task.html`, read by no test.
