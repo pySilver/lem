@@ -192,7 +192,8 @@ The list, as the reviewer gave it, and how each question ended:
      which the landing uses), and a stop may not leave a permanent reference to a missing file.
      It changes the task's publication path (`lem task open` for every caller, or a write into the
      task's folder before its record, under the claim lock).
-   It goes to `stages/plan.md`, step 5, whose pick is under "Decisions".
+   It went to `stages/plan.md`, step 5: the question gate settled it as cheap, and the kept
+   decision stands (decision 3 of the record; under "Decisions").
 2. **Two starts with the same words and other images, inside the fetch before the claim lock,
    look like one start, and the second one's images are lost** (`app/tasks/remote.py::fetch_warning`,
    `app/tasks/open_again.py::again`). First refuted (a double tap carries the same files), then
@@ -286,7 +287,11 @@ What changed in the plan, by question and by task:
   second start of a running slug, so an image write after the record that fails would leave an ask
   that names a missing or cut file for good. Staged in `incoming/` of the state folder, a full disk
   refuses the start before any record; the move is a link on the same disk, with no data to write.
-  Undo: write the images after the record, as the first draft of this plan did.
+  The gap it leaves, a stop of the server between the record and the links, was a design choice
+  of the plan talk; the question gate settled it as cheap (decision 3 of the record): no ruling
+  covers it, a reversal changes no form of a record, and the images stay whole under
+  `incoming/`. Undo: the images get their final names inside the record's publish, in
+  `lem task open` (`app/tasks/open.py`, `store/tasks.py`), before `task.json` is written.
 - **The ask names the files; the record gets no new key** [decided, the lead]. The ask is the one
   string the session already reads (`Task.ask`), so no form of a record changes and the two-release
   rule is not reached. Each file's line carries a short digest of its bytes, so that the repeat
@@ -313,3 +318,7 @@ What changed in the plan, by question and by task:
   owner's first try on his phone.
 - The open keyboard of criterion 3: no test browser opens a phone's keyboard. The test holds the
   layout that makes it hold: at 390 pixels the buttons are in the overlay's top bar, in view.
+- A stop of the board server between the new task's record and the links of its images into
+  `media/`: no test stops the server inside that window. The record then names files that stay
+  whole under `incoming/TOKEN/` of the state folder, and nothing moves them (decision 3 of the
+  record, the question gate's pick).
