@@ -263,7 +263,8 @@ filterable list — build it into that question, not into the skill:
 - `{"html": "…"}` / `{"svg": "…"}` — raw markup as a block or an option's `preview`. `<style>` and CSS
   animations work. Use the theme variables inside `style=`: `--fg`, `--bg`, `--accent`, `--ok`,
   `--warn`, `--bad`, `--magenta`, `--cyan`, `--muted`, `--line`, `--line-strong`, `--panel`, `--panel-2`.
-  They follow the user's terminal theme; hardcode colors only when the color *is* the question.
+  They are Lem's palette from `skills/lem/assets/lem.css`, light or dark as agterm chose; for text in
+  the accent use `--accent-ink`. Hardcode colors only when the color *is* the question.
 - `{"js": "code"}` — runs as `function(el, api)`; draw into `el`. The top-level `script` runs once with
   `api`. `api.setExtra(questionId, value)` (returned as `extra`), `api.setText(questionId, text)`,
   `api.select(questionId, optionId)`, `api.submit()`, `api.block(spec)` / `api.chart(spec)` (render a

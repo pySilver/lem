@@ -32,7 +32,7 @@ READS = {
     LEM: (LEM,),
     BOARD: (LEM, BOARD),
     PUSH: (LEM, BOARD, PUSH),
-    ASK: (ASK,),
+    ASK: (LEM, ASK),
     HANDOVER: (LEM, HANDOVER),
 }
 PHONE = "(max-width: 700px)"
@@ -288,9 +288,20 @@ def test_every_page_for_the_owner_uses_five_text_sizes_and_the_13_px_body() -> N
     assert len(sizes) <= MOST_SIZES, sorted(sizes)
     assert {BODY, PHONE_BODY, FIELD} <= sizes, sorted(sizes)
     assert max(sizes) <= FIELD, sorted(sizes)
-    for sheet in (LEM, ASK):
-        assert sizes_of(sheet, "", "body") == {BODY}, sheet
-        assert sizes_of(sheet, PHONE, "body") == {PHONE_BODY}, sheet
+    assert sizes_of(LEM, "", "body") == {BODY}
+    assert sizes_of(LEM, PHONE, "body") == {PHONE_BODY}
+
+
+def test_the_question_page_takes_its_palette_and_its_scale_from_lem_css() -> None:
+    """ask.css sets none of lem.css's tokens and reads no color of the agterm theme, so the body,
+    the palette in light and in dark and the scale of a question page are lem.css's, which
+    src/lem/cli/ask/html.py puts before it."""
+    shared = {rule.prop for rule in rules_of(LEM) if rule.prop.startswith("--")}
+    own = rules_of(ASK)
+    assert not [rule for rule in own if rule.prop in shared]
+    assert "--agterm-" not in style_of(ASK)
+    assert not [rule for rule in own if rule.prop == "color-scheme"]
+    assert not [rule for rule in own if "body" in rule.selector.split(", ")]
 
 
 def test_a_field_the_owner_types_into_on_a_phone_is_16_px() -> None:

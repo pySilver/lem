@@ -146,9 +146,10 @@
   }
 
   // ---------- palette ----------
+  // Lem's six hues, from lem.css, which the page carries: the ochre of the accent first, then the
+  // moss, the blue, the mauve, the teal and the rust, so no two series share a color.
   function palette () {
-    const p = [css('--accent'), css('--ok'), css('--warn'), css('--magenta'), css('--cyan'), css('--bad')].filter(Boolean)
-    return p.length ? p : ['#3d7cf5', '#2f9e5b', '#c99a14', '#a35bd6', '#1d9fb3', '#d0453f']
+    return ['--accent', '--ok', '--gate', '--lem', '--lead', '--bad'].map(css)
   }
   const fmt = (v, unit) => {
     if (typeof v !== 'number') return esc(v)
