@@ -130,7 +130,7 @@ def link(source: Path, target: Path) -> bool:
 
 def dropped(start: Staged) -> None:
     """Remove the start's folder: the files it held are linked, or no task takes them. A
-    folder that cannot go stays under `incoming/`, where no reader looks, and the start goes
-    on, since its task is on record by then."""
+    folder that cannot go stays under `incoming/`, where no reader looks, and the removal
+    never refuses: after the record, the start goes on, since its task is on record by then."""
     if start.folder is not None:
         shutil.rmtree(start.folder, ignore_errors=True)

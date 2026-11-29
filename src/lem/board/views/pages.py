@@ -4,7 +4,7 @@ one view of its address, and the panel of the task it opens.
 
 The address says the view (`Viewer.view`), the task and its tab (`Viewer.task`, `Viewer.tab`);
 the backlog's filter is the address's query (`want`), and the result of an act comes in as
-`note`, which the New task overlay shows in place of the view when the address opens it (a
+`note`, which the New task overlay shows, and not the page, when the address opens it (a
 refused start). A route of `board/pages/` reads the world (`gather.py`) and renders what this gives.
 """
 
