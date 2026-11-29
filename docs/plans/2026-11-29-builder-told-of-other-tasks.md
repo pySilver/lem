@@ -79,14 +79,28 @@ flowchart TD
      others, and each such item in `alike` and in `read` carries the slug of the task that adds it
      (a new key `task`, absent for an item of the own tip). An item one of those branches adds and
      the own tip holds too is one item.
+   - `lem land file` (`src/lem/app/landing/filing.py`, `act`), which files a review's defects
+     outside the change: its shelf, the items Jev is asked about before it writes (`judge_same.checked`),
+     takes the items other open tasks' branches add too, from the same function as `alike`, and
+     `--same rN.M=PATH` takes the path of such an item (`src/lem/model/landing/filing_flags.py`,
+     `same_of`). Its `jev-same` refusal names the task beside each such item. A finding so held is
+     recorded as today (`Filed`, disposition `same`, its `path`), with no new key. At `propose`,
+     such a path is not `item-gone` while an open task's branch still adds it
+     (`src/lem/model/landing/propose_filed.py`, `lost`); when that task ended without it, the
+     refusal is `item-gone` as for any lost item, and `lem land file SLUG --again` files it on
+     this branch.
    - `lem land propose`: a line of the notes that names the path of an item another open task's
      branch adds passes the `no-bar-call` gate as one that names an item of the tip does
      (`src/lem/model/landing/propose.py`, `written`, with `facts.in_tip` from
      `src/lem/app/landing/propose_seen.py`), so that the pull request names the item it relied on.
    Unit cases for an item of another branch named by `alike`, an item of an ended task left out,
-   the same path in both, and a notes line that names another task's item passing the gate.
+   the same path in both, a notes line that names another task's item passing the gate, a review's
+   defect that `file` holds with `--same` on another task's item, and that item's task ended
+   (`item-gone`).
    Files: `src/lem/app/landing/alike.py`, `src/lem/model/landing/alike.py` when the key goes
-   there, `src/lem/app/landing/propose_seen.py`, the tests of each under `tests/unit/landing/`.
+   there, `src/lem/app/landing/propose_seen.py`, `src/lem/app/landing/filing.py`,
+   `src/lem/model/landing/filing_flags.py`, `src/lem/model/landing/propose_filed.py`, the tests of
+   each under `tests/unit/landing/`.
 3. **The clean of a dropped task names the items its branch adds that never landed.** Serves
    criterion 7. `lem land clean` (`src/lem/app/landing/clean.py`), which every dropped task takes
    (the drop of `skills/lem/stages/correct.md`, and step 3 of a wake for a dropped task in
