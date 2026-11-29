@@ -53,14 +53,24 @@ flowchart TD
 
 ## Tasks
 
-1. **The start act takes images.** `POST WORKSPACE/tasks` reads a `multipart/form-data` form with
-   the field `words` and up to ten files in the field `images`, through Starlette's own form parser
-   and the library it needs for multipart, `python-multipart`, added to `pyproject.toml` and
-   `uv.lock` (no parser of Lem's own). Every other act keeps `given.given` and its 12288-byte
-   urlencoded form as it is. The act refuses, with one line and before any record is written: an
-   image whose first bytes are not PNG, JPEG, GIF or WebP (the line of criterion 10, with the
-   format named from the file's first bytes, its type or its extension, in that order, else
-   "This file"), more than ten images, and a request over its size (see "Decisions"). The words
+1. **The start act takes images.** The start act (`start.endpoint`, which both `WORKSPACE/start`
+   and `WORKSPACE/tasks` reach in `acts/routes.py`) reads its form by the request's content type.
+   A `multipart/form-data` form, which the overlay posts, has the field `words`, the field `in`
+   and up to ten files in the field `images`, read through Starlette's own form parser and the
+   library it needs for multipart, `python-multipart`, added to `pyproject.toml` and `uv.lock` (no
+   parser of Lem's own). An `application/x-www-form-urlencoded` form goes through `given.given`
+   as today: the Backlog's "Start a task" (`views/backlog/holds.py::start`) posts its `item` field
+   that way to `WORKSPACE/tasks`, and it keeps that form, its rule and its test unchanged. Every
+   other act keeps `given.given` and its 12288-byte urlencoded form as it is. A file part with an
+   empty file name and no bytes is no image: it is what a browser sends for an empty file input
+   (the overlay with no image, or after "×" on the last preview), and the act drops it before any
+   check, so a start with words alone takes the words path. The act refuses, with one line and
+   before any record is written: an image whose first bytes are not PNG, JPEG, GIF or WebP (the
+   line of criterion 10, with the format named from the file's first bytes, its type or its
+   extension, in that order, else "This file"), more than ten images, one image over its size,
+   read from each upload's own size (`UploadFile.size`) after the parse, since the parser's
+   `max_part_size` holds only the fields that are no file, and a request with no
+   `Content-Length` or over its size (see "Decisions"). The words
    keep their rule and their refusal (`starting.words_of`). Each image takes the name
    `media/image-N.EXT`, N from 1 in the order the form sent them, EXT from the format its first
    bytes show (`png`, `jpg`, `gif`, `webp`), never from the upload's name or type. The ask is the
@@ -134,16 +144,21 @@ flowchart TD
 
 ## Decisions
 
-- **Starlette's form parser with `python-multipart`, for the start act only** [decided, the lead].
+- **Starlette's form parser with `python-multipart`, for the overlay's form of the start act
+  only** [decided, the lead].
   The ruling "Lem uses the well-known open-source library for a job" and `AGENTS.md` (Starlette for
   the board) name the library way; Starlette's `Request.form` needs `python-multipart` for
   `multipart/form-data` (the scout read `pyproject.toml`: it is not there). The other acts keep
   their 12 KB urlencoded form: a larger body on every act would widen what each act takes for no
-  gain. Undo: drop the dependency and the module; the form posts words only.
+  gain. The start act reads by content type, since the Backlog's "Start a task" posts its
+  urlencoded `item` form to the same endpoint (plan talk, question 4). Undo: drop the dependency
+  and the module; the form posts words only.
 - **At most ten images, each at most 20 MB, and the whole request at most 64 MB** [decided, the
-  lead]. Unmeasured estimate: a phone screenshot or a photo as JPEG is a few megabytes. The size is
-  read from `Content-Length` before the body is read, and the form parser's own limits hold the
-  count. Undo: change three constants.
+  lead]. Unmeasured estimate: a phone screenshot or a photo as JPEG is a few megabytes. The size of
+  the request is read from `Content-Length` before the body is read, the count from the files the
+  parse gives, and the size of each image from its upload's own size after the parse, before any
+  write (the parser's `max_part_size` holds only the fields that are no file: plan talk, question
+  6). Undo: change three constants.
 - **The format comes from the first bytes, the name from Lem** [decided, the lead]. The upload's
   name and type are not read for the file's name, so `../task.json` cannot reach a path (criterion
   9); the link, which never replaces a name that is there, keeps every file that is there, also in
