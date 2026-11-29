@@ -77,9 +77,20 @@ sequenceDiagram
 3. **The joined computers never hold a request.** No page or frame request waits for a peer: the
    watch starts each due look in the background, a request shows each peer's last answer, and a
    peer's rows whose last answer is older than its look interval carry the time of that answer.
+   Each peer row carries the time of its last answer, and the browser's clock
+   (`tools/board-kit/controllers/clock.js`, which moves the `data-ago` times each second today)
+   shows the sign once that time is older than the look interval: the sign comes with no push, on
+   this Mac's board and on a board relayed from another one alike. On this Mac's board the
+   switcher's peer rows are a push part too (task 4), so a peer that comes or goes reaches an open
+   tab. On a relayed board the rows are the entry server's, sent once in `Lem-Spaces` when the
+   relay opens (`addons/peers/routes.py`, `spaces`; `relay.py`, `forwarded`): there they change at
+   the page's next load or its stream's next open, and their clock sign stays right in between.
+   The relayed case needs a third computer: with two joined, a relayed board is the other
+   computer's own, and when that computer stops, its stream fails and the page says
+   "reconnecting" (`controllers/stream.js`). (Question 6 of the plan talk.)
    Serves criterion 8. Files: `addons/peers/registry.py`, `addons/peers/look.py`,
    `addons/peers/rows.py`, `board/pages/joined.py`, `board/templates/switcher.html`,
-   `board/templates/workspaces.html`, and their tests.
+   `board/templates/workspaces.html`, `tools/board-kit/controllers/clock.js`, and their tests.
 4. **Pushes of the changed parts.** When the kept board changes, the stream of each open tab draws
    that tab's page from the kept board, compares each element with an `id` that the page marks as a
    push part (a card, a column's body, a row of "Waits for you", the open panel's frame) with what
