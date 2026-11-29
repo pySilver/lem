@@ -20,8 +20,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Claude Code and agterm first, and Codex for reviews.** The reviewer may be Codex or a second
   Claude, and the harness file for Codex comes after Claude Code works. (2026-11-14, 2026-11-20)
 - **Opinionated.** Out of scope: a peer-planning flow, a skill-activation hook, language-server
-  plugins, output styles, a brainstorm skill, clipboard helpers, a writing-style skill.
-  (2026-11-14, 2026-11-23)
+  plugins, output styles, a brainstorm skill, clipboard helpers, a writing-style skill, a
+  decision-brief skill: the ladder's story, case and cause already do its work.
+  (2026-11-14, 2026-11-23, 2026-11-29)
 - **The rules of an existing project stay where they are.** Lem reads `.claude/rules` and never
   moves or links a file of it; a move of the rules is a new decision of his ("For now").
   (2026-11-15)
