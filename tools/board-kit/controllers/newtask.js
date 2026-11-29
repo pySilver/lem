@@ -39,9 +39,6 @@ export function formatOf (file) {
   return found ? found.toUpperCase() : 'This file'
 }
 
-// the rule, for a check in the page
-window.LemKit = Object.assign(window.LemKit ?? {}, { formatOf })
-
 const plainClick = ev => !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button > 0)
 
 export default class extends Controller {
