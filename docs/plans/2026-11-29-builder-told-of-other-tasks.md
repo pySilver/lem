@@ -77,7 +77,11 @@ flowchart TD
      backlog folder (at its tip, not at its merge base: the rule of `filed_of` in
      `src/lem/board/views/branch.py`), read with task 1's function. Jev scores them with the
      others, and each such item in `alike` and in `read` carries the slug of the task that adds it
-     (a new key `task`, absent for an item of the own tip). An item one of those branches adds and
+     (a new key `task`, absent for an item of the own tip) and its whole text as that branch's tip
+     holds it (a new key `text`, absent for an item of the own tip), so that the agent reads the
+     item it judges from Lem's output and never from the other task's branch or worktree
+     (criterion 5). The `jev-same` refusal of `lem land file` names, for such an item,
+     `lem land alike SLUG --where PLACE --title TITLE`, which prints that text. An item one of those branches adds and
      the own tip holds too is one item.
    - `lem land file` (`src/lem/app/landing/filing.py`, `act`), which files a review's defects
      outside the change: its shelf, the items Jev is asked about before it writes (`judge_same.checked`),
