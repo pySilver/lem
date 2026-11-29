@@ -115,7 +115,12 @@ flowchart TD
      such a path is not `item-gone` while an open task's branch still adds it
      (`src/lem/model/landing/propose_filed.py`, `lost`); when that task ended without it, the
      refusal is `item-gone` as for any lost item, and `lem land file SLUG --again` files it on
-     this branch.
+     this branch. With Jev off, `judge_same.checked` asks nothing, so the review must see those
+     items itself: the review's facts (`src/lem/app/landing/review_facts.py`, `gathered`) list the
+     items other open branches add, each with its task, beside the base's items, so that a review
+     names such an item as a defect's `open` item. The pull request's line for a finding held by
+     such an item names the task that adds it (`src/lem/app/landing/pr_outside.py`), as criterion
+     6's case says (decision 4, the ladder's pick on talk question 1).
    - `lem land propose`: a line of the notes that names the path of an item another open task's
      branch adds passes the `no-bar-call` gate as one that names an item of the tip does
      (`src/lem/model/landing/propose.py`, `written`, and `propose_lines.bare`), so that the pull
@@ -135,8 +140,10 @@ flowchart TD
    (`item-gone`).
    Files: `src/lem/app/landing/alike.py`, `src/lem/model/landing/alike.py` when the key goes
    there, `src/lem/app/landing/propose_seen.py`, `src/lem/app/landing/filing.py`,
-   `src/lem/model/landing/filing_flags.py`, `src/lem/model/landing/propose_filed.py`, the tests of
-   each under `tests/unit/landing/`.
+   `src/lem/model/landing/filing_flags.py`, `src/lem/model/landing/propose_filed.py`,
+   `src/lem/app/landing/review_facts.py`, `src/lem/app/landing/pr_outside.py`, the tests of
+   each under `tests/unit/landing/`. The unit cases add a review's facts with another branch's
+   item and its task, and a pull request's `same` line that names the task.
 3. **The clean of a dropped task names the items its branch adds that never landed.** Serves
    criterion 7. `lem land clean` (`src/lem/app/landing/clean.py`), which every dropped task takes
    (the drop of `skills/lem/stages/correct.md`, and step 3 of a wake for a dropped task in
