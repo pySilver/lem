@@ -81,8 +81,13 @@ flowchart TD
      holds it (a new key `text`, absent for an item of the own tip), so that the agent reads the
      item it judges from Lem's output and never from the other task's branch or worktree
      (criterion 5). The `jev-same` refusal of `lem land file` names, for such an item,
-     `lem land alike SLUG --where PLACE --title TITLE`, which prints that text. An item one of those branches adds and
-     the own tip holds too is one item.
+     `lem land alike SLUG --where PLACE --title TITLE`, which prints that text. An item is the
+     task that adds it and its path: an item of another branch is never folded into an item of
+     the own tip or of a third branch at the same path, since two tasks name two defects of one
+     title by the same file (`src/lem/model/landing/item_names.py`, `names_for`, looks only at
+     its own tip). Where a path is a key inside the app (Jev's candidate, its scores in
+     `judge_same.scores_of`, `alike.named`), an item of another branch is keyed `SLUG:PATH`;
+     what the agent reads shows `path` and `task` apart.
    - `lem land file` (`src/lem/app/landing/filing.py`, `act`), which files a review's defects
      outside the change: its shelf, the items Jev is asked about before it writes (`judge_same.checked`),
      takes the items other open tasks' branches add too, from the same function as `alike`, and
@@ -98,7 +103,8 @@ flowchart TD
      (`src/lem/model/landing/propose.py`, `written`, with `facts.in_tip` from
      `src/lem/app/landing/propose_seen.py`), so that the pull request names the item it relied on.
    Unit cases for an item of another branch named by `alike`, an item of an ended task left out,
-   the same path in both, a notes line that names another task's item passing the gate, a review's
+   one path on the own tip and on another branch with two texts (two items, each with its own
+   score), one path on two other branches (two items), a notes line that names another task's item passing the gate, a review's
    defect that `file` holds with `--same` on another task's item, and that item's task ended
    (`item-gone`).
    Files: `src/lem/app/landing/alike.py`, `src/lem/model/landing/alike.py` when the key goes
