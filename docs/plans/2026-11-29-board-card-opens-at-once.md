@@ -106,6 +106,16 @@ sequenceDiagram
    would otherwise come back as it was at the open with the next push of the panel, since
    `task/head.html` reads `viewer.head_open` and `viewer.full`). Two tabs on one task with two
    panel tabs are two streams with two addresses. (Question 1 of the plan talk.)
+   A change is a change of a part's own HTML, and no part holds another: the parts are each card
+   (`#card-SLUG`), each column's tab and count (`#ktab-KEY`), each row of "Waits for you", the
+   open panel's frame, and a column's body (`#col-body-KEY`) only when the set or the order of its
+   cards changed; else its cards go alone. The version tokens move out of the parts into small
+   hidden elements of their own (today `data-stream-rendered` sits on `#stage` in `page.html` and
+   on `#panel` in `task/panel.html`), each a part, so a new version alone pushes only its token and
+   no card or panel. Which field of a card shows its branch's newest commit, which criterion 3
+   asks for and no card shows today (`board/inputs/tasks.py`, `TaskCard`), is a question of what a
+   person sees: it stays open in the talk, and the ladder decides it after the talk (`## Plan
+   talk`, question 5). (Question 5 of the plan talk.)
    Serves criteria 3 and 6. Files: `board/stream.py`, `board/watched.py`,
    `board/templates/*.html` (the push marks), `tools/board-kit/controllers/stream.js` and
    `tools/board-kit/controllers/prefs.js` (the open's address and the opens again), and
