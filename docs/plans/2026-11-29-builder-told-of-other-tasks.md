@@ -16,24 +16,32 @@ Size: full, because the change adds a command, widens the check before an item i
    3. The lead writes the brief of task 1's builder.
    4. The brief says: another open task changes your files: `gift-note` (building): `shop/export.py`.
    5. The pull request of `export-dates` names `gift-note` and `shop/export.py` too.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_overlaps.py` in `tests/unit/task/test_overlaps.py`, `tests/fakes/git.py`, `tests/unit/task/spaces.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_overlaps.py` in `tests/contract/test_task_overlaps.py`, `tests/fakes/command.py`, `tests/fakes/repo.py`, `tests/unit/task/spaces.py`
 2. A task that ended, a task with no branch yet, and a task whose branch shares no file with the builder's task are not named; when no task is named, the brief says nothing of other tasks.
    1. Task `gift-note` landed yesterday, and task `invoice-logo` is building on `shop/invoice.py` only.
    2. Task `report-totals` is queued and has no branch.
    3. The brief of `export-dates` task 1 (`shop/export.py`, `shop/report.py`) names none of them, and has no line about other tasks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_overlaps.py` in `tests/unit/task/test_overlaps.py`, `tests/fakes/git.py`, `tests/unit/task/spaces.py`
 3. When Lem cannot read another open task's branch or its base, the brief names that task with the reason, so that the builder knows its facts are not complete: task `gift-note`, whose branch is not on this machine, is named as "`gift-note` (building): not read, its branch is not here".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_overlaps.py` in `tests/unit/task/test_overlaps.py`, `tests/fakes/git.py`, `tests/unit/task/spaces.py`
 4. The fast track's builder runs Lem's check for the other open tasks twice: before its first edit, on the files it expects to change, and before its report, on the files it changed; its report names each task the checks found, and says nothing of other tasks when they found none.
    1. Task `gift-note` is building, and its branch changes `shop/export.py`.
    2. The fast track's builder of `export-header` expects to change `shop/report.py` only, and the first check finds no task.
    3. Its change ends up in `shop/export.py` too, and the second check finds `gift-note`.
    4. Its report names `gift-note` and `shop/export.py`.
+   - no test: the fast track's two checks are sentences of `skills/lem/prompts/small.md`; the command they run is held by criterion 1's tests.
 5. A builder that is told of another task keeps to its own brief: it reads and edits no file of that task's worktree or branch, and changes no file its brief does not name to keep clear of it; where its change and the other task's change meet in one file, its report says where, and the pull request says it too.
+   - no test: rule 1 and rule 9 of `agents/lem-builder.md` and step 6 of `skills/lem/stages/land.md` are sentences; the lines the builder compares are held by criterion 1's tests.
 6. Before an agent files a backlog item, the items that other open tasks' branches add count as open items, with the task that adds each, and the pull request names the other task's item it relied on; with no other task open, nothing changes.
    1. Task `red-check` is building, and its branch adds `docs/backlog/the-red-check-reads-a-folder-as-missing.md`.
    2. The builder of task `serve-restart` meets the same defect and runs the check before it files an item.
    3. The check names the item of `red-check`'s branch, with `red-check` beside it.
    4. The builder names that item in its report and files no second item.
    5. The pull request of `serve-restart` names that item and `red-check`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_other_branches_items.py` in `tests/unit/landing/test_other_branches_items.py`, `tests/fakes/git.py`, `tests/unit/landing/proposals.py`, `tests/unit/landing/worlds.py`, `tests/unit/task/spaces.py`
 7. When a task is dropped, Lem names each backlog item its branch adds that never landed, so that the owner can keep it: task `red-check` is dropped, and Lem says that its branch adds `docs/backlog/the-red-check-reads-a-folder-as-missing.md`, which the base does not have.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_clean_items.py` in `tests/unit/landing/test_clean_items.py`, `tests/fakes/git.py`, `tests/unit/landing/worlds.py`, `tests/unit/task/spaces.py`
 
 ## How it works
 
