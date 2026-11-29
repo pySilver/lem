@@ -154,16 +154,20 @@ flowchart TD
    criterion 7. `lem land clean` (`src/lem/app/landing/clean.py`), which every dropped task takes
    (the drop of `skills/lem/stages/correct.md`, and step 3 of a wake for a dropped task in
    `skills/lem/prompts/session.md`), lists in its result each item of the backlog folder that the
-   task's branch adds (absent at the merge base, present at the tip: task 1's function) and that
-   origin's base does not hold at its tip as last fetched, `world.base` of the cleanup's own world
-   (`src/lem/app/landing/cleanup_world.py`, `ended_cleanup`), never the merge base: an item that
-   another task landed meanwhile, by a squash too, is held by the base and not listed. It is read
-   before the branch is deleted, from that world, with no call of `bases.chosen`, so a part whose
-   feature ref is gone still cleans up; with no base there (`world.base` empty), each item the
-   branch adds is listed with "the base could not be read". Its `say` names them with the way to
+   task's branch adds (absent at the merge base, present at the tip: task 1's function) and whose
+   text origin's base does not hold at that path at its tip as last fetched, `world.base` of the
+   cleanup's own world (`src/lem/app/landing/cleanup_world.py`, `ended_cleanup`), never the merge
+   base: an item that another task landed meanwhile with the same text, by a squash too, is held
+   by the base and not listed, and an item whose path the base holds with another text (another
+   defect of the same title) is listed. It is read before the branch is deleted, from that world,
+   with no call of `bases.chosen`, so a part whose feature ref is gone still cleans up. With no
+   base there (`world.base` empty) no merge base defines what the branch adds, so the clean names
+   no item and says that the base could not be read and that the branch keeps its commits
+   (decision 8, the ladder's pick on talk question 6). Its `say` names them with the way to
    keep one (the branch, which stays when it has commits of its own). The result is output only:
    no key of a record changes. Unit cases for a dropped task with one such item, a landed task (no
-   list), a dropped task with none, a dropped task whose item the base got from another task, and
+   list), a dropped task with none, a dropped task whose item the base got from another task, one
+   whose path the base holds with another text, and
    a part with no base. Files:
    `src/lem/app/landing/clean.py`, `src/lem/model/landing/clean.py` when the rule goes there, and
    their tests under `tests/unit/landing/`.
