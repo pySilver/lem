@@ -1,5 +1,6 @@
 """`lem land clean`: what a task that ended leaves goes, each only as `model/landing/clean.py`
-allows, and the landing ends.
+allows, and the landing ends. A dropped or answered task's result names the backlog items its
+branch adds that never landed (`app/landing/clean_items.py`), read before the branch can go.
 
 Each removal is read from the world again on a run after a stop, so what went already is not
 removed twice; a deletion that did not happen (the branch or the forge's copy moved since) keeps
@@ -9,9 +10,10 @@ the cleanup due (`main:land.drop_forge_copy`).
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes, merge_step, merge_world
+from lem.app.landing import changes, clean_items, merge_step, merge_world
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
+from lem.model.landing.clean_items import Outcome, given
 from lem.records.landing.merge import Cleaned
 from lem.records.landing.record import Landing
 
@@ -72,16 +74,21 @@ def facts_of(context: Context) -> clean.Facts:
     return merge_world.branch_facts(context, merged, asks=asks)
 
 
-def act(context: Context) -> Cleaned:
-    """Remove what may go, and end the landing."""
+def act(context: Context) -> Outcome:
+    """Name the backlog items an ended task's branch adds that never landed, while the branch
+    is there; remove what may go, and end the landing."""
     sweep = clean.decide(context.record, context.world, facts_of(context))
     if isinstance(sweep, Refusal):
         raise sweep
+    checkout = context.workspace.checkout
+    lost = clean_items.read(
+        context.ports.git, checkout, context.record, context.world, sweep
+    )
     cleaned = swept(context, sweep)
     context.write(context.record, partial(ended, cleaned=cleaned))
-    return cleaned
+    return given(cleaned, lost)
 
 
 def run(folder: Path, slug: str) -> Envelope:
-    """`lem land clean SLUG`."""
-    return merge_step.landed(folder, slug, "clean", act)
+    """`lem land clean SLUG`, with the line that names the items that never landed."""
+    return clean_items.told(merge_step.landed(folder, slug, "clean", act))
