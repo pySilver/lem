@@ -1,12 +1,13 @@
 """The refusals of `propose` for a review's finding that lost its item (`main:land.to_file`,
 `settled_by_open`, `cmd_propose`): an item it was filed as, or an open item that holds it, that
-a later commit removed; and an over-bar finding whose open item now says `worth: no`, which gets
-an item of its own. None is lost, and none is raised again."""
+a later commit removed; and an over-bar finding whose open item now says `worth: no`, of the tip
+or of another open task's branch, which gets an item of its own. None is lost, and none is
+raised again."""
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing.elsewhere import filed_key
+from lem.model.landing.elsewhere import filed_key, key_of
 
 if TYPE_CHECKING:
     from lem.model.landing.propose_facts import Facts
@@ -64,26 +65,39 @@ def overs(record: Record) -> set[str]:
 
 
 def said_no(record: Record, facts: Facts) -> list[Filed]:
-    """The places of over-bar findings held by an open item that says `worth: no` at the
-    tip."""
-    refused = {head.path for head in facts.heads if head.worth == "no"}
+    """The places of over-bar findings held by an open item that says `worth: no`: an item
+    of the tip as the tip says it, an item another open task's branch adds as that branch's
+    tip says it. Each is keyed by its task and path, so an item of one never answers for an
+    item of the other at the same path."""
+    refused = said_no_keys(facts)
     over = overs(record)
     filed = record.landing.filed if record.landing else ()
     held = (found for found in filed if found.disposition == "same")
-    return [found for found in held if found.path in refused and found.finding in over]
+    return [
+        found for found in held if found.finding in over and filed_key(found) in refused
+    ]
+
+
+def said_no_keys(facts: Facts) -> set[str]:
+    """The key of each item that says `worth: no`, of the tip and of other open tasks'
+    branches."""
+    heads = (*facts.heads, *facts.heads_elsewhere)
+    return {key_of(head.task, head.path) for head in heads if head.worth == "no"}
 
 
 def refuted(record: Record, facts: Facts) -> Refusal | None:
-    """An over-bar finding held by an open item that says `worth: no` at the tip: it gets an
-    item of its own, `worth: later`, that names the old one, which stays."""
+    """An over-bar finding held by an open item that says `worth: no`, at the tip or at the
+    tip of the branch that adds it: it gets an item of its own, `worth: later`, that names
+    the old one, which stays."""
     found = said_no(record, facts)
     if not found:
         return None
     first, slug = found[0], record.task.slug
+    branch = f" of the branch of task {first.task}" if first.task else ""
     return Refusal(
         "item-refuted",
         f"the finding {first.finding} is over the bar, and the open item {first.path} that "
-        "holds it says `worth: no` at the tip",
+        f"holds it says `worth: no` at the tip{branch}",
         f"lem land file {slug} --again files it as an item of its own, `worth: later`, "
         "that names the old one; then this step runs again",
     )

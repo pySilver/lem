@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.model.landing.items import BacklogItem
+from lem.model.landing.propose_facts import Filing
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -41,6 +42,14 @@ class Elsewhere(Frozen, frozen=True, kw_only=True):
     def keyed(self) -> BacklogItem:
         """The item under its key, as Jev and the shelf of `file` take it."""
         return replace(self.entry, path=self.key)
+
+    def head(self) -> Filing:
+        """The item's head as a proposal reads it: its path, title and `worth`, and the
+        task whose branch adds it."""
+        entry = self.entry
+        return Filing(
+            path=entry.path, title=entry.title, worth=entry.worth, task=self.task
+        )
 
 
 def key_of(task: str | None, path: str) -> str:

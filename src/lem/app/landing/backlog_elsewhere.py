@@ -71,9 +71,3 @@ def others(git: Git, workspace: Workspace, slug: str) -> tuple[Elsewhere, ...]:
     records = task_reads.surveyed(workspace.state).records
     tasks = (one for one in records if overlap.open_other(slug, one.task))
     return tuple(found for one in tasks for found in added_by(git, workspace, one))
-
-
-def keys_of(git: Git, workspace: Workspace, slug: str) -> frozenset[str]:
-    """The key of each item that the branch of an open task other than `slug` adds,
-    `SLUG:PATH`."""
-    return frozenset(one.key for one in others(git, workspace, slug))

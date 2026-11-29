@@ -69,18 +69,17 @@ def gathered(context: Context, notes: str) -> Facts:
     written = notes_of(notes)
     paths = asked(context.record, written)
     heads = propose_items.held(context.ports.git, context.worktree, commits[1], paths)
-    facts = replace(
+    found = backlog_elsewhere.others(
+        context.ports.git, context.workspace, context.record.task.slug
+    )
+    return replace(
         branch(context, commits),
         heads=heads,
         notes=written,
         bar_read=bar_range.saved(context, commits),
-    )
-    return replace(
-        facts,
         in_tip=frozenset(map(PATH, heads)),
-        elsewhere=backlog_elsewhere.keys_of(
-            context.ports.git, context.workspace, context.record.task.slug
-        ),
+        elsewhere=frozenset(one.key for one in found),
+        heads_elsewhere=tuple(one.head() for one in found),
     )
 
 

@@ -32,6 +32,7 @@ from lem.model.landing import (
     filing_flags,
     items,
     propose,
+    propose_facts,
     propose_filed,
     review,
     review_due,
@@ -392,6 +393,45 @@ def test_a_finding_held_by_another_task_s_item_is_lost_only_when_that_task_s_bra
     gone = propose_filed.gone(record, third)
     assert gone is not None and gone.code == "item-gone"
     assert propose_filed.gone(record, Facts(in_tip=frozenset({ITEM}))) is None
+
+
+def held_over_by_other() -> Record:
+    """A record whose over-bar finding is held by the item `red-check`'s branch adds."""
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    return reviewed_record(defect(), filed=(held,))
+
+
+def test_an_own_tip_item_that_says_no_at_the_path_does_not_refute_another_task_s_item() -> (
+    None
+):
+    facts = Facts(
+        in_tip=frozenset({ITEM}),
+        elsewhere=frozenset({KEY}),
+        heads=(propose_facts.Filing(path=ITEM, worth="no"),),
+        heads_elsewhere=(propose_facts.Filing(path=ITEM, worth="later", task=OTHER),),
+    )
+    assert propose_filed.refuted(held_over_by_other(), facts) is None
+
+
+def test_a_finding_held_by_another_task_s_item_that_says_no_is_refuted() -> None:
+    facts = Facts(
+        elsewhere=frozenset({KEY}),
+        heads_elsewhere=(propose_facts.Filing(path=ITEM, worth="no", task=OTHER),),
+    )
+    refused = propose_filed.refuted(held_over_by_other(), facts)
+    assert refused is not None and refused.code == "item-refuted"
+    assert refused.why.endswith(f"at the tip of the branch of task {OTHER}")
+    third = Facts(
+        elsewhere=frozenset({KEY}),
+        heads_elsewhere=(propose_facts.Filing(path=ITEM, worth="no", task=THIRD),),
+    )
+    assert propose_filed.refuted(held_over_by_other(), third) is None
+    item = items.read(ITEM, text_of(worth="no"))
+    assert item is not None
+    found = elsewhere.Elsewhere(task=OTHER, entry=item, text=text_of(worth="no"))
+    assert found.head() == propose_facts.Filing(
+        path=ITEM, title=TITLE, worth="no", task=OTHER
+    )
 
 
 def test_the_pull_request_s_line_for_a_finding_held_by_another_task_s_item_names_it() -> (
