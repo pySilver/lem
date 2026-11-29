@@ -13,10 +13,17 @@ let asked = false
 // refresh was then no page refresh to Turbo: it replaced the whole body in place of a morph, and an open
 // card's frame loaded again without the owner's choice and words (trial R6, 2026-11-26). The page shows
 // what its address renders, so a refresh first names that address as the page rendered last.
+// Both happen when Turbo renders the refresh, never at its event: the stream controller may hold the
+// refresh and drop it (controllers/stream.js), and a dropped refresh would leave the owner's next visit
+// of the same address marked as a refresh.
 document.addEventListener('turbo:before-stream-render', ev => {
   if (ev.detail.newStream?.action !== 'refresh') return
-  asked = true
-  if (session.view.lastRenderedLocation.href !== location.href) session.view.lastRenderedLocation = new URL(location.href)
+  const render = ev.detail.render
+  ev.detail.render = stream => {
+    asked = true
+    if (session.view.lastRenderedLocation.href !== location.href) session.view.lastRenderedLocation = new URL(location.href)
+    return render(stream)
+  }
 })
 
 // A click that loads a task's panel (the task's frame starts its fetch, controllers/stream.js) cancels the
