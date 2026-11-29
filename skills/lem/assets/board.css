@@ -926,6 +926,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .pair a.pic { width: 100%; }
 .app .pair a.pic img { width: 100%; }
 @container (max-width: 520px) { .app .pair { grid-template-columns: minmax(0, 1fr); } }
+/* the images of a task's media on its Overview, in its card with no margin of their own */
+.app .card-images .pair { margin: 0; }
 .app .shots { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .app .shots-head { font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .app .shots figure { margin: 0; }

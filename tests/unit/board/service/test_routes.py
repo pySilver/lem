@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from unit.board.service.given import Board
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 20
+WEBP = b"RIFF\x1a\x00\x00\x00WEBPVP8 " + b"\x00" * 14
 OWN_PAGE = {"Origin": "http://127.0.0.1:4999"}
 
 
@@ -214,6 +215,33 @@ def test_a_tasks_picture_comes_from_its_media_route_and_nothing_else_does(
     for path in ("shot.svg", "fake.png", "../outside.png", ".hidden.png"):
         assert board.main().get(f"{base}{path}").status_code == 404, path
     assert board.main().head(f"{base}shot.png").status_code == 200
+
+
+def test_the_overview_shows_each_image_of_the_tasks_media_and_the_board_serves_it(
+    board: Board,
+) -> None:
+    tasks.create(board.state, record("fix-the-login"))
+    media = board.state / "tasks" / "fix-the-login" / "media"
+    media.mkdir()
+    (media / "image-1.png").write_bytes(PNG)
+    (media / "image-2.webp").write_bytes(WEBP)
+    client = board.main()
+    page = Parsed(client.get("/studio/shop/tasks/fix-the-login").text).root
+    card = page.one(id_="images")
+    shown = [(one.attrs["src"], one.attrs["alt"]) for one in card.all(tag="img")]
+    base = "/studio/shop/tasks/fix-the-login/media/"
+    assert shown == [
+        (f"{base}image-1.png", "image-1.png"),
+        (f"{base}image-2.webp", "image-2.webp"),
+    ]
+    assert [link.attrs["href"] for link in card.all(tag="a")] == [
+        src for src, _alt in shown
+    ]
+    served = [client.get(str(src)) for src, _alt in shown]
+    assert [(one.status_code, one.headers["content-type"]) for one in served] == [
+        (200, "image/png"),
+        (200, "image/webp"),
+    ]
 
 
 @pytest.mark.parametrize("link", ["task", "media", "other-task"])

@@ -1,6 +1,9 @@
 {% import 'forms.html' as f %}
 {% import 'task/shared.html' as task %}
 {{ p.note(tab.note) }}
+{% if tab.images %}<section class="card building card-images" id="images" aria-label="The task’s images"><h2>Images</h2>
+<div{% if tab.images | length > 1 %} class="pair"{% endif %}>{% for image in tab.images %}<a class="pic" href="{{ image.href | address }}" target="_blank" rel="noopener" title="Open the picture at its full size"><img src="{{ image.src | address }}" alt="{{ image.alt }}" loading="lazy"></a>{% endfor %}</div>
+</section>{% endif %}
 {% if tab.pruned %}<section class="card building" id="pruned"><h2>Earlier events</h2><p>{{ tab.pruned.events }}</p><p>{{ tab.pruned.kept }}</p><p>{{ tab.pruned.went }}</p><p>{{ tab.pruned.files }}</p>{{ p.href(tab.pruned.artifacts, native) }}</section>{% endif %}
 {% if tab.answered %}<section class="card" id="answered"><b>{{ tab.answered.took }}</b>{% if tab.answered.note %}<p>{{ tab.answered.note | inline | safe }}</p>{% endif %}</section>{% endif %}
 {% if tab.cards or tab.cards_said %}<section class="card" id="open-cards"><h2>{{ tab.cards_said or 'Questions from the session' }}</h2>
