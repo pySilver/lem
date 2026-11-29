@@ -3,8 +3,8 @@
 Builds the browser's files of Lem's board into `skills/lem/assets/vendor/`:
 
 - `board-app.js`, the one script of the board that `lem serve` renders (`app.js`): Turbo, which visits
-  the board's pages and morphs a page into its new version when the server's stream says the
-  workspace changed; Stimulus and the board's controllers (`controllers/`); and the markdown reader
+  the board's pages and morphs in each part of a page that the server's stream sends when the
+  workspace changed (or the whole page, when the stream sends a refresh); Stimulus and the board's controllers (`controllers/`); and the markdown reader
   of `entry.js` (`marked`), which shows an artifact's text with its links checked and its raw HTML as
   text. `refresh.js` sets three things right in Turbo's page refresh: a refresh after a frame moved the
   address morphs the page and does not replace it, a refresh that finds no server leaves the page

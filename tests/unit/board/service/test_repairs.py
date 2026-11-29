@@ -547,15 +547,11 @@ def test_a_task_visit_compares_its_rendered_token_at_stream_open(
         report.write_text("the report changed after the render")
     query = stream_query(workspace[1], rendered)
     assert query["task"] == SLUG
-    assert (
-        stream.owes(
-            rendered=query.get("rendered"),
-            missed="since" in query,
-            told=watched.look(board.state, board.home, SLUG).rendered,
-        )
-        is changed
-    )
-    assert query["rendered"] == rendered
+    assert query["at"] == f"/studio/shop/tasks/{SLUG}"
+    assert "since" not in query
+    assert query.get_list("rendered") == [workspace[1], rendered]
+    now = watched.look(board.state, board.home, SLUG)
+    assert stream.behind(query.get_list("rendered"), now) is changed
 
 
 def stream_query(version: str, rendered: str, mode: str = "visit") -> httpx.QueryParams:
@@ -590,7 +586,11 @@ def test_a_restored_task_page_refresh_counts_a_new_loose_file(board: Board) -> N
     )
     assert look().rendered != old.rendered
     query = stream_query(old.version, old.rendered, "restore")
-    assert dict(query) == {"since": old.version, "task": SLUG}
+    assert dict(query) == {
+        "since": old.version,
+        "at": f"/studio/shop/tasks/{SLUG}",
+        "task": SLUG,
+    }
 
     async def restored() -> None:
         async with aclosing(

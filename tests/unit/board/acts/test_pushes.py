@@ -1,0 +1,338 @@
+"""The stream sends each open tab only the parts of its page that changed (criterion 3 of
+`docs/plans/2026-11-29-board-card-opens-at-once.md`, task 4): it draws the page of the address its
+open names from the kept board, which is the first draw it sent, and at each change sends a Turbo
+Stream `replace` with `method="morph"` for each part whose own text changed. A tab whose token is
+old, or whose open says `since=`, takes one `refresh` first. A card in Building or in Checks and
+review shows its branch's newest commit as a chip."""
+
+import os
+import re
+from contextlib import aclosing
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from threading import Event
+from typing import TYPE_CHECKING, cast
+
+import anyio
+import pytest
+from msgspec.structs import replace
+from starlette.requests import Request
+
+from fakes.records import MOMENT
+from lem.board import stream, workspaces
+from lem.board.pages import address, parts
+from lem.kernel import clock
+from lem.store import tasks
+from unit.board.acts.acts import SLUG, read
+from unit.board.acts.test_kept_board import (
+    BRANCH,
+    a_workspace,
+    app_of,
+    committed,
+    path,
+    space_of,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncGenerator, Callable
+
+    from sse_starlette import ServerSentEvent
+
+    from fakes.git import ModelGit
+    from unit.board.acts.conftest import Board
+
+OTHER = "add-a-flag"
+OTHER_BRANCH = "feat/add-a-flag"
+TARGET = re.compile(r'<turbo-stream action="replace" method="morph" target="([^"]+)">')
+
+
+@pytest.fixture(autouse=True)
+def still(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One moment for every draw, so that the status bar's read time is no change, and a
+    quick poll of the stream."""
+    monkeypatch.setattr(clock, "now", lambda: MOMENT + timedelta(hours=1))
+    monkeypatch.setattr(stream, "TICK_SECONDS", 0.01)
+
+
+def opened_at(board: Board, tail: str = "/") -> address.Address:
+    """The page at `board.base + tail`, as the stream of that tab draws it."""
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": f"{board.base}/stream",
+        "root_path": "",
+        "scheme": "http",
+        "headers": [(b"host", b"127.0.0.1:4999")],
+        "query_string": b"",
+        "path_params": path(board),
+        "client": ("127.0.0.1", 50000),
+        "server": ("127.0.0.1", 4999),
+        "app": app_of(board),
+    }
+    found = address.at(Request(scope), space_of(board), f"{board.base}{tail}")
+    assert found is not None
+    return found
+
+
+def drawn(page: address.Address) -> parts.Drawn:
+    seen = anyio.run(anyio.to_thread.run_sync, page.seen)
+    assert seen.drawn is not None
+    return seen.drawn
+
+
+def pushed_ids(page: address.Address, change: object = None) -> list[str]:
+    """The ids of the parts the stream sends after the case's change, in the page's order."""
+    before = drawn(page)
+    assert callable(change)
+    change()
+    going = parts.pushed(before, drawn(page))
+    assert going is not None, "the page outside every part changed"
+    return [part.id for part in going]
+
+
+def test_a_commit_on_one_branch_pushes_that_card_alone(board: Board) -> None:
+    git = a_workspace(board)
+    page = opened_at(board)
+    shown: list[str] = []
+
+    def commit() -> None:
+        shown.append(committed(git, OTHER_BRANCH, {"more.py": b"more\n"}))
+
+    assert pushed_ids(page, commit) == ["stream-page", f"card-{OTHER}"]
+    card = drawn(page).parts[f"card-{OTHER}"].html
+    assert shown[0][:7] in card
+
+
+def test_a_card_that_moves_to_another_column_sends_both_columns_bodies(
+    board: Board,
+) -> None:
+    a_workspace(board)
+    page = opened_at(board)
+
+    def checks() -> None:
+        before = read(board, OTHER)
+        tasks.update(
+            board.state,
+            OTHER,
+            lambda found: replace(found, task=replace(found.task, status="landing")),
+            before.revision,
+        )
+
+    going = pushed_ids(page, checks)
+    assert "col-body-build" in going
+    assert "col-body-checks" in going
+    assert f"card-{OTHER}" not in going
+    assert "card-gift-note" not in going
+    assert {"ktab-build", "ktab-checks", "col-head-build", "col-head-checks"} <= set(
+        going
+    )
+    moved = drawn(page).parts["col-body-checks"].html
+    assert f'id="card-{OTHER}"' in moved
+
+
+def test_a_new_version_alone_pushes_only_its_token(board: Board) -> None:
+    a_workspace(board)
+    page = opened_at(board)
+    local = board.checkout / ".lem" / "settings.local.toml"
+    local.write_text("")
+
+    def touched() -> None:
+        later = local.stat().st_mtime + 60
+        os.utime(local, (later, later))
+
+    assert pushed_ids(page, touched) == ["stream-page"]
+
+
+def test_the_open_panels_frame_goes_as_one_part(board: Board) -> None:
+    git = a_workspace(board)
+    page = opened_at(board, f"/tasks/{SLUG}")
+
+    def commit() -> None:
+        committed(git, BRANCH, {"later.py": b"later\n"})
+
+    going = pushed_ids(page, commit)
+    assert going == ["stream-page", f"card-{SLUG}", "task"]
+    frame = drawn(page).parts["task"]
+    assert frame.html.startswith('<turbo-frame id="task"')
+    assert 'id="stream-panel"' in frame.html
+
+
+async def first(messages: AsyncGenerator[ServerSentEvent]) -> ServerSentEvent:
+    with anyio.fail_after(5):
+        return await anext(messages)
+
+
+@dataclass
+class Opening:
+    """A tab's page whose stream says when its open drew the page, so that a case changes the
+    workspace after the open and never before it."""
+
+    page: address.Address
+    drew: Event = field(default_factory=Event)
+
+    def seen(self, before: address.Seen | None = None) -> address.Seen:
+        found = self.page.seen(before)
+        self.drew.set()
+        return found
+
+
+def after_the_open(
+    page: address.Address, rendered: tuple[str, ...], change: Callable[[], object]
+) -> ServerSentEvent:
+    """The first message of the tab's stream, whose open names `rendered`, after `change`
+    came once the open drew the page."""
+    opening = Opening(page)
+    got: list[ServerSentEvent] = []
+
+    async def check() -> None:
+        messages = stream.pushing(
+            cast("address.Address", opening), rendered=rendered, missed=False
+        )
+        async with aclosing(messages), anyio.create_task_group() as group:
+
+            async def take() -> None:
+                got.append(await first(messages))
+
+            group.start_soon(take)
+            assert await anyio.to_thread.run_sync(opening.drew.wait, 5)
+            change()
+
+    anyio.run(check)
+    return got[0]
+
+
+def test_the_first_sent_is_the_draw_of_the_opens_address(board: Board) -> None:
+    git = a_workspace(board)
+    page = opened_at(board)
+    token = re.search(
+        r'data-stream-rendered="([^"]+)"', drawn(page).parts["stream-page"].html
+    )
+    assert token is not None
+    made: list[str] = []
+
+    def commit() -> None:
+        made.append(committed(git, OTHER_BRANCH, {"more.py": b"more\n"}))
+
+    message = after_the_open(page, (token[1],), commit)
+    assert message.data != stream.REFRESH
+    assert TARGET.findall(str(message.data)) == ["stream-page", f"card-{OTHER}"]
+    assert made[0][:7] in str(message.data)
+
+
+@pytest.mark.parametrize(
+    ("tail", "old"),
+    [("/", "page"), (f"/tasks/{SLUG}", "panel"), (f"/tasks/{SLUG}", "since")],
+)
+def test_a_page_behind_the_kept_version_gets_one_refresh_first(
+    board: Board, tail: str, old: str
+) -> None:
+    a_workspace(board)
+    page = opened_at(board, tail)
+    seen = anyio.run(anyio.to_thread.run_sync, page.seen)
+    current = (seen.stamp.version, seen.stamp.rendered)
+    rendered = {
+        "page": ("0000000000000000",),
+        "panel": (seen.stamp.version, "0000000000000000.0000000000000000"),
+        "since": current,
+    }[old]
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=rendered, missed=old == "since")
+        ) as messages:
+            message = await first(messages)
+        assert message.data == stream.REFRESH
+        assert message.id == seen.stamp.version
+
+    anyio.run(check)
+
+
+def test_a_page_at_the_kept_version_gets_no_refresh_at_the_open(
+    board: Board,
+) -> None:
+    git = a_workspace(board)
+    page = opened_at(board, f"/tasks/{SLUG}")
+    seen = anyio.run(anyio.to_thread.run_sync, page.seen)
+    rendered = (seen.stamp.version, seen.stamp.rendered)
+    assert not stream.behind(rendered, seen.stamp)
+
+    def commit() -> None:
+        committed(git, OTHER_BRANCH, {"more.py": b"more\n"})
+
+    message = after_the_open(page, rendered, commit)
+    assert message.data != stream.REFRESH
+    pushed = TARGET.findall(str(message.data))
+    assert pushed == ["stream-page", f"card-{OTHER}", "stream-panel"]
+
+
+@pytest.mark.parametrize(
+    "at",
+    [
+        None,
+        "",
+        "/assets/lem.css",
+        "/elsewhere/shop/",
+        "{base}/stream",
+        "/{host}/other/",
+    ],
+)
+def test_an_address_that_is_no_page_of_the_workspace_keeps_the_refresh(
+    board: Board, at: str | None
+) -> None:
+    a_workspace(board)
+    page = opened_at(board)
+    named = None if at is None else at.format(base=board.base, host=path(board)["host"])
+    assert address.at(page.request, space_of(board), named) is None
+
+
+def test_a_card_whose_branch_has_a_commit_of_its_own_shows_the_commit_and_its_age(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git = a_workspace(board)
+    tip = git.branches[OTHER_BRANCH]
+    made = git.objects[tip].committed
+    later = datetime.fromtimestamp(made, UTC) + timedelta(seconds=125)
+    monkeypatch.setattr(clock, "now", lambda: later)
+    git.branches["fix/drop-a-col"] = git.branches["main"]
+    page = drawn(opened_at(board)).parts
+    card = page[f"card-{OTHER}"].html
+    chip = re.search(
+        r'<span class="tag"[^>]*title="([^"]*)"[^>]*>(.*?)</span></span>', card
+    )
+    assert chip is not None, card
+    assert chip[1] == model_subject(git, tip)
+    words = re.sub(r"<[^>]+>", "", chip[2])
+    assert words == f"{tip[:7]} · 2m 05s ago"
+    assert f'data-ago="{made * 1000}"' in chip[2]
+    alone = page["card-drop-a-col"].html
+    assert "code-commit" not in alone
+
+
+def test_a_card_outside_building_and_checks_shows_no_commit(board: Board) -> None:
+    git = a_workspace(board)
+    before = read(board, OTHER)
+    tasks.update(
+        board.state,
+        OTHER,
+        lambda found: replace(found, task=replace(found.task, status="open")),
+        before.revision,
+    )
+    card = drawn(opened_at(board)).parts[f"card-{OTHER}"].html
+    assert "code-commit" not in card
+    assert git.branches[OTHER_BRANCH][:7] not in card
+
+
+def model_subject(git: ModelGit, sha: str) -> str:
+    return cast("str", git.objects[sha].message.splitlines()[0])
+
+
+def test_a_workspace_taken_off_the_list_draws_no_parts_and_takes_the_refresh(
+    board: Board,
+) -> None:
+    a_workspace(board)
+    page = opened_at(board)
+    sent = drawn(page)
+    workspaces.changed(board.home, str(board.checkout), add=False)
+    seen = anyio.run(anyio.to_thread.run_sync, page.seen)
+    assert seen.drawn is None
+    assert parts.change(sent, seen.drawn) == stream.REFRESH

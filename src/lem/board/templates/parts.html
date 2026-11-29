@@ -20,7 +20,7 @@
 {%- endmacro %}
 {% macro chip(part, native) -%}
 {% if part.link %}{{ href(part.link, native, 'tag c-' ~ (part.look or 'quiet')) }}
-{% else %}<span class="tag{% if part.look %} c-{{ part.look }}{% endif %}{% if part.live %} live{% endif %}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ icon(part.icon) }}<span>{{ part.label | inline | safe }}</span></span>{% endif %}
+{% else %}<span class="tag{% if part.look %} c-{{ part.look }}{% endif %}{% if part.live %} live{% endif %}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ icon(part.icon) }}<span>{{ part.label | inline | safe }}{% if part.when %} · {{ when(part.when) }}{% endif %}</span></span>{% endif %}
 {%- endmacro %}
 {% macro document(part) -%}
 <div class="md" id="{{ part.id }}" data-keep="{{ part.id }}" data-controller="markdown" data-markdown-key-value="{{ part.id }}"{% if part.media %} data-markdown-media-value="{{ part.media }}"{% endif %}{% if part.folder %} data-markdown-dir-value="{{ part.folder }}"{% endif %}><template>{{ part.text }}</template></div>

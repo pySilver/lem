@@ -301,8 +301,8 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
         "live", timeout=STREAM_WAIT
     )
     page.evaluate("""document.addEventListener('turbo:before-stream-render', event => {
-      if (event.detail.newStream?.action === 'refresh') {
-        queueMicrotask(() => { window.heldBacklogRefresh = event.defaultPrevented })
+      if (['refresh', 'replace'].includes(event.detail.newStream?.action)) {
+        queueMicrotask(() => { window.heldBacklogChange = event.defaultPrevented })
       }
     })""")
     board.terminal.pause = True
@@ -312,9 +312,7 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
         backlog_item(
             board, "browser-refresh", "This item arrives while the start waits"
         )
-        page.wait_for_function(
-            "window.heldBacklogRefresh === true", timeout=STREAM_WAIT
-        )
+        page.wait_for_function("window.heldBacklogChange === true", timeout=STREAM_WAIT)
         expect(page.locator("#item-browser-refresh")).to_have_count(0)
         expect(item).to_have_attribute("open", "")
     finally:

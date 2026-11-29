@@ -1,5 +1,6 @@
 """What git says of a task's branch, for its board (`board.filed` and the last commit on
-`main`): the newest commit, and the backlog items the branch adds against its merge base.
+`main`): the newest commit with its time, and the backlog items the branch adds against its
+merge base.
 
 Each fact is None when git is not asked or cannot tell (no branch, no merge base): the page then
 says nothing, never that none was filed. The tip is read once, by the caller (a click reads its
@@ -8,6 +9,7 @@ so the newest commit and the items filed are of one commit.
 """
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Protocol
 
 from lem.board.views.backlog import head
@@ -53,10 +55,15 @@ def at_tip(git: Branches, checkout: Path, tip: str | None, place: Place) -> Bran
 
 
 def head_of(git: Branches, checkout: Path, tip: str, since: str | None) -> Commit:
-    """The newest commit of the branch at `tip`, whose merge base is `since`."""
+    """The newest commit of the branch at `tip`, whose merge base is `since`, with its time
+    when it is a commit of the branch's own."""
     commits = git.commits(checkout, since or f"{tip}^", tip)
     newest = next((one for one in commits if one.sha == tip), None)
-    return Commit(sha=tip, subject=newest.subject if newest else "")
+    if newest is None:
+        return Commit(sha=tip, subject="")
+    seconds = newest.committed
+    at = None if seconds is None else datetime.fromtimestamp(seconds, UTC)
+    return Commit(sha=tip, subject=newest.subject, at=at)
 
 
 def filed_of(

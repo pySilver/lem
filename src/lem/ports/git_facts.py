@@ -24,14 +24,15 @@ class GitRefused(Frozen, frozen=True, kw_only=True):
 
 
 class Commit(Frozen, frozen=True, kw_only=True):
-    """A commit: its sha, its parents, its subject, its author's name, and the id of its
-    patch."""
+    """A commit: its sha, its parents, its subject, its author's name, the id of its patch,
+    and when it was committed, in seconds since the epoch (None when not read)."""
 
     sha: Sha
     parents: tuple[Sha, ...]
     subject: str
     author: str | None = None
     patch_id: str | None = None
+    committed: int | None = None
 
 
 class DiffStat(Frozen, frozen=True, kw_only=True):

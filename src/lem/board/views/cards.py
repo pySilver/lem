@@ -1,14 +1,14 @@
 """A task's card on its column of Tasks (`board_pages.task_card` on `main`): its title, what was
-asked, its line and that line's hover, its time, the bar of its plan, and its chips. A card links
-each place once: the chip of its pull request is the link, and the line names the number in
-words."""
+asked, its line and that line's hover, its time, the bar of its plan, and its chips, the newest
+commit of its branch last (`newest.py`). A card links each place once: the chip of its pull
+request is the link, and the line names the number in words."""
 
 import re
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
 from lem.board.inputs.tasks import Progress, TaskCard
-from lem.board.views import chips, hovers, owed, telling, words
+from lem.board.views import chips, hovers, newest, owed, telling, words
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import When
@@ -37,7 +37,10 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         live=where.live and where.column != DONE,
         since=time_of(world, where),
         progress=progress_of(seen, where),
-        chips=chips.chips(seen, owed.mine(rows, task.slug)),
+        chips=(
+            *chips.chips(seen, owed.mine(rows, task.slug)),
+            *filter(None, (newest.commit_chip(seen, where.column, world.clock.now),)),
+        ),
         selected=task.slug == world.viewer.task,
     )
 

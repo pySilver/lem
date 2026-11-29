@@ -9,6 +9,7 @@ commits a merge that stopped on a conflict with the files as a builder resolved 
 that puts a commit hook in place that refuses every commit.
 """
 
+import time
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
@@ -122,6 +123,20 @@ class GitContract:
         assert world.git.merge_base(where, second, "main") == base
         stat = world.git.diff_stat(where, base, second)
         assert (stat.paths, stat.added, stat.removed) == (("a.txt", "b.txt"), 3, 0)
+
+    def test_a_listed_commit_carries_when_it_was_committed(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        base = world.git.tip(where, "main")
+        assert base is not None
+        before = int(time.time())
+        made = commit_file(world, where, "a.txt", b"a\n")
+        after = int(time.time())
+        [listed] = world.git.commits(where, base, made)
+        assert listed.committed is not None
+        assert before <= listed.committed <= after
 
     def test_fetch_brings_what_someone_else_pushed(self, tmp_path: Path) -> None:
         world = self.world(tmp_path)

@@ -4,6 +4,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import anyio
+import msgspec
 
 if TYPE_CHECKING:
     from starlette.requests import Request
@@ -25,6 +26,15 @@ def combined(request: Request, own: counts.Rows) -> counts.Rows:
     """The rows with each joined computer's last answer, read on the event loop from the
     page's worker thread; no peer is asked, and nothing waits for one."""
     return anyio.from_thread.run_sync(request.app.state.peer_spaces, request, own)
+
+
+def unanswered(request: Request) -> str:
+    """The switcher's rows as a page draws them, less the moment of each joined computer's
+    last answer, whose sign the browser's clock shows with no push (`controllers/clock.js`):
+    a change of them draws a tab's page again (`address.py`)."""
+    rows = combined(request, local_rows(request))
+    shown = (msgspec.structs.replace(row, answered=None) for row in rows)
+    return repr(tuple(shown))
 
 
 def has_peers(request: Request) -> bool:

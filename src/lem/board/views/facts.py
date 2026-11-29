@@ -5,10 +5,12 @@ from lem.records.base import Frozen, Moment, Sha
 
 
 class Commit(Frozen, frozen=True, kw_only=True):
-    """The newest commit of a task's branch: its id and its subject."""
+    """The newest commit of a task's branch: its id, its subject, and when it was committed,
+    None when the branch has no commit of its own."""
 
     sha: Sha
     subject: str
+    at: Moment | None = None
 
 
 class Filed(Frozen, frozen=True, kw_only=True):

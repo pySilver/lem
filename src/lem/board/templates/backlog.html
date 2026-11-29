@@ -2,7 +2,7 @@
 {% macro filter(part, every=false) %}
 <a class="fchip{% if part.look %} a-{{ part.look }}{% endif %}{% if part.on %} on{% endif %}{% if not part.count %} zero{% endif %}" href="{{ part.href | address }}" title="{{ part.title }}" data-backlog-target="chip" data-action="backlog#pick" data-key="{{ 'all' if every else part.key }}" data-value="{{ part.shown }}"{% if part.on %} aria-current="true"{% endif %}>{{ part.label }} <em>{{ part.count }}</em></a>
 {% endmacro %}
-<div class="view scroll backlog-view">
+<div class="view scroll backlog-view" id="backlog-view" data-part>
 {{ p.note(board.note) }}
 <div class="backlog" id="backlog" data-controller="backlog" data-action="keydown@window->backlog#key" data-backlog-base-value="{{ viewer.base }}/backlog">
 <div class="bl-bar"><input type="search" id="bl-query" aria-label="Filter backlog" placeholder="Filter backlog" value="{{ view.query }}" maxlength="200" data-backlog-target="query" data-action="input->backlog#filter keydown->backlog#clear">

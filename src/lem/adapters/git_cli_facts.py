@@ -13,8 +13,9 @@ from lem.adapters.git_cli_stops import ABSOLUTE, conflicted, rebase_folder, too_
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
 
-# The sha, parents, author and subject on one `git log` line, with NUL between fields.
-LOG_FIELDS = "%H%x00%P%x00%an%x00%s"
+# The sha, parents, author, commit time and subject on one `git log` line, with NUL between
+# fields.
+LOG_FIELDS = "%H%x00%P%x00%an%x00%ct%x00%s"
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -112,9 +113,14 @@ class Places(Shell):
 
 def commit_of(line: str) -> Commit:
     """One line of `LOG_FIELDS` as a commit."""
-    sha, parents, author, subject = line.split("\0", 3)
+    sha, parents, author, rest = line.split("\0", 3)
+    committed = rest.partition("\0")
     return Commit(
-        sha=sha, parents=tuple(parents.split()), author=author, subject=subject
+        sha=sha,
+        parents=tuple(parents.split()),
+        author=author,
+        subject=committed[2],
+        committed=int(committed[0]),
     )
 
 

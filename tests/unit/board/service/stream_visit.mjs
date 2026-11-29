@@ -24,20 +24,16 @@ globalThis.window = {
   removeEventListener () {}
 }
 const task = `/studio/shop/tasks/${slug}`
-globalThis.location = { pathname: mode === 'restore' ? `${task}/criteria` : '/studio/shop/' }
-const markers = new Map([
-  ['', { dataset: { streamRendered: workspace } }],
-  [slug, { dataset: { streamRendered: rendered } }]
-])
+globalThis.location = { pathname: mode === 'restore' ? `${task}/criteria` : '/studio/shop/', search: '' }
+// the page's version token, and the open panel's once the task shows
+const markers = [{ dataset: { streamRendered: workspace } }]
 const listeners = new Map()
 globalThis.document = {
   addEventListener (name, listener) { listeners.set(name, listener) },
   removeEventListener (name) { listeners.delete(name) },
-  querySelector (selector) {
-    for (const [task, marker] of markers) {
-      if (selector === `[data-stream-rendered][data-stream-task="${task}"]`) return marker
-    }
-    return null
+  querySelectorAll (selector) {
+    if (selector !== '[data-stream-rendered]') throw new Error(`no stand-in for ${selector}`)
+    return markers
   }
 }
 
@@ -48,6 +44,7 @@ live.sinceValue = workspace
 live.say = () => {}
 live.connect()
 globalThis.location.pathname = task
+markers.push({ dataset: { streamRendered: rendered } })
 if (mode === 'restore') listeners.get('turbo:visit')({ detail: { action: 'restore' } })
 listeners.get('turbo:load')()
 live.disconnect()

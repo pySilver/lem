@@ -21,6 +21,7 @@ and `go_on` read and finish it as git does; an abort keeps each untracked file.
 import difflib
 import hashlib
 import shutil
+import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -92,12 +93,14 @@ class Landed:
 
 @dataclass(frozen=True)
 class Stored:
-    """A commit in the model: its tree, parents, message and author."""
+    """A commit in the model: its tree, parents, message and author, and when it was made, in
+    seconds since the epoch, as git's committer date."""
 
     tree: Tree
     parents: tuple[str, ...]
     message: str
     author: str = OWN
+    committed: int = 0
 
 
 @dataclass(frozen=True)
@@ -228,7 +231,11 @@ class ModelGit:
         body = f"{tree_id(tree)}\n{' '.join(parents)}\n{message}\n{self.count}"
         sha = hashlib.sha1(body.encode(), usedforsecurity=False).hexdigest()
         self.objects[sha] = Stored(
-            tree=tree, parents=parents, message=message, author=author
+            tree=tree,
+            parents=parents,
+            message=message,
+            author=author,
+            committed=int(time.time()),
         )
         return sha
 
@@ -443,6 +450,7 @@ class ModelGit:
             parents=stored.parents,
             subject=stored.message.splitlines()[0],
             author=stored.author,
+            committed=stored.committed,
         )
 
     def patch_of(self, sha: str) -> dict[str, FilePatch]:

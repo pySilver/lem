@@ -60,15 +60,24 @@ def resolved(request: Request, provider: Source | None) -> Response:
             fallback.inputs(request, space, stamps.shown(request, space.state).version)
         )
     stamp = stamps.shown(request, space.state, space) if space else None
-    board = provider(request, space, stamp.version if stamp else "")
-    unknown = request.path_params.get("unknown_tab")
-    if unknown:
-        board = task_tab.missing(board, unknown)
+    board = drawn(request, provider, space, stamp.version if stamp else "")
     return render.page(
         board,
         fragment=request.headers.get("turbo-frame") == "task",
         rendered=stamp.rendered if stamp else "",
     )
+
+
+def drawn(
+    request: Request, provider: Source, space: Workspace | None, version: str
+) -> Page | Workspaces:
+    """The typed view of the request's route at `version`, an unknown tab as the Overview's
+    404; a page's stream draws its tab's address through it too (`address.py`)."""
+    board = provider(request, space, version)
+    unknown = request.path_params.get("unknown_tab")
+    if unknown:
+        return task_tab.missing(board, unknown)
+    return board
 
 
 def route(base: str, name: str) -> Route:
