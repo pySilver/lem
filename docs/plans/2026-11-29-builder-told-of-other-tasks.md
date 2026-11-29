@@ -72,7 +72,9 @@ flowchart TD
    paths meet the PATHs (a PATH that ends in `/` meets every path under it): its `slug`, its
    `status`, its `branch` and its `files` in common, each file with the `lines` the other branch
    changes in it, as ranges of the file at the merge base (the hunks of a diff with no context
-   from the merge base to the tip, a new method of the git changes port,
+   from the merge base to the tip, each range with the name of its enclosing function from the
+   hunk header, `@@ ... @@ NAME`, which lines added above it on the base do not move; a new
+   method of the git changes port,
    `src/lem/ports/git_changes.py`, with its adapter and its fake). The lines are the fact that
    lets the builder say where the two changes meet without a read of the other branch
    (criterion 5). A task whose tip, base or merge base does
@@ -175,20 +177,23 @@ flowchart TD
    criteria 1, 4, 5, 6 and 7. After tasks 1 to 3, since the texts name their command lines.
    - `skills/lem/stages/build.md`, step 1: the lead runs `lem --repo WORKTREE task overlaps SLUG
      PATH ...` with the files the plan names for the task, and puts one line in the brief for each
-     task it lists, `another open task changes your files: SLUG (STATUS): PATH lines A-B, C-D ...`,
+     task it lists, `another open task changes your files: SLUG (STATUS): PATH lines A-B in NAME, ...`,
      or `SLUG (STATUS): not read, WHY`; with none listed the brief has no such line. Beside the line about
      another builder of the same task, which stays. "The report": its "worth a look" part names
      each other open task a brief named, its files in common and where the changes meet, beside
      its three places.
    - `skills/lem/prompts/small.md`: the fast track's builder runs the same command before its
      first edit, on the files it expects to change, and again before its report, on the files it
-     changed; its report names each task the checks found, and says nothing of other tasks when
+     changed; its report names each task the checks found, with the part "where my change meets
+     another open task's" (file, lines and function), as rule 9 has it, and says nothing of other tasks when
      they found none.
    - `agents/lem-builder.md`: rule 1 says that a task named in the brief is a fact, not a part of
      the work: the builder reads and edits nothing of that task's worktree or branch, changes no
      file its brief does not name to keep clear of it, and says in its report where the changes
      meet (criterion 5, in the rule's own words): it compares the lines the brief gives with the
-     lines its own diff changes, and names the file, the lines and the function where they meet.
+     lines its own diff changes, by the function names first, since the lines are of the other
+     branch's merge base, and names the file, the lines and the function where they meet
+     (decision 9, the ladder's pick on talk question 8).
      Rule 9's form of the report gets that part, "where my change meets another open task's",
      left out when the brief named no task; rule 6's first question, "Held by an open
      item?", counts the items that `lem land alike` names from other open tasks' branches.
