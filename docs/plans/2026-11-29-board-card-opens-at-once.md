@@ -118,7 +118,13 @@ sequenceDiagram
   inside the 5 s of criteria 3 and 5. Today each open stream reads the stamps every 0.5 s
   (`board/stream.py`, `TICK_SECONDS`), so one shared tick reads less than two open tabs do now.
   No file-watch library: the agterm sessions and the joined computers have no file to watch, so a
-  tick is needed in any case.
+  tick is needed in any case. Each tick also reads the server's own results of the owner's acts and
+  of the duties, `board/pages/live.py`, `revision` (the merge notes, the duties' problems, what
+  runs, what the server said), as `board/pages/stamps.py`, `acts_of`, gives them to each stream
+  today: a merge that answers "The base moved" after the last file write changes only that, and
+  the board changes with it (`tests/unit/board/pages/test_stream.py`,
+  `test_merge_refusal_refreshes_after_the_last_file_write`, keeps holding). It is memory, read
+  under its lock, with no file and no `git`. (Question 8 of the plan talk.)
 - **Pushes are Turbo Stream replaces by element `id`, drawn on the server** [the lead]. The
   owner's direction names Hotwire's server events (`directions.md`). Most parts already carry an
   `id` (`board/templates/tasks.html`, `sidebar.html`). Jinja takes 1 to 2 ms and the views 2 to
