@@ -178,7 +178,12 @@ flowchart TD
      that `alike` names from another open task's branch is an open item too, a line of "Seen, not
      filed" with its path and that task's slug.
    - `skills/lem/stages/land.md`, step 6: the notes' `## Worth a look` carries the report's lines
-     on other open tasks, and the fast track's notes carry its builder's.
+     on other open tasks. The fast track's notes carry its builder's under a heading of their own,
+     `## Worth a look`, never before the notes' first heading, where `propose` reads each line as
+     a should finding that needs a bar call (`src/lem/model/landing/propose_lines.py`, `called`);
+     the pull request carries that part as it carries every part of the fast track's notes
+     outside its four headings of what was seen (`src/lem/app/landing/pr_notes.py`, `tail`,
+     `rest`).
    - `skills/lem/stages/correct.md`, "drop", and `skills/lem/prompts/session.md`, "A wake-up"
      step 4: the line that tells the owner the task ended names each item that `lem land clean`
      listed.
