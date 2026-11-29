@@ -1,0 +1,160 @@
+# The New task form is an overlay over the board, and it takes the owner's screenshots
+
+careful: yes, because the start act writes the owner's files into the task's folder beside `task.json` and writes the first record with an ask that names them: "Lem writes over something of the developer's" and "A task's record is lost or wrong" are both in reach of task 1.
+
+## Acceptance criteria
+
+Size: full, because the form moves into an overlay, the start act takes files, and the board's script keeps them through a refresh.
+
+1. "+" in the header and the key N open the New task form as an overlay over the view on the screen, and the board has no separate New task page: on the "Backlog" view, a press of N shows the form over the backlog list.
+2. On a computer the overlay is a centered box over the dimmed board, in the board's Linear-like look, with its label above a text box as wide as the box: at a width of 1440 pixels the label "What should Lem do?", the text box and the buttons are one column, not one row as in `new-task-form.png`.
+3. At a phone width the overlay fills the screen, and the keyboard does not hide "Start the task": at 390 pixels with the keyboard open, the button is in view.
+4. Esc, "Cancel" and a click outside the box close the overlay on the same view, and a click outside keeps what the owner typed.
+   1. The owner opens the overlay on "Waits for you" and types "the card cuts its title".
+   2. He clicks outside the box. The overlay closes on "Waits for you".
+   3. He presses N again. The text box holds "the card cuts its title".
+5. An image that the owner pastes, drops or picks shows as a preview with an "×" under the text box, and the "×" removes it: he pastes two screenshots, sees two previews, presses "×" on the first, and one stays.
+6. "Add image" opens the phone's photo picker, and a photo picked there arrives as an image the form takes: on an iPhone, a photo from the library shows as a preview.
+7. The images in the form stay through the board's own refresh, as the typed words do: while the overlay holds one screenshot, another task moves on the board, and the preview is still there.
+8. After "Start the task", each image is a file in the new task's `media/` folder, named by Lem, and the task's ask names each file, so the task's session reads it.
+   1. The owner types "the card cuts its title" and pastes two screenshots.
+   2. He presses "Start the task".
+   3. The task folder holds `media/image-1.png` and `media/image-2.png`.
+   4. The ask reads "the card cuts its title", then a line that names `media/image-1.png` and `media/image-2.png` in the task directory.
+9. The name of an image file never comes from the upload: a screenshot sent with the file name `../task.json` is saved as `media/image-1.png`, and `task.json` of the task stays as Lem wrote it.
+10. The form takes PNG, JPEG, GIF and WebP, and refuses any other format with one line that names it: a pasted `notes.pdf` gets "PDF is no image the board takes: PNG, JPEG, GIF or WebP", and nothing starts.
+11. The words stay required: a start with a screenshot and an empty text box is refused with the line that the words are needed, and the screenshot stays in the form.
+12. The task's Overview on the board shows each image of its `media/` folder: the task of criterion 8 shows both screenshots, the WebP one too.
+13. After "Start the task" the overlay closes, and the new task shows on the view the owner was on: he starts it from "Tasks", and its card comes into the column of who acts on it.
+
+## How it works
+
+A start with images goes through these checks, in this order. Nothing is written before the last
+check passes, and an image file is written only into the folder of the task the act just made.
+
+```mermaid
+flowchart TD
+  A["The owner presses Start the task"] --> B{"Words with a plain letter or digit?"}
+  B -->|"no"| R1["Refused: the words are needed. The overlay stays open with its images"]
+  B -->|"yes"| C{"Each image is PNG, JPEG, GIF or WebP by its first bytes?"}
+  C -->|"no"| R2["Refused: one line names the format. Nothing starts"]
+  C -->|"yes"| D{"Ten images or fewer, and the request within its size?"}
+  D -->|"no"| R3["Refused: one line says the limit. Nothing starts"]
+  D -->|"yes"| E["Lem opens the task. Its ask is the words, then a line with media/image-1.png and the rest"]
+  E --> F{"A new task, or the same start again?"}
+  F -->|"the same start again"| G["The task's page, as today. No image is written again"]
+  F -->|"a new task"| H["Each image is written as media/image-N, never over a file that is there"]
+  H --> I["The overlay closes. The task opens over the view the owner was on"]
+```
+
+## Tasks
+
+1. **The start act takes images.** `POST WORKSPACE/tasks` reads a `multipart/form-data` form with
+   the field `words` and up to ten files in the field `images`, through Starlette's own form parser
+   and the library it needs for multipart, `python-multipart`, added to `pyproject.toml` and
+   `uv.lock` (no parser of Lem's own). Every other act keeps `given.given` and its 12288-byte
+   urlencoded form as it is. The act refuses, with one line and before any record is written: an
+   image whose first bytes are not PNG, JPEG, GIF or WebP (the line of criterion 10, with the
+   format named from the file's first bytes, its type or its extension, in that order, else
+   "This file"), more than ten images, and a request over its size (see "Decisions"). The words
+   keep their rule and their refusal (`starting.words_of`). Each image takes the name
+   `media/image-N.EXT`, N from 1 in the order the form sent them, EXT from the format its first
+   bytes show (`png`, `jpg`, `gif`, `webp`), never from the upload's name or type. The ask is the
+   words as `words_of` makes them today, then a new line that names each file with its path in the
+   task directory (criterion 8, step 4). The files are written after `opened.opened` made the task,
+   only when it made a new one (`made`), into that task's folder, each with an exclusive create, so
+   that no write replaces a file that is there. A write that fails is no silent loss: the note says
+   which files did not reach the folder. The format check is one function that the read of a
+   picture (`board/taskfiles.py`, `format_of`) and the act share. Serves criteria 8, 9, 10 and 11
+   (the server's half). Files: `pyproject.toml`, `uv.lock`, `src/lem/board/acts/start.py`,
+   `src/lem/board/acts/starting.py`, a new module beside them for the images (its name is the
+   builder's), `src/lem/board/taskfiles.py`, `tests/unit/board/acts/test_start.py` and a test file
+   for the new module.
+2. **The Overview shows the owner's images.** The task's Overview shows each picture of its
+   `media/` folder that no before-and-after pair of `panel/shots.py` shows already, under the
+   request, each opening at full size as a shot does, through the media address the panel uses
+   today. A WebP shows like a PNG. Serves criterion 12. Files: `src/lem/board/views/panel/`
+   (`overview.py`, `asked.py` or a new card module, as the builder finds the request's card),
+   `src/lem/board/inputs/task/`, the template of the card under `src/lem/board/templates/task/`,
+   `skills/lem/assets/board.css` (only the card's rules), and their unit tests.
+3. **The overlay.** The page frame renders the New task overlay once on every view where the page
+   may act, as it renders the search box (`page.html`, `frame.search`). The `/new` page and its
+   view go (`new.html`, `views/activity/new_task.py`, `"new"` in `pages/routes.py` and
+   `views/viewed.py`), and the address `WORKSPACE/new` answers a redirect to the Tasks view with
+   the overlay open, since an open tab on the phone may hold it. "+" in both bars and the key N
+   open the overlay (`data-hotkey="KeyN"` stays on "+"). A new Stimulus controller in
+   `tools/board-kit/controllers/` holds it: Esc, "Cancel" and a click on the dimmed board close it
+   and give the focus back; it keeps the words through a close (criterion 4) and through a
+   refresh; it takes an image pasted into the box, dropped on the overlay or picked with "Add
+   image" (`<input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp">`),
+   holds the images in that input's `files` (a `DataTransfer`), so the form posts them with no
+   script of its own, and shows a preview with an "×" for each. It refuses another format at once
+   with the line of criterion 10, and the server refuses it again. The part that holds the input
+   and the previews is `data-turbo-permanent` with an id of the workspace, as the search field is,
+   so a morph and a visit keep it (criterion 7). The form is `enctype="multipart/form-data"`,
+   posts the view it was opened on as `in`, and after a start the overlay is closed and empty and
+   the task's page stands over that view (criterion 13, `back.to_task`). A refused start brings the
+   owner back to the same view with the overlay open, the refusal's line in it and his words and
+   images still there (criterion 11). The look follows Linear's "New issue": on a computer a box
+   of about 640 pixels, centered in the upper third, over a dimmed board, the label above a text
+   box as wide as the box, the previews under it, a bottom row with "Add image" on the left and
+   "Cancel" and "Start the task" on the right; at 700 pixels and less it fills the screen
+   (`100dvh`), with "Cancel" and "Start the task" in a bar at its top, so the keyboard cannot cover
+   them. Only `lem.css` tokens and `board.css` rules: no style of its own. The builder rebuilds
+   `skills/lem/assets/vendor/board-app.js` with `npm --prefix tools/board-kit run build -- --keep-icons`.
+   The browser tests that visit `/new` (`tests/browser/test_kept.py`, `test_room.py`,
+   `test_type.py`, `test_close_refresh.py`, `today/taps.json`) and the unit tests of the old page
+   (`tests/unit/board/views/test_activity.py`, `tests/unit/board/pages/test_sections.py`,
+   `test_routes.py`, `views/test_pages.py`) change with it. Serves criteria 1 to 7, 10 and 11 (the
+   page's half) and 13. Files: `src/lem/board/templates/` (`page.html`, `bars.html`, `forms.html`
+   only for a macro the overlay needs, a new template for the overlay), `src/lem/board/views/`
+   (`frame/`, `activity/`, `viewed.py`), `src/lem/board/inputs/`, `src/lem/board/pages/routes.py`,
+   `tools/board-kit/controllers/`, `skills/lem/assets/board.css`,
+   `skills/lem/assets/vendor/board-app.js`, and the tests named. The shared `act` and `box`
+   macros and `.act-form` keep their look for the other forms (out of scope, decision 1).
+4. **The documents.** `docs/board.md` line 45 says "New task" opens a request page; it says the
+   overlay, that the owner can paste, drop or pick a screenshot, the four formats, and where the
+   files go. The pictures of `assets/screens/` are checked: one that shows the old page is taken
+   again. Serves no criterion. Files: `docs/board.md`, `assets/screens/` only when a picture shows
+   the old page.
+
+## Decisions
+
+- **Starlette's form parser with `python-multipart`, for the start act only** [decided, the lead].
+  The ruling "Lem uses the well-known open-source library for a job" and `AGENTS.md` (Starlette for
+  the board) name the library way; Starlette's `Request.form` needs `python-multipart` for
+  `multipart/form-data` (the scout read `pyproject.toml`: it is not there). The other acts keep
+  their 12 KB urlencoded form: a larger body on every act would widen what each act takes for no
+  gain. Undo: drop the dependency and the module; the form posts words only.
+- **At most ten images, each at most 20 MB, and the whole request at most 64 MB** [decided, the
+  lead]. Unmeasured estimate: a phone screenshot or a photo as JPEG is a few megabytes. The size is
+  read from `Content-Length` before the body is read, and the form parser's own limits hold the
+  count. Undo: change three constants.
+- **The format comes from the first bytes, the name from Lem** [decided, the lead]. The upload's
+  name and type are not read for the file's name, so `../task.json` cannot reach a path (criterion
+  9); the exclusive create keeps every file that is there, also in a folder that a task of the
+  same slug left. Undo: none needed.
+- **The ask names the files; the record gets no new key** [decided, the lead]. The ask is the one
+  string the session already reads (`Task.ask`), so no form of a record changes and the two-release
+  rule is not reached. Undo: a later task may add a list of files beside the ask.
+- **The phone's buttons sit in the overlay's top bar** [decided, the lead]. Criterion 3 asks that
+  the keyboard does not hide "Start the task"; a button at the top cannot be under the keyboard,
+  with no script that reads the keyboard's height. Undo: a CSS change.
+- **The old `/new` address redirects to the overlay** [decided, the lead]. Criterion 1 removes the
+  page; a tab on the phone or the browser's history may still hold its address, and a 404 there
+  would be a dead end. The redirect is one route. Undo: remove the route.
+- **The Overview shows each picture that no before-and-after pair shows** [decided, the lead].
+  Criterion 12 asks for each image of `media/`; a pair that `panel/shots.py` shows already is not
+  shown twice.
+- **A photo from the iPhone's library arrives as JPEG** [decided, the lead, on the owner's
+  interview answer]. An `accept` list without HEIC asks Safari for a compatible format; this rests
+  on his answer and is checked only on a phone (below).
+
+## What it will not verify
+
+- What Safari on an iPhone sends for a pasted screenshot and a photo from the library (criteria
+  5 and 6): no iPhone is reachable from this session. The browser tests drive Chromium and WebKit
+  at phone widths with files and paste events made by the test; the report names this for the
+  owner's first try on his phone.
+- The open keyboard of criterion 3: no test browser opens a phone's keyboard. The test holds the
+  layout that makes it hold: at 390 pixels the buttons are in the overlay's top bar, in view.
