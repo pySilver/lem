@@ -164,6 +164,101 @@ flowchart TD
    again. Serves no criterion. Files: `docs/board.md`, `assets/screens/` only when a picture shows
    the old page.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.2 Sol at high effort (its pane's status line;
+seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`); the defender, Claude Code, Opus 5.5 at
+high effort (its pane's status line). Two families. 7 turns over 8 questions (the bound is
+4 × 8 + 2 = 34). Agreement carries no authority: the review before the pull request reads each
+settled position as a claim.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The record is published before the images are written, so a failed write or a stop leaves
+   an ask that names a missing file** (`app/tasks/open.py::created`, `store/tasks.py::create`,
+   `app/sessions/opening.py::open_session`). Repaired at the root (a7578641): the images are
+   written whole into `incoming/TOKEN/` of the state folder before any record, and linked into
+   `media/` before the session opens. It held after the repair: a link can still fail, and a stop
+   of the server between the record and the links leaves the ask naming files that sit under
+   `incoming/`. A design choice:
+   - kept: the staged writes and the links after the record, with the gap left (a link that fails
+     is in the note; a stop leaves the files whole under `incoming/`). The defender's position: a
+     disk with no room for one directory entry a moment after it took the images, and a stop in a
+     window of `os.link` calls, are not realistic inputs here, and neither is silent; the decision
+     under it, "the ask names the files; the record gets no new key", rests on the two-release
+     rule (`AGENTS.md`).
+   - reversed: the final paths exist before the record is visible. The reviewer's position: the
+     code's own order for a file a record cites is the file first (`kernel/files.py::publish`,
+     which the landing uses), and a stop may not leave a permanent reference to a missing file.
+     It changes the task's publication path (`lem task open` for every caller, or a write into the
+     task's folder before its record, under the claim lock).
+   It goes to `stages/plan.md`, step 5, whose pick is under "Decisions".
+2. **Two starts with the same words and other images, inside the fetch before the claim lock,
+   look like one start, and the second one's images are lost** (`app/tasks/remote.py::fetch_warning`,
+   `app/tasks/open_again.py::again`). First refuted (a double tap carries the same files), then
+   repaired when it held (762df99c): the ask names each file with the first 12 hex digits of the
+   SHA-256 of its bytes, so the same words with other images are refused as "task-exists" and
+   come back with their draft. Closed, a layer over the decision "the ask names the files; the
+   record gets no new key", whose cite is the two-release rule. Settled by the two, not checked by
+   the review.
+3. **A start with words alone sends an empty file part, which the format check would refuse**
+   (Starlette `MultiPartParser.on_headers_finished`). Repaired (876c801e): a file part with an
+   empty name and no bytes is dropped before any check. Settled by the two, not checked by the
+   review.
+4. **The Backlog's "Start a task" posts an urlencoded `item` form to the same endpoint**
+   (`views/backlog/holds.py::start`, `acts/routes.py`). Repaired (876c801e): the start act reads
+   by content type, and the urlencoded form goes through `given.given` as today. Settled by the
+   two, not checked by the review.
+5. **Both answers of a start are a 303, and the permanent draft outlives both: what tells the
+   controller to clear or keep it, and the parser's own error is a plain 400** (`acts/back.py`,
+   Starlette `Request._get_form`). Repaired (459f4691): a refused start comes back with `new=open`,
+   and the act catches the parser's error as a refusal. It held once (the event may fire before
+   the landed page renders) and was refuted: the controller reads
+   `event.detail.fetchResponse.location` of `turbo:submit-end`, the URL after the 303, which
+   Turbo sets before any render (`board-app.js`, `FormSubmission.requestSucceededWithResponse`,
+   `FetchResponse.location`), never `window.location`. Closed, a layer over the decision "Turbo
+   redirects with a permanent draft", whose cite is existing code (every act's 303 in
+   `acts/back.py`, the search field's permanence) and criterion 7. Settled by the two, not checked
+   by the review.
+6. **The 20 MB limit of one image had no check: `max_part_size` holds only the fields that are no
+   file** (Starlette `MultiPartParser.on_part_data`). Repaired (876c801e): each upload's
+   `UploadFile.size` is checked after the parse, before any write; a request with no
+   `Content-Length` is refused. Settled by the two, not checked by the review.
+7. **A start from a filtered Backlog comes back without its filter** (`acts/back.py::query_of`).
+   Refuted: every act returns with `in` and the note only, and the Backlog's own "Start a task"
+   drops the filter today the same way; criterion 13 names the view. Settled by the two, not
+   checked by the review.
+8. **Escape with the focus on a button of the overlay can close the task panel behind it**
+   (`hotkeys.js::key`, `templates/task/head.html`). Repaired (459f4691): the overlay's controller
+   reads the keys on `window` in the capture phase while open, as `search.js::key` does. Settled
+   by the two, not checked by the review.
+
+Mechanisms the repairs added:
+
+- the staging folder `incoming/TOKEN/` and the links into `media/` (question 1): a change of the
+  decision "the files are written after the record", which rested only on the planner's choice;
+  the reviewer's word: at the cause, and it held as a design choice;
+- the digest of each image in the ask (question 2): a layer over "the ask names the files; the
+  record gets no new key", cite the two-release rule;
+- `new=open` on a refused start, read from `fetchResponse.location` (question 5): a layer over
+  "Turbo redirects with a permanent draft", cite `acts/back.py` and the search field's
+  permanence.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: images staged whole before the record and linked before the session (1); the digest in
+  the ask, and the staged folder removed on any refusal (2); the empty file part dropped (3); the
+  form read by content type, the Backlog's urlencoded form kept (4); the parser's error as a
+  refusal (5); each image's size checked (6).
+- Task 3: `new=open` and the read of `fetchResponse.location`, with `acts/back.py` and `start.py`
+  in its files (5); the capture-phase keys (8).
+- "How it works": the chart has the staging step, the session's open after the links, and the
+  refusal of other images under the same words (1, 2).
+- "Decisions": a new decision for question 1; the parser, the limits, the format and the ask
+  decisions name questions 4, 6, 1 and 2.
+
 ## Decisions
 
 - **Starlette's form parser with `python-multipart`, for the overlay's form of the start act
