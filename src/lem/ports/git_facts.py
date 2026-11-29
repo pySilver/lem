@@ -51,9 +51,9 @@ class Lines(Frozen, frozen=True, kw_only=True):
     `first` to `last`; a hunk that only adds lines has both at the line it adds them after (0
     at the top). `function` is the line git names in the hunk's header (`@@ ... @@ NAME`): by
     default the last line before the hunk that begins with a letter, `_` or `$`, or the one a
-    diff driver of the repository's attributes finds; None when git names none. The lines of
-    older commit, so the name tells the place in a newer version of the file too, where lines
-    added above it moved the numbers."""
+    diff driver of the repository's attributes finds; None when git names none. The numbers
+    are those of the older commit; the name tells the place in a newer version of the file
+    too, where lines added above it moved the numbers."""
 
     first: int
     last: int

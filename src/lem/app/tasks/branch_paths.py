@@ -9,9 +9,12 @@ origin's and put the base's own files into the diff, so it is never read. The pa
 from the merge base of the two to the branch's tip, so a file the base changed since the branch
 was cut is not one of them.
 
-`lem task overlaps` reads it for each other open task (`app/tasks/overlaps.py`). A branch, a base
-or a merge base that does not read is an `Unread` with the reason, never a refusal: the caller
-names the task and says why its facts are not complete.
+`lem task overlaps` reads it for each other open task (`app/tasks/overlaps.py`), the items other
+open tasks' branches add are read through it (`app/landing/backlog_elsewhere.py`), and the
+cleanup of an ended task reads `between` for the items its branch never landed
+(`app/landing/clean_items.py`). A branch, a base or a merge base that does not read is an
+`Unread` with the reason, never a refusal: the caller names the task and says why its facts are
+not complete.
 """
 
 from typing import TYPE_CHECKING
