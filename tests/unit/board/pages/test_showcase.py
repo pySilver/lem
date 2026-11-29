@@ -40,6 +40,7 @@ def for_view(view: View, title: str) -> Frame:
         ),
         topbar=changed(template.topbar, title=title),
         search=changed(template.search, rows=rows),
+        new_task=changed(template.new_task, under=view) if template.new_task else None,
     )
 
 

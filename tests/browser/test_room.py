@@ -180,14 +180,14 @@ def test_the_long_list_shows_as_many_cards_and_items_whole_as_today_and_cuts_no_
 
 def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     """Open each scene of the phone whose taps are measured, and give its name: each view, the
-    drawer, the search, an item of the backlog open, the new task's page, a task's panel, the
+    drawer, the search, an item of the backlog open, the New task overlay, a task's panel, the
     sheets of a merge, a park and a drop, and a question page."""
     for scene, tail, ready in (
         ("tasks", "/", "#kanban"),
         ("waits", "/waits", "#waits-list"),
         ("backlog", "/backlog", "#backlog"),
         ("activity", "/activity", "#stage"),
-        ("new", "/new", "#stage"),
+        ("new", "/?new=open", "#new-task"),
         ("panel", f"/tasks/{RECEIPT}", "#panel"),
     ):
         visit(page, f"{board.url}{tail}", ready)

@@ -10,8 +10,9 @@ gets one task. An item a task holds leads back to that task.
 The act reads its form by the request's content type: the overlay posts `multipart/form-data`
 (`images.py`), the backlog's "Start a task" an encoded form (`given.py`). The images reach the
 disk whole before the record that names them, and the task's folder before its session opens
-(`staging.py`). Every answer goes through `answered`: the task's page, or the view the start was
-refused back to.
+(`staging.py`). Every answer goes through `answered`: the task's page over the view the form
+names (`in`), or that view with the overlay open (`new=open`) for a refused start, which keeps
+the owner's words and images in the overlay (`tools/board-kit/controllers/newtask.js`).
 """
 
 from typing import TYPE_CHECKING
@@ -99,28 +100,33 @@ async def with_images(request: Request) -> Response:
     try:
         posted = await images.form_of(request)
     except Refusal as refusal:
-        return answered(request, "", refused(ACT, None, refusal))
+        return answered(request, asked, refused(ACT, None, refusal))
     ready = asked.taking(posted.given)
     note = await noted(ready, posted)
-    return answered(request, ready.given.path, note)
+    return answered(request, ready, note)
 
 
-def answered(request: Request, backlog_path: str, note: Note) -> Response:
-    """The task's page with the note; a refused start goes back to the form, or to the
-    backlog for a start of the backlog item at `backlog_path`."""
+def answered(request: Request, asked: Asked, note: Note) -> Response:
+    """The task's page with the note, over the view the form names; a refused start goes
+    back to that view with the New task overlay open (Tasks, the workspace's root, has no
+    name there), or to the backlog for a start of a backlog item. A form the parser could not
+    read names no view, and goes back to Tasks."""
+    given = asked.given
     if note.task is not None:
-        return back.to_task(request, note.task, note, None)
-    view = "backlog" if backlog_path else "new"
-    return back.to_view(request, view, note)
+        return back.to_task(request, note.task, note, given)
+    if given.path:
+        return back.to_view(request, "backlog", note)
+    view = given.under if given.under in back.VIEWS else ""
+    return back.to_view(request, view, note, overlay=True)
 
 
 async def endpoint(request: Request) -> Response:
-    """Start the task, then its page with the note; a refused start goes back to the form or
-    the backlog."""
+    """Start the task, then its page with the note; a refused start goes back to the
+    overlay or the backlog."""
     if images.posted(request):
         return await with_images(request)
     asked = await acting.asked_of(request)
     if not isinstance(asked, Asked):
         return asked
     note = await run_in_threadpool(started, asked)
-    return answered(request, asked.given.path, note)
+    return answered(request, asked, note)

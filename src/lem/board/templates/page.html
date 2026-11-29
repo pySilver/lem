@@ -19,7 +19,6 @@
 {% if board.waits %}{% set view = board.waits %}{% include 'waits.html' %}{% endif %}
 {% if board.backlog %}{% set view = board.backlog %}{% include 'backlog.html' %}{% endif %}
 {% if board.activity %}{% set view = board.activity %}{% include 'activity.html' %}{% endif %}
-{% if board.new %}{% set view = board.new %}{% include 'new.html' %}{% endif %}
 {% include 'fragment.html' %}
 </main>
 {% if frame.keys %}<div class="keys" id="{{ frame.keys.id }}">{% for group in frame.keys.groups %}{% if not loop.first %} · {% endif %}<span>{% for key in group.keys %}<kbd>{{ key }}</kbd> {% endfor %}{{ group.word }}</span>{% endfor %}</div>{% endif %}
@@ -27,5 +26,6 @@
 </div></div>
 {% include 'update.html' %}
 {% set search = frame.search %}{% include 'search.html' %}
+{% set new = frame.new_task %}{% if new %}{% include 'new-task.html' %}{% endif %}
 {{ p.sprite(symbols) }}
 </body></html>

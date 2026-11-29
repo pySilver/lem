@@ -2,7 +2,7 @@
 <button class="ibtn search-open {{ cls }}" type="button" data-search-open title="Search (⌘K)" aria-label="Search">{{ p.icon('magnifying-glass') }}</button>
 {%- endmacro %}
 {% macro new_link(href, cls) -%}
-<a class="ibtn new-task {{ cls }}" href="{{ href | address }}" data-hotkey="KeyN" title="New task" aria-label="New task">{{ p.icon('plus') }}</a>
+<a class="ibtn new-task {{ cls }}" href="{{ href | address }}" data-hotkey="KeyN" data-new-open title="New task (N)" aria-label="New task">{{ p.icon('plus') }}</a>
 {%- endmacro %}
 {% set phone = frame.phonebar %}
 <header class="mbar">

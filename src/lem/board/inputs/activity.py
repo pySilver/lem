@@ -1,10 +1,9 @@
 """The view Activity, `/HOST/WORKSPACE/activity`: where the time of today's tasks went, as one
-row for each, and every event, the newest first; and the page of a new task.
+row for each, and every event, the newest first.
 
 A view gives each place on a chart as a percent of its width, so that the template prints it.
 """
 
-from lem.board.inputs.forms import ActForm
 from lem.board.inputs.parts import Input, Link, When
 from lem.board.inputs.text import Icon, Inline, Look, Plain
 
@@ -79,11 +78,3 @@ class Activity(Input, frozen=True, kw_only=True):
     lanes: tuple[Lane, ...] = ()
     events: Plain
     feed: tuple[Happened, ...] = ()
-
-
-class NewTask(Input, frozen=True, kw_only=True):
-    """The page `/HOST/WORKSPACE/new`: the form that starts a task from the owner's words
-    (none where the page may not act), and the way back to the tasks."""
-
-    form: ActForm | None = None
-    cancel: Link

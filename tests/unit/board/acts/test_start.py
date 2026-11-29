@@ -129,7 +129,7 @@ def test_start_checks_the_plugin_the_projects_session_will_load(
     openings = tuple(board.terminal.openings)
     path, note = where_to(board.post("/start", {"words": WORDS}))
     if enabled:
-        assert (path, note.state) == (f"{board.base}/new", "refused")
+        assert (path, note.state) == (f"{board.base}/", "refused")
         assert "claude plugin update lem@lem" in note.said
         assert tasks.every(board.state) == before
         assert tuple(board.terminal.openings) == openings
@@ -230,7 +230,7 @@ def test_a_slug_that_runs_or_ended_or_no_words_is_refused_with_why(
     made(board, SLUG, status="building")
     made(board, "fix-the-login", status="landed")
     path, runs = where_to(board.post("/start", {"words": WORDS}))
-    assert (path, runs.state) == (f"{board.base}/new", "refused")
+    assert (path, runs.state) == (f"{board.base}/", "refused")
     assert f"{SLUG} is a task already, and it is building" in runs.said
     _path, ended = where_to(board.post("/start", {"words": "fix the login"}))
     assert "fix-the-login is landed" in ended.said
@@ -405,7 +405,7 @@ def test_a_pdf_is_refused_with_its_format_named_and_nothing_starts(
     before = tasks.every(board.state)
     upload = image(PDF, "notes.pdf", "application/pdf")
     path, note = where_to(posted(board, CUT, image(PNG), upload))
-    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert (path, note.state) == (f"{board.base}/waits", "refused")
     assert note.said == "PDF is no image the board takes: PNG, JPEG, GIF or WebP."
     assert tasks.every(board.state) == before
     assert incoming(board) == []
@@ -416,7 +416,7 @@ def test_a_start_with_an_image_and_no_words_is_refused_with_the_words_line(
 ) -> None:
     before = tasks.every(board.state)
     path, note = where_to(posted(board, "  ¿¡ ", image(PNG)))
-    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert (path, note.state) == (f"{board.base}/waits", "refused")
     assert note.said.startswith("Type a few words that say what the task is")
     assert tasks.every(board.state) == before
     assert incoming(board) == []
@@ -485,7 +485,7 @@ def test_images_that_did_not_save_refuse_the_start_and_leave_no_folder(
 
     monkeypatch.setattr(files, "write_whole", full)
     path, note = where_to(posted(board, CUT, image(PNG)))
-    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert (path, note.state) == (f"{board.base}/waits", "refused")
     assert note.said.startswith(
         "The images did not save on this Mac (No space left on device)"
     )
@@ -506,7 +506,7 @@ def test_the_same_words_with_other_images_in_the_fetch_are_refused_with_why(
     monkeypatch.setattr(plugin, "checked", another_start_first)
     path, first = where_to(posted(board, CUT, image(PNG)))
     assert [one.state for one in second] == ["done"]
-    assert (path, first.state) == (f"{board.base}/new", "refused")
+    assert (path, first.state) == (f"{board.base}/waits", "refused")
     assert "holds other words already" in first.said
     assert media_of(board, CUT_SLUG) == {"image-1.png": OTHER_PNG}
     assert incoming(board) == []
@@ -530,3 +530,61 @@ def test_the_same_start_twice_opens_one_task_and_one_session(
     assert media_of(board, CUT_SLUG) == {"image-1.png": PNG}
     assert opens(board, CUT_SLUG) == ["new"]
     assert incoming(board) == []
+
+
+def query_of(answer: httpx.Response) -> dict[str, list[str]]:
+    """The query of the page the act went to."""
+    return parse_qs(urlsplit(answer.headers["location"]).query)
+
+
+def test_a_refused_start_of_the_overlay_goes_back_to_its_view_with_the_overlay_open(
+    board: Board,
+) -> None:
+    """Criteria 11 and 13: a refused start comes back to the view the overlay was opened
+    over (`in`), with `new=open`, which opens the overlay with the note and the draft; Tasks,
+    which has no `in`, is the workspace's root, and so is a form the parser cannot read."""
+    refused = posted(board, "  ¿¡ ", image(PNG))
+    assert where_to(refused)[0] == f"{board.base}/waits"
+    assert query_of(refused)["new"] == ["open"]
+    sent = {"origin": ORIGIN, "sec-fetch-site": "same-origin"}
+    for under in ("tasks", "new", "../x"):
+        answer = board.client.post(
+            f"{board.base}/start",
+            data={"words": "  ¿¡ ", "in": under},
+            files=[image(PNG)],
+            headers=sent,
+            follow_redirects=False,
+        )
+        assert where_to(answer)[0] == f"{board.base}/", under
+        assert query_of(answer)["new"] == ["open"], under
+    body = b"--b\r\nnot a part\r\n"
+    unread = board.client.post(
+        f"{board.base}/start",
+        content=body,
+        headers={
+            **sent,
+            "content-type": "multipart/form-data; boundary=b",
+            "content-length": str(len(body)),
+        },
+        follow_redirects=False,
+    )
+    path, note = where_to(unread)
+    assert (path, note.state) == (f"{board.base}/", "refused")
+    assert query_of(unread)["new"] == ["open"]
+
+
+def test_a_start_of_the_overlay_opens_the_task_over_the_view_it_came_from(
+    board: Board,
+) -> None:
+    """Criterion 13: the new task's page stands over the view the owner was on."""
+    answer = posted(board, CUT, image(PNG))
+    assert where_to(answer)[0] == f"{board.base}/tasks/{CUT_SLUG}"
+    assert query_of(answer)["in"] == ["waits"]
+    assert "new" not in query_of(answer)
+
+
+def test_a_backlog_start_goes_back_to_the_backlog_with_no_overlay(board: Board) -> None:
+    """The backlog's "Start a task" keeps its way back: no overlay of the New task."""
+    answer = board.post("/start", {"item": "docs/backlog/not-there.md"})
+    assert where_to(answer)[0] == f"{board.base}/backlog"
+    assert "new" not in query_of(answer)

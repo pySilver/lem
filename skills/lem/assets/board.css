@@ -1252,15 +1252,53 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .cf-sheet[data-js-sheet] .cf-body > .card-frame { flex: 1 1 auto; height: auto; min-height: 0; border: 0; border-radius: 0; }
 }
 
-/* ---- a new task (the "+" and its form) ---- */
-.nt { max-width: 640px; margin: 0 auto; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+/* ---- a new task (the "+" and the New task overlay, new-task.html) ----
+   Drawn closed on every page that may act; the new-task controller opens it with data-js-open, which a morph
+   keeps, and the server draws it open for a start that came back refused (new=open). On a computer a box of
+   640 px in the upper third over the dimmed board, as Linear's "New issue": the label above a box as wide as
+   the box, the previews under it, "Add image" at the bottom left and the two buttons at the bottom right. On a
+   phone it fills the screen, the buttons stand in its top bar, where the keyboard cannot cover them, and "Add
+   image" under the previews. */
 .bar .new-task { margin-left: auto; }
 .mbar .new-task { display: none; }
+.app .nt { display: none; }
+.app .nt[data-js-open] { display: flex; position: fixed; inset: 0; z-index: 49; justify-content: center; align-items: flex-start; padding: 16px;
+  background: rgba(20, 16, 8, .38); }
+.app .nt-box { position: relative; top: 12vh; width: min(640px, 100%); max-height: min(640px, 80vh); margin: 0; display: grid; min-height: 0; overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "title title" "body body" "foot acts";
+  background: var(--tile); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: 0 24px 60px -24px rgba(40, 30, 10, .5); }
+:root[data-palette="dark"] .app .nt[data-js-open] { background: rgba(0, 0, 0, .6); }
+:root[data-palette="dark"] .app .nt-box { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
+.app .nt-title { grid-area: title; margin: 0; padding: 16px 16px 0; font-size: var(--text-md); font-weight: 600; color: var(--dim); }
+.app .nt-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.app .nt-body > .act-note { margin-bottom: 0; }
+.app .nt-draft { display: flex; flex-direction: column; gap: 8px; }
+.app .nt-draft label { font-size: var(--text-md); font-weight: 600; color: var(--fg); }
+.app .nt-draft textarea { display: block; width: 100%; min-height: 7.5em; padding: 8px 12px; resize: vertical; line-height: 1.5; border-radius: var(--r-lg); }
+.app .nt-error { margin: 0; font-size: var(--text-sm); color: color-mix(in srgb, var(--bad) 58%, var(--fg)); }
+.app .nt-shots { display: flex; flex-wrap: wrap; gap: 8px; }
+.app .nt-shots:empty { display: none; }
+.app .nt-shot { position: relative; width: 112px; height: 84px; margin: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--card); }
+.app .nt-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.app .nt-shot button { position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: var(--r-pill); background: rgba(20, 16, 8, .72); color: #fff; font-size: var(--text-lg); line-height: 1; cursor: pointer; }
+.app .nt-file { position: absolute; width: 0; height: 0; visibility: hidden; }
+.app .nt-foot { grid-area: foot; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; border-top: 1px solid var(--line); }
+.app .nt-keys { font-size: var(--text-sm); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .nt-acts { grid-area: acts; display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 0; border-top: 1px solid var(--line); }
 @media (max-width: 700px) {
   .mbar .new-task { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: var(--r-pill); }
   .mbar .new-task span { display: none; }
   .bar .new-task { display: none; }
-  .nt { padding: 12px 12px 24px; }
+  .app .nt[data-js-open] { padding: 0; }
+  .app .nt-box { top: 0; width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top);
+    grid-template-rows: auto minmax(0, auto) 1fr; grid-template-areas: "title acts" "body body" "foot foot"; }
+  .app .nt-title { align-self: stretch; display: flex; align-items: center; padding: 0 12px 0 16px; font-size: var(--text-lg); color: var(--fg); border-bottom: 1px solid var(--line); }
+  .app .nt-acts { padding: 8px 12px 8px 0; border-top: 0; border-bottom: 1px solid var(--line); }
+  .app .nt-acts .btn, .app .nt-add { min-height: 44px; }
+  .app .nt-shot button { width: 32px; height: 32px; }
+  .app .nt-foot { align-self: start; padding: 0 16px max(8px, env(safe-area-inset-bottom)); border-top: 0; }
+  .app .nt-keys { display: none; }
 }
 
 /* ---- the search over every card (search_box in board_pages.py) ----

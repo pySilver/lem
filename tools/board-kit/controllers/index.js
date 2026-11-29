@@ -13,6 +13,7 @@ import EdgesController from './edges.js'
 import FoldController from './fold.js'
 import HotkeysController from './hotkeys.js'
 import MarkdownController from './markdown.js'
+import NewTaskController from './newtask.js'
 import PanelController from './panel.js'
 import PushController from './push.js'
 import SearchController from './search.js'
@@ -36,6 +37,7 @@ export const CONTROLLERS = {
   fold: FoldController,
   hotkeys: HotkeysController,
   markdown: MarkdownController,
+  'new-task': NewTaskController,
   panel: PanelController,
   push: PushController,
   search: SearchController,

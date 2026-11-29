@@ -11,7 +11,7 @@ import pytest
 from fixtures.board import columns, frame, panel, shelves, waiting
 from fixtures.board.moments import BASE, NOW
 from lem.addons.peers.rows import Row as PeerRow
-from lem.board.inputs.activity import Activity, Happened, Lane, NewTask, Stretch, Tick
+from lem.board.inputs.activity import Activity, Happened, Lane, Stretch, Tick
 from lem.board.inputs.forms import ActForm, Choice, Field, TextBox
 from lem.board.inputs.layout import Viewer
 from lem.board.inputs.page import Page
@@ -307,19 +307,71 @@ def test_an_older_row_opens_the_task_and_an_external_pull_request() -> None:
     assert board.one(id_="older").one(tag="h2").words() == "Older tasks"
 
 
-def test_new_task_provides_words_and_cancel_or_no_form() -> None:
-    for form in (FORM, None):
-        board = read(
-            Page(frame=for_view("new", "New task"), new=NewTask(form=form, cancel=BACK))
-        )
-        new = board.one(id_="new-task")
-        assert new.one(tag="a").attrs["href"] == BACK.href
-        if form:
-            assert new.one(tag="form").attrs["action"] == f"{BASE}/tasks"
-            assert new.one(tag="textarea").attrs["maxlength"] == "100"
-        else:
-            assert not new.all(tag="form")
-            assert "/lem" in new.words() and "in any session" in new.words()
+def test_new_task_overlay_has_its_label_above_its_box_and_posts_the_images_and_view() -> (
+    None
+):
+    """Criteria 1, 2, 5 and 13: the frame draws the overlay once, closed, over the view; its
+    label stands above a box of its own width in one column, its form posts the words, the
+    view (`in`) and the images as `multipart/form-data`, and the part with the box, the
+    previews and the file input is permanent with an id of the workspace."""
+    board = read(Page(frame=for_view("waits", "Waits"), waits=waiting.WAITS))
+    overlay = board.one(id_="new-task")
+    assert "data-js-open" not in overlay.attrs
+    assert overlay.attrs["role"] == "dialog"
+    form = overlay.one(tag="form")
+    assert (form.attrs["action"], form.attrs["enctype"]) == (
+        f"{BASE}/tasks",
+        "multipart/form-data",
+    )
+    hidden = [one for one in form.all(tag="input") if one.attrs["type"] == "hidden"]
+    assert [(one.attrs["name"], one.attrs["value"]) for one in hidden] == [
+        ("in", "waits")
+    ]
+    draft = overlay.one(id_="nt-draft-shop")
+    assert "data-turbo-permanent" in draft.attrs
+    kids = [kid.tag for kid in draft.children if not isinstance(kid, str)]
+    assert kids[:2] == ["label", "textarea"]
+    label, box = draft.one(tag="label"), draft.one(tag="textarea")
+    assert label.words() == "What should Lem do?"
+    assert label.attrs["for"] == box.attrs["id"] == "nt-words-shop"
+    assert (box.attrs["name"], "required" in box.attrs) == ("words", True)
+    files = draft.one(id_="nt-images-shop")
+    assert (files.attrs["type"], files.attrs["name"], "multiple" in files.attrs) == (
+        "file",
+        "images",
+        True,
+    )
+    assert files.attrs["accept"] == "image/png,image/jpeg,image/gif,image/webp"
+    buttons = {one.words(): one.attrs["type"] for one in form.all(tag="button")}
+    assert buttons == {
+        "Cancel": "button",
+        "Start the task": "submit",
+        "Add image": "button",
+    }
+    assert not board.all(cls="nt-shot")
+
+
+def test_new_task_overlay_opens_with_the_note_of_a_refused_start_or_not_at_all() -> (
+    None
+):
+    """Criterion 11, the page's half: `new=open` draws the overlay open with the start's note
+    in it; a page that may not act has no overlay and no "+"."""
+    note = Note(look="bad", icon="alert", word="Not done.", said="Type a few words.")
+    assert frame.FRAME.new_task is not None
+    opened = msgspec.structs.replace(frame.FRAME.new_task, open=True, note=note)
+    shown = msgspec.structs.replace(frame.FRAME, new_task=opened)
+    overlay = read(Page(frame=shown, tasks=columns.TASKS)).one(id_="new-task")
+    assert "data-js-open" in overlay.attrs
+    assert overlay.one(cls="act-note").words() == "Not done. Type a few words."
+    away = msgspec.structs.replace(
+        frame.FRAME,
+        new_task=None,
+        phonebar=msgspec.structs.replace(frame.FRAME.phonebar, new_task=None),
+        topbar=msgspec.structs.replace(frame.FRAME.topbar, new_task=None),
+    )
+    board = read(Page(frame=away, tasks=columns.TASKS))
+    assert not board.all(id_="new-task")
+    assert not board.all(cls="new-task")
 
 
 def test_each_confirmation_and_card_draw_only_their_typed_action() -> None:
@@ -928,6 +980,7 @@ def test_new_task_links_and_sidebar_waits_keep_their_targets() -> None:
         link for link in board.all(tag="a") if link.attrs.get("data-hotkey") == "KeyN"
     ]
     assert [link.attrs["href"] for link in links] == [f"{BASE}/new", f"{BASE}/new"]
+    assert all("data-new-open" in link.attrs for link in links)
     link = board.one(id_=frame.FRAME.sidebar.waits[0].id)
     assert link.attrs["href"] == frame.FRAME.sidebar.waits[0].href
     assert link.attrs["data-turbo-frame"] == "task"

@@ -123,7 +123,6 @@ def test_a_task_address_names_its_tab_and_the_view_under_its_panel_but_the_kanba
 @pytest.mark.parametrize(
     ("under", "suffix"),
     [
-        ("new", ""),
         ("tasks", ""),
         ("waits", "?in=waits"),
         ("backlog", "?in=backlog"),

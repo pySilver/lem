@@ -39,6 +39,7 @@ def viewer_of(request: Request) -> Viewer:
         local=who.local,
         may_act=who.may_act,
         native=who.native,
+        new_open=request.query_params.get("new") == "open",
         folded=who.prefs.folded,
         rail=who.prefs.rail,
         full=who.prefs.full,
