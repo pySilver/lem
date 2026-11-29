@@ -184,6 +184,13 @@ def test_a_test_that_fails_on_the_branch_names_checks_setup() -> None:
         "task's worktree, it needs something a fresh one lacks: put the commands that "
         "make it into checks.setup of .lem/settings.toml"
     )
+    kept = checks_red.problem_of(1, 1, None, "/state/tasks/a/red/criterion-1.1-abc.log")
+    assert kept is not None
+    assert kept.startswith(
+        "fails in a fresh worktree of the branch (exit 1; what it printed is in "
+        "/state/tasks/a/red/criterion-1.1-abc.log). If it passes"
+    )
+    assert checks_red.problem_of(0, 1, None, "/state/tasks/a/red/x.log") is None
     missing = checks_red.problem_of(0, 2, "tests/login.sh")
     assert missing == (
         "does not start on the base commit (exit 2: its script file tests/login.sh is not "
