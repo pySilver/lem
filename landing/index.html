@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
 <title>Lem: a request in plain words, a pull request that says green or not green</title>
 <meta name="description" content="Lem is a plugin for Claude Code that works closely with agterm. Type a request in plain words, and get a pull request whose first line says green or not green.">
 <link rel="icon" href="docs/assets/lem-mark.svg" type="image/svg+xml">
-<link rel="icon" href="docs/assets/lem-mark-night.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="docs/assets/lem-mark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="style.css">
+<script src="docs/assets/lem-scheme.js"></script>
 </head>
 <body>
 
@@ -26,6 +24,7 @@
     <a href="docs/install/">Install</a>
     <a href="https://github.com/pySilver/lem">GitHub</a>
   </nav>
+  <div data-lem-scheme-switch></div>
 </header>
 
 <main>

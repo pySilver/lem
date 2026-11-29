@@ -269,6 +269,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   against `docs/install.md`).** "FrontPage can be a separate landing page if that's hard to keep a
   beautiful layout with our docs system. So docs goes to "/docs" and FrontPage stays awesome
   landing page." (2026-11-27)
+- **The docs and the landing page have one switch of light, dark and system, with system the
+  default, and one pick holds on both.** "site should have the same switch (light | dark | system)
+  with `system` as default". The board is out of it: it "stays dark only". (2026-11-27)
 
 ## The lessons, the correction queue, the naps, the night and the free hour
 

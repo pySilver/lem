@@ -137,19 +137,24 @@ def test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text(
     assert count <= LANDING_WORDS, count
 
 
-def test_the_landing_page_loads_its_own_files_only_and_its_one_script_copies(
+def test_the_landing_page_loads_the_sites_own_files_the_scheme_script_and_one_that_copies(
     landing: Path,
 ) -> None:
     page = home(landing)
+    loaded = []
     for tag in built.read(landing / "index.html").tags:
         named = [
             tag.attributes[name]
             for name in ("src", "srcset", "href")
-            if name in tag.attributes and tag.name in {"img", "source", "link"}
+            if name in tag.attributes
+            and tag.name in {"img", "source", "link", "script"}
         ]
         for name in named:
             assert (landing / name).is_file(), tag.attributes
-        assert not (tag.name == "script" and "src" in tag.attributes), tag.attributes
+        if tag.name == "script" and "src" in tag.attributes:
+            loaded.append(tag.attributes["src"])
+    # The one script it loads is the docs' switch of the scheme, from the site itself.
+    assert loaded == ["docs/assets/lem-scheme.js"]
     [script] = re.findall(r"<script>(.*?)</script>", page, flags=re.DOTALL)
     assert 'document.querySelectorAll("button.copy")' in script
     assert "fetch" not in script
@@ -245,18 +250,15 @@ def test_the_sections_stand_in_order_and_hold_no_pitch_of_the_landing_page(
 def test_the_tab_icon_is_the_figure_alone_by_day_and_by_night(
     site: Path, landing: Path
 ) -> None:
-    for page, assets in ((site, "./assets/"), (landing, "docs/assets/")):
-        icons = re.findall(r'<link rel="icon"[^>]*>', home(page))
-        assert len(icons) == 3
-        assert f'href="{assets}lem-mark.svg"' in icons[0] and "media" not in icons[0]
-        assert (
-            f'href="{assets}lem-mark-night.svg"' in icons[1]
-            and "(prefers-color-scheme: dark)" in icons[1]
-        )
-        assert (
-            f'href="{assets}lem-mark.svg"' in icons[2]
-            and "(prefers-color-scheme: light)" in icons[2]
-        )
+    # Each site: one link, the day mark, which lem-scheme.js sets to the night mark in dark, by the
+    # page's scheme and not the device's (the browser level, tests/browser/test_site_scheme.py,
+    # holds that).
+    icons = re.findall(r'<link rel="icon"[^>]*>', home(site))
+    assert icons == ['<link rel="icon" href="./assets/lem-mark.svg">']
+    icons = re.findall(r'<link rel="icon"[^>]*>', home(landing))
+    assert icons == [
+        '<link rel="icon" href="docs/assets/lem-mark.svg" type="image/svg+xml">'
+    ]
 
 
 def png_size(path: Path) -> tuple[int, int]:
@@ -303,7 +305,7 @@ def test_the_sites_style_has_the_six_hues_and_the_palettes_of_lem_css() -> None:
 def test_the_light_and_the_dark_palette_differ_and_each_gives_pele_its_colors() -> None:
     landing = LANDING_CSS.read_text(encoding="utf-8")
     light_root = landing.split(":root {", 1)[1].split("}", 1)[0]
-    dark_root = landing.split("@media (prefers-color-scheme: dark)", 1)[1]
+    dark_root = landing.split(':root[data-lem-scheme="dark"] {', 1)[1]
     dark_root = dark_root.split("}", 1)[0]
     landing_bg = re.compile(r"--bg:\s*(#[0-9a-f]{6})")
     light_bg, dark_bg = landing_bg.search(light_root), landing_bg.search(dark_root)

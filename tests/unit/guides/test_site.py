@@ -71,6 +71,22 @@ SITE_NAME_LINK = (
     "            {{ config.site_name }}\n"
     "          </a>"
 )
+# Zensical's palette form and palette script in its header, and the switch of the scheme that
+# overrides/partials/header.html puts in their place: lem-scheme.js fills it.
+PALETTE_BLOCK = (
+    "    {% if config.theme.palette %}\n"
+    "      {% if not config.theme.palette is mapping %}\n"
+    '        {% include "partials/palette.html" %}\n'
+    "      {% endif %}\n"
+    "    {% endif %}\n"
+    "    {% if not config.theme.palette is mapping %}\n"
+    '      {% include "partials/javascripts/palette.html" %}\n'
+    "    {% endif %}\n"
+)
+SWITCH = (
+    '    <div class="md-header__option" data-lem-scheme-switch></div>\n'
+    "    <script>window.lemScheme && window.lemScheme.apply()</script>\n"
+)
 
 
 def page_of(source: str) -> str:
@@ -160,12 +176,96 @@ def test_each_page_links_to_the_repository(site: Path) -> None:
         ), page
 
 
-def test_no_page_loads_a_web_font_or_offers_a_switch_of_the_theme(site: Path) -> None:
+def test_no_page_loads_a_web_font(site: Path) -> None:
     for page in built.pages(site):
         text = page.read_text(encoding="utf-8")
         assert "fonts.googleapis" not in text, page
         assert "fonts.gstatic" not in text, page
-        assert 'for="__palette_' not in text, f"{page} has a switch of the theme"
+
+
+def test_each_docs_page_has_lems_switch_of_the_scheme_and_no_palette_of_zensicals(
+    site: Path,
+) -> None:
+    # The owner, 2026-11-27: "site should have the same switch (light | dark | system) with
+    # `system` as default". Zensical's palette form saved the scheme of a first visit under its
+    # key __palette, and a later visit showed that scheme whatever the device's.
+    wrong = []
+    for page in built.pages(site):
+        if built.leads(page):
+            continue
+        name = built.name_of(site, page)
+        text = page.read_text(encoding="utf-8")
+        tags = built.read(page).tags
+        switches = [tag for tag in tags if "data-lem-scheme-switch" in tag.attributes]
+        heads = [
+            tag.attributes["src"]
+            for tag in tags
+            if tag.name == "script"
+            and tag.attributes.get("src", "").endswith("assets/lem-scheme.js")
+        ]
+        icons = [
+            tag.attributes.get("href", "")
+            for tag in tags
+            if tag.name == "link" and "icon" in tag.attributes.get("rel", "").split()
+        ]
+        marks = [
+            tag.attributes.get("class", "")
+            for tag in tags
+            if tag.name == "img" and "lem-mark-" in tag.attributes.get("class", "")
+        ]
+        if len(switches) != 1:
+            wrong.append(f"{name}: {len(switches)} switch elements")
+        if len(heads) != 1:
+            wrong.append(f"{name}: lem-scheme.js loaded {len(heads)} times")
+        elif text.index(heads[0]) > text.index("</head>"):
+            wrong.append(f"{name}: lem-scheme.js loads after <head>")
+        if 'for="__palette_' in text or 'data-md-component="palette"' in text:
+            wrong.append(f"{name}: Zensical's palette form")
+        if '__md_get("__palette")' in text:
+            wrong.append(f"{name}: Zensical's palette script")
+        if len(icons) != 1 or not icons[0].endswith("assets/lem-mark.svg"):
+            wrong.append(f"{name}: favicon links {icons}")
+        # the header's logo and the menu's logo, each with its day mark and its night mark
+        if sorted(marks) != [
+            "lem-mark-day",
+            "lem-mark-day",
+            "lem-mark-night",
+            "lem-mark-night",
+        ]:
+            wrong.append(f"{name}: marks {marks}")
+    assert wrong == [], "\n".join(wrong)
+
+
+def test_the_landing_page_has_the_same_switch_in_its_bar_and_keys_its_dark_on_it(
+    landing: Path,
+) -> None:
+    # The owner, 2026-11-27: the landing page gets "some header set of buttons (switch)", the
+    # docs' own, so that a pick on one site holds on the other.
+    text = (landing / "index.html").read_text(encoding="utf-8")
+    tags = built.read(landing / "index.html").tags
+    head, body = text.split("</head>", 1)
+    bar = body.split('<header class="top">', 1)[1].split("</header>", 1)[0]
+    switches = [tag for tag in tags if "data-lem-scheme-switch" in tag.attributes]
+    scripts = [
+        tag.attributes["src"]
+        for tag in tags
+        if tag.name == "script" and "lem-scheme.js" in tag.attributes.get("src", "")
+    ]
+    icons = [
+        tag.attributes.get("href", "")
+        for tag in tags
+        if tag.name == "link" and "icon" in tag.attributes.get("rel", "").split()
+    ]
+    assert len(switches) == 1
+    assert bar.index("data-lem-scheme-switch") > bar.index("</nav>")
+    assert scripts == ["docs/assets/lem-scheme.js"]
+    assert f'src="{scripts[0]}"' in head
+    assert (landing / "docs/assets/lem-scheme.js").is_file()
+    assert icons == ["docs/assets/lem-mark.svg"]
+    # The page's dark values follow the page's scheme, which the switch sets, not the device's.
+    style = (landing / "style.css").read_text(encoding="utf-8")
+    assert ':root[data-lem-scheme="dark"]' in style
+    assert "prefers-color-scheme" not in style
 
 
 def test_each_lem_line_of_the_site_is_one_the_tree_takes(site: Path) -> None:
@@ -328,7 +428,7 @@ def test_the_logo_and_the_site_name_of_each_docs_page_lead_to_the_landing_page(
     assert wrong == [], "\n".join(wrong)
 
 
-def test_the_header_is_zensicals_own_with_the_site_name_as_a_link() -> None:
+def test_the_header_is_zensicals_with_the_site_name_linked_and_the_switch() -> None:
     # overrides/partials/header.html replaces Zensical's header whole, so a Zensical that changes
     # its header would be hidden by the copy: this case fails, and the copy is made again.
     theirs = resources.files("zensical_ui").joinpath("templates/partials/header.html")
@@ -336,7 +436,10 @@ def test_the_header_is_zensicals_own_with_the_site_name_as_a_link() -> None:
     head = re.compile(r"\A\{#-.*?-#\}\n", re.DOTALL)
     expected = head.sub("", theirs.read_text(encoding="utf-8"))
     assert expected.count(SITE_NAME_SPAN) == 1
-    expected = expected.replace(SITE_NAME_SPAN, SITE_NAME_LINK)
+    assert expected.count(PALETTE_BLOCK) == 1
+    expected = expected.replace(SITE_NAME_SPAN, SITE_NAME_LINK).replace(
+        PALETTE_BLOCK, SWITCH
+    )
     assert head.sub("", ours.read_text(encoding="utf-8")) == expected
 
 

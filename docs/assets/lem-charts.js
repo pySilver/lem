@@ -1,9 +1,10 @@
 /* The charts of Lem's site. A guide's ```mermaid block is a pre.lem-chart here (zensical.toml),
    which Zensical's own Mermaid loader never looks for. This script loads Pele, the board's
    renderer, from beside itself, only on a page that has a chart, and puts each drawing in place
-   of its block. The drawing takes its colors from the --pele-* variables of lem-site.css, so it
-   follows the visitor's theme. A chart that Pele cannot read keeps its text, under a line that
-   says why. */
+   of its block. Pele writes var(--pele-*) into the drawing, and lem-site.css gives those
+   variables by the page's scheme, so a click of the header's switch turns each chart with no new
+   drawing (tests/browser/test_site_scheme.py). A chart that Pele cannot read keeps its text, under
+   a line that says why. */
 (() => {
   const charts = [...document.querySelectorAll('pre.lem-chart')]
   if (!charts.length) return

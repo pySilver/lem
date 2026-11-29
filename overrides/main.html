@@ -1,12 +1,12 @@
 {#- Every page of Lem's docs: Zensical's own page. The page menu is partials/actions.html, which
     Zensical puts over the text. The footer links Lem's landing page, extra.homepage of
-    zensical.toml as the logo and the header's site name do, and the repository. -#}
+    zensical.toml as the logo and the header's site name do, and the repository. lem-scheme.js
+    loads in <head>, with no defer, so that the reader's scheme is on the page before it paints; it
+    also sets the one favicon, Zensical's own link of theme.favicon, to the night mark in dark. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
-  <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="{{ 'assets/lem-mark-night.svg' | url }}" type="image/svg+xml" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="{{ 'assets/lem-mark.svg' | url }}" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <script src="{{ 'assets/lem-scheme.js' | url }}"></script>
 {% endblock %}
 
 {% block footer %}

@@ -11,14 +11,12 @@ every variable whose name starts with LEM_.)
 """
 
 import os
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from browser.site_server import served
 from unit.guides import built
 
 if TYPE_CHECKING:
@@ -176,25 +174,14 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, list[s
     result = built.build(tmp_path_factory.mktemp("site-layout"))
     assert result.code == 0, result.said
 
-    class Quiet(SimpleHTTPRequestHandler):
-        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
-            pass
-
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", 0), partial(Quiet, directory=str(result.root))
-    )
-    Thread(target=server.serve_forever, daemon=True).start()
-    try:
-        # A page at an old address of a guide only leads to the guide, which the loop opens.
-        paths = [
-            built.name_of(result.root, page).removesuffix("index.html")
-            for page in built.pages(result.root)
-            if 'http-equiv="refresh"' not in page.read_text(encoding="utf-8")
-        ]
-        yield f"http://127.0.0.1:{server.server_address[1]}/", paths
-    finally:
-        server.shutdown()
-        server.server_close()
+    # A page at an old address of a guide only leads to the guide, which the loop opens.
+    paths = [
+        built.name_of(result.root, page).removesuffix("index.html")
+        for page in built.pages(result.root)
+        if 'http-equiv="refresh"' not in page.read_text(encoding="utf-8")
+    ]
+    with served(result.root) as address:
+        yield address, paths
 
 
 @pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])

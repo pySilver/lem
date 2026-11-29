@@ -90,7 +90,7 @@ def test_the_site_leaves_out_the_maintainers_files_of_docs_and_those_are_there()
         assert (DOCS / name).exists(), name
 
 
-def test_the_site_is_built_into_site_with_no_web_font_and_no_switch_of_the_theme() -> (
+def test_the_site_is_built_into_site_with_no_web_font_and_no_toggle_of_zensicals() -> (
     None
 ):
     project = CONFIG["project"]
@@ -98,7 +98,7 @@ def test_the_site_is_built_into_site_with_no_web_font_and_no_switch_of_the_theme
     assert project["site_url"] == f"{SITE}docs/"
     assert project["docs_dir"] == "docs"
     assert project["theme"]["font"] is False
-    assert all("toggle" not in palette for palette in project["theme"]["palette"])
+    assert "toggle" not in project["theme"]["palette"]
     assert "content.action.copy" in project["theme"]["features"]
     assert (
         set(project["plugins"]["llmstxt"]["sections"]) and project["plugins"]["llmstxt"]
