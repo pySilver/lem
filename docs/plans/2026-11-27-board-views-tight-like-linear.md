@@ -280,9 +280,9 @@ flowchart TD
   it, so the call is careful and he merges.
 - That iOS Safari does not zoom in on a 16 px field: the tests read the size in Chromium, not on an
   iPhone.
-- That the guards of decision 5 run at the landing: `.lem/settings.toml` names `bash tests/all.sh`
-  as the checks' one command, and the branch holds no `tests/all.sh` (an outside defect for the
-  report, not this plan's to repair).
+- That the guards of decision 5 run at the landing: the builds run none of the checks.
+  `.lem/settings.toml` names `.venv/bin/python -I -B tests --level full` as the checks' one
+  command, and its browser level holds the guards.
 
 ## Plan talk
 
