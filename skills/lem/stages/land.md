@@ -275,14 +275,17 @@ their own `say`, and take the landing up as after a cut-off.
      The review saw defects the base already
      has, and called each one by the bar of rule 6 of the builder's standing rules.
      `lem land file SLUG` writes one item in the backlog folder for each one over the bar and each
-     one under it whose `open` item the tip does not hold, `worth: later` or `worth: no` as rule 6
+     one under it whose `open` item neither the tip holds nor another open task's branch adds,
+     `worth: later` or `worth: no` as rule 6
      gives, and commits them on the task's branch; it writes nothing for the others, which the pull
      request names on a line each under "Seen, not filed" by itself. An over defect whose `open`
      item says `worth: no` gets a new item, `worth: later`, that names the old one, which stays as
      it is. Before it writes anything, the step asks the Jev model whether each other defect is one
-     an item of the backlog folder holds already; when Jev names an item for any of them, it writes
+     an item of the backlog folder, or an item another open task's branch adds, holds already; when
+     Jev names an item for any of them, it writes
      nothing and refuses (`jev-same`) with each such defect and its items. Read each item named,
-     then run the step again with `--same rN.M=PATH` for a defect that item holds (no file is
+     then run the step again with `--same rN.M=PATH` (`--same rN.M=SLUG:PATH` for an item the
+     refusal names with its task) for a defect that item holds (no file is
      written for it) or `--new rN.M` for a defect of its own, one for each defect named. With no
      key or no answer, nothing is named. Those commits ask for no `checks` again, since they hold no
      code and no test, and the review still covers the change: new files of the backlog folder are
