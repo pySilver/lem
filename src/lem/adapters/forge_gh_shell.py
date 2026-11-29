@@ -111,7 +111,7 @@ def unanswered(ran: subprocess.CompletedProcess[str], gh: Gh) -> Refusal | Unans
             "XDG_CONFIG_HOME, or GH_TOKEN)",
             "run gh auth login in the shell the step runs in, then run the step again",
         )
-    if forge_gh_origin.UNKNOWN.search(said):
+    if forge_gh_origin.unknown(ran):
         return forge_gh_origin.unknown_repo(gh.checkout, gh.named())
     return Unanswered(GH, last_words(ran))
 

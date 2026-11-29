@@ -109,9 +109,7 @@ class Pulls(Gh):
         words = (*pinned, "--subject", text.subject, *BODY)
         called = (PR, "merge", str(number), *words)
         ran = self.tried(*called, given=text.body)
-        if ran.returncode and forge_gh_origin.UNKNOWN.search(
-            f"{ran.stderr}\n{ran.stdout}"
-        ):
+        if ran.returncode and forge_gh_origin.unknown(ran):
             raise forge_gh_origin.unknown_repo(self.checkout, self.named())
         return outcome(ran, self.viewed(number, replayed))
 

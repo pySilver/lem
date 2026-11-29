@@ -87,7 +87,7 @@ class GhRun:
     def unanswered(self, ran: subprocess.CompletedProcess[str]) -> Refusal | Unanswered:
         """A failed call as what it says: a repository GitHub does not know is a refusal with
         its fix, as the forge gives it; anything else is gh's last words."""
-        if forge_gh_origin.UNKNOWN.search(f"{ran.stderr}\n{ran.stdout}"):
+        if forge_gh_origin.unknown(ran):
             return forge_gh_origin.unknown_repo(self.checkout, self.origin(), READS)
         return Unanswered(GH, last_words(ran))
 

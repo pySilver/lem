@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
+    import subprocess
     from pathlib import Path
 
 # What gh says when GitHub has no repository of the name it was given, or the login cannot see
@@ -18,6 +19,11 @@ if TYPE_CHECKING:
 UNKNOWN = re.compile(r"could not resolve to a repository", re.IGNORECASE)
 # Why the forge needs origin on GitHub.
 LANDS = "a task ends as a GitHub pull request, the one way Lem lands"
+
+
+def unknown(ran: subprocess.CompletedProcess[str]) -> bool:
+    """Whether gh's words of a call say that GitHub does not know the repository."""
+    return UNKNOWN.search(f"{ran.stderr}\n{ran.stdout}") is not None
 
 
 def not_github(checkout: Path) -> Refusal:
