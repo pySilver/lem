@@ -81,7 +81,9 @@ def test_a_park_takes_one_line_of_why_and_the_breakers_question(tmp_path: Path) 
     assert form.box.words == "wait for the export"
     assert form.box.id == "park-why-shop-gift-note-in-export"
     assert found.head is not None
-    assert found.head.acts is None
+    assert found.head.acts is not None
+    assert found.head.acts.jump is not None
+    assert (found.head.acts.session, found.head.acts.merge) == (None, None)
     assert not any(tab.current for tab in found.tabs)
 
 

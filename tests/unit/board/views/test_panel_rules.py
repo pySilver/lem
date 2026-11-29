@@ -94,6 +94,28 @@ def test_a_merge_is_offered_while_open_and_not_while_the_forge_calls_it_conflict
     assert step.not_now.said.startswith("The forge calls its pull request conflicting")
 
 
+def test_a_step_page_keeps_the_jump_to_the_live_session_and_offers_no_other_act(
+    tmp_path: Path,
+) -> None:
+    """A step of an act (the merge's confirm, a park, a drop, a card) draws no act of its own,
+    and the header keeps "Open the session" while the session lives on this Mac (criterion 6):
+    the header is the one place of the jump in the panel (criterion 10)."""
+    afternoon = world(tmp_path)
+    overview = panel(afternoon, SLUG, "overview").head
+    assert overview is not None
+    assert overview.acts is not None
+    for step in ("merge", "park", "drop", "card"):
+        head = panel(afternoon, SLUG, step).head
+        assert head is not None
+        assert head.acts is not None, step
+        assert head.acts.jump == overview.acts.jump, step
+        assert (head.acts.session, head.acts.merge, head.acts.merging) == (
+            None,
+            None,
+            False,
+        ), step
+
+
 def test_a_park_is_offered_while_a_breaker_waits_and_not_once_the_task_is_parked(
     tmp_path: Path,
 ) -> None:

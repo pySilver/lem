@@ -18,7 +18,7 @@ from lem.app.criteria.where import Here
 from lem.board.inputs.backlog import Backlog
 from lem.board.inputs.page import Frame
 from lem.board.inputs.parts import Document
-from lem.board.inputs.task.head import Fact
+from lem.board.inputs.task.head import Fact, HeadActs
 from lem.board.inputs.task.panel import Panel
 from lem.board.inputs.tasks import Tasks
 from lem.board.inputs.waits import Waits
@@ -427,9 +427,12 @@ def test_the_merge_confirm_shows_each_proposed_reason_and_its_links() -> None:
     ]
 
 
-def test_a_step_of_an_act_draws_the_header_with_no_act_and_no_tab_shown() -> None:
+def test_a_step_of_an_act_draws_the_header_with_only_the_jump_and_no_tab_shown() -> (
+    None
+):
     assert panel.OPEN.head and panel.OPEN.head.acts
-    assert panel.MERGE_STEP.head and panel.MERGE_STEP.head.acts is None
+    assert panel.MERGE_STEP.head
+    assert panel.MERGE_STEP.head.acts == HeadActs(jump=panel.SESSION)
     assert not any(tab.current for tab in panel.MERGE_STEP.tabs)
     assert [tab.key for tab in panel.OPEN.tabs if tab.current] == ["overview"]
 

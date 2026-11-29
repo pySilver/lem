@@ -520,11 +520,12 @@ CRITERIA_TAB = Panel(
 CHECKS_TAB = Panel(
     slug=SLUG, shows="checks", head=HEAD, tabs=tabs("checks"), checks=CHECKS
 )
-# A step of an act draws the header with no act of its own.
+# A step of an act draws the header with no act of its own, and keeps the jump to the
+# task's live session.
 MERGE_STEP = Panel(
     slug=SLUG,
     shows="merge",
-    head=msgspec.structs.replace(HEAD, acts=None),
+    head=msgspec.structs.replace(HEAD, acts=HeadActs(jump=SESSION)),
     tabs=tabs(""),
     merge=MERGE,
 )

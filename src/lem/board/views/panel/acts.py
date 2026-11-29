@@ -16,12 +16,12 @@ if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
 
 
-def head_acts(world: World, seen: Seen) -> HeadActs | None:
-    """The jump to the task's live session on a page for this Mac; where the page may act,
-    `Open a session` while the board offers one, and the way to the merge's confirm step while
-    it offers the merge; None with none of them."""
+def head_acts(world: World, seen: Seen, *, acting: bool) -> HeadActs | None:
+    """The jump to the task's live session on a page for this Mac; where the page may act and
+    is no step of an act (`acting`), `Open a session` while the board offers one, and the way to
+    the merge's confirm step while it offers the merge; None with none of them."""
     jump = ways.jump_of(world, seen)
-    if not world.viewer.may_act:
+    if not acting or not world.viewer.may_act:
         return HeadActs(jump=jump) if jump else None
     session = opening.session_form(world, seen) if opening.opens(world, seen) else None
     if seen.record.task.slug in world.running:
