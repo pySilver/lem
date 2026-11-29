@@ -66,6 +66,18 @@ session.debouncedRefresh = function (...args) {
 }
 const { pageRefreshDebouncePeriod } = session
 session.pageRefreshDebouncePeriod = pageRefreshDebouncePeriod
+// A push of the parts that changed, rendered while a visit loads, is owed the same refresh: the visit then
+// renders the page as the server drew it before the push, and morphs the pushed parts back to their old
+// text (the part case of the same test). Only a push Turbo renders owes it, not one the stream controller
+// drops (controllers/stream.js), as with the mark of a refresh above.
+document.addEventListener('turbo:before-stream-render', ev => {
+  if (ev.detail.newStream?.action !== 'replace') return
+  const render = ev.detail.render
+  ev.detail.render = stream => {
+    if (session.navigator.currentVisit) owed = true
+    return render(stream)
+  }
+})
 document.addEventListener('turbo:load', () => {
   if (!owed) return
   owed = false
