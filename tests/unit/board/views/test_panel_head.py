@@ -7,6 +7,7 @@ import pytest
 
 from fixtures.board import panel
 from fixtures.board.receipt import SLUG
+from lem.board.inputs.task.head import HeadActs
 from lem.board.views import owed, standing
 from lem.board.views.artifacts import named
 from lem.board.views.panel.head import head
@@ -36,9 +37,11 @@ def test_the_refund_lines_header_is_the_one_the_board_draws(tmp_path: Path) -> N
     assert found == panel.HEAD
 
 
-def test_a_step_of_an_act_draws_the_header_with_no_act(tmp_path: Path) -> None:
+def test_a_step_of_an_act_draws_the_header_with_only_the_jump_to_the_session(
+    tmp_path: Path,
+) -> None:
     found = drawn(world(tmp_path), SLUG, acting=False)
-    assert found.acts is None
+    assert found.acts == HeadActs(jump=panel.SESSION)
 
 
 def test_the_five_tabs_count_documents_and_loose_artifacts(tmp_path: Path) -> None:

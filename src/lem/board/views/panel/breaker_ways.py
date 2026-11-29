@@ -1,6 +1,7 @@
 """Where the owner answers a breaker on its card (`board_task.breaker_card` on `main`): while it
 waits, his Help, Park and Drop here where the page may act, the Inbox's line or the session's,
-and the lines he types; while the task is parked, that the breaker waits for nobody."""
+and the lines he types; while the task is parked, that the breaker waits for nobody, and no line:
+the large card has the lines that resume and drop a parked task."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -29,9 +30,9 @@ class Asks(NamedTuple):
 def asks(world: World, seen: Seen, rows: Rows) -> Asks:
     """Where the owner answers the breaker of the task of `seen`."""
     task = seen.record.task
-    typed = lines.owner_lines(task)
     if not isinstance(task.hold, BreakerHold):
-        return Asks(where=resting(task), ways=typed)
+        return Asks(where=resting(task))
+    typed = lines.owner_lines(task)
     form = form_of(world, seen)
     found = ways.inbox_ways(world, seen, rows) or ways.session_ways(world, seen)
     return Asks(

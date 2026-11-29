@@ -80,6 +80,12 @@ def link_of(found: re.Match[str]) -> str:
     return f"[#{number}]({url})"
 
 
+def unlinked(text: str, url: str) -> str:
+    """`text` with each markdown link to `url` as its words only, where another part of the
+    same card links `url` already."""
+    return re.sub(rf"\[([^\]]+)\]\({re.escape(url)}\)", r"\1", text)
+
+
 def capital(text: str) -> str:
     """The text with its first letter in capitals."""
     return text[:1].upper() + text[1:]

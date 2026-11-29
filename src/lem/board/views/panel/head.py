@@ -19,7 +19,7 @@ def head(
     world: World, seen: Seen, rows: Rows, standing: Standing, *, acting: bool
 ) -> TaskHead:
     """The header of the task of `seen`; `acting` false on a step of an act, which draws no
-    act of its own."""
+    act of its own and keeps only the jump to the task's live session."""
     task = seen.record.task
     title = title_of(task.slug)
     ask = None if flat(task.ask) == flat(title) else task.ask
@@ -29,7 +29,7 @@ def head(
         pill=pill(world, seen, standing),
         title=title,
         key_line=keyline.key_line(seen, rows),
-        acts=acts.head_acts(world, seen) if acting else None,
+        acts=acts.head_acts(world, seen, acting=acting),
         ask=ask,
         facts=facts.facts(world, seen, rows, standing),
         chips=tags.tags(seen, rows),

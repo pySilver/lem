@@ -8,12 +8,11 @@ from lem.board.inputs.text import Icon, Inline, Look, Plain
 
 class Foot(Input, frozen=True, kw_only=True):
     """The card's foot: when the task last moved, how long it is in its state (or when it
-    ended), what that time is, and the agterm session a button jumps to (on this Mac only)."""
+    ended), and what that time is."""
 
     updated: When
     timer: When
     note: Plain
-    jump: Plain | None = None
 
 
 class Now(Input, frozen=True, kw_only=True):

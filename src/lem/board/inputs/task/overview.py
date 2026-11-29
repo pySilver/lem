@@ -16,11 +16,11 @@ class Answered(Input, frozen=True, kw_only=True):
 
 
 class Put(Input, frozen=True, kw_only=True):
-    """A task the owner parked: since when, why, and the line that brings it back."""
+    """A task the owner parked: since when, and why. The line that brings it back is the large
+    card's, with the line that drops it."""
 
     since: Plain
     why: Inline
-    resume: Plain
 
 
 class Pruned(Input, frozen=True, kw_only=True):

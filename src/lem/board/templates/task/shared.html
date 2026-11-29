@@ -11,7 +11,6 @@
 {% if fact.link %}{{ p.href(fact.link, native) }}{% endif %}
 {% if fact.when %}{{ p.when(fact.when) }}{% endif %}
 {% if fact.copy %}{{ p.copy(fact.copy, 'Copy ' ~ (fact.term | lower)) }}{% endif %}
-{% if fact.jump %}{{ p.jump(fact.jump, 'Open the session', 'btn') }}{% endif %}
 {% if fact.sub %}<small>{{ fact.sub | inline | safe }}</small>{% endif %}
 </dd></div>{% endfor %}</dl>{% endif %}
 {%- endmacro %}

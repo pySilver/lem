@@ -80,13 +80,11 @@ class Typed(Input, frozen=True, kw_only=True):
 
 
 class Way(Input, frozen=True, kw_only=True):
-    """One line of where the owner answers, beside the task's session: its words, the agterm
-    session a button jumps to (on this Mac only), a form (`Open a session`), a link (the
-    Inbox's thread, `Park it…`), and the lines he could type."""
+    """One line of where the owner answers, beside the task's session: its words, a link (the
+    Inbox's thread), and the lines he could type. The jump to the session and `Open a session`
+    are the header's (`HeadActs`), so a way carries no act of its own and repeats neither."""
 
     said: Inline
-    jump: Plain | None = None
-    form: ActForm | None = None
     link: Link | None = None
     typed: tuple[Typed, ...] = ()
     kind: Literal["session", "inbox", "owner"] = "session"

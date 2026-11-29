@@ -1,12 +1,14 @@
 """A task's card on its column of Tasks (`board_pages.task_card` on `main`): its title, what was
-asked, its line and that line's hover, its time, the bar of its plan, and its chips."""
+asked, its line and that line's hover, its time, the bar of its plan, and its chips. A card links
+each place once: the chip of its pull request is the link, and the line names the number in
+words."""
 
 import re
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
 from lem.board.inputs.tasks import Progress, TaskCard
-from lem.board.views import chips, hovers, owed, telling
+from lem.board.views import chips, hovers, owed, telling, words
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import When
@@ -30,7 +32,7 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         ask=ask_of(task.ask, named),
         status=task.status,
         look=where.look,
-        line=telling.line(seen.record, where, title),
+        line=line_of(seen, where, title),
         line_title=hovers.hover(task, not_green(seen)),
         live=where.live and where.column != DONE,
         since=time_of(world, where),
@@ -38,6 +40,15 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         chips=chips.chips(seen, owed.mine(rows, task.slug)),
         selected=task.slug == world.viewer.task,
     )
+
+
+def line_of(seen: Seen, where: Standing, title: str) -> str:
+    """The card's line, with the pull request that its chip links in words only."""
+    said = telling.line(seen.record, where, title)
+    landing = seen.record.landing
+    if landing is None or landing.pull is None:
+        return said
+    return words.unlinked(said, landing.pull.url)
 
 
 def ask_of(ask: str, title: str) -> str | None:

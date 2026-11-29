@@ -13,7 +13,7 @@ from fixtures.board.receipt import SLUG
 from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.app.sessions.phase import phase_or_none
 from lem.board.views import owed
-from lem.board.views.panel import heads, opening
+from lem.board.views.panel import heads, opening, ways
 from lem.board.views.panel.panel import panel
 from lem.board.views.rule import ENDED
 from lem.board.views.world import Clock, Forge, Place, Seen, World
@@ -86,11 +86,34 @@ def test_a_merge_is_offered_while_open_and_not_while_the_forge_calls_it_conflict
     )
     found = panel(conflicting, SLUG, "overview")
     assert found.head is not None
-    assert found.head.acts is None
+    assert found.head.acts is not None
+    assert found.head.acts.merge is None
     step = panel(conflicting, SLUG, "merge")
     assert step.merge is None
     assert step.not_now is not None
     assert step.not_now.said.startswith("The forge calls its pull request conflicting")
+
+
+def test_a_step_page_keeps_the_jump_to_the_live_session_and_offers_no_other_act(
+    tmp_path: Path,
+) -> None:
+    """A step of an act (the merge's confirm, a park, a drop, a card) draws no act of its own,
+    and the header keeps "Open the session" while the session lives on this Mac (criterion 6):
+    the header is the one place of the jump in the panel (criterion 10)."""
+    afternoon = world(tmp_path)
+    overview = panel(afternoon, SLUG, "overview").head
+    assert overview is not None
+    assert overview.acts is not None
+    for step in ("merge", "park", "drop", "card"):
+        head = panel(afternoon, SLUG, step).head
+        assert head is not None
+        assert head.acts is not None, step
+        assert head.acts.jump == overview.acts.jump, step
+        assert (head.acts.session, head.acts.merge, head.acts.merging) == (
+            None,
+            None,
+            False,
+        ), step
 
 
 def test_a_park_is_offered_while_a_breaker_waits_and_not_once_the_task_is_parked(
@@ -145,6 +168,20 @@ def test_a_task_whose_phase_needs_an_agent_and_has_no_live_session_gets_the_butt
     found = panel(alone(working), "fix-the-login", "overview").head
     assert found is not None
     assert found.acts is None
+
+
+def test_a_note_no_session_takes_names_the_headers_button_to_open_one() -> None:
+    """The way of a note no session takes a reply to points at the header's `Open a session`,
+    the one place of that act in the panel, and not at a button beside it."""
+    gone = seen_of("building", session=newest(live=False))
+    head = panel(alone(gone), "fix-the-login", "overview").head
+    assert head and head.acts and head.acts.session
+    said = ways.gone_first(gone, opens=True)
+    assert said == (
+        "No session of the task runs now: open one with “Open a session” at the top of "
+        "the panel."
+    )
+    assert f"“{head.acts.session.label}”" in said
 
 
 def test_a_task_that_waits_only_for_his_merge_has_the_button() -> None:

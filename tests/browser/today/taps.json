@@ -1,0 +1,1270 @@
+{
+  "activity|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "activity|shell|a|New task": [
+    40,
+    40
+  ],
+  "activity|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "activity|shell|button|Search": [
+    40,
+    40
+  ],
+  "activity|tl-cart-total-after-coupon|a|Cart total after coupon": [
+    96,
+    15
+  ],
+  "activity|tl-coupon-has-a-slug|a|Coupon has a slug": [
+    96,
+    15
+  ],
+  "activity|tl-export-check-by-chance|a|Export check by chance": [
+    96,
+    15
+  ],
+  "activity|tl-fee-notice-to-merchants|a|Fee notice to merchants": [
+    96,
+    15
+  ],
+  "activity|tl-footer-terms-typo|a|Footer terms typo": [
+    96,
+    15
+  ],
+  "activity|tl-gift-note-in-export|a|Gift note in export": [
+    96,
+    15
+  ],
+  "activity|tl-order-date-on-invoice|a|Order date on invoice": [
+    96,
+    15
+  ],
+  "activity|tl-refund-line-on-receipt|a|Refund line on receipt": [
+    96,
+    15
+  ],
+  "activity|tl-refund-rounding|a|Refund rounding": [
+    96,
+    15
+  ],
+  "activity|tl-stock-on-product-page|a|Stock on product page": [
+    96,
+    15
+  ],
+  "activity|tl-why-export-is-slow|a|Why export is slow": [
+    96,
+    15
+  ],
+  "backlog-item|backlog|a|Every item: the filter off": [
+    53.9,
+    34
+  ],
+  "backlog-item|backlog|a|Only the items added or edited, and not committe": [
+    129.3,
+    34
+  ],
+  "backlog-item|backlog|a|Only the items where the place the item names is": [
+    193.4,
+    34
+  ],
+  "backlog-item|backlog|a|Only the items whose worth is later": [
+    70,
+    34
+  ],
+  "backlog-item|backlog|a|Only the items whose worth is no": [
+    136.8,
+    34
+  ],
+  "backlog-item|backlog|a|Only the items whose worth is yes": [
+    113,
+    34
+  ],
+  "backlog-item|backlog|a|Read again": [
+    114.6,
+    40
+  ],
+  "backlog-item|bl-query|input|Filter backlog": [
+    237.4,
+    37
+  ],
+  "backlog-item|item--read-the-receipt-s-total-by-its-label|button|Drop": [
+    79.9,
+    44
+  ],
+  "backlog-item|item--read-the-receipt-s-total-by-its-label|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog-item|item--read-the-receipt-s-total-by-its-label|summary|Read the receipt's total by its labelundecidedto": [
+    364,
+    82.6
+  ],
+  "backlog-item|item--run-make-lint-before-each-commit|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog-item|item--run-make-lint-before-each-commit|summary|Run make lint before each committoday AGENTS.md": [
+    364,
+    82.6
+  ],
+  "backlog-item|item--the-export-s-check-fails-by-chance|a|export-check-by-chance": [
+    151,
+    19.5
+  ],
+  "backlog-item|item--the-export-s-check-fails-by-chance|summary|The export's check fails by chanceheld by export": [
+    364,
+    82.6
+  ],
+  "backlog-item|item-export-in-one-query|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog-item|item-export-in-one-query|summary|Read the monthly export in one querytoday no pla": [
+    364,
+    82.6
+  ],
+  "backlog-item|item-invoice-footer-wraps|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog-item|item-invoice-footer-wraps|summary|The invoice footer wraps on A5today invoice/foot": [
+    364,
+    82.6
+  ],
+  "backlog-item|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "backlog-item|shell|a|New task": [
+    40,
+    40
+  ],
+  "backlog-item|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "backlog-item|shell|button|Search": [
+    40,
+    40
+  ],
+  "backlog|backlog|a|Every item: the filter off": [
+    53.9,
+    34
+  ],
+  "backlog|backlog|a|Only the items added or edited, and not committe": [
+    129.3,
+    34
+  ],
+  "backlog|backlog|a|Only the items where the place the item names is": [
+    193.4,
+    34
+  ],
+  "backlog|backlog|a|Only the items whose worth is later": [
+    70,
+    34
+  ],
+  "backlog|backlog|a|Only the items whose worth is no": [
+    136.8,
+    34
+  ],
+  "backlog|backlog|a|Only the items whose worth is yes": [
+    113,
+    34
+  ],
+  "backlog|backlog|a|Read again": [
+    114.6,
+    40
+  ],
+  "backlog|bl-query|input|Filter backlog": [
+    237.4,
+    37
+  ],
+  "backlog|item--read-the-receipt-s-total-by-its-label|button|Drop": [
+    79.9,
+    44
+  ],
+  "backlog|item--read-the-receipt-s-total-by-its-label|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog|item--read-the-receipt-s-total-by-its-label|summary|Read the receipt's total by its labelundecidedto": [
+    364,
+    82.6
+  ],
+  "backlog|item--run-make-lint-before-each-commit|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog|item--run-make-lint-before-each-commit|summary|Run make lint before each committoday AGENTS.md": [
+    364,
+    82.6
+  ],
+  "backlog|item--the-export-s-check-fails-by-chance|a|export-check-by-chance": [
+    151,
+    19.5
+  ],
+  "backlog|item--the-export-s-check-fails-by-chance|summary|The export's check fails by chanceheld by export": [
+    364,
+    82.6
+  ],
+  "backlog|item-export-in-one-query|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog|item-export-in-one-query|summary|Read the monthly export in one querytoday no pla": [
+    364,
+    82.6
+  ],
+  "backlog|item-invoice-footer-wraps|button|Start a task": [
+    127.3,
+    44
+  ],
+  "backlog|item-invoice-footer-wraps|summary|The invoice footer wraps on A5today invoice/foot": [
+    364,
+    82.6
+  ],
+  "backlog|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "backlog|shell|a|New task": [
+    40,
+    40
+  ],
+  "backlog|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "backlog|shell|button|Search": [
+    40,
+    40
+  ],
+  "drawer|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "drawer|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "drawer|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "drawer|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "drawer|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "drawer|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "drawer|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "drawer|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "drawer|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "drawer|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "drawer|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "drawer|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "drawer|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "drawer|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "drawer|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "drawer|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "drawer|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "drawer|shell|a|New task": [
+    40,
+    40
+  ],
+  "drawer|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "drawer|shell|button|Search": [
+    40,
+    40
+  ],
+  "drawer|view-activity|a|Activity · key A": [
+    323,
+    44
+  ],
+  "drawer|view-backlog|a|Backlog · key B": [
+    323,
+    44
+  ],
+  "drawer|view-tasks|a|Tasks · key T": [
+    323,
+    44
+  ],
+  "drawer|view-waits|a|5 tasks wait for you": [
+    323,
+    44
+  ],
+  "drawer|w-breaker-gift-note-in-export-1-20261125T154000Z|a|Read the breaker of gift-note-in-export · Gift n": [
+    323,
+    67
+  ],
+  "drawer|w-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Round each line of a refund, or only its total? ": [
+    323,
+    67
+  ],
+  "drawer|w-criterion-stock-on-product-page-20261125T155200Z|a|Approve the criteria · Stock on product page Whe": [
+    323,
+    50.3
+  ],
+  "drawer|w-review-refund-line-on-receipt|a|Read the merge review · Refund line on receipt W": [
+    323,
+    67.4
+  ],
+  "drawer|w-session-cart-total-after-coupon|a|No session runs this task · Cart total after cou": [
+    323,
+    50.3
+  ],
+  "drop|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "drop|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "drop|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "drop|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "drop|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "drop|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "drop|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "drop|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "drop|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "drop|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "drop|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "drop|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "drop|confirm|a|Back": [
+    354,
+    44
+  ],
+  "drop|confirm|button|Confirm": [
+    354,
+    44
+  ],
+  "drop|drop-words-shop-gift-note-in-export|textarea|words": [
+    354,
+    36
+  ],
+  "drop|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "drop|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "drop|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "drop|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "drop|p-head|a|Back to the board": [
+    40,
+    40
+  ],
+  "drop|p-sum|button|DetailsLess": [
+    82.4,
+    30
+  ],
+  "drop|ptab-artifacts|a|Artifacts · key 5": [
+    101.5,
+    43.8
+  ],
+  "drop|ptab-checks|a|Checks and review · key 3": [
+    146.6,
+    43.8
+  ],
+  "drop|ptab-criteria|a|Criteria and decisions · key 2": [
+    166.7,
+    43.8
+  ],
+  "drop|ptab-overview|a|Overview · key 1": [
+    83.1,
+    43.8
+  ],
+  "drop|ptab-timeline|a|Timeline · key 4": [
+    77.3,
+    43.8
+  ],
+  "drop|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "drop|shell|a|New task": [
+    40,
+    40
+  ],
+  "drop|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "drop|shell|button|Search": [
+    40,
+    40
+  ],
+  "merge|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "merge|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "merge|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "merge|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "merge|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "merge|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "merge|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "merge|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "merge|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "merge|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "merge|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "merge|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "merge|cf-r1|a|Open decision 1 on Criteria and decisions": [
+    85.1,
+    16.1
+  ],
+  "merge|cf-r1|summary|Decision 1 was taken without the ownerWhere the ": [
+    354,
+    74.8
+  ],
+  "merge|cf-r2|summary|The owner did not approve the criteria": [
+    354,
+    34.3
+  ],
+  "merge|cf-r3|summary|The bar is lower in tests/test_receipt.pyone ass": [
+    354,
+    54.5
+  ],
+  "merge|cf-r4|summary|Two rounds reviewed it": [
+    354,
+    34.3
+  ],
+  "merge|confirm|a|Back": [
+    354,
+    44
+  ],
+  "merge|confirm|button|Approve": [
+    354,
+    44
+  ],
+  "merge|fact-pr|a|Open the pull request on the forge: https://gith": [
+    97.2,
+    21
+  ],
+  "merge|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "merge|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "merge|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "merge|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "merge|p-head|a|Back to the board": [
+    40,
+    40
+  ],
+  "merge|p-sum|a|Open the pull request on the forge: https://gith": [
+    98.4,
+    18.9
+  ],
+  "merge|p-sum|button|DetailsLess": [
+    82.4,
+    30
+  ],
+  "merge|ptab-artifacts|a|Artifacts · key 5": [
+    108.3,
+    43.8
+  ],
+  "merge|ptab-checks|a|Checks and review · key 3": [
+    146.6,
+    43.8
+  ],
+  "merge|ptab-criteria|a|Criteria and decisions · key 2": [
+    166.7,
+    43.8
+  ],
+  "merge|ptab-overview|a|Overview · key 1": [
+    83.1,
+    43.8
+  ],
+  "merge|ptab-timeline|a|Timeline · key 4": [
+    77.3,
+    43.8
+  ],
+  "merge|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "merge|shell|a|New task": [
+    40,
+    40
+  ],
+  "merge|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "merge|shell|button|Search": [
+    40,
+    40
+  ],
+  "new|new-task|a|Cancel": [
+    67.4,
+    40
+  ],
+  "new|new-task|button|Start the task": [
+    170,
+    44
+  ],
+  "new|nt-words-shop|textarea|words": [
+    170,
+    81
+  ],
+  "new|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "new|shell|a|New task": [
+    40,
+    40
+  ],
+  "new|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "new|shell|button|Search": [
+    40,
+    40
+  ],
+  "panel|building|a|Open the tab Criteria and decisions · key 2": [
+    336,
+    21
+  ],
+  "panel|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "panel|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "panel|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "panel|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "panel|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "panel|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "panel|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "panel|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "panel|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "panel|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "panel|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "panel|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "panel|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "panel|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "panel|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "panel|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "panel|md-outcome-refund-line-on-receipt-1fdac4309f09|button|Open the chart large": [
+    28,
+    28
+  ],
+  "panel|md-outcome-refund-line-on-receipt-1fdac4309f09|summary|source": [
+    58.2,
+    19.4
+  ],
+  "panel|merge-review|a|Open merge-review.md on Artifacts": [
+    336,
+    21
+  ],
+  "panel|p-head|a|Back to the board": [
+    40,
+    40
+  ],
+  "panel|p-head|a|Merge #44…": [
+    362,
+    44
+  ],
+  "panel|p-sum|a|Open the pull request on the forge: https://gith": [
+    98.4,
+    18.9
+  ],
+  "panel|p-sum|button|DetailsLess": [
+    82.4,
+    30
+  ],
+  "panel|ptab-artifacts|a|Artifacts · key 5": [
+    108.3,
+    43.8
+  ],
+  "panel|ptab-checks|a|Checks and review · key 3": [
+    146.6,
+    43.8
+  ],
+  "panel|ptab-criteria|a|Criteria and decisions · key 2": [
+    166.7,
+    43.8
+  ],
+  "panel|ptab-overview|a|Overview · key 1": [
+    83.1,
+    43.8
+  ],
+  "panel|ptab-timeline|a|Timeline · key 4": [
+    77.3,
+    43.8
+  ],
+  "panel|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "panel|shell|a|New task": [
+    40,
+    40
+  ],
+  "panel|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "panel|shell|button|Search": [
+    40,
+    40
+  ],
+  "panel|v-r1|a|Open decision 1 on Criteria and decisions": [
+    85.1,
+    16.1
+  ],
+  "panel|v-r1|summary|Decision 1 was taken without the ownerWhere the ": [
+    336,
+    74.8
+  ],
+  "panel|v-r2|summary|The owner did not approve the criteria": [
+    336,
+    34.3
+  ],
+  "panel|v-r3|summary|The bar is lower in tests/test_receipt.pyone ass": [
+    336,
+    54.5
+  ],
+  "panel|v-r4|summary|Two rounds reviewed it": [
+    336,
+    34.3
+  ],
+  "park|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "park|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "park|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "park|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "park|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "park|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "park|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "park|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "park|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "park|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "park|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "park|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "park|confirm|a|Back": [
+    354,
+    44
+  ],
+  "park|confirm|button|Park the task": [
+    354,
+    44
+  ],
+  "park|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "park|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "park|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "park|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "park|p-head|a|Back to the board": [
+    40,
+    40
+  ],
+  "park|p-sum|button|DetailsLess": [
+    82.4,
+    30
+  ],
+  "park|park-why-shop-gift-note-in-export|input|words": [
+    354,
+    21
+  ],
+  "park|ptab-artifacts|a|Artifacts · key 5": [
+    101.5,
+    43.8
+  ],
+  "park|ptab-checks|a|Checks and review · key 3": [
+    146.6,
+    43.8
+  ],
+  "park|ptab-criteria|a|Criteria and decisions · key 2": [
+    166.7,
+    43.8
+  ],
+  "park|ptab-overview|a|Overview · key 1": [
+    83.1,
+    43.8
+  ],
+  "park|ptab-timeline|a|Timeline · key 4": [
+    77.3,
+    43.8
+  ],
+  "park|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "park|shell|a|New task": [
+    40,
+    40
+  ],
+  "park|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "park|shell|button|Search": [
+    40,
+    40
+  ],
+  "question|app|button|Submit ⏎": [
+    79,
+    39.5
+  ],
+  "question|app|button|▸ 1 pro · 1 con": [
+    328,
+    33
+  ],
+  "question|app|button|▸ 2 cons": [
+    328,
+    33
+  ],
+  "question|app|button|▸ 2 pros · 1 con": [
+    328,
+    33
+  ],
+  "question|app|button|▸ 2 pros · 2 cons": [
+    328,
+    33
+  ],
+  "question|app|div|1RedisRecommendedManaged instance, TTL per keyAl": [
+    358,
+    159.2
+  ],
+  "question|app|div|2Postgres tableOne sessions table with an expiry": [
+    358,
+    117.8
+  ],
+  "question|app|div|3Stateless JWTSigned cookie, nothing stored serv": [
+    358,
+    117.8
+  ],
+  "question|app|div|4Sticky load balancingKeep memory store, pin use": [
+    358,
+    117.8
+  ],
+  "question|app|div|5Decide after the load testShip the second insta": [
+    358,
+    106.9
+  ],
+  "question|app|textarea|Add a note, or answer in your own words…": [
+    358,
+    43
+  ],
+  "search|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "search|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "search|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "search|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "search|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "search|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "search|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "search|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "search|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "search|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "search|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "search|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "search|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "search|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "search|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "search|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "search|search-q-shop|input|Search tasks and backlog": [
+    276.6,
+    22
+  ],
+  "search|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "search|shell|a|New task": [
+    40,
+    40
+  ],
+  "search|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "search|shell|button|Search": [
+    40,
+    40
+  ],
+  "search|sr-task-cart-total-after-coupon|a|Cart total after couponBuilding · building": [
+    360,
+    62
+  ],
+  "search|sr-task-coupon-has-a-slug|a|Coupon has a slugChecks and review · landing": [
+    360,
+    62
+  ],
+  "search|sr-task-export-check-by-chance|a|Export check by chanceparked": [
+    360,
+    62
+  ],
+  "search|sr-task-fee-notice-to-merchants|a|Fee notice to merchantsparked": [
+    360,
+    62
+  ],
+  "search|sr-task-gift-note-in-export|a|Gift note in exportWaits for you · building": [
+    360,
+    62
+  ],
+  "search|sr-task-refund-line-on-receipt|a|Refund line on receiptWaits for you · open": [
+    360,
+    62
+  ],
+  "search|sr-task-refund-rounding|a|Refund roundingBuilding · building": [
+    360,
+    62
+  ],
+  "search|sr-task-stock-on-product-page|a|Stock on product pageWaits for you · shaping": [
+    360,
+    62
+  ],
+  "tasks|card-cart-total-after-coupon|a|Cart total after coupon": [
+    366,
+    134.3
+  ],
+  "tasks|card-coupon-has-a-slug|a|Coupon has a slug": [
+    366,
+    116.1
+  ],
+  "tasks|card-footer-terms-typo|a|Footer terms typo": [
+    366,
+    116.1
+  ],
+  "tasks|card-footer-terms-typo|a|Open the pull request on the forge: https://gith": [
+    35.8,
+    21
+  ],
+  "tasks|card-gift-note-in-export|a|Gift note in export": [
+    366,
+    116.1
+  ],
+  "tasks|card-order-date-on-invoice|a|Open the pull request on the forge: https://gith": [
+    37.9,
+    21
+  ],
+  "tasks|card-order-date-on-invoice|a|Order date on invoice": [
+    366,
+    116.1
+  ],
+  "tasks|card-refund-line-on-receipt|a|Open the pull request on the forge: https://gith": [
+    38,
+    21
+  ],
+  "tasks|card-refund-line-on-receipt|a|Refund line on receipt": [
+    366,
+    116.1
+  ],
+  "tasks|card-refund-rounding|a|Refund rounding": [
+    366,
+    116.1
+  ],
+  "tasks|card-stock-on-product-page|a|Stock on product page": [
+    366,
+    134.3
+  ],
+  "tasks|card-why-export-is-slow|a|Why export is slow": [
+    366,
+    134.3
+  ],
+  "tasks|ktab-build|button|Building2": [
+    106.9,
+    40
+  ],
+  "tasks|ktab-checks|button|Checks and review1": [
+    174.1,
+    40
+  ],
+  "tasks|ktab-done|button|Done3": [
+    88.3,
+    40
+  ],
+  "tasks|ktab-you|button|Waits for you3": [
+    138.2,
+    40
+  ],
+  "tasks|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "tasks|shell|a|New task": [
+    40,
+    40
+  ],
+  "tasks|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "tasks|shell|button|Search": [
+    40,
+    40
+  ],
+  "waits|ans-row-shop-breaker-gift-note-in-export-1-20261125T154000Z|textarea|words": [
+    297,
+    36
+  ],
+  "waits|answer-row-breaker-gift-note-in-export-1-20261125T154000Z|button|Drop…": [
+    297,
+    44
+  ],
+  "waits|answer-row-breaker-gift-note-in-export-1-20261125T154000Z|button|Help": [
+    297,
+    44
+  ],
+  "waits|answer-row-breaker-gift-note-in-export-1-20261125T154000Z|button|Park…": [
+    297,
+    44
+  ],
+  "waits|parked-export-check-by-chance|a|Open the task": [
+    112.2,
+    40
+  ],
+  "waits|parked-export-check-by-chance|button|Copy the resume command": [
+    40,
+    40
+  ],
+  "waits|parked-export-check-by-chance|summary|Export check by chance 6m 00sThe owner parked it": [
+    364,
+    96.6
+  ],
+  "waits|parked-fee-notice-to-merchants|a|Open the task": [
+    112.2,
+    40
+  ],
+  "waits|parked-fee-notice-to-merchants|button|Copy the resume command": [
+    40,
+    40
+  ],
+  "waits|parked-fee-notice-to-merchants|summary|Fee notice to merchants 3h 10mThe owner parked i": [
+    364,
+    96.6
+  ],
+  "waits|shell|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "waits|shell|a|New task": [
+    40,
+    40
+  ],
+  "waits|shell|button|Open the menu": [
+    40,
+    40
+  ],
+  "waits|shell|button|Search": [
+    40,
+    40
+  ],
+  "waits|wait-breaker-gift-note-in-export-1-20261125T154000Z|a|Gift note in export · Waits for you": [
+    297,
+    21
+  ],
+  "waits|wait-breaker-gift-note-in-export-1-20261125T154000Z|a|Read the breaker of gift-note-in-export": [
+    262.7,
+    41.8
+  ],
+  "waits|wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Answer the card…": [
+    297,
+    44
+  ],
+  "waits|wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Refund rounding · Building": [
+    297,
+    21
+  ],
+  "waits|wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Round each line of a refund, or only its total?": [
+    262.7,
+    41.8
+  ],
+  "waits|wait-criterion-stock-on-product-page-20261125T155200Z|a|Approve the criteria": [
+    240.5,
+    20.9
+  ],
+  "waits|wait-criterion-stock-on-product-page-20261125T155200Z|a|Read and approve…": [
+    297,
+    44
+  ],
+  "waits|wait-criterion-stock-on-product-page-20261125T155200Z|a|Stock on product page · Waits for you": [
+    297,
+    21
+  ],
+  "waits|wait-session-cart-total-after-coupon|a|Cart total after coupon · Investigating": [
+    297,
+    21
+  ],
+  "waits|wait-session-cart-total-after-coupon|a|No session runs this task": [
+    262.7,
+    20.9
+  ],
+  "waits|wait-session-cart-total-after-coupon|button|Open a session": [
+    297,
+    44
+  ],
+  "waits|wait-stack-refund-line-on-receipt|summary|2 things of Refund line on receipt wait for you:": [
+    366,
+    73.9
+  ]
+}

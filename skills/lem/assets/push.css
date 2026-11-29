@@ -4,22 +4,22 @@
    in data-js-push and a line of what happened in data-js-note, and only the ones of that state show. */
 
 .app .push { --actor: var(--quiet); --ink: color-mix(in srgb, var(--actor) 58%, var(--fg));
-  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start;
-  padding: 14px 18px 14px 16px; border-radius: 12px; background: var(--tile); border: 1px solid var(--line); }
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start;
+  padding: 12px 16px; border-radius: var(--r-lg); background: var(--tile); border: 1px solid var(--line); }
 .app .push[data-js-push="on"] { --actor: var(--ok); }
 .app .push:is([data-js-push="blocked"], [data-js-push="home"]) { --actor: var(--you); }
-.app .push .fi { width: 28px; height: 28px; border-radius: 8px; }
-.app .push .fi .ic { font-size: 13px; }
-.app .push-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.app .push-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.app .push-top b { font-weight: 650; font-size: 14.5px; line-height: 1.35; color: var(--fg); }
-.app .push-state { font: 650 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px;
+.app .push .fi { width: 24px; height: 24px; border-radius: var(--r-sm); }
+.app .push .fi .ic { font-size: var(--text-sm); }
+.app .push-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.app .push-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.app .push-top b { font-weight: 650; font-size: var(--text-lg); line-height: 1.4; color: var(--fg); }
+.app .push-state { font: 600 var(--text-xs)/16px var(--sans); padding: 0 8px; border-radius: var(--r-pill);
   color: var(--ink); background: color-mix(in srgb, var(--actor) 12%, var(--tile)); border: 1px solid color-mix(in srgb, var(--actor) 45%, transparent); }
-.app .push-say { margin: 0; font-size: 13px; line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; }
-.app .push-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-self: center; }
+.app .push-say { margin: 0; font-size: var(--text-body); line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; }
+.app .push-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-self: center; }
 .app .push-acts .btn { white-space: nowrap; }
 /* the line of what happened (a test's answer, a refusal), from data-js-note */
-.app .push[data-js-note]::after { content: attr(data-js-note); grid-column: 2 / -1; font-size: 13px; line-height: 1.45; color: var(--fg);
+.app .push[data-js-note]::after { content: attr(data-js-note); grid-column: 2 / -1; font-size: var(--text-body); line-height: 1.5; color: var(--fg);
   padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
 /* only the parts of the state set: none before the controller has looked */
@@ -37,15 +37,15 @@
 .app .push[data-js-push="busy"] .btn { pointer-events: none; opacity: .6; }
 
 /* on "Waits for you": below the list, as wide as it */
-.app .push-page { max-width: 980px; margin-top: 18px; }
+.app .push-page { max-width: 980px; margin-top: 16px; }
 /* in the sidebar: only in a phone's drawer, smaller, above the switcher */
 .app .push-side { display: none; }
 
 @media (max-width: 700px) {
-  .app .push { grid-template-columns: 28px minmax(0, 1fr); padding: 13px 14px 13px 13px; gap: 4px 12px; }
-  .app .push-acts { grid-column: 2; justify-content: flex-start; margin-top: 6px; }
+  .app .push { grid-template-columns: 24px minmax(0, 1fr); padding: 12px; gap: 4px 12px; }
+  .app .push-acts { grid-column: 2; justify-content: flex-start; margin-top: 4px; }
   .app .push-acts .btn { min-height: 40px; }
-  .app .push-side { display: grid; margin: 8px 8px 4px; padding: 12px; gap: 4px 10px; border-radius: 10px; }
-  .app .push-side .push-top b { font-size: 13.5px; }
-  .app .push-side .push-say { font-size: 12.5px; }
+  .app .push-side { display: grid; margin: 8px 8px 4px; padding: 12px; gap: 4px 8px; border-radius: var(--r-lg); }
+  .app .push-side .push-top b { font-size: var(--text-body); }
+  .app .push-side .push-say { font-size: var(--text-sm); }
 }

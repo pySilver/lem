@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock
 from lem.board.inputs.task.now import Foot
-from lem.board.views.panel import ways
 from lem.board.views.panel.common import closed
 from lem.records.journal.task import StateNoted, Summary
 
@@ -57,15 +56,14 @@ def found(investigation: Investigation | None) -> str | None:
 
 
 def foot(world: World, seen: Seen, standing: Standing) -> Foot:
-    """When the task last moved, its time in its state or when it ended, and the jump."""
+    """When the task last moved, and its time in its state or when it ended."""
     now, since = world.clock.now, standing.since
     updated = clock.gone(moved_at(seen.record), now)
     if closed(seen.record.task):
         timer = clock.fixed(since, now, world.clock.zone)
         return Foot(updated=updated, timer=timer, note=f"after {open_for(seen, since)}")
-    jump = ways.jump_of(world, seen)
     timer = clock.since(since, now)
-    return Foot(updated=updated, timer=timer, note="in this state", jump=jump)
+    return Foot(updated=updated, timer=timer, note="in this state")
 
 
 def open_for(seen: Seen, end: datetime) -> str:
