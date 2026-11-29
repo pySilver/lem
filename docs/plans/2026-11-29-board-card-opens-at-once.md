@@ -173,6 +173,103 @@ sequenceDiagram
    docstring of `board/app.py` says "every page reads the files at its request". Serves no
    criterion.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`). One reviewer sat; no stand-in.
+  Another family than the defender.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Seven turns over nine questions (the bound is 38). The turns are in the task directory,
+`talk-turns.md`.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The first "sent" of a stream, and a change between the render and the open** (task 4).
+   Design choice. Repaired in `52eebb5e`: the open names the page's address, the server draws
+   that address at the open as the first "sent", today's `rendered`/`since` rule covers the gap,
+   and the page opens its stream again at each change of its address and of its preferences.
+   It held: after a frame visit the panel's token is B while the cards may still show A (the old
+   stream's push for B can land after the frame's load closes it), so the new stream starts at B
+   for every part. No refutation. The two positions: the kept decision (server-drawn part
+   pushes, `directions.md`, criterion 3) with its mechanisms, against the reversed decision. The
+   decision of step 5 is in `## Decisions`.
+2. **Which render may change the panel and its address** (task 5). Design choice. Repaired in
+   `30f19546`: the address decides; a click cancels a refresh visit that runs, a render held
+   during the frame's fetch is dropped at its load, and the page owes a change. It held: a
+   frame fetch that errors fires no `turbo:frame-load`, so the sign and the held renders stay. No
+   refutation. The decision of step 5 is in `## Decisions`.
+3. **What stays on the click path** (task 2). Design choice. Repaired in `270fb286`: a task
+   frame draws the panel alone, with one `git.tip` and `head_of`/`filed_of` for that task when
+   its tip is not the kept one. It held: `head_of` and `filed_of` read the tip again, so a kept
+   entry can hold B under key A, and a branch that goes back to A reuses B. The refutation
+   (today's `gather.py`, `seen_of`, reads the tip twice too; the offer reads `head.sha` from one
+   read) did not close it: the kept entry can keep the disagreement. The decision of step 5 is in
+   `## Decisions`.
+4. **Which inputs define a change of the settings** (decision on the settings). Settled, repaired
+   in `c4dbaec9`: every branch tip from the tick's `git for-each-ref`, `.git/HEAD`,
+   `.git/refs/remotes/origin/HEAD`, and the stamps of the files the settings' load reads; the
+   reviewer's hold on `machine.toml` was refuted, as the load's own list holds it
+   (`settings/reading.py`, `read`; `settings/places.py`, `path_of`). Settled by the two, not
+   checked by the review.
+5. **What a change of a pushed part is, and which card field shows the commit** (task 4). Design
+   choice, and the card field open. Repaired in `27df0ef6`: parts do not nest, a column's body
+   goes only when the set or order of its cards changed, and the version tokens are parts of
+   their own. It held: the desktop count in `.col-head` (`tasks.html`) is outside every part. No
+   refutation. Which field of a card shows its branch's newest commit (criterion 3; `TaskCard`
+   has none) is what a person sees, open in the talk. The decisions of step 5 are in
+   `## Decisions`.
+6. **How a joined computer's change reaches a relayed board** (task 3). Settled, repaired in
+   `0a43604e`: a peer row carries its answer's time, and the browser's clock shows the sign;
+   on this Mac's board the switcher's peer rows are a push part. Its hold (a peer that comes
+   back stays old on a relayed board) was refuted: the case needs three computers, and this
+   machine's table holds one peer (`lem serve peers`, 2026-11-29). Settled by the two, not
+   checked by the review.
+7. **What the panel uses when the click's tip read finds none** (decision on the panel's tip).
+   Design choice. First refuted (today's fallback, `merge_state.py`, `proposal_refusal`; Lem
+   deletes a local branch only for an ended task, `model/landing/clean.py`); it held, as
+   `commit_at` gives None on any error. Repaired in `c7d883fa`: no Merge offer without a tip this
+   click read. It held: the refusal's reason reaches only the Merge confirmation
+   (`panel/merge_said.py`, `why_not`), not the overview a click opens. The decision of step 5 is
+   in `## Decisions`.
+8. **What makes the watch publish when only an act's result changes** (the watch decision).
+   Settled, repaired in `73d1155b`: each tick reads `board/pages/live.py`, `revision`. Settled
+   by the two, not checked by the review.
+9. **Where the report records each limit's time** (tasks 1 and 6). Settled, repaired in
+   `94d16780`: the kit measures every limit of the criteria, before and after, in one table.
+   Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The stream's open names its address, and the page opens its stream again on a change of its
+  address or its preferences (question 1): on "Pushes are Turbo Stream replaces by element id,
+  drawn on the server", cited by `directions.md` and criterion 3; "holds, layer over" it.
+- A click cancels a running refresh visit, and a render held during the frame's fetch is dropped
+  (question 2): on the same decision and on `controllers/stream.js`, `onRender`; "holds, layer
+  over" it.
+- The version tokens as parts of their own (question 5): on the same decision; "holds, layer
+  over" it.
+- The kept `head` and `filed` by tip (question 3): on "The panel's tip is read at the request",
+  cited by criterion 4; "holds, layer over" it.
+- No Merge offer without a tip this click read (question 7): on the same decision; "holds, layer
+  over" it.
+- A peer row's sign from the browser's clock (question 6): on task 3's "a request shows each
+  peer's last answer", cited by criterion 8 and `controllers/clock.js`; "closed", a layer over it
+  that stays.
+
+Two decisions were named by more than one question: the server-drawn part pushes (questions 1,
+2 and 5) and the panel's tip read at the request (questions 3 and 7).
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by task: task 2, the click path (3), the inputs of the settings (4) and
+no Merge without a tip read (7); task 3, the peer row's clock sign and the switcher as a push part
+(6); task 4, the stream's address, its opens again and what a change of a part is (1, 5); task 5,
+the address decides which render lands (2); task 6, every limit measured (9); the decisions on the
+watch (8), the settings (4) and the panel's tip (7).
+
 ## Decisions
 
 - **One watch for each workspace in the server's life, by a short tick** [the lead]. The tick
