@@ -18,8 +18,10 @@ HELD = frozenset(("item", "same"))
 
 
 def lost(record: Record, facts: Facts) -> list[Filed]:
-    """The places of findings whose item is not in the tip, nor added by the branch of the
-    open task that held it (`task`); never another task's item at the same path."""
+    """The places of findings whose item is not there (`kept`): an item of the tip not in
+    the tip; an item of the task that held it (`task`) neither added by that task's branch
+    nor come onto the base; never another task's item, or the own branch's, at the same
+    path."""
     filed = record.landing.filed if record.landing else ()
     return [
         found
@@ -29,11 +31,16 @@ def lost(record: Record, facts: Facts) -> list[Filed]:
 
 
 def kept(found: Filed, facts: Facts) -> bool:
-    """Whether the item of `found` is there: in the tip, or, for an item another open task's
-    branch adds, still added by that task's branch."""
-    if found.path in facts.in_tip:
+    """Whether the item of `found` is there. An item of the own tip: in the tip. An item
+    another task's branch adds: still added by that task's branch, or come onto the base,
+    where it landed, so the tip holds it from the merge base; a file the own branch adds at
+    that path keeps it never."""
+    if found.task is None:
+        return found.path in facts.in_tip
+    if filed_key(found) in facts.elsewhere:
         return True
-    return found.task is not None and filed_key(found) in facts.elsewhere
+    own = {filing.path for filing in facts.added}
+    return found.path in facts.in_tip and found.path not in own
 
 
 def gone(record: Record, facts: Facts) -> Refusal | None:

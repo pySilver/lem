@@ -395,6 +395,31 @@ def test_a_finding_held_by_another_task_s_item_is_lost_only_when_that_task_s_bra
     assert propose_filed.gone(record, Facts(in_tip=frozenset({ITEM}))) is None
 
 
+def test_a_finding_held_by_another_task_s_item_is_lost_when_the_own_branch_adds_the_path() -> (
+    None
+):
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    record = with_landing(small(), filed=(held,))
+    own = Facts(
+        in_tip=frozenset({ITEM}),
+        added=(propose_facts.Filing(path=ITEM, worth="later"),),
+    )
+    gone = propose_filed.gone(record, own)
+    assert gone is not None and gone.code == "item-gone"
+
+
+def test_a_finding_held_by_another_task_s_item_that_landed_on_the_base_is_kept() -> (
+    None
+):
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    record = with_landing(small(), filed=(held,))
+    landed = Facts(
+        in_tip=frozenset({ITEM}),
+        added=(propose_facts.Filing(path=f"{FOLDER}/another-item.md"),),
+    )
+    assert propose_filed.gone(record, landed) is None
+
+
 def held_over_by_other() -> Record:
     """A record whose over-bar finding is held by the item `red-check`'s branch adds."""
     held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
