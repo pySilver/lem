@@ -1,6 +1,8 @@
 """A new task from the board, from the owner's words or from a backlog item, with its session;
 and the drop of a reviewer's item: what each refuses, and why."""
 
+import errno
+import hashlib
 from datetime import timedelta
 from functools import partial
 from typing import TYPE_CHECKING
@@ -12,15 +14,16 @@ import pytest
 from fakes.records import MOMENT
 from lem.app.sessions import acts, log
 from lem.app.tasks import taken
-from lem.board.acts import backlog, child, plugin
+from lem.board.acts import backlog, child, images, plugin, staging
 from lem.board.acts.notes import NOTES
-from lem.kernel import clock, locks
+from lem.kernel import clock, files, locks
 from lem.kernel.envelope import Envelope, Refused
 from lem.kernel.errors import Refusal
 from lem.model.task import claim, holds
 from lem.records.journal.task import OwnerAct
 from lem.store import places, tasks, workspace
 from unit.board.acts.acts import made, opened, read
+from unit.board.acts.conftest import ORIGIN
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -320,3 +323,210 @@ def test_a_refusal_of_the_proposals_drop_is_the_drops_note(
         "Proposals drop is not built: later.",
     )
     assert note.act == backlog.ACT
+
+
+# The overlay's form: the owner's words and his images, posted as `multipart/form-data`.
+PNG = b"\x89PNG\r\n\x1a\n" + b"a screenshot of the card"
+OTHER_PNG = b"\x89PNG\r\n\x1a\n" + b"another screenshot"
+WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"a photo"
+PDF = b"%PDF-1.7\n" + b"the notes"
+CUT = "the card cuts its title"
+CUT_SLUG = "the-card-cuts-its-title"
+
+type Upload = tuple[str, tuple[str, bytes, str]]
+
+
+def posted(
+    board: Board, words: str, *uploads: Upload, path: str = "/start"
+) -> httpx.Response:
+    """The overlay's form, with `words` and each upload in its `images` field, posted as the
+    board's own page posts it."""
+    sent = {"origin": ORIGIN, "sec-fetch-site": "same-origin"}
+    return board.client.post(
+        f"{board.base}{path}",
+        data={"words": words, "in": "waits"},
+        files=list(uploads) or [("images", ("", b"", "application/octet-stream"))],
+        headers=sent,
+        follow_redirects=False,
+    )
+
+
+def image(body: bytes, name: str = "image.png", kind: str = "image/png") -> Upload:
+    """One file of the `images` field."""
+    return ("images", (name, body, kind))
+
+
+def short(body: bytes) -> str:
+    """The first 12 hex digits of the SHA-256 of `body`, as the ask names a file."""
+    return hashlib.sha256(body).hexdigest()[:12]
+
+
+def media_of(board: Board, slug: str) -> dict[str, bytes]:
+    """The files of the task's media folder, by name."""
+    folder = places.task_folder(board.state, slug) / "media"
+    return {one.name: one.read_bytes() for one in sorted(folder.iterdir())}
+
+
+def incoming(board: Board) -> list[Path]:
+    """What the starts left in the state folder's `incoming/`."""
+    folder = board.state / staging.INCOMING
+    return sorted(folder.rglob("*")) if folder.exists() else []
+
+
+def test_a_start_with_two_screenshots_saves_each_in_media_and_its_ask_names_them(
+    board: Board,
+) -> None:
+    path, note = where_to(posted(board, CUT, image(PNG), image(WEBP, "p.webp")))
+    assert (path, note.state) == (f"{board.base}/tasks/{CUT_SLUG}", "done")
+    assert note.said.startswith(f"Lem opened the session {CUT_SLUG}")
+    assert media_of(board, CUT_SLUG) == {"image-1.png": PNG, "image-2.webp": WEBP}
+    assert read(board, CUT_SLUG).task.ask == (
+        f"{CUT}\nThe owner's images, in the task directory: "
+        f"media/image-1.png (sha256 {short(PNG)}), "
+        f"media/image-2.webp (sha256 {short(WEBP)})."
+    )
+    assert opens(board, CUT_SLUG) == ["new"]
+    assert incoming(board) == []
+
+
+def test_the_name_of_an_image_never_comes_from_the_upload(board: Board) -> None:
+    upload = image(PNG, "../task.json", "application/json")
+    path, note = where_to(posted(board, CUT, upload))
+    assert (path, note.state) == (f"{board.base}/tasks/{CUT_SLUG}", "done")
+    assert media_of(board, CUT_SLUG) == {"image-1.png": PNG}
+    saved = read(board, CUT_SLUG)
+    assert saved.task.ask.startswith(f"{CUT}\n")
+    assert saved.task.slug == CUT_SLUG
+
+
+def test_a_pdf_is_refused_with_its_format_named_and_nothing_starts(
+    board: Board,
+) -> None:
+    before = tasks.every(board.state)
+    upload = image(PDF, "notes.pdf", "application/pdf")
+    path, note = where_to(posted(board, CUT, image(PNG), upload))
+    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert note.said == "PDF is no image the board takes: PNG, JPEG, GIF or WebP."
+    assert tasks.every(board.state) == before
+    assert incoming(board) == []
+
+
+def test_a_start_with_an_image_and_no_words_is_refused_with_the_words_line(
+    board: Board,
+) -> None:
+    before = tasks.every(board.state)
+    path, note = where_to(posted(board, "  ¿¡ ", image(PNG)))
+    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert note.said.startswith("Type a few words that say what the task is")
+    assert tasks.every(board.state) == before
+    assert incoming(board) == []
+
+
+def test_the_words_are_checked_before_the_format(board: Board) -> None:
+    _path, note = where_to(posted(board, "", image(PDF, "notes.pdf")))
+    assert note.said.startswith("Type a few words")
+
+
+def test_an_empty_file_input_is_no_image_and_the_words_start_the_task(
+    board: Board,
+) -> None:
+    path, note = where_to(posted(board, CUT))
+    assert (path, note.state) == (f"{board.base}/tasks/{CUT_SLUG}", "done")
+    assert read(board, CUT_SLUG).task.ask == CUT
+    assert not (places.task_folder(board.state, CUT_SLUG) / "media").exists()
+
+
+def test_more_than_ten_images_or_one_over_its_size_is_refused(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    many = [image(PNG)] * (images.IMAGES_MAX + 1)
+    _path, count = where_to(posted(board, CUT, *many))
+    assert count.said == (
+        "A start takes at most 10 images, and this one has 11: remove the ones the task "
+        "can do without."
+    )
+    _path, unread = where_to(posted(board, CUT, *many, image(PNG)))
+    assert unread.said.startswith("The board could not read the form of this start")
+    monkeypatch.setattr(images, "MEGABYTE", 100)
+    _path, size = where_to(posted(board, CUT, image(PNG), image(PNG * 70)))
+    assert size.said.startswith("Image 2 is over the 20 MB an image may have")
+    assert all(one.task.slug != CUT_SLUG for one in tasks.every(board.state))
+    assert incoming(board) == []
+
+
+def test_a_request_over_its_size_or_with_no_size_is_refused(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(images, "MEGABYTE", 1)
+    _path, over = where_to(posted(board, CUT, image(PNG * 3)))
+    assert over.said.startswith("This start says no size, or it is over the 64 MB")
+    monkeypatch.undo()
+    body = b"--b\r\ncontent-disposition: form-data; name=words\r\n\r\nhi\r\n--b--\r\n"
+    answer = board.client.post(
+        f"{board.base}/start",
+        content=iter([body]),
+        headers={
+            "origin": ORIGIN,
+            "sec-fetch-site": "same-origin",
+            "content-type": "multipart/form-data; boundary=b",
+        },
+        follow_redirects=False,
+    )
+    _path, unsized = where_to(answer)
+    assert unsized.said.startswith("This start says no size")
+    assert all(one.task.slug != CUT_SLUG for one in tasks.every(board.state))
+
+
+def test_images_that_did_not_save_refuse_the_start_and_leave_no_folder(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def full(path: Path, body: bytes) -> None:
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(files, "write_whole", full)
+    path, note = where_to(posted(board, CUT, image(PNG)))
+    assert (path, note.state) == (f"{board.base}/new", "refused")
+    assert note.said.startswith(
+        "The images did not save on this Mac (No space left on device)"
+    )
+    assert all(one.task.slug != CUT_SLUG for one in tasks.every(board.state))
+    assert incoming(board) == []
+
+
+def test_the_same_words_with_other_images_in_the_fetch_are_refused_with_why(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checked = plugin.checked
+    second: list[Note] = []
+
+    def another_start_first(checkout: Path) -> None:
+        monkeypatch.setattr(plugin, "checked", checked)
+        second.append(where_to(posted(board, CUT, image(OTHER_PNG)))[1])
+
+    monkeypatch.setattr(plugin, "checked", another_start_first)
+    path, first = where_to(posted(board, CUT, image(PNG)))
+    assert [one.state for one in second] == ["done"]
+    assert (path, first.state) == (f"{board.base}/new", "refused")
+    assert "holds other words already" in first.said
+    assert media_of(board, CUT_SLUG) == {"image-1.png": OTHER_PNG}
+    assert incoming(board) == []
+
+
+def test_the_same_start_twice_opens_one_task_and_one_session(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checked = plugin.checked
+    second: list[Note] = []
+
+    def the_same_start_first(checkout: Path) -> None:
+        monkeypatch.setattr(plugin, "checked", checked)
+        second.append(where_to(posted(board, CUT, image(PNG)))[1])
+
+    monkeypatch.setattr(plugin, "checked", the_same_start_first)
+    path, first = where_to(posted(board, CUT, image(PNG)))
+    assert (path, first.state) == (f"{board.base}/tasks/{CUT_SLUG}", "done")
+    assert first.said == f"The task {CUT_SLUG} is on record already."
+    assert [one.state for one in second] == ["done"]
+    assert media_of(board, CUT_SLUG) == {"image-1.png": PNG}
+    assert opens(board, CUT_SLUG) == ["new"]
+    assert incoming(board) == []

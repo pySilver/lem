@@ -27,20 +27,33 @@ if TYPE_CHECKING:
 type Act = Callable[[Asked], Note]
 
 
-async def asked_of(request: Request) -> Asked | Response:
-    """The act the request asks, or the answer of a request that is no act of the board's."""
+def checked(request: Request) -> Asked | Response:
+    """The act the request asks, with no form read yet, when it may act from where it came;
+    else the answer that refuses it."""
     said = listener.act_refusal(request)
     if said is not None:
         return back.refused(said)
     space = place.workspace(request)
-    form = await given.given(request)
-    if form is None:
-        return back.refused(back.NO_FORM, HTTPStatus.BAD_REQUEST)
     slug = request.path_params.get("slug", "")
     who = asker.asker_of(request)
     return Asked(
-        checkout=space.checkout, slug=slug, given=form, asker=who, now=clock.now()
+        checkout=space.checkout,
+        slug=slug,
+        given=given.Given(),
+        asker=who,
+        now=clock.now(),
     )
+
+
+async def asked_of(request: Request) -> Asked | Response:
+    """The act the request asks, or the answer of a request that is no act of the board's."""
+    asked = checked(request)
+    if not isinstance(asked, Asked):
+        return asked
+    form = await given.given(request)
+    if form is None:
+        return back.refused(back.NO_FORM, HTTPStatus.BAD_REQUEST)
+    return asked.taking(form)
 
 
 async def on_task(request: Request, act: Act) -> Response:
