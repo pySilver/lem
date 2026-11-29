@@ -219,3 +219,7 @@ second call.
   read the link's `href`, not the tab's icon.
 - The published site: it changes only when the owner starts `.github/workflows/pages.yml`.
 - A screen reader itself: the tests read each button's accessible name and `aria-pressed`.
+
+## The bar
+
+- tests/unit/guides/test_home.py: `test_the_tab_icon_is_the_figure_alone_by_day_and_by_night` asserted three icon links on each site, one with a media query for dark and one for light; the change replaces them with one link to the day mark, which `lem-scheme.js` sets to the night mark by the page's scheme. The test now compares the whole list of icon links on each site with one `==`, which holds more than the four asserts it replaces. The night mark is held where it now happens: `tests/browser/test_site_scheme.py` reads the favicon in dark on the docs and on the landing page, and `test_the_scripts_and_the_pictures_the_build_copies_are_the_files_of_the_checkout` in `tests/unit/guides/test_site.py` finds `assets/lem-mark-night.svg` in the build.
