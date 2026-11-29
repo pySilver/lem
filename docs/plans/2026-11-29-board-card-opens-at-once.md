@@ -60,6 +60,15 @@ sequenceDiagram
    changes, and the agterm sessions and the merge bases in the background. A page or a task frame
    draws from the kept board, and runs no `git` call for a task it does not show. The task frame
    reads its own task's tip and newest commit at the request, and its Merge offer uses that tip.
+   The click path is exactly this: a request with `Turbo-Frame: task` draws only the panel
+   (`fragment.html` shows nothing else), so it skips the switcher rows, the counts of every
+   workspace (`board/counts.py`, `Counts.of`), the peers, the settings read and every agterm call
+   that `provider.inputs` makes for a whole page today. At the request it runs one `git.tip` of the
+   task's branch. When that tip is the kept one, the kept `head` and `filed` serve. When it differs
+   or none is kept, `branch.head_of` and `branch.filed_of` run for that one task (its merge base,
+   its commit range, its changed paths and the backlog files it adds) and their result goes into the
+   kept board. The counts of the other workspaces, which a whole page's switcher shows, are the
+   watch's too, never a request's. (Question 3 of the plan talk.)
    Serves criteria 1, 4 and 5. Files: `board/pages/observations.py`, `board/pages/workspace.py`,
    `board/pages/provider.py`, `board/pages/source.py`, `board/pages/snapshot.py`,
    `board/pages/stamps.py`, `board/views/gather.py`, `board/views/branch.py`, `board/life.py`,
