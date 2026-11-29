@@ -11,7 +11,8 @@ tests/browser/test_room.py`
 
 to write the pictures, `FOLDER/NAME-before.png`, or with `after` once the look changed: the same
 views, sizes and data, named as the board's pairs of pictures (`PAIR` of
-`lem.board.views.panel.shots`).
+`lem.board.views.panel.shots`). Without `BOARD_SHOTS` the case writes them into its temporary
+folder, so that the suite keeps the picture maker working.
 """
 
 import json
@@ -303,15 +304,12 @@ def shots_of(
         page.context.close()
 
 
-@pytest.mark.skipif(
-    not os.environ.get("BOARD_SHOTS"),
-    reason="BOARD_SHOTS names no folder for the pictures",
-)
 def test_the_pictures_of_a_restyle_show_each_view_at_both_widths_in_light_and_dark(
     board: Board, window: OpenWindow, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    folder = Path(os.environ["BOARD_SHOTS"])
-    side = os.environ.get("BOARD_SHOTS_SIDE")
+    named = os.environ.get("BOARD_SHOTS")
+    folder = Path(named) if named else tmp_path / "shots"
+    side = os.environ.get("BOARD_SHOTS_SIDE") if named else "after"
     assert side in SIDES, f"BOARD_SHOTS_SIDE is {side!r}: say before or after"
     folder.mkdir(parents=True, exist_ok=True)
     shots_of(window, folder, side, board)
