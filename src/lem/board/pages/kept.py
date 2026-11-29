@@ -19,7 +19,7 @@ from lem.board import watched
 from lem.board.pages import snapshot
 from lem.board.views import branch, gather, world
 from lem.settings.board import for_views
-from lem.store import survey
+from lem.store import places, survey, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -52,6 +52,12 @@ class Kept:
     version: str
     live_at: float
     problem: str | None = None
+
+    def has(self, slug: str) -> bool:
+        """Whether the board holds the task `slug`, its record readable or not."""
+        read = self.found.read
+        named = {record.task.slug for record in read.readable}
+        return slug in named or slug in read.unread
 
     def others(self, slug: str | None) -> dict[str, branch.Branched]:
         """The branch facts of every task but `slug`, whose request reads its own tip."""
@@ -144,6 +150,12 @@ class Tick:
             return kept
         git, checkout = self.here.ports.git, self.here.where.checkout
         return key, branch.at_tip(git, checkout, tip, place)
+
+
+def recorded(state: Path, slug: str) -> bool:
+    """Whether `state` holds a record of the task `slug`; a name that is no task's has none."""
+    named = places.SLUG.fullmatch(slug) is not None
+    return named and (places.task_folder(state, slug) / tasks.RECORD).is_file()
 
 
 def inputs_of(checkout: Path, home: Path, tips: Mapping[str, str]) -> str:

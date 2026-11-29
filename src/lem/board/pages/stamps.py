@@ -20,15 +20,20 @@ def shown(
 ) -> watched.ViewStamp:
     """The kept board's version, which the page then draws from, and the open task's stamp;
     the files' stamps alone in an app with no kept boards."""
-    slug = request.path_params.get("slug") or request.query_params.get("task")
+    slug = slug_of(request)
     server = request.app.state
     boards: Observations | None = getattr(server, "boards", None)
     paged = getattr(server, "page_inputs", None) is not None
     if space is None or boards is None or not paged:
         return watched.look(state, server.home, slug, acts_of(request, state))
-    request.state.kept = boards.of(space)
+    request.state.kept = boards.of(space, slug)
     task = watched.digest(watched.task_files(state, slug)) if slug else ""
     return watched.ViewStamp(version=request.state.kept.version, watched=task)
+
+
+def slug_of(request: Request) -> str | None:
+    """The task a request shows: its address's, or its query's `task`."""
+    return request.path_params.get("slug") or request.query_params.get("task")
 
 
 def acts_of(request: Request, state: Path) -> str:

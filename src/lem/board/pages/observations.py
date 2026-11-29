@@ -4,8 +4,11 @@ each `TICK_SECONDS` (`kept.py` says what a tick reads), and its counts for the s
 
 A page, a task frame and a stream take a workspace's board from here, and a change reaches them
 as a new `Kept.version`: memory, read with no file and no git. While the watch runs, a request
-reads nothing itself; before its first tick, and in a server with no life (a test's app), a
-request reads the board of its own workspace at once, as a tick would.
+reads nothing itself, with two exceptions that read its workspace's board at once, as a tick
+would: an act of the board, after its write and before its answer (`renew`), so the page it leads
+to draws what it wrote; and a request for a task the kept board does not hold whose record is
+on disk, as one a terminal just opened (`holds`). Before the first tick, and in a server with no
+life (a test's app), a request reads the board of its own workspace at once.
 """
 
 from collections import defaultdict
@@ -78,6 +81,21 @@ def counted(board: kept.Kept) -> counts.Count:
         return counts.Count(problem=str(error))
 
 
+def holds(board: kept.Kept, state: Path, slug: str | None) -> bool:
+    """Whether the kept board can draw the task `slug`: always for no task, and for a task when
+    the board has it, readable or not, or when `state` holds no record of it, which the page
+    then says is not found."""
+    return not slug or board.has(slug) or not kept.recorded(state, slug)
+
+
+def renew(boards: Observations, space: Workspace) -> None:
+    """Read the workspace's board again now, after a write of the board's own act, so the next
+    request draws what the act wrote with no wait for the watch's tick. With no watch, a request
+    reads its board itself, so there is nothing to renew."""
+    if boards.running:
+        boards.read(space, boards.keeper(space))
+
+
 @dataclass
 class Observations:
     """Every workspace's board on this server, and whether the watch keeps them."""
@@ -93,11 +111,12 @@ class Observations:
     running: bool = False
     looks: Callable[[], None] | None = None
 
-    def of(self, space: Workspace) -> kept.Kept:
-        """The workspace's board: the watch's while it runs, else read now."""
+    def of(self, space: Workspace, slug: str | None = None) -> kept.Kept:
+        """The workspace's board: the watch's while it runs and it holds the task `slug` that
+        a request names, else read now."""
         keeper = self.keeper(space)
         board = keeper.board
-        if self.running and board is not None:
+        if self.running and board is not None and holds(board, space.state, slug):
             return board
         return self.read(space, keeper)
 

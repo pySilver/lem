@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from lem.board.duties.memory import MEMORY
-from lem.board.pages import viewer
+from lem.board.pages import stamps, viewer
 from lem.board.views import gather
 
 if TYPE_CHECKING:
@@ -18,10 +18,11 @@ if TYPE_CHECKING:
 
 
 def for_page(request: Request, space: Workspace) -> Kept:
-    """The board whose version this request's stamp read, else the one kept now."""
+    """The board whose version this request's stamp read, else the one kept now, which holds
+    the task the request shows when its record is on disk."""
     found: Kept | None = getattr(request.state, "kept", None)
     if found is None:
-        return request.app.state.boards.of(space)
+        return request.app.state.boards.of(space, stamps.slug_of(request))
     return found
 
 

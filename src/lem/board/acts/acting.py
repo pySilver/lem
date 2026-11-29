@@ -1,6 +1,8 @@
 """What every act goes through (`serve.Handler.board_act` on `main`): the main listener's check of
 where it came from, the workspace of its address and its form; then, for an act on a task, the
 act itself in a worker thread, and a 303 to the task's page with the note of what came of it.
+Every route of a write of the board's (the acts' table, and the answer of a question card) runs
+through `renewed`, which reads the workspace's kept board again before the answer goes out.
 
 The server holds no truth: each act reads the records as they are when it runs.
 """
@@ -13,11 +15,11 @@ from starlette.concurrency import run_in_threadpool
 from lem.board import listener
 from lem.board.acts import asker, back, given
 from lem.board.acts.asked import Asked
-from lem.board.pages import place
+from lem.board.pages import observations, place
 from lem.kernel import clock
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from starlette.requests import Request
     from starlette.responses import Response
@@ -25,6 +27,20 @@ if TYPE_CHECKING:
     from lem.board.acts.notes import Note
 
 type Act = Callable[[Asked], Note]
+type Endpoint = Callable[[Request], Awaitable[Response]]
+
+
+async def renewed(request: Request, *, act: Endpoint) -> Response:
+    """Answer the request by `act`, after the workspace's kept board was read again: the
+    board's watch reads it only at its next tick, so the page the answer leads to would draw
+    the board as it was before the act. An answer of 400 or over wrote nothing."""
+    answer = await act(request)
+    boards: observations.Observations | None = getattr(
+        request.app.state, "boards", None
+    )
+    if boards is not None and answer.status_code < HTTPStatus.BAD_REQUEST:
+        await run_in_threadpool(observations.renew, boards, place.workspace(request))
+    return answer
 
 
 def checked(request: Request) -> Asked | Response:

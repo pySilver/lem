@@ -58,7 +58,10 @@ sequenceDiagram
    `git for-each-ref refs/heads` (a new method of the `Git` port, with its stand-in in
    `tests/fakes/git.py`), the settings again when one of their inputs changes (the decision
    on the settings names them), and the agterm sessions and the merge bases in the background. A page or a task frame
-   draws from the kept board, and runs no `git` call for a task it does not show. The task frame
+   draws from the kept board, and runs no `git` call for a task it does not show; the one
+   exception is a request for a task the kept board does not hold yet whose record is on disk
+   (one a terminal just opened), which reads the board again as a tick would. An act of the
+   board reads its workspace's board again before it answers. The task frame
    reads its own task's tip and newest commit at the request, and its Merge offer uses that tip.
    The click path is exactly this: a request with `Turbo-Frame: task` draws only the panel
    (`fragment.html` shows nothing else), so it skips the switcher rows, the counts of every
