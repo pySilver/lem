@@ -31,7 +31,9 @@ from lem.board import (
     ensure,
     heard,
     install,
+    lock,
     machine,
+    restart,
     serve_file,
     shield,
     start,
@@ -43,7 +45,7 @@ from lem.board import (
 from lem.board.client import Reply
 from lem.board.facts import HEADER, MARK, Facts, Install
 from lem.board.serving import Serving
-from lem.kernel import folders, release
+from lem.kernel import folders, locks, release
 from lem.kernel.errors import Refusal
 from lem.records.holds import OwnerHold
 from lem.store import places, survey, tasks
@@ -724,6 +726,54 @@ def test_no_stop_is_sent_when_the_server_closed_the_connection_it_answered_on(
         server.server_close()
     assert refused.value.code == "stop-refused"
     assert [method for method, _ in server.seen] == ["GET", "GET"]
+
+
+def starts_under_the_lock(
+    monkeypatch: pytest.MonkeyPatch, home: Path
+) -> list[tuple[int, bool]]:
+    """Record each start of a server instead of making one: its port, and whether another
+    open of the serve lock found it held then."""
+    starts: list[tuple[int, bool]] = []
+
+    def recorded(port: int, home: Path, environ: object) -> Facts:
+        with (home / lock.LOCK).open("a+", encoding="utf-8") as other:
+            starts.append((port, not locks.taken(other)))
+        return facts_of(port, home)
+
+    monkeypatch.setattr(ensure.start, "started", recorded)
+    return starts
+
+
+def test_restart_stops_the_server_and_starts_one_on_its_port_in_one_serve_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server, environ = stand_in(tmp_path, closes=False)
+    port = server.server_address[1]
+    starts = starts_under_the_lock(monkeypatch, tmp_path / "config" / "lem")
+    try:
+        shown = restart.restart(environ, tmp_path)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert [method for method, _ in server.seen].count("POST") == 1
+    assert starts == [(port, True)]
+    assert (shown.started, shown.url) == (True, f"http://127.0.0.1:{port}/")
+
+
+def test_restart_with_no_server_that_runs_starts_one_as_ensure_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server, environ = stand_in(tmp_path, closes=False)
+    port = server.server_address[1]
+    server.ended()
+    starts = starts_under_the_lock(monkeypatch, tmp_path / "config" / "lem")
+    shown = restart.restart(environ, tmp_path)
+    assert starts == [(port, True)]
+    assert (shown.running, shown.started) == (True, True)
+    off = restart.restart({**environ, "LEM_SERVE": "off"}, tmp_path)
+    assert (off.started, len(starts)) == (False, 1)
+    assert off.said is not None
+    assert "LEM_SERVE=off" in off.said
 
 
 def reply(

@@ -5,6 +5,7 @@ from lem.cli.group import LazyGroup
 VERBS = (
     ("ensure", "lem.cli.serve.ensure"),
     ("stop", "lem.cli.serve.stop"),
+    ("restart", "lem.cli.serve.restart"),
     ("run", "lem.cli.serve.run"),
     ("door", "lem.cli.serve.door"),
     ("add", "lem.cli.serve.add"),
