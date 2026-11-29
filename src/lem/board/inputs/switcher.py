@@ -18,7 +18,8 @@ class Answer(Input, frozen=True, kw_only=True):
 
 class Space(Input, frozen=True, kw_only=True):
     """A workspace of a machine: its id, its name (`studio/shop` with two machines), its path,
-    what it says (`2 wait for you · 3 build`, `Not reachable: no answer in time`), its hover
+    what it says (`2 wait for you · 3 building · 1 in checks and review`,
+    `Not reachable: no answer in time (ConnectTimeout)`), its hover
     with the fix when its machine does not answer, the address of its board, whether it is
     this board, whether something waits there, whether its machine answers, and, for another
     machine's workspace, when that machine last answered."""
@@ -62,9 +63,10 @@ class Switcher(Input, frozen=True, kw_only=True):
 class Box(Input, frozen=True, kw_only=True):
     """A workspace on the page of every workspace: its id, its name, its machine (only when the
     page lists two or more, which it groups the boxes by), its path, its board's address (none
-    when its machine does not answer), whether something waits there, its chips
-    (`2 wait for you`, `3 build · 1 in checks and review`, `not reachable`), and, for another
-    machine's workspace, when that machine last answered."""
+    when its machine does not answer), whether something waits there, its chips (one, with what
+    its row of the switcher says: `2 wait for you · 3 building · 1 in checks and review`,
+    `Not reachable: no answer in time (ConnectTimeout)`), and, for another machine's workspace,
+    when that machine last answered."""
 
     id: Plain
     name: Plain
