@@ -70,7 +70,12 @@ flowchart TD
    `on_origin` fetches for a part, is not called. A part with no base by name, and a base that
    origin does not have here, are a base that does not read. The result lists each task whose changed
    paths meet the PATHs (a PATH that ends in `/` meets every path under it): its `slug`, its
-   `status`, its `branch` and its `files` in common. A task whose tip, base or merge base does
+   `status`, its `branch` and its `files` in common, each file with the `lines` the other branch
+   changes in it, as ranges of the file at the merge base (the hunks of a diff with no context
+   from the merge base to the tip, a new method of the git changes port,
+   `src/lem/ports/git_changes.py`, with its adapter and its fake). The lines are the fact that
+   lets the builder say where the two changes meet without a read of the other branch
+   (criterion 5). A task whose tip, base or merge base does
    not read is listed with `files: []` and a `why`, never left out (criterion 3). Only the tasks
    of Lem's state folder are read, so a branch that is no Lem task is never named. The paths of
    one task's branch against its base are one function of the app, which tasks 2 and 3 call too.
@@ -80,6 +85,7 @@ flowchart TD
    lags origin's. Files:
    `src/lem/app/tasks/overlaps.py`, `src/lem/cli/task/overlaps.py`, `src/lem/cli/task/verbs.py`,
    `src/lem/app/tasks/bases.py`, `src/lem/app/landing/cleanup_world.py`,
+   `src/lem/ports/git_changes.py`, `src/lem/adapters/git_cli_changes.py`, `tests/fakes/git.py`,
    `tests/unit/cli/tree.json`, new test files under `tests/unit/task/` and `tests/journeys/` or
    `tests/contract/`.
 2. **The items that other open tasks' branches add count as open items.** Serves criterion 6.
@@ -151,8 +157,8 @@ flowchart TD
    criteria 1, 4, 5, 6 and 7. After tasks 1 to 3, since the texts name their command lines.
    - `skills/lem/stages/build.md`, step 1: the lead runs `lem --repo WORKTREE task overlaps SLUG
      PATH ...` with the files the plan names for the task, and puts one line in the brief for each
-     task it lists, `another open task changes your files: SLUG (STATUS): PATH ...`, or `SLUG
-     (STATUS): not read, WHY`; with none listed the brief has no such line. Beside the line about
+     task it lists, `another open task changes your files: SLUG (STATUS): PATH lines A-B, C-D ...`,
+     or `SLUG (STATUS): not read, WHY`; with none listed the brief has no such line. Beside the line about
      another builder of the same task, which stays. "The report": its "worth a look" part names
      each other open task a brief named, its files in common and where the changes meet, beside
      its three places.
@@ -163,7 +169,10 @@ flowchart TD
    - `agents/lem-builder.md`: rule 1 says that a task named in the brief is a fact, not a part of
      the work: the builder reads and edits nothing of that task's worktree or branch, changes no
      file its brief does not name to keep clear of it, and says in its report where the changes
-     meet (criterion 5, in the rule's own words); rule 6's first question, "Held by an open
+     meet (criterion 5, in the rule's own words): it compares the lines the brief gives with the
+     lines its own diff changes, and names the file, the lines and the function where they meet.
+     Rule 9's form of the report gets that part, "where my change meets another open task's",
+     left out when the brief named no task; rule 6's first question, "Held by an open
      item?", counts the items that `lem land alike` names from other open tasks' branches.
    - `skills/lem/stages/polish.md` and `skills/lem/prompts/landing.md` (polish item 5): an item
      that `alike` names from another open task's branch is an open item too, a line of "Seen, not
