@@ -129,12 +129,18 @@ sequenceDiagram
    cards changed; else its cards go alone. The version tokens move out of the parts into small
    hidden elements of their own (today `data-stream-rendered` sits on `#stage` in `page.html` and
    on `#panel` in `task/panel.html`), each a part, so a new version alone pushes only its token and
-   no card or panel. Which field of a card shows its branch's newest commit, which criterion 3
-   asks for and no card shows today (`board/inputs/tasks.py`, `TaskCard`), is a question of what a
-   person sees: it stays open in the talk, and the ladder decides it after the talk (`## Plan
-   talk`, question 5). (Question 5 of the plan talk.)
+   no card or panel. The card shows its branch's newest commit, which criterion 3 asks for and no
+   card shows today (`board/inputs/tasks.py`, `TaskCard`), as one more chip: the commit's first 7
+   characters and how long ago it came (`a1b2c3d · 2m 05s ago`), its message in the chip's hover,
+   on every card whose branch has a commit of its own (in "Building" and in "Checks and review");
+   each new tip, a commit or a rebase, changes it (decision 8 of the task, the ladder's pick). The
+   `Chip` input already has an age, `when` (`board/inputs/parts.py`), which the `chip` macro of
+   `parts.html` does not draw yet; the browser's clock moves it (`data-ago`), with no push. So the
+   watch reads, for each branch whose tip changed, its newest commit's message and time (one
+   `git log -1` for that branch), and the kept board holds them beside the tip. (Question 5 of the
+   plan talk.)
    Serves criteria 3 and 6. Files: `board/stream.py`, `board/watched.py`,
-   `board/templates/*.html` (the push marks), `tools/board-kit/controllers/stream.js` and
+   `board/templates/*.html` (the push marks), `board/views/chips.py` and `board/views/cards.py` (the commit chip), `tools/board-kit/controllers/stream.js` and
    `tools/board-kit/controllers/prefs.js` (the open's address and the opens again), and
    `tests/unit/board/`.
 5. **The browser: the loading sign, the click during a push, and the tabs that are not shown.**
@@ -338,6 +344,11 @@ watch (8), the settings (4) and the panel's tip (7).
   `main`, this Mac, 2026-11-29), under criterion 1's 250 ms. With no tip read, no Merge, and the
   reason on the panel's overview; no fall back to the proposed tip ("No silent fallbacks",
   `~/.agents/AGENTS.md`).
+- **A card shows its branch's newest commit as a chip** [the dialectic, decision 8 of the task;
+  plan talk question 5]. The commit's first 7 characters and its age on the card's face, its
+  message in the chip's hover, so it shows on a phone too. The personas split (the developer
+  for the chip, the newcomer for the message in the stage line); the dialectic found no break.
+  Not green at the pull request, as a pick of the dialectic.
 
 ## What it will not verify
 
