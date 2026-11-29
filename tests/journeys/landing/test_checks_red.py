@@ -138,6 +138,39 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
     assert task.red_worktrees() == []
 
 
+def test_a_test_that_fails_on_the_branch_keeps_what_it_printed_in_the_file_its_refusal_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    script = b"echo the login form is gone\necho the trace >&2\nexit 1\n"
+    files = {**FEATURE, "tests/check.sh": script}
+    task = made(
+        tmp_path, monkeypatch, held_by("sh tests/check.sh", "tests/check.sh"), files
+    )
+    envelope = task.lem(capsys, "criteria", "red", SLUG)
+    assert envelope["code"] == 1, envelope
+    why = envelope["refusal"]["why"]
+    tip = run_git(task.worktree, "rev-parse", "HEAD")
+    kept = task.state / "tasks" / SLUG / "red" / f"criterion-1.1-{tip[:12]}.log"
+    assert why.startswith(
+        f"criterion 1: `sh tests/check.sh` fails in a fresh worktree of the branch (exit 1; "
+        f"what it printed is in {kept}). "
+    )
+    assert kept.read_text() == "the login form is gone\nthe trace\n"
+    assert task.red_worktrees() == []
+
+
+def test_a_test_that_holds_keeps_no_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    files = {**FEATURE, "tests/check.sh": b"echo checked\n" + NEEDS_FEATURE}
+    task = made(
+        tmp_path, monkeypatch, held_by("sh tests/check.sh", "tests/check.sh"), files
+    )
+    envelope = task.lem(capsys, "criteria", "red", SLUG)
+    assert envelope["code"] == 0, envelope
+    assert not (task.state / "tasks" / SLUG / "red").exists()
+
+
 def test_a_test_that_passes_on_the_base_too_does_not_hold(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

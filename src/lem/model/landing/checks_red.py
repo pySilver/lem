@@ -185,13 +185,17 @@ def without_of(criteria: Sequence[Criterion]) -> tuple[WithoutTest, ...]:
     )
 
 
-def problem_of(green: int, red: int, lacked: str | None) -> str | None:
+def problem_of(
+    green: int, red: int, lacked: str | None, output: str | None = None
+) -> str | None:
     """What went wrong with one test from its exit on the branch (`green`) and on the base
-    (`red`), and the script file it starts that the base lacked; None when it holds."""
+    (`red`), the script file it starts that the base lacked, and the file that keeps what it
+    printed on the branch; None when it holds."""
     if green:
+        kept = f"; what it printed is in {output}" if output else ""
         return (
-            f"fails in a fresh worktree of the branch (exit {green}). If it passes in the "
-            "task's worktree, it needs something a fresh one lacks: put the commands that "
+            f"fails in a fresh worktree of the branch (exit {green}{kept}). If it passes in "
+            "the task's worktree, it needs something a fresh one lacks: put the commands that "
             "make it into checks.setup of .lem/settings.toml"
         )
     if not red:

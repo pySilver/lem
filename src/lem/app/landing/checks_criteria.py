@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 CODE = "criteria"
+# The folder of the task where a run keeps the output of each test that fails on the branch.
+KEPT = "red"
 
 
 def worktree_of(workspace: places.Workspace, record: Record) -> Path:
@@ -105,6 +107,11 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
         without=checks_red.without_of(criteria.criteria),
         digest=criteria.digest or "",
         laid=checks_red_places.laid(worktree, found.tip, tests),
+        kept=checks_red_run.kept_files(
+            places.task_folder(workspace.state, record.task.slug) / KEPT,
+            found.tip,
+            tests,
+        ),
         changed=checks_git.listed(
             worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
         ),
