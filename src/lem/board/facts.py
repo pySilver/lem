@@ -48,9 +48,10 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Shown(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """What `lem serve ensure` prints: whether a server runs, whether this call started it,
-    who it is and its address through the tailnet door, a line when it did not do what was
-    asked, and whether the server is of another install that this call leaves as it is."""
+    """What `lem serve ensure` and `lem serve restart` print: whether a server runs, whether
+    this call started it, who it is and its address through the tailnet door, a line when it
+    did not do what was asked, and whether the server is of another install that this call
+    leaves as it is."""
 
     running: bool
     started: bool

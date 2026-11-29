@@ -2420,6 +2420,18 @@
           },
           "positionals": []
         },
+        "restart": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": []
+        },
         "run": {
           "options": {
             "--help": {

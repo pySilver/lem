@@ -1,7 +1,8 @@
 """The board server as a process of its own, in the test's own home folder of Lem, on a free
 port that is never the owner's: `lem serve run` serves the kanban and its stream and stops clean;
 `lem serve ensure` starts one server and keeps it, and another install replaces it only at a
-higher release; `lem serve stop` ends it; the owner's two ports are refused before anything
+higher release; `lem serve stop` ends it; `lem serve restart` starts one where none runs and
+replaces one at the same address; the owner's two ports are refused before anything
 runs; and with a server of the release before this one in the home folder, every command leaves
 it and every file of the home folder as they are.
 
@@ -325,6 +326,33 @@ def test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when
     assert none["stopped"] is False
 
 
+def test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs(
+    tmp_path: Path,
+    env: dict[str, str],
+    supervisor: Supervisor,
+    free_port: Callable[[], int],
+) -> None:
+    repo = workspace_at(tmp_path / "repo")
+    port = free_port()
+    supervisor.ports.append(port)
+    (folders.home_marked(lem_home(env)) / "machine.toml").write_text(
+        f"[serve]\nport = {port}\n"
+    )
+    first = result(lem("serve", "restart", cwd=repo, env=serving(env)))
+    assert (first["running"], first["started"]) == (True, True)
+    [one] = supervisor.running()
+    assert one.pid == first["pid"]
+    again = result(lem("serve", "restart", cwd=repo, env=serving(env)))
+    assert again["started"] is True
+    assert again["url"] == first["url"] == f"http://127.0.0.1:{port}/"
+    assert again["pid"] != first["pid"]
+    [two] = supervisor.running()
+    assert two.pid == again["pid"]
+    assert facts_of(port)["pid"] == again["pid"]
+    board = f"{again['url']}{again['host']}/repo/"
+    assert httpx.get(board).status_code == 200
+
+
 def refusal_code(ran: Ran) -> object:
     refusal = ran.envelope()["refusal"]
     assert isinstance(refusal, dict)
@@ -338,7 +366,7 @@ def test_the_owners_ports_are_refused_before_anything_runs(
     ran = lem("serve", "run", "--port", str(port), cwd=tmp_path, env=env)
     assert (ran.code, refusal_code(ran)) == (1, "owner-port")
     (lem_home(env) / "machine.toml").write_text(f"[serve]\nport = {port}\n")
-    for words in (("serve", "ensure"), ("serve", "stop")):
+    for words in (("serve", "ensure"), ("serve", "stop"), ("serve", "restart")):
         refused = lem(*words, cwd=tmp_path, env=serving(env))
         assert (refused.code, refusal_code(refused)) == (1, "owner-port")
 
@@ -426,6 +454,8 @@ def test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_hom
         (("serve", "ensure"), env, None),
         (("serve", "stop"), serving(env), None),
         (("serve", "stop"), env, None),
+        (("serve", "restart"), serving(env), None),
+        (("serve", "restart"), env, None),
         (("serve", "run"), env, "other-install"),
         (("serve", "run", "--port", str(other)), env, "other-install"),
         (("board", "--no-open"), serving(env), "other-install"),

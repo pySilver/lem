@@ -79,6 +79,7 @@ Type these in Claude Code:
 
 - `/lem serve`: starts the [board server](board.md#the-server) if necessary, and gives the
   board's address.
+- `/lem serve restart`: stops the board server and starts it again at the same address.
 - `/lem serve tailscale`, `/lem serve tailscale off`: opens or closes the door.
 - `/lem serve join HOST[:PORT]`, `/lem serve leave HOST`: adds or removes a second computer.
 
