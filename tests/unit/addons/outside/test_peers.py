@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import httpx
 import pytest
 
+from fakes.peers import looked
 from lem.addons.peers import commands, look, registry, requests, rows, table, tailnet
 from lem.kernel import folders
 from lem.kernel.errors import Refusal
@@ -164,6 +165,71 @@ def test_join_records_a_sleeping_peer_but_refuses_the_wrong_identity(
     asyncio.run(run())
 
 
+def test_a_look_that_times_out_says_why_the_rows_are_old() -> None:
+    def silent(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("", request=request)
+
+    async def run() -> look.Peer:
+        peer = look.Peer(PEER, PORT)
+        peer.seen = look.Seen(
+            reachable=True, rows=(rows.Row(name="shop", host=PEER),), answered=1
+        )
+        async with httpx.AsyncClient(transport=httpx.MockTransport(silent)) as client:
+            await peer.refresh(address, client)
+        return peer
+
+    peer = asyncio.run(run())
+    assert peer.seen.said == "no answer in time (ReadTimeout)"
+    assert [row.said for row in peer.shown()] == ["no answer in time (ReadTimeout)"]
+    assert look.said_of(httpx.ReadError("")) == "ReadError"
+    assert look.said_of(httpx.ConnectError("refused")) == "refused"
+
+
+def test_the_registry_reads_the_table_again_only_when_its_file_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    table.change(home, PEER, PORT)
+    reads: list[Path] = []
+    real = table.read
+
+    def counted(given: Path) -> dict[str, int]:
+        reads.append(given)
+        return real(given)
+
+    def reloaded(known: registry.Registry) -> tuple[dict[str, look.Peer], int]:
+        """The table the registry gives, and how often it read the file for it."""
+        before = len(reads)
+        given = known.reload()
+        return given, len(reads) - before
+
+    monkeypatch.setattr(table, "read", counted)
+    known = registry.Registry(home=home, own="alpha", address=address)
+    first, read = reloaded(known)
+    assert list(first) == [PEER] and read == 1
+    again, read = reloaded(known)
+    assert again is first and read == 0
+    table.change(home, "gamma", 19038)
+    assert reloaded(known) == (
+        {PEER: first[PEER], "gamma": look.Peer("gamma", 19038)},
+        1,
+    )
+    (home / "machine.toml").write_text("[peers]\nbeta = -1\n")
+    assert reloaded(known) == ({}, 1) and known.trouble
+    assert reloaded(known) == ({}, 0) and known.trouble
+
+
+def test_the_rows_a_relayed_board_takes_carry_the_moment_the_entry_sent_them() -> None:
+    own = rows.Row(name="app", host="alpha")
+    peer = rows.Row(name="shop", host=PEER, answered=7)
+    silent = rows.Row(name="", host="gamma", reachable=False, said="no answer yet")
+    assert rows.sent((own, peer, silent), "alpha", 99) == (
+        rows.Row(name="app", host="alpha", answered=99),
+        peer,
+        silent,
+    )
+
+
 def test_registry_keeps_fresh_rows_and_reloads_port_changes(tmp_path: Path) -> None:
     async def run() -> None:
         home = tmp_path / "home"
@@ -184,12 +250,19 @@ def test_registry_keeps_fresh_rows_and_reloads_port_changes(tmp_path: Path) -> N
             transport=httpx.MockTransport(listed),
         )
         own = rows.Row(name="app", host="alpha", waits=1)
-        combined = await known.spaces((own,))
+        assert known.spaces((own,)) == (
+            own,
+            rows.Row(name="", host=PEER, reachable=False, said="no answer yet"),
+        )
+        assert queries == []
+        await looked(known)
+        combined = known.spaces((own,))
         assert [(row.host, row.name) for row in combined] == [
             ("beta", "shop"),
             ("alpha", "app"),
         ]
-        assert await known.spaces((own,)) == combined
+        assert not known.due()
+        assert known.spaces((own,)) == combined
         assert queries == ["/api/workspaces"]
         before = known.known[PEER]
         table.change(home, PEER, 19038)

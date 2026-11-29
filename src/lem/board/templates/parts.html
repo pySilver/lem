@@ -15,6 +15,9 @@
 {% macro when(part, cls='') -%}
 <span{% if cls %} class="{{ cls }}"{% endif %}{% if part.title %} title="{{ part.title }}"{% endif %}{% if part.ticks == 'since' %} data-since="{{ part.at | milliseconds }}"{% elif part.ticks == 'ago' %} data-ago="{{ part.at | milliseconds }}"{% endif %}>{{ part.shown }}</span>
 {%- endmacro %}
+{% macro answered(part, cls) -%}
+<small class="{{ cls }}" data-answered="{{ part.when.at | milliseconds }}" data-old-after="{{ part.old_after }}"{% if not part.old %} hidden{% endif %}>last answer {{ when(part.when) }}</small>
+{%- endmacro %}
 {% macro chip(part, native) -%}
 {% if part.link %}{{ href(part.link, native, 'tag c-' ~ (part.look or 'quiet')) }}
 {% else %}<span class="tag{% if part.look %} c-{{ part.look }}{% endif %}{% if part.live %} live{% endif %}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ icon(part.icon) }}<span>{{ part.label | inline | safe }}</span></span>{% endif %}

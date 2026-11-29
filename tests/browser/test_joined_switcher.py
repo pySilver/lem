@@ -1,6 +1,8 @@
 """Read the current machine in the sidebar at phone and desktop widths."""
 
 import os
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -10,6 +12,7 @@ from playwright.sync_api import expect
 
 from browser.board_ui import in_screen, visit
 from browser.chromium import DESKTOP, PHONE
+from fakes.peers import answered
 from fixtures.board.moments import HOST, NOW, WORKSPACE
 from lem.addons.peers import registry, routes, table
 
@@ -18,12 +21,15 @@ if TYPE_CHECKING:
     from browser.server import Board
 
 PEER = "desk"
+# The page's clock 2 s after the peer's answer, and then 10 s later, past the 10 s after which
+# its rows say they are from that answer (`board/pages/spaces.py`, `OLD_AFTER`).
+FRESH_MS = 2_000
+LATER_MS = 10_000
 
 
 @pytest.fixture
-def joined_board(
-    board: Board, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Board:
+def desk(tmp_path: Path) -> registry.Registry:
+    """This Mac joined to `desk`, whose board answered its first look with one workspace."""
     home = tmp_path / "lem-home"
     table.change(home, PEER, 19037)
 
@@ -37,7 +43,15 @@ def joined_board(
     peers = registry.Registry(
         home=home, own=HOST, address=address, transport=httpx.MockTransport(answer)
     )
-    monkeypatch.setattr(routes, "peers", lambda request: peers)
+    answered(peers)
+    return peers
+
+
+@pytest.fixture
+def joined_board(
+    board: Board, desk: registry.Registry, monkeypatch: pytest.MonkeyPatch
+) -> Board:
+    monkeypatch.setattr(routes, "peers", lambda request: desk)
     return board
 
 
@@ -85,3 +99,24 @@ def test_the_switcher_names_the_current_machine(
         entry = menu.locator(f'a[href="/{machine}/{WORKSPACE}/"]')
         expect(entry.get_by_text(machine, exact=True)).to_be_visible()
         expect(entry.get_by_text(WORKSPACE, exact=True)).to_be_visible()
+
+
+def test_a_peer_row_says_it_is_from_the_last_answer_once_the_clock_passes_its_look(
+    joined_board: Board, desk: registry.Registry, window: OpenWindow
+) -> None:
+    answered_at = desk.known[PEER].seen.answered
+    assert answered_at is not None
+    page = window(DESKTOP).pages[0]
+    page.clock.install(
+        time=datetime.fromtimestamp((answered_at + FRESH_MS) / 1000, UTC)
+    )
+    visit(page, f"{joined_board.url}/")
+    page.locator("#ws-switcher summary").click()
+    row = page.locator(f'#ws-switcher a[href="/{PEER}/{WORKSPACE}/"]')
+    expect(row).to_be_visible()
+    sign = row.locator("[data-answered]")
+    expect(sign).to_have_attribute("data-answered", str(answered_at))
+    expect(sign).to_be_hidden()
+    page.clock.run_for(LATER_MS)
+    expect(sign).to_be_visible()
+    expect(sign).to_have_text(re.compile(r"^last answer \d+s ago$"))

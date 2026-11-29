@@ -12,6 +12,7 @@ from lem.board.pages import joined, live, spaces, workspace
 from lem.board.views import pages
 from lem.board.views.backlog.wanted import wanted
 from lem.board.views.panel import confirm, opened
+from lem.kernel import clock
 
 if TYPE_CHECKING:
     from starlette.requests import Request
@@ -33,6 +34,7 @@ def inputs(
         return spaces.index(
             joined.combined(request, joined.local_rows(request)),
             state.facts.host,
+            now=clock.now(),
             problem=joined.peer_problem(request),
         )
     found = workspace.for_page(request, space)
@@ -62,6 +64,7 @@ def switcher_of(request: Request, drawn: World) -> Switcher | None:
         rows,
         drawn.viewer.workspace,
         drawn.viewer.host,
+        now=drawn.clock.now,
         joined=joined.has_peers(request),
     )
 

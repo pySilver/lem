@@ -20,7 +20,7 @@ from lem.board.pages import kept, live
 from lem.board.turns import Turn
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.store.places import Workspace
@@ -91,6 +91,7 @@ class Observations:
     )
     lock: Lock = field(default_factory=Lock)
     running: bool = False
+    looks: Callable[[], None] | None = None
 
     def of(self, space: Workspace) -> kept.Kept:
         """The workspace's board: the watch's while it runs, else read now."""
@@ -114,8 +115,9 @@ class Observations:
     def tick(self) -> None:
         """Read the board of every workspace on the machine's list, and forget the boards of
         those taken off it, which a request then reads itself; from the first tick on, a request
-        takes the boards as the watch keeps them. A workspace that fails is the loop's problem
-        after the others were read."""
+        takes the boards as the watch keeps them. Then it starts the looks at the joined
+        computers that are due (`looks`, the peers' add-on), and waits for none. A workspace that
+        fails is the loop's problem after the others were read."""
         self.running = True
         failed: list[Exception] = []
         listed = self.listed()
@@ -125,6 +127,8 @@ class Observations:
             except counts.FAILED as error:
                 failed.append(error)
         self.forget({each.checkout for each in listed})
+        if self.looks is not None:
+            self.looks()
         if failed:
             raise failed[0]
 

@@ -141,7 +141,7 @@ def asked(monkeypatch: pytest.MonkeyPatch, board: Board) -> Counter[str]:
             count["settings"] += 1
         return load(where, wanted)
 
-    async def peers(request: Request, own: Rows) -> Rows:
+    def peers(request: Request, own: Rows) -> Rows:
         count["peers"] += 1
         return own
 

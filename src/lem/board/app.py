@@ -58,6 +58,7 @@ def made(facts: Facts, serving: service.Serving) -> Starlette:
     app.state.peer_own_rows = joined.local_rows
     app.state.page_inputs = provider.inputs
     app.state.boards = boards
+    boards.looks = peers.looks_of(app.state)
     app.state.act_revision = live.revision
     app.state.facts = facts
     app.state.watcher = watcher

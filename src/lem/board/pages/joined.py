@@ -22,8 +22,9 @@ def local_rows(request: Request, current: counts.Row | None = None) -> counts.Ro
 
 
 def combined(request: Request, own: counts.Rows) -> counts.Rows:
-    """Ask the app's peers on the event loop from the page's worker thread."""
-    return anyio.from_thread.run(request.app.state.peer_spaces, request, own)
+    """The rows with each joined computer's last answer, read on the event loop from the
+    page's worker thread; no peer is asked, and nothing waits for one."""
+    return anyio.from_thread.run_sync(request.app.state.peer_spaces, request, own)
 
 
 def has_peers(request: Request) -> bool:

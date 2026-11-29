@@ -31,8 +31,11 @@ async def lived(
     watches: tuple[turns.Turn, ...],
 ) -> AsyncIterator[None]:
     """The server's life: its facts in `serve.json` and its release in the update record,
-    its loops while it runs; at the stop each ends, and the file goes."""
+    its event loop in the app's state (`loop`, where a loop's step in its worker thread starts
+    the looks at the joined computers), its loops while it runs; at the stop each ends, then
+    the looks that still run, and the file goes."""
     recorded(home, facts)
+    app.state.loop = anyio.lowlevel.current_token()
     stopping = anyio.Event()
     async with anyio.create_task_group() as group:
         for turn in turns_of(app, home, watches):
@@ -41,7 +44,7 @@ async def lived(
             yield
         finally:
             stopping.set()
-            await stopped(app)
+    await stopped(app)
     serve_file.remove(home, facts.pid)
 
 
@@ -67,7 +70,7 @@ def recorded(home: Path, facts: server_facts.Facts) -> None:
 
 
 async def stopped(app: Starlette) -> None:
-    """Cancel the peer lookups that outlived their requests."""
+    """Cancel the looks at the joined computers that still run once the watch ended."""
     registry = getattr(app.state, "peer_registry", None)
     if registry is not None:
         await registry.stop()

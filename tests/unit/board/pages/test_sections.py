@@ -512,6 +512,7 @@ def test_the_switcher_keeps_the_whole_workspace_name_on_one_machine() -> None:
         ),
         long_name,
         "studio",
+        now=NOW,
     )
     assert menu is not None
     side = msgspec.structs.replace(frame.FRAME.sidebar, switcher=menu)
@@ -568,7 +569,7 @@ def test_the_index_groups_two_machines_and_marks_what_waits_for_the_owner() -> N
         PeerRow(name="blog", host="studio", url="/studio/blog/", path="/b", waits=0),
         PeerRow(name="", host="attic", reachable=False, said="no answer"),
     )
-    index = spaces.index(rows, "studio")
+    index = spaces.index(rows, "studio", now=NOW)
     board = Parsed(render.section("workspaces.html", index)).root
     machines = board.all(cls="machine")
     assert [machine.one(tag="h2").words() for machine in machines] == [
@@ -589,7 +590,7 @@ def test_the_index_groups_two_machines_and_marks_what_waits_for_the_owner() -> N
     assert attic.has("off")
     assert attic.one(tag="b").raw() == "attic"
     assert attic.one(cls="tag").has("c-bad")
-    alone = spaces.index(rows[:1], "studio")
+    alone = spaces.index(rows[:1], "studio", now=NOW)
     single = Parsed(render.section("workspaces.html", alone)).root
     assert not single.one(cls="machine").all(tag="h2")
     assert single.one(id_="/studio/shop/").one(tag="a").raw() == "shop"
