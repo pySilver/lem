@@ -12,7 +12,7 @@ from lem.kernel import files, folders, locks
 from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from pathlib import Path
 
 STATE = "serve-update.json"
@@ -49,7 +49,7 @@ def read(home: Path) -> State:
 
 
 @contextmanager
-def changing(home: Path) -> Iterator[None]:
+def changing(home: Path) -> Generator[None]:
     """Hold the update lock while the record changes; an error of the disk is a fault that
     names the record."""
     record = home / STATE
