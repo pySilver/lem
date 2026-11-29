@@ -1,17 +1,18 @@
 ---
 worth: later
-where: src/lem/land.py:same_in_hunk
+where: src/lem/model/landing/bar_marks.py:Pairs.kept
 added: 2026-11-24
 ---
 # The bar names a mark that a reformat moved inside its hunk as new
 
-`same_lines` pairs each added line of a file with a removed one: first a line with the same words
-from anywhere in the file, then, in the hunk, a line that kept its code before its first mark
-(`same_in_hunk`), then the rest of the hunk in their order. `new_marks` counts a mark of an added
-line as new unless its pair holds the same mark. When a formatter splits or joins a statement,
-no line keeps its words or its code, and the order decides which line takes the old mark.
+`Pairs` in `bar_marks.py` pairs each added line of a file with a removed one: first a line with
+the same words from anywhere in the file (`moved`), then, in the hunk, a line that kept its code
+before its first mark (`kept`), then the rest of the hunk in their order (`rest`). `new_marks`
+counts a mark of an added line as new unless its pair holds the same mark. When a formatter
+splits or joins a statement, no line keeps its words or its code, and the order decides which
+line takes the old mark.
 
-The run, `bar_of` at 3247d8fe on one hunk of `calc.py` (`# noqa` written whole here):
+The run, `bar_of` at b179e9b0 on one hunk of `calc.py` (`# noqa` written whole here):
 
 1. A split. The line `total = compute(alpha, beta, gamma, delta)  # noqa: E501` went. Three came:
    `total = compute(`, `    alpha, beta, gamma, delta` and `)  # noqa: E501`. The first came
@@ -19,7 +20,8 @@ The run, `bar_of` at 3247d8fe on one hunk of `calc.py` (`# noqa` written whole h
    `('calc.py', '# noqa', ')  # noqa: E501')`.
 2. A join, the other way. `    alpha, beta, gamma, delta  # noqa: E501` and its two neighbors
    went, and one line with the mark came. It takes `total = compute(` by order, which has no
-   mark: one lowered bar, `('calc.py', '# noqa', 'total = compute(alpha, beta, gamma, delta)  # noqa: E501')`.
+   mark: one lowered bar,
+   `('calc.py', '# noqa', 'total = compute(alpha, beta, gamma, delta)  # noqa: E501')`.
 3. A move. `import os  # noqa: F401` and `import sys` went, and `import os` and
    `import sys  # noqa: F401` came. Each line keeps its code, so `import sys` pairs with
    `import sys`, and the mark on it is new: one lowered bar. This one is right: the rule of
@@ -39,7 +41,7 @@ fix 1 and 2 by pairing a mark with a mark in the hunk, and so make 3 pass unseen
 - (c) In such a hunk, a mark is the same mark when it stands at the same place of that text: the
   same mark after the same character. Case 1 passes (the end of the statement both times), case 3
   stays new (after `os`, then after `sys`), and so does case 2 (after `delta`, then after `)`).
-  Cost: one rule in `same_in_hunk`, the three runs as unit cases, and a join that moves a mark
+  Cost: one rule in `Pairs.kept`, the three runs as unit cases, and a join that moves a mark
   past a bracket still asks for a reason.
 - (d) Pair a mark with a mark of the same own text in its hunk before the order. Cost: case 3,
   and any mark moved to another line of the same hunk, passes with no reason.
