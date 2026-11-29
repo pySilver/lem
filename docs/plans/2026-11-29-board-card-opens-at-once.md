@@ -71,7 +71,7 @@ sequenceDiagram
    watch's too, never a request's. (Question 3 of the plan talk.)
    Serves criteria 1, 4 and 5. Files: `board/pages/observations.py`, `board/pages/workspace.py`,
    `board/pages/provider.py`, `board/pages/source.py`, `board/pages/snapshot.py`,
-   `board/pages/stamps.py`, `board/views/gather.py`, `board/views/branch.py`, `board/life.py`,
+   `board/pages/stamps.py`, `board/views/gather.py`, `board/views/branch.py`, `board/views/merge_state.py`, `board/life.py`,
    `board/app.py`, `ports/git.py`, `adapters/git_cli_shell.py`, `tests/fakes/git.py`, and their
    tests under `tests/unit/board/` and `tests/contract/`.
 3. **The joined computers never hold a request.** No page or frame request waits for a peer: the
@@ -195,7 +195,13 @@ sequenceDiagram
 - **The panel's tip is read at the request, the other tasks' tips come from the kept board**
   [the lead]. Criterion 4 asks for the tip of the click. The landing checks the tip again when it
   merges (`model/landing/merge.py`, `changed_tip`), so an old tip on another card can show a wrong
-  offer but cannot merge a moved branch.
+  offer but cannot merge a moved branch. When the click's read of an open task's tip finds none
+  (no local branch, or `git rev-parse` failed: `adapters/git_cli_shell.py`, `commit_at`, gives
+  None on any error), the panel offers no Merge and says that the branch's tip did not read, in
+  place of today's fall back to the proposal's tip (`board/views/merge_state.py`,
+  `proposal_refusal`, `tip = seen.head.sha if seen.head else proposed.tip`): a Merge is offered
+  only for a tip this click read. `proposal_refusal` serves the board alone (`offers.py`,
+  `panel/merge_said.py`). (Question 7 of the plan talk.)
 - **The settings are read again when one of their inputs changes, not on each request** [the
   lead]. The keys the board shows stay the base branch's (`settings/base.py`); criterion 5 gives
   5 s. The inputs are every fact `settings/base.py` (`bases`, `team_text`, `committed`,
