@@ -1,4 +1,5 @@
-"""The stamps of the workspace and task shown by a request."""
+"""The stamps of the workspace and task shown by a request: the version of the board the server
+keeps (`observations.py`), and the stamp of the open task's own files, read at the request."""
 
 from typing import TYPE_CHECKING
 
@@ -10,29 +11,24 @@ if TYPE_CHECKING:
 
     from starlette.requests import Request
 
-    from lem.board.pages.observations import Observation
+    from lem.board.pages.observations import Observations
     from lem.store.places import Workspace
 
 
 def shown(
     request: Request, state: Path, space: Workspace | None = None
 ) -> watched.ViewStamp:
-    """Stamp the files before the live read, which the page can reuse."""
+    """The kept board's version, which the page then draws from, and the open task's stamp;
+    the files' stamps alone in an app with no kept boards."""
     slug = request.path_params.get("slug") or request.query_params.get("task")
-    acts = acts_of(request, state)
-    stamp = watched.look(state, request.app.state.home, slug, acts)
-    observe: Callable[[Request, Workspace], Observation] | None = getattr(
-        request.app.state, "workspace_inputs", None
-    )
-    if (
-        space is None
-        or observe is None
-        or getattr(request.app.state, "page_inputs", None) is None
-    ):
-        return stamp
-    found = observe(request, space)
-    request.state.workspace_observation = found
-    return stamp.with_live(found[0].revision())
+    server = request.app.state
+    boards: Observations | None = getattr(server, "boards", None)
+    paged = getattr(server, "page_inputs", None) is not None
+    if space is None or boards is None or not paged:
+        return watched.look(state, server.home, slug, acts_of(request, state))
+    request.state.kept = boards.of(space)
+    task = watched.digest(watched.task_files(state, slug)) if slug else ""
+    return watched.ViewStamp(version=request.state.kept.version, watched=task)
 
 
 def acts_of(request: Request, state: Path) -> str:

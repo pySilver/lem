@@ -28,9 +28,10 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     """A task's record and what lies beside it: Lem's acts on its sessions, the files of its
     folder, the size and time of each, their text and the worktree plan, the newest commit of
     its branch, the backlog items its branch
-    adds (None when git cannot tell), whether its worktree is there, its live session as the
-    terminal shows it, the guard's stop that stands over it, and whether it runs without the
-    owner now (he is away, or the night opened it)."""
+    adds (None when git cannot tell), whether git was asked for its branch's tip and found none,
+    whether its worktree is there, its live session as the terminal shows it, the guard's stop
+    that stands over it, and whether it runs without the owner now (he is away, or the night
+    opened it)."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -40,6 +41,7 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     stats: tuple[facts.Stat, ...] = ()
     head: facts.Commit | None = None
     filed: tuple[facts.Filed, ...] | None = None
+    unread_tip: bool = False
     worktree: bool = False
     session: Session | None = None
     stop: Stop | None = None

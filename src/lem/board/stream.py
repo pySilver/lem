@@ -1,4 +1,6 @@
-"""The workspace's version and the SSE stream that tells its page to read again."""
+"""The workspace's version and the SSE stream that tells its page to read again. The version is
+the one of the board the server keeps (`pages/observations.py`), so a poll of the stream reads
+memory and the stamps of the open task's own files, while the watch reads the workspace."""
 
 from functools import partial
 from typing import TYPE_CHECKING

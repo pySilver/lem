@@ -5,7 +5,10 @@ and review (`Workspace.count` and `Machine.listing` on `main`).
 What waits is the board's "Waits for you", its rows grouped by task (`waiting.stacks`). A
 workspace's counts are read again at most once in FRESH seconds, but the one a page shows, which
 is counted at its request, so that the page's switcher says what its sidebar says. A workspace
-whose files do not read has no counts and says why; the others still show.
+whose files do not read has no counts and says why; the others still show. While the board
+server's watch runs, it counts each workspace from the board it keeps
+(`count_look.from_kept`) and keeps the counts here at each tick, so that no page counts another
+workspace at its request.
 """
 
 import time
@@ -81,6 +84,10 @@ class Counts:
             known = (now, counted(space, home))
             self.kept[key] = known
         return known[1]
+
+    def keep(self, space: Workspace, count: Count) -> None:
+        """Keep the counts the watch read of the workspace now."""
+        self.kept[str(space.checkout)] = (time.monotonic(), count)
 
     def rows(
         self, home: Path, host: str, fresh: str = "", current: Row | None = None

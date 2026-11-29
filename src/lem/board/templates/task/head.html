@@ -19,7 +19,8 @@
 {% if head.acts %}<div class="p-acts">{% if head.acts.jump %}{{ p.jump(head.acts.jump, 'Open the session', 'btn') }}{% endif %}
 {% if head.acts.session %}{{ f.act(head.acts.session) }}{% endif %}
 {% if head.acts.merge %}{{ p.href(head.acts.merge, native) }}{% endif %}
-{% if head.acts.merging %}<span class="btn live">Merging…</span>{% endif %}</div>{% endif %}
+{% if head.acts.merging %}<span class="btn live">Merging…</span>{% endif %}
+{% if head.acts.no_merge %}<p class="sub p-nomerge">{{ head.acts.no_merge }}</p>{% endif %}</div>{% endif %}
 <div class="p-more" id="p-more">
 {% if head.ask %}<div class="p-ask">{{ head.ask | inline | safe }}</div>{% endif %}
 {{ facts(head.facts, native) }}

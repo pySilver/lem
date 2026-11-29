@@ -49,13 +49,15 @@ class Fact(Input, frozen=True, kw_only=True):
 class HeadActs(Input, frozen=True, kw_only=True):
     """The owner's acts in the header: the agterm session a button jumps to (on this Mac only),
     and where the page may act, open a session, the link to the merge's confirm step
-    (`Merge #44…`), or the merge that runs now. The header is the panel's one place of each: a
+    (`Merge #44…`), or the merge that runs now; and in the merge's place, why the board offers
+    none when git did not read the branch's tip. The header is the panel's one place of each: a
     tab, a card or a fact of the panel shows none of them again."""
 
     jump: Plain | None = None
     session: ActForm | None = None
     merge: Link | None = None
     merging: bool = False
+    no_merge: Plain | None = None
 
 
 class Tab(Input, frozen=True, kw_only=True):

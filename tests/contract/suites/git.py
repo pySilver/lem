@@ -264,6 +264,23 @@ class GitContract:
         assert world.git.branch_of(world.checkout) == "main"
         assert world.git.origin_url(world.checkout)
 
+    def test_every_local_branch_and_its_tip_come_in_one_read(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        main = world.git.tip(world.checkout, "main")
+        where = task_worktree(world, "fix/the-login")
+        made = commit_file(world, where, "a.txt", b"a\n")
+        world.outside_commit("only-on-origin", {"b.txt": b"b\n"})
+        world.git.fetch(world.checkout)
+        assert world.git.heads(world.checkout) == {"main": main, "fix/the-login": made}
+        assert world.git.tip(world.checkout, "refs/heads/fix/the-login") == made
+        assert (
+            world.git.show(world.checkout, "refs/heads/main", "README.md")
+            == (FILES["README.md"])
+        )
+        assert world.git.show(world.checkout, "refs/heads/gone", "README.md") is None
+
     def test_an_update_push_sends_the_checked_commit_under_the_existing_lease(
         self, tmp_path: Path
     ) -> None:

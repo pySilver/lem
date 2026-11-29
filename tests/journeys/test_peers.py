@@ -19,7 +19,7 @@ from fakes.repo import RealRepo
 from lem.addons.peers import registry, requests, routes, rows, table
 from lem.board import app, counts, facts, serving
 from lem.board import workspaces as board_workspaces
-from lem.board.pages import live, provider, source
+from lem.board.pages import live, observations, provider, source
 from lem.kernel import clock
 from lem.store import tasks
 
@@ -87,6 +87,9 @@ def board(
     app.state.page_inputs = provider.inputs
     app.state.environ = os.environ
     app.state.counts = counts.Counts()
+    app.state.boards = observations.Observations(
+        home=home, environ=os.environ, host=host, tally=app.state.counts
+    )
     return app
 
 

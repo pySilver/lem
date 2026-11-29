@@ -1,5 +1,6 @@
 """What a page asks of a workspace when `gather.py` reads it: who asks, at what minute, at which
-version, the place, Lem's home, git's facts, and the terminal's list of sessions."""
+version, the place, Lem's home, git's facts, the terminal's list of sessions, and the branches
+the board server keeps."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
     from lem.app.sessions.listing import Listed
     from lem.board.inputs.layout import Viewer
     from lem.board.views.backlog.ledger import Ledger
-    from lem.board.views.branch import Branches
+    from lem.board.views.branch import Branched, Branches
     from lem.board.views.world import Clock, Place
 
 
@@ -21,7 +22,9 @@ if TYPE_CHECKING:
 class Ask:
     """What a page asks of the workspace: who asks, at what minute, at which version, the
     place, Lem's home, git's facts of the tasks' branches and of the backlog (None when git is
-    not asked), and the terminal's list of sessions by task (None when it was not asked)."""
+    not asked), the terminal's list of sessions by task (None when it was not asked), and the
+    branch facts the board server keeps by task (None when it keeps none): a task kept there is
+    not read again, and every other task's branch is read from git, its tip once."""
 
     viewer: Viewer
     clock: Clock
@@ -32,3 +35,4 @@ class Ask:
     git: Branches | None = None
     ledger: Ledger | None = None
     listed: Mapping[str, Listed] | None = None
+    kept: Mapping[str, Branched] | None = None

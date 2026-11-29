@@ -18,6 +18,7 @@ from fakes.repo import git_env, run_git
 from fakes.terminal import FakeTerminal
 from fixtures.board import beside
 from fixtures.board.moments import HOST, NOW
+from fixtures.board.receipt import RECEIPT, TIP
 from lem.adapters import git_cli
 from lem.app import wiring
 from lem.board import app, install, workspaces
@@ -99,7 +100,24 @@ def afternoon(folder: Path, lay: Callable[[Path], Path] = beside.lay) -> Path:
     run_git(checkout, "init", "--quiet", "--initial-branch=main")
     run_git(checkout, "add", "--all")
     run_git(checkout, "commit", "--quiet", "--message", "the demo afternoon")
+    proposed_on_a_real_branch(checkout)
     return checkout
+
+
+def proposed_on_a_real_branch(checkout: Path) -> None:
+    """Give the refund line's open proposal a branch git reads, at a commit of its own, and put
+    that commit where the demo's files name a made-up tip: the board offers a merge only for a
+    tip git read (`board/views/merge_state.py`, `unread`)."""
+    folder = places.state_of(checkout) / "tasks" / RECEIPT.task.slug
+    branch = RECEIPT.task.branch
+    if not folder.is_dir() or branch is None:
+        return
+    tree = run_git(checkout, "rev-parse", "main^{tree}")
+    tip = run_git(checkout, "commit-tree", tree, "-p", "main", "-m", "Show the refund")
+    run_git(checkout, "branch", branch, tip)
+    for path in folder.rglob("*"):
+        if path.is_file():
+            path.write_bytes(path.read_bytes().replace(TIP.encode(), tip.encode()))
 
 
 def terminal_for(checkout: Path) -> Terminal:

@@ -11,8 +11,6 @@ from lem.board.views import ask, world
 from lem.kernel import clock
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from starlette.requests import Request
 
     from lem.store.places import Workspace
@@ -49,16 +47,11 @@ def viewer_of(request: Request) -> Viewer:
 
 
 def asking(
-    request: Request,
-    space: Workspace,
-    base: str | None,
-    version: str,
-    *,
-    at: datetime | None = None,
+    request: Request, space: Workspace, base: str | None, version: str
 ) -> ask.Ask:
     """The place and viewer of a workspace at this request."""
     checkout = space.checkout
-    now = (at or clock.now()).astimezone()
+    now = clock.now().astimezone()
     return ask.Ask(
         viewer=viewer_of(request),
         clock=world.Clock(now=now, zone=now.tzinfo or UTC),

@@ -1,14 +1,14 @@
 """The owner's acts in a task's header (`board_task.head_acts` on `main`): the jump to the
 task's session while it lives on this Mac, `Open a session` while the board offers one, and the
-way to the merge's confirm step while it offers the merge. The header is the one place of each in
-the panel."""
+way to the merge's confirm step while it offers the merge, or in its place why it offers none
+when git did not read the branch's tip. The header is the one place of each in the panel."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.names import task_href
 from lem.board.inputs.parts import Link
 from lem.board.inputs.task.head import HeadActs
-from lem.board.views import offers
+from lem.board.views import merge_state, offers
 from lem.board.views.panel import opening, ways
 from lem.board.views.panel.common import pull_of
 
@@ -28,9 +28,18 @@ def head_acts(world: World, seen: Seen, *, acting: bool) -> HeadActs | None:
         return HeadActs(jump=jump, session=session, merging=True)
     offered = offers.merge_offered(seen, conflicts=world.forge.conflicts)
     merge = merge_link(world, seen) if offered else None
-    if jump is None and session is None and merge is None:
+    no_merge = None if offered else unread_said(seen)
+    if jump is None and session is None and merge is None and no_merge is None:
         return None
-    return HeadActs(jump=jump, session=session, merge=merge)
+    return HeadActs(jump=jump, session=session, merge=merge, no_merge=no_merge)
+
+
+def unread_said(seen: Seen) -> str | None:
+    """Why the merge of an open proposal is not offered when git did not read its tip."""
+    refused = merge_state.proposal_refusal(seen)
+    if refused is None or refused.code != merge_state.UNREAD:
+        return None
+    return f"{refused.why}. {refused.fix}."
 
 
 def merge_link(world: World, seen: Seen) -> Link:

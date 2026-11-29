@@ -49,9 +49,14 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         viewer=ask.viewer,
         clock=ask.clock,
         version=ask.version,
-        place=place_of(checkout, ask.place),
+        place=place_of(checkout, ask.place) if ask.kept is None else ask.place,
         tasks=tuple(
-            looked.alone(seen_of(checkout, record, ask, demo=demo), presence)
+            looked.alone(
+                seen_of(
+                    checkout, record, ask, branch_of(checkout, record, ask), demo=demo
+                ),
+                presence,
+            )
             for record in records
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
@@ -65,14 +70,17 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
 
 
 def place_of(checkout: Path, place: world.Place) -> world.Place:
-    """The board's place with the same branch history the landing reads."""
+    """The board's place with the same branch history the landing reads; a page drawn from the
+    board server's kept board takes it from the kept settings instead."""
     if not (checkout / settings_places.TEAM).is_file():
         return place
     return replace(place, history=team_of(checkout).branch.history)
 
 
-def seen_of(checkout: Path, record: Record, ask: Ask, *, demo: bool) -> world.Seen:
-    """One task and what lies beside its record."""
+def seen_of(
+    checkout: Path, record: Record, ask: Ask, branched: branch.Branched, *, demo: bool
+) -> world.Seen:
+    """One task, what lies beside its record, and its branch's facts `branched`."""
     worktree = checkout / WORKTREES / record.task.slug
     where = places.task_folder(checkout / places.STATE, record.task.slug)
     acts = log.read(where)
@@ -88,8 +96,9 @@ def seen_of(checkout: Path, record: Record, ask: Ask, *, demo: bool) -> world.Se
             files=files,
             plan_file=folder.plan_of(worktree, record.task.plan),
             stats=folder.stats_of(where, files),
-            head=branch.head_of(ask.git, checkout, record.task, ask.place),
-            filed=branch.filed_of(ask.git, checkout, record.task, ask.place),
+            head=branched.head,
+            filed=branched.filed,
+            unread_tip=branched.unread,
             worktree=(worktree / ".git").exists(),
             session=session,
             stop=sessions.stop_of(record, acts, session),
@@ -97,4 +106,18 @@ def seen_of(checkout: Path, record: Record, ask: Ask, *, demo: bool) -> world.Se
         ask.viewer,
         where,
         worktree,
+    )
+
+
+def branch_of(checkout: Path, record: Record, ask: Ask) -> branch.Branched:
+    """The task's branch as the board server keeps it, else from one read of its tip; nothing
+    when git is not asked or the task names no branch."""
+    task = record.task
+    kept = (ask.kept or {}).get(task.slug)
+    if kept is not None:
+        return kept
+    if ask.git is None or not task.branch:
+        return branch.Branched()
+    return branch.at_tip(
+        ask.git, checkout, ask.git.tip(checkout, task.branch), ask.place
     )

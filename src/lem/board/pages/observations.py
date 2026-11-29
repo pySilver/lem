@@ -1,4 +1,12 @@
-"""One live read of each workspace for its pages and streams."""
+"""The boards the server keeps, one for each workspace of this machine, and the watch that keeps
+them current: a loop of the server's life (`life.py`) that reads every workspace's board again
+each `TICK_SECONDS` (`kept.py` says what a tick reads), and its counts for the switcher.
+
+A page, a task frame and a stream take a workspace's board from here, and a change reaches them
+as a new `Kept.version`: memory, read with no file and no git. While the watch runs, a request
+reads nothing itself; before its first tick, and in a server with no life (a test's app), a
+request reads the board of its own workspace at once, as a tick would.
+"""
 
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -6,52 +14,135 @@ from threading import Lock
 from time import monotonic
 from typing import TYPE_CHECKING
 
-from lem.board.pages import workspace
+from lem.board import count_look, counts, workspaces
+from lem.board.duties import context
+from lem.board.pages import kept, live
+from lem.board.turns import Turn
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
-    from starlette.requests import Request
-
-    from lem.board.pages.snapshot import Snapshot
     from lem.store.places import Workspace
 
-# The board's base lookup on main:src/lem/serve.py (Workspace.onto_of, REFRESH_SECONDS).
-REFRESH_SECONDS = 5.0
-
-# The second field says whether this request made the read, so its page can reuse the files.
-type Observation = tuple[Snapshot, bool]
+# How often the watch reads every workspace's files and branch tips, in seconds: the plan's
+# guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
+TICK_SECONDS = 1.0
+REFRESH_SECONDS = kept.REFRESH_SECONDS
+NAME = "the watch of the boards"
 
 
 @dataclass
-class Reader:
-    """The last live read of one workspace, shared under its lock."""
+class Keeper:
+    """One workspace's board, read under its lock, and its counts with the version and the
+    moment they were counted at."""
 
     lock: Lock = field(default_factory=Lock)
-    saved: Snapshot | None = None
-    at: float = 0
+    board: kept.Kept | None = None
+    count: counts.Count = field(default_factory=counts.Count)
+    counted: tuple[str, float] = ("", 0)
 
-    def read(self, request: Request, space: Workspace) -> Observation:
-        """Read the live facts once when the workspace's interval has passed."""
+    def read(
+        self, space: Workspace, home: Path, environ: Mapping[str, str]
+    ) -> kept.Kept:
+        """Read the workspace's board again, as one tick does."""
         with self.lock:
-            if self.saved is not None and monotonic() - self.at < REFRESH_SECONDS:
-                return self.saved, False
-            self.saved = workspace.observe(request, space)
-            self.at = monotonic()
-            return self.saved, True
+            before = self.board
+            here = before.found.here if before else context.bound(space, environ, home)
+            tick = kept.Tick(
+                before=before, here=here, home=home, environ=environ, now=monotonic()
+            )
+            self.board = tick.kept(live.revision(space.state))
+            return self.board
+
+    def counts_now(self) -> counts.Count:
+        """The workspace's counts, counted again when its board changed or they grew old."""
+        board = self.board
+        now = monotonic()
+        if board is not None and self.due(board.version, now):
+            self.count = counted(board)
+            self.counted = (board.version, now)
+        return self.count
+
+    def due(self, version: str, now: float) -> bool:
+        """Whether the counts kept are of another version, or older than `counts.FRESH`."""
+        before, at = self.counted
+        return before != version or now - at >= counts.FRESH
+
+
+def counted(board: kept.Kept) -> counts.Count:
+    """The counts of a kept board, or why they could not be counted."""
+    try:
+        return counts.count_of(count_look.from_kept(board.found))
+    except counts.FAILED as error:
+        return counts.Count(problem=str(error))
 
 
 @dataclass
 class Observations:
-    """One reader per checkout on this board server."""
+    """Every workspace's board on this server, and whether the watch keeps them."""
 
-    readers: defaultdict[Path, Reader] = field(
-        default_factory=lambda: defaultdict(Reader)
+    home: Path
+    environ: Mapping[str, str]
+    host: str
+    tally: counts.Counts
+    keepers: defaultdict[Path, Keeper] = field(
+        default_factory=lambda: defaultdict(Keeper)
     )
     lock: Lock = field(default_factory=Lock)
+    running: bool = False
 
-    def of(self, request: Request, space: Workspace) -> Observation:
-        """Share a workspace's read while other workspaces can read independently."""
+    def of(self, space: Workspace) -> kept.Kept:
+        """The workspace's board: the watch's while it runs, else read now."""
+        keeper = self.keeper(space)
+        board = keeper.board
+        if self.running and board is not None:
+            return board
+        return self.read(space, keeper)
+
+    def keeper(self, space: Workspace) -> Keeper:
+        """The keeper of one workspace, made at its first read."""
         with self.lock:
-            reader = self.readers[space.checkout]
-        return reader.read(request, space)
+            return self.keepers[space.checkout]
+
+    def read(self, space: Workspace, keeper: Keeper) -> kept.Kept:
+        """Read one workspace's board, and keep its counts for every page's switcher."""
+        board = keeper.read(space, self.home, self.environ)
+        self.tally.keep(space, keeper.counts_now())
+        return board
+
+    def tick(self) -> None:
+        """Read the board of every workspace on the machine's list, and forget the boards of
+        those taken off it, which a request then reads itself; from the first tick on, a request
+        takes the boards as the watch keeps them. A workspace that fails is the loop's problem
+        after the others were read."""
+        self.running = True
+        failed: list[Exception] = []
+        listed = self.listed()
+        for space in listed:
+            try:
+                self.read(space, self.keeper(space))
+            except counts.FAILED as error:
+                failed.append(error)
+        self.forget({each.checkout for each in listed})
+        if failed:
+            raise failed[0]
+
+    def listed(self) -> list[Workspace]:
+        """The workspaces on the machine's list whose checkout still has Lem set up."""
+        names = (
+            name
+            for name, _ in workspaces.named(workspaces.listed(self.home), self.host)
+        )
+        found = (workspaces.found(self.home, self.host, name) for name in names)
+        return [space for space in found if space is not None]
+
+    def forget(self, kept: set[Path]) -> None:
+        """Drop the board of every workspace but those of `kept`."""
+        with self.lock:
+            for checkout in set(self.keepers) - kept:
+                self.keepers.pop(checkout)
+
+    def turn(self) -> Turn:
+        """The watch as a loop of the server's life."""
+        return Turn(name=NAME, every=TICK_SECONDS, step=self.tick)

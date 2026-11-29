@@ -522,6 +522,9 @@ class ModelGit:
         )
         return "".join(self.remerged(path, stored.tree.get(path)) for path in changed)
 
+    def heads(self, where: Path) -> dict[str, str]:
+        return dict(self.branches)
+
     def merge_head(self, where: Path) -> str | None:
         found = self.worktrees.get(where)
         stopped = found.merging if found else None
@@ -572,7 +575,8 @@ class ModelGit:
         }
 
     def show(self, where: Path, rev: str, path: str) -> bytes | None:
-        return self.objects[self.must(where, rev)].tree.get(path)
+        sha = self.resolve(where, rev)
+        return None if sha is None else self.objects[sha].tree.get(path)
 
     def rebase_state(self, where: Path) -> RebaseState | None:
         return self.worktree(where).rebase
