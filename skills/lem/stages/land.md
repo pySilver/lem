@@ -63,6 +63,10 @@ forced: do what its fix names. A step that was cut off (a session that ended, a 
 is due again: `lem land next SLUG` names it, and it is run again as it was, finding what the run
 before it finished. One step of a task runs at a time: a second is refused `step-held` while the
 first holds the task's step lock.
+A repository whose origin is not on GitHub (`not-github`), or whose origin names a repository that
+GitHub does not know (`unknown-repo`), is refused at the first command that asks GitHub,
+`lem land next SLUG` of a `ready` task among them, with the line that points origin elsewhere:
+tell the owner that fix once.
 While the task is in `landing`, run `lem land checks SLUG --status` at each of your turns. When
 its `overdue` turns true, say its `say` once, with no question. Its `waits` (the checks wait for
 the machine's load, or behind another landing) is no news: the board shows it. Checks that a
@@ -391,9 +395,8 @@ their own `say`, and take the landing up as after a cut-off.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
    standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). A repository whose
-   origin is not on GitHub is refused (`not-github`), with the line that points origin there: tell
-   the owner that line once. The text is what the owner reads on GitHub. The task is `open`.
+   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
+   owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
    words. Then `lem land next SLUG`, at once: `merge-review` is step 7. When it names the merge

@@ -2,8 +2,9 @@
 `gh` the repository), with the environment of the call, and its JSON read into typed structs.
 
 A call that must succeed raises `Unanswered` with gh's last words; one whose exit the caller
-reads goes through `tried`. A `gh` that is not on the PATH, or not logged in, is a refusal that
-names the fix, never an empty answer: no pull request is "none" because `gh` could not ask.
+reads goes through `tried`. A `gh` that is not on the PATH, or not logged in, and a repository
+that GitHub does not know, are each a refusal that names the fix, never an empty answer: no pull
+request is "none" because `gh` could not ask.
 """
 
 import re
@@ -99,16 +100,19 @@ def last_words(ran: subprocess.CompletedProcess[str]) -> str:
     return lines[-1].strip() if lines else f"gh exited {ran.returncode}"
 
 
-def unanswered(ran: subprocess.CompletedProcess[str]) -> Refusal | Unanswered:
-    """A failed call as what it says: no login is a refusal with its fix; anything else is
-    gh's last words."""
-    if NO_LOGIN.search(f"{ran.stderr}\n{ran.stdout}"):
+def unanswered(ran: subprocess.CompletedProcess[str], gh: Gh) -> Refusal | Unanswered:
+    """A failed call as what it says: no login, or a repository GitHub does not know, is a
+    refusal with its fix; anything else is gh's last words."""
+    said = f"{ran.stderr}\n{ran.stdout}"
+    if NO_LOGIN.search(said):
         return Refusal(
             "gh-login",
             "gh has no login for GitHub in this environment (it looks under "
             "XDG_CONFIG_HOME, or GH_TOKEN)",
             "run gh auth login in the shell the step runs in, then run the step again",
         )
+    if forge_gh_origin.unknown(ran):
+        return forge_gh_origin.unknown_repo(gh.checkout, gh.named())
     return Unanswered(GH, last_words(ran))
 
 
@@ -148,10 +152,10 @@ class Gh:
 
     def said(self, *args: str, given: str | None = None) -> str:
         """The output of `gh ARGS`; a failure is `Unanswered` with gh's last words, or the
-        refusal of a gh with no login."""
+        refusal of a gh with no login or of a repository GitHub does not know."""
         ran = self.tried(*args, given=given)
         if ran.returncode:
-            raise unanswered(ran)
+            raise unanswered(ran, self)
         return ran.stdout
 
     def named(self) -> str:

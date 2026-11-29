@@ -8,8 +8,8 @@ across an effect. A task that does not exist is refused before any lock or look.
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from lem.app.landing import frame, say, step_release, step_reply
-from lem.app.landing.world import empty_cleanup, gather
+from lem.app.landing import cleanup_world, frame, say, step_release, step_reply
+from lem.app.landing.world import gather
 from lem.kernel import clock
 from lem.model.landing import phases
 from lem.store import places, steps, tasks
@@ -32,10 +32,15 @@ def opened(
     *,
     verb: world.Verb | None = None,
 ) -> frame.Context:
-    """The context of a step: the ports, the record and the world after a fetch."""
+    """The context of a step: the ports, the record and the world after a fetch; for the
+    cleanup of a task that ended, the world from git alone, with no fetch and no forge."""
     record = step_release.at_step(workspace.state, slug, verb)
     ports = frame.bound(workspace)
-    found = empty_cleanup(workspace, record, now) if verb == "clean" else None
+    found = (
+        cleanup_world.cleanup(ports, workspace, record, now)
+        if verb == "clean"
+        else None
+    )
     found = found or gather(ports, workspace, record, now, fetch=True)
     return frame.Context(ports=ports, workspace=workspace, record=record, world=found)
 

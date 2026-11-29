@@ -5,7 +5,8 @@ against a scratch repository on GitHub.
 
 Besides the contract: a text goes on gh's standard input whatever it holds, a merge pins its
 head and its method, a rebase merge's base is the commit before the first one it replayed, and a
-gh that is not on the PATH, has no login, or prints no address is said as such.
+gh that is not on the PATH, has no login, or prints no address, and a repository that GitHub does
+not know, are said as such.
 """
 
 import dataclasses
@@ -223,6 +224,40 @@ def test_an_origin_that_is_not_on_github_is_refused_by_name(tmp_path: Path) -> N
         world.forge.find_pulls("fix-the-login", "main")
     assert refused.value.code == "not-github"
     assert world.calls() == []
+
+
+def test_a_repository_that_github_does_not_know_is_refused_not_a_fault(
+    tmp_path: Path,
+) -> None:
+    world = gh_world(tmp_path)
+    gone = "git@github.com:owner/gone.git"
+    run_git(world.repo.checkout, "config", "remote.origin.url", gone)
+    run_git(world.repo.checkout, "config", f"url.{world.repo.origin}.insteadOf", gone)
+    with pytest.raises(Refusal) as refused:
+        world.forge.find_pulls("fix-the-login", "main")
+    assert world.calls()[0][world.calls()[0].index("--repo") + 1] == "owner/gone"
+    assert refused.value.code == "unknown-repo"
+    assert "GitHub does not know the repository owner/gone" in refused.value.why
+    assert "create owner/gone on GitHub" in refused.value.fix
+    assert "remote set-url origin" in refused.value.fix
+
+
+def test_a_merge_that_github_answers_with_no_such_repository_keeps_that_answer(
+    tmp_path: Path,
+) -> None:
+    """Decision 6: GitHub knew the repository for the reads before the merge call, and not
+    for the call; the read after it would lose its connection, and the call's own answer
+    stands as the refusal."""
+    world = gh_world(tmp_path)
+    head = world.push("fix-the-login", {"a.txt": b"a\n"})
+    opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
+    state = json.loads(world.state.read_text())
+    world.state.write_text(json.dumps({**state, "forgets": True}))
+    with pytest.raises(Refusal) as refused:
+        world.forge.merge(opened.number, head, "squash", TEXT)
+    assert refused.value.code == "unknown-repo"
+    assert "owner/project" in refused.value.why
+    assert world.calls()[-1][:2] == ["pr", "merge"]
 
 
 def test_a_lost_reply_before_the_merge_is_no_refusal(tmp_path: Path) -> None:

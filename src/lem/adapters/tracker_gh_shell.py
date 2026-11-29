@@ -1,6 +1,7 @@
 """How the GitHub tracker runs `gh`: one process for each call, in the main checkout, with no
 prompt, and every call of an issue naming origin's repository with `--repo OWNER/REPO`, read from
-`remote.origin.url`, so a fork whose `gh` default is its upstream still reads its own issues.
+`remote.origin.url`, so a fork whose `gh` default is its upstream still reads its own issues. A
+repository that GitHub does not know is the forge's refusal `unknown-repo`, not a fault.
 
 The flags were read from gh's `--help` in gh 2.101.0 (2026-09-15), on 2026-11-22.
 """
@@ -11,6 +12,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from lem.adapters import forge_gh_origin
 from lem.adapters.forge_gh_shell import TIMEOUT, cleaned, last_words
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
@@ -30,6 +32,8 @@ INSTALL = (
     "gh auth login"
 )
 SET_ORIGIN = "git remote set-url origin https://github.com/OWNER/REPO.git"
+# Why the tracker needs origin on GitHub.
+READS = "Lem reads the issues of origin"
 
 
 def origin_of(url: str) -> str | None:
@@ -73,11 +77,19 @@ class GhRun:
             raise Unanswered(GH, str(error)) from error
 
     def said(self, *args: str, stdin: str = "") -> str:
-        """The output of `gh ARGS`; a failure is `Unanswered` with gh's last words."""
+        """The output of `gh ARGS`; a failure is `Unanswered` with gh's last words, or the
+        refusal of a repository GitHub does not know."""
         ran = self.tried(*args, stdin=stdin)
         if ran.returncode:
-            raise Unanswered(GH, last_words(ran))
+            raise self.unanswered(ran)
         return ran.stdout
+
+    def unanswered(self, ran: subprocess.CompletedProcess[str]) -> Refusal | Unanswered:
+        """A failed call as what it says: a repository GitHub does not know is a refusal with
+        its fix, as the forge gives it; anything else is gh's last words."""
+        if forge_gh_origin.unknown(ran):
+            return forge_gh_origin.unknown_repo(self.checkout, self.origin(), READS)
+        return Unanswered(GH, last_words(ran))
 
     def origin_url(self) -> str:
         """The address `remote.origin.url` names, or an empty text."""
@@ -105,8 +117,7 @@ class GhRun:
         if repo is None:
             raise Refusal(
                 "not-github",
-                f"origin is {url}, which is not a repository on GitHub, and Lem reads "
-                "the issues of origin",
+                f"origin is {url}, which is not a repository on GitHub, and {READS}",
                 f"point origin at the repository on GitHub ({SET_ORIGIN}), then run "
                 "this again",
             )

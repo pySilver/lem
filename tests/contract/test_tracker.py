@@ -256,6 +256,26 @@ def test_an_origin_off_github_and_no_origin_are_refused_with_the_fix(
     assert none.value.code == "no-origin"
 
 
+def test_a_repository_that_github_does_not_know_is_refused_not_a_fault(
+    tmp_path: Path,
+) -> None:
+    """Criterion 3 of dropped-task-cleans-without-github: origin names acme/gone, which GitHub
+    does not know; a read through `said` and the issue's own read are each the forge's
+    refusal `unknown-repo`, with the repository by name and the way on."""
+    world = gh_world(tmp_path)
+    run_git(
+        world.checkout, "remote", "set-url", "origin", "git@github.com:acme/gone.git"
+    )
+    adapter = world.adapter()
+    for read in (adapter.comments, adapter.issue):
+        with pytest.raises(Refusal) as refused:
+            read("acme/gone", 42)
+        assert refused.value.code == "unknown-repo"
+        assert "GitHub does not know the repository acme/gone" in refused.value.why
+        assert "create acme/gone on GitHub" in refused.value.fix
+        assert "remote set-url origin" in refused.value.fix
+
+
 # lem issue, each command
 
 

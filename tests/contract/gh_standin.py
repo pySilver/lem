@@ -35,6 +35,10 @@ class State(msgspec.Struct, kw_only=True):
     login: bool = True
     queue_events: list[dict[str, object]] = []
     in_queue: bool = False
+    # Whether GitHub stops knowing the repository at the merge call: the call says so, and
+    # every call after it loses its connection (`cut`).
+    forgets: bool = False
+    cut: bool = False
 
 
 def option(words: list[str], name: str) -> str | None:
@@ -195,6 +199,9 @@ def merged(forge: LocalForge, state: State, number: int, words: list[str]) -> ob
     head = option(words, "--match-head-commit") or ""
     if state.lose == "before":
         raise Unanswered("gh", "error connecting to api.github.com")
+    if state.forgets:
+        state.cut = True
+        raise Unanswered("gh", f"GraphQL: {unresolved(state.name)} (repository)")
     outcome = forge.merge(number, head, method, MergeText(subject=subject, body=body))
     if state.lose == "after":
         raise Unanswered("gh", "read tcp: connection reset by peer")
@@ -214,13 +221,18 @@ def aimed(state: State, words: list[str]) -> None:
     elif words[0] == "api":
         named = "/".join(words[1].removeprefix("repos/").split("/")[:2])
     if named != state.name:
-        raise Unanswered(
-            "gh", f"Could not resolve to a Repository with the name '{named}'"
-        )
+        raise Unanswered("gh", unresolved(named))
+
+
+def unresolved(named: str | None) -> str:
+    """What GitHub says of a repository it does not know."""
+    return f"Could not resolve to a Repository with the name '{named}'."
 
 
 def answered(forge: LocalForge, state: State, words: list[str]) -> object:
     """What gh prints for `words`."""
+    if state.cut:
+        raise Unanswered("gh", "error connecting to api.github.com")
     aimed(state, words)
     if words[0] in {"repo", "api"}:
         return outside(forge, state, words)
