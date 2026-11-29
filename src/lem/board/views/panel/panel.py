@@ -3,7 +3,7 @@ or step its address shows; or, for an address that names no task, the panel that
 
 The tabs Criteria and decisions, Checks and review, Timeline and Artifacts are other views'; the
 caller passes the function of each it draws (`Sections`). A step of an act draws the header with
-no act of its own, and no tab is the current one."""
+no act of its own but the jump to the task's live session, and no tab is the current one."""
 
 from functools import partial
 from typing import TYPE_CHECKING
