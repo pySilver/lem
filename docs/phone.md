@@ -48,8 +48,10 @@ omit `:PORT`.
 - If the other door uses a different port, add that port. For port 4538, type
   `/lem serve join mac-mini:4538`.
 
-That address then lists the repositories of both computers. A computer that does not answer shows
-"not reachable". `/lem serve leave HOST` removes it.
+That address then lists the repositories of both computers. The board never waits for the other
+computer, and shows its last answer. After 10 seconds, the rows of that computer
+show the age of that answer, for example "last answer 2m 05s ago". A computer that does not answer shows "Not reachable".
+`/lem serve leave HOST` removes it.
 
 The browser tab, the sidebar header and the switcher show the computer and the repository. Each
 repository has its own `/HOST/REPOSITORY/` address, even when two repositories have the same name.
