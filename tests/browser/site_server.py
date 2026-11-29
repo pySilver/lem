@@ -21,8 +21,8 @@ WAITING = 128
 
 
 class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
-        pass
+    def log_message(self, *args: object, **details: object) -> None:
+        """The site's tests write no access log."""
 
 
 class Server(ThreadingHTTPServer):
