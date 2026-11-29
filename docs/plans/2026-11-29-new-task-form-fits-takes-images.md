@@ -119,7 +119,20 @@ flowchart TD
    posts the view it was opened on as `in`, and after a start the overlay is closed and empty and
    the task's page stands over that view (criterion 13, `back.to_task`). A refused start brings the
    owner back to the same view with the overlay open, the refusal's line in it and his words and
-   images still there (criterion 11). The look follows Linear's "New issue": on a computer a box
+   images still there (criterion 11). Both answers are a 303 that Turbo follows as a success
+   (`back.to_task`, `back.to_view`), and the permanent part outlives both visits, so the address
+   tells them apart: a refused start comes back to the view with `new=open` beside the note
+   (`back.to_view` takes that key for this act), the frame renders the overlay open with the
+   note in it when the address holds `new=open`, and the controller, after its own form's
+   `turbo:submit-end`, keeps the words and images when the page it lands on holds `new=open` and
+   empties them (words, files, previews) when it does not. Every refusal of the start takes that
+   way, also one of the parser: the act catches the error of Starlette's multipart parse (too
+   many files, a body it cannot read), which Starlette's `Request.form` would otherwise answer as
+   a plain 400, and refuses with its own line as for any other check. While the overlay is open,
+   its controller reads the keys on `window` in the capture phase, as `search.js::key` does:
+   Escape closes the overlay and gives the focus back, also when the focus is on a button of it,
+   and a key the overlay takes stops there, so `hotkeys.js` does not click the task panel's close
+   link (`templates/task/head.html`, `data-hotkey="Escape"`) or another hot key behind it. The look follows Linear's "New issue": on a computer a box
    of about 640 pixels, centered in the upper third, over a dimmed board, the label above a text
    box as wide as the box, the previews under it, a bottom row with "Add image" on the left and
    "Cancel" and "Start the task" on the right; at 700 pixels and less it fills the screen
@@ -133,6 +146,7 @@ flowchart TD
    page's half) and 13. Files: `src/lem/board/templates/` (`page.html`, `bars.html`, `forms.html`
    only for a macro the overlay needs, a new template for the overlay), `src/lem/board/views/`
    (`frame/`, `activity/`, `viewed.py`), `src/lem/board/inputs/`, `src/lem/board/pages/routes.py`,
+   `src/lem/board/acts/back.py` and `start.py` (the `new=open` of a refused start),
    `tools/board-kit/controllers/`, `skills/lem/assets/board.css`,
    `skills/lem/assets/vendor/board-app.js`, and the tests named. The shared `act` and `box`
    macros and `.act-form` keep their look for the other forms (out of scope, decision 1).
