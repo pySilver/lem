@@ -41,6 +41,7 @@ from lem.app.landing import (
     checks_output,
     checks_run,
     frame,
+    pr_checks,
 )
 from lem.board.views.activity import tell_checks
 from lem.board.views.timeline import drawn as timeline_drawn
@@ -206,6 +207,54 @@ def test_a_red_command_leaves_the_serial_commands_out(
         == f"{SLUG}: the checks are red on false; a builder repairs it, nothing for you"
     )
     assert due(capsys, world) == "checks"
+
+
+# Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks: a command that prints its
+# totals on standard output, then its red line on standard error, and exits 1.
+RED_AFTER_TOTALS = (
+    "echo 'total: 120 collected, 120 passed, 0 failed'; "
+    "echo 'FAIL the run left a lock behind' >&2; exit 1"
+)
+RED_LINE = "FAIL the run left a lock behind"
+
+
+def test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_the_lines(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    settings(world, f'["{RED_AFTER_TOTALS}"]')
+    refused = checks(capsys, world)["refusal"]
+    found = record_of(world)
+    [outcome] = found["landing"]["checked"]["outcomes"]
+    assert outcome["last"] == RED_LINE
+    output = world.task_folder / outcome["output"]
+    assert output.read_text().splitlines() == [
+        "total: 120 collected, 120 passed, 0 failed",
+        RED_LINE,
+    ]
+    assert refused["code"] == "red"
+    assert refused["why"] == (
+        f'the checks are red on 1 command(s): {RED_AFTER_TOTALS}, whose last line is "'
+        f'{RED_LINE}" (its output: {output})'
+    )
+    [command] = found["journal"][-1]["commands"]
+    assert (command["last"], command["output"]) == (RED_LINE, outcome["output"])
+    ended = checks(capsys, world, "--status")["result"]["ended"]
+    assert ended["failed"] == [
+        {
+            "name": RED_AFTER_TOTALS,
+            "passed": False,
+            "last": RED_LINE,
+            "output": outcome["output"],
+        }
+    ]
+    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
+    assert pr_checks.commands(record.landing.checked if record.landing else None) == (
+        f"- check, `{RED_AFTER_TOTALS}`: {RED_LINE}",
+    )
+    end = record.journal[-1]
+    assert isinstance(end, CheckEnd)
+    [told, _] = tell_checks.ended(end)
+    assert (told.head, told.sub) == ("Check failed", RED_LINE)
 
 
 def test_the_checks_remove_what_their_commands_leave(

@@ -8,7 +8,7 @@ and its builders in the task's worktree, and both reach the one state folder.
 
 import os
 
-from lem.hooks import raw
+from lem.hooks import fence, raw
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -82,8 +82,9 @@ def checkout_here(found: raw.Event, environ: Mapping[str, str]) -> str | None:
 def task_folder(found: raw.Event, environ: Mapping[str, str]) -> str | None:
     """The folder of the session's task in the state of its main checkout, or None for a
     session that is no task's, whose task has no folder there, whose folder a link puts in
-    another place, or whose state folder is Lem 0.3's: a hook touches no file of another
-    checkout, nor of the Lem before."""
+    another place, whose state folder is Lem 0.3's, or, under the tests, whose folder is outside
+    the run's root (`hooks.fence`): a hook touches no file of another checkout, nor of the Lem
+    before."""
     slug = slug_of(environ)
     if slug is None:
         return None
@@ -93,4 +94,6 @@ def task_folder(found: raw.Event, environ: Mapping[str, str]) -> str | None:
     folder = f"{checkout}/{STATE}/tasks/{slug}"
     if not raw.is_folder(folder):
         return None
-    return folder if os.path.realpath(folder) == folder else None
+    if os.path.realpath(folder) != folder:
+        return None
+    return folder if fence.inside(folder) else None

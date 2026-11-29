@@ -6,6 +6,8 @@ folder of its own. The lines are the controller's: with xdist it reads the cases
 collected and the reports each worker sends, and a worker prints nothing. Run by the entry, the
 controller also writes its counts into the entry's root, where a full run reads them; a level of
 a full run prints no `total:` line, since the full run prints the one total of all its levels.
+After each phase of a case, the process that ran it takes the case's trips of the fence out of
+the run's file and fails that phase with them (`lem.kernel.fence`).
 """
 
 import json
@@ -21,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.kernel.folders import TEST_ROOT
+from lem.kernel import fence
 from levels import COUNTS, LEVELS
 
 if TYPE_CHECKING:
@@ -56,7 +58,9 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
     patch = stack.enter_context(pytest.MonkeyPatch.context())
     # An xdist worker keeps the root of the run, under which its own root and every case's
     # tmp_path are.
-    run_root = os.environ.get(TEST_ROOT) if hasattr(config, "workerinput") else None
+    run_root = (
+        os.environ.get(fence.TEST_ROOT) if hasattr(config, "workerinput") else None
+    )
     for name in tuple(os.environ):
         if name.startswith(CLEARED_PREFIXES) or name in CLEARED_NAMES:
             patch.delenv(name)
@@ -73,7 +77,7 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
     patch.setenv("LEM_SERVE", "off")
     # No test reaches the workspace of the checkout it runs in: the store refuses a workspace
     # outside this root (lem.store.guard), and every test starts in a folder of no repository.
-    patch.setenv(TEST_ROOT, run_root or str(root))
+    patch.setenv(fence.TEST_ROOT, run_root or str(root))
     work = root / "work"
     work.mkdir()
     patch.chdir(work)
@@ -87,6 +91,8 @@ class Setup:
     def __init__(self, root: Path | None = None) -> None:
         self.root = root
         self.duplicates: dict[str, str] = {}
+        # The run's root, which holds the file of the fence's trips (lem.kernel.fence).
+        self.run_root: Path | None = None
 
     def pytest_addoption(self, parser: pytest.Parser) -> None:
         parser.addoption(
@@ -101,6 +107,7 @@ class Setup:
     @pytest.hookimpl(tryfirst=True)
     def pytest_configure(self, config: pytest.Config) -> None:
         isolate(config, self.root)
+        self.run_root = Path(os.environ[fence.TEST_ROOT])
         if config.getoption("lem_lines") and not hasattr(config, "workerinput"):
             if config.getoption("capture") != "fd" or config.getoption("runxfail"):
                 raise pytest.UsageError(
@@ -146,6 +153,8 @@ class Setup:
         report = yield
         if marked_to_fail(item):
             report.user_properties.append((MARKED, True))
+        if self.run_root is not None:
+            tripped(report, fence.taken(self.run_root, item.nodeid))
         return report
 
     @pytest.fixture(scope="module", autouse=True)
@@ -167,6 +176,18 @@ class Setup:
             raise collector.CollectError(
                 f"{collector.obj.__name__}: convert load_tests to discoverable tests"
             )
+
+
+def tripped(report: pytest.TestReport, trips: Sequence[fence.Trip]) -> None:
+    """Fail the phase of `report` when its case reached a path outside the run's root in it:
+    the fence faulted where the case may not look (a hook exits 0, a command exits 3, a loop of
+    the board logs and goes on), and the trip it kept is the case's failure, its last line."""
+    if not trips:
+        return
+    said = "; ".join(trip.said() for trip in trips)
+    before = report.longreprtext if report.failed else ""
+    report.outcome = "failed"
+    report.longrepr = f"{before}\n{said}" if before else said
 
 
 def pytest_addoption(pluginmanager: pytest.PytestPluginManager) -> None:

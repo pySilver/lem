@@ -268,6 +268,25 @@ def test_a_refused_run_shows_its_reason_and_keeps_the_command_that_ran() -> None
     assert (command.text, command.sub, refusal.text) == ("make test", "ok", end.say)
 
 
+def test_a_failed_check_shows_the_red_line_its_record_keeps() -> None:
+    # Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks.
+    red = CommandEnd(
+        name="tests --level full",
+        passed=False,
+        last="FAIL the run left a lock behind",
+        output="checks/r1-1-f187cff1ecaa.log",
+    )
+    end = CheckEnd(
+        at=at("10:02"), outcome="red", say="slug: the checks are red", commands=(red,)
+    )
+    command, _ = tell_checks.ended(end)
+    assert (command.head, command.text, command.sub) == (
+        "Check failed",
+        "tests --level full",
+        "FAIL the run left a lock behind",
+    )
+
+
 def test_the_shares_say_when_two_lanes_held_the_same_minutes() -> None:
     made = task(
         StateNoted(at=at("10:00"), status="building", line="lead: session"),

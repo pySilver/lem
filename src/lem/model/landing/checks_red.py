@@ -41,6 +41,8 @@ SHELLS = frozenset(("sh", "bash", "dash", "ksh", "zsh"))
 # Python, by the name of the program: `python`, `python3` and `python3.N`, which end with exit 2
 # when their script file is not there (`python3 -I -B missing.py`, checked on 2026-11-21).
 PYTHON = re.compile(r"python(3(\.\d+)?)?")
+# The file a folder holds that Python runs when the folder is its script.
+MAIN = "__main__.py"
 # The exits of a shell whose command could not start: found and not run, and not found.
 NOT_STARTED = frozenset((126, 127))
 CODE = "criteria"
@@ -151,6 +153,18 @@ class Command:
         if PYTHON.fullmatch(program):
             return PYTHON_ARGS.script(words[1:])
         return None
+
+    def script_files(self) -> tuple[str, ...]:
+        """The files of which one is enough for the script to be there; none when the command
+        starts no script. A shell runs only a file. Python also runs a folder that holds a
+        `__main__.py`, as the command line's docs say of `<script>` (a zip is a file already):
+        `python3 -I -B tests` runs `tests/__main__.py`, checked on 2026-11-28."""
+        name = self.script()
+        if name is None:
+            return ()
+        if PYTHON.fullmatch(PurePosixPath(self.words()[0]).name):
+            return (name, str(PurePosixPath(name, MAIN)))
+        return (name,)
 
 
 def tests_of(criteria: Sequence[Criterion]) -> tuple[RedTest, ...]:

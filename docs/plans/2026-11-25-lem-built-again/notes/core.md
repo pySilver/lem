@@ -117,10 +117,13 @@ def ours(folder, allowed):
 
 The entry starts every test in a folder of its own temporary root, in no repository, and sets
 `LEM_TEST_ROOT` to that root; while it is set, the store and the home's writer fault on a
-workspace, a state folder or a home outside it (`lem.kernel.folders.inside_test_root`). `tests/fakes/command.lem` runs in the test's own
-folder when no `cwd` is named and refuses a `cwd` outside the root. The entry compares the
-checkout's own `.lem/state/tasks` before and after a run and fails the run with the names of
-what changed. A test that needs a workspace makes one (`tests/fakes/repo.py`).
+workspace, a state folder or a home outside it (`lem.kernel.fence.inside_test_root`). `tests/fakes/command.lem` runs in the test's own
+folder when no `cwd` is named and refuses a `cwd` outside the root. Each trip of the fence
+first leaves a line in `$LEM_TEST_ROOT/reached`: the case that made it fails with the path it
+reached, and the entry fails the run on a line no case took. The entry does not look at the
+checkout's own `.lem/state`, which the checkout's live tasks change during a run, so a test whose
+own code writes there by a path it builds is not caught. A test that needs a workspace makes one
+(`tests/fakes/repo.py`).
 
 ## Every step: what the core gives
 

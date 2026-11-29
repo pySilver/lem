@@ -6,6 +6,8 @@ folder is synced too, so that the rename outlives a cut of the power. An artifac
 cites by its digest is published at a path of its own before the citation, by a link that only
 the first writer wins, and is never written again with other bytes: a cut-off between the two
 leaves an artifact that nothing cites, never a citation of a changed file.
+
+Under the test entry each writer first passes the fence with the path it writes (`kernel.fence`).
 """
 
 import contextlib
@@ -15,6 +17,7 @@ import os
 import tempfile
 from pathlib import Path
 
+from lem.kernel import fence
 from lem.kernel.errors import Fault
 
 APPEND_MODE = 0o644
@@ -22,6 +25,7 @@ APPEND_MODE = 0o644
 
 def write_whole(path: Path, body: bytes) -> None:
     """Write `body` as `path`, whole or not at all; the folder must exist."""
+    fence.inside_test_root(path)
     prefix = f".{path.name}."
     with tempfile.NamedTemporaryFile(
         dir=path.parent, prefix=prefix, delete_on_close=False
@@ -51,6 +55,7 @@ def publish(path: Path, body: bytes) -> str:
     link, which fails when the name is taken, so of two writers one wins; the same bytes again
     are no change, and other bytes at a published path are a fault of the caller, which names
     each body by its round, number or digest."""
+    fence.inside_test_root(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     prefix = f".{path.name}."
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=prefix) as stream:
@@ -67,6 +72,7 @@ def publish(path: Path, body: bytes) -> str:
 
 def append_frame(path: Path, body: bytes) -> None:
     """Append one framed journal entry in one write, so concurrent writers do not mix bytes."""
+    fence.inside_test_root(path)
     frame = b"".join((b"\n", body, b"\n"))
     flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
     descriptor = os.open(path, flags, APPEND_MODE)

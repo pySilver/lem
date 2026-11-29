@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import msgspec
 
-from lem.kernel import locks
+from lem.kernel import fence, locks
 from lem.records.base import Frozen, Moment
 from lem.store import guard, places, step_refusals
 
@@ -72,6 +72,7 @@ def named(stream: TextIOWrapper, holder: Holder) -> Iterator[None]:
 
 def opened(path: Path, slug: str, step: str) -> TextIOWrapper:
     """The step lock's file, opened; a file that cannot be is refused with its repair."""
+    fence.inside_test_root(path)
     try:
         return path.open("a+", encoding="utf-8")
     except OSError as error:

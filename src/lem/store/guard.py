@@ -1,6 +1,6 @@
 """What the store may read and write: a state folder of this Lem's form, and, under the test
-entry, nothing outside the test's own folder (`lem.kernel.folders` holds the marker and the
-rule).
+entry, nothing outside the test's own folder (`lem.kernel.folders` holds the marker,
+`lem.kernel.fence` the rule).
 
 A state folder that holds the files of the Lem before (0.3: `events.jsonl`, task folders with
 no `task.json`) is neither read nor written: every function of the store passes here first.
@@ -8,7 +8,7 @@ no `task.json`) is neither read nor written: every function of the store passes 
 
 from typing import TYPE_CHECKING
 
-from lem.kernel import folders
+from lem.kernel import fence, folders
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -25,7 +25,7 @@ def form(state: Path) -> str:
 
 def readable(state: Path) -> str:
     """The form of `state`, refused when it is the state of the Lem before."""
-    folders.inside_test_root(state)
+    fence.inside_test_root(state)
     found = form(state)
     if found == "old":
         raise folders.older(state, WHAT)
@@ -38,4 +38,5 @@ def writable(state: Path) -> None:
     folders.marked(state, EMPTY, WHAT)
     ignore = state / ".gitignore"
     if not ignore.is_file():
+        fence.inside_test_root(ignore)
         ignore.write_text("*\n", encoding="utf-8")

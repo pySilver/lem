@@ -14,7 +14,7 @@ import msgspec
 from lem.app.tasks.where import WORKTREES
 from lem.board import workspaces
 from lem.cli.uninstall import computer
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 from lem.store import places, tasks
 from lem.store.retention.rules import ENDED
@@ -53,7 +53,7 @@ def listed(home: Path, git: GitCli) -> tuple[Repo, ...]:
 
 def read(root: Path, git: GitCli) -> Repo:
     """One repository as it is now."""
-    folders.inside_test_root(root)
+    fence.inside_test_root(root)
     if not root.is_dir():
         raise Refusal(
             "uninstall-workspace",

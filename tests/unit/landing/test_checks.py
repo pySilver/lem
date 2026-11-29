@@ -41,7 +41,7 @@ from lem.model.criteria import contract
 from lem.model.landing import checks, checks_bytecode, checks_line, checks_said
 from lem.model.landing.world import Due, Held
 from lem.records.holds import Blocked
-from lem.records.journal.landing import CheckEnd, CheckWait
+from lem.records.journal.landing import CheckEnd, CheckWait, CommandEnd
 from lem.records.landing.record import Landing
 from lem.records.landing.start import PassRun, Polished
 from lem.records.red import Inputs
@@ -218,6 +218,56 @@ def test_the_end_as_status_prints_it() -> None:
         "resumed": checks_said.resumed(SLUG, ENDED, "red"),
     }
     assert checks_last.ended_of(record(SLUG)) is None
+
+
+def test_status_gives_each_failed_command_with_its_last_line_and_output() -> None:
+    # Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks.
+    commands = (
+        CommandEnd(name="ruff check .", passed=True, last="All checks passed!"),
+        CommandEnd(
+            name="tests --level full",
+            passed=False,
+            last="FAIL the run left a lock behind",
+            output="checks/r1-2-f187cff1ecaa.log",
+        ),
+    )
+    made = ran(SLUG, "red", 20)
+    end = replace(made.journal[-1], commands=commands)
+    found = checks_last.ended_of(replace(made, journal=(end,)))
+    assert found is not None
+    assert msgspec.json.decode(msgspec.json.encode(found))["failed"] == [
+        {
+            "name": "tests --level full",
+            "passed": False,
+            "last": "FAIL the run left a lock behind",
+            "output": "checks/r1-2-f187cff1ecaa.log",
+        }
+    ]
+
+
+class CommandEndBefore(msgspec.Struct, frozen=True, kw_only=True):
+    """A command's end as the release before reads it: no `output`."""
+
+    name: str
+    passed: bool
+    last: str
+
+
+def test_a_command_end_of_the_release_before_reads_and_its_reader_reads_the_new_one() -> (
+    None
+):
+    old = b'{"name": "make test", "passed": false, "last": "1 failed"}'
+    read = msgspec.json.decode(old, type=CommandEnd)
+    assert (read.name, read.passed, read.last, read.output) == (
+        "make test",
+        False,
+        "1 failed",
+        None,
+    )
+    written = msgspec.json.encode(replace(read, output="checks/r1-1-0a1b2c.log"))
+    assert msgspec.json.decode(written, type=CommandEndBefore) == CommandEndBefore(
+        name="make test", passed=False, last="1 failed"
+    )
 
 
 def test_the_newest_passed_end_of_any_task(tmp_path: Path) -> None:

@@ -4,7 +4,9 @@ pytest runs in a child process, with no `PYTEST_*` variable and no PYTHONPATH: t
 shell sets `PYTEST_ADDOPTS=-p agterm_hud -p peer_planning_pytest`, PYTHONPATH and
 PYTEST_XDIST_AUTO_NUM_WORKERS, and a runner that obeys them stops at once. The child writes a
 mark when pytest returns, so a case that calls `os._exit` fails the run instead of passing it.
-The levels and what each runs are in levels.py.
+After the child ended, a trip of the fence that no case took (`lem.kernel.fence`, the file
+`reached` in the run's root) fails the run, with its line on standard error. The levels and what
+each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
 other, each as that level runs alone; it prints a line after each level and ends with one
@@ -19,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager, suppress
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -147,7 +150,7 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
                 stop.pass_on(child)
             code = child.wait()
         stop.child = None
-        return levels.ended_of(name, root, code)
+        return replace(levels.ended_of(name, root, code), untaken=untaken(root))
 
 
 def run_level(level: str, args: list[str]) -> int:
@@ -161,15 +164,13 @@ def run_level(level: str, args: list[str]) -> int:
     if ended.why == levels.NO_MARK and not ended.code:
         print("the test process exited before pytest returned", file=sys.stderr)
         return 1
-    return ended.code
+    return ended.code or int(ended.untaken)
 
 
 def run_levels(stop: Stop, snapshots: list[str]) -> int:
     """Run each level of a full run, one after the other, under the lock the caller holds."""
     import levels
 
-    state = levels.real_state(HERE)
-    before = levels.listing(state)
     ended: list[levels.Ended] = []
     for name, chosen in levels.full_levels(HERE):
         if stop.came():
@@ -187,11 +188,8 @@ def run_levels(stop: Stop, snapshots: list[str]) -> int:
         if stop.came():
             print(f"stopped during {name}", flush=True)
             return stop.status()
-    harm = levels.changed(state, before)
-    if harm is not None:
-        print(harm, file=sys.stderr, flush=True)
-    print(levels.total_line(ended, state_changed=harm is not None), flush=True)
-    return int(harm is not None or any(one.failed for one in ended))
+    print(levels.total_line(ended), flush=True)
+    return int(any(one.failed for one in ended))
 
 
 def run_full(snapshots: list[str]) -> int:
@@ -207,6 +205,19 @@ def run_full(snapshots: list[str]) -> int:
         except Stopped:
             print("stopped while it waited for the lock", flush=True)
             return stop.status()
+
+
+def untaken(root: Path) -> bool:
+    """Print each trip of the fence that no case took, on standard error: a process reached a
+    path outside the run's root outside every case, or after the phase of the case it names
+    ended. Whether there was one."""
+    from lem.kernel import fence
+
+    trips = fence.left(root)
+    for trip in trips:
+        where = trip.case or "outside every case of pytest"
+        print(f"FAIL {trip.said()}, and no case took it ({where})", file=sys.stderr)
+    return bool(trips)
 
 
 def main() -> int:
@@ -241,16 +252,9 @@ def main() -> int:
     if called.level == "full":
         return run_full(snapshots)
     workers = levels.parallel(called.level, snapshots=bool(snapshots))
-    state = levels.real_state(HERE)
-    before = levels.listing(state)
-    code = run_level(
+    return run_level(
         called.level, ["--lem-level", called.level, *workers, *snapshots, *chosen]
     )
-    harm = levels.changed(state, before)
-    if harm is not None:
-        print(harm, file=sys.stderr)
-        return code or 1
-    return code
 
 
 if __name__ == "__main__":

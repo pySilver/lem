@@ -7,7 +7,7 @@ import os
 from contextlib import ExitStack, contextmanager
 from typing import TYPE_CHECKING
 
-from lem.kernel import folders
+from lem.kernel import fence
 from lem.kernel.errors import Refusal
 from lem.store import places
 
@@ -28,7 +28,7 @@ def main_checkout(folder: Path) -> Path:
             "run it inside a repository's checkout, or name one with lem --repo PATH",
         )
     checkout = places.common_dir(found).parent
-    folders.inside_test_root(checkout)
+    fence.inside_test_root(checkout)
     return checkout
 
 

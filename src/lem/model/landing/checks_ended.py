@@ -12,6 +12,8 @@ from lem.kernel.errors import Refusal
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.landing.checks import Outcome
+
 SHORT = 9
 AGAIN = "then run `lem land checks {slug}` again"
 
@@ -50,9 +52,21 @@ def stuck(place: Path, checkout: Path) -> str:
     return f"{place} could not be removed; remove it yourself: {command}"
 
 
-def red(failed: tuple[str, ...]) -> Refusal:
-    """The checks are red on these commands."""
-    named = "; ".join(failed)
+def failure(outcome: Outcome, folder: Path) -> str:
+    """One red command with its last line and the file of its output in the task's folder
+    `folder`: a command that prints its red line on standard error after its totals on
+    standard output ends on that line, since both streams go to one file."""
+    said = "which printed nothing"
+    if outcome.last:
+        said = f'whose last line is "{outcome.last}"'
+    output = folder / outcome.output
+    return f"{outcome.command}, {said} (its output: {output})"
+
+
+def red(failed: tuple[Outcome, ...], folder: Path) -> Refusal:
+    """The checks are red on these commands: each with its last line and its output, which a
+    repair builder starts from."""
+    named = "; ".join(failure(outcome, folder) for outcome in failed)
     return Refusal(
         "red",
         f"the checks are red on {len(failed)} command(s): {named}",
