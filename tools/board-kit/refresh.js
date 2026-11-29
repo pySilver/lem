@@ -1,6 +1,6 @@
 // What Turbo does with the stream's refresh (a morph of the page into its new version), set right for
-// the board in two places.
-import { registerAdapter, session } from '@hotwired/turbo'
+// the board in three places.
+import { registerAdapter, renderStreamMessage, session } from '@hotwired/turbo'
 
 // A refresh the stream or its poll asked for: the next visit of the page's own address with action
 // `replace` is that refresh. A visit the owner started (the backlog's filter, `?only=new`, also a
@@ -31,6 +31,27 @@ const NOT_HTML = -2
 function lost (status) {
   return NO_ANSWER.has(status) || status >= 500
 }
+
+// Turbo drops a refresh that comes due while a visit still loads (`Session.refresh` visits only with no
+// `navigator.currentVisit`, 8.0.23), and the stream asks for it once. So a change that came while the page
+// read an older version of itself never reached the page until the next change: a page that read itself
+// just before the server stopped stayed "live" and never tried the stopped server (the lost-server case of
+// tests/browser/test_close_refresh.py, which failed under load, 2026-11-29). Such a refresh is kept, and
+// the page reads itself again when that visit ends, failed or not, with a refresh of its own. Turbo
+// debounces the refresh and binds it when its period is set, so the period is set again to bind this one.
+let owed = false
+const turboRefresh = session.debouncedRefresh
+session.debouncedRefresh = function (...args) {
+  if (this.navigator.currentVisit) owed = true
+  return turboRefresh.apply(this, args)
+}
+const { pageRefreshDebouncePeriod } = session
+session.pageRefreshDebouncePeriod = pageRefreshDebouncePeriod
+document.addEventListener('turbo:load', () => {
+  if (!owed) return
+  owed = false
+  renderStreamMessage('<turbo-stream action="refresh"></turbo-stream>')
+})
 
 const browser = session.adapter
 registerAdapter(Object.assign(Object.create(browser), {
