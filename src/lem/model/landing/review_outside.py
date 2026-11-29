@@ -3,7 +3,9 @@ gets its number (`r2.1`, by the attempt and its place) and keeps the review's ca
 (`land.defects_of` on `main`).
 
 A call under the bar or cheap says why; an `open` item is a file of the backlog folder at the
-base, which holds the same defect, so that no second item is filed for it.
+base, or an item another open task's branch adds, named `SLUG:PATH`
+(`model/landing/elsewhere.py`), which holds the same defect, so that no second item is filed
+for it.
 """
 
 from lem.kernel.errors import Refusal
@@ -37,9 +39,11 @@ def findings(said: Said) -> tuple[Finding, ...]:
 
 
 def one_refused(
-    found: Outside, named: str, folder: str, at_base: frozenset[str]
+    found: Outside, named: str, folder: str, held: frozenset[str]
 ) -> Refusal | None:
-    """Why one defect of `outside`, numbered `named`, cannot be filed or named."""
+    """Why one defect of `outside`, numbered `named`, cannot be filed or named; `held` are
+    the keys of the open items: each file of the base, and each item of another open
+    branch."""
     called = dict(CALLED)
     fix = "the review writes the defect as prompts/review.md, step 5, says"
     if not slug_of(found.title):
@@ -53,21 +57,24 @@ def one_refused(
             f"and has no `why`: one line that says why it is {how}",
             fix,
         )
-    if found.open is not None and found.open not in at_base:
+    if found.open is not None and found.open not in held:
         return Refusal(
             "outside",
             f'`open` of the defect {named} outside the change ("{found.title}") is '
-            f"{found.open!r}, which is no file of the backlog folder {folder} at the base",
+            f"{found.open!r}, which is no file of the backlog folder {folder} at the base "
+            "and no item another open task's branch adds",
             "`open` is the path of an item of the base that holds the same defect, as "
-            "`backlog` in what `lem land read` printed gives it, or it is left out",
+            "`backlog` in what `lem land read` printed gives it, or the `open` of an item of "
+            "`elsewhere` there, or it is left out",
         )
     return None
 
 
-def refused(said: Said, folder: str, at_base: frozenset[str]) -> Refusal | None:
-    """The refusal of the first defect of `outside` that cannot be filed or named."""
+def refused(said: Said, folder: str, held: frozenset[str]) -> Refusal | None:
+    """The refusal of the first defect of `outside` that cannot be filed or named; `held`
+    are the keys of the open items."""
     for place, found in enumerate(defects(said), 1):
-        made = one_refused(found, number(said, place), folder, at_base)
+        made = one_refused(found, number(said, place), folder, held)
         if made is not None:
             return made
     return None

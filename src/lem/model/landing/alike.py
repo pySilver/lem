@@ -28,7 +28,9 @@ KEY_LENGTH = 16
 
 
 class Alike(Frozen, frozen=True, kw_only=True):
-    """An item Jev reads as the same defect: its path, title, `where`, `worth`, and score."""
+    """An item Jev reads as the same defect: its path, title, `where`, `worth`, and score;
+    and for an item another open task's branch adds, that task and the item's whole text as
+    that branch's tip holds it (both absent for an item of the own tip)."""
 
     path: str
     title: str
@@ -36,6 +38,8 @@ class Alike(Frozen, frozen=True, kw_only=True):
     worth: str | None = None
     score: float
     jev: str
+    task: str | None = None
+    text: str | None = None
 
 
 def key_of(defect: Defect) -> str:
@@ -71,9 +75,15 @@ def named(
 
 
 def told(one: Alike) -> str:
-    """An item Jev named, as `file`'s refusal names it."""
+    """An item Jev named, as `file`'s refusal names it: by its key, and an item of another
+    open branch with that task and its whole text, so that no second call reads it."""
     worth = one.worth or "none"
-    return f'`{one.path}` "{one.title}" ({one.jev}, worth: {worth})'
+    line = f'`{one.path}` "{one.title}" ({one.jev}, worth: {worth})'
+    if one.task is None:
+        return line
+    text = (one.text or "").strip()
+    adds = f"which the branch of task {one.task} adds"
+    return f"{line}, {adds}, its text:\n{text}\n"
 
 
 def line_of(number: str, title: str, found: tuple[Alike, ...]) -> str:
@@ -82,18 +92,27 @@ def line_of(number: str, title: str, found: tuple[Alike, ...]) -> str:
     return f'{number} "{title}": {named_items}'
 
 
-def refused(lines: tuple[str, ...], slug: str) -> Refusal | None:
+def refused(
+    lines: tuple[str, ...], slug: str, *, elsewhere: bool = False
+) -> Refusal | None:
     """`file`'s refusal when Jev names an item for a defect about to get a file of its own:
-    nothing is written, and the next run says for each `--same` or `--new`."""
+    nothing is written, and the next run says for each `--same` or `--new`. With an item of
+    another open branch among them (`elsewhere`), the fix names its form, `SLUG:PATH`."""
     if not lines:
         return None
     listed = "; ".join(lines)
     first = lines[0].partition(" ")[0]
+    other = (
+        f" (--same {first}=SLUG:PATH for an item that the branch of the task SLUG adds, "
+        "as named here)"
+        if elsewhere
+        else ""
+    )
     return Refusal(
         "jev-same",
         f"{len(lines)} defect(s) to file may be one an item of the backlog holds already, by "
         f"Jev's read at {SAME_AT} or more: {listed}. Nothing is written",
         f"read each item named, then run lem land file {slug} again with, for each defect "
-        f"named, --same {first}=PATH when that item holds the defect, or --new {first} when it "
-        "is a defect of its own",
+        f"named, --same {first}=PATH{other} when that item holds the defect, or --new {first} "
+        "when it is a defect of its own",
     )

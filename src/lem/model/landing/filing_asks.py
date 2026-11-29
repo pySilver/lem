@@ -5,6 +5,7 @@ name, and those that get a file of their own with no word on them."""
 from typing import TYPE_CHECKING
 
 from lem.model.landing import items
+from lem.model.landing.elsewhere import filed_key
 
 if TYPE_CHECKING:
     from lem.model.landing import filing_place
@@ -22,11 +23,13 @@ def gone_of(landing: Landing, shelf: filing_place.Shelf) -> tuple[str, ...]:
 def again_of(
     landing: Landing, shelf: filing_place.Shelf, *, again: bool
 ) -> tuple[str, ...]:
-    """The places given again: each open item a defect was the same as that the tip no
-    longer holds (`land.to_file` on `main` reads the open item's presence each time), and
-    with `--again` each item `file` filed that the tip no longer holds."""
-    paths = (filed.path for filed in landing.filed if filed.disposition == "same")
-    left = tuple(path for path in paths if path and path not in shelf.paths)
+    """The keys of the places given again: each open item a defect was the same as that the
+    tip no longer holds, or that the branch of its task no longer adds (`land.to_file` on
+    `main` reads the open item's presence each time), and with `--again` each item `file`
+    filed that the tip no longer holds."""
+    held = shelf.held()
+    same = (filed_key(one) for one in landing.filed if one.disposition == "same")
+    left = tuple(key for key in same if key and key not in held)
     if not again:
         return left
     return (*left, *gone_of(landing, shelf), *refuted_of(landing, shelf))
@@ -43,21 +46,19 @@ def refuted_of(landing: Landing, shelf: filing_place.Shelf) -> tuple[str, ...]:
         if finding.against == "over"
     }
     same = (
-        one
+        filed_key(one)
         for one in landing.filed
         if one.disposition == "same" and one.finding in over
     )
-    return tuple(
-        one.path
-        for one in same
-        if one.path and items.worth_of(shelf.shelved, one.path) == "no"
-    )
+    every = shelf.every()
+    held = (key for key in same if key)
+    return tuple(key for key in held if items.worth_of(every, key) == "no")
 
 
 def free_of(left: Waiting, shelf: filing_place.Shelf) -> set[str]:
-    """The waiting defects that get an item, with no open item of the tip that holds them:
-    those `--same` and `--new` may name."""
-    held = shelf.paths
+    """The waiting defects that get an item, with no open item of the tip or of another
+    open branch that holds them: those `--same` and `--new` may name."""
+    held = shelf.held()
     found = (finding for _, finding in left)
     return {finding.id for finding in found if free(finding, held)}
 

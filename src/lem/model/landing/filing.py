@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.landing import filing_asks, filing_flags, filing_place, filing_plan
+from lem.model.landing.elsewhere import filed_key
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -47,7 +48,7 @@ class Placed(Frozen, frozen=True, kw_only=True):
 def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waiting:
     """Each defect of an answered review that waits for its place, with its review: one with
     no place yet, and each whose item `again` names."""
-    done = {filed.finding for filed in landing.filed if filed.path not in again}
+    done = {filed.finding for filed in landing.filed if filed_key(filed) not in again}
     return tuple(
         (review, finding)
         for review in landing.reviews
@@ -72,7 +73,7 @@ def refused(
     landing: Landing, shelf: filing_place.Shelf, flags: filing_flags.Flags, slug: str
 ) -> Refusal | dict[str, str]:
     """The defects `--same` names with their items, or why the words may not be taken."""
-    same = filing_flags.same_of(flags, shelf.folder, shelf.paths)
+    same = filing_flags.same_of(flags, shelf.folder, shelf.held())
     if isinstance(same, Refusal):
         return same
     gone = filing_asks.gone_of(landing, shelf)

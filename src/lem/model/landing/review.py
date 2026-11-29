@@ -99,7 +99,9 @@ def refused(
         partial(review_form.under_floor, said, least, slug),
         partial(review_form.call_refused, said, slug),
         partial(review_form.names_refused, said),
-        partial(review_outside.refused, said, facts.folder, facts.at_base),
+        partial(
+            review_outside.refused, said, facts.folder, facts.at_base | facts.elsewhere
+        ),
         partial(review_form.bar_refused, said, facts.lowered),
     )
     return next(filter(None, (check() for check in checks)), None)

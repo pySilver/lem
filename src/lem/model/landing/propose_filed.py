@@ -6,6 +6,7 @@ an item of its own. None is lost, and none is raised again."""
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.landing.elsewhere import filed_key
 
 if TYPE_CHECKING:
     from lem.model.landing.propose_facts import Facts
@@ -16,13 +17,22 @@ HELD = frozenset(("item", "same"))
 
 
 def lost(record: Record, facts: Facts) -> list[Filed]:
-    """The places of findings whose item is not in the tip."""
+    """The places of findings whose item is not in the tip, nor added by the branch of the
+    open task that held it (`task`); never another task's item at the same path."""
     filed = record.landing.filed if record.landing else ()
     return [
         found
         for found in filed
-        if found.disposition in HELD and found.path and found.path not in facts.in_tip
+        if found.disposition in HELD and found.path and not kept(found, facts)
     ]
+
+
+def kept(found: Filed, facts: Facts) -> bool:
+    """Whether the item of `found` is there: in the tip, or, for an item another open task's
+    branch adds, still added by that task's branch."""
+    if found.path in facts.in_tip:
+        return True
+    return found.task is not None and filed_key(found) in facts.elsewhere
 
 
 def gone(record: Record, facts: Facts) -> Refusal | None:

@@ -359,7 +359,8 @@ def test_file_refuses_a_defect_named_by_both_same_and_new_and_a_number_of_no_wai
         assert refused.why == (
             f"--same {word!r} is no defect and item: it is `--same rN.M=PATH`, the number "
             f"of a defect (`r1.2`) and the path of the item of the backlog folder {FOLDER} "
-            "that holds it, a file of the task's tip"
+            "that holds it, a file of the task's tip; or `--same rN.M=SLUG:PATH` for an "
+            "item that the branch of the open task SLUG adds"
         )
         assert refused.fix == "name the defect and the item as lem land file named them"
     same = filing.decide(

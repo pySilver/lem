@@ -269,11 +269,13 @@ def test_under_or_cheap_with_no_why_and_an_open_that_is_no_file_at_the_base_are_
         assert made is not None and made.code == "outside"
         assert made.why == (
             f'`open` of the defect r1.1 outside the change ("{OUT.title}") is '
-            f"{path!r}, which is no file of the backlog folder docs/backlog at the base"
+            f"{path!r}, which is no file of the backlog folder docs/backlog at the base "
+            "and no item another open task's branch adds"
         )
         assert made.fix == (
             "`open` is the path of an item of the base that holds the same defect, as "
-            "`backlog` in what `lem land read` printed gives it, or it is left out"
+            "`backlog` in what `lem land read` printed gives it, or the `open` of an item of "
+            "`elsewhere` there, or it is left out"
         )
     assert (
         review_outside.refused(
@@ -1100,7 +1102,8 @@ def test_a_review_can_only_name_an_open_item_in_this_projects_backlog() -> None:
     found = refused_of(review.decide(fresh(), world(), said(outside=(off,)), facts))
     assert found.code == "outside"
     assert found.why.endswith(
-        "which is no file of the backlog folder tracker/backlog at the base"
+        "which is no file of the backlog folder tracker/backlog at the base and no item "
+        "another open task's branch adds"
     )
 
 

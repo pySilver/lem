@@ -1,11 +1,13 @@
 """What was seen outside the change, in the pull request's text (`main:land.outside_parts`,
 `item_lines`, `seen_line`): each item the branch adds to the backlog, or a review's finding was
-filed as, under the heading its `worth` at the tip gives, and a line for each defect a review saw
-that has no item and that no builder fixed on the way."""
+filed as, under the heading its `worth` at the tip gives, an item another open task's branch
+adds with that task, and a line for each defect a review saw that has no item and that no
+builder fixed on the way."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing.pr_words import mended, outside
+from lem.model.landing.elsewhere import filed_key, shown
 from lem.model.landing.propose_facts import Filing
 from lem.model.landing.propose_lines import FILED, NOT_WORTH
 from lem.records.landing.record import Landing
@@ -23,23 +25,29 @@ type Headed = dict[str, list[str]]
 
 def reviewed(landing: Landing, paths: set[str]) -> list[Filing]:
     """Each item a review's finding was filed as that is not among `paths` (an item of the
-    base that holds the same defect), with the finding's title and the item's worth."""
+    base that holds the same defect), with the finding's title and the item's worth, and the
+    task whose branch adds it when it is another open task's item, by its key."""
     titles = {
         one.id: one.title for review in landing.reviews for one in review.findings
     }
     found = []
     for filed in landing.filed:
-        if filed.path and filed.path not in paths:
-            paths.add(filed.path)
+        key = filed_key(filed)
+        if filed.path and key and key not in paths:
+            paths.add(key)
             title = titles.get(filed.finding)
-            found.append(Filing(path=filed.path, title=title, worth=filed.worth))
+            found.append(
+                Filing(path=filed.path, title=title, worth=filed.worth, task=filed.task)
+            )
     return found
 
 
 def filing_line(filing: Filing) -> str:
-    """An item's line: `- `PATH`: TITLE`."""
+    """An item's line: `- `PATH`: TITLE`, with the task whose branch adds it when it is
+    another open task's item."""
     said = f": {filing.title}" if filing.title else ""
-    return f"- `{filing.path}`{said}"
+    task = f" (the branch of task {filing.task} adds it)" if filing.task else ""
+    return f"- `{filing.path}`{said}{task}"
 
 
 def headed(landing: Landing, facts: Facts) -> Headed:
@@ -61,7 +69,7 @@ def seen_line(found: Finding) -> str:
     if found.why:
         line = f"{line}; {found.against}: {found.why}"
     if found.open:
-        line = f"{line}; an open item holds it, `{found.open}`"
+        line = f"{line}; an open item holds it, {shown(found.open)}"
     return line
 
 

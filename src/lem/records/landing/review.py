@@ -91,7 +91,8 @@ class JevRead(Frozen, frozen=True, kw_only=True):
 class Filed(Frozen, frozen=True, kw_only=True):
     """How one finding was filed: an item, the same as an open item, fixed cheaply, or seen; the
     item's path and worth, the older `worth: no` item a new `worth: later` one cites, Jev's
-    word, and the commit."""
+    word, the commit, and for an open item that another open task's branch adds, that task
+    (`task`, absent for an item of the own tip; a key the release before ignores)."""
 
     finding: str
     disposition: Literal["item", "same", "cheap-fixed", "seen"]
@@ -101,3 +102,4 @@ class Filed(Frozen, frozen=True, kw_only=True):
     jev: Jev | None = None
     commit: Sha | None = None
     line: str | None = None
+    task: str | None = None

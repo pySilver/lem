@@ -101,12 +101,13 @@ def named(text: str) -> tuple[str, ...]:
     return tuple(path.rstrip(".:") for path in NAMED.findall(text))
 
 
-def bare(notes: Notes, *, small: bool, in_tip: frozenset[str]) -> tuple[str, ...]:
+def bare(notes: Notes, *, small: bool, held: frozenset[str]) -> tuple[str, ...]:
     """The first line of each entry that names a finding nobody filed, with neither a bar
-    call and its reason nor the path of an item the tip holds."""
+    call and its reason nor the path of an open item (`held`: each item the tip holds, and
+    each item another open task's branch adds)."""
     return tuple(
         entry[0].strip()
         for entry in called(notes, small=small)
         if not CALLED.search("\n".join(entry))
-        and not in_tip.intersection(named("\n".join(entry)))
+        and not held.intersection(named("\n".join(entry)))
     )

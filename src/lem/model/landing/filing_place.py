@@ -12,6 +12,7 @@ commit).
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.landing import items
+from lem.model.landing.elsewhere import Elsewhere, keys, shown
 from lem.model.landing.item_names import Written, body, names_for
 from lem.records.base import Frozen
 from lem.records.landing.review import Filed
@@ -24,13 +25,25 @@ type Worth = Literal["later", "no"]
 
 class Shelf(Frozen, frozen=True, kw_only=True):
     """The backlog folder at the tip: the path of each file git has there, each item read,
-    and the names taken on disk besides, a file git does not track among them. Only a file
-    of the tip holds a defect; no name on disk is written over."""
+    and the names taken on disk besides, a file git does not track among them; and the items
+    other open tasks' branches add. Only a file of the tip, or an item of another open branch,
+    holds a defect; no name on disk is written over, and a name is chosen in the tip's folder
+    alone."""
 
     folder: str
     paths: frozenset[str] = frozenset()
     shelved: tuple[items.BacklogItem, ...] = ()
     taken: frozenset[str] = frozenset()
+    elsewhere: tuple[Elsewhere, ...] = ()
+
+    def held(self) -> frozenset[str]:
+        """The key of each item that can hold a defect: each file of the tip by its path,
+        and each item of another open branch as `SLUG:PATH`."""
+        return self.paths | keys(self.elsewhere)
+
+    def every(self) -> tuple[items.BacklogItem, ...]:
+        """Each item that can hold a defect, under its key."""
+        return (*self.shelved, *(one.keyed() for one in self.elsewhere))
 
 
 class Write(Frozen, frozen=True, kw_only=True):
@@ -65,12 +78,13 @@ def defect_of(finding: Finding) -> items.Defect:
 
 def seen_line(finding: Finding, held: str | None = None) -> str:
     """The line of a finding no item of this filing holds, for the pull request: its place,
-    its title, the review's call with its why, and the open item that holds it."""
+    its title, the review's call with its why, and the open item that holds it, with the task
+    whose branch adds it when it is another open task's."""
     line = f"`{finding.where}`: {finding.title}"
     if finding.why:
         line = f"{line}; {finding.against}: {finding.why}"
     if held:
-        line = f"{line}; an open item holds it, `{held}`"
+        line = f"{line}; an open item holds it, {shown(held)}"
     return line
 
 

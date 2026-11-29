@@ -17,11 +17,13 @@ BACKLOG = "docs/backlog"
 
 class Filing(Frozen, frozen=True, kw_only=True):
     """An item the branch adds to the backlog folder: its path, its title (the first line
-    after its head) and its `worth` as the tip's file says them."""
+    after its head) and its `worth` as the tip's file says them; for an item another open
+    task's branch adds, which a review's finding was held by, that task."""
 
     path: str
     title: str | None = None
     worth: str | None = None
+    task: str | None = None
 
 
 class Settings(Frozen, frozen=True, kw_only=True):
@@ -37,7 +39,8 @@ class Settings(Frozen, frozen=True, kw_only=True):
 class Facts(Frozen, frozen=True, kw_only=True):
     """The facts of one proposal: the paths the branch changes against its merge base with
     the base, Lem's settings as it changes them, the items it adds to the backlog, which of
-    the paths `propose` asked about the tip holds, the head of each of them that is an item, the
+    the paths `propose` asked about the tip holds, the items other open tasks' branches add,
+    each keyed `SLUG:PATH` (`elsewhere`), the head of each of the tip's that is an item, the
     notes, and a feature's parts, each a line. The items under the bar carry their text and any
     reason."""
 
@@ -46,6 +49,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     added: tuple[Filing, ...] = ()
     under: tuple[BacklogItem, ...] = ()
     in_tip: frozenset[str] = frozenset()
+    elsewhere: frozenset[str] = frozenset()
     heads: tuple[Filing, ...] = ()
     notes: str = ""
     bar_read: Checked | None = None

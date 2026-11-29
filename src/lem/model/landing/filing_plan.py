@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.model.landing import filing_place, items
+from lem.model.landing.elsewhere import parted
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Filed
 
@@ -42,19 +43,23 @@ def place(
     seen: filing_place.Seen,
 ) -> Place:
     """One defect's place: a line for a cheap one; the open item that holds it (`--same`
-    names it, else the review's `open`); or an item, beside the open one when that says
-    `worth: no` and the defect is over the bar."""
+    names it, else the review's `open`), of the tip or of another open task's branch, with
+    that task; or an item, beside the open one when that says `worth: no` and the defect is
+    over the bar."""
     held = same.get(finding.id) or finding.open
     if finding.against == "cheap":
         line = filing_place.seen_line(finding)
         return Filed(finding=finding.id, disposition="seen", line=line), None
-    if held is None or held not in shelf.paths:
+    if held is None or held not in shelf.held():
         return filing_place.itemized(finding, shelf, seen, None)
-    refuted = {found.path for found in shelf.shelved if found.worth == "no"}
+    refuted = {found.path for found in shelf.every() if found.worth == "no"}
     if finding.against == "over" and held in refuted:
         return filing_place.itemized(finding, shelf, seen, held)
     line = filing_place.seen_line(finding, held)
-    return Filed(finding=finding.id, disposition="same", path=held, line=line), None
+    task, path = parted(held)
+    return Filed(
+        finding=finding.id, disposition="same", path=path, task=task, line=line
+    ), None
 
 
 def places_of(
