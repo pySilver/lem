@@ -60,7 +60,9 @@ it touches, and look for these in the lines the change wrote or that sit next to
    item you would file, run `lem --repo WORKTREE land alike SLUG --where WHERE --title TITLE --what
    FILE` (FILE holds the defect's run) and read each item it names, or each item it lists when Jev
    was not asked. One that an open item of the backlog folder already names is a line of "Seen,
-   not filed", with no fix and no file. When that item says `worth: no` and your own call is over
+   not filed", with no fix and no file. An item `alike` names with a `task`, one that another open
+   task's branch adds, is such an open item too: read it in its `text`, never in that task's
+   branch or worktree, and the line names its path and that task's slug. When that item says `worth: no` and your own call is over
    the bar, file a new item, `worth: later`, with the line "The same defect as `PATH`, now over the
    bar." after its run, and leave the old item as it is. A cheap one you fix in place, each in a commit of its own whose message names it as
    rule 6 says, so that its line names one commit. Each other one you file: one item in the
@@ -84,7 +86,7 @@ leftovers you took out and the task's item you removed, then the defects outside
 lists of their own. "Fixed on
 the way": one line for each defect you fixed, with the file, the commit and what was wrong.
 "Seen, not filed": one line for each of the others you did not file, with the path of the open
-item that names it. "Filed in the backlog": each item you filed, by its first line, its file and
+item that names it, and that item's task when another open task's branch adds it. "Filed in the backlog": each item you filed, by its first line, its file and
 its `worth`. Leave its stories, charts and picture links as they are.
 Lem copies the three lists into the pull request, each under its own heading, and lists each item
 the branch adds under "Filed in the backlog" or "Filed as not worth it", as its `worth` says.

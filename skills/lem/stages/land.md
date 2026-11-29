@@ -313,7 +313,11 @@ their own `say`, and take the landing up as after a cut-off.
    `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
    `report.md` and the last review's file. The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
-   builder's reply when it gave those lists, and `## Migration` when it is careful. An ask that
+   builder's reply when it gave those lists, `## Worth a look` with its line on where its change
+   meets another open task's when it gave one, and `## Migration` when it is careful. That line
+   goes under its own heading, never before the notes' first heading, where `propose` reads each
+   line as a should finding that needs a bar call; the pull request carries it as it carries
+   every other part of the fast track's notes. An ask that
    names a backlog item the record does not hold (`lem task show SLUG` gives no `backlog_item`)
    left it in the backlog: one line of the notes, under `## Not done` on the standard track, says
    that the item stays, and why, as the journal's line of `lem task keep-item` gives it. Every other request's have these headings, each holding what is
@@ -323,7 +327,9 @@ their own `say`, and take the landing up as after a cut-off.
      careful, with its sentence of why, is one of them. Do not copy the record: the step puts
      each of its decisions into the text by itself.
    - `## Left open`: each should finding the review left, with its file and its bar call.
-   - `## Worth a look`: up to three places a person's eye is worth, and why each.
+   - `## Worth a look`: up to three places a person's eye is worth, and why each, and the
+     report's lines on other open tasks: each task a builder's brief named, the files in common
+     and where the changes meet.
    - `## Filed in the backlog`: each item the polish pass filed, by its first line, as
      `report.md` names them. The step lists each item the branch adds by itself, whoever filed it,
      here or under `## Filed as not worth it` as its `worth` says, and a line here that names an
@@ -333,7 +339,8 @@ their own `say`, and take the landing up as after a cut-off.
      review that the fix builder's reply names, with its id (`r1.3`). An entry no line here
      names by its id stays under "Seen, not filed".
    - `## Seen, not filed`, when the polish pass saw one: each line of `report.md`'s list, its
-     place and the open item that holds it, or its bar call. The step adds one line for each of the reviews' defects that has no item and
+     place and the open item that holds it, with the task whose branch adds it when another open
+     task's branch does, or its bar call. The step adds one line for each of the reviews' defects that has no item and
      that no line under `## Fixed on the way` names, so write none of those here.
    - `## Not done`: what the request asked for and this change does not do, and what was not
      verified.
@@ -343,8 +350,8 @@ their own `say`, and take the landing up as after a cut-off.
    A bar call ends the line: `under: REASON` or `cheap: REASON`, by the bar of rule 6 of the
    builder's standing rules. `propose` refuses each line under `## Left open` and `## Seen, not
    filed`, and on the fast track each line before the notes' first heading, that has neither a bar
-   call with its reason nor the path of an item of the backlog folder that the tip holds, whoever
-   wrote it, and names it (`no-bar-call`): give it a call and a reason, or have a builder file it,
+   call with its reason nor the path of an item of the backlog folder that the tip holds or
+   another open task's branch adds, whoever wrote it, and names it (`no-bar-call`): give it a call and a reason, or have a builder file it,
    then run the step again. A should finding takes the same calls: a missing test is `under:` with
    why a test is not worth it now, or an item.
 

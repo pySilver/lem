@@ -10,6 +10,11 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    criterion is the review's input: leave it as it is.
 2. **Make the change**, after the rule files `lem --repo
    WORKTREE rules FILE ...` prints for your files, and the lessons (`lem path lessons`).
+   Before your first edit, run `lem --repo WORKTREE task overlaps SLUG PATH ...` on the files you
+   expect to change: it lists each other open task of Lem whose branch changes one of them, with
+   its `status`, the files in common and the `lines` that branch changes in each, each range with
+   its `function`, or with `files: []` and a `why` when Lem could not read that branch. Each task
+   it lists is a fact, as rule 1 of your standing rules says, never a part of your work.
    A change to what a person sees (a page, a screen, a dialog, the text a command prints for a
    person) gets its pictures with `take-screenshot`, as "A screenshot" says: the "before" of the
    view as the base shows it, before your first edit, and the "after" of the same view once the
@@ -52,7 +57,9 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    run `lem --repo WORKTREE land alike SLUG --where WHERE --title TITLE --what FILE` (FILE holds
    the defect's run) and read each item it names, or each item it lists when Jev was not asked.
    One that an open item of the backlog folder already names you neither fix nor file: it is a
-   line of your reply. When that item says `worth: no` and your own call is over the bar, file a
+   line of your reply. An item `alike` names with a `task`, one that another open task's branch
+   adds, is such an open item too: read it in its `text`, and your line names its path and that
+   task. When that item says `worth: no` and your own call is over the bar, file a
    new item, `worth: later`, with the line "The same defect as `PATH`, now over the bar." after
    its run, and leave the old item as it is. A cheap one
    you fix, each in a commit of its own after the change's, with a semantic message that names it
@@ -67,16 +74,23 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    `COMMAND` in `FILE``, each file the test needs in its own backticks, or the `- no test:` line of
    step 3. Then `lem --repo WORKTREE criteria record SLUG`, which refuses a
    line of another form. The landing runs the test on the branch and on the base, once.
-9. **Your reply is the report**, in six lines at most, one for each of these:
+9. **Your reply is the report**, in seven lines at most, one for each of these. Before it, run
+   `lem --repo WORKTREE task overlaps SLUG PATH ...` again, on the files your commits changed:
+   your change can reach a file you did not expect at step 2.
    - what changed and where, with the commit subject;
    - the pictures by their paths, each with a caption of what it shows and what differs, or `No
      picture: REASON` with the reason of step 2, or `no picture: nothing on a screen changed`;
    - the test and that it failed before the change, or the `no test:` line;
    - the checks you ran, each with the exact last line of its output;
    - what you saw outside the change, as three short lists on the one line: fixed (the file, the
-     commit, what was wrong), seen, not filed (the place and the open item), and filed (the
-     item's path and its `worth`), each `none` when it has nothing;
-   - whether the fast track still fits, and why in a few words.
+     commit, what was wrong), seen, not filed (the place and the open item, with its task for an
+     item of another open task's branch), and filed (the item's path and its `worth`), each `none`
+     when it has nothing;
+   - whether the fast track still fits, and why in a few words;
+   - "where my change meets another open task's": each task the two checks listed, by its slug and
+     status, with the file, the lines and the function of each place where the two changes meet,
+     or that they meet in no place, or its `why` when Lem could not read it. Leave the line out
+     when neither check listed a task.
 
    No proof of the commands that move the task and record its criterion: they refuse what is
    wrong, and the task's session reads the task's record. The first real fast-track builder's report ran to twenty lines, most of them that proof

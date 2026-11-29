@@ -17,8 +17,9 @@ works and reads badly, a document the change made false, and the defects outside
 standing rules: one line of "Seen, not filed" when an open item names it, fixed in a commit of its
 own when cheap, and otherwise filed in the backlog, `worth: later` over the bar and `worth: no`
 under it. Before each item it files, it runs `lem land alike SLUG` and reads the items that may
-hold the same defect; an item that says `worth: no` of a defect it calls over the bar gets a new
-`worth: later` item beside it that names it. And the item the task
+hold the same defect; an item that `alike` names from another open task's branch is an open item
+too, a line of "Seen, not filed" with its path and that task's slug; an item that says `worth:
+no` of a defect it calls over the bar gets a new `worth: later` item beside it that names it. And the item the task
 was started from, `item` in `polish.json`, which it removes. It changes no behavior. Then `lem land polish SLUG --done` checks what it committed: it
 refuses a worktree with changes nobody committed (`dirty`), a branch that no longer holds the tip
 the pass started at (`rewritten`), a change of a criterion's test file or of the plan (`frozen`),
