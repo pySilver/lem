@@ -64,11 +64,12 @@ sequenceDiagram
    (`fragment.html` shows nothing else), so it skips the switcher rows, the counts of every
    workspace (`board/counts.py`, `Counts.of`), the peers, the settings read and every agterm call
    that `provider.inputs` makes for a whole page today. At the request it runs one `git.tip` of the
-   task's branch. When that tip is the kept one, the kept `head` and `filed` serve. When it differs
-   or none is kept, `branch.head_of` and `branch.filed_of` run for that one task (its merge base,
-   its commit range, its changed paths and the backlog files it adds) and their result goes into the
-   kept board. The counts of the other workspaces, which a whole page's switcher shows, are the
-   watch's too, never a request's. (Question 3 of the plan talk.)
+   task's branch and passes that sha to `branch.head_of` and `branch.filed_of`, which take a sha
+   and never resolve the branch name again (today each calls `git.tip` itself), for that one task:
+   its merge base, its commit range, its changed paths and the backlog files it adds. Nothing of
+   it is kept between clicks: those reads took a median of 59.7 ms (decision 7 of the task, the
+   ladder's pick for questions 3 and 7). The counts of the other workspaces, which a whole page's
+   switcher shows, are the watch's, never a request's. (Question 3 of the plan talk.)
    Serves criteria 1, 4 and 5. Files: `board/pages/observations.py`, `board/pages/workspace.py`,
    `board/pages/provider.py`, `board/pages/source.py`, `board/pages/snapshot.py`,
    `board/pages/stamps.py`, `board/views/gather.py`, `board/views/branch.py`, `board/views/merge_state.py`, `board/life.py`,
@@ -102,6 +103,9 @@ sequenceDiagram
    the route, the task, the tab, `in`, `key`, `words`, and the `lem_board` preferences), so the
    stream draws from those, never from a version. The stream's open names the page's whole address
    (`location.pathname` and `location.search`, a new `at=` beside `rendered=` or `since=`), and
+   its `rendered=` is the oldest version token the page shows (the page's and the open panel's,
+   which differ after a click drew the panel at a newer version than the cards), so a page whose
+   cards are older than its panel gets the `refresh` (decision 6 of the task), and
    the server reads the cookie of that open. At the open the server draws the page of that address
    from the kept board: that draw is the stream's first "sent" for each part. A change between the
    tab's render and the open is covered by today's rule, which stays: when the `rendered` token
@@ -118,7 +122,9 @@ sequenceDiagram
    `task/head.html` reads `viewer.head_open` and `viewer.full`). Two tabs on one task with two
    panel tabs are two streams with two addresses. (Question 1 of the plan talk.)
    A change is a change of a part's own HTML, and no part holds another: the parts are each card
-   (`#card-SLUG`), each column's tab and count (`#ktab-KEY`), each row of "Waits for you", the
+   (`#card-SLUG`), each column's tab and count (`#ktab-KEY`) and each column's head with its count
+   on a computer (`.col-head` in `tasks.html`, given an id; decision 6 of the task), each row of
+   "Waits for you", the
    open panel's frame, and a column's body (`#col-body-KEY`) only when the set or the order of its
    cards changed; else its cards go alone. The version tokens move out of the parts into small
    hidden elements of their own (today `data-stream-rendered` sits on `#stage` in `page.html` and
@@ -138,8 +144,12 @@ sequenceDiagram
    refresh visit that already runs (`tools/board-kit/refresh.js` marks it, `REFRESH`), since that
    visit fetched the address before the click; the measurement's lost clicks were this order
    (`measurement.md`, cause 4). A refresh or a push that comes while the frame's fetch runs is
-   held, and at the frame's load it is dropped, never rendered, since both tasks' panels share the
-   id `#task` (`board/templates/fragment.html`). A click that cancelled or dropped one leaves the
+   held, and when the frame's fetch ends it is dropped, never rendered, since both tasks' panels
+   share the id `#task` (`board/templates/fragment.html`). The fetch ends by its load
+   (`turbo:frame-load`) or by an error (a network error fires no load: Turbo's
+   `turbo:fetch-request-error` on the frame), and either end drops the held renders and takes the
+   "Loading ..." sign away; after an error the card stays as it was and the page owes a change
+   (decision 6 of the task). A click that cancelled or dropped one leaves the
    page owing a change, so the stream's open for the new address (task 4) says `since=`, and the
    server sends what the page missed, drawn for the new address. (Question 2 of the plan talk.) A tab that is hidden closes its stream; shown
    again, it shows "Loading ..." over the board and opens its stream as one that may have missed a
@@ -294,7 +304,9 @@ watch (8), the settings (4) and the panel's tip (7).
   merges (`model/landing/merge.py`, `changed_tip`), so an old tip on another card can show a wrong
   offer but cannot merge a moved branch. When the click's read of an open task's tip finds none
   (no local branch, or `git rev-parse` failed: `adapters/git_cli_shell.py`, `commit_at`, gives
-  None on any error), the panel offers no Merge and says that the branch's tip did not read, in
+  None on any error), the panel offers no Merge and says on its overview, where the Merge would be
+  (`board/views/panel/acts.py`, `head_acts`, as well as the confirmation's
+  `panel/merge_said.py`, `why_not`), that the branch's tip did not read (decision 7 of the task), in
   place of today's fall back to the proposal's tip (`board/views/merge_state.py`,
   `proposal_refusal`, `tip = seen.head.sha if seen.head else proposed.tip`): a Merge is offered
   only for a tip this click read. `proposal_refusal` serves the board alone (`offers.py`,
@@ -314,6 +326,18 @@ watch (8), the settings (4) and the panel's tip (7).
 - **The measurement kit stays in the task directory, and the suite asserts no time** [the lead].
   `AGENTS.md`, "Checks", forbids a timing assertion on a step under one second. The browser tests
   assert what shows and in which order; the times are the kit's, in the report.
+- **The pushes of parts stay, with the three holes the talk found closed** [the gate, decision
+  6 of the task; plan talk questions 1, 2 and 5]. Approved criterion 3 asks for "only the changed
+  card or panel" and "no other part of the page loads again", which a pushed `refresh` of the
+  whole page breaks. The holes: the open names the oldest version token the page shows (task 4);
+  the hold and the sign end when the panel's fetch ends by any path (task 5); the desktop column
+  head is a part (task 4).
+- **A click reads its task's branch from one tip, and nothing of it is kept** [the gate, decision
+  7 of the task; plan talk questions 3 and 7]. The git reads of one click on a live branch took a
+  median of 59.7 ms, at most 75.0 ms, over 7 runs (`perf/board-card-opens-at-once` against
+  `main`, this Mac, 2026-11-29), under criterion 1's 250 ms. With no tip read, no Merge, and the
+  reason on the panel's overview; no fall back to the proposed tip ("No silent fallbacks",
+  `~/.agents/AGENTS.md`).
 
 ## What it will not verify
 
