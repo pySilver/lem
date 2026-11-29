@@ -122,8 +122,15 @@ sequenceDiagram
    `tests/unit/board/`.
 5. **The browser: the loading sign, the click during a push, and the tabs that are not shown.**
    A click on a card puts "Loading ..." on that card at once and takes it away when the task frame
-   loads. A refresh or a push of the panel that comes while a task frame's fetch runs waits for its
-   end, as a refresh waits for a form's post today. A tab that is hidden closes its stream; shown
+   loads. The page's address decides which render may change the panel: a render drawn for
+   another address never lands. So a click on a card (the `#task` frame's fetch starts) cancels a
+   refresh visit that already runs (`tools/board-kit/refresh.js` marks it, `REFRESH`), since that
+   visit fetched the address before the click; the measurement's lost clicks were this order
+   (`measurement.md`, cause 4). A refresh or a push that comes while the frame's fetch runs is
+   held, and at the frame's load it is dropped, never rendered, since both tasks' panels share the
+   id `#task` (`board/templates/fragment.html`). A click that cancelled or dropped one leaves the
+   page owing a change, so the stream's open for the new address (task 4) says `since=`, and the
+   server sends what the page missed, drawn for the new address. (Question 2 of the plan talk.) A tab that is hidden closes its stream; shown
    again, it shows "Loading ..." over the board and opens its stream as one that may have missed a
    change. The bundle is built again with `tools/board-kit`. Browser tests: a click shows
    "Loading ..." before the panel, a push 100 ms before a click opens the clicked task with its
