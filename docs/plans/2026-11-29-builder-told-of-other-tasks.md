@@ -57,9 +57,18 @@ flowchart TD
    case in `src/lem/app/tasks/overlaps.py` and its leaf `src/lem/cli/task/overlaps.py`, registered
    in `src/lem/cli/task/verbs.py`, with `tests/unit/cli/tree.json` updated. For each task of
    `task_reads.surveyed` whose status is not in `claim.ENDED`, that is not `SLUG` and that has a
-   `branch`: its tip (the local branch with `git.tip`, else origin's as last fetched with
-   `git.remote_head`; no fetch), its base by `bases.chosen`, the merge base of the two, and
-   `changed_paths` from the merge base to the tip. The result lists each task whose changed
+   `branch`: its tip (the local branch by its full ref, `git.tip` of `refs/heads/BRANCH`, never a
+   bare name that a tag can answer, else origin's as last fetched with `git.remote_head`), its
+   base, the merge base of the two, and `changed_paths` from the merge base to the tip. The base
+   is origin's as last fetched (`git.remote_head` of the base's name), as the landing's world
+   reads it (`src/lem/app/landing/world.py`, `origin`) and as the task's branch was cut from it
+   (`src/lem/app/tasks/worktree.py`, `start_of`), never the local base branch, which can lag and
+   put the base's own files into the diff. The base's name comes with no fetch and no refusal:
+   the rule of `ended_rules` in `src/lem/app/landing/cleanup_world.py` (the recorded one, else a
+   part's feature branch as the feature's record names it, else the settings'), moved into
+   `src/lem/app/tasks/bases.py` as one function that both call; `bases.chosen`, whose
+   `on_origin` fetches for a part, is not called. A part with no base by name, and a base that
+   origin does not have here, are a base that does not read. The result lists each task whose changed
    paths meet the PATHs (a PATH that ends in `/` meets every path under it): its `slug`, its
    `status`, its `branch` and its `files` in common. A task whose tip, base or merge base does
    not read is listed with `files: []` and a `why`, never left out (criterion 3). Only the tasks
@@ -67,8 +76,10 @@ flowchart TD
    one task's branch against its base are one function of the app, which tasks 2 and 3 call too.
    It writes nothing: it does not call `where.worktree`, which makes the worktrees' folder. Unit
    cases on `tests/fakes/git.py` (`ModelGit`) for each rule of criteria 1 to 3, and one contract
-   or journey case in a throwaway repository with two tasks' branches. Files:
+   or journey case in a throwaway repository with two tasks' branches, whose local base branch
+   lags origin's. Files:
    `src/lem/app/tasks/overlaps.py`, `src/lem/cli/task/overlaps.py`, `src/lem/cli/task/verbs.py`,
+   `src/lem/app/tasks/bases.py`, `src/lem/app/landing/cleanup_world.py`,
    `tests/unit/cli/tree.json`, new test files under `tests/unit/task/` and `tests/journeys/` or
    `tests/contract/`.
 2. **The items that other open tasks' branches add count as open items.** Serves criterion 6.
