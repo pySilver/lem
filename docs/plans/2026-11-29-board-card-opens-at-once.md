@@ -56,8 +56,8 @@ sequenceDiagram
    that runs in the server's life (`board/life.py`) in place of the read at each request: the
    tasks' files by their stamps (`board/watched.py`), all branch tips by one
    `git for-each-ref refs/heads` (a new method of the `Git` port, with its stand-in in
-   `tests/fakes/git.py`), the settings again when the base branch's ref or a settings file
-   changes, and the agterm sessions and the merge bases in the background. A page or a task frame
+   `tests/fakes/git.py`), the settings again when one of their inputs changes (the decision
+   on the settings names them), and the agterm sessions and the merge bases in the background. A page or a task frame
    draws from the kept board, and runs no `git` call for a task it does not show. The task frame
    reads its own task's tip and newest commit at the request, and its Merge offer uses that tip.
    The click path is exactly this: a request with `Turbo-Frame: task` draws only the panel
@@ -127,9 +127,16 @@ sequenceDiagram
   [the lead]. Criterion 4 asks for the tip of the click. The landing checks the tip again when it
   merges (`model/landing/merge.py`, `changed_tip`), so an old tip on another card can show a wrong
   offer but cannot merge a moved branch.
-- **The settings are read again on a change of the base branch's ref or of a settings file, not on
-  each request** [the lead]. The keys the board shows stay the base branch's (`settings/base.py`);
-  criterion 5 gives 5 s.
+- **The settings are read again when one of their inputs changes, not on each request** [the
+  lead]. The keys the board shows stay the base branch's (`settings/base.py`); criterion 5 gives
+  5 s. The inputs are every fact `settings/base.py` (`bases`, `team_text`, `committed`,
+  `followed`) and the settings' load read: the tip of every branch under `refs/heads`, from the
+  same `git for-each-ref` the tick runs (so a change of any candidate base, of the base a
+  committed file names, or of the one it follows counts, whichever branch it is), the files
+  `.git/HEAD` and `.git/refs/remotes/origin/HEAD`, and the stamps of the settings files the load
+  reads (the team's `.lem/settings.toml`, `.lem/settings.local.toml`, and the developer's file in
+  Lem's home folder). A builder's commit then reads the settings again too: two `git show` calls,
+  about 15 ms (7.7 ms a call, `measurement.md`), off any request. (Question 4 of the plan talk.)
 - **No HTTP/2** [the lead]. A hidden tab closes its stream (criterion 7), which removes the block
   of six connections on HTTP/1.1. The server keeps `http="h11"` (`board/server.py`).
 - **The measurement kit stays in the task directory, and the suite asserts no time** [the lead].
