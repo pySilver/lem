@@ -30,12 +30,20 @@ protected = []
 [checks]
 # During the build, each builder runs only the tests of its own change. Before the pull request,
 # Lem runs these commands one time, at the root of the task's worktree.
-# One command: the test entry's full level, every level of tests/levels.py, the gates and the unit
-# level among them. The checks run each command of this list whatever the one before gave, so a
-# unit run before it would only run the unit level twice. The entry takes /tmp/lem-full-run.lock,
-# so two landings' full runs go one after the other; the machine's load gate keeps a run from
-# starting on a loaded machine.
-commands = [".venv/bin/python -I -B tests --level full"]
+# The six fast levels of tests/levels.py, one command each, with no lock: two landings run them at
+# the same time, and the machine's load gate keeps a run from starting on a loaded machine. The
+# checks run each command of this list whatever the one before gave. The journeys level is no part
+# of a landing: with the full level here, under /tmp/lem-full-run.lock, each merge sent every other
+# task back for a run of about 25 minutes (15 runs for 4 landings, 2026-11-29). The full level,
+# journeys among it, runs on the base before a release.
+commands = [
+    ".venv/bin/python -I -B tests --level gates",
+    ".venv/bin/python -I -B tests --level unit",
+    ".venv/bin/python -I -B tests --level model",
+    ".venv/bin/python -I -B tests --level histories",
+    ".venv/bin/python -I -B tests --level contract",
+    ".venv/bin/python -I -B tests --level hooks",
+]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
 # time in each worktree it makes for a task, in this order. "uv sync --locked" gives the
 # worktree its .venv, which every suite runs on (.venv/bin/python above): Lem from the worktree
@@ -44,8 +52,8 @@ commands = [".venv/bin/python -I -B tests --level full"]
 # ci takes its packages from npm's cache, but asks the registry for its audit, so the setup needs
 # the network for that.
 setup = ["uv sync --locked", "npm ci"]
-# The tests that two tasks cannot run at the same time. None here.
-serial = []
+# The tests that two tasks cannot run at the same time: the browser level, which starts Chromium.
+serial = [".venv/bin/python -I -B tests --level browser"]
 
 [flow]
 # What must never go wrong in this project, each as one sentence in the owner's words. No code
