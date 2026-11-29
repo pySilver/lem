@@ -89,8 +89,9 @@ GitHub. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
 `git push --atomic origin main vNUMBER`. Then the formula of `pySilver/homebrew-tap` takes the tag,
 built with uv from the release's `uv.lock`. An update installs that tag, so a merge to `main`
 reaches no user. A release reads the records of `BEFORE` and none older. The owner's Mac takes each
-release first, and a newer one repairs a bad one. The site is published apart, when the owner
-starts `.github/workflows/pages.yml`.
+release first, and a newer one repairs a bad one. Last, the release publishes the site: run
+`gh workflow run pages.yml --ref main`, which nothing else starts, and open a page that the release
+changed on the published site.
 
 ## The owner's rulings
 

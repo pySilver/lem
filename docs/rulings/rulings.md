@@ -273,6 +273,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The docs and the landing page have one switch of light, dark and system, with system the
   default, and one pick holds on both.** "site should have the same switch (light | dark | system)
   with `system` as default". The board is out of it: it "stays dark only". (2026-11-27)
+- **A release publishes the site.** After the tag, the session that makes the release starts
+  `.github/workflows/pages.yml` and looks at the published site. (2026-11-29)
 
 ## The lessons, the correction queue, the naps, the night and the free hour
 
