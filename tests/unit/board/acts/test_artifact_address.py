@@ -55,7 +55,9 @@ def test_a_click_on_a_file_that_is_not_shown_shows_that_file(board: Board) -> No
     selected = selected_in(tab)
     links = {link.attrs["title"]: link.attrs["href"] for link in tab.all(cls="a-doc")}
     other = next(path for path in FILES if path != selected)
-    assert links[other].endswith(f"/artifacts/{other}/")
-    clicked = tab_at(board, links[other])
+    href = links[other]
+    assert href is not None
+    assert href.endswith(f"/artifacts/{other}/")
+    clicked = tab_at(board, href)
     assert selected_in(clicked) == other
     assert clicked.one(cls="av-title").words() != tab.one(cls="av-title").words()
