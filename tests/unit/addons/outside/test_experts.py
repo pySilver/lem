@@ -93,6 +93,31 @@ def test_open_question_persists_words_and_never_picks(tmp_path: Path) -> None:
     assert second.folder != saved.folder and Path(saved.brief).is_file()
 
 
+def test_why_alone_on_its_line_records_the_reasons_after_it(tmp_path: Path) -> None:
+    """Astra's real answer puts `why:` alone, between blank lines, before its list."""
+    real = (Path(__file__).parents[3] / "fixtures/experts/astra.md").read_text()
+    reasons = real.split("why:", 1)[1]
+    repo = RealRepo.init(tmp_path / "repo", {SELLER: PERSON})
+    opened = ask.ask(repo.checkout, Asked(question="How hard?", seats=EXPLICIT))
+    Path(opened.answers["astra"]).write_text(real)
+    told = record.record(repo.checkout, opened.folder, "astra").answers["astra"]
+    assert told.answer == " ".join(real.split("\n", 1)[0][len("answer:") :].split())
+    assert told.why == " ".join(reasons.split())
+    assert told.why.startswith("- **Planner.** Keep the Claude lead.")
+    picked = ask.ask(
+        repo.checkout,
+        Asked(question="Which store?", options=("Redis", "Postgres"), seats=EXPLICIT),
+    )
+    for name, head, pick in (
+        ("fable", "pick: Redis", "Redis"),
+        ("astra", "none fits", None),
+    ):
+        Path(picked.answers[name]).write_text(f"{head}\n\nwhy:{reasons}")
+        recorded = record.record(repo.checkout, picked.folder, name).answers[name]
+        assert (recorded.pick, recorded.none) == (pick, pick is None)
+        assert recorded.why == told.why
+
+
 def test_seat_names_and_unavailable_codex(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
