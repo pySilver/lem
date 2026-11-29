@@ -97,8 +97,9 @@ flowchart TD
      (a new key `task`, absent for an item of the own tip) and its whole text as that branch's tip
      holds it (a new key `text`, absent for an item of the own tip), so that the agent reads the
      item it judges from Lem's output and never from the other task's branch or worktree
-     (criterion 5). The `jev-same` refusal of `lem land file` names, for such an item,
-     `lem land alike SLUG --where PLACE --title TITLE`, which prints that text. An item is the
+     (criterion 5). The `jev-same` refusal of `lem land file` carries, for each item of another
+     branch it names, that item's task and whole text, so that no second Jev call is needed
+     (decision 3, the ladder's pick on talk question 2). An item is the
      task that adds it and its path: an item of another branch is never folded into an item of
      the own tip or of a third branch at the same path, since two tasks name two defects of one
      title by the same file (`src/lem/model/landing/item_names.py`, `names_for`, looks only at
