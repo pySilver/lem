@@ -14,7 +14,7 @@ import pytest
 from fakes.records import MOMENT
 from lem.app.sessions import acts, log
 from lem.app.tasks import taken
-from lem.board.acts import backlog, child, images, plugin, staging
+from lem.board.acts import backlog, child, plugin
 from lem.board.acts.notes import NOTES
 from lem.kernel import clock, files, locks
 from lem.kernel.envelope import Envelope, Refused
@@ -332,6 +332,12 @@ WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"a photo"
 PDF = b"%PDF-1.7\n" + b"the notes"
 CUT = "the card cuts its title"
 CUT_SLUG = "the-card-cuts-its-title"
+# The plan's values, the test's own, so that the cases of the criteria fail on the base on what
+# they assert and not at an import: a start stages its images in the state folder's `incoming/`,
+# and takes at most ten of them. The size cases make the megabyte small by its dotted name.
+INCOMING = "incoming"
+IMAGES_MAX = 10
+MEGABYTE = "lem.board.acts.images.MEGABYTE"
 
 type Upload = tuple[str, tuple[str, bytes, str]]
 
@@ -369,7 +375,7 @@ def media_of(board: Board, slug: str) -> dict[str, bytes]:
 
 def incoming(board: Board) -> list[Path]:
     """What the starts left in the state folder's `incoming/`."""
-    folder = board.state / staging.INCOMING
+    folder = board.state / INCOMING
     return sorted(folder.rglob("*")) if folder.exists() else []
 
 
@@ -439,7 +445,7 @@ def test_an_empty_file_input_is_no_image_and_the_words_start_the_task(
 def test_more_than_ten_images_or_one_over_its_size_is_refused(
     board: Board, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    many = [image(PNG)] * (images.IMAGES_MAX + 1)
+    many = [image(PNG)] * (IMAGES_MAX + 1)
     _path, count = where_to(posted(board, CUT, *many))
     assert count.said == (
         "A start takes at most 10 images, and this one has 11: remove the ones the task "
@@ -447,7 +453,7 @@ def test_more_than_ten_images_or_one_over_its_size_is_refused(
     )
     _path, unread = where_to(posted(board, CUT, *many, image(PNG)))
     assert unread.said.startswith("The board could not read the form of this start")
-    monkeypatch.setattr(images, "MEGABYTE", 100)
+    monkeypatch.setattr(MEGABYTE, 100)
     _path, size = where_to(posted(board, CUT, image(PNG), image(PNG * 70)))
     assert size.said.startswith("Image 2 is over the 20 MB an image may have")
     assert all(one.task.slug != CUT_SLUG for one in tasks.every(board.state))
@@ -457,7 +463,7 @@ def test_more_than_ten_images_or_one_over_its_size_is_refused(
 def test_a_request_over_its_size_or_with_no_size_is_refused(
     board: Board, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(images, "MEGABYTE", 1)
+    monkeypatch.setattr(MEGABYTE, 1)
     _path, over = where_to(posted(board, CUT, image(PNG * 3)))
     assert over.said.startswith("This start says no size, or it is over the 64 MB")
     monkeypatch.undo()
