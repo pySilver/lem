@@ -1,4 +1,4 @@
-"""Hold the room of the board, measured on its look of 2026-11-27 (commit 0b7d17e0): how many
+"""Hold the room of the board, measured on its look of 2026-11-27 (commit 3aabb543): how many
 cards and items a computer's screen of the long list shows whole, with no text cut; and how large
 each thing the owner taps on the phone is. Beside them, the pictures of the board for a restyle's
 report.
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = Path(__file__).parent / "today"
-# What the long list showed whole at 1440×900 on 2026-11-27 (commit 0b7d17e0): the cards of the
+# What the long list showed whole at 1440×900 on 2026-11-27 (commit 3aabb543): the cards of the
 # column Building, and the items of the Backlog view, each closed as the view opens.
 CARDS_WHOLE = 4
 ITEMS_WHOLE = 10

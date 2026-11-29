@@ -1,5 +1,5 @@
 """Hold what a restyle of the board must keep, measured on its look of 2026-11-27 (commit
-0b7d17e0): every act and way in of the owner's, at three phone widths, a tablet and a computer, in
+3aabb543): every act and way in of the owner's, at three phone widths, a tablet and a computer, in
 light and dark; and the contrast of each mark in one of the six hues against what lies under it.
 
 Both pass on that commit by design: they guard what must not get worse (criteria 6 and 8 of the
