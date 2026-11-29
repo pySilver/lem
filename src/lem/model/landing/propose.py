@@ -111,8 +111,8 @@ def written(
     adds, whoever wrote its line."""
     held = propose_lines.wanted(small=small(record), careful=careful)
     lacking = propose_lines.missing(notes, held, record.task.slug)
-    held = facts.in_tip | elsewhere.paths_of(facts.elsewhere)
-    found = propose_lines.bare(notes, small=small(record), held=held)
+    items_held = facts.in_tip | elsewhere.paths_of(facts.elsewhere)
+    found = propose_lines.bare(notes, small=small(record), held=items_held)
     if lacking is not None or not found:
         return lacking or propose_gates.titled(title)
     listed = "; ".join(f'"{line}"' for line in found)

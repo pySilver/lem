@@ -43,7 +43,7 @@ def unread_base(world: World) -> str:
     name = world.rules.base
     if not name:
         return branch_paths.NO_BASE
-    return f"its base origin/{name} is not here"
+    return branch_paths.base_gone(name)
 
 
 def read(

@@ -36,6 +36,11 @@ NO_BASE = "its base is not known, since its feature names no branch that reads"
 NO_COMMON = "its branch and its base share no commit"
 
 
+def base_gone(name: str) -> str:
+    """Why the base `name` does not read: origin's copy of it is not on this machine."""
+    return f"its base origin/{name} is not here"
+
+
 class Changes(Frozen, frozen=True, kw_only=True):
     """What a branch changes against its base: the branch's tip, the base's tip, their merge
     base (`since`) and the paths that differ from the merge base to the tip."""
@@ -85,5 +90,5 @@ def against_base(git: Git, workspace: Workspace, record: Record) -> Changes | Un
         return Unread(why=NO_BASE)
     base = git.remote_head(checkout, named)
     if base is None:
-        return Unread(why=f"its base origin/{named} is not here")
+        return Unread(why=base_gone(named))
     return between(git, checkout, tip, base)
