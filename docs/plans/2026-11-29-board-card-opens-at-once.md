@@ -1,0 +1,135 @@
+# A card on the board opens at once
+
+careful: yes, because tasks 2 and 4 change how the board reads a branch's tip and the project's settings: the open panel's Merge offer reads the tip ("The landing lets through a change that should not land"), and the board's view of who lands reads `.lem/settings.toml` from the base branch ("Lem reads a project's settings wrong").
+
+## Acceptance criteria
+
+Size: full, because the board server gets a watch of its own and pushes, and the board's stream, its click and its tabs change in the browser.
+
+1. A click on a card opens its panel in less than 250 ms, measured from the click to the panel on the screen, also when the server's last look is older than 5 s and also in a page that was open for hours: the owner's board has had 500 pushes since it loaded, he clicks the card of `gift-note-in-export`, and its panel shows in less than 250 ms, as fast as in a fresh page.
+2. When the panel is not ready, the clicked card shows "Loading ..." in less than 100 ms, and the sign goes away when the panel shows: he clicks `gift-note-in-export` while the server still reads it, sees "Loading ..." on that card at once, and then the panel.
+3. The server watches the tasks, their branches, the agterm sessions and the joined computers by itself, and pushes only the changed card or panel to each open tab, with no reload of the whole page:
+   1. The board is open on the "Tasks" view.
+   2. A builder pushes one more commit to `fix/gift-note-in-export`.
+   3. Within 5 s, the card of `gift-note-in-export` shows the new commit, and no other part of the page loads again.
+4. The open panel's Merge offer uses the branch tip read at the click that opened it: a builder pushed a commit to `fix/gift-note-in-export` 3 s ago, he opens its panel, and the panel shows the new tip, with no Merge offered for the tip the merge agent read before.
+5. The board uses the project's settings as the base branch has them now: a commit on `main` changes `branch.land` from `agent` to `owner` in `.lem/settings.toml`, and within 5 s the board shows that the owner lands.
+6. A click while a push comes in opens the card that was clicked: a push for `serve-restart-verb` reaches the tab 100 ms before he clicks `gift-note-in-export`, and the panel of `gift-note-in-export` shows, with its address in the browser.
+7. A board tab that is not shown holds no stream, so many tabs never block a click:
+   1. He has seven board tabs open, and six are behind other tabs.
+   2. He clicks a card in the seventh tab, and its panel shows in less than 250 ms.
+   3. He shows one of the six again: it shows "Loading ..." and then the current board.
+8. A joined computer that does not answer never slows a click, and its rows say that they are not current: the Mac mini is off, he clicks a card of this Mac's board, its panel shows in less than 250 ms, and the Mac mini's rows carry a sign that they are from its last answer.
+
+## How it works
+
+Today each request of a page or of the task frame gathers the whole workspace again: every task's
+branch through two or more `git` calls each, the agterm sessions and the merge bases after 5 s, the
+settings through `git show` on each request, and the joined computers with a wait of up to 0.6 s
+(`measurement.md` in the task directory, 2026-11-29). After this plan the server keeps each
+workspace's board in memory, a watch in the server's life keeps it current, and the stream sends
+each open tab only the parts of its page that changed. A click draws the panel from the kept board,
+with the clicked task's own branch read at the click.
+
+```mermaid
+sequenceDiagram
+  participant W as The server's watch
+  participant S as The board server
+  participant T as A board tab
+  W->>S: a task, a branch, agterm or the Mac mini changed
+  S->>T: the changed card, pushed
+  T->>S: the owner clicks a card
+  Note over T: "Loading ..." when the panel is not ready
+  S->>T: the panel, from the board in memory and the tip of this click
+```
+
+## Tasks
+
+1. **The measurement before, and the cause of the old page.** A kit in the task directory
+   (`measure/`, never in git) that opens the board of a throwaway workspace with ten tasks in
+   headless Chromium (and in WebKit when it starts), clicks a card and reports the time from the
+   click to the panel's paint, as `measurement.md` measured it: in a fresh page, with the server's
+   live read older than 5 s, and in a page that took 500 pushes first. The builder runs it on this
+   branch's base and writes the numbers and the cause of a slower old page, when the old page is
+   slower, into its report. It changes no file in git. Serves criterion 1 (its "before").
+2. **The kept board.** The server keeps one board for each workspace in memory, read by a watch
+   that runs in the server's life (`board/life.py`) in place of the read at each request: the
+   tasks' files by their stamps (`board/watched.py`), all branch tips by one
+   `git for-each-ref refs/heads` (a new method of the `Git` port, with its stand-in in
+   `tests/fakes/git.py`), the settings again when the base branch's ref or a settings file
+   changes, and the agterm sessions and the merge bases in the background. A page or a task frame
+   draws from the kept board, and runs no `git` call for a task it does not show. The task frame
+   reads its own task's tip and newest commit at the request, and its Merge offer uses that tip.
+   Serves criteria 1, 4 and 5. Files: `board/pages/observations.py`, `board/pages/workspace.py`,
+   `board/pages/provider.py`, `board/pages/source.py`, `board/pages/snapshot.py`,
+   `board/pages/stamps.py`, `board/views/gather.py`, `board/views/branch.py`, `board/life.py`,
+   `board/app.py`, `ports/git.py`, `adapters/git_cli_shell.py`, `tests/fakes/git.py`, and their
+   tests under `tests/unit/board/` and `tests/contract/`.
+3. **The joined computers never hold a request.** No page or frame request waits for a peer: the
+   watch starts each due look in the background, a request shows each peer's last answer, and a
+   peer's rows whose last answer is older than its look interval carry the time of that answer.
+   Serves criterion 8. Files: `addons/peers/registry.py`, `addons/peers/look.py`,
+   `addons/peers/rows.py`, `board/pages/joined.py`, `board/templates/switcher.html`,
+   `board/templates/workspaces.html`, and their tests.
+4. **Pushes of the changed parts.** When the kept board changes, the stream of each open tab draws
+   that tab's page from the kept board, compares each element with an `id` that the page marks as a
+   push part (a card, a column's body, a row of "Waits for you", the open panel's frame) with what
+   it sent that tab last, and sends a Turbo Stream `replace` with `method="morph"` for each part
+   that changed, with no fetch of the page. A part that appears or goes takes the replace of the
+   part around it. The page's own `refresh` stays only for a tab that may have missed a change
+   (`?since=`). Serves criteria 3 and 6. Files: `board/stream.py`, `board/watched.py`,
+   `board/templates/*.html` (the push marks), and `tests/unit/board/`.
+5. **The browser: the loading sign, the click during a push, and the tabs that are not shown.**
+   A click on a card puts "Loading ..." on that card at once and takes it away when the task frame
+   loads. A refresh or a push of the panel that comes while a task frame's fetch runs waits for its
+   end, as a refresh waits for a form's post today. A tab that is hidden closes its stream; shown
+   again, it shows "Loading ..." over the board and opens its stream as one that may have missed a
+   change. The bundle is built again with `tools/board-kit`. Browser tests: a click shows
+   "Loading ..." before the panel, a push 100 ms before a click opens the clicked task with its
+   address, and seven tabs of which six are hidden let a click in the seventh open its panel.
+   Serves criteria 2, 6 and 7. Files: `tools/board-kit/controllers/stream.js`,
+   `tools/board-kit/refresh.js`, `tools/board-kit/controllers/panel.js` or a new controller,
+   `skills/lem/assets/board.css`, `skills/lem/assets/vendor/board-app.js`, and
+   `tests/browser/`.
+6. **The measurement after.** The builder runs task 1's kit on the branch and writes the numbers
+   beside the ones before. When the old page is still slower than a fresh one, it finds the cause
+   and fixes it. A browser test pushes 500 changes into an open page and then clicks a card, and the
+   panel shows the clicked task. Serves criterion 1.
+7. **The documents the change makes false.** `docs/board.md` says how the board updates (the watch
+   and the pushes, the "Loading ..." sign, a hidden tab); `skills/lem/SKILL.md`, "The board", says
+   that the server "draws it from the state folder at each request", which becomes false; the
+   docstring of `board/app.py` says "every page reads the files at its request". Serves no
+   criterion.
+
+## Decisions
+
+- **One watch for each workspace in the server's life, by a short tick** [the lead]. The tick
+  reads the file stamps that `board/watched.py` reads today and one `git for-each-ref`, every
+  second, and the agterm sessions and the merge bases every two seconds: an unmeasured estimate
+  inside the 5 s of criteria 3 and 5. Today each open stream reads the stamps every 0.5 s
+  (`board/stream.py`, `TICK_SECONDS`), so one shared tick reads less than two open tabs do now.
+  No file-watch library: the agterm sessions and the joined computers have no file to watch, so a
+  tick is needed in any case.
+- **Pushes are Turbo Stream replaces by element `id`, drawn on the server** [the lead]. The
+  owner's direction names Hotwire's server events (`directions.md`). Most parts already carry an
+  `id` (`board/templates/tasks.html`, `sidebar.html`). Jinja takes 1 to 2 ms and the views 2 to
+  4 ms (`measurement.md`), so a draw for each open tab at each change costs little.
+- **The panel's tip is read at the request, the other tasks' tips come from the kept board**
+  [the lead]. Criterion 4 asks for the tip of the click. The landing checks the tip again when it
+  merges (`model/landing/merge.py`, `changed_tip`), so an old tip on another card can show a wrong
+  offer but cannot merge a moved branch.
+- **The settings are read again on a change of the base branch's ref or of a settings file, not on
+  each request** [the lead]. The keys the board shows stay the base branch's (`settings/base.py`);
+  criterion 5 gives 5 s.
+- **No HTTP/2** [the lead]. A hidden tab closes its stream (criterion 7), which removes the block
+  of six connections on HTTP/1.1. The server keeps `http="h11"` (`board/server.py`).
+- **The measurement kit stays in the task directory, and the suite asserts no time** [the lead].
+  `AGENTS.md`, "Checks", forbids a timing assertion on a step under one second. The browser tests
+  assert what shows and in which order; the times are the kit's, in the report.
+
+## What it will not verify
+
+- Safari, the owner's browser, unless Playwright's WebKit starts in this venv (`measurement.md`).
+- Whether agterm tells a board page in a companion that is not on the screen that it is hidden.
+  Criterion 7 rests on the page's `visibilitychange`; the owner's look after the merge checks it.
+- The tailnet door, which may give the browser HTTP/2: the measurement tested loopback only.
