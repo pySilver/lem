@@ -29,8 +29,9 @@ Size: full, because the form moves into an overlay, the start act takes files, a
 
 ## How it works
 
-A start with images goes through these checks, in this order. Nothing is written before the last
-check passes, and an image file is written only into the folder of the task the act just made.
+A start with images goes through these checks, in this order. No record is written before the
+last check passes and every image is on the disk whole, and an image file reaches only the folder
+of the task the act just made, before that task's session opens.
 
 ```mermaid
 flowchart TD
@@ -38,13 +39,16 @@ flowchart TD
   B -->|"no"| R1["Refused: the words are needed. The overlay stays open with its images"]
   B -->|"yes"| C{"Each image is PNG, JPEG, GIF or WebP by its first bytes?"}
   C -->|"no"| R2["Refused: one line names the format. Nothing starts"]
-  C -->|"yes"| D{"Ten images or fewer, and the request within its size?"}
+  C -->|"yes"| D{"Ten images or fewer, each and the request within its size?"}
   D -->|"no"| R3["Refused: one line says the limit. Nothing starts"]
-  D -->|"yes"| E["Lem opens the task. Its ask is the words, then a line with media/image-1.png and the rest"]
+  D -->|"yes"| S{"Each image written whole into a folder of this start under incoming/?"}
+  S -->|"no"| R4["Refused: one line says the images did not save. The folder goes. Nothing starts"]
+  S -->|"yes"| E["Lem opens the task. Its ask is the words, then a line with media/image-1.png and the rest"]
   E --> F{"A new task, or the same start again?"}
-  F -->|"the same start again"| G["The task's page, as today. No image is written again"]
-  F -->|"a new task"| H["Each image is written as media/image-N, never over a file that is there"]
-  H --> I["The overlay closes. The task opens over the view the owner was on"]
+  F -->|"the same start again"| G["The task's page, as today. The folder of this start goes"]
+  F -->|"a new task"| H["Each image gets a second name, media/image-N, never over a file that is there"]
+  H --> J["The task's session opens and reads the ask"]
+  J --> I["The overlay closes. The task opens over the view the owner was on"]
 ```
 
 ## Tasks
@@ -61,10 +65,20 @@ flowchart TD
    `media/image-N.EXT`, N from 1 in the order the form sent them, EXT from the format its first
    bytes show (`png`, `jpg`, `gif`, `webp`), never from the upload's name or type. The ask is the
    words as `words_of` makes them today, then a new line that names each file with its path in the
-   task directory (criterion 8, step 4). The files are written after `opened.opened` made the task,
-   only when it made a new one (`made`), into that task's folder, each with an exclusive create, so
-   that no write replaces a file that is there. A write that fails is no silent loss: the note says
-   which files did not reach the folder. The format check is one function that the read of a
+   task directory (criterion 8, step 4). The images reach the disk before any record: after the
+   checks and before `start.task_of`, the act writes each one whole (`kernel/files.py`,
+   `write_whole`) into a folder of this start alone, `incoming/TOKEN/` in the workspace's state
+   folder (`places.state_of`; TOKEN is random), on the same disk as the task folders. A write that
+   fails there (a full disk, a read error of the upload) refuses the start with one line, removes
+   that folder, and writes no record. When `opened.opened` made a new task (`made`), the act gives
+   each staged file its name in the task's folder, `media/image-N.EXT`, with `os.link`, which
+   writes no data and never replaces a file that is there, and then removes the staged folder; all
+   of it before `start.session_said` opens the task's session, so the session never reads an ask
+   whose files are not there. When the open found the same start again (`made` false), the staged
+   folder goes and nothing is linked. A link that fails (a file of that name is there) is no silent
+   loss: the note says which files did not reach the task's folder. A stop of the server between
+   the record and the links leaves the record naming files that stay under `incoming/`; that window
+   holds no write of data, and no sweep of `incoming/` is planned. The format check is one function that the read of a
    picture (`board/taskfiles.py`, `format_of`) and the act share. Serves criteria 8, 9, 10 and 11
    (the server's half). Files: `pyproject.toml`, `uv.lock`, `src/lem/board/acts/start.py`,
    `src/lem/board/acts/starting.py`, a new module beside them for the images (its name is the
@@ -132,8 +146,15 @@ flowchart TD
   count. Undo: change three constants.
 - **The format comes from the first bytes, the name from Lem** [decided, the lead]. The upload's
   name and type are not read for the file's name, so `../task.json` cannot reach a path (criterion
-  9); the exclusive create keeps every file that is there, also in a folder that a task of the
-  same slug left. Undo: none needed.
+  9); the link, which never replaces a name that is there, keeps every file that is there, also in
+  a folder that a task of the same slug left. Undo: none needed.
+- **The images are on the disk whole before the record, and linked into the task's folder before
+  its session opens** [decided, the plan talk, question 1]. The record is published first in
+  `app/tasks/open.py` (`created`, `store/tasks.py::create`), and `starting.words_of` refuses a
+  second start of a running slug, so an image write after the record that fails would leave an ask
+  that names a missing or cut file for good. Staged in `incoming/` of the state folder, a full disk
+  refuses the start before any record; the move is a link on the same disk, with no data to write.
+  Undo: write the images after the record, as the first draft of this plan did.
 - **The ask names the files; the record gets no new key** [decided, the lead]. The ask is the one
   string the session already reads (`Task.ask`), so no form of a record changes and the two-release
   rule is not reached. Undo: a later task may add a list of files beside the ask.
