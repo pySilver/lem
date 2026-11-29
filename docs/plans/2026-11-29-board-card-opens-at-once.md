@@ -154,6 +154,19 @@ sequenceDiagram
    beside the ones before. When the old page is still slower than a fresh one, it finds the cause
    and fixes it. A browser test pushes 500 changes into an open page and then clicks a card, and the
    panel shows the clicked task. Serves criterion 1.
+   The kit measures every limit of the criteria, before (task 1, where the case can run on the
+   base) and after, and the builder's report gives them as one table, each case with its
+   numbers and its limit: the click to the panel's paint in a fresh page, with the live read
+   older than 5 s, and after 500 pushes (criterion 1, 250 ms); the click to "Loading ..." on the
+   card (criterion 2, 100 ms); the click in the seventh tab with six hidden (criterion 7, 250 ms);
+   the click with a joined computer that does not answer, a peer address whose port takes the
+   connection and never answers (criterion 8, 250 ms); a commit on a task's branch to the card on
+   the screen (criterion 3, 5 s); and a commit of `.lem/settings.toml` on the base to the board
+   on the screen (criterion 5, 5 s). Each time is the median of five tries, with the slowest
+   beside it. A case that misses its limit is a defect of this task: the builder finds its cause
+   and fixes it before the report. The suite asserts no time (`AGENTS.md`, "Checks"); the kit
+   and its numbers are the evidence. (Question 9 of the plan talk.)
+   Serves criteria 1, 2, 3, 5, 7 and 8 (their times).
 7. **The documents the change makes false.** `docs/board.md` says how the board updates (the watch
    and the pushes, the "Loading ..." sign, a hidden tab); `skills/lem/SKILL.md`, "The board", says
    that the server "draws it from the state folder at each request", which becomes false; the
