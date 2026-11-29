@@ -43,8 +43,9 @@ flowchart TD
   D -->|"no"| R3["Refused: one line says the limit. Nothing starts"]
   D -->|"yes"| S{"Each image written whole into a folder of this start under incoming/?"}
   S -->|"no"| R4["Refused: one line says the images did not save. The folder goes. Nothing starts"]
-  S -->|"yes"| E["Lem opens the task. Its ask is the words, then a line with media/image-1.png and the rest"]
-  E --> F{"A new task, or the same start again?"}
+  S -->|"yes"| E["Lem opens the task. Its ask is the words, then a line with media/image-1.png and the rest, each with a digest of its bytes"]
+  E --> F{"A new task, the same start again, or the same words with other images?"}
+  F -->|"other images"| R5["Refused: the task holds other words already. The overlay stays open with its images"]
   F -->|"the same start again"| G["The task's page, as today. The folder of this start goes"]
   F -->|"a new task"| H["Each image gets a second name, media/image-N, never over a file that is there"]
   H --> J["The task's session opens and reads the ask"]
@@ -75,7 +76,13 @@ flowchart TD
    `media/image-N.EXT`, N from 1 in the order the form sent them, EXT from the format its first
    bytes show (`png`, `jpg`, `gif`, `webp`), never from the upload's name or type. The ask is the
    words as `words_of` makes them today, then a new line that names each file with its path in the
-   task directory (criterion 8, step 4). The images reach the disk before any record: after the
+   task directory and the first 12 hex digits of the SHA-256 of its bytes after it, as
+   `media/image-1.png (sha256 1a2b3c4d5e6f)` (criterion 8, step 4). The digest makes the ask the
+   start's whole content, so that `open_again.again`, which judges a repeat by the ask, takes a
+   double tap or a resent form with the same files as the same start, and refuses the same words
+   with other images ("task-exists") while the first start waits for its fetch
+   (`app/tasks/open.py::published`, before the claim lock): that start comes back refused with its
+   words and images, never as "on record already" without them. The images reach the disk before any record: after the
    checks and before `start.task_of`, the act writes each one whole (`kernel/files.py`,
    `write_whole`) into a folder of this start alone, `incoming/TOKEN/` in the workspace's state
    folder (`places.state_of`; TOKEN is random), on the same disk as the task folders. A write that
@@ -84,8 +91,9 @@ flowchart TD
    each staged file its name in the task's folder, `media/image-N.EXT`, with `os.link`, which
    writes no data and never replaces a file that is there, and then removes the staged folder; all
    of it before `start.session_said` opens the task's session, so the session never reads an ask
-   whose files are not there. When the open found the same start again (`made` false), the staged
-   folder goes and nothing is linked. A link that fails (a file of that name is there) is no silent
+   whose files are not there. When the open found the same start again (`made` false), or refused
+   (other images under the same words, a branch origin has), the staged folder goes and nothing is
+   linked. A link that fails (a file of that name is there) is no silent
    loss: the note says which files did not reach the task's folder. A stop of the server between
    the record and the links leaves the record naming files that stay under `incoming/`; that window
    holds no write of data, and no sweep of `incoming/` is planned. The format check is one function that the read of a
@@ -186,7 +194,9 @@ flowchart TD
   Undo: write the images after the record, as the first draft of this plan did.
 - **The ask names the files; the record gets no new key** [decided, the lead]. The ask is the one
   string the session already reads (`Task.ask`), so no form of a record changes and the two-release
-  rule is not reached. Undo: a later task may add a list of files beside the ask.
+  rule is not reached. Each file's line carries a short digest of its bytes, so that the repeat
+  test of `open_again.again`, which compares asks, tells the same start from the same words with
+  other images (plan talk, question 2). Undo: a later task may add a list of files beside the ask.
 - **The phone's buttons sit in the overlay's top bar** [decided, the lead]. Criterion 3 asks that
   the keyboard does not hide "Start the task"; a button at the top cannot be under the keyboard,
   with no script that reads the keyboard's height. Undo: a CSS change.
