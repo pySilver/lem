@@ -86,8 +86,30 @@ sequenceDiagram
    it sent that tab last, and sends a Turbo Stream `replace` with `method="morph"` for each part
    that changed, with no fetch of the page. A part that appears or goes takes the replace of the
    part around it. The page's own `refresh` stays only for a tab that may have missed a change
-   (`?since=`). Serves criteria 3 and 6. Files: `board/stream.py`, `board/watched.py`,
-   `board/templates/*.html` (the push marks), and `tests/unit/board/`.
+   (`?since=`).
+   What a tab shows is set by its address and its cookie (`board/pages/viewer.py`, `viewer_of`:
+   the route, the task, the tab, `in`, `key`, `words`, and the `lem_board` preferences), so the
+   stream draws from those, never from a version. The stream's open names the page's whole address
+   (`location.pathname` and `location.search`, a new `at=` beside `rendered=` or `since=`), and
+   the server reads the cookie of that open. At the open the server draws the page of that address
+   from the kept board: that draw is the stream's first "sent" for each part. A change between the
+   tab's render and the open is covered by today's rule, which stays: when the `rendered` token
+   the page names is not the kept board's version, or the open says `since=`, the stream sends one
+   `refresh` first (`board/stream.py`, `owes`;
+   `tests/unit/board/service/test_repairs.py`,
+   `test_a_file_changed_after_the_kanban_render_owes_a_refresh_at_stream_open`, keeps holding).
+   A push is a morph, so a part that the page already shows as sent costs a replace and changes
+   nothing. Because the address sets the draw, the page opens its stream again at each change of
+   its address (`controllers/stream.js`, `onVisit`, now on any change of `location`, a tab of the
+   same task too, not only on a change of the task), and at each write of its preferences
+   (`controllers/prefs.js`, `write`, tells the stream; a fold or an expand of the panel's head
+   would otherwise come back as it was at the open with the next push of the panel, since
+   `task/head.html` reads `viewer.head_open` and `viewer.full`). Two tabs on one task with two
+   panel tabs are two streams with two addresses. (Question 1 of the plan talk.)
+   Serves criteria 3 and 6. Files: `board/stream.py`, `board/watched.py`,
+   `board/templates/*.html` (the push marks), `tools/board-kit/controllers/stream.js` and
+   `tools/board-kit/controllers/prefs.js` (the open's address and the opens again), and
+   `tests/unit/board/`.
 5. **The browser: the loading sign, the click during a push, and the tabs that are not shown.**
    A click on a card puts "Loading ..." on that card at once and takes it away when the task frame
    loads. A refresh or a push of the panel that comes while a task frame's fetch runs waits for its
