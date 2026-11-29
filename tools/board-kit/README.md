@@ -6,9 +6,12 @@ Builds the browser's files of Lem's board into `skills/lem/assets/vendor/`:
   the board's pages and morphs in each part of a page that the server's stream sends when the
   workspace changed (or the whole page, when the stream sends a refresh); Stimulus and the board's controllers (`controllers/`); and the markdown reader
   of `entry.js` (`marked`), which shows an artifact's text with its links checked and its raw HTML as
-  text. `refresh.js` sets three things right in Turbo's page refresh: a refresh after a frame moved the
+  text. `refresh.js` sets four things right in Turbo's page refresh: a refresh after a frame moved the
   address morphs the page and does not replace it, a refresh that finds no server leaves the page
-  as it is, and a refresh that comes while a visit loads is kept and paid when that visit ends.
+  as it is, a click that loads a task's panel cancels a refresh visit that runs, and a refresh that
+  comes while a visit loads is kept and paid when that visit ends. `loading.js`
+  draws the two "Loading ..." signs that the stream controller puts up: on a clicked card until its
+  panel is in, and over the board of a tab shown again until the page it missed renders.
 - `board-icons.json`, the Font Awesome icons the board shows, each as an SVG symbol's `viewBox` and
   body, which the server puts into each page it renders as one `<svg>` of symbols.
 - `pele.js`, Pele's MIT-licensed browser distribution, with its license beside it. The first

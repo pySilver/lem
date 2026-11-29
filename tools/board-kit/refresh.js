@@ -1,5 +1,5 @@
 // What Turbo does with the stream's refresh (a morph of the page into its new version), set right for
-// the board in three places.
+// the board in four places.
 import { registerAdapter, renderStreamMessage, session } from '@hotwired/turbo'
 
 // A refresh the stream or its poll asked for: the next visit of the page's own address with action
@@ -17,6 +17,18 @@ document.addEventListener('turbo:before-stream-render', ev => {
   if (ev.detail.newStream?.action !== 'refresh') return
   asked = true
   if (session.view.lastRenderedLocation.href !== location.href) session.view.lastRenderedLocation = new URL(location.href)
+})
+
+// A click that loads a task's panel (the task's frame starts its fetch, controllers/stream.js) cancels the
+// refresh visit that runs, since that visit read the page's address before the click, and its render
+// would put the old address's panel back in the frame or the old address in the browser (the
+// measurement of 2026-11-29: 5 of 9 clicks lost). The stream asks with `lem:cancel-refresh`, and learns
+// that a visit was cancelled from the event's default being prevented, so that the page owes a change.
+document.addEventListener('lem:cancel-refresh', ev => {
+  const visit = session.navigator.currentVisit
+  if (!visit?.[REFRESH] || visit.state !== 'started') return
+  session.navigator.stop()
+  ev.preventDefault()
 })
 
 // A refresh that finds no server (no answer, or a server error: the server stops or starts again behind
