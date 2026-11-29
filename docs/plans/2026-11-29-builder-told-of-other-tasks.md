@@ -100,8 +100,16 @@ flowchart TD
      this branch.
    - `lem land propose`: a line of the notes that names the path of an item another open task's
      branch adds passes the `no-bar-call` gate as one that names an item of the tip does
-     (`src/lem/model/landing/propose.py`, `written`, with `facts.in_tip` from
-     `src/lem/app/landing/propose_seen.py`), so that the pull request names the item it relied on.
+     (`src/lem/model/landing/propose.py`, `written`, and `propose_lines.bare`), so that the pull
+     request names the item it relied on, with the task that adds it. Those paths are a fact of
+     their own, `elsewhere` beside `in_tip` in `src/lem/app/landing/propose_seen.py`, read at the
+     proposal: `bare` and `propose_filed.lost` read `in_tip` and `elsewhere`, and `in_tip` keeps
+     its meaning, the tip's items, for every other reader (`propose_gates.own_item`). A source
+     task that landed before the proposal is no hole: `base.holds` comes before `propose.holds`
+     (`src/lem/model/landing/phases.py`, `PREPARING`) on a world read after a fetch
+     (`src/lem/app/landing/step.py`), so `base` brings its item into the tip first. A source
+     task dropped before it leaves the line with no item, and the refusal is right: the finding
+     gets a bar call or an item of this branch.
    Unit cases for an item of another branch named by `alike`, an item of an ended task left out,
    one path on the own tip and on another branch with two texts (two items, each with its own
    score), one path on two other branches (two items), a notes line that names another task's item passing the gate, a review's
