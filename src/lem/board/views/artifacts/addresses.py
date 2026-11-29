@@ -1,7 +1,8 @@
 """The addresses of a task's files on the board (`board_pages.task_href` with a file, and the
 server's `raw_href` and `media_href` on `main`): a file on the tab Artifacts, a page of the
 folder on its own, and the folder of the task's pictures. Each part of a path is encoded, and an
-address on the tab ends in a slash, so that none ends in an extension Turbo refuses to visit."""
+address on the tab ends in a slash, so that none ends in an extension Turbo refuses to visit; the
+viewer of a request takes that slash off the file it names (`board/pages/viewer.py`, `file_of`)."""
 
 from typing import TYPE_CHECKING
 from urllib.parse import quote
