@@ -7,19 +7,34 @@ careful: yes, because tasks 2 and 4 change how the board reads a branch's tip an
 Size: full, because the board server gets a watch of its own and pushes, and the board's stream, its click and its tabs change in the browser.
 
 1. A click on a card opens its panel in less than 250 ms, measured from the click to the panel on the screen, also when the server's last look is older than 5 s and also in a page that was open for hours: the owner's board has had 500 pushes since it loaded, he clicks the card of `gift-note-in-export`, and its panel shows in less than 250 ms, as fast as in a fresh page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_kept_board.py::test_a_task_frame_reads_git_for_its_own_task_alone_and_asks_no_terminal_settings_or_peer` in `tests/unit/board/acts/test_kept_board.py`, `tests/fakes/git.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_old_page.py::test_page_refreshes_keep_no_old_copy_of_the_page` in `tests/browser/test_old_page.py`, `tests/browser/server.py`, `tests/browser/test_pushes.py`
 2. When the panel is not ready, the clicked card shows "Loading ..." in less than 100 ms, and the sign goes away when the panel shows: he clicks `gift-note-in-export` while the server still reads it, sees "Loading ..." on that card at once, and then the panel.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_loading.py::test_a_click_shows_loading_on_the_card_until_its_panel_shows` in `tests/browser/test_loading.py`, `tests/browser/server.py`, `tests/browser/test_pushes.py`
 3. The server watches the tasks, their branches, the agterm sessions and the joined computers by itself, and pushes only the changed card or panel to each open tab, with no reload of the whole page:
    1. The board is open on the "Tasks" view.
    2. A builder pushes one more commit to `fix/gift-note-in-export`.
    3. Within 5 s, the card of `gift-note-in-export` shows the new commit, and no other part of the page loads again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_pushes.py::test_a_commit_on_one_branch_pushes_that_card_alone` in `tests/unit/board/acts/test_pushes.py`, `tests/unit/board/acts/test_kept_board.py`, `tests/fakes/git.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pushes.py::test_a_commit_on_a_branch_reaches_its_card_and_no_other_part_loads_again` in `tests/browser/test_pushes.py`, `tests/browser/server.py`
 4. The open panel's Merge offer uses the branch tip read at the click that opened it: a builder pushed a commit to `fix/gift-note-in-export` 3 s ago, he opens its panel, and the panel shows the new tip, with no Merge offered for the tip the merge agent read before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_kept_board.py::test_the_panels_merge_follows_the_tip_read_at_the_click_not_the_kept_one` in `tests/unit/board/acts/test_kept_board.py`, `tests/fakes/git.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_kept_board.py::test_a_click_whose_tip_read_finds_no_branch_offers_no_merge_and_says_why` in `tests/unit/board/acts/test_kept_board.py`, `tests/fakes/git.py`
 5. The board uses the project's settings as the base branch has them now: a commit on `main` changes `branch.land` from `agent` to `owner` in `.lem/settings.toml`, and within 5 s the board shows that the owner lands.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_kept_board.py::test_a_commit_on_the_base_changes_the_kept_settings_at_the_next_tick_on_another_branch` in `tests/unit/board/acts/test_kept_board.py`, `tests/fakes/git.py`
 6. A click while a push comes in opens the card that was clicked: a push for `serve-restart-verb` reaches the tab 100 ms before he clicks `gift-note-in-export`, and the panel of `gift-note-in-export` shows, with its address in the browser.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_stream_holds.py` in `tests/unit/board/service/test_stream_holds.py`, `tests/unit/board/service/stream_holds.mjs`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_loading.py::test_a_refresh_visit_about_a_click_never_takes_the_clicked_panel_away` in `tests/browser/test_loading.py`, `tests/browser/server.py`, `tests/browser/test_pushes.py`
 7. A board tab that is not shown holds no stream, so many tabs never block a click:
    1. He has seven board tabs open, and six are behind other tabs.
    2. He clicks a card in the seventh tab, and its panel shows in less than 250 ms.
    3. He shows one of the six again: it shows "Loading ..." and then the current board.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_loading.py::test_six_hidden_tabs_let_a_seventh_open_a_panel_and_one_shown_again_loads_the_board` in `tests/browser/test_loading.py`, `tests/browser/server.py`, `tests/browser/test_pushes.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_stream_holds.py::test_a_hidden_tab_holds_no_stream_and_shows_loading_when_shown_again` in `tests/unit/board/service/test_stream_holds.py`, `tests/unit/board/service/stream_holds.mjs`
 8. A joined computer that does not answer never slows a click, and its rows say that they are not current: the Mac mini is off, he clicks a card of this Mac's board, its panel shows in less than 250 ms, and the Mac mini's rows carry a sign that they are from its last answer.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_peer_looks.py::test_a_page_and_the_workspaces_page_ask_a_silent_peer_nothing_and_show_its_last_answer` in `tests/unit/board/acts/test_peer_looks.py`, `tests/fakes/peers.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_peer_rows.py::test_each_peer_row_carries_its_last_answer_and_says_when_it_is_old` in `tests/unit/board/pages/test_peer_rows.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_peers.py::test_a_look_that_times_out_says_why_the_rows_are_old` in `tests/unit/addons/outside/test_peers.py`
 
 ## How it works
 
