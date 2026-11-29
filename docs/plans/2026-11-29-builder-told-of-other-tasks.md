@@ -230,34 +230,31 @@ The list, as the reviewer numbered it:
    "other open branches' items count as open items" (criterion 6) with two flaws, both checked in
    the code: with Jev off, `judge_same.checked` returns early and the review is given only the
    base's and the own branch's items (`review_facts.gathered`), so `filing_place.named` can write a
-   second item; and the pull request's line for a `same` filing names no task (`pr_outside`). A
-   design choice, which step 5 logs.
+   second item; and the pull request's line for a `same` filing names no task (`pr_outside`). A design choice; step 5 logged decision 4 (gate, checkable): B, the review's facts list other branches' items with their task, and the pull request's `same` line names the task.
 2. **How does the builder read an item of another branch?** Repair 8d0d8506: `alike` and `read`
    carry the item's `text`. Held: a layer over the branch-access rule (criterion 5); the `jev-same`
    refusal names `lem land alike` without its required `--what FILE` (`cli/land/alike.py`), and a
-   second Jev call can leave out the item `file` named. A design choice, which step 5 logs.
+   second Jev call can leave out the item `file` named. A design choice; step 5 logged decision 3 (gate, cheap): C, the refusal carries each such item's task and text.
 3. **What does one path prove about an item?** Repair 8dcb0757, at the cause: an item is its task
    and its path, keyed `SLUG:PATH` inside the app. Held: `--same rN.M=PATH` and `Filed.path` still
    carry the path alone, so two items at one path cannot be told apart, and one task's item keeps
-   the path in `elsewhere` after the other task drops. A design choice, which step 5 logs.
+   the path in `elsewhere` after the other task drops. A design choice; step 5 logged decision 5 (gate, cheap): B, `--same rN.M=SLUG:PATH`, and `Filed` gets a key `task`.
 4. **What happens when the item moves from an open branch to the base?** Repair 46f4ef74: the
    other branches' paths are a fact of their own, `elsewhere`, and `in_tip` keeps its meaning; the
    same-base case is refuted by `PREPARING` (`base.holds` before `propose.holds`) on a world read
    after a fetch. Held: a layer over "a notes line that names another task's item passes"
    (criterion 6): a feature's part whose feature branch has not synced the base passes `base`
-   without the landed item, and `elsewhere` no longer lists the ended task. A design choice, which
-   step 5 logs.
+   without the landed item, and `elsewhere` no longer lists the ended task. A design choice; step 5 logged decision 6 (gate, cheap): A, the plan's decision kept; that narrow window takes the loud refusal.
 5. **Which refs give the branch and the base?** Repair c35b436b, at the cause: the tip by
    `refs/heads/BRANCH`, the base as origin's by a name read with no fetch (the rule of
    `ended_rules`, moved into `bases.py`); `bases.chosen` is not called. Held, and held again after
    the defender's refutation (the landing reads origin's base only, `world.origin`): with no origin
    `heads.cut` cuts from the local base, and the build's own checks read that base
-   (`checks_red_places.onto_of`), so an origin-only read calls a readable base unread. A design
-   choice, which step 5 logs.
+   (`checks_red_places.onto_of`), so an origin-only read calls a readable base unread. A design choice; step 5 logged decision 7 (gate, cheap): A, the plan's decision kept; origin's base only, "not read" with the reason.
 6. **Which base proves that an item never landed?** Repair 8889d2b7, at the cause: the clean
    compares with origin's base tip (`world.base` of `ended_cleanup`), not the merge base, with no
    call of `bases.chosen`. Held: a path present on the base can be a different defect, and with no
-   base there is no merge base to say what the branch adds. A design choice, which step 5 logs.
+   base there is no merge base to say what the branch adds. A design choice; step 5 logged decision 8 (gate, checkable): B, the same text counts as landed, and with no base no item is named.
 7. **What sends the notice when the worktree is gone?** Refuted: only `lem land clean` and `lem
    uninstall` remove a task's worktree (`clean.swept`, `cli/uninstall/repos.py`), and an open
    task's cleanup is not due while its pull request is open (`phases`). Settled, settled by the
@@ -267,7 +264,7 @@ The list, as the reviewer numbered it:
    gets the part "where my change meets another open task's". Held: a layer over "the report says
    where changes meet" (criterion 5); the lines are of the other branch's merge base, another
    version of the file than the builder's, and the fast track's report form does not get the part.
-   A design choice, which step 5 logs.
+   A design choice; step 5 logged decision 9 (gate, checkable): B, each range with its function's name, and the fast track's report gets the part.
 9. **Where do the fast track's lines go in the notes?** Repair 37c94cf9: under `## Worth a look`,
    never before the first heading (`propose_lines.called`, `pr_notes.tail`). Settled, settled by
    the two, not checked by the review.
@@ -291,7 +288,9 @@ Mechanisms the repairs added, with the decision each sits on and the reviewer's 
 
 No addition was refused as unpriced.
 
-What changed in the plan: Task 1 (5, 8), Task 2 (1, 2, 3, 4), Task 3 (6), Task 4 (8, 9).
+What changed in the plan: Task 1 (5, 8), Task 2 (1, 2, 3, 4), Task 3 (6), Task 4 (8, 9). The
+ladder's picks after the talk changed Task 2 (decisions 3, 4 and 5), Task 3 (decision 8), and
+Tasks 1 and 4 (decision 9); decisions 6 and 7 keep the plan's text.
 
 ## Decisions of the plan
 
