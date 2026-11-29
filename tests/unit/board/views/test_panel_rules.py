@@ -13,7 +13,7 @@ from fixtures.board.receipt import SLUG
 from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.app.sessions.phase import phase_or_none
 from lem.board.views import owed
-from lem.board.views.panel import heads, opening
+from lem.board.views.panel import heads, opening, ways
 from lem.board.views.panel.panel import panel
 from lem.board.views.rule import ENDED
 from lem.board.views.world import Clock, Forge, Place, Seen, World
@@ -168,6 +168,20 @@ def test_a_task_whose_phase_needs_an_agent_and_has_no_live_session_gets_the_butt
     found = panel(alone(working), "fix-the-login", "overview").head
     assert found is not None
     assert found.acts is None
+
+
+def test_a_note_no_session_takes_names_the_headers_button_to_open_one() -> None:
+    """The way of a note no session takes a reply to points at the header's `Open a session`,
+    the one place of that act in the panel, and not at a button beside it."""
+    gone = seen_of("building", session=newest(live=False))
+    head = panel(alone(gone), "fix-the-login", "overview").head
+    assert head and head.acts and head.acts.session
+    said = ways.gone_first(gone, opens=True)
+    assert said == (
+        "No session of the task runs now: open one with “Open a session” at the top of "
+        "the panel."
+    )
+    assert f"“{head.acts.session.label}”" in said
 
 
 def test_a_task_that_waits_only_for_his_merge_has_the_button() -> None:

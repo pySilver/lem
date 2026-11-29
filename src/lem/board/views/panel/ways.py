@@ -17,8 +17,14 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Rows
 
 INBOX = "inbox"
-# The first words of a note no session takes a reply to, with the open here or without.
-GONE = MappingProxyType({True: "{first}: open{again} one here.", False: "{first}."})
+# The first words of a note no session takes a reply to, with or without the way to the
+# header's `Open a session`.
+GONE = MappingProxyType(
+    {
+        True: "{first}: open{again} one with “Open a session” at the top of the panel.",
+        False: "{first}.",
+    }
+)
 
 
 def session_way(world: World, seen: Seen) -> Way | None:
@@ -88,7 +94,7 @@ def gone_way(world: World, seen: Seen, link: Link) -> Way:
 
 def gone_first(seen: Seen, *, opens: bool) -> str:
     """Why no session takes a reply: it stopped, it does not answer, or none runs; with
-    the open here when the page offers it."""
+    the way to the header's `Open a session` when the page offers it."""
     session = seen.session
     if seen.stop is not None:
         return GONE[opens].format(first="The task’s session stopped", again=" a fresh")
