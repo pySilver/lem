@@ -22,7 +22,7 @@ from lem.board.duties.memory import MEMORY
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
-    from playwright.sync_api import Page, Route
+    from playwright.sync_api import APIResponse, Page, Route
 
     from browser.conftest import OpenWindow
     from browser.server import Board
@@ -295,6 +295,58 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
         str(server_count(page, board)), timeout=STREAM_WAIT
     )
     assert page.evaluate("window.stillHere") is True
+
+
+def held_until_drawn(page: Page, held: list[tuple[Route, APIResponse]]) -> None:
+    """Wait until the page's refresh is held, its answer drawn before the next change.
+
+    Playwright runs the route's handler only inside a call of its own, so the wait is one.
+    """
+    deadline = time.monotonic() + STREAM_WAIT / 1000
+    while not held:
+        assert time.monotonic() < deadline, (
+            "the stream's refresh never asked for the page"
+        )
+        page.wait_for_timeout(100)
+
+
+def test_a_change_that_comes_while_a_refresh_loads_still_reaches_the_page(
+    board: Board, window: OpenWindow
+) -> None:
+    page = window().pages[0]
+    address = board.task(GIFT)
+    visit(page, address, "#panel")
+    live(page)
+    page.evaluate("""() => {
+      window.refreshes = 0
+      document.addEventListener('turbo:before-stream-render', event => {
+        if (event.detail.newStream?.action === 'refresh') window.refreshes += 1
+      })
+    }""")
+    held: list[tuple[Route, APIResponse]] = []
+    task_path = urlsplit(address).path
+
+    def hold(route: Route) -> None:
+        # The first read gets the page as the server draws it now, only later; the rest go through.
+        if held:
+            route.continue_()
+        else:
+            held.append((route, route.fetch()))
+
+    page.route(lambda url: urlsplit(url).path == task_path, hold)
+    seed(board, "a-change-before-the-refresh", "A new build")
+    page.wait_for_function("window.refreshes > 0", timeout=STREAM_WAIT)
+    held_until_drawn(page, held)
+    heard = page.evaluate("window.refreshes")
+    seed(board, "a-wait-while-the-refresh-loads", "A new interview", waits=True)
+    page.wait_for_function(f"window.refreshes > {heard}", timeout=STREAM_WAIT)
+    # Turbo takes a stream's refresh 150 ms after it comes; the first refresh still loads then.
+    page.wait_for_timeout(1000)
+    [(route, drawn)] = held
+    route.fulfill(response=drawn)
+    expect(page.locator("#side .side-head em")).to_have_text(
+        str(server_count(page, board)), timeout=STREAM_WAIT
+    )
 
 
 @pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
