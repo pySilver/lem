@@ -14,7 +14,7 @@ from lem.model.landing.world import Rules
 from lem.ports.git_facts import Pending
 from lem.records.landing.record import Landing
 from lem.records.landing.start import Based, Rebuilt, Resolution
-from unit.landing.test_base import NEW, aborted
+from unit.landing.test_base import MOVED, NEW, aborted
 from unit.landing.worlds import BASE, BASED, MOMENT, OTHER, PREPARED, TIP, task, world
 
 BUILD = "npm --prefix tools/board-kit run build"
@@ -194,6 +194,22 @@ def test_a_rebuild_after_a_conflict_that_waits_keeps_its_files() -> None:
     assert done.landing is not None
     assert done.landing.resolution == Resolution(
         files=("other.txt", APP, CARD), before=TIP, after=NEW, base=OTHER
+    )
+
+
+def test_a_rebuild_after_a_builders_rebase_keeps_the_tip_the_waiting_conflict_met() -> (
+    None
+):
+    # the conflict met TIP; a builder rebased to MOVED, and Lem's rebase of MOVED onto a base
+    # that moved again rebuilt APP: the resolution starts at TIP, the tip the review read
+    waiting = base_kept.conflicted(task(**PREPARED), world(), (CARD,))
+    moved = Based(
+        tip=NEW, base=OTHER, before=MOVED, carried=False, at=MOMENT, rebuilt=(REBUILT,)
+    )
+    done = base_kept.kept(waiting, moved, None)
+    assert done.landing is not None
+    assert done.landing.resolution == Resolution(
+        files=(APP, CARD), before=TIP, after=NEW, base=OTHER
     )
 
 

@@ -40,18 +40,20 @@ def resolved(
 def resolution_after(landing: Landing, based: Based, files: Paths) -> Resolution | None:
     """The resolution after the move: for a rebase in which Lem rebuilt built files, the one
     a builder's resolution leaves, with the files it rebuilt, those of a resolution that waits
-    and `files`, from the tip before the rebase to the tip it made, on its base; else the
-    resolution `resolved` gives."""
+    and `files`, from the tip before to the tip it made, on its base; else the resolution
+    `resolved` gives. The tip before is the one a resolution that waits keeps, the tip the
+    conflict met, as `resolved` keeps it, else the tip before the rebase."""
     if not based.rebuilt:
         return resolved(landing, based, files)
     found = landing.resolution
-    waits = found is not None and found.after == found.before
     paths = {one.path for one in based.rebuilt} | set(files)
-    if found is not None and waits:
+    before = based.before
+    if found is not None and found.after == found.before:
         paths.update(found.files)
+        before = found.before
     return Resolution(
         files=tuple(sorted(paths)),
-        before=based.before,
+        before=before,
         after=based.tip,
         base=based.base,
     )
