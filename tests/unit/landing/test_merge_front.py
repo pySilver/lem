@@ -53,13 +53,12 @@ LATER = MOMENT + timedelta(minutes=5)
 AGAIN = "6" * 40
 FIX = "7" * 40
 WAITS = (
-    "task-a holds the front of the merge line, as the owner approved it first: this task's "
-    "run of the checks on the moved base starts when task-a has merged or left the front"
+    "task-a holds the front of the merge line: this task's run of the checks on the moved "
+    "base starts when task-a has merged or left the front"
 )
 HELD = (
-    "task-a holds the front of the merge line: the owner approved it first, and no other "
-    "task merges until its run of the checks on the moved base ends and it merges, or it "
-    "leaves the front: nothing was merged"
+    "task-a holds the front of the merge line: no other task merges until its run of the "
+    "checks on the moved base ends and it merges, or it leaves the front: nothing was merged"
 )
 # The refusal of the owner's own word for task-c while task-a holds the front.
 STANDS = (
@@ -191,6 +190,24 @@ def test_a_red_run_at_the_front_lets_the_next_merge_and_its_fix_returns_at_the_p
     assert carried.landing is not None and carried.landing.standing is not None
     assert carried.landing.standing.tip == FIX
     assert merge_front.front((carried, ready)) == "task-a"
+
+
+def test_an_older_approval_back_from_its_fix_waits_for_the_run_that_holds_the_front() -> (
+    None
+):
+    passed = replace(CHECKED, tip=FIX, base=MOVED)
+    proposal = replace(PROPOSED, tip=FIX, base=MOVED)
+    back = rechecked(checked=passed, proposed=proposal, pushed=FIX)
+    running = approved(named(rechecking(), "task-b", "landing"), LATER)
+    assert merge_front.front((back, running)) == "task-b"
+    assert code_of(merge_front.refusal(back, moved(front="task-b"), stands=True)) == (
+        "front"
+    )
+    landed = named(running, "task-b", "landed")
+    assert merge_front.front((back, landed)) == "task-a"
+    assert merge_front.front((back, approved(named(opened(), "task-b"), LATER))) == (
+        "task-a"
+    )
 
 
 def stopped_at_the_gate(record: Record) -> Record:

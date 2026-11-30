@@ -12,10 +12,11 @@ the base first), while a merge call waits on the forge, or while this server run
 merge that failed waits `memory.RETRY` for the same tip and the same newest read; a new read or
 a new proposal makes a new try at the next tick.
 
-While a task holds the front of the merge line (`model/landing/merge_front.py`: the oldest
-approval that still waits in the line), the server starts no merge of another task, and it wakes
-the session of that task alone for its run of the checks on the moved base; when it merges or
-leaves the front, the next approval holds it, and the next tick wakes its session.
+While a task holds the front of the merge line (`model/landing/merge_front.py`: a task in its
+run on the moved base, else the oldest approval that still waits in the line), the server starts
+no merge of another task, and it wakes the session of that task alone for its run of the checks
+on the moved base; when it merges or leaves the front, the next approval holds it, and the next
+tick wakes its session.
 """
 
 from typing import TYPE_CHECKING

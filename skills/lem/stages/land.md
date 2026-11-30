@@ -546,20 +546,22 @@ their own `say`, and take the landing up as after a cut-off.
    base branch after the first one merged. When the owner says to land several tasks, run their
    `merge` steps one after another, in the order he named them, or else the oldest proposal first.
    **The front of the merge line.** Of the tasks whose owner's approval stands and waits in the
-   line, the oldest approval holds the front: a task `open`, or in the `landing` of its recheck,
-   with no merge call on record, no hold (a park, a block, a breaker, a question to the owner), no
-   merge that GitHub holds in its queue, no red run of its recheck that waits for its fix, no
-   refusal of its proposed tip but Lem's own for a moved base, and no run of its round that ended
-   stopped with no run begun after it. While one holds it, the board's server starts no merge of
-   another task and wakes only the session of the task at the front, and every `lem land merge`
-   of another task, the merge agent's, the server's and the owner's, is refused `front` under the
-   merge lock, with the holder in its why. On a moved base the holder's run on the new base keeps
-   the front until it ends; a merge outside Lem during that run moves the base again, and the task
-   runs once more, still at the front. An approved task behind the front starts no run of its own:
-   `lem land next SLUG` names a wait with the holder's name, so the runs on a moved base go one at
-   a time, in the order of the approvals. When the holder merges or falls out of the front, the
-   next approval holds it at once, and the server wakes that task's session for its run. A task
-   with no approval of the owner never holds the front, and merges while no task holds it.
+   line, one in the `landing` of its recheck holds the front, and else the oldest approval: a
+   task `open`, or in the `landing` of its recheck, with no merge call on record, no hold (a park,
+   a block, a breaker, a question to the owner), no merge that GitHub holds in its queue, no red
+   run of its recheck that waits for its fix, no refusal of its proposed tip but Lem's own for a
+   moved base, and no run of its round that ended stopped with no run begun after it. While one
+   holds it, the board's server starts no merge of another task and wakes only the session of the
+   task at the front, and every `lem land merge` of another task, the merge agent's, the server's
+   and the owner's, is refused `front` under the merge lock, with the holder in its why. On a
+   moved base the holder's run on the new base keeps the front until it ends; a merge outside Lem
+   during that run moves the base again, and the task runs once more, still at the front. An
+   approved task behind the front starts no run of its own: `lem land next SLUG` names a wait with
+   the holder's name, so the runs on a moved base go one at a time, in the order of the
+   approvals. An older approval that comes back from its builder's fix waits behind the run that
+   holds the front. When the holder merges or falls out of the front, the next approval holds it
+   at once, and the server wakes that task's session for its run. A task with no approval of the
+   owner never holds the front, and merges while no task holds it.
    Each merge is an intent on the task's record before the call to GitHub. Run the original
    `lem land merge` command with the same arguments if the run ended before it recorded GitHub's
    answer. Lem reads what GitHub shows before any new call. When GitHub shows only an open pull

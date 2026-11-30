@@ -9,11 +9,13 @@ refusal of its proposed tip but Lem's own for a moved base ends it, and the owne
 stands. It holds the front (`holds`) while, beside that, no hold stops the task (a park, a
 block, a breaker, a release two back, a question to the owner), GitHub does not hold its merge
 in its queue, and the newest run of its round did not end stopped with no run begun after it.
-Of the tasks that hold it, the oldest approval comes first (`front`).
+Of the tasks that hold it, one in its run on the moved base (`RECHECK`) comes first, so that the
+run keeps the front until it ends, and the oldest approval comes next (`front`).
 
 While a task holds the front, no other task merges through Lem (`refusal`), and an approved
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
-in the order of the approvals. The owner's own word for a task behind the front, refused for
+in the order of the approvals, and an older approval back from its builder's fix waits for the
+run that holds the front. The owner's own word for a task behind the front, refused for
 it, is kept as his approval that stands (`front_kept.py`), so the task joins the line by the
 moment of his word and merges after the front with no second approval. A task that falls out
 of the front waits for the owner, for GitHub or for a builder, and the next one holds it at
@@ -36,6 +38,8 @@ if TYPE_CHECKING:
 
 # The statuses in which an approval waits in the line: open, or landing in its recheck.
 LINED = frozenset(("open", "landing"))
+# The status of a task whose approval may hold the front while its run on the moved base goes on.
+RECHECK = "landing"
 CODE = "front"
 
 
@@ -90,10 +94,16 @@ def holds(record: Record) -> bool:
 
 def front(records: Iterable[Record]) -> Slug | None:
     """The task that holds the front of the merge line: of those whose approval may hold it,
-    the oldest approval; None when no approval may."""
+    one in its run on the moved base, and then the oldest approval; None when no approval
+    may. An older approval that comes back from its builder's fix takes the front only when
+    that run ends."""
     lined = sorted(
         (record for record in records if approved(record) is not None),
-        key=lambda record: (approved(record), record.task.slug),
+        key=lambda record: (
+            record.task.status != RECHECK,
+            approved(record),
+            record.task.slug,
+        ),
     )
     return lined[0].task.slug if lined else None
 
@@ -116,9 +126,8 @@ def resumes(record: Record, world: World) -> Due | None:
     if found is None or holder is None or holder == record.task.slug:
         return found
     why = (
-        f"{holder} holds the front of the merge line, as the owner approved it first: this "
-        f"task's run of the checks on the moved base starts when {holder} has merged or left "
-        "the front"
+        f"{holder} holds the front of the merge line: this task's run of the checks on the "
+        f"moved base starts when {holder} has merged or left the front"
     )
     return Due(step="wait", why=why)
 
@@ -131,9 +140,9 @@ def refusal(record: Record, world: World, *, stands: bool = False) -> Refusal | 
     if holder is None or holder == slug:
         return None
     why = (
-        f"{holder} holds the front of the merge line: the owner approved it first, and no "
-        "other task merges until its run of the checks on the moved base ends and it "
-        "merges, or it leaves the front: nothing was merged"
+        f"{holder} holds the front of the merge line: no other task merges until its run "
+        "of the checks on the moved base ends and it merges, or it leaves the front: nothing "
+        "was merged"
     )
     if not stands:
         fix = f"the merge goes on when that run ends: lem land merge {slug} then"
