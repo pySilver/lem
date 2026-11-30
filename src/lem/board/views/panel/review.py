@@ -48,7 +48,7 @@ def asked(look: Look, *, again: bool) -> tuple[bool, str]:
     the gap it names, the owner, or the merge."""
     if again:
         return False, "The merge review · it needs another round"
-    if merging.gap_due(look):
+    if merging.gap_of_session(look):
         return False, GAP
     calls = merging.calling(look) is not None
     return calls, (

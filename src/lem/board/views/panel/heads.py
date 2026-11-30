@@ -110,6 +110,6 @@ def moving(seen: Seen) -> str:
     wait = merging.merge_wait(look) or ""
     if wait == "relands" and careful_words.after_proposal(record):
         return "Proposed: the owner called it careful. Lem starts a new round."
-    if wait == "relands" and merging.gap_due(look):
+    if wait == "relands" and merging.gap_of_session(look):
         return GAP
     return PROPOSED.get(wait, "Proposed: it waits for your merge")

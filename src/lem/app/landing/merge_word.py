@@ -1,6 +1,7 @@
 """The owner's word over a merge call whose outcome nobody knows (`landing.md` C, "In `open`":
 a new call only on his explicit word after his check of GitHub; E, "Stop or lost reply around
-the merge call"), and his word while the merge agent's read, or the gap a read names, is due.
+the merge call"), and his word while the merge agent's read, or the gap a read names, is due,
+or while the builder of that gap works.
 
 His word over a kept intent names the moment of that call (`--checked`), which he reads in the
 refusal that asked him to check GitHub: the command that wrote the intent cannot carry it, so a
@@ -13,7 +14,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import changes
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_recheck, merge_standing
+from lem.model.landing import merge_gap, merge_recheck, merge_standing, mergeread
 from lem.model.landing.merge_evidence import new_call_refusal
 from lem.records.journal.task import OwnerAct
 
@@ -25,7 +26,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # The due steps beside which his word merges the tip he saw: the merge agent's read, and the
-# gap a read names (`model/landing/merge_gap.py`).
+# gap a read names (`model/landing/merge_gap.py`); the wait while its builder works takes it
+# too (`building`).
 BESIDE = frozenset(("merge-review", "gap"))
 
 
@@ -73,8 +75,8 @@ def heard(context: Context, record: Record, intent: MergeIntent) -> Record:
 
 
 def admits(asked: Asked, context: Context, due: world.Due) -> bool:
-    """Take the owner's word beside a due read or a due gap, or a stale approval beside a due
-    recheck.
+    """Take the owner's word beside a due read, a due gap or the work of its builder, or a
+    stale approval beside a due recheck.
 
     The locked merge records a moved base and the session takes the new round.
     """
@@ -82,4 +84,16 @@ def admits(asked: Asked, context: Context, due: world.Due) -> bool:
         context.record.landing, context.world.base
     ):
         return asked.standing or (merge_standing.word(asked) and asked.tip is not None)
-    return due.step in BESIDE and merge_standing.word(asked) and asked.tip is not None
+    beside = due.step in BESIDE or building(context, due)
+    return beside and merge_standing.word(asked) and asked.tip is not None
+
+
+def building(context: Context, due: world.Due) -> bool:
+    """Whether `due` is the wait while the builder of the gap round works
+    (`merge_gap.session_step`)."""
+    record = context.record
+    landing = record.landing
+    if due.step != "wait" or landing is None:
+        return False
+    read = mergeread.latest(landing, context.world.base_tree)
+    return merge_gap.session_step(landing, read, record.task) == due

@@ -2,17 +2,19 @@
 
 The step is due when the merge agent's read of the proposed tip calls the owner only to name a
 gap a builder can close. It writes the gap round on the task's record before the builder starts,
-and names next the builder, with the gap as its job and the merge agent's review that names it.
-The builder's commit moves the tip, and `lem land next` then names a new round: the checks, the
-review and a fresh merge agent on the new tip. A builder that ends with no commit, or a session
-that stops after this step, leaves the read where it was, and the round on record makes it the
-owner's wait: a second gap of the task is never a second builder.
+with the start of the span of the builder of the close of a gap in the same write, and names next
+the builder, with the gap as its job and the merge agent's review that names it. While that span
+is open, the gap stays the session's and "Waits for you" shows no merge for the owner. The
+builder's commit moves the tip, and `lem land next` then names a new round: the checks, the
+review and a fresh merge agent on the new tip. A builder that ends with no commit leaves the read
+where it was, and once its span ends the round on record makes it the owner's wait: a second gap
+of the task is never a second builder.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes, merge_step
+from lem.app.landing import merge_step
 from lem.app.landing.mergeread import REVIEW
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
@@ -51,7 +53,7 @@ def opened(context: Context) -> Gapped:
             f"lem land next {slug}",
         )
     made = merge_gap.round_of(read, context.world.now)
-    context.write(context.record, partial(changes.landing, gap_round=made))
+    context.write(context.record, partial(merge_gap.begun, gap_round=made))
     return Gapped(gap_round=made, review=str(context.folder / REVIEW))
 
 
@@ -67,8 +69,10 @@ def told(slug: str, outcome: object) -> Next | None:
         paths=(outcome.review,),
         why=(
             f"a builder closes the gap the merge agent named, as {JOB} says: {gap}; it "
-            f"commits on the task's branch, and then lem land next {slug} names the new "
-            "round: the checks, the review and a fresh merge agent on the new tip"
+            f"commits on the task's branch. Its span started with this step: when it "
+            f'replies, lem task span {slug} builder end --job "{merge_gap.BUILDER}", and '
+            f"then lem land next {slug} names the new round: the checks, the review and a "
+            "fresh merge agent on the new tip"
         ),
     )
 

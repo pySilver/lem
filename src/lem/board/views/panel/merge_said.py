@@ -62,7 +62,7 @@ def why_not(world: World, seen: Seen, standing: Standing) -> str | None:
 def held(look: Look) -> str:
     """What holds the merge of an open task: a builder for the gap the merge agent named, a
     new round on the moved base, or a conflict."""
-    if merging.gap_due(look):
+    if merging.gap_of_session(look):
         return GAP
     return RELANDS if merging.merge_wait(look) == "relands" else CONFLICT
 

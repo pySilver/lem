@@ -40,10 +40,7 @@ NO_CALL = "no review that answered made the careful call for this change"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
 CALLS = "the merge agent's read of this tip and base calls the owner"
 MOVED = "the criteria changed since the pull request was proposed"
-GAP = (
-    "the merge agent names a gap a builder can close: the builder closes it once, and a "
-    "fresh merge agent reads the new tip"
-)
+GAP = merge_gap.NAMED
 OWNER: Merger = "owner"
 KNOWN_NONE = merge_careful.Known()
 
@@ -107,21 +104,27 @@ def authority(
 def due(record: Record, world: World) -> Due:
     """The merge, and who merges it: the merge agent, the owner's standing merge, which the
     board's server carries out, or the owner's word; in place of his word, the gap a builder
-    closes that a read names when nothing but its call makes him merge (`merge_gap.py`)."""
+    closes that a read names when nothing but its call makes him merge (`merge_gap.py`), and
+    the wait while its builder works."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
     if merge_standing.standing_of(record, world) is not None:
         slug = record.task.slug
-        said = (
-            "the owner's merge stands: the board's server merges it "
-            f"(lem land merge {slug} --by owner --via server --standing)"
+        return Due(
+            step=STEP,
+            why=(
+                "the owner's merge stands: the board's server merges it "
+                f"(lem land merge {slug} --by owner --via server --standing)"
+            ),
+            by=OWNER,
         )
-        return Due(step=STEP, why=said, by=OWNER)
     landing = record.landing or Landing()
-    gap = merge_gap.due(landing, mergeread.latest(landing, world.base_tree))
-    if why == CALLS and gap is not None:
-        return Due(step=merge_gap.STEP, why=f"{GAP}: {gap.gap}")
+    if why == CALLS:
+        latest = mergeread.latest(landing, world.base_tree)
+        step = merge_gap.session_step(landing, latest, record.task)
+        if step is not None:
+            return step
     return Due(step=STEP, why=f"the owner merges it: {why}", by=OWNER)
 
 

@@ -1,6 +1,7 @@
 """The gap round on a real repository and `LocalForge` (`model/landing/merge_gap.py`): the merge
-agent names a gap a builder can close, `lem land gap` writes the task's one round and names the
-builder, the builder's commit moves the tip, the new round runs its checks and its review, and a
+agent names a gap a builder can close, `lem land gap` writes the task's one round, starts its
+builder's span and names the builder, the session waits and "Waits for you" lists nothing while
+the builder works, the builder's commit moves the tip, the new round runs its checks and its review, and a
 fresh merge agent's read of the new tip merges it, with no wait for the owner on the way. The
 world is `tests/journeys/test_skeleton.py`'s."""
 
@@ -18,6 +19,7 @@ from journeys.test_skeleton import (
     review,
     upto,
 )
+from lem.model.task.span_forms import GAP_JOB
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -30,6 +32,8 @@ if TYPE_CHECKING:
 GAP = "No line of NOTES.md says what changed; add one that says receive."
 GAP_REPLY = f"Verdict: call.\nGap: {GAP}\n\nThe change does what its criterion says.\n"
 GAP_STEP = command("land", "gap", "SLUG")
+BUILDER_END = command("task", "span", "SLUG", "builder", "end", "--job", GAP_JOB)
+WAITING = command("waiting")
 
 
 def built(world: World) -> None:
@@ -87,8 +91,12 @@ def test_a_gap_goes_to_one_builder_and_a_fresh_merge_agent_merges_the_new_tip(
     kept = landing(world)["gap_round"]
     assert (kept["tip"], kept["gap"]) == (proposed_tip, GAP)
     assert GAP_STEP(capsys, world)["refusal"]["code"] == "not-due"
+    works = due(capsys, world)
+    assert (works["step"], works["do"]) == ("wait", "wait")
+    assert WAITING(capsys, world)["result"]["count"] == 0
 
     built(world)
+    assert BUILDER_END(capsys, world)["ok"]
     ran = again(capsys, world)
     assert ran[0] == "start"
     assert "read" in ran

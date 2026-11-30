@@ -10,25 +10,37 @@ release does too: the gap is a key beside the verdict, which keeps its two value
 
 A gap is due while the task used no gap round and nothing but the call makes the owner merge
 (`merge.authority` with no verdict): the task's session runs `lem land gap`, which writes the
-round before the builder starts, so that a second gap of the task, a builder that ends with no
-commit, or a session that stops after the step, is the owner's wait. No new round and no start
-over clears the round.
+round and starts the span of its builder, before the builder starts. The gap stays the
+session's while that span is open and the read is still the one the round was made of: the
+builder works on that tip. When its span ends with no commit, or a second gap of the task comes,
+it is the owner's wait. No new round and no start over clears the round.
 """
 
 import re
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.model.landing import merge_said
+from lem.model.landing.world import Due, Verb
+from lem.model.task import span_forms, spans
 from lem.records.landing.propose import GapRound
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
-    from lem.model.landing.world import Verb
     from lem.records.base import Moment
     from lem.records.landing.propose import MergeRead
-    from lem.records.landing.record import Landing
+    from lem.records.record import Record
+    from lem.records.task import Task
 
 STEP: Verb = "gap"
+# The job of the gap round's builder, whose span `lem land gap` starts.
+BUILDER = span_forms.GAP_JOB
 GAP = re.compile(r"Gap:\**\s*(.*)", re.IGNORECASE)
+NAMED = (
+    "the merge agent names a gap a builder can close: the builder closes it once, and a "
+    "fresh merge agent reads the new tip"
+)
 
 
 def gap_of(reply: str, *, moved: bool) -> str | None:
@@ -57,7 +69,46 @@ def due(landing: Landing, read: MergeRead | None) -> MergeRead | None:
     return read if read.gap else None
 
 
+def closing(landing: Landing, read: MergeRead | None, task: Task) -> bool:
+    """Whether the builder of the task's gap round still works: the round was made of the
+    read `read` (the newest settled read, as `due` takes it), a call that names a gap on the
+    round's tip, and the span of the builder of the close of a gap is open on `task`. Its
+    caller adds that nothing but the call makes the owner merge."""
+    made = landing.gap_round
+    if made is None or read is None or read.gap is None:
+        return False
+    builder = spans.open_at(task.spans, "builder", BUILDER)
+    return read.tip == made.tip and builder is not None
+
+
+def session_step(landing: Landing, read: MergeRead | None, task: Task) -> Due | None:
+    """The step of the task's session while the gap that `read` names is its own: `lem land
+    gap` while the gap is due, and the wait while its builder works (`closing`); None when the
+    gap is not the session's. Its caller adds that nothing but the call makes the owner
+    merge."""
+    gap = due(landing, read)
+    if gap is not None:
+        return Due(step=STEP, why=f"{NAMED}: {gap.gap}")
+    if not closing(landing, read, task):
+        return None
+    slug, job = task.slug, BUILDER
+    said = (
+        f"a builder closes the gap the merge agent named; when it replies, lem task span "
+        f'{slug} builder end --job "{job}", then lem land next {slug} names the new round '
+        "for its commit, or the owner's wait when it committed nothing"
+    )
+    return Due(step="wait", why=said)
+
+
 def round_of(read: MergeRead, now: Moment) -> GapRound:
     """The gap round of the read `read`, which `due` gave, at `now`."""
     # `due` gives only a read that names its gap.
     return GapRound(tip=read.tip, gap=read.gap or "", at=now)  # pragma: no mutate
+
+
+def begun(record: Record, *, gap_round: GapRound) -> Record:
+    """The record with the gap round, and the start of the span of its builder at the round's
+    moment, the one write of `lem land gap`."""
+    landing = replace(record.landing or Landing(), gap_round=gap_round)
+    given = span_forms.Given(name="builder", edge="start", job=BUILDER)
+    return spans.started(replace(record, landing=landing), given, gap_round.at)
