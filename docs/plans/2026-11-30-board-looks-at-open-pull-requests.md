@@ -27,7 +27,7 @@ flowchart TD
   D -->|"yes"| E["example tasks: no forge is asked"]
   D -->|"no"| F{"A task in open with a pull request?"}
   F -->|"no"| G["no pull request is open; the board asks GitHub nothing"]
-  F -->|"yes"| H{"No look for longer than 6 min since the later of the last look and the move to open?"}
+  F -->|"yes"| H{"No look for 6 min or more since the later of the last look and the move to open?"}
   H -->|"yes"| I["pull request 117 got no look for 6 min, in red"]
   H -->|"no"| J["the board looked at GitHub 2m 10s ago"]
 ```
