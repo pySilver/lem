@@ -5,16 +5,17 @@ again after a failure only when five minutes passed, and never while this server
 merge."""
 
 import threading
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
+import msgspec
 from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.records import MOMENT
 from lem.app.landing import merged
-from lem.app.owner import forge
+from lem.app.owner import forge, forge_open
 from lem.board.duties import conflict, forge_look, merge, runner, seams
 from lem.board.duties import forge as duty
 from lem.board.duties.memory import Kept
@@ -27,7 +28,7 @@ from lem.records.holds import Parked
 from lem.records.landing.merge import MergeAccepted
 from lem.store import tasks
 from unit.board.duties.test_wakes import wakes
-from unit.board.duties.world import duty_of, looked, opened
+from unit.board.duties.world import PULL, duty_of, looked, opened
 from unit.owner.looked import TIP, proposed, read
 from unit.sessions.world import here_of
 
@@ -104,7 +105,9 @@ def test_the_look_is_written_whole_for_the_list_of_what_waits_and_the_conflicts_
     duty.tick(duty_of(here, HOUR))
     look = forge.read(here.where.state)
     assert look.looked == HOUR
-    assert look.seen == {"gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING")}
+    assert look.seen == {
+        "gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING", looked=HOUR)
+    }
 
 
 def test_a_workspace_with_no_pull_request_open_asks_the_forge_nothing(
@@ -333,3 +336,84 @@ def test_a_damaged_task_keeps_its_facts_and_stops_no_other_pull_requests_look(
     assert kept.problems == {"merged:broken": "old"}
     seen = forge.read(here.where.state).seen
     assert seen["broken"] == forge.Seen(head=TIP, mergeable="CONFLICTING")
+
+
+def test_a_look_that_skips_an_unread_task_leaves_its_clock_and_the_bar_warns_at_its_time(
+    tmp_path: Path,
+) -> None:
+    """Question 4 of the plan talk: both pull requests are seen at 15:29; at a look of 118 at
+    15:33 the record of 117 does not read, and it reads again at 15:34; at 15:35 the clock of
+    117 still counts from 15:29, so a missed look starves it, and 118 not."""
+    here = here_of(tmp_path)
+    for slug, number in (("first", 117), ("second", 118)):
+        pull = Pull(
+            number=number,
+            url=f"https://github.com/o/r/pull/{number}",
+            title=slug,
+            state="open",
+            head=TIP,
+            head_ref=f"feat/{slug}",
+            base="main",
+            mergeable="mergeable",
+        )
+        opened(here, slug, pull=replace(PULL, number=number))
+        found = here.ports.forge
+        assert isinstance(found, LocalForge)
+        found.pulls[number] = pull
+    seen_at = MOMENT.replace(hour=15, minute=29)
+    kept = Kept()
+    duty.tick(duty_of(here, seen_at, kept))
+    record = here.folder("first") / "task.json"
+    body = record.read_bytes()
+    record.write_text("{")
+    duty.tick(duty_of(here, seen_at + timedelta(minutes=4), kept))
+    record.write_bytes(body)
+    look = forge.read(here.where.state)
+    assert look.looked == seen_at + timedelta(minutes=4)
+    assert look.seen["first"].looked == seen_at
+    assert look.seen["second"].looked == seen_at + timedelta(minutes=4)
+    records = tuple(tasks.read(here.where.state, slug) for slug in ("first", "second"))
+    now = seen_at + timedelta(minutes=6)
+    looks = forge_open.looks_of(look)
+    assert forge_open.starved(records, looks, now) == {117: 360.0}
+
+
+def test_a_forge_json_of_lem_0_4_4_reads_and_a_new_write_keeps_its_every_key(
+    tmp_path: Path,
+) -> None:
+    """The rule of two releases: a `Seen` with no `looked`, as Lem 0.4.4 writes it, reads,
+    and counts from the file's look; the form of 0.4.4 reads a new write with each old key."""
+    old = (
+        b'{"looked":"2026-11-25T06:46:00Z","seen":{"gift-note":'
+        b'{"head":"' + TIP.encode() + b'","mergeable":"CONFLICTING"}}}'
+    )
+    state = here_of(tmp_path).where.state
+    (state / forge.LOOK).write_bytes(old)
+    look = forge.read(state)
+    assert look.said is None
+    assert look.seen["gift-note"] == forge.Seen(head=TIP, mergeable="CONFLICTING")
+    assert look.seen["gift-note"].looked is None
+    assert forge_open.looks_of(look) == {"gift-note": look.looked}
+    written = forge.Look(
+        looked=HOUR,
+        seen={"gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING", looked=HOUR)},
+    )
+    before = msgspec.json.decode(msgspec.json.encode(written), type=OldLook)
+    assert before == OldLook(
+        looked=HOUR, seen={"gift-note": OldSeen(head=TIP, mergeable="CONFLICTING")}
+    )
+
+
+class OldSeen(msgspec.Struct, frozen=True, kw_only=True):
+    """`Seen` of `forge.json` as Lem 0.4.4 reads it."""
+
+    head: str
+    mergeable: str | None = None
+
+
+class OldLook(msgspec.Struct, frozen=True, kw_only=True):
+    """`Look` of `forge.json` as Lem 0.4.4 reads it."""
+
+    looked: datetime | None = None
+    seen: dict[str, OldSeen] = msgspec.field(default_factory=dict)
+    said: str | None = None

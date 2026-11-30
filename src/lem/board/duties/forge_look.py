@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app.init.origin import GITHUB
-from lem.app.owner import forge
+from lem.app.owner import forge, forge_open
 from lem.kernel import files
 from lem.kernel.errors import Fault, Refusal
 from lem.store import guard
@@ -24,11 +24,8 @@ if TYPE_CHECKING:
     from lem.board.duties.context import Duty
     from lem.ports.forge_facts import Pull
 
-# How often, at most, the server asks the forge about one workspace's open pull requests. A
-# guess (2026-11-20): a merge on GitHub shows within a few minutes, and a call a few minutes
-# stays far under the forge's limits.
-LOOK_SECONDS = 180
-SECONDS = timedelta(seconds=LOOK_SECONDS)
+# How often, at most, the server asks the forge about one workspace's open pull requests.
+SECONDS = timedelta(seconds=forge_open.LOOK_SECONDS)
 PROBLEM = "forge"
 # The forge's `mergeable` in GitHub's own words, as `forge.json` keeps it.
 CALLED = MappingProxyType(
@@ -76,12 +73,15 @@ def problem_of(error: Fault | Refusal) -> str:
 
 
 def written(duty: Duty, pulls: Pulls, unread: tuple[str, ...] = ()) -> None:
-    """Write the look into `forge.json`, whole, with the last look of each task whose record
-    does not read; a write that fails is a line in the server's log, and the look holds in
-    memory meanwhile."""
+    """Write the look into `forge.json`, whole, each pull request it saw with the look's time,
+    and the last look of each task whose record does not read with its own old time, so a look
+    that skipped that task does not move its clock; a write that fails is a line in the
+    server's log, and the look holds in memory meanwhile."""
     kept = last_seen(duty, unread)
     seen = {
-        slug: forge.Seen(head=pull.head, mergeable=CALLED[pull.mergeable])
+        slug: forge.Seen(
+            head=pull.head, mergeable=CALLED[pull.mergeable], looked=duty.now
+        )
         for slug, pull in pulls.items()
     }
     look = forge.Look(looked=duty.now, seen=kept | seen)

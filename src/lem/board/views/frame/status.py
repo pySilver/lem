@@ -1,18 +1,32 @@
 """The status bar (`board_pages.statusbar` on `main`): what did not read, when the workspace's
-files were read and how many entries their journals hold, and the look at the forge."""
+files were read and how many entries their journals hold, and the look at the forge.
+
+The line about the forge is drawn from the task records and `forge.json` at each draw, with no
+part of it from the server's duties: with no pull request open it says the board asks GitHub
+nothing, and with no look for two intervals at an open pull request it warns
+(`app/owner/forge_open.py`), also while the duties do not run."""
 
 from typing import TYPE_CHECKING
 
+from lem.app.owner import forge_open
 from lem.board.inputs import clock
 from lem.board.inputs.layout import Statusbar
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.board.views.world import World
 
 ASKS = "The board asks GitHub itself"
 DEMO = (
     "example tasks: no forge is asked",
     "A board of example tasks asks GitHub nothing",
+)
+IDLE = "no pull request is open; the board asks GitHub nothing"
+WARNED = (
+    f"{ASKS} every {clock.length(forge_open.LOOK_SECONDS)} while a pull request is open; no "
+    "look came for two of those intervals, so a merge or a close there is not recorded until "
+    "a look comes"
 )
 
 
@@ -35,10 +49,53 @@ def statusbar(world: World, problems: tuple[str, ...] = ()) -> Statusbar:
 
 
 def forge_said(world: World) -> tuple[str, str, bool]:
-    """The look at the forge in words, its hover, and whether it failed."""
-    looked, problem = world.forge.looked, world.forge.problem
+    """The look at the forge in words, its hover, and whether it failed: for a board of example
+    tasks, with no pull request open, while `forge.json` does not read, for a missed look, and
+    else the age of the last look."""
+    if world.demo:
+        return DEMO[0], DEMO[1], False
+    records = tuple(seen.record for seen in world.tasks)
+    problem = world.forge.problem
+    if not forge_open.numbered(records):
+        return idle(problem)
     if problem is not None:
         return problem, f"{ASKS} while a pull request is open", True
+    hungry = forge_open.starved(records, world.forge.looks, world.clock.now)
+    if hungry:
+        return warned(hungry)
+    return asked(world)
+
+
+def idle(problem: str | None) -> tuple[str, str, bool]:
+    """With no pull request open: the board asks GitHub nothing, and a `forge.json` that does
+    not read follows in red."""
+    title = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
+    if problem is None:
+        return IDLE, title, False
+    return f"{IDLE}; {problem}", title, True
+
+
+def warned(hungry: Mapping[int, float]) -> tuple[str, str, bool]:
+    """The pull requests a missed look starves, each by its number, with the age of the
+    longest."""
+    named = listed(sorted(hungry))
+    age = clock.length(max(hungry.values()))
+    return f"{named} got no look for {age}", WARNED, True
+
+
+def listed(numbers: list[int]) -> str:
+    """`pull request 117`, `pull requests 117 and 118`, or `pull requests 117, 118 and 119`."""
+    shown = [str(number) for number in numbers]
+    last = shown.pop()
+    if not shown:
+        return f"pull request {last}"
+    head = ", ".join(shown)
+    return f"pull requests {head} and {last}"
+
+
+def asked(world: World) -> tuple[str, str, bool]:
+    """The age of the last look, or that GitHub was not asked yet."""
+    looked = world.forge.looked
     if looked is not None:
         ago = clock.ago((world.clock.now - looked).total_seconds())
         title = (
@@ -46,7 +103,5 @@ def forge_said(world: World) -> tuple[str, str, bool]:
             "there is recorded at once, and the task's session is woken"
         )
         return f"the board looked at GitHub {ago}", title, False
-    if world.demo:
-        return DEMO[0], DEMO[1], False
     title = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
     return "GitHub was not asked yet", title, False

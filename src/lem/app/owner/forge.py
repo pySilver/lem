@@ -2,7 +2,8 @@
 what waits reads it (`board_model.forge_look` and `conflicts` on `main`).
 
 The server's forge duty writes it; this is its form: when it looked, and for each task with an
-open pull request the head the forge saw and whether the forge can merge it. The forge calls a
+open pull request the head the forge saw, whether the forge can merge it, and when the look that
+saw it ran, which starts the clock of a missed look (`forge_open.py`). The forge calls a
 request conflicting only at the head Lem proposed last, so a head the task moved since counts for
 nothing. No file is no look yet.
 """
@@ -23,10 +24,12 @@ CONFLICTING = "CONFLICTING"
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
-    """What the forge said of one task's pull request: its head, and GitHub's `mergeable`."""
+    """What the forge said of one task's pull request: its head, GitHub's `mergeable`, and when
+    the look that saw it ran (none in a `forge.json` of Lem 0.4.4)."""
 
     head: Sha
     mergeable: str | None = None
+    looked: Moment | None = None
 
 
 class Look(Frozen, frozen=True, kw_only=True):

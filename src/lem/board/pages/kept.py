@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.board import watched
-from lem.board.pages import snapshot
+from lem.board.pages import missed, snapshot
 from lem.board.views import branch, gather, world
 from lem.settings.board import for_views
 from lem.store import places, survey, tasks
@@ -91,7 +91,9 @@ class Tick:
             branches=self.branches(found, tips),
             files=stamps,
             inputs=inputs,
-            version=version_of(found, tips, stamps),
+            version=version_of(
+                found, tips, stamps, missed.starved(self.here.where.state, found)
+            ),
             live_at=self.now if self.live_due() else self.live_at(),
             problem=problem,
         )
@@ -166,10 +168,15 @@ def inputs_of(checkout: Path, home: Path, tips: Mapping[str, str]) -> str:
     )
 
 
-def version_of(found: snapshot.Snapshot, tips: Mapping[str, str], files: str) -> str:
+def version_of(
+    found: snapshot.Snapshot,
+    tips: Mapping[str, str],
+    files: str,
+    starved: tuple[int, ...],
+) -> str:
     """The board's version: the watched files and the acts' results (`files`), with the live
-    facts and every branch's tip beside them."""
-    live = (found.revision(), tuple(sorted(tips.items())))
+    facts, every branch's tip and the pull requests a missed look starves beside them."""
+    live = (found.revision(), tuple(sorted(tips.items())), starved)
     stamp = watched.ViewStamp(version=files, watched="")
     return stamp.with_live(repr(live) if any(live) else "").version
 

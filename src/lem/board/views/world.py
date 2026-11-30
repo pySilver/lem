@@ -80,12 +80,14 @@ class Place:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Forge:
-    """The board server's last look at the forge: when, why it failed, and the tasks whose
-    pull request it called conflicting at the head Lem proposed last."""
+    """The board server's last look at the forge: when, why it failed, the tasks whose pull
+    request it called conflicting at the head Lem proposed last, and when the last look that saw
+    each task's pull request ran, by the task's slug."""
 
     looked: datetime | None = None
     problem: str | None = None
     conflicts: frozenset[str] = frozenset()
+    looks: dict[str, datetime] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

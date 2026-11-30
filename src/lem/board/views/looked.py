@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.owner import forge
+from lem.app.owner import forge, forge_open
 from lem.board.views.world import Forge
 from lem.model.owner import presence as presence_rule
 
@@ -25,7 +25,12 @@ def forge_of(state: Path, records: tuple[Record, ...]) -> Forge:
     conflicts = frozenset(
         record.task.slug for record in records if forge.conflicts(look, record)
     )
-    return Forge(looked=look.looked, conflicts=conflicts, problem=look.said)
+    return Forge(
+        looked=look.looked,
+        conflicts=conflicts,
+        problem=look.said,
+        looks=forge_open.looks_of(look),
+    )
 
 
 def alone(seen: Seen, presence: Presence) -> Seen:
