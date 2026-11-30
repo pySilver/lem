@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.criteria import activity, texts, where
+from lem.app.criteria import activity, branch, texts, where
 from lem.app.decisions.writing import Change, committed, written
 from lem.kernel.errors import Refusal
 from lem.model.criteria import plan, standing
@@ -104,4 +104,12 @@ def taken(here: where.Here, record: Record) -> Record:
 def recorded(folder: Path, slug: str) -> standing.Shown:
     """`lem criteria record SLUG`: the criteria as they stand, kept in the record."""
     here = where.here_of(folder, slug)
-    return written(here.workspace.state, slug, partial(keeping, here))
+    return written(here.workspace.state, slug, partial(checked, here))
+
+
+def checked(here: where.Here, record: Record) -> tuple[Change, standing.Shown]:
+    """`keeping`, refused when a test line names a file the branch changed that is no test
+    (`branch.checked`)."""
+    change, seen = keeping(here, record)
+    branch.checked(here, record, seen.criteria)
+    return change, seen
