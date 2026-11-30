@@ -512,7 +512,9 @@ def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
     ran = [
         *FAST,
         *(
-            f"{shown(name, choice.part)} (reached by {files_text(by)})" if by else name
+            f"{slow_name(name, choice.part)} (reached by {files_text(by)})"
+            if by
+            else name
             for name, by in choice.reached
         ),
     ]
@@ -528,7 +530,7 @@ def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
     return "; ".join(parts)
 
 
-def shown(name: str, part: str) -> str:
+def slow_name(name: str, part: str) -> str:
     """How the last line names a slow level that ran: the browser level by its part when only
     one ran."""
     return part_name(part) if name == "browser" and part else name
