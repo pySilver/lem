@@ -11,7 +11,7 @@ from lem.board.views import marks
 from lem.board.views.panel import confirm, merge_confirm, merge_facts, merge_said
 from lem.board.views.panel.common import careful_of
 from lem.board.views.reasons import reasons
-from lem.model.landing import merge as landing_merge
+from lem.model.landing import merge_careful
 
 if TYPE_CHECKING:
     from lem.board.inputs.task.steps import NotNow
@@ -25,6 +25,11 @@ NOTE = (
 )
 GREEN = f"{marks.GREEN}."
 NOT_GREEN = "The pull request says why, and so do the rows below."
+PERSON = "A careful change is merged by a person."
+AGENT = (
+    "The settings let the merge agent merge a careful change it finds right, "
+    "and call the owner for one it does not."
+)
 
 
 def merge(world: World, seen: Seen, standing: Standing) -> Merge | NotNow:
@@ -42,7 +47,7 @@ def merge(world: World, seen: Seen, standing: Standing) -> Merge | NotNow:
         careful=None if why is None else careful_chip(why),
         sub=GREEN if green else NOT_GREEN,
         reasons=None if green else listed(world, seen),
-        careful_why=None if why is None else careful_line(why),
+        careful_why=None if why is None else careful_line(why, seen),
         facts=merge_facts.facts(world, seen),
         note=NOTE,
     )
@@ -55,7 +60,7 @@ def listed(world: World, seen: Seen) -> Reasons | None:
 
 def reason_careful(seen: Seen) -> str | None:
     """The review's reason for a careful change, if it gave one."""
-    if not landing_merge.careful(seen.record):
+    if not merge_careful.careful(seen.record):
         return None
     careful = careful_of(seen.record)
     return careful.why if careful and careful.careful else ""
@@ -68,7 +73,10 @@ def careful_chip(why: str) -> Chip:
     )
 
 
-def careful_line(why: str) -> str:
-    """Why the change is careful, and who merges it."""
+def careful_line(why: str, seen: Seen) -> str:
+    """Why the change is careful, and who merges it: a person, unless `branch.careful` lets
+    the merge agent merge it and the owner did not call it careful himself."""
     said = f"{why} " if why else ""
-    return f"**Careful:** {said}A careful change is merged by a person."
+    held = merge_careful.owner_merges(seen.record, given=seen.basis.careful)
+    who = PERSON if held else AGENT
+    return f"**Careful:** {said}{who}"

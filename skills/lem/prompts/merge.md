@@ -18,7 +18,8 @@ shows that range, `changed`, the files it changes, its `track` (`fast` or `stand
 text the owner reads on GitHub; `request`; `criteria`, the fast track's
 criterion; `report`; `notes`; `investigation`), the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
-`careful`, `land` (the settings' `branch.land`), `owner_merges`, `relands`, how many times this
+`careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
+who merges a careful change), `owner_merges`, `relands`, how many times this
 proposal landed again (another round on a moved base, a conflict), `pictures`, the pictures of
 the task's `media/` folder by paths relative to `task_directory`, `filed`, the paths of every
 item the branch adds to the backlog folder, relative to the repository root, `stand_ins`, each

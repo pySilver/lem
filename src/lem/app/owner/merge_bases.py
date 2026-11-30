@@ -34,7 +34,11 @@ class Bases:
         head, tree = self.refs.get(ref or "", (None, None))
         feature = record.task.slug in self.features
         return MergeBasis(
-            base=head, tree=tree, land=self.settings.land, feature=feature
+            base=head,
+            tree=tree,
+            land=self.settings.land,
+            careful=self.settings.careful,
+            feature=feature,
         )
 
 

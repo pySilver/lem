@@ -2,6 +2,7 @@
 place they live, given as text, with the task's files beside them only where the folder has
 them (`app/landing/review_brief.py`, `app/landing/merge_facts.py`)."""
 
+import dataclasses
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
@@ -9,10 +10,10 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.app.landing import frame, merge_facts, review_brief, review_facts
-from lem.model.landing import careful
+from lem.model.landing import careful, merge
 from lem.store import tasks
 from unit.landing.merges import facing, opened
-from unit.landing.worlds import BASE, PROPOSED, PULL, TIP, task
+from unit.landing.worlds import BASE, OPENED, PROPOSED, PULL, TIP, task
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -63,3 +64,29 @@ def test_the_merge_agent_gets_the_owners_words_from_the_record(
         TIP,
     )
     assert shown["files"] == {"request": str(context.folder / "task.md")}
+
+
+def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
+    tmp_path: Path,
+) -> None:
+    proposed = replace(PROPOSED, careful=True)
+    context = context_of(tmp_path, {**OPENED, "proposed": proposed})
+    ports = context.ports
+    assert isinstance(ports, Mock)
+    ports.git.commits.return_value = ()
+    landing = context.record.landing
+    assert landing is not None
+    owner = merge_facts.facts_of(context, landing, (PULL, proposed))
+    assert (owner.land, owner.land_careful, owner.owner_merges) == (
+        "agent",
+        "owner",
+        merge.CAREFUL,
+    )
+    rules = replace(context.world.rules, careful="agent")
+    agent = dataclasses.replace(context, world=replace(context.world, rules=rules))
+    found = merge_facts.facts_of(agent, landing, (PULL, proposed))
+    assert (found.land_careful, found.careful, found.owner_merges) == (
+        "agent",
+        True,
+        None,
+    )

@@ -2,8 +2,9 @@
 (`skills/lem/prompts/merge.md`; `main:land.cmd_merge_review`): the owner's words as he gave
 them (the record's `ask`), the task's folder and worktree,
 the pull request, the range and its diff, the track, the task's files, the reviews, whether it
-is green and careful, who lands, why the owner merges, the pictures, the filed items, the
-stand-ins, the two ways the owner tries the branch, the base it reads, and what moved on it."""
+is green and careful, who lands, who lands a careful change, why the owner merges, the pictures,
+the filed items, the stand-ins, the two ways the owner tries the branch, the base it reads, and
+what moved on it."""
 
 import shlex
 from pathlib import Path
@@ -70,6 +71,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     not_green: tuple[str, ...]
     careful: bool
     land: str
+    land_careful: str
     owner_merges: str | None
     relands: int
     time: merge_time.Time
@@ -127,6 +129,7 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         not_green=proposed.reasons,
         careful=proposed.careful,
         land=context.world.rules.land,
+        land_careful=context.world.rules.careful,
         owner_merges=merge.authority(context.record, context.world, verdict=False),
         relands=landing.relands,
         time=merge_compared.compared(context.record, context.workspace.state),

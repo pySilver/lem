@@ -15,6 +15,7 @@ from lem.board.views.checks.tab import checks
 from lem.board.views.criteria.approve import card
 from lem.board.views.criteria.tab import criteria
 from lem.board.views.facts import Commit
+from lem.board.views.panel import merge as merge_panel
 from lem.board.views.panel.confirm import Asked
 from lem.board.views.panel.opened import Opened
 from lem.board.views.panel.panel import panel
@@ -23,8 +24,8 @@ from lem.board.views.waits.acts import acts
 from lem.kernel import clock
 from lem.model.criteria import digest, waits
 from lem.model.decisions import breaker
-from lem.model.landing import merge, mergeread
-from lem.model.owner.looks import Row
+from lem.model.landing import merge_careful, mergeread
+from lem.model.owner.looks import MergeBasis, Row
 from lem.model.task import holds
 from lem.records.decisions import Breaker
 from lem.records.journal.landing import ReviewRound
@@ -144,10 +145,24 @@ def test_a_green_careful_proposal_says_the_owner_merges() -> None:
     seen = opened(
         proposed=replace(PROPOSED, careful=True, who_acts="owner"), pushed=TIP
     )
-    assert merge.careful(seen.record)
+    assert merge_careful.careful(seen.record)
     step = panel(world(seen), SLUG, "merge").merge
     assert step and step.green and step.careful
     assert step.careful_why and "merged by a person" in step.careful_why
+
+
+def test_a_careful_proposal_the_settings_give_the_merge_agent_says_so() -> None:
+    seen = opened(
+        proposed=replace(PROPOSED, careful=True, who_acts="merger"), pushed=TIP
+    )
+    agent = replace(seen, basis=MergeBasis(land="agent", careful="agent"))
+    step = panel(world(agent), SLUG, "merge").merge
+    assert step and step.careful_why
+    assert step.careful_why.endswith(merge_panel.AGENT)
+    owner = replace(agent, basis=MergeBasis(land="agent", careful="owner"))
+    shown = panel(world(owner), SLUG, "merge").merge
+    assert shown and shown.careful_why
+    assert shown.careful_why.endswith(merge_panel.PERSON)
 
 
 def test_activity_names_a_retry_then_the_owner_after_silent_merge_reads() -> None:

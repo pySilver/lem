@@ -16,6 +16,7 @@ from lem.app.landing import merge_called, merge_world
 from lem.kernel.errors import Refusal
 from lem.model.landing import merge, merge_asked, merge_call, merge_standing, propose
 from lem.model.landing.merge_asked import Asked
+from lem.model.landing.merge_careful import Known
 from lem.model.landing.queue_evidence import Event
 from lem.model.landing.world import Rules
 from lem.records.landing.merge import MergeIntent, Refused
@@ -632,7 +633,7 @@ def test_the_owner_list_uses_the_proposals_authority_until_it_has_current_settin
     assert merge.authority(record) == (
         'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
     )
-    assert merge.authority(record, land="agent") is None
+    assert merge.authority(record, known=Known(land="agent")) is None
     assert merge.authority(opened()) is None
 
 

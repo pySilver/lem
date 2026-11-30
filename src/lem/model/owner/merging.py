@@ -18,6 +18,7 @@ from msgspec.structs import replace
 from lem.model.landing import (
     careful_words,
     merge,
+    merge_careful,
     merge_recheck,
     merge_standing,
     mergeread,
@@ -131,6 +132,7 @@ def calling(look: Look) -> MergeRead | None:
 def owner_reason(look: Look) -> str | None:
     """Why the landing rules assign the merge to the owner."""
     basis = look.basis
-    return merge.authority(
-        look.record, verdict=False, land=basis.land, is_feature=basis.feature
+    known = merge_careful.Known(
+        land=basis.land, careful=basis.careful, feature=basis.feature
     )
+    return merge.authority(look.record, verdict=False, known=known)
