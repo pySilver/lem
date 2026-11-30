@@ -11,30 +11,40 @@ Size: full, because the merge rule, the settings, the merge agent's brief and ve
    2. Its landing gives it the project's full review set, as for every careful change, and its pull request is green.
    3. The merge agent reads it and writes `Verdict: merge.`
    4. The board's server merges it within a minute, and "Waits for you" shows no "Read the merge review" for it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_careful_merger.py tests/unit/landing/test_briefs.py tests/unit/landing/test_propose.py` in `tests/unit/landing/test_careful_merger.py`, `tests/unit/landing/test_briefs.py`, `tests/unit/landing/test_propose.py`
 2. With `careful = "agent"`, the merge agent still calls the owner for a careful change in three cases: a look that only he can give, a criterion that must change, or a change that is not what he asked for. A pull request that is not green calls him as today, careful or not.
    1. The careful task `board-colors` is green, and its criterion says the board reads well on a phone.
    2. The tests cannot show how the page looks on a phone, so the merge agent writes `Verdict: call.` and names that look.
    3. "Waits for you" shows "Read the merge review" for it, the review names the one look it needs, and nothing merges until the owner merges it, on the board or with `/lem land`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_careful_merger.py tests/unit/landing/test_gap.py` in `tests/unit/landing/test_careful_merger.py`, `tests/unit/landing/test_gap.py`, `tests/unit/landing/releases.py`
 3. Where the settings do not say `careful = "agent"`, a careful change calls the owner as today. `land = "owner"` makes the owner merge every task whatever `careful` says, and the owner's own word that a task is careful (`/lem be-careful`) makes him merge that task whatever the settings say.
    1. A repository has no `careful` line under `[branch]`.
    2. Its careful task is green, and the merge agent finds it right.
    3. The merge waits for the owner, with the why "the request is careful: the owner merges it".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_careful_merger.py tests/unit/landing/test_rules.py tests/unit/landing/test_propose.py` in `tests/unit/landing/test_careful_merger.py`, `tests/unit/landing/test_rules.py`, `tests/unit/landing/test_propose.py`
 4. `lem settings show` prints `branch.careful`, its value and the file it came from; with no line, the value is `"owner"`, from Lem's default.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_show.py` in `tests/unit/settings/test_show.py`
 5. A gap in a careful change that a builder can close, such as a missing test, goes to a builder once, and then a fresh merge agent reads the new tip; a second gap in the same task calls the owner.
    1. The careful task `serve-restart-verb` is green, and its settings say `careful = "agent"`.
    2. The merge agent finds the change right but names a missing test of the new verb as a gap a builder can close.
    3. A builder adds the test on the task's branch, the checks run on the new tip, and the pull request is updated.
    4. A fresh merge agent reads the new tip, finds it right, and the board's server merges it.
    5. Had the second merge agent named another gap, it would have called the owner.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_gap.py` in `tests/unit/landing/test_gap.py`, `tests/unit/landing/releases.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_gap.py` in `tests/journeys/landing/test_gap.py`
 6. After the merge agent merges a careful change, "Waits for you" shows one row for each merged careful change, "Read what merged", with the merge agent's review and each of its notes; the owner's "Seen" clears that row, and a change that is not careful gets no such row, as today.
    1. The merge agent merges the careful task `serve-restart-verb` at 03:10.
    2. At 08:30 the owner opens the board, and "Waits for you" shows "Read what merged: serve-restart-verb", with the review that says the change is right and its one note.
    3. He presses "Seen", and the row goes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_what_merged.py tests/unit/board/views/test_what_merged.py tests/unit/board/acts/test_seen.py tests/unit/landing/test_what_merged.py` in `tests/unit/owner/test_what_merged.py`, `tests/unit/board/views/test_what_merged.py`, `tests/unit/board/acts/test_seen.py`, `tests/unit/landing/test_what_merged.py`, `tests/unit/owner/merged_tasks.py`, `tests/unit/landing/releases.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_what_merged.py` in `tests/journeys/landing/test_what_merged.py`
 7. The owner's ruling of 2026-11-20 in `docs/rulings/rulings.md` ("A fresh merge agent reads every proposed task, and merges it or calls him.") says his ruling of 2026-11-30 in its words, and the docs that say who merges a careful change say the new rule.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_repairs.py tests/unit/guides/test_contracts.py` in `tests/unit/guides/test_repairs.py`, `tests/unit/guides/test_contracts.py`
 8. Lem's own `.lem/settings.toml` says `careful = "agent"` from the first commit after the release that reads the key, and this pull request does not write that line, because Lem 0.4.3 refuses the whole settings file when `[branch]` holds a key it does not know.
    1. This pull request merges to `main` with no `careful` line in Lem's `.lem/settings.toml`.
    2. The owner's Mac still runs Lem 0.4.3, and every `lem` command in Lem's repository still works.
    3. The release that reads `branch.careful` ships, and the next commit adds `careful = "agent"`, as the backlog item of this task says.
+   - no test: the criterion is a line this pull request leaves out of Lem's own settings, and a backlog item; `git diff` of `.lem/settings.toml` shows comment lines only
 
 ## How it works
 
