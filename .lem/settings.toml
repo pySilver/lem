@@ -41,12 +41,15 @@ protected = []
 # One command: the test entry's landing level. It always runs the six fast levels (gates, unit,
 # model, histories, contract and hooks), and adds a slow level only when the task's diff against
 # origin/BASE (BASE is branch.base of the main checkout) reaches that level's ground: journeys for
-# tests/journeys/; browser for what the browser cases open (tests/browser/, the board's pages,
-# scripts and styles, the site's pages, uv.lock and pyproject.toml). tests/levels.py lists the
+# tests/journeys/; browser for what the browser cases open, in two parts: a diff that reaches only
+# the site runs the site's cases (tests/browser/test_site_*.py), one that reaches only the board
+# runs the board's, and one that reaches both, or a file both read (uv.lock, pyproject.toml,
+# pele.js, the other files of tests/browser/), runs the whole level. tests/levels.py lists the
 # ground of each. A diff of the test entry itself (tests/__main__.py, tests/levels.py,
 # tests/conftest.py, tests/fakes/, tests/fixtures/), or a diff the entry cannot read, runs every
-# level, and the last line says why. The last line names the levels that ran, the slow levels it
-# did not reach, and the files that brought in each slow level that ran. The entry runs the
+# level, and the last line says why. The last line names the levels that ran, the part of browser
+# when only one ran, the slow levels and the part it did not reach, and the files that brought in
+# each slow level that ran. The entry runs the
 # browser level one landing at a time, under the lock file of `lem serial`, so it is no serial
 # command here. What a landing does not reach, the full level runs on main before each release
 # ("A release" in AGENTS.md). Lem reads this table from the main checkout, so a change of it

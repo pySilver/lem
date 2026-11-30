@@ -102,7 +102,7 @@ BOTH_GROUND = (
     "pyproject.toml",
 )
 # The parts of the browser level a path brings in. A landing whose diff brings in one part only
-# runs that part's cases; one that brings in both, or a file of `BOTH`, runs the whole level.
+# runs that part's cases; one that brings in both, or a file of `BOTH_GROUND`, runs the whole level.
 SITE = "site"
 BOARD = "board"
 BOTH = "both"

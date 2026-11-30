@@ -15,8 +15,10 @@ each runs are in levels.py.
 other, each as that level runs alone; it prints a line after each level and ends with one
 `total:` line, read from the counts each child writes into its own root. `--level landing` runs
 the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
-its last line says which levels ran, which slow levels the diff did not reach, and why each slow
-level ran. Both run the browser level under the lock file of `lem serial` in the main checkout
+of the browser level only the part the diff reaches: the site's cases, the board's, or the whole
+level. Its last line says which levels ran, with the part of the browser level when only one
+ran, which slow levels and which part the diff did not reach, and why each slow level ran. Both
+run the browser level under the lock file of `lem serial` in the main checkout
 (`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
 machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait for
 itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
