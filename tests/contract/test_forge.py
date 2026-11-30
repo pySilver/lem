@@ -27,7 +27,7 @@ from fakes.repo import RealRepo, git_env, run_git
 from lem.adapters import forge_gh, forge_gh_pulls
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
-from lem.ports.forge_facts import MergeDenied, MergeDone, MergeOutcome
+from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeDone, MergeOutcome
 from lem.ports.place import Place
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -326,3 +326,54 @@ def test_github_preserves_a_queue_removal_with_no_reason(tmp_path: Path) -> None
     assert pull.queue_event.id == "removal-id"
     assert pull.queue_event.head == opened.head
     assert pull.queue_event.at.isoformat() == "2026-11-25T11:00:00+00:00"
+
+
+# What gh 2.101.0 prints when GitHub shows the head behind its base (`pkg/cmd/pr/merge/merge.go`,
+# `blockedReason` and `canMerge`, read 2026-11-30): GitHub's words first, then two hints.
+BEHIND_SAID = (
+    "X Pull request owner/project#1 is not mergeable: the head branch is not up to date with "
+    "the base branch."
+)
+BLOCKED_SAID = (
+    "X Pull request owner/project#1 is not mergeable: the base branch policy prohibits the "
+    "merge."
+)
+HINTS = (
+    "To have the pull request merged after all the requirements have been met, add the "
+    "`--auto` flag.\n"
+    "To use administrator privileges to immediately merge the pull request, add the "
+    "`--admin` flag.\n"
+)
+
+
+def test_githubs_refusal_of_a_head_behind_its_base_is_read_above_ghs_hints() -> None:
+    behind = subprocess.CompletedProcess(
+        ["gh"], 1, stdout="", stderr=f"{BEHIND_SAID}\n{HINTS}"
+    )
+    assert forge_gh_pulls.denied(behind) == MergeBehind(said=BEHIND_SAID)
+    blocked = subprocess.CompletedProcess(
+        ["gh"], 1, stdout="", stderr=f"{BLOCKED_SAID}\n{HINTS}"
+    )
+    assert forge_gh_pulls.denied(blocked) == MergeDenied(kind="rule", said=BLOCKED_SAID)
+    lost = subprocess.CompletedProcess(["gh"], 1, stdout="", stderr=HINTS)
+    with pytest.raises(Unanswered):
+        forge_gh_pulls.denied(lost)
+
+
+def test_a_pull_request_behind_its_base_reads_behind_and_its_merge_is_refused_so(
+    tmp_path: Path,
+) -> None:
+    world = gh_world(tmp_path)
+    head = world.push("fix-the-login", {"a.txt": b"a\n"})
+    opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
+    state = json.loads(world.state.read_text())
+    world.state.write_text(json.dumps({**state, "up_to_date": True}))
+    assert world.forge.pull(opened.number).behind is False
+    base = world.push("main", {"NOTES.md": b"a teammate's note\n"})
+    assert world.forge.pull(opened.number).behind is True
+    assert world.forge.merge(opened.number, head, "squash", TEXT) == MergeBehind(
+        said=BEHIND_SAID
+    )
+    assert world.head("main") == base
+    asked = [call for call in world.calls() if call[:2] == ["api", "graphql"]]
+    assert all("mergeStateStatus" in " ".join(call) for call in asked)

@@ -75,6 +75,7 @@ def seen(pull: Pull) -> facts.PullSeen:
         merge_commit=pull.merge_commit,
         merged_head=pull.merged_head,
         base_parent=pull.base_parent,
+        behind=pull.behind,
     )
 
 

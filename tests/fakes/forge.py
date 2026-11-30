@@ -6,8 +6,10 @@ named), and a test sets what GitHub would do besides: a merge that waits in a qu
 (`queue`), a rule that refuses (`refuse`), a merge another hand made (`outside_merge`), a
 retarget (`retarget`), a closed pull request (`close`), a pull request GitHub calls conflicting
 (`conflicting`), a report that lags behind a merge (`lag`), an edit of the text that fails
-(`fail_edits`), and a request the queue removes (`dequeue`). The queue merges only the head
-it accepted, of a request still open; else it removes the request and says why, as GitHub
+(`fail_edits`), a request the queue removes (`dequeue`), and a rule of the base branch that
+wants the head up to date with the base (`up_to_date`): an open request whose head lacks the
+base's head is then `behind`, and its merge is refused in gh's words. The queue merges only the
+head it accepted, of a request still open; else it removes the request and says why, as GitHub
 does. `merge_calls` counts every merge call, as trial R5 does.
 """
 
@@ -20,6 +22,7 @@ from lem.kernel import clock
 from lem.model.landing.queue_evidence import Event
 from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import (
+    MergeBehind,
     MergeDenied,
     MergeDone,
     MergeMethod,
@@ -34,6 +37,14 @@ from lem.ports.git_facts import Conflict
 if TYPE_CHECKING:
     from fakes.git import Landed
 
+# What gh says first when GitHub shows the head behind its base and a rule of the base branch
+# wants it up to date (gh 2.101.0, `pkg/cmd/pr/merge/merge.go`, `blockedReason`, read
+# 2026-11-30).
+BEHIND = (
+    "X Pull request {name}#{number} is not mergeable: the head branch is not up to date with "
+    "the base branch."
+)
+
 
 class Remote(Protocol):
     """What the forge merges through: the remote's branches."""
@@ -43,6 +54,7 @@ class Remote(Protocol):
         self, base: str, head: str, *, method: MergeMethod, message: str
     ) -> Landed | Conflict: ...
     def delete_remote(self, branch: str, expect: str) -> bool: ...
+    def holds(self, head: str, commit: str) -> bool: ...
 
 
 @dataclass
@@ -58,6 +70,7 @@ class LocalForge:
     queue: bool = False
     queue_events: int = 0
     refuse: str | None = None
+    up_to_date: bool = False
     fail_edits: bool = False
     lag: int = 0
     lagging: dict[int, tuple[Pull, int]] = field(default_factory=dict)
@@ -68,11 +81,14 @@ class LocalForge:
         return f"https://github.com/{self.name}/pull/{number}"
 
     def fresh(self, pull: Pull) -> Pull:
-        """An open pull request's head follows its branch on the remote."""
+        """An open pull request's head follows its branch on the remote, and under the rule
+        `up_to_date` it is behind while its head lacks the base's head."""
         if pull.state != "open":
             return pull
-        head = self.remote.head_of(pull.head_ref)
-        return replace(pull, head=head) if head else pull
+        head = self.remote.head_of(pull.head_ref) or pull.head
+        base = self.remote.head_of(pull.base) if self.up_to_date else None
+        behind = base is not None and not self.remote.holds(head, base)
+        return replace(pull, head=head, behind=behind)
 
     # ---- the port ----
 
@@ -140,6 +156,8 @@ class LocalForge:
             return MergeDenied(kind="rule", said=f"the pull request is {pull.state}")
         if pull.head != expected_head:
             return MergeDenied(kind="tip", said="Head branch was modified")
+        if pull.behind:
+            return MergeBehind(said=BEHIND.format(name=self.name, number=number))
         if self.refuse is not None:
             return MergeDenied(kind="rule", said=self.refuse)
         if self.queue:

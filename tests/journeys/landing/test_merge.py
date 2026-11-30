@@ -574,6 +574,109 @@ def test_a_moved_base_is_refused_read_with_what_moved_and_merged_on_a_safe_read(
     assert landing(world)["proposed"]["text"].startswith("pr-1-")
 
 
+def test_a_proposal_tested_on_x_with_main_at_y_merges_after_a_read_of_the_commits_between(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """Criterion 3: the checks ran on X, `main` moved to Y before the pull request, and the
+    merge waits for a read of what moved from X to Y, which the brief names commit by commit."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "read")
+    ran_on = landing(world)["checked"]["base"]
+    now = moved(world)
+    for verb, step in JOURNEY:
+        if verb in {"read", "file", "propose"}:
+            envelope = step(capsys, world)
+            assert envelope["ok"] is True, envelope
+    assert landing(world)["proposed"]["base"] == ran_on
+    assert due(capsys, world)["step"] == "merge-review"
+    assert MERGE(capsys, world)["refusal"]["code"] == "not-due"
+    briefed = brief(capsys, world)
+    facts = (tmp_path / briefed["result"]["brief"]).read_text()
+    shown = json.loads(facts.split("```json\n", 1)[1].split("\n```", 1)[0])
+    assert (shown["moved"]["checks_ran_on"], shown["moved"]["base_now"]) == (
+        ran_on,
+        now,
+    )
+    assert shown["moved"]["commits"] == [[now, "outside: NOTES.md"]]
+    assert calls(world) == 0
+    assert answered(capsys, world, SAFE)["result"]["base_call"] == "safe"
+    assert MERGE(capsys, world)["ok"] is True
+    assert calls(world) == 1
+    assert landing(world)["merged"]["base_merged"] == now
+
+
+def test_githubs_refusal_of_a_branch_behind_its_base_keeps_nothing_and_takes_a_new_round(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """Criterion 1's last sentence: a rule of `main` wants the head up to date, and `main`
+    moves between Lem's look and GitHub's merge; GitHub refuses, nothing waits for the owner,
+    and the pull request that GitHub shows behind takes a new round onto the new base."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    world.forge.up_to_date = True
+    merge = world.forge.merge
+
+    def between(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+        moved(world, "BETWEEN.md")
+        return merge(number, head, method, text)
+
+    monkeypatch.setattr(world.forge, "merge", between)
+    refused = MERGE(capsys, world)["refusal"]
+    assert refused["code"] == "behind"
+    assert "the head branch is not up to date with the base branch" in refused["why"]
+    assert "refused" not in landing(world)
+    assert "intent" not in landing(world)
+    assert "standing" not in landing(world)
+    monkeypatch.setattr(world.forge, "merge", merge)
+    assert calls(world) == 1
+    again = due(capsys, world)
+    assert again["step"] == "start"
+    assert "GitHub shows the pull request behind origin's base" in again["why"]
+    for verb in ("start", "base", "checks"):
+        assert command("land", verb, "SLUG")(capsys, world)["ok"] is True
+    assert proposal(capsys, world)["ok"] is True
+    assert world.forge.pull(1).behind is False
+    assert due(capsys, world)["step"] == "merge"
+    assert MERGE(capsys, world)["ok"] is True
+    assert calls(world) == 2
+
+
+def test_his_own_merge_refused_by_github_as_behind_stands_and_merges_after_the_new_round(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """Ladder decision 6: the owner's own merge that GitHub refuses as behind its base leaves
+    his approval standing, and the new round's green run merges with no second approval."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    world.forge.up_to_date = True
+    merge = world.forge.merge
+
+    def between(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+        moved(world, "BETWEEN.md")
+        return merge(number, head, method, text)
+
+    monkeypatch.setattr(world.forge, "merge", between)
+    refused = owner(capsys, world)["refusal"]
+    assert refused["code"] == "behind"
+    assert f"the owner's approval of {SLUG} stands" in refused["fix"]
+    kept = landing(world)
+    assert "refused" not in kept
+    assert (kept["standing"]["tip"], kept["standing"]["by_act"]) == (
+        kept["proposed"]["tip"],
+        "session",
+    )
+    monkeypatch.setattr(world.forge, "merge", merge)
+    assert due(capsys, world)["step"] == "start"
+    for verb in ("start", "base", "checks"):
+        assert command("land", verb, "SLUG")(capsys, world)["ok"] is True
+    assert proposal(capsys, world)["ok"] is True
+    assert landing(world)["proposed"]["owner_merge"]["state"] == "stands"
+    assert due(capsys, world)["step"] == "merge"
+    assert SERVER(capsys, world)["ok"] is True
+    assert calls(world) == 2
+    assert landing(world)["merged"]["by"] == "owner"
+
+
 def test_a_damaged_record_of_another_task_leaves_the_brief_and_names_itself(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:

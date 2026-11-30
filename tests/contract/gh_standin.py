@@ -17,7 +17,16 @@ import msgspec
 from fakes.forge import LocalForge
 from fakes.repo import RealRepo, git_env, run_git
 from lem.ports.faults import Unanswered
-from lem.ports.forge_facts import MergeDenied, MergeMethod, MergeText, Pull
+from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeMethod, MergeText, Pull
+
+# What gh prints after its first line when GitHub shows the head behind its base (gh 2.101.0,
+# `pkg/cmd/pr/merge/merge.go`, `canMerge`, read 2026-11-30).
+HINTS = (
+    "To have the pull request merged after all the requirements have been met, add the "
+    "`--auto` flag.\n"
+    "To use administrator privileges to immediately merge the pull request, add the "
+    "`--admin` flag."
+)
 
 
 class State(msgspec.Struct, kw_only=True):
@@ -35,6 +44,8 @@ class State(msgspec.Struct, kw_only=True):
     login: bool = True
     queue_events: list[dict[str, object]] = []
     in_queue: bool = False
+    # Whether a rule of the base branch wants the head up to date with the base.
+    up_to_date: bool = False
     # Whether GitHub stops knowing the repository at the merge call: the call says so, and
     # every call after it loses its connection (`cut`).
     forgets: bool = False
@@ -78,6 +89,7 @@ def graphql(forge: LocalForge, state: State, words: list[str]) -> object:
     assert option(words, "--jq") == ".data.repository.pullRequest"
     return {
         **shaped(pull),
+        "mergeStateStatus": "BEHIND" if pull.behind else "CLEAN",
         "mergeQueueEntry": {
             "__typename": "MergeQueueEntry",
             "id": "queue-entry",
@@ -205,6 +217,8 @@ def merged(forge: LocalForge, state: State, number: int, words: list[str]) -> ob
     outcome = forge.merge(number, head, method, MergeText(subject=subject, body=body))
     if state.lose == "after":
         raise Unanswered("gh", "read tcp: connection reset by peer")
+    if isinstance(outcome, MergeBehind):
+        raise Unanswered("gh", f"{outcome.said}\n{HINTS}")
     if isinstance(outcome, MergeDenied):
         raise Unanswered("gh", f"GraphQL: {outcome.said}")
     return ""
@@ -265,7 +279,12 @@ def main(words: list[str]) -> int:
         teammate=Path(state.teammate),
         branch="main",
     )
-    forge = LocalForge(remote=repo, name=state.name, pulls=dict(state.pulls))
+    forge = LocalForge(
+        remote=repo,
+        name=state.name,
+        pulls=dict(state.pulls),
+        up_to_date=state.up_to_date,
+    )
     try:
         printed(answered(forge, state, words))
         code = 0

@@ -5,10 +5,11 @@ It holds while origin's base is the base the branch was put on and the tip holds
 has a commit of its own, origin's task branch holds no commit Lem did not push, and no rebase is
 in progress. When origin's base moved since, the branch stays where it is while a passed run of
 the checks covers the tip and git's merge of the tip onto the new base has no conflict, outside
-a round that counts a run only on the new base (`moved_base.py`): a move alone starts no rebase
-and no run. A tip that does not hold origin's base is rebased, the plain rebase a developer
-runs; what the rebase kept of the change, and whether the review carries over it, is judged
-from git's merge of the tip before it onto the base (`rebased.py`, `carry.py`).
+a round that counts a run only on the new base and while GitHub does not show the pull request
+behind its base (`moved_base.py`): a move alone starts no rebase and no run. A tip that does
+not hold origin's base is rebased, the plain rebase a developer runs; what the rebase kept of
+the change, and whether the review carries over it, is judged from git's merge of the tip
+before it onto the base (`rebased.py`, `carry.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -101,14 +102,15 @@ def holds(record: Record, world: World) -> Held | Due:
 
 def moved(record: Record, world: World) -> str | None:
     """Why a branch off origin's base as it is now goes onto it: no move of `base` on record,
-    a round that counts a run only there (`moved_base.strict`), a conflict with it, or a run of
-    the checks that comes anyway, as no passed run covers the tip (the checks' own rule). None
-    while a passed run covers the tip and git's merge onto the new base has no conflict: the
-    run counts, and the branch stays where it is."""
+    a round that counts a run only there (`moved_base.strict`), a pull request that GitHub
+    shows behind its base (`moved_base.behind`), a conflict with it, or a run of the checks
+    that comes anyway, as no passed run covers the tip (the checks' own rule). None while a
+    passed run covers the tip and git's merge onto the new base has no conflict: the run
+    counts, and the branch stays where it is."""
     landing = record.landing or Landing()
     if landing.based is None:
         return OFF
-    reason = moved_base.strict(landing)
+    reason = moved_base.strict(landing) or moved_base.behind(world)
     if reason is None and world.base_conflict:
         reason = CONFLICT
     if reason is None and isinstance(checks.holds(record, world), Due):

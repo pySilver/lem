@@ -177,6 +177,13 @@ request's text and, with a squash merge, into the merge commit, beside the base 
 and the base the change merged on: write it for someone who reads the history a year later, with
 the files by name.
 
+When `moved` is not null, the lines right after the base line name what moved: each commit of
+`moved.commits`, the commits from `moved.checks_ran_on` to `moved.base_now`, one line each, as
+`- SHORT SUBJECT: WHY`, SHORT being the first 9 characters of the commit and WHY whether it
+touches this change ("- 4f2a9c1e0 docs: the board's colors: touches no file this change reads").
+Name every commit, also when the call is another round: the owner reads from this list what the
+merge brings in beside the change, which no check ran on.
+
 Then, in this order, each part only when it holds something:
 
 1. **What was built, and why.** The owner's ask in his words, then what the change does as a
@@ -214,7 +221,9 @@ proves it, and the time. On a moved base the base line comes second, and it is n
 the 60 words: it is one sentence, and it stands alone in the pull request and the commit. No
 heading, no list, no story and no chart then; the parts above are for every other review. The
 pictures or the no-picture line of a change to what a person sees still go in: they come after
-those words, and the 60 do not count them. Count the words before you reply: the review of such a change in a scratch
+those words, and the 60 do not count them. On a moved base the list of the commits that moved
+comes after the base line, the one list such a review has, and the 60 words do not count it
+either. Count the words before you reply: the review of such a change in a scratch
 repository ran to 140 words (pySilver/lem-scratch#13, 2026-11-21). Plain words, short sentences, no emoji; the owner reads English as a second language and
 has little time.
 

@@ -14,7 +14,7 @@ QUERY = """query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $number) {
       number url title body state author { login }
-      headRefOid headRefName baseRefName mergeable mergeCommit { oid }
+      headRefOid headRefName baseRefName mergeable mergeStateStatus mergeCommit { oid }
       autoMergeRequest { enabledAt }
       mergeQueueEntry { __typename id createdAt: enqueuedAt head: headCommit { oid } }
       timelineItems(last: 2, itemTypes: [

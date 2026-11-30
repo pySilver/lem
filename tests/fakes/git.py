@@ -875,6 +875,10 @@ class ModelGit:
         self.remote[base] = self.store(result, parents, message)
         return Landed(commit=self.remote[base], base_parent=target)
 
+    def holds(self, head: str, commit: str) -> bool:
+        """Whether the remote's commit `head` holds `commit`."""
+        return commit in self.ancestors(head)
+
     def delete_remote(self, branch: str, expect: str) -> bool:
         """Delete the remote's `branch` only at `expect`."""
         if self.remote.get(branch) != expect:

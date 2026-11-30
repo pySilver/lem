@@ -22,6 +22,7 @@ from lem.model.landing.careful_words import after_proposal
 from lem.model.landing.merge_evidence import hold_refusal
 from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
+from lem.model.landing.moved_base import round_due
 from lem.model.landing.repair_limit import due as repair_due
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
@@ -69,7 +70,9 @@ def preparing(record: Record, world: World) -> Due:
 
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
     """Settle the forge's answer first, then honor the park or seat block; last, the recheck
-    of a standing approval on a moved base, or its wait behind the front of the merge line."""
+    of a standing approval on a moved base, or its wait behind the front of the merge line,
+    and a new round for a pull request that GitHub shows behind its base, before any merge is
+    tried (`moved_base.round_due`)."""
     left = reconcile.pending(landing, world)
     if left is not None and (left.step != "merge" or landing.intent is not None):
         return left
@@ -87,12 +90,13 @@ def pending(record: Record, world: World, landing: Landing) -> Due | None:
         and landing.proposed.tip == world.tip
     ):
         return Due(step="start", why=f"{checked.why}: a new round")
-    return left or resumes(record, world)
+    return left or resumes(record, world) or round_due(world)
 
 
 def opened(record: Record, world: World) -> Due:
-    """The due step of an open pull request: what a merge call left, a new round (a tip that
-    moved, a read that says another round), the merge agent's read, then the merge."""
+    """The due step of an open pull request: what a merge call left, a new round (a pull
+    request that GitHub shows behind its base, a tip that moved, a read that says another
+    round), the merge agent's read, then the merge."""
     landing = record.landing or Landing()
     left = pending(record, world, landing)
     if left is not None:

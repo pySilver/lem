@@ -71,7 +71,7 @@ def locked(
     )
     if isinstance(decided, Refusal):
         raise reconcile.kept(context, record, decided, asked)
-    return merge_called.called(context, record, decided, before_call)
+    return merge_called.called(context, record, decided, before_call, asked=asked)
 
 
 def act(
