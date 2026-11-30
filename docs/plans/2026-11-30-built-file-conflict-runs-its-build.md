@@ -32,7 +32,7 @@ Size: full, because the change adds a table to the settings, a step inside the l
 6. A pull request that GitHub calls conflicting because of a built file alone is repaired the same way, with no word from the owner: its session runs the landing again, Lem rebuilds the file at the rebase, the checks run again, no builder starts, and the pull request's text gets the line of criterion 5.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_pr_rebuilt.py::test_a_conflicting_pull_request_rebuilt_by_lem_says_so_and_names_no_builder` in `tests/unit/landing/test_pr_rebuilt.py`, `tests/unit/landing/test_propose.py`, `tests/unit/landing/proposals.py`, `tests/unit/landing/worlds.py`
 7. The settings page describes the table of built files, with `skills/lem/assets/vendor/board-app.js` and the command that builds it as its example; this repository names it in its own settings in a small task after the release that ships the table.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py::test_each_file_has_a_row_for_each_key_of_its_struct tests/unit/settings/test_docs.py::test_the_page_says_where_each_table_is_valid_as_the_places_do` in `tests/unit/settings/test_docs.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py::test_the_section_of_built_says_when_lem_runs_a_command tests/unit/settings/test_docs.py::test_the_section_of_built_gives_the_board_app_and_its_command` in `tests/unit/settings/test_docs.py`
 
 ## How it works
 
