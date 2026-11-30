@@ -65,11 +65,11 @@ reads that line to show which task added a backlog item. See
 ## A conflict
 
 The board server wakes each task whose pull request now conflicts. The task rebases the branch.
-If the conflict is only in [built files](settings.md#built), Lem runs their commands, and no
-builder starts. Otherwise, a builder resolves the conflict and runs the command of each built
-file. The checks run again and one review reads the resolution. Lem leaves every other open pull
-request as it is. The pull request says when the merge review carries. It names each file that
-Lem built again, with its command. Lem rebuilds built files at each rebase of a landing.
+If the conflict is only in [built files](settings.md#built), and the rebase applies each commit
+of the task, Lem runs their commands, and no builder starts. Otherwise, a builder resolves the
+conflict and runs the command of each built file. The checks run again and one review reads the
+resolution. Lem leaves every other open pull request as it is. The pull request says when the
+merge review carries. It names each file that Lem built again, with its command.
 
 ## A commit of a teammate
 

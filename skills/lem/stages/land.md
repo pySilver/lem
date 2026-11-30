@@ -109,9 +109,10 @@ their own `say`, and take the landing up as after a cut-off.
    conflict is a built file of the settings (`[built]`, as the main checkout has them), the step
    runs the command of each, takes what it wrote and goes on with the rebase: no builder starts,
    the step's `rebuilt` names each file with its command, and the pull request says so. For any
-   other conflict, or when a command fails, runs past its time limit or changes a file that is
-   not built, the step undoes the rebase and refuses `conflict` with the files; its why names a
-   failed command and the file of its output. `spawn-builder` with the brief below, the job
+   other conflict, when the plain rebase left out a commit whose patch the base holds, or when a
+   command fails, runs past its time limit or changes a file that is not built, the step undoes
+   the rebase and refuses `conflict` with the files; its why names a failed command and the file
+   of its output. `spawn-builder` with the brief below, the job
    "the repair of a conflict with the base", and as its paths what the refusal names: the branch
    to rebase onto, the rebase to run, those files, and the command of each built file among them,
    which the fix names. Then run the step again. Lem runs the plain

@@ -119,6 +119,8 @@ This table is optional, and it is empty when no file names it. `/lem init` write
   message gives its path.
 - When the conflict is also in a file that is not built, Lem runs no command, and a builder
   repairs the conflict.
+- When the rebase skips a commit of the task because the base has its patch, Lem runs no
+  command. A builder repairs the conflict with the rebase that applies each commit.
 
 | Setting | Default | Use |
 | --- | --- | --- |
