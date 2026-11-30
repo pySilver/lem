@@ -7,19 +7,40 @@ careful: yes, because it changes which test levels a landing runs ("A pull reque
 Size: full, because the test entry gets a new level that reads the diff, the settings and two parts of `AGENTS.md` change with it, and a measurement comes with it.
 
 1. A landing of Lem runs one command, and a diff that reaches no slow level runs the six fast levels only: a task that changes only `skills/lem/stages/land.md` runs gates, unit, model, histories, contract and hooks, and runs neither journeys nor browser.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_diff_that_reaches_no_slow_level_runs_the_six_fast_levels_only` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_landing_whose_diff_reaches_no_slow_level_runs_the_fast_levels_and_says_so` in `tests/unit/core/test_runner.py`
 2. Only a diff that touches `tests/journeys/` adds the journeys level, and the last line names the files that brought it in: a task that changes `tests/journeys/test_night.py` runs the six fast levels and journeys, and not browser. A task that changes only the app, `src/lem/app/landing/merge.py`, runs the six fast levels and no journeys; the journeys run on `main` in the full level before the next release (criterion 8).
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_only_a_diff_of_the_journeys_folder_adds_journeys` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_landing_adds_each_slow_level_its_diff_reaches_and_names_the_files` in `tests/unit/core/test_runner.py`
 3. A diff that touches what the browser cases open adds the browser level, and the last line names the files that brought it in, up to three and then "and N more": the browser cases themselves, the board's pages, scripts and styles, and the site's pages. A task that changes `skills/lem/assets/board.css` runs the six fast levels and browser; a task that changes only `docs/board.md` runs them too, and its last line says that `docs/board.md` reached browser.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_diff_of_what_the_browser_cases_open_adds_browser` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_file_the_browser_cases_never_open_adds_no_browser` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_the_last_line_names_the_files_that_brought_in_each_slow_level` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_exclude_docs_keeps_a_file_off_the_site_as_an_ignore_file_does` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_the_site_is_read_from_zensical_toml` in `tests/unit/core/test_landing_level.py`
 4. A diff that changes the test entry itself runs every level: a task that changes `tests/levels.py` runs the six fast levels, journeys and browser.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_diff_of_the_test_entry_runs_every_level_and_says_why` in `tests/unit/core/test_landing_level.py`
 5. When the landing cannot tell what the diff touches, it runs every level and says why and what repairs it: in a checkout with no `origin/main`, the landing runs all eight levels, and its last line says that it could not read the base and that `git fetch origin` repairs that.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_diff_the_landing_cannot_read_runs_every_level_and_says_what_repairs_it` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_a_diff_with_no_base_to_read_names_why_and_what_repairs_it` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_the_diff_is_read_against_origin_base_of_the_main_checkouts_settings` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_landing_that_cannot_read_its_base_runs_every_level_and_says_what_repairs_it` in `tests/unit/core/test_runner.py`
 6. The last line of a landing's check names each level that ran and each slow level it left out:
    1. A task changes only `skills/lem/stages/land.md`.
    2. The landing runs the six fast levels, and they pass.
    3. Its last line gives the cases collected, passed, skipped and failed, added up over the levels that ran, then "ran gates, unit, model, histories, contract, hooks", then "not reached: journeys, browser".
    4. The pull request shows that line beside the landing's command, so a reader of the pull request sees what ran and what did not.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_level.py::test_the_last_line_names_the_levels_that_ran_and_the_slow_levels_left_out` in `tests/unit/core/test_landing_level.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_chosen_level_with_no_folder_fails_the_landing_whose_line_still_comes_last` in `tests/unit/core/test_runner.py`
 7. Two landings never run the browser level at the same time on one machine: when both reach it, the second waits for the first, and its output says what it waits for.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for` in `tests/unit/core/test_runner.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_full_run_takes_the_browser_lock_and_a_stop_ends_its_wait` in `tests/unit/core/test_runner.py`
 8. "A release" in `AGENTS.md` names one green `--level full` on `main` before the tag, `uv sync --locked` after the version change, and, after the push of the tag, the edit of the formula of `pySilver/homebrew-tap` to that tag, all by the session that makes the release on the owner's word.
+   - no test: a paragraph of `AGENTS.md`, "A release".
 9. "Checks" in `AGENTS.md` and the comments of `[checks]` in `.lem/settings.toml` say the loop as it now is: the landing level, the one command of a landing, with the folders that bring in each slow level; and the full level before a release.
+   - no test: sentences of `AGENTS.md`, "Checks", and comments of `.lem/settings.toml`.
 10. The pull request gives the wall time of one landing's checks with the full level and with the landing level, on the same commit and on the same machine, which it names, each from a command's output.
+   - no test: a measurement, `measurement.md` of the task, which `report.md` carries into the pull request.
 
 ## How it works
 
