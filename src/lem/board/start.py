@@ -7,7 +7,6 @@ comes first on the PATH.
 """
 
 import contextlib
-import os
 import subprocess
 import sys
 import time
@@ -24,7 +23,7 @@ if TYPE_CHECKING:
 
 
 LOG = "serve.log"
-# The size past which the log starts again empty at a start (`serve.LOG_CAP` on `main`).
+# The size past which a start keeps only the newest half of the log (`serve.LOG_CAP` on `main`).
 LOG_CAP = 1_000_000
 # How long a start may take until the server answers, in seconds, and how often it is asked.
 START_WAIT = 10.0
@@ -41,10 +40,32 @@ def command(port: int) -> list[str]:
 
 
 def trimmed(log: Path) -> None:
-    """Empty the log when it grew past LOG_CAP."""
+    """Keep the newest half of the log when it grew past LOG_CAP.
+
+    The half is of the file's size now, which a long run of the server takes far past the cap,
+    and it starts at the first line start in it, so that no line is cut in two; a log still past
+    the cap after the cut is halved again at the next start. The kept bytes go to the start of
+    the same file, which is then cut to their length: whoever holds the log open to append (the
+    hook that started this `lem serve ensure`) goes on writing at its new end.
+    """
     with contextlib.suppress(FileNotFoundError):
-        if log.stat().st_size > LOG_CAP:
-            os.truncate(log, 0)
+        size = log.stat().st_size
+        if size <= LOG_CAP:
+            return
+        with log.open("r+b") as text:
+            text.seek(size - size // 2 - 1)
+            kept = text.read()
+            text.seek(0)
+            text.write(whole_lines(kept))
+            text.truncate()
+
+
+def whole_lines(tail: bytes) -> bytes:
+    """The bytes after the first of `tail`, from the first line start in them: the first byte of
+    `tail` is the one before them, so they start a line when it ends one. With no line start in
+    them, nothing: the one line they hold is not whole."""
+    _, newline, rest = tail.partition(b"\n")
+    return rest if newline else b""
 
 
 def launched(
