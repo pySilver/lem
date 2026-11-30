@@ -13,10 +13,12 @@ after its merge, whose session cleans it up. The guard's status message is `guar
 
 from typing import TYPE_CHECKING
 
+import msgspec
+
 from lem.app.sessions import log, opening, queued, seen
 from lem.app.sessions.acts import Wake, WakeWhy
 from lem.app.tasks import release
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -39,17 +41,24 @@ class Woken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 class Aim(Frozen, frozen=True, kw_only=True):
     """What a wake is for: why, the pull request's head (or for `sync` the base commit to take
-    in), and the commit of origin's base a wake of the merge line names."""
+    in), the commit of origin's base a wake of the merge line names, and the moment since which
+    a wake on record counts as one for this aim (`since`), which no act keeps: a wake before
+    the owner's approval was not for it."""
 
     why: WakeWhy
     head: str | None = None
     base: str | None = None
+    since: Moment | None = None
 
     def act(self, session: str, now: datetime) -> Wake:
         """The act on record of this wake of the session `session` at `now`."""
         return Wake(
             at=now, session=session, why=self.why, head=self.head, base=self.base
         )
+
+    def counted_from(self, moment: Moment) -> Aim:
+        """This aim, with only the wakes on record at `moment` or after counted for it."""
+        return msgspec.structs.replace(self, since=moment)
 
 
 def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -> Woken:

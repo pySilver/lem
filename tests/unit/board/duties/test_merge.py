@@ -654,6 +654,31 @@ def test_one_duty_wakes_an_approval_that_stands_in_the_second_of_its_refusal(
     assert refused_wakes(here, "pr-123") == [(TIP, ONE)]
 
 
+def test_a_read_wake_for_a_base_leaves_the_wake_of_a_later_approval_for_that_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    found = opened(here, "pr-122", proposed=proposed(), reads=(read("merge"),))
+    looks(here, HOUR)
+    assert refused_wakes(here, "pr-122") == [(TIP, ONE)]
+
+    approved = HOUR + timedelta(minutes=5)
+    digest = merge_standing.digest_of(
+        merge_standing.reasons_now(found), contract.mark(found.task)
+    )
+    kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=approved)
+    landing = replace(landing_of(found), standing=kept)
+    tasks.update(
+        here.where.state, "pr-122", lambda one: replace(one, landing=landing), 1
+    )
+    refused_for_the_base(here, "pr-122", approved)
+    memory = looks(here, approved + timedelta(seconds=1))
+    looks(here, approved + timedelta(seconds=2), memory)
+    assert refused_wakes(here, "pr-122") == [(TIP, ONE), (TIP, ONE)]
+
+
 def test_a_read_that_said_merge_on_an_older_base_wakes_its_session_once_the_base_rests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

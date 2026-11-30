@@ -56,9 +56,15 @@ def for_head(duty: Duty, slug: str, why: WakeWhy, head: str) -> bool:
 
 def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
     """Whether a wake of the task's session for `aim` named its head and its base, which the
-    session's acts keep, so that a server that starts again sends no second wake."""
+    session's acts keep, so that a server that starts again sends no second wake; only a wake
+    at the aim's `since` or after counts when it names one."""
     acts = log.read(duty.here.folder(slug))
-    woken = (act for act in acts if isinstance(act, Wake))
+    since = aim.since
+    woken = (
+        act
+        for act in acts
+        if isinstance(act, Wake) and (since is None or act.at >= since)
+    )
     named = {(act.why, act.head, act.base) for act in woken}
     return (aim.why, aim.head, aim.base) in named
 

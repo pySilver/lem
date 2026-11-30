@@ -6,7 +6,8 @@ keep (`wakes.for_base`), so that a server that starts again sends no second wake
   since its checks ran: its session rebases it and runs the checks on the new base. This holds
   also when a refusal for the base is kept and its session answered the wake of that refusal:
   the conflict duty leaves such a refusal to this duty (`conflict.refused`), so one duty sends
-  each wake of an approval that stands.
+  each wake of an approval that stands. A wake for the same tip and base before the owner's
+  approval (the read wake below) was not for it, so it counts only the wakes since then.
 - While the base is at rest (no task holds the front, this server runs no merge, and no open
   task has a merge call on its way to the forge: an intent on record, or a call the forge's
   queue took), an open task whose merge waits for the merge agent's read of the base as it is
@@ -76,29 +77,30 @@ def owed(
     when its next step is not its session's, while the forge calls it conflicting (the conflict
     duty's wake), or while this server runs its merge."""
     basis = line.bases.for_task(record)
-    landing = record.landing
-    proposed = landing.proposed if landing else None
+    proposed = record.landing.proposed if record.landing else None
     slug = record.task.slug
-    if landing is None or proposed is None or basis.base is None:
+    if proposed is None or basis.base is None:
         return None
     if slug in running or forge.conflicts(line.look, record):
         return None
-    restands = slug == line.holder and stands(record, basis.base)
-    if restands or (rest and reads(record, basis)):
-        return waking.Aim(why=WHY, head=proposed.tip, base=basis.base)
-    return None
+    aim = waking.Aim(why=WHY, head=proposed.tip, base=basis.base)
+    restood = stands(record, aim) if slug == line.holder else None
+    if restood is not None:
+        return restood
+    return aim if rest and reads(record, basis) else None
 
 
-def stands(record: Record, base: str) -> bool:
-    """Whether the owner's approval of the task stands on a base that moved since its checks
-    ran, so that its session rebases and runs the checks again."""
+def stands(record: Record, aim: waking.Aim) -> waking.Aim | None:
+    """The wake for `aim` of the owner's approval of the task that stands on a base that moved
+    since its checks ran, so that its session rebases and runs the checks again, counted since
+    his approval; None when no such approval stands."""
     landing = record.landing
-    return (
-        landing is not None
-        and landing.phase == "open"
-        and merge_recheck.moved(landing, base)
-        and merge_standing.standing_of(record) is not None
-    )
+    standing = merge_standing.standing_of(record)
+    if landing is None or landing.phase != "open" or standing is None:
+        return None
+    if aim.base is None or not merge_recheck.moved(landing, aim.base):
+        return None
+    return aim.counted_from(standing.at)
 
 
 def reads(record: Record, basis: MergeBasis) -> bool:
