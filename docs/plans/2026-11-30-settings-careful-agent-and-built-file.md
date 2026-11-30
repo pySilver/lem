@@ -90,3 +90,11 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   rebase: each comes with the first task that meets it after the merge. This task's own landing
   still reads `branch.careful` from the main checkout as `main` has it before the merge, so the
   owner merges this one.
+- The paths of criterion 2's case, `tools/board-kit/controllers/form.js` and
+  `tools/board-kit/controllers/card.js`, are the backlog item's names: they are on no branch
+  (`git log --all` names no commit of either), and the controllers that the bundle takes are the
+  ones `tools/board-kit/controllers/index.js` imports in `CONTROLLERS`. The two board tasks of
+  2026-11-30 changed `controllers/newtask.js` (`11072776`) and `controllers/stream.js`
+  (`c09869a5`), and each changed `board-app.js`: that pair is the real case. The case holds for
+  any two sources that the bundle takes. The criterion stays as the owner approved it, and the
+  plan reads its two paths as an example of such sources, not as files that exist.
