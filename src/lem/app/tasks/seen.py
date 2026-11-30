@@ -5,7 +5,8 @@ makes the same write, from where he pressed it.
 The Seen is one write: its moment on the landing (`Landing.seen`) and his act in the journal,
 from which retention counts the days the task keeps its files. A second Seen writes nothing new
 and says when the first was; a task with no careful change that the merge agent merged is
-refused.
+refused. A task begun two releases back takes its Seen too, as a command that only writes the
+end of a task does (`app/tasks/release.py`): the Seen ends the row, which no resume could.
 """
 
 from functools import partial
@@ -83,6 +84,6 @@ def seeing(record: Record, *, now: Moment, via: Via) -> tuple[writing.Change, Se
 def seen(folder: Path, slug: str, *, via: Via = "session") -> Seen:
     """Write the owner's Seen of the careful change the merge agent merged in `slug`."""
     where = places.workspace(folder)
-    release.checked(where.state, slug)
+    release.checked(where.state, slug, ends=True)
     make = partial(seeing, now=clock.now(), via=via)
     return writing.written(where.state, slug, make)

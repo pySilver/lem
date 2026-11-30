@@ -10,6 +10,7 @@ from msgspec.structs import replace
 
 from fakes.command import lem
 from lem.app.owner import listing
+from lem.app.tasks import seen
 from lem.model.owner import verbs, waiting
 from lem.model.owner.looks import Look
 from lem.records.journal.task import OwnerAct
@@ -97,3 +98,13 @@ def test_lem_waiting_lists_what_merged_and_the_owners_seen_ends_it(
     ).seen
     other = refusal(lem("task", "seen", "footer-typo", cwd=tmp_path))
     assert other["code"] == "no-careful-merge"
+
+
+def test_the_seen_of_a_task_two_releases_back_ends_its_row(tmp_path: Path) -> None:
+    where = workspace(tmp_path)
+    tasks.create(where.state, replace(landed(), release="0.1.0"))
+    done = seen.seen(tmp_path, SLUG)
+    assert (done.task, done.already) == (SLUG, False)
+    saved = read(where, SLUG)
+    assert (saved.landing or Landing()).seen == done.seen
+    assert waiting.rows((Look(record=saved),), away=False, now=NOW) == ()
