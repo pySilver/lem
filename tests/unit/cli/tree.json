@@ -3378,6 +3378,23 @@
         }
       ]
     },
+    "fence": {
+      "options": {
+        "--help": {
+          "aliases": [
+            "-h"
+          ],
+          "value": false,
+          "required": false
+        }
+      },
+      "positionals": [
+        {
+          "name": "command",
+          "count": "+"
+        }
+      ]
+    },
     "prune": {
       "options": {
         "--help": {

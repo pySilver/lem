@@ -1,6 +1,11 @@
 """One command in a process group of its own, so that what it starts ends with it when the run
 is stopped: a term, three seconds, a kill, three seconds more; the run then exits as the signal
-says (`project.cmd_serial` on `main`)."""
+says (`project.cmd_serial` on `main`).
+
+A command starts with the descriptors of Python's default, its standard three only; `lem fence`
+alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the
+`/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
+subprocess with the default and 0 with every descriptor kept (run on 2026-11-30)."""
 
 import os
 import signal
@@ -51,11 +56,18 @@ def argv_of(command: tuple[str, ...]) -> list[str]:
 
 
 @contextmanager
-def started(argv: list[str]) -> Generator[subprocess.Popen[bytes]]:
+def started(
+    argv: list[str], *, keep_fds: bool = False
+) -> Generator[subprocess.Popen[bytes]]:
     """The command started in a group of its own, which is stopped however the run ends; it
-    keeps the caller's standard input, output and errors."""
+    keeps the caller's standard input, output and errors, and with `keep_fds` every other
+    descriptor the caller has open."""
     proc = subprocess.Popen(
-        argv, cwd=Path.cwd(), env=os.environ, start_new_session=True
+        argv,
+        cwd=Path.cwd(),
+        env=os.environ,
+        start_new_session=True,
+        close_fds=not keep_fds,
     )
     try:
         yield proc
@@ -63,7 +75,8 @@ def started(argv: list[str]) -> Generator[subprocess.Popen[bytes]]:
         procs.stop_group(proc, GRACE, GRACE, whole_group=False)
 
 
-def exited(command: tuple[str, ...]) -> int:
-    """Run the command and give its exit, its group stopped after it."""
-    with trapped(), started(argv_of(command)) as proc:
+def exited(command: tuple[str, ...], *, keep_fds: bool = False) -> int:
+    """Run the command and give its exit, its group stopped after it; `keep_fds` passes it
+    every descriptor this process has open."""
+    with trapped(), started(argv_of(command), keep_fds=keep_fds) as proc:
         return waited(proc)

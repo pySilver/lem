@@ -1,0 +1,126 @@
+"""`lem fence`: a test run of a task's agent waits in the machine's one line of the load gate,
+then runs, and gives its own exit.
+
+The plugin's hook holds a test run at a high load and offers the agent the same line with
+`lem fence -- ` before the test, to start in the background (`hooks/load_fence.py`). The run
+joins the line as a test run (`checks_gate.Gate` with `test`), behind every landing that waits,
+and tells its wait on standard error (`checks_tellers.Spoken`). Below the number and first in
+the line, it runs the command in a group of its own with every descriptor its shell passed
+(`checks_group.exited` with `keep_fds`), and its exit is the command's.
+
+The agent stops the wait with a term to the background command: the run leaves the line and
+exits as the signal says, and no other run waits for it. A stop of the background command may
+end the shell above the run and not the run itself (`harness/claude-code.md`, "run-in-background"),
+so the run keeps the processes above it at its start, and at each look after the first it leaves
+the line when one of them no longer runs, with the exit of a hang-up: a check of its parent alone
+misses an outer shell that ends while an inner shell, the run's parent, still waits for it.
+"""
+
+import dataclasses
+import signal
+from typing import TYPE_CHECKING
+
+import psutil
+
+from lem.app.landing import checks_gate, checks_group, checks_tellers
+from lem.kernel.errors import Refusal
+from lem.store import places
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+    from pathlib import Path
+
+# The task of a test run outside a task's session.
+NO_TASK = "no task"
+# The signal whose exit a run gives when a process above it is gone.
+GONE = signal.SIGHUP
+
+
+def words_of(words: Sequence[str]) -> tuple[str, ...]:
+    """The command's words, past a leading `--`; a call with none is refused."""
+    leading = words[:1] == ("--",)
+    found = tuple(words[1:] if leading else words)
+    if not "".join(found).strip():
+        raise Refusal(
+            "fence-call",
+            "lem fence takes the test command to run, and this call gives none",
+            "lem fence -- COMMAND ..., or one quoted line for the shell",
+        )
+    return found
+
+
+def slug_of(environ: Mapping[str, str]) -> str:
+    """The task of the session, `LEM_TASK` when it is a task's name, else `NO_TASK`."""
+    slug = environ.get("LEM_TASK", "").strip()
+    return slug if places.SLUG.fullmatch(slug) else NO_TASK
+
+
+def ended(process: psutil.Process) -> bool:
+    """Whether `process` no longer runs: gone, its id taken by a new process, or a zombie. A
+    process this user may not read runs, as far as the run can tell."""
+    try:
+        return not process.is_running() or process.status() == psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return True
+    except psutil.Error:
+        return False
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
+class Watched:
+    """The pause between two looks of a run, after which its wait stops when a process above
+    it no longer runs."""
+
+    above: tuple[psutil.Process, ...]
+    sleep: Callable[[float], None]
+
+    def __call__(self, seconds: float) -> None:
+        """Pause, then stop the wait as a hang-up would when a process above is gone."""
+        self.sleep(seconds)
+        if any(ended(process) for process in self.above):
+            raise InterruptedError(GONE)
+
+
+def watched(
+    gauges: checks_gate.Gauges, above: tuple[psutil.Process, ...] | None
+) -> checks_gate.Gauges:
+    """The gauges of the run, whose pause watches the processes above it, those of this
+    process at its start when `above` is None."""
+    kept = tuple(psutil.Process().parents()) if above is None else above
+    pause = Watched(above=kept, sleep=gauges.sleep)
+    return dataclasses.replace(gauges, sleep=pause)
+
+
+def stopped(gate: checks_gate.Gate) -> int | None:
+    """Wait at the gate; None when the run may start, else the exit of what stopped it."""
+    with checks_group.trapped():
+        try:
+            gate.passed()
+        except InterruptedError as stop:
+            return checks_group.SIGNALLED + stop.args[0]
+    return None
+
+
+def ran(
+    folder: Path,
+    words: Sequence[str],
+    environ: Mapping[str, str],
+    gauges: checks_gate.Gauges | None = None,
+    above: tuple[psutil.Process, ...] | None = None,
+) -> int:
+    """Wait in the line for the repository `folder` is in, then run the command and give its
+    exit; the exit of a stop when the wait stopped."""
+    command = words_of(words)
+    checkout = places.workspace(folder).checkout
+    gate = checks_gate.Gate(
+        slug=slug_of(environ),
+        repo=checkout,
+        teller=checks_tellers.Spoken(),
+        test=True,
+        gauges=watched(gauges or checks_gate.Gauges(), above),
+    )
+    stop = stopped(gate)
+    if stop is not None:
+        return stop
+    code = checks_group.exited(command, keep_fds=True)
+    return code if code >= 0 else checks_group.SIGNALLED - code
