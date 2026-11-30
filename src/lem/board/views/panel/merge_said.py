@@ -9,7 +9,7 @@ from lem.board import merge_look
 from lem.board.views import merge_state, offers
 from lem.board.views.where import recovery
 from lem.model.landing import merge_standing
-from lem.model.owner import merging
+from lem.model.owner import merge_behind, merging
 
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
@@ -73,7 +73,7 @@ def stands_said(seen: Seen) -> str:
     a read of the new base, or to the server's merge now."""
     look = seen.merge_look()
     holder = look.basis.front
-    if merging.behind(look):
+    if merge_behind.behind(look):
         return (
             f"Your merge stands. It waits behind {holder}, whose run holds the front of the "
             "merge line, and Lem lands it after that task."

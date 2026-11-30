@@ -23,11 +23,11 @@ from lem.model.landing import (
     merge_call,
     merge_careful,
     merge_evidence,
-    merge_front,
     merge_gap,
     merge_standing,
     mergeread,
 )
+from lem.model.landing.merge_front import refusal as front_refusal
 from lem.model.landing.review import newest
 from lem.model.landing.world import Due, Merger, World
 from lem.records.landing.record import Landing
@@ -184,7 +184,7 @@ def decide(
     refused = (
         refused
         or merger_refusal(record, world, asked)
-        or merge_front.refusal(
+        or front_refusal(
             record, world, stands=merge_standing.word(asked) or asked.standing
         )
     )

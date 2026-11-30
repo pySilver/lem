@@ -25,12 +25,12 @@ from lem.model.landing import (
     careful_words,
     merge,
     merge_careful,
-    merge_front,
     merge_gap,
     merge_recheck,
     merge_standing,
     mergeread,
 )
+from lem.model.owner import merge_behind
 from lem.records.holds import Parked
 from lem.records.landing.record import Landing
 
@@ -64,28 +64,13 @@ def merge_wait(look: Look) -> Wait | None:
     if landing.accepted is not None or careful_words.after_proposal(record):
         return RELANDS if landing.accepted is None else MERGES
     refused = landing.refused
-    if behind(look):
+    if merge_behind.behind(look):
         return FRONT
     return (
         refused_wait(look, landing, refused)
         if refused is not None and refused.tip == proposed.tip
         else proposed_wait(look, landing)
     )
-
-
-def behind(look: Look) -> bool:
-    """Whether the owner's approval of this task waits in the merge line behind another
-    task that holds its front, with nothing for its session to do meanwhile: its base moved,
-    so its run waits for the front, or a read of the merge agent covers its tip. A tip that
-    no read covers on the base as it is waits for the merge agent's read first."""
-    holder = look.basis.front
-    record = look.record
-    if holder in {None, record.task.slug} or not merge_front.waits(record):
-        return False
-    landing = record.landing or Landing()
-    base = look.basis.base
-    moved = bool(base and merge_recheck.moved(landing, base))
-    return moved or mergeread.latest(landing, look.basis.tree) is not None
 
 
 def proposed_wait(look: Look, landing: Landing) -> Wait:
