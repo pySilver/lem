@@ -12,15 +12,18 @@ Size: full, because the landing's base step, a new rule of which files bring the
    3. Task A's landing runs `lem land base`, and the branch now holds the new `uv.lock`.
    4. Lem runs `uv sync --locked` and `npm ci` in task A's worktree, and their output goes to `setup.log` in the task's folder.
    5. The checks run with python-multipart installed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_setup.py::test_a_rebase_onto_a_base_that_changed_the_lock_file_runs_the_setup_on_it tests/unit/landing/test_base_setup.py::test_a_builders_rebase_past_a_conflict_runs_the_setup_at_the_next_base` in `tests/unit/landing/test_base_setup.py`, `tests/unit/landing/test_base_rebuild.py`, `tests/unit/landing/worlds.py`, `tests/fakes/git.py`
 2. A rebase onto a base that changed no dependency file runs no setup.
    1. Task B has its worktree, set up when Lem made it.
    2. A commit on `main` changes only `README.md` and `src/lem/board/app.py`.
    3. Task B's landing runs `lem land base`, and no command of `checks.setup` runs.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_setup.py::test_a_rebase_onto_a_base_that_changed_no_dependency_file_runs_no_setup tests/unit/landing/test_base_setup.py::test_a_rebase_onto_a_base_that_changed_the_lock_file_runs_the_setup_on_it` in `tests/unit/landing/test_base_setup.py`, `tests/unit/landing/test_base_rebuild.py`, `tests/unit/landing/worlds.py`, `tests/fakes/git.py`
 3. A setup that fails after such a rebase stops the landing with the command, its exit and its output, and the next `lem land base` runs the setup again.
    1. A commit on `main` changes `uv.lock`, and task C's landing runs `lem land base`.
    2. `uv sync --locked` exits 1 in task C's worktree.
    3. `lem land base` refuses with the code `setup`, and names the command, the exit 1 and `setup.log`.
    4. After a fix, the next `lem land base` runs `uv sync --locked` again before the landing goes on.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_setup.py::test_a_failed_setup_refuses_and_the_next_base_runs_it_again tests/unit/landing/test_base_setup.py::test_a_features_merge_of_the_base_runs_the_setup_and_again_after_a_failure` in `tests/unit/landing/test_base_setup.py`, `tests/unit/landing/test_base_rebuild.py`, `tests/unit/landing/worlds.py`, `tests/fakes/git.py`
 
 ## How it works
 
