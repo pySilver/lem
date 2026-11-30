@@ -96,6 +96,35 @@ Both hooks ran in a compaction the owner's `/compact` started, in a landing sess
 a merge: the summary took the handoff's form, and the state came back after it (lem-scratch,
 2026-11-21). Not run yet: a compaction at the number.
 
+## The load fence
+
+The plugin's third hook of a task's session is `PreToolUse` with the matcher `Bash`, `lem-hook
+load-fence` through `hooks/run`: a test run of a task's agent does not start while the machine is
+loaded. It acts only with `LEM_TASK`, which the launch line above sets and every builder and
+subagent of the session inherits; without it `hooks/run` exits before any Python starts, so the
+owner's own sessions run every command as typed. It reads the load average of the last minute
+first, rounded as the landing's load gate rounds it, and does nothing below `[load] start` of
+`~/.config/lem/machine.toml` (40 when the file names none; 0 is no fence).
+
+At or above the number it reads `[checks] tests` from the team's file that counts for the main
+checkout, never the task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`,
+`;`, `&`, `|`, parenthesis, `$(`, backquote and new line, and calls a part a test run when its
+words, past leading `NAME=value` words, begin with an entry. A part through `lem serial -- ` is
+read past those words; one that starts with `lem fence` is none. With a test run in the line, the
+hook prints Claude Code's deny, whose reason reaches the agent as the call's result: the load, the
+number, and the agent's own line with `lem fence -- ` before each test part, so `cd DIR && TEST |
+tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, and a serial test as `lem serial --
+lem fence -- TEST`, which reads the load inside the serial lock. With no list, any other line or
+any failure, it prints nothing, and the command runs.
+
+The agent runs the offered line as a background command and works on, or leaves the test for
+later. `lem fence -- COMMAND` waits in the load gate's line, behind every landing that waits; it
+writes one line on standard error with the load, the number and the runs before it, when that
+changes and again every 5 minutes; then it runs the command, whose output and exit are its own. A
+stop of the background command, a term or the end of any process above the fence, ends the wait
+and takes it out of the line. Not run yet: a deny in a live Claude Code session (the hooks level
+runs `hooks/run` with an event and a stand-in load), and a stop by Claude Code's own tool.
+
 ## A wake-up
 
 Nothing of a task's session watches GitHub or another task. The board's server runs `lem session
