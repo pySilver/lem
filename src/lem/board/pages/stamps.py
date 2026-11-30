@@ -1,6 +1,13 @@
 """The stamps of the workspace and task shown by a request: the version of the board the server
-keeps (`observations.py`), and the stamp of the open task's own files, read at the request."""
+keeps (`observations.py`), and the stamp of the open task, read at the request: its own files, and
+the tip of its branch, which the page then draws that task's branch at (`workspace.py`).
 
+The tip is in the stamp because a page reads it live, never from the kept board: a commit that
+comes between a panel's draw and its stream's open moves no version, and only the tip in the
+panel's token tells the stream at its open that the tab shows an older commit (`stream.py`,
+`behind`)."""
+
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.board import watched
@@ -11,8 +18,18 @@ if TYPE_CHECKING:
 
     from starlette.requests import Request
 
+    from lem.board.pages.kept import Kept
     from lem.board.pages.observations import Observations
     from lem.store.places import Workspace
+
+
+@dataclass(frozen=True, slots=True)
+class Tip:
+    """The tip of the open task's branch, as the request's stamp read it: None when git found
+    none."""
+
+    slug: str
+    sha: str | None
 
 
 def shown(
@@ -26,9 +43,34 @@ def shown(
     paged = getattr(server, "page_inputs", None) is not None
     if space is None or boards is None or not paged:
         return watched.look(state, server.home, slug, acts_of(request, state))
-    request.state.kept = boards.of(space, slug)
-    task = watched.digest(watched.task_files(state, slug)) if slug else ""
-    return watched.ViewStamp(version=request.state.kept.version, watched=task)
+    kept = boards.of(space, slug)
+    request.state.kept = kept
+    request.state.tip = tip_of(kept, slug) if slug else None
+    return watched.ViewStamp(
+        version=kept.version,
+        watched=opened(state, slug, request.state.tip) if slug else "",
+    )
+
+
+def opened(state: Path, slug: str, tip: Tip | None) -> str:
+    """The stamp of the open task: its files', with the tip of its branch when it was read."""
+    files = watched.task_files(state, slug)
+    if tip is None:
+        return watched.digest(files)
+    return watched.digest(files, f"tip {tip.sha}")
+
+
+def tip_of(kept: Kept, slug: str) -> Tip | None:
+    """The tip of the branch of the task `slug`, read now; None when the board holds no
+    readable record of it, or its record names no branch."""
+    found = kept.found
+    named = (one for one in found.read.readable if one.task.slug == slug)
+    record = next(named, None)
+    if record is None or not record.task.branch:
+        return None
+    here = found.here
+    sha = here.ports.git.tip(here.where.checkout, record.task.branch)
+    return Tip(slug=slug, sha=sha)
 
 
 def slug_of(request: Request) -> str | None:

@@ -5,7 +5,8 @@ each `TICK_SECONDS` (`kept.py` says what a tick reads), and its counts for the s
 A page, a task frame and a stream take a workspace's board from here, and a change reaches them
 as a new `Kept.version`: memory, read with no file and no git. While the watch runs, a request
 reads no workspace's board itself (a request that shows a task still reads the stamps of that
-task's files, `stamps.py`, and a page that draws it that task's branch, `workspace.py`), with two
+task's files and its branch's tip, `stamps.py`, and a page that draws it that task's branch at
+that tip, `workspace.py`), with two
 exceptions that read its workspace's board at once, as a tick would: an act of the board, after
 its write and before its answer (`renew`), so the page it leads to draws what it wrote; and a
 request for a task the kept board does not hold whose record is on disk, as one a terminal just

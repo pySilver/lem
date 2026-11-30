@@ -7,9 +7,10 @@ request of that page takes, with the stream's own headers, so the cookie and the
 open draw it as the tab's page was drawn. The page is drawn from the kept board at the version its
 stamp read, as a request draws it (`source.py`), and read into its parts (`parts.py`).
 
-A page is drawn again when its version moved, and when the switcher's rows did (a joined computer
-that comes or goes, another workspace's counts), less the moment of each joined computer's last
-answer, whose sign the browser's clock shows with no push (`controllers/clock.js`).
+A page is drawn again when its stamp moved (the version, and the open task's files and tip), and
+when the switcher's rows did: a joined computer that comes or goes, another workspace's counts,
+and each new answer of a joined computer that is up, so that its rows never show the sign of an
+old answer while it answers (`controllers/clock.js`).
 """
 
 from dataclasses import dataclass
@@ -54,7 +55,7 @@ class Address:
         """The tab's page now: `before` itself while neither the version nor the switcher's
         rows moved, else drawn again."""
         stamp = stamps.shown(self.request, self.space.state, self.space)
-        around = joined.unanswered(self.request)
+        around = joined.drawn_rows(self.request)
         if before is not None and (before.stamp, before.around) == (stamp, around):
             return before
         return Seen(stamp=stamp, around=around, drawn=self.drawn(stamp))

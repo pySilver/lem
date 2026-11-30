@@ -22,12 +22,14 @@ from fakes.records import MOMENT
 from lem.board import stream, workspaces
 from lem.board.pages import address, parts
 from lem.kernel import clock
+from lem.records.workspace import Row
 from lem.store import tasks
 from unit.board.acts.acts import SLUG, read
 from unit.board.acts.test_kept_board import (
     BRANCH,
     a_workspace,
     app_of,
+    boards_of,
     committed,
     path,
     space_of,
@@ -37,10 +39,15 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Callable
 
     from sse_starlette import ServerSentEvent
+    from starlette.requests import Request as Asked
 
     from fakes.git import ModelGit
+    from lem.board.counts import Rows
     from unit.board.acts.conftest import Board
 
+PEER = "desk"
+# A joined computer's look interval, in milliseconds (`addons/peers/look.py`, `LIST_FRESH`).
+LOOK_MS = 5000
 OTHER = "add-a-flag"
 OTHER_BRANCH = "feat/add-a-flag"
 TARGET = re.compile(r'<turbo-stream action="replace" method="morph" target="([^"]+)">')
@@ -74,8 +81,13 @@ def opened_at(board: Board, tail: str = "/") -> address.Address:
     return found
 
 
+def seen_of(page: address.Address, before: address.Seen | None = None) -> address.Seen:
+    """The tab's page as a poll of its stream reads it, after `before`."""
+    return anyio.run(anyio.to_thread.run_sync, page.seen, before)
+
+
 def drawn(page: address.Address) -> parts.Drawn:
-    seen = anyio.run(anyio.to_thread.run_sync, page.seen)
+    seen = seen_of(page)
     assert seen.drawn is not None
     return seen.drawn
 
@@ -199,6 +211,65 @@ def after_the_open(
 
     anyio.run(check)
     return got[0]
+
+
+def test_a_new_answer_of_a_joined_computer_that_is_up_pushes_its_row(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A joined computer answers each look with the same rows while nothing of this board
+    changes: each answer reaches the tab, so its row never shows the sign of an old one."""
+    a_workspace(board)
+    now = clock.now()
+    answered = [int(now.timestamp() * 1000) - LOOK_MS]
+
+    def peers(request: Asked, own: Rows) -> Rows:
+        row = Row(
+            name="lem",
+            host=PEER,
+            url=f"/{PEER}/lem/",
+            waits=0,
+            building=0,
+            checks=0,
+            answered=answered[0],
+        )
+        return (*own, row)
+
+    monkeypatch.setattr(app_of(board).state, "peer_spaces", peers)
+    page = opened_at(board)
+    before = seen_of(page)
+    answered[0] += LOOK_MS
+    after = seen_of(page, before)
+    assert after is not before
+    assert before.drawn is not None
+    assert after.drawn is not None
+    going = parts.pushed(before.drawn, after.drawn)
+    assert going is not None, "the page outside every part changed"
+    rows = [part for part in going if f'data-answered="{answered[0]}"' in part.html]
+    assert len(rows) == 1, [part.id for part in going]
+    assert PEER in rows[0].html
+
+
+def test_a_commit_between_the_panels_draw_and_its_streams_open_takes_the_refresh(
+    board: Board,
+) -> None:
+    """The panel was drawn at the branch's tip A; a builder commits B before the stream opens
+    and before the watch's next tick, so the kept board's version is the same: the tip in the
+    panel's token still tells the open that the tab shows an older commit."""
+    git = a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board, f"/tasks/{SLUG}")
+    shown = seen_of(page).stamp
+    committed(git, BRANCH, {"later.py": b"later\n"})
+    rendered = (shown.version, shown.rendered)
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=rendered, missed=False)
+        ) as messages:
+            message = await first(messages)
+        assert message.data == stream.REFRESH
+
+    anyio.run(check)
 
 
 def test_the_first_sent_is_the_draw_of_the_opens_address(board: Board) -> None:

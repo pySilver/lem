@@ -1,6 +1,7 @@
 """The workspace's version and the SSE stream that sends its tab each change. The version is the
-one of the board the server keeps (`pages/observations.py`), so a poll of the stream reads memory
-and the stamps of the open task's own files, while the watch reads the workspace.
+one of the board the server keeps (`pages/observations.py`), so a poll of the stream reads memory,
+and of the open task its own files' stamps and its branch's tip (`pages/stamps.py`), while the
+watch reads the workspace.
 
 A stream whose open names its tab's address (`at=`) draws that page from the kept board at the
 open, which is the first draw it sent, and at each change draws it again and sends a Turbo
