@@ -20,9 +20,9 @@ session, starts the board server. The server shows the board, merges each
 types into a session. `/lem serve stop` stops it.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what
-changes. A tab that you cannot see gets no changes, and shows "Loading ..." when you show it
-again. A card in **Building** or **Checks and review** shows the newest commit of its
-branch and its age: `a1b2c3d · 2m 05s ago`.
+changes. A hidden tab gets no changes, and shows "Loading ..." when you show it again. A card in
+**Building** or **Checks and review** shows the newest commit of its branch and its age:
+`a1b2c3d · 2m 05s ago`.
 
 ## The views
 
@@ -38,27 +38,29 @@ branch and its age: `a1b2c3d · 2m 05s ago`.
 `J`, `K`, `↑` and `↓` move a mark in a column, and on **Tasks** `H`, `L`, `←` and `→` move it to
 the next column. `Enter` opens the marked task, the session where you answer its row, or a stack.
 
-A task opens in a panel, or as a page on a phone, and its card shows "Loading ..." until then. The
-keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **Checks and review**, **Timeline** and **Artifacts**.
-The **Overview** gives the next step, and green or not green with each reason. `Escape` closes
-the panel.
+A task opens in a panel, or as a page on a phone, and its card shows "Loading ..." until then.
+The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **Checks and
+review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
+green with each reason. `Escape` closes the panel.
 
 ## Act from the board
 
 Buttons on "Waits for you" and the task pages do what Lem does on your words:
 
 - **New task** (`+` or `N`): type a request, and paste, drop or add images (PNG, JPEG, GIF or
-  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`. **Start a task** on a backlog item does the same for the item.
+  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`.
+  **Start a task** does the same for a backlog item.
 - **Merge…**: a page shows green or not green, the pull request and the commit first. The panel
-  offers it only for a commit that Lem read at your click. **Approve** authorizes Lem to merge the commit you see. The approval can carry to a new commit
-  after a rebase under [the merge rules](merge.md#merge-it). You cannot undo a merge.
-  On a phone, read to the end of the page to enable **Approve**.
-- **Open a session**: starts a new agent for a task that has no session, or whose session stopped.
+  offers it only for a commit that Lem read at your click. **Approve** authorizes Lem to merge
+  the commit you see. The approval can carry to a new commit after a rebase under
+  [the merge rules](merge.md#merge-it). You cannot undo a merge. On a phone, read to the end of
+  the page to enable **Approve**.
+- **Open a session**: starts an agent for a task with no running session.
 - **Seen** on "Read what merged": removes the row, as `/lem seen <task>` does.
 
-You also answer the questions of a task here, each with one field for a note:
+You also answer a task's questions here, each with one field for a note:
 
-- **A card**, the question page that a task's session shows in agterm: **Answer the card** opens
+- **A card**, the question page of a task's session in agterm: **Answer the card** opens
   it. Your answer closes it there and on each board.
 - **A plan** that waits for you to read it: **Build** or **Drop**.
 - **A breaker**: **Help**, **Park** or **Drop**. Help sends your note to the task's agent, and needs
