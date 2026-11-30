@@ -600,8 +600,9 @@ their own `say`, and take the landing up as after a cut-off.
      repair builder of step 4. A repair that changes the tip takes the review of step 5. The run
      after the fix holds no front, and it counts on a base that moved with no conflict, as for a
      task with no approval (step 2). The new proposal clears that refusal; when it carries his
-     approval to the repaired tip (below), the task holds the front again from that moment, and on
-     a base that moved since, its recheck runs there, with no second approval. When his merge is
+     approval to the repaired tip (below), the task is back in the line from that moment and holds
+     the front once no other task's run on the moved base holds it, and on a base that moved
+     since, its recheck runs there, with no second approval. When his merge is
      refused `front`, another task holds the front: his word on a task with no approval of his
      that stands is kept as his approval that stands, at the moment of his word, for the tip he
      saw, and the server merges it after the front with no second word; on a moved base it takes
