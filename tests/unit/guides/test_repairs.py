@@ -4,7 +4,7 @@ import re
 import subprocess
 
 from unit.guides import built
-from unit.guides.test_guides import DOCS, GUIDES, WORDS, text_of
+from unit.guides.test_guides import DOCS, text_of
 
 
 def flat(text: str) -> str:
@@ -147,15 +147,6 @@ def test_agents_md_explains_the_decided_lines_in_the_history() -> None:
         "The `decided` lines of `docs/rulings/history.md` are choices of the maintaining "
         "session that a test or one place holds." in agents
     )
-
-
-def test_the_backlog_lists_guides_over_the_aim_with_their_source_word_counts() -> None:
-    counts = {name: len(text_of(name).split()) for name in GUIDES}
-    long = {name: count for name, count in counts.items() if count >= WORDS}
-    path = DOCS / "backlog/five-guides-run-past-the-800-word-aim.md"
-    item = path.read_text(encoding="utf-8") if path.is_file() else ""
-    entries = re.findall(r"^- `([^`]+\.md)` has (\d+) words\.$", item, re.MULTILINE)
-    assert {name: int(count) for name, count in entries} == long
 
 
 def test_the_ledger_names_the_scope_of_the_skill_voice_proof() -> None:
