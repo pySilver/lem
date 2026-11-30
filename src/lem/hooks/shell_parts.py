@@ -7,7 +7,10 @@ line between two commands and gives a quoted `';'` the same token as a cut (both
 only at an unquoted `&&`, `||`, `;`, `&`, `|`, `(`, `)`, `$(`, a backquote and a new line. An
 unquoted `#` that starts a word drops the rest of its line, as bash does: `echo ready # ; TEST`
 runs no TEST. The `&` of a redirection (`2>&1`, `&>log`) is no cut, and a backslash
-before a new line joins two lines. Each word is then unquoted with `shlex.split`.
+before a new line joins two lines. The body of a here-document (`<<WORD`, `<<'WORD'`, `<<-WORD`)
+is data: the scanner goes on after the line that is the word alone (its tabs taken away for
+`<<-`), and when no such line comes, the body runs to the end, as bash reads it. `<<<` is no
+here-document. Each word is then unquoted with `shlex.split`.
 
 It knows no keyword, group or other syntax of the shell: `if`, `{` and `!` stay words of their
 part.
@@ -16,15 +19,21 @@ part.
 import re
 import shlex
 
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
 # A word: where it starts in the line, and its text, whose quotes `unquoted` takes away.
 type Word = tuple[int, str]
 type Part = list[Word]
 
 # One token of the line, by the first group that matches at its place: a backslash before a new
-# line, the text of a word, a cut, a comment, a gap between two words, and a `#` inside a word.
+# line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
+# a gap between two words, and a `#` inside a word.
 TOKEN = re.compile(
     r"""
     (?P<join>\\\n)
+  | (?P<here>(?<!<)<<(?!<)-?[^\S\n]*(?P<end>(?:'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\;&|()`<>])+))
   | (?P<word>[<>]&?|&>|'[^']*'?|"(?:[^"\\]|\\.)*"?|\\.?|\$(?!\()|[^\s'"\\;&|()`$\#<>]+)
   | (?P<cut>&&|\|\||\$\(|[;&|()`\n])
   | (?P<note>(?<![^\s;&|()`])\#[^\n]*)
@@ -34,7 +43,9 @@ TOKEN = re.compile(
     re.VERBOSE | re.DOTALL,
 )
 # The groups whose text is part of a word.
-WORDS = frozenset(("word", "hash"))
+WORDS = frozenset(("word", "hash", "here"))
+# The start of a here-document whose body keeps its leading tabs out of its end line.
+DASHED = "<<-"
 
 
 def parts(line: str) -> list[Part]:
@@ -42,7 +53,7 @@ def parts(line: str) -> list[Part]:
     quote does not close."""
     found: list[Part] = [[]]
     joined = False
-    for match in TOKEN.finditer(line):
+    for match in tokens(line):
         kind = match.lastgroup
         if kind == "cut":
             found.append([])
@@ -51,6 +62,41 @@ def parts(line: str) -> list[Part]:
         if kind != "join":
             joined = kind in WORDS
     return [unquoted(part) for part in found if part]
+
+
+def tokens(line: str) -> Iterator[re.Match[str]]:
+    """The tokens of `line` in their order, past the body of each here-document."""
+    ends: list[re.Pattern[str]] = []
+    at = 0
+    while True:
+        match = TOKEN.search(line, at)
+        if match is None:
+            return
+        yield match
+        at = match.end()
+        if match.lastgroup == "here":
+            ends.append(end_line(match))
+        elif match.group() == "\n" and ends:
+            at = past_bodies(line, at, ends)
+            ends.clear()
+
+
+def end_line(match: re.Match[str]) -> re.Pattern[str]:
+    """The line that ends the body of the here-document `match` starts."""
+    tabs = r"\t*" if match.group().startswith(DASHED) else ""
+    word = re.escape(value_of(match.group("end")))
+    return re.compile(rf"^{tabs}{word}$", re.MULTILINE)
+
+
+def past_bodies(line: str, at: int, ends: list[re.Pattern[str]]) -> int:
+    """Where `line` goes on after the bodies that start at `at`, one for each of `ends` in
+    their order; its end when a body has no end line."""
+    for end in ends:
+        found = end.search(line, at)
+        if found is None:
+            return len(line)
+        at = min(found.end() + 1, len(line))
+    return at
 
 
 def grown(part: Part, match: re.Match[str], *, joined: bool) -> None:

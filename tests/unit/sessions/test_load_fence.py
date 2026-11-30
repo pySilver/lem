@@ -98,6 +98,38 @@ def test_a_serial_test_run_gets_the_fence_inside_the_lock(line: str, back: str) 
     assert offered(line) == back
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"cat > notes.md <<EOF\n{RUN}\nEOF",
+        f"cat <<'EOF'\n{RUN}\nEOF",
+        f'cat << "EOF" > notes.md\n{RUN}\nEOF',
+        f"cat <<-EOF\n\t{RUN}\n\tEOF",
+        f"git commit -F - <<'EOF'\nfix(x): y\n\n- `{TEST} --level landing`: green\nEOF",
+        f"cat <<A <<B\n{RUN}\nA\n{RUN}\nB",
+        f"cat <<EOF\n{RUN}",
+    ],
+)
+def test_the_body_of_a_here_document_is_data_and_no_test_run(line: str) -> None:
+    assert offered(line) is None
+
+
+@pytest.mark.parametrize(
+    ("line", "back"),
+    [
+        (f"cat <<EOF > a\n{RUN}\nEOF\n{RUN}", f"cat <<EOF > a\n{RUN}\nEOF\n{FENCED}"),
+        (f"cat <<-EOF\n\tEOF\n{RUN}", f"cat <<-EOF\n\tEOF\n{FENCED}"),
+        (f"{RUN} <<EOF\n{RUN}\nEOF", f"{FENCED} <<EOF\n{RUN}\nEOF"),
+        (f"cat <<< {RUN}; {RUN}", f"cat <<< {RUN}; {FENCED}"),
+        (f"{RUN}; cat <<EOF", f"{FENCED}; cat <<EOF"),
+    ],
+)
+def test_a_test_run_beside_a_here_document_still_gets_lem_fence(
+    line: str, back: str
+) -> None:
+    assert offered(line) == back
+
+
 def test_the_scanner_keeps_where_each_word_starts_and_takes_its_quotes_away() -> None:
     assert shell_parts.parts("a 'b c' d\\\ne && f # g\nh") == [
         [(0, "a"), (2, "b c"), (8, "de")],
