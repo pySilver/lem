@@ -74,23 +74,23 @@ def carried(
     return replace(polished, after=name)
 
 
-def renamed(context: frame.Context, last: Sha, start: Sha, tip: Sha) -> Sha | None:
-    """The commit of `tip` as far from it, along first parents, as `last` is from `start`;
-    None when that walk from `start` does not meet `last`."""
+def renamed(context: frame.Context, known: Sha, start: Sha, tip: Sha) -> Sha | None:
+    """The commit of `tip` as far from it, along first parents, as `known`, the commit the
+    pass is known by, is from `start`; None when that walk from `start` does not meet `known`."""
     git = context.ports.git
-    count = first_parents(git.commits(context.worktree, last, start), last, start)
+    count = first_parents(git.commits(context.worktree, known, start), known, start)
     if count is None:
         return None
     return git.tip(context.worktree, f"{tip}~{count}")
 
 
-def first_parents(commits: Iterable[Commit], last: Sha, start: Sha) -> int | None:
-    """How many first parents lead from `start` to `last` among `commits`, git's commits of
-    `start` that `last` lacks; None when the walk leaves them first: `last` is on a second
+def first_parents(commits: Iterable[Commit], known: Sha, start: Sha) -> int | None:
+    """How many first parents lead from `start` to `known` among `commits`, git's commits of
+    `start` that `known` lacks; None when the walk leaves them first: `known` is on a second
     parent of a merge, as `tip~N` never reaches it."""
     parents = {one.sha: one.parents for one in commits}
     count, here = 0, start
-    while here != last:
+    while here != known:
         line = parents.get(here)
         if not line:
             return None
