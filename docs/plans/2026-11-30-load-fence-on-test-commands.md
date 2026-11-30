@@ -11,20 +11,36 @@ Size: full, because the change adds a Bash hook to the plugin, a key of the sett
    2. The load is 118.
    3. A builder of the task export-notes runs `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks.py` in its worktree.
    4. The command does not start. The builder reads one line: the load is 118, above 40, and the same test can wait in the background as `lem fence -- .venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks.py`.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_load_fence.py` in `tests/hooks/test_load_fence.py`, `tests/hooks/claude_code.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_load_fence.py` in `tests/unit/sessions/test_load_fence.py`
 2. A test run in the background waits until the load is below the number, then runs, and gives the agent the test's own exit code.
    1. The builder starts the `lem fence` line of criterion 1 in the background at a load of 118.
    2. The load comes down to 31.
    3. The test starts, and it ends with 1 failed case.
    4. The builder gets exit code 1 and the test's output, the same as a run with no fence.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_fence_run.py` in `tests/unit/landing/test_fence_run.py`
 3. A waiting test never blocks its agent, and the agent can stop the wait; a stopped wait leaves the line and holds no other run back. The builder edits `src/lem/model/landing/checks_line.py` and runs `ruff check` while its test waits, then stops the wait; a landing that waited behind it starts with no wait for it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_fence_run.py` in `tests/unit/landing/test_fence_run.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_fence.py` in `tests/journeys/landing/test_fence.py`
 4. While a test waits, it tells the load and the runs ahead of it again every 5 minutes, as a landing's wait does today: "the load is 96, above 40; 2 runs wait before this one".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_fence_line.py` in `tests/unit/landing/test_fence_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_fence_run.py` in `tests/unit/landing/test_fence_run.py`
 5. A landing's checks that wait start before a builder's test that waits, whatever came first. The checks of task gift-note wait since 18:40, and a builder's test of task export-notes waits since 18:35; when the load goes below 40, the checks of gift-note start first.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_fence_line.py` in `tests/unit/landing/test_fence_line.py`
 6. Below the number, or with `[load] start = 0`, a test run starts at once, as typed. At a load of 12 the builder's test of criterion 1 runs at once, and the builder reads no line about the load.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_load_fence.py` in `tests/hooks/test_load_fence.py`, `tests/hooks/claude_code.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_load_fence.py` in `tests/unit/sessions/test_load_fence.py`
 7. A command that is no test run starts at once at any load. At a load of 118, `git status`, `ruff check src` and `.venv/bin/zensical build --clean` run at once.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_load_fence.py` in `tests/unit/sessions/test_load_fence.py`
 8. The fence holds only the agents of a task's session. At a load of 118 the owner runs `.venv/bin/python -I -B tests --level unit` in his own session in the main checkout, and it runs at once.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_load_fence.py` in `tests/hooks/test_load_fence.py`, `tests/hooks/claude_code.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_load_fence.py` in `tests/unit/sessions/test_load_fence.py`
 9. The fence reads the list `[checks] tests` from the main checkout's settings, never from the task's branch. A branch that removes the list in its own `.lem/settings.toml` still has its test runs fenced while it is not merged.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_load_fence.py` in `tests/hooks/test_load_fence.py`, `tests/hooks/claude_code.py`
 10. With no list `[checks] tests`, the fence holds no command, and `lem doctor` says that the project names no test commands. `/lem init` proposes the list from the commands of `[checks] commands`: for `.venv/bin/python -I -B tests --level landing` it proposes `.venv/bin/python -I -B tests`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_project.py tests/unit/settings/test_load.py tests/unit/settings/test_init.py` in `tests/unit/settings/doctor/test_project.py`, `tests/unit/settings/test_load.py`, `tests/unit/settings/test_init.py`
 11. The docs say what the fence holds and what it does not, and the rulings list holds the owner's ruling of 2026-11-30 in place of the session's choice of 2026-11-21 that did not take a load gate for a builder's tests. `docs/settings.md` has the row of `[checks] tests`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py` in `tests/unit/settings/test_docs.py`
 
 ## How it works
 
