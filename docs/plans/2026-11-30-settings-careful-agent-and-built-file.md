@@ -80,8 +80,11 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   with `LEM_SERVE=off`, so the read without `XDG_CONFIG_HOME` leaves the clone in the owner's
   `~/.config/lem/workspaces.json` and `push.json`; with it, that entry goes into `HOME_DIR`
   (`src/lem/kernel/paths.py`, `home`). The defender's probe on 2026-11-30 showed both: the shasum
-  of the owner's two files did not change with `XDG_CONFIG_HOME` set (decision 5, the gate). In a clone the clone is its
-  own main checkout, so the app reads the branch's file; the defender ran it on 2026-11-30 on the
+  of the owner's two files did not change with `XDG_CONFIG_HOME` set (decision 5, the gate). The
+  app reads the file as the clone's local `main` has it, so the clone's `main` is set to the
+  branch's tip first (`git checkout -B main BRANCH`), the state of `main` after the merge: a clone
+  with no local `main` refuses with `settings-base`, and one whose `main` is `origin/main` reads
+  the old file (the builder, 2026-11-30, decision 6). The defender ran it on 2026-11-30 on the
   branch's tip, and a `careful = "agnet"` gave the refusal `settings` at `$.branch.careful`.
   `LEM_SERVE=off` keeps the command from the owner's board server. This is a step of the builder,
   no code of Lem: it sits on existing code, the landing's read of the settings from the main
