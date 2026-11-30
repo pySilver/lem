@@ -1,8 +1,10 @@
 """`lem land base`: the task's branch onto origin's base, by the plain rebase when the tip does
-not hold it. A rebase that stops on files or that git refuses is undone, and nothing of it is
-kept but the files a builder resolves; what the rebase kept of the change is judged from git's
-merges (`model/landing/base.py`). A feature takes in origin's base by a merge commit, as its
-sync does (`base_merge.py`)."""
+not hold it. A stop whose files are all built files of the settings is rebuilt by their commands
+and the rebase goes on (`base_rebuild.py`). A rebase that stops on other files, whose rebuild
+fails or that git refuses is undone, and nothing of it is kept but the files a builder
+resolves; what the rebase kept of the change is judged from git's merges
+(`model/landing/base.py`). A feature takes in origin's base by a merge commit, as its sync does
+(`base_merge.py`)."""
 
 import dataclasses
 from functools import partial
@@ -15,13 +17,12 @@ from lem.app.landing import (
     base_facts,
     base_merge,
     base_polish,
-    base_stop,
+    base_rebuild,
     frame,
     step,
 )
 from lem.kernel.errors import Refusal
 from lem.model.landing import base, base_empty, base_kept
-from lem.ports.git_facts import Conflict, GitRefused
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -44,24 +45,24 @@ def mark(context: frame.Context) -> frame.Context:
 def rebased(context: frame.Context) -> tuple[frame.Context, base.After]:
     """Rebase the worktree onto origin's base by the commit the world read, git's merge of the
     tip before onto it asked first (a git too old for it is refused before the branch moves)
-    and the tip before it marked on record; give the context after the mark and the facts
-    after the rebase."""
+    and the tip before it marked on record, through each stop whose files are all built
+    (`base_rebuild.py`); give the context after the mark and the facts after the rebase."""
     merged = base_after.merged_of(context, context.world.tip)
     kept = (context.record.landing or Landing()).based
-    context = mark(context)
-    made = context.ports.git.rebase(context.worktree, context.world.base, reapply=False)
-    if isinstance(made, (Conflict, GitRefused)):
-        raise base_stop.stopped(context, made, kept)
-    return context, base_after.after(context, made, merged)
+    context, tip, rebuilt = base_rebuild.rebased(mark(context), kept)
+    return context, base_after.after(context, tip, merged, rebuilt)
 
 
 def stayed(context: frame.Context) -> base.After:
     """The facts of a tip that holds origin's base already; the tip before a rebase a stop
-    cut before its record is taken from the record's mark."""
+    cut before its record, and the rebuilds of that rebase, are taken from the record's
+    mark."""
     start = base_after.recovered(context)
     tip = context.world.tip or context.world.base
     after = base_after.after(context, tip, base_after.merged_of(context, start))
-    return msgspec.structs.replace(after, before=start)
+    marked = (context.record.landing or Landing()).based
+    rebuilt = marked.rebuilt if start is not None and marked is not None else ()
+    return msgspec.structs.replace(after, before=start, rebuilt=rebuilt)
 
 
 def moved(context: frame.Context) -> tuple[frame.Context, base.After]:
@@ -79,7 +80,8 @@ def moved(context: frame.Context) -> tuple[frame.Context, base.After]:
 
 
 def recorded(context: frame.Context, after: base.After) -> Based:
-    """Write where the move left the branch, the polish pass and a builder's resolution."""
+    """Write where the move left the branch, the polish pass, a builder's resolution or Lem's
+    rebuild of the built files as the resolution, and the rebuilds of the move."""
     based = base.judged(context.world, after)
     polished = base_polish.polish(context, after.tip, after.before)
     context.write(

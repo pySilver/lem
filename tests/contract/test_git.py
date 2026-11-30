@@ -486,3 +486,51 @@ def test_a_conflict_whose_resolution_rerere_staged_waits_for_a_builder(
     assert (where / "README.md").read_bytes() == b"resolved\n"
     run_git(where, "commit", "--quiet", "--no-edit")
     assert world.git.commits(where, tip, "HEAD")[-1].parents == (tip, theirs)
+
+
+def test_lems_rebase_stops_on_a_file_whose_resolution_git_recorded(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    run_git(world.checkout, "config", "rerere.enabled", "true")
+    run_git(world.checkout, "config", "rerere.autoupdate", "true")
+    where = task_worktree(world)
+    base = run_git(where, "rev-parse", "HEAD")
+    commit_file(world, where, "README.md", b"ours\n")
+    world.outside_commit("main", {"README.md": b"theirs\n"})
+    world.git.fetch(where)
+    # the builder's own rebase: git records his resolution of README.md
+    with pytest.raises(AssertionError):
+        run_git(where, "rebase", "--quiet", "origin/main")
+    write(where, {"README.md": b"resolved\n"})
+    run_git(where, "add", "README.md")
+    run_git(where, "-c", "core.editor=true", "rebase", "--continue")
+    run_git(where, "reset", "--quiet", "--hard", base)
+    write(where, {"README.md": b"ours\n", "app.js": b"our build\n"})
+    made = world.git.commit(where, "change both", ("README.md", "app.js"))
+    assert isinstance(made, str), made
+    world.outside_commit("main", {"app.js": b"their build\n"})
+    world.git.fetch(where)
+    # git would stage its recorded resolution of README.md and leave app.js alone unmerged
+    assert world.git.rebase(where, "origin/main", reapply=False) == Conflict(
+        files=("README.md", "app.js")
+    )
+    assert world.git.pending(where).unstaged == ("README.md", "app.js")
+
+
+def test_a_go_on_opens_no_editor_whatever_the_environment_names(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path, {**git_env(), "GIT_EDITOR": "false"})
+    where = task_worktree(world)
+    commit_file(world, where, "README.md", b"ours\n")
+    world.outside_commit("main", {"README.md": b"theirs\n"})
+    world.git.fetch(where)
+    assert isinstance(world.git.rebase(where, "origin/main", reapply=False), Conflict)
+    write(where, {"README.md": b"both\n"})
+    world.git.stage(where, ("README.md",))
+    tip = world.git.go_on(where)
+    assert isinstance(tip, str), tip
+    assert (
+        world.git.commits(where, "origin/main", tip)[-1].subject == "change README.md"
+    )

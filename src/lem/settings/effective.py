@@ -3,7 +3,8 @@ with the name of that file as the key's `from`.
 
 The four files are read nearest first (`places.NEAREST`), so a key of the local file wins over
 the team's, the team's over the developer's home file, and a table only one file may hold comes
-from that file. A list (`seats.experts`) is one value and is replaced whole.
+from that file. A list (`seats.experts`) is one value and is replaced whole. A table with no
+fixed keys (`[peers]`, `[built]`) has no key with a value when no file names one.
 """
 
 from typing import TYPE_CHECKING
@@ -14,7 +15,7 @@ from lem.settings import places
 from lem.settings.machine import Corrections, Handoff, Host, Load, Port, Serve
 from lem.settings.shared import Ask, Naps, Seats, State
 from lem.settings.table import Table
-from lem.settings.team import Branch, Checks, Flow, Jev, Paths, Tracker
+from lem.settings.team import Branch, Built, Checks, Flow, Jev, Paths, Tracker
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -35,6 +36,7 @@ class Effective(Table, frozen=True, kw_only=True):
     naps: Naps = Naps()
     state: State = State()
     jev: Jev = Jev()
+    built: Built = msgspec.field(default_factory=dict)
     ask: Ask = Ask()
     load: Load = Load()
     serve: Serve = Serve()

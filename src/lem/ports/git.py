@@ -2,14 +2,16 @@
 
 Every path is a checkout or a worktree on disk; every commit is a full sha. A fact never
 changes the repository. An act that git refuses (a conflict, a hook, a lease) gives its typed
-refusal; one that could not run raises `Unanswered`. The port is five parts of seven methods or
+refusal; one that could not run raises `Unanswered`. The port is six parts of seven methods or
 fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range
-(`ports/git_changes.py`) are a part of `GitHistory`.
+(`ports/git_changes.py`) are a part of `GitHistory`, and the go-on of a stopped rebase
+(`ports/git_resolve.py`) a part of `GitRewrite`.
 """
 
 from typing import TYPE_CHECKING, Protocol
 
 from lem.ports.git_changes import GitChanges
+from lem.ports.git_resolve import GitResolve
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -50,8 +52,9 @@ class GitFacts(GitHistory, GitPlaces, Protocol):
     """Every fact, none of which changes the repository."""
 
 
-class GitRewrite(Protocol):
-    """The acts on a task's branch: fetch, rebase and its abort, a merge commit of `ref` into
+class GitRewrite(GitResolve, Protocol):
+    """The acts on a task's branch: fetch, rebase (with git's recorded resolutions off, its stop
+    on each file git leaves unmerged) and its abort, a merge commit of `ref` into
     the worktree's branch (which stops on a conflict and leaves it to a builder, or is
     refused and leaves nothing), commit (which a hook may refuse), and the push of the commit
     named, never of whatever the branch holds then, with a lease on the commit Lem pushed last
@@ -91,7 +94,7 @@ class GitBranches(Protocol):
 
 
 class GitActs(GitRewrite, GitBranches, Protocol):
-    """Every act."""
+    """Every act, and the fact of a stopped rebase that its go-on reads (`GitResolve`)."""
 
 
 class Git(GitFacts, GitActs, Protocol):

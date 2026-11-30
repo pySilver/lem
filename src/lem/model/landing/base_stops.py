@@ -6,6 +6,7 @@ import shlex
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.landing import rebuild_said
 from lem.records.base import Frozen, Sha
 
 if TYPE_CHECKING:
@@ -82,7 +83,7 @@ def conflict(
     reapply: bool = False,
 ) -> Refusal:
     """The refusal of a rebase that stopped on files: undone, the files named, for a builder
-    to resolve in the worktree."""
+    to resolve in the worktree, with the command of each built file among them."""
     slug, named = record.task.slug, ", ".join(files)
     onto = world.rules.base
     still = left(world, aborted)
@@ -102,8 +103,12 @@ def conflict(
     return Refusal(
         "conflict",
         why,
-        f"a builder resolves it in the worktree (`git -C {shlex.quote(aborted.where)} "
-        f"rebase {onto}`, then each file), then lem land base {slug} runs again",
+        rebuild_said.by_command(
+            f"a builder resolves it in the worktree (`git -C {shlex.quote(aborted.where)} "
+            f"rebase {onto}`, then each file), then lem land base {slug} runs again",
+            files,
+            world.rules.built,
+        ),
     )
 
 

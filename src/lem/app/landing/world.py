@@ -33,7 +33,8 @@ if TYPE_CHECKING:
 
 
 def rules(workspace: Workspace) -> facts.Rules:
-    """The settings a landing reads, from the main checkout."""
+    """The settings a landing reads, from the main checkout: its team's file as the base has it
+    (`settings/base.py`), so a task's branch cannot add a built file or change a command."""
     team = settings_load.team_of(workspace.checkout)
     return facts.Rules(
         base=settings_load.base_of(team),
@@ -43,6 +44,7 @@ def rules(workspace: Workspace) -> facts.Rules:
         commands=team.checks.commands,
         serial=team.checks.serial,
         setup=team.checks.setup,
+        built=dict(team.built),
     )
 
 

@@ -1,5 +1,5 @@
-"""The team's file, `.lem/settings.toml` in git: the tables that guard a change, and the
-team's seats (docs/settings.md).
+"""The team's file, `.lem/settings.toml` in git: the tables that guard a change, the files a
+command builds, and the team's seats (docs/settings.md).
 
 Each table is a frozen struct that refuses a key it does not know, and each field's
 description is the fix a refusal of its value names. The values that a nearer file may hold
@@ -16,6 +16,15 @@ from lem.settings.table import Lines, Table, Words
 type Land = Literal["agent", "owner"]
 type History = Literal["squash", "keep"]
 type Kind = Literal["linear", "github"]
+# A file relative to the root of the checkout, as git names it: not absolute, no `.` or `..`
+# part, no empty part, no space at either end.
+type BuiltPath = Annotated[
+    str,
+    msgspec.Meta(
+        pattern=r"^(?!/)(?!.*//)(?!(?:.*/)?\.{1,2}(?:/|\Z))(?!.*/\Z)\S(?:.*\S)?\Z"
+    ),
+]
+type Built = dict[BuiltPath, Words]
 
 
 class Paths(Table, frozen=True, kw_only=True):
@@ -128,3 +137,10 @@ class Team(Table, frozen=True, kw_only=True):
     naps: Naps = Naps()
     state: State = State()
     jev: Jev = Jev()
+    built: Annotated[
+        Built,
+        msgspec.Meta(
+            description="built.PATH: a file relative to the root of the checkout, and the "
+            'command that writes it, as "dist/app.js" = "npm run build"'
+        ),
+    ] = msgspec.field(default_factory=dict)

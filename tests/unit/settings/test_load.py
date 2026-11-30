@@ -49,12 +49,19 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert found.settings.handoff.tokens == 600_000
     assert found.settings.corrections.collect is False
     assert found.settings.tracker is None
+    assert found.settings.built == {}
     assert set(found.sources.values()) == {DEFAULT}
 
 
 def test_the_teams_file_holds_21_keys() -> None:
     tables = [field.name for field in msgspec.structs.fields(Team)]
     assert sum(len(described.keys_of(Team, table)) for table in tables) == 21
+
+
+def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
+    tables = [field.name for field in msgspec.structs.fields(Team)]
+    assert "built" in tables
+    assert described.keys_of(Team, "built") == ()
 
 
 @pytest.mark.parametrize(
@@ -79,6 +86,16 @@ def test_the_teams_file_holds_21_keys() -> None:
             f"move [checks] to {TEAM}",
         ),
         ({"local": "[corrections]\ncollect = true\n"}, "table-place", MACHINE),
+        (
+            {"local": "[built]\n'dist/app.js' = 'npm run build'\n"},
+            "table-place",
+            f"move [built] to {TEAM}",
+        ),
+        (
+            {"home": "[built]\n'dist/app.js' = 'npm run build'\n"},
+            "table-place",
+            f"move [built] to {TEAM}",
+        ),
         ({"machine": "[seats]\nreviewer = 'x'\n"}, "table-place", HOME),
         ({"home": "[state]\nkeep_days = 3\n"}, "table-place", f"{TEAM} or {LOCAL}"),
         ({"team": "[load]\nstart = 3\n"}, "table-place", MACHINE),
@@ -131,6 +148,34 @@ def test_a_wrong_value_is_refused_with_what_its_key_takes(
     assert found.code == "settings"
     assert fix in found.fix
     assert TEAM in found.why
+
+
+WRONG_BUILT = {
+    "absolute": "'/tmp/app.js' = 'make'",
+    "up": "'../app.js' = 'make'",
+    "up-inside": "'dist/../app.js' = 'make'",
+    "here": "'./app.js' = 'make'",
+    "folder": "'dist/' = 'make'",
+    "empty-part": "'dist//app.js' = 'make'",
+    "blank-command": "'dist/app.js' = ' '",
+    "list-command": "'dist/app.js' = ['make']",
+}
+
+
+@pytest.mark.parametrize("line", WRONG_BUILT.values(), ids=WRONG_BUILT.keys())
+def test_a_wrong_built_line_is_refused_with_what_the_table_takes(
+    tmp_path: Path, line: str
+) -> None:
+    found = refused(tmp_path, team=f"[built]\n{line}\n")
+    assert found.code == "settings"
+    assert found.fix.startswith("built.PATH: a file relative to the root")
+    assert TEAM in found.why
+
+
+def test_built_as_a_list_is_refused_with_what_the_table_takes(tmp_path: Path) -> None:
+    found = refused(tmp_path, team="built = ['dist/app.js']\n")
+    assert found.code == "settings"
+    assert found.fix.startswith("built.PATH")
 
 
 @pytest.mark.parametrize(
@@ -280,6 +325,47 @@ def test_the_team_names_the_naps_jev_and_the_tracker(tmp_path: Path) -> None:
     assert found.settings.tracker.kind == "github"
     assert found.sources["jev.findings"] == TEAM
     assert found.sources["tracker.kind"] == TEAM
+
+
+BOARD_APP = "skills/lem/assets/vendor/board-app.js"
+BOARD_BUILD = (
+    "npm --prefix tools/board-kit ci &&\n"
+    "npm --prefix tools/board-kit run build -- --keep-icons\n"
+)
+
+
+def test_the_team_names_each_built_file_and_its_command(tmp_path: Path) -> None:
+    quotes = "'" * 3
+    team = (
+        f"[built]\n'{BOARD_APP}' = {quotes}\n{BOARD_BUILD}{quotes}\n"
+        "'dist/app.js.map' = 'npm run build'\n"
+    )
+    found = given(tmp_path, team=team).loaded()
+    assert found.settings.built == {
+        BOARD_APP: BOARD_BUILD,
+        "dist/app.js.map": "npm run build",
+    }
+    assert found.sources["built.dist/app.js.map"] == TEAM
+    team_built = load.team_of(given(tmp_path / "team", team=team).checkout).built
+    assert team_built == found.settings.built
+
+
+def test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team(
+    tmp_path: Path,
+) -> None:
+    base = b"[branch]\nbase = 'main'\n[built]\n'dist/app.js' = 'npm run build'\n"
+    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": base})
+    worktree = tmp_path / "task"
+    run_git(repo.checkout, "worktree", "add", "--quiet", "-b", "task", str(worktree))
+    (worktree / TEAM).write_text(
+        "[branch]\nbase = 'main'\n[built]\n'dist/app.js' = 'npm run build'\n"
+        "'dist/other.js' = 'touch src/app.js'\n"
+    )
+    run_git(worktree, "commit", "--quiet", "--all", "--message", "a built line")
+    assert load.team_of(repo.checkout).built == {"dist/app.js": "npm run build"}
+    run_git(repo.checkout, "worktree", "remove", "--force", str(worktree))
+    run_git(repo.checkout, "checkout", "--quiet", "task")
+    assert load.team_of(repo.checkout).built == {"dist/app.js": "npm run build"}
 
 
 @pytest.mark.parametrize(

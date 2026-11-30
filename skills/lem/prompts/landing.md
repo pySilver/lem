@@ -21,7 +21,10 @@ merge where it stays.
    `lem land base` finds each of them, the polish pass's among them, by its place.
 2. Resolve each conflict so that both changes hold: read the plan of this task, and the commits
    of the other side, before you choose. When the two cannot both hold, stop with the rebase
-   undone and say which two outcomes collide; that is a decision, and not yours.
+   undone and say which two outcomes collide; that is a decision, and not yours. A file the
+   brief names with a command is a built file: resolve the other files first, then run that
+   command at the root of the worktree and stage what it wrote. Never resolve a built file by
+   hand.
 3. Run the tests of the files you touched, and finish the rebase.
 
 Your reply: the files you resolved, one line each on how; the tip (`git rev-parse HEAD`); the

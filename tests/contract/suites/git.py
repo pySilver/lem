@@ -579,3 +579,89 @@ class GitContract:
         (where / "README.md").write_bytes(FILES["README.md"])
         assert world.git.clean(where)
         assert isinstance(world.git.merge(where, theirs, "Merge origin/main"), str)
+
+    def test_a_stopped_rebase_goes_on_once_its_files_are_staged(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        (where / "README.md").write_bytes(b"ours\n")
+        (where / "a.txt").write_bytes(b"a\n")
+        made = world.git.commit(where, "change two files", ("README.md", "a.txt"))
+        assert isinstance(made, str), made
+        world.outside_commit("main", {"README.md": b"theirs\n", "other.txt": b"o\n"})
+        world.git.fetch(where)
+        stopped = world.git.rebase(where, "origin/main", reapply=False)
+        assert stopped == Conflict(files=("README.md",))
+        before = world.git.pending(where)
+        assert before.unstaged == ("README.md",)
+        assert sorted(before.staged) == ["README.md", "a.txt"]
+        assert before.untracked == ()
+        (where / "README.md").write_bytes(b"both\n")
+        (where / "made.txt").write_bytes(b"m\n")
+        written = world.git.pending(where)
+        assert (written.unstaged, written.staged) == (before.unstaged, before.staged)
+        assert written.untracked == ("made.txt",)
+        (where / "made.txt").unlink()
+        world.git.stage(where, ("README.md",))
+        staged = world.git.pending(where)
+        assert staged.unstaged == ()
+        assert staged.staged["README.md"] != before.staged["README.md"]
+        assert staged.staged["a.txt"] == before.staged["a.txt"]
+        tip = world.git.go_on(where)
+        assert isinstance(tip, str), tip
+        assert world.git.rebase_state(where) is None
+        assert world.git.tip(where, "HEAD") == tip
+        assert world.git.is_ancestor(where, "origin/main", tip)
+        assert world.git.show(where, tip, "README.md") == b"both\n"
+        assert world.git.show(where, tip, "a.txt") == b"a\n"
+        assert [c.subject for c in world.git.commits(where, "origin/main", tip)] == [
+            "change two files"
+        ]
+        assert world.git.clean(where)
+
+    def test_a_go_on_stops_again_on_the_files_of_a_later_commit(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        commit_file(world, where, "README.md", b"ours\n")
+        commit_file(world, where, "b.txt", b"mine\n")
+        world.outside_commit("main", {"README.md": b"theirs\n", "b.txt": b"their b\n"})
+        world.git.fetch(where)
+        assert world.git.rebase(where, "origin/main", reapply=False) == Conflict(
+            files=("README.md",)
+        )
+        (where / "README.md").write_bytes(b"both\n")
+        world.git.stage(where, ("README.md",))
+        assert world.git.go_on(where) == Conflict(files=("b.txt",))
+        state = world.git.rebase_state(where)
+        assert state is not None
+        assert state.files == ("b.txt",)
+        assert world.git.pending(where).unstaged == ("b.txt",)
+        (where / "b.txt").write_bytes(b"both b\n")
+        world.git.stage(where, ("b.txt",))
+        tip = world.git.go_on(where)
+        assert isinstance(tip, str), tip
+        assert world.git.show(where, tip, "README.md") == b"both\n"
+        assert world.git.show(where, tip, "b.txt") == b"both b\n"
+        assert len(world.git.commits(where, "origin/main", tip)) == 2
+
+    def test_an_abort_keeps_an_untracked_file_and_a_go_on_needs_a_rebase(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        tip = commit_file(world, where, "README.md", b"ours\n")
+        world.outside_commit("main", {"README.md": b"theirs\n"})
+        world.git.fetch(where)
+        assert isinstance(
+            world.git.rebase(where, "origin/main", reapply=False), Conflict
+        )
+        (where / "note.txt").write_bytes(b"n\n")
+        world.git.abort(where)
+        assert world.git.tip(where, "HEAD") == tip
+        assert (where / "note.txt").read_bytes() == b"n\n"
+        assert world.git.pending(where).untracked == ("note.txt",)
+        assert world.git.clean(where, untracked=False)
+        assert isinstance(world.git.go_on(where), GitRefused)

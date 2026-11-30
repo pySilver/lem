@@ -18,10 +18,23 @@ class Started(Frozen, frozen=True, kw_only=True):
     at: Moment
 
 
+class Rebuilt(Frozen, frozen=True, kw_only=True):
+    """A built file that Lem wrote with its command in a stopped rebase of `base`: its path,
+    the command that ran, as that run read it from the settings, and `beside` when the path
+    was no file of a stop, only one that a command that ran for another file wrote too
+    (`bundle.js.map` beside `bundle.js`)."""
+
+    path: str
+    command: str
+    beside: bool = False
+
+
 class Based(Frozen, frozen=True, kw_only=True):
     """`base`: the tip after the rebase onto `base`, the tip before it, whether the review and
-    checks carried over it and the reviewed tip that carry was judged for, and what the rebase
-    changed that no review has shown."""
+    checks carried over it and the reviewed tip that carry was judged for, what the rebase
+    changed that no review has shown, and each built file Lem rebuilt in it. On the mark
+    written before a rebase, `rebuilt` holds each rebuild so far, so that a stop between the
+    rebase and its record still names them."""
 
     tip: Sha
     base: Sha
@@ -31,11 +44,13 @@ class Based(Frozen, frozen=True, kw_only=True):
     unshown_paths: tuple[str, ...] = ()
     unshown_commits: tuple[Sha, ...] = ()
     at: Moment
+    rebuilt: tuple[Rebuilt, ...] = ()
 
 
 class Resolution(Frozen, frozen=True, kw_only=True):
-    """A builder's resolution of a conflict with the base: the files, the tips before and
-    after, the base it was made on, and the review attempt that read it."""
+    """A builder's resolution of a conflict with the base, or Lem's rebuild of its built
+    files: the files, the tips before and after, the base it was made on, and the review
+    attempt that read it."""
 
     files: tuple[str, ...]
     before: Sha

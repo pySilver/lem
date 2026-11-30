@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from fakes.repo import run_git
+from fakes.repo import run_git, write
 from journeys.agent import small_built, small_landed
 from journeys.landing.test_merge import owner
 from journeys.landing.test_propose import propose_with
@@ -436,6 +436,103 @@ def test_a_conflict_with_the_base_is_undone_and_its_resolution_kept_for_a_builde
     kept = landing(world)["resolution"]
     assert (kept["before"], kept["after"]) == (tip, head(world))
     assert due(capsys, world) == "checks"
+
+
+# A built file of the base's settings, and the command that writes it from its sources.
+BUILD = "cat src/card.txt src/form.txt > app.js"
+BUILT = f"""
+[built]
+"app.js" = "{BUILD}"
+""".encode()
+REBUILT = [{"path": "app.js", "command": BUILD}]
+
+
+def board_change(world: World, card: bytes) -> None:
+    """A teammate's change of the card on origin's main, with its build of `app.js`."""
+    world.repo.outside_commit(
+        "main", {"src/card.txt": card, "app.js": card + b"form\n"}
+    )
+
+
+def test_a_conflict_in_a_built_file_alone_is_rebuilt_at_each_landing_with_no_builder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    sources = {"src/card.txt": b"card\n", "src/form.txt": b"form\n"}
+    write(world.checkout, {**sources, "app.js": b"card\nform\n"})
+    write(world.checkout, {".lem/settings.toml": SETTINGS + BUILT})
+    run_git(world.checkout, "add", "--all")
+    run_git(world.checkout, "commit", "--quiet", "--message", "the board and its build")
+    run_git(world.checkout, "push", "--quiet", "origin", "main")
+    upto(capsys, world, "base")
+    write(world.worktree, {"src/form.txt": b"form 2\n", "app.js": b"card\nform 2\n"})
+    run_git(world.worktree, "commit", "--quiet", "--all", "--message", "the form")
+    tip = head(world)
+    board_change(world, b"card 2\n")
+    based = ok(BASE(capsys, world))["result"]
+    assert based["rebuilt"] == REBUILT
+    assert (world.worktree / "app.js").read_bytes() == b"card 2\nform 2\n"
+    assert run_git(world.worktree, "status", "--porcelain") == ""
+    assert run_git(world.worktree, "log", "-1", "--format=%s") == "the form"
+    kept = landing(world)
+    assert kept["rebuilt"] == REBUILT
+    assert kept["resolution"] == {
+        "files": ["app.js"],
+        "before": tip,
+        "after": head(world),
+        "base": run_git(world.checkout, "rev-parse", "origin/main"),
+    }
+    assert "$ cat src/card.txt" in (world.task_folder / "rebuild.log").read_text()
+    assert due(capsys, world) == "checks"
+
+    # the pull request is open when GitHub calls it conflicting for the built file alone
+    ok(CHECKS(capsys, world))
+    reviewed(capsys, world)
+    ok(proposal(capsys, world))
+    ok(brief(capsys, world))
+    ok(reply(capsys, world))
+    assert world.record()["task"]["status"] == "open"
+    board_change(world, b"card 3\n")
+    world.forge.conflicting(landing(world)["pull"]["number"])
+    ok(CONFLICTING(capsys, world))
+    assert landing(world)["started"]["conflicting"] is True
+    again = ok(BASE(capsys, world))["result"]
+    assert again["rebuilt"] == REBUILT
+    assert (world.worktree / "app.js").read_bytes() == b"card 3\nform 2\n"
+    assert landing(world)["rebuilt"] == REBUILT
+    assert due(capsys, world) == "checks"
+    assert world.acts.counted()["rebase"] == 2
+
+
+def test_a_built_file_alone_goes_to_a_builder_when_the_rebase_left_out_a_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # the plain rebase skips the task's line of list.txt, whose patch the base added and took
+    # out again, then stops on app.js alone: a rebuild would end a rebase that lost the line
+    world = made(tmp_path, monkeypatch)
+    sources = {"src/card.txt": b"card\n", "src/form.txt": b"form\n"}
+    write(world.checkout, {**sources, "app.js": b"card\nform\n", "list.txt": b"a\n"})
+    write(world.checkout, {".lem/settings.toml": SETTINGS + BUILT})
+    run_git(world.checkout, "add", "--all")
+    run_git(world.checkout, "commit", "--quiet", "--message", "the board and its build")
+    run_git(world.checkout, "push", "--quiet", "origin", "main")
+    upto(capsys, world, "base")
+    commit_in(world, "list.txt", "a\nb\n", "feat: add the second line")
+    write(world.worktree, {"src/form.txt": b"form 2\n", "app.js": b"card\nform 2\n"})
+    run_git(world.worktree, "commit", "--quiet", "--all", "--message", "the form")
+    tip = head(world)
+    world.repo.outside_commit("main", {"list.txt": b"a\nb\n"})
+    world.repo.outside_commit("main", {"list.txt": b"a\n"})
+    board_change(world, b"card 2\n")
+    said = refused(BASE(capsys, world), "conflict")
+    assert "stopped on these file(s): app.js; it was undone" in said["why"]
+    assert "rebase --reapply-cherry-picks --empty=drop" in said["fix"]
+    assert f"app.js by `{BUILD}`" in said["fix"]
+    assert head(world) == tip
+    assert not (world.task_folder / "rebuild.log").exists()
+    kept = landing(world)
+    assert "rebuilt" not in kept
+    assert kept["resolution"]["files"] == ["app.js"]
 
 
 def test_a_rebase_git_refuses_keeps_nothing_and_gives_gits_words(

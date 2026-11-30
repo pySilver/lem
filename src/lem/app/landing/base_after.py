@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.model.landing.rebased import Merged
     from lem.records.base import Sha
+    from lem.records.landing.start import Rebuilt
 
 
 def merged_of(context: frame.Context, tip: Sha | None) -> Merged:
@@ -51,10 +52,15 @@ def reviewed_tip(context: frame.Context, tip: Sha) -> Sha | None:
     return review.tip
 
 
-def after(context: frame.Context, tip: Sha, merged: Merged) -> base.After:
+def after(
+    context: frame.Context,
+    tip: Sha,
+    merged: Merged,
+    rebuilt: tuple[Rebuilt, ...] = (),
+) -> base.After:
     """The facts after the move to `tip`: its tree, what it has of its own, where its tree
-    differs from git's merge of the tip before onto the base, and git's merge of the newest
-    reviewed tip onto the base."""
+    differs from git's merge of the tip before onto the base, git's merge of the newest
+    reviewed tip onto the base, and what Lem rebuilt in the move."""
     git, where = context.ports.git, context.worktree
     tree = git.tree(where, tip)
     reviewed = reviewed_tip(context, tip)
@@ -67,6 +73,7 @@ def after(context: frame.Context, tip: Sha, merged: Merged) -> base.After:
         reviewed=merged_of(context, reviewed),
         reviewed_tip=reviewed,
         resolved=resolved_files(context, tip),
+        rebuilt=rebuilt,
     )
 
 

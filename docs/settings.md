@@ -28,7 +28,7 @@ overrides `~/.config/lem/machine.toml`. `lem settings show` gives every value an
 file of each value, or "Lem's default".
 
 For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main checkout.
-A task branch cannot change the topics, the checks or who merges.
+A task branch cannot change the topics, the checks, the built files or who merges.
 When your main checkout is on another branch than the base, Lem reads
 `.lem/settings.toml` as the newest commit of your base branch has it.
 
@@ -51,7 +51,7 @@ valid.
 | `[load]`, `[serve]`, `[peers]`, `[handoff]`, `[corrections]` | yes | no | no | no |
 | `[seats]` | no | yes | yes | yes |
 | `[ask]` | no | yes | no | no |
-| `[flow]`, `[checks]`, `[branch]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
+| `[flow]`, `[checks]`, `[built]`, `[branch]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
 | `[naps]` | no | no | yes | only `on = false` |
 | `[state]` | no | no | yes | yes |
 
@@ -89,6 +89,42 @@ runs the commands below one time, in the worktree of the task. When you change `
 | `checks.commands` | `[]` | your tests, the whole suite. Add a linter only when no git hook runs it. With no command, only the task that adds one can land |
 | `checks.serial` | `[]` | the tests that two tasks cannot run at the same time, such as an end-to-end suite with fixed ports. They run after `checks.commands`, one task at a time |
 | `checks.setup` | `[]` | what a new worktree needs before its tests can run, such as `"uv sync"` or `"npm ci"` |
+
+### `[built]`
+
+A built file is a file in git that a command writes, such as a script that a bundler makes. When
+two tasks change its sources, both change the built file, and the rebase of the second task stops
+on a conflict in it. When the conflict at the rebase of a landing is in built files only, Lem runs
+the command of each file. Lem adds the files that the command writes, and continues the rebase.
+No builder starts. The checks run after the rebase, as for each landing, and the pull request
+names each file that Lem built again, with its command.
+
+This table is optional, and it is empty when no file names it. `/lem init` writes no line of it.
+
+```toml
+[built]
+"skills/lem/assets/vendor/board-app.js" = "npm --prefix tools/board-kit ci && npm --prefix tools/board-kit run build -- --keep-icons"
+```
+
+- Lem runs a command with no question, only in the worktree of a task, at the rebase of its
+  landing. Lem runs no command at a rebase or a merge that you do yourself.
+- The command runs with `/bin/sh -c` at the root of the worktree.
+- One command can be on more than one line, in a TOML string with three quotes. When two files
+  have the same command, the command runs one time.
+- Before the command, Lem removes each built file of the conflict. A command that does not write
+  its file again fails.
+- A command can write each file that this table names with that command. Lem stops the rebase,
+  and a builder repairs the conflict, when the command fails, runs for more than five minutes or
+  changes another file. Lem keeps the output of the command in a file of the task, and the
+  message gives its path.
+- When the conflict is also in a file that is not built, Lem runs no command, and a builder
+  repairs the conflict.
+- When the rebase skips a commit of the task because the base has its patch, Lem runs no
+  command. A builder repairs the conflict with the rebase that applies each commit.
+
+| Setting | Default | Use |
+| --- | --- | --- |
+| `built.PATH` | none | the command that writes the file at PATH. PATH is relative to the root of the repository |
 
 ### `[flow]`
 

@@ -152,6 +152,13 @@ def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:
     ("key", "word", "scope", "fix"),
     [
         ("checks.commands", "make", Scope.local, "edit .lem/settings.toml by hand"),
+        (
+            "built.dist/app.js",
+            "npm run build",
+            Scope.local,
+            "edit .lem/settings.toml by hand",
+        ),
+        ("built.Makefile", "make", Scope.home, "edit .lem/settings.toml by hand"),
         ("corrections.collect", "yes", Scope.local, "--machine"),
         ("seats.reviewer", "codex/a:b", Scope.machine, "--home or --local"),
         ("state.keep_days", "3", Scope.home, "--local"),

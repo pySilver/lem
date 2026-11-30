@@ -22,8 +22,11 @@ if TYPE_CHECKING:
 
 type Tables = dict[str, object]
 type Namer = Callable[[places.Scope], str]
-# Where a value of a refusal stands, as msgspec says it: `$.branch.base`, `$.seats.experts[0]`.
-AT = re.compile(r" - at `\$\.([A-Za-z0-9_.\[\]-]+)")
+# Where a value of a refusal stands, as msgspec says it: `$.branch.base`, `$.seats.experts[0]`,
+# `$.built[...]`, and `key` in `$.built` for a key of a table with no fixed keys.
+AT = re.compile(r" - at `(?:key` in `)?\$\.([A-Za-z0-9_.\[\]-]+)")
+# The index of an item in a place msgspec names, `[0]` or `[...]`.
+INDEX = re.compile(r"\[[^\]]*\]")
 # A key the table must hold, as msgspec says it.
 MISSING = re.compile(r"missing required field `([^`]+)`")
 TOML = "settings-toml"
@@ -122,5 +125,5 @@ def converted[Shape](raw: Mapping[str, object], shape: type[Shape], name: str) -
 def fix_of(shape: type, said: str) -> str | None:
     """The fix of msgspec's refusal `said` of a value of `shape`: what the key takes."""
     searched = (AT.search(said), MISSING.search(said))
-    parts = [found[1] for found in searched if found]
+    parts = [INDEX.sub("", found[1]) for found in searched if found]
     return described.fix_of(shape, ".".join(parts)) if parts else None

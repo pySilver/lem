@@ -1,5 +1,8 @@
 """What the `Git` port gives back besides a sha: a conflict, a refusal, a commit, a diff's
-size, a rebase in progress, and the lines a hunk changes."""
+size, a rebase in progress, the lines a hunk changes, and what a worktree holds that no commit
+does."""
+
+import msgspec
 
 from lem.records.base import Frozen, Sha
 
@@ -58,3 +61,14 @@ class Lines(Frozen, frozen=True, kw_only=True):
     first: int
     last: int
     function: str | None = None
+
+
+class Pending(Frozen, frozen=True, kw_only=True):
+    """What a worktree holds that its commit does not: the paths whose file differs from the
+    index (an unmerged path among them), each path whose index entry differs from HEAD's with
+    an id that changes when the entry does, and the untracked paths git does not ignore. Each
+    path is a filesystem path, ready for another call that names a file."""
+
+    unstaged: tuple[str, ...] = ()
+    staged: dict[str, str] = msgspec.field(default_factory=dict)
+    untracked: tuple[str, ...] = ()
