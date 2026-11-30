@@ -5,6 +5,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.app.sessions import acts, guard_steps, here, log
@@ -12,7 +13,7 @@ from lem.board.acts import restarting
 from lem.kernel import clock
 from lem.ports.faults import Unanswered
 from lem.records.journal.task import OwnerAct
-from lem.store import places
+from lem.store import places, tasks
 from unit.board.acts.acts import SLUG, made, note_of, opened, read
 
 if TYPE_CHECKING:
@@ -106,6 +107,21 @@ def test_a_stopped_session_that_is_gone_takes_the_open_of_a_task_with_none(
     board.terminal.end_agent(session)
     note = note_of(board.post(SESSION, {}))
     assert note.state == "done"
+    assert opens(board) == ["owner", "dead"]
+
+
+def test_an_open_task_whose_stopped_session_is_gone_gets_a_fresh_one_as_dead(
+    board: Board,
+) -> None:
+    """The "no session" row of an open task whose merge waits for its gone session: an old stop
+    of the guard, from its build, leaves the button to the open of a task with none."""
+    session = stopped(board)
+    found = read(board)
+    task = replace(found.task, status="open")
+    tasks.update(board.state, SLUG, lambda one: replace(one, task=task), found.revision)
+    board.terminal.end_agent(session)
+    note = note_of(board.post(SESSION, {}))
+    assert note.state == "done", note.said
     assert opens(board) == ["owner", "dead"]
 
 
