@@ -1,6 +1,7 @@
 """What a task the board starts is opened with (`serve.act_start` on `main`): the backlog item the
 form names, by its path from the main checkout, or the owner's words, the first five plain words
-of which name it, with a line after them that names the images he sent (`staging.py`).
+of which name it, with his line breaks kept and a line after them that names the images he sent
+(`staging.py`).
 """
 
 from pathlib import PurePosixPath
@@ -39,9 +40,11 @@ def item_of(asked: Asked, every: tuple[Record, ...]) -> Opening:
 
 
 def named(given: str) -> tuple[str, str]:
-    """The owner's words on one line, at most WORDS_CHARS, and the slug their first plain words
-    make; refused when they have no plain letter or digit."""
-    words = " ".join(given.split())[:WORDS_CHARS]
+    """The owner's words with each of his line breaks, at most WORDS_CHARS, and the slug their
+    first plain words make; refused when they have no plain letter or digit. A line keeps its
+    words as he typed them, with no spaces at its end, and the text none at its start or end."""
+    lines = (line.rstrip() for line in given.strip().splitlines())
+    words = "\n".join(lines)[:WORDS_CHARS]
     slug = slugs.slug_of(words)
     if not slug:
         why = (
