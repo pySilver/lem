@@ -108,7 +108,13 @@ change, a landing's run always goes before a test run, and the rest of the order
    each part then splits into words with `shlex.split`. It calls a part a test run when its
    words, past leading `NAME=value` words, begin with an entry's words, where the entry's first
    word also matches an absolute path that ends in `/` and that word. A part that begins with
-   `lem fence` is never a test run. Then
+   `lem fence` is never a test run. A part that begins with `lem serial` (with `--repo DIR`
+   before `serial` or not, and its `--`) is read past those words, so a serial test that a
+   builder runs through `lem serial` as rule 4 of `agents/lem-builder.md` says is a test run too,
+   and the fence goes inside the serial lock: `lem --repo DIR serial -- lem fence -- TEST`, which
+   reads the load just before the test starts, after the lock's own wait (question 6 of the talk:
+   the plan's match missed these runs, and a fence outside the lock would read the load before
+   that wait). A part that begins with `lem serial -- lem fence` is no test run. Then
    it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
    `LOAD_START`, which a test pins; 0 is no fence) and `os.getloadavg()`. At or above the number
    it prints the deny JSON of Claude Code's `PreToolUse` (`hookSpecificOutput`,
@@ -124,7 +130,9 @@ change, a landing's run always goes before a test run, and the rest of the order
    when `LEM_TASK` is empty, so a session that is no task's starts no Python. `hooks/hooks.json`
    gets a `PreToolUse` entry with the matcher `Bash` and a timeout of 5 seconds. Tests: unit cases
    of the split and the match (criterion 7's three commands, a `cd DIR && TEST` line, `cd DIR`
-   and `TEST` on two lines, `printf '%s\n' ';' TEST` as no test run, `NAME=1 TEST`, an absolute
+   and `TEST` on two lines, `printf '%s\n' ';' TEST` as no test run, `NAME=1 TEST`,
+   `lem --repo DIR serial -- TEST` and its offer, `lem serial -- lem fence -- TEST` as no test
+   run, an absolute
    path, a quoted `lem fence -- '... && TEST'`), of the reason's words, and of each "nothing"
    case; hooks-level cases that run `hooks/run load-fence` with an event: no `LEM_TASK`
    (criterion 8), a worktree whose own settings drop the list (criterion 9), a main checkout on
