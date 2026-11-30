@@ -209,9 +209,13 @@ merge that `refused` marks (`merge_refused` in `lem waiting --task SLUG`) takes 
 8: the merge agent's merge that GitHub or Lem's rules refused, or the owner's that Lem refused because
 the base moved (`kind: base`), after which the task rebases and runs the checks while his approval
 stands, at the front of the merge line (step 8). On a `refused` wake with no refusal on record,
-run `lem land next SLUG`. If it says the approval stands and the checks need a new base, take the
-landing from `start`; if it names a wait behind the task at the front, wait for the next wake. A
-red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
+run `lem land next SLUG` and take the step it names as steps 7 and 8 of `SKILL_DIR/stages/land.md`
+say for that step. If it says the approval stands and the checks need a new base, take the landing
+from `start`; if it names `merge-review`, the base moved since the merge agent's read, and you
+start its read of the base as it is now (step 7); if it names `lem land merge SLUG --by merger`, a
+read of that base is on record already and the merge is the board's server's: run no merge, say in
+one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
+the front, wait for the next wake. A red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
 says. `owner` follows his word: his act on the board (his answer to a row of it: below), while
 this session may wait for him, or his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"). An approval of the criteria that
