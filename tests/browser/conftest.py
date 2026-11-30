@@ -7,13 +7,14 @@ import pytest
 from playwright.sync_api import Error, sync_playwright
 
 from browser import chromium
-from browser.server import Board, serve
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
     from playwright.sync_api import BrowserContext, Playwright
+
+    from browser.server import Board
 
 
 class OpenWindow(Protocol):
@@ -88,5 +89,9 @@ def window(tmp_path: Path, playwright: Playwright) -> Iterator[OpenWindow]:
 
 @pytest.fixture
 def board(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Board]:
+    # The board's server, and through it the board's modules, is imported by the cases that take
+    # it only: the collection of a site case reads no module of the board.
+    from browser.server import serve
+
     with serve(tmp_path, monkeypatch) as running:
         yield running

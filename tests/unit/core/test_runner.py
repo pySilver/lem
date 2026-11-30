@@ -5,7 +5,8 @@ secret reaches a case, its process's own environment block or its output, a sele
 collects nothing fails, and so does one in which a file does not collect. A full run of a scratch
 tree runs its levels one after the other, adds them up in one `total:` line, holds the tree's own
 lock and stops on a SIGTERM. A landing of a scratch checkout in git runs the levels its diff reaches, ends with the
-line that says so, and holds the browser lock, as a full run does."""
+line that says so, runs of the browser level the part its diff reaches (the site's cases or the
+board's), and holds the browser lock, as a full run does."""
 
 import fcntl
 import json
@@ -1327,6 +1328,8 @@ EACH_LEVEL = {
         "browser",
     )
 }
+# A site case of the browser level beside its board case, which writes `site` into the file `ran`.
+SITE_CASE = {"browser/test_site_page.py": recorded("site", 1)}
 FAST_RAN = ["gates", "unit", "model", "histories", "contract", "hooks"]
 FAST_NAMES = ", ".join(FAST_RAN)
 
@@ -1338,11 +1341,12 @@ def landing_scratch(
     fetched: bool = True,
     files: dict[str, str] | None = None,
 ) -> Path:
-    """A scratch checkout in git with a case in each level, whose settings name main as the base
+    """A scratch checkout in git with a case in each level and a site case beside the board case
+    of the browser level, whose settings name main as the base
     and whose site keeps docs/plans/ off; its origin/main is its first commit when `fetched`, and
     the task's one commit writes each of `changed`, or removes it for None."""
     tests = full_scratch(
-        work, {**EACH_LEVEL, **(files or {})}, gate=recorded("gates", 1)
+        work, {**EACH_LEVEL, **SITE_CASE, **(files or {})}, gate=recorded("gates", 1)
     )
     (work / ".lem").mkdir()
     (work / ".lem" / "settings.toml").write_text('[branch]\nbase = "main"\n')
@@ -1409,11 +1413,27 @@ def test_a_landing_adds_each_slow_level_its_diff_reaches_and_names_the_files(
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
     levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
-    assert levels_ran == [*FAST_RAN, "journeys", "journeys", "browser"]
+    # A page of the site runs the site's case of the browser level, and not the board's.
+    assert levels_ran == [*FAST_RAN, "journeys", "journeys", "site"]
     assert ran.stdout.splitlines()[-1] == (
         "total: collected 9, passed 9, skipped 0, failed 0; "
         f"ran {FAST_NAMES}, journeys (reached by tests/journeys/test_journeys.py), "
-        "browser (reached by docs/board.md); against origin/main"
+        "browser site cases (reached by docs/board.md); not reached: browser board cases; "
+        "against origin/main"
+    )
+
+
+def test_a_landing_whose_diff_reaches_only_the_board_runs_the_boards_browser_cases(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(tmp_path, {"skills/lem/assets/board.css": "body {}\n"})
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 0, ran.stdout
+    assert [level for level, _, _ in ran_levels(tmp_path)] == [*FAST_RAN, "browser"]
+    assert ran.stdout.splitlines()[-1] == (
+        "total: collected 7, passed 7, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}, browser board cases (reached by skills/lem/assets/board.css); "
+        "not reached: journeys, browser site cases; against origin/main"
     )
 
 
@@ -1424,10 +1444,10 @@ def test_a_landing_that_cannot_read_its_base_runs_every_level_and_says_what_repa
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
     levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
-    assert levels_ran == [*FAST_RAN, "journeys", "browser"]
+    assert levels_ran == [*FAST_RAN, "journeys", "browser", "site"]
     last = ran.stdout.splitlines()[-1]
     assert last.startswith(
-        "total: collected 8, passed 8, skipped 0, failed 0; "
+        "total: collected 9, passed 9, skipped 0, failed 0; "
         f"ran {FAST_NAMES}, journeys, browser; every level ran: it could not read the "
         "base origin/main (git merge-base: "
     ), last
@@ -1472,15 +1492,17 @@ def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
     with entry:
         output, _ = entry.communicate(timeout=120)
     assert entry.returncode == 0, output
-    assert [level for level, _, _ in ran_levels(tmp_path)][-2:] == [
+    # A board case file runs the board's part, under the lock: the site's case does not run.
+    assert [level for level, _, _ in ran_levels(tmp_path)] == [
+        *FAST_RAN,
         "browser",
         "browser",
     ]
     last = output.splitlines()[-1]
     assert re.fullmatch(
         "total: collected 8, passed 8, skipped 0, failed 0; "
-        rf"ran {FAST_NAMES}, browser \(reached by tests/browser/test_browser.py\); "
-        r"not reached: journeys; against origin/main; "
+        rf"ran {FAST_NAMES}, browser board cases \(reached by tests/browser/test_browser.py\); "
+        r"not reached: journeys, browser site cases; against origin/main; "
         r"waited [1-9]\d* s for the browser lock",
         last,
     ), last

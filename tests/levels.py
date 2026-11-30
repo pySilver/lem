@@ -4,8 +4,10 @@ A level is a folder of `tests/`, but `gates`, whose cases are `tests/gates.py`, 
 and every level whose folder exists, one after the other, each in a child of its own with the
 workers it takes alone, and `landing`, the one command of a landing: the six fast levels as
 `full` runs them, and a slow level only when the task's diff against `origin/BASE` reaches that
-level's ground (`GROUND`). The entry gives pytest only what this module chose, and adds up the
-levels of a full run or a landing with what this module reads of each child's end.
+level's ground (`JOURNEYS`, and the browser level's three lists: of a diff that reaches only the
+site or only the board, only that part's cases run). The entry gives pytest only what this module
+chose, and adds up the levels of a full run or a landing with what this module reads of each
+child's end.
 """
 
 import fcntl
@@ -42,50 +44,69 @@ ENTRY = (
     "tests/fakes/",
     "tests/fixtures/",
 )
-# The ground of each slow level: the paths whose change adds it to a landing. The site's pages of
-# `docs/` are browser ground too, but those `exclude_docs` of zensical.toml keeps off the site
-# (`Site`). The records, the store and the use cases a browser case imports for its data are no
-# page, script or style, and a change of the app reaches journeys and browser in the full run
-# before a release (docs/plans/2026-11-29-landing-check-in-two-tiers.md). A new folder a browser
-# case opens joins this list by hand.
-GROUND = (
-    ("journeys", ("tests/journeys/",)),
-    (
-        "browser",
-        (
-            # The cases, and the files they read from elsewhere: the board kit's page script
-            # (test_board_kit.py), the site's build (site_server.py), the harness's steps
-            # of a screenshot (test_board_acts_screenshot.py) and the stand-in agterm
-            # (test_remote_jump.py).
-            "tests/browser/",
-            "tests/unit/board/pages/browser.js",
-            "tests/unit/guides/built.py",
-            "skills/lem/harness/claude-code/take-screenshot.md",
-            "tests/contract/agterm_standin.py",
-            # The board's pages, scripts and styles, and the pages that render outside it: the
-            # question page, its code and its own script, style and templates (test_type.py,
-            # test_cards.py, test_room.py), and the joined computers' routes and rows
-            # (test_joined_switcher.py, test_remote_jump.py).
-            "skills/lem/assets/",
-            "tools/board-kit/",
-            "src/lem/board/",
-            "src/lem/cli/ask/",
-            "skills/lem-ask/runtime/",
-            "skills/lem-ask/templates/",
-            "src/lem/addons/peers/",
-            # The site but its pages of docs/, and the workflow whose step "Build the site"
-            # built.py runs.
-            "landing/",
-            "overrides/",
-            "zensical.toml",
-            "assets/",
-            ".github/workflows/pages.yml",
-            # The Python dependencies: Playwright runs the cases, Zensical builds the site.
-            "uv.lock",
-            "pyproject.toml",
-        ),
-    ),
+# The ground of the journeys level: the paths whose change adds it to a landing.
+JOURNEYS = ("tests/journeys/",)
+# The ground of the browser level, in two parts and what both read; a path that ends in `/` is a
+# folder, any other a file. The site's pages of `docs/` are the site's ground too, but those
+# `exclude_docs` of zensical.toml keeps off the site (`Site`). The records, the store and the use
+# cases a browser case imports for its data are no page, script or style, and a change of the app
+# reaches journeys and browser in the full run before a release
+# (docs/plans/2026-11-29-landing-check-in-two-tiers.md). A new folder a browser case opens, and a
+# new link of the site into the board's folders, join these lists by hand: a unit case of
+# tests/unit/core/test_landing_level.py fails until the link does.
+BROWSER = "tests/browser/"
+# The case files of the browser level's two parts, by their names in its folder: a site case is
+# `test_site_*.py`, a board case any other `test_*.py`. Every other file of the folder but the
+# site's server (conftest.py, chromium.py, board_ui.py, server.py, a case file pytest collects by
+# another name, a file below a folder of it) is read by both, or may be: its change runs the whole
+# level.
+SITE_CASES = "test_site_*.py"
+BOARD_CASES = "test_*.py"
+SITE_GROUND = (
+    # The site's server for the tests, and its build, which the workflow's step "Build the
+    # site" gives.
+    "tests/browser/site_server.py",
+    "tests/unit/guides/built.py",
+    # The site but its pages of docs/.
+    "landing/",
+    "overrides/",
+    "zensical.toml",
+    "assets/",
+    ".github/workflows/pages.yml",
 )
+BOARD_GROUND = (
+    # The files the board's cases read from elsewhere: the board kit's page script
+    # (test_board_kit.py), the harness's steps of a screenshot (test_board_acts_screenshot.py)
+    # and the stand-in agterm (test_remote_jump.py).
+    "tests/unit/board/pages/browser.js",
+    "skills/lem/harness/claude-code/take-screenshot.md",
+    "tests/contract/agterm_standin.py",
+    # The board's pages, scripts and styles, and the pages that render outside it: the
+    # question page, its code and its own script, style and templates (test_type.py,
+    # test_cards.py, test_room.py), and the joined computers' routes and rows
+    # (test_joined_switcher.py, test_remote_jump.py).
+    "skills/lem/assets/",
+    "tools/board-kit/",
+    "src/lem/board/",
+    "src/lem/cli/ask/",
+    "skills/lem-ask/runtime/",
+    "skills/lem-ask/templates/",
+    "src/lem/addons/peers/",
+)
+BOTH_GROUND = (
+    # The files of the board's folders that the site links from docs/assets/.
+    "skills/lem/assets/vendor/pele.js",
+    "skills/lem/assets/vendor/pele-LICENSE.txt",
+    # The Python dependencies: Playwright runs the cases, Zensical builds the site.
+    "uv.lock",
+    "pyproject.toml",
+)
+# The parts of the browser level a path brings in. A landing whose diff brings in one part only
+# runs that part's cases; one that brings in both, or a file of `BOTH_GROUND`, runs the whole level.
+SITE = "site"
+BOARD = "board"
+BOTH = "both"
+OTHER = {SITE: BOARD, BOARD: SITE}
 # How many of the files that brought in a slow level its last line names before "and N more".
 NAMED = 3
 # A landing's wait for the browser lock shorter than this is no wait to name.
@@ -332,11 +353,14 @@ class Site:
 @dataclass(frozen=True)
 class Choice:
     """The levels a landing runs: the fast ones, then each slow level with the files that brought
-    it in; or every level, with why."""
+    it in; or every level, with why. `part` is the one part of the browser level that runs, `SITE`
+    or `BOARD`, when the diff brought in only that one; empty when the whole level runs or none
+    of it."""
 
     base: str
     reached: tuple[tuple[str, tuple[str, ...]], ...] = ()
     every: str = ""
+    part: str = ""
 
     @property
     def names(self) -> tuple[str, ...]:
@@ -345,31 +369,92 @@ class Choice:
 
     @property
     def left(self) -> tuple[str, ...]:
-        """The slow levels the diff did not reach."""
+        """The slow levels the diff did not reach, then the part of the browser level it did not
+        reach when only one part runs."""
         ran = {name for name, _ in self.reached}
-        return tuple(name for name in SLOW if name not in ran)
+        missed = tuple(name for name in SLOW if name not in ran)
+        if self.part:
+            return (*missed, part_name(OTHER[self.part]))
+        return missed
+
+
+def part_name(part: str) -> str:
+    """How the last line of a landing names one part of the browser level."""
+    return f"browser {part} cases"
 
 
 def chosen(diff: Diff, site: Site) -> Choice:
     """The levels a landing runs for `diff`: every level when it could not read the diff or the
-    diff changes the test entry, else each slow level whose ground it touches."""
+    diff changes the test entry, else each slow level whose ground it touches, and of the browser
+    level the one part it brings in, or the whole level when it brings in both parts or a file
+    that both read."""
     if diff.paths is None:
         return Choice(diff.base, tuple((name, ()) for name in SLOW), diff.why)
     entry = touching(diff.paths, ENTRY)
     if entry:
         why = f"the diff changes the test entry ({files_text(entry)})"
         return Choice(diff.base, tuple((name, ()) for name in SLOW), why)
-    pages = tuple(path for path in diff.paths if on_site(path, site))
-    grounds = (
-        (
-            name,
-            tuple(sorted({*touching(diff.paths, ground), *pages}))
-            if name == "browser"
-            else touching(diff.paths, ground),
-        )
-        for name, ground in GROUND
+    parts = {path: part_of(path, site) for path in diff.paths}
+    browser = tuple(sorted(path for path, part in parts.items() if part))
+    grounds = (("journeys", touching(diff.paths, JOURNEYS)), ("browser", browser))
+    brought = {part for part in parts.values() if part}
+    one = brought.pop() if len(brought) == 1 else BOTH
+    return Choice(
+        diff.base,
+        tuple((name, by) for name, by in grounds if by),
+        part="" if one == BOTH else one,
     )
-    return Choice(diff.base, tuple((name, by) for name, by in grounds if by))
+
+
+def part_of(path: str, site: Site) -> str | None:
+    """The part of the browser level that a change of `path` brings in: `BOTH` for a file both
+    parts read, `SITE` for a page of the site or the site's ground, `BOARD` for the board's
+    ground, a file of the browser level's folder by its name (`folder_part`), and None for a path
+    no browser case opens."""
+    if touching((path,), BOTH_GROUND):
+        return BOTH
+    if on_site(path, site) or touching((path,), SITE_GROUND):
+        return SITE
+    if touching((path,), BOARD_GROUND):
+        return BOARD
+    if path.startswith(BROWSER):
+        return folder_part(path.removeprefix(BROWSER))
+    return None
+
+
+def folder_part(name: str) -> str:
+    """The part a file of the browser level's folder brings in, by its path in that folder: a
+    site case file the site, any other case file the board, and every other file both, a helper
+    the site's cases read too and a file below a folder of it."""
+    if "/" in name:
+        return BOTH
+    if fnmatchcase(name, SITE_CASES):
+        return SITE
+    if fnmatchcase(name, BOARD_CASES):
+        return BOARD
+    return BOTH
+
+
+def browser_part(tests: Path, part: str) -> list[str] | None:
+    """What pytest collects of the browser level in a landing: the site's case files for `SITE`;
+    for `BOARD` the level's folder with each of them left out by pytest's own `--ignore`, so that
+    pytest collects every other file its `python_files` takes; the folder for the whole level.
+    None when the folder is gone, or when the site's part has no case file: pytest given nothing
+    would collect every level."""
+    folder = tests / "browser"
+    if not folder.is_dir():
+        return None
+    cases = sorted(str(found) for found in folder.glob(SITE_CASES))
+    if part == SITE:
+        return cases or None
+    if part == BOARD:
+        return [str(folder), *(f"--ignore={case}" for case in cases)]
+    return [str(folder)]
+
+
+def unselected(tests: Path, name: str) -> str:
+    """Why a level a landing chose has nothing for pytest to collect."""
+    return "no case file of its part" if folders_of(tests, name) else "no folder"
 
 
 def touching(paths: Sequence[str], ground: Sequence[str]) -> tuple[str, ...]:
@@ -421,12 +506,15 @@ def files_text(paths: Sequence[str]) -> str:
 
 def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
     """A landing's last line: the total of the levels that ran, the levels that ran with the
-    files that brought in each slow one, the slow levels it did not reach, why every level ran
-    when it did, the ref of the diff, and the wait for the browser lock when there was one."""
+    files that brought in each slow one, and the part of the browser level when only one ran,
+    the slow levels and the part it did not reach, why every level ran when it did, the ref of
+    the diff, and the wait for the browser lock when there was one."""
     ran = [
         *FAST,
         *(
-            f"{name} (reached by {files_text(by)})" if by else name
+            f"{slow_name(name, choice.part)} (reached by {files_text(by)})"
+            if by
+            else name
             for name, by in choice.reached
         ),
     ]
@@ -440,6 +528,12 @@ def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
     if waited >= WAIT_SECONDS:
         parts.append(f"waited {round(waited)} s for the browser lock")
     return "; ".join(parts)
+
+
+def slow_name(name: str, part: str) -> str:
+    """How the last line names a slow level that ran: the browser level by its part when only
+    one ran."""
+    return part_name(part) if name == "browser" and part else name
 
 
 def git_line(root: Path, *args: str) -> str:

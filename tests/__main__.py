@@ -15,8 +15,10 @@ each runs are in levels.py.
 other, each as that level runs alone; it prints a line after each level and ends with one
 `total:` line, read from the counts each child writes into its own root. `--level landing` runs
 the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
-its last line says which levels ran, which slow levels the diff did not reach, and why each slow
-level ran. Both run the browser level under the lock file of `lem serial` in the main checkout
+of the browser level only the part the diff reaches: the site's cases, the board's, or the whole
+level. Its last line says which levels ran, with the part of the browser level when only one
+ran, which slow levels and which part the diff did not reach, and why each slow level ran. Both
+run the browser level under the lock file of `lem serial` in the main checkout
 (`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
 machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait for
 itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
@@ -287,19 +289,22 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def run_landing(snapshots: list[str]) -> int:
-    """Run the levels the task's diff reaches, and end with the line that says what ran. A
-    chosen level with no folder has no result and fails the run: the diff reached it."""
+    """Run the levels the task's diff reaches, of the browser level the part it reaches, and end
+    with the line that says what ran. A chosen level with no folder, or a part with no case file,
+    has no result and fails the run: the diff reached it."""
     import levels
 
     choice = levels.chosen(levels.diff_of(ROOT), levels.site_of(ROOT))
     selections = dict(levels.full_levels(HERE))
+    selections["browser"] = levels.browser_part(HERE, choice.part)
     with Stop().handling() as stop:
         run = Run(stop, snapshots)
         for name in choice.names:
             chosen = selections[name]
             if chosen is None and not stop.came():
-                run.ended.append(levels.Ended(name, 1, why="no folder"))
-                print(f"level {name}: no folder, no result", flush=True)
+                why = levels.unselected(HERE, name)
+                run.ended.append(levels.Ended(name, 1, why=why))
+                print(f"level {name}: {why}, no result", flush=True)
                 continue
             if not run.level(name, chosen or []):
                 return stop.status()

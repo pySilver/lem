@@ -136,12 +136,16 @@ one after the other under the one lock, each with the workers it takes alone (fo
 command of a landing in `.lem/settings.toml`. `landing` runs the six fast levels as `full` runs
 them, without its lock, and adds a slow level only when the task's diff against `origin/BASE`
 (`branch.base` of the main checkout) reaches its ground: `journeys` for `tests/journeys/`;
-`browser` for what the browser cases open (`tests/browser/`, the board's pages, scripts and
-styles, the site's pages, `uv.lock` and `pyproject.toml`), listed in `tests/levels.py`. A diff of
+`browser` for what the browser cases open, listed in `tests/levels.py`, in two parts: a diff that
+reaches only the site (its pages, `landing/`, `zensical.toml`, `tests/browser/site_server.py`,
+`tests/browser/test_site_*.py`) runs the site's cases, one that reaches only the board (its
+pages, scripts and styles, the other case files) runs the board's, and one that reaches both, or a file both read (`uv.lock`,
+`pyproject.toml`, `pele.js`, the other files of `tests/browser/`), runs the whole level. A diff of
 the test entry (`tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, `tests/fakes/`,
 `tests/fixtures/`), or one the entry cannot read, runs every level and says why. Its last line
-names the levels that ran, the slow levels it did not reach, and the files that brought in each
-slow level that ran. `full` and `landing` run `browser` under the lock file of `lem serial`, one
+names the levels that ran, the part of `browser` when only one ran (`browser site cases`), the
+slow levels and the part it did not reach, and the files that brought in each slow level that
+ran. `full` and `landing` run `browser` under the lock file of `lem serial`, one
 at a time on a machine. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
 board server or Lem's home folder. It also removes each variable whose name says it holds a secret
 (`TOKEN`, `KEY`, `SECRET`, `PASSWORD`, `AUTH` and the like as one of its parts between underscores,
