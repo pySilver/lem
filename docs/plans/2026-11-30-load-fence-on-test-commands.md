@@ -177,6 +177,86 @@ change, a landing's run always goes before a test run, and the rest of the order
    plugin's hooks name the new one. Files: `docs/flow.md`, `docs/rulings/rulings.md`, the pages
    a `grep` for the hook events finds.
 
+## Plan talk
+
+Who argued the plan: the reviewer was Codex, GPT 6.2 Sol at high effort, as its pane's status
+line showed (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, no stand-in). The
+defender was Claude Code, Opus 5.5 at high effort, as its pane's status line showed. Two model
+families. The talk had 7 turns (the bound is 34) and 8 questions, all in the reviewer's first
+list; no question was raised after it, and no addition was refused.
+
+The list, as the reviewer numbered it:
+
+1. **When can Lem's own checkout publish `checks.tests`?** Settled: repaired in task 4 (commit
+   7b40dfe1). Lem 0.4.4 refuses a key `[checks]` does not know (`settings/files.py`, `keyed`),
+   so Lem's own settings get the list only after the release that reads it, by a backlog item.
+   Settled by the two, not checked by the review.
+2. **How does the match tell shell separators from data?** Design choice. Repaired once (commit
+   0db71fe1: a scanner that follows quotes and cuts at a new line). It held: the scanner does not
+   know a comment, so `printf '%s\n' ready # ; TEST` is cut as a test part, against criterion 7.
+   The plan's position: the scanner as repaired. The other: the scanner also ends a part at an
+   unquoted `#` that starts a word, to the end of its line. Goes to the ladder (`stages/plan.md`,
+   step 5); its decision is under "Decisions" below.
+3. **What ends the fence if its immediate parent survives the stop?** Settled: repaired in task 2
+   (commit 398edd8a), the fence leaves when any process above it no longer runs. Settled by the
+   two, not checked by the review.
+4. **Which settings count when the main checkout is on another branch?** Design choice. Repaired
+   once (commit d7e9fe25: the hook reads the base's committed file by one `git show`). It held:
+   `settings/base.py` reads the first candidate's committed file and then follows the base that
+   file names (`committed`, `followed`; the case of
+   `test_the_base_the_defaults_file_names_gives_the_rules_on_another_branch`). The plan's
+   position: the repair as written. The other: the whole rule of `team_text`, up to two
+   `git show`. Goes to the ladder.
+5. **How does the retry keep the Bash command?** Design choice. Repaired once at the root
+   (commit 98a4d5bb: the hook offers the agent's own line with `lem fence -- ` before each test
+   part). It held twice: `checks_group.started` starts the command with `Popen`'s default
+   `close_fds`, so an argument from `<(...)` reads a closed descriptor (`bash -n <(...)` exits
+   126 through a Python subprocess, the reviewer's check), and `TEST > log` truncates the log
+   before the wait. The plan's position, with its cite: the runner is the one `lem serial` uses
+   today (`checks_serial.ran`, `skills/lem/stages/land.md:176`), and no entry of a test list
+   reads a process substitution. The other: the fence keeps the descriptors its shell passes.
+   Goes to the ladder.
+6. **When does the load check apply to a test that waits on the serial lock?** Design choice.
+   Repaired once (commit 61483512: the match reads past `lem serial`, and the fence goes inside
+   the lock). It held twice: a call below the number still waits on the lock and starts the test
+   at a high load, and `checks_run.serial_of` passes a settings command to `lem serial` as one
+   word, which the match on words misses. The plan's position, with its cites: criterion 6 ("a
+   test run starts at once, as typed") and every brief's unquoted `serial -- COMMAND`
+   (`stages/build.md:62`, `prompts/small.md:33`, `prompts/landing.md:134`). The other: the fence
+   inside `lem serial` reads the load after the lock, and the match splits a one-word tail as a
+   shell line. Goes to the ladder.
+7. **Which load value does the limit compare?** Settled: repaired in task 3 (commit 2e4b46a5),
+   the hook rounds the load as `checks_gate.load_now` does. Settled by the two, not checked by the
+   review.
+8. **What does a landing report after a builder's test starts?** Design choice. Repaired once
+   (commit 775805f3: `LastStart`, `Look` and `Wait` take the key `test`). It held twice: the
+   board renders its own words from the `CheckWait` journal record
+   (`board/views/activity/tell_landing.py`, `waits_for`; `board/views/telling.py`,
+   `checks_wait`), and task 1 names neither that record nor that view in its files. The plan's
+   position, with its cite: the repair states the outcome "in the journal and on the board", which
+   only `CheckWait` can carry. The other: task 1 names `records/journal/landing.py` and both views
+   in its scope. Goes to the ladder.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The check of every process above the fence (question 3): a layer over the decision "A wait
+  with a process above it gone leaves the line", which rests on
+  `skills/lem/harness/claude-code.md`, "run-in-background" (`TaskStop` may leave the script's
+  process running). The reviewer: closed, layer over that decision.
+- The read of the base's committed file (question 4), the look past `lem serial` (question 6)
+  and the key `test` of the last start (question 8): layers the reviewer held, each now a design
+  choice above.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the key `test` on `LastStart`, `Look` and `Wait`, and the words of a wait after a test
+  run's start (question 8).
+- Task 2: the fence leaves when any process above it ends (question 3).
+- Task 3: the scanner (question 2), the settings as the base has them (question 4), the offer of
+  the agent's own line (question 5, and a new line under "Decisions"), the look past
+  `lem serial` (question 6), the rounded load (question 7).
+- Task 4: no edit of Lem's own `.lem/settings.toml`, and a backlog item for it (question 1).
+
 ## Decisions
 
 - **The fence matches each simple command of the line, not only the line's start.** Criterion 1
