@@ -1,7 +1,7 @@
 """The open pull requests of a workspace, by the one rule that the board server's forge duty asks
 GitHub about and the board's status bar counts: a task in `open` with a pull request on record.
 
-Of those, a missed look starves each one whose clock passed two look intervals: the clock starts
+Of those, a missed look starves each one whose clock reached two look intervals: the clock starts
 at the later of the last look that saw that pull request (`Seen.looked` of `forge.json`) and the
 task's move to `open`. A `Seen` with no `looked`, as a `forge.json` of Lem 0.4.4 holds it, counts
 from the file's `looked`, and a task the file has no `Seen` of counts from its move to `open`. The
