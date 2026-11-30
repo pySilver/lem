@@ -1,7 +1,8 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
 (`main:land.head_lines`): green, or not green with each reason; the time the task ran without
-him; why it is careful, which makes it his to merge; and each built file Lem rebuilt at a
-rebase, with the command that ran."""
+him; why it is careful, and who merges it for that: the owner, or the merge agent where the
+settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); and each built
+file Lem rebuilt at a rebase, with the command that ran."""
 
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,11 @@ GREEN = (
     "**Green.** The checks passed with the bar where it was, the review left no "
     "must-fix, no criterion changed, and no decision past the personas was taken "
     "without an answer."
+)
+
+AGENT_MERGES = (
+    'The merge agent may merge it: branch.careful is "agent" in .lem/settings.toml, so it '
+    "merges a careful change it finds right and calls the owner for one it does not."
 )
 
 
@@ -40,10 +46,13 @@ def alone(record: Record) -> tuple[str, ...]:
 
 
 def careful(proposal: Proposal) -> tuple[str, ...]:
-    """A careful request is a person's to merge, green or not, and he reads why first."""
+    """Why the request is careful, read first, and who merges it: the owner, or the merge
+    agent where `branch.careful` gave it a careful change and nothing else calls the owner."""
     if not proposal.careful:
         return ()
     listed = "; ".join(map(reason, proposal.careful))
+    if proposal.proposed.who_acts == "merger":
+        return (f"**Careful**: {listed}. {AGENT_MERGES}",)
     return (f"**Careful**, so the owner merges it: {listed}.",)
 
 
