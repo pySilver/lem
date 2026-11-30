@@ -4,7 +4,6 @@ name, and those that get a file of their own with no word on them."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import items
 from lem.model.landing.elsewhere import filed_key
 
 if TYPE_CHECKING:
@@ -24,20 +23,21 @@ def again_of(
     landing: Landing, shelf: filing_place.Shelf, *, again: bool
 ) -> tuple[str, ...]:
     """The keys of the places given again: each open item a defect was the same as that the
-    tip no longer holds, or that the branch of its task no longer adds (`land.to_file` on
-    `main` reads the open item's presence each time), and with `--again` each item `file`
-    filed that the tip no longer holds."""
-    held = shelf.held()
+    tip no longer holds, or that the branch of its task no longer adds and that task did not
+    land (`land.to_file` on `main` reads the open item's presence each time), and with
+    `--again` each item `file` filed that the tip no longer holds."""
     same = (filed_key(one) for one in landing.filed if one.disposition == "same")
-    left = tuple(key for key in same if key and key not in held)
+    keyed = filter(None, same)
+    left = tuple(key for key in keyed if not shelf.holds(key))
     if not again:
         return left
     return (*left, *gone_of(landing, shelf), *refuted_of(landing, shelf))
 
 
 def refuted_of(landing: Landing, shelf: filing_place.Shelf) -> tuple[str, ...]:
-    """The open items an over-bar defect was the same as that say `worth: no` at the tip now:
-    `--again` gives such a defect an item of its own that names the old one (propose's
+    """The open items an over-bar defect was the same as that say `worth: no` now, at the tip
+    or at the tip of the branch that adds them, an item another task landed by its file of the
+    tip: `--again` gives such a defect an item of its own that names the old one (propose's
     `item-refuted`)."""
     over = {
         finding.id
@@ -50,22 +50,20 @@ def refuted_of(landing: Landing, shelf: filing_place.Shelf) -> tuple[str, ...]:
         for one in landing.filed
         if one.disposition == "same" and one.finding in over
     )
-    every = shelf.every()
-    held = (key for key in same if key)
-    return tuple(key for key in held if items.worth_of(every, key) == "no")
+    return tuple(key for key in same if key and shelf.said_no(key))
 
 
 def free_of(left: Waiting, shelf: filing_place.Shelf) -> set[str]:
     """The waiting defects that get an item, with no open item of the tip or of another
     open branch that holds them: those `--same` and `--new` may name."""
-    held = shelf.held()
     found = (finding for _, finding in left)
-    return {finding.id for finding in found if free(finding, held)}
+    return {finding.id for finding in found if free(finding, shelf)}
 
 
-def free(finding: Finding, held: frozenset[str]) -> bool:
-    """Whether the defect gets an item, with no open item of the tip that holds it."""
-    return finding.against != "cheap" and finding.open not in held
+def free(finding: Finding, shelf: filing_place.Shelf) -> bool:
+    """Whether the defect gets an item, with no open item of the tip or of another open
+    branch that holds it."""
+    return finding.against != "cheap" and not shelf.holds(finding.open)
 
 
 type Asked = tuple[Finding, ...]

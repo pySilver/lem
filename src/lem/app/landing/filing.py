@@ -21,6 +21,8 @@ from lem.app.landing import (
     changes,
     filing_commits,
     judge_same,
+    propose_items,
+    propose_seen,
 )
 from lem.kernel.errors import Refusal
 from lem.model.landing import filing, filing_flags
@@ -60,12 +62,23 @@ def filed(
 
 
 def shelf_of(context: frame.Context) -> Shelf:
-    """The backlog folder at the tip, and the items other open tasks' branches add."""
+    """The backlog folder at the tip, the items other open tasks' branches add, and the
+    items the own branch adds."""
     git = context.ports.git
     found = backlog.shelf(git, context.worktree, context.world.tip or "")
     slug = context.record.task.slug
     others = backlog_elsewhere.others(git, context.workspace, slug)
-    return replace(found, elsewhere=others)
+    return replace(found, elsewhere=others, own=own_of(context))
+
+
+def own_of(context: frame.Context) -> frozenset[str]:
+    """The path of each item the own branch adds to the backlog folder against its merge
+    base with origin's base, by the rule of a proposal's (`propose_items.added`): an item
+    another task landed on the base is none of them once the branch took the base."""
+    git, commits = context.ports.git, propose_seen.span(context)
+    changed = git.diff_stat(context.worktree, *commits).paths
+    found = propose_items.added(git, context.worktree, commits, changed)
+    return frozenset(one.path for one in found)
 
 
 def act(context: frame.Context, *, flags: filing_flags.Flags) -> tuple[Filed, ...]:

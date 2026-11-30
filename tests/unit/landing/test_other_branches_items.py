@@ -19,9 +19,11 @@ from lem.app.landing import (
     alike_shelf,
     alike_words,
     backlog_elsewhere,
+    frame,
     pr_outside,
     review_facts,
 )
+from lem.app.landing import filing as filing_act
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.landing import alike as same
@@ -307,6 +309,83 @@ def test_a_defect_held_by_another_task_s_item_waits_again_when_that_task_ended()
     assert [(one.disposition, one.path) for one in again.filed] == [("item", ITEM)]
 
 
+def landed_shelf(worth: str = "later", own: frozenset[str] = frozenset()) -> Shelf:
+    """The tip's folder once `red-check` landed and the own branch took the base: it holds
+    the item at its path, and no open branch adds it; `own` are the paths the own branch
+    adds."""
+    item = items.read(ITEM, text_of(worth=worth))
+    assert item is not None
+    return Shelf(folder=FOLDER, paths=frozenset({ITEM}), shelved=(item,), own=own)
+
+
+def test_a_defect_held_by_another_task_s_item_that_landed_does_not_wait_again() -> None:
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    record = reviewed_record(defect(), filed=(held,))
+    kept = filing.decide(record, world(), landed_shelf(), filing_flags.Flags())
+    assert not isinstance(kept, Refusal)
+    assert (kept.filed, kept.writes) == ((), ())
+    mine = landed_shelf(own=frozenset({ITEM}))
+    again = filing.decide(record, world(), mine, filing_flags.Flags())
+    assert not isinstance(again, Refusal)
+    assert [(one.disposition, one.path) for one in again.filed] == [("item", ITEM)]
+
+
+def test_the_shelf_of_file_knows_the_items_the_own_branch_adds_and_not_a_landed_one(
+    tmp_path: Path,
+) -> None:
+    landed = f"{FOLDER}/landed-before.md"
+    git = ModelGit.init(tmp_path, {landed: text_of().encode()})
+    space = workspace(tmp_path)
+    record = made(space, OWN, status="landing", branch=f"feat/{OWN}")
+    mine = f"{FOLDER}/the-serve-restart-loses-its-port.md"
+    own_worktree(git, space, {mine: b"# mine\n", landed: b"# edited\n"})
+    facing = world(base=git.fetched["main"], tip=git.branches[f"feat/{OWN}"])
+    ports = ports_of(git, FakeJudge())
+    context = frame.Context(ports=ports, workspace=space, record=record, world=facing)
+    shelf = filing_act.shelf_of(context)
+    assert shelf.own == frozenset({mine})
+    assert shelf.paths >= {landed, mine}
+
+
+def test_a_review_s_open_on_another_task_s_item_that_landed_holds_it_by_its_path() -> (
+    None
+):
+    record = reviewed_record(defect(open=KEY))
+    placed = filing.decide(record, world(), landed_shelf(), filing_flags.Flags())
+    assert not isinstance(placed, Refusal)
+    assert placed.writes == ()
+    assert [(one.disposition, one.path, one.task) for one in placed.filed] == [
+        ("same", ITEM, None)
+    ]
+
+
+def test_again_files_an_over_defect_whose_landed_item_says_no_beside_it() -> None:
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    record = reviewed_record(defect(open=KEY), filed=(held,))
+    flags = filing_flags.Flags(again=True)
+    placed = filing.decide(record, world(), landed_shelf(worth="no"), flags)
+    assert not isinstance(placed, Refusal)
+    assert [(one.disposition, one.cites) for one in placed.filed] == [("item", ITEM)]
+    assert [write.path for write in placed.writes] != [ITEM]
+
+
+def test_an_item_beside_another_task_s_no_item_names_its_path_and_takes_another_name() -> (
+    None
+):
+    item = items.read(ITEM, text_of(worth="no"))
+    assert item is not None
+    said_no = elsewhere.Elsewhere(task=OTHER, entry=item, text=text_of(worth="no"))
+    shelf = Shelf(folder=FOLDER, elsewhere=(said_no,))
+    record = reviewed_record(defect(open=KEY))
+    placed = filing.decide(record, world(), shelf, filing_flags.Flags())
+    assert not isinstance(placed, Refusal)
+    assert [(one.disposition, one.cites) for one in placed.filed] == [("item", ITEM)]
+    (write,) = placed.writes
+    assert write.path != ITEM
+    assert f"The same defect as `{ITEM}`, now over the bar." in write.text
+    assert KEY not in write.text
+
+
 def test_the_jev_same_refusal_names_another_task_s_item_with_its_task_and_text() -> (
     None
 ):
@@ -457,6 +536,20 @@ def test_a_finding_held_by_another_task_s_item_that_says_no_is_refuted() -> None
     assert found.head() == propose_facts.Filing(
         path=ITEM, title=TITLE, worth="no", task=OTHER
     )
+
+
+def test_a_finding_held_by_another_task_s_item_that_landed_and_says_no_is_refuted() -> (
+    None
+):
+    facts = Facts(
+        in_tip=frozenset({ITEM}),
+        heads=(propose_facts.Filing(path=ITEM, worth="no"),),
+    )
+    refused = propose_filed.refuted(held_over_by_other(), facts)
+    assert refused is not None and refused.code == "item-refuted"
+    assert refused.why.endswith("says `worth: no` at the tip")
+    own = replace(facts, added=(propose_facts.Filing(path=ITEM, worth="no"),))
+    assert propose_filed.refuted(held_over_by_other(), own) is None
 
 
 def test_the_pull_request_s_line_for_a_finding_held_by_another_task_s_item_names_it() -> (

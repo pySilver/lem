@@ -6,7 +6,9 @@ same file, so an item of another branch is never folded into an item of the own 
 third branch at the same path. Where a path is a key inside the app (Jev's candidate and its
 score, the shelf of `file`, `--same`, a review's `open`), such an item is keyed `SLUG:PATH`; what
 the agent reads shows the path and the task apart. A task's slug holds no `/`, and a path of the
-backlog folder holds one before any `:`, so a key tells which it is.
+backlog folder holds one before any `:`, so a key tells which it is. Once that task lands the
+item, the tip holds it by its path, and a key `SLUG:PATH` recorded before reads as that path
+(`model/landing/holders.py`).
 """
 
 from typing import TYPE_CHECKING

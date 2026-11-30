@@ -44,19 +44,19 @@ def place(
 ) -> Place:
     """One defect's place: a line for a cheap one; the open item that holds it (`--same`
     names it, else the review's `open`), of the tip or of another open task's branch, with
-    that task; or an item, beside the open one when that says `worth: no` and the defect is
-    over the bar."""
-    held = same.get(finding.id) or finding.open
+    that task, or by its file of the tip once that task landed it; or an item, beside the open
+    one when that says `worth: no` and the defect is over the bar, which names it by its
+    path."""
     if finding.against == "cheap":
         line = filing_place.seen_line(finding)
         return Filed(finding=finding.id, disposition="seen", line=line), None
+    held = shelf.now(same.get(finding.id) or finding.open)
     if held is None or held not in shelf.held():
         return filing_place.itemized(finding, shelf, seen, None)
-    refuted = {found.path for found in shelf.every() if found.worth == "no"}
-    if finding.against == "over" and held in refuted:
-        return filing_place.itemized(finding, shelf, seen, held)
-    line = filing_place.seen_line(finding, held)
     task, path = parted(held)
+    if finding.against == "over" and shelf.said_no(held):
+        return filing_place.itemized(finding, shelf, seen, path)
+    line = filing_place.seen_line(finding, held)
     return Filed(
         finding=finding.id, disposition="same", path=path, task=task, line=line
     ), None

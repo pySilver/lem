@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.landing.elsewhere import filed_key, key_of
+from lem.model.landing.holders import Holders
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.propose_facts import Facts
@@ -34,13 +36,8 @@ def kept(found: Filed, facts: Facts) -> bool:
     """Whether the item of `found` is there. An item of the own tip: in the tip. An item
     another task's branch adds: still added by that task's branch, or come onto the base,
     where it landed, so the tip holds it from the merge base; a file the own branch adds at
-    that path keeps it never."""
-    if found.task is None:
-        return found.path in facts.in_tip
-    if filed_key(found) in facts.elsewhere:
-        return True
-    own = {filing.path for filing in facts.added}
-    return found.path in facts.in_tip and found.path not in own
+    that path keeps it never (`Holders.now`)."""
+    return Holders.proposed(facts).holds(filed_key(found))
 
 
 def gone(record: Record, facts: Facts) -> Refusal | None:
@@ -62,27 +59,28 @@ def gone(record: Record, facts: Facts) -> Refusal | None:
     )
 
 
-def overs(record: Record) -> set[str]:
-    """The findings a review called over the bar."""
-    landing = record.landing
-    reviews = landing.reviews if landing else ()
-    return {
-        one.id for review in reviews for one in review.findings if one.against == "over"
+def held_over(record: Record) -> tuple[Filed, ...]:
+    """The places of findings a review called over the bar that an open item holds."""
+    landing = record.landing or Landing()
+    over = {
+        one.id
+        for review in landing.reviews
+        for one in review.findings
+        if one.against == "over"
     }
+    held = (found for found in landing.filed if found.disposition == "same")
+    return tuple(found for found in held if found.finding in over)
 
 
 def said_no(record: Record, facts: Facts) -> list[Filed]:
     """The places of over-bar findings held by an open item that says `worth: no`: an item
     of the tip as the tip says it, an item another open task's branch adds as that branch's
-    tip says it. Each is keyed by its task and path, so an item of one never answers for an
-    item of the other at the same path."""
+    tip says it, and one that task landed as the tip says it (`Holders.now`). Each is keyed
+    by its task and path, so an item of one never answers for an item of the other at the
+    same path."""
     refused = said_no_keys(facts)
-    over = overs(record)
-    filed = record.landing.filed if record.landing else ()
-    held = (found for found in filed if found.disposition == "same")
-    return [
-        found for found in held if found.finding in over and filed_key(found) in refused
-    ]
+    now = Holders.proposed(facts).now
+    return [one for one in held_over(record) if now(filed_key(one)) in refused]
 
 
 def said_no_keys(facts: Facts) -> set[str]:
@@ -100,7 +98,8 @@ def refuted(record: Record, facts: Facts) -> Refusal | None:
     if not found:
         return None
     first, slug = found[0], record.task.slug
-    branch = f" of the branch of task {first.task}" if first.task else ""
+    on_branch = filed_key(first) in facts.elsewhere
+    branch = f" of the branch of task {first.task}" if on_branch else ""
     return Refusal(
         "item-refuted",
         f"the finding {first.finding} is over the bar, and the open item {first.path} that "
