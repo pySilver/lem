@@ -82,10 +82,19 @@ flowchart TD
    choice (all files built or not, which commands run) and the texts are in `model/landing/`; the
    git acts it needs (stage the named paths, go on with a stopped rebase, the paths that differ
    from the index and the untracked paths git does not ignore) are new methods of the git port with their adapter, their fake and their contract
-   case. The record keeps the rebuilt files on `Based` as a new key with an empty default
-   (`rebuilt`), which the release before reads. Lem records the rebuild as the conflict's
-   `Resolution`, as a builder's resolution leaves it (decision "A rebuild is the resolution of its
-   conflict"). After the undo of a
+   case. Lem records the rebuild as the conflict's `Resolution`, as a builder's resolution leaves
+   it (decision "A rebuild is the resolution of its conflict"), and that `Resolution` gets a new
+   key with an empty default, `rebuilt`: each rebuilt path with the command that ran, as this run
+   read it from the rules, which the release before reads (plan talk, question 6). Lem writes the
+   waiting resolution with its `rebuilt` entries at each rebuild, before the rebase goes on, as
+   `base_kept.conflicted` writes one at a stop today; so a process that stops after the rebase
+   ended keeps them, and the next `base` resolves that resolution on its way of recovery
+   (`base.stayed`, `base.recorded`, `base_kept.kept` and `resolved`). A later clean rebase keeps
+   the resolution, as it does today. A rebase undone after a rebuild drops the `rebuilt` entries
+   of its run (`base_stop.back`), so the resolution a builder then makes carries none. The pull
+   request's line takes the command from `rebuilt`, never from the settings at the proposal. A
+   later conflict of the same landing makes a new resolution, as today, and the line then names
+   the rebuilds of that one. After the undo of a
    failed rebuild, the worktree is as before the rebase, its tracked files and its untracked ones:
    Lem removes the untracked paths the command made (in the after set and not in the before set)
    before the undo, so the next landing finds no file that makes it refuse an unready worktree
