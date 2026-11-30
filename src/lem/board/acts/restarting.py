@@ -1,9 +1,9 @@
 """A fresh session beside the one the guard stopped, on the owner's "Open a session" while the stop
 stands: `lem session open SLUG --why stopped`, after the guard's one more look, which may open
 nothing and say why (`serve.act_session` and `NOT_OPENED` on `main`). A stopped session that is
-gone, or a task the guard no longer watches (an open, landed or dropped one, outside building,
-ready and landing), takes the open of a task with none, so that the button of its "no session" row
-opens one.
+gone, or a task the guard no longer watches (one outside building, ready and landing with no hold,
+such as an open, landed or dropped one), takes the open of a task with none, so that the button of
+its "no session" row opens one.
 """
 
 from types import MappingProxyType

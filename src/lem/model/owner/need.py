@@ -7,9 +7,9 @@ unanswered. The list skips the row when it cannot tell if the session lives, and
 task. An open task needs its session only while its merge waits for that session: while the
 merge agent reads it, which the session starts, and while it waits for a new round, which the
 session runs (`relands` in `merging.py`: a read asked another round, the owner's merge stands on a
-moved base, or a builder closes a gap the read names). A queued task needs one once all the
-tasks it waits for landed or were answered. A landed or dropped task needs one while its worktree
-is there, since its cleanup is the session's.
+moved base, his careful word came after the proposal, or a builder closes a gap the read names). A
+queued task needs one once all the tasks it waits for landed or were answered. A landed or dropped
+task needs one while its worktree is there, since its cleanup is the session's.
 """
 
 from datetime import timedelta
