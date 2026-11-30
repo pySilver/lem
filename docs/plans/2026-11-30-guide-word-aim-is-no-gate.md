@@ -7,7 +7,9 @@ careful: no, because the change removes two unit cases that count the words of t
 Size: full, because the change removes two unit cases, a lowered bar that the owner reads at the pull request.
 
 1. The length of a guide of `docs/` fails no check: `docs/board.md` has 799 words, a change adds one sentence of 12 words to it, and the landing's checks pass with the page at 811 words.
+   - no test: the change removes `test_each_guide_and_the_overview_aim_at_under_800_words`, the one case that failed a guide by its length; a test of an absent check proves no more than the diff, and the landing's run of every level holds it.
 2. No check asks for a backlog item that lists a guide over 800 words: with `docs/board.md` at 811 words and no item that names it, the landing's checks pass.
+   - no test: the change removes `test_the_backlog_lists_guides_over_the_aim_with_their_source_word_counts`, the one case that asked for such an item; the landing's run of every level holds it.
 
 ## Today and after
 
