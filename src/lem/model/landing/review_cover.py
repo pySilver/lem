@@ -15,6 +15,7 @@ from lem.model.landing.world import Held
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.base import Sha
     from lem.records.landing.record import Landing
     from lem.records.landing.review import Reviewed
 
@@ -38,6 +39,18 @@ def covers(review: Reviewed, landing: Landing, world: World) -> bool:
     if review.tip in world.item_chain:
         return True
     return review.tip == carry.source(landing, replace(world, tip=checked.tip))
+
+
+def covering(landing: Landing, world: World) -> Sha | None:
+    """The tip of the newest answered review when it covers the tip of `world` on the base
+    that tip is on (`landing.based`, else the world's): the tip it read, the tip an earlier
+    clean rebase carried it to, or the commits `file` made after either. `base` reads it
+    before the mark of a rebase replaces the record of an earlier carry; None otherwise."""
+    review, based = carry.newest(landing), landing.based
+    if review is None:
+        return None
+    on = world if based is None else replace(world, base=based.base)
+    return review.tip if covers(review, landing, on) else None
 
 
 def too_small(

@@ -777,6 +777,8 @@ def test_a_lowered_bar_the_record_says_nothing_of_is_refused_and_its_word_is_kep
     kept = review_changes.recorded(record, review=made, said=worded)
     assert kept.landing is not None and kept.landing.checked is not None
     assert kept.landing.checked.lowered[0].reviewer == "the reason holds"
+    # the review attempt keeps its own word, which a later run of the checks reads
+    assert kept.landing.reviews[-1].lowered == review_said.kept(worded.lowered)
 
 
 # The file `--record` names.

@@ -82,10 +82,13 @@ class World(Frozen, frozen=True, kw_only=True):
     for a tip that does not hold it whether git's merge of the tip onto it has a conflict
     (`base_conflict`), origin's task branch and whether the tip holds it, the local branch and
     whether origin's base holds it, the pull request on record, the open ones on the branch
-    while none is on record (`candidates`), the settings and the moment; for an open pull
-    request, the task that holds the front of the merge line (`front`, `merge_front.py`, None
-    when none does or the phase is another); and for a feature, its parts and the open pull
-    requests into its branch (None for a task that no part names)."""
+    while none is on record (`candidates`), the settings and the moment; the checked tip and
+    the commits after it that only add the items `file` named (`item_chain`); the newest
+    answered review's tip when git proves that the tip proposed before is that tip with only
+    the items Lem filed after it (`proposal_items_from`); for an open pull request, the task
+    that holds the front of the merge line (`front`, `merge_front.py`, None when none does or
+    the phase is another); and for a feature, its parts and the open pull requests into its
+    branch (None for a task that no part names)."""
 
     rules: Rules
     branch: str
@@ -106,6 +109,7 @@ class World(Frozen, frozen=True, kw_only=True):
     pull: PullSeen | None = None
     candidates: tuple[PullSeen, ...] = ()
     item_chain: tuple[Sha, ...] = ()
+    proposal_items_from: Sha | None = None
     own_item_removed_from: Sha | None = None
     dequeued: str | None = None
     front: Slug | None = None

@@ -38,23 +38,31 @@ if TYPE_CHECKING:
 def rebased(context: frame.Context) -> tuple[frame.Context, base.After]:
     """Rebase the worktree onto origin's base by the commit the world read, git's merge of the
     tip before onto it asked first (a git too old for it is refused before the branch moves)
-    and the tip before it marked on record, through each stop whose files are all built
-    (`base_rebuild.py`); give the context after the mark and the facts after the rebase."""
+    and the tip before it marked on record with the review that covers it, through each stop
+    whose files are all built (`base_rebuild.py`); give the context after the mark and the
+    facts after the rebase, the review judged as the mark names it."""
     merged = base_after.merged_of(context, context.world.tip)
     kept = (context.record.landing or Landing()).based
     context, tip, rebuilt = base_rebuild.rebased(base_setup.mark(context), kept)
-    return context, base_after.after(context, tip, merged, rebuilt)
+    return context, base_after.after(
+        context, tip, merged, rebuilt, base_after.covered(context)
+    )
 
 
 def stayed(context: frame.Context) -> base.After:
     """The facts of a tip that holds origin's base already; the tip before a rebase a stop
-    cut before its record, and the rebuilds of that rebase, are taken from the record's
-    mark."""
+    cut before its record, the rebuilds of that rebase and the review that covered it are
+    taken from the record's mark."""
     start = base_after.recovered(context)
-    tip = context.world.tip or context.world.base
-    after = base_after.after(context, tip, base_after.merged_of(context, start))
     marked = (context.record.landing or Landing()).based
-    rebuilt = marked.rebuilt if start is not None and marked is not None else ()
+    kept = None if start is None else marked
+    after = base_after.after(
+        context,
+        context.world.tip or context.world.base,
+        base_after.merged_of(context, start),
+        covered=None if kept is None else kept.reviewed,
+    )
+    rebuilt = () if kept is None else kept.rebuilt
     return msgspec.structs.replace(after, before=start, rebuilt=rebuilt)
 
 

@@ -1,6 +1,11 @@
 """The facts `base` reads from git after its move (`model/landing/base.py`): the tip and tree
 it left, git's merges that show what a rebase kept and whether the review carried, the files of
-a builder's resolution, and the tip before a rebase a stop cut before its record."""
+a builder's resolution, and the tip before a rebase a stop cut before its record.
+
+Which review covers the tip before a rebase is read before the mark of the rebase, from the
+record and the world `base` found, and kept on the mark (`base_kept.marked`): the mark replaces
+the `Based` of an earlier carry, and a run after it clears the items `file` committed, so only
+they still show what the review covers."""
 
 from typing import TYPE_CHECKING
 
@@ -44,6 +49,13 @@ def differ_of(context: frame.Context, merged: Merged, tree: Sha) -> tuple[str, .
     return context.ports.git.diff_stat(context.worktree, merged, tree).paths
 
 
+def covered(context: frame.Context) -> Sha | None:
+    """The tip of the review that covers the tip before the rebase, as the record's mark of
+    the rebase names it (`base_kept.marked`)."""
+    based = (context.record.landing or Landing()).based
+    return None if based is None else based.reviewed
+
+
 def reviewed_tip(context: frame.Context, tip: Sha) -> Sha | None:
     """The newest reviewed tip, when a review read another tip."""
     review = carry.newest(context.record.landing or Landing())
@@ -57,20 +69,27 @@ def after(
     tip: Sha,
     merged: Merged,
     rebuilt: tuple[Rebuilt, ...] = (),
+    covered: Sha | None = None,
 ) -> base.After:
     """The facts after the move to `tip`: its tree, what it has of its own, where its tree
-    differs from git's merge of the tip before onto the base, git's merge of the newest
-    reviewed tip onto the base, and what Lem rebuilt in the move."""
+    differs from git's merge of the tip before onto the base, and what Lem rebuilt in the
+    move. The review is judged by git's merge of the tip before onto the base when `covered`
+    names the review that covers that tip (as the mark does, `base_kept.marked`), else by
+    git's merge of the newest reviewed tip onto the base."""
     git, where = context.ports.git, context.worktree
     tree = git.tree(where, tip)
-    reviewed = reviewed_tip(context, tip)
+    if covered is None:
+        reviewed = reviewed_tip(context, tip)
+        judged = merged_of(context, reviewed)
+    else:
+        reviewed, judged = covered, merged
     return base.After(
         tip=tip,
         tree=tree,
         ahead=len(git.commits(where, context.world.base, tip)),
         merged=merged,
         differ=differ_of(context, merged, tree),
-        reviewed=merged_of(context, reviewed),
+        reviewed=judged,
         reviewed_tip=reviewed,
         resolved=resolved_files(context, tip),
         rebuilt=rebuilt,

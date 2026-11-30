@@ -45,7 +45,9 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     """One review attempt, as `read --record` took it: the tip, what it read (the change or a
     conflict's resolution, its scope), the floor and kind, the careful call and why (None for a
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
-    who was silent, the findings, the counts the agent wrote, and which go to `file`."""
+    who was silent, the findings, the counts the agent wrote, which go to `file`, and its word
+    on each file whose bar the change lowers (`lowered`, a key the release before ignores; a
+    run of the checks gives it to its bar while this review covers the run's tip)."""
 
     attempt: int
     tip: Sha
@@ -63,6 +65,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     counts: Counts = Counts()
     to_file: tuple[str, ...] = ()
     review: TaskPath | None = None
+    lowered: tuple[Named, ...] = ()
     at: Moment
 
 

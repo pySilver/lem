@@ -1,8 +1,11 @@
-"""Git's proof that the commits after the checks only add the items Lem filed."""
+"""Git's proof that the commits after the checks, or after the review up to the tip proposed
+before, only add the items Lem filed."""
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
+
+from lem.model.landing import carry
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.ports.git import Git
     from lem.records.landing.checks import Checked
+    from lem.records.landing.record import Landing
 
 type Span = tuple[str, str]
 type Paths = frozenset[str]
@@ -51,3 +55,21 @@ def gathered(git: Git, where: Path, checked: Checked | None, world: World) -> Wo
     paths = frozenset(checked.items_after)
     proven = chain(git, where, (checked.tip, tip), paths)
     return replace(world, item_chain=proven)
+
+
+def proposed(git: Git, where: Path, landing: Landing | None, world: World) -> World:
+    """Gather the review's tip as the start of the tip proposed before, when git proves that
+    tip is the newest answered review's tip with only the items Lem filed in this landing
+    (`landing.filed`, which a new run of the checks does not clear) after it."""
+    if landing is None or landing.proposed is None:
+        return world
+    review = carry.newest(landing)
+    tip = landing.proposed.tip
+    if review is None or review.tip == tip:
+        return world
+    paths = frozenset(
+        one.path for one in landing.filed if one.disposition == "item" and one.path
+    )
+    if not paths or not chain(git, where, (review.tip, tip), paths):
+        return world
+    return replace(world, proposal_items_from=review.tip)

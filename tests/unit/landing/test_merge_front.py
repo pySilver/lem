@@ -11,7 +11,7 @@ from unittest.mock import Mock
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import front_seen, merge_word, reconcile
+from lem.app.landing import front_seen, merge_word, propose_made, reconcile
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
@@ -29,7 +29,7 @@ from lem.records.holds import Parked
 from lem.records.journal.landing import CheckEnd
 from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import MergeAccepted, Refused
-from lem.records.landing.propose import Standing
+from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.work import Span
 from lem.store import tasks
 from unit.landing.merges import (
@@ -41,7 +41,7 @@ from unit.landing.merges import (
     moved,
     opened,
 )
-from unit.landing.worlds import BASED, CHECKED, MOMENT, PROPOSED, READ, TIP
+from unit.landing.worlds import BASED, CHECKED, MOMENT, PROPOSED, PULL, READ, TIP
 from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
@@ -72,6 +72,11 @@ STANDS_FIX = "nothing to do: Lem lands task-c after task-a, with no second appro
 SERVER = Asked(by="owner", via="server", standing=True, subject=SUBJECT)
 # The merge agent's read of a request on origin's base at `MOVED`.
 READ_MOVED = replace(READ, base=MOVED, base_tree=MOVED_TREE)
+# The proposal of the round before his newer word, which ended his first approval.
+ENDED = OwnerMerge(
+    state="ended",
+    why="the previous approval does not cover the change on the new base",
+)
 
 
 def named(record: Record, slug: str, status: str = "open") -> Record:
@@ -440,3 +445,38 @@ def test_the_owners_word_on_an_approval_behind_the_front_names_it_and_says_it_st
     held = phases.due(parked, seen)
     assert held.step == "wait"
     assert merge_word.admits(BY_OWNER, Mock(record=parked, world=seen), held) is False
+
+
+def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_front() -> (
+    None
+):
+    first = task_a()
+    landing = first.landing
+    assert landing is not None and landing.proposed is not None
+    ended = replace(landing.proposed, owner_merge=ENDED, at=LATER)
+    judged = propose_made.opened(first, made=ended, pull=PULL)
+    assert judged.landing is not None and judged.landing.standing is None
+    assert merge_standing.standing_of(judged) is None
+    refused = merge.decide(judged, moved(), BY_OWNER, MOVED_TREE)
+    assert code_of(refused) == "base"
+    assert isinstance(refused, Refusal)
+    kept = merge_standing.kept(judged, refused, BY_OWNER, ended.at)
+    assert kept is not None
+    held, stands = kept
+    assert stands is not None and stands.at == ended.at
+    again = replace_landing(judged, refused=held, standing=stands)
+    assert merge_standing.standing_of(again) == stands
+    running = replace_landing(
+        named(again, "task-a", "landing"),
+        phase="preparing",
+        based=replace(BASED, base=MOVED),
+        checked=replace(CHECKED, base=MOVED),
+    )
+    assert merge_front.front((task_c(), running)) == "task-a"
+    code = code_of(merge.decide(task_c(), moved(front="task-a"), BY_MERGER, MOVED_TREE))
+    assert code == "front"
+    green = replace_landing(named(running, "task-a"), phase="open")
+    seen = moved(front="task-a")
+    assert merge.due(green, seen).by == "owner"
+    found = merge.decide(green, seen, SERVER, MOVED_TREE)
+    assert isinstance(found, merge_call.Merging), found

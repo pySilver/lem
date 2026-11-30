@@ -14,7 +14,7 @@ from lem.records.journal.task import StateNoted, Summary
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import MergeIntent, Refused
 from lem.records.landing.record import Landing, Pull
-from lem.records.landing.review import Reviewed
+from lem.records.landing.review import Named, Reviewed
 from lem.records.record import Record
 
 SHA = "a" * 40
@@ -122,6 +122,28 @@ def test_a_silent_review_attempt_made_no_careful_call() -> None:
         b'"at":"2026-11-25T10:00:00Z"}'
     )
     assert msgspec.json.decode(silent, type=Reviewed).careful is None
+
+
+def test_a_review_attempt_keeps_its_word_on_the_bar_in_a_form_the_release_before_reads() -> (
+    None
+):
+    before = (
+        b'{"attempt":1,"tip":"' + SHA.encode() + b'","of":"change","scope":"whole",'
+        b'"floor":"read","kind":"read","answered":["claude"],'
+        b'"at":"2026-11-25T10:00:00Z"}'
+    )
+    old = msgspec.json.decode(before, type=Reviewed)
+    assert old.lowered == ()
+    worded = msgspec.structs.replace(
+        old, lowered=(Named(name="tests/test_login.py", why="the reason holds"),)
+    )
+    written = msgspec.json.decode(msgspec.json.encode(worded))
+    assert written["lowered"] == [
+        {"name": "tests/test_login.py", "why": "the reason holds"}
+    ]
+    # every key the release before reads is there, unchanged, beside the new one
+    written.pop("lowered")
+    assert written == msgspec.json.decode(before)
 
 
 def test_a_lowered_bar_keeps_the_builders_reason_and_the_reviewers_answer() -> None:

@@ -1,15 +1,18 @@
 """The facts that admit an owner-approved change after its base moves."""
 
+from typing import TYPE_CHECKING
+
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import checks_kept
+from lem.app.landing import checks_kept, propose_made
 from lem.app.landing.checks_verdict import Verdict
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import merge, merge_recheck, merge_standing, proposal_carry
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.world import Due
+from lem.model.task import ending
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
@@ -23,6 +26,9 @@ from unit.landing.merges import (
     opened,
 )
 from unit.landing.worlds import BASE, CHECKED, MOMENT, OTHER, REVIEWED, TIP, TREE, task
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
 
 
 def test_the_passed_checks_must_name_the_current_base_commit() -> None:
@@ -145,10 +151,26 @@ def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
         by_act="board",
         at=MOMENT,
     )
+    approved = opened(standing=approval)
+    assert merge_standing.standing_of(approved) == approval
     ended = replace(
         proposed, owner_merge=OwnerMerge(state="ended", why="the criteria changed")
     )
-    assert merge_standing.standing_of(opened(standing=approval, proposed=ended)) is None
+    judged = propose_made.carried(approved, ended, None)
+    assert judged.landing is not None and judged.landing.standing is None
+    assert merge_standing.standing_of(replace_landing(judged, proposed=ended)) is None
+    over = ending.started_over(approved, "the owner asked for it")
+    assert over.landing is not None and over.landing.proposed is not None
+    assert over.landing.proposed.owner_merge is not None
+    assert over.landing.proposed.owner_merge.state == "ended"
+    assert merge_standing.standing_of(over) is None
+
+
+def replace_landing(record: Record, **fields: object) -> Record:
+    """The record with the landing's `fields` set."""
+    landing = record.landing
+    assert landing is not None
+    return replace(record, landing=replace(landing, **fields))
 
 
 def test_a_fast_tracks_careful_reason_stays_until_the_new_proposal() -> None:

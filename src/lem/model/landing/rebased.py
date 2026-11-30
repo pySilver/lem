@@ -38,8 +38,8 @@ def unshown(merged: Sha | Clash, differ: Paths) -> Paths:
 
 
 def carried(merged: Merged, tree: Sha) -> bool:
-    """Whether git's merge of the reviewed tip onto the base is the tip's tree: the review
-    carries over the rebase."""
+    """Whether git's merge onto the base of the reviewed tip, or of the tip before the rebase
+    that the review covers, is the tip's tree: the review carries over the rebase."""
     return isinstance(merged, str) and merged == tree
 
 
