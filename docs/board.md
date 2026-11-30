@@ -41,9 +41,8 @@ the panel.
 
 Buttons on "Waits for you" and the task pages do what Lem does on your words:
 
-- **New task** (`+` or `N`): type a request in the form over the view, and paste, drop or add
-  images (PNG, JPEG, GIF or WebP). Lem opens the task's session, with the images in
-  `.lem/state/tasks/<task>/media/`. **Start a task** on a backlog item does the same for the item.
+- **New task** (`+` or `N`): type a request, and paste, drop or add images (PNG, JPEG, GIF or
+  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`. **Start a task** on a backlog item does the same for the item.
 - **Merge…**: a page shows green or not green, the pull request and the commit first.
   **Approve** authorizes Lem to merge the commit you see. The approval can carry to a new commit
   after a rebase under [the merge rules](merge.md#merge-it). You cannot undo a merge.
@@ -76,7 +75,7 @@ with its reason. **Backlog** shows the items that passed first, and the refuted 
 
 - The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
   **Decided against** chip counts them.
-- While a task builds an item, the item shows the name of the task. The item leaves the backlog
+- While a task builds an item, the item shows the task's name. The item leaves the backlog
   when the task merges. When you drop the task, the item is "undecided" again.
 - **Drop** removes an item of the reviewer at once, and no later reviewer passes that proposal
-  again. While a task builds the item, Lem refuses the drop and gives the name of the task.
+  again. While a task builds the item, Lem refuses the drop and names the task.
