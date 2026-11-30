@@ -6,8 +6,8 @@ no Python without it), only while the load average of the last minute, rounded a
 rounds it (`checks_gate.load_now`), is at or above `[load] start` of Lem's home `machine.toml`
 (40 when it names none, the gate's `LOAD_START`; 0 is no fence), and only when a part of the
 command starts with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for
-the main checkout, never the task's branch (`team_file`). The load is read first, so a call below
-the number reads no event and no settings.
+the main checkout, never the task's branch (`team_file`). The number and the load are read first,
+so a call below the number reads no event, no team's file and no git.
 
 A held call does not start: the hook prints Claude Code's deny, and its reason reaches the agent
 as the call's result: the load, the number, and its own line with `lem fence -- ` before each

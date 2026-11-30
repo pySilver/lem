@@ -1,7 +1,8 @@
 """The team's file in the newest commit of branches, read with one run of `git cat-file --batch`.
 
 A hook starts no git on its common path: the load fence reads the base's file only at a high
-load, for a Bash call of a task's agent, in a repository whose settings name a base. One run
+load, for a Bash call of a task's agent, in a repository with a base to read (origin's default
+branch, or the `branch.base` of the working file). One run
 answers for every branch asked, so the rule of `team_file` takes at most two runs, each of at
 most `GIT_WAIT` seconds. Git runs with no variable that would aim it at another repository
 than the folder named, as `adapters.git_cli_shell.own` runs it.

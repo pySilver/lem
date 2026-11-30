@@ -29,7 +29,8 @@ type Host = Annotated[
 
 
 class Load(Table, frozen=True, kw_only=True):
-    """`[load]`: the load average under which the checks of a landing start; 0, no gate."""
+    """`[load]`: the load average under which the checks of a landing start, and a test run of
+    a task's agent (`checks.tests`); 0, no gate."""
 
     start: Annotated[
         float,

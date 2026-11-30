@@ -1,4 +1,4 @@
-"""The machine's one line of the runs of the checks that wait at the load gate, and one look of
+"""The machine's one line of the runs that wait at the load gate, and one look of
 a run in it (`land.line_order`, `line_why` and `gate_look` on `main`).
 
 The line is one for every repository on the machine, and it holds two kinds of run: the checks
