@@ -4,7 +4,8 @@ files were read and how many entries their journals hold, and the look at the fo
 The line about the forge is drawn from the task records and `forge.json` at each draw, with no
 part of it from the server's duties: with no pull request open it says the board asks GitHub
 nothing, and with no look for two intervals at an open pull request it warns
-(`app/owner/forge_open.py`), also while the duties do not run."""
+(`app/owner/forge_open.py`), also while the duties do not run, with the last look that failed in
+its hover when that look is newer than the last good one."""
 
 from typing import TYPE_CHECKING
 
@@ -62,7 +63,7 @@ def forge_said(world: World) -> tuple[str, str, bool]:
         return problem, f"{ASKS} while a pull request is open", True
     hungry = forge_open.starved(records, world.forge.looks, world.clock.now)
     if hungry:
-        return warned(hungry)
+        return warned(hungry, warning_title(world))
     return asked(world)
 
 
@@ -75,12 +76,25 @@ def idle(problem: str | None) -> tuple[str, str, bool]:
     return f"{IDLE}; {problem}", title, True
 
 
-def warned(hungry: Mapping[int, float]) -> tuple[str, str, bool]:
+def warned(hungry: Mapping[int, float], title: str) -> tuple[str, str, bool]:
     """The pull requests a missed look starves, each by its number, with the age of the
-    longest."""
+    longest, and the hover `title`."""
     named = listed(sorted(hungry))
     age = clock.length(max(hungry.values()))
-    return f"{named} got no look for {age}", WARNED, True
+    return f"{named} got no look for {age}", title, True
+
+
+def warning_title(world: World) -> str:
+    """The warning's hover, with the last look that failed, at its clock time and in the
+    forge's words, when it is newer than the last good look."""
+    found = world.forge
+    failed, good = found.failed, found.looked
+    if failed is None or found.failure is None:
+        return WARNED
+    if good is not None and failed <= good:
+        return WARNED
+    at = clock.stamp(failed, world.clock.now, world.clock.zone)
+    return f"{WARNED}; the look at {at} failed: {found.failure}"
 
 
 def listed(numbers: list[int]) -> str:

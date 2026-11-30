@@ -11,11 +11,13 @@ import pytest
 
 from fixtures.board import frame
 from fixtures.board.moments import HOST, WORKSPACE
+from lem.app.owner import forge
 from lem.board.inputs.parts import Note
 from lem.board.inputs.switcher import Switcher
 from lem.board.views.frame.page import Beside
 from lem.board.views.frame.page import frame as framed
-from lem.board.views.frame.status import statusbar
+from lem.board.views.frame.status import WARNED, statusbar
+from lem.board.views.looked import forge_of
 from lem.board.views.world import Forge
 from unit.board.views.afternoon import world
 
@@ -162,6 +164,34 @@ def test_the_status_bar_warns_of_an_open_pull_request_that_got_no_look_for_two_i
     seen = statusbar(open_117(afternoon, looked + timedelta(seconds=10), after))
     assert seen.forge == "the board looked at GitHub 10s ago"
     assert not seen.forge_bad
+
+
+def test_the_warnings_hover_names_the_last_failed_look_when_it_is_newer_than_the_good_one(
+    tmp_path: Path,
+) -> None:
+    """A look at 13:00 failed with gh's words after the good look of 06:46: at 15:33 the
+    warning's hover names it, at its clock time and in the forge's words; a failed look older
+    than the good one is not named."""
+    afternoon = world(tmp_path)
+    at = datetime(2026, 11, 30, 15, 33, tzinfo=UTC)
+    words = "gh has no login for GitHub; gh said: gh: authentication required"
+    state = tmp_path / "state"
+    state.mkdir()
+    kept = forge.Look(
+        looked=MORNING, failed=datetime(2026, 11, 30, 13, 0, tzinfo=UTC), failure=words
+    )
+    (state / forge.LOOK).write_bytes(msgspec.json.encode(kept))
+    failed = forge_of(state, ())
+    assert (failed.looked, failed.failed, failed.failure) == (
+        kept.looked,
+        kept.failed,
+        words,
+    )
+    bar = statusbar(open_117(afternoon, at, failed))
+    assert bar.forge == "pull request 117 got no look for 6m 00s"
+    assert bar.forge_title == f"{WARNED}; the look at 13:00 failed: {words}"
+    older = replace(failed, failed=MORNING - timedelta(minutes=6))
+    assert statusbar(open_117(afternoon, at, older)).forge_title == WARNED
 
 
 def test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_in_sight(

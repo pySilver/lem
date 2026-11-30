@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.adapters import forge_gh_origin, forge_gh_queue
+from lem.adapters import forge_gh_json, forge_gh_origin, forge_gh_queue
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import Mergeable, Pull
@@ -108,13 +108,14 @@ def last_words(ran: subprocess.CompletedProcess[str]) -> str:
 
 def unanswered(ran: subprocess.CompletedProcess[str], gh: Gh) -> Refusal | Unanswered:
     """A failed call as what it says: no login, or a repository GitHub does not know, is a
-    refusal with its fix; anything else is gh's last words."""
+    refusal with its fix, the first with gh's last words after its own; anything else is gh's
+    last words."""
     said = f"{ran.stderr}\n{ran.stdout}"
     if NO_LOGIN.search(said):
         return Refusal(
             "gh-login",
             "gh has no login for GitHub in this environment (it looks under "
-            "XDG_CONFIG_HOME, or GH_TOKEN)",
+            f"XDG_CONFIG_HOME, or GH_TOKEN); gh said: {last_words(ran)}",
             "run gh auth login in the shell the step runs in, then run the step again",
         )
     if forge_gh_origin.unknown(ran):
@@ -235,6 +236,8 @@ class Gh:
 
 
 def packet(gh: Gh, number: int) -> GhPull:
-    """The typed JSON returned by gh for the pull request."""
+    """The typed JSON returned by gh for the pull request; an answer that is no pull request
+    (`null` for a number GitHub has none for, or another shape) is `Unanswered`
+    (`forge_gh_json.decoded`)."""
     said = forge_gh_queue.viewed(gh, number)
-    return msgspec.json.decode(said, type=GhPull)
+    return forge_gh_json.decoded(said, GhPull, f"pull request {number}")
