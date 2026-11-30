@@ -40,7 +40,7 @@ Size: full, because the change adds a Bash hook to the plugin, a key of the sett
 10. With no list `[checks] tests`, the fence holds no command, and `lem doctor` says that the project names no test commands. `/lem init` proposes the list from the commands of `[checks] commands`: for `.venv/bin/python -I -B tests --level landing` it proposes `.venv/bin/python -I -B tests`.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_project.py tests/unit/settings/test_load.py tests/unit/settings/test_init.py` in `tests/unit/settings/doctor/test_project.py`, `tests/unit/settings/test_load.py`, `tests/unit/settings/test_init.py`
 11. The docs say what the fence holds and what it does not, and the rulings list holds the owner's ruling of 2026-11-30 in place of the session's choice of 2026-11-21 that did not take a load gate for a builder's tests. `docs/settings.md` has the row of `[checks] tests`.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py` in `tests/unit/settings/test_docs.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py tests/unit/guides/test_rulings.py` in `tests/unit/settings/test_docs.py`, `tests/unit/guides/test_rulings.py`
 
 ## How it works
 
