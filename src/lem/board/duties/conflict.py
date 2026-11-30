@@ -49,7 +49,7 @@ def tick(duty: Duty) -> None:
             refused(duty, record)
 
 
-def watched(record: Record, holder: Slug | None = None) -> bool:
+def watched(record: Record, holder: Slug | None) -> bool:
     """Whether the task is open and its session may be woken: not two releases back, and not
     an approval of the owner's that waits while another task (`holder`) holds the front of the
     merge line, as its run on the moved base waits."""
