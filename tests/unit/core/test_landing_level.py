@@ -3,6 +3,7 @@ levels always, journeys for `tests/journeys/`, browser for what the browser case
 level for a change of the test entry or a diff the landing cannot read; and the diff as git gives
 it against `origin/BASE` of the main checkout's settings."""
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,10 @@ import pytest
 import levels
 from fakes.repo import run_git
 
+TESTS = Path(__file__).resolve().parents[2]
 FAST = "gates, unit, model, histories, contract, hooks"
+# The site's case files of the browser level, which criterion 1 of the plan names.
+SITE_CASE_FILES = ("test_site_layout.py", "test_site_opening.py", "test_site_scheme.py")
 # The site as zensical.toml of this checkout keeps it: the maintainer's files of docs/ are off it.
 SITE = levels.Site(
     "docs",
@@ -59,39 +63,163 @@ def test_only_a_diff_of_the_journeys_folder_adds_journeys() -> None:
     assert choice_of("tests/journeys_old.py").reached == ()
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        "skills/lem/assets/board.css",
-        "skills/lem/assets/vendor/board-app.js",
-        "tools/board-kit/src/app.js",
-        "src/lem/board/pages/render.py",
-        "src/lem/cli/ask/html.py",
-        "skills/lem-ask/runtime/ask.js",
-        "skills/lem-ask/runtime/ask.css",
-        "skills/lem-ask/templates/pick.json",
-        "src/lem/addons/peers/routes.py",
-        "tests/browser/test_type.py",
-        "tests/unit/board/pages/browser.js",
-        "tests/unit/guides/built.py",
-        "tests/contract/agterm_standin.py",
-        "skills/lem/harness/claude-code/take-screenshot.md",
-        "docs/board.md",
-        "docs/assets/lem-site.css",
-        "landing/index.html",
-        "overrides/main.html",
-        "zensical.toml",
-        "assets/lem.svg",
-        ".github/workflows/pages.yml",
-        "uv.lock",
-        "pyproject.toml",
-    ],
-)
-def test_a_diff_of_what_the_browser_cases_open_adds_browser(path: str) -> None:
+SITE_PATHS = [
+    "docs/install.md",
+    "docs/board.md",
+    "docs/assets/lem-site.css",
+    "landing/index.html",
+    "overrides/main.html",
+    "zensical.toml",
+    "assets/lem.svg",
+    ".github/workflows/pages.yml",
+    "tests/unit/guides/built.py",
+    "tests/browser/site_server.py",
+    "tests/browser/test_site_layout.py",
+    "tests/browser/test_site_new.py",
+]
+BOARD_PATHS = [
+    "skills/lem/assets/board.css",
+    "skills/lem/assets/vendor/board-app.js",
+    "tools/board-kit/src/app.js",
+    "src/lem/board/pages/render.py",
+    "src/lem/cli/ask/html.py",
+    "skills/lem-ask/runtime/ask.js",
+    "skills/lem-ask/runtime/ask.css",
+    "skills/lem-ask/templates/pick.json",
+    "src/lem/addons/peers/routes.py",
+    "tests/browser/test_type.py",
+    "tests/browser/test_keys.py",
+    "tests/unit/board/pages/browser.js",
+    "tests/contract/agterm_standin.py",
+    "skills/lem/harness/claude-code/take-screenshot.md",
+]
+# The files both parts read, and those of the browser level's folder that are no case file of one
+# part: a case file pytest collects by another name (`python_files = ["test*.py"]`) and a file
+# below a folder of it too, the safe side.
+BOTH_PATHS = [
+    "uv.lock",
+    "pyproject.toml",
+    "skills/lem/assets/vendor/pele.js",
+    "skills/lem/assets/vendor/pele-LICENSE.txt",
+    "tests/browser/conftest.py",
+    "tests/browser/chromium.py",
+    "tests/browser/board_ui.py",
+    "tests/browser/server.py",
+    "tests/browser/today/marks.json",
+    "tests/browser/testkeyboard.py",
+    "tests/browser/cases/test_site_more.py",
+]
+
+
+@pytest.mark.parametrize("path", SITE_PATHS)
+def test_a_diff_that_reaches_only_the_site_runs_the_sites_browser_cases(
+    path: str,
+) -> None:
     choice = choice_of(path)
     assert choice.names == (*levels.FAST, "browser")
     assert choice.reached == (("browser", (path,)),)
+    assert choice.part == levels.SITE
+    assert choice.left == ("journeys", "browser board cases")
+
+
+@pytest.mark.parametrize("path", BOARD_PATHS)
+def test_a_diff_that_reaches_only_the_board_runs_the_boards_browser_cases(
+    path: str,
+) -> None:
+    choice = choice_of(path)
+    assert choice.names == (*levels.FAST, "browser")
+    assert choice.reached == (("browser", (path,)),)
+    assert choice.part == levels.BOARD
+    assert choice.left == ("journeys", "browser site cases")
+
+
+@pytest.mark.parametrize("path", BOTH_PATHS)
+def test_a_diff_of_a_file_both_parts_read_runs_the_whole_browser_level(
+    path: str,
+) -> None:
+    choice = choice_of(path)
+    assert choice.names == (*levels.FAST, "browser")
+    assert choice.reached == (("browser", (path,)),)
+    assert choice.part == ""
     assert choice.left == ("journeys",)
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ("docs/install.md", "skills/lem/assets/board.css"),
+        ("uv.lock",),
+        ("pyproject.toml",),
+        ("tests/browser/conftest.py",),
+        ("tests/browser/board_ui.py",),
+        ("skills/lem/assets/vendor/pele.js",),
+        ("docs/install.md", "skills/lem/assets/vendor/pele.js"),
+        ("tests/browser/test_site_layout.py", "tests/browser/test_keys.py"),
+    ],
+)
+def test_a_diff_that_reaches_both_parts_or_a_file_both_read_runs_the_whole_level(
+    paths: tuple[str, ...],
+) -> None:
+    choice = choice_of(*paths)
+    assert choice.reached == (("browser", tuple(sorted(paths))),)
+    assert choice.part == ""
+    assert levels.landing_line([GREEN], choice, 0) == (
+        "total: collected 5, passed 4, skipped 1, failed 0; "
+        f"ran {FAST}, browser (reached by {levels.files_text(sorted(paths))}); "
+        "not reached: journeys; against origin/main"
+    )
+
+
+def test_each_part_gives_pytest_its_own_case_files_and_the_whole_level_its_folder() -> (
+    None
+):
+    folder = TESTS / "browser"
+    site = [str(folder / name) for name in SITE_CASE_FILES]
+    assert levels.browser_part(TESTS, levels.SITE) == site
+    board = levels.browser_part(TESTS, levels.BOARD)
+    assert board == [str(folder), *(f"--ignore={case}" for case in site)]
+    assert levels.browser_part(TESTS, "") == [str(folder)]
+    # The board's part leaves out every site case file and no other: pytest collects the rest.
+    ignored = {Path(arg.removeprefix("--ignore=")).name for arg in board[1:]}
+    collected = {case.name for case in folder.glob("test*.py")} - ignored
+    assert ignored == set(SITE_CASE_FILES)
+    assert "test_keys.py" in collected
+    assert not any(name.startswith("test_site_") for name in collected)
+    # The full level, the night's full run on main and `--level browser` run every case.
+    full = dict(levels.full_levels(TESTS))
+    assert full["browser"] == [str(folder)]
+    assert levels.selection(TESTS, "browser", []) == [str(folder)]
+
+
+def test_a_part_with_no_case_file_or_a_level_with_no_folder_has_nothing_to_collect(
+    tmp_path: Path,
+) -> None:
+    assert levels.browser_part(tmp_path, levels.SITE) is None
+    assert levels.browser_part(tmp_path, "") is None
+    assert levels.unselected(tmp_path, "browser") == "no folder"
+    (tmp_path / "browser").mkdir()
+    (tmp_path / "browser" / "test_keys.py").write_text("")
+    # pytest given no path would collect every level, so the site's part has no result.
+    assert levels.browser_part(tmp_path, levels.SITE) is None
+    assert levels.unselected(tmp_path, "browser") == "no case file of its part"
+    assert levels.browser_part(tmp_path, levels.BOARD) == [str(tmp_path / "browser")]
+
+
+def test_the_last_line_names_the_part_of_the_browser_level_that_ran_and_the_part_left() -> (
+    None
+):
+    assert levels.landing_line([GREEN], choice_of("docs/install.md"), 0) == (
+        "total: collected 5, passed 4, skipped 1, failed 0; "
+        f"ran {FAST}, browser site cases (reached by docs/install.md); "
+        "not reached: journeys, browser board cases; against origin/main"
+    )
+    board = choice_of("skills/lem/assets/board.css", "tests/journeys/test_night.py")
+    assert levels.landing_line([GREEN], board, 0) == (
+        "total: collected 5, passed 4, skipped 1, failed 0; "
+        f"ran {FAST}, journeys (reached by tests/journeys/test_night.py), "
+        "browser board cases (reached by skills/lem/assets/board.css); "
+        "not reached: browser site cases; against origin/main"
+    )
 
 
 @pytest.mark.parametrize(
@@ -119,13 +247,13 @@ def test_the_last_line_names_the_files_that_brought_in_each_slow_level() -> None
     assert levels.landing_line([GREEN], choice, 0) == (
         "total: collected 5, passed 4, skipped 1, failed 0; "
         f"ran {FAST}, journeys (reached by tests/journeys/test_night.py), "
-        "browser (reached by docs/board.md, docs/page0.md, docs/page1.md and 3 more); "
-        "against origin/main"
+        "browser site cases (reached by docs/board.md, docs/page0.md, docs/page1.md and "
+        "3 more); not reached: browser board cases; against origin/main"
     )
     assert levels.landing_line([GREEN], choice_of("docs/board.md"), 0) == (
         "total: collected 5, passed 4, skipped 1, failed 0; "
-        f"ran {FAST}, browser (reached by docs/board.md); not reached: journeys; "
-        "against origin/main"
+        f"ran {FAST}, browser site cases (reached by docs/board.md); "
+        "not reached: journeys, browser board cases; against origin/main"
     )
 
 
@@ -287,3 +415,187 @@ def test_a_diff_with_no_base_to_read_names_why_and_what_repairs_it(
     assert levels.diff_of(outside).why == (
         f"it could not read the base, since git finds no repository at {outside}"
     )
+
+
+def imported(tree: ast.Module) -> set[str]:
+    """The modules a file imports when it is imported, as pytest collects it: an import in a
+    `TYPE_CHECKING` block or in a function's body does not run then, and is not read."""
+    found: set[str] = set()
+    todo: list[ast.AST] = list(tree.body)
+    while todo:
+        node = todo.pop()
+        match node:
+            case ast.FunctionDef() | ast.AsyncFunctionDef() | ast.Lambda():
+                continue
+            case ast.If(
+                test=ast.Name(id="TYPE_CHECKING") | ast.Attribute(attr="TYPE_CHECKING")
+            ):
+                todo.extend(node.orelse)
+            case ast.Import(names=names):
+                found.update(alias.name for alias in names)
+            case ast.ImportFrom(module=str() as module, level=0, names=names):
+                found.add(module)
+                found.update(f"{module}.{alias.name}" for alias in names)
+            case _:
+                todo.extend(ast.iter_child_nodes(node))
+    return found
+
+
+def module_file(tests: Path, module: str) -> Path | None:
+    """The file of `module` on the tests' path (pyproject's `pythonpath`: src, then tests)."""
+    for root in (tests.parent / "src", tests):
+        base = root.joinpath(*module.split("."))
+        for found in (base.with_name(f"{base.name}.py"), base / "__init__.py"):
+            if found.is_file():
+                return found
+    return None
+
+
+def reached(tests: Path, start: Path) -> set[Path]:
+    """The files `start` reads when pytest collects it, followed through every module of the
+    browser level's folder it imports, a case file too."""
+    folder = tests / "browser"
+    seen: set[Path] = set()
+    todo = [start]
+    while todo:
+        tree = ast.parse(todo.pop().read_text(encoding="utf-8"))
+        for module in imported(tree):
+            found = module_file(tests, module)
+            if found is None or found in seen:
+                continue
+            seen.add(found)
+            if found.is_relative_to(folder):
+                todo.append(found)
+    return seen
+
+
+def takes_board(tree: ast.Module) -> bool:
+    """Whether a function of the file takes the fixture `board`: a parameter of that name, or
+    `usefixtures("board")`."""
+    for node in ast.walk(tree):
+        match node:
+            case ast.FunctionDef(args=args) | ast.AsyncFunctionDef(args=args):
+                every = (*args.posonlyargs, *args.args, *args.kwonlyargs)
+                if any(arg.arg == "board" for arg in every):
+                    return True
+            case ast.Call(func=ast.Attribute(attr="usefixtures"), args=given):
+                if any(
+                    isinstance(one, ast.Constant) and one.value == "board"
+                    for one in given
+                ):
+                    return True
+            case _:
+                pass
+    return False
+
+
+def misplaced(tests: Path, site: levels.Site) -> list[str]:
+    """Each case file of the browser level in the wrong part by what it reads at its collection,
+    and each conftest.py that reads a file of one part only."""
+    folder = tests / "browser"
+    checkout = tests.parent
+
+    def parts(start: Path) -> dict[str, str]:
+        read = (
+            found.relative_to(checkout).as_posix() for found in reached(tests, start)
+        )
+        return {path: part for path in read if (part := levels.part_of(path, site))}
+
+    wrong = []
+    for case in sorted(folder.glob("test*.py")):
+        tree = ast.parse(case.read_text(encoding="utf-8"))
+        its = levels.folder_part(case.name)
+        other = levels.BOARD if its == levels.SITE else levels.SITE
+        crossed = sorted(path for path, part in parts(case).items() if part == other)
+        if crossed:
+            wrong.append(f"{case.name} is a {its} case and reads {', '.join(crossed)}")
+        if its == levels.SITE and takes_board(tree):
+            wrong.append(f"{case.name} is a site case and takes the fixture board")
+    for conftest in sorted(folder.rglob("conftest.py")):
+        one_part = sorted(
+            path for path, part in parts(conftest).items() if part != levels.BOTH
+        )
+        if one_part:
+            wrong.append(f"{conftest.name} reads {', '.join(one_part)}")
+    return wrong
+
+
+def test_each_browser_case_file_is_in_the_part_of_what_it_reads_at_its_collection() -> (
+    None
+):
+    assert misplaced(TESTS, SITE) == []
+    # The three site case files import conftest.py for its types only, which the walk does
+    # not follow: conftest.py imports the board's server in the fixture board only.
+    for name in SITE_CASE_FILES:
+        assert "browser.conftest" in ast.dump(
+            ast.parse((TESTS / "browser" / name).read_text())
+        )
+
+
+def test_a_case_file_in_the_wrong_part_or_a_conftest_that_reads_one_part_fails(
+    tmp_path: Path,
+) -> None:
+    tests = tmp_path / "tests"
+    (tests / "browser").mkdir(parents=True)
+    (tests / "unit" / "guides").mkdir(parents=True)
+    (tmp_path / "src" / "lem" / "board").mkdir(parents=True)
+    files = {
+        "src/lem/board/__init__.py": "",
+        "src/lem/board/app.py": "",
+        "tests/unit/guides/built.py": "",
+        "tests/browser/server.py": "from lem.board import app\n",
+        "tests/browser/site_server.py": "",
+        "tests/browser/board_ui.py": "",
+        # The board's server at the top of conftest is read by both parts at their collection.
+        "tests/browser/conftest.py": "import pytest\nfrom browser.server import serve\n",
+        # A site case, by what it reads, under a board case's name: through another case file.
+        "tests/browser/test_homepage.py": "from browser.test_site_opening import homepage\n",
+        "tests/browser/test_site_opening.py": (
+            "from typing import TYPE_CHECKING\n"
+            "from unit.guides import built\n"
+            "if TYPE_CHECKING:\n"
+            "    from browser.server import Board\n"
+            "def homepage():\n"
+            "    from browser.server import serve\n"
+        ),
+        # Site cases that read the board: by a helper of the folder, or by the fixture board.
+        "tests/browser/test_site_board.py": "from browser import server\n",
+        "tests/browser/test_site_fixture.py": "def test_page(board):\n    pass\n",
+        "tests/browser/test_site_marked.py": (
+            "import pytest\n\n"
+            '@pytest.mark.usefixtures("board")\n'
+            "def test_page():\n    pass\n"
+        ),
+        "tests/browser/test_keys.py": "from browser import board_ui, server\n",
+    }
+    for path, text in files.items():
+        (tmp_path / path).write_text(text)
+    assert misplaced(tests, levels.Site()) == [
+        (
+            "test_homepage.py is a board case and reads tests/browser/test_site_opening.py, "
+            "tests/unit/guides/built.py"
+        ),
+        (
+            "test_site_board.py is a site case and reads src/lem/board/__init__.py, "
+            "src/lem/board/app.py"
+        ),
+        "test_site_fixture.py is a site case and takes the fixture board",
+        "test_site_marked.py is a site case and takes the fixture board",
+        "conftest.py reads src/lem/board/__init__.py, src/lem/board/app.py",
+    ]
+
+
+def test_every_link_of_the_site_into_the_boards_folders_is_ground_of_both() -> None:
+    checkout = TESTS.parent
+    links = [
+        link
+        for folder in ("docs", "landing", "overrides")
+        for link in (checkout / folder).rglob("*")
+        if link.is_symlink()
+    ]
+    targets = {link.resolve().relative_to(checkout).as_posix() for link in links}
+    assert "skills/lem/assets/vendor/pele.js" in targets
+    into_board = {
+        path for path in targets if levels.touching((path,), levels.BOARD_GROUND)
+    }
+    assert into_board <= set(levels.BOTH_GROUND), into_board - set(levels.BOTH_GROUND)

@@ -287,19 +287,22 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def run_landing(snapshots: list[str]) -> int:
-    """Run the levels the task's diff reaches, and end with the line that says what ran. A
-    chosen level with no folder has no result and fails the run: the diff reached it."""
+    """Run the levels the task's diff reaches, of the browser level the part it reaches, and end
+    with the line that says what ran. A chosen level with no folder, or a part with no case file,
+    has no result and fails the run: the diff reached it."""
     import levels
 
     choice = levels.chosen(levels.diff_of(ROOT), levels.site_of(ROOT))
     selections = dict(levels.full_levels(HERE))
+    selections["browser"] = levels.browser_part(HERE, choice.part)
     with Stop().handling() as stop:
         run = Run(stop, snapshots)
         for name in choice.names:
             chosen = selections[name]
             if chosen is None and not stop.came():
-                run.ended.append(levels.Ended(name, 1, why="no folder"))
-                print(f"level {name}: no folder, no result", flush=True)
+                why = levels.unselected(HERE, name)
+                run.ended.append(levels.Ended(name, 1, why=why))
+                print(f"level {name}: {why}, no result", flush=True)
                 continue
             if not run.level(name, chosen or []):
                 return stop.status()
