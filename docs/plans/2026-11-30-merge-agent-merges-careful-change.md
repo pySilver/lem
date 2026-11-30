@@ -66,6 +66,38 @@ flowchart TD
 4. **The list of what merged.** A careful change that the merge agent merged puts one row "Read what merged" into the owner's list (`lem waiting` and the board's "Waits for you"), with the merge agent's review, until his "Seen" on the board or in a session clears it. The task is `landed`, so the row is a kind of its own in `rows_of()` of `src/lem/model/owner/waiting.py`, made before the stop for an ended task, from the record: the landing's merge `by` the merger, the careful call, and no Seen yet. "Seen" writes a new key of `Landing`, its moment. The row's card shows `merge-review.md` for a landed task (`src/lem/board/views/panel/review.py:review()` asks for `open` today). The review it shows is the one the merge followed: `act()` of `src/lem/app/landing/mergeread.py` writes `merge-review.md` before the record (today the record goes first), so a stop between the two leaves a newer file and no verdict, and the read is due again. Retention keeps the review while the row waits: `src/lem/store/retention/rules.py` calls a landed task with an unseen row `young`, so the 30 days of `state.keep_days` (`KEEP_DAYS` of `src/lem/settings/shared.py`) start at his Seen. The test of the two releases: a landed landing of 0.4.3's form, with no Seen, reads in the new code, and the one the new code writes after "Seen" holds every key that 0.4.3's `Landing` reads. Serves criterion 6.
 5. **The words.** The bullet of 2026-11-20 in `docs/rulings/rulings.md` takes his ruling of 2026-11-30; `docs/merge.md` (its chart too), `docs/flow.md`, `docs/pull-request.md`, `docs/features.md`, `docs/index.md`, the "One merge" and "What must not go wrong" parts of `skills/lem/SKILL.md`, step 8 of `skills/lem/stages/land.md` (its `merger-rule` refusal "for a careful request"), the two places of `skills/lem/stages/init.md` that say the merge agent calls the owner for a careful change, the setup page's line in `skills/lem/assets/handover.html`, and the comment over `land` in Lem's `.lem/settings.toml` say the new rule; a backlog item says that the first commit after the release that reads the key adds `careful = "agent"` to Lem's `.lem/settings.toml`. Serves criteria 7 and 8.
 
+## Plan talk
+
+Who argued the plan, in the order they sat:
+
+- the reviewer: Codex, GPT 6.2 Sol at high (its pane's status line), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; another family than the defender.
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line).
+
+Six turns, eight questions, all in the reviewer's first list.
+
+The list, as the reviewer numbered it:
+
+1. **Who owns the first gap after Lem records the review?** `lem land next` (through `following()`) and the owner's list (`merging.proposed_wait()`, `merges.merge_rows()`) read two paths, so a change of `next` alone starts a builder and still asks the owner to merge. Settled: one function beside `mergeread.another_round()`, read by `phases.opened()` and by `proposed_wait()`/`calling()` (Task 3). Settled by the two, not checked by the review.
+2. **Does the new tip get its full review after the gap fix?** With two review rounds used, `review_cover.gone_on()` holds and `green.review()` makes the new proposal not green. Settled: the two-round limit counts only the reviews after the gap round's moment (Task 3). Settled by the two, not checked by the review.
+3. **What uses the task's one gap round?** `begin.again()` counts a conflict or a moved base in `relands`; `ending.started_over()` clears `reads`; a builder with no commit leaves the first gap's read in place. Repaired: the gap round is a key of `Landing`, written by `lem land gap SLUG` (Task 3). The repair held: a session that stops after the key and before the builder starts sends the first gap to the owner with no builder run, where `app/landing/review.py` (`briefed`, `taken`) records a review's attempt only after its reply. A design choice, which step 5 takes after the talk: the defender's position, the owner's wait with the review that names the gap, today's state, in a window of one tool call; the reviewer's, criterion 5 asks the first gap to reach a builder.
+4. **What does a gap mean when the same review also asks for another action?** Repaired: a reply asks for one action, and Lem records a gap only beside a bare `Verdict: call.` and, on a moved base, `Base: safe` (Task 3). The repair held: `carry.read_carries()` and `carry.moved()` carry the `call` of a `Base: another round` read over a clean rebase and drop the base call, so no fresh merge agent names the gap again, and the repair's sentence that one does is false. A design choice, which step 5 takes after the talk: the gap dropped beside `Base: another round` (the owner's call after the round), against the gap kept beside it and carried with the verdict.
+5. **What keeps the review available until Seen?** Repaired (Task 4): a row kind of its own for a landed task, a Seen key of `Landing`, the card for a landed task, `merge-review.md` written before the record, and retention that calls a landed task with an unseen row `young`. The retention part closed as a layer over the owner's pick A1 and criterion 6. The write order held: with both writes done, a `merge` read on base tree A, a `call` read with `Base: safe` on base B, and a revert back to tree A, `mergeread.latest()` picks A's verdict and the row reads B's `merge-review.md`. A design choice, which step 5 takes after the talk: the defender's position, the input needs a moved base and a revert to the very tree, and the row shows a later read of the same tip; the reviewer's, the row must show the review the merge followed.
+6. **Which actor does the proposal record before the merge agent reads it?** `propose.made()` writes `who_acts="owner"` for every careful proposal. Settled: `who_acts` comes from `merge.who` with the careful setting (Task 2). Settled by the two, not checked by the review.
+7. **Which instructions describe the new rule at the point of use?** Settled: Task 5 names step 8 of `stages/land.md`, two places of `stages/init.md` and `assets/handover.html`. Settled by the two, not checked by the review.
+8. **Which check proves that both releases can read the records?** Settled: Tasks 3 and 4 carry the test of the two releases for `MergeRead` and `Landing`. Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the review rounds counted from the gap round (question 2): a layer over "The full review stays for a careful change", which cites the owner's C1 and criterion 5; closed.
+- the gap round's key of `Landing` and the step `lem land gap` (question 3): at the cause, on "One gap round for each task" (criterion 5); held, a design choice.
+- the retention of a landed task with an unseen row (question 5): a layer over "The list is one row for each careful merge" (the owner's A1) and criterion 6; closed.
+
+Raised, not argued: `app/landing/merge_brief.py:FOLLOW` still asks for a reason on the verdict line, and Task 3 takes a gap only when that line has none (the merge agent's brief and its follow line).
+
+No addition was refused as unpriced.
+
+What changed in the plan, by question and by task: Task 2 took question 6; Task 3 took questions 1, 2, 3, 4 and 8; Task 4 took questions 5 and 8; Task 5 took question 7.
+
 ## Decisions of the plan
 
 - **The list is one row for each careful merge in "Waits for you".** The owner's pick A1 on 2026-11-30; the review is not posted on the merged pull request (his A2 was not taken).
