@@ -23,10 +23,13 @@ if TYPE_CHECKING:
 type Headed = dict[str, list[str]]
 
 
-def reviewed(landing: Landing, paths: set[str]) -> list[Filing]:
+def reviewed(
+    landing: Landing, paths: set[str], elsewhere: frozenset[str]
+) -> list[Filing]:
     """Each item a review's finding was filed as that is not among `paths` (an item of the
     base that holds the same defect), with the finding's title and the item's worth, and the
-    task whose branch adds it when it is another open task's item, by its key."""
+    task whose branch adds it while that branch still adds it, by its key in `elsewhere`: once
+    that task landed the item, the record still names it, and the base holds the item."""
     titles = {
         one.id: one.title for review in landing.reviews for one in review.findings
     }
@@ -37,7 +40,12 @@ def reviewed(landing: Landing, paths: set[str]) -> list[Filing]:
             paths.add(key)
             title = titles.get(filed.finding)
             found.append(
-                Filing(path=filed.path, title=title, worth=filed.worth, task=filed.task)
+                Filing(
+                    path=filed.path,
+                    title=title,
+                    worth=filed.worth,
+                    task=filed.task if key in elsewhere else None,
+                )
             )
     return found
 
@@ -54,7 +62,7 @@ def headed(landing: Landing, facts: Facts) -> Headed:
     """The line of each item under the heading its `worth` gives: the items the branch
     adds, then the review's that the branch does not."""
     added = list(facts.added)
-    every = added + reviewed(landing, {one.path for one in added})
+    every = added + reviewed(landing, {one.path for one in added}, facts.elsewhere)
     by: Headed = {FILED: [], NOT_WORTH: []}
     for filing in every:
         worth = (filing.worth or "").strip().lower()

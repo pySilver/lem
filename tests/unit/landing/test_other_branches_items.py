@@ -557,10 +557,19 @@ def test_the_pull_request_s_line_for_a_finding_held_by_another_task_s_item_names
 ):
     held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
     record = reviewed_record(defect(), filed=(held,))
-    headed, seen = pr_outside.parts(record, Facts(), "")
+    headed, seen = pr_outside.parts(record, Facts(elsewhere=frozenset({KEY})), "")
     assert headed[FILED] == [
         f"- `{ITEM}`: {TITLE} (the branch of task {OTHER} adds it)"
     ]
+    assert seen == ()
+
+
+def test_the_pull_request_s_line_names_no_task_once_that_task_landed_the_item() -> None:
+    held = Filed(finding="r1.1", disposition="same", path=ITEM, task=OTHER)
+    record = reviewed_record(defect(), filed=(held,))
+    landed = Facts(in_tip=frozenset({ITEM}))
+    headed, seen = pr_outside.parts(record, landed, "")
+    assert headed[FILED] == [f"- `{ITEM}`: {TITLE}"]
     assert seen == ()
 
 
