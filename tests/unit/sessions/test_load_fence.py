@@ -130,6 +130,29 @@ def test_a_test_run_beside_a_here_document_still_gets_lem_fence(
     assert offered(line) == back
 
 
+def committed(body: str) -> str:
+    """A commit of `body` in Claude Code's usual form, a quoted here-document in `"$(...)"`."""
+    return f"git commit -m \"$(cat <<'EOF'\n{body}\nEOF\n)\""
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        committed(
+            f'docs: AGENTS.md says "run `{RUN}` after each edit"\n\nCo-Authored-By: x'
+        ),
+        committed(f'a 12" screen\n{RUN}\nthe owner said "A3 no'),
+        f'out="$({RUN})"',
+        f'echo "`{RUN}`"; {RUN}',
+    ],
+)
+def test_a_line_with_shell_code_inside_double_quotes_is_offered_nothing(
+    line: str,
+) -> None:
+    assert shell_parts.parts(line) == []
+    assert offered(line) is None
+
+
 def test_the_scanner_keeps_where_each_word_starts_and_takes_its_quotes_away() -> None:
     assert shell_parts.parts("a 'b c' d\\\ne && f # g\nh") == [
         [(0, "a"), (2, "b c"), (8, "de")],

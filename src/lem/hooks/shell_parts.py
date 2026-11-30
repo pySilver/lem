@@ -12,6 +12,13 @@ is data: the scanner goes on after the line that is the word alone (its tabs tak
 `<<-`), and when no such line comes, the body runs to the end, as bash reads it. `<<<` is no
 here-document. Each word is then unquoted with `shlex.split`.
 
+Inside double quotes bash reads a `$(...)` or a backquote as a new command with quotes and
+here-documents of its own, so a `"` inside it does not close the outer quote, and this scanner
+would close it there and read data as commands: `git commit -m "$(cat <<'EOF' ...)"` with a `"`
+in its body. A line with a double-quoted word that holds `$(` or a backquote has no parts, so the
+fence offers nothing for it, and a test run inside such a word, as `out="$(TEST)"`, starts as
+before the fence.
+
 It knows no keyword, group or other syntax of the shell: `if`, `{` and `!` stay words of their
 part.
 """
@@ -46,15 +53,19 @@ TOKEN = re.compile(
 WORDS = frozenset(("word", "hash", "here"))
 # The start of a here-document whose body keeps its leading tabs out of its end line.
 DASHED = "<<-"
+# Shell code inside a double-quoted word, which this scanner does not follow.
+QUOTED_CODE = re.compile(r'^".*(?:\$\(|`)', re.DOTALL)
 
 
 def parts(line: str) -> list[Part]:
-    """The simple commands of `line`, each with at least one word; ValueError for a word whose
-    quote does not close."""
+    """The simple commands of `line`, each with at least one word; none when a double-quoted
+    word holds shell code; ValueError for a word whose quote does not close."""
     found: list[Part] = [[]]
     joined = False
     for match in tokens(line):
         kind = match.lastgroup
+        if kind == "word" and QUOTED_CODE.match(match.group()):
+            return []
         if kind == "cut":
             found.append([])
         elif kind in WORDS:
