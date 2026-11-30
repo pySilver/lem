@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.criteria import plan
 from lem.model.landing import checks_red
 from lem.model.landing.world import Due
 from lem.records.journal.landing import CheckEnd
@@ -20,6 +21,9 @@ RECHECK = "landing"
 # The outcomes of a run that take an approved task out of the line until its builder's fix
 # (`red`): a round that held one is no recheck that ended green.
 FAILED = frozenset(("red", "refused"))
+# The codes of a refused run that fail a recheck as a red one does: the criteria's check after
+# the commands, and a criterion reworded with no record, which the checks refuse before them.
+CRITERIA_CODES = frozenset((checks_red.CODE, plan.CODE))
 
 
 def moved(landing: Landing | None, base: str) -> bool:
@@ -66,10 +70,11 @@ def repair(landing: Landing) -> bool:
 def red(
     landing: Landing, run: Checked, end: CheckEnd, *, code: str | None = None
 ) -> Refused | None:
-    """Record that red checks prevented the approved merge, until the next proposal."""
+    """Record that red checks prevented the approved merge, until the next proposal; a run
+    refused for its criteria counts as red."""
     proposed = landing.proposed
     failed = run.outcome == "red" or (
-        run.outcome == "refused" and code == checks_red.CODE
+        run.outcome == "refused" and code in CRITERIA_CODES
     )
     if landing.standing is None or proposed is None or not failed:
         return None

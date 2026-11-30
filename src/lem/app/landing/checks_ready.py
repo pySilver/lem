@@ -1,7 +1,9 @@
 """What the checks do before their first command (`land.checks_ready` and the gate's end in
-`land.checks_run` on `main`): refuse a run with no command, give the polish pass back when the
-tip lost it, and wait at the load gate, where a stop ends the run before it began. Every write
-reads the record as it is now: the gate and the criteria's check write it while the step runs.
+`land.checks_run` on `main`): refuse a run with no command, refuse a run whose criteria may
+not run, give the polish pass back when the tip lost it, and wait at the load gate, where a stop
+ends the run before it began. Between the first refusal and the others the criteria file is
+taken into the record (`checks_take.py`). Every write reads the record as it is now: the gate
+and the criteria's check write it while the step runs.
 """
 
 from functools import partial
@@ -26,13 +28,17 @@ def written(context: frame.Context, change: tasks.Change) -> Record:
     return tasks.update(state, slug, change, tasks.read(state, slug).revision)
 
 
-def ready(context: frame.Context) -> None:
-    """Refuse a run with no command, and one whose tip lost the polish pass, which is then due
-    again."""
-    record = context.record
-    refused = checks.decide(record, context.world)
+def decided(context: frame.Context) -> None:
+    """Refuse a run with no command, or none due."""
+    refused = checks.decide(context.record, context.world)
     if refused is not None:
         raise refused
+
+
+def ready(context: frame.Context) -> None:
+    """Refuse a run whose criteria may not run, and one whose tip lost the polish pass, which
+    is then due again; `context` holds the record the take gave back."""
+    record = context.record
     found = checks_criteria.inputs(context.workspace, record)
     checks_criteria.checked(context.workspace, record, found)
     in_tip = polish_in_tip(context)

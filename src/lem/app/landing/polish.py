@@ -1,7 +1,9 @@
 """`lem land polish`: the standard track's polish pass (`land.cmd_polish` on `main`;
 `stages/polish.md`).
 
-Its start keeps the tip it starts at and prints what its builder gets: the task's own commits,
+Its start takes the plan into the record as the checks do (`checks_take.taken`), so that a test
+line the lead committed after the build's last `lem criteria record` reaches `--done` on record,
+then keeps the tip it starts at and prints what its builder gets: the task's own commits,
 the plan, the report and the defects outside the task it names, the backlog, the item the task
 started from, and what the pass may not change. `--done`, after the builder, checks what it
 committed: a worktree with changes nobody committed, a branch that no longer holds the start, a
@@ -11,10 +13,18 @@ criteria's tests, which `checks` takes while that run's five inputs stay the sam
 takes no pass: each of its parts had its own.
 """
 
+import copy
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes, checks_record, polish_brief, polish_done, step
+from lem.app.landing import (
+    changes,
+    checks_record,
+    checks_take,
+    polish_brief,
+    polish_done,
+    step,
+)
 from lem.model.landing import feature, polish
 from lem.records.landing.start import Polished
 
@@ -33,16 +43,19 @@ def begun(record: Record, *, polished: Polished) -> Record:
 
 
 def started(context: frame.Context) -> polish_brief.Brief:
-    """Start the pass at the tip, or keep the start of one that is not done."""
+    """Start the pass at the tip, with the plan taken into the record first, or keep the start
+    of one that is not done. The brief reads the record the take gave back."""
     record, world = context.record, context.world
     refused = polish.small(record) or feature.polish_refusal(record, world)
     if refused is not None:
         raise refused
     kept = record.landing.polished if record.landing else None
-    if kept is None:
-        kept = Polished(before=world.tip or "", at=world.now)
-        context.write(record, partial(begun, polished=kept))
-    return polish_brief.brief_of(context, kept)
+    if kept is not None:
+        return polish_brief.brief_of(context, kept)
+    held = copy.replace(context, record=checks_take.taken(context))
+    kept = Polished(before=world.tip or "", at=world.now)
+    held.write(held.record, partial(begun, polished=kept))
+    return polish_brief.brief_of(held, kept)
 
 
 def run(folder: Path, slug: str, *, done: bool) -> Envelope:

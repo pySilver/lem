@@ -50,6 +50,7 @@ def test_a_dropped_patch_makes_polish_start_at_the_rebased_tip(
     context.world = world(base=NEW_BASE, tip=REBASED)
     context.write = lambda record, change: setattr(context, "record", change(record))
     monkeypatch.setattr(polish.polish_brief, "brief_of", lambda _, kept: kept)
+    monkeypatch.setattr(polish.checks_take, "taken", lambda found: found.record)
     monkeypatch.setattr(polish_done, "touched", lambda *_: ())
 
     polish.started(landing)
@@ -169,6 +170,7 @@ def test_a_rebase_that_leaves_out_a_commit_drops_a_pass_that_is_not_done(
     made.world = world(base=NEW, tip=sha("P"))
     made.write = lambda record, change: setattr(made, "record", change(record))
     monkeypatch.setattr(polish.polish_brief, "brief_of", lambda _, kept: kept)
+    monkeypatch.setattr(polish.checks_take, "taken", lambda found: found.record)
     restarted = polish.started(context)
     assert restarted.before == sha("P")
 

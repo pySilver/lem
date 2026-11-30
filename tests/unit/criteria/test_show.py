@@ -9,13 +9,14 @@ import msgspec
 import pytest
 
 from fakes.command import lem
-from lem.app.criteria import approve, marks, persona, show, skipping
+from lem.app.criteria import approve, marks, persona, show, skipping, where
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import reads, skip
 from lem.model.landing import propose_criteria
 from lem.records.holds import OwnerHold
-from lem.records.work import Span
+from lem.records.journal.task import CriteriaNoted
+from lem.records.work import Plan, Span
 from lem.store import places, tasks
 from unit.criteria import world
 
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.records.record import Record
     from lem.records.task import Task
 
 PLANNED = world.FULL.replace("row.\n", "row.\n" + world.TESTED) + (
@@ -104,6 +106,63 @@ def test_the_plan_of_the_task_it_came_from(checkout: Path) -> None:
     (folder / "2026-11-24-gift-note.md").write_text(PLANNED, encoding="utf-8")
     seen = show.shown(checkout, "gift-note-2")
     assert seen.plan.endswith("2026-11-24-gift-note.md")
+
+
+def named(checkout: Path, path: str) -> None:
+    """The record names the plan `path`, as `lem task planned` keeps it."""
+    state = checkout / places.STATE
+
+    def planned(found: Record) -> Record:
+        task = msgspec.structs.replace(found.task, plan=Plan(path=path))
+        return msgspec.structs.replace(found, task=task)
+
+    tasks.update(state, world.SLUG, planned, world.read(checkout).revision)
+
+
+def test_the_plan_the_record_names_comes_before_a_newer_one(checkout: Path) -> None:
+    # Plan talk, question 3: the landing's compare at the tip reads the plan the record names,
+    # so `lem criteria record` and the checks' take read that one too.
+    approved(checkout)
+    world.plan(checkout, PLANNED, day="2026-11-24")
+    world.plan(checkout, PLANNED.replace("1042", "1043"), day="2026-11-25")
+    assert refused(show.shown, checkout, world.SLUG).code == "criteria-differ"
+    named(checkout, "docs/plans/2026-11-24-gift-note.md")
+    seen = show.shown(checkout, world.SLUG)
+    assert seen.plan.endswith("docs/plans/2026-11-24-gift-note.md")
+
+
+def recorded_lines(checkout: Path) -> int:
+    """How many Activity lines say the criteria were recorded."""
+    journal = world.read(checkout).journal
+    return sum(
+        1
+        for entry in journal
+        if isinstance(entry, CriteriaNoted) and entry.event == "recorded"
+    )
+
+
+def test_the_take_writes_a_new_test_line_only_and_refuses_new_words(
+    checkout: Path,
+) -> None:
+    approved(checkout)
+    world.plan(checkout, PLANNED)
+    show.recorded(checkout, world.SLUG)
+    here = where.Here(workspace=places.workspace(checkout), slug=world.SLUG)
+    before = world.read(checkout)
+    assert show.taken(here, before) is before
+    assert world.read(checkout) == before
+    moved = PLANNED.replace("tests.test_export.GiftNote", "tests.test_notes.GiftNote")
+    world.plan(checkout, moved.replace("tests/test_export.py", "tests/test_notes.py"))
+    took = show.taken(here, before)
+    assert took == world.read(checkout)
+    assert took.revision == before.revision + 1
+    [test] = took.task.criteria.criteria[0].tests
+    assert test.files == ("tests/test_notes.py",)
+    assert recorded_lines(checkout) == 2
+    world.plan(checkout, PLANNED.replace("for Ania", "for Ania, in order"))
+    differs = refused(show.taken, here, took)
+    assert differs.code == "criteria-differ"
+    assert world.read(checkout) == took
 
 
 def test_the_mark_of_a_file_and_of_the_criteria_as_they_stand(checkout: Path) -> None:
