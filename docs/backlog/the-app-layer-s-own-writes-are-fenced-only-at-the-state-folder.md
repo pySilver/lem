@@ -13,9 +13,12 @@ rename of `tasks/SLUG/reviews`), `app/tasks/setup.py` (`setup.log`), `app/tasks/
 `board/boards.py` (the demo marker), `addons/cast/person.py`, `source.py` and `setup.py`,
 `addons/experts/folders.py`, `addons/proposals/days.py`, `verdicting.py` and `dropping.py`,
 `addons/naps/folder.py`, `addons/corrections/queue.py` and `worker.py`, and
-`store/reviewer_items.py`. A case whose scratch state holds a link, `tasks/fix-login ->
-/tmp/elsewhere`, would have `setup.log` written into `/tmp/elsewhere` with no trip. The kernel's
-writers and the store's own opens fence the resolved path, so a link carries none of their writes
-out. No test makes such a link today.
+`store/reviewer_items.py`. Not each write of these files is open: `addons/proposals/days.py` makes
+its folder itself and writes the file through `files.write_whole`, which passes the fence. A case
+whose scratch state holds a link, `tasks/fix-login -> /tmp/elsewhere`, would have `setup.log`
+written into `/tmp/elsewhere` with no trip. The kernel's writers and the store's own opens fence
+the resolved path, so a link carries none of their writes out. The cases of
+`tests/unit/core/test_guard.py` make such links to a folder outside the run's root (`state/tasks`,
+`state/tasks/fix-the-login`, `state/locks`), and call only the kernel's writers and the store's.
 
-Decided against: only a test that links its scratch state out of the run's root meets it, and none does.
+Decided against: only a test that hands a folder linked out of the run's root to one of these writers meets it, and none does.
