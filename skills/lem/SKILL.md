@@ -403,7 +403,9 @@ SLUG done`) and `lem task span SLUG investigation start --job fix|question` (the
 investigation record ends it). `lem task span SLUG task start|end --of N/M` marks a task of the
 plan, and `lem task span SLUG small start|end` marks the fast track's builder. In the landing,
 `lem task span SLUG builder start|end --job JOB` marks a repair, a review fix or the removal of
-the task's item. The landing's commands log their own spans for polish, checks and review.
+the task's item, and `lem task span SLUG builder end --job "the close of a gap"` the end of the
+gap's builder, whose start `lem land gap` marks. The landing's commands log their own spans for
+polish, checks and review.
 `lem task span SLUG plan-talk start --by AGENT` starts a talk, and `lem task talked` ends it.
 
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record
