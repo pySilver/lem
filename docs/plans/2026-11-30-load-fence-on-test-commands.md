@@ -81,7 +81,13 @@ change, a landing's run always goes before a test run, and the rest of the order
    the exit, with no envelope; a refusal before the wait prints its envelope with exit 1. A use
    case `src/lem/app/landing/fence_run.py` joins the line with `test = true` and the task of
    `LEM_TASK` (or `no task` outside a task's session), waits with the standard-error teller, and
-   runs the command with `checks_group.exited` (one word is a line for the shell). It leaves the
+   runs the command with `checks_group.exited` (one word is a line for the shell), which takes a
+   keyword that starts it with `close_fds=False` for `lem fence` alone, so the command gets every
+   descriptor its shell passed, such as the `/dev/fd/63` of a `<(...)` (the ladder's pick on
+   question 5: with `Popen`'s default, `bash -n <(printf 'true\n')` exits 126 through a Python
+   subprocess and 0 with `close_fds=False`, run on 2026-11-30); `lem serial` and the landing keep
+   today's start. A unit or hooks case runs `lem fence -- bash -n <(printf 'true\n')` below the
+   number with exit 0. It leaves the
    line however its wait ends. At its start it keeps the processes above it,
    `psutil.Process().parents()` (psutil is a dependency of the app already), and at each look,
    when one of them no longer runs (`is_running()` false, which also tells a new process that took
@@ -102,12 +108,15 @@ change, a landing's run always goes before a test run, and the rest of the order
    by the rule of `src/lem/settings/base.py`, `team_text` (question 4 of the talk): the main
    checkout's working file while its `.git/HEAD` names the base, read from the files git keeps
    as `bases` reads them (origin's default branch, then the working file's `branch.base`); else
-   the base's committed file, by one `git show refs/heads/BASE:.lem/settings.toml` with a timeout
-   of 2 seconds, which runs only while the main checkout stands on another branch; and the working
-   file before any commit of the base holds one (an onboarding), as there. It splits
+   the base's committed file by the whole rule of `team_text` (the ladder's pick on question 4):
+   `committed`, the first candidate whose newest commit holds the file, then `followed`, the base
+   that file names, by `git show refs/heads/BRANCH:.lem/settings.toml` with a timeout of 2
+   seconds, at most two, which run only while the main checkout stands on another branch; and the
+   working file before any commit of the base holds one (an onboarding), as there. It splits
    the command into its simple commands with a small scanner of its own that follows the quotes
    of the shell (`'...'`, `"..."`, a backslash) and cuts only at an unquoted `&&`, `||`, `;`,
-   `&`, `|`, `(`, `)`, `$(`, a backquote and a new line, keeping where each part starts in the
+   `&`, `|`, `(`, `)`, `$(`, a backquote and a new line, drops an unquoted `#` that starts a word
+   with the rest of its line as bash does (the ladder's pick on question 2), keeping where each part starts in the
    line (question 2 of the talk: `shlex` with `punctuation_chars=True` drops a new line between
    two commands and gives a quoted `';'` the same token as a cut, both checked on 2026-11-30);
    each part then splits into words with `shlex.split`. It calls a part a test run when its
@@ -137,14 +146,16 @@ change, a landing's run always goes before a test run, and the rest of the order
    when `LEM_TASK` is empty, so a session that is no task's starts no Python. `hooks/hooks.json`
    gets a `PreToolUse` entry with the matcher `Bash` and a timeout of 5 seconds. Tests: unit cases
    of the split and the match (criterion 7's three commands, a `cd DIR && TEST` line, `cd DIR`
-   and `TEST` on two lines, `printf '%s\n' ';' TEST` as no test run, `NAME=1 TEST`,
+   and `TEST` on two lines, `printf '%s\n' ';' TEST` and `printf '%s\n' ready # ; TEST` as no
+   test run, `NAME=1 TEST`,
    `lem --repo DIR serial -- TEST` and its offer, `lem serial -- lem fence -- TEST` as no test
    run, an absolute
    path, a quoted `lem fence -- '... && TEST'`), of the reason's words, and of each "nothing"
    case; hooks-level cases that run `hooks/run load-fence` with an event: no `LEM_TASK`
    (criterion 8), a worktree whose own settings drop the list (criterion 9), a main checkout on
-   another branch whose working file drops the list while the base keeps it (criterion 9), a
-   start of 0 and a
+   another branch whose working file drops the list while the base keeps it (criterion 9), the
+   case of `test_the_base_the_defaults_file_names_gives_the_rules_on_another_branch` (origin's
+   `main` names `release`, and the list of `release` counts), a start of 0 and a
    load below the number (criterion 6). Files: `src/lem/hooks/load_fence.py`,
    `src/lem/hooks/main.py`, `hooks/run`, `hooks/hooks.json`, `tests/hooks/test_manifest.py`, the
    doctor's check of the hook lines (`src/lem/cli/doctor/hook_entries.py` and its tests).
