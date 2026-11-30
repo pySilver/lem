@@ -1,5 +1,6 @@
 """The rows about the repository of the call, which never fail the check: the permission mode a
-builder meets there, Lem's plugin installed for the user, and the project's personas."""
+builder meets there, Lem's plugin installed for the user, the project's personas, and its test
+commands."""
 
 import json
 from typing import TYPE_CHECKING
@@ -7,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.cli.doctor.personas import persona_rows
-from lem.cli.doctor.project_rows import mode_rows, scope_rows
+from lem.cli.doctor.project_rows import fence_rows, mode_rows, scope_rows
 from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
 from unit.settings.doctor.stage import Stage
@@ -144,3 +145,36 @@ def test_doctor_names_old_settings_without_reading_them(
     if current:
         assert ".lem/settings.toml" in (row.without_it or "")
     assert old.read_text() == "[invalid TOML\n"
+
+
+def test_a_project_with_no_test_commands_gets_a_row_that_says_so_and_never_fails(
+    stage: Stage,
+) -> None:
+    assert fence_rows(stage.look()) == ()
+    plain = stage.repository("plain", lem=False)
+    assert fence_rows(stage.look(plain)) == ()
+    repo = stage.repository()
+    (none,) = fence_rows(stage.look(repo))
+    assert (none.name, none.need, none.found) == ("test commands", "project", False)
+    assert none.detail == (
+        "the project names no test commands, so the load fence holds no test run"
+    )
+    assert "`tests` under [checks] in .lem/settings.toml" in (none.without_it or "")
+    assert reported((none,)).ok
+    assert none in gathered(stage.look(repo))
+
+
+def test_the_test_commands_row_names_the_main_checkouts_list_from_a_worktree(
+    stage: Stage,
+) -> None:
+    repo = stage.repository()
+    stage.write(
+        "repo/.lem/settings.toml",
+        '[checks]\ntests = [".venv/bin/python -I -B tests", "npm test"]\n',
+    )
+    tree = stage.worktree(repo, "gift-note")
+    stage.write("repo/.lem/worktrees/gift-note/.lem/settings.toml", "")
+    (row,) = fence_rows(stage.look(tree))
+    assert row.found
+    assert row.detail == "`.venv/bin/python -I -B tests`, `npm test`"
+    assert reported((row,)).ok

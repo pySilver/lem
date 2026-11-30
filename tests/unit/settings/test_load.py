@@ -54,9 +54,9 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert set(found.sources.values()) == {DEFAULT}
 
 
-def test_the_teams_file_holds_22_keys() -> None:
+def test_the_teams_file_holds_23_keys() -> None:
     tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert sum(len(described.keys_of(Team, table)) for table in tables) == 22
+    assert sum(len(described.keys_of(Team, table)) for table in tables) == 23
 
 
 def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
@@ -143,6 +143,7 @@ def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
         ("[tracker]\n", "tracker.kind"),
         ("[jev]\nfindings = 'no'\n", "jev.findings"),
         ("[naps]\non = 'yes'\n", "naps.on"),
+        ("[checks]\ntests = '.venv/bin/python -I -B tests'\n", "checks.tests"),
     ],
     ids=slug,
 )
@@ -330,6 +331,14 @@ def test_the_team_names_the_naps_jev_and_the_tracker(tmp_path: Path) -> None:
     assert found.settings.tracker.kind == "github"
     assert found.sources["jev.findings"] == TEAM
     assert found.sources["tracker.kind"] == TEAM
+
+
+def test_the_team_names_the_starts_of_its_test_commands(tmp_path: Path) -> None:
+    assert given(tmp_path / "none").loaded().settings.checks.tests == ()
+    team = "[checks]\ntests = ['.venv/bin/python -I -B tests', 'npm test']\n"
+    found = given(tmp_path / "two", team=team).loaded()
+    assert found.settings.checks.tests == (".venv/bin/python -I -B tests", "npm test")
+    assert found.sources["checks.tests"] == TEAM
 
 
 BOARD_APP = "skills/lem/assets/vendor/board-app.js"

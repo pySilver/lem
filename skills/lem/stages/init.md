@@ -173,6 +173,16 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   propose only the test commands: the hooks run the formatter, the linter and the type check at
   each commit of a builder, and the checks need not run them again ("test runs only", the owner,
   2026-11-17). With no hooks, propose the linter and the type check the repository has as well;
+- `checks.tests`, from the test commands of `checks.commands` and `checks.serial`: for each, the
+  start that every test run of its suite shares, with the words that pick a part of the suite
+  left out (a level, a marker, a path). `.venv/bin/python -I -B tests --level landing` gives
+  `.venv/bin/python -I -B tests`, so that a builder's
+  `.venv/bin/python -I -B tests --level unit tests/unit/test_x.py` starts with it. When the test
+  configuration in `examined.md` shows that the suite's runner is also called alone (`uv run
+  pytest` beside `make test`), propose that start too. A linter, a type check or a command of
+  `checks.setup` is no entry. Lem never runs these: a Bash command of a task's agent that starts
+  with one waits while the machine's load is at or above `load.start` (the load fence), and with
+  no entry the fence holds nothing. With no test command in the checks the list stays empty;
 - `checks.serial`, only when `examined.md` shows a sign of a suite that two tasks cannot run at
   the same time: the test command of that suite, your guess from the file the sign is in, out of
   `checks.commands`. The checks run it after `checks.commands` pass, under one lock for the
@@ -359,7 +369,10 @@ commit. With git hooks, one line says, in these words, why the
 checks have only tests: "the git hooks run the rest at each commit of a builder" (the hook files;
 "change checks add COMMAND"). With a sign of a suite that needs the machine to itself, one line
 names your guess for `checks.serial` with the file the sign is in ("change serial COMMAND", "change
-serial none"): that line is the one question about it, and it waits for no answer either. He
+serial none"): that line is the one question about it, and it waits for no answer either. One
+line names the starts of `checks.tests`, or that there are none, and says in these words what
+they do: "a test run of a builder that starts with one of these waits while the machine is
+loaded" ("change tests COMMAND", "change tests none"). He
 corrects one with "change" and what; nothing on the list waits for an answer. One line of it says, in these
 words, what his "land" approves: "Lem pushes each task's branch and opens its pull request on GitHub
 without asking", with no word that changes it: a GitHub pull request is the one way a task lands.
