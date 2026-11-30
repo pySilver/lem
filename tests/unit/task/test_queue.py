@@ -125,6 +125,25 @@ def test_the_read_command_records_a_request_hold(tmp_path: Path) -> None:
     assert (hold.on, hold.line) == ("request", "the request waits for the owner")
 
 
+def test_a_fast_read_that_waits_for_his_yes_to_its_criterion_says_so(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    made(where, "plain", status="shaping")
+    fast = ("--type", "fix", "--why", "w", "--track", "small", "--then", "fast")
+    waits = said(lem("task", "read", SLUG, *fast, "--wait", "criteria", cwd=tmp_path))
+    hold = read(where, SLUG).task.hold
+    assert isinstance(hold, OwnerHold)
+    assert hold.line == "the criteria wait for the owner"
+    assert "Its criterion waits for your yes before the builder starts." in waits
+    assert "Nothing waits for you" not in waits
+    # with no wait, nothing waits for him
+    assert "Nothing waits for you." in said(
+        lem("task", "read", "plain", *fast, cwd=tmp_path)
+    )
+
+
 def test_after_names_another_task_of_the_workspace(tmp_path: Path) -> None:
     where = workspace(tmp_path)
     made(where, SLUG, status="shaping")

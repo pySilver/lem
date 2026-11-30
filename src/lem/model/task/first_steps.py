@@ -6,6 +6,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.model.task.first_words import correction
+from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -15,6 +16,7 @@ if TYPE_CHECKING:
 
 FAST_STEPS = "Fast track: one builder, the checks, one read, then the pull request."
 NOTHING = "Nothing waits for you."
+CRITERION_FIRST = "Its criterion waits for your yes before the builder starts."
 YES_FIRST = (
     "Someone else wrote the request, so its criterion waits for your yes before the "
     "builder starts."
@@ -45,10 +47,13 @@ def after_that(line: Line) -> str:
 
 
 def fast(line: Line, named: str | None) -> Words:
-    """The fast track's steps; someone else's request waits for his yes before the builder,
-    and a builder that started without it leaves him the pull request."""
+    """The fast track's steps; a criterion that waits for his yes says so, someone else's
+    request waits for it before the builder, and a builder that started without it leaves
+    him the pull request."""
     task = line.task
     nothing = NOTHING if not task.after or task.order is None else None
+    if isinstance(task.hold, OwnerHold) and task.hold.on == "criteria":
+        nothing = CRITERION_FIRST
     if line.shape.someone_else:
         nothing = YES_FIRST if task.status in BEFORE_BUILDER else NOT_APPROVED
     steps = FAST_STEPS.replace("Fast", "Then the fast", 1) if task.after else FAST_STEPS
