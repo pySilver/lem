@@ -1,6 +1,6 @@
 <div class="view scroll" id="older-view" data-part>
 <section class="card" id="older">
-<header class="card-head"><h2>Older tasks</h2>{{ p.href(view.newer, native, 'older-back') }}</header>
+<header class="card-head"><h2>Older tasks{% if view.rows %} <em>{{ view.rows | length }}</em>{% endif %}</h2>{{ p.href(view.newer, native, 'older-back') }}</header>
 <div class="rows">
 {% for row in view.rows %}
 <article class="wrow a-{{ row.look }}" id="older-{{ row.slug }}" data-task="{{ row.slug }}">

@@ -19,7 +19,6 @@ from lem.board.views.frame import (
     search,
     sidebar,
     status,
-    summary,
     views,
 )
 from lem.board.views.frame.new_task import new_task
@@ -50,7 +49,7 @@ def frame(world: World, beside: Beside, note: Note | None = None) -> Frame:
     overlay shows when the address opens it."""
     counts = counted.counted(world)
     switcher = beside.switcher or views.lone(world, sidebar.says(counts))
-    title, line = summary.said(world.viewer.view, counts)
+    title = bars.TITLES[world.viewer.view]
     return Frame(
         viewer=world.viewer,
         head=bars.head(world, title, counts, joined=switcher.host is not None),
@@ -58,7 +57,7 @@ def frame(world: World, beside: Beside, note: Note | None = None) -> Frame:
         sidebar=sidebar.sidebar(
             world, counts, beside.backlog, switcher, beside.problems
         ),
-        topbar=bars.topbar(world, title, line),
+        topbar=bars.topbar(world, title),
         statusbar=status.statusbar(world, beside.problems),
         search=searched(world, counts, beside),
         new_task=new_task(world, note),

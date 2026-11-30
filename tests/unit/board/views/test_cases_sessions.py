@@ -595,9 +595,10 @@ def test_criterion_1_while_the_turn_runs_the_task_is_its_sessions_work_and_no_ro
     None
 ):
     """`main`'s SessionAtWork.test_criterion_1_while_the_turn_runs_the_task_is_lems_work_and_
-    no_row: the kanban, the card's line, the large card, its eyebrow and the line of Tasks say
-    that its session works on his answer. The Inbox's part is the server's (`addons-outside`)."""
-    from lem.board.views.frame import counted, summary
+    no_row: the kanban, the card's line, the large card and its eyebrow say that its session
+    works on his answer, and the line under Building counts it at work. The Inbox's part is the
+    server's (`addons-outside`)."""
+    from lem.board.inputs.tasks import Said
 
     seen = world(at_work(working=True), now=hm("11:43"))
     found = owed.seen(seen, SLUG)
@@ -618,9 +619,7 @@ def test_criterion_1_while_the_turn_runs_the_task_is_its_sessions_work_and_no_ro
         "The task's session acts",
         None,
     )
-    assert summary.tasks_line(counted.counted(seen)) == (
-        "1 whose session works on your answer"
-    )
+    assert tasks.tasks(seen).columns[1].line == (Said(words="1 at work"),)
 
 
 def test_criterion_2_when_the_turn_ends_the_row_is_back_since_its_hold() -> None:

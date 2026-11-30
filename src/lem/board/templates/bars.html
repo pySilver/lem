@@ -13,6 +13,5 @@
 <a class="m-waits{% if phone.waits %} you{% endif %}" href="{{ viewer.base }}/waits" aria-label="{{ phone.waits_label }}">{{ p.icon('inbox') }}<span>{{ phone.waits }}</span></a>
 </header>
 {% set bar = frame.topbar %}
-<header class="bar" id="bar" data-part><h1>{{ bar.title }}</h1><div class="sum">{{ bar.summary }}</div>
-<div class="meta">{% for chip in bar.chips %}{{ p.chip(chip, native) }}{% endfor %}
-{{ search_button('bar-search') }}{% if bar.new_task %}{{ new_link(bar.new_task, 'bar-new') }}{% endif %}</div></header>
+<header class="bar" id="bar" data-part><h1>{{ bar.title }}</h1><span class="bar-base">land on {{ bar.base }}</span>
+<div class="meta">{{ search_button('bar-search') }}{% if bar.new_task %}{{ new_link(bar.new_task, 'bar-new') }}{% endif %}</div></header>

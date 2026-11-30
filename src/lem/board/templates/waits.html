@@ -25,6 +25,7 @@
 {% endmacro %}
 <div class="view scroll waits-view" id="waits-view" data-part>
 {{ p.note(board.note) }}
+{% if view.stacks %}<h2 class="lane-head" id="waits-now" title="The most pressing first">Now <em>{{ view.stacks | length }}</em></h2>{% endif %}
 <div class="waits-list" id="waits-list" data-part data-controller="cursor" data-cursor-item-value="article.wrow, details.wstack" data-cursor-link-value="a.wr-verb, summary.wst-head" data-cursor-pick-value="a.wr-verb, a.wr-task, summary.wst-head" data-action="keydown@window->cursor#key click->cursor#pick">
 {% for stack in view.stacks %}
 {% if stack.waits | length == 1 %}{{ wait_row(stack.waits[0], stack.slug) }}

@@ -1,6 +1,7 @@
 """The view Tasks (`board_pages.kanban` and `task_card` on `main`): the tasks in four columns by
-who acts, each a card with its line, its time and its chips, and Done's way to the older ended
-tasks it has no card for. A parked task has no card: Waits for you lists it apart."""
+who acts, each with the line under its name of what its tasks do now (`column_line`) and a card
+for each task with its line, its time and its chips, and Done's way to the older ended tasks it
+has no card for. A parked task has no card: Waits for you lists it apart."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
@@ -8,7 +9,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from lem.board.inputs import names
 from lem.board.inputs.parts import Link
 from lem.board.inputs.tasks import Column, Tasks
-from lem.board.views import cards, kanban_order, owed, standing
+from lem.board.views import cards, column_line, kanban_order, owed, standing
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Look
@@ -55,7 +56,7 @@ def placed_of(world: World, rows: Rows) -> list[Placed]:
 
 
 def column(world: World, spec: Spec, placed: list[Placed], rows: Rows) -> Column:
-    """One column with its cards, and Done's way to the older ones."""
+    """One column with its line, its cards, and Done's way to the older ones."""
     mine = [pair for pair in placed if pair[1].column == spec.key]
     order = kanban_order.ordered(spec.key, mine)
     shown = order[: kanban_order.SHOWN] if spec.key == DONE else order
@@ -65,6 +66,7 @@ def column(world: World, spec: Spec, placed: list[Placed], rows: Rows) -> Column
         title=spec.title,
         empty=spec.empty,
         total=len(order),
+        line=column_line.line(world, spec.key, [seen for seen, _ in mine]),
         folded=spec.key in world.viewer.folded,
         cards=tuple(
             cards.card(world, seen, where, TITLES[spec.key], rows)

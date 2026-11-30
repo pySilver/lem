@@ -29,7 +29,9 @@ def test_the_page_waits_for_you_has_its_view_and_keys(tmp_path: Path) -> None:
     made = pages.page(world(tmp_path, viewer))
     assert made.waits == waiting.WAITS
     assert made.frame.keys == waiting.KEYS
-    assert made.frame.topbar.summary == "5 tasks wait for you, the most pressing first"
+    assert made.frame.topbar == msgspec.structs.replace(
+        frame.TOPBAR, title="Waits for you"
+    )
     assert made.tasks is None
 
 

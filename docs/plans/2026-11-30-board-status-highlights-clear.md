@@ -7,13 +7,19 @@ careful: no, because the one topic in reach, "A pull request says green when it 
 Size: full, because the header and the footer of every board view, the Tasks view's column heads and the stream's live sign change, with the tests that pin them.
 
 1. The header of every board view names the view and holds no status line and no status chips: the Tasks view's header shows "Tasks", the quiet words "land on main", the search button and the New task button, and none of "1 builds, 7 in checks and review, 3 queued", "1 proposed, green", "checked 1m 24s ago" or "14 landed today".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_header_and_lines.py` in `tests/unit/board/pages/test_header_and_lines.py`, `tests/fixtures/board/frame.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_column_lines.py` in `tests/browser/test_column_lines.py`
 2. Each column of the Tasks view shows one plain line under its name that says what its tasks do now, and a part whose count is 0 is left out:
    1. "Building 4", with 1 task at work and 3 queued, shows "1 at work · 3 queued".
    2. "Building 2", with 2 tasks at work and none queued, shows "2 at work".
    3. "Checks and review 7", with one pull request open and green, shows "1 pull request open, green".
    4. "Done 28", with 14 tasks landed today, shows "14 landed today".
    5. "Waits for you" shows no line: its cards say what each one needs.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_column_lines.py` in `tests/unit/board/views/test_column_lines.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_header_and_lines.py` in `tests/unit/board/pages/test_header_and_lines.py`, `tests/fixtures/board/columns.py`
 3. A pull request that is not green always shows in amber in its column's line: with pull request 121 open and green and pull request 122 open and not green, "Checks and review" shows "1 pull request open, green · 1 not green", and "1 not green" is amber.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_column_lines.py` in `tests/unit/board/views/test_column_lines.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_header_and_lines.py` in `tests/unit/board/pages/test_header_and_lines.py`, `tests/fixtures/board/columns.py`
 4. The footer of every view shows one live sign and no other status text: a green dot and the word "live" while the board's stream is connected and its looks are fresh; on hover, or a tap on a phone, it shows "read the state 5s ago · looked at GitHub 1m 24s ago · last change just now". The count "2363 entries" shows nowhere.
 5. The live sign turns amber or red, with words beside the dot, when something is wrong, and goes back to green when it is right again:
    1. A pull request is open and the board has not looked at GitHub for more than 10 minutes: amber, "GitHub not checked for 12m".
@@ -21,7 +27,9 @@ Size: full, because the header and the footer of every board view, the Tasks vie
    3. A task's file does not read: red, "1 file does not read", with the file on hover.
    4. The page lost its stream: red, with the stream's own words for it.
 6. The views "Waits for you", "Backlog" and "Activity" follow the same rule: no status line in the header, the counts that their header line shows today in their own section headings, and the same live sign in the footer.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_header_and_lines.py tests/unit/board/pages/test_sections.py` in `tests/unit/board/pages/test_header_and_lines.py`, `tests/unit/board/pages/test_sections.py`
 7. The new form reads at a phone width (375, 390 and 430 px), a tablet and a computer, in light and dark: each column's line shows under its name, the live sign shows in the footer, and no text is cut or overlaps.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_column_lines.py` in `tests/browser/test_column_lines.py`
 
 ## How it works
 

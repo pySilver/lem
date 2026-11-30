@@ -6,7 +6,7 @@ listener and the client): a view takes it to make every address and to leave out
 may not do, and the template takes it for the classes of the frame.
 """
 
-from lem.board.inputs.parts import Chip, Input, When
+from lem.board.inputs.parts import Input, When
 from lem.board.inputs.text import Href, Inline, Plain, View
 
 
@@ -63,13 +63,11 @@ class Phonebar(Input, frozen=True, kw_only=True):
 
 
 class Topbar(Input, frozen=True, kw_only=True):
-    """The bar above the view: its name, what it holds in one line, the chips (the base
-    branch, the pull requests proposed, the look at GitHub with its age, the tasks landed
-    today), and the way to a new task where the page may act."""
+    """The bar above the view: its name, the base branch its tasks land on (`main`), and the
+    way to a new task where the page may act. It holds no status: the view says its own."""
 
     title: Plain
-    summary: Plain
-    chips: tuple[Chip, ...] = ()
+    base: Plain
     new_task: Href | None = None
 
 

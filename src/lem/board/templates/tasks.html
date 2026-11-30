@@ -8,7 +8,8 @@
 {% for column in view.columns %}
 <section class="col a-{{ column.look }}{% if column.folded %} folded{% endif %}" id="col-{{ column.key }}" aria-label="{{ column.title }}" data-action="click->fold#column" data-fold-key-param="{{ column.key }}">
 <div class="col-head" id="col-head-{{ column.key }}" data-part><i></i><span class="col-name">{{ column.title }}</span><em>{{ column.total }}</em>
-<button class="ibtn" type="button" data-action="fold#column" data-fold-key-param="{{ column.key }}" title="{{ 'Unfold' if column.folded else 'Fold' }} the column" aria-label="Fold or unfold {{ column.title }}">{{ p.icon('chevron-left') }}</button></div>
+<button class="ibtn" type="button" data-action="fold#column" data-fold-key-param="{{ column.key }}" title="{{ 'Unfold' if column.folded else 'Fold' }} the column" aria-label="Fold or unfold {{ column.title }}">{{ p.icon('chevron-left') }}</button>
+{% if column.line %}<div class="col-line" id="col-line-{{ column.key }}" title="{{ column.line | map(attribute='words') | join(' · ') }}">{% for part in column.line %}{% if not loop.first %} · {% endif %}<span{% if part.look %} class="a-{{ part.look }}"{% endif %}>{{ part.words }}</span>{% endfor %}</div>{% endif %}</div>
 <div class="col-body" id="col-body-{{ column.key }}" data-part>
 {% for card in column.cards %}
 <article class="tc s-{{ card.status }} a-{{ card.look }}{% if card.selected %} sel{% endif %}" id="card-{{ card.slug }}" data-part data-task="{{ card.slug }}">

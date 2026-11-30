@@ -304,7 +304,7 @@ def test_an_older_row_opens_the_task_and_an_external_pull_request() -> None:
     )
     assert board.one(cls="older-back").attrs["href"] == BACK.href
     assert board.one(id_="older-view").has("scroll")
-    assert board.one(id_="older").one(tag="h2").words() == "Older tasks"
+    assert board.one(id_="older").one(tag="h2").words() == "Older tasks 1"
 
 
 def test_new_task_overlay_has_its_label_above_its_box_and_posts_the_images_and_view() -> (

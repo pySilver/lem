@@ -17,7 +17,7 @@ from lem.board.inputs.layout import (
 )
 from lem.board.inputs.new_task import NewTask
 from lem.board.inputs.page import Frame
-from lem.board.inputs.parts import Chip, When
+from lem.board.inputs.parts import When
 from lem.board.inputs.search import Found, Search
 from lem.board.inputs.sidebar import Flag, Notice, Sidebar, ViewButton, Waiting
 from lem.board.inputs.switcher import Switcher
@@ -289,18 +289,7 @@ SEARCH = Search(
 # How many entries the journals of the afternoon's eleven records hold, which the status
 # bar counts in the place of today's events.
 ENTRIES = 118
-TOPBAR = Topbar(
-    title="Tasks",
-    summary="5 wait for you, 2 build, 1 in checks and review, 2 parked",
-    chips=(
-        Chip(label="tasks land on **main**", icon="code-branch"),
-        Chip(
-            label="**1** proposed · 1 not green", icon="code-pull-request", look="you"
-        ),
-        Chip(label="**2** landed today", icon="check", look="ok"),
-    ),
-    new_task=f"{BASE}/new",
-)
+TOPBAR = Topbar(title="Tasks", base="main", new_task=f"{BASE}/new")
 # The New task overlay, closed, over Tasks.
 NEW_TASK = NewTask(
     action=f"{BASE}/tasks",
