@@ -1,4 +1,6 @@
-"""`lem land clean`: remove the landed task's worktree and branch.
+"""`lem land clean`: remove what a task that ended leaves, its worktree and its branch when a base
+holds it whole, and name the backlog items a dropped or answered task's branch adds that never
+landed.
 
     lem land clean SLUG
 
@@ -24,7 +26,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Remove the landed task's worktree and branch."""
+    """Remove what the ended task leaves, and name the items its branch never landed."""
     return clean.run(place.folder(), call.slug)
 
 
@@ -34,5 +36,6 @@ COMMAND = click.Command(
         click.Argument(["slug"]),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Remove the landed task's worktree and branch.",
+    help="Remove an ended task's worktree, and its branch when the base holds it; name the "
+    "backlog items its branch adds that never landed.",
 )

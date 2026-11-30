@@ -1,14 +1,17 @@
 """What the review step reads from git besides the world: the change's size, its edits of Lem's
-own settings files (`app/landing/review_edits.py`), the backlog folder at the base, and the
-items the branch adds that `file` did not write (`land.due`, `land.careful`, `land.base_items`
-and `land.branch_items` on `main`)."""
+own settings files (`app/landing/review_edits.py`), the backlog folder at the base, the items
+the branch adds that `file` did not write (`land.due`, `land.careful`, `land.base_items` and
+`land.branch_items` on `main`), and the items each other open task's branch adds, each with its
+task, which a review names as a defect's `open` item by `SLUG:PATH`, so that no second item is
+filed for a defect another task filed, with Jev asked or not
+(`app/landing/backlog_elsewhere.py`)."""
 
 import shlex
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import backlog, bar_range, review_edits
+from lem.app.landing import backlog, backlog_elsewhere, bar_range, review_edits
 from lem.model.landing import careful, review_due
 from lem.records.base import Frozen
 from lem.records.landing.checks import Edited
@@ -23,11 +26,30 @@ if TYPE_CHECKING:
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
-    """An item of the backlog as a reviewer is told of it: its path, `where` and title."""
+    """An item of the backlog as a reviewer is told of it: its path, `where` and title; and
+    for an item another open task's branch adds, that task, the `open` that names it and its
+    whole text, so that the reviewer reads no other task's branch or worktree."""
 
     path: str
     where: str | None = None
     title: str
+    task: str | None = None
+    open: str | None = None
+    text: str | None = None
+
+    @classmethod
+    def elsewhere(cls, one: backlog_elsewhere.Elsewhere) -> Seen:
+        """An item another open task's branch adds, with its task, the `open` that names it,
+        `SLUG:PATH`, and its whole text."""
+        found = one.entry
+        return cls(
+            path=found.path,
+            where=found.where,
+            title=found.title,
+            task=one.task,
+            open=one.key,
+            text=one.text,
+        )
 
 
 type Told = tuple[Seen, ...]
@@ -35,7 +57,8 @@ type Told = tuple[Seen, ...]
 
 class Gathered(Frozen, frozen=True, kw_only=True):
     """The change's facts: its lines, the edits of the settings files, the base's backlog
-    files and items, and the items the branch adds that no review's filing wrote."""
+    files and items, the items the branch adds that no review's filing wrote, and the items
+    other open tasks' branches add."""
 
     lines: int
     edits: careful.Edits
@@ -43,6 +66,7 @@ class Gathered(Frozen, frozen=True, kw_only=True):
     backlog: Told = ()
     filed: Told = ()
     edited: tuple[Edited, ...] = ()
+    elsewhere: Told = ()
 
 
 def told(found: Iterable[BacklogItem]) -> Told:
@@ -73,6 +97,14 @@ def gathered(context: Context) -> Gathered:
         backlog=told(backlog.at_base(git, worktree, span[0], there)),
         filed=filed_by_others(context, there),
         edited=bar_range.for_review(context, span, stat.paths),
+        elsewhere=tuple(
+            map(
+                Seen.elsewhere,
+                backlog_elsewhere.others(
+                    git, context.workspace, context.record.task.slug
+                ),
+            )
+        ),
     )
 
 
@@ -84,6 +116,7 @@ def facts(context: Context, found: Gathered) -> review_due.Facts:
         careful=careful.reasons(context.record, found.edits, context.world.feature),
         folder=backlog.FOLDER,
         at_base=found.at_base,
+        elsewhere=frozenset(filter(None, (one.open for one in found.elsewhere))),
         lowered=tuple(sorted(paths)),
     )
 

@@ -1,7 +1,9 @@
 """`gathered`: the facts of a proposal that only git shows, and the agent's notes
 (`model/landing/propose_facts.py`): the paths the branch changes against its merge base with
-the base, Lem's settings as it changes them, the items it adds to the backlog, and which of the
-paths `propose` asks about the tip holds."""
+the base, Lem's settings as it changes them, the items it adds to the backlog, which of the
+paths `propose` asks about the tip holds (`in_tip`), and the items other open tasks' branches
+add, each keyed `SLUG:PATH` (`elsewhere`, read now, at the proposal), which a notes line and a
+finding held by such an item rely on."""
 
 from operator import attrgetter
 from pathlib import Path
@@ -9,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import backlog, bar_range, propose_items
+from lem.app.landing import backlog, backlog_elsewhere, bar_range, propose_items
 from lem.kernel.errors import Refusal
 from lem.model.landing.careful import LOCAL_SETTINGS_FILE, SETTINGS_FILE
 from lem.model.landing.propose_facts import Facts, Settings
@@ -67,13 +69,18 @@ def gathered(context: Context, notes: str) -> Facts:
     written = notes_of(notes)
     paths = asked(context.record, written)
     heads = propose_items.held(context.ports.git, context.worktree, commits[1], paths)
-    facts = replace(
+    found = backlog_elsewhere.others(
+        context.ports.git, context.workspace, context.record.task.slug
+    )
+    return replace(
         branch(context, commits),
         heads=heads,
         notes=written,
         bar_read=bar_range.saved(context, commits),
+        in_tip=frozenset(map(PATH, heads)),
+        elsewhere=frozenset(one.key for one in found),
+        heads_elsewhere=tuple(one.head() for one in found),
     )
-    return replace(facts, in_tip=frozenset(map(PATH, heads)))
 
 
 def branch(context: Context, commits: tuple[str, str]) -> Facts:

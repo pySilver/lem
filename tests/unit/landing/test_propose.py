@@ -438,7 +438,7 @@ def bare(notes: str, *, small_track: bool = False) -> tuple[str, ...]:
     """The lines `propose` would refuse."""
     parsed = propose_notes.parsed(notes)
     assert not isinstance(parsed, Refusal)
-    return propose_lines.bare(parsed, small=small_track, in_tip=HELD)
+    return propose_lines.bare(parsed, small=small_track, held=HELD)
 
 
 def with_line(line: str, heading: str = "## Seen, not filed") -> str:

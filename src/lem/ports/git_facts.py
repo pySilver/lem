@@ -1,5 +1,5 @@
 """What the `Git` port gives back besides a sha: a conflict, a refusal, a commit, a diff's
-size, and a rebase in progress."""
+size, a rebase in progress, and the lines a hunk changes."""
 
 from lem.records.base import Frozen, Sha
 
@@ -44,3 +44,17 @@ class RebaseState(Frozen, frozen=True, kw_only=True):
 
     onto: Sha
     files: tuple[str, ...] = ()
+
+
+class Lines(Frozen, frozen=True, kw_only=True):
+    """The lines of a file at the older commit that one hunk of a diff with no context changes,
+    `first` to `last`; a hunk that only adds lines has both at the line it adds them after (0
+    at the top). `function` is the line git names in the hunk's header (`@@ ... @@ NAME`): by
+    default the last line before the hunk that begins with a letter, `_` or `$`, or the one a
+    diff driver of the repository's attributes finds; None when git names none. The numbers
+    are those of the older commit; the name tells the place in a newer version of the file
+    too, where lines added above it moved the numbers."""
+
+    first: int
+    last: int
+    function: str | None = None

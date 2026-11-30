@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
+    elsewhere,
     green,
     merge,
     proposal_carry,
@@ -106,10 +107,12 @@ def written(
 ) -> Refusal | None:
     """The first gate of the notes and the title the request does not pass, or None: the
     headings the notes hold, and a finding nobody filed, which reaches the pull request only
-    with a bar call and its reason or as an item the tip holds, whoever wrote its line."""
+    with a bar call and its reason or as an item the tip holds or another open task's branch
+    adds, whoever wrote its line."""
     held = propose_lines.wanted(small=small(record), careful=careful)
     lacking = propose_lines.missing(notes, held, record.task.slug)
-    found = propose_lines.bare(notes, small=small(record), in_tip=facts.in_tip)
+    items_held = facts.in_tip | elsewhere.paths_of(facts.elsewhere)
+    found = propose_lines.bare(notes, small=small(record), held=items_held)
     if lacking is not None or not found:
         return lacking or propose_gates.titled(title)
     listed = "; ".join(f'"{line}"' for line in found)

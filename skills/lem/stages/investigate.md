@@ -102,7 +102,9 @@ task.
      part was read. Move the task to `answered` with the answer in one line, the ticket's
      "answer" (below), and `lem land clean SLUG`.
    `lem task move SLUG answered --line "THE ANSWER"` refuses a task with no `investigation.md` or
-   no record whose call is `not-a-bug` or `answer`. For an answered task that came from a ticket, the tracker
+   no record whose call is `not-a-bug` or `answer`. When `lem land clean` gives a `say` (the
+   backlog items the branch adds that never landed, or why it could not name them), tell it to
+   the owner with the answer. For an answered task that came from a ticket, the tracker
    comments the answer on the ticket right after that state, before `lem land clean`, so that a
    worktree the cleanup refuses does not stop the comment (`load-skill` the skill `tracker.kind`
    names, its "answer"). It removes an assignee it added at the start and changes no status: tell

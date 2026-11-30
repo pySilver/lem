@@ -36,6 +36,18 @@ what the owner must do in one line. Wait for his word.
      so in its report;
    - the rule files that cover the files it will touch, as `lem rules FILE ...`
      prints them for the files the plan names for the task, and the project's lessons;
+   - the other open tasks of Lem whose branches change its files, as `lem --repo WORKTREE task
+     overlaps SLUG PATH ...` lists them for the files the plan names for the task (a folder as
+     `PATH/`): one line for each task listed, `another open task changes your files: OTHER
+     (STATUS): PATH lines FIRST-LAST in FUNCTION, ...`, each file with its `lines` as the command
+     gives them (a range with no `function` has no `in`), or `another open task changes your
+     files: OTHER (STATUS): not read, WHY` for a task listed with `files: []` and its `why`. With
+     none listed, the brief has no such line. The command reads each branch as this machine has
+     it and fetches nothing, and it names only Lem's tasks, never another branch. The line is a
+     fact for the builder, not a part of its work, and it starts, stops or queues nothing: a task
+     waits for another only when it needs that task's result, never because both name the same
+     code (the owner's ruling). It stands beside the line about another builder of this task,
+     which stays;
    - the report file, `reports/NN-<task>.md` in the task directory, and, for a task that changes
      what a person sees or builds a flow, `SKILL_DIR/prompts/writing.md` for the picture and the
      chart its report carries;
@@ -54,7 +66,8 @@ what the owner must do in one line. Wait for his word.
    The rest a builder has with it: what it checks before it reports, how it commits, what it
    never does, and the report's form (what it did in three lines; proofs, each command with the
    exact last line of its output; what it did not verify; the decisions it took that the plan
-   did not; the defects it saw outside its task). The harness file says how those standing rules
+   did not; the defects it saw outside its task; and where its change meets another open task's,
+   when its brief named one). The harness file says how those standing rules
    reach a builder in your agent.
    Read the report file, never a summary of it. When a builder's reply is the report itself,
    because its agent refused it the write, put that text into the report file word for word.
@@ -166,7 +179,9 @@ owner reads.
   names, `worth: later` over the bar and `worth: no` under it, and names the rest in the pull
   request under "Seen, not filed";
 - **worth a look**: up to three places of the change a person's eye is worth, each with why;
-  and, for a careful task, whether the change holds a migration and how to revert it. The
+  beside them, each other open task a builder's brief named, with the files in common and where
+  the changes meet, the file, the lines and the function, as that builder's report says; and, for
+  a careful task, whether the change holds a migration and how to revert it. The
   landing puts these into the pull request's notes (`stages/land.md`, step 6);
 - **the commit subject**: one semantic line for the whole task (`type(scope): subject`). The
   landing makes it the pull request's title, and the one commit's subject where

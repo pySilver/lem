@@ -26,6 +26,7 @@ from lem.ports.git_facts import (
     Conflict,
     DiffStat,
     GitRefused,
+    Lines,
     RebaseState,
 )
 
@@ -43,6 +44,11 @@ type FilePatch = (
 # The author of the commits a test makes, and of a teammate's, as `tests/fakes/repo.py` names them.
 OWN = "Lem Test"
 TEAMMATE = "A Teammate"
+# A branch and origin's branch as last fetched, by their full refs.
+HEADS = "refs/heads/"
+FETCHED = "refs/remotes/origin/"
+# The longest line git names in a hunk's header, in bytes (`struct func_line` of xdiff).
+FUNCTION_SIZE = 80
 
 
 def tree_id(tree: Tree) -> str:
@@ -105,6 +111,26 @@ class Worktree:
     rebase: RebaseState | None = None
     before_rebase: str | None = None
     merging: Merging | None = None
+
+
+def function_of(line: bytes) -> str | None:
+    """The line git names in a hunk's header when it is the one found before the hunk, with no
+    diff driver: one that begins with a letter, `_` or `$`, cut to its first 80 bytes and
+    without its trailing white space."""
+    head = line[:1]
+    if not head or not (head.isalpha() or head in {b"_", b"$"}):
+        return None
+    return line[:FUNCTION_SIZE].rstrip().decode(errors="replace")
+
+
+def hunk_lines(before: list[bytes], start: int, end: int) -> Lines:
+    """The lines `start` to `end` (0-based, `end` past the last) of the older file that one
+    hunk changes, as git numbers them, with the line git names before them."""
+    named = map(function_of, reversed(before[:start]))
+    function = next((found for found in named if found), None)
+    if start == end:
+        return Lines(first=start, last=start, function=function)
+    return Lines(first=start + 1, last=end, function=function)
 
 
 def three_way(base: Tree, ours: Tree, theirs: Tree) -> tuple[Tree, tuple[str, ...]]:
@@ -246,11 +272,16 @@ class ModelGit:
         return found
 
     def resolve(self, where: Path, rev: str) -> str | None:
-        """A ref, `HEAD`, `origin/BRANCH` or a sha, as a sha."""
+        """A ref, `HEAD`, `origin/BRANCH`, a full ref of a branch or of origin's, or a sha, as a
+        sha."""
         if rev == "HEAD":
             return self.branches.get(self.worktree(where).branch)
         if rev.startswith("origin/"):
             return self.fetched.get(rev.removeprefix("origin/"))
+        if rev.startswith(FETCHED):
+            return self.fetched.get(rev.removeprefix(FETCHED))
+        if rev.startswith(HEADS):
+            return self.branches.get(rev.removeprefix(HEADS))
         if rev in self.branches:
             return self.branches[rev]
         return rev if rev in self.objects else None
@@ -389,6 +420,21 @@ class ModelGit:
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         return self.diff_stat(where, since, until).paths
+
+    def changed_lines(
+        self, where: Path, since: str, until: str, path: str
+    ) -> tuple[Lines, ...]:
+        was = self.objects[self.must(where, since)].tree.get(path, b"")
+        now = self.objects[self.must(where, until)].tree.get(path, b"")
+        if b"\0" in was or b"\0" in now:
+            return ()
+        before, after = was.splitlines(), now.splitlines()
+        matcher = difflib.SequenceMatcher(None, before, after, autojunk=False)
+        return tuple(
+            hunk_lines(before, start, end)
+            for tag, start, end, _, _ in matcher.get_opcodes()
+            if tag != "equal"
+        )
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         base, head = self.must(where, onto), self.must(where, tip)

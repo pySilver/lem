@@ -1,5 +1,6 @@
 """The words of `lem land file` that judge an item the defect may be: `--same rN.M=PATH`, the
-item of the tip that holds the defect, and `--new rN.M`, a defect of its own; and `--again`,
+item of the tip that holds the defect, or `--same rN.M=SLUG:PATH`, the item that the branch of
+the open task SLUG adds, and `--new rN.M`, a defect of its own; and `--again`,
 which writes once more each item `file` filed that is gone from the tip (`land.same_flags` and
 `land.cmd_file` on `main`). Each wrong word is refused before Jev is asked or a file written.
 """
@@ -24,8 +25,9 @@ class Flags(Frozen, frozen=True, kw_only=True):
 def same_of(
     flags: Flags, folder: str, paths: frozenset[str]
 ) -> Refusal | dict[str, str]:
-    """Each defect `--same` names with its item, a file of the backlog folder at the tip; a
-    word of another form is refused."""
+    """Each defect `--same` names with its item, a file of the backlog folder at the tip by
+    its path or an item of another open branch as `SLUG:PATH`, each a key of `paths`; a word
+    of another form is refused."""
     found: dict[str, str] = {}
     for flag in flags.same:
         number, _, path = (part.strip() for part in flag.partition("="))
@@ -34,7 +36,8 @@ def same_of(
                 "same",
                 f"--same {flag!r} is no defect and item: it is `--same rN.M=PATH`, the number "
                 f"of a defect (`r1.2`) and the path of the item of the backlog folder {folder} "
-                "that holds it, a file of the task's tip",
+                "that holds it, a file of the task's tip; or `--same rN.M=SLUG:PATH` for an "
+                "item that the branch of the open task SLUG adds",
                 "name the defect and the item as lem land file named them",
             )
         found[number] = path

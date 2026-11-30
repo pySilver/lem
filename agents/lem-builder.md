@@ -43,6 +43,18 @@ What holds for every builder, unless your job says otherwise as above:
    Your shell starts in the main checkout, where the task's session stands: each `git` is
    `git -C WORKTREE`, and a command of the project runs from the worktree. Never touch the
    checkout the worktree came from, another worktree or another branch.
+   Another open task your brief names (`another open task changes your files: ...`), or that
+   `lem task overlaps` lists when your job runs it, is a fact, not a part of your work: read and
+   edit nothing of its worktree or its branch, and change no file your brief does not name to
+   keep clear of it. Inside your own files, shape your change so that the two do not clash where
+   your work does not need it. Where they meet in one file, compare the lines the brief or the
+   command gives with the lines your own diff changes. Those lines are of the file at the other
+   branch's merge base, so lines added or removed above them since then move them in your copy;
+   the name beside them is git's own hunk header, which names the enclosing function only when
+   the project gives git a diff driver for the file's language, and is otherwise the last
+   unindented line above the range: a class, an import or a docstring's line. So compare the
+   names and the lines both, and your report says where the changes meet: the file, the lines
+   and the function.
 2. **Read before you write**: the plan section, then the rule files and the lessons file
    your brief names. A rule there outranks your habit.
 3. **A criterion is held by a test.** Your brief names the criteria your task serves. Write at least
@@ -85,7 +97,9 @@ What holds for every builder, unless your job says otherwise as above:
      file, and its line under "Seen, not filed" names that item by its path; but when that item
      says `worth: no` and your call is over the bar, file a new item with `worth: later` whose run
      is followed by the line "The same defect as `OLD-PATH`, now over the bar.", and leave the old
-     item as it is.
+     item as it is. An item that `lem land alike` names from another open task's branch, with its
+     `task` and its `text`, is an open item too: read it in that `text`, never in that task's
+     branch or worktree, and the line names its path and that task.
    - *Cheap?* When an agent is already at work on the branch (the polish pass, the fast track's
      builder, or a builder that fixes a must-fix of the same review), that agent fixes it in a
      commit of its own whose message names it, as `fixed on the way: FILE, what was wrong` in the
@@ -118,7 +132,10 @@ What holds for every builder, unless your job says otherwise as above:
 9. **When you build one task, your last act is the report file** your brief names, in this
    form: what you did, in three lines; proofs, each command you ran with the exact last line of
    its output; what you did not verify; the decisions you took that the plan did not, each with
-   its reason; the defects you saw in code outside your task. Your reply is the report's path and
+   its reason; the defects you saw in code outside your task; and, when your brief named another
+   open task, the part "where my change meets another open task's": for each such task, the file,
+   the lines and the function of each place where the two meet, or that they meet in no place.
+   Leave that part out when your brief named no other task. Your reply is the report's path and
    nothing else. When the write of the report file is refused to you, do not go around the
    refusal by another tool: your reply is then the whole report, and the one who started you
    keeps the file. A brief that gives the report its own form and says that your reply is the

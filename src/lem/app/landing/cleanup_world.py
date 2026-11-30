@@ -16,8 +16,7 @@ from msgspec.structs import replace
 
 from lem.app.landing.world import branches, in_worktree, rules
 from lem.app.tasks import bases, where
-from lem.kernel.errors import Refusal
-from lem.model.landing import destination, phases
+from lem.model.landing import phases
 from lem.model.landing import world as facts
 
 if TYPE_CHECKING:
@@ -65,22 +64,10 @@ def ended_cleanup(
 
 
 def ended_rules(workspace: Workspace, record: Record) -> facts.Rules:
-    """The settings an ended task's cleanup reads, with its base by name alone: the one the
-    landing recorded, else a part's feature branch as the feature's record names it, else the
-    settings'. A part whose feature has no branch on record, or no record that reads, has no
-    base: none is then shown to hold its branch, so the branch stays."""
-    settled = rules(workspace)
-    recorded = destination.recorded(record.landing)
-    feature = record.task.part_of
-    if recorded is not None:
-        return replace(settled, base=recorded)
-    if feature is None:
-        return settled
-    try:
-        found = bases.feature_of(workspace, record.task.slug, feature)
-    except Refusal:
-        return replace(settled, base="")
-    return replace(settled, base=found.branch or "")
+    """The settings an ended task's cleanup reads, with its base by name alone
+    (`bases.by_name`). A part whose feature has no branch on record, or no record that reads,
+    has no base: none is then shown to hold its branch, so the branch stays."""
+    return replace(rules(workspace), base=bases.by_name(workspace, record))
 
 
 def cleanup(

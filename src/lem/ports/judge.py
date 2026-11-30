@@ -18,8 +18,9 @@ class Defect(Frozen, frozen=True, kw_only=True):
 
 
 class Candidate(Frozen, frozen=True, kw_only=True):
-    """A backlog item that may hold the finding, as Jev reads it: its path in the repository,
-    its title, its `where`, and the first line of its body."""
+    """A backlog item that may hold the finding, as Jev reads it: its key (its path in the
+    repository, or `SLUG:PATH` for an item the branch of the task SLUG adds), its title, its
+    `where`, and the first line of its body."""
 
     path: str
     title: str

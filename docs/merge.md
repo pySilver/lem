@@ -77,5 +77,6 @@ and Lem names the `git pull --rebase` that brings it in. Then the commit gets th
 ## Stop a task
 
 Type `/lem drop <task>`, or close the pull request on GitHub with no merge. Lem removes the
-worktree. A branch with commits of its own stays, and Lem tells you how to delete it. For new work,
-make a new request.
+worktree. A branch with commits of its own stays, and Lem tells you how to delete it. Lem also
+names each backlog item that the branch adds and the base does not hold, and tells you how to
+keep one. For new work, make a new request.

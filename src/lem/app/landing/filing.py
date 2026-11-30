@@ -2,8 +2,9 @@
 on `main`).
 
 In a clean worktree only: the places are decided (`model.landing.filing`), Jev is asked whether
-a defect about to get a file of its own is one an item holds already, and nothing is written
-when it names one. Then each item is written and committed (`app/landing/filing_commits.py`),
+a defect about to get a file of its own is one an item holds already, of the tip or of another
+open task's branch (`app/landing/backlog_elsewhere.py`), and nothing is written when it names
+one. Then each item is written and committed (`app/landing/filing_commits.py`),
 and the record names each place and the items in `items_after`. The checks and review cover
 the new tip only while Git proves that its later commits add those items alone. A run cut off
 after a commit finds each item again by its defect.
@@ -14,13 +15,22 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import backlog, changes, filing_commits, judge_same
+from lem.app.landing import (
+    backlog,
+    backlog_elsewhere,
+    changes,
+    filing_commits,
+    judge_same,
+    propose_items,
+    propose_seen,
+)
 from lem.kernel.errors import Refusal
 from lem.model.landing import filing, filing_flags
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.app.landing import frame
+    from lem.model.landing.filing_place import Shelf
     from lem.records.landing.review import Filed
     from lem.records.record import Record
 
@@ -51,11 +61,30 @@ def filed(
     return changes.landing(record, filed=(*kept, *places), checked=checked)
 
 
+def shelf_of(context: frame.Context) -> Shelf:
+    """The backlog folder at the tip, the items other open tasks' branches add, and the
+    items the own branch adds."""
+    git = context.ports.git
+    found = backlog.shelf(git, context.worktree, context.world.tip or "")
+    slug = context.record.task.slug
+    others = backlog_elsewhere.others(git, context.workspace, slug)
+    return replace(found, elsewhere=others, own=own_of(context))
+
+
+def own_of(context: frame.Context) -> frozenset[str]:
+    """The path of each item the own branch adds to the backlog folder against its merge
+    base with origin's base, by the rule of a proposal's (`propose_items.added`): an item
+    another task landed on the base is none of them once the branch took the base."""
+    git, commits = context.ports.git, propose_seen.span(context)
+    changed = git.diff_stat(context.worktree, *commits).paths
+    found = propose_items.added(git, context.worktree, commits, changed)
+    return frozenset(one.path for one in found)
+
+
 def act(context: frame.Context, *, flags: filing_flags.Flags) -> tuple[Filed, ...]:
     """Give each waiting defect its place, write and commit its items, and record them."""
     clean_or_refused(context)
-    tip = context.world.tip or ""
-    shelf = backlog.shelf(context.ports.git, context.worktree, tip)
+    shelf = shelf_of(context)
     placed = filing.decide(context.record, context.world, shelf, flags)
     if isinstance(placed, Refusal):
         raise placed

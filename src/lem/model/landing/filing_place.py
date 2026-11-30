@@ -2,16 +2,18 @@
 (`land.cmd_file` on `main`; rule 6 of the builder's standing rules).
 
 Over the bar it is an item with `worth: later`, under it one with `worth: no` that ends with the
-review's reason, cheap a line of the pull request. One that an open item of the tip holds gets
-no second file, but an over defect whose open item says `worth: no` gets a new `worth: later`
-item that names the old one, which stays as it is. An item takes the first name that is free or
-holds this very defect already (a second round saw it word for word, or a run cut off after its
-commit).
+review's reason, cheap a line of the pull request. One that an open item holds, of the tip or
+of another open task's branch, gets no second file, but an over defect whose open item says
+`worth: no` gets a new `worth: later` item that names the old one by its path, which stays as it
+is. An item takes the first name that is free or holds this very defect already (a second round
+saw it word for word, or a run cut off after its commit), and never the old one's.
 """
 
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.landing import items
+from lem.model.landing.elsewhere import Elsewhere, keys, shown
+from lem.model.landing.holders import Holders
 from lem.model.landing.item_names import Written, body, names_for
 from lem.records.base import Frozen
 from lem.records.landing.review import Filed
@@ -24,13 +26,51 @@ type Worth = Literal["later", "no"]
 
 class Shelf(Frozen, frozen=True, kw_only=True):
     """The backlog folder at the tip: the path of each file git has there, each item read,
-    and the names taken on disk besides, a file git does not track among them. Only a file
-    of the tip holds a defect; no name on disk is written over."""
+    and the names taken on disk besides, a file git does not track among them; the items
+    other open tasks' branches add; and the paths the own branch adds against its merge base.
+    Only a file of the tip, or an item of another open branch, holds a defect; an item another
+    task landed is held by its file of the tip (`Holders.now`); no name on disk is written
+    over, and a name is chosen in the tip's folder alone."""
 
     folder: str
     paths: frozenset[str] = frozenset()
     shelved: tuple[items.BacklogItem, ...] = ()
     taken: frozenset[str] = frozenset()
+    elsewhere: tuple[Elsewhere, ...] = ()
+    own: frozenset[str] = frozenset()
+
+    def held(self) -> frozenset[str]:
+        """The key of each item that can hold a defect: each file of the tip by its path,
+        and each item of another open branch as `SLUG:PATH`."""
+        return self.paths | keys(self.elsewhere)
+
+    def holders(self) -> Holders:
+        """Where an open item can be: of the tip, of another open branch, and what the own
+        branch adds."""
+        elsewhere = keys(self.elsewhere)
+        return Holders(elsewhere=elsewhere, tip=self.paths, own=self.own)
+
+    def now(self, key: str | None) -> str | None:
+        """The key the item of `key` is held by now (`Holders.now`)."""
+        return self.holders().now(key)
+
+    def holds(self, key: str | None) -> bool:
+        """Whether an item holds `key` now, of the tip or of another open branch."""
+        return self.holders().holds(key)
+
+    def said_no(self, key: str | None) -> bool:
+        """Whether the item that holds `key` now says `worth: no`."""
+        found = self.now(key)
+        return found is not None and items.worth_of(self.every(), found) == "no"
+
+    def every(self) -> tuple[items.BacklogItem, ...]:
+        """Each item that can hold a defect, under its key."""
+        return (*self.shelved, *(one.keyed() for one in self.elsewhere))
+
+    def occupied(self, old: str | None) -> frozenset[str]:
+        """The names a new item does not take: each of the tip or on disk, and the path of
+        the old item it goes beside, of the tip or of another open branch."""
+        return self.paths | self.taken | set(filter(None, (old,)))
 
 
 class Write(Frozen, frozen=True, kw_only=True):
@@ -65,22 +105,24 @@ def defect_of(finding: Finding) -> items.Defect:
 
 def seen_line(finding: Finding, held: str | None = None) -> str:
     """The line of a finding no item of this filing holds, for the pull request: its place,
-    its title, the review's call with its why, and the open item that holds it."""
+    its title, the review's call with its why, and the open item that holds it, with the task
+    whose branch adds it when it is another open task's."""
     line = f"`{finding.where}`: {finding.title}"
     if finding.why:
         line = f"{line}; {finding.against}: {finding.why}"
     if held:
-        line = f"{line}; an open item holds it, `{held}`"
+        line = f"{line}; an open item holds it, {shown(held)}"
     return line
 
 
 def named(shelf: Shelf, defect: items.Defect, old: str | None) -> tuple[str, bool]:
     """The first name that holds the defect or is free, and whether it holds the defect.
 
-    The old item a new one goes beside cannot hold it. `names_for` never runs out.
+    The old item a new one goes beside cannot hold it, and its path is not free, also when
+    the old item is of another open task's branch. `names_for` never runs out.
     """
     indexed = {one.path: one for one in shelf.shelved}
-    occupied = shelf.paths | shelf.taken
+    occupied = shelf.occupied(old)
     paths = map(f"{shelf.folder}/{{0}}".format, names_for(defect))
     while True:
         path = next(paths)

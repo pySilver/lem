@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import pytest
 
-from lem.ports.git_facts import LEASE, Conflict, GitRefused
+from lem.ports.git_facts import LEASE, Conflict, GitRefused, Lines
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -22,6 +22,20 @@ if TYPE_CHECKING:
     from lem.ports.git import Git
 
 FILES = {"README.md": b"one\ntwo\nthree\n"}
+# A file of two functions, whose lines a test changes: a line at the top, one inside the first
+# function, and one added inside the second.
+CALC = (
+    b"import os\n"
+    b"\n"
+    b"def total(items):\n"
+    b"    count = 0\n"
+    b"    for item in items:\n"
+    b"        count += item\n"
+    b"    return count\n"
+    b"\n"
+    b"def mean(items):\n"
+    b"    return total(items) / len(items)\n"
+)
 
 
 class GitWorld(Protocol):
@@ -306,6 +320,41 @@ class GitContract:
             "docs/backlog/a.md",
             "docs/backlog/c.md",
         )
+
+    def test_the_lines_of_a_path_are_the_older_sides_with_the_line_git_names(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        base = commit_file(world, where, "calc.py", CALC)
+        changed = CALC.replace(b"import os\n", b"").replace(b"+= item", b"+= item * 2")
+        changed = changed.replace(
+            b"items):\n    return", b"items):\n    assert 1\n    return"
+        )
+        commit_file(world, where, "calc.py", changed)
+        tip = commit_file(world, where, "new.py", b"one\ntwo\n")
+        assert world.git.changed_lines(where, base, tip, "calc.py") == (
+            Lines(first=1, last=1),
+            Lines(first=6, last=6, function="def total(items):"),
+            Lines(first=9, last=9, function="def mean(items):"),
+        )
+        assert world.git.changed_lines(where, base, tip, "new.py") == (
+            Lines(first=0, last=0),
+        )
+        assert world.git.changed_lines(where, base, tip, "README.md") == ()
+
+    def test_a_branch_and_origins_branch_read_by_their_full_refs(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        made = commit_file(world, where, "a.txt", b"a\n")
+        git, checkout = world.git, world.checkout
+        assert git.tip(checkout, "refs/heads/fix-the-login") == made
+        assert git.tip(checkout, "refs/heads/no-such-branch") is None
+        origin_main = git.tip(checkout, "refs/remotes/origin/main")
+        assert origin_main is not None
+        assert origin_main == git.remote_head(checkout, "main")
 
     def test_a_commit_names_its_author_and_a_teammates_names_the_teammate(
         self, tmp_path: Path

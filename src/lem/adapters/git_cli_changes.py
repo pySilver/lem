@@ -1,18 +1,34 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the files of a folder at a
-commit, the paths a range changed, the commits a base holds already by their patch, and a merge
-commit's diff against git's own merge of its parents. Paths keep the names git wrote (`-z`), so
-they can name a file again."""
+commit, the paths a range changed and the lines of its hunks in one path, the commits a base
+holds already by their patch, and a merge commit's diff against git's own merge of its parents.
+Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
+import re
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_facts import LOG_FIELDS, commit_of
 from lem.adapters.git_cli_shell import Shell
+from lem.ports.git_facts import Lines
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.git_facts import Commit
+
+# A hunk's header in a diff: the older side's first line and count (1 when git leaves it out),
+# the newer side's, and the line git names after the second `@@`, if any.
+HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@(?: (.*))?$")
+# A diff whose lines are the file's own: no context, no rename folded, no color, no external
+# diff and no text conversion, which would number another text than the file's.
+BARE_DIFF = (
+    "diff",
+    "-U0",
+    "--no-renames",
+    "--no-color",
+    "--no-ext-diff",
+    "--no-textconv",
+)
 
 # `git log --cherry-mark`'s mark of a commit whose patch the other side holds, before the fields
 # of `git_cli_facts.LOG_FIELDS`.
@@ -21,9 +37,9 @@ MARKED = f"--format=%m%x00{LOG_FIELDS}"
 
 
 class Changes(Shell):
-    """The files under a folder at a commit, the paths of a range, the commits a rebase
-    leaves out because the base holds their patch, a merge's own changes, and a merge in
-    progress."""
+    """The files under a folder at a commit, the paths of a range and the lines of one path's
+    hunks, the commits a rebase leaves out because the base holds their patch, a merge's own
+    changes, and a merge in progress."""
 
     def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]:
         named = ("ls-tree", "-r", "--name-only", "-z", "--full-tree", rev, "--", folder)
@@ -32,6 +48,13 @@ class Changes(Shell):
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         named = ("diff", "--name-only", "--no-renames", "-z", since, until)
         return self.names(where, *named)
+
+    def changed_lines(
+        self, where: Path, since: str, until: str, path: str
+    ) -> tuple[Lines, ...]:
+        named = (*BARE_DIFF, since, until, "--", f":(literal){path}")
+        found = self.output(where, *named).split(b"\n")
+        return tuple(hunk_of(match) for match in map(HUNK.match, found) if match)
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         marks = ("log", "--cherry-mark", "--right-only", "--no-merges", "--reverse")
@@ -56,3 +79,17 @@ def same_patch(found: str) -> tuple[Commit, ...]:
     lines = (line.split("\0", 1) for line in found.split("\n") if line)
     same = (rest for mark, rest in lines if mark == SAME)
     return tuple(map(commit_of, same))
+
+
+def hunk_of(header: re.Match[bytes]) -> Lines:
+    """The lines of the older side that a hunk's header names, with the line git names after
+    it: `-12,3` is lines 12 to 14, `-12` line 12 alone, and `-12,0` adds lines after line 12."""
+    start, count, function = header.groups()
+    first = int(start)
+    last = first + max(int(count or b"1") - 1, 0)
+    return Lines(first=first, last=last, function=named_of(function))
+
+
+def named_of(function: bytes | None) -> str | None:
+    """The line git names in a hunk's header, or None when it names none."""
+    return function.decode(errors="replace") if function else None

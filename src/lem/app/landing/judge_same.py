@@ -1,4 +1,5 @@
-"""Jev's read of whether a finding is the same defect as each item of the backlog at the tip
+"""Jev's read of whether a finding is the same defect as each item of the backlog at the tip, and
+each item another open task's branch adds (keyed `SLUG:PATH`, `model/landing/elsewhere.py`)
 (`land.ask_alike` and `land.check_alike` on `main`), through the `Judge` port.
 
 Every item is asked, each that no earlier run asked about, as the tip's commit has it (its
@@ -10,7 +11,7 @@ nothing is sent.
 from typing import TYPE_CHECKING
 
 from lem.app.landing import jev_reads
-from lem.model.landing import alike
+from lem.model.landing import alike, alike_texts
 from lem.model.landing.items import Defect
 from lem.ports import judge as port
 from lem.settings.load import team_of
@@ -51,8 +52,8 @@ def candidate_of(one: BacklogItem) -> port.Candidate:
 
 
 def scores_of(said: Said, fresh: Shelved) -> jev_reads.Scores:
-    """Jev's score of each item asked, by its path in the repository; None for an item it
-    gave no score."""
+    """Jev's score of each item asked, by its path in the repository, or by `SLUG:PATH` for
+    an item another open task's branch adds; None for an item it gave no score."""
     found: jev_reads.Scores = dict.fromkeys(one.path for one in fresh)
     scored = {one.path: one.score for one in said if one.path in found}
     return {**found, **scored}
@@ -71,11 +72,13 @@ def found_for(
     defect = Defect(where=finding.where, title=finding.title, what=finding.what)
     key = alike.key_of(defect)
     known = jev_reads.scores(reads, key)
-    said = asked(context.ports.judge, defect, shelf.shelved, known)
+    said = asked(context.ports.judge, defect, shelf.every(), known)
     if isinstance(said, port.NotAsked):
         return ""
     reads.extend(jev_reads.comparisons(key, said, known, context.world.now))
-    found = alike.named(scored(said), shelf.shelved)
+    found = alike_texts.attached(
+        alike.named(scored(said), shelf.every()), shelf.elsewhere
+    )
     return alike.line_of(finding.id, finding.title, found) if found else ""
 
 
@@ -87,15 +90,18 @@ def sends(checkout: Path) -> bool:
 
 def checked(context: Context, asks: tuple[Finding, ...], shelf: Shelf) -> Record:
     """`file`'s look before it writes anything: each defect about to get a file of its own
-    against every item at the tip. The refusal names each defect Jev reads as one an item
-    holds."""
-    if not asks or not shelf.shelved or not sends(context.workspace.checkout):
+    against every item at the tip and every item another open task's branch adds. The
+    refusal names each defect Jev reads as one an item holds, an item of another branch by
+    `SLUG:PATH` with its whole text."""
+    if not asks or not shelf.every() or not sends(context.workspace.checkout):
         return context.record
     reads = list(jev_reads.of(context.record))
     lines = [found_for(context, one, shelf, reads) for one in asks]
     saved = jev_reads.kept_all(context, tuple(reads))
     named = tuple(filter(None, lines))
-    refused = alike.refused(named, context.record.task.slug)
+    refused = alike.refused(
+        named, context.record.task.slug, elsewhere=bool(shelf.elsewhere)
+    )
     if refused is not None:
         raise refused
     return saved

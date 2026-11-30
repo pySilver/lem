@@ -55,9 +55,13 @@ The bar is for Lem's agents only: an item that you write or ask for is always fi
 ## A second look by Jev
 
 Before an agent files a defect, the Jev decision model names up to three items of the backlog
-that can hold the same defect. Jev also reads each defect that an agent calls under the bar. When
-Jev reads it as over the bar, the agent looks at it again. [`[jev]`](settings.md#jev) tells
-what Jev gets, and how to stop it.
+that can hold the same defect. The items that the branches of other open tasks add count too.
+Lem gives each such item with its text and the task that adds it, so the agent reads it without
+the branch of that task. When such an item holds the defect, the agent files no second item, and
+the pull request names that item and its task. When Jev is off, the agent reads the same list
+itself. Jev also reads each defect that an agent calls under the bar. When Jev reads it as over
+the bar, the agent looks at it again. [`[jev]`](settings.md#jev) tells what Jev gets, and how to
+stop it.
 
 ## The time and the tokens
 

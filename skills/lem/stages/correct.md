@@ -90,7 +90,12 @@ Tell the owner which status the ticket has now (an issue stays open), since wher
 his call. Close the plan talk's pair when one
 is open (`open-task-session`). Remove its worktree the way the project does. A branch with commits of its own stays, because
 those commits are on no other branch, and `lem land clean` names how to delete it; a branch with
-none, which the base holds whole, goes (`lem land clean` does both and says which). Its task
+none, which the base holds whole, goes (`lem land clean` does both and says which). Before the
+branch can go, `lem land clean` reads each backlog item the branch adds whose text origin's base
+does not hold, lists them under `unlanded` in its result and names them in its `say`, with the
+ref that keeps them and how the owner keeps one; with no base to read, it names none and says
+why. The line that tells him the task is dropped names each such item, so that an item the task
+filed does not go with it unseen. Its task
 directory stays, `handoff.md` and each breaker's document (`breaker-N.md`) with it, so that `/lem resume SLUG` opens a new task
 from them and from the branch (`stages/park.md`), and for a task the release stop blocked a new
 request from its notes and its branch; say so in the line that tells him it is dropped. A task queued after this one does not

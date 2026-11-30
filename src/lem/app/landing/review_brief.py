@@ -40,7 +40,8 @@ RECORD = "reviews/review-{0}.json"
 class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
     request, the plan or the criterion's file, the range and the worktree, the lowered bar, the
-    topics, the items the branch adds, the base's items, and the review tool's folder."""
+    topics, the items the branch adds, the base's items, the items other open tasks' branches
+    add, each with its task and its `open`, and the review tool's folder."""
 
     ask: str
     request: str | None = None
@@ -52,6 +53,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     topics: tuple[str, ...] = ()
     filed: tuple[review_facts.Seen, ...] = ()
     backlog: tuple[review_facts.Seen, ...] = ()
+    elsewhere: tuple[review_facts.Seen, ...] = ()
     edited: tuple[Edited, ...] = ()
     review: str = REVIEW_TOOL
 
@@ -105,6 +107,7 @@ def inputs(
         topics=topics,
         filed=found.filed,
         backlog=found.backlog,
+        elsewhere=found.elsewhere,
         edited=found.edited,
     )
 

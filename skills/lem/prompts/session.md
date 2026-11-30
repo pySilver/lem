@@ -199,9 +199,10 @@ on what they say: a task that `landed` takes step 9 of `SKILL_DIR/stages/land.md
    stays WHERE: where it goes is the owner's call"`, STATUS as the record has it, WHERE as the
    tracker said it (`open` for an issue, the status's name for a ticket that has one);
 3. `lem land clean SLUG`, which removes its worktree and says how to delete a branch with
-   commits of its own;
-4. one line to the owner that says the task ended and, for a ticket, where the ticket stays, then
-   "The end".
+   commits of its own, and names each backlog item the branch adds that origin's base does not
+   hold (`unlanded` in its result);
+4. one line to the owner that says the task ended, names each item `lem land clean` listed, as
+   its `say` gives them, and, for a ticket, says where the ticket stays, then "The end".
 
 A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`; a
 merge that `refused` marks (`merge_refused` in `lem waiting --task SLUG`) takes the refusals of its step
