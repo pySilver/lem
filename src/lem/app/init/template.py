@@ -71,7 +71,7 @@ serial = []
 # not start while the machine's load is at or above load.start of ~/.config/lem/machine.toml,
 # and it can wait for the load with `lem fence -- COMMAND`. With none, the load fence holds no
 # command.
-tests = []
+# tests = []
 
 [flow]
 # What must never go wrong in this project, each as one sentence in the owner's words: "a
