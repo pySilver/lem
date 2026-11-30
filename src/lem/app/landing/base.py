@@ -4,9 +4,11 @@ and the rebase goes on (`base_rebuild.py`). A rebase that stops on other files, 
 fails or that git refuses is undone, and nothing of it is kept but the files a builder
 resolves; what the rebase kept of the change is judged from git's merges
 (`model/landing/base.py`). A feature takes in origin's base by a merge commit, as its sync does
-(`base_merge.py`)."""
+(`base_merge.py`). After the move and before its record, `checks.setup` runs again in the
+worktree when what origin's base brought in changed a dependency file (`base_setup.py`); the
+setup that waits goes on record before the move and leaves it only when the setup passed, so the
+next run after a failed setup sets it up again."""
 
-import dataclasses
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -18,6 +20,7 @@ from lem.app.landing import (
     base_merge,
     base_polish,
     base_rebuild,
+    base_setup,
     frame,
     step,
 )
@@ -32,16 +35,6 @@ if TYPE_CHECKING:
     from lem.records.landing.start import Based
 
 
-def mark(context: frame.Context) -> frame.Context:
-    """Write the tip before the rebase on record, and give the context with that record."""
-    world = context.world
-    fork = context.ports.git.merge_base(
-        context.worktree, world.tip or world.base, world.base
-    )
-    marked = partial(base_kept.marked, world=world, fork=fork or world.base)
-    return dataclasses.replace(context, record=context.write(context.record, marked))
-
-
 def rebased(context: frame.Context) -> tuple[frame.Context, base.After]:
     """Rebase the worktree onto origin's base by the commit the world read, git's merge of the
     tip before onto it asked first (a git too old for it is refused before the branch moves)
@@ -49,7 +42,7 @@ def rebased(context: frame.Context) -> tuple[frame.Context, base.After]:
     (`base_rebuild.py`); give the context after the mark and the facts after the rebase."""
     merged = base_after.merged_of(context, context.world.tip)
     kept = (context.record.landing or Landing()).based
-    context, tip, rebuilt = base_rebuild.rebased(mark(context), kept)
+    context, tip, rebuilt = base_rebuild.rebased(base_setup.mark(context), kept)
     return context, base_after.after(context, tip, merged, rebuilt)
 
 
@@ -92,9 +85,11 @@ def recorded(context: frame.Context, after: base.After) -> Based:
 
 
 def act(context: frame.Context) -> Based:
-    """Bring the tip onto origin's base when it does not hold it, and record where it is and
-    what the move showed of the change."""
-    context, after = moved(context)
+    """Bring the tip onto origin's base when it does not hold it, set the worktree up again
+    when the move brought in a changed dependency file, and record where it is and what the
+    move showed of the change."""
+    context, after = moved(base_setup.due(context))
+    context = base_setup.settled(context, after)
     based = recorded(context, after)
     where = str(context.worktree)
     refused = base_empty.emptied(

@@ -132,7 +132,18 @@ their own `say`, and take the landing up as after a cut-off.
    which the fix names. Then run the step again. Lem runs the plain
    rebase only; the refusal's rebase is the one that applies every commit
    (`--reapply-cherry-picks`) when the plain one leaves out a commit whose patch the base holds,
-   and its why says so. A review carries over a rebase only when git's merge of the base and the
+   and its why says so. When the rebase (for a feature, the merge of its base) changed a
+   dependency file of a package manager (`uv.lock`, `package.json` and the like, a list in Lem's
+   code), the step runs the settings' `checks.setup` in the task's worktree before it records the
+   move, with its output in `setup.log` in the task directory, so that the polish pass, the checks
+   and every builder after it work in an environment that matches the base; a move that changed
+   none runs no setup. A command of it that fails refuses `setup`: its why says that the base
+   brought in a changed dependency file and names the command, its exit and `setup.log`, and the
+   move stays unrecorded, so the next run of the step runs the setup again. `spawn-builder` with
+   the brief below, the job "the repair of a failed check", and as its paths the command, its exit
+   and `setup.log`, as for a red run; then run the step again. What only the owner can repair (the
+   command in the settings, a tool the machine lacks), the builder's reply names, and that goes to
+   him in one line. A review carries over a rebase only when git's merge of the base and the
    tip before is clean and is the new tip's tree. Otherwise the step goes on and keeps `unshown`
    on the record, its reason, which names the paths and each commit the rebase left out: no review
    carries over it, `read` asks for a read with that reason, and `propose` ends the owner's merge

@@ -56,7 +56,9 @@ protected = []
 commands = []
 # What a new worktree needs before its tests can run: install the packages, copy an environment
 # file ("uv sync", "npm ci"). Lem runs these one time in each worktree it makes for a task, and
-# in the two worktrees of the check that each criterion's tests fail on the base commit.
+# in the two worktrees of the check that each criterion's tests fail on the base commit. A
+# landing runs them again when it moves the task onto a base that changed a dependency file
+# ("uv.lock", "package.json"), so each command must be safe to run two times.
 setup = []
 # The tests that two tasks cannot run at the same time: an end-to-end suite that uses fixed
 # ports, one database or a browser. They run after `commands`, one at a time for all tasks,

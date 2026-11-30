@@ -1,10 +1,13 @@
 """`checks.setup` in a worktree just made, so that its tests can run (`project.worktree_setup` on
 `main`): without it a fast-track task whose builder runs no test reaches the checks with no
 packages, and the checks fail on what the change did not cause (a probe on 2026-11-18:
-`setup = ["npm ci"]`, a README fix, and the checks red on a missing package).
+`setup = ["npm ci"]`, a README fix, and the checks red on a missing package). The setup runs
+again after the landing's `base` moves the branch onto a base that changed a dependency file
+(`app/landing/base_setup.py`), with its own refusal.
 
 Each command runs in the project's own shell line, its output into `setup.log` of the task's
-folder. A command that fails stops the rest and is refused with its exit; the worktree stays.
+folder. A command that fails stops the rest; in a new worktree it is refused with its exit, and
+the worktree stays.
 """
 
 import os
@@ -41,8 +44,9 @@ def ran(command: str, worktree: Path, log: Path) -> Ran:
     return Ran(command=command, exit=code)
 
 
-def set_up(commands: Commands, worktree: Path, folder: Path) -> tuple[Ran, ...]:
-    """Run `commands` one by one in `worktree`; refused at the first that fails."""
+def ran_all(commands: Commands, worktree: Path, folder: Path) -> tuple[Ran, ...]:
+    """Run `commands` one by one in `worktree`, the log new in `folder`; the first that fails
+    is the last it runs."""
     log = folder / LOG
     log.write_bytes(b"")
     done: list[Ran] = []
@@ -50,11 +54,29 @@ def set_up(commands: Commands, worktree: Path, folder: Path) -> tuple[Ran, ...]:
         one = ran(command, worktree, log)
         done.append(one)
         if one.exit != 0:
-            raise Refusal(
-                "setup",
-                f"`{command}` of checks.setup failed in the new worktree {worktree} (exit "
-                f"{one.exit}; its output is in {log}), so its tests cannot run; the "
-                "worktree stays",
-                "correct the command in .lem/settings.toml, then run it there by hand",
-            )
+            break
     return tuple(done)
+
+
+def failed(done: tuple[Ran, ...]) -> Ran | None:
+    """The command of `done` that failed, the last one; None when each exited 0."""
+    if done and done[-1].exit != 0:
+        return done[-1]
+    return None
+
+
+def set_up(commands: Commands, worktree: Path, folder: Path) -> tuple[Ran, ...]:
+    """Run `commands` one by one in the new worktree `worktree`; refused at the first that
+    fails."""
+    done = ran_all(commands, worktree, folder)
+    one = failed(done)
+    if one is not None:
+        log = folder / LOG
+        raise Refusal(
+            "setup",
+            f"`{one.command}` of checks.setup failed in the new worktree {worktree} (exit "
+            f"{one.exit}; its output is in {log}), so its tests cannot run; the "
+            "worktree stays",
+            "correct the command in .lem/settings.toml, then run it there by hand",
+        )
+    return done
