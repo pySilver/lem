@@ -48,13 +48,16 @@ class Close(Tagged, tag="close", frozen=True, kw_only=True):
 
 class Wake(Tagged, tag="wake", frozen=True, kw_only=True):
     """A line `lem: SLUG WHY` that Lem sent to the session; the pull request's head it was
-    for, or for `sync` the commit of origin's base the feature is to take in, and whether the
-    session's signs did not read when the guard sent it (`unread`)."""
+    for, or for `sync` the commit of origin's base the feature is to take in; the commit of
+    origin's base a wake of the merge line was for (`base`), so that the board server wakes
+    a task once for each base, also after it starts again; and whether the session's signs
+    did not read when the guard sent it (`unread`)."""
 
     at: Moment
     session: str
     why: WakeWhy
     head: str | None = None
+    base: str | None = None
     unread: bool = False
     after_end: bool = False
 

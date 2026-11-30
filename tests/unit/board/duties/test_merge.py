@@ -3,6 +3,7 @@ that stands, never while the forge calls the request conflicting, a call waits o
 this server runs the merge; the count of approved tasks that wait at each (the merge line); and
 the wait of a merge that failed, which a new read ends."""
 
+import json
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -14,10 +15,10 @@ from msgspec.structs import replace
 from fakes.records import MOMENT
 from lem.app.landing import merge
 from lem.app.owner import forge
-from lem.app.sessions import waking
+from lem.app.sessions import acts, log, waking
 from lem.app.tasks import resume
+from lem.board.duties import conflict, merge_count
 from lem.board.duties import merge as duty
-from lem.board.duties import merge_count
 from lem.board.duties.memory import Kept
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
@@ -425,14 +426,23 @@ def test_a_stale_approval_holds_the_front_and_every_other_merge_waits_behind_it(
     sent: list[str] = []
 
     def wake(
-        _here: Here, slug: str, why: str, _head: str, _now: object
+        woken_here: Here, slug: str, aim: waking.Aim, now: datetime
     ) -> waking.Woken:
         sent.append(slug)
+        act = acts.Wake(
+            at=now, session="session", why=aim.why, head=aim.head, base=aim.base
+        )
+        log.reached(woken_here.folder(slug), act)
         return waking.Woken(
-            task=slug, session="session", why=why, woke=True, opened=False, say="woke"
+            task=slug,
+            session="session",
+            why=aim.why,
+            woke=True,
+            opened=False,
+            say="woke",
         )
 
-    monkeypatch.setattr(waking, "wake", wake)
+    monkeypatch.setattr(waking, "sent", wake)
     asking(monkeypatch)
     kept = Kept()
     for now in (HOUR, HOUR + timedelta(seconds=1)):
@@ -547,3 +557,242 @@ def test_the_ledger_names_the_standing_merge_step_lock_test() -> None:
     )
     test = test_a_standing_merge_with_the_step_lock_held_tells_the_owner_to_wait
     assert proof == f"unit.board.duties.test_merge.{test.__name__}"
+
+
+ONE = "1" * 40
+TWO = "2" * 40
+THREE = "3" * 40
+FOUR = "4" * 40
+
+
+def origin_of(monkeypatch: pytest.MonkeyPatch, here: Here) -> dict[str, str]:
+    """Origin's base `main` as the fake git reads it: the commit at `head` and its tree at
+    `tree`, which a case moves; first at ONE, whose tree no read covers."""
+    (here.where.checkout / ".lem" / "settings.toml").write_text(
+        '[branch]\nbase = "main"\n'
+    )
+    moved: dict[str, str] = {"head": ONE, "tree": "e" * 40}
+    monkeypatch.setattr(type(here.ports.git), "remote_head", lambda *_: moved["head"])
+    monkeypatch.setattr(type(here.ports.git), "tree", lambda *_: moved["tree"])
+    return moved
+
+
+def looks(here: Here, now: datetime, kept: Kept | None = None) -> Kept:
+    """One tick of the merge duty and then the conflict duty, as the server runs them, with
+    what the server keeps (a fresh memory when none is given)."""
+    memory = kept or Kept()
+    duty.tick(duty_of(here, now, memory))
+    ended(memory)
+    conflict.tick(duty_of(here, now, memory))
+    return memory
+
+
+def refused_wakes(here: Here, slug: str) -> list[tuple[str | None, str | None]]:
+    """Each wake for `refused` of the task's session on record, with its head and base."""
+    found = log.read(here.folder(slug))
+    return [
+        (act.head, act.base)
+        for act in found
+        if isinstance(act, acts.Wake) and act.why == "refused"
+    ]
+
+
+def refused_for_the_base(here: Here, slug: str, at: datetime = MOMENT) -> None:
+    """Lem's refusal at `at` of the owner's merge of the task because the base moved, kept."""
+    found = tasks.read(here.where.state, slug)
+    kept = replace(refused("lem", "base"), at=at)
+    landing = replace(landing_of(found), refused=kept)
+    tasks.update(
+        here.where.state,
+        slug,
+        lambda one: replace(one, landing=landing),
+        found.revision,
+    )
+
+
+def test_an_approval_that_stands_is_woken_once_for_each_base_it_holds_the_front_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin = origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    standing_task(here, "task-a")
+    standing_task(here, "pr-123", MOMENT + timedelta(minutes=1))
+    refused_for_the_base(here, "pr-123")
+    answered = acts.Wake(
+        at=MOMENT + timedelta(minutes=2), session="session-0", why="refused"
+    )
+    log.append(here.folder("pr-123"), answered)
+
+    looks(here, HOUR)
+    assert refused_wakes(here, "task-a") == [(TIP, ONE)]
+    assert refused_wakes(here, "pr-123") == [(None, None)]
+
+    changed(here, "task-a", status="landed")
+    origin.update(head=TWO, tree="f" * 40)
+    kept = looks(here, HOUR + timedelta(seconds=1))
+    looks(here, HOUR + timedelta(seconds=2), kept)
+    looks(here, HOUR + timedelta(seconds=3))
+    assert refused_wakes(here, "pr-123") == [(None, None), (TIP, TWO)]
+
+    origin.update(head=THREE)
+    looks(here, HOUR + timedelta(seconds=4))
+    assert refused_wakes(here, "pr-123") == [(None, None), (TIP, TWO), (TIP, THREE)]
+    assert tuple(kept.merging) == ()
+
+
+def test_one_duty_wakes_an_approval_that_stands_in_the_second_of_its_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    standing_task(here, "pr-123")
+    refused_for_the_base(here, "pr-123", HOUR)
+    kept = looks(here, HOUR)
+    looks(here, HOUR + timedelta(minutes=1), kept)
+    assert refused_wakes(here, "pr-123") == [(TIP, ONE)]
+
+
+def test_a_read_that_said_merge_on_an_older_base_wakes_its_session_once_the_base_rests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin = origin_of(monkeypatch, here)
+    asked = asking(monkeypatch)
+    standing_task(here, "task-a")
+    found = opened(here, "pr-122", proposed=proposed(), reads=(read("merge"),))
+
+    looks(here, HOUR)
+    assert refused_wakes(here, "pr-122") == []
+
+    changed(here, "task-a", status="landed")
+    origin.update(head=TWO, tree="f" * 40)
+    kept = looks(here, HOUR + timedelta(seconds=1))
+    looks(here, HOUR + timedelta(seconds=2), kept)
+    looks(here, HOUR + timedelta(seconds=3))
+    assert refused_wakes(here, "pr-122") == [(TIP, TWO)]
+    assert asked == []
+
+    origin.update(head=THREE, tree="9" * 40)
+    looks(here, HOUR + timedelta(seconds=4))
+    assert refused_wakes(here, "pr-122") == [(TIP, TWO), (TIP, THREE)]
+
+    covers = replace(read("merge"), base=THREE, base_tree="9" * 40, at=HOUR)
+    landing = replace(landing_of(found), reads=(read("merge"), covers))
+    tasks.update(
+        here.where.state, "pr-122", lambda one: replace(one, landing=landing), 1
+    )
+    origin.update(head=FOUR)
+    looks(here, HOUR + timedelta(seconds=5))
+    assert refused_wakes(here, "pr-122") == [(TIP, TWO), (TIP, THREE)]
+    assert [(one.by, one.tip) for one in asked] == [("merger", TIP)]
+
+
+def test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin = origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    standing_task(here, "task-a")
+    standing_task(here, "pr-124", MOMENT + timedelta(minutes=1))
+    looks(here, HOUR)
+    assert refused_wakes(here, "task-a") == [(TIP, ONE)]
+    assert refused_wakes(here, "pr-124") == []
+
+    changed(here, "task-a", status="landed")
+    changed(here, "pr-124", status="landed")
+    called = replace(
+        read("call"), base="5" * 40, base_tree="6" * 40, at=HOUR - timedelta(minutes=1)
+    )
+    opened(here, "pr-125", proposed=proposed(), reads=(read("merge"), called))
+    opened(here, "parked", proposed=proposed(), reads=(read("merge"),))
+    changed(here, "parked", hold=Parked(since=MOMENT))
+    opened(here, "the-feature", proposed=proposed(), reads=(read("merge"),))
+    feature_of(here, "the-feature")
+    opened(here, "pr-122", proposed=proposed(), reads=(read("merge"),))
+    origin.update(head=TWO, tree="f" * 40)
+    looks(here, HOUR + timedelta(seconds=1))
+    assert refused_wakes(here, "pr-122") == [(TIP, TWO)]
+    for slug in ("pr-125", "parked", "the-feature"):
+        assert refused_wakes(here, slug) == []
+
+
+def test_no_read_wake_goes_while_a_merge_call_is_on_its_way_to_github(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    intent = MergeIntent(tip=TIP, by="merger", via="server", at=MOMENT)
+    calling = opened(
+        here, "calling", proposed=proposed(), reads=(read("merge"),), intent=intent
+    )
+    opened(here, "pr-122", proposed=proposed(), reads=(read("merge"),))
+    looks(here, HOUR)
+    assert refused_wakes(here, "pr-122") == []
+
+    landing = replace(landing_of(calling), intent=None)
+    tasks.update(
+        here.where.state, "calling", lambda one: replace(one, landing=landing), 1
+    )
+    looks(here, HOUR + timedelta(seconds=1))
+    assert refused_wakes(here, "pr-122") == [(TIP, ONE)]
+
+
+def test_a_wake_act_of_the_old_form_is_read_and_the_new_act_keeps_each_of_its_keys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    standing_task(here, "pr-123")
+    old = {
+        "kind": "wake",
+        "at": "2026-11-25T10:00:00Z",
+        "session": "session-0",
+        "why": "refused",
+        "head": TIP,
+    }
+    path = here.folder("pr-123") / log.ACTS
+    path.write_bytes(b"\n" + json.dumps(old).encode() + b"\n")
+    assert log.read(here.folder("pr-123")) == (
+        acts.Wake(at=MOMENT, session="session-0", why="refused", head=TIP),
+    )
+
+    looks(here, HOUR)
+    written = [json.loads(line) for line in path.read_text().splitlines() if line]
+    new = written[-1]
+    assert set(old) <= set(new)
+    assert (new["kind"], new["why"], new["head"], new["base"]) == (
+        "wake",
+        "refused",
+        TIP,
+        ONE,
+    )
+
+
+def test_a_kept_base_refusal_of_the_merge_agents_merge_is_the_conflict_dutys_to_wake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    kept_refusal = replace(refused("lem", "base"), by="merger")
+    opened(
+        here,
+        "pr-122",
+        proposed=proposed(),
+        reads=(read("merge"),),
+        refused=kept_refusal,
+    )
+    kept = Kept()
+    conflict.tick(duty_of(here, HOUR, kept))
+    looks(here, HOUR + timedelta(minutes=1), kept)
+    reached = [
+        act
+        for act in log.read(here.folder("pr-122"))
+        if isinstance(act, acts.Open | acts.Wake) and act.why == "refused"
+    ]
+    assert [type(act) for act in reached] == [acts.Open]

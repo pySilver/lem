@@ -10,11 +10,13 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
   ruling "After a merge, Lem repairs only a pull request with a conflict").
 - `refused`: a merge of the tip Lem proposed last was refused, the merge agent's, or the owner's
   because the base moved (Lem's refusal of kind `base`), and no session was woken or opened
-  since the refusal.
+  since the refusal. A refusal whose owner's approval stands is the merge duty's to wake, once
+  for each tip and base while the task holds the front of the merge line (`merge_wakes.py`), so
+  that one duty sends each wake of an approval that stands.
 
-The owner's approval that stands waits for the `conflict` and the `refused` wake while another
-task holds the front of the merge line (`model/landing/merge_front.py`), and gets it once it
-holds the front: a conflict round runs the checks on the new base, and that run waits its turn.
+The owner's approval that stands waits for the `conflict` wake while another task holds the
+front of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
+conflict round runs the checks on the new base, and that run waits its turn.
 
 A task two releases back gets no wake but the one after its merge: its pull request is still
 watched, and its session waits for the owner's drop or resume.
@@ -25,7 +27,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing.merged import CLOSED
 from lem.app.owner import forge, releases
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import merge_front
+from lem.model.landing import merge_front, merge_standing
 from lem.records.holds import ReleaseHold
 from lem.store import survey
 from lem.store.retention.fold import last_state_of, past_of
@@ -92,11 +94,14 @@ def conflicted(duty: Duty, record: Record, look: forge.Look) -> bool:
 
 
 def refused(duty: Duty, record: Record) -> None:
-    """Wake the task once after a refused merge of the proposed tip that its session answers."""
+    """Wake the task once after a refused merge of the proposed tip that its session answers,
+    but the refusal of an approval that stands, which the merge duty wakes."""
     landing = record.landing
     refusal = landing.refused if landing else None
     slug = record.task.slug
     if refusal is None or not answered_by_session(record):
+        return
+    if merge_standing.standing_of(record) is not None:
         return
     if not wakes.since(duty, slug, refusal.at):
         wakes.woken(duty, slug, "refused")
