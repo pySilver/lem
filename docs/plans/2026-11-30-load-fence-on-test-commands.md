@@ -89,10 +89,15 @@ change, a landing's run always goes before a test run, and the rest of the order
    `src/lem/hooks/load_fence.py`, on the standard library only. It reads the `PreToolUse` event's
    `tool_input.command`; finds the main checkout with `where.checkout_here` and reads
    `[checks] tests` of its `.lem/settings.toml` with `tomllib`, never the worktree's file; splits
-   the command into its simple commands with `shlex` (`punctuation_chars=True`, so a quoted line
-   stays one word) at `&&`, `||`, `;`, `|` and a new line; and calls a part a test run when its
-   words begin with an entry's words, where the entry's first word also matches an absolute path
-   that ends in `/` and that word. A part that begins with `lem fence` is never a test run. Then
+   the command into its simple commands with a small scanner of its own that follows the quotes
+   of the shell (`'...'`, `"..."`, a backslash) and cuts only at an unquoted `&&`, `||`, `;`,
+   `&`, `|`, `(`, `)`, `$(`, a backquote and a new line, keeping where each part starts in the
+   line (question 2 of the talk: `shlex` with `punctuation_chars=True` drops a new line between
+   two commands and gives a quoted `';'` the same token as a cut, both checked on 2026-11-30);
+   each part then splits into words with `shlex.split`. It calls a part a test run when its
+   words, past leading `NAME=value` words, begin with an entry's words, where the entry's first
+   word also matches an absolute path that ends in `/` and that word. A part that begins with
+   `lem fence` is never a test run. Then
    it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
    `LOAD_START`, which a test pins; 0 is no fence) and `os.getloadavg()`. At or above the number
    it prints the deny JSON of Claude Code's `PreToolUse` (`hookSpecificOutput`,
@@ -102,7 +107,8 @@ change, a landing's run always goes before a test run, and the rest of the order
    failure, it prints nothing, so the command runs. `hooks/run` returns at once for `load-fence`
    when `LEM_TASK` is empty, so a session that is no task's starts no Python. `hooks/hooks.json`
    gets a `PreToolUse` entry with the matcher `Bash` and a timeout of 5 seconds. Tests: unit cases
-   of the split and the match (criterion 7's three commands, a `cd DIR && TEST` line, an absolute
+   of the split and the match (criterion 7's three commands, a `cd DIR && TEST` line, `cd DIR`
+   and `TEST` on two lines, `printf '%s\n' ';' TEST` as no test run, `NAME=1 TEST`, an absolute
    path, a quoted `lem fence -- '... && TEST'`), of the reason's words, and of each "nothing"
    case; hooks-level cases that run `hooks/run load-fence` with an event: no `LEM_TASK`
    (criterion 8), a worktree whose own settings drop the list (criterion 9), a start of 0 and a
