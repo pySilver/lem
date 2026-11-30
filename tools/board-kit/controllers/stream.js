@@ -30,9 +30,11 @@
 // push drawn for the old address would put the old task back. The click also cancels a refresh visit that
 // runs, or that starts during the fetch (Turbo waits 150 ms before it visits), since that visit reads the
 // address before the click: in the measurement of 2026-11-29 a refresh 100 ms before a click showed the
-// old task or the old address in 5 of 9 tries. The fetch ends when the frame loads, or when it fails (a
-// network error fires no load) or finds no frame in the answer. The card shows "Loading ..." from the
-// fetch's start to its end (loading.js), and after a failed fetch it stays as it was.
+// old task or the old address in 5 of 9 tries. The fetch ends when the frame loads, when it fails (a
+// network error, or an answer that is not HTML, such as a joined computer's 502 in plain text or a server
+// error: Turbo loads no frame from either and fires no load) or when it finds no frame in the answer. The
+// card shows "Loading ..." from the fetch's start to its end (loading.js), and after a failed fetch it
+// stays as it was.
 //
 // A render dropped (during a post or a frame's fetch) or a refresh visit cancelled leaves the page owing a
 // change: the stream opens again as soon as the answer, the frame or the failure is in, at the same address
@@ -137,12 +139,9 @@ export default class extends Controller {
     }
     // a fetch that failed fires no load: the card stays as it was, and the page owes a change; a fetch that
     // found no frame in its answer shows the answer as a page, whose load opens the stream again
-    this.onFetchFailed = ev => {
-      if (!panelFrame(ev) || !this.loading) return
-      this.fetched()
-      this.owed = true
-      if (this.dropped) this.open()
-    }
+    this.onFetchFailed = ev => { if (panelFrame(ev)) this.failed() }
+    // an answer that is not HTML loads nothing into the frame, whatever its status
+    this.onFetchAnswer = ev => { if (panelFrame(ev) && !ev.detail.fetchResponse?.isHTML) this.failed() }
     this.onFrameMissing = ev => { if (panelFrame(ev)) this.fetched() }
     // the board's sign goes when the page it missed renders, or when the page cannot get it
     this.onRendered = ev => { if (!ev.detail?.pushed) pageDone() }
@@ -160,6 +159,7 @@ export default class extends Controller {
     document.addEventListener('click', this.onClick, true)
     document.addEventListener('turbo:before-fetch-request', this.onFetch)
     document.addEventListener('turbo:fetch-request-error', this.onFetchFailed)
+    document.addEventListener('turbo:before-fetch-response', this.onFetchAnswer)
     document.addEventListener('turbo:frame-missing', this.onFrameMissing)
     document.addEventListener('turbo:render', this.onRendered)
     document.addEventListener('turbo:morph', this.onRendered)
@@ -182,6 +182,7 @@ export default class extends Controller {
     document.removeEventListener('click', this.onClick, true)
     document.removeEventListener('turbo:before-fetch-request', this.onFetch)
     document.removeEventListener('turbo:fetch-request-error', this.onFetchFailed)
+    document.removeEventListener('turbo:before-fetch-response', this.onFetchAnswer)
     document.removeEventListener('turbo:frame-missing', this.onFrameMissing)
     document.removeEventListener('turbo:render', this.onRendered)
     document.removeEventListener('turbo:morph', this.onRendered)
@@ -275,6 +276,15 @@ export default class extends Controller {
     if (this.loading?.held) this.owe()
     this.loading = null
     done()
+  }
+
+  // the frame's fetch failed: it ended, the frame stays as it was, and the page owes a change, which a
+  // new open asks for at once when a render was dropped
+  failed () {
+    if (!this.loading) return
+    this.fetched()
+    this.owed = true
+    if (this.dropped) this.open()
   }
 
   // a refresh visit of the address before the click, cancelled (refresh.js)

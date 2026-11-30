@@ -156,6 +156,32 @@ def test_a_frames_fetch_that_fails_ends_the_sign_and_the_renders_it_held(
     assert any("since" in each for each in opens)
 
 
+def test_a_frames_answer_that_is_not_html_ends_the_sign_and_the_renders_it_held(
+    board: Board, window: OpenWindow
+) -> None:
+    """A joined computer that stopped answers the frame's fetch with a 502 in plain text
+    (`addons/peers/relay.py:unavailable`), as does a server error: Turbo loads no frame from it
+    and fires neither a load nor a missing frame."""
+    page = opened(board, window)
+    opens = stream_opens(page)
+    gift = card(page, GIFT)
+    held, _ = holding(page, urlsplit(board.task(GIFT)).path, frame=True)
+    clicked(page, GIFT)
+    expect(gift).to_contain_text(LOADING)
+    held_one(page, held)
+    made = commit_on(board, ROUNDING_BRANCH, "Round the refund to the cent")
+    page.wait_for_function(HELD_PUSH, timeout=WAIT)
+    chip = card(page, ROUNDING).locator(".tag", has_text=made[:7])
+    expect(chip).to_have_count(0)
+    held[0].fulfill(
+        status=502, content_type="text/plain", body="The other computer is not up."
+    )
+    expect(gift).not_to_contain_text(LOADING)
+    expect(page.locator("#task #panel")).to_have_count(0)
+    expect(chip).to_be_visible(timeout=WAIT)
+    assert any("since" in each for each in opens)
+
+
 def test_a_push_just_before_a_click_opens_the_clicked_task_with_its_address(
     board: Board, window: OpenWindow
 ) -> None:
