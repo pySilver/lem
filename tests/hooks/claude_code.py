@@ -20,7 +20,14 @@ from lem.kernel import folders
 
 ROOT = Path(__file__).resolve().parents[2]
 HOOK = Path(sys.prefix) / "bin" / "lem-hook"
-SELECTORS = ("corrections", "serve", "session-start", "precompact", "stop")
+SELECTORS = (
+    "corrections",
+    "serve",
+    "session-start",
+    "precompact",
+    "stop",
+    "load-fence",
+)
 SLUG = "fix-the-login"
 # The PATH of a Claude Code that a GUI app started (the design's part 5): no `lem` on it.
 GUI_PATH = "/usr/bin:/bin"

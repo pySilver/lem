@@ -6,6 +6,7 @@
                      folder for the session's commands, the version line, the other `lem`
     precompact       PreCompact: the form of a task's compaction summary
     stop             Stop, async: the mark of an open card
+    load-fence       PreToolUse (Bash): a test run of a task's agent held at a high load
 
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it
 exited 0: a hook that fails says nothing and never fails the session. A selector's module is
@@ -31,6 +32,7 @@ SELECTORS = (
     ("session-start", "lem.hooks.session"),
     ("precompact", "lem.hooks.precompact"),
     ("stop", "lem.hooks.stop"),
+    ("load-fence", "lem.hooks.load_fence"),
 )
 # Every failure a hook's work can raise, written out: an `Exception` caught whole is refused by
 # the gates, and `contextlib.suppress` costs an import that every hook would pay.

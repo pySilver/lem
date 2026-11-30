@@ -86,6 +86,21 @@ ALLOWED = {
     "session-start": frozenset(("importlib", "io", "select")) | JSON,
     "precompact": frozenset(("importlib", "io", "select")) | JSON,
     "serve": frozenset(("importlib", "io", "select")) | JSON,
+    # past the load, at or above the number, it reads the event and the shell line too
+    "load-fence": frozenset(
+        (
+            "importlib",
+            "io",
+            "select",
+            "tomllib",
+            "datetime",
+            "_datetime",
+            "__future__",
+            "shlex",
+            "itertools",
+        )
+    )
+    | JSON,
     "corrections": frozenset(
         ("importlib", "io", "select", "tomllib", "datetime", "_datetime", "__future__")
     )

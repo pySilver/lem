@@ -38,6 +38,7 @@ def test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags() -
     assert registered == sorted(
         [
             ("PreCompact", "auto|manual", LINE.format("precompact"), 5, False),
+            ("PreToolUse", "Bash", LINE.format("load-fence"), 5, False),
             ("SessionStart", "startup|resume", LINE.format("serve"), 5, False),
             (
                 "SessionStart",
