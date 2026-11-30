@@ -134,6 +134,15 @@ def test_a_part_whose_feature_names_no_branch_is_named_with_the_reason(
     )
 
 
+def test_a_part_is_never_told_of_its_own_feature(tmp_path: Path) -> None:
+    git = ModelGit.init(tmp_path, dict(FILES))
+    where = workspace(tmp_path)
+    made(where, "save-items", status="queued", branch="feature/save-items")
+    cut(git, "feature/save-items", {EXPORT: GIFT_EXPORT})
+    made(where, OWN, status="building", branch=f"feat/{OWN}", part_of="save-items")
+    assert overlaps.found(git, where, OWN, ASKED) == ()
+
+
 def test_a_branch_only_origin_has_is_read_from_origin(tmp_path: Path) -> None:
     git, where = world(tmp_path)
     made(where, OTHER, status="open", branch=OTHER_BRANCH)

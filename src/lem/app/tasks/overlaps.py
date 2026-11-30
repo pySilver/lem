@@ -3,8 +3,9 @@ the brief of a builder of the task SLUG
 (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 1).
 
 Only the tasks of Lem's state folder are read, so a branch that is no Lem task is never named. A
-task that ended, a task with no branch yet and a task whose branch shares no path with PATHs are
-left out (`model/task/overlap.py`, which also says when a path meets a PATH). Each file in common
+task that ended, a task with no branch yet, the feature SLUG is a part of (its branch is the
+part's base) and a task whose branch shares no path with PATHs are left out
+(`model/task/overlap.py`, which also says when a path meets a PATH). Each file in common
 carries the lines the other branch changes in it, as ranges of the file at the merge base, each
 with the line git names in its hunk's header: the facts that let a builder say where its change
 and the other one meet, with no read of the other branch. A task whose branch, base or merge base
@@ -94,8 +95,9 @@ def found(
     when there is no task `slug`."""
     tasks.read(workspace.state, slug)
     records = task_reads.surveyed(workspace.state).records
-    others = [one for one in records if overlap.open_other(slug, one.task)]
-    listed = (met(git, workspace, one, asked) for one in others)
+    listed = (
+        met(git, workspace, one, asked) for one in overlap.open_others(slug, records)
+    )
     return tuple(filter(None, listed))
 
 

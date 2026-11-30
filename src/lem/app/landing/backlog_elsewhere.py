@@ -2,13 +2,13 @@
 before an agent files one (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 2):
 `alike`, `file`, the review's facts and the proposal read them from here.
 
-The tasks are those of Lem's state folder that did not end and have a branch
-(`model/task/overlap.py`, `open_other`). Each branch is read through `app/tasks/branch_paths.py`,
-from this machine's git with no fetch: an item is a file of the backlog folder that the branch
-changes, that its merge base with origin's base does not have and that its tip has (the rule of
-`filed_of` of the board, `board/views/branch.py`). It is read from git at that branch's tip,
-never from the task's worktree. A branch that does not read adds no item here: `lem task
-overlaps` names it with its reason.
+The tasks are those of Lem's state folder that did not end and have a branch, but the feature
+the task is a part of (`model/task/overlap.py`, `open_others`). Each branch is read through
+`app/tasks/branch_paths.py`, from this machine's git with no fetch: an item is a file of the
+backlog folder that the branch changes, that its merge base with origin's base does not have and
+that its tip has (the rule of `filed_of` of the board, `board/views/branch.py`). It is read from
+git at that branch's tip, never from the task's worktree. A branch that does not read adds no
+item here: `lem task overlaps` names it with its reason.
 """
 
 from typing import TYPE_CHECKING
@@ -69,5 +69,5 @@ def others(git: Git, workspace: Workspace, slug: str) -> tuple[Elsewhere, ...]:
     """Each item that the branch of an open task other than `slug` adds to the backlog
     folder, by task and path."""
     records = task_reads.surveyed(workspace.state).records
-    tasks = (one for one in records if overlap.open_other(slug, one.task))
+    tasks = overlap.open_others(slug, records)
     return tuple(found for one in tasks for found in added_by(git, workspace, one))
