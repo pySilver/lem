@@ -11,6 +11,8 @@ the conflict goes to a builder as one that is not built does.
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.records.base import Frozen
 from lem.records.landing.start import Rebuilt
 
@@ -49,15 +51,31 @@ def outside(changed: Collection[str], may: Collection[str]) -> Paths:
     return tuple(sorted(path for path in changed if path not in may))
 
 
-def rebuilt_of(paths: Iterable[str], built: Built) -> tuple[Rebuilt, ...]:
+def rebuilt_of(
+    paths: Iterable[str], built: Built, files: Collection[str]
+) -> tuple[Rebuilt, ...]:
     """The record of each path a rebuild wrote, with the command that wrote it, sorted by
-    path."""
+    path; a path that is not among the files of the stop (`files`) is one it wrote beside
+    them."""
     ordered = sorted(paths)
-    return tuple(Rebuilt(path=path, command=built[path]) for path in ordered)
+    return tuple(
+        Rebuilt(path=path, command=built[path], beside=path not in files)
+        for path in ordered
+    )
 
 
 def summed(kept: Iterable[Rebuilt], new: Iterable[Rebuilt]) -> tuple[Rebuilt, ...]:
-    """The rebuilds of `kept` and then `new`, one for each path, with the latest command."""
-    each = (*kept, *new)
-    found = {one.path: one for one in each}
+    """The rebuilds of `kept` and then `new`, one for each path, with the latest command; a
+    path is beside the files of the stops only when it was beside them at each rebuild."""
+    found: dict[str, Rebuilt] = {}
+    for one in (*kept, *new):
+        found[one.path] = latest(found.get(one.path), one)
     return tuple(found.values())
+
+
+def latest(was: Rebuilt | None, one: Rebuilt) -> Rebuilt:
+    """The rebuild `one` of a path after the rebuild `was` of it, if any: beside the files of
+    the stops only when both were."""
+    if was is None or was.beside:
+        return one
+    return replace(one, beside=False)

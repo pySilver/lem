@@ -96,4 +96,4 @@ def staged(
     others = (run.changed & may(context, run)) - run.gone
     paths = tuple(sorted({*files, *others}))
     context.ports.git.stage(where, paths)
-    return rebuild.rebuilt_of(paths, context.world.rules.built)
+    return rebuild.rebuilt_of(paths, context.world.rules.built, files)

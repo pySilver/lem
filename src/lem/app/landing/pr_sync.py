@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING
 
+from lem.app.landing import pr_rebuilt
 from lem.model.landing import careful_words, carry, resolution
 
 if TYPE_CHECKING:
@@ -27,14 +28,6 @@ def reviewed(landing: Landing, made: Proposed) -> str | None:
     return rebased(landing, made)
 
 
-def resolved(paths: tuple[str, ...]) -> str:
-    """The files a builder resolved."""
-    if len(paths) == 1:
-        return f"one conflict in {paths[0]}, resolved by a builder"
-    listed = ", ".join(paths)
-    return f"conflicts in {len(paths)} files, {listed}, resolved by a builder"
-
-
 def passed(landing: Landing, base: str) -> bool:
     """The checks passed on the base the proposal names."""
     checked = landing.checked
@@ -54,7 +47,8 @@ def merge_line(landing: Landing, made: Proposed) -> str:
 
 
 def summary(record: Record, made: Proposed) -> str | None:
-    """One line of a conflicting pull request brought onto the base by a builder."""
+    """One line of a conflicting pull request brought onto the base by a builder, by Lem's
+    rebuild of its built files, or by both."""
     landing = record.landing
     if landing is None or landing.started is None or not landing.started.conflicting:
         return None
@@ -69,7 +63,7 @@ def summary(record: Record, made: Proposed) -> str | None:
     base = landing.started.base_ref
     parts = (
         f"rebased on {base} after the forge called it conflicting",
-        resolved(conflict.files),
+        pr_rebuilt.resolved(landing, conflict),
         reviewed(landing, made),
         merge_line(landing, made),
         "the checks passed again",

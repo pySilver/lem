@@ -197,6 +197,24 @@ def test_a_rebuild_after_a_conflict_that_waits_keeps_its_files() -> None:
     )
 
 
+def test_a_path_a_command_wrote_beside_the_files_of_the_stop_is_kept_as_beside() -> (
+    None
+):
+    # criterion 5: the pull request says "a conflict with the base" only of a file of a stop
+    made = rebuild.rebuilt_of((MAP, APP), BUILT, (APP,))
+    beside = Rebuilt(path=MAP, command=BUILD, beside=True)
+    assert made == (REBUILT, beside)
+    # a path that was a file of a stop at one rebuild stays one, with the latest command
+    later = Rebuilt(path=APP, command="make app", beside=True)
+    assert rebuild.summed(made, (later,)) == (
+        Rebuilt(path=APP, command="make app"),
+        beside,
+    )
+    conflicted = Rebuilt(path=MAP, command=BUILD)
+    assert rebuild.summed((beside,), (conflicted,)) == (conflicted,)
+    assert rebuild.summed((beside,), (beside,)) == (beside,)
+
+
 def test_the_move_records_what_lem_rebuilt_in_it() -> None:
     after = base.After(tip=NEW, tree=NEW, ahead=1, rebuilt=(REBUILT,))
     assert base.judged(world(), after).rebuilt == (REBUILT,)

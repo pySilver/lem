@@ -1,10 +1,11 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
 (`main:land.head_lines`): green, or not green with each reason; the time the task ran without
-him; and why it is careful, which makes it his to merge."""
+him; why it is careful, which makes it his to merge; and each built file Lem rebuilt at a
+rebase, with the command that ran."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_sync
+from lem.app.landing import pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
 from lem.model.landing.green_words import reason
 
@@ -82,4 +83,5 @@ def blocks(record: Record, proposal: Proposal) -> tuple[Block, ...]:
             + code_review(record, proposal)
             + carried(proposal, include_read=not account),
         ),
+        *block(None, pr_rebuilt.lines(record.landing)),
     )

@@ -20,10 +20,13 @@ class Started(Frozen, frozen=True, kw_only=True):
 
 class Rebuilt(Frozen, frozen=True, kw_only=True):
     """A built file that Lem wrote with its command in a stopped rebase of `base`: its path,
-    and the command that ran, as that run read it from the settings."""
+    the command that ran, as that run read it from the settings, and `beside` when the path
+    was no file of a stop, only one that a command that ran for another file wrote too
+    (`bundle.js.map` beside `bundle.js`)."""
 
     path: str
     command: str
+    beside: bool = False
 
 
 class Based(Frozen, frozen=True, kw_only=True):

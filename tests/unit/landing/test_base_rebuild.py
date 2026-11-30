@@ -181,7 +181,7 @@ def test_a_second_file_the_settings_name_with_a_command_that_ran_is_taken_with_i
     assert context.git.show(context.worktree, after.tip, "app.js.map") == b"map\n"
     assert after.rebuilt == (
         Rebuilt(path="app.js", command=command),
-        Rebuilt(path="app.js.map", command=command),
+        Rebuilt(path="app.js.map", command=command, beside=True),
     )
 
 
