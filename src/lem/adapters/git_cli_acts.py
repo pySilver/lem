@@ -16,7 +16,7 @@ from lem.adapters.git_cli_facts import clean
 from lem.adapters.git_cli_ref import reset_under_lock
 from lem.adapters.git_cli_reset import ignored_collision
 from lem.adapters.git_cli_shell import GIT, QUIET, Shell, all_words, last_words
-from lem.adapters.git_cli_stops import conflicted, merge_stopped, rebase_folder
+from lem.adapters.git_cli_stops import UNRECORDED, merge_stopped, stop_of
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import LEASE, Conflict, GitRefused
 
@@ -40,13 +40,10 @@ class Rewrite(Shell):
         self, worktree: Path, onto: str, *, reapply: bool
     ) -> str | Conflict | GitRefused:
         chosen = ("--reapply-cherry-picks",) if reapply else ()
-        ran = self.tried(worktree, "rebase", QUIET, *chosen, onto)
+        ran = self.tried(worktree, *UNRECORDED, "rebase", QUIET, *chosen, onto)
         if not ran.returncode:
             return self.head(worktree)
-        stopped = conflicted(self, worktree) if rebase_folder(self, worktree) else ()
-        if stopped:
-            return Conflict(files=stopped)
-        return GitRefused(said=all_words(ran.stderr))
+        return stop_of(self, worktree, ran)
 
     def abort(self, worktree: Path) -> None:
         self.said(worktree, "rebase", "--abort")

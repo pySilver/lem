@@ -11,6 +11,11 @@ sides changed to different bytes is a conflict.
 teammate's push, under the teammate's name, a merge on GitHub. `Remote` is what `LocalForge`
 merges through. `refused_commit` stands for a commit hook that refuses every commit.
 `merge_resolved` stands for a builder's commit of a merge that stopped on a conflict.
+
+A rebase that stops keeps its replay (`Replay`): the commit it made so far, the commit that
+stopped and those after it, and an index of the paths it merged, the paths in conflict unmerged;
+the worktree holds the merged files and git's marks in each file in conflict. `pending`, `stage`
+and `go_on` read and finish it as git does; an abort keeps each untracked file.
 """
 
 import difflib
@@ -27,6 +32,7 @@ from lem.ports.git_facts import (
     DiffStat,
     GitRefused,
     Lines,
+    Pending,
     RebaseState,
 )
 
@@ -104,6 +110,20 @@ class Merging:
 
 
 @dataclass
+class Replay:
+    """A rebase that stopped: the commit it made so far, the commit that stopped and those it
+    has still to replay, whether it reapplies a patch the base holds, and its index: each path
+    it merged, and each path in conflict, which the index holds unmerged."""
+
+    current: str
+    stopped: str
+    rest: tuple[str, ...]
+    reapply: bool
+    index: Tree
+    unmerged: set[str]
+
+
+@dataclass
 class Worktree:
     """A worktree: its branch, and a rebase or a merge that stopped in it."""
 
@@ -111,6 +131,7 @@ class Worktree:
     rebase: RebaseState | None = None
     before_rebase: str | None = None
     merging: Merging | None = None
+    replay: Replay | None = None
 
 
 def function_of(line: bytes) -> str | None:
@@ -339,19 +360,61 @@ class ModelGit:
         a merge commit is dropped, with any edit only it made, and a commit whose change `onto`
         holds already is dropped too unless `reapply`. The new tip, or where it stopped and
         the conflict."""
-        current = onto
-        for sha in self.commits_of(onto, head):
+        shas = tuple(self.commits_of(onto, head))
+        current, stopped = self.replay_from(onto, shas, reapply=reapply)
+        if stopped is None:
+            return current, None
+        return current, Conflict(files=tuple(sorted(stopped.unmerged)))
+
+    def replay_from(
+        self, current: str, shas: tuple[str, ...], *, reapply: bool
+    ) -> tuple[str, Replay | None]:
+        """Replay `shas` onto `current`: the new tip, or where it stopped and its replay."""
+        for at, sha in enumerate(shas):
             stored = self.objects[sha]
             if len(stored.parents) > 1:
                 continue
             parent = self.objects[stored.parents[0]].tree if stored.parents else {}
-            applied = merged(parent, self.objects[current].tree, stored.tree)
-            if isinstance(applied, Conflict):
-                return current, applied
-            if applied == self.objects[current].tree and not reapply:
+            ours = self.objects[current].tree
+            applied, clashes = three_way(parent, ours, stored.tree)
+            if clashes:
+                index = {
+                    path: body for path, body in applied.items() if path not in clashes
+                }
+                rest = shas[at + 1 :]
+                return current, Replay(current, sha, rest, reapply, index, set(clashes))
+            if applied == ours and not reapply:
                 continue
             current = self.store(applied, (current,), stored.message, stored.author)
         return current, None
+
+    def stopped_at(self, where: Path, replay: Replay) -> Conflict:
+        """Keep a rebase that stopped in `where`: its replay, and the worktree's files as git
+        leaves them, each untracked file kept."""
+        place = self.worktree(where)
+        ours, theirs = (
+            self.objects[replay.current].tree,
+            self.objects[replay.stopped].tree,
+        )
+        marks = {
+            path: marked(ours.get(path), theirs.get(path)) for path in replay.unmerged
+        }
+        keep = self.untracked(where)
+        place.replay = replay
+        files = tuple(sorted(replay.unmerged))
+        onto = place.rebase.onto if place.rebase else replay.current
+        place.rebase = RebaseState(onto=onto, files=files)
+        self.lay(where, {**replay.index, **marks}, keep=keep)
+        return Conflict(files=files)
+
+    def untracked(self, where: Path) -> set[str]:
+        """The files of `where` that neither HEAD nor a stopped rebase's index holds."""
+        place = self.worktree(where)
+        head = self.resolve(where, "HEAD")
+        tracked = set(self.objects[head].tree) if head else set()
+        if place.replay is not None:
+            tracked |= place.replay.index.keys() | place.replay.unmerged
+        return self.on_disk(where).keys() - tracked
 
     def merge_in(self, where: Path, ref: str, files: dict[str, bytes]) -> str:
         """A merge commit of `ref` into the worktree's branch, made by hand, with `files`
@@ -534,20 +597,95 @@ class ModelGit:
         if not self.clean(worktree):
             return GitRefused(said="cannot rebase: you have unstaged changes")
         head, target = self.must(worktree, "HEAD"), self.must(worktree, onto)
-        current, stopped = self.replayed(target, head, reapply=reapply)
+        shas = tuple(self.commits_of(target, head))
+        current, stopped = self.replay_from(target, shas, reapply=reapply)
         if stopped is not None:
-            place.rebase = RebaseState(onto=target, files=stopped.files)
+            place.rebase = RebaseState(onto=target)
             place.before_rebase = head
-            return stopped
+            return self.stopped_at(worktree, stopped)
         self.branches[place.branch] = current
         self.lay(worktree, self.objects[current].tree)
         return current
 
     def abort(self, worktree: Path) -> None:
         place = self.worktree(worktree)
+        keep = self.untracked(worktree)
         place.rebase = None
         place.before_rebase = None
-        self.lay(worktree, self.objects[self.must(worktree, "HEAD")].tree)
+        place.replay = None
+        self.lay(worktree, self.objects[self.must(worktree, "HEAD")].tree, keep=keep)
+
+    # ---- GitResolve ----
+
+    def pending(self, where: Path) -> Pending:
+        replay = self.worktree(where).replay
+        # a stopped rebase's HEAD is the commit it made so far
+        at = replay.current if replay else self.must(where, "HEAD")
+        head = self.objects[at].tree
+        index = replay.index if replay else head
+        unmerged = replay.unmerged if replay else set()
+        disk = self.on_disk(where)
+        tracked = index.keys() | unmerged
+        unstaged = sorted(
+            path
+            for path in tracked
+            if path in unmerged or disk.get(path) != index.get(path)
+        )
+        staged = {
+            path: self.entry(index.get(path), unmerged=path in unmerged)
+            for path in sorted(tracked | head.keys())
+            if path in unmerged or index.get(path) != head.get(path)
+        }
+        others = disk.keys() - tracked
+        untracked = sorted(others - self.ignored_paths(set(others)))
+        return Pending(
+            unstaged=tuple(unstaged), staged=staged, untracked=tuple(untracked)
+        )
+
+    def entry(self, body: bytes | None, *, unmerged: bool) -> str:
+        """An index entry as `pending` names it: unmerged, removed, or its bytes' digest."""
+        if unmerged:
+            return "unmerged"
+        if body is None:
+            return "removed"
+        return hashlib.sha1(body, usedforsecurity=False).hexdigest()
+
+    def stage(self, worktree: Path, paths: tuple[str, ...]) -> None:
+        replay = self.worktree(worktree).replay
+        if replay is None:
+            raise Unanswered("git", "the model stages only in a stopped rebase")
+        disk = self.on_disk(worktree)
+        for path in paths:
+            if path in disk:
+                replay.index[path] = disk[path]
+            elif path in replay.index or path in replay.unmerged:
+                replay.index.pop(path, None)
+            else:
+                raise Unanswered("git", f"pathspec '{path}' did not match any files")
+            replay.unmerged.discard(path)
+
+    def go_on(self, worktree: Path) -> str | Conflict | GitRefused:
+        place = self.worktree(worktree)
+        replay = place.replay
+        if replay is None:
+            return GitRefused(said="fatal: No rebase in progress?")
+        if replay.unmerged:
+            return Conflict(files=tuple(sorted(replay.unmerged)))
+        current = replay.current
+        if replay.index != self.objects[current].tree:
+            # a resolution that leaves the commit empty drops it, as git 2.55 does
+            stored = self.objects[replay.stopped]
+            current = self.store(
+                replay.index, (current,), stored.message, stored.author
+            )
+        current, again = self.replay_from(current, replay.rest, reapply=replay.reapply)
+        if again is not None:
+            return self.stopped_at(worktree, again)
+        keep = self.untracked(worktree)
+        place.rebase = place.replay = place.before_rebase = None
+        self.branches[place.branch] = current
+        self.lay(worktree, self.objects[current].tree, keep=keep)
+        return current
 
     def merge(
         self, worktree: Path, ref: str, message: str

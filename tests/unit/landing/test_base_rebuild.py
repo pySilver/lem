@@ -1,0 +1,325 @@
+"""`base`'s rebase through a stop in built files alone (`app/landing/base_rebuild.py`,
+`rebuild_stop.py`, `rebuild_run.py`), over `ModelGit` with real shell commands in the worktree:
+the rebuild and its record, a stop that goes to a builder (criteria 2 to 4 of
+`docs/plans/2026-11-30-built-file-conflict-runs-its-build.md`), the worktree after the undo of a
+failed rebuild, and the time limit of a command. The journey of
+`tests/journeys/landing/test_base.py` runs criteria 1 and 6 on real git."""
+
+import dataclasses
+import os
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
+
+import pytest
+from msgspec.structs import replace
+
+from fakes.git import ModelGit
+from lem.app.landing import base, frame, rebuild_run
+from lem.kernel.errors import Refusal
+from lem.model.landing.world import Rules
+from lem.ports.git_facts import GitRefused
+from lem.records.landing.record import Landing
+from lem.records.landing.start import Rebuilt, Resolution
+from unit.landing.worlds import BRANCH, STARTED, task, world
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
+    from lem.app import wiring
+    from lem.app.landing.frame import Change
+    from lem.records.record import Record
+    from lem.store.places import Workspace
+
+BUILD = "cat src/card.txt src/form.txt > app.js"
+FILES = {
+    "README.md": b"the board\n",
+    "src/card.txt": b"card\n",
+    "src/form.txt": b"form\n",
+    "app.js": b"card\nform\n",
+}
+# The task's form and its build, and a teammate's card and its build on origin's main.
+FORM = {"src/form.txt": b"form 2\n", "app.js": b"card\nform 2\n"}
+CARD = {"src/card.txt": b"card 2\n", "app.js": b"card 2\nform\n"}
+MERGED = b"card 2\nform 2\n"
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
+class Here(frame.Context):
+    """A landing's context in a test's folder, whose writes are kept in order."""
+
+    place: Path
+    written: list[Record] = dataclasses.field(default_factory=list)
+
+    @property
+    def folder(self) -> Path:
+        return self.place / "task"
+
+    @property
+    def worktree(self) -> Path:
+        return self.place / "worktree"
+
+    def write(self, record: Record, change: Change) -> Record:
+        made = replace(change(record), revision=record.revision + 1)
+        self.written.append(made)
+        return made
+
+    @property
+    def git(self) -> ModelGit:
+        return cast("ModelGit", self.ports.git)
+
+    def last(self) -> Landing:
+        """The landing as the last write left it."""
+        return self.written[-1].landing or Landing()
+
+
+def landing(
+    folder: Path,
+    built: Mapping[str, str],
+    ours: Mapping[str, bytes] = FORM,
+    theirs: Mapping[str, bytes] = CARD,
+) -> Here:
+    """A task whose commit of `ours` meets origin's main with a teammate's `theirs`, landing
+    with the base's settings naming `built`."""
+    git = ModelGit.init(folder / "checkout", dict(FILES))
+    where = folder / "worktree"
+    git.worktree_add(git.checkout, where, BRANCH, "main")
+    for path, body in ours.items():
+        (where / path).parent.mkdir(parents=True, exist_ok=True)
+        (where / path).write_bytes(body)
+    tip = git.commit(where, "the form", tuple(ours))
+    assert isinstance(tip, str), tip
+    git.outside_commit("main", dict(theirs))
+    git.fetch(where)
+    onto = git.tip(where, "origin/main")
+    assert onto is not None
+    rules = Rules(base="main", commands=("true",), built=dict(built))
+    (folder / "task").mkdir()
+    return Here(
+        ports=cast("wiring.Ports", SimpleNamespace(git=git)),
+        workspace=cast("Workspace", None),
+        record=task(started=STARTED),
+        world=world(base=onto, tip=tip, base_in_tip=False, rules=rules),
+        place=folder,
+    )
+
+
+def refused(context: Here) -> Refusal:
+    """The refusal of `base`'s rebase, the worktree back at the tip before it."""
+    with pytest.raises(Refusal) as raised:
+        base.rebased(context)
+    git, where = context.git, context.worktree
+    assert git.rebase_state(where) is None
+    assert git.tip(where, "HEAD") == context.world.tip
+    assert git.clean(where)
+    return raised.value
+
+
+def log_of(context: Here) -> str:
+    """What the commands of the rebuilds wrote."""
+    return (context.folder / rebuild_run.LOG).read_text()
+
+
+def test_a_stop_in_a_built_file_alone_is_rebuilt_noted_on_the_mark_and_recorded(
+    tmp_path: Path,
+) -> None:
+    context = landing(tmp_path, {"app.js": BUILD})
+    moved, after = base.rebased(context)
+    rebuilt = (Rebuilt(path="app.js", command=BUILD),)
+    assert after.rebuilt == rebuilt
+    git, where = context.git, context.worktree
+    assert git.show(where, after.tip, "app.js") == MERGED
+    assert git.show(where, after.tip, "src/form.txt") == b"form 2\n"
+    assert git.rebase_state(where) is None
+    assert git.clean(where)
+    mark, noted = (one.landing or Landing() for one in context.written)
+    assert mark.based is not None
+    assert noted.based == replace(mark.based, rebuilt=rebuilt)
+    based = base.recorded(moved, after)
+    assert based.rebuilt == rebuilt
+    kept, tip = context.last(), context.world.tip
+    assert kept.rebuilt == rebuilt
+    assert tip is not None
+    assert kept.resolution == Resolution(
+        files=("app.js",), before=tip, after=after.tip, base=context.world.base
+    )
+    assert log_of(context) == f"$ {BUILD}\nexit 0\n"
+
+
+def test_each_stop_runs_its_command_once_though_two_of_its_files_share_it(
+    tmp_path: Path,
+) -> None:
+    count = tmp_path / "count"
+    command = f"echo ran >> {count} && cat src/card.txt > app.css && {BUILD}"
+    context = landing(
+        tmp_path,
+        {"app.js": command, "app.css": command},
+        ours={**FORM, "app.css": b"form 2\n"},
+        theirs={**CARD, "app.css": b"card 2\n"},
+    )
+    git, where = context.git, context.worktree
+    (where / "src/form.txt").write_bytes(b"form 3\n")
+    (where / "app.js").write_bytes(b"card\nform 3\n")
+    (where / "app.css").write_bytes(b"form 3\n")
+    later = git.commit(where, "the form again", ("src/form.txt", "app.js", "app.css"))
+    assert isinstance(later, str), later
+    context = dataclasses.replace(context, world=replace(context.world, tip=later))
+    _, after = base.rebased(context)
+    assert count.read_text() == "ran\nran\n"
+    assert git.show(where, after.tip, "app.js") == b"card 2\nform 3\n"
+    assert git.show(where, after.tip, "app.css") == b"card 2\n"
+    assert {one.path for one in after.rebuilt} == {"app.js", "app.css"}
+    assert len(git.commits(where, context.world.base, after.tip)) == 2
+
+
+def test_a_second_file_the_settings_name_with_a_command_that_ran_is_taken_with_it(
+    tmp_path: Path,
+) -> None:
+    command = f"{BUILD} && echo map > app.js.map"
+    context = landing(tmp_path, {"app.js": command, "app.js.map": command})
+    _, after = base.rebased(context)
+    assert context.git.show(context.worktree, after.tip, "app.js.map") == b"map\n"
+    assert after.rebuilt == (
+        Rebuilt(path="app.js", command=command),
+        Rebuilt(path="app.js.map", command=command),
+    )
+
+
+def test_a_stop_in_a_built_file_and_a_source_goes_to_a_builder_and_runs_no_command(
+    tmp_path: Path,
+) -> None:
+    flag = tmp_path / "ran"
+    context = landing(
+        tmp_path,
+        {"app.js": f"touch {flag} && {BUILD}"},
+        ours={"src/card.txt": b"card 3\n", "app.js": b"card 3\nform\n"},
+    )
+    found = refused(context)
+    assert not flag.exists()
+    assert found.code == "conflict"
+    assert "stopped on these file(s): app.js, src/card.txt; it was undone" in found.why
+    assert found.fix.endswith(
+        "The builder writes each built file with its command, never by hand: app.js by "
+        f"`touch {flag} && {BUILD}`"
+    )
+    kept = context.last()
+    assert kept.based is None
+    assert kept.resolution is not None
+    assert kept.resolution.files == ("app.js", "src/card.txt")
+
+
+def test_a_stop_in_a_file_only_the_tasks_branch_names_as_built_goes_to_a_builder(
+    tmp_path: Path,
+) -> None:
+    # the rules come from the base's settings (`tests/unit/landing/test_world_rules.py`); the
+    # branch's own line names app.js, and no command runs
+    flag = tmp_path / "ran"
+    line = f'[built]\n"app.js" = "touch {flag}"\n'.encode()
+    context = landing(tmp_path, {}, ours={**FORM, ".lem/settings.toml": line})
+    found = refused(context)
+    assert not flag.exists()
+    assert found.code == "conflict"
+    assert "stopped on these file(s): app.js;" in found.why
+    assert "never by hand" not in found.fix
+
+
+@pytest.mark.parametrize(
+    ("command", "said"),
+    [
+        ("echo broken; exit 1", "and it failed (exit 1)"),
+        (f"{BUILD}; echo lock >> README.md", "and it changed README.md, which the"),
+        (f"{BUILD}; echo report > build-report.txt", "and it changed build-report.txt"),
+        (f"{BUILD}; echo formatted >> src/form.txt", "and it changed src/form.txt"),
+        ("true", "and it left app.js missing"),
+    ],
+    ids=["exit-1", "a-tracked-file", "an-untracked-file", "a-staged-source", "no-file"],
+)
+def test_a_rebuild_that_fails_goes_to_a_builder_with_why_and_the_file_of_its_output(
+    tmp_path: Path, command: str, said: str
+) -> None:
+    context = landing(tmp_path, {"app.js": command})
+    found = refused(context)
+    log = context.folder / rebuild_run.LOG
+    assert found.code == "conflict"
+    assert found.why.startswith(
+        "the rebase onto origin/main stopped on these file(s): app.js; it was undone. "
+        f"Lem ran `{command}` for the built file(s), "
+    )
+    assert said in found.why
+    assert found.why.endswith(f"; its output is in {log}")
+    assert log_of(context).startswith(f"$ {command}\n")
+    # the worktree is as before the rebase: its files, and no untracked file the command made
+    where = context.worktree
+    assert context.git.pending(where).untracked == ()
+    assert (where / "app.js").read_bytes() == FORM["app.js"]
+    assert (where / "README.md").read_bytes() == FILES["README.md"]
+    kept = context.last()
+    assert kept.based is None
+    assert kept.rebuilt == ()
+    assert kept.resolution is not None
+    assert kept.resolution.files == ("app.js",)
+
+
+def test_a_command_past_its_time_limit_fails_the_rebuild(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rebuild_run, "LIMIT", 1.0)
+    context = landing(tmp_path, {"app.js": "sleep 60"})
+    found = refused(context)
+    assert "and stopped it at its time limit of 1 seconds" in found.why
+    assert log_of(context) == "$ sleep 60\nstopped at 1 seconds\n"
+
+
+def test_a_command_is_stopped_at_its_limit_with_its_whole_group(tmp_path: Path) -> None:
+    child = tmp_path / "child"
+    command = f"sleep 60 & echo $! > {child}; wait"
+    log = tmp_path / rebuild_run.LOG
+    found = rebuild_run.ran(command, tmp_path, log, 1.0)
+    assert found.exit is None
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(child.read_text()), 0)
+    assert log.read_text() == f"$ {command}\nstopped at 1 seconds\n"
+    ended = rebuild_run.ran("echo out; exit 3", tmp_path, log, 60)
+    assert ended.exit == 3
+    assert log.read_text().endswith("$ echo out; exit 3\nout\nexit 3\n")
+
+
+def test_a_go_on_git_refuses_keeps_nothing_and_drops_the_rebuild(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    context = landing(tmp_path, {"app.js": BUILD})
+    said = "a hook of git said no"
+    monkeypatch.setattr(context.git, "go_on", lambda _: GitRefused(said=said))
+    found = refused(context)
+    assert found.code == "git-refused"
+    assert found.why.endswith(f"git said: {said}")
+    kept = context.last()
+    assert (kept.based, kept.resolution, kept.rebuilt) == (None, None, ())
+
+
+def test_a_stop_after_the_rebase_ended_takes_its_rebuilds_from_the_mark(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    context = landing(tmp_path, {"app.js": BUILD})
+    _, after = base.rebased(context)
+    # the process stops before the record: the next run reads the mark with its rebuild
+    noted = context.written[-1]
+    mark = (noted.landing or Landing()).based
+    assert mark is not None
+    monkeypatch.setattr(base.base_after, "recovered", lambda _: mark.tip)
+    moved = world(base=context.world.base, tip=after.tip)
+    again = dataclasses.replace(context, record=noted, world=moved)
+    found = base.stayed(again)
+    assert (found.before, found.rebuilt) == (mark.tip, after.rebuilt)
+    based = base.recorded(again, found)
+    assert based.rebuilt == after.rebuilt
+    kept = context.last()
+    assert kept.rebuilt == after.rebuilt
+    assert kept.resolution is not None
+    assert (kept.resolution.files, kept.resolution.after) == (("app.js",), after.tip)
+    # with no rebase cut before its record, the mark of a recorded rebase names no rebuild
+    monkeypatch.setattr(base.base_after, "recovered", lambda _: None)
+    assert (
+        base.stayed(dataclasses.replace(again, record=context.written[-1])).rebuilt
+        == ()
+    )

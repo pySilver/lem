@@ -14,7 +14,7 @@ from lem.model.landing import base_empty, base_said, rebased
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen, Sha
 from lem.records.landing.record import Landing
-from lem.records.landing.start import Based
+from lem.records.landing.start import Based, Rebuilt
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
@@ -45,7 +45,7 @@ class After(Frozen, frozen=True, kw_only=True):
     where the tip's tree differs from it, git's merge of the newest reviewed tip onto the base,
     the commits the rebase left out, the files of a builder's resolution, and the tip before
     a rebase a stop cut before its record (`before`), which the record's mark and git's
-    `ORIG_HEAD` both name."""
+    `ORIG_HEAD` both name, and each built file Lem rebuilt in the rebase."""
 
     tip: Sha
     tree: Sha
@@ -57,6 +57,7 @@ class After(Frozen, frozen=True, kw_only=True):
     left_out: tuple[Sha, ...] = ()
     resolved: tuple[str, ...] = ()
     before: Sha | None = None
+    rebuilt: tuple[Rebuilt, ...] = ()
 
 
 def foreign(landing: Landing, world: World) -> bool:
@@ -102,8 +103,8 @@ def decide(record: Record, world: World, facts: Facts, where: str) -> Refusal | 
 
 
 def judged(world: World, after: After) -> Based:
-    """What `base` records of its move: where the tip is, whether the review carried, and what
-    the rebase did not show it kept."""
+    """What `base` records of its move: where the tip is, whether the review carried, what
+    the rebase did not show it kept, and what Lem rebuilt in it."""
     before = after.before or world.tip or after.tip
     merged = after.merged
     paths = () if merged is None else rebased.unshown(merged, after.differ)
@@ -117,4 +118,5 @@ def judged(world: World, after: After) -> Based:
         unshown_paths=paths,
         unshown_commits=after.left_out if paths else (),
         at=world.now,
+        rebuilt=after.rebuilt,
     )

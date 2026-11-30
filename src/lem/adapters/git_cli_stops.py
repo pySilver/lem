@@ -1,20 +1,29 @@
 """A rebase or a merge that stopped, as the `git` adapter reads it: whether one is in progress in
-a worktree, and the files it waits on."""
+a worktree, and the files it waits on. Lem's own rebase stops on the files git leaves unmerged;
+a builder's rebase in progress, read by `rebase_state`, also on the files its stopped commit
+staged."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_names import listed
-from lem.adapters.git_cli_shell import GIT
+from lem.adapters.git_cli_shell import GIT, all_words
 from lem.ports.faults import Unanswered
+from lem.ports.git_facts import Conflict, GitRefused
 
 if TYPE_CHECKING:
+    import subprocess
+
     from lem.adapters.git_cli_shell import Shell
 
 # The folders of a worktree's own git folder that hold a rebase in progress.
 REBASE_FOLDERS = ("rebase-merge", "rebase-apply")
 ABSOLUTE = "--path-format=absolute"
 UNMERGED = "--diff-filter=U"
+# Lem's rebase and its go-on with git's recorded resolutions off: a resolution git recalls and
+# stages by itself (`rerere.autoupdate`) would hide a file of the conflict, and the stop would
+# name only the files left unmerged.
+UNRECORDED = ("-c", "rerere.enabled=false")
 
 
 def rebase_folder(shell: Shell, where: Path) -> Path | None:
@@ -36,6 +45,17 @@ def conflicted(shell: Shell, where: Path) -> tuple[str, ...]:
         if found:
             return found
     return ()
+
+
+def stop_of(
+    shell: Shell, where: Path, ran: subprocess.CompletedProcess[str]
+) -> Conflict | GitRefused:
+    """What Lem's rebase or its go-on stopped on: each file it left unmerged, else git's words
+    for a stop with none (a hook, a lock), which no builder resolves."""
+    stopped = named_by(shell, where, UNMERGED) if rebase_folder(shell, where) else ()
+    if stopped:
+        return Conflict(files=stopped)
+    return GitRefused(said=all_words(ran.stderr or ran.stdout))
 
 
 def named_by(shell: Shell, where: Path, which: str) -> tuple[str, ...]:

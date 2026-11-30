@@ -14,7 +14,7 @@ from lem.records.landing.merge import (
 )
 from lem.records.landing.propose import MergeDispatch, MergeRead, Proposed, Standing
 from lem.records.landing.review import Filed, JevRead, Reviewed
-from lem.records.landing.start import Based, Polished, Resolution, Started
+from lem.records.landing.start import Based, Polished, Rebuilt, Resolution, Started
 
 type Phase = Literal["preparing", "open", "merged", "ended"]
 
@@ -35,7 +35,8 @@ class Landing(Frozen, frozen=True, kw_only=True):
     `reviews` and `reads` keep every attempt and read of the round; `dispatches` keeps every
     start of the merge agent, of every round, so that a reply counts only from the start it
     answers; `jev` keeps Jev's reads; `archived` keeps the reviews of a landing that started
-    over."""
+    over; `rebuilt` adds up each built file Lem rebuilt in the landing's rebases, with the
+    latest command for each path."""
 
     round: int = 1
     relands: int = 0
@@ -62,3 +63,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     cleaned: Cleaned | None = None
     jev: tuple[JevRead, ...] = ()
     archived: tuple[Reviewed, ...] = ()
+    rebuilt: tuple[Rebuilt, ...] = ()
