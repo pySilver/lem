@@ -273,7 +273,10 @@ def test_a_test_line_that_names_a_changed_source_file_is_refused_at_its_record(
     call(capsys, world, "criteria", "approve", "--small")
     call(capsys, world, "task", "worktree")
     call(capsys, world, "task", "move", "building", "--line", "one builder")
-    files = {FIRST_STEPS: b"WAITS = True\n", QUEUE_TEST: b"def test_it(): pass\n"}
+    files: dict[str, bytes | None] = {
+        FIRST_STEPS: b"WAITS = True\n",
+        QUEUE_TEST: b"def test_it(): pass\n",
+    }
     commit(world, "fix(task): the wait line says it waits", files)
     why = record_refused(capsys, world, QUEUE_TEST, FIRST_STEPS)
     assert f"its test line names {FIRST_STEPS}, a file the branch changed" in why
