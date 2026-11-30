@@ -12,7 +12,6 @@ from starlette.testclient import TestClient
 from fixtures.board import columns, frame, panel, shelves, waiting
 from lem.board import stream
 from lem.board.facts import Facts, Install
-from lem.board.inputs.activity import NewTask
 from lem.board.inputs.page import Page
 from lem.board.inputs.switcher import Box, Workspaces
 from lem.board.inputs.task.artifacts import Artifacts, Body, Shown
@@ -80,10 +79,6 @@ WORKSPACE_VIEWS = {
     "done": Page(
         frame=examples.for_view("done", "Done"),
         older=Older(newer=examples.BACK, empty="No older tasks"),
-    ),
-    "new": Page(
-        frame=examples.for_view("new", "New"),
-        new=NewTask(form=examples.FORM, cancel=examples.BACK),
     ),
 }
 
@@ -183,7 +178,6 @@ PAGES = (
     (f"{WORKSPACE}/backlog", "backlog", 'id="item-invoice-footer-wraps"'),
     (f"{WORKSPACE}/activity", "activity", 'id="tl-refund-line-on-receipt"'),
     (f"{WORKSPACE}/done", "done", "No older tasks"),
-    (f"{WORKSPACE}/new", "new", 'id="new-words"'),
     (TASK, "task", 'id="merge-review"'),
     (f"{TASK}/overview", "overview", 'id="merge-review"'),
     (f"{TASK}/criteria", "criteria", 'id="criterion-1"'),
@@ -232,6 +226,19 @@ def test_a_board_page_has_no_switch_of_the_sites_scheme(
     scripts = [node.attrs.get("src") or "" for node in nodes if node.tag == "script"]
     assert not [src for src in scripts if src.endswith("lem-scheme.js")], label
     assert not [node for node in nodes if "data-lem-scheme-switch" in node.attrs], label
+
+
+def test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open(
+    client: TestClient,
+) -> None:
+    """Criterion 1: the board has no New task page; a tab that still holds its address goes
+    to the Tasks view with the overlay open."""
+    for answer in (
+        client.get(f"{WORKSPACE}/new", follow_redirects=False),
+        client.head(f"{WORKSPACE}/new", follow_redirects=False),
+    ):
+        assert answer.status_code == 303
+        assert answer.headers["location"] == f"{WORKSPACE}/?new=open"
 
 
 def test_task_link_can_request_just_the_turbo_frame(client: TestClient) -> None:

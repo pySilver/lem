@@ -14,7 +14,7 @@ from lem.board.facts import HEADER, Facts
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from pathlib import Path
 
 LOOPBACK = "127.0.0.1"
@@ -68,7 +68,7 @@ def connected(port: int, host: str) -> HTTPConnection | None:
 
 
 @contextmanager
-def opened(port: int, host: str = LOOPBACK) -> Iterator[HTTPConnection | None]:
+def opened(port: int, host: str = LOOPBACK) -> Generator[HTTPConnection | None]:
     """One connection to the port while the block runs, or None when nothing listens."""
     connection = connected(port, host)
     with ExitStack() as stack:

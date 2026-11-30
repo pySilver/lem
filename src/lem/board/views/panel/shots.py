@@ -20,16 +20,32 @@ PAIR = re.compile(
 def shots(files: Files, shown: str, media: str) -> tuple[Shot, ...]:
     """Each pair of `files` whose after the text `shown` does not show, by its name, from the
     folder of pictures `media`."""
+    return tuple(
+        shot(name, sides, media)
+        for name, sides in sorted(pairs(files).items())
+        if sides.get(AFTER, shown) not in shown
+    )
+
+
+def pairs(files: Files) -> dict[str, dict[str, str]]:
+    """The pictures of `files` named as a before or an after, by their name and side."""
     found: dict[str, dict[str, str]] = {}
     for path in files:
         named = PAIR.match(path)
         if named:
             sides = found.setdefault(named["name"], {})
             sides[named["side"].lower()] = path
-    return tuple(
-        shot(name, sides, media)
-        for name, sides in sorted(found.items())
-        if sides.get(AFTER, shown) not in shown
+    return found
+
+
+def paired(files: Files) -> frozenset[str]:
+    """The paths of `files` that a pair with an after holds: the pair shows them as a shot, or
+    the outcome's text shows its after."""
+    return frozenset(
+        path
+        for sides in pairs(files).values()
+        if AFTER in sides
+        for path in sides.values()
     )
 
 
@@ -47,10 +63,16 @@ def shot(name: str, sides: dict[str, str], media: str) -> Shot:
 
 def picture(path: str, caption: str, side: str, media: str) -> Picture:
     """A picture, which opens at its full size."""
+    src = address(path, media)
+    return Picture(src=src, href=src, alt=f"{caption}, {side}")
+
+
+def address(path: str, media: str) -> str:
+    """The address of the picture `path` of the task's folder, under the folder of pictures
+    `media`."""
     parts = path.removeprefix("media/").split("/")
     quoted = (quote(part, safe="") for part in parts)
-    src = media + "/".join(quoted)
-    return Picture(src=src, href=src, alt=f"{caption}, {side}")
+    return media + "/".join(quoted)
 
 
 def caption_of(name: str) -> str:

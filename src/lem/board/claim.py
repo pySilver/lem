@@ -7,14 +7,14 @@ from lem.kernel import locks
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from pathlib import Path
 
 LOCK = "serve-run.lock"
 
 
 @contextmanager
-def held(home: Path) -> Iterator[None]:
+def held(home: Path) -> Generator[None]:
     """Take the home's claim before checking vacancy or binding a socket."""
     with locks.tried(home / LOCK) as stream:
         if stream is None:

@@ -34,7 +34,7 @@ act:Drop confirmation/cancel	kept	unit.board.pages.test_sections.test_each_confi
 act:Merge confirmation/cancel	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
 act:Merge confirmation/open-pr	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
 act:Merge confirmation/review	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-act:New task/cancel	kept	unit.board.pages.test_sections.test_new_task_provides_words_and_cancel_or_no_form	
+act:New task/cancel	changed	browser.test_new_task.test_n_opens_the_overlay_over_the_backlog_and_each_way_out_keeps_the_view_and_words	New task is an overlay over the view: Cancel closes it on the same view and keeps the words
 act:Older tasks/open-task	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
 act:Older tasks/return	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
 act:Overview/open-card	kept	unit.board.pages.test_sections.test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer	
@@ -106,7 +106,7 @@ route:GET /{host}/{workspace}/	kept	unit.board.pages.test_routes.test_get_and_he
 route:GET /{host}/{workspace}/activity	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[activity]	
 route:GET /{host}/{workspace}/backlog	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[backlog]	
 route:GET /{host}/{workspace}/done	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[done]	
-route:GET /{host}/{workspace}/new	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[new]	
+route:GET /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open	the page is gone: the address goes to Tasks with the New task overlay open
 route:GET /{host}/{workspace}/stream	changed	unit.board.pages.test_stream.test_poll_notices_replacement_and_removal[checkout/.lem/state/tasks/a-task/task.json]	The server polls (amendment A8). The refresh ID is a digest of file stamps.
 route:GET /{host}/{workspace}/tasks/{slug}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[task]	
 route:GET /{host}/{workspace}/tasks/{slug}/artifacts	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifacts]	
@@ -127,7 +127,7 @@ route:HEAD /{host}/{workspace}/	kept	unit.board.pages.test_routes.test_get_and_h
 route:HEAD /{host}/{workspace}/activity	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[activity]	
 route:HEAD /{host}/{workspace}/backlog	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[backlog]	
 route:HEAD /{host}/{workspace}/done	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[done]	
-route:HEAD /{host}/{workspace}/new	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[new]	
+route:HEAD /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open	the page is gone: the address goes to Tasks with the New task overlay open
 route:HEAD /{host}/{workspace}/tasks/{slug}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[task]	
 route:HEAD /{host}/{workspace}/tasks/{slug}/artifacts	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifacts]	
 route:HEAD /{host}/{workspace}/tasks/{slug}/artifacts/{path...}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifact-file]	

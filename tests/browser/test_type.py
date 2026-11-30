@@ -40,6 +40,7 @@ PAGES = (
     ("/waits", "#waits-list"),
     ("/backlog", "#backlog"),
     ("/activity", "#stage"),
+    ("/?new=open", "#new-task"),
     (f"/tasks/{RECEIPT}", "#panel"),
     (f"/tasks/{RECEIPT}/criteria", "#panel"),
     (f"/tasks/{RECEIPT}/checks", "#panel"),
@@ -116,7 +117,7 @@ def phone_fields(board: Board, page: Page) -> Iterator[str]:
     for tail, ready in (
         ("/waits", "#waits-list"),
         ("/backlog", "#backlog"),
-        ("/new", "#stage"),
+        ("/?new=open", "#new-task"),
     ):
         visit(page, f"{board.url}{tail}", ready)
         yield tail

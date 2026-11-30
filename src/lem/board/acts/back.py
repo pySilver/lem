@@ -1,5 +1,6 @@
 """Where the page goes after an act: a 303 to the task's page, or to the view it came from, whose
-address names the note of the result (`?note=TOKEN`, `board/acts/notes.py`); and the plain
+address names the note of the result (`?note=TOKEN`, `board/acts/notes.py`) and, for a refused
+start, the New task overlay open (`new=open`); and the plain
 answers of a request that is no act of the board (`serve.Handler.board_act` on `main`).
 """
 
@@ -67,9 +68,13 @@ def tab_of(given: Given | None) -> str:
     return f"/{TAB}"
 
 
-def to_view(request: Request, view: str, note: Note) -> RedirectResponse:
-    """The view `view` of the workspace, with the note."""
-    query = urlencode({"note": NOTES.put(note)})
+def to_view(
+    request: Request, view: str, note: Note, *, overlay: bool = False
+) -> RedirectResponse:
+    """The view `view` of the workspace (`""` for Tasks), with the note; with `overlay`, the
+    New task overlay open over it (`new=open`), which shows the note."""
+    fields = {"new": "open"} if overlay else {}
+    query = urlencode({**fields, "note": NOTES.put(note)})
     address = f"{base_of(request)}/{view}?{query}"
     return RedirectResponse(address, status_code=HTTPStatus.SEE_OTHER)
 

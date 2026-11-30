@@ -13,8 +13,8 @@ The first page lists the repositories that use Lem, each with what waits for you
 
 ## The server
 
-A new Claude Code session in a repository that uses Lem starts the board server, and so does the
-first `lem` command of any session. The server shows the board, merges each
+A new Claude Code session in a repository that uses Lem, or the first `lem` command of any
+session, starts the board server. The server shows the board, merges each
 [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It never
 types into a session. `/lem serve stop` stops it.
 
@@ -42,8 +42,9 @@ the panel.
 
 Buttons on "Waits for you" and the task pages do what Lem does on your words:
 
-- **New task** (`+`, or the key `N`): type a request, and Lem opens the session of the new task.
-  **Start a task** on a backlog item does the same for the item.
+- **New task** (`+` or `N`): type a request in the form over the view, and paste, drop or add
+  images (PNG, JPEG, GIF or WebP). Lem opens the task's session, with the images in
+  `.lem/state/tasks/<task>/media/`. **Start a task** on a backlog item does the same for the item.
 - **Merge…**: a page shows green or not green, the pull request and the commit first.
   **Approve** authorizes Lem to merge the commit you see. The approval can carry to a new commit
   after a rebase under [the merge rules](merge.md#merge-it). You cannot undo a merge.
@@ -55,8 +56,8 @@ You also answer the questions of a task on the board. Each question has one fiel
 - **A card**, the question page that a task's session shows in agterm: **Answer the card** opens
   it, with the same options. Your answer closes it there and on each board.
 - **A plan** that waits for you to read it: **Build** or **Drop**.
-- **A breaker**: **Help**, **Park** or **Drop**. Help sends your note to the agent of the task, so
-  Help needs a note.
+- **A breaker**: **Help**, **Park** or **Drop**. Help needs a note, which goes to the agent of the
+  task.
 - **Skip the persona read?** of an interview: **Yes** or **No**.
 - **Approve this criterion?** of a small change that another person asked for, and **Approve the
   criteria?** of the standard track: **Yes** or **No**. No needs a note: what to change. On
@@ -70,9 +71,8 @@ conversation. Only the first answer counts.
 After each retro, a reviewer agent reads the new
 [proposals of the night and the retro](away.md#the-night-and-the-retro). It writes one backlog
 item for each area of the proposals that pass, and records each refuted proposal as `worth: no`
-with its reason. Git holds `docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these
-items. **Backlog** shows the items that passed first, and the refuted items under "Decided
-against".
+with its reason. **Backlog** shows the items that passed first, and the refuted items under
+"Decided against".
 
 - The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
   **Decided against** chip counts them.

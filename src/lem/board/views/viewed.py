@@ -1,16 +1,15 @@
 """The one view of a page's address (`Viewer.view`): Tasks, Waits for you, Backlog, Activity,
-the older ended tasks, or a new task."""
+or the older ended tasks."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.views import older, tasks
-from lem.board.views.activity import new_task
 from lem.board.views.activity import view as activity
 from lem.board.views.backlog import view as backlog
 from lem.board.views.waits import view as waits
 
 # The views past the three of every day.
-LATER = frozenset(("activity", "done", "new"))
+LATER = frozenset(("activity", "done"))
 
 if TYPE_CHECKING:
     from functools import partial
@@ -33,10 +32,7 @@ def with_view(framed: partial[Page], world: World, want: Wanted) -> Page:
 
 
 def later(framed: partial[Page], world: World) -> Page:
-    """The page with Activity, the older ended tasks, or a new task."""
-    shown = world.viewer.view
-    if shown == "activity":
+    """The page with Activity, or the older ended tasks."""
+    if world.viewer.view == "activity":
         return framed(activity=activity.activity(world))
-    if shown == "done":
-        return framed(older=older.older(world))
-    return framed(new=new_task.new_task(world))
+    return framed(older=older.older(world))

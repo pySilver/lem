@@ -18,7 +18,6 @@ TITLES = MappingProxyType(
         "backlog": "Backlog",
         "activity": "Activity",
         "done": "Older ended tasks",
-        "new": "New task",
     }
 )
 FIXED = MappingProxyType(
@@ -28,7 +27,6 @@ FIXED = MappingProxyType(
             "gives itself"
         ),
         "activity": "What each task waited on today, and every event, the newest first",
-        "new": "A new task, in your words",
     }
 )
 BUILD = "build"

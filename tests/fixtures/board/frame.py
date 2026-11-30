@@ -1,11 +1,12 @@
 """The frame of the afternoon's page Tasks, as today's board draws it for the owner on this Mac:
 its head, the phone's bar, the sidebar with what waits for him, the bar above the view, the
-status bar, the search over every card, and the view's keys."""
+status bar, the search over every card, the New task overlay, and the view's keys."""
 
 from typing import TYPE_CHECKING
 
 from fixtures.board.moments import BASE, NOW
 from fixtures.board.shown import VERSION, VIEWER, since, task
+from lem.board.inputs.forms import TextBox
 from lem.board.inputs.layout import (
     Head,
     KeyGroup,
@@ -14,6 +15,7 @@ from lem.board.inputs.layout import (
     Statusbar,
     Topbar,
 )
+from lem.board.inputs.new_task import NewTask
 from lem.board.inputs.page import Frame
 from lem.board.inputs.parts import Chip, When
 from lem.board.inputs.search import Found, Search
@@ -297,6 +299,23 @@ TOPBAR = Topbar(
     ),
     new_task=f"{BASE}/new",
 )
+# The New task overlay, closed, over Tasks.
+NEW_TASK = NewTask(
+    action=f"{BASE}/tasks",
+    under="tasks",
+    box=TextBox(
+        name="words",
+        id="nt-words-shop",
+        label="What should Lem do?",
+        placeholder="Add the gift note to the CSV export",
+        rows=5,
+        longest=2000,
+        required=True,
+    ),
+    draft="nt-draft-shop",
+    images="nt-images-shop",
+    accept="image/png,image/jpeg,image/gif,image/webp",
+)
 FRAME = Frame(
     viewer=VIEWER,
     head=Head(
@@ -321,6 +340,7 @@ FRAME = Frame(
         live="live-studio-shop",
     ),
     search=SEARCH,
+    new_task=NEW_TASK,
     keys=Keys(
         id="kanban-keys",
         groups=(

@@ -1,6 +1,6 @@
 """What a task the board starts is opened with (`serve.act_start` on `main`): the backlog item the
 form names, by its path from the main checkout, or the owner's words, the first five plain words
-of which name it.
+of which name it, with a line after them that names the images he sent (`staging.py`).
 """
 
 from pathlib import PurePosixPath
@@ -38,9 +38,10 @@ def item_of(asked: Asked, every: tuple[Record, ...]) -> Opening:
     return Opening(slug=slug, ask=path, backlog_item=path)
 
 
-def words_of(asked: Asked, every: tuple[Record, ...]) -> Opening:
-    """The task of the owner's words; refused for no words, and for a slug a task runs."""
-    words = " ".join(asked.given.words.split())[:WORDS_CHARS]
+def named(given: str) -> tuple[str, str]:
+    """The owner's words on one line, at most WORDS_CHARS, and the slug their first plain words
+    make; refused when they have no plain letter or digit."""
+    words = " ".join(given.split())[:WORDS_CHARS]
     slug = slugs.slug_of(words)
     if not slug:
         why = (
@@ -48,15 +49,24 @@ def words_of(asked: Asked, every: tuple[Record, ...]) -> Opening:
             "(a to z, 0 to 9): they are its ask, and its first words its name."
         )
         raise Refusal("words", why, "begin with such a word")
+    return words, slug
+
+
+def words_of(asked: Asked, every: tuple[Record, ...], files: str = "") -> Opening:
+    """The task of the owner's words, its ask the words and then the line `files` that names
+    his images, if any; refused for no words, and for a slug a task runs."""
+    words, slug = named(asked.given.words)
     found = slugs.by_slug(every).get(slug)
     if found is not None and found.status not in claim.ENDED:
         why = f"{slug} is a task already, and it is {found.status}."
         raise Refusal("task-runs", why, "say the new one in other words")
-    return Opening(slug=slug, ask=words)
+    ask = f"{words}\n{files}" if files else words
+    return Opening(slug=slug, ask=ask)
 
 
-def opening_of(asked: Asked, every: tuple[Record, ...]) -> Opening:
-    """What the task opens with: the item the form names, else the owner's words."""
+def opening_of(asked: Asked, every: tuple[Record, ...], files: str = "") -> Opening:
+    """What the task opens with: the item the form names, else the owner's words and the line
+    `files` that names his images."""
     if asked.given.path:
         return item_of(asked, every)
-    return words_of(asked, every)
+    return words_of(asked, every, files)

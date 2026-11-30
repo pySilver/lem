@@ -4,7 +4,7 @@ An act is a use case of `board/acts/` that takes `Asked` and gives a `Note`: it 
 `app` functions a command calls, and a refusal is its note, never an error page.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from lem.board.acts.notes import Note
@@ -34,6 +34,10 @@ class Asked:
     def state(self) -> Path:
         """The workspace's state folder."""
         return self.checkout / places.STATE
+
+    def taking(self, form: Given) -> Asked:
+        """The same act, with the form read from its request."""
+        return replace(self, given=form)
 
 
 def line_of(refusal: Refusal) -> str:

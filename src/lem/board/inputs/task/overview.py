@@ -2,7 +2,14 @@
 a task whose events became one summary (`lem prune`) says in their place."""
 
 from lem.board.inputs.parts import Input, Link, Note
-from lem.board.inputs.task.cards import Asked, Breaker, Building, Review, Verdict
+from lem.board.inputs.task.cards import (
+    Asked,
+    Breaker,
+    Building,
+    Picture,
+    Review,
+    Verdict,
+)
 from lem.board.inputs.task.now import Now, Phases
 from lem.board.inputs.text import Inline, Plain
 
@@ -44,11 +51,13 @@ class Went(Input, frozen=True, kw_only=True):
 
 
 class Overview(Input, frozen=True, kw_only=True):
-    """The tab: the result of an act, the summary of a pruned task, the answer on record, the
-    session's cards and their line, the merge review, the park, the breaker, what we are
-    building, green or not green, the large card, and the progress (none for a pruned task)."""
+    """The tab: the result of an act, the images of the task's media that no pair holds, the
+    summary of a pruned task, the answer on record, the session's cards and their line, the
+    merge review, the park, the breaker, what we are building, green or not green, the large
+    card, and the progress (none for a pruned task)."""
 
     note: Note | None = None
+    images: tuple[Picture, ...] = ()
     pruned: Pruned | None = None
     answered: Answered | None = None
     cards: tuple[Asked, ...] = ()

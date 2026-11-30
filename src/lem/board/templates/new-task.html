@@ -1,0 +1,23 @@
+{% import 'forms.html' as f %}
+<div class="nt" id="new-task" data-controller="new-task" data-action="pointerdown->new-task#press click->new-task#click paste->new-task#paste dragover->new-task#over drop->new-task#drop" role="dialog" aria-modal="true" aria-labelledby="nt-title"{% if new.open %} data-js-open{% endif %}>
+<form class="nt-box" method="post" action="{{ new.action | address }}" enctype="multipart/form-data" data-turbo-frame="_top" data-new-task-target="form">
+<input type="hidden" name="in" value="{{ new.under }}">
+<h2 class="nt-title" id="nt-title">New task</h2>
+<div class="nt-acts">
+<button class="btn plain nt-cancel" type="button" data-action="new-task#cancel">Cancel</button>
+<button class="btn go nt-start" type="submit" data-turbo-submits-with="Starting…">{{ p.icon('play') }}<span>Start the task</span></button>
+</div>
+<div class="nt-body">
+{{ p.note(new.note) }}
+<div class="nt-draft" id="{{ new.draft }}" data-turbo-permanent>
+{{ f.box(new.box) }}
+<p class="nt-error" data-new-task-target="error" role="alert" hidden></p>
+<div class="nt-shots" data-new-task-target="shots"></div>
+<input class="nt-file" type="file" id="{{ new.images }}" name="images" multiple accept="{{ new.accept }}" tabindex="-1" aria-hidden="true" data-new-task-target="files" data-action="change->new-task#picked">
+</div>
+</div>
+<div class="nt-foot">
+<button class="btn plain nt-add" type="button" data-action="new-task#pick">{{ p.icon('image') }}<span>Add image</span></button>
+<span class="nt-keys"><kbd>⌘</kbd> <kbd>Enter</kbd> start · <kbd>Esc</kbd> close</span>
+</div>
+</form></div>

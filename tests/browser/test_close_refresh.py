@@ -108,7 +108,7 @@ def test_an_open_phone_panel_and_both_badges_survive_a_stream_refresh(
 
 @pytest.mark.parametrize(
     ("tail", "form"),
-    (("/new", "#new-task"), (f"/tasks/{GIFT}/park", CONFIRM)),
+    (("/?new=open", "#new-task"), (f"/tasks/{GIFT}/park", CONFIRM)),
     ids=("new-task", "park"),
 )
 def test_a_phone_refresh_keeps_the_words_and_focus(

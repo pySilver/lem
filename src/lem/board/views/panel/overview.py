@@ -1,11 +1,21 @@
 """The tab Overview of a task (`board_task.overview_tab` on `main`): its cards in their order. A
 task whose journal became one summary opens with that summary and draws no progress, whose
-checks, review and decisions went with its events and would read as none."""
+checks, review and decisions went with its events and would read as none. The images of its
+`media/` folder that no pair holds stand first, under the request."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.overview import Overview
-from lem.board.views.panel import asked, building, progress, pruned, review, verdict
+from lem.board.views.artifacts import addresses
+from lem.board.views.panel import (
+    asked,
+    building,
+    images,
+    progress,
+    pruned,
+    review,
+    verdict,
+)
 from lem.board.views.panel.answered import answered
 from lem.board.views.panel.breaker import breaker
 from lem.board.views.panel.now import now
@@ -31,6 +41,9 @@ def overview(
         "building": building.building(world, seen),
         "verdict": verdict.verdict(world, seen),
         "now": now(world, seen, rows, standing),
+        "images": images.images(
+            seen.files, addresses.media_href(world, seen.record.task.slug)
+        ),
     }
     if summary is not None:
         return Overview(pruned=summary, **shared)

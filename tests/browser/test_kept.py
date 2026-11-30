@@ -160,14 +160,16 @@ def merge_approves_after_the_read(board: Board, page: Page) -> None:
 
 
 def start_a_task(board: Board, page: Page, *, touch: bool) -> None:
-    """The way to a new task's page, which the case opens by its address as `breaker_acts` opens
-    a confirm step, and Start a task on an item of the backlog."""
+    """The way to a new task, the "+" that opens the New task overlay and its Cancel, and Start
+    a task on an item of the backlog."""
     visit(page, f"{board.url}/")
     new = page.locator("a.new-task:visible")
     expect(new).to_have_count(1)
     expect(new).to_have_attribute("href", re.compile(r"/new$"))
-    visit(page, f"{board.url}/new")
+    press(new, touch=touch)
     expect(page.get_by_role("button", name="Start the task")).to_be_visible()
+    press(page.get_by_role("button", name="Cancel"), touch=touch)
+    expect(page.locator("#new-task")).to_be_hidden()
     visit(page, f"{board.url}/backlog", "#backlog")
     item = page.locator("#item-invoice-footer-wraps")
     press(item.locator("summary"), touch=touch)

@@ -12,7 +12,7 @@ from lem.kernel import folders, locks
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from pathlib import Path
 
 LOCK = "serve.lock"
@@ -21,7 +21,7 @@ LOCK_WAIT = halt.STOP_WAIT + start.START_WAIT
 
 
 @contextmanager
-def serve_lock(home: Path) -> Iterator[None]:
+def serve_lock(home: Path) -> Generator[None]:
     """Hold the serve lock, waiting at most LOCK_WAIT for another start."""
     folders.home_marked(home)
     deadline = time.monotonic() + LOCK_WAIT

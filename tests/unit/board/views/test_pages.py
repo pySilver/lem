@@ -8,6 +8,7 @@ import msgspec
 
 from fixtures.board import columns, frame, panel, shelves, waiting
 from fixtures.board.shown import VIEWER
+from lem.board.inputs.parts import Note
 from lem.board.views import pages
 from unit.board.views.afternoon import world
 
@@ -65,15 +66,35 @@ def test_the_panel_of_the_refund_line_on_each_tab_and_its_merge_step_is_todays(
         assert made.panel == wanted, tab
 
 
-def test_the_pages_activity_older_and_new_task_each_draw_their_view_alone(
+def test_the_pages_activity_and_older_each_draw_their_view_alone(
     tmp_path: Path,
 ) -> None:
-    for view, field in (("activity", "activity"), ("done", "older"), ("new", "new")):
+    for view, field in (("activity", "activity"), ("done", "older")):
         viewer = msgspec.structs.replace(VIEWER, view=view)
         made = pages.page(world(tmp_path / view, viewer))
         drawn = [
             name
-            for name in ("tasks", "waits", "backlog", "activity", "older", "new")
+            for name in ("tasks", "waits", "backlog", "activity", "older")
             if getattr(made, name) is not None
         ]
         assert drawn == [field], view
+
+
+def test_a_refused_start_shows_its_note_in_the_open_overlay_over_the_same_view(
+    tmp_path: Path,
+) -> None:
+    """Criterion 11, the page's half: with `new=open` the note goes into the overlay, over
+    the view the start came from, and not above the view; with no `new=open` it stays above
+    the view and the overlay is closed."""
+    note = Note(look="bad", icon="alert", word="Not done.", said="Type a few words.")
+    viewer = msgspec.structs.replace(VIEWER, view="waits", new_open=True)
+    made = pages.page(world(tmp_path / "open", viewer), note=note)
+    assert made.waits == waiting.WAITS
+    assert made.note is None
+    assert made.frame.new_task is not None
+    assert (made.frame.new_task.open, made.frame.new_task.note) == (True, note)
+    plain = msgspec.structs.replace(VIEWER, view="waits")
+    made = pages.page(world(tmp_path / "plain", plain), note=note)
+    assert made.note == note
+    assert made.frame.new_task is not None
+    assert (made.frame.new_task.open, made.frame.new_task.note) == (False, None)

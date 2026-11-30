@@ -3,7 +3,9 @@
 park, drop or merge, the commit the merge's step showed (`tip`), a backlog item's path (`item`), the
 view under the panel (`in`) and the tab (`tab`).
 
-A form is a few short fields and a note: one over `FORM_BYTES` is no form of the board's.
+A form is a few short fields and a note: one over `FORM_BYTES` is no form of the board's. The
+one other form is the New task overlay's, which carries the owner's images as
+`multipart/form-data`, and only the start act reads it (`images.py`).
 """
 
 from urllib.parse import parse_qsl

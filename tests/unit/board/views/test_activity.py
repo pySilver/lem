@@ -1,19 +1,18 @@
 """The view Activity (`board_pages.activity_page` on `main`): the chart Where the time went, one
 row for each task of the day with a bar for each state it held, its axis, its line of now and
-its legend; the feed of every task, the newest first; and the page of a new task."""
+its legend; and the feed of every task, the newest first."""
 
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from fakes.records import record
-from lem.board.inputs.layout import Viewer
-from lem.board.views.activity import axis, feed, new_task, stretches, ticks, view
+from lem.board.views.activity import axis, feed, stretches, ticks, view
 from lem.board.views.activity.journal_told import told_of
 from lem.records.journal.merge import RefusalNoted
 from lem.records.journal.task import CriteriaNoted, OwnerAct, StateNoted, Summary
 from lem.records.landing.merge import Refused
 from unit.board.views.afternoon import world as afternoon
-from unit.board.views.timed import VIEWER, at, named, seen, task, world
+from unit.board.views.timed import at, named, seen, task, world
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -257,23 +256,3 @@ def test_an_axis_reads_well_and_names_seconds_under_six_minutes_and_a_new_days_d
     ]
     assert ticks.day(at("09:00"), at("09:00") + timedelta(days=1), UTC) == "Nov 22"
     assert axis.coarse(datetime(2026, 11, 22, 10, 0, 1, tzinfo=UTC)) == at("10:00:15")
-
-
-def test_the_page_of_a_new_task_has_its_form_only_where_it_may_act() -> None:
-    page = new_task.new_task(world())
-    assert page.cancel.href == "/h/w/"
-    assert page.form is not None
-    assert (page.form.action, page.form.label, page.form.busy) == (
-        "/h/w/tasks",
-        "Start the task",
-        "Starting…",
-    )
-    assert page.form.box is not None
-    assert (page.form.box.name, page.form.box.id, page.form.box.rows) == (
-        "words",
-        "nt-words-w",
-        5,
-    )
-    away = Viewer(host="h", workspace="w", base="/h/w", may_act=False)
-    assert new_task.new_task(world(viewer=away)).form is None
-    assert VIEWER.may_act
