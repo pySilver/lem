@@ -75,6 +75,7 @@ Paths are relative to the root of the repository.
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
 | `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request |
+| `branch.careful` | `"owner"` | who merges a [careful change](flow.md#careful). With `"owner"`, you merge it. With `"agent"`, the merge agent merges a green careful change that it finds right, and calls you for the others. `branch.land = "owner"` wins over it |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
 | `branch.protected` | `[]` | the branches where Lem lands, pushes and deletes nothing, also a task's own branch that you add later |
 
