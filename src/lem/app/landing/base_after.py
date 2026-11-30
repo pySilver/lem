@@ -1,6 +1,6 @@
 """The facts `base` reads from git after its move (`model/landing/base.py`): the tip and tree
-it left, git's merges that show what a rebase kept and whether the review carried, and the
-polish pass's last commit by its new name."""
+it left, git's merges that show what a rebase kept and whether the review carried, the files of
+a builder's resolution, and the tip before a rebase a stop cut before its record."""
 
 from typing import TYPE_CHECKING
 

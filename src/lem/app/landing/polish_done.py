@@ -84,7 +84,7 @@ def before_of(context: frame.Context) -> str:
     before = landing.polished.before if landing and landing.polished else ""
     tip = context.world.tip or ""
     if not context.ports.git.is_ancestor(context.worktree, before, tip):
-        raise polish.rewritten(before)
+        raise polish.rewritten(before, record.task.slug)
     refused = polish.kept_back(touched(context, before, tip))
     if refused is not None:
         raise refused

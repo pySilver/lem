@@ -78,14 +78,18 @@ def unstarted(record: Record, *, clean: bool) -> Refusal | None:
     )
 
 
-def rewritten(before: str) -> Refusal:
-    """The branch no longer holds the tip the pass started at."""
+def rewritten(before: str, slug: str) -> Refusal:
+    """The branch no longer holds the tip the pass started at: something else than `base`
+    rewrote the task's commits, or a run of `base` that did not record its rebase."""
     short = before[:SHORT]
     return Refusal(
         "rewritten",
-        f"the branch no longer holds {short}, the tip the polish pass started at: its "
-        "builder rewrote the task's commits, which no builder of the pass does",
-        "put the branch back on its own commits (git reflog names them), then run this again",
+        f"the branch no longer holds {short}, the tip the polish pass started at: "
+        "something else than `lem land base` rewrote the task's commits after the pass "
+        "started, or a run of `lem land base` did not record its rebase (a stop cut it "
+        "between its rebase and its record, or an older release of Lem made it)",
+        "put the branch back on its own commits (git reflog names them), then "
+        f"`lem land next {slug}` names the step that is due",
     )
 
 
