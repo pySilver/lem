@@ -77,3 +77,40 @@ flowchart TD
 
 - A real landing's timing beside other landings: the measurement is one machine and one commit (criterion 10).
 - That the ground lists stay right as the code moves: the constant and its comment name what each list stands for, and a new folder a browser case opens joins it by hand.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line showed "GPT 6.2 Sol high". It sat alone, with no stand-in. Another family than the defender.
+- The defender: Claude Code; its pane's status line showed "Opus 5.5 high".
+
+Seven turns, ten questions, all in the reviewer's first list; none raised later. Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
+The list, numbered as the reviewer gave it:
+
+1. **How this task's pull request shows the one command's line while the main checkout still gives six commands and the serial one.** Settled: `pr_checks.command_line` prints `Outcome.last` beside each command, and the checks merge standard error into the output (`kernel/procs.py::start_group`), so the line of criterion 6 reaches each pull request after the merge; this task's own line goes through `report.md` into the notes. Repaired in 1d876315. Settled by the two, not checked by the review.
+2. **The browser lock across the change of the settings.** A landing that read the old settings before the load gate runs `lem serial` under `serial.lock`, while one on the new settings would take the entry's new lock. Repaired in 4e17f96b, which changed the decision of the lock's path to `lem serial`'s own file. It held twice, at the cause: criterion 7 says "on one machine", and a second checkout of this repository keeps a lock of its own (`checks_serial.ran` takes the lock of its workspace). The defender's refutation: this Mac's board knows one checkout with the test entry (`~/.config/lem/workspaces.json`), and `lem serial`'s lock had the same reach. **A design choice**: the repository's `serial.lock` (covers the change of the settings, not a second checkout) against the fixed machine path of the plan before the talk (covers a second checkout, not the change of the settings). `stages/plan.md`, step 5, takes it up the ladder; its decision is logged below.
+3. **The browser ground.** Every plan under `docs/plans/` reached browser though `zensical.toml` keeps it off the site, and the list left out `pages.yml`, `tests/unit/board/pages/browser.js` and `take-screenshot.md`, which browser cases read. Repaired in c20631b4. Settled by the two, not checked by the review.
+4. **The commit and the base of the measurement.** The branch's own diff changes the test entry, so `--level landing` on its tip runs all eight levels. Repaired in ede1d5e0: a throwaway clone whose `origin/main` is the tip, one commit on a stage file. Settled by the two, not checked by the review.
+5. **The base of a part of a feature, and where the base is read.** Repaired in bc18d705, which changed the decision to read `branch.base` from the main checkout, not the worktree, and names the ref on the last line. It held twice, at the cause: a part that puts a feature's change of `board.css` back has no stylesheet in its diff from `origin/main`, while the diff from its real base (the feature's branch, `tasks/bases.py::chosen`) has it; and `settings/base.py::team_text` reads the base's committed file when the main checkout is on another branch, where a read of the file on disk does not. The defender's refutation: in the revert, no ground file differs from `origin/BASE`; the main checkout here is on `main`, where `team_text` returns the working file (`base.py:78-79`); the off-base case was not refuted. **A design choice**, which `stages/plan.md`, step 5, takes up the ladder; its decision is logged below.
+6. **A rename out of a slow level's folder.** Repaired in b276f270 (`--no-renames`; the reviewer ran the command and saw both paths). Settled by the two, not checked by the review.
+7. **A stop during the wait for the browser lock.** Repaired in 822b3b7f (the wait sets `Stop.raising`). Settled by the two, not checked by the review.
+8. **A chosen level with no folder.** Repaired in dbeaa1d3 (no result, exit 1). Settled by the two, not checked by the review.
+9. **Which approved rule makes `package-lock.json` ground of both.** None: criterion 2 says only `tests/journeys/` adds journeys. Repaired in e179fa77, which changed the decision: `uv.lock` and `pyproject.toml` add browser only, the root `package-lock.json` no slow level. Settled by the two, not checked by the review.
+10. **A full run of a release that fails for the machine (no Chromium).** Repaired in 6b04c3e1. It held once (an `os._exit(0)` case gives "no result" with no step for the machine); the refutation, the plan's "only a red that stays after that is a defect", closed it. Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the entry's browser lock as `lem serial`'s file (question 2): sits on "One command, with the browser's lock inside the entry", which rests on criterion 7; a changed decision, "at the cause", and then a design choice;
+- the base read from the main checkout's settings, and the ref named on the last line (question 5): sits on "The base is `origin/BASE`", which rests on the landing's rebase onto origin's base; a changed decision, "at the cause", and then a design choice;
+- the dependency locks as ground of browser only (question 9): a changed decision, "closed, at the cause";
+- the stop in the wait for the browser lock (question 7) and the failure of a chosen level with no folder (question 8): each sits on the decision of the lock inside the entry and of the chosen levels; "closed".
+
+No addition was refused as unpriced.
+
+What changed in the plan, by task:
+
+- Task 1: the diff with `--no-renames` (6); the base from the main checkout's settings (5); the browser lock as `lem serial`'s file through `checks_serial.holding` (2); new decisions for the stop in the lock's wait (7), a chosen level with no folder (8), a moved file (6), the base and the last line's ref (5), the lock's file (2), and the line of criterion 6 last on the output (1); the browser ground rewritten (3); the dependency locks (9).
+- Task 2: "A release" tells a machine fault from a defect (10); the settings start in the main checkout after the merge (1).
+- Task 3: the measurement in a throwaway clone, its times into `report.md` and the notes (4).
