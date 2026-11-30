@@ -1,7 +1,9 @@
 // The New task overlay (board/templates/new-task.html). "+" in both bars (data-new-open), and N, which
 // hotkeys.js turns into a click on the "+" in view, open it over the view on the screen with the cursor in its
 // box. Escape, Cancel or a click on the dimmed board beside the box close it and give the focus back; what the
-// owner typed and the images he added stay, so the next N shows them again.
+// owner typed and the images he added stay, so the next N shows them again. A click closes it only when its press
+// was beside the box too: a press in the box released beside it (a drag that selects the words) is a click on the
+// overlay itself, and leaves it open.
 //
 // An image comes in three ways: pasted into the overlay, dropped on it, or picked with "Add image" (on a phone,
 // its photo picker). Each is checked by its type, as the start act checks it again by its first bytes
@@ -52,6 +54,8 @@ export default class extends Controller {
     // after this controller connected
     this.held = []
     this.urls = []
+    // whether the last press was on the dimmed board beside the box
+    this.pressedBeside = false
   }
 
   connect () {
@@ -141,9 +145,13 @@ export default class extends Controller {
     this.close()
   }
 
-  // a click on the dimmed board beside the box
+  press (ev) {
+    this.pressedBeside = ev.target === this.element
+  }
+
+  // a click on the dimmed board beside the box, whose press was there too
   click (ev) {
-    if (ev.target === this.element) this.close()
+    if (ev.target === this.element && this.pressedBeside) this.close()
   }
 
   key (ev) {

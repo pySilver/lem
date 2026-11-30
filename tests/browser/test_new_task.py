@@ -151,6 +151,26 @@ def test_escape_closes_the_overlay_and_leaves_the_task_panel_under_it(
     expect(page.locator("#panel")).to_be_visible()
 
 
+def test_a_selection_that_ends_on_the_dimmed_board_leaves_the_overlay_open(
+    board: Board, window: OpenWindow
+) -> None:
+    """Review 1, finding 4: a press in the box released beside it (a drag that selects the
+    words) is a click on the overlay itself, and keeps it open; a press beside the box closes
+    it."""
+    page = desktop(board, window, "/backlog", "#backlog")
+    page.keyboard.press("n")
+    words(page).fill(WORDS)
+    left, top, width, height = box(words(page))
+    page.mouse.move(left + width / 2, top + height / 2)
+    page.mouse.down()
+    page.mouse.move(24, 450, steps=5)
+    page.mouse.up()
+    expect(page.locator(OPEN)).to_be_visible()
+    page.mouse.click(24, 450)
+    expect(page.locator(OVERLAY)).to_be_hidden()
+    expect(words(page)).to_have_value(WORDS)
+
+
 def test_on_a_computer_the_overlay_is_one_column_in_a_box_over_the_dimmed_board(
     board: Board, window: OpenWindow
 ) -> None:
