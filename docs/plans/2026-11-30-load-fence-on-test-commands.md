@@ -141,10 +141,11 @@ change, a landing's run always goes before a test run, and the rest of the order
    `lem fence` is never a test run. A part that begins with `lem serial` (with `--repo DIR`
    before `serial` or not, and its `--`) is read past those words, so a serial test that a
    builder runs through `lem serial` as rule 4 of `agents/lem-builder.md` says is a test run too,
-   and the fence goes inside the serial lock: `lem --repo DIR serial -- lem fence -- TEST`, which
-   reads the load just before the test starts, after the lock's own wait (question 6 of the talk:
-   the plan's match missed these runs, and a fence outside the lock would read the load before
-   that wait). A part that begins with `lem serial -- lem fence` is no test run. Then
+   and the fence goes outside the serial lock: `lem fence -- lem --repo DIR serial -- TEST`, so
+   the test waits for the load with no serial lock held, and a landing that reaches its serial
+   suite takes the lock at once (question 6 of the talk: the plan's match missed these runs; the
+   owner's pick B, decision 20, which replaced the talk's kept pick of a fence inside the lock).
+   A part that begins with `lem serial -- lem fence` is no test run. Then
    it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
    `LOAD_START`, which a test pins; 0 is no fence) and the load as the gate reads it,
    `round(os.getloadavg()[0], 1)`, the rule of `checks_gate.load_now`, which a test pins at 39.96
@@ -180,9 +181,9 @@ change, a landing's run always goes before a test run, and the rest of the order
    `src/lem/settings/team.py` takes `tests: Lines = ()`, with its description. `docs/settings.md`
    gets its row (the one-to-one test of `tests/unit/settings/`). `lem doctor` gets a project row
    that never fails: with no list, "the project names no test commands, so the load fence holds
-   no test run". `src/lem/app/init/template.py` writes `tests = []` with its comment in
-   `[checks]`. `skills/lem/stages/init.md` proposes the list from `checks.commands`: the start of
-   each command that every test run of its suite shares, as `.venv/bin/python -I -B tests` for
+   no test run". `src/lem/app/init/template.py` writes `# tests = []`, commented out as
+   `# careful = "owner"` is, with its comment in `[checks]`. `skills/lem/stages/init.md`
+   proposes the list from `checks.commands`: the start of each command that every test run of its suite shares, as `.venv/bin/python -I -B tests` for
    `.venv/bin/python -I -B tests --level landing`. Lem's own `.lem/settings.toml` does not get
    the list in this branch (question 1 of the talk): the installed Lem reads the main checkout's
    file, and Lem 0.4.4 refuses a key `[checks]` does not know (`settings/files.py`, `keyed`, code
@@ -255,9 +256,11 @@ The list, as the reviewer numbered it:
    inside `lem serial` reads the load after the lock, and the match splits a one-word tail as a
    shell line. No level of the ladder settled it (decision 10: gate held; both personas for a wait
    outside the lock; the dialectic confirmed that a wait outside the lock breaks the letter of
-   criterion 2; the experts split), so the kept decision stands: the wait inside the lock. The
-   brief's check found the cost it keeps: while the fence waits for the load inside the lock, a
-   landing of the same repository that reaches its serial suite waits behind it.
+   criterion 2; the experts split), so the kept decision stood: the wait inside the lock. The
+   brief's check found the cost it kept: while the fence waits for the load inside the lock, a
+   landing of the same repository that reaches its serial suite waits behind it. The owner then
+   picked the other (decision 20, 2026-11-30, "The builder waits for the load without the lock"):
+   the wait outside the lock, and task 3 now says so.
 7. **Which load value does the limit compare?** Settled: repaired in task 3 (commit 2e4b46a5),
    the hook rounds the load as `checks_gate.load_now` does. Settled by the two, not checked by the
    review.

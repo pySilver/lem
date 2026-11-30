@@ -113,9 +113,11 @@ words, past leading `NAME=value` words, begin with an entry. A part through `lem
 read past those words; one that starts with `lem fence` is none. With a test run in the line, the
 hook prints Claude Code's deny, whose reason reaches the agent as the call's result: the load, the
 number, and the agent's own line with `lem fence -- ` before each test part, so `cd DIR && TEST |
-tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, and a serial test as `lem serial --
-lem fence -- TEST`, which reads the load inside the serial lock. With no list, any other line or
-any failure, it prints nothing, and the command runs.
+tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, and a serial test as `lem fence --
+lem serial -- TEST`, which waits for the load with no serial lock held, so a landing that reaches
+its serial suite takes the lock at once. A part through `lem serial -- ` that already holds
+`lem fence` is none. With no list, any other line or any failure, it prints nothing, and the command
+runs.
 
 The agent runs the offered line as a background command and works on, or leaves the test for
 later. `lem fence -- COMMAND` waits in the load gate's line, behind every landing that waits; it
