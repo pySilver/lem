@@ -37,7 +37,7 @@ def resolved(
     return replace(found, after=based.tip, base=based.base, files=joined)
 
 
-def rebuilt(landing: Landing, based: Based, files: Paths) -> Resolution | None:
+def resolution_after(landing: Landing, based: Based, files: Paths) -> Resolution | None:
     """The resolution after the move: for a rebase in which Lem rebuilt built files, the one
     a builder's resolution leaves, with the files it rebuilt, those of a resolution that waits
     and `files`, from the tip before the rebase to the tip it made, on its base; else the
@@ -67,7 +67,7 @@ def kept(
     changed = replace(
         landing,
         based=based,
-        resolution=rebuilt(landing, based, files),
+        resolution=resolution_after(landing, based, files),
         polished=polished,
         rebuilt=rebuild.summed(landing.rebuilt, based.rebuilt),
     )
