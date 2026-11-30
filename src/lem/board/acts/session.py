@@ -5,8 +5,8 @@ A task none of whose sessions carries it gets one, `lem session open SLUG --why 
 one and `--why owner` when it never did, with no focus, at the end of its workspace of agterm. A
 task whose session the guard stopped gets a fresh one beside that session, `lem session open
 SLUG --why stopped`, while the stop stands and the task is building, ready or landing with no
-hold; the guard's one more look may open nothing and say why. A task whose session carries it is refused:
-the owner goes to that session.
+hold; the guard's one more look may open nothing and say why. A task whose session carries it
+is refused: the owner goes to that session.
 """
 
 from typing import TYPE_CHECKING
