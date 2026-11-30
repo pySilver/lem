@@ -8,9 +8,11 @@ repository, 2026-11-30: three tasks failed 13 unit and 2 browser cases on python
 A file counts by its name, in any folder, from a fixed list of the files the well-known package
 managers read (`docs/plans/2026-11-30-rebase-with-new-lock-runs-setup.md`, "Decisions"): a file
 the list misses leaves the checks red with the missing package, never green. What counts is what
-origin's base brought in since the tip before the move forked from it, never a change of the
-task's own branch, whose builder runs the setup as he works. A move whose setup failed or was
-cut is not on record, so the next `base` finds the same tip before and runs the setup again.
+origin's base brought in since the commit the tip before the move forked from, never a change of
+the task's own branch, whose builder runs the setup as he works. That commit goes on the record
+(`Landing.setup_due`) before the move, and stays there until the setup after it passes: a move
+that git stops on a conflict, a move whose setup fails or is cut, and a move after it onto a
+base that moved on again all find it, so the next `base` runs the setup again.
 """
 
 import shlex
@@ -18,16 +20,17 @@ from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from lem.model.landing.base import After
     from lem.model.landing.world import World
     from lem.records.base import Sha
-    from lem.records.landing.record import Landing
     from lem.records.record import Record
 
 # The files of the well-known package managers and of the tools that pin a runtime's version.
@@ -85,28 +88,31 @@ def brought(paths: Iterable[str]) -> tuple[str, ...]:
     return tuple(path for path in paths if dependency(path))
 
 
-def start(landing: Landing, world: World, after: After) -> Sha:
-    """The tip before the move: the tip before a rebase a stop cut before its record; else the
-    tip before a conflict a builder rebased past by hand, which a resolution that waits keeps;
-    else, when this run moved nothing, the tip on record while the base on record is not
-    origin's base (a move whose setup failed or was cut, or a builder's own rebase); else the
-    tip `base` read."""
-    if after.before is not None:
-        return after.before
+def start(landing: Landing, world: World) -> Sha:
+    """The tip before the move, read before it: the tip before a conflict a builder rebased
+    past by hand, which a resolution that waits keeps; else the tip on record, of a move on
+    record or of the mark of one that is not (a rebase a stop cut, or a move whose setup
+    failed); else the tip `base` read."""
     waiting = landing.resolution
     if waiting is not None and waiting.after == waiting.before:
         return waiting.before
-    based = landing.based
-    if based is None or after.tip != world.tip:
-        return world.tip or after.tip
-    return after.tip if based.base == world.base else based.tip
+    if landing.based is not None:
+        return landing.based.tip
+    return world.tip or world.base
 
 
-def unmarked(landing: Landing, world: World, after: After) -> bool:
-    """Whether this run moved the tip and the record does not name the tip before as a mark
-    does (`base_kept.marked`): a merge of origin's base, which writes no mark before it, as a
-    rebase does."""
-    if after.tip == world.tip:
+def waits(record: Record, fork: Sha | None) -> Record:
+    """The record with `fork`, the commit of origin's base whose setup the worktree has, as
+    the setup that waits for a move; None once the setup after the move passed."""
+    landing = record.landing or Landing()
+    return replace(record, landing=replace(landing, setup_due=fork))
+
+
+def unmarked(landing: Landing, world: World, tip: Sha) -> bool:
+    """Whether this run moved the tip to `tip` and the record does not name the tip before as
+    a mark does (`base_kept.marked`): a merge of origin's base, which writes no mark before
+    it, as a rebase does."""
+    if tip == world.tip:
         return False
     based = landing.based
     if based is None:

@@ -44,7 +44,9 @@ class Landing(Frozen, frozen=True, kw_only=True):
     over; `rebuilt` adds up each built file Lem rebuilt in the landing's rebases, with the
     latest command for each path; `gap_round` is the task's one gap round, which no new round
     and no start over clears; `seen` is the moment of the owner's Seen of a careful change the
-    merge agent merged, which ends its row of what waits for him."""
+    merge agent merged, which ends its row of what waits for him; `setup_due` is the commit of
+    origin's base whose `checks.setup` the worktree has, kept from before a move of `base` onto
+    a base that changed a dependency file since until the setup after it passes."""
 
     round: int = 1
     relands: int = 0
@@ -74,3 +76,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     rebuilt: tuple[Rebuilt, ...] = ()
     gap_round: GapRound | None = None
     seen: Moment | None = None
+    setup_due: Sha | None = None
