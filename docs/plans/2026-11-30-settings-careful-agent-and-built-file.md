@@ -36,7 +36,9 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
    in "Read what merged"; which careful changes still wait for a person (a look only the owner can
    give, a criterion that must change, a change he did not ask for, and a task he called careful
    himself); and that `board-app.js` is now rebuilt by its command at a rebase that stops on it
-   alone (the personas' read, criterion 3). Serves 1, 2 and 3.
+   alone (the personas' read, criterion 3). After the commit, the read of the branch's file by the
+   installed app in a throwaway clone (decision "The branch's file is read once by the installed
+   app after the commit"). Serves 1, 2 and 3.
 
 ## Decisions
 
@@ -52,8 +54,25 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   a commit message, not a rule of Lem's code: the rule that the merge agent merges a careful change
   under `careful = "agent"` is held by the tests of merge-agent-merges-careful-change, and the
   rebuild of a built file by those of built-file-conflict-runs-its-build. A test that reads this
-  repository's own settings file would hold a value, not a behavior. `lem settings show` on the
-  worktree shows both lines, and the landing's checks load the file in every level.
+  repository's own settings file would hold a value, not a behavior.
+- **The branch's file is read once by the installed app after the commit** [decided, the
+  defender, question 1 of the plan talk]. Nothing on the landing's path reads the branch's copy of
+  `.lem/settings.toml`: `lem settings show` in the worktree reads the main checkout
+  (`src/lem/store/places.py`, `checkout_of`), so does the test entry's choice of levels
+  (`tests/levels.py`, `base_of`), and no test of the checks loads this repository's own file. A
+  value that Lem 0.4.4 refuses (`careful = "agnet"`, a key of `[built]` that is no path) would
+  pass every check, and after the merge the main checkout takes it: then every `lem` command of
+  this repository refuses on the owner's Mac, and the fix cannot land through Lem. So after its
+  commit, and before its report, the builder clones the task's branch into the task directory, runs
+  `LEM_SERVE=off lem --repo CLONE settings show` there, sees `branch.careful` = `"agent"` and
+  `built` with the one key and its command, and removes the clone; a refusal is fixed in the same
+  commit, and the read runs again. In a clone the clone is its
+  own main checkout, so the app reads the branch's file; the defender ran it on 2026-11-30 on the
+  branch's tip, and a `careful = "agnet"` gave the refusal `settings` at `$.branch.careful`.
+  `LEM_SERVE=off` keeps the command from the owner's board server. This is a step of the builder,
+  no code of Lem: it sits on existing code, the landing's read of the settings from the main
+  checkout (`docs/settings.md`, "A task branch cannot change ... who merges"), which no task
+  changes.
 - **The Mac mini** [the ask]. It runs Lem 0.4.2, which refuses the file after the merge until it
   updates; the ask names this, and this task does not touch that machine.
 
