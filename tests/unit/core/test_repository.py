@@ -53,8 +53,9 @@ def test_the_build_backend_and_the_dev_tools_name_one_hatchling() -> None:
 
 
 def test_a_new_worktrees_setup_installs_the_suite_and_eslint() -> None:
-    # The full level's ESLint gate needs node_modules in the task's worktree, so the setup Lem
-    # runs there installs it after the .venv (tests/gates.py, the ESLint gate).
+    # The ESLint gate of the full and the landing levels needs node_modules in the task's
+    # worktree, so the setup Lem runs there installs it after the .venv (tests/gates.py, the
+    # ESLint gate).
     settings = tomllib.loads((ROOT / ".lem" / "settings.toml").read_text())
     assert settings["checks"]["setup"] == ["uv sync --locked", "npm ci"]
 
