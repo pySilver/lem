@@ -1,7 +1,5 @@
 {% set status = frame.statusbar %}
-<footer class="status" id="status">
-<span class="st-left" id="status-read" data-part>{% for problem in status.problems %}<span class="bad">{{ problem }}</span>{% endfor %}
-<span>read {{ p.when(status.read) }} · {{ status.events }}</span></span>
-<span class="st-right"><span class="st-forge{% if status.forge_bad %} bad{% endif %}" id="status-forge" data-part title="{{ status.forge_title }}">{{ status.forge | inline | safe }}</span>
-<span class="st-live" id="{{ status.live }}" data-turbo-permanent data-controller="stream" data-stream-url-value="{{ frame.head.stream }}" data-stream-since-value="{{ frame.head.version }}">connecting…</span></span>
+<footer class="status{% if status.problems %} bad{% endif %}" id="status" data-part data-read="{{ status.read | milliseconds }}"{% if status.looked %} data-looked="{{ status.looked | milliseconds }}"{% endif %}{% if status.look %} data-look="{{ status.look }}"{% endif %}{% if status.open %} data-open{% endif %} data-fresh="{{ status.fresh * 1000 }}"{% if status.bad %} data-bad="{{ status.bad }}" data-bad-lines="{{ status.problems | join('\n') }}"{% endif %}>
+<span class="st-live" id="{{ status.live }}" data-turbo-permanent data-controller="stream" data-stream-url-value="{{ frame.head.stream }}" data-stream-since-value="{{ frame.head.version }}" data-action="click->stream#toggle keydown.enter->stream#toggle keydown.space->stream#toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="{{ status.live }}-details">connecting…</span>
+<span class="st-details" id="{{ status.live }}-details" data-turbo-permanent hidden></span>
 </footer>

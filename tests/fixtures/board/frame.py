@@ -17,7 +17,6 @@ from lem.board.inputs.layout import (
 )
 from lem.board.inputs.new_task import NewTask
 from lem.board.inputs.page import Frame
-from lem.board.inputs.parts import When
 from lem.board.inputs.search import Found, Search
 from lem.board.inputs.sidebar import Flag, Notice, Sidebar, ViewButton, Waiting
 from lem.board.inputs.switcher import Switcher
@@ -286,9 +285,6 @@ SEARCH = Search(
         ),
     ),
 )
-# How many entries the journals of the afternoon's eleven records hold, which the status
-# bar counts in the place of today's events.
-ENTRIES = 118
 TOPBAR = Topbar(title="Tasks", base="main", new_task=f"{BASE}/new")
 # The New task overlay, closed, over Tasks.
 NEW_TASK = NewTask(
@@ -324,10 +320,10 @@ FRAME = Frame(
     sidebar=SIDEBAR,
     topbar=TOPBAR,
     statusbar=Statusbar(
-        read=When(at=NOW, shown="just now", ticks="ago"),
-        events=f"{ENTRIES} entries",
-        forge="example tasks: no forge is asked",
-        forge_title="A board of example tasks asks GitHub nothing",
+        read=NOW,
+        look="example tasks: no forge is asked",
+        open=True,
+        fresh=600,
         live="live-studio-shop",
     ),
     search=SEARCH,

@@ -1,121 +1,72 @@
-"""The status bar (`board_pages.statusbar` on `main`): what did not read, when the workspace's
-files were read and how many entries their journals hold, and the look at the forge.
+"""The status bar (`board_pages.statusbar` on `main`): one live sign, which the page's stream
+draws in the browser from the facts the server gives it here. The server knows what is wrong now
+(a look at GitHub that failed, a task's file that does not read), when it read the workspace's
+files, when it last looked at GitHub and whether a pull request is open; only the browser knows
+whether its stream is up and how much time passed since."""
 
-The line about the forge is drawn from the task records and `forge.json` at each draw, with no
-part of it from the server's duties: with no pull request open it says the board asks GitHub
-nothing, and with no look for two intervals at an open pull request it warns
-(`app/owner/forge_open.py`), also while the duties do not run, with the last look that failed in
-its hover when that look is newer than the last good one."""
+from typing import TYPE_CHECKING, NamedTuple
 
-from typing import TYPE_CHECKING
-
-from lem.app.owner import forge_open
-from lem.board.inputs import clock
 from lem.board.inputs.layout import Statusbar
+from lem.board.views.frame import forge
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
     from lem.board.views.world import World
 
-ASKS = "The board asks GitHub itself"
-DEMO = (
-    "example tasks: no forge is asked",
-    "A board of example tasks asks GitHub nothing",
-)
-IDLE = "no pull request is open; the board asks GitHub nothing"
-# The hover of a line with no look to tell of: none is open, or none came yet.
-UNASKED = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
-WARNED = (
-    f"{ASKS} every {clock.length(forge_open.LOOK_SECONDS)} while a pull request is open; no "
-    "look came for two of those intervals, so a merge or a close there is not recorded until "
-    "a look comes"
-)
+DEMO = "example tasks: no forge is asked"
+NOT_ASKED = "GitHub not asked yet"
+
+
+class Trouble(NamedTuple):
+    """What is wrong: each line of it, and the sign's words for it (None when nothing is)."""
+
+    lines: tuple[str, ...]
+    said: str | None
 
 
 def statusbar(world: World, problems: tuple[str, ...] = ()) -> Statusbar:
-    """The status bar: what did not read, when the files were read, how many entries, and
-    the look at the forge."""
-    entries = sum(len(seen.record.journal) for seen in world.tasks)
-    noun = "entry" if entries == 1 else "entries"
-    said = forge_said(world)
+    """The status bar of `world`: what is wrong, of `problems` and the look at the forge, and
+    the facts the live sign reads."""
+    wrong = trouble(world, problems)
+    looked = None if world.demo else world.forge.looked
     viewer = world.viewer
     return Statusbar(
-        problems=problems,
-        read=clock.gone(world.clock.now, world.clock.now),
-        events=f"{entries} {noun}",
-        forge=said[0],
-        forge_title=said[1],
-        forge_bad=said[2],
+        problems=wrong.lines,
+        bad=wrong.said,
+        read=world.clock.now,
+        looked=looked,
+        look=None if looked else look_said(world),
+        open=bool(forge.proposed(world.tasks)),
+        fresh=int(forge.FRESH.total_seconds()),
         live=f"live-{viewer.host}-{viewer.workspace}",
     )
 
 
-def forge_said(world: World) -> tuple[str, str, bool]:
-    """The look at the forge in words, its hover, and whether it failed: for a board of example
-    tasks, with no pull request open, while `forge.json` does not read, for a missed look, and
-    else the age of the last look."""
-    if world.demo:
-        return DEMO[0], DEMO[1], False
-    records = tuple(seen.record for seen in world.tasks)
-    problem = world.forge.problem
-    if not forge_open.numbered(records):
-        return idle(problem)
-    if problem is not None:
-        return problem, f"{ASKS} while a pull request is open", True
-    hungry = forge_open.starved(records, world.forge.looks, world.clock.now)
-    if hungry:
-        return warned(hungry, warning_title(world))
-    return asked(world)
+def trouble(world: World, problems: tuple[str, ...]) -> Trouble:
+    """Every line of what is wrong, and the sign's words for it: the first failure in its own
+    words, or how many task files do not read, and how many more things are wrong beside it."""
+    failed = (world.forge.problem,) if world.forge.problem else ()
+    files = tuple(line for line in problems if line in world.unread)
+    others = tuple(line for line in problems if line not in world.unread)
+    failures = (*failed, *others)
+    words = told((*failures, *files_said(len(files))))
+    return Trouble((*failures, *files), words)
 
 
-def idle(problem: str | None) -> tuple[str, str, bool]:
-    """With no pull request open: the board asks GitHub nothing, and a `forge.json` that does
-    not read follows in red."""
-    if problem is None:
-        return IDLE, UNASKED, False
-    return f"{IDLE}; {problem}", UNASKED, True
+def told(said: tuple[str, ...]) -> str | None:
+    """The first of what is wrong in its words, and how many more things are (`· 1 more`)."""
+    if not said:
+        return None
+    first, *rest = said
+    return f"{first} · {len(rest)} more" if rest else first
 
 
-def warned(hungry: Mapping[int, float], title: str) -> tuple[str, str, bool]:
-    """The pull requests a missed look starves, each by its number, with the age of the
-    longest, and the hover `title`."""
-    named = listed(sorted(hungry))
-    age = clock.length(max(hungry.values()))
-    return f"{named} got no look for {age}", title, True
+def files_said(count: int) -> tuple[str, ...]:
+    """How many task files do not read (`1 file does not read`), when any does not."""
+    if not count:
+        return ()
+    return ("1 file does not read" if count == 1 else f"{count} files do not read",)
 
 
-def warning_title(world: World) -> str:
-    """The warning's hover, with the last look that failed, at its clock time and in the
-    forge's words, when it is newer than the last good look."""
-    found = world.forge
-    failed, good = found.failed, found.looked
-    if failed is None or found.failure is None:
-        return WARNED
-    if good is not None and failed <= good:
-        return WARNED
-    at = clock.stamp(failed, world.clock.now, world.clock.zone)
-    return f"{WARNED}; the look at {at} failed: {found.failure}"
-
-
-def listed(numbers: list[int]) -> str:
-    """`pull request 117`, `pull requests 117 and 118`, or `pull requests 117, 118 and 119`."""
-    shown = [str(number) for number in numbers]
-    last = shown.pop()
-    if not shown:
-        return f"pull request {last}"
-    head = ", ".join(shown)
-    return f"pull requests {head} and {last}"
-
-
-def asked(world: World) -> tuple[str, str, bool]:
-    """The age of the last look, or that GitHub was not asked yet."""
-    looked = world.forge.looked
-    if looked is not None:
-        ago = clock.ago((world.clock.now - looked).total_seconds())
-        title = (
-            f"{ASKS}, a few minutes apart, while a pull request is open; a merge or a close "
-            "there is recorded at once, and the task's session is woken"
-        )
-        return f"the board looked at GitHub {ago}", title, False
-    return "GitHub was not asked yet", UNASKED, False
+def look_said(world: World) -> str:
+    """The words in place of the look at GitHub, while there is none to count from."""
+    return DEMO if world.demo else NOT_ASKED

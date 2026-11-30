@@ -185,18 +185,21 @@ def test_an_input_refuses_a_key_it_does_not_know_and_a_fact_it_lacks() -> None:
         msgspec.json.decode(b'{"at":"2026-11-25T16:00:00","shown":"x"}', type=When)
 
 
-def test_the_forge_age_in_the_status_bar_ticks_from_the_forge_look() -> None:
+def test_the_status_bar_carries_the_moments_of_its_read_and_its_look() -> None:
     read = frame.FRAME.statusbar.read
-    looked = When(at=read.at.replace(minute=58, hour=15), shown="2m ago", ticks="ago")
-    status = msgspec.structs.replace(
-        frame.FRAME.statusbar, forge="the board looked at GitHub", forge_when=looked
-    )
+    looked = read.replace(minute=48, hour=15)
+    status = msgspec.structs.replace(frame.FRAME.statusbar, looked=looked, look=None)
     restored = msgspec.json.decode(
         msgspec.json.encode(msgspec.structs.replace(frame.FRAME, statusbar=status)),
         type=type(frame.FRAME),
     )
-    assert restored.statusbar.forge_when == looked
+    assert restored.statusbar.looked == looked
     assert restored.statusbar.read == read
+    old = (
+        b'{"read":"2026-11-25T16:00:00Z","events":"118 entries","fresh":600,"live":"x"}'
+    )
+    with pytest.raises(msgspec.ValidationError, match="unknown field `events`"):
+        msgspec.json.decode(old, type=type(status))
 
 
 @pytest.mark.parametrize(

@@ -473,12 +473,10 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .main > .keys { padding: 4px 16px; border-top: 1px solid var(--line); background: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- the status line ---- */
-.status { display: flex; align-items: center; gap: 4px 16px; padding: 4px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--dim); white-space: nowrap; overflow: hidden; background: var(--side); }
-.status span { overflow: hidden; text-overflow: ellipsis; }
-.status .st-right { margin-left: auto; }
-.status .dot { display: inline-block; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--ok); margin-right: 8px; vertical-align: 1px; }
-.status .dot.bad { background: var(--bad); }
-.status .dot.you { background: var(--you); }
+/* One live sign, its words beside its dot; a tap on it shows its details beside it, and both wrap
+   rather than cut a word the owner needs (a failure's own words are long). */
+.status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding: 4px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--dim); background: var(--side); }
+.status .st-details { min-width: 0; overflow-wrap: anywhere; }
 .beacon { width: 8px; height: 8px; }
 
 /* ---- the workspaces of the machine, when lem serve sends the page ---- */
@@ -579,7 +577,6 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .bl-bar input { min-height: 40px; }
   .keys { display: none; }
   .status { padding: 4px 12px; }
-  .status .st-forge { display: none; }
 }
 
 /* ==== the board as the server draws it (lem serve, board_pages.py) ====
@@ -704,10 +701,15 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .app .tl-tick.first { transform: none; } .app .tl-tick.last { transform: translateX(-100%); }
 .app .feed .row .rlink { font-weight: 600; }
 
-/* the status line: whether the page is live */
-.app .st-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--ok); margin-right: 8px; vertical-align: 1px; }
-.app .st-live.down { color: color-mix(in srgb, var(--bad) 58%, var(--fg)); }
-.app .st-live.down::before { background: var(--bad); }
+/* the status line's sign: grey while the stream opens, green while it is live and all is right, amber
+   when the look at GitHub is too old, red when something is wrong or the stream is down */
+.app .st-live { min-width: 0; overflow-wrap: anywhere; cursor: pointer; border-radius: var(--r-sm); }
+.app .st-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--dim); margin-right: 8px; vertical-align: 1px; }
+.app .st-live.ok::before { background: var(--ok); }
+.app .st-live.you { color: color-mix(in srgb, var(--you) 58%, var(--fg)); }
+.app .st-live.you::before { background: var(--you); }
+.app .st-live.bad { color: color-mix(in srgb, var(--bad) 58%, var(--fg)); }
+.app .st-live.bad::before { background: var(--bad); }
 
 /* the pages outside a workspace: the list of the workspaces, an error. Each is lem.css's page to
    read (.page.doc) with its header (.top, .ident, .mark), which names Lem and the machine. */
@@ -905,11 +907,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .ptab { padding: 12px 8px; font-size: var(--text-lg); }
   .app .a-item, .app .a-grp > summary, .app .a-sub > summary { min-height: 44px; }
   .app .a-tree { font-size: var(--text-lg); }
-  /* the phone's status bar says one short thing: live and the last change, or what did not read */
-  .app .status > :not(.st-right), .app .status .st-right > :not(.st-live) { display: none; }
-  .app .status:has(> .st-left > .bad) > :first-child { display: inline; }
-  .app .status:has(> .st-left > .bad) .st-right { display: none; }
-  .app .status .st-right { margin-left: 0; }
+  /* the phone's sign is a target a thumb finds, and its details take a line of their own */
+  .app .st-live { padding: 4px 0; }
+  .app .status .st-details { flex-basis: 100%; padding-bottom: 4px; }
 }
 
 /* ==== how a task reads: its documents, stories, charts, pictures and reasons ==== */
