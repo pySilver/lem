@@ -40,6 +40,14 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
    installed app in a throwaway clone (decision "The branch's file is read once by the installed
    app after the commit"). Serves 1, 2 and 3.
 
+   The branch's commit message does not reach `main`: with `branch.history = "squash"` the one
+   commit on `main` takes the report's commit subject (the pull request's title), and Lem writes
+   its body from the task's decisions and the line `Lem task: SLUG` (`stages/land.md`, step 8;
+   `src/lem/model/landing/merge_lines.py`, `squash_body`). So the subject carries criterion 3 by
+   itself, and the lead writes it into the report as
+   `chore(settings): a careful change here is now merged by the merge agent when it finds it right`.
+   The branch commit's message above stays, for the pull request and its review.
+
 ## Decisions
 
 - **The command of board-app.js** [decided, Lem, decision 1]. The long form of the backlog item,
@@ -51,7 +59,7 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   only the board-app.js item; the other one names this change as its whole fix and says that the
   commit that adds the line removes it.
 - **No test for the criteria** [decided, the lead]. Each is a line of this repository's settings or
-  a commit message, not a rule of Lem's code: the rule that the merge agent merges a careful change
+  the commit subject on `main`, not a rule of Lem's code: the rule that the merge agent merges a careful change
   under `careful = "agent"` is held by the tests of merge-agent-merges-careful-change, and the
   rebuild of a built file by those of built-file-conflict-runs-its-build. A test that reads this
   repository's own settings file would hold a value, not a behavior.
