@@ -1,0 +1,54 @@
+# The polish pass survives a moved base
+
+careful: yes, because the change edits what the landing's record keeps as the polish pass's start and what `lem land polish --done` accepts after a rebase, which reaches "A task's record is lost or wrong" and "The landing lets through a change that should not land" (the `rewritten` refusal guards the pass's contract check).
+
+## Acceptance criteria
+
+Size: full, because the fix changes how `lem land base` carries the polish pass, what `--done` accepts after it, and the text of one refusal.
+
+1. A polish pass that started before the base moved is recorded after `lem land base` rebases the branch.
+   1. The landing of a task starts its polish pass at the task's tip, commit A.
+   2. The polish builder commits one fix, commit P.
+   3. `main` moves, so `lem land polish --done` says that the base step comes first.
+   4. `lem land base` rebases the branch: A and P get new ids, A2 and P2.
+   5. `lem land polish --done` records the pass: it started at A2 and made one commit, P2.
+2. A rebase in which git leaves out one of the branch's commits, because `main` already holds the same change, drops a polish pass that is not done: the next `lem land polish` starts the pass again at the rebased tip, and the commits of the first run stay on the branch as the task's own.
+3. A branch that something other than `lem land base` rewrote is still refused as `rewritten`, and the refusal does not say that the polish builder rewrote it: after a `git rebase -i` by hand that removes commit A, `--done` refuses with "the branch no longer holds A, the tip the polish pass started at", says that something other than `lem land base` rewrote the task's commits, and names `git reflog` as the way back.
+
+## How it works
+
+The pass's start follows a rebase of `lem land base` when git keeps each commit of the branch.
+
+```mermaid
+flowchart TD
+  S["The polish pass starts at the tip"] --> M{"Did main move before --done?"}
+  M -->|"no"| D["--done records the pass"]
+  M -->|"yes"| B["lem land base rebases the branch"]
+  B --> K{"Did git keep each commit?"}
+  K -->|"yes"| R["The pass's start follows the rebase"]
+  R --> D
+  K -->|"no"| A["The pass starts again at the new tip"]
+```
+
+## The cause
+
+`src/lem/app/landing/base_polish.py`, `polish()`: it returns the pass unchanged when `polished.after` is `None`, so a pass that started and is not done keeps `before` = A. After the rebase A is no longer an ancestor of the tip, and `polish_done.before_of` refuses `rewritten`. A finished pass is carried: its `after` is renamed to the commit as far from the new tip as it was from the tip before (`renamed()`), when `kept_each()` says the rebase kept each commit.
+
+## Tasks
+
+1. **Carry a pass that is not done through `base`'s rebase, and say the truth in `rewritten`.** Serves criteria 1, 2 and 3.
+   - `src/lem/app/landing/base_polish.py`: when the pass is not done (`after is None`) and `before` is an ancestor of the tip before the rebase, rename `before` the way `renamed()` renames `after`; when `kept_each()` is false, give `None`, as for a finished pass. A finished pass keeps today's behavior. Update the module's docstring.
+   - `src/lem/model/landing/polish.py`, `rewritten()`: the `why` says that something other than `lem land base` rewrote the task's commits after the pass started (the words of the `checks` refusal for a rewritten pass are the example: "by something else than `lem land base`"), and no longer that the builder did. The `fix` keeps `git reflog` and names the next command, `lem land polish SLUG --done` (the developer and the newcomer personas asked for it; it changes no criterion).
+   - Tests: a journey case in `tests/journeys/landing/` with real git for criterion 1 (start the pass, a builder's commit, an outside commit on `main`, `--done` refused for the base, `lem land base`, `--done` records the pass with `before` on the rebased start and `commits == 1`); a unit case for criterion 2 beside `tests/unit/landing/test_polish_rebase.py`; the unit case of `rewritten` in `tests/unit/landing/test_polish.py` for criterion 3, plus a case that a hand rewrite after the pass started is still refused.
+   - Files expected: `src/lem/app/landing/base_polish.py`, `src/lem/model/landing/polish.py`, `tests/journeys/landing/test_base.py` or `tests/journeys/landing/test_checks.py`, `tests/unit/landing/test_polish_rebase.py`, `tests/unit/landing/test_polish.py`.
+
+## Decisions
+
+- **A start over keeps the pass's start** (`model/task/ending.py`, `started_over`, does not touch `polished`). Clearing an unfinished pass there would count the polish builder's commits as the task's own, and they would skip the `frozen` check of the contract. With task 1, Lem's own rebase no longer leaves a stale start, so a start over has nothing to clear. Rests on: `polish.md`'s rule that a second start "never takes the builder's first commits for the task's own".
+- **A dropped commit drops an unfinished pass, as it drops a finished one.** Rests on: the existing rule for a finished pass (`base_polish.py`, `polish.md` "a rebase of `base` in which git leaves out one of the branch's commits").
+- **No change of the record's form.** `Polished` keeps its fields; only the value of `before` changes. So no two-release step.
+- **No documentation task.** `skills/lem/stages/polish.md` says that a rewrite after the pass asks for it again and describes `rewritten` by its condition; neither becomes false. The polish pass checks it again.
+
+## What it will not verify
+
+- The landing of board-card-opens-at-once. It runs on the installed Lem 0.4.3 until a release carries this fix. Its way on after the release: put the branch back on its tip before the rebase (`git reflog`), then `lem land base` carries the start.
