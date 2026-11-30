@@ -179,3 +179,74 @@ flowchart TD
   conflict in a throwaway repository with a build command of its own.
 - `npm --prefix tools/board-kit ci` with no network: npm takes its packages from the machine's
   cache, as the setup's `npm ci` does.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.2 Sol at high effort, as its pane's status line showed it (the seat
+  `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`); it sat alone, with no stand-in;
+- the defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed it.
+- Not the same family. Seven turns; the bound of the rules is 30.
+
+The list, numbered as the reviewer gave it, and how each question ended:
+
+1. **The installed release refuses the new table.** Lem 0.4.3 refuses a table it does not know
+   (`settings/files.py`, `placed`, refusal `settings-key`), and `app/landing/merged.py`
+   fast-forwards the main checkout after a merge, so once Task 3's `[built]` line is on `main`,
+   every `lem` command in this repository refuses until a release that reads it is installed.
+   **Open**: no repair keeps criterion 7 as approved, so step 5 takes it with three sequences:
+   (a) the line lands with this task, and the repository refuses until a release; (b) the line
+   comes after the release that ships the reader, which changes the rule of criterion 7; (c) a
+   release ships the reader first, then this task adds the table (the reviewer's).
+2. **Which base supplies the command, and what it authorizes.** Settled, refuted: `team_of`
+   reads `settings/base.py`, `team_text`, the one reader of every guarding setting, by design
+   (audit M-F5), and `[checks] setup` and `commands` already run the branch's own code in the
+   worktree (`app/tasks/setup.py`, `ran`). Settled by the two, not checked by the review.
+3. **A rebuild ended a standing approval.** Settled, repaired at the cause (2d24e9b5): the
+   decision "No carry of a review over a rebuild" became "A rebuild is the resolution of its
+   conflict". Its hold (a clean carry, then an approval, then a rebuild) was refuted: a builder's
+   resolution meets the same `review_due.resolution_due` and `resolution.tip_carries` today, and
+   Task 3 owns the line of `pr_sync.summary`. Settled by the two, not checked by the review.
+4. **What proves the build wrote only what it may.** Repaired (58dd6a10), then a **design
+   choice**: the repair's check refuses a second file the settings name with the same command when
+   the stop does not hold it (`bundle.js.map`), against criterion 1's "takes what it writes", and a
+   worktree-to-index read misses a source the command stages. Kept: the check as at 16d9d35e.
+   Other side: the allowed set is every path the settings name with a command that ran, and the
+   index is compared before and after too. Step 5 decides.
+5. **A mixed conflict that git half resolved.** Settled, repaired (40aabf45): Lem's rebase runs
+   with `rerere.enabled=false` and reads unmerged files only. Settled by the two, not checked by
+   the review.
+6. **The command the pull request names.** Repaired at the cause (702eb526), then a **design
+   choice**: a later conflict's resolution replaces the one that held `rebuilt`, and a cut before
+   the go-on leaves a waiting resolution whose `rebuilt` a manual abort (`base_said.in_progress`)
+   never clears. Kept: `rebuilt` on the `Resolution`. Other side: the entries on the landing,
+   added up over its rebases, written after the rebase ends and dropped with an undone one.
+   Step 5 decides.
+7. **A build that does not return.** Repaired at the cause (16d9d35e), then a **design choice**:
+   the limit is for each command, while the agent's limit (ten minutes) is for the whole
+   foreground call, so several slow builds in one rebase can pass it and leave a rebase that
+   `base_said.blocked` refuses; a retry meets the same sum. Kept: five minutes for each command.
+   Other side: a limit on the rebuilds of one run, under the agent's limit. The board build is not
+   timed (unmeasured). Step 5 decides.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the check of what a command wrote (question 4): a layer over "A command that changes a file
+  that is not built stops the rebuild", which rests on criterion 3; it closed as a design choice;
+- git's recorded resolutions off in Lem's rebase (question 5): a layer over the plan's choice to
+  read a stop's files from the adapter, which rests on criterion 2; closed, the layer stays;
+- the five-minute limit (question 7): at the cause, "No time limit" changed.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 2: the rebuild is recorded as the conflict's `Resolution` (3); the command's output is
+  checked, a built file deleted before its command, untracked files compared and removed on a
+  failure (4); the rebase runs with recorded resolutions off and reads unmerged files only (5);
+  `rebuilt` moved from `Based` to the `Resolution`, written at the rebuild (6); a command stopped
+  at its time limit fails the rebuild (7).
+- Decisions: "A rebuild is the resolution of its conflict" (3), "A command that changes a file
+  that is not built stops the rebuild" with untracked files and the deletion (4), "A time limit of
+  five minutes on each command" (7).
