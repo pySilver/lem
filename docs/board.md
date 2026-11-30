@@ -63,8 +63,7 @@ You also answer a task's questions here, each with one field for a note:
 - **A card**, the question page of a task's session in agterm: **Answer the card** opens
   it. Your answer closes it there and on each board.
 - **A plan** that waits for you to read it: **Build** or **Drop**.
-- **A breaker**: **Help**, **Park** or **Drop**. Help sends your note to the task's agent, and needs
-  one.
+- **A breaker**: **Help**, **Park** or **Drop**. Help needs a note for the task's agent.
 - **Skip the persona read?** of an interview: **Yes** or **No**.
 - **Approve this criterion?** of a small change that another person asked for, and **Approve the
   criteria?** of the standard track: **Yes** or **No**. No needs a note: what to change. On
@@ -83,5 +82,5 @@ items that passed first, and the refuted items under "Decided against".
   **Decided against** chip counts them.
 - While a task builds an item, the item shows the task's name, and leaves the backlog when the
   task merges. When you drop the task, the item is "undecided" again.
-- **Drop** removes an item of the reviewer at once, and no later reviewer passes that proposal
+- **Drop** removes a reviewer's item at once, and no later reviewer passes that proposal
   again. While a task builds the item, Lem refuses the drop and names the task.
