@@ -77,11 +77,16 @@ change, a landing's run always goes before a test run, and the rest of the order
    case `src/lem/app/landing/fence_run.py` joins the line with `test = true` and the task of
    `LEM_TASK` (or `no task` outside a task's session), waits with the standard-error teller, and
    runs the command with `checks_group.exited` (one word is a line for the shell). It leaves the
-   line however its wait ends, and when its parent process is gone (`os.getppid()` is 1) it
-   leaves and exits with the exit of a stop. Register the noun where `lem serial` is registered
-   (`src/lem/cli/nouns.py`). Tests: unit cases with the gate's `Gauges` (a load of 118 then 31:
-   the command runs once and its exit 1 comes back); a hooks or journey case with a real process
-   whose parent is killed while it waits, which leaves the line; a stopped wait that a landing's
+   line however its wait ends. At its start it keeps the processes above it,
+   `psutil.Process().parents()` (psutil is a dependency of the app already), and at each look,
+   when one of them no longer runs (`is_running()` false, which also tells a new process that took
+   the old id, or its status a zombie), it leaves and exits with the exit of a stop (question 3 of
+   the talk: a check of the parent alone misses an outer shell that ends while an inner shell,
+   the fence's parent, still waits for it). Register the noun where `lem serial` is
+   registered (`src/lem/cli/nouns.py`). Tests: unit cases with the gate's `Gauges` (a load of 118
+   then 31: the command runs once and its exit 1 comes back); a hooks or journey case with a real
+   `sh -c 'sh -c "lem fence -- sleep 600"; true'` whose outer shell is killed while the fence
+   waits, which leaves the line; a stopped wait that a landing's
    look no longer finds. Files: `src/lem/cli/fence/`, `src/lem/app/landing/fence_run.py`,
    `src/lem/cli/nouns.py`, tests beside the ones of `lem serial`.
 3. **The plugin's hook holds a test run of a task's agent at a high load.** Serves criteria 1, 6,
@@ -160,11 +165,13 @@ change, a landing's run always goes before a test run, and the rest of the order
   on every Bash call of the developer's own sessions; the input is any Bash call in a repository
   where the plugin loads; that is every call he makes; without it each call pays a Python start
   for a hook that always says nothing. The cost is one `case` line in a shell script.
-- **A wait whose parent process is gone leaves the line.** The four questions: it prevents an
+- **A wait with a process above it gone leaves the line.** The four questions: it prevents an
   orphaned wait that starts a test nobody reads and holds the other test runs; the input is a
-  stop of the background command that ends the shell and not its child; that is realistic, as
-  the harness file says the same of `TaskStop` and the checks; without it, an orphan adds load
-  later. The cost is one `os.getppid()` at each look.
+  stop of the background command that ends a shell and not the processes under it; that is
+  realistic, as the harness file says the same of `TaskStop` and the checks; without it, an
+  orphan adds load later. The cost is one `is_running()` of each kept process at each look,
+  every 15 seconds. A fence that a signal kills leaves by the lock it loses
+  (`checks_queue.held`), with no check of its own.
 - **A test run's start counts as a start under the gate,** so a landing waits the minute after it,
   as after any start: the load average needs that minute to show the new run.
 - **The new key `test` is left out of a landing's entry,** so `BEFORE` reads every landing's entry
