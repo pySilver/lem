@@ -26,7 +26,6 @@ Size: full, because the board server's merge duty gets two new wakes, and the ta
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_wake_act_of_the_old_form_is_read_and_the_new_act_keeps_each_of_its_keys` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
 4. A task whose next step is not its session's gets no wake when the task at the front merges: pull request 124, which waits behind another approval that holds the front, and pull request 125, whose merge agent's read calls the owner, each get no wake.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wake` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_kept_base_refusal_of_the_merge_agents_merge_is_the_conflict_dutys_to_wake` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
 
 ## How it works
 
