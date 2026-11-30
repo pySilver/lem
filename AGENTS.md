@@ -137,9 +137,9 @@ command of a landing in `.lem/settings.toml`. `landing` runs the six fast levels
 them, without its lock, and adds a slow level only when the task's diff against `origin/BASE`
 (`branch.base` of the main checkout) reaches its ground: `journeys` for `tests/journeys/`;
 `browser` for what the browser cases open, listed in `tests/levels.py`, in two parts: a diff that
-reaches only the site (its pages, `landing/`, `zensical.toml`, `tests/browser/test_site_*.py`)
-runs the site's cases, one that reaches only the board (its pages, scripts and styles, the other
-case files) runs the board's, and one that reaches both, or a file both read (`uv.lock`,
+reaches only the site (its pages, `landing/`, `zensical.toml`, `tests/browser/site_server.py`,
+`tests/browser/test_site_*.py`) runs the site's cases, one that reaches only the board (its
+pages, scripts and styles, the other case files) runs the board's, and one that reaches both, or a file both read (`uv.lock`,
 `pyproject.toml`, `pele.js`, the other files of `tests/browser/`), runs the whole level. A diff of
 the test entry (`tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, `tests/fakes/`,
 `tests/fixtures/`), or one the entry cannot read, runs every level and says why. Its last line
