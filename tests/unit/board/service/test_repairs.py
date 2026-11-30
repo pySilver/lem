@@ -307,7 +307,7 @@ def test_door_on_keeps_its_setting_when_the_child_can_still_answer(
     with pytest.raises(Refusal) as refused:
         doorway.opened(environ, tmp_path)
     assert refused.value.code == "server-start-timeout"
-    assert f"gave no answer in {start.START_WAIT:g} s" in refused.value.why
+    assert "gave no answer in 30 s" in refused.value.why
     assert "It may still start and open the configured door." in refused.value.why
     assert "LEM_SERVE=off lem serve ensure" in refused.value.fix
     assert machine.settings(home).tailscale
