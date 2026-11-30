@@ -1154,7 +1154,7 @@ def test_workspace_search_and_phone_status_expose_their_controls() -> None:
         "Enter",
         "Esc",
     ]
-    assert root.one(id_="status-read").one(cls="bad").words() == "Read error"
+    assert root.one(id_="status-facts").has("bad")
 
 
 def test_empty_waits_and_workspaces_tell_the_owner_what_to_do() -> None:

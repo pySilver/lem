@@ -21,7 +21,7 @@ Size: full, because the header and the footer of every board view, the Tasks vie
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_column_lines.py` in `tests/unit/board/views/test_column_lines.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_header_and_lines.py` in `tests/unit/board/pages/test_header_and_lines.py`, `tests/fixtures/board/columns.py`
 4. The footer of every view shows one live sign and no other status text: a green dot and the word "live" while the board's stream is connected and its looks are fresh; on hover, or a tap on a phone, it shows "read the state 5s ago · looked at GitHub 1m 24s ago · last change just now". The count "2363 entries" shows nowhere.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_live_sign.py tests/unit/board/pages/test_live_sign.py` in `tests/unit/board/views/test_live_sign.py`, `tests/unit/board/pages/test_live_sign.py`, `tests/fixtures/board/frame.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_live_sign.py tests/unit/board/pages/test_live_sign.py tests/unit/board/pages/test_permanent_outside_parts.py` in `tests/unit/board/views/test_live_sign.py`, `tests/unit/board/pages/test_live_sign.py`, `tests/unit/board/pages/test_permanent_outside_parts.py`, `tests/fixtures/board/frame.py`
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_live_sign.py` in `tests/browser/test_live_sign.py`
 5. The live sign turns amber or red, with words beside the dot, when something is wrong, and goes back to green when it is right again:
    1. A pull request is open and the board has not looked at GitHub for more than 10 minutes: amber, "GitHub not checked for 12m".
@@ -91,16 +91,17 @@ flowchart TD
      each column's line shows under its name and no text overlaps.
 2. **The footer is one live sign.** Criteria 4, 5, 6 (the footer) and 7 (the footer).
    - The footer (`status.statusbar`, `Statusbar`, `templates/status.html`) holds one sign: a dot
-     and its words. It carries the server's facts as data on the footer: when the state was
-     read, when the board last looked at GitHub, the look's failure words, whether a pull
-     request is open, the stale limit (`forge.FRESH`, 10 minutes, a guess) and what did not read.
-     `events` ("2363 entries"), `forge`, `forge_title`, `forge_bad` and the unused `forge_when`
-     (`outside.md`) leave `Statusbar`.
+     and its words. It carries the server's facts as data on a hidden part of the footer,
+     `#status-facts`, beside the sign: when the state was read, when the board last looked at
+     GitHub, the look's failure words, whether a pull request is open, the stale limit
+     (`forge.FRESH`, 10 minutes, a guess) and what did not read. `events` ("2363 entries"),
+     `forge`, `forge_title`, `forge_bad` and the unused `forge_when` (`outside.md`) leave
+     `Statusbar`.
    - `.st-live` stays the stream's element (its id, `data-turbo-permanent`,
      `data-controller="stream"`), since five browser cases find it by `#status .st-live`. `say()`
      in `tools/board-kit/controllers/stream.js` draws the one sign from the stream's state and the
-     footer's data (`this.element.closest('#status')`, read again on each tick, so a refreshed
-     footer counts at once), by the order of "How it works": the stream's own words in red while
+     facts' data (`document.getElementById('status-facts')`, read again on each tick, so pushed
+     facts count at once), by the order of "How it works": the stream's own words in red while
      it is down; the failure's words, or "1 file does not read" with the file on hover, in red;
      "GitHub not checked for 12m" in amber while a pull request is open and the look is older
      than the limit; else a green "live". "connecting…" at the first open stays grey.
@@ -116,6 +117,10 @@ flowchart TD
      `test_shapes.py`, `test_frame.py`); browser cases for green, the amber stale look, a failed
      look, a file that does not read, and a lost stream, with the five cases that find
      `#status .st-live` still green; the footer at the widths and schemes of criterion 7.
+   - The footer is no push part, and the sign and its details stand outside every part: Turbo's
+     stream renderer puts a copy in place of a permanent element that a pushed part holds, and
+     the copy's stream opens behind and takes a refresh of the whole page (decision 19).
+     `tests/unit/board/pages/test_permanent_outside_parts.py` holds this for every view.
 3. **The board's guide and pictures show the new form.** No criterion.
    - `docs/board.md`, "The views": one or two sentences in STE on the line under each column and
      the live sign in the footer.
@@ -138,8 +143,8 @@ flowchart TD
   and never written (no `msgspec.json.encode` of a frame input in `src/lem/board`), so the
   two-release rule of `AGENTS.md` does not reach them, and their old fields go in one release.
 - **The stream's element draws the sign.** Only the browser knows the stream's state and the time
-  that passes; the server gives its facts as data on the footer, which a refresh replaces, and the
-  permanent `.st-live` reads them on each tick.
+  that passes; the server gives its facts as data on a part of the footer, which a push or a
+  refresh replaces, and the permanent `.st-live`, outside every part, reads them on each tick.
 - **The task `board-looks-at-open-pull-requests` changes `status.py` too.** Its fix of the footer's
   words with no pull request open meets this task's new footer; whichever lands second keeps the
   live sign of criterion 4 and that task's rule for its words.

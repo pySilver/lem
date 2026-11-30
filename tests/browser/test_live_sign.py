@@ -47,6 +47,10 @@ CUT = (
     "part => part.scrollWidth > part.clientWidth + 1 || "
     "part.scrollHeight > part.clientHeight + 1"
 )
+# A mark on the sign's own node, which a copy of the node does not take (`cloneNode` copies the
+# attributes only), and whether the sign of the page still has it.
+KEEP = "sign => { sign.lemKept = true }"
+KEPT = "sign => sign.lemKept === true"
 VIEWS = (
     ("/", "#kanban"),
     ("/waits", "#waits-list"),
@@ -170,9 +174,11 @@ def test_a_task_file_that_does_not_read_turns_the_sign_red_with_the_file_on_hove
     board: Board, window: OpenWindow
 ) -> None:
     """Criterion 5, case 3: red, "1 file does not read", the file on hover; green again once
-    the file is gone."""
+    the file is gone. The push of the new facts leaves the sign the same element: no copy
+    takes its place, so its stream is not opened again."""
     page = opened(window, board)
     shows(page, "live", "ok")
+    page.locator(SIGN).evaluate(KEEP)
     folder = board.state / "tasks" / "broken-task"
     folder.mkdir()
     (folder / "task.json").write_text("{not json", encoding="utf-8")
@@ -183,8 +189,10 @@ def test_a_task_file_that_does_not_read_turns_the_sign_red_with_the_file_on_hove
             r"^Lem omitted .+/broken-task/task\.json: the record does not read\.\n"
         ),
     )
+    assert sign.evaluate(KEPT)
     shutil.rmtree(folder)
     shows(page, "live", "ok")
+    assert sign.evaluate(KEPT)
 
 
 def test_a_page_that_lost_its_stream_turns_the_sign_red_and_green_again(

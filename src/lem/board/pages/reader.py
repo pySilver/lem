@@ -1,7 +1,9 @@
 """Where each push part of a board page lies in its HTML: an element marked `data-part`, by its
 id, from its start tag to its end tag, the part around it, and the parts right inside it. An
 element marked `data-turbo-permanent` lies there too, as a hole of its own: a morph never
-changes it, so no comparison reads it.
+changes it, so no comparison reads it. The templates put none inside a part: Turbo's stream
+renderer puts a copy in place of a permanent element that a pushed part holds, and the original
+leaves the page (`tests/unit/board/pages/test_permanent_outside_parts.py`).
 
 The page is Lem's own template, so a part's end is the end tag of its own name that closes it:
 the reader counts only the tags of that name inside it, and an element of another name left open

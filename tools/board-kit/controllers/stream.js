@@ -336,12 +336,15 @@ export default class extends Controller {
     this.say()
   }
 
-  // The facts the server drew into the status bar (status.html), read again at each tick, so that a
-  // footer a push or a refresh replaced counts at once. The look's age is the server's own difference
-  // (its read less its look) and the time since this page got that footer, so a clock of the browser
-  // that differs from the server's (a joined computer, a board of example tasks) counts no wrong age.
+  // The facts the server drew into the status bar (status.html), on a part of their own beside the sign,
+  // read again at each tick, so that facts a push or a refresh replaced count at once. The sign stands
+  // outside every part: a push of a part that held it would put a copy in its place (Turbo's stream
+  // renderer keeps a permanent element so), and the copy's controller would open a stream behind. The
+  // look's age is the server's own difference (its read less its look) and the time since this page got
+  // those facts, so a clock of the browser that differs from the server's (a joined computer, a board of
+  // example tasks) counts no wrong age.
   facts (now) {
-    const data = document.getElementById('status')?.dataset ?? {}
+    const data = document.getElementById('status-facts')?.dataset ?? {}
     if (data.read !== this.read || this.readAt === undefined) { this.read = data.read; this.readAt = now }
     const since = now - this.readAt
     const age = data.looked ? Number(data.read) - Number(data.looked) + since : null
