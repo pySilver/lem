@@ -1,0 +1,55 @@
+# The board looks at GitHub while a pull request is open
+
+careful: yes, because task 2 changes the failure path of the board server's look at GitHub, whose result runs `lem land merged` and writes a task's landed or dropped state ("A task's record is lost or wrong"): a defect there could stop a merge on GitHub from reaching the task's record.
+
+## Acceptance criteria
+
+Size: full, because the board's status bar, the forge duty's record and the server's log each change, and the board must calculate a missed look apart from the duty that looks.
+
+1. With no task in `open`, the board's status bar says "no pull request is open; the board asks GitHub nothing", and shows no age: the last look was at 06:46 for pull request 114, and at 17:38 the line has no "10h 51m ago".
+2. While a task is in `open` and its pull request got no look for longer than two look intervals (2 x 180 s), the status bar warns with the pull request's number and the age of the last look. The board calculates the warning from the task records and `forge.json` at each draw, so the warning also shows while the server's duties do not run.
+   1. Task moved-base-does-not-starve-a-task moves to `open` with pull request 117 at 15:27.
+   2. The last look in `forge.json` is at 06:46, and no look comes after it.
+   3. At 15:33 the status bar says "pull request 117 got no look for 6 min".
+   4. A look comes at 15:34, and the warning goes.
+3. A failed look stays on record: `forge.json` keeps the time and the error text of the last failed look, also after the last pull request closes and after a later look succeeds. A look at 13:00 fails with "gh: authentication required"; pull request 115 closes at 13:09; at 17:38 `forge.json` still holds 13:00 and "gh: authentication required".
+4. When `serve.log` passes its size limit (1,000,000 bytes), the server keeps the newest half of the file in place of an empty file: the lines of the last hours before the limit stay readable.
+
+## How it works
+
+The status bar's line about GitHub, drawn from the task records and `forge.json` at each draw of the board, with no part of it from the server's duties:
+
+```mermaid
+flowchart TD
+  A["The board draws the status bar"] --> B{"forge.json reads?"}
+  B -->|"no"| C["Lem could not read the forge facts"]
+  B -->|"yes"| D{"A board of example tasks?"}
+  D -->|"yes"| E["example tasks: no forge is asked"]
+  D -->|"no"| F{"A task in open with a pull request?"}
+  F -->|"no"| G["no pull request is open; the board asks GitHub nothing"]
+  F -->|"yes"| H{"No look for longer than 6 min since the later of the last look and the move to open?"}
+  H -->|"yes"| I["pull request 117 got no look for 6 min, in red"]
+  H -->|"no"| J["the board looked at GitHub 2m 10s ago"]
+```
+
+## Tasks
+
+1. **The status bar says when no pull request is open, and warns of a missed look (criteria 1 and 2).** `forge_said` of `src/lem/board/views/frame/status.py` takes the order of the chart above. The open pull requests are counted by one rule that the forge duty and the status bar share: today `numbered` of `src/lem/board/duties/forge.py` holds it (a task in `open` with `landing.pull`); move it to a module both layers may import (import-linter's layers, `docs/plans/2026-11-25-lem-built-again.md`, part 2) and call it from both. The clock of a missed look starts at the later of `looked` of `forge.json` and the task's move to `open` (`record.task.since` while its status is `open`); past 2 x `LOOK_SECONDS` the line is the warning, with `forge_bad` true, each starved pull request's number, and the age of the longest in the board's time form (`clock.length`). The investigator's test of commit `ade941f9` (`tests/unit/board/views/test_frame.py`) holds criterion 1 and must pass unchanged; add the case of criterion 2 beside it, at 15:33 (warning with 117) and after a look at 15:34 (no warning), with no duty run. Read how an open page of the board redraws the status bar: when its redraw rests on the server's duties loop alone, say so in the report with the place in the code, and change nothing of it. Files: `src/lem/board/views/frame/status.py`, `src/lem/board/duties/forge.py`, the module that takes the shared rule, `tests/unit/board/views/test_frame.py`.
+2. **`forge.json` keeps the last failed look (criterion 3).** `Look` of `src/lem/app/owner/forge.py` gets two keys beside the old ones: the time of the last failed look and its words. `looked` of `src/lem/board/duties/forge_look.py` writes them into `forge.json` on a failure, with `looked` and `seen` as the file had them, so a failed look is no look for criterion 2 and keeps the conflict marks. `written` carries them over from the look before it, so a later good look keeps them, and the tick with no open pull request writes nothing. The words are the forge's own (`str(error)` of a fault, the `why` of a refusal), not the board's line of `problem_of`, which stays the board's problem as today. A write that fails stays a line in the server's log, as in `written` now, and the look's result for the bookkeeping of `lem land merged` does not change. The warning of task 1 names the last failed look in its hover (its clock time and its words) when it is newer than the last good look. Tests: the case of criterion 3 at the duty's level (`tests/unit/board/duties/`), a 0.4.4 `forge.json` with no new key that still reads, and a new write in which each old key stays (the rule of two releases, `AGENTS.md`). Files: `src/lem/app/owner/forge.py`, `src/lem/board/duties/forge_look.py`, `src/lem/board/views/looked.py`, `src/lem/board/views/world.py`, `src/lem/board/views/frame/status.py`, their tests.
+3. **`serve.log` keeps its newest half at its limit (criterion 4).** `trimmed` of `src/lem/board/start.py` runs where it runs now, before a start writes its line. Past `LOG_CAP` it keeps the last `LOG_CAP // 2` bytes, from the first line start in them, so no line is cut in two, and writes them in place of the file. Test: a log of more than 1,000,000 bytes keeps its last line and its newest half, and starts with a whole line. Files: `src/lem/board/start.py`, its test under `tests/unit/board/`.
+
+## Decisions
+
+- The clock of a missed look starts at the later of the last look and the task's move to `open`. Criterion 2's case shows it: 15:27 to 15:33 is 6 minutes, and 06:46 to 15:33 would be 8 hours.
+- The age takes the board's one time form, `clock.length`, as every age on the board does. The case's "6 min" is that age in words; the test checks the number 117 and the six minutes.
+- The duty and the status bar count open pull requests by one rule, so they cannot disagree on whether a pull request is open.
+- With more than one starved pull request, one line names each number with the age of the longest. The case has one; one line keeps the bar short.
+- The failure's words are the forge's own, since criterion 3's example keeps "gh: authentication required", which `problem_of` would rewrite.
+- A failed look does not change `looked` of `forge.json`: the warning then shows looks that fail, and its hover says why.
+- The trim stays at the server's start, where `serve.log` is cut today. A trim while the server runs is a change the criterion does not ask for.
+- The defect of `outside.md` (`seams.noted` writes a problem that holds to the log at each tick) is the polish pass's.
+
+## What it will not verify
+
+- The cause of the missed looks of 2026-11-30: no new fact exists, and the task's ask leaves it out.
+- A server whose duties loop hangs, as a live run: the unit cases draw the status bar from the records and `forge.json` with no duty, which is the property criterion 2 needs.
