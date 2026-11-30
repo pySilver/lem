@@ -122,15 +122,20 @@ def problem_of(
             "make it into checks.setup of .lem/settings.toml"
         )
     if not red:
-        return "passes on the base commit too, so it does not test the change"
+        return (
+            "passes on the base commit too, so it does not test the change. Name only the "
+            "test files and the test helpers on its line, never a source file the branch "
+            "changed: laid over the base commit, that file carries the change there"
+        )
     if red not in NOT_STARTED and lacked is None:
         return None
     missing = f": its script file {lacked} is not on the base commit" if lacked else ""
     return (
         f"does not start on the base commit (exit {red}{missing}), so its failure there "
-        "proves nothing. If a file it needs is a helper of the test, name it among the "
-        "criterion's files; if what is absent is the change itself, make the test fail on it "
-        "and not stop before it"
+        "proves nothing. If what the base lacks is a helper of the test, name it among the "
+        "criterion's files, at a test's path, and never a source file the branch changed; "
+        "if what is absent is the change itself, make the test fail on it and not stop "
+        "before it"
     )
 
 

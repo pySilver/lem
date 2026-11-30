@@ -183,7 +183,9 @@ def test_a_test_that_passes_on_the_base_too_does_not_hold(
     assert envelope["refusal"]["code"] == "criteria"
     assert envelope["refusal"]["why"] == (
         "criterion 1: `sh tests/check.sh` passes on the base commit too, so it does not "
-        "test the change"
+        "test the change. Name only the test files and the test helpers on its line, never "
+        "a source file the branch changed: laid over the base commit, that file carries the "
+        "change there"
     )
     kept = tasks.read(task.state, SLUG).task.criteria.red
     assert kept is not None
@@ -210,6 +212,7 @@ def test_a_test_whose_script_the_base_lacks_does_not_start_there_and_does_not_ho
         "criterion 1: `sh tests/run.sh` does not start on the base commit"
     )
     assert "its script file tests/run.sh is not on the base commit" in why
+    assert "never a source file the branch changed" in why
     kept = tasks.read(task.state, SLUG).task.criteria.red
     assert kept is not None
     assert kept.run_without == ("feature.txt", "tests/run.sh")

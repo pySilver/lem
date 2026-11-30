@@ -195,9 +195,21 @@ def test_a_test_that_fails_on_the_branch_names_checks_setup() -> None:
     missing = checks_red.problem_of(0, 2, "tests/login.sh")
     assert missing == (
         "does not start on the base commit (exit 2: its script file tests/login.sh is not "
-        "on the base commit), so its failure there proves nothing. If a file it needs is a "
-        "helper of the test, name it among the criterion's files; if what is absent is the "
-        "change itself, make the test fail on it and not stop before it"
+        "on the base commit), so its failure there proves nothing. If what the base lacks "
+        "is a helper of the test, name it among the criterion's files, at a test's path, "
+        "and never a source file the branch changed; if what is absent is the change "
+        "itself, make the test fail on it and not stop before it"
+    )
+
+
+def test_a_test_that_passes_on_the_base_too_is_told_to_name_no_changed_source_file() -> None:
+    # criteria-wait-line-says-it-waits, 2026-11-30: the line named the changed source file
+    # beside the test, and the old fix sent the builder to name every file the test needs.
+    problem = checks_red.problem_of(0, 0, None)
+    assert problem == (
+        "passes on the base commit too, so it does not test the change. Name only the test "
+        "files and the test helpers on its line, never a source file the branch changed: "
+        "laid over the base commit, that file carries the change there"
     )
 
 

@@ -71,9 +71,13 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    `docs(backlog): what the builder of SLUG saw outside it`. You ask nobody; the pull request lists
    them all.
 8. **The criterion's line.** Under the criterion in `criteria.md`, three spaces in: `- test:
-   `COMMAND` in `FILE``, each file the test needs in its own backticks, or the `- no test:` line of
-   step 3. Then `lem --repo WORKTREE criteria record SLUG`, which refuses a
-   line of another form. The landing runs the test on the branch and on the base, once.
+   `COMMAND` in `FILE``, each test file and each test helper in its own backticks, or the `- no
+   test:` line of step 3. Never name a source file your change touched, nor any file it touched
+   whose path is not a test's (in a folder `tests`, `test`, `spec`, `specs` or `__tests__`, or a
+   name `test_*`, `*_test.EXT`, `*.test.EXT` or `*.spec.EXT`): the landing lays each named file over
+   the base commit, so that file carries the change there, and the test passes on the base too.
+   Then `lem --repo WORKTREE criteria record SLUG`, which refuses a line of another form and a line
+   that names such a file. The landing runs the test on the branch and on the base, once.
 9. **Your reply is the report**, in seven lines at most, one for each of these. Before it, run
    `lem --repo WORKTREE task overlaps SLUG PATH ...` again, on the files your commits changed:
    your change can reach a file you did not expect at step 2.
