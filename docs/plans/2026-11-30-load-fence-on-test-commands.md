@@ -112,9 +112,14 @@ change, a landing's run always goes before a test run, and the rest of the order
    it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
    `LOAD_START`, which a test pins; 0 is no fence) and `os.getloadavg()`. At or above the number
    it prints the deny JSON of Claude Code's `PreToolUse` (`hookSpecificOutput`,
-   `permissionDecision: "deny"`, `permissionDecisionReason`): one line with the load, the number
-   and `lem fence -- COMMAND`, the command as typed when it is one simple command, else as one
-   quoted line, and that the background command can be stopped. In every other case, and on any
+   `permissionDecision: "deny"`, `permissionDecisionReason`): one line with the load, the number,
+   the agent's own line with `lem fence -- ` put at the start of each test part (past its
+   `NAME=value` words), so that `cd DIR && TEST | tail -5` comes back as
+   `cd DIR && lem fence -- TEST | tail -5`, and that the background command can be stopped. The
+   line stays the agent's, read by the agent's own shell as before (question 5 of the talk: a
+   line quoted whole for `lem fence` goes to `/bin/sh -c` in `checks_group.argv_of`, and `/bin/sh`
+   refuses what bash and zsh take, such as `<(...)`, checked on 2026-11-30). For a line that is
+   one simple command this is criterion 1's `lem fence -- COMMAND`. In every other case, and on any
    failure, it prints nothing, so the command runs. `hooks/run` returns at once for `load-fence`
    when `LEM_TASK` is empty, so a session that is no task's starts no Python. `hooks/hooks.json`
    gets a `PreToolUse` entry with the matcher `Bash` and a timeout of 5 seconds. Tests: unit cases
@@ -187,6 +192,11 @@ change, a landing's run always goes before a test run, and the rest of the order
   that runs two releases of the app at one moment.
 - **The words of the hook name no tool of Claude Code's** but "a background command", since the
   agent knows its own tools.
+- **The hook offers the agent's own line with `lem fence -- ` before each test part,** never a
+  line quoted whole for `lem fence`. The fence then always gets the test's own words, and the
+  agent's shell keeps its own syntax, its redirections and its pipes. A redirection of the test
+  (`TEST > log 2>&1`) now holds the fence's wait lines too, which say why the log is late.
+  Rests on question 5 of the talk; undo: offer one quoted line.
 
 ## What this plan does not verify
 
