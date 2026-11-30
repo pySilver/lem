@@ -9,6 +9,11 @@ etc but polishing step shows that there are some drifted comments, ugly code, le
 always to be found" (the owner, 2026-11-16). `lem land polish SLUG` prints what the pass works on
 and keeps the tip it starts at, and the board shows the pass from then on; keep its `result` as
 `polish.json` in the task directory.
+Before it keeps that tip, it takes the plan into the record as `checks` does (step 4 of
+`stages/land.md`), so a test line the lead committed after the build's last `lem criteria record`
+reaches the pass and its brief. A refusal there (`criteria-differ`, `track`, the other refusals of
+that read) starts no pass: it goes to the repair builder of step 4 of `stages/land.md`, as a
+refusal of the checks does, and `lem land polish SLUG` runs again after it.
 `spawn-builder` with the brief at the end of `stages/land.md`, the job "the polish pass", and as its
 path that file. The builder looks for a short fixed list and nothing else, inside the task's own
 commits (`prompts/landing.md` has the list): a comment the change made false, a leftover, code that
