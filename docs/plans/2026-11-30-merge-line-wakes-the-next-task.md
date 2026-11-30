@@ -11,13 +11,23 @@ Size: full, because the board server's merge duty gets two new wakes, and the ta
    2. The board server wakes the session of pull request 123 for the refusal. Its session sees that task A holds the front, and waits.
    3. Task A merges.
    4. The board server wakes the session of pull request 123 once, and its session rebases it and runs the checks on the new base.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_an_approval_that_stands_is_woken_once_for_each_base_it_holds_the_front_on` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_one_duty_wakes_an_approval_that_stands_in_the_second_of_its_refusal` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
 2. When the task at the front merges and no task holds the front, a task whose merge agent said merge on the old base gets one wake of its session for the new base, so that its session starts the merge agent's read of that base.
    1. The merge agent says merge for pull request 122 on base B1. Task A holds the front, and the merge of pull request 122 waits.
    2. Task A merges. The base is now B2, and no read of the merge agent covers pull request 122 on B2.
    3. The board server wakes the session of pull request 122 once.
    4. Its session starts the merge agent's read of pull request 122 on B2.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_read_that_said_merge_on_an_older_base_wakes_its_session_once_the_base_rests` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_no_read_wake_goes_while_a_merge_call_is_on_its_way_to_github` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - no test: the session's step after the wake is the text of `skills/lem/prompts/session.md` and `skills/lem/stages/land.md`, step 7; a stage file's test is a real task.
 3. A task gets one wake for one base: the board server's next looks at the same base send no second wake, and a merge that moves the base again wakes the task once more.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_an_approval_that_stands_is_woken_once_for_each_base_it_holds_the_front_on` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_read_that_said_merge_on_an_older_base_wakes_its_session_once_the_base_rests` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_wake_act_of_the_old_form_is_read_and_the_new_act_keeps_each_of_its_keys` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
 4. A task whose next step is not its session's gets no wake when the task at the front merges: pull request 124, which waits behind another approval that holds the front, and pull request 125, whose merge agent's read calls the owner, each get no wake.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wake` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py::test_a_kept_base_refusal_of_the_merge_agents_merge_is_the_conflict_dutys_to_wake` in `tests/unit/board/duties/test_merge.py`, `tests/unit/board/duties/world.py`, `tests/unit/owner/looked.py`, `tests/unit/sessions/world.py`, `tests/fakes/records.py`
 
 ## How it works
 
