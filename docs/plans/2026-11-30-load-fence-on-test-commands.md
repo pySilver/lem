@@ -117,10 +117,16 @@ change, a landing's run always goes before a test run, and the rest of the order
    no test run". `src/lem/app/init/template.py` writes `tests = []` with its comment in
    `[checks]`. `skills/lem/stages/init.md` proposes the list from `checks.commands`: the start of
    each command that every test run of its suite shares, as `.venv/bin/python -I -B tests` for
-   `.venv/bin/python -I -B tests --level landing`. Lem's own `.lem/settings.toml` gets
-   `tests = [".venv/bin/python -I -B tests"]` with its comment. Files: `src/lem/settings/team.py`,
-   `docs/settings.md`, `src/lem/cli/doctor/project_rows.py` (or a row module beside it),
-   `src/lem/app/init/template.py`, `skills/lem/stages/init.md`, `.lem/settings.toml`, tests.
+   `.venv/bin/python -I -B tests --level landing`. Lem's own `.lem/settings.toml` does not get
+   the list in this branch (question 1 of the talk): the installed Lem reads the main checkout's
+   file, and Lem 0.4.4 refuses a key `[checks]` does not know (`settings/files.py`, `keyed`, code
+   `settings-key`), so a merge that adds the line stops every `lem` command and every landing of
+   this repository until the release that knows the key. Instead the builder files a backlog item
+   in `docs/backlog/`: after the release that reads `checks.tests`, add
+   `tests = [".venv/bin/python -I -B tests"]` with its comment to Lem's own settings. Files:
+   `src/lem/settings/team.py`, `docs/settings.md`, `src/lem/cli/doctor/project_rows.py` (or a row
+   module beside it), `src/lem/app/init/template.py`, `skills/lem/stages/init.md`, the backlog
+   item, tests.
 5. **The docs and the rulings say what the fence holds.** Serves criterion 11; last.
    `docs/flow.md`, "Many tasks at once": a test run of a task's agent waits at the same number,
    a landing goes first, a command that is no test and a session that is no task's run at once.
