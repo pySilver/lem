@@ -313,6 +313,41 @@ def test_door_on_keeps_its_setting_when_the_child_can_still_answer(
     assert machine.settings(home).tailscale
 
 
+# When the late server of the case below gives its first answer, in seconds after its launch.
+# On 2026-11-30 six server journeys of the owner's MacBook Pro (ten cores) ended with
+# server-start-timeout at load averages of 43 to 95, so a start there took more than 10 s; a
+# start of 20 s is an unmeasured estimate of that machine at a load average of 95.
+LATE_ANSWER = 20.0
+
+
+def test_a_new_server_that_answers_late_on_a_loaded_machine_is_waited_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "config" / "lem"
+    folders.home_marked(home)
+    child = SimpleNamespace(pid=123, poll=lambda: None, returncode=None)
+    answer = msgspec.structs.replace(stored(home, OLD), pid=child.pid)
+    clock = SimpleNamespace(now=0.0)
+
+    def slept(seconds: float) -> None:
+        clock.now += seconds
+
+    monkeypatch.setattr(
+        start,
+        "time",
+        SimpleNamespace(monotonic=lambda: clock.now, sleep=slept),
+    )
+    monkeypatch.setattr(start, "launched", lambda *_: child)
+
+    def asked(*_words: object) -> Facts | None:
+        # Until it listens, the port refuses the connection, and the ask finds nobody.
+        return answer if clock.now >= LATE_ANSWER else None
+
+    monkeypatch.setattr(start.client, "ask", asked)
+    assert start.started(OLD, home, {}) == answer
+    assert child.returncode == 0
+
+
 @pytest.mark.parametrize(
     ("key", "word"),
     [
