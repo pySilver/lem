@@ -53,10 +53,10 @@ YOURS = frozenset(
 )
 CHECKS = frozenset(("ready", "landing", "open"))
 YOU: Column = "you"
+GATE: Look = "gate"
 # An open task whose merge is not his: the merge agent reads it, the server merges it, or its
 # session lands it again; an approved task behind the front of the merge line waits for the
 # task at the front (`status_said`).
-GATE: Look = "gate"
 MERGE_WAITS = MappingProxyType(
     {
         "reads": rule.Said(

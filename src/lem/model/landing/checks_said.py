@@ -23,9 +23,9 @@ OVERDUE_TIMES = 3
 # (2026-11-22), a guess that no real suite of the checks ends in under a minute, not a
 # measurement.
 OVERDUE_FLOOR = 60
+NOTHING = checks_next.NOTHING
 # The words of a wait behind another run: the first in the line is one another task waits
 # for and this run is not, its wait began earlier, or the two began at one moment.
-NOTHING = checks_next.NOTHING
 BEHIND_WHY = MappingProxyType(
     {
         "wanted": "which another task waits for",
