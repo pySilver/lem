@@ -2,7 +2,8 @@
 with its traceback in the server's log at most once an hour, and the next tick tries it again;
 a refusal has no traceback; a workspace whose ports do not bind costs no other workspace; and a
 loop of the server's life whose step fails is every board's problem until a step runs, while
-the board keeps serving."""
+the board keeps serving. A workspace whose folder is gone leaves the list at the next tick, with
+a line in the server's log, and comes back at a `lem` command in it."""
 
 import itertools
 import logging
@@ -13,13 +14,15 @@ from typing import TYPE_CHECKING
 import anyio
 
 from fakes.records import MOMENT
-from lem.board import turns
+from lem.board import turns, workspaces
 from lem.board.duties import context, guard, memory, prune, runner
 from lem.board.duties.memory import MEMORY, Kept, Traces
+from lem.cli import lazy
 from lem.kernel.errors import Fault, Refusal
 from unit.board.duties.world import duty_of
 from unit.board.service.given import made
 from unit.sessions.world import here_of
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -229,6 +232,118 @@ def test_a_loop_that_fails_is_every_boards_problem_until_a_step_runs_and_the_boa
     )
     assert isinstance(failed.exc_info, tuple)
     assert isinstance(failed.exc_info[1], Fault)
+
+
+def ticked_names(
+    home: Path, monkeypatch: pytest.MonkeyPatch, here: Here
+) -> Callable[[], list[str]]:
+    """One tick of the duties with the list of `home`: the names of the workspaces it ran,
+    each bound to `here`'s fake ports and running no duty."""
+    ran: list[str] = []
+    monkeypatch.setattr(context, "bound", lambda *_args: here)
+    monkeypatch.setattr(runner, "ticked", lambda duty: ran.append(duty.name))
+
+    def once() -> list[str]:
+        ran.clear()
+        runner.tick(home, MOMENT)
+        return list(ran)
+
+    return once
+
+
+def gone_lines(capsys: pytest.CaptureFixture[str]) -> list[str]:
+    """The lines of the server's log that say a folder left the board."""
+    err = capsys.readouterr().err
+    return [one for one in err.splitlines() if "is gone" in one]
+
+
+def gone_line(folder: Path) -> str:
+    """The server's line for the folder `folder` that left the board."""
+    return (
+        f"lem serve: {folder.name}: the folder {folder} is gone, so it leaves the board; "
+        "a lem command in it puts it back on the board"
+    )
+
+
+def test_a_workspace_whose_folder_is_gone_leaves_the_list_at_the_next_tick_and_comes_back(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    home = tmp_path / "config" / "lem"
+    root = tmp_path.resolve()
+    scratch = workspace(root / "lem-scratch")
+    mine = workspace(root / "lem")
+    folders = (scratch.checkout, root / "probe-settings", root / "settings-probe")
+    for one in (*folders, mine.checkout):
+        workspaces.changed(home, str(one), add=True)
+    tick = ticked_names(home, monkeypatch, here_of(tmp_path / "shop"))
+    capsys.readouterr()
+
+    assert tick() == ["lem-scratch", "lem"]
+
+    assert workspaces.listed(home) == (str(scratch.checkout), str(mine.checkout))
+    assert gone_lines(capsys) == [gone_line(one) for one in folders[1:]]
+    assert (scratch.lem / "settings.toml").is_file()
+    assert (mine.lem / "settings.toml").is_file()
+
+    away = root / "away"
+    scratch.checkout.rename(away)
+    assert tick() == ["lem"]
+    assert workspaces.listed(home) == (str(mine.checkout),)
+    assert gone_lines(capsys) == [gone_line(scratch.checkout)]
+    assert (away / ".lem" / "settings.toml").is_file()
+    assert (mine.lem / "settings.toml").is_file()
+
+    away.rename(scratch.checkout)
+    assert lazy.main(["--repo", str(scratch.checkout), "task", "list"]) == 0
+    assert workspaces.listed(home) == (str(mine.checkout), str(scratch.checkout))
+
+
+def test_a_folder_with_no_lem_stays_on_the_list(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    home = tmp_path / "home"
+    bare = tmp_path.resolve() / "bare"
+    bare.mkdir()
+    workspaces.changed(home, str(bare), add=True)
+    tick = ticked_names(home, monkeypatch, here_of(tmp_path / "shop"))
+
+    assert tick() == []
+
+    assert workspaces.listed(home) == (str(bare),)
+    assert gone_lines(capsys) == []
+
+
+def test_a_list_that_cannot_lose_a_gone_folder_is_a_line_and_the_workspaces_still_run(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    home = tmp_path / "home"
+    mine = workspace(tmp_path.resolve() / "lem")
+    for one in (tmp_path.resolve() / "probe-settings", mine.checkout):
+        workspaces.changed(home, str(one), add=True)
+
+    def changed(_home: Path, path: str, *, add: bool) -> bool:
+        raise Refusal(
+            "workspaces-write", f"{path} {add}", "the owner makes it writable"
+        )
+
+    tick = ticked_names(home, monkeypatch, here_of(tmp_path / "shop"))
+    monkeypatch.setattr(workspaces, "changed", changed)
+    capsys.readouterr()
+
+    assert tick() == ["lem"]
+
+    err = capsys.readouterr().err
+    assert (
+        "lem serve: the duties: the list of workspaces kept its gone folders: " in err
+    )
+    assert "Refusal:" in err
 
 
 def waited(done: Callable[[], bool]) -> None:

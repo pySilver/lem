@@ -8,11 +8,14 @@ among its parent folders stays off: it is a repository of its own inside another
 `.lem/`, such as a task's probe clone under `.lem/state/tasks/SLUG/`, and no workspace of the
 owner's. A worktree resolves to its main checkout before that check, so a task's worktree under
 `.lem/worktrees/` still puts its checkout there. `lem serve add` puts any checkout there by hand
-(`board/editing.py`). A write that fails is a refusal: a workspace
-the list lacks gets no duty of the server, and nothing else would say so. A workspace's name is
-its folder's name in lower case, every character but a letter, a digit, `.`, `_` and `-` made
-`-`; two of one name are `NAME-2`, `NAME-3` in the order of the list, so that a name does not
-move while a checkout is away.
+(`board/editing.py`). The board server takes off the list each path that is no folder at the
+start of each run of its duties (`board/duties/runner.py`), and keeps a folder with no `.lem/`;
+the next `lem` command in a checkout that comes back puts it there again. A read of the list
+writes nothing. A write that fails is a refusal: a workspace the list lacks gets no duty of the
+server, and nothing else would say so. A workspace's name is its folder's name in lower case,
+every character but a letter, a digit, `.`, `_` and `-` made `-`; two of one name are `NAME-2`,
+`NAME-3` in the order of the list, so that a name moves only when a checkout before it in the
+list leaves it.
 """
 
 import re

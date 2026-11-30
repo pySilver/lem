@@ -12,8 +12,8 @@ The board shows your tasks in agterm, a browser and [your phone](phone.md), and
 The first page lists the repositories that use Lem, each with what waits for you. The address
 `/laptop/shop/tasks/gift-note` names the computer, the repository and the task.
 
-A `lem` command in a repository adds it to this list. A repository whose folder is gone leaves
-the board, and a `lem` command in it adds it again. `lem serve remove <folder>` removes one.
+A `lem` command in a repository of yours adds it to this list. A repository whose folder is gone
+leaves the board, and a `lem` command in it adds it again. `lem serve remove <folder>` removes one.
 
 ## The server
 

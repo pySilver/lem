@@ -6,7 +6,7 @@ It serves until a stop, SIGTERM or Ctrl-C, on the port named, else the machine's
 A home folder of Lem that is not the owner's (a test's, a trial's) never takes the owner's two
 ports. It looks first at its port and the home folder's own, and serves, and writes, only when
 no board server answers on either. Run in a workspace, it puts that workspace on the list the
-server shows.
+server shows; a clone inside a `.lem` folder stays off.
 """
 
 import importlib
