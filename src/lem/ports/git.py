@@ -2,10 +2,10 @@
 
 Every path is a checkout or a worktree on disk; every commit is a full sha. A fact never
 changes the repository. An act that git refuses (a conflict, a hook, a lease) gives its typed
-refusal; one that could not run raises `Unanswered`. The port is six parts of seven methods or
-fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range
-(`ports/git_changes.py`) are a part of `GitHistory`, and the go-on of a stopped rebase
-(`ports/git_resolve.py`) a part of `GitRewrite`.
+refusal; one that could not run raises `Unanswered`. The port is seven parts of seven methods or
+fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range and the
+commits of a tip by their patch (`ports/git_changes.py`) are two parts of `GitHistory`, and the
+go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`.
 """
 
 from typing import TYPE_CHECKING, Protocol

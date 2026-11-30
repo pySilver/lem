@@ -434,6 +434,28 @@ class GitContract:
             (spaced, "change sum.py"),
         ]
 
+    def test_the_commits_after_a_red_tip_leave_out_its_own_rebased_and_the_bases(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        commit_file(world, where, "a.txt", b"a\n")
+        red = commit_file(world, where, "sum.py", b"sum = 1\n")
+        fix = commit_file(world, where, "sum.py", b"sum = 2\n")
+        assert [
+            one.sha for one in world.git.commits_after(where, red, "HEAD", "main")
+        ] == [fix]
+        world.outside_commit("main", {"other.txt": b"o\n"})
+        world.git.fetch(where)
+        rebased = world.git.rebase(where, "origin/main", reapply=False)
+        assert isinstance(rebased, str)
+        later = commit_file(world, where, "b.txt", b"b\n")
+        found = world.git.commits_after(where, red, "HEAD", "origin/main")
+        assert [one.subject for one in found] == ["change sum.py", "change b.txt"]
+        assert found[0].sha not in {fix, red}
+        assert found[1].sha == later
+        assert world.git.commits_after(where, "HEAD", "HEAD", "origin/main") == ()
+
     def test_a_branch_is_added_with_no_worktree_once(self, tmp_path: Path) -> None:
         world = self.world(tmp_path)
         base = world.git.tip(world.checkout, "main")

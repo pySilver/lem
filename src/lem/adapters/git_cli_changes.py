@@ -1,8 +1,8 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the files of a folder at a
 commit, the paths a range changed and the lines of its hunks in one path, the commits a base
-holds already by their patch, a merge commit's diff against git's own merge of its parents, and
-the tip of every local branch. Paths keep the names git wrote (`-z`), so they can name a file
-again."""
+holds already by their patch and the commits of a tip after an earlier one (`GitPatches`), a
+merge commit's diff against git's own merge of its parents, and the tip of every local branch.
+Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
 import re
@@ -35,15 +35,34 @@ BARE_DIFF = (
 # of `git_cli_facts.LOG_FIELDS`.
 SAME = "="
 MARKED = f"--format=%m%x00{LOG_FIELDS}"
+PLAIN = f"--format={LOG_FIELDS}"
 # One local branch on each line of `git for-each-ref`: its commit, then its name after
 # `refs/heads/`. A branch's name holds no space and no line end (git-check-ref-format).
 HEADS = ("for-each-ref", "--format=%(objectname) %(refname:lstrip=2)", "refs/heads")
 
 
-class Changes(Shell):
+class Patches(Shell):
+    """The commits a rebase leaves out because the base holds their patch, and the commits of a
+    tip after an earlier one, each a `git log` of the two sides by their patch."""
+
+    def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
+        marks = ("log", "--cherry-mark", "--right-only", "--no-merges", "--reverse")
+        span = f"{onto}...{tip}"
+        return same_patch(self.output(where, *marks, MARKED, span).decode())
+
+    def commits_after(
+        self, where: Path, earlier: str, tip: str, base: str
+    ) -> tuple[Commit, ...]:
+        picked = ("log", "--cherry-pick", "--right-only", "--no-merges", "--reverse")
+        span = (f"{earlier}...{tip}", f"^{base}")
+        found = self.output(where, *picked, PLAIN, *span, "--").decode()
+        return tuple(commit_of(line) for line in found.split("\n") if line)
+
+
+class Changes(Patches):
     """The files under a folder at a commit, the paths of a range and the lines of one path's
-    hunks, the commits a rebase leaves out because the base holds their patch, a merge's own
-    changes, a merge in progress, and the tip of every local branch."""
+    hunks, a merge's own changes, a merge in progress and the tip of every local branch; and the
+    commits of a tip by their patch (`Patches`)."""
 
     def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]:
         named = ("ls-tree", "-r", "--name-only", "-z", "--full-tree", rev, "--", folder)
@@ -59,11 +78,6 @@ class Changes(Shell):
         named = (*BARE_DIFF, since, until, "--", f":(literal){path}")
         found = self.output(where, *named).split(b"\n")
         return tuple(hunk_of(match) for match in map(HUNK.match, found) if match)
-
-    def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
-        marks = ("log", "--cherry-mark", "--right-only", "--no-merges", "--reverse")
-        span = f"{onto}...{tip}"
-        return same_patch(self.output(where, *marks, MARKED, span).decode())
 
     def remerge(self, where: Path, commit: str) -> str:
         shown = ("show", "--remerge-diff", "--format=", "--no-color", "--no-ext-diff")
