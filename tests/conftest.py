@@ -4,8 +4,9 @@ The entry (`tests/__main__.py`) registers `Setup` before pytest reads its argume
 pytest, and each worker of pytest-xdist, gets it from `pytest_addoption` below, with a temporary
 folder of its own. The lines are the controller's: with xdist it reads the cases each worker
 collected and the reports each worker sends, and a worker prints nothing. Run by the entry, the
-controller also writes its counts into the entry's root, where a full run reads them; a level of
-a full run prints no `total:` line, since the full run prints the one total of all its levels.
+controller also writes its counts into the entry's root, where a full run or a landing reads
+them; a level of either prints no `total:` line, since the run prints the one total of all its
+levels.
 After each phase of a case, the process that ran it takes the case's trips of the fence out of
 the run's file and fails that phase with them (`lem.kernel.fence`).
 """
@@ -101,7 +102,7 @@ class Setup:
         parser.addoption(
             "--lem-level",
             choices=LEVELS,
-            help="the level the entry runs (levels.py); each level of a full run gets full",
+            help="the level the entry runs (levels.py); each level of a full run or a landing gets full",
         )
 
     @pytest.hookimpl(tryfirst=True)

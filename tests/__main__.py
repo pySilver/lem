@@ -10,8 +10,14 @@ each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
 other, each as that level runs alone; it prints a line after each level and ends with one
-`total:` line, read from the counts each child writes into its own root. A SIGTERM or SIGINT
-ends the level that runs, starts no later one, and the last line says where the run stopped.
+`total:` line, read from the counts each child writes into its own root. `--level landing` runs
+the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
+its last line says which levels ran, which slow levels the diff did not reach, and why each slow
+level ran. Both run the browser level under the lock file of `lem serial` in the main checkout
+(`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
+machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait for
+itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
+level, and the last line says where the run stopped.
 """
 
 import argparse
@@ -20,8 +26,9 @@ import signal
 import subprocess
 import sys
 import tempfile
-from contextlib import contextmanager, suppress
-from dataclasses import replace
+import time
+from contextlib import ExitStack, contextmanager, suppress
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -73,15 +80,15 @@ def run_pytest(root: Path, args: list[str]) -> int:
 
 
 class Stopped(Exception):
-    """A stop that came while the entry waited for the full run's lock."""
+    """A stop that came while the entry waited for a lock: the full run's or the browser's."""
 
 
 class Stop:
     """The entry's handler of SIGTERM and SIGINT. It records the first signal, passes a SIGTERM
     on to the running child (the child stays in the caller's process group, so a Ctrl-C and a
     stop of the whole group reach it already, and the child takes only its first SIGTERM), and
-    raises only while `raising` is set: in the wait for the lock, where a blocking `flock`
-    would go on waiting."""
+    raises only while `raising` is set: in the wait for a lock, the full run's or the browser
+    level's, where a blocking `flock` would go on waiting."""
 
     def __init__(self) -> None:
         self.signum = 0
@@ -167,29 +174,89 @@ def run_level(level: str, args: list[str]) -> int:
     return ended.code or int(ended.untaken)
 
 
+def browser_lock() -> Path:
+    """The lock file of `lem serial` in the main checkout, from a worktree of it too; in the
+    checkout of the entry when git names none, which then has no other checkout to share it."""
+    import levels
+    from lem.app.landing import checks_serial
+    from lem.store import places
+
+    checkout = levels.main_checkout(ROOT) or ROOT
+    return places.locks_folder(checkout / places.STATE) / checks_serial.LOCK
+
+
+@dataclass
+class Run:
+    """The levels of a full run or a landing, one after the other: how each ended, and how long
+    the run waited for the browser lock."""
+
+    stop: Stop
+    snapshots: list[str]
+    ended: list[levels_module.Ended] = field(default_factory=list)
+    waited: float = 0.0
+
+    def level(self, name: str, chosen: list[str]) -> bool:
+        """Run one level in a child and print its line; the browser level under its lock.
+        False when a stop came, after the line that says where."""
+        import levels
+
+        if self.stop.came():
+            print(f"stopped before {name}", flush=True)
+            return False
+        try:
+            with self.held(name):
+                one = self.child(name, chosen)
+        except Stopped:
+            print("stopped while it waited for the browser lock", flush=True)
+            return False
+        self.ended.append(one)
+        print(levels.level_line(one), flush=True)
+        if self.stop.came():
+            print(f"stopped during {name}", flush=True)
+            return False
+        return True
+
+    def child(self, name: str, chosen: list[str]) -> levels_module.Ended:
+        """The level as it runs alone, with the workers it takes alone; its child prints no
+        total and its ESLint gate does not skip, as in a full run."""
+        import levels
+
+        workers = levels.parallel(name, snapshots=bool(self.snapshots))
+        args = ["--lem-level", "full", *workers, *self.snapshots, *chosen]
+        return run_in_child(name, args, self.stop)
+
+    @contextmanager
+    def held(self, name: str) -> Generator[None]:
+        """The browser lock around the browser level, nothing around another. A stop ends the
+        wait, as it ends the wait for the full run's lock: a blocking wait would go on."""
+        from lem.app.landing import checks_serial
+
+        with ExitStack() as stack:
+            if name == "browser":
+                shown = " ".join(["tests", *sys.argv[1:], "(its browser level)"])
+                started = time.monotonic()
+                self.stop.raising = True
+                try:
+                    stack.enter_context(checks_serial.holding(browser_lock(), shown))
+                finally:
+                    self.stop.raising = False
+                self.waited = time.monotonic() - started
+            yield
+
+
 def run_levels(stop: Stop, snapshots: list[str]) -> int:
     """Run each level of a full run, one after the other, under the lock the caller holds."""
     import levels
 
-    ended: list[levels.Ended] = []
+    run = Run(stop, snapshots)
     for name, chosen in levels.full_levels(HERE):
-        if stop.came():
-            print(f"stopped before {name}", flush=True)
-            return stop.status()
-        if chosen is None:
+        if chosen is None and not stop.came():
             print(f"level {name}: no folder, not run", flush=True)
             continue
-        workers = levels.parallel(name, snapshots=bool(snapshots))
-        one = run_in_child(
-            name, ["--lem-level", "full", *workers, *snapshots, *chosen], stop
-        )
-        ended.append(one)
-        print(levels.level_line(one), flush=True)
-        if stop.came():
-            print(f"stopped during {name}", flush=True)
+        if not run.level(name, chosen or []):
             return stop.status()
-    print(levels.total_line(ended), flush=True)
-    return int(any(one.failed for one in ended))
+    print(levels.total_line(run.ended), flush=True)
+    return int(any(one.failed for one in run.ended))
 
 
 def run_full(snapshots: list[str]) -> int:
@@ -205,6 +272,27 @@ def run_full(snapshots: list[str]) -> int:
         except Stopped:
             print("stopped while it waited for the lock", flush=True)
             return stop.status()
+
+
+def run_landing(snapshots: list[str]) -> int:
+    """Run the levels the task's diff reaches, and end with the line that says what ran. A
+    chosen level with no folder has no result and fails the run: the diff reached it."""
+    import levels
+
+    choice = levels.chosen(levels.diff_of(ROOT), levels.site_of(ROOT))
+    selections = dict(levels.full_levels(HERE))
+    with Stop().handling() as stop:
+        run = Run(stop, snapshots)
+        for name in choice.names:
+            chosen = selections[name]
+            if chosen is None and not stop.came():
+                run.ended.append(levels.Ended(name, 1, why="no folder"))
+                print(f"level {name}: no folder, no result", flush=True)
+                continue
+            if not run.level(name, chosen or []):
+                return stop.status()
+    print(levels.landing_line(run.ended, choice, run.waited), flush=True)
+    return int(any(one.failed for one in run.ended))
 
 
 def untaken(root: Path) -> bool:
@@ -251,6 +339,8 @@ def main() -> int:
     snapshots = [f"--inline-snapshot={called.snapshots}"] if called.snapshots else []
     if called.level == "full":
         return run_full(snapshots)
+    if called.level == "landing":
+        return run_landing(snapshots)
     workers = levels.parallel(called.level, snapshots=bool(snapshots))
     return run_level(
         called.level, ["--lem-level", called.level, *workers, *snapshots, *chosen]

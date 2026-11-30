@@ -3,7 +3,8 @@ one line for each case, a failed subtest fails its case, `os._exit` fails the ru
 pytest, Lem, Jev and git variables never reach a case, a selection that collects nothing fails,
 and so does one in which a file does not collect. A full run of a scratch tree runs its levels one
 after the other, adds them up in one `total:` line, holds the tree's own lock and stops on a
-SIGTERM."""
+SIGTERM. A landing of a scratch checkout in git runs the levels its diff reaches, ends with the
+line that says so, and holds the browser lock, as a full run does."""
 
 import fcntl
 import json
@@ -25,6 +26,7 @@ import pytest
 
 from conftest import Lines
 from fakes.repo import run_git
+from lem.app.landing import checks_serial
 
 TESTS = Path(__file__).resolve().parents[2]
 ROOT = TESTS.parent
@@ -1131,4 +1133,237 @@ def test_the_eslint_gate_fails_in_a_full_run_where_the_gates_level_skips_it(
     assert failed[0].endswith("run npm ci at the root of the checkout")
     assert full.stdout.splitlines()[-1] == (
         "total: collected 2, passed 1, skipped 0, failed 1 (gates 1)"
+    )
+
+
+# The lock file of `lem serial` in a scratch checkout, which the browser level of a full run and
+# of a landing holds.
+SERIAL_LOCK = Path(".lem") / "state" / "locks" / "serial.lock"
+# A case in each level but gates, each writing its level into the file `ran`.
+EACH_LEVEL = {
+    f"{name}/test_{name}.py": recorded(name, 1)
+    for name in (
+        "unit",
+        "model",
+        "histories",
+        "contract",
+        "hooks",
+        "journeys",
+        "browser",
+    )
+}
+FAST_RAN = ["gates", "unit", "model", "histories", "contract", "hooks"]
+FAST_NAMES = ", ".join(FAST_RAN)
+
+
+def landing_scratch(
+    work: Path,
+    changed: dict[str, str | None],
+    *,
+    fetched: bool = True,
+    files: dict[str, str] | None = None,
+) -> Path:
+    """A scratch checkout in git with a case in each level, whose settings name main as the base
+    and whose site keeps docs/plans/ off; its origin/main is its first commit when `fetched`, and
+    the task's one commit writes each of `changed`, or removes it for None."""
+    tests = full_scratch(
+        work, {**EACH_LEVEL, **(files or {})}, gate=recorded("gates", 1)
+    )
+    (work / ".lem").mkdir()
+    (work / ".lem" / "settings.toml").write_text('[branch]\nbase = "main"\n')
+    (work / "zensical.toml").write_text('[project]\nexclude_docs = """\n/plans/\n"""\n')
+    run_git(work, "init", "--quiet")
+    run_git(work, "add", "tests", ".lem", "zensical.toml")
+    run_git(work, "commit", "--quiet", "-m", "the base")
+    if fetched:
+        run_git(work, "update-ref", "refs/remotes/origin/main", "HEAD")
+    for path, text in changed.items():
+        if text is None:
+            run_git(work, "rm", "--quiet", path)
+            continue
+        (work / path).parent.mkdir(parents=True, exist_ok=True)
+        (work / path).write_text(text)
+        run_git(work, "add", path)
+    run_git(work, "commit", "--quiet", "-m", "the task")
+    return tests
+
+
+def run_merged(work: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run the scratch entry with its standard error merged into its output, as the landing
+    reads a check's output."""
+    return subprocess.run(
+        [sys.executable, "-I", "-B", str(work / "tests"), *args],
+        cwd=work,
+        env=entry_env(work),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=240,
+        check=False,
+    )
+
+
+def test_a_landing_whose_diff_reaches_no_slow_level_runs_the_fast_levels_and_says_so(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(tmp_path, {"skills/lem/stages/land.md": "a step\n"})
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 0, ran.stdout
+    assert [level for level, _, _ in ran_levels(tmp_path)] == FAST_RAN
+    said = ran.stdout.splitlines()
+    assert [line for line in said if line.startswith("level ")] == [
+        f"level {name}: collected 1, passed 1, skipped 0, failed 0" for name in FAST_RAN
+    ]
+    assert said[-1] == (
+        "total: collected 6, passed 6, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main"
+    )
+
+
+def test_a_landing_adds_each_slow_level_its_diff_reaches_and_names_the_files(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(
+        tmp_path,
+        {
+            "tests/journeys/test_journeys.py": recorded("journeys", 2),
+            "docs/board.md": "a page\n",
+            "docs/plans/a-plan.md": "off the site\n",
+        },
+    )
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 0, ran.stdout
+    levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
+    assert levels_ran == [*FAST_RAN, "journeys", "journeys", "browser"]
+    assert ran.stdout.splitlines()[-1] == (
+        "total: collected 9, passed 9, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}, journeys (reached by tests/journeys/test_journeys.py), "
+        "browser (reached by docs/board.md); against origin/main"
+    )
+
+
+def test_a_landing_that_cannot_read_its_base_runs_every_level_and_says_what_repairs_it(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(tmp_path, {"skills/lem/stages/land.md": "a step\n"}, fetched=False)
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 0, ran.stdout
+    levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
+    assert levels_ran == [*FAST_RAN, "journeys", "browser"]
+    last = ran.stdout.splitlines()[-1]
+    assert last.startswith(
+        "total: collected 8, passed 8, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}, journeys, browser; every level ran: it could not read the "
+        "base origin/main (git merge-base: "
+    ), last
+    assert last.endswith("), and git fetch origin repairs that"), last
+
+
+def test_a_chosen_level_with_no_folder_fails_the_landing_whose_line_still_comes_last(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(
+        tmp_path,
+        {"tests/journeys/test_journeys.py": None},
+        files={"unit/test_astray.py": ASTRAY},
+    )
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 1, ran.stdout
+    said = ran.stdout.splitlines()
+    assert "level journeys: no folder, no result" in said
+    trip = next(line for line in said if line.startswith("FAIL a test reached /"))
+    assert said.index(trip) < len(said) - 1
+    assert said[-1] == (
+        "total: collected 7, passed 7, skipped 0, failed 0, problems in unit, "
+        f"no result 1 (journeys); ran {FAST_NAMES}, journeys (reached by "
+        "tests/journeys/test_journeys.py); not reached: browser; against origin/main"
+    )
+
+
+def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
+    tmp_path: Path,
+) -> None:
+    landing_scratch(tmp_path, {"tests/browser/test_browser.py": recorded("browser", 2)})
+    lock = tmp_path / SERIAL_LOCK
+    lock.parent.mkdir(parents=True)
+    with checks_serial.holding(lock, "the browser level of another task"):
+        entry = start_entry(tmp_path, "--level", "landing")
+        assert entry.stderr is not None
+        waits = wait_for(entry.stderr, "this one waits", 180)
+        assert "the browser level of another task" in waits, waits
+        assert entry.poll() is None
+        assert "browser" not in [level for level, _, _ in ran_levels(tmp_path)]
+        # Held for over a second after the wait began, so the line names the wait.
+        time.sleep(1.5)
+    with entry:
+        output, _ = entry.communicate(timeout=120)
+    assert entry.returncode == 0, output
+    assert [level for level, _, _ in ran_levels(tmp_path)][-2:] == [
+        "browser",
+        "browser",
+    ]
+    last = output.splitlines()[-1]
+    assert re.fullmatch(
+        "total: collected 8, passed 8, skipped 0, failed 0; "
+        rf"ran {FAST_NAMES}, browser \(reached by tests/browser/test_browser.py\); "
+        r"not reached: journeys; against origin/main; "
+        r"waited [1-9]\d* s for the browser lock",
+        last,
+    ), last
+
+
+def test_a_full_run_takes_the_browser_lock_and_a_stop_ends_its_wait(
+    tmp_path: Path,
+) -> None:
+    full_scratch(
+        tmp_path,
+        {
+            "unit/test_a.py": recorded("unit", 1),
+            "browser/test_b.py": recorded("browser", 1),
+        },
+    )
+    lock = tmp_path / SERIAL_LOCK
+    lock.parent.mkdir(parents=True)
+    with (
+        checks_serial.holding(lock, "a landing of another task"),
+        start_entry(tmp_path, "--level", "full") as entry,
+    ):
+        assert entry.stderr is not None
+        wait_for(entry.stderr, "this one waits", 120)
+        entry.send_signal(signal.SIGTERM)
+        output, _ = entry.communicate(timeout=60)
+    assert entry.returncode == 143, output
+    assert output.splitlines()[-1] == "stopped while it waited for the browser lock"
+    assert [level for level, _, _ in ran_levels(tmp_path)] == ["unit"]
+
+
+def test_the_browser_level_alone_takes_no_lock(tmp_path: Path) -> None:
+    # `lem serial` runs it under that lock already, and must not wait for itself.
+    scratch(tmp_path, "browser", test_b=PASSING)
+    lock = tmp_path / SERIAL_LOCK
+    lock.parent.mkdir(parents=True)
+    with checks_serial.holding(lock, "lem serial"):
+        ran = run_entry(tmp_path, "--level", "browser")
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "waits" not in ran.stderr
+
+
+def test_the_eslint_gate_fails_in_a_landing_as_in_a_full_run(tmp_path: Path) -> None:
+    # A landing's gates child is given the level `full`, so a worktree with no node_modules
+    # fails the gate there instead of passing it by a skip.
+    tests = landing_scratch(tmp_path, {"skills/lem/stages/land.md": "a step\n"})
+    (tests / "gates.py").write_text(
+        "from eslint_gate import test_eslint_holds_the_javascript_to_its_style\n"
+    )
+    shutil.copy(TESTS / "gates.py", tests / "eslint_gate.py")
+    (tmp_path / "eslint.config.mjs").touch()
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 1, ran.stdout
+    case = "gates.test_eslint_holds_the_javascript_to_its_style"
+    failed = [line for line in ran.stdout.splitlines() if line.startswith("FAIL ")]
+    assert len(failed) == 1, ran.stdout
+    assert failed[0].startswith(f"FAIL {case}: Failed: no ")
+    assert ran.stdout.splitlines()[-1] == (
+        "total: collected 6, passed 5, skipped 0, failed 1 (gates 1); "
+        f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main"
     )
