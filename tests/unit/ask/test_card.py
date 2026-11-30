@@ -85,9 +85,15 @@ def test_page_routes_return_the_exact_overlay_and_only_trusted_scripts(
     card = saved.metadata(folder, PAGE)
     assert card.session == SESSION
     assert card.prompts[0].id == "answer"
-    trusted = paths.root() / "skills" / "lem-ask" / "runtime" / "ask.js"
-    runtime = trusted.read_text(encoding="utf-8").encode("utf-8")
-    digest = b64encode(sha256(runtime).digest()).decode("ascii")
+    skills = paths.root() / "skills"
+    trusted = (
+        skills / "lem" / "assets" / "lem.js",
+        skills / "lem-ask" / "runtime" / "ask.js",
+    )
+    digests = [
+        b64encode(sha256(script.read_bytes()).digest()).decode("ascii")
+        for script in trusted
+    ]
     for route in (ROUTE, ROUTE + "/"):
         with board.main() as client:
             page = client.get(route)
@@ -102,7 +108,10 @@ def test_page_routes_return_the_exact_overlay_and_only_trusted_scripts(
         assert page.headers["content-security-policy"] == policy
         directives = [rule.split() for rule in policy.split(";")]
         script_rules = [rule for rule in directives if rule[:1] == ["script-src"]]
-        assert script_rules == [["script-src", f"'sha256-{digest}'"]]
+        # lem.js, Lem's palette in the head, and the runtime
+        assert script_rules == [
+            ["script-src", *(f"'sha256-{digest}'" for digest in digests)]
+        ]
         for rule in ("form-action 'none'", "base-uri 'none'", "frame-ancestors 'self'"):
             assert rule in policy
         assert "unsafe-eval" not in policy

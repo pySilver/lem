@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from lem.app.asking.scripts import hashed
 from lem.cli import lazy
 from lem.cli.ask import catalog, html, spec
 from lem.kernel import paths
@@ -118,7 +119,25 @@ def test_counted_option_with_explanation_passes_and_plain_page_has_no_chart_bund
     )
     page = html.build(asked, tmp_path)
     assert b"Write a dash" in page
-    assert page.count(b"<script>") == 1
+    # lem.js, Lem's palette, and the runtime, with no chart bundle beside them
+    assert page.count(b"<script>") == 2
+
+
+def test_the_page_carries_lem_css_and_lem_js_before_its_own_style(
+    tmp_path: Path,
+) -> None:
+    page = html.build({"prompt": "Keep it?"}, tmp_path).decode()
+    look = paths.root() / "skills" / "lem" / "assets"
+    shared = (look / "lem.css").read_text(encoding="utf-8")
+    palette = (look / "lem.js").read_text(encoding="utf-8")
+    own = (ROOT / "runtime" / "ask.css").read_text(encoding="utf-8")
+    head = page.split("</head>", maxsplit=1)[0]
+    at_shared = head.index(f"<style>{shared}</style>")
+    at_palette = head.index(f"<script>{palette}</script>")
+    at_own = head.index(f"<style>{own}</style>")
+    assert at_shared < at_palette < at_own
+    # the board runs only the scripts the page's marker trusts, lem.js among them
+    assert hashed(palette.encode("utf-8")) in head.split("<title>", maxsplit=1)[0]
 
 
 def test_unreadable_json_number_refuses_with_a_fix() -> None:
