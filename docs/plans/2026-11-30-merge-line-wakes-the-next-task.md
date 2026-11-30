@@ -50,3 +50,37 @@ flowchart TD
 ## What it will not verify
 
 A live merge line on GitHub. The unit cases of the merge duty hold the wakes; the next merge line of this repository with two open tasks shows the whole flow.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The talk had 7 turns for 5 questions, inside the bound of 22. The reviewer's list, numbered as it came:
+
+1. **Which steps may the session take after a `refused` wake?** (Task 2, `src/lem/app/landing/following.py`, `following`.) `lem land next` can name `lem land merge SLUG --by merger`, which step 7 gives to the board server. Repaired in 29bc5dc2: the session runs no merge, says that the server merges it, and waits. The repair held: after a turn already at work made the read, the server can lose GitHub's reply before the queued wake reaches the session; `reconcile_queue.intent_pending` then names the same command, step 8 asks the owner to check GitHub, and Task 2 still has the session say that the server merges it. Refuted once more: neither wake fires with an intent on record (`merging.merge_wait`, `merge.merger_of`), and Task 2 takes each step "as steps 7 and 8 say". It held a second time. **A design choice**: the plan's Task 2 text against the reviewer's case of a lost reply. Step 5 of the plan stage takes it up the ladder.
+2. **What makes a read due in Task 1?** (`src/lem/model/landing/mergeread.py`, `latest`; `src/lem/model/landing/phases.py`, `opened`.) A base move to the same tree needs no new read, and a newer call should stop a wake that an older merge verdict would send. Repaired in f5ced24f: the read wake is `merging.merge_wait` giving `reads`, the newest settled read of the tip on any base saying merge, and `merging.owner_reason` None. The repair held: a pull request that GitHub shows behind a base that needs its head current (the session's `start`, which the reviewer then accepted), and a failed merge seat, where `phases.pending` and `held_refusal` give `wait` for the owner while the board's condition still gives `reads`, so the wake goes for the owner's step. Refuted once more: the session takes what `lem land next` names. It held a second time. **A design choice**: the wake's condition from `merging.merge_wait` against one that reads the landing's due step. Step 5 of the plan stage takes it up the ladder.
+3. **Which duty sends the first wake for pull request 123 on B2?** (Task 1, `src/lem/board/duties/runner.py`, `DUTIES`; `conflict.refused`; `wakes.since`.) The merge duty runs before the conflict duty, a moment is whole seconds, and `wakes.since` needs a later moment, so a refusal and the new wake in the same second could bring a second wake. Repaired in de6aaf80: `conflict.refused` leaves the refusal of an approval that stands to the merge duty, which wakes it once for each tip and base while it holds the front. **Settled**, cite `src/lem/board/duties/runner.py` `DUTIES`, `src/lem/kernel/clock.py` `now`, `src/lem/board/duties/wakes.py` `since`; settled by the two, not checked by the review.
+4. **What prevents a wake before the front's merge ends?** (Decision 2, `merge_front.waits`, `merge_called.called`.) The holder's merge intent takes it out of the front before GitHub answers, so a read could go to a base about to move. Repaired at the decision in 052a70bb (root): the read wake waits for a base at rest, no task at the front and no merge call open (`duty.kept.running()` or `landing.intent`). The repair held, at the cause: a lost reply leaves an intent on record and stops every read wake until the owner's check. Refuted once more: an intent with no outcome means Lem cannot know whether the base moved (`reconcile_queue.answer`). It held a second time: an intent for a task on another destination (`stable`) stops the wake of a task on `main`, which `merge_bases.Bases.for_task` reads apart. **A design choice**: decision 2 with its workspace-wide wait on any intent, against a wait on the intents of the same destination only, or no wait on an intent. Step 5 of the plan stage takes it up the ladder.
+5. **How does criterion 3 apply after a restart of the board server?** (Criterion 3, decision 3, `memory.Kept.owed`.) A fresh `Kept` sends the wake for the same base again. Refuted first: the memory is not durable by design (`src/lem/board/duties/memory.py`), the cost is one turn. It held: the criterion says one wake. Repaired at the decision in 6778f926 (root): the once for a base is kept in `session-acts.jsonl`, with a new key `base` on `Wake` and `head` and `base` on `Open`, and the memory key of `wake_stale` goes. The repair held, at the cause: `waking.wake` calls `terminal.tell` before `log.reached`, so a stop or a failed append after the delivery lets the next look wake again. **A design choice**: decision 3 kept in the session acts, against the memory key of the plan before the talk. Step 5 of the plan stage takes it up the ladder.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The wait for a base at rest (question 4) sits on decision 2, which rests on the planner's choice only. The reviewer: holds, at the cause.
+- The `base` key on the session acts (question 5) sits on decision 3, which rests on the planner's choice and criterion 3. The reviewer: holds, at the cause.
+- The single sender of question 3 removes a sender and adds no mechanism. The reviewer: closed.
+
+Raised, not argued: Task 1's read condition can also take a kept base refusal of the merge agent; with that refusal and the new wake in the same second, `merging.refused_wait` gives `reads`, and `conflict.refused` can still send the old wake (Task 1, `merging.refused_wait`, `conflict.refused`). The review before the pull request checks it as a claim.
+
+No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the read wake's condition (question 2), the single sender of a standing approval's wake (question 3), the files and the case of an act of the old form (question 5).
+- Task 2: the session runs no merge on the wake (question 1), and the wake for a new read comes when the base is at rest (question 4).
+- Decisions: decision 2 now waits for a base at rest (question 4), and decision 3 keeps the once in the session acts (question 5).
+- The chart: the edge "no task, and no merge call is open" (question 4).
+
+Agreement carries no authority: the review before the pull request reads the settled position as a claim, not as a fact.
