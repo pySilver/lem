@@ -208,7 +208,7 @@ The list, numbered as the reviewer gave it, and how each question ended:
    gate held it; the personas split (the teammate leaned to B, the developer to C, no vote for A);
    the dialectic confirmed that B and C change the rule of criterion 7; both experts (Fable and
    Astra) picked B, the line in a small task after the release. That pick changes the rule of an
-   approved criterion, so the breaker took it to the owner (breaker 1, cause `criteria`), and Task
+   approved criterion, so the breaker took it to the owner (breaker 6, cause `criteria`), and Task
    3 keeps the line until he answers.
 2. **Which base supplies the command, and what it authorizes.** Settled, refuted: `team_of`
    reads `settings/base.py`, `team_text`, the one reader of every guarding setting, by design
