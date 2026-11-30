@@ -75,7 +75,8 @@ flowchart TD
    (the staged-file fallback of `adapters/git_cli_stops.py`, `conflicted`, leaves the rebase). A
    go-on that stops with no unmerged file (a hook, a commit git refuses) is the refusal of today
    (`GitRefused`), never a conflict, so the rebuild never runs again on the file it staged. A stop with
-   another file, a command with an exit other than 0, a failed check, or a stop that git cannot go
+   another file, a command with an exit other than 0, a command stopped at its time limit
+   (decision "A time limit of five minutes on each command"), a failed check, or a stop that git cannot go
    on from, ends in the stop of today
    (`app/landing/base_stop.py`): the rebase is undone and `conflict` is refused with every file of
    the stops, and its why names the failed command or the other file, and the log's path. The pure
@@ -136,9 +137,18 @@ flowchart TD
   to a builder with the file named. Correct by construction or loud: no file is left changed and
   not staged in the middle of a rebase. A built file is deleted before its command runs, so the
   command's exit alone never stands for its output (plan talk, question 4).
-- **No time limit on the command** [decided, the lead]. `checks.setup` and the checks have none
-  (`src/lem/app/tasks/setup.py`, `src/lem/app/landing/checks_output.py`); a build that hangs is
-  seen by the guard of a stopped session after 45 minutes, as a hung setup is.
+- **A time limit of five minutes on each command** [decided, the lead; changed in the plan talk,
+  question 7]. The guard of a stopped session does not see a hung build: it reads a session only
+  while no shell runs (`src/lem/app/sessions/guard_rule.py`, `Facts.working`), and `lem land base`
+  runs in the session's shell in the foreground (`skills/lem/stages/land.md`, step 2), unlike the
+  checks, which run in the background. A command that does not end holds the task's step lock
+  (`app/landing/step.py`, `landed`) with the rebase in progress, until the agent's own limit on a
+  shell call cuts it (ten minutes in Claude Code, `harness/claude-code.md`, "run-in-background")
+  and leaves the rebase for the next run to recover. So Lem stops a command at five minutes, with
+  its process group, writes so into `rebuild.log`, and the conflict goes to a builder as for a
+  command that failed (criterion 3). Five minutes is a guess, below that ten-minute limit; the
+  board's build is not timed (unmeasured). The input is real here: `npm ci` with no network or a
+  registry that stalls retries for minutes.
 - **A rebuild is the resolution of its conflict** [decided, the lead; changed in the plan talk,
   question 3]. Lem writes the `Resolution` a builder's resolution leaves
   (`src/lem/records/landing/start.py`, `Resolution`; `src/lem/model/landing/base_kept.py`,
