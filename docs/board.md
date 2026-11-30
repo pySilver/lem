@@ -27,7 +27,7 @@ types into a session. `/lem serve stop` stops it.
 | **Backlog** | `B` | What waits for later? The [reviewer's items](#the-reviewers-items), then the backlog in groups by worth, each item with who added it and when. |
 | **Activity** | `A` | Where did the time go? A chart of each task, and every event. |
 
-`Cmd-K` (`Ctrl-K` off a Mac) finds any task or backlog item by its title.
+**Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
 
 `J`, `K`, `↑` and `↓` move a mark in a column, and on **Tasks** `H`, `L`, `←` and `→` move it to
 the next column. `Enter` opens the marked task, the session where you answer its row, or a stack.
