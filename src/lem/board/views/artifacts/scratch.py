@@ -33,6 +33,7 @@ def loose(path: str) -> Spot:
 
 RULES = (
     named.brief,
+    named.review,
     named.breaker,
     named.report,
     named.check_output,

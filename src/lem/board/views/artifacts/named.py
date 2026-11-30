@@ -1,12 +1,15 @@
 """The files of a task's folder that the map knows by the form of their name: the merge agent's
-brief of a tip on a base, a breaker's document, a builder's report (`reports/NN-TASK.md`,
-`stages/build.md`), and a command's output of the checks."""
+brief of a tip on a base, its review of a read, a breaker's document, a builder's report
+(`reports/NN-TASK.md`, `stages/build.md`), and a command's output of the checks."""
 
 import re
 
 from lem.board.views.artifacts.spots import BUILD, CHECKS, PR, Spot
 
 BRIEF = re.compile(r"merge-brief-([0-9a-f]+)-([0-9a-f]+)(?:-\d+(?:-\d+)?)?\.md")
+# A read's own review: its tip, its base, the round, the dispatch and its place among the
+# reads of that dispatch (`model/landing/merged_read.py`).
+REVIEW = re.compile(r"merge-review-([0-9a-f]+)-([0-9a-f]+)-\d+-\d+-\d+\.md")
 BREAKER = re.compile(r"breaker-(\d+)\.md")
 REPORTS = "reports/"
 # A command's output as the checks publish it (`app/landing/checks_run.py`): its round, its
@@ -24,6 +27,16 @@ def brief(path: str) -> Spot | None:
     tip = found[1][:SHORT]
     base = found[2][:SHORT]
     return Spot(group=PR, title=f"The merge agent's brief of {tip} on {base}")
+
+
+def review(path: str) -> Spot | None:
+    """The merge agent's review of one proposed tip on one base, as its read keeps it."""
+    found = REVIEW.fullmatch(path)
+    if found is None:
+        return None
+    tip = found[1][:SHORT]
+    base = found[2][:SHORT]
+    return Spot(group=PR, title=f"The merge agent's review of {tip} on {base}")
 
 
 def breaker(path: str) -> Spot | None:

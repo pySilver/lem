@@ -1,6 +1,7 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
 `where`): a session the task lacks or one that stopped, a card, a merge review, a refused or
-conflicting merge; every other row is answered where the task says (`answer`).
+conflicting merge, what the merge agent merged; every other row is answered where the task says
+(`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
 """
@@ -47,6 +48,12 @@ CARD = (
     "a question back goes to the session at the Mac."
 )
 VERDICT = re.compile(r"^\s*Verdict:\s*(call|merge)\.\s*", re.IGNORECASE)
+MERGED = (
+    "The review the merge agent merged it on is the first card of the task’s Overview. "
+    "Seen, here or on that card, ends this row, as /lem seen {slug} does in any Lem session."
+)
+# Where he answers a row whose place its kind says, with the task's name.
+PLACES = MappingProxyType({"card": CARD, "merged": MERGED})
 CONFLICT = (
     "Nothing to do now: the board’s server wakes the task’s session, which "
     "brings it onto the base, and then it waits for you again."
@@ -58,8 +65,9 @@ def where(seen: Seen, row: Row) -> str:
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
-    if row.kind == "card":
-        return CARD
+    place = PLACES.get(row.kind)
+    if place is not None:
+        return place.format(slug=task.slug)
     if row.kind == "review":
         return f"The merge review is the first card of the task’s Overview. {why(row)}"
     if row.kind == "merge":

@@ -55,6 +55,7 @@ class Waiting(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     plans: tuple[Entry, ...]
     reviews: tuple[Entry, ...]
     pull_requests: tuple[Entry, ...]
+    merged: tuple[Entry, ...]
     rows: tuple[Keyed, ...]
     tasks: tuple[Stacked, ...]
     sessions: Known

@@ -14,7 +14,10 @@ from lem.model.owner.looks import Look, Row
 from lem.records.base import Moment
 
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
-BOARD_ONLY = frozenset(("review", "card"))
+# The rows the Inbox never sends: a merge review and a card, which other places answer, and a
+# careful change the merge agent merged, a read with no answer that Lem 0.4.3's Inbox record
+# would not read (`Wait.kind`).
+BOARD_ONLY = frozenset(("review", "card", "merged"))
 type Live = dict[str, str]
 type Facts = tuple[RowFacts, ...]
 

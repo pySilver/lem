@@ -3,7 +3,7 @@ B). The due step is derived from this evidence and the world gathered now (`land
 
 from typing import Literal
 
-from lem.records.base import Frozen, Sha
+from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.checks import Checked
 from lem.records.landing.merge import (
     Cleaned,
@@ -43,7 +43,8 @@ class Landing(Frozen, frozen=True, kw_only=True):
     answers; `jev` keeps Jev's reads; `archived` keeps the reviews of a landing that started
     over; `rebuilt` adds up each built file Lem rebuilt in the landing's rebases, with the
     latest command for each path; `gap_round` is the task's one gap round, which no new round
-    and no start over clears."""
+    and no start over clears; `seen` is the moment of the owner's Seen of a careful change the
+    merge agent merged, which ends its row of what waits for him."""
 
     round: int = 1
     relands: int = 0
@@ -72,3 +73,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     archived: tuple[Reviewed, ...] = ()
     rebuilt: tuple[Rebuilt, ...] = ()
     gap_round: GapRound | None = None
+    seen: Moment | None = None

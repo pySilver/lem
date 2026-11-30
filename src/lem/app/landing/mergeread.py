@@ -8,6 +8,10 @@ of the proposed tip becomes the read of that tip on the brief's base: a verdict,
 that could not be recorded, the first of which a fresh merge agent answers again
 (`model/landing/mergeread.py`); a reply of a dispatch that a later one took the place of is
 refused (`model/landing/dispatches.py`).
+
+The reply's text goes into the read's own file before the read goes on record, so that a stop
+between the two leaves a file that no read names, and the read is due again; then into
+`merge-review.md`, the newest read's text (`model/landing/merged_read.py`).
 """
 
 from functools import partial
@@ -24,7 +28,7 @@ from lem.app.landing import (
 )
 from lem.kernel import files
 from lem.kernel.errors import Refusal
-from lem.model.landing import dispatches, merge_asked, mergeread
+from lem.model.landing import dispatches, merge_asked, merged_read, mergeread
 from lem.records.journal.merge import ReadNoted
 
 if TYPE_CHECKING:
@@ -126,12 +130,14 @@ def act(
     )
     if isinstance(read, Refusal):
         raise read
+    read = merged_read.reviewed(context.record.landing, read)
+    shown = f"No answer of the merge agent: {read.why}.\n" if text is None else text
+    files.write_whole(context.folder / (read.review or REVIEW), shown.encode())
     record = merge_text.edited(context, context.record)
     context.write(record, partial(noted, read=read))
     again = mergeread.again(read)
     if again is not None:
         raise again
-    shown = f"No answer of the merge agent: {read.why}.\n" if text is None else text
     files.write_whole(context.folder / REVIEW, shown.encode())
     return read
 

@@ -1,7 +1,8 @@
 """The owner's acts on a row of Waits for you (`board_pages.row_acts` on `main`), where the page
 may act: the answer to a question the board takes with its own buttons (a breaker, a plan, the
 skip of a read), the way to criteria that wait for his yes under their text, to a merge's confirm
-step, to a card of the task's session, and "Open a session" for a task that lacks one."""
+step, to a card of the task's session, "Open a session" for a task that lacks one, and "Seen" for a
+careful change the merge agent merged."""
 
 from typing import TYPE_CHECKING
 
@@ -11,7 +12,7 @@ from lem.board.inputs.parts import Link
 from lem.board.inputs.waits import Acts
 from lem.board.views import answering, offers
 from lem.board.views.criteria import asking
-from lem.board.views.panel.opening import session_form
+from lem.board.views.panel import merged, opening
 from lem.board.views.waits import kinds
 
 if TYPE_CHECKING:
@@ -42,7 +43,9 @@ def acts(world: World, seen: Seen, row: Row) -> Acts | None:
         row.kind in {"session", "stopped"}
         and phase_or_none(seen.record.task, worktree=seen.worktree) is not None
     ):
-        return Acts(forms=(session_form(world, seen, under=UNDER),))
+        return Acts(forms=(opening.session_form(world, seen, under=UNDER),))
+    if row.kind == "merged":
+        return Acts(forms=(merged.seen_form(world, row.task, under=UNDER),))
     return link_or_criterion(world, seen, row)
 
 

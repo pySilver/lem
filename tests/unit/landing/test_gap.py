@@ -28,12 +28,12 @@ from lem.model.landing.world import Due, Rules
 from lem.model.owner import merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import ending
-from lem.records.base import Frozen, Moment, Sha, TaskPath
 from lem.records.landing.propose import GapRound, MergeRead
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
 from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
+from unit.landing.releases import LandingOf043, MergeReadOf043
 from unit.landing.worlds import (
     BASE,
     MOMENT,
@@ -48,6 +48,7 @@ from unit.owner import looked
 
 if TYPE_CHECKING:
     from lem.app.landing.frame import Context
+    from lem.records.base import Moment
     from lem.records.record import Record
 
 AGENT = Rules(base="main", careful="agent", commands=("true",))
@@ -315,34 +316,6 @@ def test_a_gap_beside_another_round_goes_on_to_the_rebased_tip_and_is_due_there(
 
 
 # ---- the two releases ----
-
-
-class MergeReadOf043(Frozen, frozen=True, kw_only=True):
-    """`MergeRead` as Lem 0.4.3 reads it (`src/lem/records/landing/propose.py` at v0.4.3)."""
-
-    tip: Sha
-    base: Sha
-    base_tree: Sha
-    verdict: Literal["merge", "call"] | None = None
-    base_call: Literal["safe", "another round"] | None = None
-    why: str | None = None
-    carried_from: Sha | None = None
-    attempts: int = 1
-    no_answer: bool = False
-    by: str | None = None
-    brief: TaskPath | None = None
-    dispatch: int | None = None
-    at: Moment
-
-
-class LandingOf043(Frozen, frozen=True, kw_only=True):
-    """The keys of `Landing` this test reads as Lem 0.4.3 reads them; it reads past the
-    rest, as every record does."""
-
-    round: int = 1
-    relands: int = 0
-    phase: Literal["preparing", "open", "merged", "ended"] = "preparing"
-    reads: tuple[MergeReadOf043, ...] = ()
 
 
 OLD_READ = (

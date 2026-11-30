@@ -33,6 +33,7 @@ ACTED = MappingProxyType(
         "session": "You opened a session of the task from the board",
         "start": "You started the task from the board",
         "answer": "You answered a card of the task’s session from the board",
+        "seen": "You saw what the merge agent merged",
     }
 )
 SUMMARY_HEAD = "Its events became one summary"

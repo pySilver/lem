@@ -8,7 +8,7 @@ from lem.board.views import folder
 from lem.board.views.artifacts import listing, pictures, spots
 from lem.board.views.artifacts.tab import first_of
 from lem.board.views.criteria.asking import fast
-from lem.board.views.panel import review, stopped
+from lem.board.views.panel import merged, review, stopped
 from lem.model.criteria import waits
 
 if TYPE_CHECKING:
@@ -52,12 +52,16 @@ def names_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
 
 
 def overview(seen: Seen) -> tuple[str, ...]:
-    """The task outcome, its open merge review and its breaker's document."""
+    """The task outcome, its open merge review or the review its careful merge followed, and
+    its breaker's document."""
     task = seen.record.task
     breaker = stopped.stopped(task)
     names = ["task.md"]
     if task.status == "open":
         names.append(review.NAME)
+    read = merged.followed(seen)
+    if read is not None and read.review is not None:
+        names.append(read.review)
     if breaker is not None:
         names.append(breaker.document or "breaker.md")
     return tuple(names)

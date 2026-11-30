@@ -23,6 +23,7 @@ PLAIN = MappingProxyType(
         "criteria": "Approve the criteria",
         "plan": "Read the plan",
         "review": "Read the merge review",
+        "merged": "Read what merged",
         "blocked": "Its session stopped: tell it what to do",
     }
 )

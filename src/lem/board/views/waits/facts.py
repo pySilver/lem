@@ -1,6 +1,7 @@
 """The facts under a row's verb on Waits for you (`board_pages.wait_article` on `main`): a
-breaker's what and why, the line of the owner's wait when the verb does not say it, and a merge's
-marks and its reasons, or what green means."""
+breaker's what and why, the line of the owner's wait when the verb does not say it, a merge's
+marks and its reasons, or what green means, and what merged: its marks and the why of the read
+the merge followed."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -37,6 +38,10 @@ def facts(world: World, seen: Seen, row: Row, verb: str) -> Facts:
         return breaker_facts(seen)
     if row.kind == "merge":
         return merge_facts(world, seen)
+    if row.kind == "merged":
+        marks = marks_of(seen.record.landing or Landing())
+        sub = words.capital(row.why) if row.why else None
+        return Facts(marks=marks, sub=sub)
     shown = held_line(seen) if row.kind in {"held", "criteria"} else ""
     if shown and shown.lower() != verb.lower():
         return Facts(sub=words.capital(shown))
