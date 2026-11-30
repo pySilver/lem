@@ -186,8 +186,9 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 
 @dataclass(frozen=True)
 class Ended:
-    """How the child of one level of a full run ended: its exit status, its counts when it has
-    a result, why it has none, and whether it left a trip of the fence that no case took."""
+    """How the child of one level of a full run or a landing ended: its exit status, its counts
+    when it has a result, why it has none, and whether it left a trip of the fence that no case
+    took."""
 
     name: str
     code: int
@@ -197,7 +198,7 @@ class Ended:
 
     @property
     def failed(self) -> bool:
-        """Whether the level fails the full run."""
+        """Whether the level fails the full run or the landing."""
         if self.counts is None or self.code or self.untaken:
             return True
         return any(self.counts[key] for key in ("failed", "uncollected", "problems"))
@@ -228,7 +229,7 @@ def counted(counts: Mapping[str, int]) -> str:
 
 
 def level_line(ended: Ended) -> str:
-    """The line a full run prints after a level."""
+    """The line a full run or a landing prints after a level."""
     if ended.counts is None:
         return f"level {ended.name}: no result (exit {ended.code}), {ended.why}"
     line = f"level {ended.name}: {counted(ended.counts)}"

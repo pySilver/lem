@@ -264,7 +264,8 @@ class Lines:
         self, rootdir: Path, *, counts_file: Path | None = None, part: bool = False
     ) -> None:
         self.rootdir = rootdir
-        # Where the counts go for the entry, and whether this run is one level of a full run.
+        # Where the counts go for the entry, and whether this run is one level of a full run or a
+        # landing.
         self.counts_file = counts_file
         self.part = part
         self.names: dict[str, str] = {}
@@ -423,7 +424,7 @@ class Lines:
         return f"{total}, not collected {uncollected}"
 
     def summary(self) -> dict[str, int]:
-        """The counts a full run reads (levels.COUNTED), once `add_up` has run."""
+        """The counts a full run or a landing reads (levels.COUNTED), once `add_up` has run."""
         return {
             "collected": len(self.names),
             "passed": self.counts["ok"],
