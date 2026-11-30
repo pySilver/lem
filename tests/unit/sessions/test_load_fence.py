@@ -71,6 +71,7 @@ def test_each_test_part_of_a_line_gets_lem_fence_and_the_rest_stays(
         f"lem fence -- {RUN}",
         f"lem serial -- lem fence -- {RUN}",
         f"lem --repo /w serial -- lem fence -- {RUN}",
+        f"lem fence -- lem --repo /w serial -- {RUN}",
         f"echo {RUN}",
         ".venv/bin/python -I tests",
         "/opt/x.venv/bin/python -I -B tests",
@@ -85,16 +86,28 @@ def test_data_a_comment_a_fenced_run_and_another_command_are_no_test_run(
 @pytest.mark.parametrize(
     ("line", "back"),
     [
-        (f"lem serial -- {RUN}", f"lem serial -- {FENCED}"),
-        (f"lem --repo /w serial -- {RUN}", f"lem --repo /w serial -- {FENCED}"),
-        (f"lem --repo=/w serial -- {RUN}", f"lem --repo=/w serial -- {FENCED}"),
+        (f"lem serial -- {RUN}", f"lem fence -- lem serial -- {RUN}"),
+        (
+            f"lem --repo /w serial -- {RUN}",
+            f"lem fence -- lem --repo /w serial -- {RUN}",
+        ),
+        (
+            f"lem --repo=/w serial -- {RUN}",
+            f"lem fence -- lem --repo=/w serial -- {RUN}",
+        ),
         (
             f"/opt/homebrew/bin/lem --repo /w serial -- {RUN}",
-            f"/opt/homebrew/bin/lem --repo /w serial -- {FENCED}",
+            f"lem fence -- /opt/homebrew/bin/lem --repo /w serial -- {RUN}",
+        ),
+        (
+            f"cd /w && NAME=1 lem serial -- {RUN}",
+            f"cd /w && NAME=1 lem fence -- lem serial -- {RUN}",
         ),
     ],
 )
-def test_a_serial_test_run_gets_the_fence_inside_the_lock(line: str, back: str) -> None:
+def test_a_serial_test_run_gets_the_fence_outside_the_lock(
+    line: str, back: str
+) -> None:
     assert offered(line) == back
 
 

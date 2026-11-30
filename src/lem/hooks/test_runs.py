@@ -5,9 +5,10 @@ entry of `[checks] tests`; the entry's first word also matches an absolute path 
 and that word, and the same word after `./`, since a builder writes both. A part that begins with
 `lem fence` is never one. A part that begins with `lem serial` (with `--repo DIR` before `serial`
 or not, and its `--`) is read past those words, so a serial test that a builder runs through
-`lem serial`, as its standing rules say, is a test run too; the fence then goes inside the lock,
-`lem serial -- lem fence -- TEST`, which reads the load after the lock's own wait, just before
-the test starts. A part that begins with `lem serial -- lem fence` is no test run.
+`lem serial`, as its standing rules say, is a test run too; the fence then goes outside the
+lock, `lem fence -- lem serial -- TEST`, so the test waits for the load with no serial lock held,
+and a landing that reaches its serial suite takes the lock at once (the owner's pick, 2026-11-30).
+A part that begins with `lem serial -- lem fence` is no test run.
 
 The line offered back is the agent's own, read by its own shell as before: `cd DIR && TEST |
 tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`.
@@ -57,10 +58,12 @@ def fenced(line: str, starts: Sequence[int]) -> str:
 
 
 def test_start(part: shell_parts.Part, entries: Sequence[Entry]) -> int | None:
-    """Where in the line `lem fence -- ` goes before the test run `part` starts; None when
-    `part` is no test run."""
+    """Where in the line `lem fence -- ` goes before the test run `part` starts, past its
+    `NAME=value` words and before a `lem serial` that runs it; None when `part` is no test
+    run."""
     words = [word for _, word in part]
-    at = len(list(itertools.takewhile(ASSIGNMENT.match, words)))
+    first = len(list(itertools.takewhile(ASSIGNMENT.match, words)))
+    at = first
     called = lem_call(words, at)
     if called is not None and called[0] == "serial":
         at = called[1]
@@ -69,8 +72,9 @@ def test_start(part: shell_parts.Part, entries: Sequence[Entry]) -> int | None:
         called = lem_call(words, at)
     if called is not None and called[0] == "fence":
         return None
-    tested = any(begins(words[at:], entry) for entry in entries)
-    return part[at][0] if tested else None
+    if not any(begins(words[at:], entry) for entry in entries):
+        return None
+    return part[first][0]
 
 
 def lem_call(words: list[str], at: int) -> tuple[str, int] | None:
