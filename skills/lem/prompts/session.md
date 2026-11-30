@@ -208,9 +208,10 @@ A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`; a
 merge that `refused` marks (`merge_refused` in `lem waiting --task SLUG`) takes the refusals of its step
 8: the merge agent's merge that GitHub or Lem's rules refused, or the owner's that Lem refused because
 the base moved (`kind: base`), after which the task rebases and runs the checks while his approval
-stands. On a `refused` wake with no refusal on record, run `lem land next SLUG`. If it says
-the approval stands and the checks need a new base, take the landing from `start`. A red run
-takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
+stands, at the front of the merge line (step 8). On a `refused` wake with no refusal on record,
+run `lem land next SLUG`. If it says the approval stands and the checks need a new base, take the
+landing from `start`; if it names a wait behind the task at the front, wait for the next wake. A
+red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
 says. `owner` follows his word: his act on the board (his answer to a row of it: below), while
 this session may wait for him, or his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"). An approval of the criteria that

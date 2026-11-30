@@ -56,12 +56,16 @@ ends, the pull request says why. Approve the pull request again if your approval
 
 ## One merge at a time
 
-- Lem merges one task at a time. A task whose checks ran on the current base merges first.
-- If the checks fail after a rebase, the task leaves the queue until a builder fixes it. It
-  calls you only when the fix needs a criterion to change or a breaker applies.
+- Lem merges one task at a time, and approved tasks in the order of your approvals. On a moved
+  base, an approved task runs its checks again first, and no other task merges meanwhile.
+- If they fail, the next task merges. After a builder's fix, the task comes back with no second
+  approval. It calls you only when the fix needs a criterion to change or a breaker applies.
 - For several tasks in one `/lem land` request, Lem merges them in the order you give. If you give
   no order, Lem starts with the oldest pull request.
 - GitHub applies the rules of your base branch. "Waits for you" shows its refusal.
+- To merge only onto a base a read covered, turn on GitHub's rule "Require branches to be up to
+  date before merging" for admins too. It binds every pull request, also your team's. Lem then
+  rebases a branch behind its base and checks it again.
 
 After the merge, the task removes its worktree and both copies of its branch, and updates its
 ticket. A branch with an unmerged change stays, and Lem tells you how to delete it. The board

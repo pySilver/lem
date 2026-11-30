@@ -9,6 +9,11 @@ The first line says green or not green, and each reason for "not green" comes ne
 request, the acceptance criteria with their tests, the checks (your test commands), and each
 decision with who took it and why.
 
+If the base moved after the checks, the pull request names the base commit that the checks ran
+on. After your approval, it says when Lem rebased the branch onto a new base and ran the checks
+again. It also names each failed run after your approval, with the commands that failed and the
+commits that came after that run.
+
 A pull request is not green when one of these is true:
 
 - your tests got less strict, even with a reason in the plan;

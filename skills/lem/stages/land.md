@@ -4,10 +4,11 @@ The land phase of a task's own session, and the end of the fast track's. It take
 `ready` to a pull request on GitHub, has a fresh merge agent read it, and takes it from that agent's
 merge, or the owner's, to a clean end and the close of the session. Nothing reaches the base branch
 without the machine checks and a review by an agent that did not build it. Each task lands in its
-own session, so any number land at the same time, and none waits for another's landing. Two rules
+own session, so any number land at the same time, and none waits for another's landing. Three rules
 join them: the checks start only while the machine's load is under the number the developer set
-for this machine (step 4), and Lem's own merge calls go one at a time (step 8). This session reads
-no diff and lands no other task.
+for this machine (step 4), Lem's own merge calls go one at a time, and the run of the checks of an
+approved task on a moved base holds the front of the merge line (step 8). This session reads no
+diff and lands no other task.
 
 A task on the fast track lands by six steps and no more: `start`, `base`, `checks`, the review at its
 floor, which is one read, `propose`, and the merge agent's read. It has no polish pass (step
@@ -24,8 +25,11 @@ A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`)
 Take the task where it stands: `lem land next SLUG` names the step that is due. For a `ready` task
 that is step 1; for a task in `landing`, the step a cut-off left due (below); for an `open` one,
 the merge agent's read (step 7) when no read covers its tip on the base as it is now, a new landing
-when a read said another round (step 8, "the base moved"), the gap a read names (step 7), the
-merge, or a wait for the owner and why; after GitHub's merge, step 9. What runs long runs in the background (the checks, and each agent
+when a read said another round, when the owner's approval stands on a moved base and the task
+holds the front of the merge line, or when GitHub shows the pull request behind its base (step 8,
+"the base moved"), the gap a read names (step 7), the merge, or a wait, for the owner or for the
+task at the front, and why; after GitHub's merge, step 9. What runs long runs in the background
+(the checks, and each agent
 of a step), so that you can answer the owner meanwhile. `/lem land`, typed by the owner for a task
 that is `open`, is his word to merge it: step 8, with `--by owner`. Typed in another session as
 `/lem land SLUG`, that session runs step 8 and then `lem session wake SLUG --why merged`, so that the
@@ -87,7 +91,8 @@ their own `say`, and take the landing up as after a cut-off.
    is checked by the main checkout's, as every task is.
    `landing` is written when the checks will run and never before a stop.
    An `open` task lands again when a later step says so (a read of the moved base says another
-   round, a commit hook changed the one commit): its reviews and its pull request stay its own,
+   round, the owner's approval stands on a moved base, GitHub shows the pull request behind its
+   base, a commit hook changed the one commit): its reviews and its pull request stay its own,
    and each new landing counts in the record's `relands`. That is the one way back for it:
    `lem task may-start` refuses a lead for a task in `landing` or `open`, and a change the owner
    asks for after the build is a new ask.
@@ -99,9 +104,18 @@ their own `say`, and take the landing up as after a cut-off.
    owner's standing merge ends with "the landing started over: WHY"; tell him WHY in one line.
    Checks that still cover the tip on the same base stay.
    When `start` then refuses for want of a command of the checks, your one line says both.
-2. **`base`.** The base branch is brought in by a rebase. Before it, with a GitHub remote, the
-   step asks origin for the task's own branch: a commit there that Lem did not push (a teammate's
-   suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
+2. **`base`.** The base branch is brought in by a rebase. Once the branch is on a base, a move of
+   origin's base alone does not bring it in again: it does so only before a run of the checks that
+   comes anyway (no passed run covers the tip: the first run, a run after a repair or after a
+   review's fix), when git's merge of the tip onto origin's base has a conflict, while the owner's
+   approval stands and no red run of its recheck waits for its fix (step 8), when the merge agent's
+   newest read of the proposed tip said another round (step 7), or while GitHub shows the pull
+   request behind its base and the tip does not hold it (step 8). Otherwise a moved base leaves
+   the branch where it is: the passed run on the base the branch is on counts, the review reads
+   the change from git's merge base of the tip and origin's base, and the pull request names the
+   base its checks ran on. Lem rebases the task's own branch only. Before a rebase, with a GitHub
+   remote, the step asks origin for the task's own branch: a commit there that Lem did not push (a
+   teammate's suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
    pushed over it: the refusal names the `git pull --rebase` that brings it into the task's
    worktree; after it, `lem land next SLUG` names the step, and the commit is then part of the
    change, with its checks and a read. `propose` asks the same before its push. A conflict is
@@ -196,9 +210,16 @@ their own `say`, and take the landing up as after a cut-off.
    use `result.ended.say` from `lem land checks SLUG --status` when `ended` is from this run.
    For a refusal before the run started, say its `why`. Then act by how it ended:
    - exit 0, `passed` in its `result`: the step its `next` names, step 5, or, for a task brought
-     onto the base after a conflict (`stages/conflict.md`), that path's read and its `propose`;
-   - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track: the repair
-     builder below;
+     onto the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
+     passed run counts when origin's base moved during it or after it with no conflict (step 2).
+     The run's end reads origin again, and its `say` names the step that is due on what it read:
+     the review, `file` or `propose`; `base` and a run again, for a conflict with the moved base,
+     an approval that stands, another round or a pull request that GitHub shows behind its base;
+     a new round; or a wait, such as the one behind the task at the front of the merge line. When
+     origin cannot be read again, the run is kept and its `say` says so: `lem land next SLUG`
+     names the step;
+   - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, and a red run of
+     the recheck of an approved task on either track (step 8): the repair builder below;
    - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change,
      "stop the checks") says what comes next.
 
@@ -440,10 +461,12 @@ their own `say`, and take the landing up as after a cut-off.
    one holds, else `seats.merger`) and its `dispatch`. The agent reads the task's files, its
    reviews and its diff, and on a moved base what moved, changes nothing, and replies with its
    review: its verdict first (`Verdict: merge.` or `Verdict: call.`), on a moved base its call on
-   the move second (`Base: safe.` or `Base: another round.`, with one sentence of why), for a gap
-   a builder can close a bare `Verdict: call.` and a line `Gap: SENTENCE` after it, what was
-   built and why as a story, the results with each criterion whose test asserts less than it
-   requires, each decision taken without the owner with why, and the task's time against what was
+   the move second (`Base: safe.` or `Base: another round.`, with one sentence of why) and under it
+   one line for each commit that moved, from the checks' base to the base now, with whether it
+   touches this change, for a gap a builder can close a bare `Verdict: call.` and a line
+   `Gap: SENTENCE` after it, what was built and why as a story, the results with each criterion
+   whose test asserts less than it requires, each decision taken without the owner with why, and
+   the task's time against what was
    expected. When it ends,
    `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and
    N being the `tip`, the `base` and the `dispatch` of that brief, writes the reply down as
@@ -522,6 +545,21 @@ their own `say`, and take the landing up as after a cut-off.
    writes a `merge-wait` entry for the board ("waits for the merge of gift-note"), and reads the
    base branch after the first one merged. When the owner says to land several tasks, run their
    `merge` steps one after another, in the order he named them, or else the oldest proposal first.
+   **The front of the merge line.** Of the tasks whose owner's approval stands and waits in the
+   line, the oldest approval holds the front: a task `open`, or in the `landing` of its recheck,
+   with no merge call on record, no hold (a park, a block, a breaker, a question to the owner), no
+   merge that GitHub holds in its queue, no red run of its recheck that waits for its fix, no
+   refusal of its proposed tip but Lem's own for a moved base, and no run of its round that ended
+   stopped with no run begun after it. While one holds it, the board's server starts no merge of
+   another task and wakes only the session of the task at the front, and every `lem land merge`
+   of another task, the merge agent's, the server's and the owner's, is refused `front` under the
+   merge lock, with the holder in its why. On a moved base the holder's run on the new base keeps
+   the front until it ends; a merge outside Lem during that run moves the base again, and the task
+   runs once more, still at the front. An approved task behind the front starts no run of its own:
+   `lem land next SLUG` names a wait with the holder's name, so the runs on a moved base go one at
+   a time, in the order of the approvals. When the holder merges or falls out of the front, the
+   next approval holds it at once, and the server wakes that task's session for its run. A task
+   with no approval of the owner never holds the front, and merges while no task holds it.
    Each merge is an intent on the task's record before the call to GitHub. Run the original
    `lem land merge` command with the same arguments if the run ended before it recorded GitHub's
    answer. Lem reads what GitHub shows before any new call. When GitHub shows only an open pull
@@ -552,9 +590,21 @@ their own `say`, and take the landing up as after a cut-off.
      message, not the merge agent's, not a wake-up line. When Lem refuses his merge because the
      base moved (from the board, or one you ran on his word), the refusal is kept as well (`by:
      owner`, `kind: base`) and his merge stands (`standing` of the task's landing): the server
-     wakes you with `lem: SLUG refused`. Take `start`, `base` and `checks` on the new base
-     as `lem land next SLUG` names them. A red run leaves the approval on record and takes the
-     repair builder of step 4. A repair that changes the tip takes the review of step 5.
+     wakes you with `lem: SLUG refused` when the task holds the front of the merge line. Take
+     `start`, `base` and `checks` on the new base as `lem land next SLUG` names them; while it
+     names a wait behind another task at the front, wait, and the server wakes you when this
+     task holds it. A red run of that recheck keeps a refusal of its tip, which takes the task out
+     of the front at once, so the next task merges; it leaves the approval on record and takes the
+     repair builder of step 4. A repair that changes the tip takes the review of step 5. The run
+     after the fix holds no front, and it counts on a base that moved with no conflict, as for a
+     task with no approval (step 2). The new proposal clears that refusal; when it carries his
+     approval to the repaired tip (below), the task holds the front again from that moment, and on
+     a base that moved since, its recheck runs there, with no second approval. When his merge is
+     refused `front`, another task holds the front: his word on a task with no approval of his
+     that stands is kept as his approval that stands, at the moment of his word, for the tip he
+     saw, and the server merges it after the front with no second word; on a moved base it takes
+     its run when it holds the front. Tell him in one line that it waits behind the task the
+     refusal names and that his approval stands.
      When the new proposal keeps review coverage and the same reasons for not green, it says
      his merge `stands`. The server runs `lem land merge SLUG --by owner --via server --standing`
      on that checked tip. Do not run that merge yourself. When the proposal
@@ -575,9 +625,22 @@ their own `say`, and take the landing up as after a cut-off.
    - *GitHub refused the merge* (a required review, a check it waits for, a rule of the base
      branch): the step keeps GitHub's line, and "Waits for you" shows it. Tell the owner that line
      once, as it is; the task waits as `open` for him, and only his word merges that tip.
+   - *GitHub refused the merge because the head is behind its base* (`behind`), under a rule of
+     the base branch that wants the branch up to date with it: the step keeps no refusal and no
+     intent, so nothing waits for the owner, and `lem land next SLUG` names a new round, as it does
+     before any merge while GitHub shows the pull request behind: `start`, `base` onto the newest
+     base, `checks`, the review that is due and `propose`. When the merge was the owner's own word,
+     his approval stands for the tip he saw, as for Lem's refusal for a moved base, and the new
+     round's green run merges with no second approval, at the front of the merge line; tell him
+     in one line that his approval stands and the task is checked again on the new base. For the
+     merge agent's merge, tell him nothing.
+   - *another task holds the front of the merge line* (`front`): nothing merged and nothing is
+     kept for the merge agent's merge or the server's; the server merges the task once the front
+     clears. The owner's own word is kept as his approval that stands, as his bullet above says.
    - *the base moved after the checks ran* (`base`): `lem land next SLUG` names what comes
-     next. For a standing approval, it names a new round of the checks. For the merge agent's
-     own merge, while no read of the tip said another round, it is step 7 again: a fresh
+     next. For a standing approval, it names a new round of the checks when the task holds the
+     front of the merge line, and a wait behind the task at the front otherwise. For the merge
+     agent's own merge, while no read of the tip said another round, it is step 7 again: a fresh
      merge agent, whose brief carries what moved since the checks (never only since an earlier
      read), and whose answer you record with the `base` of that brief. A read of an earlier base
      covers no later one: a merge that meets a base that moved again after a safe read is refused

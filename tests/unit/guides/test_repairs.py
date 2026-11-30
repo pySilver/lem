@@ -20,11 +20,13 @@ def test_the_approve_ruling_keeps_the_owners_words() -> None:
     assert bullet is not None
     assert flat(bullet[0]) == (
         "- **The board's button says Approve, the approval stands through a moved base and a conflict, "
-        "and before an approved task merges on a moved base the checks run on the task rebased onto that base.** "
+        "and before an approved task merges on a moved base the checks run on the task rebased onto that base, "
+        "in a run that keeps the front of the merge line until it ends, "
+        "one approved task at a time in the order of the approvals.** "
         "A task red on its rebase leaves the line and comes back after a builder's fix. "
         "Its session calls the owner only when the fix needs a criterion to change or a breaker applies. "
-        "A task whose checks ran on the current base merges first. "
-        "The board server records how many approved tasks wait at each merge. (2026-11-25)"
+        "A task whose checks ran on the current base merges first only while no such run holds the front. "
+        "The board server records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30)"
     )
 
 
