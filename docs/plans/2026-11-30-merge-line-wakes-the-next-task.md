@@ -1,0 +1,52 @@
+# After a merge, the board server wakes the next task of the merge line
+
+careful: yes, because the wake starts the rebase, the checks and the merge on a standing approval of the owner with nobody watching, which reaches "Lem changes a developer's repository without his word: a merge" and "The landing lets through a change that should not land".
+
+## Acceptance criteria
+
+Size: full, because the board server's merge duty gets two new wakes, and the task's session gets a new answer to one of them.
+
+1. When the task at the front of the merge line merges, a pull request that the owner approved and that is now first in line gets one wake of its session for the new base, also when its session already answered the wake of its refusal.
+   1. The owner approves pull request 123. Lem refuses the merge because the base moved, and his approval stands.
+   2. The board server wakes the session of pull request 123 for the refusal. Its session sees that task A holds the front, and waits.
+   3. Task A merges.
+   4. The board server wakes the session of pull request 123 once, and its session rebases it and runs the checks on the new base.
+2. When the task at the front merges and no task holds the front, a task whose merge agent said merge on the old base gets one wake of its session for the new base, so that its session starts the merge agent's read of that base.
+   1. The merge agent says merge for pull request 122 on base B1. Task A holds the front, and the merge of pull request 122 waits.
+   2. Task A merges. The base is now B2, and no read of the merge agent covers pull request 122 on B2.
+   3. The board server wakes the session of pull request 122 once.
+   4. Its session starts the merge agent's read of pull request 122 on B2.
+3. A task gets one wake for one base: the board server's next looks at the same base send no second wake, and a merge that moves the base again wakes the task once more.
+4. A task whose next step is not its session's gets no wake when the task at the front merges: pull request 124, which waits behind another approval that holds the front, and pull request 125, whose merge agent's read calls the owner, each get no wake.
+
+## How it works
+
+When the board server looks at the merge line after a merge, it chooses which session to wake.
+
+```mermaid
+flowchart TD
+  A["A task at the front merges, and the base moves"] --> B{"Which task holds the front now?"}
+  B -->|"an approval of the owner that stands"| C["Wake that task's session once for the new base"]
+  C --> D["Its session rebases and runs the checks, and the board server merges it"]
+  B -->|"no task"| E{"Did the merge agent say merge for this task on an older base?"}
+  E -->|"yes"| F["Wake its session once for the new base"]
+  F --> G["Its session starts the merge agent's read of the new base"]
+  E -->|"no"| H["No wake: the task waits as it is"]
+  B -->|"another task"| H
+```
+
+## Tasks
+
+1. **The board server's two wakes.** The merge duty wakes the session of the approval that stands and holds the front, once for each base, also when a refusal is kept and its session answered the refusal's wake before; and, while no task holds the front, the session of each open task whose merge agent said merge for its proposed tip on a base that is no longer origin's, once for each base. A task whose next step is the owner's, or that waits behind the front, gets no wake. Serves criteria 1, 2 (the wake), 3 and 4. Files: `src/lem/board/duties/merge.py`, and `src/lem/board/duties/conflict.py` where its once-since-the-refusal wake meets the new one; the cases in `tests/unit/board/duties/test_wakes.py` or `tests/unit/board/duties/test_merge.py`.
+2. **The session's answer to that wake.** On a `refused` wake with no refusal on record, the session runs `lem land next SLUG` and takes the step it names, the merge agent's read of step 7 too; the `--by merger` bullet of step 7 says that a merge the front refused keeps nothing, and that the board server wakes the session for a new read when the base moved and no task holds the front. Serves criterion 2 (the session's step). Files: `skills/lem/prompts/session.md` ("A wake-up"), `skills/lem/stages/land.md` (step 7, and the line of step 8 on the wake at the front); check `docs/merge.md`, "The merge line", against the change and correct only what the change makes false.
+
+## Decisions of the plan
+
+- **The new wake uses the reason `refused`, and adds no reason.** A new value in the session's acts (`session-acts.jsonl`, `WakeWhy`) is a record the release before cannot read, which the two-release rule forbids in one release. The board server does not try the merge of another task while one holds the front (`merge_order.ordered`), so no refusal is on record for case 2; `refused` is the reason whose answer with no refusal on record is already "run `lem land next SLUG` and take what it names" (`skills/lem/prompts/session.md`, "A wake-up"), which task 2 widens to the merge agent's read.
+- **The wake for a new read comes only while no task holds the front.** A read made while another approval holds the front goes stale when that task merges: one agent's run for nothing. When the front ends with no merge, the base does not move, and the read the merge agent made stays good, so the board server merges the task with no wake.
+- **"Once for each base" is kept in the board server's memory, by the task, the tip and the base, as the stale-approval wake does today.** A restart of the server may send one more wake for a base; the session answers it from the record, and its cost is one turn.
+- **Each such task is woken, not only the first in the order of the merges.** The ask says each; the board server still merges one at a time.
+
+## What it will not verify
+
+A live merge line on GitHub. The unit cases of the merge duty hold the wakes; the next merge line of this repository with two open tasks shows the whole flow.
