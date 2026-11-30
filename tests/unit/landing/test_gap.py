@@ -1,0 +1,408 @@
+"""A gap a builder can close (`model/landing/merge_gap.py`): its line under a bare call, the due
+step that sends it to a builder once for each task, the owner list that gives it to the task's
+session meanwhile, the round no new round and no start over clears, the reviews counted after it,
+the call and its gap carried over a clean rebase, and the two releases' forms of the records."""
+
+from datetime import timedelta
+from typing import TYPE_CHECKING, Literal, cast
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from lem.app.landing import following, merge_word
+from lem.board.views.panel import merge_said as panel_merge_said
+from lem.board.views.panel import review as panel_review
+from lem.model.landing import (
+    begin,
+    carry,
+    green,
+    merge,
+    merge_gap,
+    mergeread,
+    phases,
+    review_cover,
+    review_due,
+)
+from lem.model.landing.world import Due, Rules
+from lem.model.owner import merging, waiting
+from lem.model.owner.looks import Look, MergeBasis
+from lem.model.task import ending
+from lem.records.base import Frozen, Moment, Sha, TaskPath
+from lem.records.landing.propose import GapRound, MergeRead
+from lem.records.landing.record import Landing
+from lem.records.landing.review import Counts, Reviewed
+from lem.records.landing.start import Started
+from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
+from unit.landing.worlds import (
+    BASE,
+    MOMENT,
+    OPENED,
+    READ,
+    REVIEWED,
+    TIP,
+    TREE,
+    world,
+)
+from unit.owner import looked
+
+if TYPE_CHECKING:
+    from lem.app.landing.frame import Context
+    from lem.records.record import Record
+
+AGENT = Rules(base="main", careful="agent", commands=("true",))
+OWNER = Rules(base="main", commands=("true",))
+LAND_OWNER = Rules(base="main", land="owner", careful="agent", commands=("true",))
+CAREFUL_PROPOSAL = replace(OPENED["proposed"], careful=True)
+SENTENCE = "No test runs the new verb restart; add one that asserts the new pid."
+GAP_REPLY = f"Verdict: call.\nGap: {SENTENCE}\n\nThe change is right.\n"
+GAPPED = replace(READ, verdict="call", why=f"Gap: {SENTENCE}", gap=SENTENCE)
+ROUND = GapRound(tip=TIP, gap=SENTENCE, at=MOMENT)
+LATER = MOMENT + timedelta(hours=1)
+UNMOVED = mergeread.Briefed(
+    tip=TIP, base=BASE, base_tree=TREE, moved=False, by="claude/opus:high"
+)
+ON_MOVED = replace(UNMOVED, base="a" * 40, base_tree="f" * 40, moved=True)
+
+
+def careful_open(**landing: object) -> Record:
+    """An open careful task whose read calls the owner only to name a gap."""
+    return opened(**{"proposed": CAREFUL_PROPOSAL, "reads": (GAPPED,), **landing})
+
+
+# ---- the line of a gap ----
+
+
+@pytest.mark.parametrize(
+    ("reply", "moved", "gap"),
+    [
+        (GAP_REPLY, False, SENTENCE),
+        (f"**Verdict: call.**\n\n**Gap:** {SENTENCE}", False, SENTENCE),
+        (
+            f"Verdict: call\nBase: safe. Only NOTES.md moved.\nGap: {SENTENCE}",
+            True,
+            SENTENCE,
+        ),
+        (
+            f"Verdict: call.\nBase: another round, it renamed f.\nGap: {SENTENCE}",
+            True,
+            SENTENCE,
+        ),
+        (f"Verdict: call. Confirm the phone layout.\nGap: {SENTENCE}", False, None),
+        (f"Verdict: merge.\nGap: {SENTENCE}", False, None),
+        ("Verdict: call.\nGap:", False, None),
+        ("Verdict: call.\nThe phone layout needs the owner's eye.", False, None),
+        (
+            f"Verdict: call.\nBase: safe. Only NOTES.md moved.\nGap: {SENTENCE}",
+            False,
+            None,
+        ),
+        (f"Verdict: call.\nGap: {SENTENCE}", True, None),
+    ],
+    ids=[
+        "a bare call",
+        "bold marks",
+        "a moved base, safe",
+        "a moved base, another round",
+        "a call with its own sentence",
+        "a merge",
+        "no sentence",
+        "no label",
+        "the base line on a base that did not move",
+        "no base line on a moved base",
+    ],
+)
+def test_a_gap_is_the_line_after_a_bare_call_or_after_its_base_line(
+    reply: str, *, moved: bool, gap: str | None
+) -> None:
+    assert merge_gap.gap_of(reply, moved=moved) == gap
+
+
+def test_the_read_keeps_the_gap_beside_a_call_that_lem_0_4_3_reads_as_its_why() -> None:
+    read = mergeread.decide(opened(), UNMOVED, GAP_REPLY, MOMENT)
+    assert isinstance(read, MergeRead)
+    assert (read.verdict, read.why, read.gap) == ("call", f"Gap: {SENTENCE}", SENTENCE)
+    owners = mergeread.decide(
+        opened(),
+        UNMOVED,
+        f"Verdict: call. Confirm the layout.\nGap: {SENTENCE}",
+        MOMENT,
+    )
+    assert isinstance(owners, MergeRead)
+    assert (owners.verdict, owners.why, owners.gap) == (
+        "call",
+        "Confirm the layout.",
+        None,
+    )
+    moved = mergeread.decide(
+        opened(),
+        ON_MOVED,
+        f"Verdict: call.\nBase: another round, it renamed f.\nGap: {SENTENCE}",
+        MOMENT,
+    )
+    assert isinstance(moved, MergeRead)
+    assert (moved.base_call, moved.why, moved.gap) == (
+        "another round",
+        "it renamed f.",
+        SENTENCE,
+    )
+
+
+# ---- the due step and the owner list ----
+
+
+def test_a_gap_in_a_careful_change_the_agent_merges_is_due_for_a_builder_once() -> None:
+    record = careful_open()
+    world = facing(rules=AGENT)
+    due = phases.due(record, world)
+    assert (due.step, due.by) == ("gap", None)
+    assert SENTENCE in due.why
+    told = following.following(record.task.slug, due)
+    assert (told.act, told.command) == ("run", "lem land gap fix-the-login")
+    used = careful_open(gap_round=ROUND)
+    again = phases.due(used, world)
+    assert (again.step, again.by) == ("merge", "owner")
+    assert again.why == f"the owner merges it: {merge.CALLS}"
+
+
+@pytest.mark.parametrize(
+    ("record", "rules", "why"),
+    [
+        (careful_open(), OWNER, merge.CAREFUL),
+        (careful_open(), LAND_OWNER, merge.LAND_OWNER),
+        (
+            careful_open(reads=(replace(GAPPED, gap=None, why="Confirm the layout."),)),
+            AGENT,
+            merge.CALLS,
+        ),
+    ],
+    ids=["no careful line", "the owner lands", "a call with no gap"],
+)
+def test_a_gap_goes_to_the_owner_where_more_than_the_call_makes_him_merge(
+    record: Record, rules: Rules, why: str
+) -> None:
+    due = merge.due(record, facing(rules=rules))
+    assert (due.step, due.by, due.why) == (
+        "merge",
+        "owner",
+        f"the owner merges it: {why}",
+    )
+
+
+def owner_look(
+    careful: Literal["owner", "agent"], gap_round: GapRound | None = None
+) -> Look:
+    """The owner list's look at an open careful task whose read names a gap, with the gap
+    round `gap_round`."""
+    proposal = replace(looked.proposed(who="merger"), careful=True)
+    gap = replace(looked.read("call", why=f"Gap: {SENTENCE}"), gap=SENTENCE)
+    found = looked.opened(proposed=proposal, reads=(gap,), gap_round=gap_round)
+    basis = MergeBasis(
+        tree=looked.TREE, base=looked.BASE, land="agent", careful=careful
+    )
+    return Look(record=found.record, basis=basis)
+
+
+def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions() -> None:
+    seen = owner_look("agent")
+    assert merging.gap_due(seen)
+    assert merging.merge_wait(seen) == "relands"
+    assert merging.calling(seen) is None
+    assert waiting.rows((seen,), away=False, now=looked.LATER) == ()
+
+
+@pytest.mark.parametrize(
+    "seen",
+    [
+        owner_look("agent", gap_round=replace(ROUND, tip=looked.TIP)),
+        owner_look("owner"),
+    ],
+    ids=["the second gap", "no careful line"],
+)
+def test_a_second_gap_or_a_careful_change_the_owner_merges_shows_his_review(
+    seen: Look,
+) -> None:
+    assert not merging.gap_due(seen)
+    assert merging.merge_wait(seen) == "owner"
+    rows = waiting.rows((seen,), away=False, now=looked.LATER)
+    assert [(row.kind, row.why) for row in rows] == [
+        ("review", f"Gap: {SENTENCE}"),
+        ("merge", None),
+    ]
+
+
+# ---- the round: no new round and no start over clears it ----
+
+
+def test_no_new_round_and_no_start_over_clears_the_gap_round() -> None:
+    landing = replace(careful_open(gap_round=ROUND).landing or Landing(), relands=1)
+    started = Started(round=2, branch="docs/x", base_ref="main", at=LATER)
+    again = begin.again(landing, started)
+    assert (again.gap_round, again.relands) == (ROUND, 2)
+    record = careful_open(gap_round=ROUND)
+    over = ending.started_over(record, "the owner asked for it")
+    assert over.landing is not None
+    assert (over.landing.gap_round, over.landing.reads) == (ROUND, ())
+
+
+def test_the_round_of_a_gap_keeps_the_reads_tip_its_sentence_and_the_moment() -> None:
+    assert merge_gap.round_of(GAPPED, LATER) == GapRound(
+        tip=TIP, gap=SENTENCE, at=LATER
+    )
+
+
+# ---- the reviews after the gap round ----
+
+
+def reviewed(at: Moment, must_fix: int = 0) -> Reviewed:
+    return replace(
+        REVIEWED, kind="full", floor="full", counts=Counts(must_fix=must_fix), at=at
+    )
+
+
+def test_two_rounds_before_the_gap_do_not_stop_the_review_of_its_fix() -> None:
+    before = (
+        reviewed(MOMENT - timedelta(hours=2)),
+        reviewed(MOMENT - timedelta(hours=1)),
+    )
+    landing = Landing(reviews=before, gap_round=ROUND)
+    assert review_due.counted(landing) == ()
+    assert len(review_due.rounds(landing)) == 2
+    assert (
+        review_cover.gone_on(landing, ("nobody reviewed what changed after it",))
+        is None
+    )
+    used = replace(landing, gap_round=None)
+    assert (
+        review_cover.gone_on(used, ("nobody reviewed what changed after it",))
+        is not None
+    )
+    after = replace(landing, reviews=(*before, reviewed(LATER), reviewed(LATER)))
+    assert len(review_due.counted(after)) == 2
+    assert review_cover.gone_on(after, ("the last one left 1 must-fix",)) is not None
+
+
+def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
+    before = (
+        reviewed(MOMENT - timedelta(hours=2)),
+        reviewed(MOMENT - timedelta(hours=1)),
+    )
+    record = opened(reviews=(*before, reviewed(LATER, must_fix=1)), gap_round=ROUND)
+    assert green.review(record, None) == ("the review left 1 must-fix",)
+    used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
+    assert green.review(used, None) == (
+        "two rounds reviewed it: the last one left 1 must-fix",
+    )
+
+
+# ---- the call and its gap over a clean rebase ----
+
+
+def test_a_gap_beside_another_round_goes_on_to_the_rebased_tip_and_is_due_there() -> (
+    None
+):
+    before = "2" * 40
+    read = replace(GAPPED, tip=before, base_call="another round", why="it renamed f.")
+    carried = carry.moved(read, world(now=LATER))
+    assert (carried.verdict, carried.gap, carried.carried_from, carried.tip) == (
+        "call",
+        SENTENCE,
+        before,
+        TIP,
+    )
+    record = careful_open(reads=(read, carried))
+    assert merge.due(record, facing(rules=AGENT)).step == "gap"
+
+
+# ---- the two releases ----
+
+
+class MergeReadOf043(Frozen, frozen=True, kw_only=True):
+    """`MergeRead` as Lem 0.4.3 reads it (`src/lem/records/landing/propose.py` at v0.4.3)."""
+
+    tip: Sha
+    base: Sha
+    base_tree: Sha
+    verdict: Literal["merge", "call"] | None = None
+    base_call: Literal["safe", "another round"] | None = None
+    why: str | None = None
+    carried_from: Sha | None = None
+    attempts: int = 1
+    no_answer: bool = False
+    by: str | None = None
+    brief: TaskPath | None = None
+    dispatch: int | None = None
+    at: Moment
+
+
+class LandingOf043(Frozen, frozen=True, kw_only=True):
+    """The keys of `Landing` this test reads as Lem 0.4.3 reads them; it reads past the
+    rest, as every record does."""
+
+    round: int = 1
+    relands: int = 0
+    phase: Literal["preparing", "open", "merged", "ended"] = "preparing"
+    reads: tuple[MergeReadOf043, ...] = ()
+
+
+OLD_READ = (
+    b'{"tip":"'
+    + TIP.encode()
+    + b'","base":"'
+    + BASE.encode()
+    + b'","base_tree":"'
+    + TREE.encode()
+    + b'","verdict":"call","why":"Gap: add a test","by":"claude/opus:high",'
+    b'"at":"2026-11-25T10:00:00Z"}'
+)
+
+
+def test_a_landing_of_lem_0_4_3_reads_with_no_gap_and_no_gap_round() -> None:
+    old = b'{"round":1,"relands":0,"phase":"open","reads":[' + OLD_READ + b"]}"
+    landing = msgspec.json.decode(old, type=Landing)
+    assert landing.gap_round is None
+    assert (landing.reads[0].verdict, landing.reads[0].gap) == ("call", None)
+    assert merge_gap.due(landing, landing.reads[0]) is None
+
+
+def test_the_landing_after_a_gap_and_its_round_holds_every_key_lem_0_4_3_reads() -> (
+    None
+):
+    read = mergeread.decide(opened(), UNMOVED, GAP_REPLY, MOMENT)
+    assert isinstance(read, MergeRead)
+    landing = Landing(
+        phase="open", reads=(read,), gap_round=merge_gap.round_of(read, LATER)
+    )
+    written = msgspec.json.encode(landing)
+    old = msgspec.json.decode(written, type=LandingOf043)
+    assert old.phase == "open"
+    assert old.reads[0].verdict == "call"
+    for key in msgspec.structs.fields(MergeReadOf043):
+        assert getattr(old.reads[0], key.name) == getattr(read, key.name), key.name
+    keys = msgspec.json.decode(written)
+    assert keys["reads"][0]["verdict"] == "call"
+    assert keys["gap_round"]["gap"] == SENTENCE
+
+
+# ---- the owner's word and the board while a gap is due ----
+
+
+def test_the_owners_own_word_merges_the_tip_he_saw_beside_a_due_gap() -> None:
+    context = cast("Context", object())
+    gap = Due(step="gap", why=merge.GAP)
+    assert merge_word.admits(BY_OWNER, context, gap)
+    assert not merge_word.admits(BY_MERGER, context, gap)
+    assert not merge_word.admits(replace(BY_OWNER, tip=None), context, gap)
+
+
+def test_the_boards_review_card_says_a_builder_closes_the_gap() -> None:
+    assert panel_review.asked(owner_look("agent"), again=False) == (
+        False,
+        panel_review.GAP,
+    )
+    second = owner_look("agent", gap_round=replace(ROUND, tip=looked.TIP))
+    assert panel_review.asked(second, again=False) == (
+        True,
+        "The merge review · it calls you",
+    )
+    assert panel_merge_said.held(owner_look("agent")) == panel_merge_said.GAP

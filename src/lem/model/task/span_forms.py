@@ -23,6 +23,7 @@ BUILDER_JOBS = (
     "the repair of a failed check",
     "the fix of a review's findings",
     "the removal of the task's item",
+    "the close of a gap",
 )
 JOBS = ", ".join(BUILDER_JOBS)
 LEADS = ("builder", "session")

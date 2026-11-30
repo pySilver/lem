@@ -15,9 +15,11 @@ from lem.model.owner import merging
 if TYPE_CHECKING:
     from lem.board.inputs.parts import Document, Link, When
     from lem.board.views.world import Seen, World
+    from lem.model.owner.looks import Look
     from lem.records.landing.propose import MergeRead
 
 NAME = "merge-review.md"
+GAP = "The merge review · a builder closes the gap it names"
 
 
 def review(world: World, seen: Seen) -> Review | None:
@@ -30,10 +32,10 @@ def review(world: World, seen: Seen) -> Review | None:
     read = again or mergeread.latest(record.landing, seen.basis.tree)
     if read is None:
         return None
-    calls = again is None and merging.calling(seen.merge_look()) is not None
+    asks = asked(seen.merge_look(), again=again is not None)
     return Review(
-        calls=calls,
-        head=heading(calls=calls, again=again is not None),
+        calls=asks[0],
+        head=asks[1],
         why=read.why,
         at=written(world, read),
         text=reviewed(world, seen, text),
@@ -41,11 +43,15 @@ def review(world: World, seen: Seen) -> Review | None:
     )
 
 
-def heading(*, calls: bool, again: bool) -> str:
-    """What the review asks for."""
+def asked(look: Look, *, again: bool) -> tuple[bool, str]:
+    """Whether the review calls the owner, and what it asks for: another round, a builder for
+    the gap it names, the owner, or the merge."""
     if again:
-        return "The merge review · it needs another round"
-    return (
+        return False, "The merge review · it needs another round"
+    if merging.gap_due(look):
+        return False, GAP
+    calls = merging.calling(look) is not None
+    return calls, (
         "The merge review · it calls you" if calls else "The merge review · it merges"
     )
 

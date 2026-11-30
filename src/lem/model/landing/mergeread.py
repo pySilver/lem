@@ -7,13 +7,16 @@ covers nothing, and an empty commit or a revert to the same tree moves nothing. 
 the question of its tip and base when it gave a verdict, or when it is the second answer that
 could not be recorded: on a base that did not move it calls the owner with no verdict, on a
 moved base it is another round (`main:land.unread_next`). A read of the tip that says another
-round is answered by a new round alone.
+round is answered by a new round alone. A call keeps the gap a builder can close that it names
+(`merge_gap.py`).
 """
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_said
+from lem.model.landing import merge_gap, merge_said
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
@@ -75,8 +78,9 @@ def latest(landing: Landing, tree: str | None = None) -> MergeRead | None:
 def made(
     landing: Landing, briefed: Briefed, reply: str | None, now: Moment
 ) -> MergeRead:
-    """The read of `reply` to the brief `briefed`: a verdict with its why, or an answer that
-    could not be recorded, the first or the second, which settles."""
+    """The read of `reply` to the brief `briefed`: a verdict with its why and the gap it
+    names, or an answer that could not be recorded, the first or the second, which
+    settles."""
     read = MergeRead(
         tip=briefed.tip,
         base=briefed.base,
@@ -89,7 +93,8 @@ def made(
     )
     problem = merge_said.problem_of(reply, moved=briefed.moved)
     if reply is not None and problem is None:
-        return merge_said.answered(read, reply, moved=briefed.moved)
+        gap = merge_gap.gap_of(reply, moved=briefed.moved)
+        return replace(merge_said.answered(read, reply, moved=briefed.moved), gap=gap)
     count = 1 + sum(
         not settled(earlier)
         for earlier in landing.reads

@@ -13,6 +13,7 @@ from lem.model.owner import merging
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
     from lem.board.views.world import Seen, World
+    from lem.model.owner.looks import Look
     from lem.records.record import Record
 
 READS = (
@@ -24,6 +25,10 @@ RELANDS = (
     "Lem lands it again: the base moved after the checks ran, so a merge now is refused "
     "the same way. The task’s session lands it again, and its new proposal is open for a "
     "merge."
+)
+GAP = (
+    "A builder closes the gap the merge agent named: the task’s session lands it again, "
+    "and a fresh merge agent reads the new tip."
 )
 CONFLICT = (
     "The forge calls its pull request conflicting with the base: Lem brings it onto the "
@@ -51,7 +56,15 @@ def why_not(world: World, seen: Seen, standing: Standing) -> str | None:
     if record.task.status != "open":
         label = standing.label.lower()
         return f"Nothing to merge now: the task is {label}."
-    return RELANDS if merging.merge_wait(seen.merge_look()) == "relands" else CONFLICT
+    return held(seen.merge_look())
+
+
+def held(look: Look) -> str:
+    """What holds the merge of an open task: a builder for the gap the merge agent named, a
+    new round on the moved base, or a conflict."""
+    if merging.gap_due(look):
+        return GAP
+    return RELANDS if merging.merge_wait(look) == "relands" else CONFLICT
 
 
 def refused_for_base(record: Record) -> bool:

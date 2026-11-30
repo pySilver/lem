@@ -25,6 +25,7 @@ type Verb = Literal[
     "file",
     "propose",
     "merge-review",
+    "gap",
     "merge",
     "merged",
     "clean",

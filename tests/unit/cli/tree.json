@@ -1689,6 +1689,23 @@
             }
           ]
         },
+        "gap": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "merge": {
           "options": {
             "--help": {

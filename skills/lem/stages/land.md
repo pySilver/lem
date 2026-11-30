@@ -24,8 +24,8 @@ A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`)
 Take the task where it stands: `lem land next SLUG` names the step that is due. For a `ready` task
 that is step 1; for a task in `landing`, the step a cut-off left due (below); for an `open` one,
 the merge agent's read (step 7) when no read covers its tip on the base as it is now, a new landing
-when a read said another round (step 8, "the base moved"), the merge, or a wait for the owner and
-why; after GitHub's merge, step 9. What runs long runs in the background (the checks, and each agent
+when a read said another round (step 8, "the base moved"), the gap a read names (step 7), the
+merge, or a wait for the owner and why; after GitHub's merge, step 9. What runs long runs in the background (the checks, and each agent
 of a step), so that you can answer the owner meanwhile. `/lem land`, typed by the owner for a task
 that is `open`, is his word to merge it: step 8, with `--by owner`. Typed in another session as
 `/lem land SLUG`, that session runs step 8 and then `lem session wake SLUG --why merged`, so that the
@@ -438,14 +438,15 @@ their own `say`, and take the landing up as after a cut-off.
    one holds, else `seats.merger`) and its `dispatch`. The agent reads the task's files, its
    reviews and its diff, and on a moved base what moved, changes nothing, and replies with its
    review: its verdict first (`Verdict: merge.` or `Verdict: call.`), on a moved base its call on
-   the move second (`Base: safe.` or `Base: another round.`, with one sentence of why), what was
+   the move second (`Base: safe.` or `Base: another round.`, with one sentence of why), for a gap
+   a builder can close a bare `Verdict: call.` and a line `Gap: SENTENCE` after it, what was
    built and why as a story, the results with each criterion whose test asserts less than it
    requires, each decision taken without the owner with why, and the task's time against what was
    expected. When it ends,
    `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and
    N being the `tip`, the `base` and the `dispatch` of that brief, writes the reply down as
-   `merge-review.md`, word for word, and prints the read (`verdict`, `base_call` and `why`) and
-   `next`. The read covers BASE and no later base. The answer of a brief of an earlier tip is
+   `merge-review.md`, word for word, and prints the read (`verdict`, `base_call`, `why` and `gap`)
+   and `next`. The read covers BASE and no later base. The answer of a brief of an earlier tip is
    refused: a new proposal is read again, as below. Act on the `next` it prints:
    - It names `start`: the read said `Base: another round.` Nothing merges, and the owner is not
      asked. Lem keeps a refusal of the tip for the base, as step 8 does, which only a new landing
@@ -459,10 +460,24 @@ their own `say`, and take the landing up as after a cut-off.
      its `why` in one line ("the merge agent read it and found nothing for you; the board's server
      merges it"), and wait for the wake-up: `lem: SLUG merged` takes step 9, and `lem: SLUG refused`
      the refusal of step 8. The server is there: each `lem` command starts it when none runs.
-   - It is a wait, with a why that the owner merges it: the merge waits for him. A careful change,
-     a request that is not green, and every task of a project whose `branch.land` is `owner` always
-     call him, whatever the agent found; so does a review whose verdict is `call`, and a second
-     answer with no verdict on a base that did not move (below). "Waits for you" shows "Read the
+   - It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
+     (a missing test, a test that asserts less than its criterion), nothing else makes him merge,
+     and the task had no gap round yet. Run it: it writes the task's one gap round on its record,
+     and its `next` starts a builder with the job "the close of a gap": the `paths` line of its
+     brief (below) gives the review's path from `paths` and the gap's sentence from `why`. Tell the owner in one line that a builder closes the
+     gap the merge agent named, with that sentence; "Waits for you" shows no merge for him
+     meanwhile. When the builder ends with a commit, `lem land next SLUG` names `start`: run the
+     new round as for a moved tip (`start`, `base`, `checks`, the review that is due, `propose`),
+     and the new tip gets its review whatever rounds came before the gap, and a fresh merge
+     agent's read. A builder that ends with no commit, a session that stops after `lem land gap`,
+     and a second gap of the same task are the owner's wait, as for any call: never a second
+     builder.
+   - It is a wait, with a why that the owner merges it: the merge waits for him. A careful change
+     that the owner merges (where `branch.careful` is `owner`, Lem's default, or on his own careful
+     word), a request that is not green, and every task of a project whose `branch.land` is `owner`
+     always call him, whatever the agent found; so does a review whose verdict is `call` with no
+     gap that `lem land gap` takes, and a second answer with no verdict on a base that did not move
+     (below). "Waits for you" shows "Read the
      merge review", and the review is the first card of the task on the board. Tell him in one line
      with its `why`, and wait: his merge wakes this session (step 8). A fresh session for the wait
      would cost a fresh start and buy nothing.
@@ -630,7 +645,7 @@ The brief for each builder of this stage is these lines and nothing more. Its st
 
 ```
 Read `skills/lem/prompts/landing.md` in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
-job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item
+job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap
 task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
