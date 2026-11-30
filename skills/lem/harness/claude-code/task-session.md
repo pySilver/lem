@@ -122,7 +122,9 @@ later. `lem fence -- COMMAND` waits in the load gate's line, behind every landin
 writes one line on standard error with the load, the number and the runs before it, when that
 changes and again every 5 minutes; then it runs the command, whose output and exit are its own. A
 stop of the background command, a term or the end of any process above the fence, ends the wait
-and takes it out of the line. Not run yet: a deny in a live Claude Code session (the hooks level
+and takes it out of the line. At the end of a process above, it writes one more line: the test
+did not run. So a fence started with a shell's `&` in a foreground call stops when that call's
+shell exits, and says so. Not run yet: a deny in a live Claude Code session (the hooks level
 runs `hooks/run` with an event and a stand-in load), and a stop by Claude Code's own tool.
 
 ## A wake-up

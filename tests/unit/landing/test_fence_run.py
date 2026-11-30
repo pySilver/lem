@@ -268,7 +268,13 @@ def test_a_wait_whose_process_above_ended_leaves_the_line(
     assert gone == checks_group.SIGNALLED + signal.SIGHUP
     assert not runs.exists()
     assert line.tasks() == []
-    assert capfd.readouterr().err.count("lem fence: the load is 118") == 1
+    err = capfd.readouterr().err.splitlines()
+    assert err == [
+        "lem fence: the load is 118, above 40; no run waits before this one",
+        fence_run.GONE_LINE,
+    ]
+    assert fence_run.GONE_LINE.startswith("lem fence: ")
+    assert "did not run" in fence_run.GONE_LINE
 
 
 def test_a_process_above_ends_when_it_is_gone_or_a_zombie_and_runs_while_it_lives() -> (

@@ -12,12 +12,15 @@ The agent stops the wait with a term to the background command: the run leaves t
 exits as the signal says, and no other run waits for it. A stop of the background command may
 end the shell above the run and not the run itself (`harness/claude-code.md`, "run-in-background"),
 so the run keeps the processes above it at its start, and at each look after the first it leaves
-the line when one of them no longer runs, with the exit of a hang-up: a check of its parent alone
-misses an outer shell that ends while an inner shell, the run's parent, still waits for it.
+the line when one of them no longer runs, with the exit of a hang-up and one line on standard
+error that says the test did not run: a check of its parent alone misses an outer shell that
+ends while an inner shell, the run's parent, still waits for it. A run started with a shell's
+`&` ends so at its first look after the shell that ran the `&` exits.
 """
 
 import dataclasses
 import signal
+import sys
 from typing import TYPE_CHECKING
 
 import psutil
@@ -34,6 +37,11 @@ if TYPE_CHECKING:
 NO_TASK = "no task"
 # The signal whose exit a run gives when a process above it is gone.
 GONE = signal.SIGHUP
+# What a run says when a process above it is gone, as its agent reads it.
+GONE_LINE = (
+    "lem fence: the shell that started this run ended while it waited, so the test did not run;"
+    " start the line again as a background command of the agent, not with a shell `&`"
+)
 
 
 def words_of(words: Sequence[str]) -> tuple[str, ...]:
@@ -68,16 +76,19 @@ def ended(process: psutil.Process) -> bool:
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Watched:
-    """The pause between two looks of a run, after which its wait stops when a process above
-    it no longer runs."""
+    """The pause between two looks of a run, after which its wait stops, with `GONE_LINE` on
+    standard error, when a process above it no longer runs."""
 
     above: tuple[psutil.Process, ...]
     sleep: Callable[[float], None]
 
     def __call__(self, seconds: float) -> None:
-        """Pause, then stop the wait as a hang-up would when a process above is gone."""
+        """Pause, then stop the wait as a hang-up would when a process above is gone, and say
+        so."""
         self.sleep(seconds)
         if any(ended(process) for process in self.above):
+            sys.stderr.write(f"{GONE_LINE}\n")
+            sys.stderr.flush()
             raise InterruptedError(GONE)
 
 
