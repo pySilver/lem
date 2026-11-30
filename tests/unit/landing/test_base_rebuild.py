@@ -7,7 +7,9 @@ failed rebuild, and the time limit of a command. The journey of
 
 import dataclasses
 import os
+import signal
 import subprocess
+import sys
 import time
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
@@ -315,6 +317,100 @@ def test_a_command_is_stopped_at_its_limit_with_its_whole_group(tmp_path: Path) 
     ended = rebuild_run.ran("echo out; exit 3", tmp_path, log, 60)
     assert ended.exit == 3
     assert log.read_text().endswith("$ echo out; exit 3\nout\nexit 3\n")
+
+
+def test_a_command_that_exits_and_leaves_a_child_running_ends_with_its_child(
+    tmp_path: Path,
+) -> None:
+    child = tmp_path / "child"
+    command = f"sleep 30 & echo $! > {child}"
+    log = tmp_path / rebuild_run.LOG
+    found = rebuild_run.ran(command, tmp_path, log, 60)
+    assert found.exit == 0
+    # the child would write into the worktree after Lem read what the rebuild changed
+    pid = int(child.read_text())
+    assert not running(pid)
+    assert reaped(pid)
+    assert log.read_text() == f"$ {command}\nexit 0\n"
+
+
+# A `lem land base` stand-in: one command of a rebuild in the folder its first argument names.
+LANDING = """
+import sys
+from pathlib import Path
+from lem.app.landing import rebuild_run
+where = Path(sys.argv[1])
+rebuild_run.ran(sys.argv[2], where, where / rebuild_run.LOG, 60)
+"""
+
+
+def written(path: Path) -> str:
+    """The text of `path` once a line is in it, within 10 s."""
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        if path.exists() and path.read_text().endswith("\n"):
+            return path.read_text()
+        time.sleep(0.05)
+    raise AssertionError(f"nothing written to {path} in 10 s")
+
+
+@pytest.mark.parametrize(
+    "sign", [signal.SIGTERM, signal.SIGINT], ids=["term", "interrupt"]
+)
+def test_a_stop_of_the_landing_during_a_command_ends_its_group_and_then_the_landing(
+    tmp_path: Path, sign: signal.Signals
+) -> None:
+    child = tmp_path / "child"
+    command = f"sleep 30 & echo $! > {child}; wait"
+    argv = [sys.executable, "-I", "-B", "-c", LANDING, str(tmp_path), command]
+    landing_run = subprocess.Popen(argv, stderr=subprocess.DEVNULL)
+    pid = int(written(child))
+    landing_run.send_signal(sign)
+    # the landing ends as the signal says, and no process of the build is left behind it
+    assert landing_run.wait(timeout=30) == -sign
+    assert not running(pid)
+    assert reaped(pid)
+    log = (tmp_path / rebuild_run.LOG).read_text()
+    assert log == f"$ {command}\nstopped by signal {sign.value}\n"
+
+
+# The stand-in on a busy machine: the command's shell runs while `lem land base` is not yet back
+# from its start, for 3 s.
+SLOW_START = """
+import time
+from lem.kernel import procs
+real = procs.start_group
+def slow(*args, **kwargs):
+    proc = real(*args, **kwargs)
+    time.sleep(3)
+    return proc
+procs.start_group = slow
+"""
+
+
+def test_a_stop_while_the_command_starts_ends_its_group_once_it_is_known(
+    tmp_path: Path,
+) -> None:
+    child = tmp_path / "child"
+    command = f"sleep 30 & echo $! > {child}; wait"
+    argv = [
+        sys.executable,
+        "-I",
+        "-B",
+        "-c",
+        SLOW_START + LANDING,
+        str(tmp_path),
+        command,
+    ]
+    landing_run = subprocess.Popen(argv, stderr=subprocess.DEVNULL)
+    pid = int(written(child))
+    landing_run.send_signal(signal.SIGTERM)
+    # a raise inside the start would leave the group running, with nobody to stop it
+    assert landing_run.wait(timeout=30) == -signal.SIGTERM
+    assert not running(pid)
+    assert reaped(pid)
+    log = (tmp_path / rebuild_run.LOG).read_text()
+    assert log == f"$ {command}\nstopped by signal {signal.SIGTERM.value}\n"
 
 
 def test_a_go_on_git_refuses_keeps_nothing_and_drops_the_rebuild(
