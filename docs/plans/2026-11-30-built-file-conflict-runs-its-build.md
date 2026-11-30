@@ -64,10 +64,14 @@ flowchart TD
    stages the built files, and goes on with the rebase with no editor; it does so again at each
    stop. The check (plan talk, question 4): before the command, Lem deletes each built file of the
    stop from the worktree, so a command that writes no file leaves it missing, never git's conflict
-   markers; and Lem reads the paths that differ, tracked ones against the index and the untracked
-   ones git does not ignore, before and after the command. A built file that is missing after it,
-   or a path in the after set that is not a built file of the stop (a formatter's rewrite of a
-   source the replay staged, a lock file, a new `build-report.txt`), fails the rebuild. Lem's
+   markers; and Lem reads, before and after the command, the paths that differ in the worktree
+   from the index, the paths that differ in the index from `HEAD`, and the untracked paths git
+   does not ignore. A built file of the stop that is missing after it, or a path that changed and
+   that the settings do not name as built with a command that ran at this stop (a formatter's
+   rewrite of a source the replay staged, a source the command staged, a lock file, a new
+   `build-report.txt`), fails the rebuild; a second path that the settings name with a command
+   that ran (`bundle.js.map` beside `bundle.js`) is taken and staged with it, as criterion 1's
+   "takes what it writes" says (the ladder, decision 4). Lem's
    rebase, and each go-on after a rebuild, run with git's recorded resolutions off
    (`-c rerere.enabled=false`; plan talk, question 5), so the files of a stop are exactly the files
    git leaves unmerged: a resolution git recalls and stages by itself (`rerere.autoupdate`) can no
@@ -84,18 +88,19 @@ flowchart TD
    git acts it needs (stage the named paths, go on with a stopped rebase, the paths that differ
    from the index and the untracked paths git does not ignore) are new methods of the git port with their adapter, their fake and their contract
    case. Lem records the rebuild as the conflict's `Resolution`, as a builder's resolution leaves
-   it (decision "A rebuild is the resolution of its conflict"), and that `Resolution` gets a new
-   key with an empty default, `rebuilt`: each rebuilt path with the command that ran, as this run
-   read it from the rules, which the release before reads (plan talk, question 6). Lem writes the
-   waiting resolution with its `rebuilt` entries at each rebuild, before the rebase goes on, as
-   `base_kept.conflicted` writes one at a stop today; so a process that stops after the rebase
-   ended keeps them, and the next `base` resolves that resolution on its way of recovery
-   (`base.stayed`, `base.recorded`, `base_kept.kept` and `resolved`). A later clean rebase keeps
-   the resolution, as it does today. A rebase undone after a rebuild drops the `rebuilt` entries
-   of its run (`base_stop.back`), so the resolution a builder then makes carries none. The pull
-   request's line takes the command from `rebuilt`, never from the settings at the proposal. A
-   later conflict of the same landing makes a new resolution, as today, and the line then names
-   the rebuilds of that one. After the undo of a
+   it (decision "A rebuild is the resolution of its conflict"). The record of each rebuild, the
+   path with the command that ran as this run read it from the rules, lives in two new keys with
+   an empty default, which the release before reads (plan talk, question 6; the ladder, decision
+   5): Lem writes it on the rebase's mark (`Based`, written by `base_kept.marked` before the
+   rebase) at each rebuild, before the rebase goes on. When the rebase is recorded
+   (`base.recorded`, `base_kept.kept`), also on the way of recovery after a process that stopped
+   once the rebase ended (`base.stayed`, which reads the mark through `base_after.recovered`), the
+   entries move to a list on the landing (`Landing`), which adds them up over the landing's
+   rebases and conflicts, the latest command for each path. A rebase that Lem undoes drops them
+   with the mark (`base_stop.back`, `base_kept.unmarked`), and so does a new mark that replaces a
+   stale one after a manual abort (`base_said.in_progress`), so no line names a rebuild that an
+   abort discarded. The pull request's line reads the landing's list, never the settings at the
+   proposal, and a later conflict of the landing does not drop it. After the undo of a
    failed rebuild, the worktree is as before the rebase, its tracked files and its untracked ones:
    Lem removes the untracked paths the command made (in the after set and not in the before set)
    before the undo, so the next landing finds no file that makes it refuse an unready worktree
@@ -104,7 +109,7 @@ flowchart TD
    3, 4 and 6. Files: `src/lem/app/landing/base.py`, `src/lem/app/landing/base_stop.py`, a new
    module beside them for the rebuild, `src/lem/model/landing/` (a new module, and
    `base_stops.py` for the texts), `src/lem/ports/git.py`, `src/lem/adapters/git_cli_acts.py`,
-   `src/lem/records/landing/start.py`, `tests/fakes/git.py`, `tests/unit/landing/test_base.py`,
+   `src/lem/records/landing/start.py`, `src/lem/records/landing/record.py`, `tests/fakes/git.py`, `tests/unit/landing/test_base.py`,
    `tests/contract/suites/git.py`, `tests/journeys/landing/test_base.py`.
 3. **What the owner and the sessions read.** The pull request names each file Lem rebuilt with
    its line of criterion 5, on a plain landing and on a conflicting one (`app/landing/pr_sync.py`
@@ -132,8 +137,8 @@ flowchart TD
 - **Team file only** [decided, the lead]. A command Lem runs at the rebase is the team's, as the
   checks are, and the main checkout's read keeps a branch from adding one (criterion 4).
 - **A command that changes a file that is not built stops the rebuild** [decided, the lead]. Lem
-  stages only the built files; a change elsewhere (a lock file, a source, a new untracked file git
-  does not ignore) is a sign that the command is not what the settings say, so the conflict goes
+  stages only the built files whose command ran; a change elsewhere (a lock file, a source in the
+  worktree or staged in the index, a new untracked file git does not ignore) is a sign that the command is not what the settings say, so the conflict goes
   to a builder with the file named. Correct by construction or loud: no file is left changed and
   not staged in the middle of a rebase. A built file is deleted before its command runs, so the
   command's exit alone never stands for its output (plan talk, question 4).
@@ -148,7 +153,8 @@ flowchart TD
   its process group, writes so into `rebuild.log`, and the conflict goes to a builder as for a
   command that failed (criterion 3). Five minutes is a guess, below that ten-minute limit; the
   board's build is not timed (unmeasured). The input is real here: `npm ci` with no network or a
-  registry that stalls retries for minutes.
+  registry that stalls retries for minutes. The ladder kept it (decision 3, the gate: cheap), against
+  one limit for all the rebuilds of a run.
 - **A rebuild is the resolution of its conflict** [decided, the lead; changed in the plan talk,
   question 3]. Lem writes the `Resolution` a builder's resolution leaves
   (`src/lem/records/landing/start.py`, `Resolution`; `src/lem/model/landing/base_kept.py`,
@@ -213,7 +219,8 @@ The list, numbered as the reviewer gave it, and how each question ended:
    the stop does not hold it (`bundle.js.map`), against criterion 1's "takes what it writes", and a
    worktree-to-index read misses a source the command stages. Kept: the check as at 16d9d35e.
    Other side: the allowed set is every path the settings name with a command that ran, and the
-   index is compared before and after too. Step 5 decides.
+   index is compared before and after too. Step 5 took the other side (decision 4, the gate:
+   checkable against criteria 1 and 3), and Task 2 says it.
 5. **A mixed conflict that git half resolved.** Settled, repaired (40aabf45): Lem's rebase runs
    with `rerere.enabled=false` and reads unmerged files only. Settled by the two, not checked by
    the review.
@@ -221,14 +228,14 @@ The list, numbered as the reviewer gave it, and how each question ended:
    choice**: a later conflict's resolution replaces the one that held `rebuilt`, and a cut before
    the go-on leaves a waiting resolution whose `rebuilt` a manual abort (`base_said.in_progress`)
    never clears. Kept: `rebuilt` on the `Resolution`. Other side: the entries on the landing,
-   added up over its rebases, written after the rebase ends and dropped with an undone one.
-   Step 5 decides.
+   added up over its rebases, written on the mark and dropped with an undone one. Step 5 took the
+   other side (decision 5, the gate: checkable in `base_kept.conflicted`), and Task 2 says it.
 7. **A build that does not return.** Repaired at the cause (16d9d35e), then a **design choice**:
    the limit is for each command, while the agent's limit (ten minutes) is for the whole
    foreground call, so several slow builds in one rebase can pass it and leave a rebase that
    `base_said.blocked` refuses; a retry meets the same sum. Kept: five minutes for each command.
    Other side: a limit on the rebuilds of one run, under the agent's limit. The board build is not
-   timed (unmeasured). Step 5 decides.
+   timed (unmeasured). Step 5 kept five minutes for each command (decision 3, the gate: cheap).
 
 Each mechanism a repair added, with the decision it sits on and the reviewer's word:
 
