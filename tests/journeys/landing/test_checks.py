@@ -751,6 +751,59 @@ def test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused(
     assert polish(capsys, world, "--done")["refusal"]["code"] == "rewritten"
 
 
+def test_a_pass_that_started_before_the_base_moved_is_recorded_after_base(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    standard(world)
+    start = polish(capsys, world)["result"]["before"]
+    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
+    world.repo.outside_commit("main", {"OTHER.md": b"another task's file\n"})
+    refused = polish(capsys, world, "--done")["refusal"]
+    assert refused["code"] == "not-due", refused
+    assert due(capsys, world) == "base"
+    based = lem(capsys, world.checkout, "land", "base", SLUG)
+    assert based["ok"] is True, based
+    rebased = run_git(world.worktree, "rev-parse", "HEAD~1")
+    assert rebased != start
+    done = polish(capsys, world, "--done")
+    assert done["ok"] is True, done
+    kept = record_of(world)["landing"]["polished"]
+    assert (kept["before"], kept["commits"]) == (rebased, 1)
+    assert due(capsys, world) == "checks"
+
+
+def test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    standard(world)
+    start = polish(capsys, world)["result"]["before"]
+    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
+    world.repo.outside_commit("main", {"OTHER.md": b"another task's file\n"})
+    run_git(world.worktree, "fetch", "--quiet", "origin")
+    drop = f"sed -i.bak /^pick.{start[:7]}/d"
+    run_git(
+        world.worktree, "-c", f"sequence.editor={drop}", "rebase", "-i", "origin/main"
+    )
+    assert (
+        run_git(world.worktree, "log", "--format=%H", "origin/main..HEAD").count(start)
+        == 0
+    )
+    based = lem(capsys, world.checkout, "land", "base", SLUG)
+    assert based["ok"] is True, based
+    assert record_of(world)["landing"]["polished"]["before"] == start
+    refused = polish(capsys, world, "--done")["refusal"]
+    assert refused["code"] == "rewritten", refused
+    assert refused["why"].startswith(
+        f"the branch no longer holds {start[:9]}, the tip the polish pass started at"
+    )
+    assert (
+        "something else than `lem land base` rewrote the task's commits"
+        in refused["why"]
+    )
+    assert "git reflog" in refused["fix"]
+    assert f"lem land next {SLUG}" in refused["fix"]
+
+
 def test_checks_on_a_tip_that_lost_the_pass_give_the_pass_back(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:

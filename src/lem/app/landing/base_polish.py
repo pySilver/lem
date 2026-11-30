@@ -1,6 +1,13 @@
-"""The polish pass carried through `base`'s rebase (`land.through_rebase` on `main`): its last
-commit takes the name of the commit as far from the new tip as it was from the tip before,
-while the rebase kept each commit of the change; when git dropped one, the pass runs again."""
+"""The polish pass carried through `base`'s rebase (`land.through_rebase` on `main`): the commit
+it is known by, its last commit when it is done and the tip it started at while it runs, takes
+the name of the commit as far from the new tip, along first parents, as it was from the tip
+before, while the rebase kept each commit of the change; when git dropped one, or the start is
+off the first-parent line, the pass runs again.
+
+A pass that is not done follows only a rebase this run of `base` knows it made: its own, or the
+one past a conflict that the record's `resolution` names. The tip before a rebase that a stop cut
+before its record is only inferred (`base_after.recovered`), so such a pass stays as it is and
+`lem land polish --done` refuses it as `rewritten`, with the way back."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +16,10 @@ from msgspec.structs import replace
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from lem.app.landing import frame
+    from lem.ports.git_facts import Commit
     from lem.records.base import Sha
     from lem.records.landing.start import Polished
 
@@ -33,23 +43,56 @@ def kept_each(context: frame.Context, start: Sha, tip: Sha) -> bool:
 
 
 def polish(context: frame.Context, tip: Sha, before: Sha | None) -> Polished | None:
-    """The polish pass with its last commit by its name on the tip a rebase made: the commit as
-    far from the tip as it was from the tip before. A rebase that drops a commit drops the
-    pass. `before` is the tip before a rebase a stop cut before its record."""
-    git, start = context.ports.git, before or entry(context)
+    """The polish pass by its names on the tip a rebase made: its last commit when it is
+    done, else its start, renamed to the commit as far from the tip as it was from the tip
+    before. A rebase that drops a commit drops the pass. `before` is the tip before a rebase
+    a stop cut before its record, which a pass that is not done does not follow."""
     polished = (context.record.landing or Landing()).polished
-    last = polished.after if polished else None
-    if polished is None or last is None or start is None or start == tip:
+    if polished is None or (polished.after is None and before is not None):
         return polished
-    if not git.is_ancestor(context.worktree, last, start):
+    start = before or entry(context)
+    if start is None or start == tip:
+        return polished
+    return carried(context, polished, start, tip)
+
+
+def carried(
+    context: frame.Context, polished: Polished, start: Sha, tip: Sha
+) -> Polished | None:
+    """The pass after the rebase from `start` to `tip`: as it was when its commit is not in
+    `start`, None when the rebase dropped a commit or the walk misses it, else renamed."""
+    known = polished.after or polished.before
+    if not context.ports.git.is_ancestor(context.worktree, known, start):
         return polished
     if not kept_each(context, start, tip):
         return None
-    return replace(polished, after=renamed(context, last, start, tip))
+    name = renamed(context, known, start, tip)
+    if name is None:
+        return None
+    if polished.after is None:
+        return replace(polished, before=name)
+    return replace(polished, after=name)
 
 
 def renamed(context: frame.Context, last: Sha, start: Sha, tip: Sha) -> Sha | None:
-    """The commit of `tip` as far from it as `last` is from `start`."""
+    """The commit of `tip` as far from it, along first parents, as `last` is from `start`;
+    None when that walk from `start` does not meet `last`."""
     git = context.ports.git
-    count = len(git.commits(context.worktree, last, start))
+    count = first_parents(git.commits(context.worktree, last, start), last, start)
+    if count is None:
+        return None
     return git.tip(context.worktree, f"{tip}~{count}")
+
+
+def first_parents(commits: Iterable[Commit], last: Sha, start: Sha) -> int | None:
+    """How many first parents lead from `start` to `last` among `commits`, git's commits of
+    `start` that `last` lacks; None when the walk leaves them first: `last` is on a second
+    parent of a merge, as `tip~N` never reaches it."""
+    parents = {one.sha: one.parents for one in commits}
+    count, here = 0, start
+    while here != last:
+        line = parents.get(here)
+        if not line:
+            return None
+        here, count = line[0], count + 1
+    return count

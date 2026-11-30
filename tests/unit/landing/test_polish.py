@@ -34,15 +34,24 @@ def test_the_polish_brief_protects_each_test_file_once_and_the_plan_if_set(
 
 
 def test_a_rewritten_branch_names_the_commit_the_pass_must_keep() -> None:
-    refused = polish.rewritten(TIP)
+    refused = polish.rewritten(TIP, "fix-the-login")
     assert (refused.code, refused.why, refused.fix) == (
         "rewritten",
         (
-            "the branch no longer holds 111111111, the tip the polish pass started at: its "
-            "builder rewrote the task's commits, which no builder of the pass does"
+            "the branch no longer holds 111111111, the tip the polish pass started at: "
+            "something else than `lem land base` rewrote the task's commits after the pass "
+            "started, or a run of `lem land base` did not record its rebase (a stop cut it "
+            "between its rebase and its record, or an older release of Lem made it)"
         ),
-        "put the branch back on its own commits (git reflog names them), then run this again",
+        (
+            "put the branch back on its own commits (git reflog names them), then "
+            "`lem land next fix-the-login` names the step that is due"
+        ),
     )
+    assert refused.why.startswith(
+        "the branch no longer holds 111111111, the tip the polish pass started at"
+    )
+    assert "builder" not in refused.why
 
 
 def test_a_polish_regression_names_the_failed_criterion_and_asks_for_a_revert() -> None:
