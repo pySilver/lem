@@ -89,7 +89,7 @@ runs the commands below one time, in the worktree of the task. When you change `
 | --- | --- | --- |
 | `checks.commands` | `[]` | your tests, the whole suite. Add a linter only when no git hook runs it. With no command, only the task that adds one can land |
 | `checks.serial` | `[]` | the tests that two tasks cannot run at the same time, such as an end-to-end suite with fixed ports. They run after `checks.commands`, one task at a time |
-| `checks.setup` | `[]` | what a new worktree needs before its tests can run, such as `"uv sync"` or `"npm ci"` |
+| `checks.setup` | `[]` | what a new worktree needs before its tests can run, such as `"uv sync"` or `"npm ci"`. Lem runs it again when a landing moves the task onto a base that changed a dependency file, such as `uv.lock` or `package.json`. When a command fails there, the landing stops and names the command and `setup.log` |
 
 ### `[built]`
 
