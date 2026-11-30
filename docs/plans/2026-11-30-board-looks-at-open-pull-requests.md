@@ -21,16 +21,22 @@ The status bar's line about GitHub, drawn from the task records and `forge.json`
 
 ```mermaid
 flowchart TD
-  A["The board draws the status bar"] --> B{"forge.json reads?"}
-  B -->|"no"| C["Lem could not read the forge facts"]
-  B -->|"yes"| D{"A board of example tasks?"}
+  A["The board draws the status bar"] --> D{"A board of example tasks?"}
   D -->|"yes"| E["example tasks: no forge is asked"]
   D -->|"no"| F{"A task in open with a pull request?"}
-  F -->|"no"| G["no pull request is open; the board asks GitHub nothing"]
-  F -->|"yes"| H{"No look for 6 min or more since the later of the last look and the move to open?"}
+  F -->|"no"| G{"forge.json reads?"}
+  G -->|"yes"| G1["no pull request is open; the board asks GitHub nothing"]
+  G -->|"no"| G2["no pull request is open; the board asks GitHub nothing, then the read error, in red"]
+  F -->|"yes"| B{"forge.json reads?"}
+  B -->|"no"| C["Lem could not read the forge facts, in red"]
+  B -->|"yes"| H{"No look for 6 min or more since the later of the last look and the move to open?"}
   H -->|"yes"| I["pull request 117 got no look for 6 min, in red"]
-  H -->|"no"| J["the board looked at GitHub 2m 10s ago"]
+  H -->|"no"| K{"A look in forge.json?"}
+  K -->|"yes"| J["the board looked at GitHub 2m 10s ago"]
+  K -->|"no"| L["GitHub was not asked yet"]
 ```
+
+With no pull request open, the line always opens with criterion 1's words, and a `forge.json` that does not read adds its error after them, so the damage stays in sight while criterion 1 holds (question 9 of the plan talk). With a pull request open and no look in `forge.json` yet (no file), the line before the warning's time keeps today's words, "GitHub was not asked yet", since it has no age to say (question 8).
 
 ## Tasks
 
