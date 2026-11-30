@@ -21,6 +21,7 @@ from lem.board.inputs.parts import Chip, When
 from lem.board.inputs.search import Found, Search
 from lem.board.inputs.sidebar import Flag, Notice, Sidebar, ViewButton, Waiting
 from lem.board.inputs.switcher import Switcher
+from lem.kernel import release
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Look
@@ -175,6 +176,7 @@ SIDEBAR = Sidebar(
         name="shop",
         title="shop: 5 wait for you · 2 build · 1 in checks and review\n/work/shop",
     ),
+    version=release.running(),
 )
 
 

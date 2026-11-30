@@ -48,4 +48,5 @@
 <div class="side-foot" id="side-foot" data-part>{% set switch = side.switcher %}{% include 'switcher.html' %}
 <button class="ibtn" id="side-fold" type="button" data-action="fold#side" title="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar" aria-label="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar">{{ p.icon('chevron-left') }}</button>
 </div>
+<div class="side-version" id="side-version" title="The release of Lem that serves this board">Lem {{ side.version }}</div>
 </aside>

@@ -4,13 +4,15 @@ import re
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+import pytest
 from playwright.sync_api import expect
 
 from browser.board_ui import RECEIPT, STREAM_WAIT, WAIT, box, visit
-from browser.chromium import PHONE
+from browser.chromium import DESKTOP, PHONE
 from browser.test_keys import panel, seed, wait_mark
 from fixtures.board import beside, make
 from fixtures.board.moments import NOW
+from lem.kernel import release
 from lem.records.holds import Parked
 from lem.records.task import Task
 from lem.store import tasks
@@ -262,6 +264,39 @@ def test_sidebar_fold_survives_the_switch_to_the_drawer_and_back(
     page.set_viewport_size({"width": 1200, "height": 900})
     expect(fold).to_have_attribute("title", "Fold the sidebar")
     assert set(links.evaluate_all("links => links.map(link => link.id)")) == views
+
+
+@pytest.mark.parametrize("dark", (False, True))
+@pytest.mark.parametrize("phone", (False, True))
+def test_the_sidebar_foot_names_the_release_of_lem_in_a_smaller_type_on_every_view(
+    board: Board, window: OpenWindow, *, phone: bool, dark: bool
+) -> None:
+    """Criterion 1: each view's sidebar shows, at its foot, the release of the Lem that serves
+    the board, in a type smaller than the views' entries, at a computer and a phone width, in
+    light and dark; on the phone the sidebar is the drawer."""
+    screen = PHONE if phone else DESKTOP
+    page = window(screen, phone=phone, dark=dark).pages[0]
+    for tail, ready in (
+        ("/", "#kanban"),
+        ("/waits", "#waits-list"),
+        ("/backlog", "#backlog"),
+        ("/activity", "#stage"),
+    ):
+        visit(page, f"{board.url}{tail}", ready)
+        if phone:
+            page.locator('[data-action="drawer#open"]').tap()
+            expect(page.locator("#shell")).to_have_attribute("data-js-drawer", "")
+        shown = page.locator("#side-version")
+        expect(shown).to_have_text(f"Lem {release.running()}")
+        expect(shown).to_be_in_viewport()
+        foot = box(page.locator("#side-foot"))
+        assert box(shown)[1] >= foot[1] + foot[3] - 1, tail
+        sizes = page.evaluate(
+            """() => [document.querySelector('#side-version'),
+                      document.querySelector('#views .vbtn')]
+                .map(part => parseFloat(getComputedStyle(part).fontSize))"""
+        )
+        assert sizes[0] < sizes[1], (tail, sizes)
 
 
 def test_backlog_and_other_views_keep_the_key_line_at_the_foot(
