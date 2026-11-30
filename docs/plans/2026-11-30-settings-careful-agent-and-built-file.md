@@ -71,10 +71,16 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   value that Lem 0.4.4 refuses (`careful = "agnet"`, a key of `[built]` that is no path) would
   pass every check, and after the merge the main checkout takes it: then every `lem` command of
   this repository refuses on the owner's Mac, and the fix cannot land through Lem. So after its
-  commit, and before its report, the builder clones the task's branch into the task directory, runs
-  `LEM_SERVE=off lem --repo CLONE settings show` there, sees `branch.careful` = `"agent"` and
-  `built` with the one key and its command, and removes the clone; a refusal is fixed in the same
-  commit, and the read runs again. In a clone the clone is its
+  commit, and before its report, the builder clones the task's branch into the task directory as
+  `CLONE`, makes an empty folder `HOME_DIR` beside it, runs
+  `XDG_CONFIG_HOME=HOME_DIR LEM_SERVE=off lem --repo CLONE settings show`, sees `branch.careful` =
+  `"agent"` and `built` with the one key and its command, and removes both folders; a refusal is
+  fixed in the same commit, and the read runs again. Every `lem` command adds the repository it
+  runs in to the list of workspaces in Lem's home (`src/lem/cli/listing.py`, `listed_then`), also
+  with `LEM_SERVE=off`, so the read without `XDG_CONFIG_HOME` leaves the clone in the owner's
+  `~/.config/lem/workspaces.json` and `push.json`; with it, that entry goes into `HOME_DIR`
+  (`src/lem/kernel/paths.py`, `home`). The defender's probe on 2026-11-30 showed both: the shasum
+  of the owner's two files did not change with `XDG_CONFIG_HOME` set (decision 5, the gate). In a clone the clone is its
   own main checkout, so the app reads the branch's file; the defender ran it on 2026-11-30 on the
   branch's tip, and a `careful = "agnet"` gave the refusal `settings` at `$.branch.careful`.
   `LEM_SERVE=off` keeps the command from the owner's board server. This is a step of the builder,
@@ -121,7 +127,11 @@ The questions of the reviewer's first turn, and how each ended:
    and removing the clone leaves the entry (`src/lem/cli/listing.py`, `listed_then`;
    `src/lem/board/workspaces.py`, `changed`). The defender confirmed it on the owner's Mac and had
    no refutation. The reversed position is no read: the decision "No test for the criteria" alone.
-   `stages/plan.md`, step 5, takes it after the talk, and its decision is below.
+   `stages/plan.md`, step 5, took it after the talk: the gate's judge found it checkable, with an
+   option the two positions left out, Lem's home in a throwaway folder (`XDG_CONFIG_HOME`,
+   `src/lem/kernel/paths.py`, `home`); the defender's probe showed that the owner's
+   `workspaces.json` and `push.json` stay as they were with it, so the kept decision stands with
+   that folder (decision 5, `--by gate`), written into the decision of question 1.
 2. **Which text carries criterion 3 into the squash commit on `main`?** Settled: with
    `branch.history = "squash"` only the report's commit subject reaches `main` with Lem's body, so
    task 1 names the subject, which says that a careful change here is now merged by the merge agent
