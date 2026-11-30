@@ -60,21 +60,30 @@ flowchart TD
 2. **The rebuild inside the rebase.** In `app/landing/base.py`, when the rebase returns a conflict
    whose files are all built files of the rules, Lem runs the command of each file once (a command
    that two files share runs once), with its output appended to a file in the task's folder
-   (`rebuild.log`, as `app/tasks/setup.py` keeps `setup.log`), reads which tracked files changed,
+   (`rebuild.log`, as `app/tasks/setup.py` keeps `setup.log`), checks what the command wrote,
    stages the built files, and goes on with the rebase with no editor; it does so again at each
-   stop. A stop with another file, a command with an exit other than 0, a change to a file that is
-   not built, or a stop that git cannot go on from, ends in the stop of today
+   stop. The check (plan talk, question 4): before the command, Lem deletes each built file of the
+   stop from the worktree, so a command that writes no file leaves it missing, never git's conflict
+   markers; and Lem reads the paths that differ, tracked ones against the index and the untracked
+   ones git does not ignore, before and after the command. A built file that is missing after it,
+   or a path in the after set that is not a built file of the stop (a formatter's rewrite of a
+   source the replay staged, a lock file, a new `build-report.txt`), fails the rebuild. A stop with
+   another file, a command with an exit other than 0, a failed check, or a stop that git cannot go
+   on from, ends in the stop of today
    (`app/landing/base_stop.py`): the rebase is undone and `conflict` is refused with every file of
    the stops, and its why names the failed command or the other file, and the log's path. The pure
    choice (all files built or not, which commands run) and the texts are in `model/landing/`; the
-   git acts it needs (stage the named paths, go on with a stopped rebase, the tracked files that
-   changed) are new methods of the git port with their adapter, their fake and their contract
+   git acts it needs (stage the named paths, go on with a stopped rebase, the paths that differ
+   from the index and the untracked paths git does not ignore) are new methods of the git port with their adapter, their fake and their contract
    case. The record keeps the rebuilt files on `Based` as a new key with an empty default
    (`rebuilt`), which the release before reads. Lem records the rebuild as the conflict's
    `Resolution`, as a builder's resolution leaves it (decision "A rebuild is the resolution of its
    conflict"). After the undo of a
-   failed rebuild, the worktree's tracked files are as before the rebase, and a test holds it
-   (the personas' read, teammate 3). Serves criteria 1, 2,
+   failed rebuild, the worktree is as before the rebase, its tracked files and its untracked ones:
+   Lem removes the untracked paths the command made (in the after set and not in the before set)
+   before the undo, so the next landing finds no file that makes it refuse an unready worktree
+   (`model/landing/start_said.py`, `unready`). A test holds each of the three inputs above and the
+   worktree after the undo (the personas' read, teammate 3; plan talk, question 4). Serves criteria 1, 2,
    3, 4 and 6. Files: `src/lem/app/landing/base.py`, `src/lem/app/landing/base_stop.py`, a new
    module beside them for the rebuild, `src/lem/model/landing/` (a new module, and
    `base_stops.py` for the texts), `src/lem/ports/git.py`, `src/lem/adapters/git_cli_acts.py`,
@@ -106,9 +115,11 @@ flowchart TD
 - **Team file only** [decided, the lead]. A command Lem runs at the rebase is the team's, as the
   checks are, and the main checkout's read keeps a branch from adding one (criterion 4).
 - **A command that changes a file that is not built stops the rebuild** [decided, the lead]. Lem
-  stages only the built files; a change elsewhere (a lock file, a source) is a sign that the
-  command is not what the settings say, so the conflict goes to a builder with the file named.
-  Correct by construction or loud: no file is left changed and not staged in the middle of a rebase.
+  stages only the built files; a change elsewhere (a lock file, a source, a new untracked file git
+  does not ignore) is a sign that the command is not what the settings say, so the conflict goes
+  to a builder with the file named. Correct by construction or loud: no file is left changed and
+  not staged in the middle of a rebase. A built file is deleted before its command runs, so the
+  command's exit alone never stands for its output (plan talk, question 4).
 - **No time limit on the command** [decided, the lead]. `checks.setup` and the checks have none
   (`src/lem/app/tasks/setup.py`, `src/lem/app/landing/checks_output.py`); a build that hangs is
   seen by the guard of a stopped session after 45 minutes, as a hung setup is.
