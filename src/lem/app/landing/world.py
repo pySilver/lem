@@ -127,6 +127,7 @@ def gather(
     world = branch_checks.gathered(ports.git, path, world)
     checked = record.landing.checked if record.landing else None
     world = item_carry.gathered(ports.git, path, checked, world)
+    world = item_carry.proposed(ports.git, path, record.landing, world)
     world = review_item.gathered(ports.git, path, record, world)
     world = branches(ports, workspace.checkout, world)
     world = pull_identity.in_world(ports.forge, record, world)

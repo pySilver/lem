@@ -53,10 +53,12 @@ class Facts(Frozen, frozen=True, kw_only=True):
 class After(Frozen, frozen=True, kw_only=True):
     """What `base` reads after its move: the tip and its tree, the commits it has that origin's
     base lacks, git's merge of the tip before onto the base (None with no rebase) and the paths
-    where the tip's tree differs from it, git's merge of the newest reviewed tip onto the base,
-    the commits the rebase left out, the files of a builder's resolution, and the tip before
-    a rebase a stop cut before its record (`before`), which the record's mark and git's
-    `ORIG_HEAD` both name, and each built file Lem rebuilt in the rebase."""
+    where the tip's tree differs from it, the merge the review is judged by and the review's
+    tip (`reviewed_tip`: git's merge of the tip before when the newest review covers it, else
+    of the newest reviewed tip, onto the base), the commits the rebase left out, the files of
+    a builder's resolution, and the tip before a rebase a stop cut before its record
+    (`before`), which the record's mark and git's `ORIG_HEAD` both name, and each built file
+    Lem rebuilt in the rebase."""
 
     tip: Sha
     tree: Sha

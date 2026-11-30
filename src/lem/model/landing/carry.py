@@ -1,5 +1,7 @@
-"""Carry and coverage over a rebase (`landing.md` D), computed from facts: git's merge of the
-reviewed tip onto the new base against the new tree, never from a record of the rebase.
+"""Carry and coverage over a rebase (`landing.md` D), computed from facts: git's merge onto the
+new base against the new tree, of the tip before the rebase when the newest review covers it (the
+tip it read, an earlier carry, or the items `file` committed after either), else of the reviewed
+tip; never from a record of the rebase.
 
 A review carries over a rebase only where that merge is clean and is the new tip's tree, the
 same tree id, so the same content and modes; matching patch ids are not enough. A must-fix the
@@ -28,9 +30,10 @@ def newest(landing: Landing) -> Reviewed | None:
 
 def source(landing: Landing, target: World | Proposed) -> Sha | None:
     """The tip whose review carried onto the tip now: the newest answered review, which `base`
-    judged by git's merge of its tip onto this base, when that merge was the tip's tree and no
-    commit came after. Older records without the reviewed tip need a review that predates
-    the rebase. None when no review carried."""
+    judged by git's merge onto this base of its tip, or of the tip before the rebase that it
+    covered, when that merge was the tip's tree and no commit came after. Older records
+    without the reviewed tip need a review that predates the rebase. None when no review
+    carried."""
     review, based = newest(landing), landing.based
     if review is None or based is None or not based.carried:
         return None
@@ -55,7 +58,9 @@ def proposed_carries(landing: Landing, world: World) -> bool:
     """Whether the tip proposed before is the change now: the same tip on the base its checks
     ran on, or the same tip that `base` put on origin's base as it is now and that holds it,
     so that it merges as that tip; or the tip whose review a rebase git showed carried onto
-    the tip now (`land.tip_carry` on `main`, `same` and `rebase`)."""
+    the tip now (`land.tip_carry` on `main`, `same` and `rebase`), or that review's tip with
+    only the items Lem filed after it, as git proved (`World.proposal_items_from`), over each
+    clean rebase that review carried over."""
     proposed = landing.proposed
     if proposed is None:
         return False
@@ -66,7 +71,8 @@ def proposed_carries(landing: Landing, world: World) -> bool:
         return False
     based = landing.based
     from_proposal = based is not None and based.before == proposed.tip
-    return reviewed == proposed.tip or from_proposal
+    filed = world.proposal_items_from == reviewed
+    return reviewed == proposed.tip or from_proposal or filed
 
 
 def latest(landing: Landing) -> MergeRead | None:
