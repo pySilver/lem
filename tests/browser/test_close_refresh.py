@@ -253,6 +253,21 @@ def empty_bad_gateway(route: Route) -> None:
     route.fulfill(status=502, body="")
 
 
+def opened_behind(page: Page) -> None:
+    """Open the page's stream again with a version the page does not show, so that the server
+    starts it with the page's refresh (`board/stream.py`, `pushing`).
+
+    A change of the workspace reaches an open page as pushes of the parts it changed, which
+    fetch nothing, so a case that needs the page to read its address forces the refresh.
+    """
+    page.evaluate("""() => {
+      for (const token of document.querySelectorAll('[data-stream-rendered]')) {
+        token.dataset.streamRendered = 'a-version-before'
+      }
+      document.dispatchEvent(new Event('lem:prefs'))
+    }""")
+
+
 @pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
 def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     board: Board, window: OpenWindow, *, phone: bool
@@ -285,6 +300,7 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     task_path = urlsplit(address).path
     page.route(lambda url: urlsplit(url).path == task_path, empty_bad_gateway)
     seed(board, "a-wait-while-the-server-is-gone", "A new interview", waits=True)
+    opened_behind(page)
     expect(page.locator("#status .st-live")).to_have_text("reconnecting", timeout=WAIT)
     assert page.url == address
     assert page.evaluate("[window.stillHere, Boolean(document.body.textContent)]") == [
@@ -394,13 +410,7 @@ def test_a_change_that_comes_while_a_refresh_loads_still_reaches_the_page(
             held.append((route, route.fetch()))
 
     page.route(lambda url: urlsplit(url).path == task_path, hold)
-    # A stream that opens with a version the page does not show starts with the page's refresh.
-    page.evaluate("""() => {
-      for (const token of document.querySelectorAll('[data-stream-rendered]')) {
-        token.dataset.streamRendered = 'a-version-before'
-      }
-      document.dispatchEvent(new Event('lem:prefs'))
-    }""")
+    opened_behind(page)
     page.wait_for_function("window.refreshes > 0", timeout=STREAM_WAIT)
     held_until_drawn(page, held)
     heard = page.evaluate("[window.refreshes, window.pushes]")
