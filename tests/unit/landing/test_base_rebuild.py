@@ -7,6 +7,8 @@ failed rebuild, and the time limit of a command. The journey of
 
 import dataclasses
 import os
+import subprocess
+import time
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
@@ -270,14 +272,45 @@ def test_a_command_past_its_time_limit_fails_the_rebuild(
     assert log_of(context) == "$ sleep 60\nstopped at 1 seconds\n"
 
 
+def running(pid: int) -> bool:
+    """Whether the process `pid` runs: the process table names it in a state other than a
+    zombie's. A process of the group stopped at its limit may still be a zombie when `ran`
+    returns: its parent, the group's shell, ended with it, so the system reaps it later, and
+    `os.kill(pid, 0)` succeeds on a zombie (seen on macOS, 2026-11-30: 24 of 480 stops under
+    load)."""
+    found = subprocess.run(
+        ["ps", "-o", "stat=", "-p", str(pid)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    state = found.stdout.strip()
+    return bool(state) and not state.startswith("Z")
+
+
+def reaped(pid: int) -> bool:
+    """Whether the process `pid` is gone within 10 s."""
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError, PermissionError:
+            # PermissionError: the number went to a process of another user, so ours is gone.
+            return True
+        time.sleep(0.05)
+    return False
+
+
 def test_a_command_is_stopped_at_its_limit_with_its_whole_group(tmp_path: Path) -> None:
     child = tmp_path / "child"
     command = f"sleep 60 & echo $! > {child}; wait"
     log = tmp_path / rebuild_run.LOG
     found = rebuild_run.ran(command, tmp_path, log, 1.0)
     assert found.exit is None
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(child.read_text()), 0)
+    # the background child too: no process of the group runs when `ran` returns
+    pid = int(child.read_text())
+    assert not running(pid)
+    assert reaped(pid)
     assert log.read_text() == f"$ {command}\nstopped at 1 seconds\n"
     ended = rebuild_run.ran("echo out; exit 3", tmp_path, log, 60)
     assert ended.exit == 3
