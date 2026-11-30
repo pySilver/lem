@@ -116,7 +116,9 @@ change, a landing's run always goes before a test run, and the rest of the order
    the plan's match missed these runs, and a fence outside the lock would read the load before
    that wait). A part that begins with `lem serial -- lem fence` is no test run. Then
    it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
-   `LOAD_START`, which a test pins; 0 is no fence) and `os.getloadavg()`. At or above the number
+   `LOAD_START`, which a test pins; 0 is no fence) and the load as the gate reads it,
+   `round(os.getloadavg()[0], 1)`, the rule of `checks_gate.load_now`, which a test pins at 39.96
+   against 40 for the hook and the gate alike (question 7 of the talk). At or above the number
    it prints the deny JSON of Claude Code's `PreToolUse` (`hookSpecificOutput`,
    `permissionDecision: "deny"`, `permissionDecisionReason`): one line with the load, the number,
    the agent's own line with `lem fence -- ` put at the start of each test part (past its
