@@ -13,7 +13,8 @@ the head is behind its base (`MergeBehind`).
 
 `merge_called.answered` and `behind_kept.behind` (`src/lem/model/landing/behind_kept.py`) keep no
 `Refused`, no intent and, for the merge agent's merge, no standing approval.
-`board/duties/conflict.py:refused` needs a stored refusal, `board/duties/merge.py:wake_stale`
-needs a standing approval, and no duty of `src/lem/board/duties/` reads `PullSeen.behind`. So no
-duty wakes the task's session for the new round that `moved_base.round_due` names, and the task
+`board/duties/conflict.py:refused` needs a stored refusal, `board/duties/merge_wakes.py:stands`
+needs a standing approval, `merge_wakes.reads` needs a merge that waits for the merge agent's
+read, where `merging.merge_wait` gives `front` for a head that GitHub shows behind, and no duty
+of `src/lem/board/duties/` reads `PullSeen.behind`. So no duty wakes the task's session for the new round that `moved_base.round_due` names, and the task
 stays open with a pull request behind its base until a person looks at it.
