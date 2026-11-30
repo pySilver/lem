@@ -2,7 +2,8 @@
 where it came from, the workspace of its address and its form; then, for an act on a task, the
 act itself in a worker thread, and a 303 to the task's page with the note of what came of it.
 Every route of a write of the board's (the acts' table, and the answer of a question card) runs
-through `renewed`, which reads the workspace's kept board again before the answer goes out.
+through `renewed`, which reads the workspace's kept board again before the answer goes out, or
+for a card's answer just after it.
 
 The server holds no truth: each act reads the records as they are when it runs.
 """
@@ -10,7 +11,7 @@ The server holds no truth: each act reads the records as they are when it runs.
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from starlette.concurrency import run_in_threadpool
+from starlette import background, concurrency
 
 from lem.board import listener
 from lem.board.acts import asker, back, given
@@ -30,16 +31,27 @@ type Act = Callable[[Asked], Note]
 type Endpoint = Callable[[Request], Awaitable[Response]]
 
 
-async def renewed(request: Request, *, act: Endpoint) -> Response:
+async def renewed(
+    request: Request, *, act: Endpoint, after_reply: bool = False
+) -> Response:
     """Answer the request by `act`, after the workspace's kept board was read again: the
     board's watch reads it only at its next tick, so the page the answer leads to would draw
-    the board as it was before the act. An answer of 400 or over wrote nothing."""
+    the board as it was before the act. An answer of 400 or over wrote nothing.
+
+    With `after_reply`, the board is read again only after the answer went out: a question
+    card's answer leads to no page of the board, and the card shows its own reply, which the
+    stream's push of the card's new line would otherwise take off the page before it shows."""
     answer = await act(request)
     boards: observations.Observations | None = getattr(
         request.app.state, "boards", None
     )
-    if boards is not None and answer.status_code < HTTPStatus.BAD_REQUEST:
-        await run_in_threadpool(observations.renew, boards, place.workspace(request))
+    if boards is None or answer.status_code >= HTTPStatus.BAD_REQUEST:
+        return answer
+    space = place.workspace(request)
+    if after_reply:
+        answer.background = background.BackgroundTask(observations.renew, boards, space)
+    else:
+        await concurrency.run_in_threadpool(observations.renew, boards, space)
     return answer
 
 
@@ -77,5 +89,5 @@ async def on_task(request: Request, act: Act) -> Response:
     asked = await asked_of(request)
     if not isinstance(asked, Asked):
         return asked
-    note = await run_in_threadpool(act, asked)
+    note = await concurrency.run_in_threadpool(act, asked)
     return back.to_task(request, asked.slug, note, asked.given)
