@@ -85,13 +85,28 @@ A release is one commit on `main` and its tag, on the owner's word: `version` in
 `.claude-plugin/plugin.json` and in the `lem` entry of `.claude-plugin/marketplace.json` is
 `NUMBER`, the entry's `ref` is `vNUMBER`, and `BEFORE` in `src/lem/model/task/release.py` names the
 release before. The entry's source is the HTTPS clone URL, so an update needs no SSH key for
-GitHub. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
-`git push --atomic origin main vNUMBER`. Then the formula of `pySilver/homebrew-tap` takes the tag,
-built with uv from the release's `uv.lock`. An update installs that tag, so a merge to `main`
-reaches no user. A release reads the records of `BEFORE` and none older. The owner's Mac takes each
-release first, and a newer one repairs a bad one. Last, the release publishes the site: run
-`gh workflow run pages.yml --ref main`, which nothing else starts, and open a page that the release
-changed on the published site.
+GitHub. The session that makes the release takes each step, in this order:
+
+1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green. A
+   landing runs only the slow levels its diff reaches, so this run is the one that runs journeys
+   and browser on every change since the release before.
+2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
+   `NUMBER` too.
+3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
+   `git push --atomic origin main vNUMBER`.
+4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`; it builds with uv from
+   the release's `uv.lock`.
+
+A red full run stops the release. A case that failed is a defect: the session finds the merge that
+broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A
+level with no result, or a failure the fixtures give as a fault of the machine (no Chromium for the
+browser level), is no defect of a merge: the session puts the machine right with the step the
+fault names and runs the full level again. Only a red that stays after that is a defect.
+
+An update installs that tag, so a merge to `main` reaches no user. A release reads the records of
+`BEFORE` and none older. The owner's Mac takes each release first, and a newer one repairs a bad
+one. Last, the release publishes the site: run `gh workflow run pages.yml --ref main`, which
+nothing else starts, and open a page that the release changed on the published site.
 
 ## The owner's rulings
 
@@ -115,15 +130,26 @@ npm ci                                               # ESLint and neostandard, f
 ```
 
 `tests/__main__.py` is the one entry, and `tests/levels.py` says what each level runs: `gates`,
-`unit`, `model`, `histories`, `contract`, `journeys`, `hooks`, `browser`, and `full`, every level
+`unit`, `model`, `histories`, `contract`, `journeys`, `hooks` and `browser`; `full`, every level
 one after the other under the one lock, each with the workers it takes alone (four for `unit` and
-`journeys`), a line after each level and one `total:` line at the end. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
+`journeys`), a line after each level and one `total:` line at the end; and `landing`, the one
+command of a landing in `.lem/settings.toml`. `landing` runs the six fast levels as `full` runs
+them, without its lock, and adds a slow level only when the task's diff against `origin/BASE`
+(`branch.base` of the main checkout) reaches its ground: `journeys` for `tests/journeys/`;
+`browser` for what the browser cases open (`tests/browser/`, the board's pages, scripts and
+styles, the site's pages, `uv.lock` and `pyproject.toml`), listed in `tests/levels.py`. A diff of
+the test entry (`tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, `tests/fakes/`,
+`tests/fixtures/`), or one the entry cannot read, runs every level and says why. Its last line
+names the levels that ran, the slow levels it did not reach, and the files that brought in each
+slow level that ran. `full` and `landing` run `browser` under the lock file of `lem serial`, one
+at a time on a machine. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
 board server or Lem's home folder. A run counts only when its passed and skipped cases add up to
 the cases it collected, and a selection that collects nothing fails. A level that reaches its
 30-minute time limit fails. The test entry does not enforce that limit.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
-it touches once at its end; `--level full` once before `main` moves, one at a time on a machine
+it touches once at its end; `--level landing` once before `main` moves, which the landing's check
+runs; `--level full` once on `main` before a release ("A release"), one at a time on a machine
 (the entry takes `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
 Run one journey for the path. Test its other inputs at a lower level.
 A rule that takes facts and returns a result is a unit
