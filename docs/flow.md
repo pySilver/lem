@@ -1,14 +1,15 @@
 # How a task goes
 
-The chart of the [Overview](index.md#how-a-task-goes) shows the whole path.
+The chart of the [Overview](index.md#how-a-task-goes) shows the whole path. This page tells each
+step.
 
 ## One session at a time
 
-`/lem` and a request opens the task in an agterm session of its own. On the standard track, Lem
-opens a new session for each phase: the shape with you, the build, the landing. The fast track is
-one session to its merge. Say "hand off" for a fresh session at any time. Inside a phase, Claude
-Code compacts the session at 600,000 tokens of context, or at the number of
-[`handoff.tokens`](settings.md#configlemmachinetoml).
+`/lem` and a request opens the task in an agterm session of its own. A task has one session at a
+time. On the standard track, Lem opens a new session for each phase: the shape with you, the
+build, the landing. The fast track is one session to its merge. Say "hand off" for a fresh session
+at any time. Inside a phase, Claude Code compacts the session at 600,000 tokens of context, or at the
+number of [`handoff.tokens`](settings.md#configlemmachinetoml).
 
 ## The first line
 
@@ -24,8 +25,8 @@ a rename, a version bump.
 
 1. Lem writes the rule as one acceptance criterion, and approves it for you. When another person
    wrote the ticket, the criterion waits for your yes, except while you are away or in a night task.
-2. One builder makes the change, with a test when the behavior changes. Its report names the other
-   open tasks on the same files.
+2. One builder makes the change, with a test when the behavior changes. Before its first edit and
+   its report, it finds the other open tasks on the same files, and its report names them.
 3. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
@@ -39,9 +40,10 @@ When the request does not fit, the builder stops, and the standard track starts.
 4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
    personas agree. A task that runs [without you](away.md) goes on without your yes.
-5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. When
-   another open task changes the same files, the builder keeps to its own part and tells where the
-   two changes meet. The pull request names those tasks. The
+5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
+   of each builder names each other open task on the same files, with its stage, the files and the
+   lines. The builder keeps to its own part and tells where the two changes meet, and the pull
+   request names those tasks. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 6. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
    comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
