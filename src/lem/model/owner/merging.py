@@ -5,7 +5,8 @@
 merge because the base moved and no read of that tip answered it. `merges`: the board's server,
 on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
 merge stands, or while a merge call is queued on the forge. `relands`: the task's
-session, once a read of the tip said that the moved base needs another round, while the
+session, once the owner's careful word came after a proposal made without it and no merge call is
+queued on the forge, once a read of the tip said that the moved base needs another round, while the
 owner's merge stands on a moved base and the task holds the front of the merge line, or while
 a read names a gap a builder closes, or that builder works, in a careful change the settings
 let the merge agent merge, when nothing but its call makes the owner merge (`merge_gap.py`).
