@@ -156,9 +156,9 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
         # A removal from os.environ inside the child would leave its own environment block,
         # which psutil still reads on macOS: the child starts without a secret's variable.
         env = {
-            name: word
-            for name, word in os.environ.items()
-            if not levels.secret_name(name)
+            variable: value
+            for variable, value in os.environ.items()
+            if not levels.secret_name(variable)
         }
         with subprocess.Popen(command, env=env) as child:
             stop.child = child
