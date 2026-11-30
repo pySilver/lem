@@ -27,6 +27,7 @@ import pytest
 from conftest import Lines
 from fakes.repo import run_git
 from lem.app.landing import checks_serial
+from lem.store import guard, places
 
 TESTS = Path(__file__).resolve().parents[2]
 ROOT = TESTS.parent
@@ -1139,6 +1140,17 @@ def test_the_eslint_gate_fails_in_a_full_run_where_the_gates_level_skips_it(
 # The lock file of `lem serial` in a scratch checkout, which the browser level of a full run and
 # of a landing holds.
 SERIAL_LOCK = Path(".lem") / "state" / "locks" / "serial.lock"
+
+
+def serial_lock(work: Path) -> Path:
+    """The lock file of `lem serial` in the scratch checkout `work`, in a state folder made as
+    Lem makes it, with its marker, so that the entry and Lem both read the folder."""
+    places.state_of(work)
+    lock = work / SERIAL_LOCK
+    lock.parent.mkdir()
+    return lock
+
+
 # A case in each level but gates, each writing its level into the file `ran`.
 EACH_LEVEL = {
     f"{name}/test_{name}.py": recorded(name, 1)
@@ -1284,8 +1296,7 @@ def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
     tmp_path: Path,
 ) -> None:
     landing_scratch(tmp_path, {"tests/browser/test_browser.py": recorded("browser", 2)})
-    lock = tmp_path / SERIAL_LOCK
-    lock.parent.mkdir(parents=True)
+    lock = serial_lock(tmp_path)
     with checks_serial.holding(lock, "the browser level of another task"):
         entry = start_entry(tmp_path, "--level", "landing")
         assert entry.stderr is not None
@@ -1322,8 +1333,7 @@ def test_a_full_run_takes_the_browser_lock_and_a_stop_ends_its_wait(
             "browser/test_b.py": recorded("browser", 1),
         },
     )
-    lock = tmp_path / SERIAL_LOCK
-    lock.parent.mkdir(parents=True)
+    lock = serial_lock(tmp_path)
     with (
         checks_serial.holding(lock, "a landing of another task"),
         start_entry(tmp_path, "--level", "full") as entry,
@@ -1337,11 +1347,22 @@ def test_a_full_run_takes_the_browser_lock_and_a_stop_ends_its_wait(
     assert [level for level, _, _ in ran_levels(tmp_path)] == ["unit"]
 
 
+def test_a_full_run_in_a_checkout_with_no_state_folder_leaves_one_that_lem_reads(
+    tmp_path: Path,
+) -> None:
+    # A fresh clone has no .lem/state/, which git ignores: the browser lock makes the folder
+    # with its marker, as `lem serial` does, and Lem does not take it for the state of Lem 0.3.
+    full_scratch(tmp_path, {"browser/test_b.py": recorded("browser", 1)})
+    ran = run_entry(tmp_path, "--level", "full")
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert (tmp_path / SERIAL_LOCK).is_file()
+    assert guard.readable(tmp_path / places.STATE) == "new"
+
+
 def test_the_browser_level_alone_takes_no_lock(tmp_path: Path) -> None:
     # `lem serial` runs it under that lock already, and must not wait for itself.
     scratch(tmp_path, "browser", test_b=PASSING)
-    lock = tmp_path / SERIAL_LOCK
-    lock.parent.mkdir(parents=True)
+    lock = serial_lock(tmp_path)
     with checks_serial.holding(lock, "lem serial"):
         ran = run_entry(tmp_path, "--level", "browser")
     assert ran.returncode == 0, ran.stdout + ran.stderr

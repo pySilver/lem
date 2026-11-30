@@ -176,13 +176,15 @@ def run_level(level: str, args: list[str]) -> int:
 
 def browser_lock() -> Path:
     """The lock file of `lem serial` in the main checkout, from a worktree of it too; in the
-    checkout of the entry when git names none, which then has no other checkout to share it."""
+    checkout of the entry when git names none, which then has no other checkout to share it.
+    The state folder is made as `lem serial` makes it, with its marker, so that Lem does not
+    take a folder this run made for the state of Lem 0.3."""
     import levels
     from lem.app.landing import checks_serial
     from lem.store import places
 
     checkout = levels.main_checkout(ROOT) or ROOT
-    return places.locks_folder(checkout / places.STATE) / checks_serial.LOCK
+    return places.locks_folder(places.state_of(checkout)) / checks_serial.LOCK
 
 
 @dataclass
