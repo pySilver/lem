@@ -80,7 +80,8 @@ def moved(context: frame.Context) -> tuple[frame.Context, base.After]:
 
 
 def recorded(context: frame.Context, after: base.After) -> Based:
-    """Write where the move left the branch, the polish pass and a builder's resolution."""
+    """Write where the move left the branch, the polish pass, a builder's resolution or Lem's
+    rebuild of the built files as the resolution, and the rebuilds of the move."""
     based = base.judged(context.world, after)
     polished = base_polish.polish(context, after.tip, after.before)
     context.write(
