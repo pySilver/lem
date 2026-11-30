@@ -36,6 +36,8 @@ from unit.owner.looked import BASE, TIP, proposed, read, refused
 from unit.sessions.world import here_of, made
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from lem.app.landing.merge_called import BeforeCall
     from lem.app.sessions.here import Here
     from lem.model.landing.merge_asked import Asked
@@ -71,15 +73,16 @@ def ended(kept: Kept) -> None:
         run.join()
 
 
-def standing_task(here: Here, slug: str) -> Record:
-    """An open task whose owner's merge, refused for the base, stands for the proposed tip."""
+def standing_task(here: Here, slug: str, at: datetime = MOMENT) -> Record:
+    """An open task whose owner's merge, refused for the base, stands for the proposed tip
+    since `at`."""
     found = opened(
         here, slug, proposed=proposed(green=False, who="owner"), reads=(read("call"),)
     )
     digest = merge_standing.digest_of(
         merge_standing.reasons_now(found), contract.mark(found.task)
     )
-    kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=at)
     landing = replace(landing_of(found), standing=kept)
     return tasks.update(
         here.where.state, slug, lambda one: replace(one, landing=landing), 1
@@ -387,19 +390,26 @@ def test_a_task_uses_its_recorded_destination_once_for_order_and_eligibility(
     assert refs == ["main"]
 
 
-def test_ready_merges_do_not_delay_the_wake_for_stale_approval(
+def changed(here: Here, slug: str, **fields: object) -> None:
+    """The task `slug` on record with the task's `fields` over it."""
+    found = tasks.read(here.where.state, slug)
+    tasks.update(
+        here.where.state,
+        slug,
+        lambda one: replace(one, task=replace(one.task, **fields)),
+        found.revision,
+    )
+
+
+def test_a_stale_approval_holds_the_front_and_every_other_merge_waits_behind_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     here = here_of(tmp_path)
     (tmp_path / ".lem" / "settings.toml").write_text('[branch]\nbase = "main"\n')
     stale = standing_task(here, "a-stale")
-    parked = standing_task(here, "b-parked")
-    tasks.update(
-        here.where.state,
-        "b-parked",
-        lambda one: replace(one, task=replace(one.task, hold=Parked(since=MOMENT))),
-        parked.revision,
-    )
+    standing_task(here, "b-parked")
+    changed(here, "b-parked", hold=Parked(since=MOMENT))
+    standing_task(here, "d-stale", MOMENT + timedelta(minutes=1))
     landing = landing_of(stale)
     assert landing.checked is not None
     base = TIP
@@ -429,6 +439,18 @@ def test_ready_merges_do_not_delay_the_wake_for_stale_approval(
         duty.tick(duty_of(here, now, kept))
         ended(kept)
     assert sent == ["a-stale"]
+    assert tuple(kept.merging) == ()
+
+    changed(here, "a-stale", status="landed")
+    duty.tick(duty_of(here, HOUR + timedelta(seconds=2), kept))
+    ended(kept)
+    assert sent == ["a-stale", "d-stale"]
+    assert tuple(kept.merging) == ()
+
+    changed(here, "d-stale", hold=Parked(since=HOUR))
+    duty.tick(duty_of(here, HOUR + timedelta(seconds=3), kept))
+    ended(kept)
+    assert sent == ["a-stale", "d-stale"]
     assert tuple(kept.merging) == ("z-ready",)
 
 

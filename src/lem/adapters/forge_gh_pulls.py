@@ -3,11 +3,11 @@ copy with a lease (`ForgeRefs`).
 
 A text goes to `gh` on its standard input (`--body-file -`), never as an argument, whatever its
 length. A merge pins the head it names (`--match-head-commit`), and its answer is read back from
-the forge: merged, taken by a queue, or refused in GitHub's words; a rebase merge's base is the
-commit before the first one it replayed. A merge call that GitHub answers with no such
-repository is that refusal at once, with no read after it that could lose the answer. The copy
-of a branch is deleted by a push with a lease on the commit named, so a push that came in
-between stops it.
+the forge: merged, taken by a queue, refused for a head behind its base, or refused in GitHub's
+words; a rebase merge's base is the commit before the first one it replayed. A merge call that
+GitHub answers with no such repository is that refusal at once, with no read after it that could
+lose the answer. The copy of a branch is deleted by a push with a lease on the commit named, so
+a push that came in between stops it.
 """
 
 import subprocess
@@ -28,7 +28,7 @@ from lem.adapters.forge_gh_shell import (
     packet,
 )
 from lem.ports.faults import Unanswered
-from lem.ports.forge_facts import MergeDenied, MergeDone, MergeTaken, Repo
+from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeDone, MergeTaken, Repo
 
 if TYPE_CHECKING:
     from lem.ports.forge import Forge
@@ -48,6 +48,13 @@ GITHUBS = (
     "required status",
     "review is required",
 )
+# What gh says before its merge call when GitHub shows the head behind its base and a rule of
+# the base branch wants it up to date: "Pull request OWNER/NAME#N is not mergeable: the head
+# branch is not up to date with the base branch.", then a line on `--auto` and a line on
+# `--admin` (gh 2.101.0, `pkg/cmd/pr/merge/merge.go`, `blockedReason` and `canMerge`, read
+# 2026-11-30): so GitHub's words are not the last line gh prints. Its first line holds "not
+# mergeable", one of `GITHUBS`.
+BEHIND = "the head branch is not up to date with the base branch"
 
 
 class Pulls(Gh):
@@ -174,20 +181,33 @@ def outcome(ran: subprocess.CompletedProcess[str], found: Pull) -> MergeOutcome:
     return MergeTaken(queued=found.queued or "GitHub took the merge and has not merged")
 
 
-def denied(ran: subprocess.CompletedProcess[str]) -> MergeDenied:
-    """GitHub's refusal of a merge, by its words: a head that moved, a base that cannot take
-    it, or a rule of the base branch. Words that are not GitHub's own answer (a lost
-    connection, a timeout) say nothing of the merge: they are `Unanswered`, and the intent
-    stays for the reconcile (`landing.md` E, "Stop or lost reply around the merge call")."""
-    said = last_words(ran)
+def denied(ran: subprocess.CompletedProcess[str]) -> MergeDenied | MergeBehind:
+    """GitHub's refusal of a merge, by its words on the line of gh's output that holds them
+    (gh prints its hints after them): a head behind its base that a rule of the base branch
+    wants up to date, a head that moved, a base that cannot take it, or a rule of the base
+    branch. Words that are not GitHub's own answer (a lost connection, a timeout) say nothing
+    of the merge: they are `Unanswered`, and the intent stays for the reconcile (`landing.md`
+    E, "Stop or lost reply around the merge call")."""
+    said = githubs_line(ran)
+    if said is None:
+        raise Unanswered("gh", last_words(ran))
     lowered = said.lower()
-    if not any(mark in lowered for mark in GITHUBS):
-        raise Unanswered("gh", said)
+    if BEHIND in lowered:
+        return MergeBehind(said=said)
     if "head" in lowered and "modified" in lowered:
         return MergeDenied(kind="tip", said=said)
     if "conflict" in lowered:
         return MergeDenied(kind="base", said=said)
     return MergeDenied(kind="rule", said=said)
+
+
+def githubs_line(ran: subprocess.CompletedProcess[str]) -> str | None:
+    """The first line of gh's output that holds GitHub's own words of a refusal, or None."""
+    for line in (ran.stderr or ran.stdout).strip().splitlines():
+        lowered = line.lower()
+        if any(mark in lowered for mark in GITHUBS):
+            return line.strip()
+    return None
 
 
 def after_merge(forge: Forge, number: int, done: MergeDone) -> Pull:

@@ -7,7 +7,8 @@ Before anything runs: a command to run, the polish pass in the tip, and the load
 (`checks_stop.py`): it ends what runs, and the run is kept as stopped; once the run is judged
 the handler still holds, so that a term changes nothing and the result is kept whole. A refusal
 of the run itself ends it as refused. Each end is one `CheckEnd` in the journal, with the run on
-record and the checks' span ended.
+record and the checks' span ended; after a pass, origin is read again first, so that its line
+names the step due on origin's base as it is now (`checks_after.py`).
 """
 
 import time
@@ -15,6 +16,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import (
+    checks_after,
     checks_kept,
     checks_ready,
     checks_stop,
@@ -41,8 +43,7 @@ def act(context: frame.Context) -> Checked:
         checks_ready.written(context, partial(checks_ready.began, at=began))
         verdict = checks_kept.timed(checks_verdict.judged(context, began), ticked)
         stopper.done = True
-        keep = partial(checks_kept.kept, world=context.world, verdict=verdict)
-        checks_ready.written(context, partial(keep, at=clock.now()))
+        checks_ready.written(context, checks_after.kept(context, verdict))
     if verdict.refusal is not None:
         raise verdict.refusal
     return verdict.run

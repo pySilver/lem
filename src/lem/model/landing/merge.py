@@ -7,9 +7,11 @@ is reconciled before any new call (`reconcile.py`), and the evidence is read aga
 careful call on, where the settings let it, on its read's `merge` for the tip and base: a careful
 one only where `branch.careful` says `agent`, and never one the owner called careful himself.
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
-rebased change takes its checks. `branch.history` squashes the branch into one
-commit, or lands its own commits (a rebase on the forge). A feature is the owner's to merge, as
-one squashed commit, and not while an open pull request goes into its branch (`feature.py`).
+rebased change takes its checks. While another task holds the front of the merge line, no merge
+of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
+as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
+own commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit,
+and not while an open pull request goes into its branch (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -25,6 +27,7 @@ from lem.model.landing import (
     merge_standing,
     mergeread,
 )
+from lem.model.landing.merge_front import refusal as front_refusal
 from lem.model.landing.review import newest
 from lem.model.landing.world import Due, Merger, World
 from lem.records.landing.record import Landing
@@ -178,7 +181,13 @@ def decide(
         or merge_evidence.base_side(record, world, checks_tree, approved=approved)
         or merge_evidence.covered(record, world, proposed.tip)
     )
-    refused = refused or merger_refusal(record, world, asked)
+    refused = (
+        refused
+        or merger_refusal(record, world, asked)
+        or front_refusal(
+            record, world, stands=merge_standing.word(asked) or asked.standing
+        )
+    )
     if refused is not None:
         return refused
     return merge_call.merging(record, world, asked, proposed.tip)

@@ -4,7 +4,7 @@
 from lem.kernel.errors import Refusal
 from lem.model.landing import invariants, phases
 from lem.model.landing.world import Rules
-from unit.landing.worlds import PREPARED, task, world
+from unit.landing.worlds import OTHER, PREPARED, task, world
 
 
 def code_of(found: object) -> str:
@@ -22,4 +22,5 @@ def test_nothing_is_pushed_to_merged_from_or_deleted_on_a_protected_branch() -> 
 
 
 def test_a_branch_reset_under_its_recorded_base_makes_the_base_due_again() -> None:
-    assert phases.due(task(**PREPARED), world(base_in_tip=False)).step == "base"
+    reset = world(tip=OTHER, base_in_tip=False)
+    assert phases.due(task(**PREPARED), reset).step == "base"

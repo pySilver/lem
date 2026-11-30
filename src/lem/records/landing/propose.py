@@ -15,10 +15,10 @@ class OwnerMerge(Frozen, frozen=True, kw_only=True):
 
 
 class Proposed(Frozen, frozen=True, kw_only=True):
-    """`propose`: the tip and base, the criteria's contract mark it proposed under, green or the
-    reasons it is not, the careful call and whether it includes the owner's word, the notes,
-    the pull request's text the forge confirmed
-    and the body that waits, whether a merge read carried, the owner's standing merge, and who
+    """`propose`: the tip and the base its checks ran on, the criteria's contract mark it
+    proposed under, green or the reasons it is not, the careful call and whether it includes
+    the owner's word, the notes, the pull request's text the forge confirmed and the body that
+    waits, whether a merge read carried, the owner's standing merge, and who
     acts on the merge."""
 
     tip: Sha

@@ -13,6 +13,7 @@ from lem.model.landing import (
     carry,
     merge_standing,
     proposal_carry,
+    propose,
     rebased,
     resolution,
     standing,
@@ -27,6 +28,7 @@ from unit.landing.merges import opened
 from unit.landing.worlds import (
     BASE,
     BASED,
+    CHECKED,
     MOMENT,
     OTHER,
     PROPOSED,
@@ -356,6 +358,46 @@ def test_the_same_tip_on_a_base_that_went_back_carries_nothing() -> None:
     )
     assert ended is not None
     assert ended.state == "ended"
+
+
+def test_a_same_tip_that_holds_the_new_base_carries_the_owners_merge_over_its_recheck() -> (
+    None
+):
+    # TIP holds MOVED; its checks ran on BASE, which the proposal names; origin moved to
+    # MOVED, the owner's merge was refused for the base, and the recheck took `onto`, which
+    # kept the tip, and passed on MOVED
+    digest = merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    refused = Refused(
+        tip=TIP, source="lem", kind="base", by="owner", line="moved", at=MOMENT
+    )
+    rechecked = {
+        "phase": "preparing",
+        "standing": approval,
+        "refused": refused,
+        "checked": replace(CHECKED, base=MOVED, base_tree=OTHER, at=LATER),
+    }
+    record = opened(**rechecked, based=replace(BASED, base=MOVED, at=LATER))
+    now = world(tip=TIP, base=MOVED, base_tree=OTHER)
+    made = propose.made(record, now, ())
+    assert made.base == MOVED
+    proposed, _ = proposal_carry.judged(record, now, made)
+    assert proposed.owner_merge == OwnerMerge(
+        state="stands", why="the change and its reasons stay"
+    )
+    # the same tip whose last move of `base` was onto another base carries nothing
+    stale = opened(**rechecked, based=replace(BASED, at=LATER))
+    ended, _ = proposal_carry.judged(stale, now, made)
+    assert ended.owner_merge is not None
+    assert ended.owner_merge.state == "ended"
+
+
+def test_the_proposal_names_the_base_its_checks_ran_on() -> None:
+    # the checks ran on BASE, and origin moved to MOVED with no conflict before the proposal
+    made = propose.made(
+        opened(phase="preparing"), world(base=MOVED, base_in_tip=False), ()
+    )
+    assert (made.tip, made.base) == (TIP, BASE)
 
 
 def test_an_ordinary_resolution_read_does_not_take_back_a_careful_round() -> None:

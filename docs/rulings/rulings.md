@@ -172,11 +172,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
 - **The board's button says Approve, the approval stands through a moved base and a conflict, and
-  before an approved task merges on a moved base the checks run on the task rebased onto that
-  base.** A task red on its rebase leaves the line and comes back after a builder's fix. Its session
-  calls the owner only when the fix needs a criterion to change or a breaker applies. A task whose
-  checks ran on the current base merges first. The board server records how many approved tasks wait
-  at each merge. (2026-11-25)
+  before an approved task merges on a moved base the checks run on the task rebased onto that base,
+  in a run that keeps the front of the merge line until it ends, one approved task at a time in the
+  order of the approvals.** A task red on its rebase leaves the line and comes back after a
+  builder's fix. Its session calls the owner only when the fix needs a criterion to change or a
+  breaker applies. A task whose checks ran on the current base merges first only while no such run
+  holds the front. The board server records how many approved tasks wait at each merge. (2026-11-25,
+  2026-11-30)
 - **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so

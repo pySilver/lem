@@ -53,6 +53,11 @@ STATES: Mapping[str, PullState] = MappingProxyType(
 MERGEABLE: Mapping[str, Mergeable] = MappingProxyType(
     {"MERGEABLE": "mergeable", "CONFLICTING": "conflicting", "UNKNOWN": "unknown"}
 )
+# GitHub's `MergeStateStatus` of a pull request whose base branch wants the head up to date
+# with the base, and it is not: "The head ref is out of date." (GitHub's GraphQL reference,
+# "Pull requests", the enum `MergeStateStatus`, read 2026-11-30; `mergeStateStatus` is a field
+# of `gh pr view --json`, gh 2.101.0, read 2026-11-30).
+BEHIND = "BEHIND"
 
 
 class Login(msgspec.Struct, frozen=True):
@@ -75,6 +80,7 @@ class GhPull(msgspec.Struct, frozen=True, rename="camel"):
     author: Login | None = None
     mergeable: Literal["MERGEABLE", "CONFLICTING", "UNKNOWN"] = "UNKNOWN"
     merge_commit: forge_gh_queue.Oid | None = None
+    merge_state_status: str | None = None
     auto_merge_request: dict[str, object] | None = None
     merge_queue_entry: forge_gh_queue.Event | None = None
     timeline_items: forge_gh_queue.Timeline | None = None
@@ -224,6 +230,7 @@ class Gh:
             base_parent=self.parent(merged, depth)
             if done and merged and depth is not None
             else None,
+            behind=found.state == "OPEN" and found.merge_state_status == BEHIND,
         )
 
 

@@ -320,6 +320,36 @@ def test_a_standing_owner_approval_says_when_the_server_takes_the_merge() -> Non
     )
 
 
+def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() -> None:
+    stands = standing_merge(opened(proposed=CAREFUL, reads=(read("merge"),)))
+    behind = replace(stands, basis=MergeBasis(tree=BASE, base=BASE, front="task-a"))
+    found = world(behind)
+    position = standing.standing(behind, owed.rows(found))
+    assert wait_of(behind) == "front"
+    assert (position.label, position.icon) == (
+        "Waits behind task-a, at the front of the merge line",
+        "clock",
+    )
+    assert heads.now_head(behind) == (
+        "Proposed: your approval stands. It waits behind task-a, whose run holds the "
+        "front of the merge line, and Lem lands it after that task"
+    )
+    assert panel_merge_said.why_not(found, behind, position) == (
+        "Your merge stands. It waits behind task-a, whose run holds the front of the "
+        "merge line, and Lem lands it after that task."
+    )
+    moved_on = MergeBasis(tree=MOVED, base=MOVED, front="task-a")
+    assert wait_of(replace(stands, basis=moved_on)) == "front"
+    front = replace(stands, basis=replace(moved_on, front=SLUG))
+    assert wait_of(front) == "relands"
+    assert placed(front)[1] == "Lem lands it again"
+    assert heads.now_head(front) == "Proposed: Lem lands it again on the moved base"
+    assert wait_of(replace(stands, basis=replace(moved_on, front=None))) == "relands"
+    assert wait_of(opened(proposed=CAREFUL, reads=(read("merge"),))) != "front"
+    unread = replace(behind, basis=replace(behind.basis, tree=MOVED))
+    assert wait_of(unread) == "reads"
+
+
 def test_a_parked_merge_shows_the_way_to_resume_instead_of_an_approval() -> None:
     active = opened(proposed=CAREFUL, reads=(read("call"),))
     assert offers.merge_offered(active)

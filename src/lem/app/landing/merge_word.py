@@ -14,7 +14,13 @@ from typing import TYPE_CHECKING
 from lem.app.landing import changes
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_gap, merge_recheck, merge_standing, mergeread
+from lem.model.landing import (
+    merge_front,
+    merge_gap,
+    merge_recheck,
+    merge_standing,
+    mergeread,
+)
 from lem.model.landing.merge_evidence import new_call_refusal
 from lem.records.journal.task import OwnerAct
 
@@ -78,8 +84,11 @@ def admits(asked: Asked, context: Context, due: world.Due) -> bool:
     """Take the owner's word beside a due read, a due gap or the work of its builder, or a
     stale approval beside a due recheck.
 
-    The locked merge records a moved base and the session takes the new round.
+    The locked merge records a moved base and the session takes the new round. His word on an
+    approval that waits behind the front of the merge line is refused with the task at the
+    front and the approval that stands (`behind`).
     """
+    behind(asked, context, due)
     if due.step == "start" and merge_recheck.moved(
         context.record.landing, context.world.base
     ):
@@ -97,3 +106,17 @@ def building(context: Context, due: world.Due) -> bool:
         return False
     read = mergeread.latest(landing, context.world.base_tree)
     return merge_gap.session_step(record, read, context.world.rules.careful) == due
+
+
+def behind(asked: Asked, context: Context, due: world.Due) -> None:
+    """Refuse the owner's word on an approved task that waits behind the front of the merge
+    line for its run on the moved base: his approval stands and keeps its place, so his word
+    changes nothing, and the refusal names the task at the front."""
+    if not merge_standing.word(asked) or due.step != "wait":
+        return
+    record, seen = context.record, context.world
+    if due != merge_front.resumes(record, seen) or not merge_front.waits(record):
+        return
+    refused = merge_front.refusal(record, seen, stands=True)
+    if refused is not None:
+        raise refused

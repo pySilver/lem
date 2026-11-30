@@ -1,12 +1,15 @@
 """The base commit and tree each open task's merge reads, and whether a part names the task (a
 feature, which the owner merges), read from the task itself and the tasks it names, whatever
-their status (`app/tasks/parts.py`)."""
+their status (`app/tasks/parts.py`); and the task that holds the front of the merge line, read
+from the records given (`model/landing/merge_front.py`), a release stop counted before any
+command writes it."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from lem.app.owner import releases
 from lem.app.tasks import parts
-from lem.model.landing import destination
+from lem.model.landing import destination, merge_front
 from lem.model.owner.looks import MergeBasis
 
 if TYPE_CHECKING:
@@ -25,6 +28,7 @@ class Bases:
     settings: Branch | None = None
     refs: dict[str, Head] = field(default_factory=dict)
     features: frozenset[str] = frozenset()
+    front: str | None = None
 
     def for_task(self, record: Record) -> MergeBasis:
         """The recorded destination of this task, or the workspace default."""
@@ -39,6 +43,7 @@ class Bases:
             land=self.settings.land,
             careful=self.settings.careful,
             feature=feature,
+            front=self.front,
         )
 
 
@@ -61,6 +66,7 @@ def gathered(here: Here, branch: Branch | None, records: tuple[Record, ...]) -> 
         settings=branch,
         refs={ref: read_base(here, ref) for ref in refs if ref},
         features=frozenset(features),
+        front=merge_front.front(releases.with_stops(records)),
     )
 
 

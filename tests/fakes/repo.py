@@ -256,6 +256,26 @@ class RealRepo:
             )
         return current
 
+    def holds(self, head: str, commit: str) -> bool:
+        """Whether the origin's commit `head` holds `commit`."""
+        ran = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.origin),
+                "merge-base",
+                "--is-ancestor",
+                commit,
+                head,
+            ],
+            capture_output=True,
+            text=True,
+            env=git_env(),
+            check=False,
+            timeout=60,
+        )
+        return not ran.returncode
+
     def delete_remote(self, branch: str, expect: str) -> bool:
         """Delete the origin's `branch` only at `expect`."""
         ran = subprocess.run(

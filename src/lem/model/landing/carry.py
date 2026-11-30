@@ -9,6 +9,7 @@ verdict, and over a conflict only where one read of the resolution found nothing
 
 from typing import TYPE_CHECKING
 
+from lem.model.landing import moved_base
 from lem.records.landing.propose import MergeRead
 
 if TYPE_CHECKING:
@@ -51,14 +52,15 @@ def covers(landing: Landing, world: World) -> bool:
 
 
 def proposed_carries(landing: Landing, world: World) -> bool:
-    """Whether the tip proposed before is the change now: the same tip on the same base, or the
-    tip whose review a rebase git showed carried onto the tip now (`land.tip_carry` on
-    `main`, `same` and `rebase`)."""
+    """Whether the tip proposed before is the change now: the same tip on the base its checks
+    ran on, or the same tip that `base` put on origin's base as it is now and that holds it,
+    so that it merges as that tip; or the tip whose review a rebase git showed carried onto
+    the tip now (`land.tip_carry` on `main`, `same` and `rebase`)."""
     proposed = landing.proposed
     if proposed is None:
         return False
     if proposed.tip == world.tip:
-        return proposed.base == world.base
+        return proposed.base == world.base or moved_base.put_on(landing, world)
     reviewed = source(landing, world)
     if reviewed is None:
         return False

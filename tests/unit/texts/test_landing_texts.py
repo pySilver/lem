@@ -327,11 +327,13 @@ def test_the_merge_line_ruling_records_the_owners_whole_choice() -> None:
         "checks run on the task rebased onto that base",
         "leaves the line and comes back after a builder's fix",
         "calls the owner only when the fix needs a criterion to change or a breaker applies",
-        "checks ran on the current base merges first",
+        "keeps the front of the merge line until it ends",
+        "one approved task at a time in the order of the approvals",
+        "checks ran on the current base merges first only while no such run holds the front",
         "server records how many approved tasks wait at each merge",
     ):
         assert clause in said
-    assert said.endswith("(2026-11-25)")
+    assert said.endswith("(2026-11-25, 2026-11-30)")
 
 
 def test_the_merge_review_dispatches_the_seat_and_seat_commands_handle_failure() -> (

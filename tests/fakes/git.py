@@ -520,6 +520,23 @@ class ModelGit:
             if len(self.objects[sha].parents) == 1 and self.patch_of(sha) in theirs
         )
 
+    def commits_after(
+        self, where: Path, earlier: str, tip: str, base: str
+    ) -> tuple[Commit, ...]:
+        before, head = self.must(where, earlier), self.must(where, tip)
+        held = self.ancestors(self.must(where, base))
+        lacked = set(self.commits_of(head, before)) - held
+        theirs = [
+            self.patch_of(sha) for sha in lacked if len(self.objects[sha].parents) == 1
+        ]
+        return tuple(
+            self.commit_of(sha)
+            for sha in self.commits_of(before, head)
+            if sha not in held
+            and len(self.objects[sha].parents) == 1
+            and self.patch_of(sha) not in theirs
+        )
+
     def remerge(self, where: Path, commit: str) -> str:
         stored = self.objects[self.must(where, commit)]
         auto, clashes = self.auto_merge(stored.parents)
@@ -857,6 +874,10 @@ class ModelGit:
         parents = (target,) if method == "squash" else (target, head)
         self.remote[base] = self.store(result, parents, message)
         return Landed(commit=self.remote[base], base_parent=target)
+
+    def holds(self, head: str, commit: str) -> bool:
+        """Whether the remote's commit `head` holds `commit`."""
+        return commit in self.ancestors(head)
 
     def delete_remote(self, branch: str, expect: str) -> bool:
         """Delete the remote's `branch` only at `expect`."""

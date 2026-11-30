@@ -38,7 +38,13 @@ from lem.app.landing import (
 )
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import checks, checks_bytecode, checks_line, checks_said
+from lem.model.landing import (
+    checks,
+    checks_bytecode,
+    checks_line,
+    checks_next,
+    checks_said,
+)
 from lem.model.landing.world import Due, Held
 from lem.records.holds import Blocked
 from lem.records.journal.landing import CheckEnd, CheckWait, CommandEnd
@@ -76,14 +82,16 @@ TALK_TASK = "plan-talk-plugin-dir"
 
 
 def test_a_passed_run_names_the_review() -> None:
+    after = checks_next.After(due=Due(step="read", why="no review"), base=TIP)
     assert (
-        checks_said.ended(SLUG, "passed")
+        checks_said.ended(SLUG, "passed", after=after)
         == f"{SLUG}: the checks passed; the review runs, nothing for you"
     )
 
 
 def test_a_passed_run_with_no_review_due_names_the_proposal() -> None:
-    assert checks_said.ended(SLUG, "passed", review=False) == (
+    after = checks_next.After(due=Due(step="propose", why="no request"), base=TIP)
+    assert checks_said.ended(SLUG, "passed", after=after) == (
         f"{SLUG}: the checks passed; no review is due, so it is proposed, nothing for you"
     )
 

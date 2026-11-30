@@ -29,4 +29,6 @@ that is due.
   merge review of the tip before carried onto the new one, as step 7 says: start no merge agent.
   When it names `merge-review`, step 7, a fresh merge agent's read of the new tip.
 
-The server wakes the session once for each head that conflicts.
+The server wakes the session once for each head that conflicts. While another task holds the
+front of the merge line, the wake of a task whose owner's approval stands waits until that
+task holds the front, so that its run on the new base takes its turn (`stages/land.md`, step 8).

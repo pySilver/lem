@@ -6,8 +6,10 @@ The merge agent's merge refused by Lem's rules is kept for its tip (`Refused`), 
 tries that tip no more and the owner reads why. The owner's own word, for the tip he saw, refused
 because the base moved, is kept with his merge standing: it stands while the proposal's tip and
 the reasons it is not green, read again now, are the ones he saw, and the board's server carries
-it out after checks on the rebased change. Only his word makes a standing merge. The server
-can record that the base moved again for an approval that already stands.
+it out after checks on the rebased change. GitHub's refusal of his own word for a head behind its
+base keeps his merge standing the same way, with no refusal kept (`behind_kept.py`). Only his word
+makes a standing merge. The server can record that the base moved again for an approval that
+already stands.
 """
 
 from typing import TYPE_CHECKING, Literal

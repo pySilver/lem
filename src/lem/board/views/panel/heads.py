@@ -112,4 +112,10 @@ def moving(seen: Seen) -> str:
         return "Proposed: the owner called it careful. Lem starts a new round."
     if wait == "relands" and merging.gap_of_session(look):
         return GAP
+    if wait == merging.FRONT:
+        holder = seen.basis.front
+        return (
+            f"Proposed: your approval stands. It waits behind {holder}, whose run holds the "
+            "front of the merge line, and Lem lands it after that task"
+        )
     return PROPOSED.get(wait, "Proposed: it waits for your merge")

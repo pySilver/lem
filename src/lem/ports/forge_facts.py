@@ -1,5 +1,5 @@
 """What the `Forge` port gives back: the repository, a pull request as the forge reports it,
-and the three outcomes of a merge call."""
+and the four outcomes of a merge call."""
 
 from typing import Literal
 
@@ -25,7 +25,9 @@ class Pull(Frozen, frozen=True, kw_only=True):
     merge or for its removal from the queue and why, and once merged: the merge commit, the
     head it merged, and the commit of the base it went onto (the merge commit's first parent
     for a squash or a merge, the parent before the first replayed commit for a rebase,
-    `land.moved_line` on `main`)."""
+    `land.moved_line` on `main`). `behind` says that a rule of the base branch wants the head
+    up to date with the base, and it is not (GitHub's `BEHIND`); the forge reads it again at
+    each look, and no record keeps it."""
 
     number: int
     url: str
@@ -44,6 +46,7 @@ class Pull(Frozen, frozen=True, kw_only=True):
     merge_commit: Sha | None = None
     merged_head: Sha | None = None
     base_parent: Sha | None = None
+    behind: bool = False
 
 
 class MergeText(Frozen, frozen=True, kw_only=True):
@@ -76,4 +79,13 @@ class MergeDenied(Frozen, frozen=True, kw_only=True):
     said: str
 
 
-type MergeOutcome = MergeDone | MergeTaken | MergeDenied
+class MergeBehind(Frozen, frozen=True, kw_only=True):
+    """The forge refused the call because a rule of the base branch wants the head up to date
+    with the base, and it is not; its words as said. Unlike `MergeDenied`, it waits for nobody:
+    the task goes onto the new base and runs its checks (`phases.opened`), so the merge keeps
+    no `Refused` for it, whose kinds the release before reads as a closed set."""
+
+    said: str
+
+
+type MergeOutcome = MergeDone | MergeTaken | MergeDenied | MergeBehind

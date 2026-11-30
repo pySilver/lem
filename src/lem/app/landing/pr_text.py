@@ -38,7 +38,8 @@ TEMPLATES = jinja2.Environment(
 def body(record: Record, proposal: Proposal, facts: Facts) -> str:
     """The whole text of the pull request."""
     track = pr_fast.blocks if small(record) else pr_standard.blocks
-    head = (*pr_head.blocks(record, proposal), *pr_criteria.request(record))
+    opening = pr_head.blocks(record, proposal, facts)
+    head = (*opening, *pr_criteria.request(record))
     parts = block(PARTS, facts.parts)
     blocks = (*head, *parts, *track(record, proposal, facts))
     return TEMPLATES.get_template("pr.md.j2").render(text=Text(blocks=blocks))

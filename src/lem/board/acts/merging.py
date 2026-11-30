@@ -5,9 +5,10 @@ for the base branch and the forge (`serve.merge_in_thread` on `main`).
 The merge is the landing's (`app/landing/merge.py`), under the task's step lock and the
 workspace's merge lock, so two merges of one repository take turns. His approval is his own word
 for the tip he saw (`via` `board`): refused because the base moved, it stands, and the board's
-server carries it out after passing checks on the rebased task. It stands
-through a new landing after a conflict too, while the reasons he saw are the same
-(`model/landing/merge_standing.py`). The note says what came of the act when the step ends.
+server carries it out after passing checks on the rebased task; refused because another task
+holds the front of the merge line, it stands in the line, and the refusal says after which
+task. It stands through a new landing after a conflict too, while the reasons he saw are the
+same (`model/landing/merge_standing.py`). The note says what came of the act when the step ends.
 """
 
 from typing import TYPE_CHECKING
@@ -47,12 +48,24 @@ def what_of(record: Record) -> str:
 
 
 def stands(record: Record) -> str:
-    """The line of his approval that stands for the proposed tip."""
+    """The line of his approval that stands for the proposed tip: refused because the base
+    moved, or kept in the merge line by the order of his approvals."""
     found = merge_status.standing(record)
     tip = found.tip[:SHORT] if found else "the proposed tip"
+    landing = record.landing
+    refused = landing.refused if landing else None
+    if refused is not None and (refused.source, refused.kind) == ("lem", "base"):
+        why = (
+            "the base moved after the checks ran. Lem checks the rebased task before it "
+            "merges."
+        )
+    else:
+        why = (
+            "Lem merges it in the order of your approvals. If the base moved, Lem checks "
+            "the rebased task before it merges."
+        )
     return (
-        f"Your approval of {what_of(record)} at {tip} stands: the base moved after the "
-        "checks ran. Lem checks the rebased task before it merges. If the checks fail, "
+        f"Your approval of {what_of(record)} at {tip} stands: {why} If the checks fail, "
         "the task leaves the merge line. A builder repairs it. Your approval "
         "can carry to a new landing while the reasons you read are the same."
     )
@@ -101,9 +114,11 @@ def said_of(asked: Asked) -> Said:
         record = tasks.read(asked.state, asked.slug)
         if refusal.code == "intent":
             return "uncertain", line_of(refusal)
-        if merge_status.standing(record) is not None:
-            return "stands", stands(record)
-        return REFUSED, line_of(refusal)
+        if merge_status.standing(record) is None:
+            return REFUSED, line_of(refusal)
+        if refusal.code == "front":
+            return "stands", line_of(refusal)
+        return "stands", stands(record)
     return outcome(tasks.read(asked.state, asked.slug), base)
 
 

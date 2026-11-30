@@ -11,7 +11,13 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import backlog, backlog_elsewhere, bar_range, review_edits
+from lem.app.landing import (
+    backlog,
+    backlog_elsewhere,
+    bar_range,
+    propose_seen,
+    review_edits,
+)
 from lem.model.landing import careful, review_due
 from lem.records.base import Frozen
 from lem.records.landing.checks import Edited
@@ -84,10 +90,11 @@ def filed_by_others(context: Context, there: frozenset[str]) -> Told:
 
 
 def gathered(context: Context) -> Gathered:
-    """The facts of the change from origin's base to the worktree's tip: one diff, and one
-    look at the base's backlog files."""
+    """The facts of the change from the base the branch is on (git's merge base of origin's
+    base and the tip, which a passed run on a base that moved since keeps) to the worktree's
+    tip: one diff, and one look at that base's backlog files."""
     git, worktree = context.ports.git, context.worktree
-    span = (context.world.base, context.world.tip or "")
+    span = propose_seen.span(context)
     stat = git.diff_stat(worktree, *span)
     there = backlog.files_at_base(git, worktree, span[0], stat.paths)
     return Gathered(

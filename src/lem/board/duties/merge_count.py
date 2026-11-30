@@ -6,7 +6,7 @@ from lem.app.owner import forge, releases
 from lem.board import merge_look
 from lem.board.duties import forge_look, merge_line
 from lem.kernel import clock, errors
-from lem.model.landing import merge_recheck, merge_standing, phases
+from lem.model.landing import merge_front, phases
 from lem.records.holds import Parked, ReleaseHold
 from lem.store import survey
 
@@ -32,7 +32,7 @@ def eligible(
         or phases.settled(record) is not None
     ):
         return False
-    if standing_waits(record):
+    if merge_front.waits(record):
         return True
     approved = board_waits(record, owner_tip) or merge_look.server_merges(record, basis)
     return approved and not forge.conflicts(look, record)
@@ -50,27 +50,6 @@ def board_waits(record: Record, owner_tip: str | None) -> bool:
         and landing.intent is None
         and landing.accepted is None
     )
-
-
-def standing_waits(record: Record) -> bool:
-    """A standing approval waits through the base work, unless the checks or forge refuse it."""
-    landing = record.landing
-    if landing is None or record.task.status not in {"open", "landing"}:
-        return False
-    if landing.intent is not None:
-        return False
-    checked = landing.checked
-    if merge_recheck.repair(landing) or (checked and checked.outcome == "red"):
-        return False
-    refused, proposed = landing.refused, landing.proposed
-    if (
-        refused is not None
-        and proposed is not None
-        and refused.tip == proposed.tip
-        and (refused.source != "lem" or refused.kind != "base")
-    ):
-        return False
-    return merge_standing.standing_of(record) is not None
 
 
 def waited(duty: Duty, slug: str, intent: merge.MergeIntent) -> merge_line.Waited:

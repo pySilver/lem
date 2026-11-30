@@ -14,7 +14,7 @@ import msgspec
 
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.queue_evidence import Event
-from lem.records.base import Frozen, Moment, Sha
+from lem.records.base import Frozen, Moment, Sha, Slug
 
 type Verb = Literal[
     "start",
@@ -54,7 +54,9 @@ class Rules(Frozen, frozen=True, kw_only=True):
 
 
 class PullSeen(Frozen, frozen=True, kw_only=True):
-    """The task's pull request as the forge reports it now."""
+    """The task's pull request as the forge reports it now; `behind` when a rule of the base
+    branch wants its head up to date with the base, and it is not (GitHub's `BEHIND`), which
+    the forge says again at each look."""
 
     number: int
     url: str
@@ -71,15 +73,19 @@ class PullSeen(Frozen, frozen=True, kw_only=True):
     merge_commit: Sha | None = None
     merged_head: Sha | None = None
     base_parent: Sha | None = None
+    behind: bool = False
 
 
 class World(Frozen, frozen=True, kw_only=True):
     """The facts of one moment: the task's branch and worktree (its tip and tree, clean, a
-    rebase or a merge in progress), origin's base, its tree and whether the tip holds it,
-    origin's task branch and whether the tip holds it, the local branch and whether origin's
-    base holds it, the pull request on record, the open ones on the branch while none is on record
-    (`candidates`), the settings and the moment; and for a feature, its parts and the open
-    pull requests into its branch (None for a task that no part names)."""
+    rebase or a merge in progress), origin's base, its tree and whether the tip holds it, and
+    for a tip that does not hold it whether git's merge of the tip onto it has a conflict
+    (`base_conflict`), origin's task branch and whether the tip holds it, the local branch and
+    whether origin's base holds it, the pull request on record, the open ones on the branch
+    while none is on record (`candidates`), the settings and the moment; for an open pull
+    request, the task that holds the front of the merge line (`front`, `merge_front.py`, None
+    when none does or the phase is another); and for a feature, its parts and the open pull
+    requests into its branch (None for a task that no part names)."""
 
     rules: Rules
     branch: str
@@ -92,6 +98,7 @@ class World(Frozen, frozen=True, kw_only=True):
     rebasing: bool = False
     merging: bool = False
     base_in_tip: bool = False
+    base_conflict: bool = False
     remote: Sha | None = None
     remote_in_tip: bool = False
     local: Sha | None = None
@@ -101,6 +108,7 @@ class World(Frozen, frozen=True, kw_only=True):
     item_chain: tuple[Sha, ...] = ()
     own_item_removed_from: Sha | None = None
     dequeued: str | None = None
+    front: Slug | None = None
     feature: Feature | None = None
 
     def items_from(self, tip: Sha) -> bool:

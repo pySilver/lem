@@ -1,17 +1,20 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
 (`main:land.head_lines`): green, or not green with each reason; the time the task ran without
 him; why it is careful, and who merges it for that: the owner, or the merge agent where the
-settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); and each built
-file Lem rebuilt at a rebase, with the command that ran."""
+settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); each built
+file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
+not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
+from lem.model.landing import runs_said
 from lem.model.landing.green_words import reason
 
 if TYPE_CHECKING:
     from lem.model.landing.propose import Proposal
+    from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
 
 GREEN = (
@@ -77,7 +80,7 @@ def carried(proposal: Proposal, *, include_read: bool) -> tuple[str, ...]:
     return (*shown, f"The owner's merge {how}: {owner.why}.")
 
 
-def blocks(record: Record, proposal: Proposal) -> tuple[Block, ...]:
+def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
     """The head's blocks."""
     without = block(None, alone(record))
     synced = pr_sync.summary(record, proposal.proposed)
@@ -93,4 +96,5 @@ def blocks(record: Record, proposal: Proposal) -> tuple[Block, ...]:
             + carried(proposal, include_read=not account),
         ),
         *block(None, pr_rebuilt.lines(record.landing)),
+        *(Block(lines=(line,)) for line in runs_said.lines(record, facts.runs)),
     )

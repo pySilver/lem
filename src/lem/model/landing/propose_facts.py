@@ -5,6 +5,7 @@ shows, and the notes the agent wrote. `app/landing/propose.py` gathers them; the
 from typing import TYPE_CHECKING
 
 from lem.model.landing.items import BacklogItem
+from lem.model.landing.propose_runs import Runs
 from lem.records.base import Frozen
 from lem.records.landing.checks import Checked
 
@@ -42,8 +43,8 @@ class Facts(Frozen, frozen=True, kw_only=True):
     the paths `propose` asked about the tip holds, the items other open tasks' branches add,
     each keyed `SLUG:PATH` (`elsewhere`), the head of each of the tip's that is an item, the
     head of each item another open task's branch adds, with that task (`heads_elsewhere`), the
-    notes, and a feature's parts, each a line. The items under the bar carry their text and any
-    reason."""
+    notes, a feature's parts, each a line, and where the checks ran as the text is written
+    (`propose_runs.Runs`). The items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()
@@ -56,6 +57,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     notes: str = ""
     bar_read: Checked | None = None
     parts: tuple[str, ...] = ()
+    runs: Runs = Runs()
 
 
 def small(record: Record) -> bool:
