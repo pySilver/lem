@@ -204,7 +204,12 @@ The list, numbered as the reviewer gave it, and how each question ended:
    **Open**: no repair keeps criterion 7 as approved, so step 5 takes it with three sequences:
    (a) the line lands with this task, and the repository refuses until a release; (b) the line
    comes after the release that ships the reader, which changes the rule of criterion 7; (c) a
-   release ships the reader first, then this task adds the table (the reviewer's).
+   release ships the reader first, then this task adds the table (the reviewer's). Step 5: the
+   gate held it; the personas split (the teammate leaned to B, the developer to C, no vote for A);
+   the dialectic confirmed that B and C change the rule of criterion 7; both experts (Fable and
+   Astra) picked B, the line in a small task after the release. That pick changes the rule of an
+   approved criterion, so the breaker took it to the owner (breaker 1, cause `criteria`), and Task
+   3 keeps the line until he answers.
 2. **Which base supplies the command, and what it authorizes.** Settled, refuted: `team_of`
    reads `settings/base.py`, `team_text`, the one reader of every guarding setting, by design
    (audit M-F5), and `[checks] setup` and `commands` already run the branch's own code in the
