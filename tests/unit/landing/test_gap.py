@@ -8,12 +8,13 @@ change its call is the owner's."""
 from datetime import timedelta
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Literal, cast
+from unittest.mock import Mock
 
 import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import following, merge_word
+from lem.app.landing import following, frame, merge_word
 from lem.app.landing import gap as gap_step
 from lem.board.views.panel import merge_said as panel_merge_said
 from lem.board.views.panel import review as panel_review
@@ -38,6 +39,7 @@ from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
 from lem.records.work import Span
+from lem.store import tasks
 from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
 from unit.landing.releases import LandingOf043, MergeReadOf043
 from unit.landing.worlds import (
@@ -52,8 +54,11 @@ from unit.landing.worlds import (
     world,
 )
 from unit.owner import looked
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.landing.frame import Context
     from lem.records.base import Moment
     from lem.records.record import Record
@@ -246,6 +251,32 @@ def test_the_builders_brief_starts_the_new_round_before_the_span_ends() -> None:
     )
     assert told is not None
     ordered(told.why)
+
+
+OWN_REVIEW = "merge-review-111111111111-bbbbbbbbbbbb-1-1-1.md"
+
+
+def test_the_gaps_builder_gets_the_reads_own_review_not_an_older_merge_review(
+    tmp_path: Path,
+) -> None:
+    # the read at the tip wrote its own review file and its record, and stopped before it
+    # wrote merge-review.md, which still holds the read before it
+    where = workspace(tmp_path)
+    named = replace(GAPPED, review=OWN_REVIEW)
+    record = tasks.create(where.state, careful_open(reads=(READ, named)))
+    context = frame.Context(
+        ports=Mock(), workspace=where, record=record, world=facing(rules=AGENT)
+    )
+    (context.folder / OWN_REVIEW).write_text(GAP_REPLY)
+    (context.folder / "merge-review.md").write_text("Verdict: merge. An older read.\n")
+    gapped = gap_step.opened(context)
+    assert gapped.review == str(context.folder / OWN_REVIEW)
+    told = gap_step.told(record.task.slug, gapped)
+    assert told is not None
+    assert told.paths == (str(context.folder / OWN_REVIEW),)
+    kept = tasks.read(where.state, record.task.slug).landing
+    assert kept is not None
+    assert kept.gap_round == replace(ROUND, at=context.world.now)
 
 
 def test_the_gap_step_writes_the_round_and_starts_its_builders_span() -> None:

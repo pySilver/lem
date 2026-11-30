@@ -36,7 +36,8 @@ JOB = 'prompts/landing.md, "The close of a gap"'
 
 class Gapped(Frozen, frozen=True, kw_only=True):
     """The gap round on record, and the merge agent's review that names the gap, by its
-    whole path."""
+    whole path: the read's own review file, which `merge-review.md` may not hold yet after a
+    stop between the read's record and that file (`app/landing/mergeread.py:act`)."""
 
     gap_round: GapRound
     review: str
@@ -56,7 +57,8 @@ def opened(context: Context) -> Gapped:
         )
     made = merge_gap.round_of(read, context.world.now)
     context.write(context.record, partial(merge_gap.begun, gap_round=made))
-    return Gapped(gap_round=made, review=str(context.folder / REVIEW))
+    review = context.folder / (read.review or REVIEW)
+    return Gapped(gap_round=made, review=str(review))
 
 
 def told(slug: str, outcome: object) -> Next | None:
