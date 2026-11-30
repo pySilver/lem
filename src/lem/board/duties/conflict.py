@@ -10,9 +10,11 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
   ruling "After a merge, Lem repairs only a pull request with a conflict").
 - `refused`: a merge of the tip Lem proposed last was refused, the merge agent's, or the owner's
   because the base moved (Lem's refusal of kind `base`), and no session was woken or opened
-  since the refusal. The owner's approval that stands waits for this wake while another task
-  holds the front of the merge line (`model/landing/merge_front.py`), and gets it once it holds
-  the front.
+  since the refusal.
+
+The owner's approval that stands waits for the `conflict` and the `refused` wake while another
+task holds the front of the merge line (`model/landing/merge_front.py`), and gets it once it
+holds the front: a conflict round runs the checks on the new base, and that run waits its turn.
 
 A task two releases back gets no wake but the one after its merge: its pull request is still
 watched, and its session waits for the owner's drop or resume.
@@ -43,14 +45,18 @@ def tick(duty: Duty) -> None:
     for record in stopped:
         if ended(record):
             cleaned(duty, record)
-        elif watched(record) and not conflicted(duty, record, look):
-            refused(duty, record, holder)
+        elif watched(record, holder) and not conflicted(duty, record, look):
+            refused(duty, record)
 
 
-def watched(record: Record) -> bool:
-    """Whether the task is open and its session may be woken: not two releases back."""
+def watched(record: Record, holder: Slug | None = None) -> bool:
+    """Whether the task is open and its session may be woken: not two releases back, and not
+    an approval of the owner's that waits while another task (`holder`) holds the front of the
+    merge line, as its run on the moved base waits."""
     task = record.task
-    return task.status == "open" and not isinstance(task.hold, ReleaseHold)
+    if task.status != "open" or isinstance(task.hold, ReleaseHold):
+        return False
+    return holder in {None, task.slug} or not merge_front.waits(record)
 
 
 def ended(record: Record) -> bool:
@@ -85,15 +91,12 @@ def conflicted(duty: Duty, record: Record, look: forge.Look) -> bool:
     return True
 
 
-def refused(duty: Duty, record: Record, holder: Slug | None = None) -> None:
-    """Wake the task once after a refused merge of the proposed tip that its session answers,
-    and for the owner's approval that stands, once it holds the front of the merge line: while
-    another task holds it (`holder`), its run on the moved base waits."""
+def refused(duty: Duty, record: Record) -> None:
+    """Wake the task once after a refused merge of the proposed tip that its session answers."""
     landing = record.landing
     refusal = landing.refused if landing else None
     slug = record.task.slug
-    behind = holder not in {None, slug} and merge_front.waits(record)
-    if refusal is None or not answered_by_session(record) or behind:
+    if refusal is None or not answered_by_session(record):
         return
     if not wakes.since(duty, slug, refusal.at):
         wakes.woken(duty, slug, "refused")

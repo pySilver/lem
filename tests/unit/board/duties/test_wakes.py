@@ -250,6 +250,28 @@ def test_an_approval_behind_the_front_of_the_merge_line_is_woken_once_at_the_fro
     assert [why for why, _ in wakes(here, "task-d")] == ["refused"]
 
 
+def test_a_conflict_of_an_approval_behind_the_front_is_woken_once_it_holds_the_front(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    approved_on_a_moved_base(here, "task-a", MOMENT)
+    approved_on_a_moved_base(here, "task-d", LATER)
+    looked(here, "task-d", "CONFLICTING")
+    kept = Kept()
+    conflict.tick(duty_of(here, HOUR, kept))
+    assert wakes(here, "task-d") == []
+    found = tasks.read(here.where.state, "task-a")
+    tasks.update(
+        here.where.state,
+        "task-a",
+        lambda one: replace(one, task=replace(one.task, status="landed")),
+        found.revision,
+    )
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=1), kept))
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=2), kept))
+    assert wakes(here, "task-d") == [("conflict", None), ("conflict", TIP)]
+
+
 def test_a_task_two_releases_back_is_not_woken(tmp_path: Path) -> None:
     here = here_of(tmp_path)
     found = opened(here, SLUG, proposed=proposed())
