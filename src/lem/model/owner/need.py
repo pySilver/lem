@@ -36,7 +36,7 @@ ENDED = frozenset(("landed", "answered", "dropped"))
 CLEANED = frozenset(("landed", "dropped"))
 DONE = frozenset(("landed", "answered"))
 # The waits of an open task's merge that its own session answers (`merging.merge_wait`).
-SESSIONS = frozenset(("reads", RELANDS))
+SESSION_WAITS = frozenset(("reads", RELANDS))
 
 
 def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
@@ -65,7 +65,7 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
     if task.status in ENDED:
         return task.status in CLEANED and look.worktree
     if task.status == "open":
-        return merge_wait(look) in SESSIONS
+        return merge_wait(look) in SESSION_WAITS
     if task.status == "queued":
         return bool(task.after) and all(
             before is not None and before.status in DONE
