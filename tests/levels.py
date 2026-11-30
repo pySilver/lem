@@ -105,6 +105,26 @@ COUNTS = "counts.json"
 COUNTED = ("collected", "passed", "skipped", "failed", "uncollected", "problems")
 # Why a level whose child exited has no result when pytest never returned.
 NO_MARK = "no completed mark"
+# The parts of a variable's name that say it holds a secret. A case that fails may print its
+# whole environment into a check's output (a server journey's `env` fixture did, 2026-11-30), so
+# no such variable of the caller's shell reaches a test. The tokens, keys and passwords of the
+# tools in common use carry one in their names (GH_TOKEN, ANTHROPIC_API_KEY,
+# AWS_SECRET_ACCESS_KEY); a secret under a name with none of them still passes.
+SECRET_PARTS = frozenset(
+    (
+        "TOKEN",
+        "TOKENS",
+        "SECRET",
+        "SECRETS",
+        "KEY",
+        "KEYS",
+        "PASSWORD",
+        "PASSWD",
+        "CREDENTIAL",
+        "CREDENTIALS",
+        "AUTH",
+    )
+)
 
 
 class WrongCall(Exception):
@@ -178,6 +198,14 @@ def parallel(level: str, *, snapshots: bool) -> list[str]:
 def lock_of(level: str) -> AbstractContextManager[None]:
     """The full run's lock for `--level full`, and none for any other level."""
     return full_run_lock(FULL_LOCK) if level == "full" else nullcontext()
+
+
+def secret_name(name: str) -> bool:
+    """Whether a variable's name says it holds a secret: one of its parts between underscores,
+    in any case, is one of `SECRET_PARTS`. `KEYBOARD_LAYOUT` has the part `KEYBOARD`, not
+    `KEY`, and says none. The entry starts pytest's child without such a variable, and conftest's
+    `isolate` removes one again for a run of pytest that no entry started."""
+    return not SECRET_PARTS.isdisjoint(name.upper().split("_"))
 
 
 def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:

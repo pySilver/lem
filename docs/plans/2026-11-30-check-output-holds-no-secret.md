@@ -11,7 +11,12 @@ Size: full, because the change is careful: it changes the environment of the lan
    2. He runs `.venv/bin/python -I -B tests --level unit`.
    3. No test finds either name in its environment, nor in the environment of a process it starts.
    4. A case that fails and prints its whole environment prints neither `fake-secret-value` nor `fake-gh-value`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_no_secret_of_the_callers_shell_reaches_a_case_or_its_output` in `tests/unit/core/test_runner.py`, `tests/__main__.py`, `tests/conftest.py`, `tests/levels.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_name_with_a_secret_word_as_one_of_its_parts_says_it_holds_a_secret` in `tests/unit/core/test_runner.py`, `tests/levels.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_secret_word_in_mixed_case_or_in_any_place_says_a_secret` in `tests/unit/core/test_runner.py`, `tests/levels.py`
 2. A variable whose name says no secret still reaches the tests as before: with `UV_CACHE_DIR=/tmp/uv-cache` and `KEYBOARD_LAYOUT=us` in the developer's shell, a test still finds both, since neither name has such a part, and a run takes the same cases and skips the same cases as before the change.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_no_secret_of_the_callers_shell_reaches_a_case_or_its_output` in `tests/unit/core/test_runner.py`, `tests/__main__.py`, `tests/conftest.py`, `tests/levels.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_runner.py::test_a_name_whose_secret_word_is_no_whole_part_and_every_name_a_test_reads_stay` in `tests/unit/core/test_runner.py`, `tests/levels.py`
 
 ## Decisions
 

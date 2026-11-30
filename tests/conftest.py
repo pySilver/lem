@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.kernel import fence
-from levels import COUNTS, LEVELS
+from levels import COUNTS, LEVELS, secret_name
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -41,7 +41,9 @@ CRASHED = "???"
 # (a version check against it stops every `lem`), his terminal's session, which a test that
 # reaches the real agtermctl would change, his keys of Jev and OpenRouter, which a run of the real
 # wiring would send, and git's variables, which aim every git a test starts at his configuration
-# or at another repository (`tests/fakes/repo.git_env` sets the test's own).
+# or at another repository (`tests/fakes/repo.git_env` sets the test's own). Beside these two
+# lists, every variable whose name says it holds a secret goes too (`levels.secret_name`): a case
+# that fails and prints its environment would put its value into a check's output.
 CLEARED_PREFIXES = ("LEM_", "AGTERM_", "JEV_", "OPENROUTER_", "GIT_")
 CLEARED_NAMES = ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE")
 
@@ -49,7 +51,9 @@ CLEARED_NAMES = ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE")
 def isolate(config: pytest.Config, root: Path | None) -> None:
     """Point HOME, XDG_CONFIG_HOME and TMPDIR into `root`, turn the board server off, start in
     a folder of `root` that is in no repository, name `root` as the one place a test may hold a
-    workspace, and clear what the caller's shell would leak into a test."""
+    workspace, and clear what the caller's shell would leak into a test, each variable whose name
+    says it holds a secret among it. The entry starts pytest's child without those already; this
+    cut is for a run of pytest that no entry started, and for every process it starts."""
     stack = ExitStack()
     config.add_cleanup(stack.close)
     if root is None:
@@ -63,7 +67,11 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
         os.environ.get(fence.TEST_ROOT) if hasattr(config, "workerinput") else None
     )
     for name in tuple(os.environ):
-        if name.startswith(CLEARED_PREFIXES) or name in CLEARED_NAMES:
+        if (
+            name.startswith(CLEARED_PREFIXES)
+            or name in CLEARED_NAMES
+            or secret_name(name)
+        ):
             patch.delenv(name)
     for variable, folder in (
         ("HOME", root / "home"),

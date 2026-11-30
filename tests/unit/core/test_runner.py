@@ -1,9 +1,10 @@
 """The entry's lines and exit status, run on a scratch copy of it with a small suite of probes:
 one line for each case, a failed subtest fails its case, `os._exit` fails the run, the caller's
-pytest, Lem, Jev and git variables never reach a case, a selection that collects nothing fails,
-and so does one in which a file does not collect. A full run of a scratch tree runs its levels one
-after the other, adds them up in one `total:` line, holds the tree's own lock and stops on a
-SIGTERM. A landing of a scratch checkout in git runs the levels its diff reaches, ends with the
+pytest, Lem, Jev and git variables never reach a case, no variable whose name says it holds a
+secret reaches a case, its process's own environment block or its output, a selection that
+collects nothing fails, and so does one in which a file does not collect. A full run of a scratch
+tree runs its levels one after the other, adds them up in one `total:` line, holds the tree's own
+lock and stops on a SIGTERM. A landing of a scratch checkout in git runs the levels its diff reaches, ends with the
 line that says so, and holds the browser lock, as a full run does."""
 
 import fcntl
@@ -24,6 +25,7 @@ from unittest.mock import Mock
 
 import pytest
 
+import levels
 from conftest import Lines
 from fakes.repo import run_git
 from lem.app.landing import checks_serial
@@ -478,6 +480,167 @@ def test_the_entry_ignores_the_callers_pytest_variables(tmp_path: Path) -> None:
         "collected 1",
         "ok   unit.test_environment.test_pass",
     )
+
+
+# The probe names the secret variables and never holds their values, so that its own source in a
+# traceback cannot put a value into the output the test reads.
+SECRETS_PROBE = """\
+import os
+import subprocess
+import sys
+
+import psutil
+
+SECRETS = ("CLAUDE_CODE_MESSAGING_TOKEN", "GH_TOKEN", "dev_password", "My_Api_Key")
+PLAIN = {"UV_CACHE_DIR": "/tmp/uv-cache", "KEYBOARD_LAYOUT": "us"}
+
+
+def child_environment():
+    return subprocess.run(
+        [sys.executable, "-I", "-c", "import os; print(dict(os.environ))"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+
+
+def child_names():
+    return subprocess.run(
+        [sys.executable, "-I", "-c", "import os; print(chr(10).join(os.environ))"],
+        capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
+
+
+def test_no_secret_reaches_the_case_or_a_process_it_starts():
+    block = psutil.Process().environ()
+    names = child_names()
+    for name in SECRETS:
+        assert name not in os.environ, name
+        assert name not in block, name
+        assert name not in names, name
+
+
+def test_a_plain_variable_still_reaches_the_case_and_a_process_it_starts():
+    block = psutil.Process().environ()
+    names = child_names()
+    for name, word in PLAIN.items():
+        assert (os.environ[name], block[name]) == (word, word), name
+        assert name in names, name
+
+
+def test_a_failed_case_prints_its_environment():
+    print("os.environ:", dict(os.environ))
+    print("block:", psutil.Process().environ())
+    print("child:", child_environment())
+    raise AssertionError("the case printed its environment")
+"""
+FAKE_SECRETS = {
+    "CLAUDE_CODE_MESSAGING_TOKEN": "fake-secret-value",
+    "GH_TOKEN": "fake-gh-value",
+    "dev_password": "fake-password-value",
+    "My_Api_Key": "fake-key-value",
+}
+
+
+def test_no_secret_of_the_callers_shell_reaches_a_case_or_its_output(
+    tmp_path: Path,
+) -> None:
+    # The contract level runs its cases in the entry's own child, with no xdist worker: a worker
+    # starts from the controller's os.environ after conftest's cut, and would pass without the
+    # entry's.
+    scratch(tmp_path, "contract", test_secrets=SECRETS_PROBE)
+    ran = run_entry(
+        tmp_path,
+        "--level",
+        "contract",
+        UV_CACHE_DIR="/tmp/uv-cache",
+        KEYBOARD_LAYOUT="us",
+        **FAKE_SECRETS,
+    )
+    assert_results(
+        ran,
+        1,
+        "collected 3",
+        "ok   contract.test_secrets.test_no_secret_reaches_the_case_or_a_process_it_starts",
+        (
+            "ok   contract.test_secrets."
+            "test_a_plain_variable_still_reaches_the_case_and_a_process_it_starts"
+        ),
+        (
+            "FAIL contract.test_secrets.test_a_failed_case_prints_its_environment: "
+            "AssertionError: the case printed its environment"
+        ),
+    )
+    said = ran.stdout + ran.stderr
+    for printed in ("os.environ: {", "block: {", "child: {", "'KEYBOARD_LAYOUT': 'us'"):
+        assert printed in said, printed
+    for word in FAKE_SECRETS.values():
+        assert word not in said, word
+
+
+SECRET_WORDS = (
+    "TOKEN",
+    "TOKENS",
+    "SECRET",
+    "SECRETS",
+    "KEY",
+    "KEYS",
+    "PASSWORD",
+    "PASSWD",
+    "CREDENTIAL",
+    "CREDENTIALS",
+    "AUTH",
+)
+
+
+@pytest.mark.parametrize("word", SECRET_WORDS)
+def test_a_name_with_a_secret_word_as_one_of_its_parts_says_it_holds_a_secret(
+    word: str,
+) -> None:
+    places = (word, f"{word}_X", f"A_{word}_B", f"X_{word}")
+    names = [*places, *(place.lower() for place in places)]
+    assert [name for name in names if not levels.secret_name(name)] == []
+
+
+def test_a_secret_word_in_mixed_case_or_in_any_place_says_a_secret() -> None:
+    names = (
+        "AUTH",
+        "x_auth",
+        "A_PASSWD_B",
+        "credentials_x",
+        "My_Api_Key",
+        "dev_password",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "GH_TOKEN",
+        "SSH_AUTH_SOCK",
+    )
+    assert [name for name in names if not levels.secret_name(name)] == []
+
+
+def test_a_name_whose_secret_word_is_no_whole_part_and_every_name_a_test_reads_stay() -> (
+    None
+):
+    # The names a test of Lem reads from the caller's shell (a search of tests/ for os.environ,
+    # 2026-11-30), and names that hold a secret word inside a longer part.
+    names = (
+        "KEYBOARD_LAYOUT",
+        "TOKENIZER_PATH",
+        "MONKEY_BAR",
+        "AUTHOR_NAME",
+        "PATH",
+        "UV_CACHE_DIR",
+        "NPM_CONFIG_CACHE",
+        "PLAYWRIGHT_BROWSERS_PATH",
+        "XDG_CACHE_HOME",
+        "XDG_BIN_HOME",
+        "GH_CONFIG_DIR",
+        "TAILSCALE_BE_CLI",
+        "UPDATE_LEM_SCREENS",
+        "BOARD_SHOTS",
+        "BOARD_SHOTS_SIDE",
+        "BOARD_INDEX_SHOTS",
+        "SITE_LAYOUT_SHOTS",
+        "JOIN_WORDS_SCREENSHOTS",
+    )
+    assert [name for name in names if levels.secret_name(name)] == []
 
 
 def test_a_wrong_call_is_refused_before_pytest_starts(tmp_path: Path) -> None:
