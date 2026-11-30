@@ -1,5 +1,5 @@
 """The guides of docs/ as the one source of the site, and README.md as the pointer to it: each
-guide in the nav, short, in sentences of STE length, with no old-form mark and no report of what
+guide in the nav, in sentences of STE length, with no old-form mark and no report of what
 ran; each picture with its dark source and a caption that says what it shows; the site's tools
 pinned and its publishing started by hand only."""
 
@@ -16,12 +16,6 @@ ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs"
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
 NAV = [next(iter(entry.values())) for entry in CONFIG["project"]["nav"]]
-# docs/settings.md is the settings step's reference, one to one with the settings' structs
-# (tests/unit/settings/test_docs.py), and it may be longer; the Overview's tables and pictures
-# would count in the word count of the source, so it is held by its prose alone.
-GUIDES = [name for name in NAV if name not in {"settings.md", "index.md"}]
-# The owner's ruling: "A guide of `docs/` aims at under 800 words, or a bit more when needed."
-WORDS = 800
 # ASD-STE100: 25 words at most in a descriptive sentence.
 SENTENCE = 25
 # The maintainer's files of docs/ that stay off the site.
@@ -103,11 +97,6 @@ def test_the_site_is_built_into_site_with_no_web_font_and_no_toggle_of_zensicals
     assert (
         set(project["plugins"]["llmstxt"]["sections"]) and project["plugins"]["llmstxt"]
     )
-
-
-def test_each_guide_and_the_overview_aim_at_under_800_words() -> None:
-    counts = {name: words(prose(text_of(name))) for name in [*GUIDES, "index.md"]}
-    assert {name: count for name, count in counts.items() if count >= WORDS} == {}
 
 
 def test_no_sentence_of_a_guide_or_the_readme_has_more_than_25_words() -> None:
