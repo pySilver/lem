@@ -65,13 +65,16 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
 def standing_of(record: Record, world: World | None = None) -> Standing | None:
     """The owner's merge that stands for the proposed tip: his own word refused for the base,
     standing by `land-base`'s rule (`model/landing/standing.py`) with the reasons it is not
-    green read again now; or the one `propose` found standing on a new tip."""
+    green read again now; or the one `propose` found standing on a new tip.
+
+    A proposal that ends his approval removes its `Standing` in the same write
+    (`propose_made.carried`), so a `Standing` beside an `ended` judgment is his newer word,
+    read by its digest like any other: the order of the writes says it came last, and no
+    moment is compared, since two moments of one second tell nothing apart."""
     landing = record.landing
     if landing is None or landing.standing is None or landing.proposed is None:
         return None
     judged = landing.proposed.owner_merge
-    if judged and judged.state == "ended":
-        return None
     if landing.standing.tip != landing.proposed.tip and judged is None:
         return None
     running = landing.phase == "preparing" and landing.checked is None
