@@ -6,21 +6,24 @@ once; and the task returns to it at its new proposal after a builder's fix."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import front_seen
+from lem.app.landing import front_seen, merge_word, reconcile
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
     checks_next,
+    front_kept,
     merge,
     merge_call,
     merge_front,
     merge_standing,
     phases,
 )
+from lem.model.landing.merge_asked import Asked
 from lem.model.landing.world import Due
 from lem.records.holds import Parked
 from lem.records.journal.landing import CheckEnd
@@ -28,7 +31,15 @@ from lem.records.landing.merge import MergeAccepted, Refused
 from lem.records.landing.propose import Standing
 from lem.records.work import Span
 from lem.store import tasks
-from unit.landing.merges import BY_MERGER, BY_OWNER, MOVED, MOVED_TREE, moved, opened
+from unit.landing.merges import (
+    BY_MERGER,
+    BY_OWNER,
+    MOVED,
+    MOVED_TREE,
+    SUBJECT,
+    moved,
+    opened,
+)
 from unit.landing.worlds import BASED, CHECKED, MOMENT, PROPOSED, READ, TIP
 from unit.sessions.world import here_of
 
@@ -45,6 +56,18 @@ WAITS = (
     "task-a holds the front of the merge line, as the owner approved it first: this task's "
     "run of the checks on the moved base starts when task-a has merged or left the front"
 )
+HELD = (
+    "task-a holds the front of the merge line: the owner approved it first, and no other "
+    "task merges until its run of the checks on the moved base ends and it merges, or it "
+    "leaves the front: nothing was merged"
+)
+# The refusal of the owner's own word for task-c while task-a holds the front.
+STANDS = (
+    f"{HELD}; the owner's approval of task-c stands, and keeps its place in the merge line "
+    "by its moment"
+)
+STANDS_FIX = "nothing to do: Lem lands task-c after task-a, with no second approval"
+SERVER = Asked(by="owner", via="server", standing=True, subject=SUBJECT)
 # The merge agent's read of a request on origin's base at `MOVED`.
 READ_MOVED = replace(READ, base=MOVED, base_tree=MOVED_TREE)
 
@@ -124,18 +147,16 @@ def test_two_approvals_on_a_moved_base_run_one_at_a_time_in_the_order_he_gave_th
 def test_the_run_at_the_front_holds_back_every_other_merge_until_it_merges() -> None:
     ready = task_c()
     assert merge_front.front((rechecking(), ready)) == "task-a"
-    for asked in (BY_OWNER, BY_MERGER):
-        refused = merge.decide(ready, moved(front="task-a"), asked, MOVED_TREE)
-        assert isinstance(refused, Refusal), refused
-        assert (refused.code, refused.why, refused.fix) == (
-            "front",
-            (
-                "task-a holds the front of the merge line: the owner approved it first, and "
-                "no other task merges until its run of the checks on the moved base ends and "
-                "it merges, or it leaves the front: nothing was merged"
-            ),
-            "the merge goes on when that run ends: lem land merge task-c then",
-        )
+    refused = merge.decide(ready, moved(front="task-a"), BY_MERGER, MOVED_TREE)
+    assert isinstance(refused, Refusal), refused
+    assert (refused.code, refused.why, refused.fix) == (
+        "front",
+        HELD,
+        "the merge goes on when that run ends: lem land merge task-c then",
+    )
+    refused = merge.decide(ready, moved(front="task-a"), BY_OWNER, MOVED_TREE)
+    assert isinstance(refused, Refusal), refused
+    assert (refused.code, refused.why, refused.fix) == ("front", STANDS, STANDS_FIX)
     assert merge_front.refusal(task_a(), moved(front="task-a")) is None
     landed = named(rechecking(), "task-a", "landed")
     assert merge_front.front((landed, ready)) is None
@@ -238,3 +259,139 @@ def test_an_open_pull_requests_world_names_the_task_at_the_front(
     assert front_seen.gathered(state, ready, world).front == "task-a"
     preparing = rechecking()
     assert front_seen.gathered(state, preparing, world) is world
+
+
+def kept_behind(record: Record, asked: Asked = BY_OWNER) -> Record:
+    """The record after `asked` merge was refused because task-a holds the front, with what
+    that refusal keeps."""
+    seen = moved(front="task-a")
+    refused = merge.decide(record, seen, asked, MOVED_TREE)
+    assert isinstance(refused, Refusal), refused
+    assert refused.code == "front"
+    landing = front_kept.kept(record, refused, asked, LATER)
+    return record if landing is None else replace(record, landing=landing)
+
+
+def test_the_owners_word_behind_the_front_stands_and_merges_after_it_with_no_second_word() -> (
+    None
+):
+    kept = kept_behind(task_c())
+    landing = kept.landing
+    assert landing is not None and landing.proposed is not None
+    assert landing.standing == Standing(
+        tip=TIP,
+        reasons_digest=merge_standing.digest_of(
+            landing.proposed.reasons, landing.proposed.contract
+        ),
+        by_act="board",
+        at=LATER,
+    )
+    assert merge_standing.standing_of(kept) == landing.standing
+    assert merge_front.front((kept, rechecking())) == "task-a"
+    assert phases.due(kept, moved(front="task-a")).step == "merge"
+    assert code_of(merge.decide(kept, moved(front="task-a"), SERVER, MOVED_TREE)) == (
+        "front"
+    )
+    landed = named(rechecking(), "task-a", "landed")
+    assert merge_front.front((landed, kept)) == "task-c"
+    found = merge.decide(kept, moved(front="task-c"), SERVER, MOVED_TREE)
+    assert isinstance(found, merge_call.Merging), found
+    again = {"base": AGAIN, "base_tree": "8" * 40}
+    assert phases.due(kept, moved(front="task-c", **again)).step == "start"
+    assert phases.due(kept, moved(front="task-a", **again)) == Due(
+        step="wait", why=WAITS
+    )
+
+
+def test_only_the_owners_own_word_behind_the_front_is_kept_and_it_keeps_its_moment() -> (
+    None
+):
+    ready = task_c()
+    assert kept_behind(ready, BY_MERGER) == ready
+    kept = kept_behind(ready)
+    assert kept_behind(kept) == kept
+    assert kept_behind(kept, replace(BY_OWNER, via="server")) == kept
+    refused = merge.decide(kept, moved(front="task-a"), SERVER, MOVED_TREE)
+    assert isinstance(refused, Refusal)
+    assert front_kept.kept(kept, refused, SERVER, LATER) is None
+    other = Refusal("base", "the base moved", "lem land next task-c")
+    assert front_kept.kept(ready, other, BY_OWNER, LATER) is None
+
+
+def test_the_owners_word_behind_the_front_answers_a_refusal_kept_for_its_tip() -> None:
+    github = Refused(
+        tip=TIP,
+        source="github",
+        kind="rule",
+        line="a required check failed",
+        by="merger",
+        at=MOMENT,
+    )
+    kept = kept_behind(replace_landing(task_c(), refused=github))
+    assert kept.landing is not None and kept.landing.standing is not None
+    assert kept.landing.refused is None
+    assert merge_front.waits(kept)
+    old = replace(github, tip=FIX)
+    other = kept_behind(replace_landing(task_c(), refused=old))
+    assert other.landing is not None and other.landing.refused == old
+
+
+def replace_landing(record: Record, **fields: object) -> Record:
+    """The record with the landing's `fields` set."""
+    landing = record.landing
+    assert landing is not None
+    return replace(record, landing=replace(landing, **fields))
+
+
+def code_of(found: object) -> str:
+    """The code of a refusal; a case fails on anything else."""
+    assert isinstance(found, Refusal), found
+    return found.code
+
+
+def test_the_merge_writes_the_owners_word_behind_the_front_as_his_approval() -> None:
+    ready = task_c()
+    seen = moved(front="task-a")
+    refused = merge.decide(ready, seen, BY_OWNER, MOVED_TREE)
+    assert isinstance(refused, Refusal)
+    written: list[Record] = []
+    context = Mock(world=seen)
+    context.write.side_effect = lambda record, change: written.append(change(record))
+    assert reconcile.kept(context, ready, refused, BY_OWNER) is refused
+    (after,) = written
+    assert after.landing is not None and after.landing.standing is not None
+    assert after.landing.standing.at == seen.now
+    written.clear()
+    merger = merge.decide(ready, seen, BY_MERGER, MOVED_TREE)
+    assert isinstance(merger, Refusal)
+    assert reconcile.kept(context, ready, merger, BY_MERGER) is merger
+    assert written == []
+
+
+def test_the_owners_word_on_an_approval_behind_the_front_names_it_and_says_it_stands() -> (
+    None
+):
+    second = approved(named(opened(), "task-d"), LATER)
+    seen = moved(front="task-a")
+    due = phases.due(second, seen)
+    context = Mock(record=second, world=seen)
+    with pytest.raises(Refusal) as refused:
+        merge_word.admits(BY_OWNER, context, due)
+    assert (refused.value.code, refused.value.why, refused.value.fix) == (
+        "front",
+        (
+            f"{HELD}; the owner's approval of task-d stands, and keeps its place in the "
+            "merge line by its moment"
+        ),
+        "nothing to do: Lem lands task-d after task-a, with no second approval",
+    )
+    assert merge_word.admits(BY_MERGER, context, due) is False
+    alone = moved()
+    assert merge_word.admits(
+        BY_OWNER, Mock(record=second, world=alone), phases.due(second, alone)
+    )
+    hold = Parked(since=LATER)
+    parked = replace(second, task=replace(second.task, hold=hold))
+    held = phases.due(parked, seen)
+    assert held.step == "wait"
+    assert merge_word.admits(BY_OWNER, Mock(record=parked, world=seen), held) is False

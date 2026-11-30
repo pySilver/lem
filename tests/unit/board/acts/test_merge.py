@@ -407,6 +407,35 @@ def test_a_merge_the_moved_base_refused_keeps_his_approval_standing(
     assert settled(board, token).state == "stands"
 
 
+def test_a_merge_the_front_refused_keeps_his_approval_and_names_the_task_at_the_front(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened_pull(board)
+    kept: list[Standing] = []
+    why = (
+        "task-a holds the front of the merge line: nothing was merged; the owner's approval "
+        f"of {SLUG} stands"
+    )
+    fix = f"nothing to do: Lem lands {SLUG} after task-a, with no second approval"
+
+    def refused(folder: Path, slug: str, asked: Asked, *, before_call: object) -> None:
+        kept.append(Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT))
+        raise Refusal("front", why, fix)
+
+    monkeypatch.setattr(merging.merge, "run", refused)
+    monkeypatch.setattr(
+        merge_standing, "standing_of", lambda record: kept[0] if kept else None
+    )
+    token = token_of(board, {"tip": TIP, "confirm": "yes"})
+    note = settled(board, token)
+    assert note.state == "stands"
+    assert note.said == f"{why[:1].upper()}{why[1:]}: {fix}."
+    again = note_of(board.post(MERGE, {"tip": TIP, "confirm": "yes"}))
+    assert again.state == "stands"
+    assert "Lem merges it in the order of your approvals." in again.said
+    assert "the base moved after the checks ran" not in again.said
+
+
 def test_a_standing_approval_says_checks_run_on_the_rebase_and_red_leaves_the_line(
     board: Board, monkeypatch: pytest.MonkeyPatch
 ) -> None:

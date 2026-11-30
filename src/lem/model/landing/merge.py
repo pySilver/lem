@@ -8,9 +8,10 @@ careful call on, where the settings let it, on its read's `merge` for the tip an
 one only where `branch.careful` says `agent`, and never one the owner called careful himself.
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
-of this one goes (`merge_front.py`), whoever asks. `branch.history` squashes the branch into one
-commit, or lands its own commits (a rebase on the forge). A feature is the owner's to merge, as
-one squashed commit, and not while an open pull request goes into its branch (`feature.py`).
+of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
+as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
+own commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit,
+and not while an open pull request goes into its branch (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -183,7 +184,9 @@ def decide(
     refused = (
         refused
         or merger_refusal(record, world, asked)
-        or merge_front.refusal(record, world)
+        or merge_front.refusal(
+            record, world, stands=merge_standing.word(asked) or asked.standing
+        )
     )
     if refused is not None:
         return refused

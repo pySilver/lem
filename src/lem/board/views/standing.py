@@ -54,14 +54,16 @@ YOURS = frozenset(
 CHECKS = frozenset(("ready", "landing", "open"))
 YOU: Column = "you"
 # An open task whose merge is not his: the merge agent reads it, the server merges it, or its
-# session lands it again.
+# session lands it again; an approved task behind the front of the merge line waits for the
+# task at the front (`status_said`).
+GATE: Look = "gate"
 MERGE_WAITS = MappingProxyType(
     {
         "reads": rule.Said(
-            "gate", "The merge agent", "The merge agent reads it", "eye", live=True
+            GATE, "The merge agent", "The merge agent reads it", "eye", live=True
         ),
-        "merges": rule.Said("gate", "Lem", "Lem merges it", "code-branch", live=True),
-        "relands": rule.Said("gate", "Lem", "Lem lands it again", "play", live=True),
+        "merges": rule.Said(GATE, "Lem", "Lem merges it", "code-branch", live=True),
+        "relands": rule.Said(GATE, "Lem", "Lem lands it again", "play", live=True),
     }
 )
 
@@ -114,14 +116,22 @@ def said_of(seen: Seen, *, mine: bool) -> rule.Said:
 def status_said(seen: Seen) -> rule.Said:
     """The words of the task's status: a block, the merge's wait of an open task, an
     investigation, or the status's own."""
-    record = seen.record
-    task = record.task
+    task = seen.record.task
     if isinstance(task.hold, Blocked) and task.status not in rule.ENDED:
         return rule.BLOCKED
-    end = stopped.ended(record)
+    end = stopped.ended(seen.record)
     if end is not None:
         return stopped.ENDS[end.outcome]
-    merge = MERGE_WAITS.get(merging.merge_wait(seen.merge_look()) or "")
+    wait = merging.merge_wait(seen.merge_look()) or ""
+    merge = MERGE_WAITS.get(wait)
+    holder = seen.basis.front
+    if wait == merging.FRONT:
+        merge = rule.Said(
+            GATE,
+            rule.LEM,
+            f"Waits behind {holder}, at the front of the merge line",
+            "clock",
+        )
     if merge is not None:
         return merge
     if rule.investigates(task):

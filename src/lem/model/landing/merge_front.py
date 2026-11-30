@@ -13,8 +13,11 @@ Of the tasks that hold it, the oldest approval comes first (`front`).
 
 While a task holds the front, no other task merges through Lem (`refusal`), and an approved
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
-in the order of the approvals. A task that falls out of the front waits for the owner, for
-GitHub or for a builder, and the next one holds it at once.
+in the order of the approvals. The owner's own word for a task behind the front, refused for
+it, is kept as his approval that stands (`front_kept.py`), so the task joins the line by the
+moment of his word and merges after the front with no second approval. A task that falls out
+of the front waits for the owner, for GitHub or for a builder, and the next one holds it at
+once.
 """
 
 from typing import TYPE_CHECKING
@@ -120,16 +123,24 @@ def resumes(record: Record, world: World) -> Due | None:
     return Due(step="wait", why=why)
 
 
-def refusal(record: Record, world: World) -> Refusal | None:
-    """Why the merge of this task waits for the task at the front of the merge line."""
+def refusal(record: Record, world: World, *, stands: bool = False) -> Refusal | None:
+    """Why the merge of this task waits for the task at the front of the merge line; with
+    `stands`, the owner's approval of this task stands, and his word needs no repeat."""
     holder = world.front
     slug = record.task.slug
     if holder is None or holder == slug:
         return None
-    return Refusal(
-        CODE,
+    why = (
         f"{holder} holds the front of the merge line: the owner approved it first, and no "
         "other task merges until its run of the checks on the moved base ends and it "
-        "merges, or it leaves the front: nothing was merged",
-        f"the merge goes on when that run ends: lem land merge {slug} then",
+        "merges, or it leaves the front: nothing was merged"
+    )
+    if not stands:
+        fix = f"the merge goes on when that run ends: lem land merge {slug} then"
+        return Refusal(CODE, why, fix)
+    return Refusal(
+        CODE,
+        f"{why}; the owner's approval of {slug} stands, and keeps its place in the merge "
+        "line by its moment",
+        f"nothing to do: Lem lands {slug} after {holder}, with no second approval",
     )

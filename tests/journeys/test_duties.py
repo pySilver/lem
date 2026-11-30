@@ -688,6 +688,10 @@ def test_the_approved_task_holds_the_front_of_the_merge_line_through_its_run(
         )
     assert refused.value.code == "front"
     assert refused.value.why.startswith(f"{SLUG} holds the front of the merge line")
+    assert f"the owner's approval of {other} stands" in refused.value.why
+    behind = tasks.read(state, other).landing
+    assert behind is not None and behind.standing is not None
+    assert (behind.standing.tip, behind.refused) == (other_tip, None)
     assert due(capsys, world) == "start"
 
     land_again(capsys, world)
@@ -698,6 +702,7 @@ def test_the_approved_task_holds_the_front_of_the_merge_line_through_its_run(
     assert [number for number, _ in world.forge.merge_calls] == [1, 2]
     other_landing = tasks.read(state, other).landing
     assert other_landing is not None and other_landing.merged is not None
+    assert (other_landing.merged.by, other_landing.merged.via) == ("owner", "server")
 
 
 def test_the_ledger_names_journeys_for_the_new_tip_safe_read_and_merge_result() -> None:

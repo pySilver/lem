@@ -1,6 +1,7 @@
 """Why the merge's confirm step has nothing to do now (`board_task.merge_step` and
-`board_model.stands_said` on `main`): the owner's merge stands, the task is not open, Lem lands it
-again on the moved base, or the forge calls it conflicting."""
+`board_model.stands_said` on `main`): the owner's merge stands (behind the front of the merge
+line, too), the task is not open, Lem lands it again on the moved base, or the forge calls it
+conflicting."""
 
 from typing import TYPE_CHECKING
 
@@ -50,7 +51,7 @@ def why_not(world: World, seen: Seen, standing: Standing) -> str | None:
     conflict = record.task.slug in world.forge.conflicts
     stands = merge_standing.standing_of(record)
     if stands is not None and not conflict:
-        return READS if refused_for_base(record) else MERGES
+        return stands_said(seen)
     if offers.merge_offered(seen, conflicts=world.forge.conflicts):
         return None
     if record.task.status != "open":
@@ -65,6 +66,19 @@ def held(look: Look) -> str:
     if merging.gap_of_session(look):
         return GAP
     return RELANDS if merging.merge_wait(look) == "relands" else CONFLICT
+
+
+def stands_said(seen: Seen) -> str:
+    """Where the owner's merge that stands goes: behind the front of the merge line, through
+    a read of the new base, or to the server's merge now."""
+    look = seen.merge_look()
+    holder = look.basis.front
+    if merging.behind(look):
+        return (
+            f"Your merge stands. It waits behind {holder}, whose run holds the front of the "
+            "merge line, and Lem lands it after that task."
+        )
+    return READS if refused_for_base(seen.record) else MERGES
 
 
 def refused_for_base(record: Record) -> bool:

@@ -1,5 +1,6 @@
 """What a merge left, written down: the forge's merge, its queue, its refusal in its own words,
-a request it closed, a merge into another base, and what a refusal for a moved base keeps
+a request it closed, a merge into another base, and what a refusal for a moved base or for the
+front of the merge line keeps
 (`landing.md` C, "In `open`"; E, the merge's rows). The call itself is `merge_called.py`.
 """
 
@@ -8,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import changes, merge_world
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_standing, reconcile
+from lem.model.landing import front_kept, merge_standing, reconcile
 from lem.records.journal.merge import MergeNoted, RefusalNoted
 from lem.records.landing.merge import MergeAccepted, Merged, Refused
 
@@ -100,9 +101,18 @@ def stood(record: Record, *, held: tuple[Refused, Standing | None]) -> Record:
 
 
 def kept(context: Context, record: Record, refusal: Refusal, asked: Asked) -> Refusal:
-    """Keep what a refusal of the merge keeps (`model/landing/merge_standing.py`), and give
+    """Keep what a refusal of the merge keeps (`model/landing/merge_standing.py`; the owner's
+    word refused for the front of the merge line, `model/landing/front_kept.py`), and give
     the refusal."""
-    held = merge_standing.kept(record, refusal, asked, context.world.now)
+    now = context.world.now
+    held = merge_standing.kept(record, refusal, asked, now)
     if held is not None:
         context.write(record, partial(stood, held=held))
+        return refusal
+    behind = front_kept.kept(record, refusal, asked, now)
+    if behind is not None:
+        context.write(
+            record,
+            partial(changes.landing, standing=behind.standing, refused=behind.refused),
+        )
     return refusal
