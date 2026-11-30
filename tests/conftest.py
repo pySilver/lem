@@ -102,7 +102,7 @@ class Setup:
         parser.addoption(
             "--lem-level",
             choices=LEVELS,
-            help="the level the entry runs (levels.py); each level of a full run or a landing gets full",
+            help="the level the entry runs (levels.py); each level of full or landing gets full",
         )
 
     @pytest.hookimpl(tryfirst=True)
