@@ -70,8 +70,9 @@ flowchart TD
    git acts it needs (stage the named paths, go on with a stopped rebase, the tracked files that
    changed) are new methods of the git port with their adapter, their fake and their contract
    case. The record keeps the rebuilt files on `Based` as a new key with an empty default
-   (`rebuilt`), which the release before reads. A review does not carry over a rebuild: the
-   rebuilt file is in `unshown`, as for any rebase whose merge is not clean. After the undo of a
+   (`rebuilt`), which the release before reads. Lem records the rebuild as the conflict's
+   `Resolution`, as a builder's resolution leaves it (decision "A rebuild is the resolution of its
+   conflict"). After the undo of a
    failed rebuild, the worktree's tracked files are as before the rebase, and a test holds it
    (the personas' read, teammate 3). Serves criteria 1, 2,
    3, 4 and 6. Files: `src/lem/app/landing/base.py`, `src/lem/app/landing/base_stop.py`, a new
@@ -111,8 +112,17 @@ flowchart TD
 - **No time limit on the command** [decided, the lead]. `checks.setup` and the checks have none
   (`src/lem/app/tasks/setup.py`, `src/lem/app/landing/checks_output.py`); a build that hangs is
   seen by the guard of a stopped session after 45 minutes, as a hung setup is.
-- **No carry of a review over a rebuild** [decided, the lead]. The rebuilt file stays in
-  `unshown`, as a builder's resolution does, so the review rule of today holds unchanged.
+- **A rebuild is the resolution of its conflict** [decided, the lead; changed in the plan talk,
+  question 3]. Lem writes the `Resolution` a builder's resolution leaves
+  (`src/lem/records/landing/start.py`, `Resolution`; `src/lem/model/landing/base_kept.py`,
+  `conflicted` and `resolved`): the files it rebuilt, the tip before, the tip after and the base.
+  So each step after it is the step of today for a resolved conflict: the rebuilt file is in
+  `unshown`, the one read of the resolution reads it (`lem land read`, `stages/conflict.md`), and a
+  clean read carries the owner's approval and the merge read
+  (`src/lem/model/landing/resolution.py`, `tip_carries`; `proposal_carry.judged`), as the ruling
+  says: "the approval stands through a moved base and a conflict" (2026-11-25). A careful request
+  carries nothing over it, as over any resolved conflict. A rebuild that left no resolution would
+  end a standing approval at the next proposal (`standing.standing`), with no defect found.
 - **The command of this repository** [decided, the lead]. `npm --prefix tools/board-kit ci &&
   npm --prefix tools/board-kit run build -- --keep-icons`: a task's worktree has no
   `tools/board-kit/node_modules` (its setup runs `npm ci` at the root only), and the icons need the
