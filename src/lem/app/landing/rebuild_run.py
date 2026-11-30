@@ -16,12 +16,12 @@ command").
 """
 
 import contextlib
+import dataclasses
 import os
 import signal
 import subprocess
 from typing import IO, TYPE_CHECKING
 
-from lem.app.landing import checks_stop
 from lem.kernel import procs
 from lem.model.landing.rebuild import Ran
 
@@ -41,18 +41,42 @@ KILL_GRACE = 5.0
 STOPS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
 
 
+@dataclasses.dataclass(kw_only=True, slots=True)
+class Stop:
+    """The first signal of `STOPS`, which goes up as `InterruptedError` once the command's group
+    is known (`arm`): a signal that came while the command started, before `procs.start_group`
+    gave its process back, is kept until then, since a raise there would leave the group
+    running with no one to stop it. A later signal changes nothing."""
+
+    armed: bool = False
+    number: int | None = None
+
+    def __call__(self, number: int, _frame: object) -> None:
+        """Keep the first signal, and raise it at once when armed."""
+        if self.number is not None:
+            return
+        self.number = number
+        if self.armed:
+            raise InterruptedError(number)
+
+    def arm(self) -> None:
+        """Raise each first signal from here on, and one kept already at once."""
+        self.armed = True
+        if self.number is not None:
+            raise InterruptedError(self.number)
+
+
 @contextlib.contextmanager
-def trapped() -> Generator[None]:
-    """While held, the first signal of `STOPS` that the process does not ignore raises
-    `InterruptedError`, and a later one changes nothing (`checks_stop.Stopper`); after, each is
-    as before."""
-    stopper = checks_stop.Stopper()
+def trapped() -> Generator[Stop]:
+    """While held, the signals of `STOPS` that the process does not ignore go to the `Stop` it
+    gives; after, each is as before."""
+    stop = Stop()
     before = {sign: signal.getsignal(sign) for sign in STOPS}
     for sign, action in before.items():
         if action != signal.SIG_IGN:
-            signal.signal(sign, stopper)
+            signal.signal(sign, stop)
     try:
-        yield
+        yield stop
     finally:
         for sign, action in before.items():
             signal.signal(sign, action)
@@ -63,8 +87,10 @@ def stopped(proc: subprocess.Popen[bytes]) -> None:
     procs.stop_group(proc, TERM_GRACE, KILL_GRACE, whole_group=True)
 
 
-def waited(proc: subprocess.Popen[bytes], limit: float) -> int | None:
-    """The exit of `proc`, or None at `limit` seconds; its group is stopped either way."""
+def waited(proc: subprocess.Popen[bytes], limit: float, stop: Stop) -> int | None:
+    """The exit of `proc`, or None at `limit` seconds; its group is stopped either way. `stop`
+    is armed first, so a signal kept while `proc` started goes up before the wait."""
+    stop.arm()
     try:
         return proc.wait(timeout=limit)
     except subprocess.TimeoutExpired:
@@ -76,11 +102,12 @@ def waited(proc: subprocess.Popen[bytes], limit: float) -> int | None:
 def ended(command: str, worktree: Path, out: IO[bytes], limit: float) -> int | None:
     """Run `command` by the shell in a group of its own, and give its exit, or None at `limit`
     seconds, once no process of the group is left. A signal of `STOPS` stops the group and goes
-    up as `InterruptedError`; one that cut the stop of the group runs the stop again, whole."""
-    with trapped():
+    up as `InterruptedError`, one that came while the command started as soon as its group is
+    known; one that cut the stop of the group runs the stop again, whole."""
+    with trapped() as stop:
         proc = procs.start_group([SHELL, "-c", command], worktree, os.environ, out)
         try:
-            return waited(proc, limit)
+            return waited(proc, limit, stop)
         except InterruptedError:
             stopped(proc)
             raise

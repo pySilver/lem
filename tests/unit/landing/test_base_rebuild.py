@@ -374,6 +374,45 @@ def test_a_stop_of_the_landing_during_a_command_ends_its_group_and_then_the_land
     assert log == f"$ {command}\nstopped by signal {sign.value}\n"
 
 
+# The stand-in on a busy machine: the command's shell runs while `lem land base` is not yet back
+# from its start, for 3 s.
+SLOW_START = """
+import time
+from lem.kernel import procs
+real = procs.start_group
+def slow(*args, **kwargs):
+    proc = real(*args, **kwargs)
+    time.sleep(3)
+    return proc
+procs.start_group = slow
+"""
+
+
+def test_a_stop_while_the_command_starts_ends_its_group_once_it_is_known(
+    tmp_path: Path,
+) -> None:
+    child = tmp_path / "child"
+    command = f"sleep 30 & echo $! > {child}; wait"
+    argv = [
+        sys.executable,
+        "-I",
+        "-B",
+        "-c",
+        SLOW_START + LANDING,
+        str(tmp_path),
+        command,
+    ]
+    landing_run = subprocess.Popen(argv, stderr=subprocess.DEVNULL)
+    pid = int(written(child))
+    landing_run.send_signal(signal.SIGTERM)
+    # a raise inside the start would leave the group running, with nobody to stop it
+    assert landing_run.wait(timeout=30) == -signal.SIGTERM
+    assert not running(pid)
+    assert reaped(pid)
+    log = (tmp_path / rebuild_run.LOG).read_text()
+    assert log == f"$ {command}\nstopped by signal {signal.SIGTERM.value}\n"
+
+
 def test_a_go_on_git_refuses_keeps_nothing_and_drops_the_rebuild(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
