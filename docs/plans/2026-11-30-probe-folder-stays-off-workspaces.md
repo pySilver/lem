@@ -11,11 +11,13 @@ Size: full, because two rules change: which folders a `lem` command puts on the 
    2. An agent of a task clones the repository into `lem/.lem/state/tasks/settings-careful-agent-and-built-file/settings-probe`, with `careful = "agnet"` in its settings.
    3. It runs `lem --repo` on that clone with `settings show`, and Lem refuses the value at `$.branch.careful`.
    4. The list still holds the checkout `lem` and nothing else.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_listing.py::test_a_clone_inside_a_lem_folder_leaves_the_list_as_it_was` in `tests/unit/board/service/test_listing.py`
 2. A `lem` command run in a repository of the owner's still puts its main checkout on the list, the file `~/.config/lem/workspaces.json` of the machine, also when it runs in a worktree of that repository; `lem serve remove` takes a checkout off the list by hand.
    1. The list holds `lem`.
    2. `lem task open gift-note` runs in the checkout `lem-scratch`. The list holds `lem` and `lem-scratch`.
    3. A `lem` command runs in that task's worktree, `lem-scratch/.lem/worktrees/gift-note`. The list still holds `lem` and `lem-scratch`, and no line for the worktree.
    4. `git worktree add ../lem-scratch-fix` makes a worktree beside the checkout, and a `lem` command runs in it. The list still holds `lem` and `lem-scratch`, and no line for that worktree.
+   - no test: the change keeps behavior; the suite holds it
 3. The board server takes off the list each workspace whose folder is gone, at the next run of its duties (every 20 seconds), keeps every other one in its order, and writes one line in its log for each one it takes off. It removes only the line of the list, never a folder, a branch or a worktree, and the next `lem` command in a checkout that comes back puts it on the list again.
    1. The list holds `lem-scratch`, `probe-settings`, `settings-probe` and `lem`, in that order.
    2. The folders `probe-settings` and `settings-probe` are gone. The other two are there.
@@ -23,7 +25,9 @@ Size: full, because two rules change: which folders a `lem` command puts on the 
    4. The list holds `lem-scratch` and `lem`, in that order, and the board shows only those two. The server's log has one line for each of the two folders: it names the folder, says that it is gone, and says that a `lem` command in it puts it back on the board.
    5. Later the folder `lem-scratch` is gone for a while, and the next run of the duties takes it off the list, with its line in the log. No folder, branch or worktree is removed.
    6. The folder comes back, and a `lem` command runs in it. The list holds `lem-scratch` again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_runner.py::test_a_workspace_whose_folder_is_gone_leaves_the_list_at_the_next_tick_and_comes_back` in `tests/unit/board/duties/test_runner.py`
 4. The board's guide says that a repository whose folder is gone leaves the board, and that a `lem` command in it brings it back: `docs/board.md` has that sentence under the list of repositories.
+   - no test: the criterion is a sentence of a document, `docs/board.md`
 
 ## Tasks
 
