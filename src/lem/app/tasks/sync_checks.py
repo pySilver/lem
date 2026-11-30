@@ -61,7 +61,7 @@ def checked(sync: Sync) -> tuple[Outcome, ...]:
 def gated(context: frame.Context) -> tuple[Outcome, ...]:
     """The wait at the load gate, then the commands."""
     slug = context.record.task.slug
-    checks_gate.Gate(slug=slug, workspace=context.workspace).passed()
+    checks_gate.landing(slug, context.workspace).passed()
     with swept(context.worktree, slug):
         return checks_verdict.commands_of(context)
 

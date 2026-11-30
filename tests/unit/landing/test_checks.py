@@ -997,6 +997,13 @@ def workspace(line: Line, monkeypatch: pytest.MonkeyPatch) -> places.Workspace:
     return places.Workspace(checkout=line.lem, lem=line.lem / ".lem", state=state)
 
 
+def landing_gate(workspace: places.Workspace, gauged: Gauged) -> checks_gate.Gate:
+    """The wait of the checks of TALK_TASK, told in its journal, with the gauges stood in."""
+    made = checks_gate.landing(TALK_TASK, workspace)
+    made.gauges = gauged.gauges()
+    return made
+
+
 def test_a_run_behind_another_logs_the_first_and_why_then_starts_when_it_left(
     line: Line, workspace: places.Workspace
 ) -> None:
@@ -1004,7 +1011,7 @@ def test_a_run_behind_another_logs_the_first_and_why_then_starts_when_it_left(
     gauged = Gauged(
         loads=[30.0, 30.0], clock=at("12:19"), then=lambda: checks_queue.leave(first)
     )
-    gate = checks_gate.Gate(slug=TALK_TASK, workspace=workspace, gauges=gauged.gauges())
+    gate = landing_gate(workspace, gauged)
     assert gate.passed() is True
     journal = tasks.read(workspace.state, TALK_TASK).journal
     waits = [one for one in journal if isinstance(one, CheckWait)]
@@ -1030,7 +1037,7 @@ def test_a_run_that_starts_at_once_names_the_record_its_look_omitted(
 ) -> None:
     damaged(workspace.state)
     gauged = Gauged(loads=[30.0], clock=at("12:19"))
-    gate = checks_gate.Gate(slug=TALK_TASK, workspace=workspace, gauges=gauged.gauges())
+    gate = landing_gate(workspace, gauged)
     assert gate.passed() is False
     folder = workspace.state / "tasks" / "broken"
     assert f"Lem omitted {folder}" in capsys.readouterr().err
@@ -1044,7 +1051,7 @@ def test_a_stop_in_the_wait_takes_the_run_out_of_the_line(
         raise InterruptedError(15)
 
     gauged = Gauged(loads=[45.0], clock=at("12:19"), then=stop)
-    gate = checks_gate.Gate(slug=TALK_TASK, workspace=workspace, gauges=gauged.gauges())
+    gate = landing_gate(workspace, gauged)
     with pytest.raises(InterruptedError):
         gate.passed()
     assert line.names() == []
@@ -1055,7 +1062,7 @@ def test_a_gate_taken_away_starts_at_once(
 ) -> None:
     (line.home / "machine.toml").write_text("[load]\nstart = 0\n")
     gauged = Gauged(loads=[], clock=at("12:19"))
-    gate = checks_gate.Gate(slug=TALK_TASK, workspace=workspace, gauges=gauged.gauges())
+    gate = landing_gate(workspace, gauged)
     assert gate.passed() is False
     assert line.names() == []
 
@@ -1255,11 +1262,7 @@ def test_the_last_passed_run_is_found_behind_a_red_retry(tmp_path: Path) -> None
 def test_a_new_place_in_the_line_is_told_again(
     line: Line, workspace: places.Workspace
 ) -> None:
-    gate = checks_gate.Gate(
-        slug=TALK_TASK,
-        workspace=workspace,
-        gauges=Gauged(loads=[], clock=at("12:19")).gauges(),
-    )
+    gate = landing_gate(workspace, Gauged(loads=[], clock=at("12:19")))
     wait = checks_said.Wait(load=30, start=40, behind=LEM_TASK, why="longer")
     gate.tell(wait, 3)
     gate.tell(wait, 2)

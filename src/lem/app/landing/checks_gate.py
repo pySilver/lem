@@ -7,8 +7,10 @@ number, and a minute passed since the last start under the gate, of any reposito
 the line from its first look to its start, by its own locked file (`checks_queue.py`), and
 leaves it in a `finally` when its wait ends in any other way. The number is read again at each
 look, so that a run that waits takes the developer's new number, or starts at once when he took
-the gate away. Each change of why it waits, and each five minutes of the same, is told
-(`checks_waits.py`).
+the gate away. Each change of why it waits, and each five minutes of the same, is told to the
+gate's teller (`checks_tellers.py`): a landing's checks (`landing`) tell the task's journal; a
+test run of a task's agent, which `lem fence` holds, is a `Gate` with `test` and the teller
+`checks_tellers.Spoken`, and tells its agent on standard error.
 """
 
 import contextlib
@@ -17,7 +19,7 @@ import os
 import time
 from typing import TYPE_CHECKING
 
-from lem.app.landing import checks_queue, checks_waits, checks_wanted
+from lem.app.landing import checks_queue, checks_tellers, checks_wanted
 from lem.kernel import folders, locks
 from lem.model.landing import checks_line, checks_said
 from lem.settings.load import machine_of
@@ -60,12 +62,15 @@ def start_of(home: Path) -> float | None:
 
 @dataclasses.dataclass(kw_only=True, slots=True)
 class Gate:
-    """One run's wait at the gate: the task, its workspace, the machine's gauges, its place in
-    the line while it waits, and the last wait it told with its moment."""
+    """One run's wait at the gate: the task, the main checkout of its repository, who hears of
+    its wait, whether it is a test run of a task's agent rather than a landing's checks, the
+    machine's gauges, its place in the line while it waits, and the last wait it told with its
+    moment."""
 
     slug: str
-    workspace: places.Workspace
-    run: str | None = None
+    repo: Path
+    teller: checks_tellers.Teller
+    test: bool = False
     gauges: Gauges = dataclasses.field(default_factory=Gauges)
     own: checks_queue.Own | None = None
     said: tuple[object, float] | None = None
@@ -114,8 +119,9 @@ class Gate:
         if self.own is None:
             entry = checks_line.Entry(
                 task=self.slug,
-                repo=str(self.workspace.checkout),
+                repo=str(self.repo),
                 since=self.gauges.clock(),
+                test=self.test,
             )
             self.own = checks_queue.joined(home / LINE, entry, os.getpid())
         return self.own
@@ -128,20 +134,20 @@ class Gate:
         return now - said[1] < SAY
 
     def tell(self, wait: checks_said.Wait, position: int) -> None:
-        """A new wait in the journal when its reason or the first in the line changed, or
-        after SAY seconds of the same."""
+        """A new wait to the teller when its reason, the first in the line or the run's place
+        changed, or after SAY seconds of the same."""
         now = self.gauges.clock()
-        key = (*told_as(wait), position)
+        key = (*checks_tellers.told_as(wait), position)
         if self.fresh(key, now):
             return
         self.said = (key, now)
-        entry = checks_waits.wait_of(wait, self.slug, position, now, run=self.run)
-        checks_waits.noted(self.workspace.state, self.slug, entry)
+        self.teller.told(wait, position, now)
 
 
-def told_as(wait: checks_said.Wait) -> tuple[object, ...]:
-    """What makes a wait another one: why it waits, the first in the line and why."""
-    return (wait.after is None, wait.behind, wait.behind_repo, wait.why, wait.unread)
+def landing(slug: str, workspace: places.Workspace, run: str | None = None) -> Gate:
+    """The wait of a landing's checks, told in the task's journal and tied to its run."""
+    teller = checks_tellers.Journal(state=workspace.state, slug=slug, run=run)
+    return Gate(slug=slug, repo=workspace.checkout, teller=teller)
 
 
 def waiting(found: checks_wanted.Seen, levels: tuple[float, float]) -> checks_said.Wait:
@@ -156,6 +162,7 @@ def waiting(found: checks_wanted.Seen, levels: tuple[float, float]) -> checks_sa
         behind_repo=look.behind_repo,
         why=look.why,
         unread=found.unread,
+        test=look.test,
     )
 
 

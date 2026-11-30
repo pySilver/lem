@@ -69,7 +69,7 @@ def gated(context: frame.Context) -> None:
     """Wait at the load gate; a stop there ends the run before its first command."""
     workspace, slug = context.workspace, context.record.task.slug
     try:
-        checks_gate.Gate(slug=slug, workspace=workspace, run=context.run).passed()
+        checks_gate.landing(slug, workspace, run=context.run).passed()
     except InterruptedError:
         written(context, partial(stopped_before, at=clock.now()))
         raise Refusal(

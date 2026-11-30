@@ -36,16 +36,19 @@ def waited_for(state: Path) -> Read:
 def wanted(
     line: tuple[checks_line.Entry, ...], own: checks_line.Entry
 ) -> tuple[tuple[checks_line.Entry, ...], tuple[str, ...]]:
-    """Each entry marked `wanted` when another open task of its repository waits for it, read
-    now, once for each repository, and what did not read: a repository whose state does not
-    (the checkout moved or is gone), whose entries count as wanted by no task for this look,
-    and the folder of a task whose record does not, which waits for no task. The run's own
-    repository that does not read refuses the run, as every step does."""
+    """Each landing's entry marked `wanted` when another open task of its repository waits for
+    it, read now, once for each repository (a task waits for a landing, never for a test run),
+    and what did not read: a repository whose state does not (the checkout moved or is gone),
+    whose entries count as wanted by no task for this look, and the folder of a task whose
+    record does not, which waits for no task. The run's own repository that does not read
+    refuses the run, as every step does."""
     unread: list[str] = []
     repos = sorted({entry.repo for entry in line})
     named = {repo: read_of(repo, own, unread) for repo in repos}
     marked = tuple(
-        msgspec.structs.replace(entry, wanted=entry.task in named[entry.repo])
+        msgspec.structs.replace(
+            entry, wanted=not entry.test and entry.task in named[entry.repo]
+        )
         for entry in line
     )
     return marked, tuple(unread)
@@ -112,13 +115,18 @@ def last_start(stream: IO[str]) -> checks_line.LastStart | None:
 
 def started(stream: IO[str], own: checks_line.Entry, now: float) -> checks_line.Look:
     """The run that is first and under the number starts, unless the last start was less than
-    a minute ago; a start writes itself as the last one, in the same hold."""
+    a minute ago; a start writes itself as the last one, with its kind, in the same hold."""
     held = checks_line.spaced(last_start(stream), now)
     if held is not None:
         return held
     stream.seek(0)
     stream.truncate()
-    began = checks_line.LastStart(at=now, task=own.task, repo=own.repo)
+    began = checks_line.LastStart(
+        at=now,
+        task=own.task,
+        repo=own.repo,
+        test=own.test,
+    )
     stream.write(msgspec.json.encode(began).decode())
     stream.flush()
     return checks_line.Look(go=True)

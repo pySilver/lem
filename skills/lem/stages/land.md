@@ -169,8 +169,9 @@ their own `say`, and take the landing up as after a cut-off.
      Lem's 40. The step waits while the machine's load average is at or above it, and starts when
      the load is below it. A new number, or `lem settings set load.start none --machine`, reaches
      a run that waits at its next look (15 s). The runs that wait form one line for the machine,
-     of every repository on it: a landing another open task waits for (by its `after`) goes
-     first, then the one that waits longest, and only the first in the line starts. Two runs that
+     of every repository on it: every landing goes before the test runs of a task's agents
+     that wait there; a landing another open task waits for (by its `after`) goes first, then,
+     of each kind, the one that waits longest, and only the first in the line starts. Two runs that
      waited start a minute apart, so that the load shows the first before the second reads it.
      Each wait is a `check-wait` entry of the task's record, and the board shows it in the task's
      own card ("waits for the load: 55, starts below 40", or "its checks wait behind

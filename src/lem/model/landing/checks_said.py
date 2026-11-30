@@ -1,6 +1,7 @@
 """The lines of the checks for the owner and the board: the end of a run, a run that goes on
-too long, the end a session that did not start the run reads, and a run that waits (`land.
-checks_say`, `overdue_say`, `resumed_line` and `wait_say` on `main`). None asks a question."""
+too long, the end a session that did not start the run reads, a run that waits (`land.
+checks_say`, `overdue_say`, `resumed_line` and `wait_say` on `main`), and the line of a test run
+that waits, which its agent reads on standard error. None asks a question."""
 
 from pathlib import Path
 from types import MappingProxyType
@@ -11,7 +12,7 @@ from lem.model.landing import checks_next
 from lem.records.base import Frozen, Moment
 
 type Ending = Literal["passed", "red", "refused", "stopped"]
-type Behind = Literal["wanted", "longer", "first"]
+type Behind = Literal["landing", "wanted", "longer", "first"]
 # The checks are overdue when they run more than this many times as long as their last
 # finished run: the owner's "three times longer than their last finished run" (criterion 5 of
 # the plan 2026-11-19-landing-in-the-background).
@@ -24,10 +25,12 @@ OVERDUE_TIMES = 3
 # measurement.
 OVERDUE_FLOOR = 60
 NOTHING = checks_next.NOTHING
-# The words of a wait behind another run: the first in the line is one another task waits
-# for and this run is not, its wait began earlier, or the two began at one moment.
+# The words of a wait behind another run: the first in the line is a landing and this run a
+# test run, the first is one another task waits for and this run is not, its wait began
+# earlier, or the two began at one moment.
 BEHIND_WHY = MappingProxyType(
     {
+        "landing": "which is a landing",
         "wanted": "which another task waits for",
         "longer": "which waits longer",
         "first": "which is first in the line",
@@ -37,8 +40,9 @@ BEHIND_WHY = MappingProxyType(
 
 class Wait(Frozen, frozen=True, kw_only=True):
     """Why a run waits at the load gate: the load and the start number, the run it waits a
-    minute after, or the first in the line, its repository when not this one, and why it goes
-    first; `unread` names each repository whose state did not read at this look."""
+    minute after and whether that start was a test run (`test`, left out of the JSON when not),
+    or the first in the line, its repository when not this one, and why it goes first; `unread`
+    names each repository whose state did not read at this look."""
 
     load: float
     start: float
@@ -47,6 +51,14 @@ class Wait(Frozen, frozen=True, kw_only=True):
     behind_repo: str | None = None
     why: Behind | None = None
     unread: tuple[str, ...] = ()
+    test: bool = False
+
+    def started(self) -> str:
+        """The start this run waits a minute after, and why: the checks of a task, or a test
+        run of one, which the load average needs that minute to show."""
+        if self.test:
+            return f"a test run of {self.after} started, so that the load shows it"
+        return f"the checks of {self.after} started, so that the load shows them"
 
 
 def ended(
@@ -121,8 +133,8 @@ def waiting(slug: str, wait: Wait) -> str:
         )
     elif wait.after:
         said = (
-            f"{slug}: the checks wait a minute after the checks of {wait.after} started, "
-            f"so that the load shows them; then they start below {start}"
+            f"{slug}: the checks wait a minute after {wait.started()}; then they start below "
+            f"{start}"
         )
     else:
         said = f"{slug}: the checks wait for the load: {wait.load:g}, they start below {start}"
@@ -132,3 +144,26 @@ def waiting(slug: str, wait: Wait) -> str:
         for repo in wait.unread
     )
     return said + "".join(unread)
+
+
+def fenced(wait: Wait, position: int) -> str:
+    """The one line of a test run that waits, for its agent: the load against the start number,
+    then the runs ahead of it in the line (`position` counts from 1), or the start it waits a
+    minute after when it is first."""
+    load, start = f"{wait.load:g}", f"{wait.start:g}"
+    if wait.load > wait.start:
+        level = f"the load is {load}, above {start}"
+    elif wait.load == wait.start:
+        level = f"the load is {load}, not below {start}"
+    else:
+        level = f"the load is {load}, below {start}"
+    ahead = position - 1
+    if ahead == 1:
+        rest = "1 run waits before this one"
+    elif ahead:
+        rest = f"{ahead} runs wait before this one"
+    elif wait.after:
+        rest = f"it starts a minute after {wait.started()}"
+    else:
+        rest = "no run waits before this one"
+    return f"{level}; {rest}"

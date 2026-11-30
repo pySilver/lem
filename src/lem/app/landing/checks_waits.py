@@ -54,6 +54,7 @@ def wait_of(
         unread=wait.unread,
         say=checks_said.waiting(slug, wait),
         run=run,
+        test=wait.test,
     )
 
 
@@ -69,6 +70,7 @@ def shown(entry: CheckWait) -> Waited | None:
         behind_repo=entry.behind_repo,
         why=entry.why,
         unread=entry.unread,
+        test=entry.test,
     )
     return Waited(at=entry.at, wait=wait, say=entry.say)
 
