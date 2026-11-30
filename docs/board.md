@@ -27,8 +27,7 @@ types into a session. `/lem serve stop` stops it.
 | **Backlog** | `B` | What waits for later? The [reviewer's items](#the-reviewers-items), then the backlog in groups by worth, each item with who added it and when. |
 | **Activity** | `A` | Where did the time go? A chart of each task, and every event. |
 
-`Cmd-K` (`Ctrl-K` off a Mac), or the **Search** button, finds any task or backlog item by its
-title.
+`Cmd-K` (`Ctrl-K` off a Mac) finds any task or backlog item by its title.
 
 `J`, `K`, `↑` and `↓` move a mark in a column, and on **Tasks** `H`, `L`, `←` and `→` move it to
 the next column. `Enter` opens the marked task, the session where you answer its row, or a stack.
@@ -50,6 +49,7 @@ Buttons on "Waits for you" and the task pages do what Lem does on your words:
   after a rebase under [the merge rules](merge.md#merge-it). You cannot undo a merge.
   On a phone, read to the end of the page to enable **Approve**.
 - **Open a session**: starts a new agent for a task that has no session, or whose session stopped.
+- **Seen** on "Read what merged": removes the row, as `/lem seen <task>` does.
 
 You also answer the questions of a task on the board. Each question has one field for a note:
 

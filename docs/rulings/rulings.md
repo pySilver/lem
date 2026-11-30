@@ -162,10 +162,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Landings run in parallel, and the machine's load decides when checks start.** The checks start
   only below `[load] start` of `machine.toml`, 40 when it has no number, and merges go one at a time
   (the form is the session's). (2026-11-20, 2026-11-22)
-- **A fresh merge agent reads every proposed task, and merges it or calls him.** The fast track too;
-  a pull request that is not green and a careful change call him. `seats.merger` comes from the
-  repository, else from `~/.config/lem/settings.toml`, and `branch.land` stays the switch.
-  (2026-11-20)
+- **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
+  one that is not green calls him, and a careful one unless `branch.careful` says `"agent"`.**
+  A careful change there keeps the full review and calls him only for his eye, a criterion to change
+  or a change he never asked for; a builder closes a gap; he reads what merged. `seats.merger`
+  comes from the repository, else `~/.config/lem/settings.toml`; `branch.land` stays the switch.
+  (2026-11-20, 2026-11-30)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)

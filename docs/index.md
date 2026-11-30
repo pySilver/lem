@@ -64,14 +64,15 @@ you  yes
 - Nothing merges before your tests pass and an agent that did not build the change reviews it.
 - After an interview, nothing builds before your yes to the acceptance criteria, unless you are
   away or the task runs at night.
-- Every reviewer reads a change that can affect what you said must never go wrong, and you merge
-  it. Such a change is **careful**.
+- Every reviewer reads a change that can affect what you said must never go wrong. Such a change
+  is **careful**, and you merge it, unless your settings give it to the merge agent.
 - A step that nobody can undo stops the task, and waits for you.
 - Lem never pushes over a commit that it did not push.
 
 The first line of each pull request says green or not green. [The pull request](pull-request.md)
 lists the reasons for "not green". Green usually lets you merge without your own read.
-A careful change or a call from the merge agent still needs your read.
+A call from the merge agent still needs your read. So does a careful change, unless
+[your settings](merge.md#the-merge-review) let the merge agent merge it.
 Lem merges a safe green change, and you merge the others.
 [The merge](merge.md#the-merge-review) tells which change is safe.
 

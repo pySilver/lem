@@ -383,7 +383,8 @@ their own `say`, and take the landing up as after a cut-off.
    past the personas without him (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
    task on the fast track is not careful. A green request that is not careful needs no read from
-   the owner: the merge agent reads it for him (step 7). The step refuses while a breaker of the
+   the owner, nor a green careful one where `branch.careful` is `agent`: the merge agent reads it
+   for him (step 7). The step refuses while a breaker of the
    task waits for the owner (`breaker`): a `ready` was written over it, and the task goes back to
    its breaker, in the build (`prompts/session.md`, "A change of phase"). It refuses a request
    whose plan called for a plan talk (its own `careful: yes`, or more than three tasks) and whose
@@ -392,7 +393,8 @@ their own `say`, and take the landing up as after a cut-off.
    session: large, N tasks"`) and hand the task back to the build, whose lead holds the talk
    (`stages/plan.md`, step 3). A request that became careful after its plan, by the owner's word,
    by the review's call or by its edit of `.lem/settings.toml`, had no talk due; it gets the full
-   set and a person's merge, and its text says that it had no talk and why. A careful request says
+   set, the owner merges it unless `branch.careful` is `agent` (step 7), and its text says that it
+   had no talk and why. A careful request says
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    It refuses a request whose newest read of its criteria had no answer and was the first such
@@ -500,7 +502,8 @@ their own `say`, and take the landing up as after a cut-off.
    call makes careful, neither a reason of `careful` now nor the newest round's call. Then the
    proposal on the task's record says `merge_review: carried`, a read of the new tip that names
    the one it `carried_from` is on the record, who merges is worked out again from the rules as
-   they are now (a request that became not green, or careful, calls the owner), and `lem land
+   they are now (a request that became not green calls the owner, and so does one that became
+   careful unless `branch.careful` is `agent`), and `lem land
    next SLUG` names the merge as after step 7. Start no merge agent then. Any other new proposal
    gets a fresh read (a builder's commit, a read of the resolution that found something, did not
    answer or did not run, a careful request, a review that does not cover the change, no read of
@@ -525,7 +528,8 @@ their own `say`, and take the landing up as after a cut-off.
    and `lem land merged SLUG` takes its end, a merge or GitHub's words.
    - `--by merger` is the merge agent's, and the board's server runs it after step 7, never this
      session. The step refuses it (`merger-rule`) where `branch.land` is `owner`, for a careful
-     request, for one that is not green, for one whose newest review made no careful call, and
+     request that the owner merges (`branch.careful` is `owner`, or his own careful word), for one
+     that is not green, for one whose newest review made no careful call, and
      with no read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
      Lem's rules is kept for its tip (`refused` of the task's landing, and `merge_refused` in
      `lem waiting`, with its `source`, `github` or `lem`, and for Lem's a `kind`: `rule`, one of

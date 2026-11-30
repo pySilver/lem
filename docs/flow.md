@@ -13,8 +13,8 @@ number of [`handoff.tokens`](settings.md#configlemmachinetoml).
 
 ## The first line
 
-The session of the task first says the type, the track, and what you must do. The session where
-you typed the request says it too. The type is a Conventional Commits type such as `feat`, or
+The session of the task, and the one where you typed the request, first say the type, the track,
+and what you must do. The type is a Conventional Commits type such as `feat`, or
 `question`, which commits nothing. In doubt, Lem asks one question, with its guess.
 `/lem standard-track` and `/lem be-careful` correct the line.
 
@@ -26,8 +26,7 @@ a rename, a version bump.
 1. Lem writes the rule as one acceptance criterion, and approves it for you. When another person
    wrote the ticket, the criterion waits for your yes, except while you are away or in a night task.
 2. One builder makes the change, with a test when the behavior changes. Before its first edit and
-   before its report, it finds the other open tasks that change the same files, and its report
-   names them.
+   its report, it finds the other open tasks on the same files, and its report names them.
 3. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
@@ -42,9 +41,9 @@ When the request does not fit, the builder stops, and the standard track starts.
    from another person needs your yes. Lem can build your complete request without a wait if the
    personas agree. A task that runs [without you](away.md) goes on without your yes.
 5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
-   of each builder names each other open task whose branch changes the same files, with its stage,
-   the files and the lines. The builder keeps to its own part, and tells where the two changes
-   meet. The pull request names those tasks too. The
+   of each builder names each other open task on the same files, with its stage, the files and the
+   lines. The builder keeps to its own part and tells where the two changes meet, and the pull
+   request names those tasks. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 6. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
    comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
@@ -68,7 +67,8 @@ writes a test that fails, and finds the cause. Then:
 
 Your settings list what must never go wrong as topics, such as "a customer is charged the wrong
 amount". A change that can affect one is careful, also in doubt. Every reviewer reads a careful
-change, and you merge it.
+change, and you merge it, unless [your settings](merge.md#the-merge-review) let the merge agent
+merge it. Then you read it after the merge.
 
 ## The checks and the review
 

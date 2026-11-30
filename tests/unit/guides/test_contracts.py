@@ -81,9 +81,10 @@ def test_green_accounts_for_the_owner_and_the_merge_review() -> None:
     assert "a change you make through a breaker" in pull
     assert "the lead made a choice that the ladder could not settle" in pull
     for text in (pull, guide("index.md")):
+        assert "A call from the merge agent still needs your read." in text
         assert (
-            "A careful change or a call from the merge agent still needs your read"
-            in text
+            "So does a careful change, unless [your settings](merge.md#the-merge-review) "
+            "let the merge agent merge it." in text
         )
 
 

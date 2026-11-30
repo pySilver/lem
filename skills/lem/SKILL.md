@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `plan`, `build`, `land`, `night`, `status`, `serve`, `set`, `learn`, `retro` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"ask Lem\" or \"tell Lem\"."
+description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `plan`, `build`, `land`, `night`, `status`, `serve`, `set`, `learn`, `retro` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and, by default, a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"ask Lem\" or \"tell Lem\"."
 ---
 
 # Lem
@@ -23,8 +23,10 @@ three touches: the shape, an interview while a scout reads the code around his a
 with the criteria that the personas read before he does and that he approves, so that they are
 the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
-reads every proposed task, calls him with its review: for a careful change, for a request that is not
-green, for what it found, or in every task where the settings say `branch.land = "owner"`.
+reads every proposed task, calls him with its review: for a careful change unless the settings say
+`branch.careful = "agent"`, for a request that is not green, for what it found, or in every task
+where the settings say `branch.land = "owner"`. A careful change it merged he reads afterwards, in
+the list of what merged.
 He answers the shape and a breaker in the task's own session, or on the board. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
@@ -205,7 +207,13 @@ so do the end of a command it runs in the background and a wake-up from the boar
   standing word for exactly this. A question here stops every task one step before its end.
 - **One merge, and the merge agent's read before it.** Every proposed task, the fast track's too,
   gets one fresh merge agent (`ask-merger`, `stages/land.md` step 7), which changes nothing and
-  writes `merge-review.md`: it merges a green request that is not careful, or calls the owner.
+  writes `merge-review.md`: it merges a green request that is not careful, and a green careful one
+  it finds right where `branch.careful` is `agent`, or calls the owner. With `agent`, a careful
+  change still gets the project's full review, and the agent calls him for it only for a look that
+  is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
+  `careful`, and his own careful word (`/lem be-careful`) wins over both. A gap a builder can close
+  goes to one builder, once (`stages/land.md`, step 7). Each careful change the agent merged waits
+  in his list as "Read what merged" until his "Seen" (`/lem seen`).
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,
   through GitHub. `--by merger` follows the agent's own verdict only, and the board's server runs
   it: a session writes the review down and never runs that merge. `--by owner` follows only the
@@ -223,7 +231,8 @@ so do the end of a command it runs in the background and a wake-up from the boar
   request reads the change itself against them and writes its call into the review's record
   (`prompts/review.md`). A careful task's plan is talked through with the reviewer before any
   code, in a pair of its own (`stages/talk.md`); its tasks are built like
-  any others; the landing gives it the project's full review set, and a person merges it. A large
+  any others; the landing gives it the project's full review set, and the owner merges it, or the
+  merge agent where the settings say `branch.careful = "agent"` ("One merge" above). A large
   task, a plan of more than three tasks, gets the pair and the talk too, and a review round
   at the least. The lead writes its call and the one sentence of why into the plan, its state and
   its report, and the owner may overrule a "no" at any time before the landing. The `[flow]`
