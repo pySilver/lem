@@ -48,3 +48,32 @@ flowchart TD
 
 - A project whose test helpers sit outside a test folder and that the branch changes (a changed `testdata/orders.json`) is refused. The owner chose this rule in the interview; no task here measures how often it happens in other projects.
 - Python doctests and other tests inside a source file of a language not in `INLINE_TESTS` get the general fix text, not the inline one.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them; the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. A different family from the defender.
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Five turns, within the bound of 22. Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
+The list, as the reviewer gave it:
+
+1. **A named file written with `./` or `..` misses the comparison with git's changed paths, and `./tests/../src/...` matches `TEST_FILE`** (tasks 1 and 2; `lines.tested`, `checks_red_places.laid`). Settled: the rule reads each name in its normal form (`posixpath.normpath`) before both tests, and the refusal names the file as the line writes it (commit e0800e5d). Settled by the two, not checked by the review.
+2. **Three journeys of `tests/journeys/landing/test_checks.py` commit `check.sh` at the root and name it, and the rule refuses them before the step each tests** (task 2). Settled: task 2 moves their script to `tests/check.sh` and sweeps the landing's journeys and the unit level for others (commit d5593f00). Settled by the two, not checked by the review.
+3. **The fix for a `.rs` file told a builder to move a test that may already be in a test file** (task 1; `INLINE_TESTS`). Settled: the fix says to remove the file, and to move a test that is in it into a test file; a unit case for `tests/export.rs` with an implementation-only `src/lib.rs` (commit 2902fb04). Settled by the two, not checked by the review.
+4. **The case of criterion 3 passed even if the refusal came after the load gate** (task 2; `checks_step.act`). Settled: the case replaces `checks_gate.Gate.passed` with a function that fails it, and a marker shows that the first check command did not run (commit 307e447b). Settled by the two, not checked by the review.
+5. **The journey `test_a_test_that_passes_on_the_base_too_does_not_hold` compares the whole text that task 3 changes, and no task owned it** (task 3; `checks_red.failed`). Settled: task 3 owns both journeys of `tests/journeys/landing/test_checks_red.py` that read the texts (commit 560d0257). Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- The normal form of a named file (question 1). It sits on decision 3, which rests on the owner's direction (`directions.md`) and on existing code (`lines.tested` keeps the name as written, `laid` lets git resolve it). The reviewer's word: closed, a layer over decision 3, with that cite. Its reach is the rule's one function; the record keeps the name as written.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan:
+
+- Task 1: the normal form of each name (question 1); the fix text for a `.rs` file and the chart's node (question 3); unit cases for both spellings and for `tests/export.rs` (questions 1 and 3).
+- Task 2: the case of criterion 3 in `tests/journeys/landing/test_checks.py`, with the gate and the marker (question 4); the three journeys of the root `check.sh` and the sweep (question 2).
+- Task 3: the journeys of `tests/journeys/landing/test_checks_red.py` that read the texts (question 5).
