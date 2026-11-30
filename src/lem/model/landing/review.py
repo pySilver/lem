@@ -134,5 +134,6 @@ def decide(
         findings=outside,
         counts=review_said.counts(said),
         to_file=tuple(finding.id for finding in outside),
+        lowered=review_said.kept(said.lowered),
         at=world.now,
     )

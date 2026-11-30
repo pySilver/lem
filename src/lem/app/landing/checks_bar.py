@@ -1,16 +1,24 @@
-"""Where the change lowers the bar, and its size for the review (`land.check_bar`,
-`shebang_kinds` and the size of `land.checks_body` on `main`; the rule is
-`model/landing/bar.py`)."""
+"""Where the change lowers the bar, the review's word on it, and the change's size for the
+review (`land.check_bar`, `shebang_kinds` and the size of `land.checks_body` on `main`; the rule
+is `model/landing/bar.py`).
+
+A run of the checks writes its bar again, and the review's word on each mark goes with it while
+the newest answered review covers the run's tip by the review step's own rule
+(`review_cover.covers`): the tip it read, the tip a clean rebase carried it to, or the items
+`file` committed after either. The word is the one the review attempt keeps (`Reviewed.lowered`),
+else, for a review of the release before, the one the run's `Checked` before kept.
+"""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.app.landing import checks_diff
-from lem.model.landing import bar
+from lem.model.landing import bar, carry, review_cover
 from lem.records.landing.checks import ChangeSize, Lowered
 
 if TYPE_CHECKING:
     from lem.app.landing import frame
+    from lem.records.landing.record import Landing
 
 # How many changed lines one reader takes as one piece; a larger change is read task by task,
 # in the plan's own cuts. A guess (2026-11-15), not a measurement (`READ_AT` on `main`).
@@ -48,10 +56,42 @@ def lowered_of(context: frame.Context, base: str, tip: str) -> bar.BarRead:
     )
 
 
-def kept_marks(found: bar.BarRead) -> tuple[Lowered, ...]:
-    """The lowered bar as the record keeps it."""
+def words_of(started: frame.Context) -> dict[str, str]:
+    """The review's word on each file whose bar the change lowers, read on the record and the
+    world the run started from (`started`), while the newest answered review of the change
+    covers the tip of that world (`review_cover.covers`); none otherwise."""
+    landing = started.record.landing
+    review = None if landing is None else carry.newest(landing)
+    if landing is None or review is None:
+        return {}
+    if not review_cover.covers(review, landing, started.world):
+        return {}
+    return kept_words(landing)
+
+
+def kept_words(landing: Landing) -> dict[str, str]:
+    """Each answered review's word in their order, a later one over an earlier one, as
+    `review_changes.lowered` keeps them, over the word the `Checked` of `landing` gives a
+    file: a review of the release before kept its word there alone."""
+    checked = landing.checked
+    before = () if checked is None else checked.lowered
+    words = {one.path: one.reviewer for one in before if one.reviewer}
+    for attempt in landing.reviews:
+        if attempt.answered:
+            words.update((named.name, named.why) for named in attempt.lowered)
+    return words
+
+
+def kept_marks(found: bar.BarRead, words: dict[str, str]) -> tuple[Lowered, ...]:
+    """The lowered bar as the record keeps it, each mark with the review's word on its file
+    in `words` (`words_of`)."""
     return tuple(
-        Lowered(path=mark.path, how=mark.what, reason=mark.reason)
+        Lowered(
+            path=mark.path,
+            how=mark.what,
+            reason=mark.reason,
+            reviewer=words.get(mark.path),
+        )
         for mark in found.lowered
     )
 

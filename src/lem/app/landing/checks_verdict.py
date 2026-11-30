@@ -2,6 +2,11 @@
 stale bytecode removed, the commands and then the serial ones, what they left removed, and the
 judgment in its order: red commands, a changed tree, the criteria's check, the bar. A stop and a
 refusal of the run itself end it as stopped or refused, with what it found so far.
+
+The judgment keeps the context the run started from: `checks_ready.began` clears the record's
+`checked` in the store before the first command, and `Judgment.reread` takes that cleared
+record, so the review's word on the bar (`checks_bar.words_of`) and the bar a stopped run keeps
+for its retry are read on the record and the world the judgment was built with.
 """
 
 import contextlib
@@ -31,6 +36,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
 
 PASSED: checks_said.Ending = "passed"
+STOPPED: checks_said.Ending = "stopped"
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
@@ -112,7 +118,10 @@ class Evidence:
 
 @dataclasses.dataclass(kw_only=True, slots=True)
 class Judgment(Evidence):
-    """The run and its judgment, in their order."""
+    """The run and its judgment, in their order, with the context the run started from
+    (`started`), whose record no reread replaces."""
+
+    started: frame.Context
 
     def ran(self) -> Verdict:
         """The commands, and the judgment."""
@@ -159,10 +168,11 @@ class Judgment(Evidence):
         base = merge_base(context, tip)
         found = checks_bar.lowered_of(context, base, tip)
         size = checks_bar.size_of(context, base, tip)
+        words = checks_bar.words_of(self.started)
         self.evidence(
             PASSED,
             bar_base=base,
-            lowered=checks_bar.kept_marks(found),
+            lowered=checks_bar.kept_marks(found, words),
             edited=found.edited,
             not_covered=found.not_covered,
             size=size,
@@ -179,14 +189,21 @@ class Judgment(Evidence):
         return dataclasses.replace(self.refused(refusal, said), reshape=small)
 
     def stopped(self) -> Verdict:
-        """A stop: what ran is ended with what it started, and the run is kept as stopped."""
+        """A stop: what ran is ended with what it started, and the run is kept as stopped,
+        with the lowered bar and its words of the run before when it read no bar of its own,
+        so that the retry still has the review's word: a stopped run is not red."""
         slug = self.context.record.task.slug
         refusal = Refusal(
             "stopped",
             "the checks were stopped, and the command that ran is ended with what it started",
             f"`lem land checks {slug}` runs them again",
         )
-        return Verdict(run=self.evidence("stopped"), refusal=refusal)
+        run = self.evidence(STOPPED)
+        landing = self.started.record.landing
+        before = None if landing is None else landing.checked
+        if before is not None and not run.lowered:
+            run = self.evidence(STOPPED, lowered=before.lowered)
+        return Verdict(run=run, refusal=refusal)
 
     def refused(self, refusal: Refusal, said: str) -> Verdict:
         """The run refused, with what it found so far."""
@@ -203,12 +220,12 @@ def judged(context: frame.Context, began: Moment) -> Verdict:
     """The run and its verdict, with the mark of the contract it was of; a stop ends it as
     stopped, a refusal of the run as refused."""
     mark = contract.mark(context.record.task)
-    judgment = Judgment(context=context, began=began, contract=mark)
+    judgment = Judgment(context=context, began=began, contract=mark, started=context)
     try:
         verdict = judgment.ran()
     except checks_output.Cut as cut:
         earlier = judgment.found.outcomes if judgment.found else ()
-        judgment.evidence("stopped", outcomes=(*earlier, *cut.outcomes))
+        judgment.evidence(STOPPED, outcomes=(*earlier, *cut.outcomes))
         verdict = judgment.stopped()
     except InterruptedError:
         verdict = judgment.stopped()
