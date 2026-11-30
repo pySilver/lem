@@ -3,6 +3,7 @@ sidebar with what waits for the owner, the bars, the search over every card and 
 overlay of `fixtures.board.frame`."""
 
 from dataclasses import replace
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -14,6 +15,8 @@ from lem.board.inputs.parts import Note
 from lem.board.inputs.switcher import Switcher
 from lem.board.views.frame.page import Beside
 from lem.board.views.frame.page import frame as framed
+from lem.board.views.frame.status import statusbar
+from lem.board.views.world import Forge
 from unit.board.views.afternoon import world
 
 if TYPE_CHECKING:
@@ -83,3 +86,23 @@ def test_an_address_with_new_open_draws_the_overlay_open_with_the_starts_note(
     closed = framed(seen, Beside(), note).new_task
     assert closed is not None
     assert (closed.open, closed.note) == (False, None)
+
+
+def test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age(
+    tmp_path: Path,
+) -> None:
+    """With no task open, the board asks GitHub nothing: its status bar says that no pull
+    request is open, not the age of the last look (10h 51m on 2026-11-30, read as a fault)."""
+    seen = world(tmp_path)
+    quiet = replace(
+        seen,
+        tasks=tuple(one for one in seen.tasks if one.record.task.status != "open"),
+        demo=False,
+        forge=Forge(looked=seen.clock.now - timedelta(hours=10, minutes=51)),
+    )
+    bar = statusbar(quiet)
+    assert "no pull request is open" in bar.forge.lower()
+    assert "ago" not in bar.forge
+    assert "10h" not in bar.forge
+    assert bar.forge_when is None
+    assert not bar.forge_bad
