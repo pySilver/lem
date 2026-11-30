@@ -65,11 +65,16 @@ change, a landing's run always goes before a test run, and the rest of the order
    `src/lem/app/landing/checks_gate.py` takes the entry's kind and a teller: today's teller writes
    the journal, as now; a new one writes one line on standard error, in the words of criterion 4
    ("the load is 96, above 40; 2 runs wait before this one"), when the reason changes and every
-   `SAY` seconds of the same. Tests: unit cases of `order` and `why` (criterion 5's case), of the
-   words, and of an entry of the old form read and written (the two-release rule). Files:
+   `SAY` seconds of the same. `LastStart`, `Look` and `checks_said.Wait` take the same key `test`
+   (false by default and left out of the JSON), `checks_wanted.started` writes it from the entry,
+   and a landing that waits the minute after a test run's start says "a minute after a test run
+   of export-notes started", in the journal and on the board (`board/views/telling.py`,
+   `checks_wait`), never "after the checks of export-notes started" (question 8 of the talk).
+   Tests: unit cases of `order` and `why` (criterion 5's case), of the words of both starts, and
+   of an entry and a last start of the old form read and written (the two-release rule). Files:
    `src/lem/model/landing/checks_line.py`, `src/lem/model/landing/checks_said.py`,
    `src/lem/app/landing/checks_gate.py`, `src/lem/app/landing/checks_wanted.py` where it builds a
-   `Look`, `tests/unit/landing/`.
+   `Look` and writes the last start, `src/lem/board/views/telling.py`, `tests/unit/landing/`.
 2. **`lem fence -- COMMAND` waits in the line, then runs the command and exits as it did.**
    Serves criteria 2, 3 and 4; after task 1. A new leaf `src/lem/cli/fence/command.py`, in the
    form of `src/lem/cli/serial/command.py`: the command's output is the output and its exit is
