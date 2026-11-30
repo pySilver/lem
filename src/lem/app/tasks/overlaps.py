@@ -3,9 +3,10 @@ the brief of a builder of the task SLUG
 (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 1).
 
 Only the tasks of Lem's state folder are read, so a branch that is no Lem task is never named. A
-task that ended, a task with no branch yet, the feature SLUG is a part of (its branch is the
-part's base) and a task whose branch shares no path with PATHs are left out
-(`model/task/overlap.py`, which also says when a path meets a PATH). Each file in common
+task that ended, a task with no branch yet (also a queued or shaping one whose open named a branch
+that does not read), the feature SLUG is a part of (its branch is the part's base) and a task whose
+branch shares no path with PATHs are left out (`model/task/overlap.py`, which also says when a
+path meets a PATH). Each file in common
 carries the lines the other branch changes in it, as ranges of the file at the merge base, each
 with the line git names in its hunk's header: the facts that let a builder say where its change
 and the other one meet, with no read of the other branch. A task whose branch, base or merge base
@@ -76,9 +77,12 @@ def met(
     git: Git, workspace: places.Workspace, record: Record, asked: overlap.Paths
 ) -> Met | None:
     """The task of `record` as the call lists it: with its files in common, with the reason
-    when its branch does not read, or None when its branch changes none of `asked`."""
+    when its branch does not read, or None when its branch changes none of `asked` or is not
+    made yet."""
     found = branch_paths.against_base(git, workspace, record)
     if isinstance(found, branch_paths.Unread):
+        if found.why == branch_paths.NOT_HERE and overlap.uncut(record.task):
+            return None
         return shown_of(record, why=found.why)
     shared = overlap.common(asked, found.paths)
     if not shared:

@@ -4,7 +4,8 @@
 A path meets a PATH when it is that PATH, or lies under it when the PATH ends in `/`: a plan names
 files, and a folder matched without its slash would name `shop/export.py` for a plan that names
 `shop/exports/`. The tasks read are the other ones that did not end and have a branch, but the
-feature the task is a part of.
+feature the task is a part of. A queued or shaping task whose branch does not read has no branch
+yet (`uncut`): its open named the branch, and no worktree made it.
 """
 
 from functools import partial
@@ -20,6 +21,9 @@ if TYPE_CHECKING:
 
 # The PATHs of a call, or the paths a branch changes, each relative to the checkout.
 type Paths = tuple[str, ...]
+
+# The statuses before `lem task worktree` makes a task's branch, for a task whose open named it.
+UNCUT = frozenset(("queued", "shaping"))
 
 
 def meets(asked: str, path: str) -> bool:
@@ -38,6 +42,13 @@ def common(asked: Paths, changed: Paths) -> Paths:
     """The paths of `changed` that meet one of the PATHs `asked`, in their order."""
     held = partial(met_by, asked)
     return tuple(filter(held, changed))
+
+
+def uncut(task: Task) -> bool:
+    """Whether the branch of `task` may not be made yet: `lem task open --branch NAME` records
+    the branch at the open, and `lem task worktree` makes it later, at the start of the build
+    or of the fast track, so a queued or shaping task whose branch does not read has none yet."""
+    return task.status in UNCUT
 
 
 def open_other(slug: str, task: Task) -> bool:

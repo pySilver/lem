@@ -1,7 +1,8 @@
 """`lem task overlaps` (`app/tasks/overlaps.py`): each other open task whose branch changes a
 file of the call, with its stage, the files in common and the lines its branch changes in each;
-a task that ended, one with no branch and one that shares no file are left out; one whose branch
-or base does not read is named with the reason
+a task that ended, one with no branch, one whose branch the open named and no worktree made yet,
+and one that shares no file are left out; one whose branch or base does not read is named with
+the reason
 (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, criteria 1 to 3)."""
 
 from typing import TYPE_CHECKING
@@ -106,6 +107,15 @@ def test_a_task_whose_branch_is_not_here_is_named_with_the_reason(
             why="its branch is not here",
         ),
     )
+
+
+@pytest.mark.parametrize("status", ["queued", "shaping"])
+def test_a_task_whose_branch_was_named_at_the_open_and_not_made_yet_is_not_named(
+    tmp_path: Path, status: str
+) -> None:
+    git, where = world(tmp_path)
+    made(where, "ticket-42", status=status, branch="ENG-42-fix-invoice")
+    assert overlaps.found(git, where, OWN, ASKED) == ()
 
 
 def test_a_task_whose_base_origin_does_not_have_here_is_named_with_the_reason(
