@@ -1,0 +1,170 @@
+# The load fence on a task's test runs
+
+careful: yes, because the plan adds a `PreToolUse` hook on Bash to the plugin, in reach of "Lem as a plugin ... brings a hook or a command he did not install", it reads `[checks]` of the settings ("Lem reads a project's settings wrong"), and it changes a ruling's bullet ("A change bends a ruling of the owner").
+
+## Acceptance criteria
+
+Size: full, because the change adds a Bash hook to the plugin, a key of the settings, a command that waits in the line of the load gate, and a change of that line's order.
+
+1. A test run of a task's agent does not start while the load is at or above the number of `[load] start`, and the agent reads why and how to wait. A test run is a Bash command that starts with an entry of the list `[checks] tests` of the project's settings.
+   1. The settings say `tests = [".venv/bin/python -I -B tests"]`, and `[load] start` is 40.
+   2. The load is 118.
+   3. A builder of the task export-notes runs `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks.py` in its worktree.
+   4. The command does not start. The builder reads one line: the load is 118, above 40, and the same test can wait in the background as `lem fence -- .venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks.py`.
+2. A test run in the background waits until the load is below the number, then runs, and gives the agent the test's own exit code.
+   1. The builder starts the `lem fence` line of criterion 1 in the background at a load of 118.
+   2. The load comes down to 31.
+   3. The test starts, and it ends with 1 failed case.
+   4. The builder gets exit code 1 and the test's output, the same as a run with no fence.
+3. A waiting test never blocks its agent, and the agent can stop the wait; a stopped wait leaves the line and holds no other run back. The builder edits `src/lem/model/landing/checks_line.py` and runs `ruff check` while its test waits, then stops the wait; a landing that waited behind it starts with no wait for it.
+4. While a test waits, it tells the load and the runs ahead of it again every 5 minutes, as a landing's wait does today: "the load is 96, above 40; 2 runs wait before this one".
+5. A landing's checks that wait start before a builder's test that waits, whatever came first. The checks of task gift-note wait since 18:40, and a builder's test of task export-notes waits since 18:35; when the load goes below 40, the checks of gift-note start first.
+6. Below the number, or with `[load] start = 0`, a test run starts at once, as typed. At a load of 12 the builder's test of criterion 1 runs at once, and the builder reads no line about the load.
+7. A command that is no test run starts at once at any load. At a load of 118, `git status`, `ruff check src` and `.venv/bin/zensical build --clean` run at once.
+8. The fence holds only the agents of a task's session. At a load of 118 the owner runs `.venv/bin/python -I -B tests --level unit` in his own session in the main checkout, and it runs at once.
+9. The fence reads the list `[checks] tests` from the main checkout's settings, never from the task's branch. A branch that removes the list in its own `.lem/settings.toml` still has its test runs fenced while it is not merged.
+10. With no list `[checks] tests`, the fence holds no command, and `lem doctor` says that the project names no test commands. `/lem init` proposes the list from the commands of `[checks] commands`: for `.venv/bin/python -I -B tests --level landing` it proposes `.venv/bin/python -I -B tests`.
+11. The docs say what the fence holds and what it does not, and the rulings list holds the owner's ruling of 2026-11-30 in place of the session's choice of 2026-11-21 that did not take a load gate for a builder's tests. `docs/settings.md` has the row of `[checks] tests`.
+
+## How it works
+
+The hook reads each Bash call of a task's agent before it starts. The command `lem fence` waits in
+the machine's one line of the load gate, behind every landing that waits.
+
+```mermaid
+flowchart TD
+  A["An agent runs a Bash command"] --> B{"Is the session a task's session?"}
+  B -->|"no"| R["It runs at once"]
+  B -->|"yes"| C{"Does a part of it start with an entry of the test list?"}
+  C -->|"no"| R
+  C -->|"yes"| D{"Is the load below the number?"}
+  D -->|"yes"| R
+  D -->|"no"| E["The call does not start, and the agent reads the load and the lem fence line"]
+  E --> F["The agent starts lem fence in the background, or works on"]
+  F --> G{"Is the run first in the line and the load below the number?"}
+  G -->|"no, every 5 minutes"| H["It tells the load and the runs ahead"]
+  H --> G
+  G -->|"yes"| I["The test runs, and the agent gets its output and its exit code"]
+```
+
+The line today orders by "another task waits for it", then by the start of the wait. After this
+change, a landing's run always goes before a test run, and the rest of the order stays.
+
+1. The checks of gift-note wait since 18:40, and a test of export-notes waits since 18:35.
+2. Today the order is by time, so export-notes is first.
+3. After, gift-note is a landing, so it is first. The test of export-notes is second.
+
+## Tasks
+
+1. **The line puts a landing before a test run, and the gate tells a wait in two ways.** Serves
+   criteria 4 and 5. `Entry` of `src/lem/model/landing/checks_line.py` takes a new key `test`
+   (false by default, so the JSON of a landing's entry stays the form of `BEFORE`). `order` puts
+   each entry with `test = false` before each entry with `test = true`, then keeps today's key.
+   `why` gives a new reason, `landing`, when the first is a landing and the run is a test, with
+   its words in `BEHIND_WHY` of `src/lem/model/landing/checks_said.py`. `Gate` of
+   `src/lem/app/landing/checks_gate.py` takes the entry's kind and a teller: today's teller writes
+   the journal, as now; a new one writes one line on standard error, in the words of criterion 4
+   ("the load is 96, above 40; 2 runs wait before this one"), when the reason changes and every
+   `SAY` seconds of the same. Tests: unit cases of `order` and `why` (criterion 5's case), of the
+   words, and of an entry of the old form read and written (the two-release rule). Files:
+   `src/lem/model/landing/checks_line.py`, `src/lem/model/landing/checks_said.py`,
+   `src/lem/app/landing/checks_gate.py`, `src/lem/app/landing/checks_wanted.py` where it builds a
+   `Look`, `tests/unit/landing/`.
+2. **`lem fence -- COMMAND` waits in the line, then runs the command and exits as it did.**
+   Serves criteria 2, 3 and 4; after task 1. A new leaf `src/lem/cli/fence/command.py`, in the
+   form of `src/lem/cli/serial/command.py`: the command's output is the output and its exit is
+   the exit, with no envelope; a refusal before the wait prints its envelope with exit 1. A use
+   case `src/lem/app/landing/fence_run.py` joins the line with `test = true` and the task of
+   `LEM_TASK` (or `no task` outside a task's session), waits with the standard-error teller, and
+   runs the command with `checks_group.exited` (one word is a line for the shell). It leaves the
+   line however its wait ends, and when its parent process is gone (`os.getppid()` is 1) it
+   leaves and exits with the exit of a stop. Register the noun where `lem serial` is registered
+   (`src/lem/cli/nouns.py`). Tests: unit cases with the gate's `Gauges` (a load of 118 then 31:
+   the command runs once and its exit 1 comes back); a hooks or journey case with a real process
+   whose parent is killed while it waits, which leaves the line; a stopped wait that a landing's
+   look no longer finds. Files: `src/lem/cli/fence/`, `src/lem/app/landing/fence_run.py`,
+   `src/lem/cli/nouns.py`, tests beside the ones of `lem serial`.
+3. **The plugin's hook holds a test run of a task's agent at a high load.** Serves criteria 1, 6,
+   7, 8 and 9. A new selector `load-fence` in `src/lem/hooks/main.py` and its module
+   `src/lem/hooks/load_fence.py`, on the standard library only. It reads the `PreToolUse` event's
+   `tool_input.command`; finds the main checkout with `where.checkout_here` and reads
+   `[checks] tests` of its `.lem/settings.toml` with `tomllib`, never the worktree's file; splits
+   the command into its simple commands with `shlex` (`punctuation_chars=True`, so a quoted line
+   stays one word) at `&&`, `||`, `;`, `|` and a new line; and calls a part a test run when its
+   words begin with an entry's words, where the entry's first word also matches an absolute path
+   that ends in `/` and that word. A part that begins with `lem fence` is never a test run. Then
+   it reads `[load] start` of Lem's home `machine.toml` (40 when it names none, the same number as
+   `LOAD_START`, which a test pins; 0 is no fence) and `os.getloadavg()`. At or above the number
+   it prints the deny JSON of Claude Code's `PreToolUse` (`hookSpecificOutput`,
+   `permissionDecision: "deny"`, `permissionDecisionReason`): one line with the load, the number
+   and `lem fence -- COMMAND`, the command as typed when it is one simple command, else as one
+   quoted line, and that the background command can be stopped. In every other case, and on any
+   failure, it prints nothing, so the command runs. `hooks/run` returns at once for `load-fence`
+   when `LEM_TASK` is empty, so a session that is no task's starts no Python. `hooks/hooks.json`
+   gets a `PreToolUse` entry with the matcher `Bash` and a timeout of 5 seconds. Tests: unit cases
+   of the split and the match (criterion 7's three commands, a `cd DIR && TEST` line, an absolute
+   path, a quoted `lem fence -- '... && TEST'`), of the reason's words, and of each "nothing"
+   case; hooks-level cases that run `hooks/run load-fence` with an event: no `LEM_TASK`
+   (criterion 8), a worktree whose own settings drop the list (criterion 9), a start of 0 and a
+   load below the number (criterion 6). Files: `src/lem/hooks/load_fence.py`,
+   `src/lem/hooks/main.py`, `hooks/run`, `hooks/hooks.json`, `tests/hooks/test_manifest.py`, the
+   doctor's check of the hook lines (`src/lem/cli/doctor/hook_entries.py` and its tests).
+4. **The settings name the test commands, the doctor says when they do not, and onboarding
+   proposes them.** Serves criterion 10 and the row of criterion 11. `Checks` of
+   `src/lem/settings/team.py` takes `tests: Lines = ()`, with its description. `docs/settings.md`
+   gets its row (the one-to-one test of `tests/unit/settings/`). `lem doctor` gets a project row
+   that never fails: with no list, "the project names no test commands, so the load fence holds
+   no test run". `src/lem/app/init/template.py` writes `tests = []` with its comment in
+   `[checks]`. `skills/lem/stages/init.md` proposes the list from `checks.commands`: the start of
+   each command that every test run of its suite shares, as `.venv/bin/python -I -B tests` for
+   `.venv/bin/python -I -B tests --level landing`. Lem's own `.lem/settings.toml` gets
+   `tests = [".venv/bin/python -I -B tests"]` with its comment. Files: `src/lem/settings/team.py`,
+   `docs/settings.md`, `src/lem/cli/doctor/project_rows.py` (or a row module beside it),
+   `src/lem/app/init/template.py`, `skills/lem/stages/init.md`, `.lem/settings.toml`, tests.
+5. **The docs and the rulings say what the fence holds.** Serves criterion 11; last.
+   `docs/flow.md`, "Many tasks at once": a test run of a task's agent waits at the same number,
+   a landing goes first, a command that is no test and a session that is no task's run at once.
+   `docs/rulings/rulings.md`: the bullet "Landings run in parallel, and the machine's load decides
+   when checks start" takes the owner's ruling of 2026-11-30 (the load also holds a test run of a
+   task's agent, found by `[checks] tests`, and a landing goes first), and the session's choice
+   "Two reviews of the release" drops "a load gate for a builder's tests" from what it did not
+   take. `skills/lem/harness/claude-code/task-session.md` and any other page that lists the
+   plugin's hooks name the new one. Files: `docs/flow.md`, `docs/rulings/rulings.md`, the pages
+   a `grep` for the hook events finds.
+
+## Decisions
+
+- **The fence matches each simple command of the line, not only the line's start.** Criterion 1
+  says "starts with an entry". A builder often writes `cd WORKTREE && TEST` or an absolute path,
+  and a check of the line's start alone lets both through. Rests on the builders' own Bash lines;
+  undo: match the line's start only.
+- **The hook checks the load only, never the line.** Criterion 6 says a test runs at once below
+  the number. The line waits only for the minute after a start, so a landing that waits below the
+  number starts within that minute.
+- **A hook that fails lets the command run.** `hooks/main.py` exits 0 with no output on every
+  failure, so a broken fence is today's machine, never a stopped session ("The correction hook
+  breaks the developer's session" names the same harm for the other hook).
+- **`hooks/run` skips Python with no `LEM_TASK`.** The four questions: it prevents a Python start
+  on every Bash call of the developer's own sessions; the input is any Bash call in a repository
+  where the plugin loads; that is every call he makes; without it each call pays a Python start
+  for a hook that always says nothing. The cost is one `case` line in a shell script.
+- **A wait whose parent process is gone leaves the line.** The four questions: it prevents an
+  orphaned wait that starts a test nobody reads and holds the other test runs; the input is a
+  stop of the background command that ends the shell and not its child; that is realistic, as
+  the harness file says the same of `TaskStop` and the checks; without it, an orphan adds load
+  later. The cost is one `os.getppid()` at each look.
+- **A test run's start counts as a start under the gate,** so a landing waits the minute after it,
+  as after any start: the load average needs that minute to show the new run.
+- **The new key `test` is left out of a landing's entry,** so `BEFORE` reads every landing's entry
+  as today. `BEFORE` reads a test run's entry as a landing's, which matters only on a machine
+  that runs two releases of the app at one moment.
+- **The words of the hook name no tool of Claude Code's** but "a background command", since the
+  agent knows its own tools.
+
+## What this plan does not verify
+
+- A real `PreToolUse` deny in a live Claude Code session and in a subagent: the docs say both
+  work (code.claude.com/docs/en/hooks, "Hook locations" and the deny JSON, read through ctx7 on
+  2026-11-30), and the tests run the hook's script, not Claude Code. The first task's session
+  after the release is the live proof.
+- That `TaskStop` ends the `lem fence` process: the parent check holds the case where it does not.
