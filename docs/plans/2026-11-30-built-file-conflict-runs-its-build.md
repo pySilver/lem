@@ -67,7 +67,14 @@ flowchart TD
    markers; and Lem reads the paths that differ, tracked ones against the index and the untracked
    ones git does not ignore, before and after the command. A built file that is missing after it,
    or a path in the after set that is not a built file of the stop (a formatter's rewrite of a
-   source the replay staged, a lock file, a new `build-report.txt`), fails the rebuild. A stop with
+   source the replay staged, a lock file, a new `build-report.txt`), fails the rebuild. Lem's
+   rebase, and each go-on after a rebuild, run with git's recorded resolutions off
+   (`-c rerere.enabled=false`; plan talk, question 5), so the files of a stop are exactly the files
+   git leaves unmerged: a resolution git recalls and stages by itself (`rerere.autoupdate`) can no
+   longer hide a source file of a mixed conflict, and the rebase's stop reads unmerged files only
+   (the staged-file fallback of `adapters/git_cli_stops.py`, `conflicted`, leaves the rebase). A
+   go-on that stops with no unmerged file (a hook, a commit git refuses) is the refusal of today
+   (`GitRefused`), never a conflict, so the rebuild never runs again on the file it staged. A stop with
    another file, a command with an exit other than 0, a failed check, or a stop that git cannot go
    on from, ends in the stop of today
    (`app/landing/base_stop.py`): the rebase is undone and `conflict` is refused with every file of
