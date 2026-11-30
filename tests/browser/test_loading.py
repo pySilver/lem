@@ -90,6 +90,20 @@ def held_one(page: Page, held: list[Route]) -> None:
     assert len(held) == 1, held
 
 
+def opens_at(
+    page: Page, opens: list[dict[str, list[str]]], at: str
+) -> list[dict[str, list[str]]]:
+    """The opens of the page's stream at the address `at`, once one came. Turbo fires the frame's
+    load a few animation frames after the panel shows, and the page opens its stream at the new
+    address at that load, so the old stream may still say "live" while the panel shows."""
+    deadline = time.monotonic() + WAIT / 1000
+    found = [each for each in opens if each["at"] == [at]]
+    while not found and time.monotonic() < deadline:
+        page.wait_for_timeout(50)
+        found = [each for each in opens if each["at"] == [at]]
+    return found
+
+
 def opened(board: Board, window: OpenWindow) -> Page:
     page = window().pages[0]
     page.add_init_script(RENDERS)
@@ -178,15 +192,13 @@ def test_a_refresh_visit_about_a_click_never_takes_the_clicked_panel_away(
     panel(page, GIFT)
     expect(page).to_have_url(board.task(GIFT))
     let_visits_go()
+    at_task = opens_at(page, opens, urlsplit(board.task(GIFT)).path)
     live(page)
     panel(page, GIFT)
     expect(page).to_have_url(board.task(GIFT))
     assert len(frames) == 1
     # the click cancelled the visit that ran, so the page owed a change at its new address
-    task = urlsplit(board.task(GIFT)).path
-    assert [each.get("since") is not None for each in opens if each["at"] == [task]][
-        :1
-    ] == [True]
+    assert [each.get("since") is not None for each in at_task][:1] == [True]
 
 
 def hidden_tabs(context: BrowserContext, board: Board, count: int) -> list[Page]:
