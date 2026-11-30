@@ -12,8 +12,13 @@ Size: full, because the fix changes how `lem land base` carries the polish pass,
    3. `main` moves, so `lem land polish --done` says that the base step comes first.
    4. `lem land base` rebases the branch: A and P get new ids, A2 and P2.
    5. `lem land polish --done` records the pass: it started at A2 and made one commit, P2.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks.py::test_a_pass_that_started_before_the_base_moved_is_recorded_after_base` in `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_polish_rebase.py::test_a_pass_that_is_not_done_starts_on_its_start_after_base_rebased_it` in `tests/unit/landing/test_polish_rebase.py`
 2. A rebase in which git leaves out one of the branch's commits, because `main` already holds the same change, drops a polish pass that is not done: the next `lem land polish` starts the pass again at the rebased tip, and the commits of the first run stay on the branch as the task's own.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_polish_rebase.py::test_a_rebase_that_leaves_out_a_commit_drops_a_pass_that_is_not_done` in `tests/unit/landing/test_polish_rebase.py`
 3. A branch that something other than `lem land base` rewrote is still refused as `rewritten`, and the refusal does not say that the polish builder rewrote it: after a `git rebase -i` by hand that removes commit A, `--done` refuses with "the branch no longer holds A, the tip the polish pass started at", says that something other than `lem land base` rewrote the task's commits, and names `git reflog` as the way back.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_polish.py::test_a_rewritten_branch_names_the_commit_the_pass_must_keep` in `tests/unit/landing/test_polish.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks.py::test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten` in `tests/journeys/landing/test_checks.py`
 
 ## How it works
 
