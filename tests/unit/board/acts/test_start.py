@@ -395,6 +395,31 @@ def test_a_start_with_two_screenshots_saves_each_in_media_and_its_ask_names_them
     assert incoming(board) == []
 
 
+# The owner's request on three lines, as the form's text area sends it, and the slug the board
+# made for the same words on one line before it kept his line breaks.
+LINES = ("Fix the export", "- keep the gift note", "- keep the order of the columns")
+LINES_SLUG = "fix-the-export-keep-the"
+
+
+def test_his_words_on_three_lines_keep_each_line_in_the_ask_and_name_the_task_as_before(
+    board: Board,
+) -> None:
+    path, note = where_to(posted(board, "\r\n".join(LINES) + "\r\n"))
+    assert (path, note.state) == (f"{board.base}/tasks/{LINES_SLUG}", "done")
+    assert read(board, LINES_SLUG).task.ask == "\n".join(LINES)
+
+
+def test_the_line_of_his_images_comes_after_his_lines_on_a_line_of_its_own(
+    board: Board,
+) -> None:
+    path, note = where_to(posted(board, "\r\n".join(LINES), image(PNG)))
+    assert (path, note.state) == (f"{board.base}/tasks/{LINES_SLUG}", "done")
+    assert read(board, LINES_SLUG).task.ask.splitlines() == [
+        *LINES,
+        f"The owner's images, in the task directory: media/image-1.png (sha256 {short(PNG)}).",
+    ]
+
+
 def test_the_name_of_an_image_never_comes_from_the_upload(board: Board) -> None:
     upload = image(PNG, "../task.json", "application/json")
     path, note = where_to(posted(board, CUT, upload))
