@@ -504,6 +504,37 @@ def test_a_conflict_in_a_built_file_alone_is_rebuilt_at_each_landing_with_no_bui
     assert world.acts.counted()["rebase"] == 2
 
 
+def test_a_built_file_alone_goes_to_a_builder_when_the_rebase_left_out_a_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # the plain rebase skips the task's line of list.txt, whose patch the base added and took
+    # out again, then stops on app.js alone: a rebuild would end a rebase that lost the line
+    world = made(tmp_path, monkeypatch)
+    sources = {"src/card.txt": b"card\n", "src/form.txt": b"form\n"}
+    write(world.checkout, {**sources, "app.js": b"card\nform\n", "list.txt": b"a\n"})
+    write(world.checkout, {".lem/settings.toml": SETTINGS + BUILT})
+    run_git(world.checkout, "add", "--all")
+    run_git(world.checkout, "commit", "--quiet", "--message", "the board and its build")
+    run_git(world.checkout, "push", "--quiet", "origin", "main")
+    upto(capsys, world, "base")
+    commit_in(world, "list.txt", "a\nb\n", "feat: add the second line")
+    write(world.worktree, {"src/form.txt": b"form 2\n", "app.js": b"card\nform 2\n"})
+    run_git(world.worktree, "commit", "--quiet", "--all", "--message", "the form")
+    tip = head(world)
+    world.repo.outside_commit("main", {"list.txt": b"a\nb\n"})
+    world.repo.outside_commit("main", {"list.txt": b"a\n"})
+    board_change(world, b"card 2\n")
+    said = refused(BASE(capsys, world), "conflict")
+    assert "stopped on these file(s): app.js; it was undone" in said["why"]
+    assert "rebase --reapply-cherry-picks --empty=drop" in said["fix"]
+    assert f"app.js by `{BUILD}`" in said["fix"]
+    assert head(world) == tip
+    assert not (world.task_folder / "rebuild.log").exists()
+    kept = landing(world)
+    assert "rebuilt" not in kept
+    assert kept["resolution"]["files"] == ["app.js"]
+
+
 def test_a_rebase_git_refuses_keeps_nothing_and_gives_gits_words(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

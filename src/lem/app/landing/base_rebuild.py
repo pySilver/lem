@@ -4,7 +4,9 @@ their commands, takes what they wrote and goes on, with no builder, as often as 
 
 A stop with a file that is not built, a rebuild that failed, or a go-on git refuses ends in the
 stop of today (`base_stop.py`): the rebase is undone, and a conflict is refused with every file
-of its stops, for a builder.
+of its stops, for a builder. So does any stop of a plain rebase that left out a commit of the
+change whose patch the base holds: a rebuild would end a rebase that lost that commit, and the
+stop of today gives the builder the rebase that reapplies it.
 """
 
 import dataclasses
@@ -20,6 +22,15 @@ if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
     from lem.records.base import Sha
     from lem.records.landing.start import Based, Rebuilt
+
+
+def left_behind(context: frame.Context) -> bool:
+    """Whether the plain rebase leaves out a commit of the tip before it whose patch origin's
+    base holds."""
+    tip = context.world.tip
+    if tip is None:
+        return False
+    return bool(context.ports.git.left_out(context.worktree, context.world.base, tip))
 
 
 def rebuilt(context: frame.Context, files: rebuild.Paths) -> tuple[Rebuilt, ...] | str:
@@ -50,12 +61,15 @@ def stopped(
 def rebased(
     context: frame.Context, kept: Based | None
 ) -> tuple[frame.Context, Sha, tuple[Rebuilt, ...]]:
-    """Rebase the worktree onto origin's base, through each stop whose files are all built:
-    the tip it made, with the context after the notes and each rebuild; the refusal of the
-    stop of today otherwise. `kept` is what the record held before the mark."""
+    """Rebase the worktree onto origin's base, through each stop whose files are all built,
+    when it leaves out no commit of the change: the tip it made, with the context after the
+    notes and each rebuild; the refusal of the stop of today otherwise. `kept` is what the
+    record held before the mark."""
     files: rebuild.Paths = ()
     done: tuple[Rebuilt, ...] = ()
     made = context.ports.git.rebase(context.worktree, context.world.base, reapply=False)
+    if isinstance(made, Conflict) and left_behind(context):
+        raise stopped(context, made.files, kept, "")
     while isinstance(made, Conflict):
         files = tuple(sorted({*files, *made.files}))
         said = rebuilt(context, made.files)
