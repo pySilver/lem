@@ -67,10 +67,14 @@ def test_only_a_diff_of_the_journeys_folder_adds_journeys() -> None:
         "tools/board-kit/src/app.js",
         "src/lem/board/pages/render.py",
         "src/lem/cli/ask/html.py",
+        "skills/lem-ask/runtime/ask.js",
+        "skills/lem-ask/runtime/ask.css",
+        "skills/lem-ask/templates/pick.json",
         "src/lem/addons/peers/routes.py",
         "tests/browser/test_type.py",
         "tests/unit/board/pages/browser.js",
         "tests/unit/guides/built.py",
+        "tests/contract/agterm_standin.py",
         "skills/lem/harness/claude-code/take-screenshot.md",
         "docs/board.md",
         "docs/assets/lem-site.css",
@@ -98,6 +102,8 @@ def test_a_diff_of_what_the_browser_cases_open_adds_browser(path: str) -> None:
         "docs/rulings/rulings.md",
         "docs/free-hour.md",
         "docs/assets/eslint.config.mjs",
+        "skills/lem-ask/SKILL.md",
+        "tests/contract/test_agterm_remote.py",
         "package-lock.json",
         "tests/unit/guides/test_close.py",
         "src/lem/store/tasks.py",
@@ -231,6 +237,7 @@ def repository(folder: Path, base: str | None = "main") -> Path:
 
 def test_the_diff_is_read_against_origin_base_of_the_main_checkouts_settings(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     checkout = repository(tmp_path / "checkout")
     run_git(checkout, "update-ref", "refs/remotes/origin/main", "HEAD")
@@ -251,6 +258,10 @@ def test_the_diff_is_read_against_origin_base_of_the_main_checkouts_settings(
         "new.md",
         "old.md",
     ]
+    # Git's variables that aim it at the main checkout do not reach the reads of the diff.
+    monkeypatch.setenv("GIT_DIR", str(checkout / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(checkout))
+    assert levels.diff_of(worktree) == diff
 
 
 def test_a_diff_with_no_base_to_read_names_why_and_what_repairs_it(

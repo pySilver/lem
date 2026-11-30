@@ -10,6 +10,7 @@ levels of a full run or a landing with what this module reads of each child's en
 
 import fcntl
 import json
+import os
 import subprocess
 import sys
 import tomllib
@@ -18,6 +19,8 @@ from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from lem.adapters.git_cli_shell import own
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping, Sequence
@@ -51,19 +54,24 @@ GROUND = (
         "browser",
         (
             # The cases, and the files they read from elsewhere: the board kit's page script
-            # (test_board_kit.py), the site's build (site_server.py) and the harness's steps
-            # of a screenshot (test_board_acts_screenshot.py).
+            # (test_board_kit.py), the site's build (site_server.py), the harness's steps
+            # of a screenshot (test_board_acts_screenshot.py) and the stand-in agterm
+            # (test_remote_jump.py).
             "tests/browser/",
             "tests/unit/board/pages/browser.js",
             "tests/unit/guides/built.py",
             "skills/lem/harness/claude-code/take-screenshot.md",
+            "tests/contract/agterm_standin.py",
             # The board's pages, scripts and styles, and the pages that render outside it: the
-            # question page (test_type.py, test_cards.py) and the joined computers' routes and
-            # rows (test_joined_switcher.py, test_remote_jump.py).
+            # question page, its code and its own script, style and templates (test_type.py,
+            # test_cards.py, test_room.py), and the joined computers' routes and rows
+            # (test_joined_switcher.py, test_remote_jump.py).
             "skills/lem/assets/",
             "tools/board-kit/",
             "src/lem/board/",
             "src/lem/cli/ask/",
+            "skills/lem-ask/runtime/",
+            "skills/lem-ask/templates/",
             "src/lem/addons/peers/",
             # The site but its pages of docs/, and the workflow whose step "Build the site"
             # built.py runs.
@@ -407,7 +415,9 @@ def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
 
 
 def git_line(root: Path, *args: str) -> str:
-    """What `git -C root ARGS` prints, stripped; Unread with git's own line when it fails."""
+    """What `git -C root ARGS` prints, stripped; Unread with git's own line when it fails. Git
+    runs without the variables that would aim it at another repository than `root`, as the
+    app's own git calls do."""
     try:
         ran = subprocess.run(
             ["git", "-C", str(root), *args],
@@ -415,6 +425,7 @@ def git_line(root: Path, *args: str) -> str:
             text=True,
             check=False,
             timeout=60,
+            env=own(os.environ),
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         raise Unread(f"git {args[0]}: {error}") from error
