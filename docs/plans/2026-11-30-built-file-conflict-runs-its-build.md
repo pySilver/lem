@@ -24,7 +24,7 @@ Size: full, because the change adds a table to the settings, a step inside the l
 4. The built files and their commands come from the settings of the base, never from the task's branch: a branch that adds `board-app.js` to the built files gets no rebuild from that line, and its conflict goes to a builder.
 5. The pull request of a task whose built file Lem rebuilt says so, with the command that ran: "board-app.js: a conflict with the base, rebuilt by `npm --prefix tools/board-kit run build`; its diff is the build's output". The checks that make the pull request green ran after the rebuild, so its green covers the rebuilt file.
 6. A pull request that GitHub calls conflicting because of a built file alone is repaired the same way, with no word from the owner: its session runs the landing again, Lem rebuilds the file at the rebase, the checks run again, no builder starts, and the pull request's text gets the line of criterion 5.
-7. The settings page describes the table of built files, and this repository names `skills/lem/assets/vendor/board-app.js` with the command that builds it.
+7. The settings page describes the table of built files, with `skills/lem/assets/vendor/board-app.js` and the command that builds it as its example; this repository names it in its own settings in a small task after the release that ships the table.
 
 ## How it works
 
@@ -120,12 +120,15 @@ flowchart TD
    file with its command, never by hand: the refusal's fix names that command, and
    `skills/lem/prompts/landing.md` says so (the personas' read, developer 2). The guide that tells the
    landing (`docs/merge.md` or `docs/pull-request.md`, where a conflict is told) says the same in
-   STE. This repository's `.lem/settings.toml` gets its `[built]` table with the line of
-   `board-app.js` and a comment on why the command is the one it is. Serves criteria 5 and 7.
+   STE. This repository's `.lem/settings.toml` is not changed: the installed Lem 0.4.3 refuses a
+   table it does not know (breaker 6, the owner's B, decision 7). In its place, a backlog item
+   `docs/backlog/this-repository-names-board-app-js-as-built.md`, `worth: later`, holds the small
+   task that adds the `[built]` line of `board-app.js`, with the command of the decision below and
+   its comment, once a release that reads `[built]` is installed. The pull request's text says
+   that the line comes after the release. Serves criteria 5 and 7.
    Files: `src/lem/app/landing/pr_sync.py` and the module of the notes, their unit tests,
    `skills/lem/stages/land.md`, `skills/lem/stages/conflict.md`, `skills/lem/prompts/landing.md`,
-   `docs/` (the guide),
-   `.lem/settings.toml`, `tests/unit/texts/test_landing_texts.py`.
+   `docs/` (the guide), the backlog item, `tests/unit/texts/test_landing_texts.py`.
 
 ## Decisions
 
@@ -166,7 +169,12 @@ flowchart TD
   says: "the approval stands through a moved base and a conflict" (2026-11-25). A careful request
   carries nothing over it, as over any resolved conflict. A rebuild that left no resolution would
   end a standing approval at the next proposal (`standing.standing`), with no defect found.
-- **The command of this repository** [decided, the lead]. `npm --prefix tools/board-kit ci &&
+- **This repository's own line comes after the release** [the owner, breaker 6, decision 7;
+  criterion 7 changed, record 8]. Lem 0.4.3 refuses a settings table it does not know (tag
+  `v0.4.3`, `src/lem/settings/files.py`, `placed`), and the main checkout follows `main` after a
+  merge, so the line on `main` would stop every `lem` command here until a release. This task
+  ships the reader, the page and the example; a small task adds the line after the release.
+- **The command of this repository** [decided, the lead; it lands with the later small task]. `npm --prefix tools/board-kit ci &&
   npm --prefix tools/board-kit run build -- --keep-icons`: a task's worktree has no
   `tools/board-kit/node_modules` (its setup runs `npm ci` at the root only), and the icons need the
   Font Awesome Pro download in the owner's home (`tools/board-kit/build.mjs`, `SVGS`), so the
@@ -180,8 +188,8 @@ flowchart TD
 
 ## What it will not verify
 
-- A real conflict of two board tasks in this repository: the table takes effect on `main` only
-  after this task lands, since it is read from the base (criterion 4). The journey makes the same
+- A real conflict of two board tasks in this repository: the table takes effect here only after
+  the release and the small task that adds its line (criteria 4 and 7). The journey makes the same
   conflict in a throwaway repository with a build command of its own.
 - `npm --prefix tools/board-kit ci` with no network: npm takes its packages from the machine's
   cache, as the setup's `npm ci` does.
