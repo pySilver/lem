@@ -11,14 +11,20 @@ Size: full, because it changes what "Waits for you" shows for an open task, the 
    2. The session of `t1` closes before it starts the new round.
    3. Two minutes later, "Waits for you" shows `t1` as "no session".
    4. In the same way, careful task `t2` runs `lem land gap`, and its session closes while the builder of the gap works: "Waits for you" shows `t2` as "no session".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_open_waits.py::test_an_open_task_that_waits_for_its_gone_session_shows_no_session` in `tests/unit/owner/test_open_waits.py`, `tests/unit/owner/looked.py`, `tests/unit/landing/merges.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/acts/test_session.py::test_an_open_task_whose_stopped_session_is_gone_gets_a_fresh_one_as_dead` in `tests/unit/board/acts/test_session.py`
 2. After the builder of a gap commits, the owner's list shows no merge of the tip before that commit: the session starts the new round before it ends the builder's span, and every text that tells the session the order says so.
    1. The merge agent names a gap in careful task `t2` at tip A, and a builder closes it with commit B.
    2. The session runs `lem land next`, which names `start` for the moved tip, and `lem land start`.
    3. Then the session ends the span of the builder.
    4. At no point between steps 1 and 3 does "Waits for you" show "Read the merge review" or a merge row for tip A.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_gap.py::test_the_wait_of_the_gaps_builder_starts_the_new_round_before_the_span_ends tests/unit/landing/test_gap.py::test_the_builders_brief_starts_the_new_round_before_the_span_ends` in `tests/unit/landing/test_gap.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/releases.py`, `tests/unit/landing/worlds.py`, `tests/unit/owner/looked.py`, `tests/unit/task/spaces.py`
 3. The builder of a gap gets the review of the read that named the gap, also when the task's `merge-review.md` holds an older read: the read at tip A wrote its own review file and its record, and stopped before it wrote `merge-review.md`; `lem land gap` gives the builder that read's own file, and the builder's standing text names the brief's path, not `merge-review.md`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_gap.py::test_the_gaps_builder_gets_the_reads_own_review_not_an_older_merge_review` in `tests/unit/landing/test_gap.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/releases.py`, `tests/unit/landing/worlds.py`, `tests/unit/owner/looked.py`, `tests/unit/task/spaces.py`
 4. The merge agent of a task that used its gap round is told so in its brief, and its standing text says that a gap it names then calls the owner: after the builder's commit B, the fresh merge agent's brief says the round was used, and a second gap it finds is a review written for the owner.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_briefs.py::test_the_merge_agent_gets_the_tasks_gap_round_or_null` in `tests/unit/landing/test_briefs.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`, `tests/unit/task/spaces.py`
 5. The four backlog items of this task leave `docs/backlog/` in its branch: `an-open-task-whose-merge-waits-for-its-session-after-base-another-round-gets-no.md`, `after-the-gap-s-builder-commits-the-owner-s-list-shows-the-old-tip-s-merge.md`, `the-gap-s-builder-gets-merge-review-md-not-the-read-s-own-review-file.md` and `the-merge-agent-cannot-tell-that-the-task-used-its-gap-round.md`.
+   - no test: the branch removes four files of `docs/backlog/`, which its diff shows.
 
 ## How it works
 
