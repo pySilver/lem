@@ -13,18 +13,26 @@ Size: full, because the change adds a table to the settings, a step inside the l
    4. The rebase stops: `board-app.js` conflicts, and no other file does.
    5. Lem runs the command in the task's worktree, takes the new `board-app.js`, and the rebase goes on to its end.
    6. `lem land base board-form` ends with exit 0, names `board-app.js` as rebuilt, and `lem land next board-form` names `checks`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_rebuild.py::test_a_stop_in_a_built_file_alone_is_rebuilt_noted_on_the_mark_and_recorded` in `tests/unit/landing/test_base_rebuild.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base.py::test_a_conflict_in_a_built_file_alone_is_rebuilt_at_each_landing_with_no_builder` in `tests/journeys/landing/test_base.py`, `tests/journeys/test_skeleton.py`, `tests/journeys/landing/test_review.py`
 2. When the rebase stops on a built file and on another file at once, the conflict goes to a builder as today, and the refusal names every file.
    1. Task `board-form` changed `tools/board-kit/controllers/card.js` and `board-app.js`, and so did task `board-card`, which landed.
    2. The rebase stops on `card.js` and `board-app.js`.
    3. Lem runs no command; the rebase is undone, and `lem land base` refuses `conflict` with both files, as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_rebuild.py::test_a_stop_in_a_built_file_and_a_source_goes_to_a_builder_and_runs_no_command` in `tests/unit/landing/test_base_rebuild.py`
 3. When a build command fails, or changes a file the settings do not name as built, the conflict goes to a builder as today, and the command's output is kept.
    1. The rebase stops on `board-app.js` alone.
    2. Lem runs its command, and the command ends with exit 1, or it writes `tools/board-kit/package-lock.json` too.
    3. The rebase is undone, and `lem land base` refuses `conflict` with `board-app.js`; its why says the command failed, or names the other file it changed, and gives the path of the file that holds the command's output.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_rebuild.py::test_a_rebuild_that_fails_goes_to_a_builder_with_why_and_the_file_of_its_output tests/unit/landing/test_base_rebuild.py::test_a_command_past_its_time_limit_fails_the_rebuild` in `tests/unit/landing/test_base_rebuild.py`
 4. The built files and their commands come from the settings of the base, never from the task's branch: a branch that adds `board-app.js` to the built files gets no rebuild from that line, and its conflict goes to a builder.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_world_rules.py::test_a_built_line_of_the_tasks_branch_reaches_no_rule tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team` in `tests/unit/landing/test_world_rules.py`, `tests/unit/settings/test_load.py`
 5. The pull request of a task whose built file Lem rebuilt says so, with the command that ran: "board-app.js: a conflict with the base, rebuilt by `npm --prefix tools/board-kit run build`; its diff is the build's output". The checks that make the pull request green ran after the rebuild, so its green covers the rebuilt file.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_pr_rebuilt.py::test_a_plain_landing_names_each_file_lem_rebuilt_with_the_command_that_ran` in `tests/unit/landing/test_pr_rebuilt.py`, `tests/unit/landing/test_propose.py`, `tests/unit/landing/proposals.py`, `tests/unit/landing/worlds.py`
 6. A pull request that GitHub calls conflicting because of a built file alone is repaired the same way, with no word from the owner: its session runs the landing again, Lem rebuilds the file at the rebase, the checks run again, no builder starts, and the pull request's text gets the line of criterion 5.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_pr_rebuilt.py::test_a_conflicting_pull_request_rebuilt_by_lem_says_so_and_names_no_builder` in `tests/unit/landing/test_pr_rebuilt.py`, `tests/unit/landing/test_propose.py`, `tests/unit/landing/proposals.py`, `tests/unit/landing/worlds.py`
 7. The settings page describes the table of built files, with `skills/lem/assets/vendor/board-app.js` and the command that builds it as its example; this repository names it in its own settings in a small task after the release that ships the table.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_docs.py::test_each_file_has_a_row_for_each_key_of_its_struct tests/unit/settings/test_docs.py::test_the_page_says_where_each_table_is_valid_as_the_places_do` in `tests/unit/settings/test_docs.py`
 
 ## How it works
 
