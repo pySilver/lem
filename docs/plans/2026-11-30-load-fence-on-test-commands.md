@@ -206,8 +206,8 @@ The list, as the reviewer numbered it:
    0db71fe1: a scanner that follows quotes and cuts at a new line). It held: the scanner does not
    know a comment, so `printf '%s\n' ready # ; TEST` is cut as a test part, against criterion 7.
    The plan's position: the scanner as repaired. The other: the scanner also ends a part at an
-   unquoted `#` that starts a word, to the end of its line. Goes to the ladder (`stages/plan.md`,
-   step 5); its decision is under "Decisions" below.
+   unquoted `#` that starts a word, to the end of its line. The ladder took the other at the gate
+   (decision 6, checkable by criterion 7 and a bash run), and task 3 now says so.
 3. **What ends the fence if its immediate parent survives the stop?** Settled: repaired in task 2
    (commit 398edd8a), the fence leaves when any process above it no longer runs. Settled by the
    two, not checked by the review.
@@ -217,7 +217,8 @@ The list, as the reviewer numbered it:
    file names (`committed`, `followed`; the case of
    `test_the_base_the_defaults_file_names_gives_the_rules_on_another_branch`). The plan's
    position: the repair as written. The other: the whole rule of `team_text`, up to two
-   `git show`. Goes to the ladder.
+   `git show`. The ladder took the other at the gate (decision 7, checkable by criterion 9 and
+   the test of `team_text`), and task 3 now says so.
 5. **How does the retry keep the Bash command?** Design choice. Repaired once at the root
    (commit 98a4d5bb: the hook offers the agent's own line with `lem fence -- ` before each test
    part). It held twice: `checks_group.started` starts the command with `Popen`'s default
@@ -226,7 +227,8 @@ The list, as the reviewer numbered it:
    before the wait. The plan's position, with its cite: the runner is the one `lem serial` uses
    today (`checks_serial.ran`, `skills/lem/stages/land.md:176`), and no entry of a test list
    reads a process substitution. The other: the fence keeps the descriptors its shell passes.
-   Goes to the ladder.
+   The ladder took the other at the gate (decision 8, checkable by criterion 2 and a run of
+   `bash -n <(...)`), and task 2 now says so.
 6. **When does the load check apply to a test that waits on the serial lock?** Design choice.
    Repaired once (commit 61483512: the match reads past `lem serial`, and the fence goes inside
    the lock). It held twice: a call below the number still waits on the lock and starts the test
@@ -235,7 +237,11 @@ The list, as the reviewer numbered it:
    test run starts at once, as typed") and every brief's unquoted `serial -- COMMAND`
    (`stages/build.md:62`, `prompts/small.md:33`, `prompts/landing.md:134`). The other: the fence
    inside `lem serial` reads the load after the lock, and the match splits a one-word tail as a
-   shell line. Goes to the ladder.
+   shell line. No level of the ladder settled it (decision 10: gate held; both personas for a wait
+   outside the lock; the dialectic confirmed that a wait outside the lock breaks the letter of
+   criterion 2; the experts split), so the kept decision stands: the wait inside the lock. The
+   brief's check found the cost it keeps: while the fence waits for the load inside the lock, a
+   landing of the same repository that reaches its serial suite waits behind it.
 7. **Which load value does the limit compare?** Settled: repaired in task 3 (commit 2e4b46a5),
    the hook rounds the load as `checks_gate.load_now` does. Settled by the two, not checked by the
    review.
@@ -246,7 +252,8 @@ The list, as the reviewer numbered it:
    `checks_wait`), and task 1 names neither that record nor that view in its files. The plan's
    position, with its cite: the repair states the outcome "in the journal and on the board", which
    only `CheckWait` can carry. The other: task 1 names `records/journal/landing.py` and both views
-   in its scope. Goes to the ladder.
+   in its scope. The ladder kept the plan at the gate (decision 9, cheap: a builder that meets the
+   stated outcome adds the record and the view).
 
 Each mechanism a repair added, with the decision it sits on and the reviewer's word:
 
