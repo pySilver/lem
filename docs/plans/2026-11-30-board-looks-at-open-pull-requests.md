@@ -7,13 +7,23 @@ careful: yes, because task 2 changes the failure path of the board server's look
 Size: full, because the board's status bar, the forge duty's record and the server's log each change, and the board must calculate a missed look apart from the duty that looks.
 
 1. With no task in `open`, the board's status bar says "no pull request is open; the board asks GitHub nothing", and shows no age: the last look was at 06:46 for pull request 114, and at 17:38 the line has no "10h 51m ago".
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/views/test_frame.py::test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age` in `tests/unit/board/views/test_frame.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/views/test_frame.py::test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_in_sight` in `tests/unit/board/views/test_frame.py`
 2. While a task is in `open` and its pull request got no look for longer than two look intervals (2 x 180 s), the status bar warns with the pull request's number and the age of the last look. The board calculates the warning from the task records and `forge.json` at each draw, so the warning also shows while the server's duties do not run.
    1. Task moved-base-does-not-starve-a-task moves to `open` with pull request 117 at 15:27.
    2. The last look in `forge.json` is at 06:46, and no look comes after it.
    3. At 15:33 the status bar says "pull request 117 got no look for 6 min".
    4. A look comes at 15:34, and the warning goes.
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/views/test_frame.py::test_the_status_bar_warns_of_an_open_pull_request_that_got_no_look_for_two_intervals` in `tests/unit/board/views/test_frame.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_kept.py::test_the_kept_version_moves_at_the_warnings_time_with_no_file_changed` in `tests/unit/board/pages/test_kept.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_forge.py::test_a_look_that_skips_an_unread_task_leaves_its_clock_and_the_bar_warns_at_its_time` in `tests/unit/board/duties/test_forge.py`
 3. A failed look stays on record: `forge.json` keeps the time and the error text of the last failed look, also after the last pull request closes and after a later look succeeds. A look at 13:00 fails with "gh: authentication required"; pull request 115 closes at 13:09; at 17:38 `forge.json` still holds 13:00 and "gh: authentication required".
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_forge.py::test_a_failed_look_stays_on_record_after_the_pull_request_closes_and_a_good_look` in `tests/unit/board/duties/test_forge.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_forge.py::test_an_answer_of_gh_that_does_not_decode_is_unanswered_and_kept_as_a_failed_look` in `tests/unit/board/duties/test_forge.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/landing/test_forge_seams.py::test_a_gh_with_no_login_is_refused_with_its_own_last_line_in_the_why` in `tests/unit/landing/test_forge_seams.py`
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_forge.py::test_a_forge_json_of_lem_0_4_4_reads_and_a_new_write_keeps_its_every_key` in `tests/unit/board/duties/test_forge.py`
 4. When `serve.log` passes its size limit (1,000,000 bytes), the server keeps the newest half of the file in place of an empty file: the lines of the last hours before the limit stay readable.
+   - test: `LEM_SERVE=off .venv/bin/python -I -B tests --level unit tests/unit/board/test_slice.py::test_the_start_log_keeps_its_newest_half_from_a_whole_line_past_its_cap` in `tests/unit/board/test_slice.py`
 
 ## How it works
 
