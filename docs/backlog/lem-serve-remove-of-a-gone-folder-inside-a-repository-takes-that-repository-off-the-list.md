@@ -18,4 +18,6 @@ other repository.
 
 While the real checkout is off the list, the board server runs no duty for it (its look at
 GitHub, the merge, the wakes), until a later `lem` command there puts it back. The defender put it
-back with `lem serve add`. No command takes a dead entry inside a repository off the list.
+back with `lem serve add`. No command takes a dead entry inside a repository off the list; the
+board server's duties do, at their next tick (`cleared` and `dropped` in
+`src/lem/board/duties/runner.py`), so a `lem serve remove` of it is not needed.
