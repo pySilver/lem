@@ -7,7 +7,8 @@ type the upload carries, and Lem names its file. A file part with no name and no
 browser sends for an empty file input, and is no image. Each check refuses with one line before
 anything is written: the size the request says, the parse, the words (`starting.named`), each
 image's format, their count and each image's size, which the parser holds only for the fields
-that are no file.
+that are no file. A disk that refuses a file the parser spools refuses the start as a failed
+save of the images does.
 """
 
 import re
@@ -105,8 +106,8 @@ def posted(request: Request) -> bool:
 
 async def form_of(request: Request) -> Posted:
     """The request's form, parsed; refused for a request that says no size or is over its
-    size, and for a body the parser cannot read, which Starlette raises as a 400. The caller
-    closes the form."""
+    size, for a body the parser cannot read, which Starlette raises as a 400, and for a disk
+    that refuses a file the parser spools. The caller closes the form."""
     length = request.headers.get("content-length", "")
     if not length.isdigit() or int(length) > REQUEST_MEGABYTES * MEGABYTE:
         why = f"This start says no size, or it is over the {REQUEST_MEGABYTES} MB a start takes"
@@ -124,7 +125,19 @@ async def form_of(request: Request) -> Posted:
             f"{IMAGE_MEGABYTES} MB each"
         )
         raise Refusal("start-form", why, fix) from error
+    except OSError as error:
+        raise unsaved(error) from error
     return Posted(form=form)
+
+
+def unsaved(error: OSError) -> Refusal:
+    """The refusal of a start whose images the disk did not take, while the form is read or
+    while they are staged (`staging.staged`)."""
+    cause = error.strerror or str(error)
+    why = f"The images did not save on this Mac ({cause}), and nothing started"
+    return Refusal(
+        "images-saved", why, "free some disk space, and start the task again"
+    )
 
 
 def image_of(upload: UploadFile) -> Image:

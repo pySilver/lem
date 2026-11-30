@@ -3,9 +3,14 @@
 Each image is written whole into a folder of this start alone, `incoming/TOKEN/` in the
 workspace's state folder, on the same disk as the task folders, before the task's record is
 written: a write that fails refuses the start, and no record names a file that is not there.
+The state folder is made a folder of this Lem first (`store.guard.writable`), since a folder with
+no marker that holds `incoming/` reads as the Lem before's, and no reader of the tasks would take
+it again.
 When the start made a new task, each file takes its name in the task's `media/` folder by a link,
 which writes no data and never replaces a file that is there, before the task's session opens;
-then the start's folder goes. A start that found its task again, or was refused, links nothing.
+then the start's folder goes. The task is on record by then, so the note names each file a link
+did not give, or the cause of a link or a sync the disk refused. A start that found its task
+again, or was refused, links nothing.
 A stop of the server between the record and the links leaves the files whole under `incoming/`,
 and nothing sweeps that folder.
 """
@@ -15,13 +20,10 @@ import secrets
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
 
+from lem.board.acts.images import Image, unsaved
 from lem.kernel import fence, files
-from lem.kernel.errors import Refusal
-
-if TYPE_CHECKING:
-    from lem.board.acts.images import Image
+from lem.store import guard
 
 INCOMING = "incoming"
 MEDIA = "media"
@@ -59,23 +61,23 @@ NONE = Staged()
 
 
 def staged(state: Path, images: tuple[Image, ...]) -> Staged:
-    """Write each image whole into a new folder of this start under `incoming/`; refused,
-    with the folder gone, when a write fails."""
+    """Write each image whole into a new folder of this start under `incoming/`, in a state
+    folder of this Lem; refused, with the folder gone, when a write fails, and refused for a
+    state folder of the Lem before."""
     if not images:
         return NONE
     folder = state / INCOMING / secrets.token_hex(TOKEN_BYTES)
     try:
-        return written(folder, images)
+        return written(state, folder, images)
     except OSError as error:
         dropped(Staged(folder=folder))
-        cause = error.strerror or str(error)
-        why = f"The images did not save on this Mac ({cause}), and nothing started"
-        fix = "free some disk space, and start the task again"
-        raise Refusal("images-saved", why, fix) from error
+        raise unsaved(error) from error
 
 
-def written(folder: Path, images: tuple[Image, ...]) -> Staged:
-    """Make `folder` and write each image in it."""
+def written(state: Path, folder: Path, images: tuple[Image, ...]) -> Staged:
+    """Make `state` a state folder of this Lem, then make `folder` in it and write each image
+    there."""
+    guard.writable(state)
     fence.inside_test_root(folder)
     folder.mkdir(parents=True)
     pairs = tuple(
@@ -96,36 +98,43 @@ def file_of(folder: Path, number: int, image: Image) -> tuple[str, str]:
 
 def linked(start: Staged, task: str) -> str:
     """Give each staged file its name in the task's `media/` folder, never over a file that is
-    there; the note's sentence that names the files that did not reach it, else empty."""
+    there; the note's sentence that names each file whose name a file of the task holds
+    already, or the cause of a disk that refused the folder, a link or the sync, else empty."""
     if start.folder is None:
         return ""
     media = Path(task) / MEDIA
     fence.inside_test_root(media)
     try:
-        media.mkdir(exist_ok=True)
-    except OSError:
-        missed = start.names
-    else:
-        missed = tuple(
-            name for name in start.names if not link(start.folder / name, media / name)
+        held = held_of(start.folder, start.names, media)
+    except OSError as error:
+        cause = error.strerror or str(error)
+        names = ", ".join(start.names)
+        return (
+            f"Lem did not finish the save of {names} in the task's {MEDIA} folder "
+            f"({cause}). "
         )
-        files.sync_folder(media)
-    if not missed:
+    if not held:
         return ""
-    names = ", ".join(missed)
+    names = ", ".join(held)
     return (
         f"Lem did not save {names} in the task's {MEDIA} folder, which holds a file of "
         "that name already. "
     )
 
 
-def link(source: Path, target: Path) -> bool:
-    """Whether `target` took the file `source` by a new link."""
-    try:
-        os.link(source, target)
-    except OSError:
-        return False
-    return True
+def held_of(folder: Path, names: tuple[str, ...], media: Path) -> list[str]:
+    """Make `media`, give each file of `folder` named in `names` its name there by a new link,
+    then sync it; the names a file of the task holds already. Any other refusal of the disk is
+    raised."""
+    media.mkdir(exist_ok=True)
+    held: list[str] = []
+    for name in names:
+        try:
+            os.link(folder / name, media / name)
+        except FileExistsError:
+            held.append(name)
+    files.sync_folder(media)
+    return held
 
 
 def dropped(start: Staged) -> None:
