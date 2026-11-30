@@ -24,6 +24,8 @@ DEMO = (
     "A board of example tasks asks GitHub nothing",
 )
 IDLE = "no pull request is open; the board asks GitHub nothing"
+# The hover of a line with no look to tell of: none is open, or none came yet.
+UNASKED = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
 WARNED = (
     f"{ASKS} every {clock.length(forge_open.LOOK_SECONDS)} while a pull request is open; no "
     "look came for two of those intervals, so a merge or a close there is not recorded until "
@@ -70,10 +72,9 @@ def forge_said(world: World) -> tuple[str, str, bool]:
 def idle(problem: str | None) -> tuple[str, str, bool]:
     """With no pull request open: the board asks GitHub nothing, and a `forge.json` that does
     not read follows in red."""
-    title = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
     if problem is None:
-        return IDLE, title, False
-    return f"{IDLE}; {problem}", title, True
+        return IDLE, UNASKED, False
+    return f"{IDLE}; {problem}", UNASKED, True
 
 
 def warned(hungry: Mapping[int, float], title: str) -> tuple[str, str, bool]:
@@ -117,5 +118,4 @@ def asked(world: World) -> tuple[str, str, bool]:
             "there is recorded at once, and the task's session is woken"
         )
         return f"the board looked at GitHub {ago}", title, False
-    title = f"{ASKS}, a few minutes apart, while a task is open with a pull request"
-    return "GitHub was not asked yet", title, False
+    return "GitHub was not asked yet", UNASKED, False
