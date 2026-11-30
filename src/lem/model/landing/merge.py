@@ -7,7 +7,8 @@ is reconciled before any new call (`reconcile.py`), and the evidence is read aga
 careful call on, where the settings let it, on its read's `merge` for the tip and base: a careful
 one only where `branch.careful` says `agent`, and never one the owner called careful himself.
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
-rebased change takes its checks. `branch.history` squashes the branch into one
+rebased change takes its checks. While another task holds the front of the merge line, no merge
+of this one goes (`merge_front.py`), whoever asks. `branch.history` squashes the branch into one
 commit, or lands its own commits (a rebase on the forge). A feature is the owner's to merge, as
 one squashed commit, and not while an open pull request goes into its branch (`feature.py`).
 """
@@ -21,6 +22,7 @@ from lem.model.landing import (
     merge_call,
     merge_careful,
     merge_evidence,
+    merge_front,
     merge_gap,
     merge_standing,
     mergeread,
@@ -178,7 +180,11 @@ def decide(
         or merge_evidence.base_side(record, world, checks_tree, approved=approved)
         or merge_evidence.covered(record, world, proposed.tip)
     )
-    refused = refused or merger_refusal(record, world, asked)
+    refused = (
+        refused
+        or merger_refusal(record, world, asked)
+        or merge_front.refusal(record, world)
+    )
     if refused is not None:
         return refused
     return merge_call.merging(record, world, asked, proposed.tip)

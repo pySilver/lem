@@ -20,7 +20,7 @@ from lem.model.landing import (
 )
 from lem.model.landing.careful_words import after_proposal
 from lem.model.landing.merge_evidence import hold_refusal
-from lem.model.landing.merge_recheck import due as recheck_due
+from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
 from lem.model.landing.repair_limit import due as repair_due
 from lem.model.landing.world import Due, Held, World
@@ -68,7 +68,8 @@ def preparing(record: Record, world: World) -> Due:
 
 
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
-    """Settle the forge's answer first, then honor the park or seat block."""
+    """Settle the forge's answer first, then honor the park or seat block; last, the recheck
+    of a standing approval on a moved base, or its wait behind the front of the merge line."""
     left = reconcile.pending(landing, world)
     if left is not None and (left.step != "merge" or landing.intent is not None):
         return left
@@ -86,7 +87,7 @@ def pending(record: Record, world: World, landing: Landing) -> Due | None:
         and landing.proposed.tip == world.tip
     ):
         return Due(step="start", why=f"{checked.why}: a new round")
-    return left or recheck_due(landing, world)
+    return left or resumes(record, world)
 
 
 def opened(record: Record, world: World) -> Due:

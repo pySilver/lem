@@ -1,0 +1,135 @@
+"""The front of the merge line (the owner's ruling of 2026-11-25 on his approval through a moved
+base, and his addition of 2026-11-30): the task whose approval comes first in the line, read
+from the task records at each look, with no record of its own.
+
+An approval waits in the line (`waits`, which the board's count of the line reads too) while
+the task is open or landing, no merge call of it is on record, no red run of its recheck keeps it
+out until its builder's fix is proposed (`merge_recheck.repair`), its newest run is not red, no
+refusal of its proposed tip but Lem's own for a moved base ends it, and the owner's merge
+stands. It holds the front (`holds`) while, beside that, no hold stops the task (a park, a
+block, a breaker, a release two back, a question to the owner), GitHub does not hold its merge
+in its queue, and the newest run of its round did not end stopped with no run begun after it.
+Of the tasks that hold it, the oldest approval comes first (`front`).
+
+While a task holds the front, no other task merges through Lem (`refusal`), and an approved
+task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
+in the order of the approvals. A task that falls out of the front waits for the owner, for
+GitHub or for a builder, and the next one holds it at once.
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.kernel.errors import Refusal
+from lem.model.landing import merge_recheck, merge_standing
+from lem.model.landing.world import Due
+from lem.records.journal.landing import CheckEnd
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from lem.model.landing.world import World
+    from lem.records.base import Moment, Slug
+    from lem.records.record import Record
+
+# The statuses in which an approval waits in the line: open, or landing in its recheck.
+LINED = frozenset(("open", "landing"))
+CODE = "front"
+
+
+def waits(record: Record) -> bool:
+    """A standing approval waits through the base work, unless the checks or the forge refuse
+    it."""
+    landing = record.landing
+    if landing is None or record.task.status not in LINED:
+        return False
+    if landing.intent is not None:
+        return False
+    checked = landing.checked
+    if merge_recheck.repair(landing) or (checked and checked.outcome == "red"):
+        return False
+    refused, proposed = landing.refused, landing.proposed
+    if (
+        refused is not None
+        and proposed is not None
+        and refused.tip == proposed.tip
+        and (refused.source != "lem" or refused.kind != "base")
+    ):
+        return False
+    return merge_standing.standing_of(record) is not None
+
+
+def stopped(record: Record) -> bool:
+    """Whether the newest run of the checks of this round ended stopped, and no run began
+    after it: the stop leaves the earlier run on record, and only the next run's span says
+    that the checks run again."""
+    landing = record.landing
+    began = landing.started.at if landing and landing.started else None
+    ends = [
+        entry
+        for entry in record.journal
+        if isinstance(entry, CheckEnd) and (began is None or entry.at >= began)
+    ]
+    if not ends or ends[-1].outcome != "stopped":
+        return False
+    at = ends[-1].at
+    return not any(
+        span.name == "checks" and span.start > at for span in record.task.spans
+    )
+
+
+def holds(record: Record) -> bool:
+    """Whether this task's approval may hold the front of the merge line."""
+    landing = record.landing
+    if landing is None or record.task.hold is not None:
+        return False
+    return landing.accepted is None and waits(record) and not stopped(record)
+
+
+def front(records: Iterable[Record]) -> Slug | None:
+    """The task that holds the front of the merge line: of those whose approval may hold it,
+    the oldest approval; None when no approval may."""
+    lined = sorted(
+        (record for record in records if approved(record) is not None),
+        key=lambda record: (approved(record), record.task.slug),
+    )
+    return lined[0].task.slug if lined else None
+
+
+def approved(record: Record) -> Moment | None:
+    """The moment of the owner's approval of a task that may hold the front; None for any
+    other task."""
+    landing = record.landing
+    standing = landing.standing if landing else None
+    return standing.at if standing is not None and holds(record) else None
+
+
+def resumes(record: Record, world: World) -> Due | None:
+    """A standing approval on a moved base resumes through its landing steps once it holds
+    the front of the merge line (`merge_recheck.due`); while another task holds it, the
+    approved task waits, and its run on the moved base starts when it holds the front."""
+    landing = record.landing
+    found = merge_recheck.due(landing, world) if landing else None
+    holder = world.front
+    if found is None or holder is None or holder == record.task.slug:
+        return found
+    why = (
+        f"{holder} holds the front of the merge line, as the owner approved it first: this "
+        f"task's run of the checks on the moved base starts when {holder} has merged or left "
+        "the front"
+    )
+    return Due(step="wait", why=why)
+
+
+def refusal(record: Record, world: World) -> Refusal | None:
+    """Why the merge of this task waits for the task at the front of the merge line."""
+    holder = world.front
+    slug = record.task.slug
+    if holder is None or holder == slug:
+        return None
+    return Refusal(
+        CODE,
+        f"{holder} holds the front of the merge line: the owner approved it first, and no "
+        "other task merges until its run of the checks on the moved base ends and it "
+        "merges, or it leaves the front: nothing was merged",
+        f"the merge goes on when that run ends: lem land merge {slug} then",
+    )

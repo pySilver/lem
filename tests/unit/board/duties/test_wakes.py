@@ -14,18 +14,22 @@ from lem.app.sessions import acts, log, opening
 from lem.app.tasks import shape
 from lem.board.duties import conflict, queue
 from lem.board.duties.memory import Kept
+from lem.model.criteria import contract
+from lem.model.landing import merge_standing
 from lem.model.task.read import Queue
 from lem.records.holds import ReleaseHold
 from lem.records.journal.task import StateNoted
+from lem.records.landing.propose import Standing
 from lem.records.task import Shape
 from lem.store import tasks
 from lem.store.retention.run import pruned
 from unit.board.duties.world import duty_of, landing_of, looked, opened
-from unit.owner.looked import proposed, refused
+from unit.owner.looked import TIP, proposed, refused
 from unit.sessions.terminal import with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -209,6 +213,41 @@ def test_a_refused_merge_wakes_the_session_once_and_githubs_own_refusal_never(
     assert [why for why, _ in wakes(here, "by-merger")] == ["refused"]
     assert [why for why, _ in wakes(here, "moved-base")] == ["refused"]
     assert wakes(here, "by-github") == []
+
+
+def approved_on_a_moved_base(here: Here, slug: str, at: datetime) -> None:
+    """An open task whose owner's merge Lem refused because the base moved, his approval
+    standing since `at`."""
+    found = opened(here, slug, proposed=proposed(), refused=refused("lem", "base"))
+    digest = merge_standing.digest_of(
+        merge_standing.reasons_now(found), contract.mark(found.task)
+    )
+    stands = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=at)
+    landing = replace(landing_of(found), standing=stands)
+    tasks.update(here.where.state, slug, lambda one: replace(one, landing=landing), 1)
+
+
+def test_an_approval_behind_the_front_of_the_merge_line_is_woken_once_at_the_front(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    approved_on_a_moved_base(here, "task-a", MOMENT)
+    approved_on_a_moved_base(here, "task-d", LATER)
+    kept = Kept()
+    conflict.tick(duty_of(here, HOUR, kept))
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=1), kept))
+    assert [why for why, _ in wakes(here, "task-a")] == ["refused"]
+    assert wakes(here, "task-d") == []
+    found = tasks.read(here.where.state, "task-a")
+    tasks.update(
+        here.where.state,
+        "task-a",
+        lambda one: replace(one, task=replace(one.task, status="landed")),
+        found.revision,
+    )
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=2), kept))
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=3), kept))
+    assert [why for why, _ in wakes(here, "task-d")] == ["refused"]
 
 
 def test_a_task_two_releases_back_is_not_woken(tmp_path: Path) -> None:

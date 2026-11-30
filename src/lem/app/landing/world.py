@@ -3,9 +3,10 @@
 
 Origin is fetched first, from the main checkout, so origin's base and the task's branch there
 are as they are now. The pull request is the one on record, by its number, else every open one
-on the task's branch (a run cut off after the forge made it wrote none down). A feature's world
-holds its parts too (`app/tasks/parts.py`). The cleanup of a task that ended reads less, in
-`app/landing/cleanup_world.py`.
+on the task's branch (a run cut off after the forge made it wrote none down). An open pull
+request's world names the task that holds the front of the merge line (`front_seen.py`). A
+feature's world holds its parts too (`app/tasks/parts.py`). The cleanup of a task that ended
+reads less, in `app/landing/cleanup_world.py`.
 """
 
 from typing import TYPE_CHECKING
@@ -15,6 +16,7 @@ from msgspec.structs import replace
 from lem.app.landing import (
     base_seen,
     branch_checks,
+    front_seen,
     item_carry,
     pull_identity,
     review_item,
@@ -128,5 +130,6 @@ def gather(
     world = review_item.gathered(ports.git, path, record, world)
     world = branches(ports, workspace.checkout, world)
     world = pull_identity.in_world(ports.forge, record, world)
+    world = front_seen.gathered(workspace.state, record, world)
     found = parts.seen(ports.forge, workspace.state, record, world)
     return world if found is None else replace(world, feature=found)
