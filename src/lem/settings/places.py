@@ -56,6 +56,7 @@ TABLES: Valid = (
     ("ask", (Scope.home,)),
     ("flow", TEAM_ONLY),
     ("checks", TEAM_ONLY),
+    ("built", TEAM_ONLY),
     ("branch", TEAM_ONLY),
     ("paths", TEAM_ONLY),
     ("tracker", TEAM_ONLY),

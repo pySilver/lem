@@ -56,7 +56,9 @@ def file_of(scope: places.Scope, where: reading.Where) -> tuple[Path, Path]:
 
 
 def edit_for(asked: Asked, where: reading.Where) -> edit.Edit:
-    """The edit `asked` names; a table its file may not hold is refused first."""
+    """The edit `asked` names; a table its file may not hold is refused first, before the form
+    of the key (`allowed.key_writable`)."""
+    allowed.key_writable(asked.key, asked.scope, where.named(asked.scope))
     table, name = words.table_key(asked.key)
     allowed.writable(table, asked.scope, where.named(asked.scope))
     path, lock = file_of(asked.scope, where)

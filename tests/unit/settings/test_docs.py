@@ -30,6 +30,8 @@ PARTS = (
     (Machine, "## `~/.config/lem/machine.toml`"),
 )
 COLUMNS = (Scope.machine, Scope.home, Scope.team, Scope.local)
+# The word a row writes in the place of a key, for each table with no fixed keys.
+FREE_KEYS = {"peers": "HOST", "built": "PATH"}
 
 
 def part(heading: str) -> str:
@@ -41,11 +43,13 @@ def part(heading: str) -> str:
 
 
 def keys_of(shape: type) -> set[str]:
-    """Every `table.key` of a file's struct; `peers.HOST` for a table with no fixed keys."""
+    """Every `table.key` of a file's struct; `peers.HOST` and `built.PATH` for a table with no
+    fixed keys."""
     found = set()
     for field in msgspec.structs.fields(shape):
         keys = described.keys_of(shape, field.name)
-        found |= {f"{field.name}.{key}" for key in keys} or {f"{field.name}.HOST"}
+        free = {f"{field.name}.{FREE_KEYS[field.name]}"} if not keys else set()
+        found |= {f"{field.name}.{key}" for key in keys} or free
     return found
 
 

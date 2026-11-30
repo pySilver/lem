@@ -10,6 +10,8 @@ the moment; the cleanup of a task that ended reads less, from git alone
 
 from typing import Literal
 
+import msgspec
+
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.queue_evidence import Event
 from lem.records.base import Frozen, Moment, Sha
@@ -35,7 +37,7 @@ type Merger = Literal["owner", "merger"]
 
 class Rules(Frozen, frozen=True, kw_only=True):
     """The settings a landing reads, from the main checkout: the base, who lands, what lands,
-    the protected branches, and the checks."""
+    the protected branches, the checks, and each built file with the command that writes it."""
 
     base: str
     land: Literal["agent", "owner"] = "agent"
@@ -45,6 +47,7 @@ class Rules(Frozen, frozen=True, kw_only=True):
     serial: tuple[str, ...] = ()
     setup: tuple[str, ...] = ()
     own_checks: bool = False
+    built: dict[str, str] = msgspec.field(default_factory=dict)
 
 
 class PullSeen(Frozen, frozen=True, kw_only=True):
