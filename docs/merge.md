@@ -57,7 +57,9 @@ ends, the pull request says why. Approve the pull request again if your approval
 ## One merge at a time
 
 - Lem merges one task at a time, and approved tasks in the order of your approvals. On a moved
-  base, an approved task runs its checks again first, and no other task merges meanwhile.
+  base, an approved task runs its checks again first, and no other task merges meanwhile. On the
+  board, an approved task that waits for this run shows "Waits behind" and the name of the task
+  that runs.
 - If they fail, the next task merges. After a builder's fix, the task comes back with no second
   approval. It calls you only when the fix needs a criterion to change or a breaker applies.
 - For several tasks in one `/lem land` request, Lem merges them in the order you give. If you give
