@@ -13,8 +13,9 @@ of new words comes within seconds. The step goes on with the record the take wro
 the contract, the run's mark of the criteria and the reread after the commands
 (`checks_verdict.Judgment.reread`) all start from it, and no run is thrown away as
 `contract-moved` for the step's own write. A refusal of the take is the run's refused end before
-its first command, written as a refusal of the run itself is, so that an approved task in its
-recheck leaves the merge line as a red run does (`model/landing/merge_recheck.py`).
+its first command, written as a refusal of the run itself is; an approved task whose recheck the
+take refuses with `criteria-differ` leaves the merge line as a red run does
+(`model/landing/merge_recheck.py`), and the take's other refusals do not.
 """
 
 import dataclasses
