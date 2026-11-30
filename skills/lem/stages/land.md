@@ -546,20 +546,22 @@ their own `say`, and take the landing up as after a cut-off.
    base branch after the first one merged. When the owner says to land several tasks, run their
    `merge` steps one after another, in the order he named them, or else the oldest proposal first.
    **The front of the merge line.** Of the tasks whose owner's approval stands and waits in the
-   line, one in the `landing` of its recheck holds the front, and else the oldest approval: a
-   task `open`, or in the `landing` of its recheck, with no merge call on record, no hold (a park,
+   line, one in the `landing` of its recheck, or `open` after that recheck ended green, holds the
+   front, and else the oldest approval: a task `open`, or in the `landing` of its recheck, with
+   no merge call on record, no hold (a park,
    a block, a breaker, a question to the owner), no merge that GitHub holds in its queue, no red
    run of its recheck that waits for its fix, no refusal of its proposed tip but Lem's own for a
    moved base, and no run of its round that ended stopped with no run begun after it. While one
    holds it, the board's server starts no merge of another task and wakes only the session of the
    task at the front, and every `lem land merge` of another task, the merge agent's, the server's
    and the owner's, is refused `front` under the merge lock, with the holder in its why. On a
-   moved base the holder's run on the new base keeps the front until it ends; a merge outside Lem
-   during that run moves the base again, and the task runs once more, still at the front. An
-   approved task behind the front starts no run of its own: `lem land next SLUG` names a wait with
-   the holder's name, so the runs on a moved base go one at a time, in the order of the
-   approvals. An older approval that comes back from its builder's fix waits behind the run that
-   holds the front. When the holder merges or falls out of the front, the next approval holds it
+   moved base the holder's run on the new base keeps the front until it ends, and a green run
+   keeps it until the task merges or leaves the line; a merge outside Lem moves the base again,
+   and the task runs once more, still at the front. An approved task behind the front starts no
+   run of its own: `lem land next SLUG` names a wait with the holder's name, so the runs on a
+   moved base go one at a time, in the order of the approvals. An older approval that comes back
+   from its builder's fix waits behind the task whose recheck holds the front. When the holder
+   merges or falls out of the front, the next approval holds it
    at once, and the server wakes that task's session for its run. A task with no approval of the
    owner never holds the front, and merges while no task holds it.
    Each merge is an intent on the task's record before the call to GitHub. Run the original
@@ -601,11 +603,10 @@ their own `say`, and take the landing up as after a cut-off.
      after the fix holds no front, and it counts on a base that moved with no conflict, as for a
      task with no approval (step 2). The new proposal clears that refusal; when it carries his
      approval to the repaired tip (below), the task is back in the line from that moment and holds
-     the front once no other task's run on the moved base holds it, and on a base that moved
-     since, its recheck runs there, with no second approval. When his merge is
-     refused `front`, another task holds the front: his word on a task with no approval of his
-     that stands is kept as his approval that stands, at the moment of his word, for the tip he
-     saw, and the server merges it after the front with no second word; on a moved base it takes
+     the front once no other task's recheck holds it, and on a base that moved since, its recheck
+     runs there, with no second approval. When his merge is refused `front`, another task holds
+     the front: his word on a task with no approval of his that stands is kept as his approval
+     that stands, at the moment of his word, for the tip he saw, and the server merges it after the front with no second word; on a moved base it takes
      its run when it holds the front. Tell him in one line that it waits behind the task the
      refusal names and that his approval stands.
      When the new proposal keeps review coverage and the same reasons for not green, it says

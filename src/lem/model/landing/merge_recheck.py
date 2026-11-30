@@ -5,14 +5,21 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.landing import checks_red
 from lem.model.landing.world import Due
+from lem.records.journal.landing import CheckEnd
+from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import Refused
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.journal.landing import CheckEnd
     from lem.records.landing.checks import Checked
     from lem.records.landing.record import Landing
     from lem.records.record import Record
+
+# The status of a task whose approval may hold the front while its run on the moved base goes on.
+RECHECK = "landing"
+# The outcomes of a run that take an approved task out of the line until its builder's fix
+# (`red`): a round that held one is no recheck that ended green.
+FAILED = frozenset(("red", "refused"))
 
 
 def moved(landing: Landing | None, base: str) -> bool:
@@ -75,4 +82,30 @@ def red(
         by="owner",
         line=end.say,
         at=end.at,
+    )
+
+
+def rechecks(record: Record) -> bool:
+    """Whether this approved task is in its run on the moved base, or open after it: in its
+    `landing`, or open after a round that began after the owner's approval and held no failed
+    run. The repaired task's round held its red run, so its fix ranks by its approval alone."""
+    landing = record.landing
+    if record.task.status == RECHECK:
+        return True
+    standing = landing.standing if landing else None
+    if landing is None or standing is None:
+        return False
+    began = next(
+        (
+            entry.at
+            for entry in reversed(record.journal)
+            if isinstance(entry, LandAgain) and entry.round == landing.round
+        ),
+        None,
+    )
+    if began is None or began <= standing.at:
+        return False
+    return not any(
+        isinstance(entry, CheckEnd) and entry.at >= began and entry.outcome in FAILED
+        for entry in record.journal
     )

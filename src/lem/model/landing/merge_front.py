@@ -9,8 +9,10 @@ refusal of its proposed tip but Lem's own for a moved base ends it, and the owne
 stands. It holds the front (`holds`) while, beside that, no hold stops the task (a park, a
 block, a breaker, a release two back, a question to the owner), GitHub does not hold its merge
 in its queue, and the newest run of its round did not end stopped with no run begun after it.
-Of the tasks that hold it, one in its run on the moved base (`RECHECK`) comes first, so that the
-run keeps the front until it ends, and the oldest approval comes next (`front`).
+Of the tasks that hold it, one in its run on the moved base comes first
+(`merge_recheck.rechecks`): a task in its `landing`, or open after the round that its approval
+began on a moved base ended green, so that the run keeps the front until the task merges or
+leaves the line; the oldest approval comes next (`front`).
 
 While a task holds the front, no other task merges through Lem (`refusal`), and an approved
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
@@ -38,8 +40,6 @@ if TYPE_CHECKING:
 
 # The statuses in which an approval waits in the line: open, or landing in its recheck.
 LINED = frozenset(("open", "landing"))
-# The status of a task whose approval may hold the front while its run on the moved base goes on.
-RECHECK = "landing"
 CODE = "front"
 
 
@@ -94,13 +94,13 @@ def holds(record: Record) -> bool:
 
 def front(records: Iterable[Record]) -> Slug | None:
     """The task that holds the front of the merge line: of those whose approval may hold it,
-    one in its run on the moved base, and then the oldest approval; None when no approval
-    may. An older approval that comes back from its builder's fix takes the front only when
-    that run ends."""
+    one in its run on the moved base (`merge_recheck.rechecks`), and then the oldest approval;
+    None when no approval may. An older approval that comes back from its builder's fix takes
+    the front only when the task of that run has merged or left the line."""
     lined = sorted(
         (record for record in records if approved(record) is not None),
         key=lambda record: (
-            record.task.status != RECHECK,
+            not merge_recheck.rechecks(record),
             approved(record),
             record.task.slug,
         ),

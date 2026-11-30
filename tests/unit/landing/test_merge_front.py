@@ -5,7 +5,7 @@ waits and starts no run; a red run, a stop, GitHub's refusal or queue and a park
 once; and the task returns to it at its new proposal after a builder's fix."""
 
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from unittest.mock import Mock
 
 import pytest
@@ -27,6 +27,7 @@ from lem.model.landing.merge_asked import Asked
 from lem.model.landing.world import Due
 from lem.records.holds import Parked
 from lem.records.journal.landing import CheckEnd
+from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import MergeAccepted, Refused
 from lem.records.landing.propose import Standing
 from lem.records.work import Span
@@ -49,6 +50,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 LATER = MOMENT + timedelta(minutes=5)
+# How a run of the checks ends (`CheckEnd.outcome`).
+type Outcome = Literal["passed", "red", "refused", "stopped"]
 # origin's base after a merge outside Lem during the run at the front, and the tip of a fix.
 AGAIN = "6" * 40
 FIX = "7" * 40
@@ -192,22 +195,47 @@ def test_a_red_run_at_the_front_lets_the_next_merge_and_its_fix_returns_at_the_p
     assert merge_front.front((carried, ready)) == "task-a"
 
 
+def in_round(record: Record, at: datetime, *ends: Outcome) -> Record:
+    """The record with its round begun at `at` from `open` (`LandAgain`), and a run of the
+    checks of that round ended with each of `ends`, a minute apart after it."""
+    landing = record.landing
+    assert landing is not None
+    begun = LandAgain(at=at, round=landing.round, relands=1)
+    runs = tuple(
+        CheckEnd(at=at + timedelta(minutes=index), outcome=outcome, say=outcome)
+        for index, outcome in enumerate(ends, start=1)
+    )
+    return replace(record, journal=(*record.journal, begun, *runs))
+
+
 def test_an_older_approval_back_from_its_fix_waits_for_the_run_that_holds_the_front() -> (
     None
 ):
     passed = replace(CHECKED, tip=FIX, base=MOVED)
     proposal = replace(PROPOSED, tip=FIX, base=MOVED)
-    back = rechecked(checked=passed, proposed=proposal, pushed=FIX)
+    fixed = rechecked(checked=passed, proposed=proposal, pushed=FIX)
+    back = in_round(fixed, MOMENT + timedelta(minutes=1), "red", "passed")
     running = approved(named(rechecking(), "task-b", "landing"), LATER)
     assert merge_front.front((back, running)) == "task-b"
     assert code_of(merge_front.refusal(back, moved(front="task-b"), stands=True)) == (
         "front"
     )
-    landed = named(running, "task-b", "landed")
+    green = in_round(
+        approved(named(rechecked(), "task-b"), LATER),
+        LATER + timedelta(minutes=1),
+        "passed",
+    )
+    assert merge_front.front((back, green)) == "task-b"
+    assert code_of(merge_front.refusal(back, moved(front="task-b"), stands=True)) == (
+        "front"
+    )
+    landed = named(green, "task-b", "landed")
     assert merge_front.front((back, landed)) == "task-a"
     assert merge_front.front((back, approved(named(opened(), "task-b"), LATER))) == (
         "task-a"
     )
+    before = in_round(approved(named(rechecked(), "task-b"), LATER), MOMENT, "passed")
+    assert merge_front.front((back, before)) == "task-a"
 
 
 def stopped_at_the_gate(record: Record) -> Record:
