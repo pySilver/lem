@@ -2,7 +2,7 @@
 `lem-ask` cards of its session, the merge review, a park, a breaker, what we are building, and
 green or not green."""
 
-from lem.board.inputs.forms import AnswerForm, Way
+from lem.board.inputs.forms import ActForm, AnswerForm, Way
 from lem.board.inputs.parts import Document, Input, Link, When
 from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
 from lem.board.inputs.waits import Reasons
@@ -19,9 +19,10 @@ class Asked(Input, frozen=True, kw_only=True):
 
 
 class Review(Input, frozen=True, kw_only=True):
-    """The merge agent's review of an open pull request: whether it calls the owner, its head
-    (`The merge review · it calls you`), its verdict's words as its hover, when it was written,
-    its text, and its file on Artifacts."""
+    """The merge agent's review of an open pull request, or of the read a careful merge of
+    the merge agent followed: whether it calls the owner, its head (`The merge review · it
+    calls you`), its verdict's words as its hover, when it was written, its text, its file on
+    Artifacts, and the owner's "Seen" while the merge's row waits for it."""
 
     calls: bool
     head: Plain
@@ -29,6 +30,7 @@ class Review(Input, frozen=True, kw_only=True):
     at: When | None = None
     text: Document
     artifact: Link
+    seen: ActForm | None = None
 
 
 class Breaker(Input, frozen=True, kw_only=True):

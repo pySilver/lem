@@ -2,7 +2,9 @@
 
 Every entry names its task, the owner's words of its ask, since when the task is in its status,
 the night that opened it, and its line (the wait's own line, else the newest state's); then the
-facts of its kind. The rows and the tasks are the board's own "Waits for you", in its order.
+facts of its kind. A careful change the merge agent merged names the read the merge followed,
+whose `review` is its review file in the task's folder, and `seen`, the command of the owner's
+Seen. The rows and the tasks are the board's own "Waits for you", in its order.
 """
 
 from lem.records.base import Day, Frozen, Moment, Sha, Slug
@@ -37,6 +39,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     conflict: bool | None = None
     merge_review: MergeRead | None = None
     merge_refused: Refused | None = None
+    seen: str | None = None
 
 
 class Thing(Frozen, frozen=True, kw_only=True):

@@ -88,7 +88,8 @@ def read_carries(landing: Landing, world: World) -> MergeRead | None:
 
 
 def moved(read: MergeRead, world: World) -> MergeRead:
-    """The read `read` carried onto the tip and base now."""
+    """The read `read` carried onto the tip and base now, with the gap it names and its
+    review file."""
     return MergeRead(
         tip=world.tip or read.tip,
         base=world.base,
@@ -98,6 +99,8 @@ def moved(read: MergeRead, world: World) -> MergeRead:
         by=read.by,
         brief=read.brief,
         dispatch=read.dispatch,
+        gap=read.gap,
+        review=read.review,
         carried_from=read.tip,
         at=world.now,
     )

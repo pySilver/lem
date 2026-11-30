@@ -27,6 +27,7 @@ from lem.model.landing import (
     start_said,
 )
 from lem.model.landing.feature_seen import Feature, PartSeen, Targeting
+from lem.model.landing.merge_careful import Known
 from lem.model.landing.propose_facts import Facts
 from lem.model.landing.world import Due, Held, Rules
 from lem.model.owner.looks import Look, MergeBasis
@@ -134,8 +135,10 @@ def test_only_the_owner_merges_a_feature_and_the_merge_agent_merges_a_task() -> 
     record = opened()
     assert merge.authority(record, facing()) is None
     assert merge.authority(record, facing(feature=FEATURE)) == feature.OWNER
-    assert merge.authority(record, verdict=False, land="agent") is None
-    assert merge.authority(record, verdict=False, is_feature=True) == feature.OWNER
+    agent = Known(land="agent")
+    assert merge.authority(record, verdict=False, known=agent) is None
+    named = Known(feature=True)
+    assert merge.authority(record, verdict=False, known=named) == feature.OWNER
     found = merge.decide(record, facing(feature=FEATURE), BY_MERGER, TREE)
     assert refused(found)[:2] == (
         "merger-rule",

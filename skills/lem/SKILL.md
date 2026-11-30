@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `plan`, `build`, `land`, `night`, `status`, `serve`, `set`, `learn`, `retro` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"ask Lem\" or \"tell Lem\"."
+description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `plan`, `build`, `land`, `night`, `status`, `serve`, `set`, `learn`, `retro` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and, by default, a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"ask Lem\" or \"tell Lem\"."
 ---
 
 # Lem
@@ -23,8 +23,10 @@ three touches: the shape, an interview while a scout reads the code around his a
 with the criteria that the personas read before he does and that he approves, so that they are
 the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
-reads every proposed task, calls him with its review: for a careful change, for a request that is not
-green, for what it found, or in every task where the settings say `branch.land = "owner"`.
+reads every proposed task, calls him with its review: for a careful change unless the settings say
+`branch.careful = "agent"`, for a request that is not green, for what it found, or in every task
+where the settings say `branch.land = "owner"`. A careful change it merged he reads afterwards, in
+the list of what merged.
 He answers the shape and a breaker in the task's own session, or on the board. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
@@ -147,8 +149,9 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
 | `night` | unattended: takes backlog items, the smallest first, four at most (`/lem night N` takes N), and opens them one after another, each in its own session that runs it without the owner to its pull request; never an item of the reviewer's that the owner did not start. Where the project's `AGENTS.md` says its night proposes, it writes proposals for the morning's reviewer. Its session closes itself at its end | `stages/night.md` |
-| bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
+| bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, each careful change the merge agent merged, to read, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
 | `status <task>` | the board of one task, and its session when something of it waits for him and none runs | `stages/status.md` |
+| `seen <task>` | the owner read what the merge agent merged in a careful task: `lem task seen SLUG` ends its row "Read what merged", as "Seen" on the board does | `stages/status.md`, "What merged" |
 | `serve` | the board's server: `lem serve ensure` starts it when none runs, and you say where the board is, its `url`, and its `tailscale` address when the door is open | `stages/status.md`, "The board's server" |
 | `serve tailscale`, or "put the board on my phone" | opens the tailnet door from now on (`lem serve door on`) and says the address the phone opens; `serve tailscale off` closes it (`lem serve door off`) | `stages/status.md`, "The board's server" |
 | `serve join HOST`, `serve leave HOST`, `serve peers` | another computer's boards on this one's address, under its name: `lem serve join HOST`, `lem serve leave HOST`, or `lem serve peers`, the computers joined and whether each answers; say the JSON's `said` | `stages/status.md`, "The board's server" |
@@ -204,7 +207,14 @@ so do the end of a command it runs in the background and a wake-up from the boar
   standing word for exactly this. A question here stops every task one step before its end.
 - **One merge, and the merge agent's read before it.** Every proposed task, the fast track's too,
   gets one fresh merge agent (`ask-merger`, `stages/land.md` step 7), which changes nothing and
-  writes `merge-review.md`: it merges a green request that is not careful, or calls the owner.
+  writes `merge-review.md`: it merges a green request that is not careful, and a green careful one
+  it finds right where `branch.careful` is `agent`, or calls the owner. With `agent`, a careful
+  change still gets the project's full review, and the agent calls him for it only for a look that
+  is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
+  `careful`, and his own careful word (`/lem be-careful`) wins over both. There, a gap a builder can
+  close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
+  change a gap is a call. Each careful change the agent merged waits
+  in his list as "Read what merged" until his "Seen" (`/lem seen`).
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,
   through GitHub. `--by merger` follows the agent's own verdict only, and the board's server runs
   it: a session writes the review down and never runs that merge. `--by owner` follows only the
@@ -222,7 +232,8 @@ so do the end of a command it runs in the background and a wake-up from the boar
   request reads the change itself against them and writes its call into the review's record
   (`prompts/review.md`). A careful task's plan is talked through with the reviewer before any
   code, in a pair of its own (`stages/talk.md`); its tasks are built like
-  any others; the landing gives it the project's full review set, and a person merges it. A large
+  any others; the landing gives it the project's full review set, and the owner merges it, or the
+  merge agent where the settings say `branch.careful = "agent"` ("One merge" above). A large
   task, a plan of more than three tasks, gets the pair and the talk too, and a review round
   at the least. The lead writes its call and the one sentence of why into the plan, its state and
   its report, and the owner may overrule a "no" at any time before the landing. The `[flow]`
@@ -393,7 +404,9 @@ SLUG done`) and `lem task span SLUG investigation start --job fix|question` (the
 investigation record ends it). `lem task span SLUG task start|end --of N/M` marks a task of the
 plan, and `lem task span SLUG small start|end` marks the fast track's builder. In the landing,
 `lem task span SLUG builder start|end --job JOB` marks a repair, a review fix or the removal of
-the task's item. The landing's commands log their own spans for polish, checks and review.
+the task's item, and `lem task span SLUG builder end --job "the close of a gap"` the end of the
+gap's builder, whose start `lem land gap` marks. The landing's commands log their own spans for
+polish, checks and review.
 `lem task span SLUG plan-talk start --by AGENT` starts a talk, and `lem task talked` ends it.
 
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record

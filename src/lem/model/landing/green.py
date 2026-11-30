@@ -61,7 +61,8 @@ def unread(record: Record) -> tuple[str, ...]:
 
 def review(record: Record, world: World | None) -> tuple[str, ...]:
     """The reason of the review: none answered, two attempts after the newest answered one
-    nobody answered (`main:land.due_of`), or the newest left a must-fix."""
+    nobody answered (`main:land.due_of`), or the newest left a must-fix, the last of two
+    rounds after the gap round (`review_due.counted`) or not."""
     landing = record.landing or Landing()
     last = newest(landing)
     if review_due.silent_run(landing) >= SILENT_REVIEWS:
@@ -72,8 +73,7 @@ def review(record: Record, world: World | None) -> tuple[str, ...]:
     if coverage:
         return coverage
     count = must_fix(last)
-    rounds = [each for each in landing.reviews if each.answered and each.of == "change"]
-    if count and len(rounds) >= ROUNDS:
+    if count and len(review_due.counted(landing)) >= ROUNDS:
         return (f"two rounds reviewed it: the last one left {count} must-fix",)
     return (f"the review left {count} must-fix",) if count else ()
 

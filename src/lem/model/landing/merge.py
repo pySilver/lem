@@ -3,22 +3,25 @@
 
 A merge is an intent written before the forge's call; under the merge lock an intent on record
 is reconciled before any new call (`reconcile.py`), and the evidence is read again
-(`merge_evidence.py`). The merge agent merges a green request that is not careful, which the
-newest review made the careful call on, where the settings let it, on its read's `merge` for the
-tip and base. The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it
-stands while the rebased change takes its checks. `branch.history` squashes the branch into one
+(`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
+careful call on, where the settings let it, on its read's `merge` for the tip and base: a careful
+one only where `branch.careful` says `agent`, and never one the owner called careful himself.
+The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
+rebased change takes its checks. `branch.history` squashes the branch into one
 commit, or lands its own commits (a rebase on the forge). A feature is the owner's to merge, as
 one squashed commit, and not while an open pull request goes into its branch (`feature.py`).
 """
 
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     feature,
     merge_asked,
     merge_call,
+    merge_careful,
     merge_evidence,
+    merge_gap,
     merge_standing,
     mergeread,
 )
@@ -32,30 +35,32 @@ if TYPE_CHECKING:
 
 STEP = "merge"
 NOT_GREEN = "the request is not green, so the owner merges it"
-CAREFUL = "the request is careful: the owner merges it, whatever the settings say"
+CAREFUL = "the request is careful: the owner merges it"
 NO_CALL = "no review that answered made the careful call for this change"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
 CALLS = "the merge agent's read of this tip and base calls the owner"
 MOVED = "the criteria changed since the pull request was proposed"
+GAP = merge_gap.NAMED
 OWNER: Merger = "owner"
+KNOWN_NONE = merge_careful.Known()
 
 
-def who(world: World, reasons: tuple[str, ...]) -> Merger:
+def who(
+    world: World,
+    reasons: tuple[str, ...],
+    *,
+    marked: bool = False,
+    owner_said: bool = False,
+) -> Merger:
     """Who merges a proposal: the merge agent for a green request the settings let it merge
-    that is no feature, else the owner."""
-    if reasons or world.rules.land == OWNER or world.feature is not None:
+    that is no feature, and that is not careful in a way that makes the owner merge it
+    (`merge_careful.holds`), else the owner."""
+    held = merge_careful.holds(
+        marked=marked, owner_said=owner_said, setting=world.rules.careful
+    )
+    if held or reasons or world.rules.land == OWNER or world.feature is not None:
         return OWNER
     return "merger"
-
-
-def careful(record: Record) -> bool:
-    """Whether the proposal, the shape or the owner's word makes the request careful."""
-    proposed, shape = (record.landing or Landing()).proposed, record.task.shape
-    return (
-        bool(proposed and proposed.careful)
-        or bool(shape and shape.careful)
-        or record.task.owner_careful is not None
-    )
 
 
 def authority(
@@ -63,22 +68,22 @@ def authority(
     world: World | None = None,
     *,
     verdict: bool = True,
-    land: Literal["agent", "owner"] | None = None,
-    is_feature: bool = False,
+    known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
     """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`):
-    a feature, the reasons it is not green read again now, careful, no careful call, the
-    settings, and, with `verdict`, the read that covers origin's base now, one read for the
-    tip and that base. Without `verdict` it is what the merge agent's brief says before it
-    reads. The owner list passes the current landing setting when it has it, and whether a
-    part names the task (`is_feature`), which the world says when there is one."""
+    a feature, a careful request the owner merges (`merge_careful.holds`), the reasons it is
+    not green read again now, no careful call, the settings, and, with `verdict`, the read
+    that covers origin's base now, one read for the tip and that base. Without `verdict` it
+    is what the merge agent's brief says before it reads. With no world, the owner list passes
+    what it read of the settings (`known`): who lands, who lands a careful change, and whether
+    a part names the task."""
     landing = record.landing or Landing()
     last = newest(landing)
     read = mergeread.latest(landing, world.base_tree if world else None)
-    current_land = world.rules.land if world else land
+    current_land = world.rules.land if world else known.land
     found = (
-        (is_feature or bool(world and world.feature is not None), feature.OWNER),
-        (careful(record), CAREFUL),
+        (known.feature or bool(world and world.feature is not None), feature.OWNER),
+        (merge_careful.owner_merges(record, world, known.careful), CAREFUL),
         (
             landing.proposed is None or bool(merge_standing.reasons_now(record, world)),
             NOT_GREEN,
@@ -98,17 +103,28 @@ def authority(
 
 def due(record: Record, world: World) -> Due:
     """The merge, and who merges it: the merge agent, the owner's standing merge, which the
-    board's server carries out, or the owner's word."""
+    board's server carries out, or the owner's word; in place of his word, in a careful change
+    that `branch.careful` lets the merge agent merge, the gap a builder closes that a read names
+    when nothing but its call makes him merge (`merge_gap.py`), and the wait while its builder
+    works."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
     if merge_standing.standing_of(record, world) is not None:
         slug = record.task.slug
-        said = (
-            "the owner's merge stands: the board's server merges it "
-            f"(lem land merge {slug} --by owner --via server --standing)"
+        return Due(
+            step=STEP,
+            why=(
+                "the owner's merge stands: the board's server merges it "
+                f"(lem land merge {slug} --by owner --via server --standing)"
+            ),
+            by=OWNER,
         )
-        return Due(step=STEP, why=said, by=OWNER)
+    if why == CALLS:
+        latest = mergeread.latest(record.landing or Landing(), world.base_tree)
+        step = merge_gap.session_step(record, latest, world.rules.careful)
+        if step is not None:
+            return step
     return Due(step=STEP, why=f"the owner merges it: {why}", by=OWNER)
 
 

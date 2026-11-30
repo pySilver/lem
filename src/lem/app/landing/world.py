@@ -39,6 +39,7 @@ def rules(workspace: Workspace) -> facts.Rules:
     return facts.Rules(
         base=settings_load.base_of(team),
         land=team.branch.land,
+        careful=team.branch.careful,
         history=team.branch.history,
         protected=team.branch.protected,
         commands=team.checks.commands,

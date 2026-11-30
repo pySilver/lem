@@ -31,9 +31,10 @@ FOLLOW = (
     "Read `skills/lem/prompts/merge.md` in the folder that `lem version` prints as `root`, "
     "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
     "with `lem doctor` as the check. Your reply is the review, in the form that file gives, "
-    "and nothing else: its first line `Verdict: merge.` or `Verdict: call.`, and on a moved "
-    "base its second line `Base: safe.` or `Base: another round.`, each with one sentence of "
-    "why."
+    "and nothing else: its first line `Verdict: merge.` or `Verdict: call.` with one sentence "
+    "of why, on a moved base its second line `Base: safe.` or `Base: another round.` with one "
+    "sentence of why, and for a gap a builder can close `Verdict: call.` alone on the first "
+    "line and `Gap:` with one sentence on the line after the verdict, or after the base line."
 )
 BODY = (
     "{0}\n\nThe facts of this task, as `lem land merge-review` gave them:\n\n"

@@ -3,7 +3,7 @@ B). The due step is derived from this evidence and the world gathered now (`land
 
 from typing import Literal
 
-from lem.records.base import Frozen, Sha
+from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.checks import Checked
 from lem.records.landing.merge import (
     Cleaned,
@@ -12,7 +12,13 @@ from lem.records.landing.merge import (
     MergeIntent,
     Refused,
 )
-from lem.records.landing.propose import MergeDispatch, MergeRead, Proposed, Standing
+from lem.records.landing.propose import (
+    GapRound,
+    MergeDispatch,
+    MergeRead,
+    Proposed,
+    Standing,
+)
 from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import Based, Polished, Rebuilt, Resolution, Started
 
@@ -36,7 +42,9 @@ class Landing(Frozen, frozen=True, kw_only=True):
     start of the merge agent, of every round, so that a reply counts only from the start it
     answers; `jev` keeps Jev's reads; `archived` keeps the reviews of a landing that started
     over; `rebuilt` adds up each built file Lem rebuilt in the landing's rebases, with the
-    latest command for each path."""
+    latest command for each path; `gap_round` is the task's one gap round, which no new round
+    and no start over clears; `seen` is the moment of the owner's Seen of a careful change the
+    merge agent merged, which ends its row of what waits for him."""
 
     round: int = 1
     relands: int = 0
@@ -64,3 +72,5 @@ class Landing(Frozen, frozen=True, kw_only=True):
     jev: tuple[JevRead, ...] = ()
     archived: tuple[Reviewed, ...] = ()
     rebuilt: tuple[Rebuilt, ...] = ()
+    gap_round: GapRound | None = None
+    seen: Moment | None = None

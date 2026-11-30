@@ -41,7 +41,7 @@ its things, in its words: "Refund line on receipt", then "Read the merge review"
 pull request #44". Each thing's line carries the facts of its kind, from the entry of the same
 task in the group of that kind (`breaker` in `breakers`, `session` in `no_session`, `card` in
 `cards`, `plan` in `plans`, `review` in `reviews`, `merge` in `pull_requests`, and every other
-kind in the group of its own name), as the list below gives them:
+kind in the group of its own name, `merged` in `merged`), as the list below gives them:
 
 1. `breakers`: each breaker of a task that waits for him, as `lem decisions pending` gives it:
    the task and the document's title;
@@ -73,6 +73,10 @@ kind in the group of its own name), as the list below gives them:
     `conflict` is true, GitHub calls it conflicting, and the board's server wakes its session; when
     `merge_refused` holds GitHub's or Lem's refusal, say its `line`; a task with a `night` says "of
     the night".
+12. `merged`: each careful change the merge agent merged that the owner has not read yet, "Read
+    what merged" with its `why`, the merge agent's words for the read the merge followed. Its
+    whole review is the file `merge_review.review` of the task's folder, and the first card of
+    the task's Overview on the board; say its notes in one line each when he asks for them.
 
 When `sessions.known` is false, say in one line that the tasks' sessions are not known, with
 `sessions.said`: no task with no session can show then.
@@ -116,3 +120,10 @@ not signed in, HTTPS off in the admin console): say that step as it is, and noth
 stays open across restarts, since the machine's settings keep it. A command the owner types in a
 terminal with no agent (a remote login) is the app's `lem` by the path an update keeps: the `board
 server` row of `lem doctor` gives that line for this computer.
+
+## What merged
+
+`/lem seen <task>`, or his plain word that he read what merged in a task: run `lem task seen SLUG`
+and say its `says`. "Seen" on the board writes the same. It ends the row "Read what merged" of
+that task; a task with no careful change the merge agent merged is refused, and you say the
+refusal's `why`.

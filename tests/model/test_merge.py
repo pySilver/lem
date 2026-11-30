@@ -15,6 +15,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     checks,
     merge,
+    merge_careful,
     merge_standing,
     mergeread,
     phases,
@@ -99,7 +100,8 @@ def test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word(
     if asked.by == "merger":
         assert merge.authority(record, world) is None
         assert not merge_standing.reasons_now(record)
-        assert not merge.careful(record)
+        assert record.task.owner_careful is None
+        assert not merge_careful.careful(record) or world.rules.careful == "agent"
         assert world.rules.land == "agent"
         read = mergeread.latest(landing, world.base_tree)
         assert read is not None

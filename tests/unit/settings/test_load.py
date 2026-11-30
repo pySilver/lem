@@ -32,6 +32,7 @@ def refused(root: Path, **files: str) -> Refusal:
 def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     found = given(tmp_path).loaded()
     assert found.settings.branch.land == "agent"
+    assert found.settings.branch.careful == "owner"
     assert found.settings.branch.history == "squash"
     assert found.settings.state.keep_days == 30
     assert found.settings.naps.on is False
@@ -53,9 +54,9 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert set(found.sources.values()) == {DEFAULT}
 
 
-def test_the_teams_file_holds_21_keys() -> None:
+def test_the_teams_file_holds_22_keys() -> None:
     tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert sum(len(described.keys_of(Team, table)) for table in tables) == 21
+    assert sum(len(described.keys_of(Team, table)) for table in tables) == 22
 
 
 def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
@@ -125,6 +126,10 @@ def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
     ("team", "fix"),
     [
         ("[branch]\nland = 'robot'\n", '"agent" or "owner"'),
+        (
+            "[branch]\ncareful = 'robot'\n",
+            '"owner" or "agent", who merges a careful change',
+        ),
         ("[branch]\nhistory = 'rebase'\n", '"squash" or "keep"'),
         ("[branch]\nbase = ''\n", "branch.base"),
         ("[checks]\ncommands = 'make test'\n", "checks.commands"),

@@ -31,6 +31,7 @@ GROUPS = MappingProxyType(
         "plan": "plans",
         "review": "reviews",
         "merge": "pull_requests",
+        "merged": "merged",
     }
 )
 

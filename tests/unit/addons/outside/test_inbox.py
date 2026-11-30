@@ -572,6 +572,13 @@ def test_board_only_rows_and_forked_sessions_do_not_receive_questions(
     assert source.eligible_rows((read, merge, card, breaker, note_row)) == (note_row,)
 
 
+def test_what_the_merge_agent_merged_never_goes_to_the_inbox() -> None:
+    # Lem 0.4.3's Inbox record reads no row kind `merged` (`Wait.kind`).
+    merged = fact("merged").row
+    breaker = fact("breaker").row
+    assert source.eligible_rows((merged, breaker)) == (breaker,)
+
+
 def merge_case() -> source.RowFacts:
     from lem.records.landing.propose import MergeRead, Proposed
     from lem.records.landing.record import Landing, Pull

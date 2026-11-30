@@ -5,10 +5,12 @@
 merge because the base moved and no read of that tip answered it. `merges`: the board's server,
 on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
 merge stands, or while a merge call is queued on the forge. `relands`: the task's
-session, once a read of the tip said that the moved base needs another round. `owner`: an open
-task with no proposal, a refusal by GitHub or by Lem's rules, a read that calls him, and a read
-that came after Lem's refusal for the base and gave no verdict. A merge intent with no outcome on
-record asks the owner to check GitHub. A parked task waits for no new merge.
+session, once a read of the tip said that the moved base needs another round, or while a read
+names a gap a builder closes, or that builder works, in a careful change the settings let the
+merge agent merge, when nothing but its call makes the owner merge (`merge_gap.py`).
+`owner`: an open task with no proposal, a refusal by GitHub or by Lem's rules, a read that calls
+him, and a read that came after Lem's refusal for the base and gave no verdict. A merge intent
+with no outcome on record asks the owner to check GitHub. A parked task waits for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -18,6 +20,8 @@ from msgspec.structs import replace
 from lem.model.landing import (
     careful_words,
     merge,
+    merge_careful,
+    merge_gap,
     merge_recheck,
     merge_standing,
     mergeread,
@@ -61,7 +65,7 @@ def merge_wait(look: Look) -> Wait | None:
 
 def proposed_wait(look: Look, landing: Landing) -> Wait:
     """Who waits on a proposal no merge was refused for: a new round, the owner's merge that
-    stands, or the newest read of the tip."""
+    stands, the newest read of the tip, or the gap it names."""
     if mergeread.another_round(landing) is not None:
         return RELANDS
     read = mergeread.latest(landing, look.basis.tree)
@@ -71,7 +75,7 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
         return MERGES
     if read.verdict == "merge" and owner_reason(look) is None:
         return MERGES
-    return OWNER
+    return RELANDS if gap_of_session(look) else OWNER
 
 
 def refused_wait(look: Look, landing: Landing, refused: Refused) -> Wait:
@@ -117,13 +121,14 @@ def calls_after_base_refusal(
 
 
 def calling(look: Look) -> MergeRead | None:
-    """The settled review, if any, of a merge that waits for the owner."""
+    """The settled review, if any, of a merge that waits for the owner; none while the gap it
+    names is the task's session's: due for a builder, or while its builder works."""
     landing = look.record.landing or Landing()
     read = mergeread.latest(landing, look.basis.tree)
     if landing.intent is not None or read is None:
         return None
     if read.verdict != "merge":
-        return read
+        return None if gap_of_session(look) else read
     why = owner_reason(look)
     return None if why is None else replace(read, why=why)
 
@@ -131,6 +136,19 @@ def calling(look: Look) -> MergeRead | None:
 def owner_reason(look: Look) -> str | None:
     """Why the landing rules assign the merge to the owner."""
     basis = look.basis
-    return merge.authority(
-        look.record, verdict=False, land=basis.land, is_feature=basis.feature
+    known = merge_careful.Known(
+        land=basis.land, careful=basis.careful, feature=basis.feature
     )
+    return merge.authority(look.record, verdict=False, known=known)
+
+
+def gap_of_session(look: Look) -> bool:
+    """Whether the newest read names a gap a builder closes, which is the task's session's and
+    not the owner's: in a careful change the settings let the merge agent merge, no gap round
+    yet, or the round's builder still works on the read's tip, and nothing but the call makes
+    him merge."""
+    landing = look.record.landing or Landing()
+    read = mergeread.latest(landing, look.basis.tree)
+    setting = merge_careful.setting(landing, None, look.basis.careful)
+    owned = merge_gap.session_step(look.record, read, setting) is not None
+    return owned and owner_reason(look) is None

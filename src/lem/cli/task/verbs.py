@@ -18,6 +18,7 @@ VERBS = (
     ("show", "lem.cli.task.show"),
     ("park", "lem.cli.task.park"),
     ("resume", "lem.cli.task.resume"),
+    ("seen", "lem.cli.task.seen"),
     ("ticket", "lem.cli.task.ticket"),
     ("investigated", "lem.cli.task.investigated"),
     ("talked", "lem.cli.task.talked"),

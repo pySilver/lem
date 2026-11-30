@@ -56,7 +56,7 @@ def verbs_of(seen: Seen, rows: Rows) -> str:
 
 def answered(seen: Seen, rows: Rows) -> str:
     """Where the owner answers: where a row of a session that is gone says first, then the
-    words of his other row for the session he opens; else where the task says."""
+    words of his other row for the session he opens; else where his rows say."""
     task = seen.record.task
     pending = recovery(seen.record)
     if pending is not None:
@@ -69,11 +69,19 @@ def answered(seen: Seen, rows: Rows) -> str:
         ),
         None,
     )
-    after = dropped_before(rows)
     if gone is None:
-        return answer(task, after)
+        return elsewhere(seen, rows)
     if len(rows) > 1:
-        then = f" {answer(task, after)}"
+        then = f" {elsewhere(seen, rows)}"
     else:
         then = "" if closed(task) else f" Or type /lem drop {task.slug} to end it."
     return where(seen, gone) + then
+
+
+def elsewhere(seen: Seen, rows: Rows) -> str:
+    """Where he answers his rows but a session's: what the merge agent merged says its own
+    place, every other row where the task says."""
+    merged = next((row for row in rows if row.kind == "merged"), None)
+    if merged is not None:
+        return where(seen, merged)
+    return answer(seen.record.task, dropped_before(rows))

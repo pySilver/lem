@@ -3,7 +3,7 @@ asks a bar call of, and the pull request's text the owner reads, in the words of
 (`main:tests/unit/test_land_text.py`, `test_land.py`)."""
 
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from inline_snapshot import snapshot
@@ -11,6 +11,7 @@ from msgspec.structs import replace
 
 from lem.app.landing import (
     pr_decisions,
+    pr_head,
     pr_outside,
     pr_read,
     pr_talk,
@@ -67,6 +68,7 @@ from unit.landing.worlds import (
     OTHER,
     PREPARED,
     REVIEWED,
+    RULES,
     SEEN,
     TIP,
     task,
@@ -103,14 +105,15 @@ def decided(
     return propose.decide(record, world(**seen), facts, "feat: the word")
 
 
-def text_of(record: Record, facts: Facts = FACTS) -> str:
-    """The text of a proposal of `record`, whether or not its gates would let it go."""
+def text_of(record: Record, facts: Facts = FACTS, rules: Rules = RULES) -> str:
+    """The text of a proposal of `record` under `rules`, whether or not its gates would let
+    it go."""
     careful = propose_careful.why(record, facts)
     notes = propose_notes.parsed(facts.notes)
     assert not isinstance(notes, Refusal)
     proposal = propose.Proposal(
         push=False,
-        proposed=propose.made(record, world(), careful),
+        proposed=propose.made(record, world(rules=rules), careful),
         careful=careful,
         notes=notes,
     )
@@ -1266,6 +1269,47 @@ def test_the_careful_line_and_the_review_lines_on_the_standard_track() -> None:
     assert (
         "**Careful**, so the owner merges it: the review says so: it charges." in later
     )
+
+
+@pytest.mark.parametrize(
+    ("careful", "line"),
+    [
+        (
+            "owner",
+            "**Careful**, so the owner merges it: the review says so: it charges.",
+        ),
+        (
+            "agent",
+            (
+                "**Careful**: the review says so: it charges. The merge agent may merge "
+                'it: branch.careful is "agent" in .lem/settings.toml, so it merges a '
+                "careful change it finds right and calls the owner for one it does not."
+            ),
+        ),
+    ],
+)
+def test_the_careful_line_names_who_merges_as_the_merge_rule_does(
+    careful: Literal["owner", "agent"], line: str
+) -> None:
+    called = replace(REVIEWED, careful=True, careful_why="it charges.", kind="full")
+    record = with_landing(full(), reviews=(called,))
+    facts = Facts(notes=FULL_NOTES + "\n## Migration\n\nnone\n")
+    out = text_of(record, facts, replace(RULES, careful=careful)).splitlines()
+    assert out[0] == pr_head.GREEN
+    assert line in out
+    assert [one for one in out if one.startswith("**Careful**")] == [line]
+
+
+def test_the_careful_line_says_the_owner_merges_a_careful_change_he_marked_himself() -> (
+    None
+):
+    called = replace(REVIEWED, careful=True, careful_why="it charges.", kind="full")
+    record = with_landing(full(owner_careful=MOMENT), reviews=(called,))
+    facts = Facts(notes=FULL_NOTES + "\n## Migration\n\nnone\n")
+    out = text_of(record, facts, replace(RULES, careful="agent"))
+    assert out.startswith(pr_head.GREEN)
+    assert "**Careful**, so the owner merges it: " in out
+    assert "The merge agent may merge it" not in out
 
 
 def test_propose_is_not_due_while_its_checks_review_or_filing_do_not_hold() -> None:

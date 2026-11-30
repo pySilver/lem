@@ -123,3 +123,23 @@ def test_the_load_gate_shows_its_threshold_where_lem_is_not_set_up(
     assert found.settings is None
     assert found.load.start == 60
     assert found.sources["load.start"] == "~/config/lem/machine.toml"
+
+
+def test_show_prints_who_merges_a_careful_change_and_lems_default_with_no_line(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": b"[branch]\n"})
+    found = lem("settings", "show", cwd=repo.checkout).result()
+    assert isinstance(found, dict)
+    assert found["settings"]["branch"]["careful"] == "owner"
+    assert found["from"]["branch.careful"] == "Lem's default"
+
+
+def test_show_prints_the_careful_line_of_the_teams_file_with_its_file(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path, team="[branch]\nland = 'agent'\ncareful = 'agent'\n")
+    found = shown(setup.checkout, setup.environ)
+    assert found.settings is not None
+    assert found.settings.branch.careful == "agent"
+    assert found.sources["branch.careful"] == ".lem/settings.toml"

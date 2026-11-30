@@ -139,7 +139,12 @@ def made(record: Record, world: World, careful: tuple[str, ...]) -> Proposed:
         reasons=reasons,
         careful=bool(careful),
         owner_careful=record.task.owner_careful is not None,
-        who_acts="owner" if careful else merge.who(world, reasons),
+        who_acts=merge.who(
+            world,
+            reasons,
+            marked=bool(careful),
+            owner_said=record.task.owner_careful is not None,
+        ),
         at=world.now,
         contract=contract.mark(record.task),
     )

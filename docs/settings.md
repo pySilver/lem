@@ -75,6 +75,7 @@ Paths are relative to the root of the repository.
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
 | `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request |
+| `branch.careful` | `"owner"` | who merges a [careful change](flow.md#careful). With `"owner"`, you merge it. With `"agent"`, the merge agent merges a green careful change that it finds right, after the full review. It calls you only for a look that only you can give, a criterion that must change, or a change you did not ask for. `branch.land = "owner"` wins over it, and `/lem be-careful` on a task wins over both |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
 | `branch.protected` | `[]` | the branches where Lem lands, pushes and deletes nothing, also a task's own branch that you add later |
 
@@ -171,11 +172,12 @@ A nap is an optional agent that reads the recent tasks, and leaves a note for th
 
 Lem keeps the files of its work in `.lem/state/`, which git does not see. Each hour, the board
 server removes the old files from it. An ended task with no new activity for `state.keep_days` days
-keeps only a small record. The record holds its state, its request, its pull request, and the files
-for its ticket and for `/lem resume`. Its events become one summary event. The board still shows the task in Done,
-and its Overview tells you what stayed. A retro or a nap then finds no report and no decisions of
+keeps only a small record. The record holds its state, its request, its pull request, and the
+files for its ticket and for `/lem resume`. Its events become one summary event. The board still
+shows the task in Done, and its Overview tells you what stayed. A retro or a nap then finds no report and no decisions of
 the task, and `/lem resume` cannot start a dropped task again. Type `/lem` and its request to start
-a new task. The same limit applies to unused files of expert questions, persona panels, naps and
+a new task. A careful change that the merge agent merged keeps all its files until your **Seen** on
+"Read what merged". The days count from the Seen. The same limit applies to unused files of expert questions, persona panels, naps and
 copies of personas. `lem prune --dry-run --days 7` shows what a number removes, and changes nothing.
 
 | Setting | Default | Use |

@@ -1,4 +1,4 @@
-"""`lem waiting`: everything that waits for the owner, in its nine groups.
+"""`lem waiting`: everything that waits for the owner, in its twelve groups.
 
     lem waiting [--task SLUG]
 
@@ -38,5 +38,5 @@ COMMAND = click.Command(
         click.Option(["--task"], help="only what waits for this task"),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Everything that waits for the owner, in its nine groups.",
+    help="Everything that waits for the owner, in its twelve groups.",
 )

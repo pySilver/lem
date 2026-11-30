@@ -57,6 +57,16 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
     )
 
 
+def counted(landing: Landing) -> tuple[Reviewed, ...]:
+    """The rounds that the limit of `ROUNDS` counts: those after the task's gap round, so
+    that the fix of a gap the merge agent named gets a review of its own
+    (`model/landing/merge_gap.py`)."""
+    gap = landing.gap_round
+    if gap is None:
+        return rounds(landing)
+    return tuple(one for one in rounds(landing) if one.at > gap.at)
+
+
 def silent_run(landing: Landing) -> int:
     """How many attempts in a row, the newest last, no source answered."""
     count = 0

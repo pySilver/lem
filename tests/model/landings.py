@@ -122,10 +122,12 @@ def moments() -> st.SearchStrategy[datetime]:
 
 @st.composite
 def rules(draw: st.DrawFn) -> Rules:
-    """The settings: who lands, how, the protected branches and the checks."""
+    """The settings: who lands, who lands a careful change, how, the protected branches and
+    the checks."""
     return Rules(
         base="main",
         land=draw(one_of("agent", "owner")),
+        careful=draw(one_of("owner", "agent")),
         history=draw(one_of("squash", "keep")),
         protected=draw(one_of((), (BRANCH,), ("main",))),
         commands=draw(one_of(("true",), (), ("make",))),

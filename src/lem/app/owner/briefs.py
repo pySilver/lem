@@ -1,16 +1,22 @@
 """Each row of what waits as an entry of `lem waiting`, with the facts of its kind
 (`project.cmd_waiting` on `main`): a task with no session says what it lacks, a stopped one the
 command that opens a fresh session, a card its page and prompt, a task queued after a dropped one
-the owner's two words, a block its line and fix, a merge review its why, and a pull request its
+the owner's two words, a block its line and fix, a merge review its why, a pull request its
 address, green or each reason it is not, the forge's conflict, the merge agent's read and a
-refusal of its merge."""
+refusal of its merge, and a careful change the merge agent merged the read it followed."""
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
 from lem.app.owner.entries import Entry
-from lem.model.landing import merge, merge_asked, merge_standing, mergeread
+from lem.model.landing import (
+    merge,
+    merge_asked,
+    merge_standing,
+    merged_read,
+    mergeread,
+)
 from lem.model.owner import verbs
 from lem.records.holds import Blocked, OwnerHold, ReleaseHold
 from lem.records.journal.task import StateNoted
@@ -79,7 +85,24 @@ def kept_entry(row: Row, look: Look, found: Entry) -> Entry:
         return blocked_entry(record, found)
     if row.kind == "merge":
         return pull_entry(row, look, found)
+    if row.kind == "merged":
+        return merged_entry(row, look, found)
     return found
+
+
+def merged_entry(row: Row, look: Look, found: Entry) -> Entry:
+    """A careful change the merge agent merged: the why of the read the merge followed, the
+    merged head, the pull request, that read with its review file, and the owner's Seen."""
+    landing = look.record.landing or Landing()
+    slug = look.record.task.slug
+    return replace(
+        found,
+        why=row.why,
+        tip=row.tip,
+        pull_request=landing.pull,
+        merge_review=merged_read.followed(landing),
+        seen=f"lem task seen {slug}",
+    )
 
 
 def blocked_entry(record: Record, found: Entry) -> Entry:

@@ -9,7 +9,14 @@ from hypothesis import given
 from hypothesis import strategies as st
 from msgspec.structs import replace
 
-from lem.model.landing import green, green_words, merge, merge_standing, propose
+from lem.model.landing import (
+    green,
+    green_words,
+    merge,
+    merge_careful,
+    merge_standing,
+    propose,
+)
 from lem.model.landing.propose_facts import small
 from lem.records.landing.record import Landing
 from model.landings import LANDING, any_records, any_worlds
@@ -35,12 +42,17 @@ def test_a_proposal_is_green_exactly_when_green_gives_no_reason(
     assert made.reasons == green.reasons(record, careful, world)
     assert made.green == (not made.reasons)
     assert made.careful == bool(careful)
+    held = merge_careful.holds(
+        marked=bool(careful),
+        owner_said=record.task.owner_careful is not None,
+        setting=world.rules.careful,
+    )
     if made.who_acts == "merger":
         assert made.green
-        assert not careful
+        assert not held
         assert world.rules.land == "agent"
     else:
-        assert careful or made.reasons or world.rules.land == "owner"
+        assert held or made.reasons or world.rules.land == "owner"
 
 
 @LANDING
@@ -75,7 +87,7 @@ def test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines
     assert all(reason.startswith("careful on the fast track") for reason in fast)
     proposed = (record.landing or Landing()).proposed
     reason = merge.authority(record, PLAIN)
-    if merge.careful(record):
+    if merge_careful.careful(record):
         assert reason == merge.CAREFUL
     else:
         assert (reason == merge.NOT_GREEN) == (proposed is None or bool(now))

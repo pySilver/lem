@@ -24,6 +24,7 @@ type Kind = Literal[
     "plan",
     "review",
     "merge",
+    "merged",
 ]
 
 
@@ -52,11 +53,13 @@ class Stop(Frozen, frozen=True, kw_only=True):
 
 
 class MergeBasis(Frozen, frozen=True, kw_only=True):
-    """The workspace's last fetched base commit and tree, its landing setting, and whether a
-    part names the task: a feature, which the owner merges."""
+    """The workspace's last fetched base commit and tree, its landing settings (who lands,
+    and who lands a careful change), and whether a part names the task: a feature, which the
+    owner merges."""
 
     tree: Sha | None = None
     land: Literal["agent", "owner"] | None = None
+    careful: Literal["owner", "agent"] | None = None
     base: Sha | None = None
     feature: bool = False
 

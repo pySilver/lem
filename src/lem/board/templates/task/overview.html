@@ -11,7 +11,7 @@
 </section>{% endif %}
 {% if tab.review %}{% set card = tab.review %}
 <section class="card building a-{{ 'you' if card.calls else 'ok' }}" id="merge-review" aria-label="The merge review"><header class="card-head"><h2{% if card.why %} title="{{ card.why }}"{% endif %}>{{ card.head }}</h2>{% if card.at %}{{ p.when(card.at) }}{% endif %}</header>
-{{ p.document(card.text) }}{{ p.href(card.artifact, native) }}</section>
+{{ p.document(card.text) }}{{ p.href(card.artifact, native) }}{% if card.seen %}{{ f.act(card.seen) }}{% endif %}</section>
 {% endif %}
 {% if tab.parked %}<section class="card building" id="parked-card"><h2>Parked</h2><p>{{ tab.parked.since }}</p><p>{{ tab.parked.why | inline | safe }}</p></section>{% endif %}
 {% if tab.breaker %}{% set card = tab.breaker %}

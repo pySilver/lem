@@ -36,6 +36,7 @@ YOURS = MappingProxyType(
         "plan": Said(YOU, PAGE, IN_STATE),
         "card": Said(YOU, "user", "since the session asked"),
         "review": Said(YOU, PAGE, "since the merge agent wrote it"),
+        "merged": Said("done", "code-pull-request", "since the merge agent merged it"),
     }
 )
 # The topic of the question each row asks, whose id names the row.

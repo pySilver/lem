@@ -53,8 +53,11 @@ class MergeDispatch(Frozen, frozen=True, kw_only=True):
 
 class MergeRead(Frozen, frozen=True, kw_only=True):
     """The merge agent's read of a tip on a base: its verdict, its call on a moved base, why,
-    the read it carried from, the attempts, an unusable answer, the brief it read, and the
-    dispatch it answers."""
+    the read it carried from, the attempts, an unusable answer, the brief it read, the
+    dispatch it answers, the gap a builder can close that a call names (`gap`, a key that
+    Lem 0.4.3 reads past, so that it reads the read as the call it is), and the read's own
+    review file (`review`, a key that Lem 0.4.3 reads past too), which the list of what merged
+    shows for the read a merge followed."""
 
     tip: Sha
     base: Sha
@@ -68,6 +71,18 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     by: str | None = None
     brief: TaskPath | None = None
     dispatch: int | None = None
+    gap: str | None = None
+    review: TaskPath | None = None
+    at: Moment
+
+
+class GapRound(Frozen, frozen=True, kw_only=True):
+    """The task's one gap round, written before its builder starts: the tip of the read that
+    named the gap, the gap's sentence, and the moment, after which the reviews count their
+    rounds again."""
+
+    tip: Sha
+    gap: str
     at: Moment
 
 

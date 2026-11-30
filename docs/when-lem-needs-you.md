@@ -38,8 +38,7 @@ The build takes each decision in doubt up a ladder, until one level settles it:
 4. **Two experts** answer: the latest Anthropic Fable, and the latest OpenAI Astra through Codex.
    Without Codex, one expert answers alone.
 
-The task takes the pick at once and goes on. A pick past the personas makes the pull request not
-green.
+The task takes the pick at once. A pick past the personas makes the pull request not green.
 
 ## The circuit breaker
 
@@ -74,12 +73,13 @@ The most urgent thing comes first: breakers and stopped sessions, then questions
 then plans to read, then merges. In a group, the oldest wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
+A careful change that the merge agent merged waits as "Read what merged", until your **Seen**.
 
 What the [night and the retro](away.md#the-night-and-the-retro) propose is not on the list. Each
 proposal that passes a reviewer agent waits in the board's [**Backlog**](board.md#the-reviewers-items).
 
-The board shows the same list in its view **Waits for you**. A task with two or more things is one
-stack. Click it, and each thing shows as a row of its own, with its button.
+The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
+thing, with its button.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/task-dark.png">
