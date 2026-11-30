@@ -40,6 +40,7 @@ from lem.app.landing import (
     checks_judge,
     checks_output,
     checks_run,
+    checks_verdict,
     frame,
     pr_checks,
 )
@@ -59,6 +60,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import IO
 
+    from lem.records.base import Moment
     from lem.records.landing.checks import CriterionCheck
     from lem.records.record import Record
     from lem.records.red import Red
@@ -999,3 +1001,34 @@ def test_two_runs_of_the_checks_in_one_process_wait_on_no_clock_and_no_other_tes
     kinds = [entry["kind"] for entry in record_of(world)["journal"]]
     assert "check-wait" not in kinds
     assert time.monotonic() - started < REACH / 2
+
+
+def test_a_green_run_whose_base_moved_with_a_conflict_during_it_says_the_rebase(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Criterion 6 of the plan 2026-11-30-moved-base-does-not-starve-a-task: the checks start
+    # on main at X; a teammate's edit of the README's one line lands on main while they run;
+    # the checks end green on X, and the line names the move onto main, not the review.
+    judged = checks_verdict.judged
+    moved: list[str] = []
+
+    def moved_during(context: frame.Context, began: Moment) -> checks_verdict.Verdict:
+        found = judged(context, began)
+        moved.append(
+            world.repo.outside_commit(
+                "main", {"README.md": b"The README says hello.\n"}
+            )
+        )
+        return found
+
+    monkeypatch.setattr(checks_verdict, "judged", moved_during)
+    envelope = checks(capsys, world)
+    assert envelope["ok"] is True, envelope
+    line = (
+        f"{SLUG}: the checks passed; origin's base moved to {moved[0][:9]} with a "
+        "conflict: the task goes onto it and the checks run again, nothing for you"
+    )
+    assert envelope["say"] == line
+    end = record_of(world)["journal"][-1]
+    assert (end["kind"], end["outcome"], end["say"]) == ("check-end", "passed", line)
+    assert due(capsys, world) == "base"

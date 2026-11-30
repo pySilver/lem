@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from lem.kernel import clock
+from lem.model.landing import checks_next
 from lem.records.base import Frozen, Moment
 
 type Ending = Literal["passed", "red", "refused", "stopped"]
@@ -24,6 +25,7 @@ OVERDUE_TIMES = 3
 OVERDUE_FLOOR = 60
 # The words of a wait behind another run: the first in the line is one another task waits
 # for and this run is not, its wait began earlier, or the two began at one moment.
+NOTHING = checks_next.NOTHING
 BEHIND_WHY = MappingProxyType(
     {
         "wanted": "which another task waits for",
@@ -31,7 +33,6 @@ BEHIND_WHY = MappingProxyType(
         "first": "which is first in the line",
     }
 )
-NOTHING = "nothing for you"
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
@@ -54,17 +55,13 @@ def ended(
     failed: tuple[str, ...] = (),
     refused: str | None = None,
     *,
-    review: bool = True,
+    after: checks_next.After | None = None,
 ) -> str:
     """The one line at the end of a run: the result and what comes next. `failed` names the red
-    commands, `refused` what the checks refused, and `review` whether a review is due after a
-    passed run."""
-    if outcome == "passed" and not review:
-        return (
-            f"{slug}: the checks passed; no review is due, so it is proposed, {NOTHING}"
-        )
+    commands, `refused` what the checks refused, and `after` the step due after a passed run
+    (`checks_next.py`)."""
     if outcome == "passed":
-        return f"{slug}: the checks passed; the review runs, {NOTHING}"
+        return checks_next.line(slug, after)
     if outcome == "red":
         named = " and ".join(failed or ("a command",))
         return f"{slug}: the checks are red on {named}; a builder repairs it, {NOTHING}"

@@ -1,5 +1,7 @@
 """The run of the checks as the record keeps it, and its end in the journal with the owner's
-line (`land.checks_say` and the `gate.end` of `land.checks_run` on `main`)."""
+line (`land.checks_say` and the `gate.end` of `land.checks_run` on `main`). The line of a
+passed run names the step due on the world `checks_after.py` read again after the run.
+"""
 
 import dataclasses
 import time
@@ -7,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import changes, checks_record
 from lem.model.criteria import contract
-from lem.model.landing import checks_said, merge_recheck, phases
+from lem.model.landing import checks_next, checks_said, merge_recheck, phases
 from lem.records.journal.landing import CheckEnd, CommandEnd
 from lem.records.landing.record import Landing
 
@@ -24,18 +26,26 @@ def timed(verdict: Verdict, ticked: float) -> Verdict:
     return dataclasses.replace(verdict, seconds=round(time.monotonic() - ticked))
 
 
-def end_of(record: Record, world: World, verdict: Verdict, at: Moment) -> CheckEnd:
-    """The run's end in the journal, with the owner's line: after a pass, whether the review
-    runs or no review is due."""
+def end_of(
+    record: Record,
+    world: World,
+    verdict: Verdict,
+    at: Moment,
+    *,
+    unread: bool = False,
+) -> CheckEnd:
+    """The run's end in the journal, with the owner's line: after a pass, the step due on
+    `world`; `unread` when `world` is the one of the run's start, as origin did not read again
+    after it."""
     run = verdict.run
     failed = tuple(outcome.command for outcome in run.outcomes if not outcome.passed)
-    after = phases.due(changes.landing(record, checked=run), world)
+    due = phases.due(changes.landing(record, checked=run), world)
     said = checks_said.ended(
         record.task.slug,
         run.outcome,
         failed,
         verdict.refused,
-        review=after.step == "read",
+        after=checks_next.After(due=due, base=world.base, unread=unread),
     )
     commands = tuple(
         CommandEnd(
@@ -57,7 +67,14 @@ def end_of(record: Record, world: World, verdict: Verdict, at: Moment) -> CheckE
     )
 
 
-def kept(record: Record, *, world: World, verdict: Verdict, at: Moment) -> Record:
+def kept(
+    record: Record,
+    *,
+    world: World,
+    verdict: Verdict,
+    at: Moment,
+    unread: bool = False,
+) -> Record:
     """The record with the run and its end; on the fast track, a lowered bar takes the task to
     the standard track. A passed run of a contract that moved since it began is refused, not
     written: it is no evidence of the contract of now."""
@@ -65,7 +82,7 @@ def kept(record: Record, *, world: World, verdict: Verdict, at: Moment) -> Recor
         refused = contract.moved(record.task, verdict.contract)
         if refused is not None:
             raise refused
-    end = end_of(record, world, verdict, at)
+    end = end_of(record, world, verdict, at, unread=unread)
     changed = checks_record.checked(record, run=verdict.run, end=end)
     refused = merge_recheck.red(
         record.landing or Landing(),
