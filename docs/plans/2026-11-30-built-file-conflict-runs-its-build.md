@@ -1,0 +1,134 @@
+# A conflict in a built file is repaired by its build command
+
+careful: yes, because Lem runs a command the settings name in the middle of a rebase and commits what it writes: "Lem reads a project's settings wrong: what must never go wrong, the checks or who lands taken from a file the branch changed", and "A pull request says green when it should not", if a rebuilt file reached the pull request with no checks after it.
+
+## Acceptance criteria
+
+Size: full, because the change adds a table to the settings, a step inside the landing's rebase, and a line of the pull request, each with its own rule.
+
+1. When the rebase of a task's landing stops on a conflict whose files are all files the settings name as built, Lem runs each file's command, takes what it writes, and the rebase goes on, with no builder.
+   1. The base's settings name `skills/lem/assets/vendor/board-app.js` as built by `npm --prefix tools/board-kit run build`.
+   2. Task `board-card` changed `tools/board-kit/controllers/card.js` and `board-app.js`, and landed on `main`.
+   3. Task `board-form` changed `tools/board-kit/controllers/form.js` and `board-app.js`, and comes to `lem land base board-form`.
+   4. The rebase stops: `board-app.js` conflicts, and no other file does.
+   5. Lem runs the command in the task's worktree, takes the new `board-app.js`, and the rebase goes on to its end.
+   6. `lem land base board-form` ends with exit 0, names `board-app.js` as rebuilt, and `lem land next board-form` names `checks`.
+2. When the rebase stops on a built file and on another file at once, the conflict goes to a builder as today, and the refusal names every file.
+   1. Task `board-form` changed `tools/board-kit/controllers/card.js` and `board-app.js`, and so did task `board-card`, which landed.
+   2. The rebase stops on `card.js` and `board-app.js`.
+   3. Lem runs no command; the rebase is undone, and `lem land base` refuses `conflict` with both files, as today.
+3. When a build command fails, or changes a file the settings do not name as built, the conflict goes to a builder as today, and the command's output is kept.
+   1. The rebase stops on `board-app.js` alone.
+   2. Lem runs its command, and the command ends with exit 1, or it writes `tools/board-kit/package-lock.json` too.
+   3. The rebase is undone, and `lem land base` refuses `conflict` with `board-app.js`; its why says the command failed, or names the other file it changed, and gives the path of the file that holds the command's output.
+4. The built files and their commands come from the settings of the base, never from the task's branch: a branch that adds `board-app.js` to the built files gets no rebuild from that line, and its conflict goes to a builder.
+5. The pull request of a task whose built file Lem rebuilt says so, with the command that ran: "board-app.js: a conflict with the base, rebuilt by `npm --prefix tools/board-kit run build`; its diff is the build's output". The checks that make the pull request green ran after the rebuild, so its green covers the rebuilt file.
+6. A pull request that GitHub calls conflicting because of a built file alone is repaired the same way, with no word from the owner: its session runs the landing again, Lem rebuilds the file at the rebase, the checks run again, no builder starts, and the pull request's text gets the line of criterion 5.
+7. The settings page describes the table of built files, and this repository names `skills/lem/assets/vendor/board-app.js` with the command that builds it.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["The rebase stops on a conflict"] --> B{"Are all the files built files of the base's settings?"}
+  B -->|"no"| X["Undo the rebase, refuse conflict: a builder resolves it"]
+  B -->|"yes"| C["Run each file's command in the worktree"]
+  C --> D{"Exit 0, and only built files changed?"}
+  D -->|"no"| X
+  D -->|"yes"| E["Take the built files, go on with the rebase"]
+  E --> F{"Does the rebase stop again?"}
+  F -->|"yes"| B
+  F -->|"no"| G["The rebase ends: the checks come next"]
+```
+
+## Tasks
+
+1. **The table of built files.** A new table `[built]` in the team's settings, one line for each
+   built file: its path, relative to the root of the checkout, and the command that writes it, run
+   by `/bin/sh -c` at the root of the task's worktree. It is valid in `.lem/settings.toml` only
+   (`TEAM_ONLY`, as `[checks]`), so it is read from the main checkout as the base has it
+   (`settings/load.py`, `team_of`), and it reaches the landing through `Rules`
+   (`app/landing/world.py`, `rules`). `docs/settings.md` gets its section and the row of the table
+   of places; `tests/unit/settings/` holds the struct, the place and the count of keys. Serves
+   criteria 4 and 7 (the page). Files: `src/lem/settings/team.py`, `src/lem/settings/places.py`,
+   `src/lem/settings/effective.py`, `src/lem/model/landing/world.py`, `src/lem/app/landing/world.py`,
+   `docs/settings.md`, `tests/unit/settings/`. The section says that the table is optional and
+   empty when no file names it, that `lem init` writes no line of it, that Lem runs each command
+   with no question, only in a task's worktree at the rebase of its landing, never on a rebase or
+   a merge of the developer's own, that one command may stand on several lines, and what a failed
+   command leads to (the personas' read, developer 7, newcomer 7, teammate 7).
+2. **The rebuild inside the rebase.** In `app/landing/base.py`, when the rebase returns a conflict
+   whose files are all built files of the rules, Lem runs the command of each file once (a command
+   that two files share runs once), with its output appended to a file in the task's folder
+   (`rebuild.log`, as `app/tasks/setup.py` keeps `setup.log`), reads which tracked files changed,
+   stages the built files, and goes on with the rebase with no editor; it does so again at each
+   stop. A stop with another file, a command with an exit other than 0, a change to a file that is
+   not built, or a stop that git cannot go on from, ends in the stop of today
+   (`app/landing/base_stop.py`): the rebase is undone and `conflict` is refused with every file of
+   the stops, and its why names the failed command or the other file, and the log's path. The pure
+   choice (all files built or not, which commands run) and the texts are in `model/landing/`; the
+   git acts it needs (stage the named paths, go on with a stopped rebase, the tracked files that
+   changed) are new methods of the git port with their adapter, their fake and their contract
+   case. The record keeps the rebuilt files on `Based` as a new key with an empty default
+   (`rebuilt`), which the release before reads. A review does not carry over a rebuild: the
+   rebuilt file is in `unshown`, as for any rebase whose merge is not clean. After the undo of a
+   failed rebuild, the worktree's tracked files are as before the rebase, and a test holds it
+   (the personas' read, teammate 3). Serves criteria 1, 2,
+   3, 4 and 6. Files: `src/lem/app/landing/base.py`, `src/lem/app/landing/base_stop.py`, a new
+   module beside them for the rebuild, `src/lem/model/landing/` (a new module, and
+   `base_stops.py` for the texts), `src/lem/ports/git.py`, `src/lem/adapters/git_cli_acts.py`,
+   `src/lem/records/landing/start.py`, `tests/fakes/git.py`, `tests/unit/landing/test_base.py`,
+   `tests/contract/suites/git.py`, `tests/journeys/landing/test_base.py`.
+3. **What the owner and the sessions read.** The pull request names each file Lem rebuilt with
+   its line of criterion 5, on a plain landing and on a conflicting one (`app/landing/pr_sync.py`
+   and the notes `propose` writes). `skills/lem/stages/land.md`, step 2, and
+   `skills/lem/stages/conflict.md` say that a conflict in built files alone is rebuilt by the step
+   and needs no builder, and that the refusal still comes for the rest. A builder that repairs a
+   conflict of a built file and a source file together resolves the source and writes the built
+   file with its command, never by hand: the refusal's fix names that command, and
+   `skills/lem/prompts/landing.md` says so (the personas' read, developer 2). The guide that tells the
+   landing (`docs/merge.md` or `docs/pull-request.md`, where a conflict is told) says the same in
+   STE. This repository's `.lem/settings.toml` gets its `[built]` table with the line of
+   `board-app.js` and a comment on why the command is the one it is. Serves criteria 5 and 7.
+   Files: `src/lem/app/landing/pr_sync.py` and the module of the notes, their unit tests,
+   `skills/lem/stages/land.md`, `skills/lem/stages/conflict.md`, `skills/lem/prompts/landing.md`,
+   `docs/` (the guide),
+   `.lem/settings.toml`, `tests/unit/texts/test_landing_texts.py`.
+
+## Decisions
+
+- **`[built]` is a table of path to command** [decided, the lead]. One line for each file, as
+  `[peers]` maps a host to its door, so a command that writes two files is named on both lines and
+  runs once. A list of tables (`[[built]]`) is dropped by `effective.merged`, which merges only
+  tables (`src/lem/settings/effective.py`), and a key under `[checks]` would put a command Lem runs
+  at the rebase among the commands of the checks.
+- **Team file only** [decided, the lead]. A command Lem runs at the rebase is the team's, as the
+  checks are, and the main checkout's read keeps a branch from adding one (criterion 4).
+- **A command that changes a file that is not built stops the rebuild** [decided, the lead]. Lem
+  stages only the built files; a change elsewhere (a lock file, a source) is a sign that the
+  command is not what the settings say, so the conflict goes to a builder with the file named.
+  Correct by construction or loud: no file is left changed and not staged in the middle of a rebase.
+- **No time limit on the command** [decided, the lead]. `checks.setup` and the checks have none
+  (`src/lem/app/tasks/setup.py`, `src/lem/app/landing/checks_output.py`); a build that hangs is
+  seen by the guard of a stopped session after 45 minutes, as a hung setup is.
+- **No carry of a review over a rebuild** [decided, the lead]. The rebuilt file stays in
+  `unshown`, as a builder's resolution does, so the review rule of today holds unchanged.
+- **The command of this repository** [decided, the lead]. `npm --prefix tools/board-kit ci &&
+  npm --prefix tools/board-kit run build -- --keep-icons`: a task's worktree has no
+  `tools/board-kit/node_modules` (its setup runs `npm ci` at the root only), and the icons need the
+  Font Awesome Pro download in the owner's home (`tools/board-kit/build.mjs`, `SVGS`), so the
+  build keeps `board-icons.json` and only `board-app.js` is named. The build also copies `pele.js`
+  from `node_modules`, the same bytes the lock file gives, so it changes no tracked file. Run once
+  in this task's fresh worktree on `8554b199`, 2026-11-30: exit 0, and `git status --short` showed
+  no tracked file changed, so the build gives `board-app.js` byte for byte as `main` holds it.
+- **The merge of a feature's sync stays as it is** [decided, the lead]. `lem task sync` takes the
+  base by a merge commit and leaves a conflict for a builder (`src/lem/app/tasks/sync_tip.py`); the
+  ask names the rebase of `lem land base` and a conflicting pull request, and both take the rebase.
+
+## What it will not verify
+
+- A real conflict of two board tasks in this repository: the table takes effect on `main` only
+  after this task lands, since it is read from the base (criterion 4). The journey makes the same
+  conflict in a throwaway repository with a build command of its own.
+- `npm --prefix tools/board-kit ci` with no network: npm takes its packages from the machine's
+  cache, as the setup's `npm ci` does.
