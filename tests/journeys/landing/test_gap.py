@@ -1,8 +1,10 @@
 """The gap round on a real repository and `LocalForge` (`model/landing/merge_gap.py`): the merge
 agent names a gap a builder can close, `lem land gap` writes the task's one round, starts its
 builder's span and names the builder, the session waits and "Waits for you" lists nothing while
-the builder works, the builder's commit moves the tip, the new round runs its checks and its review, and a
-fresh merge agent's read of the new tip merges it, with no wait for the owner on the way. The
+the builder works, the builder's commit moves the tip, the session runs the new round's start
+before it ends the builder's span, with nothing in "Waits for you" on either side of it, the new
+round runs its checks and its review, and a fresh merge agent's read of the new tip merges it,
+with no wait for the owner on the way. The
 world is `tests/journeys/test_skeleton.py`'s, with `careful = "agent"` in its settings: a gap
 goes to a builder only in a careful change there. The skeleton's task is not careful, so the
 journey marks the proposal careful on the record before the merge agent's read, as
@@ -133,9 +135,13 @@ def test_a_gap_goes_to_one_builder_and_a_fresh_merge_agent_merges_the_new_tip(
     assert WAITING(capsys, world)["result"]["count"] == 0
 
     built(world)
+    assert WAITING(capsys, world)["result"]["count"] == 0
+    assert due(capsys, world)["step"] == "start"
+    assert command("land", "start", "SLUG")(capsys, world)["ok"]
+    assert WAITING(capsys, world)["result"]["count"] == 0
     assert BUILDER_END(capsys, world)["ok"]
     ran = again(capsys, world)
-    assert ran[0] == "start"
+    assert "start" not in ran
     assert "read" in ran
     assert landing(world)["proposed"]["tip"] != proposed_tip
     assert landing(world)["gap_round"] == kept

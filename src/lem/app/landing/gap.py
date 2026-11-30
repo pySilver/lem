@@ -7,9 +7,10 @@ builder of the close of a gap in the same write, and names next the builder, wit
 job and the merge agent's review that names it. While that span is open, the gap stays the
 session's and "Waits for you" shows no merge for the owner. The builder's commit moves the tip,
 and `lem land next` then names a new round: the checks, the review and a fresh merge agent on
-the new tip. A builder that ends with no commit leaves the read where it was, and once its span
-ends the round on record makes it the owner's wait: a second gap of the task is never a second
-builder.
+the new tip. The session runs that round's `start` before it ends the span, so that no merge of
+the old tip reaches the owner between the two. A builder that ends with no commit leaves the
+read where it was, and once its span ends the round on record makes it the owner's wait: a
+second gap of the task is never a second builder.
 """
 
 from functools import partial
@@ -70,10 +71,12 @@ def told(slug: str, outcome: object) -> Next | None:
         paths=(outcome.review,),
         why=(
             f"a builder closes the gap the merge agent named, as {JOB} says: {gap}; it "
-            f"commits on the task's branch. Its span started with this step: when it "
-            f'replies, lem task span {slug} builder end --job "{merge_gap.BUILDER}", and '
-            f"then lem land next {slug} names the new round: the checks, the review and a "
-            "fresh merge agent on the new tip"
+            f"commits on the task's branch. Its span started with this step. When it "
+            f"replies with a commit, lem land next {slug} names the new round: run lem "
+            f"land start {slug} first, and only then lem task span {slug} builder end "
+            f'--job "{merge_gap.BUILDER}", then the rest of the round: the checks, the '
+            f"review and a fresh merge agent on the new tip. When it committed nothing, "
+            f"end the span first, then do what lem land next {slug} names"
         ),
     )
 

@@ -14,6 +14,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import following, merge_word
+from lem.app.landing import gap as gap_step
 from lem.board.views.panel import merge_said as panel_merge_said
 from lem.board.views.panel import review as panel_review
 from lem.model.landing import (
@@ -43,6 +44,7 @@ from unit.landing.worlds import (
     BASE,
     MOMENT,
     OPENED,
+    OTHER,
     READ,
     REVIEWED,
     TIP,
@@ -195,6 +197,55 @@ def test_the_session_waits_while_the_gaps_builder_works_and_the_owner_after_it()
         ),
     )
     assert phases.due(other_tip, world).by == "owner"
+
+
+def test_the_builders_commit_names_the_new_round_while_its_span_is_still_open() -> None:
+    working = careful_open(gap_round=ROUND)
+    working = replace(working, task=replace(working.task, spans=WORKS))
+    built = phases.opened(working, facing(rules=AGENT, tip=OTHER, local=OTHER))
+    assert (built.step, built.why) == (
+        "start",
+        "the tip moved after the proposal: a new round",
+    )
+
+
+START = "lem land start fix-the-login"
+SPAN_END = 'lem task span fix-the-login builder end --job "the close of a gap"'
+NEXT = "lem land next fix-the-login"
+
+
+def in_order(said: str, *found: str) -> bool:
+    """Whether each of `found` stands in `said`, each after the one before it."""
+    places = [said.find(one) for one in found]
+    return -1 not in places and places == sorted(places)
+
+
+def ordered(said: str | None) -> None:
+    """A text of the gap's wait: after a commit the new round's start comes before the span's
+    end, and with no commit the span's end comes before what `lem land next` names."""
+    assert said is not None
+    committed, nothing = said.split("committed nothing", 1)
+    assert in_order(committed, START, SPAN_END), said
+    assert in_order(nothing, "end the span", NEXT), said
+
+
+def test_the_wait_of_the_gaps_builder_starts_the_new_round_before_the_span_ends() -> (
+    None
+):
+    working = careful_open(gap_round=ROUND)
+    working = replace(working, task=replace(working.task, spans=WORKS))
+    waits = merge_gap.session_step(working, GAPPED, "agent")
+    assert waits is not None
+    assert waits.step == "wait"
+    ordered(waits.why)
+
+
+def test_the_builders_brief_starts_the_new_round_before_the_span_ends() -> None:
+    told = gap_step.told(
+        "fix-the-login", gap_step.Gapped(gap_round=ROUND, review="/t/merge-review.md")
+    )
+    assert told is not None
+    ordered(told.why)
 
 
 def test_the_gap_step_writes_the_round_and_starts_its_builders_span() -> None:
