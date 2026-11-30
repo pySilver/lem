@@ -47,3 +47,30 @@ flowchart TD
 
 - The time a landing saves: the site's case files hold 12 test functions of the browser level's 143 cases (`grep -c "def test_"`, 2026-11-30; a function with parameters counts once), and no run measured the time of each part. An unmeasured estimate, so the report gives no number.
 - A browser case that opens a file the lists do not name: the full level before each release runs every case, by the owner's ruling of 2026-11-30.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line showed `GPT 6.2 Sol high`. Another family than the defender.
+- Defender: Claude Code; its pane's status line showed `Opus 5.5 high`.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The board's part as a list of `test_*.py` misses a case file pytest collects** (`python_files = ["test*.py"]`, `pyproject.toml`). Settled: repaired in adb41fb6. The board's part is the folder `tests/browser/` with the site's case files left out by pytest's `--ignore`, and a changed file of `tests/browser/` that is neither `test_site_*.py` nor `test_*.py` brings in both parts. Settled by the two, not checked by the review.
+2. **The name check by imports misses a site case that takes a site fixture from another case file, and a `test_site_*.py` that takes the `board` fixture.** Repaired in 39ade9f8: the unit case follows each case file's imports through the modules of `tests/browser/`, and fails a `test_site_*.py` that reaches `browser.server` or takes `board`. The reviewer held it against the repair's own text: the walk also follows the type-only import of `OpenWindow` (`test_site_opening.py:11`, `test_site_layout.py:25`, `test_site_scheme.py:27`) into `conftest.py`, reaches `browser.server`, and rejects the three site files. The defender found no refutation. A design choice: the kept decision (a unit case holds each case file's part, by its imports) against the reversed one (no unit case on the parts beyond the name; the full run on `main` finds a case in the wrong part). The ladder of `stages/plan.md`, step 5, takes it.
+3. **`conftest.py` imports `browser.server`, and through it `lem.board`, before either part collects, so a board module is read by both parts** (criterion 3). Settled: repaired in 26f8f752. Task 1 moves that import into the `board` fixture, so the site's cases read no module of `src/lem/board/`. Settled by the two, not checked by the review.
+4. **Task 1 does not change or check the real landing entry** (`landing_scratch` in `tests/unit/core/test_runner.py`). Settled: repaired in 4c09a4c6, with a site case in `landing_scratch` and the two cases that check which cases ran. The reviewer held it once: the new default changes the counts of the unreadable-base case. The defender refuted that: the file is task 1's, and rule 4 of `agents/lem-builder.md` runs its tests, so the stale count is a red case in the same run. Closed. Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- The import walk of question 2: a layer over the decision that a case file belongs to one part, which rests on criteria 1 and 2 (they name the parts by case file). The reviewer's word: `holds, layer over` that decision. It goes to the ladder.
+- The move of the import in `conftest.py` (question 3): the reviewer's word: `closed, at the cause`.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the board's part is the folder with the site's files ignored, with the ground of a changed file of `tests/browser/` by its name (question 1); the unit case on the parts follows imports and the `board` fixture, and fails a `conftest.py` that imports `browser.server` at its top (questions 2 and 3); `tests/browser/conftest.py` imports the board's server inside its `board` fixture (question 3); `tests/unit/core/test_runner.py` joins its files, with the site case in `landing_scratch` and the cases of a site-only and a board-only diff (question 4).
+- Decisions: the bullet on a site case file's name says what the walk follows and why (question 2); the bullet on the helper files of `tests/browser/` says that task 1 moves the import of the board's server (question 3).
+- Task 2: no change.
