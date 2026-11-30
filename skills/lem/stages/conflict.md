@@ -11,8 +11,9 @@ stays as it is: GitHub merges it as it is, and `/lem land` for it meets the move
 Run `lem land start SLUG --conflicting` first. Then use `lem land next SLUG` to find each step
 that is due.
 
-- `base`. Its conflict is step 2: a builder resolves it, and `base` runs again, finds the
-  builder's rebase, and keeps the polish pass.
+- `base`. A conflict in built files alone is rebuilt by the step with their commands, as step 2
+  says, and needs no builder. Any other conflict is step 2: a builder resolves it, and `base`
+  runs again, finds the builder's rebase, and keeps the polish pass.
 - `checks` on the new base; a red one is step 4.
 - `lem land read SLUG` publishes the brief of one read of what the resolution changed
   (`resolution` and `range_diff` in the brief), or the full set for a careful request; start it as

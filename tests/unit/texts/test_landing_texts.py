@@ -16,8 +16,9 @@ import msgspec
 import pytest
 
 from lem.app.landing import merge_brief, merge_facts, review_brief
-from lem.model.landing import review_said
+from lem.model.landing import rebuild_said, review_said
 from lem.model.task.span_forms import BUILDER_JOBS
+from lem.records.landing.start import Based
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILL = ROOT / "skills/lem"
@@ -396,3 +397,19 @@ def test_the_review_is_routed_by_the_agent_from_the_diff_and_what_each_profile_i
     said = text("prompts/review.md")
     assert "there is no list of paths or words to match" in said
     assert "Documentation gets no security and no architecture check." in said
+
+
+def test_a_conflict_in_built_files_alone_needs_no_builder_and_a_builder_runs_the_command() -> (
+    None
+):
+    land, conflict = text("stages/land.md"), text("stages/conflict.md")
+    assert "When every file of a conflict is a built file of the settings" in land
+    assert "no builder starts, the step's `rebuilt` names each file" in land
+    assert "rebuilt" in keys(Based)
+    assert "and the command of each built file among them, which the fix names" in land
+    assert "A conflict in built files alone is rebuilt by the step" in conflict
+    assert "and needs no builder. Any other conflict is step 2" in conflict
+    # the builder's brief says what the refusal's fix says: the command, never by hand
+    fix = rebuild_said.by_command("fix", ("app.js",), {"app.js": "make"})
+    assert "writes each built file with its command, never by hand" in fix
+    assert "Never resolve a built file by hand." in text("prompts/landing.md")

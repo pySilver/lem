@@ -105,10 +105,16 @@ their own `say`, and take the landing up as after a cut-off.
    pushed over it: the refusal names the `git pull --rebase` that brings it into the task's
    worktree; after it, `lem land next SLUG` names the step, and the commit is then part of the
    change, with its checks and a read. `propose` asks the same before its push. A conflict is
-   where two tasks on the same files meet, and it is not yours to resolve: the step undoes the
-   rebase and refuses `conflict` with the files. `spawn-builder` with the brief below, the job
+   where two tasks on the same files meet, and it is not yours to resolve. When every file of a
+   conflict is a built file of the settings (`[built]`, as the main checkout has them), the step
+   runs the command of each, takes what it wrote and goes on with the rebase: no builder starts,
+   the step's `rebuilt` names each file with its command, and the pull request says so. For any
+   other conflict, or when a command fails, runs past its time limit or changes a file that is
+   not built, the step undoes the rebase and refuses `conflict` with the files; its why names a
+   failed command and the file of its output. `spawn-builder` with the brief below, the job
    "the repair of a conflict with the base", and as its paths what the refusal names: the branch
-   to rebase onto, the rebase to run and those files. Then run the step again. Lem runs the plain
+   to rebase onto, the rebase to run, those files, and the command of each built file among them,
+   which the fix names. Then run the step again. Lem runs the plain
    rebase only; the refusal's rebase is the one that applies every commit
    (`--reapply-cherry-picks`) when the plain one leaves out a commit whose patch the base holds,
    and its why says so. A review carries over a rebase only when git's merge of the base and the
@@ -474,7 +480,7 @@ their own `say`, and take the landing up as after a cut-off.
    of the tip proposed before in two cases, each with no commit after it: a rebase that met no
    conflict and kept the review, an open must-fix of it too (another round on a moved base, or a
    conflict (`stages/conflict.md`) that git rebased by itself); and a builder's resolution of a
-   conflict whose one read found nothing (no must-fix, no should, no nit), on a request that no
+   conflict, or the step's rebuild of its built files, whose one read found nothing (no must-fix, no should, no nit), on a request that no
    call makes careful, neither a reason of `careful` now nor the newest round's call. Then the
    proposal on the task's record says `merge_review: carried`, a read of the new tip that names
    the one it `carried_from` is on the record, who merges is worked out again from the rules as
