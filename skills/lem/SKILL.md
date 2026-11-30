@@ -420,8 +420,10 @@ lem board             # the board of all tasks
 lem board --task SLUG # the board of one task
 ```
 
-The board is the machine's board server, `lem serve`, which draws it from the state folder at each
-request and tells an open page each change, so it updates by itself. `lem board` makes sure the
+The board is the machine's board server, `lem serve`, which keeps each workspace's board in memory,
+reads the state folder, the branches and the sessions again by a watch of its own, and pushes an
+open page only the parts that changed, so it updates by itself; a click on a card reads that task's
+branch at the click, and its panel offers no merge for a tip git did not read. `lem board` makes sure the
 server runs and opens the board's address, `http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is
 `.../tasks/SLUG`), as a page beside the session that opened it. It has four views (keys T, W, B and
 A): "Tasks", each task in the column of who acts on it; "Waits for you", one row for each thing the

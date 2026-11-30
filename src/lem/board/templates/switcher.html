@@ -8,8 +8,8 @@
 {% for group in switch.groups %}<div class="ws-group"{% if group.id %} id="{{ group.id }}"{% endif %}>
 <div class="ws-head">{{ group.head }}</div>
 {% for space in group.spaces %}
-{% if space.reachable and space.href %}<a href="{{ space.href | address }}" id="{{ space.id }}" class="ws-item{% if space.waits %} a-you{% endif %}"{% if space.here %} aria-current="true"{% endif %} title="{{ space.path or space.name }}">{{ space_name(space.name, space.host) }}<small class="ws-c">{{ space.says }}</small></a>
-{% else %}<span id="{{ space.id }}" class="ws-item off">{{ space_name(space.name, space.host) }}<small class="ws-c">{{ space.says }}</small></span>{% endif %}
+{% if space.reachable and space.href %}<a href="{{ space.href | address }}" id="{{ space.id }}" data-part class="ws-item{% if space.waits %} a-you{% endif %}"{% if space.here %} aria-current="true"{% endif %} title="{{ space.path or space.name }}">{{ space_name(space.name, space.host) }}<small class="ws-c">{{ space.says }}</small>{% if space.answer %}{{ p.answered(space.answer, 'ws-c ws-old') }}{% endif %}</a>
+{% else %}<span id="{{ space.id }}" data-part class="ws-item off">{{ space_name(space.name, space.host) }}<small class="ws-c">{{ space.says }}</small>{% if space.answer %}{{ p.answered(space.answer, 'ws-c ws-old') }}{% endif %}</span>{% endif %}
 {% endfor %}</div>{% endfor %}
 {% if switch.every %}<a class="ws-all" href="/">{{ switch.every }}</a>{% endif %}
 </div></details>

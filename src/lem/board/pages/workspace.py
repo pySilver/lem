@@ -1,62 +1,73 @@
-"""The workspace facts read for a page, with its merge basis and live sessions."""
+"""The workspace a page draws, from the board the server keeps of it (`observations.py`): its
+records, settings, sessions and merge bases as kept, every other task's branch as kept, and the
+branch of the task the page opens read at the request, from one read of its tip: the one its
+stamp read (`stamps.py`), so that the page's token names the commit it shows."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from lem.board.duties import context
 from lem.board.duties.memory import MEMORY
-from lem.board.pages import snapshot, viewer
-from lem.board.views import gather, world
-from lem.settings.board import for_views
-from lem.store import survey
+from lem.board.pages import stamps, viewer
+from lem.board.views import branch, gather
 
 if TYPE_CHECKING:
     from starlette.requests import Request
 
+    from lem.board.pages.kept import Kept
+    from lem.board.views import world
+    from lem.board.views.ask import Ask
     from lem.store.places import Workspace
 
 
-def observe(
-    request: Request,
-    space: Workspace,
-    *,
-    live: snapshot.Snapshot | None = None,
-) -> snapshot.Snapshot:
-    """Read the files, with a fresh live read when the server needs one."""
-    state = request.app.state
-    settings = for_views(space.checkout, state.home, state.environ)
-    records = survey.records(space.state)
-    if live is not None:
-        return snapshot.with_files(live, settings, records)
-    here = context.bound(space, state.environ, state.home)
-    demo = (space.state / gather.DEMO).is_file()
-    return snapshot.capture(here, settings, records, demo=demo)
+def for_page(request: Request, space: Workspace) -> Kept:
+    """The board whose version this request's stamp read, else the one kept now, which holds
+    the task the request shows when its record is on disk."""
+    found: Kept | None = getattr(request.state, "kept", None)
+    if found is None:
+        return request.app.state.boards.of(space, stamps.slug_of(request))
+    return found
 
 
-def for_page(request: Request, space: Workspace) -> snapshot.Snapshot:
-    """Use the fresh files of this request, or read them beside the shared live read."""
-    observed = getattr(request.state, "workspace_observation", None)
-    if observed is None:
-        return observe(request, space)
-    found, fresh = observed
-    return found if fresh else observe(request, space, live=found)
-
-
-def read(request: Request, found: snapshot.Snapshot, version: str) -> world.World:
-    """Draw the workspace from the same live facts as its version."""
+def read(request: Request, board: Kept, version: str) -> world.World:
+    """Draw the workspace from the kept board; only the opened task's branch is read now."""
+    found = board.found
     space = found.here.where
-    base = found.settings.branch.base
-    wanted = viewer.asking(request, space, base, version, at=found.at)
+    wanted = asking(request, board, version)
+    drawn = gather.gather(space.checkout, wanted, found.read)
+    problems = (board.problem,) if board.problem else ()
+    return replace(
+        drawn,
+        unknown=None if drawn.demo else found.unknown,
+        problems=(*drawn.problems, *problems, *MEMORY.problems_of(space.checkout)),
+        running=MEMORY.of(space.checkout).running(),
+    )
+
+
+def asking(request: Request, board: Kept, version: str) -> Ask:
+    """What the page asks of the kept board: its records, settings, sessions and merge bases,
+    and the tasks' branches as `branches` gives them."""
+    found = board.found
+    wanted = viewer.asking(
+        request, found.here.where, found.settings.branch.base, version
+    )
     wanted = replace(
         wanted,
+        place=replace(wanted.place, history=found.settings.branch.history),
         git=found.here.ports.git,
         listed=found.listed,
         bases=found.bases,
     )
-    drawn = gather.gather(space.checkout, wanted, found.read)
-    return replace(
-        drawn,
-        unknown=None if drawn.demo else found.unknown,
-        problems=(*drawn.problems, *MEMORY.problems_of(space.checkout)),
-        running=MEMORY.of(space.checkout).running(),
-    )
+    return replace(wanted, kept=branches(request, board, wanted))
+
+
+def branches(request: Request, board: Kept, wanted: Ask) -> dict[str, branch.Branched]:
+    """Every other task's branch as kept, and the opened task's at the tip its stamp read;
+    without that read, the draw reads the tip itself (`gather.branch_of`)."""
+    others = board.others(wanted.viewer.task)
+    read: stamps.Tip | None = getattr(request.state, "tip", None)
+    if read is None or read.slug != wanted.viewer.task:
+        return others
+    here = board.found.here
+    checkout = here.where.checkout
+    facts = branch.at_tip(here.ports.git, checkout, read.sha, wanted.place)
+    return {**others, read.slug: facts}

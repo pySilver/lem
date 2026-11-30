@@ -45,9 +45,12 @@ what must never go wrong.
 
 `/lem retro` reads the tasks since the last retro, and your corrections. It changes no file. It
 writes each thing that it finds as a **proposal**: a change that it suggests, such as a lesson, a
-ruling or a topic. A reviewer agent then reads each proposal, and each proposal that passes waits
-as an item of the board's [**Backlog**](board.md#the-reviewers-items). When your `AGENTS.md`
-asks for it, a night also writes proposals.
+ruling or a topic. When your `AGENTS.md` asks for it, a night also writes proposals.
+
+After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
+proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
+These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git holds
+`docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these items.
 
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:
 the night at night, and the retro each morning. `/lem init` adds such a job only on your yes.

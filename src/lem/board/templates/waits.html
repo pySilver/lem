@@ -1,6 +1,6 @@
 {% import 'forms.html' as f %}
 {% macro wait_row(wait, slug) %}
-<article class="wrow a-{{ wait.look }}" id="{{ wait.id }}" data-task="{{ slug }}">
+<article class="wrow a-{{ wait.look }}" id="{{ wait.id }}" data-part data-task="{{ slug }}">
 <span class="fi">{{ p.icon(wait.icon) }}</span><div class="wr-main">
 <div class="wr-top">
 <a class="wr-verb" href="{{ wait.href | address }}"{{ p.frame_attrs(native) }}{% if wait.jump %} data-action="agterm#jump" data-agterm-session-param="{{ wait.jump }}"{% endif %}>{{ wait.verb | inline | safe }}</a>
@@ -23,13 +23,13 @@
 <div class="wr-where"><b>Where you answer:</b> {{ wait.where | inline | safe }}</div>
 </div></article>
 {% endmacro %}
-<div class="view scroll waits-view" id="waits-view">
+<div class="view scroll waits-view" id="waits-view" data-part>
 {{ p.note(board.note) }}
-<div class="waits-list" id="waits-list" data-controller="cursor" data-cursor-item-value="article.wrow, details.wstack" data-cursor-link-value="a.wr-verb, summary.wst-head" data-cursor-pick-value="a.wr-verb, a.wr-task, summary.wst-head" data-action="keydown@window->cursor#key click->cursor#pick">
+<div class="waits-list" id="waits-list" data-part data-controller="cursor" data-cursor-item-value="article.wrow, details.wstack" data-cursor-link-value="a.wr-verb, summary.wst-head" data-cursor-pick-value="a.wr-verb, a.wr-task, summary.wst-head" data-action="keydown@window->cursor#key click->cursor#pick">
 {% for stack in view.stacks %}
 {% if stack.waits | length == 1 %}{{ wait_row(stack.waits[0], stack.slug) }}
 {% else %}
-<details class="wstack a-{{ stack.look }}" id="{{ stack.id }}" data-task="{{ stack.slug }}">
+<details class="wstack a-{{ stack.look }}" id="{{ stack.id }}" data-part data-task="{{ stack.slug }}">
 <summary class="wrow wst-head" title="{{ stack.count }} of {{ stack.title }} wait for you: a click shows each">
 <span class="fi">{{ p.icon(stack.icon) }}</span>
 <div class="wr-main"><div class="wr-top"><span class="wst-title">{{ stack.title }}</span><span class="wst-n">{{ stack.count }}</span>{{ p.icon('chevron-right', 'ic chev') }}</div>

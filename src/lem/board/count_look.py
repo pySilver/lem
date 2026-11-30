@@ -1,4 +1,5 @@
-"""A board workspace's wait facts without the files the views render."""
+"""A board workspace's wait facts without the files the views render: read now, or from the board
+the server keeps of it."""
 
 import os
 from typing import TYPE_CHECKING
@@ -12,6 +13,7 @@ from lem.settings.board import for_views
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.board.pages.snapshot import Snapshot
     from lem.store.places import Workspace
 
 
@@ -21,3 +23,12 @@ def looked(space: Workspace, home: Path) -> looking.Looked:
     branch = for_views(space.checkout, home, os.environ).branch
     demo = (space.state / DEMO).is_file()
     return looking.looked(here, clock.now(), branch, demo=demo)
+
+
+def from_kept(found: Snapshot) -> looking.Looked:
+    """The same look from the board the server keeps of the workspace, with no read of the
+    terminal or of git."""
+    here = found.here
+    demo = (here.where.state / DEMO).is_file()
+    said = (found.listed, found.unknown)
+    return looking.looked_from(here, found.read, said, found.bases, demo=demo)

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 
+from fakes.peers import answered
 from fakes.records import MOMENT, record
 from lem.addons.inbox import messages, records, schedule
 from lem.addons.peers import registry, rows, table
@@ -29,7 +30,7 @@ def test_the_board_serves_the_same_peer_on_the_index_api_and_switcher(
         def reload(self) -> dict[str, object]:
             return {}
 
-        async def spaces(self, own: tuple[rows.Row, ...]) -> tuple[rows.Row, ...]:
+        def spaces(self, own: tuple[rows.Row, ...]) -> tuple[rows.Row, ...]:
             remote = rows.Row(name="shop", host="desk", url="/desk/shop/", waits=3)
             return (*own, remote)
 
@@ -66,12 +67,14 @@ def test_a_joined_board_names_its_machine_even_when_its_peer_has_no_workspaces(
         return f"https://{host}.test.invalid:{port}"
 
     table.change(board.home, "desk", 19037)
-    board.app.state.peer_registry = registry.Registry(
+    joined = registry.Registry(
         home=board.home,
         own="studio",
         address=address,
         transport=httpx.MockTransport(lambda _: httpx.Response(200, json=[])),
     )
+    answered(joined)
+    board.app.state.peer_registry = joined
     client = board.main()
     page = client.get("/studio/shop/").text
     assert " · Lem · studio/shop · " in page

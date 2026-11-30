@@ -5,7 +5,8 @@ cards of `lem ask`, and the server's own addresses with the notifications. A ste
 module and never edits this one. The peers' table comes first, as `serve.Handler.answer` on
 `main` looks for a peer before any address of this machine: an address under a peer's name is
 that peer's, and its table matches only the names of the peers joined. The server holds no
-truth: every page reads the files at its request.
+truth: it keeps each workspace's board in memory, read from the files and git by a watch in its
+life (`pages/observations.py`), and a page draws from that board.
 """
 
 from typing import TYPE_CHECKING
@@ -41,16 +42,23 @@ def routes() -> list[BaseRoute]:
 def made(facts: Facts, serving: service.Serving) -> Starlette:
     """The app of the server `facts`."""
     watcher = serving.watcher_of(facts.host)
+    boards = observations.Observations(
+        home=serving.home,
+        environ=serving.environ,
+        host=facts.host,
+        tally=serving.counts,
+    )
     app = Starlette(
         routes=routes(),
         middleware=shield.shields(facts, serving.listen, serving.door),
         exception_handlers=shield.handlers(),
-        lifespan=life.lifespan(facts, serving.home, watcher),
+        lifespan=life.lifespan(facts, serving.home, (watcher.turn(), boards.turn())),
     )
     app.state.peer_spaces = peers.spaces
     app.state.peer_own_rows = joined.local_rows
     app.state.page_inputs = provider.inputs
-    app.state.workspace_inputs = observations.Observations().of
+    app.state.boards = boards
+    boards.looks = peers.looks_of(app.state)
     app.state.act_revision = live.revision
     app.state.facts = facts
     app.state.watcher = watcher

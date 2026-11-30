@@ -1,6 +1,7 @@
 # The board
 
-The board shows your tasks in agterm, a browser and [your phone](phone.md), and updates by itself.
+The board shows your tasks in agterm, a browser and [your phone](phone.md), and
+[updates by itself](#the-server).
 
 ## Open it
 
@@ -18,45 +19,51 @@ session, starts the board server. The server shows the board, merges each
 [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It never
 types into a session. `/lem serve stop` stops it.
 
+The server watches the tasks, their branches and sessions, and sends each open tab only what
+changes. A hidden tab gets no changes, and shows "Loading ..." when you show it again. A card in
+**Building** or **Checks and review** shows the newest commit of its branch and its age:
+`a1b2c3d · 2m 05s ago`.
+
 ## The views
 
-| View | Key | It answers |
-| --- | --- | --- |
-| **Tasks** | `T` | Who acts next? One column for each actor. |
-| **Waits for you** | `W` | What must I do? [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task. |
-| **Backlog** | `B` | What waits for later? The [reviewer's items](#the-reviewers-items), then the backlog in groups by worth, each item with who added it and when. |
-| **Activity** | `A` | Where did the time go? A chart of each task, and every event. |
+- **Tasks** (`T`): who acts next? One column for each actor.
+- **Waits for you** (`W`): what must I do?
+  [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
+- **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the
+  backlog in groups by worth, each item with who added it and when.
+- **Activity** (`A`): where did the time go? A chart of each task, and every event.
 
 **Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
 
 `J`, `K`, `↑` and `↓` move a mark in a column, and on **Tasks** `H`, `L`, `←` and `→` move it to
 the next column. `Enter` opens the marked task, the session where you answer its row, or a stack.
 
-A task opens in a panel, or as a page on a phone. The keys `1` to `5` open its tabs:
-**Overview**, **Criteria and decisions**, **Checks and review**, **Timeline** and **Artifacts**.
-The **Overview** gives the next step, and green or not green with each reason. `Escape` closes
-the panel.
+A task opens in a panel, or as a page on a phone, and its card shows "Loading ..." until then.
+The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **Checks and
+review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
+green with each reason. `Escape` closes the panel.
 
 ## Act from the board
 
 Buttons on "Waits for you" and the task pages do what Lem does on your words:
 
 - **New task** (`+` or `N`): type a request, and paste, drop or add images (PNG, JPEG, GIF or
-  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`. **Start a task** on a backlog item does the same for the item.
-- **Merge…**: a page shows green or not green, the pull request and the commit first.
-  **Approve** authorizes Lem to merge the commit you see. The approval can carry to a new commit
-  after a rebase under [the merge rules](merge.md#merge-it). You cannot undo a merge.
-  On a phone, read to the end of the page to enable **Approve**.
-- **Open a session**: starts a new agent for a task that has no session, or whose session stopped.
+  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`.
+  **Start a task** does the same for a backlog item.
+- **Merge…**: a page shows green or not green, the pull request and the commit first. The panel
+  offers it only for a commit that Lem read at your click. **Approve** authorizes Lem to merge
+  the commit you see. The approval can carry to a new commit after a rebase under
+  [the merge rules](merge.md#merge-it). You cannot undo a merge. On a phone, read to the end of
+  the page to enable **Approve**.
+- **Open a session**: starts an agent for a task with no running session.
 - **Seen** on "Read what merged": removes the row, as `/lem seen <task>` does.
 
-You also answer the questions of a task on the board. Each question has one field for a note:
+You also answer a task's questions here, each with one field for a note:
 
-- **A card**, the question page that a task's session shows in agterm: **Answer the card** opens
-  it, with the same options. Your answer closes it there and on each board.
+- **A card**, the question page of a task's session in agterm: **Answer the card** opens
+  it. Your answer closes it there and on each board.
 - **A plan** that waits for you to read it: **Build** or **Drop**.
-- **A breaker**: **Help**, **Park** or **Drop**. Help needs a note, which goes to the agent of the
-  task.
+- **A breaker**: **Help**, **Park** or **Drop**. Help needs a note for the task's agent.
 - **Skip the persona read?** of an interview: **Yes** or **No**.
 - **Approve this criterion?** of a small change that another person asked for, and **Approve the
   criteria?** of the standard track: **Yes** or **No**. No needs a note: what to change. On
@@ -67,15 +74,13 @@ conversation. Only the first answer counts.
 
 ## The reviewer's items
 
-After each retro, a reviewer agent reads the new
-[proposals of the night and the retro](away.md#the-night-and-the-retro). It writes one backlog
-item for each area of the proposals that pass, and records each refuted proposal as `worth: no`
-with its reason. **Backlog** shows the items that passed first, and the refuted items under
-"Decided against".
+A reviewer agent writes these items from the
+[proposals of the night and the retro](away.md#the-night-and-the-retro). **Backlog** shows the
+items that passed first, and the refuted items under "Decided against".
 
 - The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
   **Decided against** chip counts them.
-- While a task builds an item, the item shows the task's name. The item leaves the backlog
-  when the task merges. When you drop the task, the item is "undecided" again.
-- **Drop** removes an item of the reviewer at once, and no later reviewer passes that proposal
+- While a task builds an item, the item shows the task's name, and leaves the backlog when the
+  task merges. When you drop the task, the item is "undecided" again.
+- **Drop** removes a reviewer's item at once, and no later reviewer passes that proposal
   again. While a task builds the item, Lem refuses the drop and names the task.

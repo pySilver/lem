@@ -1,17 +1,17 @@
 {
-  "activity|shell|a|5 tasks wait for you: open the list": [
+  "activity|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "activity|shell|a|New task": [
+  "activity|mbar|a|New task": [
     40,
     40
   ],
-  "activity|shell|button|Open the menu": [
+  "activity|mbar|button|Open the menu": [
     40,
     40
   ],
-  "activity|shell|button|Search": [
+  "activity|mbar|button|Search": [
     40,
     40
   ],
@@ -135,19 +135,19 @@
     364,
     82.6
   ],
-  "backlog-item|shell|a|5 tasks wait for you: open the list": [
+  "backlog-item|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "backlog-item|shell|a|New task": [
+  "backlog-item|mbar|a|New task": [
     40,
     40
   ],
-  "backlog-item|shell|button|Open the menu": [
+  "backlog-item|mbar|button|Open the menu": [
     40,
     40
   ],
-  "backlog-item|shell|button|Search": [
+  "backlog-item|mbar|button|Search": [
     40,
     40
   ],
@@ -227,19 +227,19 @@
     364,
     82.6
   ],
-  "backlog|shell|a|5 tasks wait for you: open the list": [
+  "backlog|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "backlog|shell|a|New task": [
+  "backlog|mbar|a|New task": [
     40,
     40
   ],
-  "backlog|shell|button|Open the menu": [
+  "backlog|mbar|button|Open the menu": [
     40,
     40
   ],
-  "backlog|shell|button|Search": [
+  "backlog|mbar|button|Search": [
     40,
     40
   ],
@@ -307,19 +307,19 @@
     138.2,
     40
   ],
-  "drawer|shell|a|5 tasks wait for you: open the list": [
+  "drawer|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "drawer|shell|a|New task": [
+  "drawer|mbar|a|New task": [
     40,
     40
   ],
-  "drawer|shell|button|Open the menu": [
+  "drawer|mbar|button|Open the menu": [
     40,
     40
   ],
-  "drawer|shell|button|Search": [
+  "drawer|mbar|button|Search": [
     40,
     40
   ],
@@ -435,6 +435,22 @@
     138.2,
     40
   ],
+  "drop|mbar|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "drop|mbar|a|New task": [
+    40,
+    40
+  ],
+  "drop|mbar|button|Open the menu": [
+    40,
+    40
+  ],
+  "drop|mbar|button|Search": [
+    40,
+    40
+  ],
   "drop|p-head|a|Back to the board": [
     40,
     40
@@ -462,22 +478,6 @@
   "drop|ptab-timeline|a|Timeline · key 4": [
     77.3,
     43.8
-  ],
-  "drop|shell|a|5 tasks wait for you: open the list": [
-    60.5,
-    40
-  ],
-  "drop|shell|a|New task": [
-    40,
-    40
-  ],
-  "drop|shell|button|Open the menu": [
-    40,
-    40
-  ],
-  "drop|shell|button|Search": [
-    40,
-    40
   ],
   "merge|card-cart-total-after-coupon|a|Cart total after coupon": [
     366,
@@ -575,6 +575,22 @@
     138.2,
     40
   ],
+  "merge|mbar|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "merge|mbar|a|New task": [
+    40,
+    40
+  ],
+  "merge|mbar|button|Open the menu": [
+    40,
+    40
+  ],
+  "merge|mbar|button|Search": [
+    40,
+    40
+  ],
   "merge|p-head|a|Back to the board": [
     40,
     40
@@ -607,19 +623,19 @@
     77.3,
     43.8
   ],
-  "merge|shell|a|5 tasks wait for you: open the list": [
+  "new|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "merge|shell|a|New task": [
+  "new|mbar|a|New task": [
     40,
     40
   ],
-  "merge|shell|button|Open the menu": [
+  "new|mbar|button|Open the menu": [
     40,
     40
   ],
-  "merge|shell|button|Search": [
+  "new|mbar|button|Search": [
     40,
     40
   ],
@@ -634,22 +650,6 @@
   "new|nt-words-shop|textarea|words": [
     170,
     81
-  ],
-  "new|shell|a|5 tasks wait for you: open the list": [
-    60.5,
-    40
-  ],
-  "new|shell|a|New task": [
-    40,
-    40
-  ],
-  "new|shell|button|Open the menu": [
-    40,
-    40
-  ],
-  "new|shell|button|Search": [
-    40,
-    40
   ],
   "panel|building|a|Open the tab Criteria and decisions · key 2": [
     336,
@@ -719,6 +719,22 @@
     138.2,
     40
   ],
+  "panel|mbar|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "panel|mbar|a|New task": [
+    40,
+    40
+  ],
+  "panel|mbar|button|Open the menu": [
+    40,
+    40
+  ],
+  "panel|mbar|button|Search": [
+    40,
+    40
+  ],
   "panel|md-outcome-refund-line-on-receipt-1fdac4309f09|button|Open the chart large": [
     28,
     28
@@ -766,22 +782,6 @@
   "panel|ptab-timeline|a|Timeline · key 4": [
     77.3,
     43.8
-  ],
-  "panel|shell|a|5 tasks wait for you: open the list": [
-    60.5,
-    40
-  ],
-  "panel|shell|a|New task": [
-    40,
-    40
-  ],
-  "panel|shell|button|Open the menu": [
-    40,
-    40
-  ],
-  "panel|shell|button|Search": [
-    40,
-    40
   ],
   "panel|v-r1|a|Open decision 1 on Criteria and decisions": [
     85.1,
@@ -875,6 +875,22 @@
     138.2,
     40
   ],
+  "park|mbar|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "park|mbar|a|New task": [
+    40,
+    40
+  ],
+  "park|mbar|button|Open the menu": [
+    40,
+    40
+  ],
+  "park|mbar|button|Search": [
+    40,
+    40
+  ],
   "park|p-head|a|Back to the board": [
     40,
     40
@@ -906,22 +922,6 @@
   "park|ptab-timeline|a|Timeline · key 4": [
     77.3,
     43.8
-  ],
-  "park|shell|a|5 tasks wait for you: open the list": [
-    60.5,
-    40
-  ],
-  "park|shell|a|New task": [
-    40,
-    40
-  ],
-  "park|shell|button|Open the menu": [
-    40,
-    40
-  ],
-  "park|shell|button|Search": [
-    40,
-    40
   ],
   "question|app|button|Submit ⏎": [
     79,
@@ -1031,25 +1031,25 @@
     138.2,
     40
   ],
-  "search|search-q-shop|input|Search tasks and backlog": [
-    276.6,
-    22
-  ],
-  "search|shell|a|5 tasks wait for you: open the list": [
+  "search|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "search|shell|a|New task": [
+  "search|mbar|a|New task": [
     40,
     40
   ],
-  "search|shell|button|Open the menu": [
+  "search|mbar|button|Open the menu": [
     40,
     40
   ],
-  "search|shell|button|Search": [
+  "search|mbar|button|Search": [
     40,
     40
+  ],
+  "search|search-q-shop|input|Search tasks and backlog": [
+    276.6,
+    22
   ],
   "search|sr-task-cart-total-after-coupon|a|Cart total after couponBuilding · building": [
     360,
@@ -1147,19 +1147,19 @@
     138.2,
     40
   ],
-  "tasks|shell|a|5 tasks wait for you: open the list": [
+  "tasks|mbar|a|5 tasks wait for you: open the list": [
     60.5,
     40
   ],
-  "tasks|shell|a|New task": [
+  "tasks|mbar|a|New task": [
     40,
     40
   ],
-  "tasks|shell|button|Open the menu": [
+  "tasks|mbar|button|Open the menu": [
     40,
     40
   ],
-  "tasks|shell|button|Search": [
+  "tasks|mbar|button|Search": [
     40,
     40
   ],
@@ -1178,6 +1178,22 @@
   "waits|answer-row-breaker-gift-note-in-export-1-20261125T154000Z|button|Park…": [
     297,
     44
+  ],
+  "waits|mbar|a|5 tasks wait for you: open the list": [
+    60.5,
+    40
+  ],
+  "waits|mbar|a|New task": [
+    40,
+    40
+  ],
+  "waits|mbar|button|Open the menu": [
+    40,
+    40
+  ],
+  "waits|mbar|button|Search": [
+    40,
+    40
   ],
   "waits|parked-export-check-by-chance|a|Open the task": [
     112.2,
@@ -1202,22 +1218,6 @@
   "waits|parked-fee-notice-to-merchants|summary|Fee notice to merchants 3h 10mThe owner parked i": [
     364,
     96.6
-  ],
-  "waits|shell|a|5 tasks wait for you: open the list": [
-    60.5,
-    40
-  ],
-  "waits|shell|a|New task": [
-    40,
-    40
-  ],
-  "waits|shell|button|Open the menu": [
-    40,
-    40
-  ],
-  "waits|shell|button|Search": [
-    40,
-    40
   ],
   "waits|wait-breaker-gift-note-in-export-1-20261125T154000Z|a|Gift note in export · Waits for you": [
     297,

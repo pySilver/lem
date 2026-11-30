@@ -1,7 +1,8 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the files of a folder at a
 commit, the paths a range changed and the lines of its hunks in one path, the commits a base
-holds already by their patch, and a merge commit's diff against git's own merge of its parents.
-Paths keep the names git wrote (`-z`), so they can name a file again."""
+holds already by their patch, a merge commit's diff against git's own merge of its parents, and
+the tip of every local branch. Paths keep the names git wrote (`-z`), so they can name a file
+again."""
 
 import os
 import re
@@ -34,20 +35,23 @@ BARE_DIFF = (
 # of `git_cli_facts.LOG_FIELDS`.
 SAME = "="
 MARKED = f"--format=%m%x00{LOG_FIELDS}"
+# One local branch on each line of `git for-each-ref`: its commit, then its name after
+# `refs/heads/`. A branch's name holds no space and no line end (git-check-ref-format).
+HEADS = ("for-each-ref", "--format=%(objectname) %(refname:lstrip=2)", "refs/heads")
 
 
 class Changes(Shell):
     """The files under a folder at a commit, the paths of a range and the lines of one path's
     hunks, the commits a rebase leaves out because the base holds their patch, a merge's own
-    changes, and a merge in progress."""
+    changes, a merge in progress, and the tip of every local branch."""
 
     def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]:
         named = ("ls-tree", "-r", "--name-only", "-z", "--full-tree", rev, "--", folder)
-        return tuple(sorted(self.names(where, *named)))
+        return tuple(sorted(listed_paths(self, where, *named)))
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         named = ("diff", "--name-only", "--no-renames", "-z", since, until)
-        return self.names(where, *named)
+        return listed_paths(self, where, *named)
 
     def changed_lines(
         self, where: Path, since: str, until: str, path: str
@@ -68,10 +72,16 @@ class Changes(Shell):
     def merge_head(self, where: Path) -> str | None:
         return self.commit_at(where, "MERGE_HEAD")
 
-    def names(self, where: Path, *args: str) -> tuple[str, ...]:
-        """The names of a `-z` list git gives for `args`, as filesystem paths."""
-        paths = self.output(where, *args).split(b"\0")
-        return tuple(os.fsdecode(path) for path in paths if path)
+    def heads(self, where: Path) -> dict[str, str]:
+        lines = self.said(where, *HEADS).splitlines()
+        rows = (line.partition(" ") for line in lines)
+        return {name: sha for sha, _, name in rows if name}
+
+
+def listed_paths(shell: Shell, where: Path, *args: str) -> tuple[str, ...]:
+    """The names of a `-z` list git gives for `args`, as filesystem paths."""
+    paths = shell.output(where, *args).split(b"\0")
+    return tuple(os.fsdecode(path) for path in paths if path)
 
 
 def same_patch(found: str) -> tuple[Commit, ...]:

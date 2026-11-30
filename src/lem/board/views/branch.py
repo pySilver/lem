@@ -1,10 +1,15 @@
 """What git says of a task's branch, for its board (`board.filed` and the last commit on
-`main`): the newest commit, and the backlog items the branch adds against its merge base.
+`main`): the newest commit with its time, and the backlog items the branch adds against its
+merge base.
 
 Each fact is None when git is not asked or cannot tell (no branch, no merge base): the page then
-says nothing, never that none was filed.
+says nothing, never that none was filed. The tip is read once, by the caller (a click reads its
+own task's, the board server's watch every branch's in one call), and each fact takes that sha,
+so the newest commit and the items filed are of one commit.
 """
 
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Protocol
 
 from lem.board.views.backlog import head
@@ -15,7 +20,6 @@ if TYPE_CHECKING:
 
     from lem.board.views.world import Place
     from lem.ports.git_facts import Commit as Logged
-    from lem.records.task import Task
 
 
 class Branches(Protocol):
@@ -28,26 +32,46 @@ class Branches(Protocol):
     def show(self, where: Path, rev: str, path: str) -> bytes | None: ...
 
 
-def head_of(
-    git: Branches | None, checkout: Path, task: Task, place: Place
-) -> Commit | None:
-    """The newest commit of the task's branch, or None."""
-    tip = git.tip(checkout, task.branch) if git and task.branch else None
-    if git is None or tip is None:
-        return None
-    since = git.merge_base(checkout, place.base, tip) or f"{tip}^"
-    commits = git.commits(checkout, since, tip)
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Branched:
+    """What git says of a task's branch at one tip: its newest commit, the backlog items it adds
+    (None when git cannot tell), and whether git was asked for the tip and found none."""
+
+    head: Commit | None = None
+    filed: tuple[Filed, ...] | None = None
+    unread: bool = False
+
+
+def at_tip(git: Branches, checkout: Path, tip: str | None, place: Place) -> Branched:
+    """The branch's facts at the commit `tip`, which no read here resolves again; a tip git did
+    not find is said so."""
+    if tip is None:
+        return Branched(unread=True)
+    since = git.merge_base(checkout, place.base, tip)
+    return Branched(
+        head=head_of(git, checkout, tip, since),
+        filed=filed_of(git, checkout, tip, since, place),
+    )
+
+
+def head_of(git: Branches, checkout: Path, tip: str, since: str | None) -> Commit:
+    """The newest commit of the branch at `tip`, whose merge base is `since`, with its time
+    when it is a commit of the branch's own."""
+    commits = git.commits(checkout, since or f"{tip}^", tip)
     newest = next((one for one in commits if one.sha == tip), None)
-    return Commit(sha=tip, subject=newest.subject if newest else "")
+    if newest is None:
+        return Commit(sha=tip, subject="")
+    seconds = newest.committed
+    at = None if seconds is None else datetime.fromtimestamp(seconds, UTC)
+    return Commit(sha=tip, subject=newest.subject, at=at)
 
 
 def filed_of(
-    git: Branches | None, checkout: Path, task: Task, place: Place
+    git: Branches, checkout: Path, tip: str, since: str | None, place: Place
 ) -> tuple[Filed, ...] | None:
-    """The backlog items the task's branch adds, or None when git cannot tell."""
-    tip = git.tip(checkout, task.branch) if git and task.branch else None
-    since = git.merge_base(checkout, place.base, tip) if git and tip else None
-    if git is None or tip is None or since is None:
+    """The backlog items the branch at `tip` adds against its merge base `since`, or None when
+    there is no merge base."""
+    if since is None:
         return None
     paths = git.changed_paths(checkout, since, tip)
     added = [

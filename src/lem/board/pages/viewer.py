@@ -11,8 +11,6 @@ from lem.board.views import ask, world
 from lem.kernel import clock
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from starlette.requests import Request
 
     from lem.store.places import Workspace
@@ -33,7 +31,7 @@ def viewer_of(request: Request) -> Viewer:
         view=next((view for view in VIEWS if view == under), "tasks"),
         task=path.get("slug"),
         tab="artifacts" if route == "artifact" else route,
-        path=path.get("path"),
+        path=file_of(path.get("path")),
         key=request.query_params.get("key"),
         words=request.query_params.get("words"),
         local=who.local,
@@ -48,17 +46,19 @@ def viewer_of(request: Request) -> Viewer:
     )
 
 
+def file_of(named: str | None) -> str | None:
+    """The file an address of the tab Artifacts names, without the slash that ends it
+    (`artifacts/addresses.py`, `tab_href`, ends each file's address in one so that Turbo visits
+    it)."""
+    return named.removesuffix("/") if named else None
+
+
 def asking(
-    request: Request,
-    space: Workspace,
-    base: str | None,
-    version: str,
-    *,
-    at: datetime | None = None,
+    request: Request, space: Workspace, base: str | None, version: str
 ) -> ask.Ask:
     """The place and viewer of a workspace at this request."""
     checkout = space.checkout
-    now = (at or clock.now()).astimezone()
+    now = clock.now().astimezone()
     return ask.Ask(
         viewer=viewer_of(request),
         clock=world.Clock(now=now, zone=now.tzinfo or UTC),

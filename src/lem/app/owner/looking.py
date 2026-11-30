@@ -45,16 +45,29 @@ def looked(
     """The look at the workspace of `here` now."""
     read = survey.records(here.where.state)
     shown, unknown = sessions.sessions_of(here, now, read.readable, demo=demo)
-    seen = forge.read(here.where.state)
     bases = merge_bases.gathered(here, branch, read.readable)
+    said = (shown if unknown is None else None, unknown)
+    return looked_from(here, read, said, bases, demo=demo)
+
+
+def looked_from(
+    here: Here,
+    read: survey.Survey,
+    said: tuple[sessions.Listed | None, str | None],
+    bases: merge_bases.Bases,
+    *,
+    demo: bool = False,
+) -> Looked:
+    """The look at the workspace of `here` from facts already read: its records, the
+    terminal's sessions by task with why they are not known (`said`), and the merge bases."""
+    shown, unknown = said
+    seen = forge.read(here.where.state)
     return Looked(
         looks=tuple(
             look_of(
                 here,
                 record,
-                sessions.for_record(
-                    here, record, shown if unknown is None else None, demo=demo
-                ),
+                sessions.for_record(here, record, shown, demo=demo),
                 seen,
                 bases.for_task(record),
             )

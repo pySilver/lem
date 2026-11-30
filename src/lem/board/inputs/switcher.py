@@ -1,15 +1,28 @@
 """The workspaces of the machines, as the switcher at the foot of the sidebar and the page at
 `/` show them: each with what waits and what runs there, or why it does not answer."""
 
-from lem.board.inputs.parts import Chip, Input
+from lem.board.inputs.parts import Chip, Input, When
 from lem.board.inputs.text import Href, Plain
+
+
+class Answer(Input, frozen=True, kw_only=True):
+    """When a joined computer last answered for a workspace: the moment, which the browser's
+    clock moves on (`last answer 2m 05s ago`), the milliseconds after it from which the row says
+    that it is from that answer, and whether it says so at the page's render; the browser's
+    clock shows the sign from then on, with no push."""
+
+    when: When
+    old_after: int
+    old: bool = False
 
 
 class Space(Input, frozen=True, kw_only=True):
     """A workspace of a machine: its id, its name (`studio/shop` with two machines), its path,
-    what it says (`2 wait for you · 3 build`, `not reachable · last answer 5m ago`), its hover
+    what it says (`2 wait for you · 3 building · 1 in checks and review`,
+    `Not reachable: no answer in time (ConnectTimeout)`), its hover
     with the fix when its machine does not answer, the address of its board, whether it is
-    this board, whether something waits there, and whether its machine answers."""
+    this board, whether something waits there, whether its machine answers, and, for another
+    machine's workspace, when that machine last answered."""
 
     id: Plain
     name: Plain
@@ -21,6 +34,7 @@ class Space(Input, frozen=True, kw_only=True):
     here: bool = False
     waits: bool = False
     reachable: bool = True
+    answer: Answer | None = None
 
 
 class Group(Input, frozen=True, kw_only=True):
@@ -49,8 +63,10 @@ class Switcher(Input, frozen=True, kw_only=True):
 class Box(Input, frozen=True, kw_only=True):
     """A workspace on the page of every workspace: its id, its name, its machine (only when the
     page lists two or more, which it groups the boxes by), its path, its board's address (none
-    when its machine does not answer), whether something waits there, and its chips
-    (`2 wait for you`, `3 build · 1 in checks and review`, `not reachable`)."""
+    when its machine does not answer), whether something waits there, its chips (one, with what
+    its row of the switcher says: `2 wait for you · 3 building · 1 in checks and review`,
+    `Not reachable: no answer in time (ConnectTimeout)`), and, for another machine's workspace,
+    when that machine last answered."""
 
     id: Plain
     name: Plain
@@ -60,6 +76,7 @@ class Box(Input, frozen=True, kw_only=True):
     waits: bool = False
     title: Plain | None = None
     chips: tuple[Chip, ...] = ()
+    answer: Answer | None = None
 
 
 class Workspaces(Input, frozen=True, kw_only=True):

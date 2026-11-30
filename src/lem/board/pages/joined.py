@@ -22,8 +22,18 @@ def local_rows(request: Request, current: counts.Row | None = None) -> counts.Ro
 
 
 def combined(request: Request, own: counts.Rows) -> counts.Rows:
-    """Ask the app's peers on the event loop from the page's worker thread."""
-    return anyio.from_thread.run(request.app.state.peer_spaces, request, own)
+    """The rows with each joined computer's last answer, read on the event loop from the
+    page's worker thread; no peer is asked, and nothing waits for one."""
+    return anyio.from_thread.run_sync(request.app.state.peer_spaces, request, own)
+
+
+def drawn_rows(request: Request) -> str:
+    """The switcher's rows as a page draws them, each with the moment of its joined computer's
+    last answer: a change of them draws a tab's page again (`address.py`). So each new answer
+    of a computer that is up reaches the tab before the browser's clock shows the sign of an
+    old answer (`controllers/clock.js`), and one that stopped answering moves nothing, so its
+    sign comes with no push."""
+    return repr(combined(request, local_rows(request)))
 
 
 def has_peers(request: Request) -> bool:

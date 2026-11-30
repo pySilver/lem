@@ -14,12 +14,13 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from starlette.routing import Route
 
+from fakes.peers import looked
 from fakes.records import record
 from fakes.repo import RealRepo
 from lem.addons.peers import registry, requests, routes, rows, table
 from lem.board import app, counts, facts, serving
 from lem.board import workspaces as board_workspaces
-from lem.board.pages import live, provider, source
+from lem.board.pages import live, observations, provider, source
 from lem.kernel import clock
 from lem.store import tasks
 
@@ -44,7 +45,7 @@ async def address(host: str, port: int) -> str:
 
 async def page(request: Request) -> Response:
     """Check the relay inputs and render the peer's actual kanban."""
-    listed = await routes.spaces(request, BETAS)
+    listed = routes.spaces(request, BETAS)
     assert [(row.host, row.name) for row in listed] == [
         ("beta", "shop"),
         ("alpha", "app"),
@@ -56,7 +57,7 @@ async def page(request: Request) -> Response:
 
 async def workspaces(request: Request) -> JSONResponse:
     """The peer's workspace API uses the same add-on as its page."""
-    listed = await routes.spaces(request, request.app.state.peer_own_rows(request))
+    listed = routes.spaces(request, request.app.state.peer_own_rows(request))
     return JSONResponse(
         [
             {"name": row.name, "host": row.host, "url": row.url, "waits": row.waits}
@@ -87,6 +88,9 @@ def board(
     app.state.page_inputs = provider.inputs
     app.state.environ = os.environ
     app.state.counts = counts.Counts()
+    app.state.boards = observations.Observations(
+        home=home, environ=os.environ, host=host, tally=app.state.counts
+    )
     return app
 
 
@@ -197,6 +201,7 @@ def test_peer_pages_assets_union_and_loop_guard(tmp_path: Path) -> None:
             address=address,
             transport=httpx.ASGITransport(app=beta),
         )
+        await looked(alpha.state.peer_registry)
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=alpha), base_url="http://alpha.invalid"
         ) as client:
@@ -343,6 +348,7 @@ def test_join_survives_no_answer_and_the_entry_retains_a_peers_last_rows(
             home=home, own="alpha", address=address, transport=transport
         )
         alpha.state.peer_registry = cached
+        await looked(cached)
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=alpha), base_url="http://alpha.invalid"
         ) as client:

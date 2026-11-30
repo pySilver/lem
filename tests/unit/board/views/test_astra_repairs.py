@@ -201,7 +201,7 @@ def test_a_malformed_branch_backlog_item_keeps_its_path_and_problem(
     header: bytes,
 ) -> None:
     seen = task(branch="feat/gift-note")
-    filed = branch.filed_of(BrokenBacklog(header), tmp_path, seen.record.task, PLACE)
+    filed = branch.at_tip(BrokenBacklog(header), tmp_path, TIP, PLACE).filed
     assert filed and filed[0].path == ITEM and filed[0].title == "Keep the heading"
     found = panel(world(replace(seen, filed=filed)), SLUG, "overview").overview
     assert found and found.building

@@ -92,8 +92,13 @@
   --accent-hover: #cfbd8d;
   --shadow-pop: 0 10px 28px -8px rgba(0, 0, 0, .6);
 }
-/* the logo of the palette: the day mark first, the night mark second, in every header */
+/* the logo of the palette: the day mark first, the night mark second, in every header. The board's
+   logo is two pictures, the day one and the night one, and never a <picture> with a <source media>:
+   Chromium keeps a listener on that media for each copy of the page a Turbo morph parses, which held
+   every old copy of the board alive (989,988 nodes after 500 refreshes, task board-card-opens-at-once,
+   2026-11-29). */
 :root[data-palette="dark"] .mark > svg:first-of-type, :root:not([data-palette="dark"]) .mark > svg:last-of-type { display: none; }
+:root[data-palette="dark"] .mark > img.day, :root:not([data-palette="dark"]) .mark > img.night { display: none; }
 
 /* ---- base ---- */
 

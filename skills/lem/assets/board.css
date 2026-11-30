@@ -118,6 +118,10 @@ html, body { height: 100%; overflow: hidden; }
 .bar h1 { margin: 0; font-size: var(--text-lg); font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
 .bar .sum { color: var(--dim); font-size: var(--text-body); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
 .bar .meta { gap: 4px; }
+/* "Loading ..." over the board of a tab shown again, until the page it missed renders (tools/board-kit/loading.js) */
+.board-loading { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 31; padding: 4px 12px;
+  border-radius: var(--r-pill); background: var(--bg); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm); line-height: 1.5; color: var(--accent-ink); white-space: nowrap; pointer-events: none; animation: breathe 1.2s ease-in-out infinite; }
 .board-update { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 31;
   display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 4px 4px 4px 12px;
   border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--side); color: var(--dim); }
@@ -177,6 +181,9 @@ html, body { height: 100%; overflow: hidden; }
 .tc-top { display: flex; align-items: baseline; gap: 8px; }
 .tc-title { flex: 1; min-width: 0; font-weight: 600; font-size: var(--text-body); line-height: 20px; overflow-wrap: anywhere; }
 .tc-time { flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+/* "Loading ..." on the clicked card until its panel is in, in place of its time (tools/board-kit/loading.js) */
+.tc-loading { flex: none; font-size: var(--text-sm); color: var(--accent-ink); white-space: nowrap; animation: breathe 1.2s ease-in-out infinite; }
+.tc[data-js-loading] .tc-time { display: none; }
 .tc-ask { color: var(--dim); font-size: var(--text-sm); line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .tc-line { display: flex; gap: 8px; align-items: baseline; font-size: var(--text-sm); line-height: 1.5; color: var(--ink); font-weight: 550; overflow-wrap: anywhere; }
 .tc-line i { flex: none; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--actor); transform: translateY(-1px); }

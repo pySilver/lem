@@ -12,6 +12,8 @@ SPACES = "Lem-Spaces"
 # The old board leaves room within its header line limit (main, 2026-11-25).
 SPACES_CAP = 32_000
 
+type Rows = tuple[Row, ...]
+
 
 def located(row: Row, host: str) -> Row:
     """Make an entry-board link without taking an address from a peer."""
@@ -33,6 +35,16 @@ def gray(row: Row, answered: int | None, said: str) -> Row:
         checks=None,
         running=None,
     )
+
+
+def sent(given: Rows, host: str, at: int) -> Rows:
+    """The rows a relayed board takes once, at `at` (Unix milliseconds), in their order: the
+    rows of `host`, the entry's own, carry that moment as their answer, so that the relayed
+    board's clock shows them old as it shows a peer's rows."""
+    mine = (row for row in given if row.host == host)
+    others = tuple(row for row in given if row.host != host)
+    answered = (msgspec.structs.replace(row, answered=at) for row in mine)
+    return tuple(sorted((*others, *answered), key=ordered))
 
 
 def ordered(row: Row) -> tuple[bool, int, str, str]:

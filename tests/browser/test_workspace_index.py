@@ -10,6 +10,7 @@ tests/browser/test_workspace_index.py` to keep a full-page picture at each width
 
 import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
@@ -19,6 +20,7 @@ import pytest
 from playwright.sync_api import expect
 
 from browser.board_ui import visit
+from fakes.peers import answered
 from fixtures.board.moments import HOST, WORKSPACE
 from lem.addons.peers import registry, routes, table
 
@@ -51,6 +53,9 @@ PEER_SPACES = (
         "checks": 1,
     },
 )
+# How long after the second Mac's answer the page reads, past the time its rows say they are
+# from that answer (`board/pages/spaces.py`, `OLD_AFTER`).
+OLD_MS = 60_000
 # Two boxes closer than this run together as one word.
 APART_PX = 4
 SLACK = 0.5
@@ -71,7 +76,7 @@ MEASURE = """() => {
     shadow: getComputedStyle(el).boxShadow,
     radius: getComputedStyle(el).borderTopLeftRadius,
     box: rect(el),
-    parts: [...el.querySelectorAll(':scope > a, :scope > b, :scope > small, .tag')].map(part => ({
+    parts: [...el.querySelectorAll(':scope > a, :scope > b, :scope > small, .tag')].filter(shown).map(part => ({
       name: name(part), text: part.textContent.trim(), box: rect(part),
       cut: part.scrollWidth > part.clientWidth + 1,
     })),
@@ -94,7 +99,9 @@ MEASURE = """() => {
 @pytest.fixture
 def two_machines(
     board: Board, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Board:
+) -> tuple[Board, int]:
+    """This Mac's board joined to the owner's second Mac, and the moment (Unix milliseconds)
+    of that Mac's answer."""
     home = tmp_path / "lem-home"
     table.change(home, PEER, 19037)
 
@@ -108,8 +115,11 @@ def two_machines(
     peers = registry.Registry(
         home=home, own=HOST, address=address, transport=httpx.MockTransport(answer)
     )
+    answered(peers)
     monkeypatch.setattr(routes, "peers", lambda request: peers)
-    return board
+    answered_at = peers.known[PEER].seen.answered
+    assert answered_at is not None
+    return board, answered_at
 
 
 def inside(part: dict[str, float], row: dict[str, float]) -> bool:
@@ -156,9 +166,12 @@ def row_faults(row: dict[str, Any]) -> list[str]:
 
 @pytest.mark.parametrize("theme", ("light", "dark"))
 def test_the_index_groups_two_machines_and_fits_every_screen(
-    two_machines: Board, window: OpenWindow, theme: str
+    two_machines: tuple[Board, int], window: OpenWindow, theme: str
 ) -> None:
-    parts = urlsplit(two_machines.url)
+    board, answered_at = two_machines
+    # A minute after the second Mac's answer, so that its rows say they are from it.
+    old = datetime.fromtimestamp((answered_at + OLD_MS) / 1000, UTC)
+    parts = urlsplit(board.url)
     root = f"{parts.scheme}://{parts.netloc}/"
     shots = os.environ.get("BOARD_INDEX_SHOTS")
     problems = []
@@ -166,7 +179,9 @@ def test_the_index_groups_two_machines_and_fits_every_screen(
         width = screen[0]
         phone = width <= PHONE_WIDTH
         page = window(screen, phone=phone, dark=theme == "dark").pages[0]
+        page.clock.install(time=old)
         visit(page, root, ".workspace-list")
+        expect(page.locator(".workspace [data-answered]").first).to_be_visible()
         expect(page.locator("html")).to_have_attribute("data-palette", theme)
         expect(page.locator(".workspace")).to_have_count(3)
         found = page.evaluate(MEASURE)

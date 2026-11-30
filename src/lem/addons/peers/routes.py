@@ -2,6 +2,7 @@
 machine's session in this Mac's agterm, and the reads of this Mac's agterm that a joined board
 asks for."""
 
+import time
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -10,7 +11,7 @@ from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 from starlette.routing import Match, Route
 
-from lem.addons.peers import jump, origin, registry, relay, requests, rows
+from lem.addons.peers import jump, origin, registry, relay, requests, rows, watch
 from lem.board import listener
 
 if TYPE_CHECKING:
@@ -28,12 +29,25 @@ def peers(request: Request) -> registry.Registry:
     return registry.held(request)
 
 
-async def spaces(request: Request, own: Rows) -> Rows:
-    """A request from another board never fans out to more peers."""
+def spaces(request: Request, own: Rows) -> Rows:
+    """The switcher's rows, with each peer's last answer: on the event loop, with no wait. A
+    request from another board never fans out to more peers."""
     if requests.HOP in request.headers:
         received = rows.from_header(request.headers.get(rows.SPACES, ""))
         return rows.with_own(received, own, request.app.state.facts.host)
-    return await peers(request).spaces(own)
+    return peers(request).spaces(own)
+
+
+# The looks that the watch of the boards starts at each tick, which the board's app binds.
+looks_of = watch.looks_of
+
+
+def relayed(request: Request, own: Rows) -> Rows:
+    """The switcher's rows that a relayed board takes once, with this board's own rows
+    answered now."""
+    host = request.app.state.facts.host
+    moment = int(time.time() * 1000)
+    return rows.sent(spaces(request, own), host, moment)
 
 
 async def forward(request: Request) -> Response:
@@ -46,7 +60,7 @@ async def forward(request: Request) -> Response:
     registry = peers(request)
     machine = registry.known[request.path_params["peer"]]
     own = await run_in_threadpool(request.app.state.peer_own_rows, request)
-    listed = await spaces(request, own)
+    listed = relayed(request, own)
     here = listener.from_here(request) and not listener.at_door(request)
     return await relay.relay(request, machine, registry, (listed, here))
 

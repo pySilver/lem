@@ -4,7 +4,7 @@ import re
 import time
 from threading import Event
 from typing import TYPE_CHECKING
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 import pytest
 from msgspec.structs import replace
@@ -310,18 +310,37 @@ def held_until_drawn(page: Page, held: list[tuple[Route, APIResponse]]) -> None:
         page.wait_for_timeout(100)
 
 
+STREAM = re.compile(r"/stream(?:\?|$)")
+
+
+def refreshes_only(route: Route) -> None:
+    """Open the stream with no address, so the server sends the page's refresh at each change and
+    pushes no part (`board/stream.py`, `refreshed`)."""
+    url = urlsplit(route.request.url)
+    query = urlencode([pair for pair in parse_qsl(url.query) if pair[0] != "at"])
+    route.continue_(url=url._replace(query=query).geturl())
+
+
+@pytest.mark.parametrize("pushed", (False, True), ids=("refresh", "part"))
 def test_a_change_that_comes_while_a_refresh_loads_still_reaches_the_page(
-    board: Board, window: OpenWindow
+    board: Board, window: OpenWindow, *, pushed: bool
 ) -> None:
     page = window().pages[0]
     address = board.task(GIFT)
+    if not pushed:
+        page.route(STREAM, refreshes_only)
     visit(page, address, "#panel")
     live(page)
     page.evaluate("""() => {
       window.refreshes = 0
+      window.pushes = 0
+      window.loads = 0
       document.addEventListener('turbo:before-stream-render', event => {
-        if (event.detail.newStream?.action === 'refresh') window.refreshes += 1
+        const action = event.detail.newStream?.action
+        if (action === 'refresh') window.refreshes += 1
+        if (action === 'replace') window.pushes += 1
       })
+      document.addEventListener('turbo:load', () => { window.loads += 1 })
     }""")
     held: list[tuple[Route, APIResponse]] = []
     task_path = urlsplit(address).path
@@ -334,16 +353,33 @@ def test_a_change_that_comes_while_a_refresh_loads_still_reaches_the_page(
             held.append((route, route.fetch()))
 
     page.route(lambda url: urlsplit(url).path == task_path, hold)
-    seed(board, "a-change-before-the-refresh", "A new build")
+    # A stream that opens with a version the page does not show starts with the page's refresh.
+    page.evaluate("""() => {
+      for (const token of document.querySelectorAll('[data-stream-rendered]')) {
+        token.dataset.streamRendered = 'a-version-before'
+      }
+      document.dispatchEvent(new Event('lem:prefs'))
+    }""")
     page.wait_for_function("window.refreshes > 0", timeout=STREAM_WAIT)
     held_until_drawn(page, held)
-    heard = page.evaluate("window.refreshes")
+    heard = page.evaluate("[window.refreshes, window.pushes]")
     seed(board, "a-wait-while-the-refresh-loads", "A new interview", waits=True)
-    page.wait_for_function(f"window.refreshes > {heard}", timeout=STREAM_WAIT)
+    page.wait_for_function(
+        "heard => window.refreshes > heard[0] || window.pushes > heard[1]",
+        arg=heard,
+        timeout=STREAM_WAIT,
+    )
+    # The change came as one kind alone: the parts it changed, or the page's refresh.
+    refreshes, pushes = page.evaluate("[window.refreshes, window.pushes]")
+    assert (refreshes == heard[0], pushes > heard[1]) == (pushed, pushed), (
+        f"refreshes {heard[0]} to {refreshes}, pushes {heard[1]} to {pushes}"
+    )
     # Turbo takes a stream's refresh 150 ms after it comes; the first refresh still loads then.
     page.wait_for_timeout(1000)
+    loads = page.evaluate("window.loads")
     [(route, drawn)] = held
     route.fulfill(response=drawn)
+    page.wait_for_function(f"window.loads > {loads}", timeout=STREAM_WAIT)
     expect(page.locator("#side .side-head em")).to_have_text(
         str(server_count(page, board)), timeout=STREAM_WAIT
     )

@@ -7,14 +7,13 @@ from typing import TYPE_CHECKING
 import httpx
 from starlette.responses import PlainTextResponse, Response
 
-from lem.addons.peers import requests, stream
+from lem.addons.peers import look, requests, stream
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from starlette.requests import Request
     from starlette.types import Receive, Scope, Send
 
-    from lem.addons.peers.look import Peer
     from lem.addons.peers.registry import Registry
     from lem.addons.peers.rows import Row
 
@@ -26,7 +25,7 @@ PAGE_SECONDS = 30
 
 async def relay(
     request: Request,
-    machine: Peer,
+    machine: look.Peer,
     registry: Registry,
     seen: tuple[tuple[Row, ...], bool],
 ) -> Response:
@@ -42,7 +41,7 @@ async def relay(
 
 def forwarded(
     request: Request,
-    machine: Peer,
+    machine: look.Peer,
     registry: Registry,
     target: tuple[str, tuple[Row, ...], bool],
 ) -> Response:
@@ -61,7 +60,7 @@ class Relay(Response):
     """Join the downstream and upstream lifetimes across an ASGI call."""
 
     def __init__(
-        self, *, machine: Peer, registry: Registry, outbound: httpx.Request
+        self, *, machine: look.Peer, registry: Registry, outbound: httpx.Request
     ) -> None:
         """Keep the target and the filtered request until the response is sent."""
         super().__init__()
@@ -78,7 +77,7 @@ class Relay(Response):
             try:
                 upstream = await client.send(self.outbound, stream=True)
             except httpx.HTTPError as error:
-                self.machine.failed(str(error))
+                self.machine.failed(look.said_of(error))
                 await unavailable(self.machine.name)(scope, receive, send)
                 return
             async with AsyncExitStack() as stack:

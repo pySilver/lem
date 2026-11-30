@@ -44,6 +44,10 @@ class Peer:
     tried: float = float("-inf")
     pending: bool = False
 
+    def due(self) -> bool:
+        """Whether a look may start: none runs, and the last one ended `LIST_FRESH` ago."""
+        return not self.pending and time.monotonic() - self.tried >= LIST_FRESH
+
     def failed(self, said: str) -> None:
         """Keep the previous answer and mark the machine unreachable."""
         self.tried = time.monotonic()
@@ -57,7 +61,7 @@ class Peer:
         try:
             self.seen = await self.look(address, client)
         except (httpx.HTTPError, Refusal, ValueError) as error:
-            self.failed(str(error))
+            self.failed(said_of(error))
         finally:
             self.pending = False
             self.tried = time.monotonic()
@@ -70,12 +74,29 @@ class Peer:
         return Seen(reachable=True, rows=listed, answered=answered, said="")
 
     def shown(self) -> tuple[Row, ...]:
-        """The rows of a peer, including its last data when it cannot answer."""
+        """The rows of a peer, each with the time of its last answer, including its last data
+        when it cannot answer."""
         if self.seen.reachable:
-            return self.seen.rows
+            answered = self.seen.answered
+            return tuple(
+                msgspec.structs.replace(row, answered=answered)
+                for row in self.seen.rows
+            )
         found = self.seen.rows or (Row(name="", host=self.name),)
         answered, said = self.seen.answered, self.seen.said
         return tuple(gray(row, answered, said) for row in found)
+
+
+def said_of(error: BaseException) -> str:
+    """Why a look failed, as the peer's rows say it: the error's own words, or for an error
+    that has none (httpx's timeouts give an empty text), what kind of error it was."""
+    words = str(error)
+    if words:
+        return words
+    kind = type(error).__name__
+    if isinstance(error, httpx.TimeoutException):
+        return f"no answer in time ({kind})"
+    return kind
 
 
 async def raw(client: httpx.AsyncClient, url: str) -> bytes:

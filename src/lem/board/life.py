@@ -1,6 +1,7 @@
 """The life of the board server: its facts in `serve.json` while it runs, and beside it its
 loops (`turns.py`), none of whose failures ends it: the duties, the watcher of the board's
-notifications, the look at its own install (`handover.py`), and the Inbox's when it is on.
+notifications, the watch that keeps each workspace's board (`pages/observations.py`), the look at
+its own install (`handover.py`), and the Inbox's when it is on.
 """
 
 from contextlib import asynccontextmanager
@@ -20,34 +21,42 @@ if TYPE_CHECKING:
     from starlette.applications import Starlette
     from starlette.types import StatelessLifespan
 
-    from lem.board.push.watch import Watcher
-
 
 @asynccontextmanager
 async def lived(
-    app: Starlette, *, facts: server_facts.Facts, home: Path, watcher: Watcher
+    app: Starlette,
+    *,
+    facts: server_facts.Facts,
+    home: Path,
+    watches: tuple[turns.Turn, ...],
 ) -> AsyncIterator[None]:
     """The server's life: its facts in `serve.json` and its release in the update record,
-    its loops while it runs; at the stop each ends, and the file goes."""
+    its event loop in the app's state (`loop`, where a loop's step in its worker thread starts
+    the looks at the joined computers), its loops while it runs; at the stop each ends, then
+    the looks that still run, and the file goes."""
     recorded(home, facts)
+    app.state.loop = anyio.lowlevel.current_token()
     stopping = anyio.Event()
     async with anyio.create_task_group() as group:
-        for turn in turns_of(app, home, watcher):
+        for turn in turns_of(app, home, watches):
             group.start_soon(turns.kept_up, turn, stopping)
         try:
             yield
         finally:
             stopping.set()
-            await stopped(app)
+    await stopped(app)
     serve_file.remove(home, facts.pid)
 
 
-def turns_of(app: Starlette, home: Path, watcher: Watcher) -> list[turns.Turn]:
-    """The loops of the server's life; the look at its install is the app's, whose answer
-    says why it was replaced."""
+def turns_of(
+    app: Starlette, home: Path, watches: tuple[turns.Turn, ...]
+) -> list[turns.Turn]:
+    """The loops of the server's life, with the app's own `watches` (the watcher of the
+    notifications and the watch of the boards); the look at its install is the app's, whose
+    answer says why it was replaced."""
     looks = handover.watching(home)
     app.state.handover = looks
-    found = [runner.turn(home), watcher.turn(), handover.turn(looks)]
+    found = [runner.turn(home), *watches, handover.turn(looks)]
     inbox = getattr(app.state, "inbox_turn", None)
     if inbox is not None:
         found.append(inbox)
@@ -61,14 +70,15 @@ def recorded(home: Path, facts: server_facts.Facts) -> None:
 
 
 async def stopped(app: Starlette) -> None:
-    """Cancel the peer lookups that outlived their requests."""
+    """Cancel the looks at the joined computers that still run once the watch ended."""
     registry = getattr(app.state, "peer_registry", None)
     if registry is not None:
         await registry.stop()
 
 
 def lifespan(
-    facts: server_facts.Facts, home: Path, watcher: Watcher
+    facts: server_facts.Facts, home: Path, watches: tuple[turns.Turn, ...]
 ) -> StatelessLifespan[Starlette]:
-    """The life of the server `facts` of Lem's home folder `home`."""
-    return partial(lived, facts=facts, home=home, watcher=watcher)
+    """The life of the server `facts` of Lem's home folder `home`, with the app's loops
+    `watches`."""
+    return partial(lived, facts=facts, home=home, watches=watches)

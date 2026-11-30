@@ -20,7 +20,7 @@ from browser.board_ui import (
 )
 from browser.chromium import PHONE
 from fakes.repo import RealRepo, git_env, run_git
-from fixtures.board.moments import NOW, sha
+from fixtures.board.moments import NOW
 from lem.adapters.git_cli import GitCli
 from lem.app.tasks import where
 from lem.board.duties import context, forge
@@ -70,7 +70,7 @@ def repropose(board: Board, word: str, reasons: int, *, green: bool = False) -> 
     assert landing is not None and landing.proposed is not None
     proposal = replace(
         landing.proposed,
-        tip=sha(word),
+        tip=moved(board, word),
         reasons=landing.proposed.reasons[:reasons],
         green=green,
     )
@@ -89,6 +89,17 @@ def repropose(board: Board, word: str, reasons: int, *, green: bool = False) -> 
         old.revision,
     )
     return proposal.tip
+
+
+def moved(board: Board, word: str) -> str:
+    """A new commit `word` on the refund line's branch, as a builder's push moves it: the
+    board offers a merge only for the tip git reads."""
+    branch = board.record(RECEIPT).task.branch
+    assert branch is not None
+    tree = run_git(board.checkout, "rev-parse", f"{branch}^{{tree}}")
+    tip = run_git(board.checkout, "commit-tree", tree, "-p", branch, "-m", word)
+    run_git(board.checkout, "branch", "--force", branch, tip)
+    return tip
 
 
 def scroll_end(found: Locator) -> None:
@@ -242,7 +253,7 @@ def mergeable_receipt(board: Board) -> str:
     assert landing and landing.pull and landing.checked and landing.proposed and branch
     workspace = places.workspace(checkout)
     worktree = where.worktree(workspace, RECEIPT)
-    run_git(checkout, "worktree", "add", "--quiet", "-b", branch, str(worktree), "main")
+    run_git(checkout, "worktree", "add", "--quiet", "-B", branch, str(worktree), "main")
     (worktree / "receipt.txt").write_text("Show the refund\n", encoding="utf-8")
     run_git(worktree, "add", "receipt.txt")
     run_git(worktree, "commit", "--quiet", "-m", "Show the refund")

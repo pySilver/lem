@@ -1,9 +1,15 @@
-"""The machine's workspaces in the index and in the switcher on a workspace page."""
+"""The machine's workspaces in the index and in the switcher on a workspace page.
 
+A row of another machine carries when that machine last answered, and says that it is from
+that answer once the answer is older than `OLD_AFTER`; the browser's clock moves the sign on
+(`controllers/clock.js`), so it comes with no push, on a relayed board too.
+"""
+
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from lem.board.counts import Row
-from lem.board.inputs import switcher
+from lem.board.inputs import clock, switcher
 from lem.board.inputs.parts import Chip
 from lem.board.views.frame.counted import counted
 
@@ -11,6 +17,13 @@ if TYPE_CHECKING:
     from lem.board.counts import Rows
     from lem.board.inputs.text import Look
     from lem.board.views.world import World
+
+# How old a joined computer's last answer may be before its rows say so, in seconds: the
+# peers' look interval (5 s, `addons/peers/look.py`, `LIST_FRESH`), the limit of one look (4 s,
+# `LIST_TIMEOUT`) and the watch's tick (1 s, `pages/observations.py`), so that a computer that
+# answers each look never shows the sign; `tests/unit/board/pages/test_peer_rows.py` holds
+# the sum.
+OLD_AFTER = 10
 
 
 def says(row: Row) -> str:
@@ -35,9 +48,24 @@ def look(row: Row) -> Look | None:
     return None
 
 
-def index(rows: Rows, host: str, *, problem: str | None = None) -> switcher.Workspaces:
-    """The index, with workspaces that wait for the owner first. With two or more machines,
-    each box names its machine, under which the page groups it, and its workspace alone."""
+def answer_of(row: Row, now: datetime) -> switcher.Answer | None:
+    """When the row's machine last answered, at the page's moment `now`; none for a row with
+    no answer, as this board's own rows are."""
+    if row.answered is None:
+        return None
+    moment = datetime.fromtimestamp(row.answered / 1000, UTC)
+    old = (now - moment).total_seconds() > OLD_AFTER
+    return switcher.Answer(
+        when=clock.gone(moment, now), old_after=OLD_AFTER * 1000, old=old
+    )
+
+
+def index(
+    rows: Rows, host: str, *, now: datetime, problem: str | None = None
+) -> switcher.Workspaces:
+    """The index at the moment `now`, with workspaces that wait for the owner first. With two
+    or more machines, each box names its machine, under which the page groups it, and its
+    workspace alone."""
     joined = any(row.host != host for row in rows)
     boxes = tuple(
         switcher.Box(
@@ -48,6 +76,7 @@ def index(rows: Rows, host: str, *, problem: str | None = None) -> switcher.Work
             href=None if row.reachable is False else row.url,
             waits=bool(row.waits),
             chips=(Chip(label=says(row), look=look(row)),),
+            answer=answer_of(row, now),
         )
         for row in rows
     )
@@ -57,9 +86,9 @@ def index(rows: Rows, host: str, *, problem: str | None = None) -> switcher.Work
 
 
 def menu(
-    rows: Rows, current: str, host: str, *, joined: bool = False
+    rows: Rows, current: str, host: str, *, now: datetime, joined: bool = False
 ) -> switcher.Switcher | None:
-    """The switcher when the board has another workspace or machine."""
+    """The switcher at the moment `now`, when the board has another workspace or machine."""
     joined = joined or any(row.host != host for row in rows)
     if len(rows) <= 1:
         return (
@@ -78,6 +107,7 @@ def menu(
             here=(row.name, row.host) == (current, host),
             says=says(row),
             waits=bool(row.waits),
+            answer=answer_of(row, now),
         )
         for row in rows
     )

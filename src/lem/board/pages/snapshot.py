@@ -1,10 +1,12 @@
-"""The records and the live facts shared by a page and its version."""
+"""The records and the live facts shared by a page and its version, and the tips of every local
+branch."""
 
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from lem.app.owner import merge_bases, sessions
 from lem.kernel import clock
+from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -63,3 +65,12 @@ def with_files(found: Snapshot, settings: Effective, read: Survey) -> Snapshot:
         at=clock.now(),
         bases=replace(found.bases, settings=settings.branch),
     )
+
+
+def tips_of(here: Here) -> tuple[dict[str, str], str | None]:
+    """Every local branch's tip, in one read; none, and why, when git did not say."""
+    checkout = here.where.checkout
+    try:
+        return here.ports.git.heads(checkout), None
+    except Unanswered as error:
+        return {}, f"The branches of {checkout} did not read: {error}"
