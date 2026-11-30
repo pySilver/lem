@@ -75,11 +75,12 @@ class PullSeen(Frozen, frozen=True, kw_only=True):
 
 class World(Frozen, frozen=True, kw_only=True):
     """The facts of one moment: the task's branch and worktree (its tip and tree, clean, a
-    rebase or a merge in progress), origin's base, its tree and whether the tip holds it,
-    origin's task branch and whether the tip holds it, the local branch and whether origin's
-    base holds it, the pull request on record, the open ones on the branch while none is on record
-    (`candidates`), the settings and the moment; and for a feature, its parts and the open
-    pull requests into its branch (None for a task that no part names)."""
+    rebase or a merge in progress), origin's base, its tree and whether the tip holds it, and
+    for a tip that does not hold it whether git's merge of the tip onto it has a conflict
+    (`base_conflict`), origin's task branch and whether the tip holds it, the local branch and
+    whether origin's base holds it, the pull request on record, the open ones on the branch
+    while none is on record (`candidates`), the settings and the moment; and for a feature, its
+    parts and the open pull requests into its branch (None for a task that no part names)."""
 
     rules: Rules
     branch: str
@@ -92,6 +93,7 @@ class World(Frozen, frozen=True, kw_only=True):
     rebasing: bool = False
     merging: bool = False
     base_in_tip: bool = False
+    base_conflict: bool = False
     remote: Sha | None = None
     remote_in_tip: bool = False
     local: Sha | None = None

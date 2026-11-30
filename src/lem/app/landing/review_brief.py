@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import feature_brief, review_facts, review_feature
+from lem.app.landing import feature_brief, propose_seen, review_facts, review_feature
 from lem.kernel import files
 from lem.model.landing import review_due
 from lem.records.base import Frozen
@@ -93,9 +93,9 @@ def inputs(
 ) -> Inputs:
     """The reviewer's inputs, each file of the task's folder that is there; the plan, or the
     fast track's criterion file."""
-    folder, task, world = context.folder, context.record.task, context.world
+    folder, task = context.folder, context.record.task
     checked = (context.record.landing or Landing()).checked
-    span = f"{world.base}..{world.tip}"
+    span = "..".join(propose_seen.span(context))
     return Inputs(
         ask=task.ask,
         request=there(folder / "task.md"),

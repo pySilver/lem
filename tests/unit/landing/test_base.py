@@ -67,11 +67,15 @@ def test_base_holds_while_the_branch_is_on_origins_base_with_a_commit_of_its_own
     assert isinstance(
         base.holds(task(**{**PREPARED, "pushed": OTHER}), world(remote=OTHER)), Held
     )
-    assert base.holds(record, world(base=OTHER)) == Due(
+    assert base.holds(record, world(base=OTHER, base_conflict=True)) == Due(
+        step="base",
+        why="the branch is not on origin's base as it is now: git's merge of the tip "
+        "onto it has a conflict",
+    )
+    assert isinstance(base.holds(record, world(base_in_tip=False, tip=NEW)), Due)
+    assert base.holds(task(**{**PREPARED, "based": None}), world()) == Due(
         step="base", why="the branch is not on origin's base as it is now"
     )
-    assert isinstance(base.holds(record, world(base_in_tip=False)), Due)
-    assert isinstance(base.holds(task(**{**PREPARED, "based": None}), world()), Due)
     empty = task(**{**PREPARED, "based": replace(BASED, tip=BASE)})
     assert base.holds(empty, world(tip=BASE)) == Due(
         step="base", why="the branch has no commit of its own"

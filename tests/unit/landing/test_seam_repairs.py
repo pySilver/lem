@@ -177,9 +177,14 @@ def test_stale_checks_on_an_open_pr_get_a_new_round_even_after_a_refusal() -> No
     merge_step.allowed(Mock(record=after, world=current), "start", None)
 
 
-def test_checks_of_the_same_tip_are_due_on_a_new_base_in_preparing() -> None:
-    record = task(**{**PREPARED, "based": replace(BASED, base=NEW)})
-    assert phases.due(record, world(base=NEW)).step == "checks"
+def test_checks_of_the_same_tip_are_due_on_a_new_base_only_while_his_approval_stands() -> (
+    None
+):
+    onto = {**PREPARED, "based": replace(BASED, base=NEW)}
+    assert phases.due(task(**onto), world(base=NEW)).step == "propose"
+    approval = Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT)
+    approved = task(**onto, standing=approval)
+    assert phases.due(approved, world(base=NEW)).step == "checks"
 
 
 def test_a_new_attempt_cannot_inherit_the_disposition_of_an_archived_finding() -> None:

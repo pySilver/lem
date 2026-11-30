@@ -3,14 +3,17 @@ commit", "Conflict with the base", "Rebase refused by git", "Merge-only change")
 
 It holds while origin's base is the base the branch was put on and the tip holds it, the tip
 has a commit of its own, origin's task branch holds no commit Lem did not push, and no rebase is
-in progress. A tip that does not hold origin's base is rebased, the plain rebase a developer
+in progress. When origin's base moved since, the branch stays where it is while a passed run of
+the checks covers the tip and git's merge of the tip onto the new base has no conflict, outside
+a round that counts a run only on the new base (`moved_base.py`): a move alone starts no rebase
+and no run. A tip that does not hold origin's base is rebased, the plain rebase a developer
 runs; what the rebase kept of the change, and whether the review carries over it, is judged
 from git's merge of the tip before it onto the base (`rebased.py`, `carry.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.model.landing import base_empty, base_said, rebased
+from lem.model.landing import base_empty, base_said, checks, moved_base, rebased
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen, Sha
 from lem.records.landing.record import Landing
@@ -24,6 +27,13 @@ STEP = "base"
 # What `base` does: nothing but its record, a rebase onto origin's base, or for a feature a
 # merge of origin's base into the branch.
 type Move = Literal["onto", "rebase", "merge"]
+OFF = "the branch is not on origin's base as it is now"
+CONFLICT = "git's merge of the tip onto it has a conflict"
+UNCOVERED = "no passed run of the checks covers the tip, so the next run is on it"
+STAYS = (
+    "origin's base moved with no conflict with the branch, and the passed run of the checks "
+    "on the base it is on counts"
+)
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
@@ -71,7 +81,8 @@ def foreign(landing: Landing, world: World) -> bool:
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether the branch is on origin's base as it is now, with a commit of its own."""
+    """Whether the branch is on origin's base as it is now, with a commit of its own, or may
+    stay on the base it is on (`moved`)."""
     landing = record.landing or Landing()
     based = landing.based
     if world.rebasing or world.merging:
@@ -79,11 +90,30 @@ def holds(record: Record, world: World) -> Held | Due:
         return Due(step=STEP, why=f"a {which} is in progress in the worktree")
     if foreign(landing, world):
         return Due(step=STEP, why="origin's branch has a commit Lem did not push")
-    if based is None or based.base != world.base or not world.base_in_tip:
-        return Due(step=STEP, why="the branch is not on origin's base as it is now")
+    off = based is None or based.base != world.base or not world.base_in_tip
+    why = moved(record, world) if off else None
+    if why is not None:
+        return Due(step=STEP, why=why)
     if world.tip == world.base:
         return Due(step=STEP, why="the branch has no commit of its own")
-    return Held(why="the branch is on origin's base")
+    return Held(why=STAYS if off else "the branch is on origin's base")
+
+
+def moved(record: Record, world: World) -> str | None:
+    """Why a branch off origin's base as it is now goes onto it: no move of `base` on record,
+    a round that counts a run only there (`moved_base.strict`), a conflict with it, or a run of
+    the checks that comes anyway, as no passed run covers the tip (the checks' own rule). None
+    while a passed run covers the tip and git's merge onto the new base has no conflict: the
+    run counts, and the branch stays where it is."""
+    landing = record.landing or Landing()
+    if landing.based is None:
+        return OFF
+    reason = moved_base.strict(landing)
+    if reason is None and world.base_conflict:
+        reason = CONFLICT
+    if reason is None and isinstance(checks.holds(record, world), Due):
+        reason = UNCOVERED
+    return None if reason is None else f"{OFF}: {reason}"
 
 
 def decide(record: Record, world: World, facts: Facts, where: str) -> Refusal | Move:

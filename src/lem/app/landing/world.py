@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import (
+    base_seen,
     branch_checks,
     item_carry,
     pull_identity,
@@ -74,13 +75,14 @@ def origin(
 
 
 def in_worktree(ports: Ports, path: Path, world: facts.World) -> facts.World:
-    """The worktree's facts: its tip and tree, clean, a rebase or a merge in progress, and
-    whether it holds origin's base (never, with no base). A worktree that is not there leaves
-    them unset."""
+    """The worktree's facts: its tip and tree, clean, a rebase or a merge in progress,
+    whether it holds origin's base (never, with no base) and, when it does not, whether git's
+    merge of the tip onto it has a conflict. A worktree that is not there leaves them unset."""
     git = ports.git
     tip = git.tip(path, "HEAD") if path.is_dir() else None
     if tip is None:
         return world
+    held, clash = base_seen.seen(git, path, world.base, tip)
     return replace(
         world,
         tip=tip,
@@ -88,7 +90,8 @@ def in_worktree(ports: Ports, path: Path, world: facts.World) -> facts.World:
         clean=git.clean(path),
         rebasing=git.rebase_state(path) is not None,
         merging=git.merge_head(path) is not None,
-        base_in_tip=bool(world.base) and git.is_ancestor(path, world.base, tip),
+        base_in_tip=held,
+        base_conflict=clash,
     )
 
 

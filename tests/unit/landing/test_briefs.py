@@ -9,11 +9,12 @@ from unittest.mock import Mock
 import msgspec
 from msgspec.structs import replace
 
+from fakes.git import ModelGit
 from lem.app.landing import frame, merge_facts, review_brief, review_facts
 from lem.model.landing import careful, merge
 from lem.store import tasks
 from unit.landing.merges import facing, opened
-from unit.landing.worlds import BASE, OPENED, PROPOSED, PULL, TIP, task
+from unit.landing.worlds import BASE, OPENED, PREPARED, PROPOSED, PULL, TIP, task, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -90,3 +91,26 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
         True,
         None,
     )
+
+
+def test_the_review_reads_the_change_from_the_base_its_branch_is_on(
+    tmp_path: Path,
+) -> None:
+    # the checks passed on the tip made on `first`; then origin's base moved to `moved`,
+    # with a file of another task, and the branch stayed where it is
+    git = ModelGit.init(tmp_path / "repo", {"README.md": b"# Shop\n"})
+    first = git.remote["main"]
+    tip = git.outside_commit("docs/fix-the-login", {"login.md": b"# Login\n"})
+    moved = git.outside_commit("main", {"other.md": b"# Another task\n"})
+    ports = Mock()
+    ports.git = git
+    context = frame.Context(
+        ports=ports,
+        workspace=workspace(tmp_path / "checkout"),
+        record=task(**PREPARED),
+        world=world(tip=tip, base=moved, base_in_tip=False),
+    )
+    found = review_facts.gathered(context)
+    assert found.lines == 1
+    given = review_brief.inputs(context, found, ())
+    assert given.range == f"{first}..{tip}"

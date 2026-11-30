@@ -2,8 +2,10 @@
 tip that will be proposed (`landing.md` C, rows 3 and 4).
 
 The checks hold while a passed run covers the tip with the commands as they are now
-(`land.gate_holds` on `main`). What a run refuses before its first command and after its last
-is decided here from the facts the step gathered; the run itself is `app/landing/checks_run.py`.
+(`land.gate_holds` on `main`), on the base it ran on: a move of origin's base after the run does
+not undo it, outside a round that counts a run only on the new base (`moved_base.py`). What a
+run refuses before its first command and after its last is decided here from the facts the step
+gathered; the run itself is `app/landing/checks_run.py`.
 """
 
 from typing import TYPE_CHECKING
@@ -12,6 +14,7 @@ import msgspec
 
 from lem.kernel import files
 from lem.kernel.errors import Refusal
+from lem.model.landing import moved_base
 from lem.model.landing.feature import NO_POLISH
 from lem.model.landing.world import Due, Held, Rules, World
 from lem.records.landing.record import Landing
@@ -66,13 +69,19 @@ def polished(record: Record, world: World) -> Held | Due:
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether a passed run covers the tip with the commands as they are now."""
+    """Whether a passed run covers the tip with the commands as they are now: on the base it
+    ran on, except in a round of `preparing` that counts a run only on origin's base as it is
+    now (`moved_base.strict`)."""
     landing = record.landing or Landing()
     checked = landing.checked
     if (
         checked is None
         or (checked.tip != world.tip and not world.items_from(checked.tip))
-        or (landing.phase == "preparing" and checked.base != world.base)
+        or (
+            landing.phase == "preparing"
+            and checked.base != world.base
+            and moved_base.strict(landing) is not None
+        )
     ):
         return Due(step=STEP, why="no run of the checks covers this tip on its base")
     plan = record.task.plan
