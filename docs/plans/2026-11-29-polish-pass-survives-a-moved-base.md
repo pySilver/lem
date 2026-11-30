@@ -42,6 +42,32 @@ flowchart TD
    - Tests: a journey case in `tests/journeys/landing/` with real git for criterion 1 (start the pass, a builder's commit, an outside commit on `main`, `--done` refused for the base, `lem land base`, `--done` records the pass with `before` on the rebased start and `commits == 1`); a unit case for criterion 2 beside `tests/unit/landing/test_polish_rebase.py`; a unit case there that a tip before from `recovered` (`polish(context, tip, before)` with `before` set) gives the pass that is not done back unchanged, also when the counts of `kept_each()` differ; a unit case that `renamed()` counts first parents across a merge commit; the unit case of `rewritten` in `tests/unit/landing/test_polish.py` for criterion 3, plus a case that a hand rewrite after the pass started is still refused.
    - Files expected: `src/lem/app/landing/base_polish.py`, `src/lem/model/landing/polish.py`, `tests/journeys/landing/test_base.py` or `tests/journeys/landing/test_checks.py`, `tests/unit/landing/test_polish_rebase.py`, `tests/unit/landing/test_polish.py`.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them (seat `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`). Another family than the defender's.
+- Defender: Claude Code, model Opus 5.5, effort high, from its pane's status line.
+
+Seven turns: the request, the reviewer's list of five, and two answers of each side, then `nothing further`. The turns are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer gave it:
+
+1. **What proves that Lem made the rebase?** `base_after.recovered` takes a held base record (`before == tip`) for the mark of a cut rebase, so a hand `git rebase -i origin/main` after a held base moved the start onto the rewrite. Repaired at the cause (f19da935): the start of a pass that is not done follows only a rebase of the same run of `base`, or the tip before a conflict that the record's `resolution` names, never a tip `recovered` infers. The reviewer held it a second time: a hand reword made inside a conflict repair passes on the `resolution` record, which shows that Lem asked for a repair and not who rewrote A. My refutation: the conflict repair is a hand rebase that Lem's own flow asks for (`agents/lem-builder.md` rule 5), the same `entry()` carries a finished pass today, and refusing that path brings back the defect for each conflict met while a pass is open. **A design choice**, which the ladder takes (`stages/plan.md`, step 5).
+2. **Does a count difference prove that git dropped a commit?** After a cut rebase and a builder's commit Q, `kept_each()` counted a drop that git did not make, and the pass started again at Q, outside `frozen`. Repaired by the same commit, f19da935: a tip from `recovered` gives the pass back unchanged, and `kept_each()` is not asked. Settled, at the cause, same decision as 1; settled by the two, not checked by the review.
+3. **Does the distance find the start when git keeps merges?** With `rebase.rebaseMerges`, a merge commit made in the branch stays, `git.commits` counts both sides, and `renamed()` walks first parents too far. My refutation (no agent of a task merges; a feature takes no pass) held: the owner can merge. Repaired at the cause (880d9e64): `renamed()` counts first parents from the commits' `parents`. The reviewer held it a second time with an issue of the repair: when A is the second parent of a merge, A is off the first-parent line, and the repair leaves that shape's result unsaid. **A design choice**, which the ladder takes.
+4. **Which tip after a cut rebase and a second move of origin?** The retry's mark writes over the first one and the start stays stale. Refuted: that is the decision of question 1's chosen outcome, a loud `rewritten` with the way back, and the reviewer closed it. Settled; settled by the two, not checked by the review.
+5. **What does the refusal say for a start that Lem itself left stale?** A 0.4.3 record, or a run of `base` cut before its record, leaves A stale after Lem's own rebase, and `rewritten` says that something other than `lem land base` rewrote the commits. Repaired in part (d4157944): the `fix` names `lem land next SLUG`, since `lem land base` can be due first. The reviewer held it for the `why`. My refutation: those words are approved criterion 3's, and both inputs were written as a scope ("What it will not verify") and a price (the decision of question 1). A second repair in 880d9e64 broke the rule of one repair per question and ac9c8cb3 took it back. The reviewer held it a second time. **A design choice**, which the ladder takes.
+
+Mechanisms the repairs added:
+
+- The start of a pass that is not done moves only on a tip the same run of `base` read or the record's `resolution` names (questions 1 and 2): at the cause, a changed decision of Task 1.
+- `renamed()` counts first parents (question 3): at the cause, the count of `renamed()` itself.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by question, all in Task 1 and its Decisions: question 1 and 2, Task 1's first bullet, a new decision and a unit case; question 3, `renamed()`'s count in Task 1's first bullet and a unit case; question 5, the `fix` of `rewritten` in Task 1's second bullet and the way on in "What it will not verify".
+
 ## Decisions
 
 - **A start over keeps the pass's start** (`model/task/ending.py`, `started_over`, does not touch `polished`). Clearing an unfinished pass there would count the polish builder's commits as the task's own, and they would skip the `frozen` check of the contract. With task 1, Lem's own rebase no longer leaves a stale start, so a start over has nothing to clear. Rests on: `polish.md`'s rule that a second start "never takes the builder's first commits for the task's own".
