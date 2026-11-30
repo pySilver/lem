@@ -11,8 +11,15 @@ Size: full, because the change reaches the landing's proof of the criteria on bo
    2. A repair builder changes that test line in `criteria.md` to `tests/unit/board/service/test_repairs.py`, and leaves the words of criterion 1 as they are.
    3. `lem land checks` starts, and the record holds `tests/unit/board/service/test_repairs.py` before the first long command runs.
    4. The red check of criterion 1 lays `tests/unit/board/service/test_repairs.py` over the base, not `src/lem/board/start.py`.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks_take.py::test_a_test_line_the_repair_changed_in_criteria_md_is_the_one_the_run_uses` in `tests/journeys/landing/test_checks_take.py` `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_show.py::test_the_take_writes_a_new_test_line_only_and_refuses_new_words` in `tests/unit/criteria/test_show.py`
 2. When only a test line of the plan at the branch's tip differs from the record, `lem land checks` takes it the same way: a lead changes the test line of criterion 2 in `docs/plans/2026-11-30-export-notes.md`, commits it, and the next checks run with that line and no refusal that asks for `lem criteria record`.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks_take.py::test_a_test_line_the_lead_committed_in_the_plan_reaches_polish_and_the_checks` in `tests/journeys/landing/test_checks_take.py` `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_show.py::test_the_plan_the_record_names_comes_before_a_newer_one` in `tests/unit/criteria/test_show.py`
 3. When the words of a criterion in `criteria.md` or in the plan differ from the approved text and no record holds the change, `lem land checks` refuses with `criteria-differ` before its long commands, on both tracks, and the record keeps the text it had: criterion 1 "the export keeps the notes" changed to "the export keeps the notes in their order" stops the checks within seconds, not after 30 minutes.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks_take.py::test_a_criterion_reworded_with_no_record_is_refused_before_the_first_command` in `tests/journeys/landing/test_checks_take.py` `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks_take.py::test_a_criterion_reworded_in_the_plan_is_refused_at_the_start_of_the_polish_pass` in `tests/journeys/landing/test_checks_take.py` `tests/journeys/landing/test_checks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_recheck.py` in `tests/unit/landing/test_merge_recheck.py`
 
 ## How it works
 
