@@ -143,7 +143,9 @@ the test entry (`tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, `te
 names the levels that ran, the slow levels it did not reach, and the files that brought in each
 slow level that ran. `full` and `landing` run `browser` under the lock file of `lem serial`, one
 at a time on a machine. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
-board server or Lem's home folder. A run counts only when its passed and skipped cases add up to
+board server or Lem's home folder. It also removes each variable whose name says it holds a secret
+(`TOKEN`, `KEY`, `SECRET`, `PASSWORD`, `AUTH` and the like as one of its parts between underscores,
+`levels.secret_name`), so that no secret of the shell reaches a test or a check's output. A run counts only when its passed and skipped cases add up to
 the cases it collected, and a selection that collects nothing fails. A level that reaches its
 30-minute time limit fails. The test entry does not enforce that limit.
 

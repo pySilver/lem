@@ -2,8 +2,11 @@
 
 pytest runs in a child process, with no `PYTEST_*` variable and no PYTHONPATH: the owner's
 shell sets `PYTEST_ADDOPTS=-p agterm_hud -p peer_planning_pytest`, PYTHONPATH and
-PYTEST_XDIST_AUTO_NUM_WORKERS, and a runner that obeys them stops at once. The child writes a
-mark when pytest returns, so a case that calls `os._exit` fails the run instead of passing it.
+PYTEST_XDIST_AUTO_NUM_WORKERS, and a runner that obeys them stops at once. The child also starts
+without a variable whose name says it holds a secret (`levels.secret_name`), so that a case that
+fails and prints its environment puts no token of the caller's shell into a check's output. The
+child writes a mark when pytest returns, so a case that calls `os._exit` fails the run instead
+of passing it.
 After the child ended, a trip of the fence that no case took (`lem.kernel.fence`, the file
 `reached` in the run's root) fails the run, with its line on standard error. The levels and what
 each runs are in levels.py.
@@ -150,7 +153,14 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
             *args,
         ]
         stop.passed = False
-        with subprocess.Popen(command) as child:
+        # A removal from os.environ inside the child would leave its own environment block,
+        # which psutil still reads on macOS: the child starts without a secret's variable.
+        env = {
+            variable: value
+            for variable, value in os.environ.items()
+            if not levels.secret_name(variable)
+        }
+        with subprocess.Popen(command, env=env) as child:
             stop.child = child
             # A stop that came while Popen started found no child to pass it on to.
             if stop.signum and not stop.passed:
