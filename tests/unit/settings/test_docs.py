@@ -140,3 +140,47 @@ def test_the_page_names_the_four_files_and_whose_each_is() -> None:
     ]
     assert places.TEAM.as_posix() == named[0][0]
     assert places.LOCAL.as_posix() == named[1][0]
+
+
+# What the section of `[built]` says, each fact a pattern within one sentence of its text.
+BUILT_FACTS = (
+    ("optional", r"table is optional[^.]*empty when no file names it"),
+    ("init writes none", r"`/lem init` writes no line of it"),
+    (
+        "only at a landing",
+        r"no question[^.]*only[^.]*worktree of a task[^.]*rebase of its landing",
+    ),
+    (
+        "never the developer's own",
+        r"no command at a rebase or a merge that you do yourself",
+    ),
+    ("several lines", r"command can be on more than one line"),
+    (
+        "a failure stops",
+        r"stops the rebase[^.]*builder repairs the conflict[^.]*command fails",
+    ),
+)
+
+
+def built_section() -> str:
+    """The section of `[built]`, to the next heading of its level."""
+    text = part("## `.lem/settings.toml`")
+    heading = "### `[built]`"
+    start = text.index(heading) + len(heading)
+    return text[start : text.index("\n### ", start)]
+
+
+@pytest.mark.parametrize(
+    "pattern", [fact for _, fact in BUILT_FACTS], ids=[name for name, _ in BUILT_FACTS]
+)
+def test_the_section_of_built_says_when_lem_runs_a_command(pattern: str) -> None:
+    assert re.search(pattern, " ".join(built_section().split()))
+
+
+def test_the_section_of_built_gives_the_board_app_and_its_command() -> None:
+    example = re.search(r"```toml\n(.*?)```", built_section(), re.DOTALL)
+    assert example
+    built = tomllib.loads(example[1])["built"]
+    command = built["skills/lem/assets/vendor/board-app.js"]
+    assert "tools/board-kit" in command
+    assert "run build" in command
