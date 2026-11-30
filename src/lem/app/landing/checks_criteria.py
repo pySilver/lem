@@ -77,7 +77,11 @@ def digest(found: Inputs) -> str:
 
 
 def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
-    """Refuse a run that may not start (`checks_red.precondition`)."""
+    """Refuse a run that may not start (`checks_red.precondition`), and one whose test lines
+    at the tip name a file the branch changed that is no test (`checks_red.only_tests`): the
+    plan's lines when it reads at the tip, a line edited after its record too, else the
+    record's. The branch's change is `BASE..TIP`, since a worktree with changes nobody
+    committed is already refused."""
     worktree = worktree_of(workspace, record)
     base = bases.bound(workspace, record)
     onto = checks_red_places.onto_of(workspace.checkout, base)
@@ -88,6 +92,13 @@ def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
         onto,
         fast=record.task.plan is None,
     )
+    if refusal is None:
+        changed = checks_git.listed(
+            worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
+        )
+        refusal = checks_red.only_tests(
+            checks_plan.at_tip(worktree, record, found), changed
+        )
     if refusal:
         raise refusal
 
