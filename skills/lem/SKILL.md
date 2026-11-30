@@ -211,8 +211,9 @@ so do the end of a command it runs in the background and a wake-up from the boar
   it finds right where `branch.careful` is `agent`, or calls the owner. With `agent`, a careful
   change still gets the project's full review, and the agent calls him for it only for a look that
   is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
-  `careful`, and his own careful word (`/lem be-careful`) wins over both. A gap a builder can close
-  goes to one builder, once (`stages/land.md`, step 7). Each careful change the agent merged waits
+  `careful`, and his own careful word (`/lem be-careful`) wins over both. There, a gap a builder can
+  close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
+  change a gap is a call. Each careful change the agent merged waits
   in his list as "Read what merged" until his "Seen" (`/lem seen`).
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,
   through GitHub. `--by merger` follows the agent's own verdict only, and the board's server runs

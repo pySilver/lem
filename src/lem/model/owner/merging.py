@@ -6,8 +6,8 @@ merge because the base moved and no read of that tip answered it. `merges`: the 
 on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
 merge stands, or while a merge call is queued on the forge. `relands`: the task's
 session, once a read of the tip said that the moved base needs another round, or while a read
-names a gap a builder closes, or that builder works, when nothing but its call makes the owner
-merge (`merge_gap.py`).
+names a gap a builder closes, or that builder works, in a careful change the settings let the
+merge agent merge, when nothing but its call makes the owner merge (`merge_gap.py`).
 `owner`: an open task with no proposal, a refusal by GitHub or by Lem's rules, a read that calls
 him, and a read that came after Lem's refusal for the base and gave no verdict. A merge intent
 with no outcome on record asks the owner to check GitHub. A parked task waits for no new merge.
@@ -144,9 +144,11 @@ def owner_reason(look: Look) -> str | None:
 
 def gap_of_session(look: Look) -> bool:
     """Whether the newest read names a gap a builder closes, which is the task's session's and
-    not the owner's: no gap round yet, or the round's builder still works on the read's tip,
-    and nothing but the call makes him merge."""
+    not the owner's: in a careful change the settings let the merge agent merge, no gap round
+    yet, or the round's builder still works on the read's tip, and nothing but the call makes
+    him merge."""
     landing = look.record.landing or Landing()
     read = mergeread.latest(landing, look.basis.tree)
-    owned = merge_gap.session_step(landing, read, look.record.task) is not None
+    setting = merge_careful.setting(landing, None, look.basis.careful)
+    owned = merge_gap.session_step(look.record, read, setting) is not None
     return owned and owner_reason(look) is None

@@ -1,14 +1,15 @@
 """`lem land gap`: the task's one gap round (`model/landing/merge_gap.py`).
 
 The step is due when the merge agent's read of the proposed tip calls the owner only to name a
-gap a builder can close. It writes the gap round on the task's record before the builder starts,
-with the start of the span of the builder of the close of a gap in the same write, and names next
-the builder, with the gap as its job and the merge agent's review that names it. While that span
-is open, the gap stays the session's and "Waits for you" shows no merge for the owner. The
-builder's commit moves the tip, and `lem land next` then names a new round: the checks, the
-review and a fresh merge agent on the new tip. A builder that ends with no commit leaves the read
-where it was, and once its span ends the round on record makes it the owner's wait: a second gap
-of the task is never a second builder.
+gap a builder can close, in a careful change whose `branch.careful` says `agent`. It writes the
+gap round on the task's record before the builder starts, with the start of the span of the
+builder of the close of a gap in the same write, and names next the builder, with the gap as its
+job and the merge agent's review that names it. While that span is open, the gap stays the
+session's and "Waits for you" shows no merge for the owner. The builder's commit moves the tip,
+and `lem land next` then names a new round: the checks, the review and a fresh merge agent on
+the new tip. A builder that ends with no commit leaves the read where it was, and once its span
+ends the round on record makes it the owner's wait: a second gap of the task is never a second
+builder.
 """
 
 from functools import partial

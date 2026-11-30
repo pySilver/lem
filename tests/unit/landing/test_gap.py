@@ -1,7 +1,9 @@
 """A gap a builder can close (`model/landing/merge_gap.py`): its line under a bare call, the due
 step that sends it to a builder once for each task, the owner list that gives it to the task's
 session meanwhile and while that builder's span is open, the round no new round and no start over clears, the reviews counted after it,
-the call and its gap carried over a clean rebase, and the two releases' forms of the records."""
+the call and its gap carried over a clean rebase, and the two releases' forms of the records. A
+gap reaches a builder only in a careful change where `branch.careful` says `agent`: in any other
+change its call is the owner's."""
 
 from datetime import timedelta
 from types import SimpleNamespace
@@ -231,14 +233,30 @@ def test_a_gap_goes_to_the_owner_where_more_than_the_call_makes_him_merge(
     )
 
 
+@pytest.mark.parametrize(
+    "rules", [OWNER, AGENT], ids=["no careful line", "careful is agent"]
+)
+def test_a_gap_in_a_change_that_is_not_careful_goes_to_the_owner(rules: Rules) -> None:
+    record = opened(reads=(GAPPED,))
+    due = merge.due(record, facing(rules=rules))
+    assert (due.step, due.by, due.why) == (
+        "merge",
+        "owner",
+        f"the owner merges it: {merge.CALLS}",
+    )
+    assert merge_gap.session_step(record, GAPPED, rules.careful) is None
+
+
 def owner_look(
-    careful: Literal["owner", "agent"],
+    careful: Literal["owner", "agent"] | None,
     gap_round: GapRound | None = None,
     builder: tuple[Span, ...] = (),
+    *,
+    marked: bool = True,
 ) -> Look:
-    """The owner list's look at an open careful task whose read names a gap, with the gap
-    round `gap_round` and the spans `builder` on its task."""
-    proposal = replace(looked.proposed(who="merger"), careful=True)
+    """The owner list's look at an open task whose read names a gap, careful when `marked`,
+    with the gap round `gap_round` and the spans `builder` on its task."""
+    proposal = replace(looked.proposed(who="merger"), careful=marked)
     named = replace(looked.read("call", why=f"Gap: {SENTENCE}"), gap=SENTENCE)
     found = looked.opened(proposed=proposal, reads=(named,), gap_round=gap_round).record
     found = replace(found, task=replace(found.task, spans=builder))
@@ -275,6 +293,9 @@ def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) 
         owner_look("agent", LOOKED_ROUND, ENDED),
         owner_look("owner"),
         owner_look("owner", LOOKED_ROUND, WORKS),
+        owner_look(None, marked=False),
+        owner_look("owner", marked=False),
+        owner_look("agent", marked=False),
     ],
     ids=[
         "the second gap, a read of a new tip after the round",
@@ -282,9 +303,12 @@ def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) 
         "a builder that ended with no commit",
         "no careful line",
         "no careful line while a builder works",
+        "a change that is not careful, settings not read",
+        "a change that is not careful, no careful line",
+        "a change that is not careful, careful is agent",
     ],
 )
-def test_a_second_gap_or_a_careful_change_the_owner_merges_shows_his_review(
+def test_a_gap_that_is_not_the_sessions_shows_the_owner_his_review(
     seen: Look,
 ) -> None:
     assert not merging.gap_of_session(seen)

@@ -103,9 +103,10 @@ def authority(
 
 def due(record: Record, world: World) -> Due:
     """The merge, and who merges it: the merge agent, the owner's standing merge, which the
-    board's server carries out, or the owner's word; in place of his word, the gap a builder
-    closes that a read names when nothing but its call makes him merge (`merge_gap.py`), and
-    the wait while its builder works."""
+    board's server carries out, or the owner's word; in place of his word, in a careful change
+    that `branch.careful` lets the merge agent merge, the gap a builder closes that a read names
+    when nothing but its call makes him merge (`merge_gap.py`), and the wait while its builder
+    works."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
@@ -119,10 +120,9 @@ def due(record: Record, world: World) -> Due:
             ),
             by=OWNER,
         )
-    landing = record.landing or Landing()
     if why == CALLS:
-        latest = mergeread.latest(landing, world.base_tree)
-        step = merge_gap.session_step(landing, latest, record.task)
+        latest = mergeread.latest(record.landing or Landing(), world.base_tree)
+        step = merge_gap.session_step(record, latest, world.rules.careful)
         if step is not None:
             return step
     return Due(step=STEP, why=f"the owner merges it: {why}", by=OWNER)

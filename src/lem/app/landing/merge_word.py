@@ -96,4 +96,4 @@ def building(context: Context, due: world.Due) -> bool:
     if due.step != "wait" or landing is None:
         return False
     read = mergeread.latest(landing, context.world.base_tree)
-    return merge_gap.session_step(landing, read, record.task) == due
+    return merge_gap.session_step(record, read, context.world.rules.careful) == due

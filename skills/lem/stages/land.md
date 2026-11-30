@@ -463,10 +463,11 @@ their own `say`, and take the landing up as after a cut-off.
      merges it"), and wait for the wake-up: `lem: SLUG merged` takes step 9, and `lem: SLUG refused`
      the refusal of step 8. The server is there: each `lem` command starts it when none runs.
    - It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
-     (a missing test, a test that asserts less than its criterion), nothing else makes him merge,
-     and the task had no gap round yet. Run it: it writes the task's one gap round on its record,
-     and the start of its builder's span, and its `next` starts a builder with the job "the close
-     of a gap": the `paths` line of its brief (below) gives the review's path from `paths` and the
+     (a missing test, a test that asserts less than its criterion), in a careful change of a
+     project whose `branch.careful` is `agent`, nothing else makes him merge, and the task had no
+     gap round yet; in any other change a call with a gap is his, as any call. Run it: it writes
+     the task's one gap round on its record, and the start of its builder's span, and its `next`
+     starts a builder with the job "the close of a gap": the `paths` line of its brief (below) gives the review's path from `paths` and the
      gap's sentence from `why`. Tell the owner in one line that a builder closes the
      gap the merge agent named, with that sentence; "Waits for you" shows no merge for him
      while the span is open. When the builder replies, end its span, `lem task span SLUG builder

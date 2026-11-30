@@ -21,8 +21,8 @@ flowchart TD
     S -->|"owner"| Y
     S -->|"agent"| V
     V -->|"merge"| M["Lem merges"]
-    V -->|"call, or a second gap"| Y
-    V -->|"a first gap"| G["A builder closes the gap"]
+    V -->|"call, or a gap"| Y
+    V -->|"careful: a first gap"| G["A builder closes the gap"]
     G --> A
 ```
 
@@ -33,10 +33,9 @@ merge every pull request after the merge agent's review. Until the verdict, the 
 
 A [careful](flow.md#careful) change gets the full review, and you merge it. With
 `branch.careful = "agent"`, the merge agent merges a careful change that it finds right. It calls
-you only for your eye, a criterion to change, or a change you did not ask for. After `/lem be-careful <task>`, you always merge that task.
-
-A gap that a builder can close, such as a missing test, goes to one builder. The checks and a
-fresh merge agent read its commit. A second gap calls you.
+you only for your eye, a criterion to change, or a change you did not ask for. A builder closes
+its first gap, such as a missing test, and the checks and a fresh merge agent read the commit. A
+second gap calls you. After `/lem be-careful <task>`, you always merge that task.
 
 A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 
