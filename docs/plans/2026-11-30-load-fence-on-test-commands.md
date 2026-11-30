@@ -93,7 +93,13 @@ change, a landing's run always goes before a test run, and the rest of the order
    7, 8 and 9. A new selector `load-fence` in `src/lem/hooks/main.py` and its module
    `src/lem/hooks/load_fence.py`, on the standard library only. It reads the `PreToolUse` event's
    `tool_input.command`; finds the main checkout with `where.checkout_here` and reads
-   `[checks] tests` of its `.lem/settings.toml` with `tomllib`, never the worktree's file; splits
+   `[checks] tests` with `tomllib` from the team's file that counts, never the worktree's file,
+   by the rule of `src/lem/settings/base.py`, `team_text` (question 4 of the talk): the main
+   checkout's working file while its `.git/HEAD` names the base, read from the files git keeps
+   as `bases` reads them (origin's default branch, then the working file's `branch.base`); else
+   the base's committed file, by one `git show refs/heads/BASE:.lem/settings.toml` with a timeout
+   of 2 seconds, which runs only while the main checkout stands on another branch; and the working
+   file before any commit of the base holds one (an onboarding), as there. It splits
    the command into its simple commands with a small scanner of its own that follows the quotes
    of the shell (`'...'`, `"..."`, a backslash) and cuts only at an unquoted `&&`, `||`, `;`,
    `&`, `|`, `(`, `)`, `$(`, a backquote and a new line, keeping where each part starts in the
@@ -116,7 +122,9 @@ change, a landing's run always goes before a test run, and the rest of the order
    and `TEST` on two lines, `printf '%s\n' ';' TEST` as no test run, `NAME=1 TEST`, an absolute
    path, a quoted `lem fence -- '... && TEST'`), of the reason's words, and of each "nothing"
    case; hooks-level cases that run `hooks/run load-fence` with an event: no `LEM_TASK`
-   (criterion 8), a worktree whose own settings drop the list (criterion 9), a start of 0 and a
+   (criterion 8), a worktree whose own settings drop the list (criterion 9), a main checkout on
+   another branch whose working file drops the list while the base keeps it (criterion 9), a
+   start of 0 and a
    load below the number (criterion 6). Files: `src/lem/hooks/load_fence.py`,
    `src/lem/hooks/main.py`, `hooks/run`, `hooks/hooks.json`, `tests/hooks/test_manifest.py`, the
    doctor's check of the hook lines (`src/lem/cli/doctor/hook_entries.py` and its tests).
