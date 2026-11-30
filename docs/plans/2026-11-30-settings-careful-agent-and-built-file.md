@@ -98,3 +98,50 @@ Size: full, because the change edits `.lem/settings.toml`, which says who merges
   (`c09869a5`), and each changed `board-app.js`: that pair is the real case. The case holds for
   any two sources that the bundle takes. The criterion stays as the owner approved it, and the
   plan reads its two paths as an example of such sources, not as files that exist.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high (its pane's status line), on the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. The defender is Claude Code, so the two are
+  not the same family.
+- The defender: Claude Code, Opus 5.5 at high (its pane's status line).
+
+The questions of the reviewer's first turn, and how each ended:
+
+1. **How does the check in "No test for the criteria" verify the proposed settings before the
+   merge?** `lem settings show` in the worktree and the test entry's choice of levels read the main
+   checkout, so a wrong value on the branch passes every check. A design choice. The plan's
+   position, as the talk left it: after its commit the builder reads the branch's file with the
+   installed app in a throwaway clone (decision "The branch's file is read once by the installed
+   app after the commit", commit `d3fce326`), which sits on existing code: the landing reads the
+   settings from the main checkout (`src/lem/app/landing/world.py`). The reviewer's position: that
+   read adds the clone to the owner's `~/.config/lem/workspaces.json` before it reads the settings,
+   and removing the clone leaves the entry (`src/lem/cli/listing.py`, `listed_then`;
+   `src/lem/board/workspaces.py`, `changed`). The defender confirmed it on the owner's Mac and had
+   no refutation. The reversed position is no read: the decision "No test for the criteria" alone.
+   `stages/plan.md`, step 5, takes it after the talk, and its decision is below.
+2. **Which text carries criterion 3 into the squash commit on `main`?** Settled: with
+   `branch.history = "squash"` only the report's commit subject reaches `main` with Lem's body, so
+   task 1 names the subject, which says that a careful change here is now merged by the merge agent
+   (commit `848469e8`; `src/lem/model/landing/merge_lines.py`, `squash_body`). The reviewer then
+   held that the subject leaves out the owner's later read; the refutation: criterion 3 as approved
+   (digest `b47c7fcaaba4`) asks only who merges, and "Read what merged" is criterion 1, step 4.
+   Settled by the two, not checked by the review.
+3. **Which existing board sources make the example in criterion 2 possible?** Settled:
+   `controllers/form.js` and `controllers/card.js` are on no branch; the plan now reads them as an
+   example and names the real pair, `controllers/newtask.js` (`11072776`) and
+   `controllers/stream.js` (`c09869a5`), each of which changed `board-app.js`; the criterion stays
+   as approved (commit `bf5c7fea`). Settled by the two, not checked by the review.
+
+Each mechanism a repair added: the read of the branch's file in a throwaway clone (question 1), a
+step of the builder over existing code, the landing's read of the settings from the main checkout;
+the reviewer's word: holds, layer over that read, for the leftover in the owner's home.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan: task 1 gained the read of the branch's file after its commit (question
+1) and the commit subject that reaches `main` (question 2); "Decisions" gained the decision of
+question 1, and "No test for the criteria" names the commit subject on `main`; "What it will not
+verify" gained the line on criterion 2's paths (question 3).
