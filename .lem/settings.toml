@@ -20,12 +20,16 @@ rulings = "docs/rulings/rulings.md"
 # The branch a task starts from and lands on.
 base = "main"
 # Who merges a task's pull request: "agent", the merge agent, which reads each one and merges a green
-# one that is not careful, or "owner", who merges each one after the merge agent's review. A careful
-# change calls the owner while this table holds no `careful` line. The first commit after the release
-# that reads `branch.careful` adds `careful = "agent"` here, so that the merge agent merges a careful
-# change it finds right; the backlog item says so:
-# docs/backlog/lem-s-own-settings-turn-on-careful-agent-after-the-release-that-reads-it.md
+# one that is not careful, except as `careful` below says, or "owner", who merges each one after the
+# merge agent's review.
 land = "agent"
+# Who merges a careful change, one in reach of what must never go wrong. "owner": the merge agent
+# calls the owner for each one. "agent": it merges a green one that it finds right, and calls the
+# owner only for a look that only the owner can give, a criterion that must change, or a change
+# that is not what the owner asked for. land = "owner" wins over it, and so does the owner's own
+# word that a task is careful. "agent" here, on the owner's word (2026-11-30): he reads each one
+# afterwards in "Read what merged".
+careful = "agent"
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's own commits.
 history = "squash"
 # Branches nothing lands on and nothing is pushed to through this skill, whoever asks.
@@ -60,6 +64,14 @@ setup = ["uv sync --locked", "npm ci"]
 # The tests that two tasks cannot run at the same time. None here: the landing level holds the
 # browser level's lock itself.
 serial = []
+
+# The board's script. A task's worktree has no tools/board-kit/node_modules (its setup runs
+# `npm ci` at the root only), so the command installs them first. The icons need the Font
+# Awesome Pro download in the owner's home (tools/board-kit/build.mjs, SVGS), so the build keeps
+# board-icons.json, and only board-app.js is named here. The build also copies pele.js from
+# node_modules, the bytes the lock file gives, so it changes no other tracked file.
+[built]
+"skills/lem/assets/vendor/board-app.js" = "npm --prefix tools/board-kit ci && npm --prefix tools/board-kit run build -- --keep-icons"
 
 [flow]
 # What must never go wrong in this project, each as one sentence in the owner's words. No code
