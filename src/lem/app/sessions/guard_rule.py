@@ -20,9 +20,12 @@ reads no record of the one before, so it takes the step.
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from lem.records.base import Frozen
+
+if TYPE_CHECKING:
+    from lem.records.task import Task
 
 type Kind = Literal["work", "open", "wake", "stopped", "worked"]
 type Step = Literal["worked", "status", "restart", "stopped"]
@@ -124,6 +127,11 @@ class Timeline:
         """The places of the status wakes after `since`."""
         wakes = (place for place, one in enumerate(self.events) if one.status_wake())
         return [place for place in wakes if self.events[place].at > since]
+
+
+def watched(task: Task) -> bool:
+    """Whether the guard watches the task: building, ready or landing, with no hold."""
+    return task.status in GUARDED and task.hold is None
 
 
 def run_start(line: Timeline) -> int:

@@ -11,7 +11,7 @@ from msgspec.structs import replace
 from starlette.testclient import TestClient
 
 from fakes.records import MOMENT
-from lem.app.sessions import acts, guard_steps, here, log
+from lem.app.sessions import acts, guard_steps, here, log, opening
 from lem.board.acts import going, restarting
 from lem.kernel import clock
 from lem.ports.faults import Unanswered
@@ -167,20 +167,68 @@ def test_an_open_that_finds_work_says_so_and_opens_nothing(
     assert owner_acts(board) == []
 
 
-def test_a_session_agterm_no_longer_has_says_it_did_not_switch(
+def no_select(_session: str) -> None:
+    """agterm's answer to a select of a session it no longer has."""
+    raise Unanswered("agtermctl", "no such session")
+
+
+def test_a_session_agterm_does_not_select_is_refused_with_what_happened(
     board: Board, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     made(board, status="building", lead="builder")
     live = opened(board, at=NOW)
-
-    def select(_session: str) -> None:
-        raise Unanswered("agtermctl", "no such session")
-
-    monkeypatch.setattr(board.terminal, "select", select)
-    assert said(board.click(SESSION)).startswith(
-        f"{going.SWITCHED} agterm did not switch"
-    )
+    monkeypatch.setattr(board.terminal, "select", no_select)
+    line = said(board.click(SESSION), 422)
+    assert line.startswith(f"{going.RUNS} agterm did not switch to it")
+    assert going.SWITCHED not in line
     assert live in board.terminal.panes
+    assert owner_acts(board) == []
+
+
+def test_a_session_opened_that_agterm_does_not_select_is_open_and_on_record(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made(board, "earlier-task", status="building", lead="builder")
+    opened(board, "earlier-task", MOMENT)
+    made(board, status="building", lead="builder")
+    monkeypatch.setattr(board.terminal, "select", no_select)
+    line = said(board.click(SESSION), 422)
+    assert line.startswith("A session of the task opened in agterm")
+    assert "agterm did not switch to it" in line
+    assert "agterm shows it" not in line
+    assert opens(board) == ["owner"]
+    assert [(one.act, one.via) for one in owner_acts(board)] == [("session", "local")]
+
+
+def test_a_session_that_works_again_after_the_guards_stop_is_selected(
+    board: Board,
+) -> None:
+    """The guard logged a stop; then the same agent took a turn after its status message, and
+    the board's row no longer says "stopped": the click goes to that session."""
+    old = stopped(board)
+    turn = LATER + timedelta(minutes=5)
+    worked = acts.Worked(at=turn, session=old, turn=turn)
+    log.append(places.task_folder(board.state, SLUG), worked)
+    assert said(board.click(SESSION)) == going.SWITCHED
+    assert board.terminal.panes[old].selected
+    assert opens(board) == ["owner"]
+    assert owner_acts(board) == []
+
+
+def test_an_open_that_another_page_made_first_is_not_put_on_record_as_his(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two pages clicked at once: the task's lock let one open the session, and the other's open
+    found it running, so the second click opened nothing and writes no act of his."""
+    made(board, status="building", lead="builder")
+    live = opened(board, at=MOMENT)
+    board.terminal.end_agent(live)
+    running = opening.Opened(
+        task=SLUG, session=live, name=SLUG, phase="build", already=True
+    )
+    monkeypatch.setattr(opening, "open_session", lambda *_given: running)
+    assert said(board.click(SESSION)) == going.SWITCHED
+    assert owner_acts(board) == []
 
 
 def test_a_task_that_is_not_on_record_is_refused_with_its_repair(board: Board) -> None:
