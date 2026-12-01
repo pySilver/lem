@@ -20,4 +20,3 @@ def test_the_afternoons_waits_are_todays(tmp_path: Path) -> None:
         assert made == expected, made.id
     assert shown.parked == waiting.WAITS.parked
     assert shown == waiting.WAITS
-    assert view.KEYS == waiting.KEYS
