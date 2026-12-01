@@ -347,7 +347,11 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
         backlog_item(
             board, "browser-refresh", "This item arrives while the start waits"
         )
-        page.wait_for_function("window.heldBacklogChange === true", timeout=STREAM_WAIT)
+        # Read once a second, so that a hold a later render undoes never passes: a push whose
+        # status bar carried the stream's own element once undid it within 20 ms (2026-12-01).
+        page.wait_for_function(
+            "window.heldBacklogChange === true", timeout=STREAM_WAIT, polling=1000
+        )
         expect(page.locator("#item-browser-refresh")).to_have_count(0)
         expect(item).to_have_attribute("open", "")
     finally:

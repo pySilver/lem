@@ -10,6 +10,10 @@ appears or goes changes the own text of the part around it, which then goes whol
 inside it. The text that the browser's clock moves on (`data-ago`, `data-since`) and the elements
 a morph keeps (`data-turbo-permanent`) are no change. When the page outside every part changed,
 the tab takes the page's own refresh.
+
+No part holds a permanent element. Turbo renders a push with each permanent element it names
+swapped for a clone of the page's, and the controller on that element starts again: the stream's
+own element (`status.html`) in a part forgot the post it held at each push (2026-12-01).
 """
 
 import html

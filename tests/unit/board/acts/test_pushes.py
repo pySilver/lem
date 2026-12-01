@@ -20,7 +20,7 @@ from starlette.requests import Request
 
 from fakes.records import MOMENT
 from lem.board import stream, workspaces
-from lem.board.pages import address, parts
+from lem.board.pages import address, parts, reader
 from lem.kernel import clock
 from lem.records.workspace import Row
 from lem.store import tasks
@@ -167,6 +167,17 @@ def test_the_open_panels_frame_goes_as_one_part(board: Board) -> None:
     frame = drawn(page).parts["task"]
     assert frame.html.startswith('<turbo-frame id="task"')
     assert 'id="stream-panel"' in frame.html
+
+
+@pytest.mark.parametrize("tail", ["/", "/backlog", f"/tasks/{SLUG}"])
+def test_no_part_carries_a_permanent_element(board: Board, tail: str) -> None:
+    """Turbo renders a push with each permanent element it names swapped for a clone of the
+    page's, so the controller on that element starts again: the stream's forgot the post it
+    held, and the refresh its new open took stopped the start of a task from the backlog
+    (2026-12-01)."""
+    a_workspace(board)
+    found = drawn(opened_at(board, tail)).parts.values()
+    assert [part.id for part in found if reader.PERMANENT in part.html] == []
 
 
 async def first(messages: AsyncGenerator[ServerSentEvent]) -> ServerSentEvent:
