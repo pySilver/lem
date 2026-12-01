@@ -365,8 +365,8 @@ def test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy() -> None
         for code in reviewer.one(id_=f"item-{shelves.RECEIPT_ITEM.key}").all(tag="code")
     ]
     assert lines == [
-        f"/lem new {shelves.RECEIPT_ITEM.path}",
-        f"lem proposals drop {shelves.RECEIPT_ITEM.path}",
+        f"/lem new {shelves.RECEIPT_PATH}",
+        f"lem proposals drop {shelves.RECEIPT_PATH}",
     ]
     assert board.one(id_="group-no").has("recessive")
 

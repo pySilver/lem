@@ -34,13 +34,12 @@ class Holds(Input, frozen=True, kw_only=True):
 
 
 class Entry(Input, frozen=True, kw_only=True):
-    """An item: its key and path, its title, its worth, its tags (`held by SLUG`,
+    """An item: its key, its title, its worth, its tags (`held by SLUG`,
     `undecided`, `new, not committed`, `today`), the place in the code it names and why that
     place no longer resolves, whether it is new, who added it, its text, and what the owner may
     do with it."""
 
     key: Plain
-    path: Plain
     title: Inline
     worth: Worth
     tags: tuple[Chip, ...] = ()
