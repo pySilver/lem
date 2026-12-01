@@ -2,7 +2,8 @@
 and a number of their own (`criteria.cmd_approve` on `main`).
 
 The owner's yes approves FILE as it is, or, with `--shown`, the bytes his page showed and nothing
-else. `--small` is Lem's approval of a fast-track task's one criterion in his name, from the
+else; after a change of the criteria, only the bytes the change put to him, with or without
+`--shown`. `--small` is Lem's approval of a fast-track task's one criterion in his name, from the
 task's `criteria.md`; `--read` the lead's freeze of the plan's criteria after a clear read;
 `--alone` an approval while the task runs without him, a night's task or while he is away.
 """
@@ -45,8 +46,8 @@ def make(
 ) -> tuple[Change, Approval]:
     """The approval of the file `path` for the record as it is, and what it approves."""
     raw = texts.bytes_of(path, THE_CRITERIA)
-    stopped.unchanged_since(path, raw, asked.shown)
     stopped.unmoved(here, record, raw, path)
+    stopped.unchanged_since(path, raw, asked.shown, record)
     approving = approve.Asked(
         by=asked.by,
         sheet=sheet_of(texts.text_of(raw, path), path.name),

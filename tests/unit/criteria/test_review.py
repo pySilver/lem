@@ -408,3 +408,34 @@ def test_a_change_first_refuses_a_yes_to_the_text_before_it(tmp_path: Path) -> N
     old = approve.Asked(by="owner", path=sheet, shown=before)
     assert refused(approve.approved, checkout, world.SLUG, old).code == "shown-changed"
     assert world.read(checkout).task.criteria.approvals == ()
+
+
+def test_a_yes_after_a_change_takes_the_mark_the_change_put_on_record(
+    tmp_path: Path,
+) -> None:
+    checkout = world.workspace(tmp_path / "after")
+    world.task(checkout, hold=world.WAITS)
+    sheet = world.sheet(checkout, world.FULL)
+    typed.typed(checkout, world.SLUG, NOTE)
+    to_b = checkout / "b.md"
+    to_b.write_text(CHANGED, encoding="utf-8")
+    change.changed(checkout, world.SLUG, to_b, NOTE)
+    asked = digest.shown(CHANGED.encode())
+    question = waits.question_of(world.read(checkout).task)
+    assert question is not None
+    assert question.digest == asked
+    sheet.write_text(CHANGED.replace("1042", "1043"), encoding="utf-8")
+    # the same file, named another way than the task's own path
+    spelled = sheet.parent / ".." / sheet.parent.name / sheet.name
+    edited = approve.Asked(by="owner", path=spelled)
+    assert refused(approve.approved, checkout, world.SLUG, edited).code == (
+        "shown-changed"
+    )
+    sheet.write_text(CHANGED, encoding="utf-8")
+    other = approve.Asked(by="owner", path=spelled, shown="0" * 16)
+    assert refused(approve.approved, checkout, world.SLUG, other).code == (
+        "shown-changed"
+    )
+    assert world.read(checkout).task.criteria.approvals == ()
+    agreed = approve.Asked(by="owner", path=spelled, shown=asked)
+    assert approve.approved(checkout, world.SLUG, agreed).by == "owner"
