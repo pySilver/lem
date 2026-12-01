@@ -3,8 +3,10 @@ the file changes, every other line and comment kept, and the value then in force
 `from`; nothing writes the team's file."""
 
 import threading
+import tomllib
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.command import lem
@@ -122,6 +124,8 @@ def test_the_experts_are_written_as_a_list_and_false_turns_the_fallback_off(
     [
         ("load.start", "none", 0),
         ("load.start", "12.5", 12.5),
+        ("load.slots", "none", 0),
+        ("load.slots", "1", 1),
         ("handoff.tokens", "0", 0),
         ("handoff.tokens", "200000", 200000),
         ("corrections.collect", "yes", True),
@@ -138,6 +142,22 @@ def test_set_machine_writes_the_machines_numbers_and_switches(
     said = set_in(given(tmp_path), key, word, Scope.machine)
     assert said.in_force == written
     assert said.source == MACHINE
+
+
+class LoadBefore(msgspec.Struct, kw_only=True, forbid_unknown_fields=True):
+    """`[load]` as the release before (0.4.5) reads it: `start` alone, an unknown key refused."""
+
+    start: float = 40.0
+
+
+def test_a_start_set_now_writes_no_places_so_the_release_before_reads_the_file(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    set_in(setup, "load.start", "30", Scope.machine)
+    body = tomllib.loads((setup.home / "machine.toml").read_text())
+    assert body == {"load": {"start": 30}}
+    assert msgspec.convert(body["load"], LoadBefore) == LoadBefore(start=30)
 
 
 def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:

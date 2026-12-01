@@ -67,10 +67,10 @@ setup = []
 serial = []
 # The start of each command that runs the tests, as ".venv/bin/python -I -B tests" for the
 # check ".venv/bin/python -I -B tests --level landing". Lem does not run these. A Bash command
-# of a task's agent, or a part of its shell line, that starts with one is a test run: it does
-# not start while the machine's load is at or above load.start of ~/.config/lem/machine.toml,
-# and it can wait for the load with `lem fence -- COMMAND`. With none, the load fence holds no
-# command.
+# of a task's agent, or a part of its shell line, that starts with one is a test run: it runs
+# as `lem fence -- COMMAND`, which waits for a place of the machine (load.slots of
+# ~/.config/lem/machine.toml) and for its load below load.start. With none, the load fence holds
+# no command.
 # tests = []
 
 [flow]

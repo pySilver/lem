@@ -35,26 +35,22 @@ def noted(state: Path, slug: str, entry: CheckWait) -> None:
 def wait_of(
     wait: checks_said.Wait, slug: str, position: int, now: float, *, run: str | None
 ) -> CheckWait:
-    """The facts and words of one wait, tied to the run that wrote it."""
-    reason = "load"
-    if wait.behind:
-        reason = "behind"
-    elif wait.after:
-        reason = "after"
+    """The facts and words of one wait, tied to the run that wrote it; a wait for a place has
+    the reason "load", the word of the release before (`CheckWait`)."""
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
-        reason=reason,
+        reason="behind" if wait.behind else "load",
         load=wait.load,
         start_below=wait.start,
         behind=wait.behind,
         position=position,
-        after=wait.after,
         behind_repo=wait.behind_repo,
         why=wait.why,
         unread=wait.unread,
         say=checks_said.waiting(slug, wait),
         run=run,
-        test=wait.test,
+        places=wait.places,
+        held=wait.held,
     )
 
 
@@ -65,12 +61,12 @@ def shown(entry: CheckWait) -> Waited | None:
     wait = checks_said.Wait(
         load=entry.load,
         start=entry.start_below,
+        places=entry.places,
+        held=entry.held,
         behind=entry.behind,
-        after=entry.after,
         behind_repo=entry.behind_repo,
         why=entry.why,
         unread=entry.unread,
-        test=entry.test,
     )
     return Waited(at=entry.at, wait=wait, say=entry.say)
 

@@ -1,14 +1,14 @@
-"""The machine's one line of the runs that wait at the load gate, and one look of
-a run in it (`land.line_order`, `line_why` and `gate_look` on `main`).
+"""The machine's one line of the heavy test runs that wait for a place, and one look of a run in it
+(`land.line_order`, `line_why` and `gate_look` on `main`).
 
 The line is one for every repository on the machine, and it holds two kinds of run: the checks
-of a landing, and a test run of a task's agent (`test`), which `lem fence` puts in the line. A
-landing goes before every test run, then a run another open task waits for (`wanted`), then the
-run whose wait began first, then by the task and the repository, so that every run reads the same
-first. A run starts when it is first, the load is under the start
-number, and a minute passed since the last start under the gate: the load average of one minute
-needs about that long to show a run that started (`LOAD_SPACING` on `main`, a guess, not a
-measurement).
+of a landing, and a test run of a task's agent (`test`), which `lem fence` and `lem serial` put
+in the line. A landing goes before every test run, then a run another open task waits for
+(`wanted`), then the run whose wait began first, then by the task and the repository, so that
+every run reads the same first. A run starts when it is first, a place of the machine is free
+(`Room`, `load.slots`), and the load is under the start number. The run holds its place for its
+whole life, so the runs that go at one time never pass the places, whatever the load average of
+the last minute, which shows a run only a minute after it started, says.
 """
 
 from typing import Literal
@@ -17,10 +17,8 @@ from lem.model.landing.checks_said import Behind
 from lem.records.base import Frozen
 
 type Line = tuple[Entry, ...]
-# The load average now and the start number under which the checks start.
+# The load average now and the start number under which a run starts; 0 is no gate.
 type Levels = tuple[float, float]
-# The least time between two starts under the gate on one machine, in seconds.
-SPACING = 60.0
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
@@ -36,29 +34,24 @@ class Entry(Frozen, frozen=True, kw_only=True):
     test: bool = False
 
 
-class LastStart(Frozen, frozen=True, kw_only=True):
-    """The last start under the gate on the machine: when, which task of which repository, and
-    whether it was a test run; a landing's start leaves `test` out of its JSON."""
+class Room(Frozen, frozen=True, kw_only=True):
+    """The places of the machine at one look: how many there are, and how many runs hold one."""
 
-    at: float
-    task: str
-    repo: str
-    test: bool = False
+    places: int
+    held: int
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line,
-    the `load`, or `after` the last start, with the seconds since it (`gap`) and whether that
-    start was a test run (`test`)."""
+    """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line, for
+    a `place`, with the places and how many are held, or for the `load`."""
 
     go: bool
-    reason: Literal["behind", "load", "after"] | None = None
+    reason: Literal["behind", "place", "load"] | None = None
     behind: str | None = None
     behind_repo: str | None = None
     why: Behind | None = None
-    after: str | None = None
-    gap: float | None = None
-    test: bool = False
+    places: int | None = None
+    held: int | None = None
 
 
 def order(entries: Line) -> Line:
@@ -86,40 +79,25 @@ def why(first: Entry, own: Entry) -> Behind:
     return "longer" if first.since < own.since else "first"
 
 
-def spaced(last: LastStart | None, now: float) -> Look | None:
-    """The wait of a run whose start would come too soon after the last start; None when a
-    minute passed, or when no start is known."""
-    if last is None:
-        return None
-    gap = now - last.at
-    if gap < 0 or gap >= SPACING:
-        return None
-    return Look(
-        go=False,
-        reason="after",
-        after=last.task,
-        gap=gap,
-        test=last.test,
-    )
-
-
-def look(line: Line, own: Entry, levels: Levels) -> Look:
+def look(line: Line, own: Entry, levels: Levels, room: Room | None) -> Look:
     """One look of the run `own` at the line (the other runs that wait, `own` among them), the
-    load and the start number (`levels`): behind the first, also while the load
-    is above the number; the load; else it starts, once `spaced` says a minute passed since
-    the last start, which the caller asks under the same lock."""
+    load and the start number (`levels`) and the machine's places (`room`, None when it counts
+    none): behind the first; for a place while every one is held; for the load while it is at
+    or above a start number; else it starts, and the caller takes its place under the same
+    lock."""
     first = order(line)[0]
     if first != own:
         other = None if first.repo == own.repo else first.repo
-        reason = why(first, own)
         return Look(
             go=False,
             reason="behind",
             behind=first.task,
             behind_repo=other,
-            why=reason,
+            why=why(first, own),
         )
+    if room is not None and room.held >= room.places:
+        return Look(go=False, reason="place", places=room.places, held=room.held)
     load, start = levels
-    if load >= start:
+    if start and load >= start:
         return Look(go=False, reason="load")
     return Look(go=True)

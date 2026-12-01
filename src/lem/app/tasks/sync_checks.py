@@ -1,9 +1,9 @@
-"""The checks of a sync's merge, through the runner of the landing's checks: the load gate first,
-then a setup that waits in the feature's worktree (`sync_setup.py`), then each command of
-`checks.commands` there, and the serial ones under the serial lock when the others passed
-(`app/landing/checks_run.py`), each output in a file of the feature's folder. A setup that
-fails refuses the sync before any command, and stays waiting for the next sync. A term ends
-what runs with what it started. What the commands left
+"""The checks of a sync's merge, through the runner of the landing's checks: the gate first, which
+gives the sync a place of the machine for the rest, then a setup that waits in the feature's
+worktree (`sync_setup.py`), then each command of `checks.commands` there, and the serial ones
+under the serial lock when the others passed (`app/landing/checks_run.py`), each output in a
+file of the feature's folder. A setup that fails refuses the sync before any command, and stays
+waiting for the next sync. A term ends what runs with what it started. What the commands left
 that git neither tracks nor ignores goes after them, so that the next sync finds the worktree as
 it was.
 
@@ -64,12 +64,16 @@ def checked(sync: Sync) -> tuple[Outcome, ...]:
 
 
 def gated(context: frame.Context, sync: Sync) -> tuple[Outcome, ...]:
-    """The wait at the load gate, then a setup that waits, then the commands."""
+    """The wait at the gate, then, in the place of the machine it gave, a setup that waits and
+    the commands."""
     slug = context.record.task.slug
-    checks_gate.landing(slug, context.workspace).passed()
-    sync_setup.settled(sync)
-    with swept(context.worktree, slug):
-        return checks_verdict.commands_of(context)
+    gate = checks_gate.landing(slug, context.workspace)
+    with contextlib.ExitStack() as freeing:
+        freeing.callback(gate.freed)
+        gate.passed()
+        sync_setup.settled(sync)
+        with swept(context.worktree, slug):
+            return checks_verdict.commands_of(context)
 
 
 @contextlib.contextmanager

@@ -84,7 +84,7 @@ class Branch(Table, frozen=True, kw_only=True):
 class Checks(Table, frozen=True, kw_only=True):
     """`[checks]`: the whole suite, the tests two tasks cannot run at once, what a new
     worktree needs before its tests run, and the starts of the commands that run a test, which
-    the load fence holds while the machine is loaded (`hooks/test_runs.py`)."""
+    the load fence sends through `lem fence` (`hooks/test_runs.py`)."""
 
     commands: Annotated[
         Lines,

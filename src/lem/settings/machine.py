@@ -2,10 +2,13 @@
 machine, which no other file overrides (docs/settings.md).
 
 The load average under which the checks of a landing start is the owner's 40 for every new
-user (2026-11-22), and 0 takes the gate away. A task's session compacts past 600,000 tokens (the
-owner, 2026-11-21); 0 leaves it to Claude Code, which refuses a window under 100,000
-(`research-compaction.md`, read 2026-11-21). The board's ports are a pick of the proof of
-concept, not a measurement. The correction queue is off unless the machine says yes.
+user (2026-11-22), and 0 takes the gate away. Two heavy test runs go at one time, a guess that
+the owner measures: a run of Lem's own suite starts four workers, and two runs fit the ten cores
+of his Mac (the plan of 2026-12-01, step 1a, not a measurement); 0 takes the count away. A
+task's session compacts past 600,000 tokens (the owner, 2026-11-21); 0 leaves it to Claude Code,
+which refuses a window under 100,000 (`research-compaction.md`, read 2026-11-21). The board's
+ports are a pick of the proof of concept, not a measurement. The correction queue is off unless
+the machine says yes.
 """
 
 from typing import Annotated
@@ -15,6 +18,7 @@ import msgspec
 from lem.settings.table import Table
 
 LOAD_START = 40.0
+LOAD_SLOTS = 2
 PORT = 4536
 DOOR_PORT = 4537
 HANDOFF_TOKENS = 600_000
@@ -29,8 +33,9 @@ type Host = Annotated[
 
 
 class Load(Table, frozen=True, kw_only=True):
-    """`[load]`: the load average under which the checks of a landing start, and a test run of
-    a task's agent (`checks.tests`); 0, no gate."""
+    """`[load]`: how many heavy test runs go at one time on this machine (`slots`; 0, no count),
+    and the load average under which one starts (`start`; 0, no gate). A heavy test run is a
+    landing's checks, `lem fence` and `lem serial` (`app/landing/checks_place.py`)."""
 
     start: Annotated[
         float,
@@ -40,6 +45,14 @@ class Load(Table, frozen=True, kw_only=True):
             "(lem settings set load.start N --machine)",
         ),
     ] = LOAD_START
+    slots: Annotated[
+        int,
+        msgspec.Meta(
+            ge=0,
+            description="load.slots: how many heavy test runs go at one time, or 0 for no "
+            "count (lem settings set load.slots N --machine)",
+        ),
+    ] = LOAD_SLOTS
 
 
 class Serve(Table, frozen=True, kw_only=True):

@@ -117,7 +117,10 @@ def wait_mark(entry: Entry) -> bool:
 
 
 def checks_wait(wait: CheckWait) -> str:
-    """The words of a wait of the checks: behind another run, after one, or for the load."""
+    """The words of a wait of the checks: behind another run, for a place, a minute after a
+    run (as the release before wrote it), or for the load."""
+    if wait.held is not None:
+        return f"Its checks wait for a place: {wait.held} of {wait.places} are held"
     if wait.behind:
         repo = wait.behind_repo.rpartition("/")[2] if wait.behind_repo else ""
         name = f"{wait.behind} of {repo}" if repo else wait.behind

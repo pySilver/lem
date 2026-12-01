@@ -5,7 +5,6 @@ end a session that did not start the run reads, the step lock's refusals, the st
 and the machine's one line of the runs that wait at the load gate."""
 
 import fcntl
-import json
 import os
 import subprocess
 import sys
@@ -630,11 +629,13 @@ class Line:
         return made
 
     def look(
-        self, own: checks_queue.Own, clock: str, load: float = 30.0, start: float = 40.0
+        self,
+        own: checks_queue.Own,
+        load: float = 30.0,
+        start: float = 40.0,
+        room: checks_line.Room | None = None,
     ) -> checks_wanted.Seen:
-        found = checks_wanted.seen(
-            self.lock, self.folder, own, (load, start), at(clock)
-        )
+        found = checks_wanted.seen(self.folder, own, (load, start), room)
         if found.look.go:
             checks_queue.leave(own)
         return found
@@ -666,7 +667,7 @@ def test_the_order_puts_the_wait_that_began_first_first() -> None:
 def test_the_run_that_looks_first_waits_behind_the_longer_wait(line: Line) -> None:
     first = line.join(LEM_TASK, "12:01")
     talk = line.join(TALK_TASK, "12:17")
-    look = line.look(talk, "12:19").look
+    look = line.look(talk).look
     assert (look.go, look.reason, look.behind, look.behind_repo, look.why) == (
         False,
         "behind",
@@ -675,12 +676,9 @@ def test_the_run_that_looks_first_waits_behind_the_longer_wait(line: Line) -> No
         "longer",
     )
     assert line.names() == ["90001.json", "90002.json"]
-    assert line.look(first, "12:19").look.go
-    line.lock.seek(0)
-    assert json.loads(line.lock.read())["task"] == LEM_TASK
+    assert line.look(first).look.go
     assert line.names() == ["90002.json"]
-    assert line.look(talk, "12:19").look.reason == "after"
-    assert line.look(talk, "12:20").look.go
+    assert line.look(talk).look.go
     assert line.names() == []
 
 
@@ -690,14 +688,14 @@ def test_a_landing_of_one_repository_starts_before_a_later_one_of_another(
     mybaze = repository(tmp_path, "mybaze")
     lem = line.join("keys-help-in-a-sticky-footer", "12:01")
     other = line.join("search-filters", "12:05", mybaze)
-    look = line.look(other, "12:06").look
+    look = line.look(other).look
     assert (look.go, look.behind, look.behind_repo, look.why) == (
         False,
         "keys-help-in-a-sticky-footer",
         str(line.lem),
         "longer",
     )
-    assert line.look(lem, "12:06").look.go
+    assert line.look(lem).look.go
 
 
 def test_the_order_puts_a_wanted_landing_before_a_longer_wait() -> None:
@@ -745,10 +743,10 @@ def test_the_repair_of_a_red_base_starts_before_the_longest_wait(line: Line) -> 
     keys = line.join("keys-help-in-a-sticky-footer", "12:00")
     queued(line.lem, "new-sessions-open-at-tail", "fix-red-base", red=True)
     repair = line.join("fix-red-base", "12:10")
-    look = line.look(keys, "12:11").look
+    look = line.look(keys).look
     assert (look.go, look.behind, look.why) == (False, "fix-red-base", "wanted")
-    assert line.look(repair, "12:11").look.go
-    assert line.look(keys, "12:12").look.go
+    assert line.look(repair).look.go
+    assert line.look(keys).look.go
 
 
 def test_a_task_queued_after_the_entries_were_made_counts_at_the_next_look(
@@ -756,11 +754,11 @@ def test_a_task_queued_after_the_entries_were_made_counts_at_the_next_look(
 ) -> None:
     keys = line.join("keys-help-in-a-sticky-footer", "12:00")
     repair = line.join("fix-red-base", "12:10")
-    behind = line.look(repair, "12:11", load=45).look.behind
+    behind = line.look(repair, load=45).look.behind
     assert behind == "keys-help-in-a-sticky-footer"
     queued(line.lem, "board-filters", "fix-red-base")
-    assert line.look(keys, "12:12").look.behind == "fix-red-base"
-    assert line.look(repair, "12:12").look.go
+    assert line.look(keys).look.behind == "fix-red-base"
+    assert line.look(repair).look.go
 
 
 def test_a_damaged_record_of_another_task_counts_as_wanted_by_no_task(
@@ -772,7 +770,7 @@ def test_a_damaged_record_of_another_task_counts_as_wanted_by_no_task(
     damaged(state)
     folder = str(state / "tasks" / "broken")
     assert checks_wanted.waited_for(state) == (frozenset({"fix-red-base"}), (folder,))
-    found = line.look(keys, "12:11")
+    found = line.look(keys)
     assert found.look.go
     assert found.unread == (folder,)
 
@@ -783,7 +781,7 @@ def test_another_repository_whose_state_does_not_read_counts_as_wanted_by_no_tas
     gone = tmp_path / "moved-away"
     keys = line.join("keys-help-in-a-sticky-footer", "12:00")
     line.join("fix-red-base", "11:50", gone)
-    found = line.look(keys, "12:11")
+    found = line.look(keys)
     assert (found.look.behind, found.look.why, found.unread) == (
         "fix-red-base",
         "longer",
@@ -807,18 +805,18 @@ def test_the_runs_own_repository_whose_state_does_not_read_refuses_the_run(
 ) -> None:
     own = line.join("fix-red-base", "12:10", tmp_path / "moved-away")
     with pytest.raises(Refusal):
-        line.look(own, "12:11")
+        line.look(own)
 
 
 def test_the_second_wait_goes_after_a_wait_that_began_before_it(line: Line) -> None:
     keys = line.join("keys-help-in-a-sticky-footer", "11:58")
-    assert line.look(keys, "12:00").look.go
+    assert line.look(keys).look.go
     tail = line.join("new-sessions-open-at-tail", "12:10")
     again = line.join("keys-help-in-a-sticky-footer", "12:20")
     assert again.entry.since == at("12:20")
-    look = line.look(again, "12:21").look
+    look = line.look(again).look
     assert (look.behind, look.why) == ("new-sessions-open-at-tail", "longer")
-    assert line.look(tail, "12:21").look.go
+    assert line.look(tail).look.go
 
 
 def test_the_first_in_the_line_does_not_start_while_the_load_is_above_the_number(
@@ -826,41 +824,32 @@ def test_the_first_in_the_line_does_not_start_while_the_load_is_above_the_number
 ) -> None:
     first = line.join(LEM_TASK, "12:01")
     talk = line.join(TALK_TASK, "12:17")
-    load_wait = line.look(first, "12:18", load=45).look
+    load_wait = line.look(first, load=45).look
     assert (load_wait.go, load_wait.reason) == (False, "load")
-    assert line.look(first, "12:18", load=40).look.reason == "load"
-    assert line.look(talk, "12:18", load=45).look.reason == "behind"
+    assert line.look(first, load=40).look.reason == "load"
+    assert line.look(talk, load=45).look.reason == "behind"
     assert line.names() == ["90001.json", "90002.json"]
 
 
 def test_alone_under_the_number_a_run_starts_at_its_first_look(line: Line) -> None:
     own = line.join(LEM_TASK, "12:01")
-    assert line.look(own, "12:01").look.go
-    line.lock.seek(0)
-    assert json.loads(line.lock.read()) == {
-        "at": at("12:01"),
-        "task": LEM_TASK,
-        "repo": str(line.lem),
-    }
+    assert line.look(own).look.go
 
 
-def test_the_next_start_comes_a_minute_after_the_one_before(line: Line) -> None:
-    before = {
-        "at": at("12:00"),
-        "task": "keys-help-in-a-sticky-footer",
-        "repo": str(line.lem),
-    }
-    line.lock.write(json.dumps(before))
-    line.lock.flush()
-    own = line.join(LEM_TASK, "12:00")
-    look = line.look(own, "12:00").look
-    assert (look.go, look.reason, look.after, look.gap) == (
-        False,
-        "after",
-        "keys-help-in-a-sticky-footer",
-        0,
-    )
-    assert line.look(own, "12:01").look.go
+def test_the_first_in_the_line_waits_for_a_place_while_every_one_is_held(
+    line: Line,
+) -> None:
+    first = line.join(LEM_TASK, "12:01")
+    talk = line.join(TALK_TASK, "12:17")
+    full = checks_line.Room(places=2, held=2)
+    wait = line.look(first, room=full).look
+    assert (wait.go, wait.reason, wait.places, wait.held) == (False, "place", 2, 2)
+    assert line.look(talk, room=full).look.reason == "behind"
+    over = line.look(first, load=45, room=checks_line.Room(places=2, held=3)).look
+    assert (over.reason, over.held) == ("place", 3)
+    one_free = checks_line.Room(places=2, held=1)
+    assert line.look(first, load=45, room=one_free).look.reason == "load"
+    assert line.look(first, start=0, room=one_free).look.go
 
 
 HOLD = (
@@ -909,7 +898,7 @@ def test_an_entry_whose_process_ended_is_removed_and_the_next_run_starts(
     holder.stdin.close()
     holder.wait(timeout=30)
     own = line.join(LEM_TASK, "12:01")
-    assert line.look(own, "12:02").look.go
+    assert line.look(own).look.go
     assert line.names() == []
 
 
@@ -917,7 +906,7 @@ def test_an_entry_whose_process_still_runs_keeps_its_place(
     line: Line, holder: subprocess.Popen[str]
 ) -> None:
     own = line.join(LEM_TASK, "12:01")
-    look = line.look(own, "12:30").look
+    look = line.look(own).look
     assert (look.go, look.behind, look.why) == (False, "fix-red-base", "longer")
     assert line.names() == ["4242.json", "90001.json"]
 
@@ -926,7 +915,7 @@ def test_a_half_written_entry_with_no_holder_is_removed(line: Line) -> None:
     line.folder.mkdir()
     (line.folder / "4242.json").write_text('{"pid": 4242, "task": "fix-red-ba')
     own = line.join(LEM_TASK, "12:01")
-    assert line.look(own, "12:02").look.go
+    assert line.look(own).look.go
     assert line.names() == []
 
 
@@ -997,9 +986,10 @@ def test_a_run_behind_another_logs_the_first_and_why_then_starts_when_it_left(
     assert told.wait.behind_repo is None
     assert told.say == (
         f"{TALK_TASK}: the checks wait behind {LEM_TASK}, which waits longer; they start "
-        "below 40"
+        "when a place is free and the load is below 40"
     )
     assert line.names() == []
+    gate.freed()
 
 
 def test_a_run_that_starts_at_once_names_the_record_its_look_omitted(
@@ -1009,6 +999,7 @@ def test_a_run_that_starts_at_once_names_the_record_its_look_omitted(
     gauged = Gauged(loads=[30.0], clock=at("12:19"))
     gate = landing_gate(workspace, gauged)
     assert gate.passed() is False
+    gate.freed()
     folder = workspace.state / "tasks" / "broken"
     assert f"Lem omitted {folder}" in capsys.readouterr().err
     assert line.names() == []
@@ -1027,27 +1018,40 @@ def test_a_stop_in_the_wait_takes_the_run_out_of_the_line(
     assert line.names() == []
 
 
-def test_a_gate_taken_away_starts_at_once(
+def test_a_gate_and_a_count_taken_away_start_at_once(
     line: Line, workspace: places.Workspace
 ) -> None:
-    (line.home / "machine.toml").write_text("[load]\nstart = 0\n")
+    (line.home / "machine.toml").write_text("[load]\nstart = 0\nslots = 0\n")
     gauged = Gauged(loads=[], clock=at("12:19"))
     gate = landing_gate(workspace, gauged)
     assert gate.passed() is False
+    assert gate.place is None
     assert line.names() == []
 
 
-def test_this_machines_number_is_read_and_a_wrong_one_refused(tmp_path: Path) -> None:
-    (tmp_path / "machine.toml").write_text("[load]\nstart = 12.5\n")
-    assert checks_gate.start_of(tmp_path) == 12.5
-    (tmp_path / "machine.toml").write_text("[load]\nstart = -1\n")
-    with pytest.raises(Refusal) as refused:
-        checks_gate.start_of(tmp_path)
-    assert "load.start" in refused.value.why
+def test_with_no_load_gate_a_run_still_takes_a_place(
+    line: Line, workspace: places.Workspace
+) -> None:
+    (line.home / "machine.toml").write_text("[load]\nstart = 0\n")
+    gate = landing_gate(workspace, Gauged(loads=[118.0], clock=at("12:19")))
+    assert gate.passed() is False
+    assert gate.place is not None
+    assert gate.place.line.place == 1
+    gate.freed()
 
 
-def test_a_new_machine_gates_at_forty(tmp_path: Path) -> None:
-    assert checks_gate.start_of(tmp_path) == 40.0
+def test_this_machines_numbers_are_read_and_a_wrong_one_refused(tmp_path: Path) -> None:
+    (tmp_path / "machine.toml").write_text("[load]\nstart = 12.5\nslots = 1\n")
+    assert checks_gate.levels_of(tmp_path) == (12.5, 1)
+    for wrong, key in (("start = -1", "load.start"), ("slots = -1", "load.slots")):
+        (tmp_path / "machine.toml").write_text(f"[load]\n{wrong}\n")
+        with pytest.raises(Refusal) as refused:
+            checks_gate.levels_of(tmp_path)
+        assert key in refused.value.why
+
+
+def test_a_new_machine_gates_at_forty_with_two_places(tmp_path: Path) -> None:
+    assert checks_gate.levels_of(tmp_path) == (40.0, 2)
 
 
 def test_the_line_for_each_why() -> None:
@@ -1083,6 +1087,16 @@ def test_the_line_for_each_why() -> None:
     assert checks_said.waiting(LEM_TASK, checks_said.Wait(load=45, start=40)) == (
         f"{LEM_TASK}: the checks wait for the load: 45, they start below 40"
     )
+    place = checks_said.Wait(load=12, start=40, places=2, held=2)
+    assert checks_said.waiting(LEM_TASK, place) == (
+        f"{LEM_TASK}: the checks wait for a place: 2 of 2 are held; they start when a place "
+        "is free and the load is below 40"
+    )
+    alone = checks_said.Wait(load=12, start=0, places=1, held=1)
+    assert checks_said.waiting(LEM_TASK, alone) == (
+        f"{LEM_TASK}: the checks wait for a place: 1 of 1 are held; they start when a place "
+        "is free"
+    )
 
 
 def test_two_waits_of_one_moment_say_which_is_first_in_the_line() -> None:
@@ -1113,14 +1127,16 @@ def test_the_waits_of_status_name_the_first_and_why(tmp_path: Path) -> None:
     another = replace(holder, run="another")
     found = checks_since.running(tasks.read(state, TALK_TASK), state, another, since)
     assert found.waits is None
-    wait = checks_said.Wait(load=32, start=40, after=LEM_TASK, unread=("/repos/other",))
+    wait = checks_said.Wait(
+        load=32, start=40, places=2, held=2, unread=("/repos/other",)
+    )
     entry = checks_waits.wait_of(wait, TALK_TASK, 1, since.timestamp(), run="another")
     checks_waits.noted(state, TALK_TASK, entry)
     saved = tasks.read(state, TALK_TASK)
     earlier = Span(name="checks", start=since)
     saved = replace(saved, task=replace(saved.task, spans=(earlier,)))
     found = checks_since.running(saved, state, another, since)
-    assert entry.reason == "after"
+    assert (entry.reason, entry.places, entry.held) == ("load", 2, 2)
     assert found.waits is not None and found.waits.wait == wait
     assert found.waits.say == checks_said.waiting(TALK_TASK, wait)
     assert not (folder / "checks-wait.json").exists()

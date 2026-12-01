@@ -22,8 +22,9 @@ YES_NO = (
     ("false", False),
     ("off", False),
 )
-# A word that one key takes for a number: the load gate's `none` takes the gate away.
-NUMBER_WORDS = (("load.start", "none", 0),)
+# A word that one key takes for a number: the load gate's `none` takes the gate away, and the
+# places' `none` the count.
+NUMBER_WORDS = (("load.start", "none", 0), ("load.slots", "none", 0))
 
 
 type Typed = str | bool | int | float | list[str] | dict[str, object]

@@ -37,12 +37,16 @@ def not_green(entry: NotGreen) -> Told:
 
 
 def check_wait(entry: CheckWait) -> Told:
-    """A wait of the checks: behind another run, a minute after one, or for the load."""
+    """A wait of the checks: behind another run, for a place, a minute after a run, or for the
+    load."""
     return Told(QUIET, CLOCK, "The checks wait", waits_for(entry))
 
 
 def waits_for(entry: CheckWait) -> str:
-    """What the checks wait for, in the words after "The checks wait"."""
+    """What the checks wait for, in the words after "The checks wait"; a wait a minute after a
+    run is one the release before wrote."""
+    if entry.held is not None:
+        return f"for a place: {entry.held} of {entry.places} are held"
     if entry.behind:
         repo = (entry.behind_repo or "").rpartition("/")[2]
         name = f"{entry.behind} of {repo}" if repo else entry.behind

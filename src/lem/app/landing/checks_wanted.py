@@ -2,13 +2,12 @@
 `main`): a task queued after it, or a task blocked because the base is red, whose `after` names
 the repair it waits for. Read from each repository's records at each look, so that a task
 queued after the entries were made counts at the next look; and the look itself (`gate_look`
-on `main`), whose start writes itself into `load.lock` as the last one.
+on `main`).
 """
 
 import sys
 from itertools import chain
 from pathlib import Path
-from typing import IO
 
 import msgspec
 
@@ -87,46 +86,15 @@ class Seen(Frozen, frozen=True, kw_only=True):
 
 
 def seen(
-    stream: IO[str],
     folder: Path,
     own: checks_queue.Own,
     levels: checks_line.Levels,
-    now: float,
+    room: checks_line.Room | None,
 ) -> Seen:
-    """One look of the run `own`, under the hold of `load.lock` (`stream`): the line now, read
-    whole, and whether it starts, which writes the last start in the same hold."""
+    """One look of the run `own`, under the hold of `load.lock`: the line now, read whole, and
+    whether it starts, with the machine's places (`room`, None when it counts none)."""
     line, unread = wanted(checks_queue.live(folder, own), own.entry)
     me = line[-1]
-    look = checks_line.look(line, me, levels)
-    if look.go:
-        look = started(stream, me, now)
+    look = checks_line.look(line, me, levels, room)
     position = checks_line.order(line).index(me) + 1
     return Seen(look=look, unread=unread, position=position)
-
-
-def last_start(stream: IO[str]) -> checks_line.LastStart | None:
-    """The last start under the gate that `load.lock` keeps; None for none."""
-    stream.seek(0)
-    try:
-        return msgspec.json.decode(stream.read(), type=checks_line.LastStart)
-    except msgspec.DecodeError:
-        return None
-
-
-def started(stream: IO[str], own: checks_line.Entry, now: float) -> checks_line.Look:
-    """The run that is first and under the number starts, unless the last start was less than
-    a minute ago; a start writes itself as the last one, with its kind, in the same hold."""
-    held = checks_line.spaced(last_start(stream), now)
-    if held is not None:
-        return held
-    stream.seek(0)
-    stream.truncate()
-    began = checks_line.LastStart(
-        at=now,
-        task=own.task,
-        repo=own.repo,
-        test=own.test,
-    )
-    stream.write(msgspec.json.encode(began).decode())
-    stream.flush()
-    return checks_line.Look(go=True)

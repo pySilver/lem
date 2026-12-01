@@ -2,9 +2,10 @@
 cmd_checks` and `checks_run` on `main`).
 
 Before anything runs: a command to run, the criteria file taken into the record
-(`checks_take.py`), the polish pass in the tip, and the load gate (`checks_ready.py`); the rest
-of the step goes on with the record the take wrote. Then the
-commands, the serial ones when the others passed, and the judgment (`checks_verdict.py`). A
+(`checks_take.py`), the polish pass in the tip, and the gate (`checks_ready.py`); the rest
+of the step goes on with the record the take wrote. Then, in the place of the machine that the
+gate gave, the commands, the serial ones when the others passed, and the judgment with the check
+of the criteria (`checks_verdict.py`). A
 term from `--stop` holds from the gate to the judgment (`checks_stop.py`): it ends what runs,
 and the run is kept as stopped; once the run is judged the handler still holds, so that a term
 changes nothing and the result is kept whole. A refusal
@@ -14,6 +15,7 @@ names the step due on origin's base as it is now (`checks_after.py`).
 """
 
 import time
+from contextlib import ExitStack
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -41,15 +43,23 @@ def act(context: frame.Context) -> Checked:
     held = checks_take.ready(context)
     stopper = checks_stop.Stopper()
     with stopper.held():
-        checks_ready.gated(held)
-        began, ticked = clock.now(), time.monotonic()
-        checks_ready.written(held, partial(checks_ready.began, at=began))
-        verdict = checks_kept.timed(checks_verdict.judged(held, began), ticked)
-        stopper.done = True
+        verdict = placed(held, stopper)
         checks_ready.written(held, checks_after.kept(held, verdict))
     if verdict.refusal is not None:
         raise verdict.refusal
     return verdict.run
+
+
+def placed(held: frame.Context, stopper: checks_stop.Stopper) -> checks_verdict.Verdict:
+    """Wait at the gate, then run and judge the checks in the place of the machine it gave,
+    which goes back however the run ends; once judged, a term changes nothing."""
+    with ExitStack() as freeing:
+        freeing.callback(checks_ready.gated(held).freed)
+        began, ticked = clock.now(), time.monotonic()
+        checks_ready.written(held, partial(checks_ready.began, at=began))
+        verdict = checks_kept.timed(checks_verdict.judged(held, began), ticked)
+        stopper.done = True
+    return verdict
 
 
 def run(folder: Path, slug: str) -> Envelope:

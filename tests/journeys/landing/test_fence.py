@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from lem.app.landing import checks_gate, checks_queue, checks_wanted
+from lem.app.landing import checks_gate, checks_place, checks_queue, checks_wanted
 from lem.kernel import locks
 from lem.model.landing import checks_line
 
@@ -83,13 +83,11 @@ def test_a_fence_whose_outer_shell_is_killed_leaves_the_line_and_runs_nothing(
         reached(lambda: not psutil.pid_exists(fence), "the fence's end")
         assert others(folder, landing) == []
         reached(lambda: not inner.is_running(), "the inner shell's end")
-        with locks.held(own_home / checks_gate.LOCK) as stream:
-            stream.seek(0)
-            assert stream.read() == "", "the fence started its command"
-            look = checks_wanted.seen(
-                stream, folder, landing, (31.0, 40.0), time.time()
-            ).look
-        assert (look.go, look.after) == (True, None)
+        log = own_home / checks_place.LOG
+        assert not log.exists(), "the fence took a place and started its command"
+        with locks.held(own_home / checks_gate.LOCK):
+            look = checks_wanted.seen(folder, landing, (31.0, 40.0), None).look
+        assert look.go
     finally:
         checks_queue.leave(landing)
         with contextlib.suppress(ProcessLookupError):

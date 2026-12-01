@@ -5,7 +5,9 @@ says (`project.cmd_serial` on `main`).
 A command starts with the descriptors of Python's default, its standard three only; `lem fence`
 alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the
 `/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
-subprocess with the default and 0 with every descriptor kept (run on 2026-11-30)."""
+subprocess with the default and 0 with every descriptor kept (run on 2026-11-30). Either way the
+command gets the descriptor of the place its run holds (`kernel/procs.py`, `passed`): with
+`keep_fds` because the place's descriptor is inheritable, else by name."""
 
 import os
 import signal
@@ -60,14 +62,15 @@ def started(
     argv: list[str], *, keep_fds: bool = False
 ) -> Generator[subprocess.Popen[bytes]]:
     """The command started in a group of its own, which is stopped however the run ends; it
-    keeps the caller's standard input, output and errors, and with `keep_fds` every other
-    descriptor the caller has open."""
+    keeps the caller's standard input, output and errors, the descriptor of the run's place, and
+    with `keep_fds` every other descriptor the caller has open."""
     proc = subprocess.Popen(
         argv,
         cwd=Path.cwd(),
         env=os.environ,
         start_new_session=True,
         close_fds=not keep_fds,
+        pass_fds=() if keep_fds else procs.passed(os.environ),
     )
     try:
         yield proc
