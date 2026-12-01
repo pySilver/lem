@@ -1,12 +1,13 @@
 """Send, withdraw and read through the owner's running Inbox."""
 
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import httpx
 import msgspec
 
-from lem.addons.inbox import door, rpc
+from lem.addons.inbox import door, listener, rpc
 from lem.addons.inbox.messages import Payload, Read, Sent
 from lem.kernel.errors import Refusal
 
@@ -61,35 +62,51 @@ def receipt(tool: rpc.Tool | None) -> dict[str, object]:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Inbox:
-    """A local, already running Inbox and one project's working folder."""
+    """A local, already running Inbox, one project's working folder, and the moment
+    (`time.monotonic`) after which the look makes no call: each call has the time left."""
 
     opened: Door
     cwd: Path
     http: httpx.Client
+    until: float
 
     def call(
         self, action: str, payload: dict[str, object], session: str | None
     ) -> dict[str, object]:
         """Call one tool without starting or redirecting to another Inbox."""
+        asked = rpc.call(action, payload, str(self.cwd), session)
+        reply, stream = self.posted(msgspec.json.encode(asked))
+        return decoded(reply, stream=stream)
+
+    def posted(self, raw: bytes) -> tuple[bytes, bool]:
+        """Post to the Inbox's local address: the reply, and whether it is a stream."""
         if not self.opened.running or not door.local(self.opened.url):
             raise failed("the owner's Inbox is not running at a local address")
-        asked = rpc.call(action, payload, str(self.cwd), session)
-        address = (self.opened.url or "").rstrip("/")
-        url = f"{address}/mcp"
-        response = self.request(url, msgspec.json.encode(asked))
+        response = self.request(door.endpoint(self.opened.url), raw)
         stream = response.headers.get("content-type", "").startswith(
             "text/event-stream"
         )
-        return decoded(response.content, stream=stream)
+        return response.content, stream
+
+    def trusted(self) -> None:
+        """Refuse a send when the service at the port is not the Inbox."""
+        reply, stream = self.posted(listener.LISTING)
+        body = last_event(reply) if stream else reply
+        if not listener.is_inbox(body):
+            raise failed("the service at the Inbox's port is not the Inbox")
 
     def request(self, url: str, raw: bytes) -> httpx.Response:
-        """Send the request without following a redirect."""
+        """Send the request without following a redirect, within the time left."""
+        left = self.until - time.monotonic()
+        if left <= 0:
+            raise failed("the look at the owner's Inbox ran out of its time")
         try:
             return self.http.post(
                 url,
                 content=raw,
                 headers={"Accept": ACCEPT, "Content-Type": "application/json"},
                 follow_redirects=False,
+                timeout=left,
             ).raise_for_status()
         except httpx.HTTPError as error:
             raise failed(
@@ -97,7 +114,9 @@ class Inbox:
             ) from error
 
     def send(self, payload: Payload, session: str | None) -> Sent:
-        """Require a receipt before removing the saved payload."""
+        """Require a receipt before removing the saved payload; the task's words go only to
+        the Inbox."""
+        self.trusted()
         found = self.call("send_message", msgspec.to_builtins(payload), session)
         try:
             sent = msgspec.convert(found, Sent)

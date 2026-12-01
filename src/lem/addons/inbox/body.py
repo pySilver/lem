@@ -3,7 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges
+from lem.addons.inbox import cards, merges
 from lem.addons.inbox.stops import block, breaker
 from lem.records.holds import Blocked, OwnerHold
 
@@ -20,11 +20,17 @@ CHOICES = MappingProxyType(
 )
 
 
-def question(found: RowFacts, plan: str | None) -> str:
-    """The prompt and choices the owner can answer in their thread."""
+def question(found: RowFacts, plan: str | None, review: str | None = None) -> str:
+    """The prompt and choices the owner can answer in their thread: a card in its page's own
+    words, a merge with the head of the merge agent's review."""
+    if found.card is not None:
+        return cards.question(found.card)
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
-    label, context = words(found, plan)
+    if found.row.kind == "merge":
+        label, context = merge(found, review)
+    else:
+        label, context = words(found, plan)
     lines = "\n".join(f"- [ ] {choice}" for choice in choices)
     return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
 
@@ -34,8 +40,6 @@ def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
     kind = found.row.kind
     task = found.look.record.task
     hold = task.hold
-    if kind == "merge":
-        return merge(found)
     if kind == "plan":
         instruction = "Read the attached plan first." if plan else task.ask
         return f"Build the plan of {task.slug}, or drop it?", instruction
@@ -60,18 +64,29 @@ def common(found: RowFacts) -> tuple[str, str]:
     return f"{task.slug} waits for the owner.", row.prompt or row.why or task.ask
 
 
-def merge(found: RowFacts) -> tuple[str, str]:
-    """Name the full tip and the merge reader's reason."""
+def merge(found: RowFacts, review: str | None) -> tuple[str, str]:
+    """Name the full tip, and what the merge agent says of the pull request."""
     record = found.look.record
     tip = merges.tip_of(found)
-    review = merges.review_of(found)
-    why = (review.why or "") if review else ""
+    said = merge_said(found, review)
     slug = record.task.slug
-    return f"Merge {slug} at commit {tip}?", merge_context(record.landing, why)
+    return f"Merge {slug} at commit {tip}?", merge_context(record.landing, said)
 
 
-def merge_context(landing: Landing | None, why: str) -> str:
-    """The pull request and the reason the merge agent calls the owner."""
+def merge_said(found: RowFacts, review: str | None) -> str:
+    """The first lines of the merge agent's review, or its reason; for a review that would
+    merge, also why the merge is the owner's."""
+    read = merges.review_of(found)
+    why = (read.why or "") if read else ""
+    if not review:
+        return f"The merge agent calls the owner. {why}"
+    if read is not None and read.verdict == "merge":
+        return f"{review}\n\nThe merge is the owner's: {why}"
+    return review
+
+
+def merge_context(landing: Landing | None, said: str) -> str:
+    """The pull request, and what the merge agent says of it."""
     pull = landing.pull if landing else None
     url = pull.url if pull else ""
-    return f"{url}\nThe merge agent calls the owner. {why}"
+    return f"{url}\n\n{said}" if url else said

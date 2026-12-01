@@ -1,6 +1,6 @@
 """The ways from a thing that waits for the owner to where he answers it (`board_task.
 session_action` and `inbox_action` on `main`): the task's session while it lives, that none does,
-and, while he is away, the task's thread in the Inbox or why the phone cannot open it. The jump
+and the task's thread in the Inbox or why the phone cannot open it. The jump
 to the session and `Open a session` are the header's (`acts.head_acts`): a way names the session
 in words, so that the panel shows each act once."""
 
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Rows
 
 INBOX = "inbox"
+THREAD = "Open the task’s thread in the Inbox"
 # The first words of a note no session takes a reply to, with or without the way to the
 # header's `Open a session`.
 GONE = MappingProxyType(
@@ -48,8 +49,8 @@ def jump_of(world: World, seen: Seen) -> str | None:
 
 
 def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
-    """Where the owner answers while he is away and the task's thing went to his Inbox; none
-    while it changes nothing of the session's line."""
+    """Where the owner answers when the task's thing went to his Inbox; none while it changes
+    nothing of the session's line."""
     said = inbox.inbox_of(world, seen.record.task.slug, rows)
     if said is None:
         return ()
@@ -59,7 +60,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
     link = Link(
         href=said.thread,
         label="Inbox",
-        title="Open the task’s thread in the Inbox",
+        title=THREAD,
         out=True,
     )
     if said.asks:

@@ -8,8 +8,12 @@ import msgspec
 
 from lem.addons.inbox.messages import Door
 
-# The status command's time limit in main, 2026-11-25.
-SECONDS = 60
+# The time limit of one call to the Inbox (its status command, or one HTTP call), and the time
+# one workspace's look may take before it leaves its other calls to the next look: one look of
+# the Inbox (10 s), an unmeasured estimate; the status command took 0.19 s on 2026-12-01
+# (`/usr/bin/time`, three runs).
+SECONDS = 10
+LOOPBACK = frozenset(("127.0.0.1", "::1"))
 
 
 def status() -> Door:
@@ -51,14 +55,25 @@ def read(raw: bytes) -> Door:
 
 
 def local(given: str | None) -> bool:
-    """Reject redirects and any status address off this machine."""
+    """Reject redirects and any status address off this machine: a loopback address, or a
+    name under `localhost`, which names this machine alone (Plannotator 0.29.8 gives
+    `http://plannotator.localhost:PORT/`, read 2026-12-01)."""
     try:
         url = httpx.URL(given or "")
     except httpx.InvalidURL:
         return False
+    host = url.host
     return (
         url.scheme == "http"
-        and url.host in {"127.0.0.1", "::1"}
+        and (host in LOOPBACK or host == "localhost" or host.endswith(".localhost"))
         and not url.userinfo
         and url.port not in {None, 4536, 4537}
     )
+
+
+def endpoint(given: str | None) -> str:
+    """The Inbox's local MCP address: the port of `given` on 127.0.0.1, the host its `/mcp`
+    answers (a call to `plannotator.localhost` is refused as `forbidden_host`, read
+    2026-12-01)."""
+    port = httpx.URL(given or "").port
+    return f"http://127.0.0.1:{port}/mcp"

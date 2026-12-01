@@ -105,12 +105,10 @@ def test_the_inbox_turn_runs_in_the_servers_life_and_uses_the_door_for_each_real
     assert target.url == f"{opened.app.state.facts.tailnet.rstrip('/')}/studio/shop/"
 
 
-def test_the_task_page_shows_the_inbox_thread_and_explains_a_missing_address(
+def test_the_task_page_and_waits_link_the_inbox_thread_whether_he_is_away_or_not(
     board: Board,
 ) -> None:
-    tasks.create(board.state, record("fix-the-login"))
-    owner.change(board.home, None, MOMENT, away=True)
-    inbox.bind(board.app)
+    tasks.create(board.state, record("fix-the-login", status="building"))
     wait = records.Wait(
         key="session:fix-the-login", task="fix-the-login", kind="session", since=MOMENT
     )
@@ -118,16 +116,22 @@ def test_the_task_page_shows_the_inbox_thread_and_explains_a_missing_address(
         message_id="first", thread_id="1", url="http://localhost/thread/1"
     )
     entry = records.Entry(wait=wait, key=wait.key, sent=sent)
-    saved = records.Record(
-        door=messages.Door(running=True, tailnet_url="https://phone.test.invalid"),
-        entries=(entry,),
+    door = messages.Door(
+        running=True,
+        url="http://plannotator.localhost:50026/",
+        tailnet_url="https://phone.test.invalid",
     )
+    saved = records.Record(door=door, entries=(entry,))
     path = board.state / "inbox.json"
     path.write_bytes(msgspec.json.encode(saved))
     client = board.main()
-    url = "/studio/shop/tasks/fix-the-login"
-    assert 'href="https://phone.test.invalid/thread/1"' in client.get(url).text
-    path.write_bytes(msgspec.json.encode(records.Record()))
-    assert "The Inbox has no tailnet address." in client.get(url).text
-    owner.change(board.home, None, MOMENT, away=False)
-    assert 'id="fact-inbox"' not in client.get(url).text
+    task = "/studio/shop/tasks/fix-the-login"
+    thread = 'href="http://plannotator.localhost:50026/#thread=1"'
+    for away in (False, True):
+        owner.change(board.home, None, MOMENT, away=away)
+        assert thread in client.get(task).text
+        assert thread in client.get("/studio/shop/waits").text
+    assert 'id="fact-inbox"' not in client.get(task).text
+    closed = msgspec.structs.replace(door, tailnet_url=None, why="no tailnet address")
+    path.write_bytes(msgspec.json.encode(records.Record(door=closed, entries=(entry,))))
+    assert "The Inbox has no tailnet address" in client.get(task).text

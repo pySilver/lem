@@ -43,7 +43,9 @@ when you type `install`.
 
 - [cronn](https://cronn.umputun.dev) to start the night and the retro on a schedule. `/lem init`
   asks if you want them. Only then does it check cronn.
-- [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you while you are away](away.md#answer-from-the-inbox).
+- [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](away.md#answer-from-the-inbox).
+  Install it and its Claude Code plugin before you start the task sessions. A session that
+  started before gets no reply from the Inbox: answer it at the Mac.
 - [`JEV_API_KEY`](settings.md#jev) for Jev. The [correction queue](#the-correction-queue) needs this key when it is on.
 - [task picker](board.md#open-it) to open a task board from a key in agterm. `lem doctor` gives the keymap line.
 

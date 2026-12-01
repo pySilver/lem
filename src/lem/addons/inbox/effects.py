@@ -1,48 +1,77 @@
-"""Reconcile Inbox replies with the live replacement session."""
+"""The calls of one look at the Inbox, each within the time the look has left.
 
+Each call to the Inbox is bounded by the time left (`client.Inbox.until`, one look of
+`door.SECONDS` from its start). When the time is up, the effects the look did not reach are
+named in the record (`Record.unreached`) and come first at the next look, before those it
+reached; so a call that hangs until the bound holds none of the others for more than one look.
+`inbox.json` is written whole after each effect that completed (`store.write`), so a look that
+stops leaves no half effect.
+"""
+
+import time
 from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.addons.inbox import door
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.addons.inbox.delivery import Delivery
-    from lem.addons.inbox.messages import Message, Read
-    from lem.addons.inbox.records import Entry
+    from lem.addons.inbox.records import Actions, Entry, Look
 
-type ReplyIds = tuple[str, ...]
 type InboxAct = Callable[[Entry], None]
 type InboxProblem = Callable[[str], None]
+type Call = tuple[str, Callable[[], None]]
+LATE = "The look at the owner's Inbox ran out of its time; the next look goes on."
 
 
-def replies(delivery: Delivery, live: dict[str, str]) -> None:
-    """A reply to an older session can wake the live replacement once."""
-    for entry in delivery.saved.entries:
-        current = live.get(entry.wait.task)
-        if (
-            entry.sent
-            and entry.wait.session
-            and current
-            and current != entry.wait.session
-        ):
-            attempt(delivery.problem, partial(reply, delivery), entry)
+def deadline() -> float:
+    """The moment (`time.monotonic`) after which a look that starts now makes no call."""
+    return time.monotonic() + door.SECONDS
 
 
-def reply(delivery: Delivery, entry: Entry) -> None:
-    """Keep the ids of replies the live session already heard about."""
-    if entry.sent is None:
-        return
-    message = entry.sent.message_id
-    found = delivery.service.read(message)
-    fresh = replies_after(found, message, entry.woke)
-    if fresh and delivery.wake(entry.wait.task):
-        delivery.update(
-            entry, msgspec.structs.replace(entry, woke=(*entry.woke, *fresh))
-        )
+def due(delivery: Delivery) -> bool:
+    """Whether the look has time for one more call; says so once when it has none."""
+    if time.monotonic() < delivery.service.until:
+        return True
+    if LATE not in delivery.problems:
+        delivery.problem(LATE)
+    return False
+
+
+def applied(delivery: Delivery, steps: Actions, look: Look) -> None:
+    """Make each call while the look has time, and name the ones it does not reach."""
+    calls = ordered(delivery, steps, look)
+    for index, (_, call) in enumerate(calls):
+        if not due(delivery):
+            left = tuple(key for key, _ in calls[index:])
+            delivery.save(msgspec.structs.replace(delivery.saved, unreached=left))
+            return
+        call()
+    delivery.save(msgspec.structs.replace(delivery.saved, unreached=()))
+
+
+def ordered(delivery: Delivery, steps: Actions, look: Look) -> list[Call]:
+    """Retry, withdraw and send: the ones the last look did not reach first."""
+    retry = delivery.send
+    calls: list[Call] = [
+        *(
+            (one.wait.key, partial(attempt, delivery.problem, retry, one))
+            for one in steps.retry
+        ),
+        *(
+            (one.wait.key, partial(delivery.withdraw, one, look))
+            for one in steps.withdraw
+        ),
+        *((wait.key, partial(delivery.new, wait)) for wait in steps.send),
+    ]
+    before = frozenset(delivery.saved.unreached)
+    calls.sort(key=lambda call: call[0] not in before)
+    return calls
 
 
 def attempt(report: InboxProblem, act: InboxAct, entry: Entry) -> None:
@@ -51,19 +80,3 @@ def attempt(report: InboxProblem, act: InboxAct, entry: Entry) -> None:
         act(entry)
     except Refusal as error:
         report(error.why)
-
-
-def replies_after(found: Read, message: str, woke: ReplyIds) -> ReplyIds:
-    """Read only the owner's messages after the question that was sent."""
-    messages = found.thread.messages
-    ids = tuple(entry.id for entry in messages)
-    if message not in ids:
-        return ()
-    begin = ids.index(message) + 1
-    following = messages[begin:]
-    return tuple(entry.id for entry in following if is_new(entry, woke))
-
-
-def is_new(entry: Message, woke: tuple[str, ...]) -> bool:
-    """One owner reply the workspace did not send to the new session yet."""
-    return entry.author.kind == "person" and entry.id not in woke

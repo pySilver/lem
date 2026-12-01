@@ -6,11 +6,10 @@ from types import MappingProxyType
 NO_ADDRESS = "The Inbox has no tailnet address, so the phone cannot open it."
 WENT = "A message of this task went to the Inbox, but"
 PHONE = "so the phone cannot open it."
+# The page says nothing of an Inbox that is not installed while nothing of the task went there:
+# the Inbox is optional (`inbox.closed`).
 WHY = MappingProxyType(
     {
-        "not installed": (
-            "The Inbox is not installed on this Mac, so no question went there."
-        ),
         "not running": "The Inbox does not run on this Mac, so no question went there.",
         "not answering": (
             "The Inbox on this Mac does not answer, so no question went there."

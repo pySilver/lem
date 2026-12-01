@@ -1,6 +1,7 @@
 """The afternoon's view Waits for you, as today's board draws it: one row for each thing the
 owner does, the pull request's two things in one stack; then the two tasks he parked."""
 
+from fixtures.board.beside import INBOX_MESSAGE
 from fixtures.board.moments import BASE, pull
 from fixtures.board.shown import since, task
 from lem.board.inputs.forms import ActForm, AnswerForm, Choice, Field, TextBox
@@ -84,6 +85,12 @@ BREAKER = Wait(
         "Read its document, first on the task’s Overview. Then help, park or drop the task "
         "on this board, or help in the task’s session. Or type /lem park "
         f"{GIFT} to put the task aside, or /lem drop {GIFT} to end it."
+    ),
+    inbox=Link(
+        href=f"http://plannotator.localhost:50026/#thread={INBOX_MESSAGE}",
+        label="Inbox",
+        title="Open the task’s thread in the Inbox",
+        out=True,
     ),
 )
 NO_SESSION = Wait(

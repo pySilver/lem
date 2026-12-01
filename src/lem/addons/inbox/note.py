@@ -1,8 +1,9 @@
 """Explain why a wait reaches the owner as a board link."""
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges
+from lem.addons.inbox import cards, merges
 from lem.model.owner import verbs
 
 if TYPE_CHECKING:
@@ -14,10 +15,9 @@ def note(found: RowFacts) -> str:
     row = found.row
     if row.say:
         return row.say
-    if row.kind == "stopped":
-        return stopped(found)
-    if row.kind == "merge":
-        return merge_note(found)
+    own = OWN.get(row.kind)
+    if own is not None:
+        return own(found)
     if row.deaf:
         return "The session does not answer a wake from Lem. The board shows what the owner can do."
     record = found.look.record
@@ -42,3 +42,12 @@ def merge_note(found: RowFacts) -> str:
     if refused:
         return f"The merge did not go through: {refused.line}"
     return "The owner can check the pull request and its merge review on the board."
+
+
+def card_note(found: RowFacts) -> str:
+    """A card the Inbox cannot ask as one question is answered in the session."""
+    return cards.SESSION
+
+
+# The kinds of row whose note is their own.
+OWN = MappingProxyType({"stopped": stopped, "merge": merge_note, "card": card_note})

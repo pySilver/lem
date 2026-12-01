@@ -1,8 +1,8 @@
 """What a task's page says of the owner's Inbox (`board_model.inbox_of` on `main`): only while
-his mark says away, the task has a row of what waits for him, and the server's record says
-something of it. Then the address of the task's thread at the Inbox's tailnet address, whether a
-question went there (he answers in either place) or only a note no session can take a reply to,
-or why there is no link. The merge review and the merge of a task are its merge's one thing."""
+the task has a row of what waits for him and the server's record says something of it, whether
+his mark says away or not. Then the address of the task's thread, whether a question went there
+(he answers in either place) or only a note no session can take a reply to, or why there is no
+link. The merge review and the merge of a task are its merge's one thing."""
 
 import re
 from typing import TYPE_CHECKING, NamedTuple
@@ -20,6 +20,7 @@ ADDRESS = re.compile(r"https?://[^\s/#?]+")
 SLASHED = re.compile(r"https?://[^/]+/")
 # The rows whose thing the Inbox holds as a note no session can take a reply to.
 GONE = frozenset(("session", "stopped", "after_dropped"))
+NOT_INSTALLED = "not installed"
 
 
 class Said(NamedTuple):
@@ -34,21 +35,26 @@ class Said(NamedTuple):
 
 def inbox_of(world: World, slug: str, rows: Rows) -> Said | None:
     """What the page of task `slug` says of the Inbox, with its rows of what waits for the
-    owner; None while it changes nothing of today's lines."""
+    owner; None while it changes nothing of today's lines. A page at the Mac links the
+    thread at the Inbox's own address; a page through the door, and one a joined board
+    relays (its record is this computer's, and the Mac that shows it is another one), at its
+    tailnet address."""
     record = world.inbox
-    if not world.presence.away or not rows or record is None:
+    if not rows or record is None:
         return None
     sent = sent_of(record, slug, rows)
     if not record.running or record.tailnet_url is None:
         return closed(record, there=any(one.thread_id for one in sent))
-    return opened(record, record.tailnet_url, sent)
+    here = world.viewer.local and not world.viewer.relayed
+    origin = record.url if here else record.tailnet_url
+    return opened(record, origin or record.tailnet_url, sent)
 
 
-def opened(record: Inbox, tailnet: str, sent: list[Sent]) -> Said | None:
+def opened(record: Inbox, origin: str, sent: list[Sent]) -> Said | None:
     """What the page says while the phone can reach the Inbox: the thread, or that the
     server could not send the task's thing yet."""
     there = [one for one in sent if one.thread_id]
-    link = thread_link(tailnet, there[0].thread_id) if there else None
+    link = thread_link(origin, there[0].thread_id) if there else None
     if link is None:
         unsent = record.problem and any(not one.thread_id for one in sent)
         return Said(why=inbox_words.UNSENT) if unsent else None
@@ -58,9 +64,10 @@ def opened(record: Inbox, tailnet: str, sent: list[Sent]) -> Said | None:
 
 
 def closed(record: Inbox, *, there: bool) -> Said | None:
-    """Why the phone cannot reach the Inbox, or None when the record says no why."""
+    """Why the phone cannot reach the Inbox, or None when the record says no why, or that
+    the Inbox is not installed and nothing of the task went there: it is optional."""
     why = record.why
-    if not why:
+    if not why or (why == NOT_INSTALLED and not there):
         return None
     said = (inbox_words.WHY_SENT if there else inbox_words.WHY).get(why)
     if said is not None:
@@ -74,12 +81,12 @@ def closed(record: Inbox, *, there: bool) -> Said | None:
     return Said(why=f"{went} its last look said “{flat}”.")
 
 
-def thread_link(tailnet: str, thread: str | None) -> str | None:
-    """The address of a thread through the Inbox's tailnet address, `TAILNET#thread=ID`;
-    None unless the address is http or https."""
-    if not ADDRESS.match(tailnet) or not thread:
+def thread_link(origin: str, thread: str | None) -> str | None:
+    """The address of a thread at one of the Inbox's addresses, `ORIGIN/#thread=ID`, the
+    form of the Inbox's own receipts; None unless the address is http or https."""
+    if not ADDRESS.match(origin) or not thread:
         return None
-    base = tailnet.split("#", 1)[0]
+    base = origin.split("#", 1)[0]
     if not SLASHED.match(base):
         base = f"{base}/"
     return f"{base}#thread={quote(thread, safe='')}"

@@ -2,7 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges
+from lem.addons.inbox import cards, merges
+from lem.app.asking.shape import Card
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
 
@@ -14,21 +15,22 @@ from lem.model.owner.looks import Look, Row
 from lem.records.base import Moment
 
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
-# The rows the Inbox never sends: a merge review and a card, which other places answer, and a
-# careful change the merge agent merged, a read with no answer that Lem 0.4.3's Inbox record
-# would not read (`Wait.kind`).
-BOARD_ONLY = frozenset(("review", "card", "merged"))
+# The rows the Inbox never sends: a merge review, which goes as the question of its merge, and a
+# careful change the merge agent merged, a read with no answer.
+UNSENT = frozenset(("review", "merged"))
 type Live = dict[str, str]
 type Facts = tuple[RowFacts, ...]
 
 
 class RowFacts(Frozen, frozen=True, kw_only=True):
-    """One owner's wait and the board facts needed to describe it."""
+    """One owner's wait and the board facts needed to describe it, and a card's page as its
+    session saved it."""
 
     row: Row
     look: Look
     claude: str | None
     now: Moment
+    card: Card | None = None
 
     @classmethod
     def of(cls, row: Row, seen: dict[str, Look], live: Live, now: Moment) -> RowFacts:
@@ -39,7 +41,7 @@ class RowFacts(Frozen, frozen=True, kw_only=True):
 
 
 def facts(looked: Looked, live: Live, now: Moment) -> Facts:
-    """Group card and merge-review rows with the places that already answer them."""
+    """The rows the Inbox can carry, each beside its task."""
     present = waiting.rows(looked.looks, away=looked.presence.away, now=now)
     by_task = {look.record.task.slug: look for look in looked.looks}
     eligible = eligible_rows(present)
@@ -50,22 +52,21 @@ def eligible_rows(present: tuple[Row, ...]) -> tuple[Row, ...]:
     """One session note stands for any other waits of that task."""
     session_kinds = {"session", "stopped"}
     missing = {row.task for row in present if row.kind in session_kinds}
-    board_rows = (row for row in present if row.kind not in BOARD_ONLY)
+    sent_rows = (row for row in present if row.kind not in UNSENT)
     return tuple(
-        row
-        for row in board_rows
-        if row.task not in missing or row.kind in session_kinds
+        row for row in sent_rows if row.task not in missing or row.kind in session_kinds
     )
 
 
 def wait_of(found: RowFacts) -> Wait | None:
-    """A live session answers. A note explains when the owner must use the board."""
+    """A live session answers. A note explains where the owner answers instead."""
     row = found.row
     review = merges.review_of(found)
     asks = (
         row.kind not in OWN_NOTE
         and not row.say
         and (row.kind != "merge" or review is not None)
+        and (row.kind != "card" or cards.askable(found.card))
     )
     if asks and still_opening(found):
         return None

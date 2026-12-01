@@ -9,8 +9,10 @@ block, a session that does not answer) jumps to that session on this Mac while i
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
+from lem.board.inputs.parts import Link
 from lem.board.inputs.waits import Wait
 from lem.board.views import offers, sessions, standing, turns, where, words
+from lem.board.views.panel import inbox, ways
 from lem.board.views.waits import acts, facts, kinds
 from lem.model.owner import verbs
 from lem.records.holds import OwnerHold
@@ -46,7 +48,16 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         reasons=told.reasons,
         acts=acts.acts(world, seen, row),
         where=where.where(seen, row),
+        inbox=inbox_link(world, seen, row),
     )
+
+
+def inbox_link(world: World, seen: Seen, row: Row) -> Link | None:
+    """The row's thread in the owner's Inbox, once a message of it went there."""
+    said = inbox.inbox_of(world, seen.record.task.slug, (row,))
+    if said is None or said.thread is None:
+        return None
+    return Link(href=said.thread, label="Inbox", title=ways.THREAD, out=True)
 
 
 def verb_of(seen: Seen, row: Row) -> str:

@@ -1,9 +1,11 @@
-"""What a task's page says of the owner's Inbox while he is away (`main`'s `test_board_model.py`
-Inbox: `board_model.inbox_of`, and `board_task.inbox_action` on the breaker's card and the large
-card)."""
+"""What a task's page says of the owner's Inbox, whether his mark says away or not (`main`'s
+`test_board_model.py` Inbox: `board_model.inbox_of`, and `board_task.inbox_action` on the
+breaker's card and the large card)."""
 
 import dataclasses
 from typing import TYPE_CHECKING
+
+import msgspec
 
 from fixtures.board.beside import INBOX_TAILNET
 from fixtures.board.moments import NOW
@@ -24,6 +26,7 @@ GIFT = "gift-note-in-export"
 QUESTION = "breaker:gift-note-in-export:1:20261125T154000Z"
 THREAD = "msg_01DEMOGIFTNOTEBREAKER1"
 AWAY = Presence(away=True, since=NOW, words="I'm away")
+LOCAL = "http://plannotator.localhost:50026/"
 
 
 def away(afternoon: World, record: Inbox | None = None) -> World:
@@ -43,28 +46,36 @@ def said(afternoon: World, slug: str = GIFT) -> inbox.Said | None:
     return inbox.inbox_of(afternoon, slug, owed.of_task(afternoon, slug))
 
 
-def test_criterion_6_a_question_sent_while_he_is_away_links_to_its_thread_at_the_tailnet_address(
+def test_criterion_6_a_question_in_the_inbox_links_to_its_thread_at_the_mac_and_through_the_door(
     tmp_path: Path,
 ) -> None:
     """`main`'s `test_board_model.py` Inbox.test_criterion_6_a_question_sent_while_he_is_
-    away_links_to_its_thread_at_the_tailnet_address: the breaker's card names both places
-    and links to the thread."""
+    away_links_to_its_thread_at_the_tailnet_address, changed on 2026-12-01: the Inbox holds
+    the question whether he is away or not; the breaker's card names both places and links to
+    the thread, at the Inbox's own address on a page at the Mac and at its tailnet address on
+    a page through the door."""
     there = world(tmp_path)
-    afternoon = away(there)
-    thread = f"{INBOX_TAILNET}#thread={THREAD}"
-    assert said(afternoon) == inbox.Said(thread=thread, asks=True)
-    breaker = panel(afternoon, GIFT, "overview").overview
-    assert breaker is not None
-    assert breaker.breaker is not None
-    (way,) = [one for one in breaker.breaker.ways if one.kind == "inbox"]
-    assert way.said == "Answer in the task’s session on the Mac, or in the Inbox."
-    assert way.link is not None
-    assert way.link.href == thread
-    assert breaker.breaker.where is None
+    at_mac = f"{LOCAL}#thread={THREAD}"
+    for afternoon in (there, away(there)):
+        assert said(afternoon) == inbox.Said(thread=at_mac, asks=True)
+        breaker = panel(afternoon, GIFT, "overview").overview
+        assert breaker is not None
+        assert breaker.breaker is not None
+        (way,) = [one for one in breaker.breaker.ways if one.kind == "inbox"]
+        assert way.said == "Answer in the task’s session on the Mac, or in the Inbox."
+        assert way.link is not None
+        assert way.link.href == at_mac
+        assert breaker.breaker.where is None
+    tailnet = inbox.Said(thread=f"{INBOX_TAILNET}#thread={THREAD}", asks=True)
+    door = msgspec.structs.replace(there.viewer, local=False)
+    assert said(dataclasses.replace(there, viewer=door)) == tailnet
+    # A joined board relays this page to the Mac it runs on: this record's own address is
+    # this computer's, so the thread opens at its tailnet address.
+    relayed = msgspec.structs.replace(there.viewer, local=True, relayed=True)
+    assert said(dataclasses.replace(there, viewer=relayed)) == tailnet
     assert inbox.thread_link("https://studio.tail4e2a.ts.net:8443", 'm"1 <x>') == (
         "https://studio.tail4e2a.ts.net:8443/#thread=m%221%20%3Cx%3E"
     )
-    assert said(there) is None
 
 
 def test_criterion_7_with_the_door_closed_the_page_gets_why_and_no_link(
@@ -82,6 +93,12 @@ def test_criterion_7_with_the_door_closed_the_page_gets_why_and_no_link(
         there = Inbox(running=why != "not running", why=why, sent=(sent(),))
         went = inbox_words.WHY_SENT[why]
         assert said(away(afternoon, there)) == inbox.Said(why=went)
+    missing = Inbox(why="not installed")
+    assert said(away(afternoon, missing)) is None
+    gone = Inbox(why="not installed", sent=(sent(),))
+    assert said(away(afternoon, gone)) == inbox.Said(
+        why=inbox_words.WHY_SENT["not installed"]
+    )
     assert all(
         "no question went there" not in words for words in inbox_words.WHY_SENT.values()
     )

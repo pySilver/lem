@@ -20,7 +20,7 @@
 {% for form in wait.acts.forms %}{{ f.act(form) }}{% endfor %}
 </div>
 {% endif %}
-<div class="wr-where"><b>Where you answer:</b> {{ wait.where | inline | safe }}</div>
+<div class="wr-where"><b>Where you answer:</b> {{ wait.where | inline | safe }}{% if wait.inbox %} {{ p.href(wait.inbox, native, 'inbox-link') }}{% endif %}</div>
 </div></article>
 {% endmacro %}
 <div class="view scroll waits-view" id="waits-view" data-part>

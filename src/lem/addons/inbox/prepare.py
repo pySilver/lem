@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import payload, stops
+from lem.addons.inbox import merges, payload, stops
 from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
@@ -26,6 +26,7 @@ def prepare(
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
+        review=review(called, found) if wait.kind == "merge" and wait.session else None,
     )
     target = f"{link.rstrip('/')}/tasks/{wait.task}"
     return payload.message(wait, found, str(called.where.checkout), target, written)
@@ -49,6 +50,20 @@ def document(called: Here, found: RowFacts) -> str | None:
         return read_document(called.folder(found.row.task), breaker.document)
     except OSError, UnicodeError:
         return None
+
+
+def review(called: Here, found: RowFacts) -> str | None:
+    """The first lines of the merge agent's review that calls the owner, up to its first blank
+    line: its verdict and what it found; None when the read names no review file or it does
+    not read."""
+    read = merges.review_of(found)
+    if read is None or read.review is None:
+        return None
+    try:
+        text = read_document(called.folder(found.row.task), read.review)
+    except OSError, UnicodeError:
+        return None
+    return text.split("\n\n", 1)[0].strip() if text else None
 
 
 def read_document(folder: Path, name: str) -> str | None:

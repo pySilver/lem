@@ -17,23 +17,34 @@ you are there. A task of `/lem night` always runs without you, to its pull reque
 
 ## Answer from the Inbox
 
-The [Plannotator Inbox](https://plannotator.ai/inbox/) is optional. If it runs on this computer,
-Lem sends what waits for you to it while you are away. Each task has a thread there with its name.
-A question there has the same answers as the card, the question page, in the task's session. On your phone, the page
-of the task on the [board](phone.md) links to the thread.
+The [Plannotator Inbox](https://plannotator.ai/inbox/) is optional. If it runs on this computer
+and has a Tailscale address, Lem sends what waits for you to it. This occurs also when you are
+not away. Each task has a thread there with its name. A question there has the same answers as in
+the task's session.
 
-See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
-
+- Lem sends a question or a card 10 to 20 seconds after it starts to wait. An answer in the
+  session before then sends nothing to your phone. A merge, and the note of a task with no
+  session, can go at once.
+- A card (a question page of the task) that asks one thing goes as that question, with the words
+  of its page. The task's session reads your reply, closes the card, and acts on your pick. A
+  card with more questions or with values to set goes as a note. Answer it in the task's
+  session.
+- A merge that waits for you goes with the first lines of the merge agent's review and the link to
+  the pull request. Your answer approves the commit that the question names.
+  [The merge rules](merge.md#merge-it) say when that approval can carry.
 - The first answer counts: in the Inbox, in the session or on the board. Lem then closes the
   question in the other places.
 - A task with no session gets a note with a link to its page on the board, and no question.
-- After `/lem im-back`, a question in the Inbox stays open.
 
-When the Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the
-task on your phone then says why it has no link.
+On the board, the page of the task and its row in "Waits for you" link to its thread. When the
+Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
+then says why it has no link.
 
-A breaker and a merge also take an answer in the Inbox. Your answer approves the commit that
-the question names. [The merge rules](merge.md#merge-it) say when that approval can carry.
+Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude
+Code. Install the plugin and turn the Inbox on before the task sessions start. A session that
+started before then gets no reply from the Inbox: answer its questions in the session at the Mac.
+
+See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
 
 ## The night and the retro
 

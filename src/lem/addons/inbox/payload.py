@@ -19,10 +19,12 @@ REPLACED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach and the breaker text to show above the question."""
+    """The plan path to attach, the breaker text to show above the question, and the head of
+    the merge agent's review."""
 
     plan: str | None = None
     breaker: str | None = None
+    review: str | None = None
 
 
 def message(
@@ -34,7 +36,11 @@ def message(
 ) -> Entry:
     """Build the note or question and include the task's own board link."""
     attachment = written.plan if wait.session and wait.kind == "plan" else None
-    words = body.question(found, attachment) if wait.session else note.note(found)
+    words = (
+        body.question(found, attachment, written.review)
+        if wait.session
+        else note.note(found)
+    )
     if wait.session and written.breaker:
         words = f"{written.breaker}\n\n{words}"
     key = f"lem-{wait.key}-{token_hex(6)}"

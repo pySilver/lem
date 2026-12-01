@@ -87,8 +87,8 @@ def working(seen: Seen) -> bool:
 def ways_of(
     world: World, seen: Seen, rows: Rows, standing: Standing
 ) -> tuple[Way, ...]:
-    """The Inbox's way while he is away, else the session's for his wait; the two lines a
-    parked task's owner types."""
+    """The Inbox's way when the task's thing went there, else the session's for his wait; the
+    two lines a parked task's owner types."""
     task = seen.record.task
     found = ways.inbox_ways(world, seen, rows)
     if not found and standing.column == "you" and isinstance(task.hold, OwnerHold):

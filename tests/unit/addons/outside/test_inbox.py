@@ -1,18 +1,18 @@
 """Inbox rules and the real HTTP adapter, with a local wire stand-in."""
 
 import json
+import math
 from typing import TYPE_CHECKING
 
 import httpx
 import msgspec
 import pytest
 
-from fakes import records
+from fakes import inbox, records
 from lem.addons.inbox import (
     body,
     client,
     door,
-    link,
     note,
     payload,
     rules,
@@ -20,7 +20,7 @@ from lem.addons.inbox import (
     store,
 )
 from lem.addons.inbox.delivery import Delivery
-from lem.addons.inbox.messages import Door, Payload
+from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.addons.inbox.records import Entry, Look, Record, Wait
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -43,6 +43,8 @@ OPEN = Door(
 )
 CLOSED = msgspec.structs.replace(OPEN, tailnet_url=None, why="no tailnet address")
 NOW = clock.now()
+# One look later: a wait that began at NOW goes then.
+LATER = NOW + rules.HOLD
 WAIT = Wait(
     key="breaker:shop",
     task="shop",
@@ -52,6 +54,8 @@ WAIT = Wait(
     session="first",
 )
 NOTE = Wait(key="session:shop", task="shop", kind="session", since=NOW)
+# The task's live session is the one that asked.
+LIVE = {"shop": "first"}
 
 
 def prepare(wait: Wait) -> Entry:
@@ -72,12 +76,12 @@ def prepare(wait: Wait) -> Entry:
 
 def seen(
     *waits: Wait,
-    away: bool = True,
     opened: Door = OPEN,
     behind: frozenset[str] = frozenset(),
     held: frozenset[str] = frozenset(),
+    now: Moment = LATER,
 ) -> Look:
-    return Look(away=away, door=opened, waits=waits, behind=behind, held=held)
+    return Look(now=now, door=opened, waits=waits, behind=behind, held=held)
 
 
 def receipt(document: dict[str, object], *, stream: bool = False) -> httpx.Response:
@@ -93,6 +97,10 @@ def receipt(document: dict[str, object], *, stream: bool = False) -> httpx.Respo
 
 def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
     assert door.read(msgspec.json.encode(OPEN)) == OPEN
+    named = msgspec.structs.replace(OPEN, url="http://plannotator.localhost:50026/")
+    assert door.read(msgspec.json.encode(named)).running
+    assert door.endpoint(named.url) == "http://127.0.0.1:50026/mcp"
+    assert door.endpoint(OPEN.url) == "http://127.0.0.1:19080/mcp"
     assert door.read(msgspec.json.encode(CLOSED)).why == "no tailnet address"
     assert door.read(b"unreadable").why == "failed"
     assert door.stopped(1, "").why == "not running"
@@ -102,6 +110,8 @@ def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
         "http://127.0.0.1:4537",
         "https://outside.invalid:19080",
         "http://user@127.0.0.1:19080",
+        "http://plannotator.localhost.invalid:19080",
+        "https://plannotator.localhost:19080",
     ):
         blocked = msgspec.structs.replace(OPEN, url=invalid)
         assert not door.read(msgspec.json.encode(blocked)).running
@@ -110,31 +120,44 @@ def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
                 lambda request: pytest.fail("Unexpected request")
             )
         ) as http:
-            service = client.Inbox(opened=blocked, cwd=tmp_path, http=http)
+            service = client.Inbox(
+                opened=blocked, cwd=tmp_path, http=http, until=math.inf
+            )
             pending = prepare(WAIT).payload
             assert pending is not None
             with pytest.raises(Refusal):
                 service.send(pending, WAIT.session)
 
 
-def test_away_gates_new_sends_and_preserves_held_entries() -> None:
+def test_the_door_gates_new_sends_and_preserves_held_entries() -> None:
     entry = prepare(WAIT)
     assert rules.decide(seen(WAIT), ()).send == (WAIT,)
-    assert not rules.decide(seen(WAIT, away=False), ()).send
     assert not rules.decide(seen(WAIT, opened=CLOSED), ()).send
-    assert not rules.decide(msgspec.structs.replace(seen(WAIT), known=False), ()).send
-    for away in (True, False):
-        assert (
-            rules.decide(seen(away=away, held=frozenset((WAIT.key,))), (entry,))
-            == rules.Actions()
-        )
+    assert rules.decide(seen(held=frozenset((WAIT.key,))), (entry,)) == rules.Actions()
     assert rules.decide(seen(WAIT, opened=CLOSED), (entry,)) == rules.Actions()
-    assert rules.decide(seen(WAIT, away=False), (entry,)).forget == (entry,)
     assert rules.decide(seen(WAIT), (entry,)).retry == (entry,)
     assert rules.decide(seen(), (entry,)).forget == (entry,)
 
 
-def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> None:
+def test_a_new_wait_goes_one_look_after_it_began_so_an_answer_at_the_mac_buzzes_no_phone() -> (
+    None
+):
+    from datetime import timedelta
+
+    from lem.addons.inbox import schedule
+
+    assert timedelta(seconds=schedule.INTERVAL) == rules.HOLD
+    assert not rules.decide(seen(WAIT, now=NOW), ()).send
+    early = NOW + rules.HOLD - timedelta(seconds=1)
+    assert not rules.decide(seen(WAIT, now=early), ()).send
+    assert rules.decide(seen(WAIT, now=LATER), ()).send == (WAIT,)
+    # A wait that ended at the Mac before its look leaves nothing to send or withdraw.
+    assert rules.decide(seen(now=LATER), ()) == rules.Actions()
+
+
+def test_failed_send_retries_the_same_payload_and_wakes_no_session(
+    tmp_path: Path,
+) -> None:
     state = tmp_path / "state"
     guard.writable(state)
     requests: list[dict[str, object]] = []
@@ -163,8 +186,8 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
             stream=True,
         )
 
-    with httpx.Client(transport=httpx.MockTransport(request)) as http:
-        service = client.Inbox(opened=OPEN, cwd=tmp_path, http=http)
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(request))) as http:
+        service = client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=math.inf)
         first = Delivery(
             state=state,
             now=NOW,
@@ -173,7 +196,7 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
             prepare=prepare,
             saved=Record(),
         )
-        failed = first.run(seen(WAIT), {})
+        failed = first.run(seen(WAIT), LIVE)
         assert failed.problem and failed.entries[0].payload is not None
         assert wakes == []
         second = Delivery(
@@ -184,17 +207,12 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
             prepare=prepare,
             saved=store.read(state),
         )
-        done = second.run(seen(WAIT), {})
+        done = second.run(seen(WAIT), LIVE)
         assert len(requests) == 2 and requests[0] == requests[1]
         assert done.entries[0].payload is None and done.entries[0].sent is not None
         assert done.problem is None
-        assert second.run(seen(WAIT), {}) == done
-    assert wakes == ["shop"]
-    assert (
-        link.shown(state, "shop", away=True).url
-        == "https://phone.test.invalid/thread/1"
-    )
-    assert link.shown(state, "shop", away=False).url is None
+        assert second.run(seen(WAIT), LIVE) == done
+    assert wakes == []
 
 
 def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) -> None:
@@ -252,8 +270,8 @@ def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) ->
             {"structuredContent": {"message_id": "msg_1", "url": "/thread/1"}}
         )
 
-    with httpx.Client(transport=httpx.MockTransport(request)) as http:
-        service = client.Inbox(opened=OPEN, cwd=tmp_path, http=http)
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(request))) as http:
+        service = client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=math.inf)
         delivery = Delivery(
             state=state,
             now=NOW,
@@ -264,17 +282,14 @@ def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) ->
         )
         delivery.run(seen(WAIT), {})
         replacement = msgspec.structs.replace(WAIT, session="second")
-        new = delivery.run(seen(replacement, away=False), {"shop": "second"})
+        new = delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
         assert new.entries[0].wait == WAIT and new.entries[0].woke == ("reply",)
-        delivery.run(seen(replacement, away=False), {"shop": "second"})
-        assert wakes == ["shop", "shop"]
-        assert (
-            delivery.run(seen(replacement, opened=CLOSED), {}).entries[0].wait == WAIT
-        )
+        delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
+        assert wakes == ["shop"]
         refused = delivery.run(seen(replacement), {})
         assert refused.entries[0].wait == WAIT and refused.problem
         kind = "answered"
-        removed = delivery.run(seen(away=False), {})
+        removed = delivery.run(seen(), {})
         assert not removed.entries and removed.problem is None
     sent = [call for call in calls if call["name"] == "send_message"]
     assert len(sent) == 3
@@ -293,17 +308,17 @@ def test_note_needs_no_agent_and_no_withdrawal(tmp_path: Path) -> None:
             {"structuredContent": {"message_id": "note", "url": "/thread/note"}}
         )
 
-    with httpx.Client(transport=httpx.MockTransport(request)) as http:
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(request))) as http:
         delivery = Delivery(
             state=state,
             now=NOW,
-            service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http),
+            service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=math.inf),
             wake=lambda task: pytest.fail("A note must not wake a session"),
             prepare=prepare,
             saved=Record(),
         )
         assert delivery.run(seen(NOTE), {}).entries[0].sent
-        assert not delivery.run(seen(away=False), {}).entries
+        assert not delivery.run(seen(), {}).entries
         assert len(calls) == 1
 
 
@@ -502,23 +517,41 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
     )
     monkeypatch.setattr(workspace.here, "bound", lambda folder: object())
 
+    unread = ("Lem omitted tasks/broken/task.json: the record does not read.",)
+
     def seen(*, away: bool) -> looking.Looked:
         return looking.Looked(
             looks=(),
             presence=Presence(away=away),
             forge=forge.Look(),
-            unread=("Lem omitted tasks/broken/task.json: the record does not read.",),
+            unread=unread,
         )
 
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen(away=False))
-    assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen(away=True))
+    def waiting() -> looking.Looked:
+        from lem.records.holds import BreakerHold
+
+        held = records.record(
+            "shop", status="building", hold=BreakerHold(number=1, since=NOW)
+        )
+        return looking.Looked(
+            looks=(TaskLook(record=held),),
+            presence=Presence(),
+            forge=forge.Look(),
+            unread=unread,
+        )
+
+    for away in (False, True):
+        monkeypatch.setattr(
+            workspace.looking, "looked", lambda *_, away=away: seen(away=away)
+        )
+        assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
+    monkeypatch.setattr(workspace.looking, "looked", lambda *_: waiting())
     with pytest.raises(Refusal) as refused:
         workspace.tick(target, NOW, "https://board.test.invalid")
     assert refused.value.code == "unread-task-record"
 
 
-def test_board_only_rows_and_forked_sessions_do_not_receive_questions(
+def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
     tmp_path: Path,
 ) -> None:
     from fakes.forge import LocalForge
@@ -568,12 +601,11 @@ def test_board_only_rows_and_forked_sessions_do_not_receive_questions(
     card = fact("card").row
     breaker = fact("breaker").row
     note_row = fact("session").row
-    assert source.eligible_rows((read, merge, card, breaker)) == (merge, breaker)
+    assert source.eligible_rows((read, merge, card, breaker)) == (merge, card, breaker)
     assert source.eligible_rows((read, merge, card, breaker, note_row)) == (note_row,)
 
 
 def test_what_the_merge_agent_merged_never_goes_to_the_inbox() -> None:
-    # Lem 0.4.3's Inbox record reads no row kind `merged` (`Wait.kind`).
     merged = fact("merged").row
     breaker = fact("breaker").row
     assert source.eligible_rows((merged, breaker)) == (breaker,)
@@ -639,11 +671,11 @@ def forge_refusal(tip: str) -> Refused:
 
 
 def merge_poll(
-    found: source.RowFacts, saved: tuple[Entry, ...] = (), *, away: bool = True
+    found: source.RowFacts, saved: tuple[Entry, ...] = ()
 ) -> tuple[Wait, rules.Actions]:
     wait = source.wait_of(found)
     assert wait is not None
-    return wait, rules.decide(seen(wait, away=away), saved)
+    return wait, rules.decide(seen(wait), saved)
 
 
 def sent_wait(wait: Wait) -> Entry:
@@ -677,7 +709,6 @@ def test_new_review_on_same_tip_withdraws_and_replaces_the_question(
         original.session,
     )
     assert actions.withdraw == (old,) and actions.send == (updated,)
-    assert merge_poll(changed, (old,), away=False)[1].withdraw == (old,)
     calls: list[dict[str, object]] = []
 
     def send(request: httpx.Request) -> httpx.Response:
@@ -685,18 +716,18 @@ def test_new_review_on_same_tip_withdraws_and_replaces_the_question(
         return receipt({"structuredContent": {"message_id": "new", "url": "/thread/1"}})
 
     guard.writable(tmp_path)
-    with httpx.Client(transport=httpx.MockTransport(send)) as http:
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(send))) as http:
         delivery = Delivery(
             state=tmp_path,
             now=NOW,
-            service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http),
+            service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=math.inf),
             wake=lambda task: True,
             prepare=lambda wait: payload.message(
                 wait, changed, "/repo", "https://board.test.invalid", payload.Material()
             ),
             saved=Record(entries=(old,)),
         )
-        assert delivery.run(seen(updated), {}).problem is None
+        assert delivery.run(seen(updated), LIVE).problem is None
     assert len(calls) == 2
     assert calls[0]["supersedes"] == ["old"]
     assert "Check the tax change." in str(calls[1]["body"])
@@ -858,3 +889,144 @@ def test_breaker_question_includes_the_document_for_the_current_hold(
     document.write_bytes(b"\xff")
     fallback = draft(here, "https://board.test.invalid", (updated,), wait)
     assert fallback.payload and "Confirm the export" in fallback.payload.body
+
+
+def thread_reply(*messages: tuple[str, str], thread: str = "t1") -> httpx.Response:
+    """A read of a thread that holds `messages`, each an id and its author's kind."""
+    listed = [{"id": one, "author": {"kind": kind}} for one, kind in messages]
+    return receipt(
+        {"structuredContent": {"thread": {"thread_id": thread, "messages": listed}}}
+    )
+
+
+def delivery_of(
+    tmp_path: Path,
+    http: httpx.Client,
+    saved: Record,
+    wakes: list[str],
+    until: float = math.inf,
+) -> Delivery:
+    """The look's delivery over `http`, waking each task it names into `wakes`."""
+    state = tmp_path / "state"
+    guard.writable(state)
+
+    def wake(task: str) -> bool:
+        wakes.append(task)
+        return True
+
+    return Delivery(
+        state=state,
+        now=LATER,
+        service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=until),
+        wake=wake,
+        prepare=prepare,
+        saved=saved,
+    )
+
+
+def test_his_reply_to_a_gone_session_wakes_the_live_one_before_the_question_is_replaced(
+    tmp_path: Path,
+) -> None:
+    """Session A asked; A ended; he replied to A's question. With no live session the
+    question stays; when B runs, the look reads the reply before it replaces the question
+    and wakes B once; when B stops before it acts, C is woken once more."""
+    asked = Entry(
+        wait=WAIT, key="k", sent=Sent(message_id="msg_1", thread_id="t1", url="/t1")
+    )
+    calls: list[str] = []
+
+    def request(sent: httpx.Request) -> httpx.Response:
+        call = json.loads(sent.content)["params"]
+        calls.append(call["name"])
+        if call["name"] == "read_thread":
+            return thread_reply(("msg_1", "agent"), ("reply", "person"))
+        message = f"msg_{len(calls)}"
+        return receipt({"structuredContent": {"message_id": message, "url": "/t1"}})
+
+    wakes: list[str] = []
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(request))) as http:
+        looked = delivery_of(tmp_path, http, Record(entries=(asked,)), wakes)
+        alone = looked.run(seen(behind=frozenset((WAIT.key,))), {})
+        assert alone.entries == (asked,) and calls == [] and wakes == []
+        # The wait stands and names no session: no live session can take a reply yet.
+        nobody = msgspec.structs.replace(WAIT, session=None)
+        kept = looked.run(seen(nobody), {})
+        assert kept.entries == (asked,) and calls == [] and wakes == []
+        second = msgspec.structs.replace(WAIT, session="second")
+        replaced = looked.run(seen(second), {"shop": "second"})
+        assert calls[0] == "read_thread" and wakes == ["shop"]
+        (new,) = replaced.entries
+        assert (new.wait, new.woke, new.woke_to) == (second, ("reply",), "second")
+        third = msgspec.structs.replace(WAIT, session="third")
+        again = looked.run(seen(third), {"shop": "third"})
+        assert wakes == ["shop", "shop"]
+        assert again.entries[0].woke_to == "third"
+        looked.run(seen(third), {"shop": "third"})
+        assert wakes == ["shop", "shop"]
+
+
+def test_a_look_past_its_time_names_what_it_did_not_reach_and_makes_it_first(
+    tmp_path: Path,
+) -> None:
+    from lem.addons.inbox import effects
+
+    other = msgspec.structs.replace(WAIT, key="breaker:shop:2")
+    sent: list[str] = []
+
+    def request(request: httpx.Request) -> httpx.Response:
+        key = json.loads(request.content)["params"]["arguments"]["subject"]
+        sent.append(key)
+        return receipt({"structuredContent": {"message_id": key, "url": "/t1"}})
+
+    wakes: list[str] = []
+    with httpx.Client(transport=httpx.MockTransport(inbox.answering(request))) as http:
+        late = delivery_of(tmp_path, http, Record(), wakes, until=0.0)
+        missed = late.run(seen(WAIT, other), LIVE)
+        assert sent == [] and missed.problem == effects.LATE
+        assert missed.unreached == (WAIT.key, other.key)
+        ordered = Record(unreached=(other.key,))
+        first = delivery_of(tmp_path, http, ordered, wakes)
+        done = first.run(seen(WAIT, other), LIVE)
+    assert [one.wait.key for one in done.entries] == [other.key, WAIT.key]
+    assert done.unreached == ()
+
+
+def test_one_refusal_is_one_problem_line_however_many_sends_it_stopped(
+    tmp_path: Path,
+) -> None:
+    others = tuple(
+        msgspec.structs.replace(WAIT, key=f"breaker:shop:{index}") for index in range(3)
+    )
+    wakes: list[str] = []
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda request: httpx.Response(500))
+    ) as http:
+        done = delivery_of(tmp_path, http, Record(), wakes).run(seen(*others), LIVE)
+    assert done.problem == "the owner's Inbox did not answer: HTTPStatusError"
+
+
+def test_a_wait_whose_moment_is_after_the_looks_goes_at_once() -> None:
+    from datetime import timedelta
+
+    ahead = msgspec.structs.replace(WAIT, since=NOW + timedelta(hours=2))
+    assert rules.decide(seen(ahead, now=NOW), ()).send == (ahead,)
+
+
+def test_a_send_goes_only_to_a_port_whose_tools_are_the_inboxs(tmp_path: Path) -> None:
+    posted: list[str] = []
+
+    def other(request: httpx.Request) -> httpx.Response:
+        found = json.loads(request.content)
+        posted.append(found.get("method", ""))
+        if found["method"] == "tools/list":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {}})
+        return pytest.fail("A service that is not the Inbox gets no task's words")
+
+    pending = prepare(WAIT).payload
+    assert pending is not None
+    with httpx.Client(transport=httpx.MockTransport(other)) as http:
+        service = client.Inbox(opened=OPEN, cwd=tmp_path, http=http, until=math.inf)
+        with pytest.raises(Refusal) as refused:
+            service.send(pending, WAIT.session)
+    assert "not the Inbox" in refused.value.why
+    assert posted == ["tools/list"]
