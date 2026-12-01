@@ -123,3 +123,12 @@ def test_a_reachable_peers_rows_carry_the_time_of_its_answer() -> None:
     assert [row.answered for row in peer.shown()] == [FRESH]
     peer.failed("no answer in time (ReadTimeout)")
     assert [(row.answered, row.reachable) for row in peer.shown()] == [(FRESH, False)]
+
+
+def test_the_switchers_count_says_where_something_waits_and_never_none() -> None:
+    count = switcher_of(ROWS).one(tag="summary").one(tag="em")
+    assert count.words() == "1"
+    assert count.attrs["title"] == "In one other workspace something waits for you"
+    two = (*ROWS, Row(name="blog", host=HOST, url=f"/{HOST}/blog/", waits=3))
+    many = switcher_of(two).one(tag="summary").one(tag="em")
+    assert many.attrs["title"] == "In 2 other workspaces something waits for you"
