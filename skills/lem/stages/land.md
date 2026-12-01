@@ -177,8 +177,10 @@ their own `say`, and take the landing up as after a cut-off.
      after the take, a test line at the tip that names a file the branch changed whose path is
      not a test's is refused (`criteria`), with that file named, still before the load gate and
      any command.
-   - Before the first command, the gate: a place of the machine for a heavy test run, of
-     `load.slots` (`lem settings set load.slots N --machine`, Lem's 2), and the start number
+   - Before the first command, the gate: a place of the machine's count of test runs, of
+     `load.slots` (`lem settings set load.slots N --machine`, Lem's 2; the count covers a
+     landing's checks, the polish pass's check of the criteria, a sync's checks, `lem fence` and
+     `lem serial`), and the start number
      (`lem settings set load.start N --machine`, Lem's 40), each one number for every repository
      on the machine. The step waits while every place is held or the machine's load average is
      at or above the number, then takes a place and holds it to the end of the check of the

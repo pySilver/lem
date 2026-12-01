@@ -99,42 +99,43 @@ a merge: the summary took the handoff's form, and the state came back after it (
 ## The load fence
 
 The plugin's third hook of a task's session is `PreToolUse` with the matcher `Bash`, `lem-hook
-load-fence` through `hooks/run`: each test run of a task's agent takes a place of the machine for
-heavy test runs, so that the runs that go at one time never pass `[load] slots` of
-`~/.config/lem/machine.toml` (2 when the file names none; 0 is no count). It acts only with
-`LEM_TASK`, which the launch line above sets and every builder and subagent of the session
-inherits; without it `hooks/run` exits before any Python starts, so the owner's own sessions run
-every command as typed.
+load-fence` through `hooks/run`: each test run of a task's agent goes through `lem fence`, which
+takes a place of the machine's count, `[load] slots` of `~/.config/lem/machine.toml` (2 when the
+file names none; 0 is no count). It acts only with `LEM_TASK`, which the launch line above sets
+and every builder and subagent of the session inherits; without it `hooks/run` exits before any
+Python starts, so the owner's own sessions run every command as typed.
 
 It reads `[checks] tests` from the team's file that counts for the main checkout, never the
 task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`, `;`, `&`, `|`,
 parenthesis, `$(`, backquote and new line, and calls a part a test run when its words, past
 leading `NAME=value` words and the wrapper words `timeout N`, `time` and `env NAME=VALUE`, begin
-with an entry. A part through `lem serial -- ` is read past those words; one that starts with
-`lem fence` is none. With a test run in the line, at any load, the hook prints Claude Code's
-deny, whose reason reaches the agent as the call's result: one line, the agent's own with
-`lem fence -- ` before each test part, so `cd DIR && TEST | tail -5` comes back as `cd DIR &&
-lem fence -- TEST | tail -5`, `timeout 900 TEST` as `lem fence -- timeout 900 TEST`, and a
-serial test as `lem fence -- lem serial -- TEST`, which takes its place before the serial lock,
-as a landing does. A part through `lem serial -- ` that already holds `lem fence` is none. With
-`slots = 0` the hook denies a test run only while the load average of the last minute is at or
-above `[load] start` (40 when the file names none; 0 is no fence). With no list, any other line
-or any failure, it prints nothing, and the command runs. Each Bash call of a task's agent pays
-the hook's read of the team's file: 49 ms against 31 ms with no count, a median of 30 runs at a
-load of 11 on the owner's Mac (2026-12-01).
+with an entry. A part that runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each
+takes its place itself, and `lem serial` takes it before the serial lock, as a landing does.
+With a test run in the line, at any load, the hook prints Claude Code's deny, whose reason
+reaches the agent as the call's result: one line, the agent's own with `lem fence -- ` before
+each test part, so `cd DIR && TEST | tail -5` comes back as `cd DIR && lem fence -- TEST | tail
+-5`, and `timeout 900 TEST` as `lem fence -- timeout 900 TEST`. With `slots = 0` the hook denies
+a test run only while the load average of the last minute is at or above `[load] start` (40 when
+the file names none; 0 is no fence). With no list, any other line or any failure, it prints
+nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
+name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
+Each Bash call of a task's agent pays the hook's read of the team's file: 49 ms against 31 ms
+with no count, a median of 30 runs at a load of 11 on the owner's Mac (2026-12-01).
 
 So a builder writes `lem fence -- ` before each test command from its first run, and is not
 denied: the briefs say so. `lem fence -- COMMAND` waits in the gate's line, behind every landing
 that waits, for a free place and a load below the number; it writes one line on standard error
 with what it waits for and the runs before it, when that changes and again every 5 minutes;
-then it takes the place, runs the command, whose output and exit are its own, and frees the
-place when the command ends. When a place is free it starts at once, in the foreground. When it
-may wait, the agent runs it as a background command and works on. A stop of the background
-command, a term or the end of any process above the fence, ends the wait and takes it out of the
-line. At the end of a process above, it writes one more line: the test did not run. So a fence
-started with a shell's `&` in a foreground call stops when that call's shell exits, and says
-so. Not run yet: a deny in a live Claude Code session (the hooks level runs `hooks/run` with an
-event and a stand-in load), and a stop by Claude Code's own tool.
+then it takes the place, runs the command, whose output and exit are its own, ends what the
+command left in its process group, and frees the place. When a place is free it starts at once,
+in the foreground. When it may wait, the agent runs it as a background command and goes on with
+the rest of its task; a foreground call that waits longer than the tool's limit ends before the
+test runs. A stop of the background command, a term or the end of any process above the fence,
+ends the wait and takes it out of the line. At the end of a process above, it writes one more
+line: the test did not run. So a fence started with a shell's `&` in a foreground call stops when
+that call's shell exits, and says so. Not run yet: a deny in a live Claude Code session (the
+hooks level runs `hooks/run` with an event and a stand-in load), and a stop by Claude Code's own
+tool.
 
 ## A wake-up
 

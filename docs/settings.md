@@ -232,8 +232,8 @@ The settings of this computer, for every repository on it.
 
 | Setting | Default | Use |
 | --- | --- | --- |
-| `load.start` | `40` | the load average under which a heavy test run starts: the checks of a landing, and a test run of a task's agent (`checks.tests`). `none` writes `0`, which removes the limit. `lem settings show` gives the load now |
-| `load.slots` | `2` | how many heavy test runs go at one time on this computer: the checks of a landing, `lem fence` and `lem serial`. Each holds its place until it ends, and a landing goes first. `2` is a guess for 10 cores, where a run starts 4 test workers; measure your own. `none` writes `0`, which removes the count. Each take and each free of a place is one line of `places.log` in Lem's home folder |
+| `load.start` | `40` | the load average under which a counted test run starts (see `load.slots`). `none` writes `0`, which removes the limit. `lem settings show` gives the load now |
+| `load.slots` | `2` | how many counted test runs go at one time on this computer. Lem counts the checks of a landing or a sync, the polish pass's check of the criteria, `lem fence` and `lem serial`. Each holds its place until it ends, and a landing goes first. A test that runs another way is not counted. `2` is a guess for 10 cores, where a run starts 4 test workers; measure your own. `none` writes `0`, which removes the count. Each take and each free of a place is one line of `places.log` in Lem's home folder. A take also counts the test runs of the repository that hold no place |
 | `serve.port` | `4536` | the port of the board server |
 | `serve.tailscale` | `false` | `true` opens the door: a second port of the board server, which only your Tailscale login reaches. `lem serve door on` and `lem serve door off` set it |
 | `serve.tailscale_port` | `4537` | the port of that door |
