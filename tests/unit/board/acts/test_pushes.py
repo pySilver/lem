@@ -22,6 +22,8 @@ from starlette.requests import Request
 from fakes.records import MOMENT
 from lem.app.owner import forge
 from lem.board import stream, workspaces
+from lem.board.duties import forge_look
+from lem.board.duties.memory import MEMORY
 from lem.board.pages import address, parts, reader
 from lem.kernel import clock
 from lem.records.workspace import Row
@@ -216,9 +218,6 @@ class Opening:
         self.drew.set()
         return found
 
-    def moved(self, seen: address.Seen) -> bool:
-        return self.page.moved(seen)
-
 
 def after_the_open(
     page: address.Address, rendered: tuple[str, ...], change: Callable[[], object]
@@ -336,6 +335,65 @@ def test_a_file_written_between_the_pages_draw_and_its_streams_open_takes_the_re
         assert message.data == stream.REFRESH
 
     anyio.run(check)
+
+
+def test_a_line_of_the_servers_memory_set_and_taken_away_between_two_ticks_goes_away(
+    board: Board,
+) -> None:
+    """The server keeps a problem in memory after the tab's draw and before the watch's next
+    tick: the open's draw shows it and the tab takes the refresh. The problem goes before that
+    tick too, so no version ever moves: the stream draws again at its next poll, since its
+    last draw was not settled, and pushes the status bar's facts with no problem (the live
+    sign stayed red, 2026-12-01)."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    shown = seen_of(page).stamp
+    kept = MEMORY.of(board.checkout)
+    kept.problems[forge_look.PROBLEM] = "the board cannot ask GitHub"
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=(shown.version,), missed=False)
+        ) as messages:
+            opened = await first(messages)
+            kept.problems.pop(forge_look.PROBLEM, None)
+            gone = await first(messages)
+        assert opened.data == stream.REFRESH
+        assert "status-facts" in TARGET.findall(str(gone.data))
+        assert "the board cannot ask GitHub" not in str(gone.data)
+
+    try:
+        anyio.run(check)
+    finally:
+        kept.problems.pop(forge_look.PROBLEM, None)
+
+
+def test_a_failed_loop_of_the_server_moves_the_version_and_pushes_the_status_bar(
+    board: Board,
+) -> None:
+    """Every board's status bar shows a loop of the server whose last step failed, so the
+    failure moves the board's version at the watch's next tick, and the stream pushes the
+    status bar's facts; with no move, the tab would show the failure only at the next
+    change of something else."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    before = seen_of(page)
+    MEMORY.looped("the loop of the case", "the loop of the case failed")
+    try:
+        boards_of(board).tick()
+        after = seen_of(page, before)
+    finally:
+        MEMORY.looped("the loop of the case", None)
+    assert after.stamp != before.stamp
+    assert before.drawn is not None
+    assert after.drawn is not None
+    going = parts.pushed(before.drawn, after.drawn)
+    assert going is not None, "the page outside every part changed"
+    facts = [part for part in going if part.id == "status-facts"]
+    assert len(facts) == 1
+    assert "the loop of the case failed" in facts[0].html
 
 
 def test_the_first_sent_is_the_draw_of_the_opens_address(board: Board) -> None:

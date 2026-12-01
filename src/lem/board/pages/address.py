@@ -36,12 +36,22 @@ PLACE = ("host", "workspace")
 
 @dataclass(frozen=True, slots=True)
 class Seen:
-    """A tab's page at one read: its stamp, the switcher's rows it was drawn with, and its
-    parts (None when they do not compare, which takes the page's refresh)."""
+    """A tab's page at one read: its stamp, the switcher's rows it was drawn with, its parts
+    (None when they do not compare, which takes the page's refresh), and whether its stamp
+    still names what the draw read (`stamps.moved`). A draw that is not settled may hold a
+    change that its stamp does not name, and that change may go again with no stamp that
+    moved: a line of the server's memory set and taken away between two ticks of the watch.
+    So the next poll draws the page again, whatever the stamp."""
 
     stamp: watched.ViewStamp
     around: str
     drawn: parts.Drawn | None
+    settled: bool = True
+
+    @property
+    def read(self) -> tuple[watched.ViewStamp, str]:
+        """The stamp and the switcher's rows the page was drawn at."""
+        return self.stamp, self.around
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,18 +62,15 @@ class Address:
     space: Workspace
 
     def seen(self, before: Seen | None = None) -> Seen:
-        """The tab's page now: `before` itself while neither the version nor the switcher's
-        rows moved, else drawn again."""
+        """The tab's page now: `before` itself while it is settled and neither the version
+        nor the switcher's rows moved, else drawn again."""
         stamp = stamps.shown(self.request, self.space.state, self.space)
         around = joined.drawn_rows(self.request)
-        if before is not None and (before.stamp, before.around) == (stamp, around):
+        if before is not None and before.settled and before.read == (stamp, around):
             return before
-        return Seen(stamp=stamp, around=around, drawn=self.drawn(stamp))
-
-    def moved(self, seen: Seen) -> bool:
-        """Whether a file the draw of `seen` read moved after its stamp was read, so that the
-        draw may show a change the tab's page at the same stamp does not (`stamps.moved`)."""
-        return stamps.moved(self.request, self.space.state, seen.stamp)
+        drawn = self.drawn(stamp)
+        moved = stamps.moved(self.request, self.space.state, stamp)
+        return Seen(stamp=stamp, around=around, drawn=drawn, settled=not moved)
 
     def drawn(self, stamp: watched.ViewStamp) -> parts.Drawn | None:
         """The parts of the page at the version of `stamp`; None when the page did not draw

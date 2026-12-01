@@ -53,12 +53,14 @@ def shown(
 
 
 def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
-    """Whether a watched file moved after the request read `stamp`: the kept board's version
-    is of the files as the watch's last tick read them, and the open task's stamp of its files
-    at the request, while a draw reads the files itself, later. A stream's open takes its own
-    draw for the tab's page when the tab's token is that version, so a file written between
-    the tab's draw and the watch's next tick reaches the open's draw alone, and no push ever
-    sends it (the live sign stayed amber after a fresh look at GitHub, 2026-12-01)."""
+    """Whether a watched file, or the server's memory that a page shows (`acts_of`), moved
+    after the request read `stamp`: the kept board's version is of them as the watch's last
+    tick read them, and the open task's stamp of its files at the request, while a draw reads
+    them itself, later. A stream's open takes its own draw for the tab's page when the tab's
+    token is that version, so a file written between the tab's draw and the watch's next tick
+    reaches the open's draw alone, and no push ever sends it (the live sign stayed amber after
+    a fresh look at GitHub, 2026-12-01). A line of the memory set and taken away between two
+    ticks moves no version at all (the sign stayed red, the same day)."""
     home = request.app.state.home
     acts = acts_of(request, state)
     slug = slug_of(request)

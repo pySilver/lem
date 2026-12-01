@@ -24,7 +24,7 @@ from fixtures.board.moments import NOW, ago
 from lem.app.owner import forge
 from lem.board.duties import forge_look
 from lem.board.duties.memory import MEMORY
-from lem.board.pages import address
+from lem.board.pages import address, observations
 from lem.records.task import Task
 from lem.store import tasks
 
@@ -33,8 +33,11 @@ if TYPE_CHECKING:
 
     from browser.conftest import OpenWindow
     from browser.server import Board
+    from lem.board.pages.kept import Kept
+    from lem.board.pages.observations import Keeper, Observations
     from lem.board.pages.parts import Drawn
     from lem.board.watched import ViewStamp
+    from lem.store.places import Workspace
 
 SCREENS = ((375, 812), PHONE, (430, 932), (820, 1180), DESKTOP)
 THEMES = ("light", "dark")
@@ -175,6 +178,54 @@ def test_a_look_written_while_the_stream_opens_still_turns_the_sign_green(
     written.set()
     shows(page, "live", "ok")
     assert held
+
+
+def test_a_problem_the_server_keeps_between_two_ticks_leaves_the_sign_green_again(
+    board: Board, window: OpenWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 5, case 2: the server keeps the GitHub line in memory after the page's draw,
+    while the open of its stream draws the page, and takes it away again before the watch
+    reads the board: the sign turns red in its words, and green again, though no version
+    moved. A slow draw and a slow watch under load gave this order, and the sign stayed red
+    (2026-12-01)."""
+    drawing = Event()
+    draw = address.Address.drawn
+    held: list[str] = []
+
+    def opening(page: address.Address, stamp: ViewStamp) -> Drawn | None:
+        if not held:
+            held.append(stamp.version)
+            drawing.wait(WAIT / 1000)
+        return draw(page, stamp)
+
+    watching = Event()
+    watching.set()
+    parked = Event()
+    read = observations.Observations.read
+
+    def watched(boards: Observations, space: Workspace, keeper: Keeper) -> Kept:
+        if not watching.is_set():
+            parked.set()
+            watching.wait(WAIT / 1000)
+        return read(boards, space, keeper)
+
+    monkeypatch.setattr(address.Address, "drawn", opening)
+    monkeypatch.setattr(observations.Observations, "read", watched)
+    kept = MEMORY.of(board.checkout)
+    try:
+        page = opened(window, board)
+        shows(page, "live", "ok")
+        watching.clear()
+        assert parked.wait(WAIT / 1000)
+        kept.problems[forge_look.PROBLEM] = GITHUB
+        drawing.set()
+        shows(page, GITHUB, "bad")
+        kept.problems.pop(forge_look.PROBLEM, None)
+        shows(page, "live", "ok")
+    finally:
+        kept.problems.pop(forge_look.PROBLEM, None)
+        drawing.set()
+        watching.set()
 
 
 def test_a_look_at_github_that_failed_turns_the_sign_red_in_its_own_words(
