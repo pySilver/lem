@@ -48,7 +48,7 @@ flowchart TD
   B -->|"yes"| R1["Red: the stream's own words"]
   B -->|"no"| C{"Did the last look at GitHub fail, or does a file not read?"}
   C -->|"yes"| R2["Red: the failure's words, or 1 file does not read"]
-  C -->|"no"| D{"A pull request is open and the last look is older than 10 minutes?"}
+  C -->|"no"| D{"Did an open pull request get no look for two look intervals?"}
   D -->|"yes"| Y["Amber: GitHub not checked for 12m"]
   D -->|"no"| G["Green: live"]
 ```
@@ -93,8 +93,10 @@ flowchart TD
    - The footer (`status.statusbar`, `Statusbar`, `templates/status.html`) holds one sign: a dot
      and its words. It carries the server's facts as data on a hidden part of the footer,
      `#status-facts`, beside the sign: when the state was read, when the board last looked at
-     GitHub, the look's failure words, whether a pull request is open, the stale limit
-     (`forge.FRESH`, 10 minutes, a guess) and what did not read. `events` ("2363 entries"),
+     GitHub, the look's failure words, the longest wait of the open pull requests a missed look
+     starves (`forge_open.starved`, two look intervals, decision 5) with a hover that names them
+     and the last failed look when it is newer than the last good one, and what did not read.
+     `events` ("2363 entries"),
      `forge`, `forge_title`, `forge_bad` and the unused `forge_when` (`outside.md`) leave
      `Statusbar`.
    - `.st-live` stays the stream's element (its id, `data-turbo-permanent`,
@@ -103,12 +105,13 @@ flowchart TD
      facts' data (`document.getElementById('status-facts')`, read again on each tick, so pushed
      facts count at once), by the order of "How it works": the stream's own words in red while
      it is down; the failure's words, or "1 file does not read" with the file on hover, in red;
-     "GitHub not checked for 12m" in amber while a pull request is open and the look is older
-     than the limit; else a green "live". "connecting…" at the first open stays grey.
+     "GitHub not checked for 12m" in amber while a missed look starves an open pull request, N
+     the longest wait; else a green "live". "connecting…" at the first open stays grey.
    - The details line: "read the state 5s ago · looked at GitHub 1m 24s ago · last change just
      now", as the title on hover and as a line that a tap on the sign shows and hides. With no
-     look yet it says "GitHub not asked yet", and on a board of example tasks "example tasks: no
-     forge is asked", in place of the look's part.
+     look yet it says "GitHub not asked yet", with no pull request open "no pull request is open;
+     the board asks GitHub nothing", and on a board of example tasks "example tasks: no forge is
+     asked", in place of the look's part.
    - Build `skills/lem/assets/vendor/board-app.js` again with the command of `[built]` in
      `.lem/settings.toml`, and commit the built file with the source.
    - Styles in `board.css`: the dot green, amber (`--you`) or red (`--bad`), the footer's other
@@ -147,7 +150,9 @@ flowchart TD
   refresh replaces, and the permanent `.st-live`, outside every part, reads them on each tick.
 - **The task `board-looks-at-open-pull-requests` changes `status.py` too.** Its fix of the footer's
   words with no pull request open meets this task's new footer; whichever lands second keeps the
-  live sign of criterion 4 and that task's rule for its words.
+  live sign of criterion 4 and that task's rule for its words. It landed first (pull request 132):
+  the sign turns amber by its rule of a missed look, `forge_open.starved`, and not by a limit of
+  10 minutes of its own (decision 5).
 
 ## What it will not verify
 

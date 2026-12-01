@@ -342,7 +342,9 @@ export default class extends Controller {
   // renderer keeps a permanent element so), and the copy's controller would open a stream behind. The
   // look's age is the server's own difference (its read less its look) and the time since this page got
   // those facts, so a clock of the browser that differs from the server's (a joined computer, a board of
-  // example tasks) counts no wrong age.
+  // example tasks) counts no wrong age. The server says which open pull requests a missed look starves
+  // (`forge_open.starved`) and how long the longest waited at its read; the wait shown grows by the same
+  // time since.
   facts (now) {
     const data = document.getElementById('status-facts')?.dataset ?? {}
     if (data.read !== this.read || this.readAt === undefined) { this.read = data.read; this.readAt = now }
@@ -352,7 +354,8 @@ export default class extends Controller {
       since,
       age,
       look: data.look,
-      stale: 'open' in data && age !== null && age > Number(data.fresh),
+      missed: 'missed' in data ? Number(data.missed) + since : null,
+      warning: data.warning,
       bad: data.bad,
       lines: data.badLines
     }
@@ -366,9 +369,9 @@ export default class extends Controller {
   }
 
   // The one sign of the status bar, the worst state first: the stream's own words while it is down, in
-  // red; what is wrong in the server's words, in red; the look at GitHub too old while a pull request is
-  // open, in amber; else a green "live". Its details show on hover, and on a line of their own while
-  // the owner tapped the sign open.
+  // red; what is wrong in the server's words, in red; a missed look at an open pull request, in amber,
+  // with the pull requests it starves on hover; else a green "live". Its details show on hover, and on a
+  // line of their own while the owner tapped the sign open.
   say () {
     const now = Date.now()
     const facts = this.facts(now)
@@ -378,8 +381,8 @@ export default class extends Controller {
     if (!this.down && this.source?.readyState === EventSource.OPEN) {
       if (facts.bad) {
         [text, title, look] = [facts.bad, `${facts.lines}\n${details}`, 'bad']
-      } else if (facts.stale) {
-        [text, title, look] = [`GitHub not checked for ${span(facts.age)}`, details, 'you']
+      } else if (facts.missed !== null) {
+        [text, title, look] = [`GitHub not checked for ${span(facts.missed)}`, `${facts.warning}\n${details}`, 'you']
       } else {
         [text, title, look] = ['live', details, 'ok']
       }

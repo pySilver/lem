@@ -1,18 +1,12 @@
-"""The pull requests open now and the board's look at GitHub (`board_pages.topbar` on `main`):
-whether each pull request proposed is green, which the line under Checks and review counts, and
-how long the board's own look at GitHub counts as fresh."""
+"""The pull requests open now (`board_pages.topbar` on `main`): whether each pull request
+proposed is green, which the line under Checks and review counts."""
 
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from lem.board.views.world import Seen
-
-# How long the board's own look at GitHub counts as fresh: a few of its looks, a guess
-# (`BOARD_LOOK_FRESH` on `main`).
-FRESH = timedelta(minutes=10)
 
 
 def proposed(tasks: Iterable[Seen]) -> list[bool]:

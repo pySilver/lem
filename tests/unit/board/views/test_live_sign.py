@@ -1,7 +1,7 @@
 """The facts the status bar's one live sign reads (criteria 4 and 5 of the board's status said
 once): what is wrong and the sign's words for it, when the board read the state and looked at
-GitHub, whether a pull request is open, and how long a look counts as fresh. The browser draws the
-sign from them (`tests/browser/test_live_sign.py`)."""
+GitHub, and the open pull requests a missed look starves, by the rule of
+`app/owner/forge_open.py`. The browser draws the sign from them (`tests/browser/test_live_sign.py`)."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -11,7 +11,7 @@ import msgspec
 from fixtures.board import beside
 from fixtures.board.moments import NOW, ago
 from fixtures.board.shown import VIEWER
-from lem.board.views.frame import status
+from lem.board.views.frame import starved, status
 from lem.board.views.world import Forge
 from lem.store import places
 from unit.board.views import afternoon
@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 
     from lem.board.views.world import World
 
+# The afternoon's one open task with a pull request, number 44, moved to `open` at 08:32.
+OPEN = "refund-line-on-receipt"
 GITHUB = (
     "the board cannot ask GitHub about the open pull requests: `gh` is not signed in to "
     "github.com (`gh auth login` signs it in)"
@@ -34,10 +36,13 @@ GITHUB = (
 def real(
     tmp_path: Path, looked: datetime | None = None, problem: str | None = None
 ) -> World:
-    """The afternoon as a board of real tasks, with the board's last look at the forge and why
-    it did not read."""
+    """The afternoon as a board of real tasks, with the board's last look at the forge, which
+    saw the open pull request, and why it did not read."""
     seen = world(tmp_path, VIEWER)
-    return replace(seen, demo=False, forge=Forge(looked=looked, problem=problem))
+    looks = {OPEN: looked} if looked else {}
+    return replace(
+        seen, demo=False, forge=Forge(looked=looked, problem=problem, looks=looks)
+    )
 
 
 def test_the_status_bar_holds_one_sign_and_no_count_of_entries(tmp_path: Path) -> None:
@@ -48,8 +53,7 @@ def test_the_status_bar_holds_one_sign_and_no_count_of_entries(tmp_path: Path) -
     assert made.read == NOW
     assert made.looked is None
     assert made.look == "example tasks: no forge is asked"
-    assert made.open
-    assert made.fresh == 600
+    assert (made.missed, made.warning) == (None, None)
     assert made.live == "live-studio-shop"
     fields = msgspec.structs.asdict(made)
     assert (
@@ -59,15 +63,19 @@ def test_the_status_bar_holds_one_sign_and_no_count_of_entries(tmp_path: Path) -
     assert not [value for value in fields.values() if "entries" in str(value)]
 
 
-def test_a_look_at_github_gives_its_moment_and_the_limit_it_counts_fresh(
+def test_a_missed_look_at_github_gives_its_wait_and_names_the_pull_request(
     tmp_path: Path,
 ) -> None:
-    """Criterion 5, case 1: a pull request is open and the board looked 12 minutes ago; the
-    browser says amber "GitHub not checked for 12m" once the look is older than the limit."""
+    """Criterion 5, case 1: a pull request is open and the board looked at it 12 minutes ago,
+    past two look intervals: the page gets the wait of 12 minutes, from which the browser says
+    amber "GitHub not checked for 12m", and a hover that names pull request 44. A look a
+    minute ago misses nothing."""
     made = status.statusbar(real(tmp_path, looked=ago(12)))
-    assert (made.looked, made.look, made.open, made.bad) == (ago(12), None, True, None)
-    assert made.read - ago(12) > status.forge.FRESH
-    assert made.fresh == status.forge.FRESH.total_seconds()
+    assert (made.looked, made.look, made.bad) == (ago(12), None, None)
+    assert made.missed == 12 * 60
+    assert made.warning == f"Pull request 44: {starved.WARNED}"
+    fresh = status.statusbar(real(tmp_path / "fresh", looked=ago(1)))
+    assert (fresh.looked, fresh.missed, fresh.warning) == (ago(1), None, None)
 
 
 def test_a_board_that_did_not_ask_github_yet_says_so(tmp_path: Path) -> None:
@@ -75,10 +83,13 @@ def test_a_board_that_did_not_ask_github_yet_says_so(tmp_path: Path) -> None:
     assert (made.looked, made.look) == (None, "GitHub not asked yet")
 
 
-def test_no_pull_request_open_gives_no_open_fact(tmp_path: Path) -> None:
+def test_no_pull_request_open_says_the_board_asks_github_nothing(
+    tmp_path: Path,
+) -> None:
     seen = real(tmp_path, looked=ago(30))
     made = status.statusbar(replace(seen, tasks=()))
-    assert not made.open
+    assert (made.looked, made.look) == (None, status.IDLE)
+    assert (made.missed, made.warning) == (None, None)
 
 
 def test_a_look_at_github_that_failed_is_red_in_its_own_words(tmp_path: Path) -> None:

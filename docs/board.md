@@ -40,7 +40,8 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 
 The footer shows one sign: a green "live", or amber or red words when something is wrong, as
 "GitHub not checked for 12m". Hover over it, or tap it, to see when the board read the state and
-looked at GitHub.
+looked at GitHub. The sign turns amber when the board did not look at an open pull request for two
+of its look intervals. With no pull request open, the board asks GitHub nothing.
 
 **Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
 

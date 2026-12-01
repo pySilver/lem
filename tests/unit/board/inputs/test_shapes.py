@@ -195,9 +195,7 @@ def test_the_status_bar_carries_the_moments_of_its_read_and_its_look() -> None:
     )
     assert restored.statusbar.looked == looked
     assert restored.statusbar.read == read
-    old = (
-        b'{"read":"2026-11-25T16:00:00Z","events":"118 entries","fresh":600,"live":"x"}'
-    )
+    old = b'{"read":"2026-11-25T16:00:00Z","events":"118 entries","live":"x"}'
     with pytest.raises(msgspec.ValidationError, match="unknown field `events`"):
         msgspec.json.decode(old, type=type(status))
 

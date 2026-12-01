@@ -64,8 +64,8 @@ def test_the_status_bar_of_every_view_holds_one_live_sign(
     assert not [gone for gone in GONE if gone in footer.raw()]
     assert facts.attrs["data-read"] == str(milliseconds(NOW))
     assert facts.attrs["data-look"] == "example tasks: no forge is asked"
-    assert facts.attrs["data-fresh"] == "600000"
-    assert "data-open" in facts.attrs
+    assert "data-missed" not in facts.attrs
+    assert "data-warning" not in facts.attrs
     assert "data-looked" not in facts.attrs
     assert "data-bad" not in facts.attrs
     assert not facts.has("bad")
@@ -73,11 +73,18 @@ def test_the_status_bar_of_every_view_holds_one_live_sign(
 
 def test_the_status_bar_gives_the_moment_of_the_look_at_github() -> None:
     """Criterion 5, case 1: the page gives the look's moment, from which the stream counts
-    its age against the limit."""
+    its age, and the longest wait of a missed look with its hover, from which the stream
+    counts the wait it shows."""
     status = msgspec.structs.replace(frame.FRAME.statusbar, looked=ago(12), look=None)
     facts = facts_of(status)
     assert facts.attrs["data-looked"] == str(milliseconds(ago(12)))
     assert "data-look" not in facts.attrs
+    assert "data-missed" not in facts.attrs
+    warning = "Pull request 44: no look came for two intervals"
+    missed = msgspec.structs.replace(status, missed=720, warning=warning)
+    facts = facts_of(missed)
+    assert facts.attrs["data-missed"] == "720000"
+    assert facts.attrs["data-warning"] == warning
 
 
 def test_what_is_wrong_is_the_signs_words_with_every_line_on_hover() -> None:

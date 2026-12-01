@@ -16,7 +16,8 @@ from lem.board.inputs.parts import Note
 from lem.board.inputs.switcher import Switcher
 from lem.board.views.frame.page import Beside
 from lem.board.views.frame.page import frame as framed
-from lem.board.views.frame.status import WARNED, statusbar
+from lem.board.views.frame.starved import WARNED
+from lem.board.views.frame.status import IDLE, statusbar
 from lem.board.views.looked import forge_of
 from lem.board.views.world import Forge
 from unit.board.views.afternoon import world
@@ -95,8 +96,9 @@ def test_an_address_with_new_open_draws_the_overlay_open_with_the_starts_note(
 def test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age(
     tmp_path: Path,
 ) -> None:
-    """With no task open, the board asks GitHub nothing: its status bar says that no pull
-    request is open, not the age of the last look (10h 51m on 2026-11-30, read as a fault)."""
+    """With no task open, the board asks GitHub nothing: the sign's details say that no pull
+    request is open, not the age of the last look (10h 51m on 2026-11-30, read as a fault),
+    and the sign stays green."""
     seen = world(tmp_path)
     quiet = replace(
         seen,
@@ -105,11 +107,10 @@ def test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age(
         forge=Forge(looked=seen.clock.now - timedelta(hours=10, minutes=51)),
     )
     bar = statusbar(quiet)
-    assert "no pull request is open" in bar.forge.lower()
-    assert "ago" not in bar.forge
-    assert "10h" not in bar.forge
-    assert bar.forge_when is None
-    assert not bar.forge_bad
+    assert bar.look == IDLE
+    assert "no pull request is open" in bar.look
+    assert bar.looked is None
+    assert (bar.missed, bar.warning, bar.bad) == (None, None, None)
 
 
 # Criterion 2's case: task 117 moves to `open` at 15:27, and the last look, of 06:46, saw it not.
@@ -147,23 +148,24 @@ def test_the_status_bar_warns_of_an_open_pull_request_that_got_no_look_for_two_i
     tmp_path: Path,
 ) -> None:
     """Criterion 2: pull request 117 opened at 15:27 and the last look was at 06:46, with no
-    duty run; at 15:33, two intervals after the move to the second, the bar names 117 and six
-    minutes in red; a look at 15:34 that saw it takes the warning away."""
+    duty run; at 15:33, two intervals after the move to the second, the sign gets the wait of
+    six minutes and a hover that names 117; a look at 15:34 that saw it takes the warning
+    away."""
     afternoon = world(tmp_path)
     morning = Forge(looked=MORNING)
     before = statusbar(open_117(afternoon, MOVED + timedelta(seconds=359), morning))
-    assert "no look" not in before.forge
-    assert not before.forge_bad
+    assert (before.missed, before.warning, before.bad) == (None, None, None)
     at = datetime(2026, 11, 30, 15, 33, tzinfo=UTC)
     bar = statusbar(open_117(afternoon, at, morning))
-    assert bar.forge == "pull request 117 got no look for 6m 00s"
-    assert bar.forge_bad
+    assert bar.missed == 360
+    assert bar.warning == f"Pull request 117: {WARNED}"
+    assert bar.bad is None
     looked = datetime(2026, 11, 30, 15, 34, tzinfo=UTC)
     slug = open_117(afternoon, looked, morning).tasks[0].record.task.slug
     after = Forge(looked=looked, looks={slug: looked})
     seen = statusbar(open_117(afternoon, looked + timedelta(seconds=10), after))
-    assert seen.forge == "the board looked at GitHub 10s ago"
-    assert not seen.forge_bad
+    assert (seen.looked, seen.look) == (looked, None)
+    assert (seen.missed, seen.warning, seen.bad) == (None, None, None)
 
 
 def test_the_warnings_hover_names_the_last_failed_look_when_it_is_newer_than_the_good_one(
@@ -188,17 +190,23 @@ def test_the_warnings_hover_names_the_last_failed_look_when_it_is_newer_than_the
         words,
     )
     bar = statusbar(open_117(afternoon, at, failed))
-    assert bar.forge == "pull request 117 got no look for 6m 00s"
-    assert bar.forge_title == f"{WARNED}; the look at 13:00 failed: {words}"
+    assert bar.missed == 360
+    assert (
+        bar.warning == f"Pull request 117: {WARNED}; the look at 13:00 failed: {words}"
+    )
     older = replace(failed, failed=MORNING - timedelta(minutes=6))
-    assert statusbar(open_117(afternoon, at, older)).forge_title == WARNED
+    assert (
+        statusbar(open_117(afternoon, at, older)).warning
+        == f"Pull request 117: {WARNED}"
+    )
 
 
 def test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_in_sight(
     tmp_path: Path,
 ) -> None:
-    """Two starved pull requests are one line with each number and the age of the longest;
-    with none open, a `forge.json` that does not read follows criterion 1's words in red."""
+    """Two starved pull requests are one hover with each number, and the wait the sign shows
+    is the longest; with none open, a `forge.json` that does not read is the sign's red words,
+    and its details say that no pull request is open."""
     afternoon = world(tmp_path)
     at = datetime(2026, 11, 30, 15, 40, tzinfo=UTC)
     one = open_117(afternoon, at, Forge(looked=MORNING))
@@ -217,8 +225,9 @@ def test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_i
     )
     two = replace(one, tasks=(*one.tasks, msgspec.structs.replace(task, record=other)))
     bar = statusbar(two)
-    assert bar.forge == "pull requests 117 and 118 got no look for 13m"
-    assert bar.forge_bad
+    assert bar.missed == 13 * 60
+    assert bar.warning == f"Pull requests 117 and 118: {WARNED}"
+    assert bar.bad is None
     damaged = Forge(problem="Lem could not read the forge facts in forge.json: bad")
     quiet = replace(
         afternoon,
@@ -227,8 +236,6 @@ def test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_i
         forge=damaged,
     )
     said = statusbar(quiet)
-    assert said.forge == (
-        "no pull request is open; the board asks GitHub nothing; Lem could not read the "
-        "forge facts in forge.json: bad"
-    )
-    assert said.forge_bad
+    assert said.bad == "Lem could not read the forge facts in forge.json: bad"
+    assert said.problems == (said.bad,)
+    assert said.look == IDLE

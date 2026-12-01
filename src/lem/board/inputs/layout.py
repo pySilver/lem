@@ -76,16 +76,17 @@ class Statusbar(Input, frozen=True, kw_only=True):
     """The status bar's one live sign and the facts its stream reads in the browser: each line
     of what is wrong (the page's look bad) and the sign's words for it (`1 file does not read`),
     when the workspace's files were read, when the board last looked at the forge or the words
-    in place of a look (`GitHub not asked yet`), whether a pull request is open, how many
-    seconds a look counts as fresh, and the id of the sign the stream draws."""
+    in place of a look (`GitHub not asked yet`), the seconds of the longest wait of the open
+    pull requests a missed look starves at that read and the hover that names them, and the id
+    of the sign the stream draws."""
 
     problems: tuple[Plain, ...] = ()
     bad: Plain | None = None
     read: Moment
     looked: Moment | None = None
     look: Plain | None = None
-    open: bool = False
-    fresh: int
+    missed: int | None = None
+    warning: Plain | None = None
     live: Plain
 
 

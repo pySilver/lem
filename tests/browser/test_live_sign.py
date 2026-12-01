@@ -1,6 +1,6 @@
 """The status bar is one live sign (criteria 4, 5, 6 and 7 of the board's status said once): a
-green "live" with its details on hover and on a tap; amber when a pull request is open and the
-board's look at GitHub is older than the limit; red with the words of what is wrong (a look that
+green "live" with its details on hover and on a tap; amber when a missed look starves an open pull
+request (no look at it for two look intervals, `app/owner/forge_open.py`); red with the words of what is wrong (a look that
 failed, a task's file that does not read, the page's stream lost); and green again once it is
 right. The afternoon's board, at three phone widths, a tablet and a computer, in light and dark.
 
@@ -17,7 +17,7 @@ import msgspec
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import WAIT, box, in_screen, visit
+from browser.board_ui import RECEIPT, WAIT, box, in_screen, visit
 from browser.chromium import DESKTOP, PHONE
 from fixtures.board import make
 from fixtures.board.moments import NOW, ago
@@ -90,8 +90,11 @@ def real(board: Board) -> None:
 
 
 def looked(board: Board, minutes: float) -> None:
-    """The board's last look at GitHub, `minutes` before the server's minute."""
-    look = forge.Look(looked=ago(minutes))
+    """The board's last look at GitHub, `minutes` before the server's minute, which saw the
+    afternoon's open pull request, 44 of the receipt's task."""
+    at = ago(minutes)
+    seen = {RECEIPT: forge.Seen(head="0" * 40, looked=at)}
+    look = forge.Look(looked=at, seen=seen)
     (board.state / forge.LOOK).write_bytes(msgspec.json.encode(look))
 
 
@@ -135,15 +138,20 @@ def test_a_green_live_sign_tells_its_details_on_hover_and_on_a_tap(
         assert "entries" not in page.content()
 
 
-def test_a_look_at_github_older_than_the_limit_turns_the_sign_amber(
+def test_a_missed_look_at_github_turns_the_sign_amber(
     board: Board, window: OpenWindow
 ) -> None:
-    """Criterion 5, case 1: a pull request is open and the look is 12 minutes old: amber,
-    "GitHub not checked for 12m"; a fresh look makes it green."""
+    """Criterion 5, case 1: a pull request is open and its last look is 12 minutes old, past
+    two look intervals: amber, "GitHub not checked for 12m", the pull request named on hover;
+    a fresh look makes it green."""
     real(board)
     looked(board, 12)
     page = opened(window, board)
     sign = shows(page, "GitHub not checked for 12m", "you")
+    expect(sign).to_have_attribute(
+        "title",
+        re.compile(r"^Pull request 44: The board asks GitHub itself every 3m 00s"),
+    )
     expect(sign).to_have_attribute("title", re.compile("looked at GitHub 12m ago"))
     looked(board, 1)
     shows(page, "live", "ok")

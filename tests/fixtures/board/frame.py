@@ -322,8 +322,6 @@ FRAME = Frame(
     statusbar=Statusbar(
         read=NOW,
         look="example tasks: no forge is asked",
-        open=True,
-        fresh=600,
         live="live-studio-shop",
     ),
     search=SEARCH,
