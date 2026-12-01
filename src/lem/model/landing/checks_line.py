@@ -1,9 +1,11 @@
-"""The machine's one line of the runs of the checks that wait at the load gate, and one look of
+"""The machine's one line of the runs that wait at the load gate, and one look of
 a run in it (`land.line_order`, `line_why` and `gate_look` on `main`).
 
-The line is one for every repository on the machine. A run another open task waits for goes
-first (`wanted`), then the run whose wait began first, then by the task and the repository, so
-that every run reads the same first. A run starts when it is first, the load is under the start
+The line is one for every repository on the machine, and it holds two kinds of run: the checks
+of a landing, and a test run of a task's agent (`test`), which `lem fence` puts in the line. A
+landing goes before every test run, then a run another open task waits for (`wanted`), then the
+run whose wait began first, then by the task and the repository, so that every run reads the same
+first. A run starts when it is first, the load is under the start
 number, and a minute passed since the last start under the gate: the load average of one minute
 needs about that long to show a run that started (`LOAD_SPACING` on `main`, a guess, not a
 measurement).
@@ -23,25 +25,31 @@ SPACING = 60.0
 
 class Entry(Frozen, frozen=True, kw_only=True):
     """A run in the line: its task, the main checkout of its repository, when its wait began
-    (seconds of the epoch), and whether another open task of its repository waits for it."""
+    (seconds of the epoch), whether another open task of its repository waits for it, and
+    whether it is a test run of a task's agent rather than a landing's checks. A landing's entry
+    leaves `test` out of its JSON, the form the release before reads."""
 
     task: str
     repo: str
     since: float
     wanted: bool = False
+    test: bool = False
 
 
 class LastStart(Frozen, frozen=True, kw_only=True):
-    """The last start under the gate on the machine: when, and which task of which repository."""
+    """The last start under the gate on the machine: when, which task of which repository, and
+    whether it was a test run; a landing's start leaves `test` out of its JSON."""
 
     at: float
     task: str
     repo: str
+    test: bool = False
 
 
 class Look(Frozen, frozen=True, kw_only=True):
     """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line,
-    the `load`, or `after` the last start, with the seconds since it (`gap`)."""
+    the `load`, or `after` the last start, with the seconds since it (`gap`) and whether that
+    start was a test run (`test`)."""
 
     go: bool
     reason: Literal["behind", "load", "after"] | None = None
@@ -50,6 +58,7 @@ class Look(Frozen, frozen=True, kw_only=True):
     why: Behind | None = None
     after: str | None = None
     gap: float | None = None
+    test: bool = False
 
 
 def order(entries: Line) -> Line:
@@ -58,6 +67,7 @@ def order(entries: Line) -> Line:
         sorted(
             entries,
             key=lambda entry: (
+                entry.test,
                 not entry.wanted,
                 entry.since,
                 entry.task,
@@ -69,6 +79,8 @@ def order(entries: Line) -> Line:
 
 def why(first: Entry, own: Entry) -> Behind:
     """Why `first` goes before `own` in the line."""
+    if own.test and not first.test:
+        return "landing"
     if first.wanted and not own.wanted:
         return "wanted"
     return "longer" if first.since < own.since else "first"
@@ -82,7 +94,13 @@ def spaced(last: LastStart | None, now: float) -> Look | None:
     gap = now - last.at
     if gap < 0 or gap >= SPACING:
         return None
-    return Look(go=False, reason="after", after=last.task, gap=gap)
+    return Look(
+        go=False,
+        reason="after",
+        after=last.task,
+        gap=gap,
+        test=last.test,
+    )
 
 
 def look(line: Line, own: Entry, levels: Levels) -> Look:

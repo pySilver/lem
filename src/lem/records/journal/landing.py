@@ -33,9 +33,10 @@ class NotGreen(Tagged, tag="not-green", frozen=True, kw_only=True):
 
 class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     """The checks wait: for the load to fall under `start_below`, a minute after the run of
-    `after`, or behind another run at a place in the line, with that run's repository when it is
-    not this one, why it goes first, the repositories whose state did not read, and the line for
-    the owner (`land.wait_for_load` on `main`). Written on each change of reason or place."""
+    `after` (a test run of that task when `test`, a key left out when not), or behind another
+    run at a place in the line, with that run's repository when it is not this one, why it goes
+    first, the repositories whose state did not read, and the line for the owner
+    (`land.wait_for_load` on `main`). Written on each change of reason or place."""
 
     at: Moment
     reason: Literal["load", "behind", "after"]
@@ -45,10 +46,11 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     position: int | None = None
     after: Slug | None = None
     behind_repo: str | None = None
-    why: Literal["wanted", "longer", "first"] | None = None
+    why: Literal["landing", "wanted", "longer", "first"] | None = None
     unread: tuple[str, ...] = ()
     say: str | None = None
     run: str | None = None
+    test: bool = False
 
 
 class CommandEnd(Frozen, frozen=True, kw_only=True):

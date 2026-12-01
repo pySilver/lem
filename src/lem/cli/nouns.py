@@ -21,6 +21,7 @@ NOUNS = (
     ("uninstall", "lem.cli.uninstall.command"),
     ("issue", "lem.cli.issue.verbs"),
     ("serial", "lem.cli.serial.command"),
+    ("fence", "lem.cli.fence.command"),
     ("prune", "lem.cli.prune.command"),
     ("proposals", "lem.cli.proposals.verbs"),
     ("nap", "lem.cli.nap.verbs"),

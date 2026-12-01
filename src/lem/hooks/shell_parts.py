@@ -1,0 +1,130 @@
+"""A shell line cut into its simple commands, each a list of words with where it starts in the line.
+
+The load fence asks whether a part of an agent's Bash line starts a test run, and puts `lem fence
+-- ` before that part. `shlex` cannot cut the line: with `punctuation_chars=True` it drops a new
+line between two commands and gives a quoted `';'` the same token as a cut (both checked on
+2026-11-30). So this scanner follows the shell's quotes (`'...'`, `"..."`, a backslash) and cuts
+only at an unquoted `&&`, `||`, `;`, `&`, `|`, `(`, `)`, `$(`, a backquote and a new line. An
+unquoted `#` that starts a word drops the rest of its line, as bash does: `echo ready # ; TEST`
+runs no TEST. The `&` of a redirection (`2>&1`, `&>log`) is no cut, and a backslash
+before a new line joins two lines. The body of a here-document (`<<WORD`, `<<'WORD'`, `<<-WORD`)
+is data: the scanner goes on after the line that is the word alone (its tabs taken away for
+`<<-`), and when no such line comes, the body runs to the end, as bash reads it. `<<<` is no
+here-document. Each word is then unquoted with `shlex.split`.
+
+Inside double quotes bash reads a `$(...)` or a backquote as a new command with quotes and
+here-documents of its own, so a `"` inside it does not close the outer quote, and this scanner
+would close it there and read data as commands: `git commit -m "$(cat <<'EOF' ...)"` with a `"`
+in its body. A line with a double-quoted word that holds `$(` or a backquote has no parts, so the
+fence offers nothing for it, and a test run inside such a word, as `out="$(TEST)"`, starts as
+before the fence.
+
+It knows no keyword, group or other syntax of the shell: `if`, `{` and `!` stay words of their
+part.
+"""
+
+import re
+import shlex
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+# A word: where it starts in the line, and its text, whose quotes `unquoted` takes away.
+type Word = tuple[int, str]
+type Part = list[Word]
+
+# One token of the line, by the first group that matches at its place: a backslash before a new
+# line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
+# a gap between two words, and a `#` inside a word.
+TOKEN = re.compile(
+    r"""
+    (?P<join>\\\n)
+  | (?P<here>(?<!<)<<(?!<)-?[^\S\n]*(?P<end>(?:'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\;&|()`<>])+))
+  | (?P<word>[<>]&?|&>|'[^']*'?|"(?:[^"\\]|\\.)*"?|\\.?|\$(?!\()|[^\s'"\\;&|()`$\#<>]+)
+  | (?P<cut>&&|\|\||\$\(|[;&|()`\n])
+  | (?P<note>(?<![^\s;&|()`])\#[^\n]*)
+  | (?P<gap>[^\S\n]+)
+  | (?P<hash>\#)
+    """,
+    re.VERBOSE | re.DOTALL,
+)
+# The groups whose text is part of a word.
+WORDS = frozenset(("word", "hash", "here"))
+# The start of a here-document whose body keeps its leading tabs out of its end line.
+DASHED = "<<-"
+# Shell code inside a double-quoted word, which this scanner does not follow.
+QUOTED_CODE = re.compile(r'^".*(?:\$\(|`)', re.DOTALL)
+
+
+def parts(line: str) -> list[Part]:
+    """The simple commands of `line`, each with at least one word; none when a double-quoted
+    word holds shell code; ValueError for a word whose quote does not close."""
+    found: list[Part] = [[]]
+    joined = False
+    for match in tokens(line):
+        kind = match.lastgroup
+        if kind == "word" and QUOTED_CODE.match(match.group()):
+            return []
+        if kind == "cut":
+            found.append([])
+        elif kind in WORDS:
+            grown(found[-1], match, joined=joined)
+        if kind != "join":
+            joined = kind in WORDS
+    return [unquoted(part) for part in found if part]
+
+
+def tokens(line: str) -> Iterator[re.Match[str]]:
+    """The tokens of `line` in their order, past the body of each here-document."""
+    ends: list[re.Pattern[str]] = []
+    at = 0
+    while True:
+        match = TOKEN.search(line, at)
+        if match is None:
+            return
+        yield match
+        at = match.end()
+        if match.lastgroup == "here":
+            ends.append(end_line(match))
+        elif match.group() == "\n" and ends:
+            at = past_bodies(line, at, ends)
+            ends.clear()
+
+
+def end_line(match: re.Match[str]) -> re.Pattern[str]:
+    """The line that ends the body of the here-document `match` starts."""
+    tabs = r"\t*" if match.group().startswith(DASHED) else ""
+    word = re.escape(value_of(match.group("end")))
+    return re.compile(rf"^{tabs}{word}$", re.MULTILINE)
+
+
+def past_bodies(line: str, at: int, ends: list[re.Pattern[str]]) -> int:
+    """Where `line` goes on after the bodies that start at `at`, one for each of `ends` in
+    their order; its end when a body has no end line."""
+    for end in ends:
+        found = end.search(line, at)
+        if found is None:
+            return len(line)
+        at = min(found.end() + 1, len(line))
+    return at
+
+
+def grown(part: Part, match: re.Match[str], *, joined: bool) -> None:
+    """Add the text of `match` to `part`: to its last word when no gap came between them, else
+    as a new word."""
+    if joined and part:
+        at, raw = part.pop()
+        part.append((at, f"{raw}{match.group()}"))
+    else:
+        part.append((match.start(), match.group()))
+
+
+def unquoted(part: Part) -> Part:
+    """The words of `part` as the shell gives them to the command, their quotes taken away."""
+    return [(at, value_of(raw)) for at, raw in part]
+
+
+def value_of(raw: str) -> str:
+    """The word `raw` as the shell gives it to the command."""
+    return "".join(shlex.split(raw))

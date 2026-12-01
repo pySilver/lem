@@ -70,6 +70,7 @@ def test_timing_reads_every_installed_manifest_line_once(tmp_path: Path) -> None
         "serve",
         "session-start",
         "precompact",
+        "load-fence",
         "stop",
     )
     bad = tmp_path / "bad.json"

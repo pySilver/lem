@@ -397,3 +397,25 @@ def test_the_night_here_writes_proposals_and_the_scheduled_retro_takes_no_free_h
         in bullet
     )
     assert "on a branch" not in bullet
+
+
+def bullet_of(start: str) -> str:
+    """The one bullet of the list whose first line starts with START, as one line."""
+    found = [
+        flat(" ".join(lines)) for _, lines in bullets() if lines[0].startswith(start)
+    ]
+    assert len(found) == 1, f'the list has one bullet that starts "{start}"'
+    return found[0]
+
+
+def test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30() -> None:
+    landings = bullet_of("- **Landings run in parallel")
+    day = DAY.search(landings)
+    assert day is not None
+    assert "2026-11-30" in day[0]
+    assert "`[checks] tests`" in landings
+    choices = bullet_of("- **Two reviews of the release")
+    assert "a load gate for a builder's tests" not in choices
+    assert "load gate for a builder's tests" not in flat(
+        LIST.read_text(encoding="utf-8")
+    )

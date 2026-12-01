@@ -49,7 +49,8 @@ def waits_for(entry: CheckWait) -> str:
         why = BEHIND[entry.why or "first"]
         return f"behind {name}, {why}"
     if entry.after:
-        return f"a minute after the checks of {entry.after} started"
+        run = "a test run" if entry.test else "the checks"
+        return f"a minute after {run} of {entry.after} started"
     return f"for the load: {entry.load}, they start below {entry.start_below}"
 
 

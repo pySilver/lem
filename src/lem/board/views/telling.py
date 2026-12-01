@@ -30,9 +30,10 @@ CALLS = MappingProxyType(
         "answer": "The answer",
     }
 )
-# Why the checks wait behind another landing, by the wait's `why`.
+# Why a run waits behind the first in the line, by the wait's `why`.
 BEHIND = MappingProxyType(
     {
+        "landing": "which is a landing",
         "wanted": "which another task waits for",
         "longer": "which waits longer",
         "first": "which is first in the line",
@@ -123,5 +124,6 @@ def checks_wait(wait: CheckWait) -> str:
         why = BEHIND[wait.why or "first"]
         return f"Its checks wait behind {name}, {why}"
     if wait.after:
-        return f"Its checks wait a minute after the checks of {wait.after} started"
+        run = "a test run" if wait.test else "the checks"
+        return f"Its checks wait a minute after {run} of {wait.after} started"
     return f"Waits for the load: {wait.load}, starts below {wait.start_below}"

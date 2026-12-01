@@ -147,8 +147,9 @@ def test_the_file_init_writes_holds_every_key_of_the_teams_file() -> None:
         for key in described.keys_of(Team, field.name)
     }
     assert written | set(held) == keys
-    assert len(keys) == 22
+    assert len(keys) == 23
     assert set(tables["checks"]) == {"commands", "setup", "serial"}
+    assert "tests" in held
     assert "built" not in tables
     assert "[built]" not in text
 

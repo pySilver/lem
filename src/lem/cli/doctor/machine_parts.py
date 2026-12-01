@@ -35,6 +35,7 @@ MACHINE_PARTS: tuple[Part, ...] = (
     ("joined machines", OPTIONAL, peer_rows),
     (old_settings.NAME, PROJECT, old_settings.settings_rows),
     ("project personas", PROJECT, personas.persona_rows),
+    ("test commands", PROJECT, project_rows.fence_rows),
     (CODEX_MAILBOX, REQUIRED, mailbox_rows),
     ("correction hook", PROJECT, correction_hook_rows),
     ("hook modules", REQUIRED, hook_bin.hooks_row),

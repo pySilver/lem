@@ -184,3 +184,15 @@ def test_the_section_of_built_gives_the_board_app_and_its_command() -> None:
     command = built["skills/lem/assets/vendor/board-app.js"]
     assert "tools/board-kit" in command
     assert "run build" in command
+
+
+def test_the_row_of_checks_tests_names_its_default_and_the_fence_command() -> None:
+    found = [
+        line
+        for line in part("## `.lem/settings.toml`").splitlines()
+        if line.startswith("| `checks.tests` |")
+    ]
+    assert len(found) == 1, "the page has one row of `checks.tests`"
+    assert rows("## `.lem/settings.toml`")["checks.tests"] == "`[]`"
+    assert "`lem fence -- COMMAND`" in found[0]
+    assert "`load.start`" in found[0]

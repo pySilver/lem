@@ -1,25 +1,32 @@
 """The rows about the repository the check runs in, which never fail the check: the permission
 mode a builder meets there, Lem's plugin when it is installed for the user and so loads in every
-repository, and the project's personas.
+repository, and the project's test commands, which the load fence holds while the machine is
+loaded.
 
 Lem assumes that Claude Code runs in auto mode (the owner, 2026-11-18: "we assume that automode is
 used in codex and claude code"). `bypassPermissions` and `auto` take effect from the user's
 settings only, never from a repository's (code.claude.com/docs/en/settings-reference,
 `permissions.defaultMode`, read through ctx7 on 2026-11-17).
+
+The test commands are `[checks] tests` of the settings in force for the main checkout, whose team's
+file is the one the base has (`settings/base.py`), as the load fence's hook reads it
+(`hooks/team_file.py`): a task's branch does not change them.
 """
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import files_of, roots, table_of
+from lem.cli.doctor.checkouts import files_of, main_checkout, roots, table_of
 from lem.cli.doctor.mode_words import MEETS, SILENT, TO_AUTO, UNKNOWN
 from lem.cli.doctor.row import PROJECT, Row
+from lem.settings.load import settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 TEAM = Path(".lem") / "settings.toml"
+NO_TESTS = "the project names no test commands, so the load fence holds no test run"
 
 
 def mode_of(home: Path, root: Path) -> tuple[str, Path | None]:
@@ -104,6 +111,35 @@ def scope_rows(look: Look) -> tuple[Row, ...]:
                 "message (a median of 99.4 ms over 20 runs, Python 3.15.2, one Mac, 2026-11-17). "
                 f"`claude plugin uninstall {key} --scope user` removes that install; then "
                 f"`claude plugin install {key} --scope project` in each repository that uses Lem"
+            ),
+        ),
+    )
+
+
+def fence_rows(look: Look) -> tuple[Row, ...]:
+    """In a repository where Lem is set up: the starts of the test commands the load fence
+    holds, or that the project names none; no row in another place."""
+    root = main_checkout(look.folder)
+    if root is None or not (root / TEAM).is_file():
+        return ()
+    tests = settings_of(root, look.environ).settings.checks.tests
+    listed = ", ".join(f"`{entry}`" for entry in tests)
+    return (
+        Row(
+            name="test commands",
+            need=PROJECT,
+            found=bool(tests),
+            detail=listed or NO_TESTS,
+            used_for=(
+                "the load fence: a Bash command of a task's agent that starts with one of "
+                "these does not start while the machine's load is at or above load.start, and "
+                "can wait in the background with `lem fence -- COMMAND`"
+            ),
+            without_it=(
+                "a test run of a task's agent starts at any load, beside the landings' checks. "
+                f"The owner adds `tests` under [checks] in {TEAM}: the start of each command "
+                'that runs the tests, as tests = [".venv/bin/python -I -B tests"] for the check '
+                "`.venv/bin/python -I -B tests --level landing`"
             ),
         ),
     )

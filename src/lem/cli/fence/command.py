@@ -1,0 +1,44 @@
+"""`lem fence`: run one test command after its wait in the line of the load gate.
+
+    lem fence -- COMMAND...
+
+The command's own output is the output, and its exit status is the exit, with no envelope, as a
+test runner's caller expects; the wait's lines go to standard error with `lem fence: ` before
+them. A refusal before the wait prints its envelope with exit 1. The run's use case and the
+process table it reads load only when the command runs (`app/landing/fence_run.py`).
+"""
+
+import importlib
+import os
+from typing import NoReturn
+
+import click
+import msgspec
+
+from lem.cli import place
+
+
+class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """The words of `lem fence`."""
+
+    command: tuple[str, ...]
+
+
+def run(call: Call) -> NoReturn:
+    """Wait in the line, run the command, and exit as it did."""
+    fence = importlib.import_module("lem.app.landing.fence_run")
+    code = fence.ran(place.folder(), call.command, os.environ)
+    raise click.exceptions.Exit(code)
+
+
+COMMAND = click.Command(
+    "fence",
+    params=[
+        click.Argument(["command"], nargs=-1, required=True),
+    ],
+    callback=lambda **given: run(msgspec.convert(given, Call)),
+    help=(
+        "Run one test command once the machine's load is below the start number and no "
+        "landing waits before it."
+    ),
+)

@@ -1,4 +1,4 @@
-"""Measure the five installed hook lines on a quiet Mac."""
+"""Measure the installed hook lines on a quiet Mac."""
 
 import argparse
 import json
@@ -16,6 +16,7 @@ SELECTORS = {
     "session-start": "SessionStart",
     "precompact": "PreCompact",
     "stop": "Stop",
+    "load-fence": "PreToolUse",
 }
 LINE = re.compile(
     r'/bin/sh "\$CLAUDE_PLUGIN_ROOT/hooks/run" ([a-z-]+) 2>/dev/null \|\| :'

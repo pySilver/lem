@@ -1,4 +1,4 @@
-"""The machine's line of the runs of the checks that wait, in Lem's home folder: `load.line/`
+"""The machine's line of the runs that wait at the load gate, in Lem's home folder: `load.line/`
 holds one file for each run that waits, `PID.json`, locked by that run for its whole wait, and
 `load.lock` is held by one look at a time and keeps the last start (`land.line_join`,
 `line_leave`, `line_live` and `line_wanted` on `main`).

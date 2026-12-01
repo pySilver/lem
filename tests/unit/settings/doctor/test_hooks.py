@@ -18,7 +18,15 @@ from lem.kernel.errors import Fault
 from unit.settings.doctor.stage import Stage, script
 
 PLUGIN_LINE = '/bin/sh "$CLAUDE_PLUGIN_ROOT/hooks/run" {} 2>/dev/null || :'
-SELECTED = ("main", "corrections", "serve", "session", "precompact", "stop")
+SELECTED = (
+    "main",
+    "corrections",
+    "serve",
+    "session",
+    "precompact",
+    "stop",
+    "load_fence",
+)
 
 
 @pytest.fixture
@@ -63,7 +71,7 @@ def test_the_plugin_and_the_app_of_this_repository_are_whole() -> None:
     row = hook_modules_row(paths.root(), paths.PACKAGE)
     assert (row.name, row.need, row.found) == ("hook modules", "required", True)
     assert (row.detail or "").startswith(
-        "corrections, serve, session-start, precompact, stop from "
+        "corrections, serve, session-start, precompact, load-fence, stop from "
     )
     for name in ("hooks/main.py", "hooks/corrections.py", "hooks/session.py"):
         assert name in (row.detail or "")
