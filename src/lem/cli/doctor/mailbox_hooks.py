@@ -23,9 +23,6 @@ class StartGroup(msgspec.Struct, frozen=True):
     hooks: tuple[StartHook, ...] = ()
 
 
-type Events = dict[str, tuple[StartGroup, ...]]
-
-
 def matches(command: str, selector: str, programs: set[str]) -> bool:
     """The recipe's command and selector, with the quoting read by the shell."""
     try:
@@ -36,10 +33,12 @@ def matches(command: str, selector: str, programs: set[str]) -> bool:
 
 
 def start_groups(path: Path) -> tuple[StartGroup, ...]:
-    """The groups of the SessionStart event in Codex's configuration."""
+    """The groups of the SessionStart event in Codex's configuration. Only that event is
+    read: Codex keeps a table of its own beside the events (`hooks.state`, the hooks the owner
+    trusted), which is no list of groups."""
     config = tomllib.loads(path.read_text(encoding="utf-8"))
-    events = msgspec.convert(config.get("hooks", {}), Events)
-    return events.get("SessionStart", ())
+    events = config.get("hooks", {})
+    return msgspec.convert(events.get("SessionStart", ()), tuple[StartGroup, ...])
 
 
 def start_hook(path: Path, program: Path) -> bool:

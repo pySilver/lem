@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from lem.cli.doctor import mailbox_hooks
 from lem.cli.doctor.rows import gathered
 from unit.settings.doctor.stage import Stage, named
 
@@ -17,6 +18,13 @@ START = """[[hooks.SessionStart]]
 [[hooks.SessionStart.hooks]]
 type = "command"
 command = "mailbox-chat.py codex-hook"
+"""
+# What Codex writes beside the events once the owner trusts a hook in its `/hooks` dialog.
+TRUSTED = """
+[hooks.state]
+
+[hooks.state."/home/.codex/config.toml:session_start:0:0"]
+trusted_hash = "sha256:21f9"
 """
 
 
@@ -61,3 +69,14 @@ def test_doctor_omits_the_codex_mailbox_check_for_a_claude_reviewer(
     stage = Stage(tmp_path)
     repo = stage.repository()
     assert ROW not in {row.name for row in gathered(stage.look(repo))}
+
+
+def test_a_hook_the_owner_trusted_in_codex_is_still_found(tmp_path: Path) -> None:
+    """Codex keeps the hooks he trusted in `hooks.state`, a table beside the events: the
+    doctor's own advice makes it, and the hook is there all the same."""
+    config = tmp_path / "config.toml"
+    config.write_text(START + TRUSTED)
+    program = tmp_path / "mailbox-chat.py"
+    assert mailbox_hooks.start_hook(config, program) is True
+    config.write_text(TRUSTED)
+    assert mailbox_hooks.start_hook(config, program) is False
