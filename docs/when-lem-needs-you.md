@@ -35,23 +35,24 @@ When a task asks you a question after your yes to its criteria, the question is 
 page is in the session of the task, and the same question is in its thread in the Inbox. The page
 has these parts:
 
-1. What you agreed, in one or two sentences.
+1. What you agreed, in one line.
 2. What the task found, as one case in numbered steps, with real names and values.
 3. A chart where the logic branches.
 4. Each option, as the end of that story, with its cost.
 5. The one option that the agents recommend, with the reason.
 6. What waits for your answer.
 
-Lem refuses a page that does not have these parts. The interview, your yes to the criteria, a
-breaker and a plan that you asked to read keep their own form.
+Lem refuses a page that does not have these parts. In the Inbox, Lem writes the question from
+these parts only. More detail stays on the page in the session. The interview, your yes to the
+criteria, a breaker and a plan that you asked to read keep their own form.
 
-While the question waits, the task does all the work that does not need your answer. The row in
-"Waits for you" and the Inbox show one of two lines:
+The page says what waits for your answer. The row in "Waits for you" and the Inbox show the same
+line:
 
 - "Only this waits for the answer: ... The rest of the task does not wait."
 - "The whole task waits for this answer: ..."
 
-When your answer makes a part of that work wrong, the task repairs it, and its report says so.
+When your answer makes a part of the work wrong, the task repairs it, and its report says so.
 
 ## A decision in doubt
 
