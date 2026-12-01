@@ -65,8 +65,9 @@ Each row of "Waits for you" says where you answer it:
   [your Inbox](away.md#answer-from-the-inbox). Answer there. A row of a task with no session has
   **Open a session at the Mac**.
 
-A card of a task's session shows on the board to read, with its question and its options. You
-answer it in the session or in the Inbox. A card with more questions, or with values to set, goes
+A card of a task's session shows on the board to read, with its question and its options. Its row
+says if the work of the task goes on, or if the task waits for your answer. You answer it in the
+session or in the Inbox. A card with more questions, or with values to set, goes
 to the Inbox as a note. The board then says to answer it in the session.
 
 The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a

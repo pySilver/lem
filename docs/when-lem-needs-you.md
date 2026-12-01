@@ -29,6 +29,29 @@ a note in the Inbox. Lem asks for your yes to the changed criteria, each beside 
 pull request says that they changed after the personas' read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
 it asks for your yes to the same criteria.
 
+## A question after your yes
+
+When a task asks you a question after your yes to its criteria, the question is one page. The
+page is in the session of the task, and the same question is in its thread in the Inbox. The page
+has these parts:
+
+1. What you agreed, in one or two sentences.
+2. What the task found, as one case in numbered steps, with real names and values.
+3. A chart where the logic branches.
+4. Each option, as the end of that story, with its cost.
+5. The one option that the agents recommend, with the reason.
+6. What waits for your answer.
+
+Lem refuses a page that does not have these parts.
+
+While the question waits, the task does all the work that does not need your answer. The row in
+"Waits for you" and the Inbox show one of two lines:
+
+- "The work goes on; only this waits for the answer: ..."
+- "The task waits for this answer: ..."
+
+When your answer makes a part of that work wrong, the task repairs it, and its report says so.
+
 ## A decision in doubt
 
 The build takes each decision in doubt up a ladder, until one level settles it:
