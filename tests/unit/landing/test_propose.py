@@ -419,7 +419,7 @@ def test_notes_that_lack_a_heading_or_leave_a_fence_open_are_refused() -> None:
     assert refusal_words(refused) == snapshot(
         (
             "notes-headings",
-            "the notes lack ## Worth a look: they hold ## Decisions, ## Left open, ## Worth a look, ## Filed in the backlog, ## Not done",
+            "the notes lack ## Worth a look: they must hold ## Decisions, ## Left open, ## Worth a look, ## Filed in the backlog, ## Not done",
             "give each heading what is true of this task or the one word `none`, then lem land propose fix-the-login again",
         )
     )
