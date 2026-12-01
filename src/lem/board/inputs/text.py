@@ -3,8 +3,7 @@
 A template never parses a text: it prints each by its kind. A plain text is escaped as it is. An
 inline text is one line of Lem's in markdown, with its code in backticks and each pull request it
 names a link (`[#44](https://github.com/acme/shop/pull/44)`), which the page renders with
-markdown-it's inline rule and every HTML escaped. A document is markdown rendered whole, and a
-chart is the source of a mermaid flowchart.
+markdown-it's inline rule and every HTML escaped. A document is markdown rendered whole.
 """
 
 from typing import Annotated, Literal
@@ -19,7 +18,6 @@ type Inline = Annotated[
     ),
 ]
 type Markdown = Annotated[str, msgspec.Meta(description="a markdown document")]
-type Chart = Annotated[str, msgspec.Meta(description="the source of a mermaid chart")]
 # An address on the board (`/studio/shop/tasks/fix-the-login`) or outside it.
 type Href = Annotated[str, msgspec.Meta(min_length=1)]
 # A symbol of the board's icons (`board-icons.json`): `clock`, `pull`, `alert`.
