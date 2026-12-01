@@ -4,8 +4,8 @@ cmd_checks` and `checks_run` on `main`).
 Before anything runs: a command to run, the criteria file taken into the record
 (`checks_take.py`), the polish pass in the tip, and the gate (`checks_ready.py`); the rest
 of the step goes on with the record the take wrote. Then, in the place of the machine that the
-gate gave, the commands, the serial ones when the others passed, and the judgment with the check
-of the criteria (`checks_verdict.py`). A
+gate gave, the preflight of the criteria and the bar, the commands, the serial ones when the
+others passed, and the judgment with the check of the criteria (`checks_verdict.py`). A
 term from `--stop` holds from the gate to the judgment (`checks_stop.py`): it ends what runs,
 and the run is kept as stopped; once the run is judged the handler still holds, so that a term
 changes nothing and the result is kept whole. A refusal

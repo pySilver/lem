@@ -1,10 +1,19 @@
-"""A run of the checks from its first command to its verdict (`land.checks_body` on `main`): the
-stale bytecode removed, the commands and then the serial ones, what they left removed, and the
-judgment in its order: red commands, a changed tree, the criteria's check, the bar. A stop and a
-refusal of the run itself end it as stopped or refused, with what it found so far.
+"""A run of the checks from its place to its verdict (`land.checks_body` on `main`): the
+preflight, then the stale bytecode removed, the commands and then the serial ones, what they
+left removed, and the judgment in its order: red commands, a changed tree, the criteria's check,
+the bar. A stop and a refusal of the run itself end it as stopped or refused, with what it found
+so far.
+
+The preflight is the criteria's check and the bar before the first command, only to refuse: a
+refusal there ends the run before the suite, with the record of that refusal after it, and a
+pass keeps nothing, so that the run after it is the run of `main`. Its check of the criteria
+is on the task's record, and the judgment after the commands takes it by its inputs
+(`checks_judge.criteria_run`): with the same inputs as fresh as it was, with another base,
+setup, serial list or plan by a run of its own. A refusal raised in the preflight, such as
+another check of the task's criteria that holds their lock, means no preflight.
 
 The judgment keeps the context the run started from: `checks_ready.began` clears the record's
-`checked` in the store before the first command, and `Judgment.reread` takes that cleared
+`checked` in the store before the first command, and `Evidence.reread` takes that cleared
 record, so the review's word on the bar (`checks_bar.words_of`) and the bar a stopped run keeps
 for its retry are read on the record and the world the judgment was built with.
 """
@@ -115,40 +124,9 @@ class Evidence:
             self.evidence(PASSED, outcomes=outcomes)
         return outcomes
 
-
-@dataclasses.dataclass(kw_only=True, slots=True)
-class Judgment(Evidence):
-    """The run and its judgment, in their order, with the context the run started from
-    (`started`), whose record no reread replaces."""
-
-    started: frame.Context
-
-    def ran(self) -> Verdict:
-        """The commands, and the judgment."""
-        outcomes = self.commanded()
-        failed = tuple(outcome for outcome in outcomes if not outcome.passed)
-        if failed:
-            refusal = checks_ended.red(failed, self.context.folder)
-            return Verdict(run=self.evidence("red"), refusal=refusal)
-        return self.judged()
-
-    def judged(self) -> Verdict:
-        """What no command of the project checks: the tree, the criteria, the bar."""
-        tip = self.context.world.tip or ""
-        refusal = checks_judge.tree_refusal(self.context, tip)
-        if refusal is not None:
-            return self.refused(
-                refusal, "a command of the checks changed what git tracks"
-            )
-        moved = self.reread()
-        if moved is not None:
-            return self.refused(moved, "the criteria changed while the checks ran")
-        red, taken = checks_judge.criteria_run(self.context, self.began)
-        self.evidence(PASSED, criteria=checks_judge.criteria_of(red, taken))
-        refusal = checks_judge.criteria_refusal(red)
-        if refusal is not None:
-            return self.refused(refusal, "the check of the criteria did not pass")
-        return self.barred(tip)
+    def refused(self, refusal: Refusal, said: str) -> Verdict:
+        """The run refused, with what it found so far."""
+        return Verdict(run=self.evidence("refused"), refusal=refusal, refused=said)
 
     def reread(self) -> Refusal | None:
         """Read the record again after the commands: the criteria's check is of the criteria
@@ -160,6 +138,70 @@ class Judgment(Evidence):
         refused = refused or checks.moved(seen, now.task.criteria)
         self.context = dataclasses.replace(context, record=now)
         return refused
+
+
+@dataclasses.dataclass(kw_only=True, slots=True)
+class Judgment(Evidence):
+    """The run and its judgment, in their order, with the context the run started from
+    (`started`), whose record no reread replaces, and what its preflight's check of the
+    criteria gave (`early`)."""
+
+    started: frame.Context
+    early: checks_judge.Found | None = None
+
+    def ran(self) -> Verdict:
+        """The preflight, the commands, and the judgment."""
+        tip = self.context.world.tip or ""
+        refused = self.preflight(tip)
+        if refused is not None:
+            return refused
+        outcomes = self.commanded()
+        failed = tuple(outcome for outcome in outcomes if not outcome.passed)
+        if failed:
+            refusal = checks_ended.red(failed, self.context.folder)
+            return Verdict(run=self.evidence("red"), refusal=refusal)
+        return self.judged(tip)
+
+    def preflight(self, tip: str) -> Verdict | None:
+        """The criteria's check and the bar before the first command, only to refuse: the
+        verdict of a check of the criteria that did not pass or of a bar lowered with no reason,
+        else None with nothing kept. A refusal raised in it (another check holds the criteria's
+        lock, a precondition, criteria changed during the gate) leaves the run to its commands
+        and to the judgment after them, which meets it where `main` did; a stop ends the run."""
+        with contextlib.ExitStack() as leaving:
+            leaving.callback(setattr, self, "found", None)
+            try:
+                verdict = self.criteria(
+                    checks_judge.criteria_run(self.context, self.began), tip
+                )
+            except Refusal:
+                self.early = None
+                return None
+        return None if verdict.refusal is None else verdict
+
+    def judged(self, tip: str) -> Verdict:
+        """What no command of the project checks: the tree, the criteria, the bar."""
+        refusal = checks_judge.tree_refusal(self.context, tip)
+        if refusal is not None:
+            return self.refused(
+                refusal, "a command of the checks changed what git tracks"
+            )
+        moved = self.reread()
+        if moved is not None:
+            return self.refused(moved, "the criteria changed while the checks ran")
+        found = checks_judge.criteria_run(self.context, self.began, self.early)
+        return self.criteria(found, tip)
+
+    def criteria(self, found: checks_judge.Found, tip: str) -> Verdict:
+        """The criteria's check that `found` gives, kept as the run's (`early`), and the bar
+        when it holds."""
+        self.early = found
+        red, taken = found
+        self.evidence(PASSED, criteria=checks_judge.criteria_of(red, taken))
+        refusal = checks_judge.criteria_refusal(red)
+        if refusal is not None:
+            return self.refused(refusal, "the check of the criteria did not pass")
+        return self.barred(tip)
 
     def barred(self, tip: str) -> Verdict:
         """The bar and the size; a lowered bar with no reason is refused, and on the fast
@@ -204,10 +246,6 @@ class Judgment(Evidence):
         if before is not None and not run.lowered:
             run = self.evidence(STOPPED, lowered=before.lowered)
         return Verdict(run=run, refusal=refusal)
-
-    def refused(self, refusal: Refusal, said: str) -> Verdict:
-        """The run refused, with what it found so far."""
-        return Verdict(run=self.evidence("refused"), refusal=refusal, refused=said)
 
 
 def merge_base(context: frame.Context, tip: str) -> str:

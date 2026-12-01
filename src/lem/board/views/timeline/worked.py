@@ -47,15 +47,13 @@ SPANS = MappingProxyType(
 )
 BUILT = frozenset(("task", "builder"))
 RUN = "The tests of the criteria run"
-TAKEN = "The checks read the criteria again: the earlier run's result at"
-SHORT = 9
 FIX = "an investigator reproduces the bug and finds its cause"
 QUESTION = "an investigator finds the answer"
 
 
 def worked(record: Record, drawn: frame.Frame) -> Iterator[frame.Drawn]:
     """The stretches of the task's spans but the agent's and the plan talk's; a run of the
-    checks that goes on says how its check of the criteria goes."""
+    checks says while the tests of its criteria run."""
     for span in record.task.spans:
         said = criteria_now(record, span) or said_of(record.task, span)
         if said is not None:
@@ -64,24 +62,23 @@ def worked(record: Record, drawn: frame.Frame) -> Iterator[frame.Drawn]:
 
 
 def criteria_now(record: Record, span: Span) -> tuple[str, str, str] | None:
-    """While a run of the checks goes on and its commands passed: whether the tests of the
-    criteria run, or which earlier run's result of them is taken (`main:time_of`); else
-    None."""
+    """While a run of the checks goes on and the tests of its criteria run, before its first
+    command (`main:time_of`): from the start of their check to their result on record, which
+    the run writes with the moment its span began; else None, also when the run took the
+    result on record, which takes no time."""
     if span.name != "checks" or span.end is not None:
         return None
-    begun = [
-        entry
+    begun = any(
+        isinstance(entry, CriteriaRun)
+        and entry.at >= span.start
+        and entry.taken is None
         for entry in record.journal
-        if isinstance(entry, CriteriaRun) and entry.at >= span.start
-    ]
-    if not begun:
+    )
+    red = record.task.criteria.red
+    if not begun or (red is not None and red.at >= span.start):
         return None
     lane, _, sub = SPANS["checks"]
-    taken = begun[-1].taken
-    if taken is None:
-        return lane, RUN, sub
-    short = taken[:SHORT]
-    return lane, f"{TAKEN} {short} is taken", sub
+    return lane, RUN, sub
 
 
 def said_of(task: Task, span: Span) -> tuple[str, str, str] | None:

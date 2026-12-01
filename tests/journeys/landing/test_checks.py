@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from typing import IO
 
     from lem.records.base import Moment
-    from lem.records.landing.checks import CriterionCheck
+    from lem.records.landing.checks import CriterionCheck, Outcome
     from lem.records.record import Record
     from lem.records.red import Red
 
@@ -719,24 +719,41 @@ def test_the_check_end_says_if_the_criteria_tests_came_from_an_earlier_run(
     done = polish(capsys, world, "--done")
     assert done["ok"], done
     seen: list[list[str]] = []
-    judged = checks_judge.criteria_of
+    tested, judged, ran = (
+        checks_criteria.red,
+        checks_judge.criteria_of,
+        checks_run.every,
+    )
+
+    def testing(workspace: places.Workspace, record: Record, now: Moment) -> Red:
+        seen.append(live_checks(world))
+        return tested(workspace, record, now)
 
     def looked(found: Red | None, taken: str | None) -> tuple[CriterionCheck, ...]:
         seen.append(live_checks(world))
         return judged(found, taken)
 
+    def running(context: frame.Context) -> tuple[Outcome, ...]:
+        seen.append(live_checks(world))
+        return ran(context)
+
+    monkeypatch.setattr(checks_criteria, "red", testing)
     monkeypatch.setattr(checks_judge, "criteria_of", looked)
+    monkeypatch.setattr(checks_run, "every", running)
     checked = checks(capsys, world)
     assert checked["ok"], checked
-    tip = run_git(world.worktree, "rev-parse", "HEAD")
+    # the Timeline says that the tests of the criteria run while they run, before the first
+    # command, and no more once their result is on record or the run took the one on record;
+    # the judgment after the commands takes the preflight's check as it was
     if committed_pass:
-        taken = (
-            "The checks read the criteria again: the earlier run's result at "
-            f"{tip[:9]} is taken"
-        )
-        assert seen == [[taken]]
+        assert seen == [["The checks"], ["The checks"], ["The checks"]]
     else:
-        assert seen == [["The tests of the criteria run"]]
+        assert seen == [
+            ["The tests of the criteria run"],
+            ["The checks"],
+            ["The checks"],
+            ["The checks"],
+        ]
     assert live_checks(world) == []
     record = tasks.read(world.checkout / ".lem" / "state", SLUG)
     end = record.journal[-1]
