@@ -49,7 +49,7 @@ def missing(notes: Notes, held: tuple[str, ...], slug: str) -> Refusal | None:
     listed = ", ".join(held)
     return Refusal(
         "notes-headings",
-        f"the notes lack {absent}: they hold {listed}",
+        f"the notes lack {absent}: they must hold {listed}",
         "give each heading what is true of this task or the one word `none`, then "
         f"lem land propose {slug} again",
     )
