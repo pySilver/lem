@@ -7,6 +7,7 @@ A folder is listed in one walk of `os.scandir`, which tells a folder from a file
 and each file is stated once: `is_file()` and then `stat()` on each path made 7,548 `stat` calls
 for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01)."""
 
+import contextlib
 import os
 from datetime import UTC, datetime
 from stat import S_ISREG
@@ -49,17 +50,20 @@ def listed(folder: Path) -> tuple[Stat, ...]:
 
 def room(path: str, prefix: str, rooms: list[Room]) -> Iterator[Stat | None]:
     """The documents of one folder of the walk, each stated once (None for one that is no
-    regular file); each folder in it goes on `rooms`."""
+    regular file); each folder in it goes on `rooms`. A folder or an entry that does not read
+    is left out (one whose type takes an `lstat` that a folder with no search access refuses),
+    as `Path.rglob` and `is_file()` left it out."""
     try:
         entries = list(os.scandir(path))
     except OSError:
         return
     for entry in entries:
         name = f"{prefix}{entry.name}"
-        if entry.is_dir(follow_symlinks=False):
-            rooms.append((entry.path, f"{name}/"))
-        elif name not in OWN:
-            yield stat_of(entry, name)
+        with contextlib.suppress(OSError):
+            if entry.is_dir(follow_symlinks=False):
+                rooms.append((entry.path, f"{name}/"))
+            elif name not in OWN:
+                yield stat_of(entry, name)
 
 
 def named(folder: Path, names: Iterable[str]) -> tuple[Stat, ...]:

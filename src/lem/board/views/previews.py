@@ -3,9 +3,11 @@ size and time, and the plan in its worktree; of any other task, only the files a
 reads by name (the fast track's criterion on Waits for you). Then the bodies the page shows; the
 other files stay metadata.
 
-So a page's work grows with the files of the task it opens and with the rows that wait, never
-with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
-on the owner's board of 50 tasks (measured 2026-12-01)."""
+So the walks of task folders that a page makes grow with the files of the task it opens, and its
+other reads of task folders with the rows that wait, never with every task that ever ended: a
+panel's request listed every task's folder, 82 of its 113 ms on the owner's board of 50 tasks
+(measured 2026-12-01). Each draw still reads every task's session acts and looks for its
+worktree (`gather.py`)."""
 
 from typing import TYPE_CHECKING
 

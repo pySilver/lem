@@ -66,3 +66,26 @@ def test_the_named_files_are_those_the_folder_holds(tmp_path: Path) -> None:
     (tmp_path / "plan").mkdir()
     named = folder.named(tmp_path, ("criteria.md", "plan", "missing.md"))
     assert [(stat.path, stat.size) for stat in named] == [("criteria.md", 3)]
+
+
+class Denied:
+    """An entry whose type takes an `lstat` that its folder refuses: a folder with no search
+    access, on a file system that gives no entry types."""
+
+    name = "denied.md"
+    path = "/nowhere/denied.md"
+
+    def is_dir(self, *, follow_symlinks: bool) -> bool:
+        raise PermissionError(13, "Permission denied", self.path)
+
+    def is_file(self, *, follow_symlinks: bool = True) -> bool:
+        raise PermissionError(13, "Permission denied", self.path)
+
+
+def test_an_entry_whose_type_does_not_read_is_left_out_and_the_rest_listed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "report.md").write_text("four", encoding="utf-8")
+    real = os.scandir
+    monkeypatch.setattr(os, "scandir", lambda path: [*real(path), Denied()])
+    assert [stat.path for stat in folder.listed(tmp_path)] == ["report.md"]

@@ -7,13 +7,18 @@ Each stamp is read before the items it stands for, so a write between the two le
 stamp older than the items, and the next page reads them again. The files an item names come
 from the items kept before, so a read that names others keeps a stamp that the next page finds
 moved, and that page reads the items once more.
+
+A file's stamp is its device, inode, size, change time and modification time. It cannot see a
+write that keeps all five: on a file system whose times are coarser than two writes, the second
+write of the same size within one tick of its clock. Nor does it see a link in a folder above
+an item's `where` file that changes where the path leads, while the file at both ends is the
+same or missing.
 """
 
 import contextlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.board import watched
 from lem.board.views.backlog import read as reading
 from lem.board.views.backlog_read import Shelved
 
@@ -26,7 +31,9 @@ if TYPE_CHECKING:
     from lem.board.views.backlog_read import Entry
     from lem.board.views.world import Place
 
-type Stamp = tuple[watched.Stamp, ...]
+# A file's path, its device and inode, and its size, change time and modification time in ns.
+type Facts = tuple[str, tuple[int, int], tuple[int, int, int]]
+type Stamp = tuple[Facts, ...]
 
 
 @dataclass
@@ -75,11 +82,16 @@ def paths(checkout: Path, folder: str, entries: Iterable[Entry]) -> Iterator[Pat
             yield checkout / named
 
 
-def stamped(path: Path) -> watched.Stamp | None:
+def stamped(path: Path) -> Facts | None:
     """The stamp of the file at `path`, of the one a link leads to, as the read follows it; of
     the link itself when it leads nowhere; None when there is nothing there."""
     for follow in (True, False):
         with contextlib.suppress(OSError):
             facts = path.stat(follow_symlinks=follow)
-            return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
+            where = (facts.st_dev, facts.st_ino)
+            return (
+                str(path),
+                where,
+                (facts.st_size, facts.st_ctime_ns, facts.st_mtime_ns),
+            )
     return None

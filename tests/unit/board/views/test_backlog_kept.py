@@ -1,6 +1,7 @@
 """The backlog that the board server keeps between its pages: read again only when an item of
 either folder, or a file an item's `where` names, moved; each page gets its own minute."""
 
+import os
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -103,3 +104,23 @@ def test_the_code_an_item_names_changed_is_read_again(
     assert shown.entries[0].where_problem == "not in the file: tidy"
     (checkout / "code.py").unlink()
     assert shelf.read(checkout, PLACE, NOW).entries[0].where_problem == backlog.GONE
+
+
+def test_an_item_rewritten_in_place_with_its_size_and_time_kept_is_read_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout = shop(tmp_path)
+    item = checkout / "docs" / "backlog" / "tidy.md"
+    shelf = kept.Shelf()
+    settled(shelf, checkout)
+    before = item.stat()
+    read = reads(monkeypatch)
+    item.write_text(TIDY.replace("Tidy the code", "Tidy the text"), encoding="utf-8")
+    os.utime(item, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert (item.stat().st_size, item.stat().st_mtime_ns) == (
+        before.st_size,
+        before.st_mtime_ns,
+    )
+    shown = shelf.read(checkout, PLACE, NOW)
+    assert read == ["docs/backlog/tidy.md"]
+    assert [entry.title for entry in shown.entries] == ["Tidy the text"]
