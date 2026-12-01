@@ -654,6 +654,23 @@ def test_one_duty_wakes_an_approval_that_stands_in_the_second_of_its_refusal(
     assert refused_wakes(here, "pr-123") == [(TIP, ONE)]
 
 
+@pytest.mark.parametrize("kept_refusal", [True, False])
+def test_an_approval_written_after_the_moment_of_the_tick_is_woken_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, kept_refusal: bool
+) -> None:
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    approved = HOUR + timedelta(seconds=5)
+    standing_task(here, "pr-123", approved)
+    if kept_refusal:
+        refused_for_the_base(here, "pr-123", approved)
+    looks(here, HOUR)
+    kept = looks(here, HOUR + timedelta(seconds=20))
+    looks(here, HOUR + timedelta(seconds=40), kept)
+    assert refused_wakes(here, "pr-123") == [(TIP, ONE)]
+
+
 def test_a_read_wake_for_a_base_leaves_the_wake_of_a_later_approval_for_that_base(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

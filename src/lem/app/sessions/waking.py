@@ -51,9 +51,12 @@ class Aim(Frozen, frozen=True, kw_only=True):
     since: Moment | None = None
 
     def act(self, session: str, now: datetime) -> Wake:
-        """The act on record of this wake of the session `session` at `now`."""
+        """The act on record of this wake of the session `session` at `now`, or at the aim's
+        `since` when that is later (an approval written after the moment of the server's
+        look), so that the wake counts for the aim at the next look."""
+        at = now if self.since is None else max(now, self.since)
         return Wake(
-            at=now, session=session, why=self.why, head=self.head, base=self.base
+            at=at, session=session, why=self.why, head=self.head, base=self.base
         )
 
     def counted_from(self, moment: Moment) -> Aim:

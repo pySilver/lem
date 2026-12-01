@@ -57,7 +57,7 @@ def woken(duty: Duty, line: Line) -> None:
     for record in line.opened:
         aim = owed(record, line, running, rest=rest)
         if aim is not None and not wakes.for_base(duty, record.task.slug, aim):
-            wakes.woken(duty, record.task.slug, aim.why, aim.head, aim.base)
+            wakes.aimed(duty, record.task.slug, aim)
 
 
 def calls(opened: tuple[Record, ...]) -> bool:

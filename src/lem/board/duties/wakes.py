@@ -85,10 +85,15 @@ def woken(
 ) -> bool:
     """Wake the task's session for `why` unless that wake failed within the retry's wait; the
     wake's line, or why it failed, goes to the server's log."""
+    return aimed(duty, slug, waking.Aim(why=why, head=head, base=base))
+
+
+def aimed(duty: Duty, slug: str, aim: waking.Aim) -> bool:
+    """Wake the task's session for `aim`, whole with its `since`, as `woken` says."""
+    why = aim.why
     key = ("wake", slug, why)
     if not duty.kept.due(key, duty.now):
         return False
-    aim = waking.Aim(why=why, head=head, base=base)
     try:
         said = waking.sent(duty.here, slug, aim, duty.now).say
     except (Refusal, Fault) as error:
