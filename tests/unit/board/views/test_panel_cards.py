@@ -255,7 +255,14 @@ def test_an_ended_tasks_outcome_omits_an_empty_list_of_filed_items(
 def test_a_breaker_that_waits_is_the_first_card_with_its_document_and_the_owners_answer(
     tmp_path: Path,
 ) -> None:
-    found = overview_of(world(tmp_path), GIFT).breaker
+    afternoon = world(tmp_path)
+    inboxed = overview_of(afternoon, GIFT).breaker
+    assert inboxed is not None
+    assert inboxed.where is None
+    assert [one.said for one in inboxed.ways if one.kind == "inbox"] == [
+        "Answer in the task’s session on the Mac, or in the Inbox."
+    ]
+    found = overview_of(dataclasses.replace(afternoon, inbox=None), GIFT).breaker
     assert found is not None
     assert (found.waits, found.head) == (True, "The build stopped · breaker 1")
     assert found.why == "No option keeps the criteria you approved"
@@ -368,7 +375,10 @@ def test_a_page_that_may_not_act_offers_no_answer_and_no_way_to_a_card(
     viewer = Viewer(host="studio", workspace="shop", base=afternoon.viewer.base)
     looking = dataclasses.replace(afternoon, viewer=viewer)
     assert overview_of(looking, "refund-rounding").cards[0].link is None
-    breaker = overview_of(looking, GIFT).breaker
+    inboxed = overview_of(looking, GIFT).breaker
+    assert inboxed is not None
+    assert inboxed.where is None
+    breaker = overview_of(dataclasses.replace(looking, inbox=None), GIFT).breaker
     assert breaker is not None
     assert breaker.answer is None
     assert breaker.where == "help in the task’s session."

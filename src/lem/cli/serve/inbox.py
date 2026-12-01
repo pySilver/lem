@@ -1,12 +1,10 @@
-"""Connect the board's lifespan and task page to the owner's Inbox."""
+"""Connect the board's lifespan to the owner's Inbox: its look, and the problems it reports."""
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import link, schedule
+from lem.addons.inbox import schedule
 from lem.board.duties import runner
-from lem.board.inputs.parts import Link
-from lem.board.inputs.task.head import Fact
 from lem.board.turns import Turn
 
 if TYPE_CHECKING:
@@ -35,15 +33,6 @@ def reported(problems: dict[str, str], name: str, problem: str | None) -> None:
         problems[name] = problem
 
 
-def thread(state: Path, slug: str, *, away: bool) -> Fact | None:
-    """The task header's external link, or why the owner cannot open the Inbox."""
-    found = link.shown(state, slug, away=away)
-    if found.url:
-        shown = Link(href=found.url, label="Open the thread", out=True)
-        return Fact(key="inbox", term="Inbox", link=shown)
-    return Fact(key="inbox", term="Inbox", text=found.why) if found.why else None
-
-
 def bind(app: Starlette) -> None:
     """Give the server its Inbox callbacks before its lifespan starts."""
     state = app.state
@@ -57,4 +46,3 @@ def bind(app: Starlette) -> None:
             partial(reported, state.inbox_problems),
         ),
     )
-    state.inbox_thread = thread

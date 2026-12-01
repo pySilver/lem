@@ -40,9 +40,9 @@ class Record(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """The stable facts for one look at a workspace."""
+    """The stable facts for one look at a workspace, and its moment."""
 
-    away: bool
+    now: Moment
     door: Door
     waits: tuple[Wait, ...]
     behind: frozenset[str] = frozenset()

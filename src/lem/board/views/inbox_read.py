@@ -1,4 +1,4 @@
-"""The board server's record of what it sent to the owner's Inbox while he is away,
+"""The board server's record of what it sent to the owner's Inbox,
 `.lem/state/inbox.json` (`board_model.inbox_look` on `main`): whether the Inbox runs, its
 addresses, why it does not, and each question it holds.
 
@@ -29,7 +29,6 @@ class Sent(Frozen, frozen=True, kw_only=True):
     session: str | None = None
     tip: str | None = None
     thread_id: str | None = None
-    thread_url: str | None = None
 
 
 class Inbox(Frozen, frozen=True, kw_only=True):
@@ -48,7 +47,6 @@ class Receipt(Frozen, frozen=True, kw_only=True):
     """The thread reported when the Inbox received the message."""
 
     thread_id: str | None = None
-    url: str | None = None
 
 
 class Delivery(Frozen, frozen=True, kw_only=True):
@@ -60,9 +58,7 @@ class Delivery(Frozen, frozen=True, kw_only=True):
     def shown(self) -> Sent:
         if self.sent is None:
             return self.wait
-        return msgspec.structs.replace(
-            self.wait, thread_id=self.sent.thread_id, thread_url=self.sent.url
-        )
+        return msgspec.structs.replace(self.wait, thread_id=self.sent.thread_id)
 
 
 class Saved(Frozen, frozen=True, kw_only=True):

@@ -12,7 +12,6 @@ from lem.addons.inbox import (
     body,
     client,
     door,
-    link,
     note,
     payload,
     rules,
@@ -43,6 +42,8 @@ OPEN = Door(
 )
 CLOSED = msgspec.structs.replace(OPEN, tailnet_url=None, why="no tailnet address")
 NOW = clock.now()
+# One look later: a wait that began at NOW goes then.
+LATER = NOW + rules.HOLD
 WAIT = Wait(
     key="breaker:shop",
     task="shop",
@@ -72,12 +73,16 @@ def prepare(wait: Wait) -> Entry:
 
 def seen(
     *waits: Wait,
-    away: bool = True,
     opened: Door = OPEN,
     behind: frozenset[str] = frozenset(),
     held: frozenset[str] = frozenset(),
+    now: Moment = LATER,
 ) -> Look:
-    return Look(away=away, door=opened, waits=waits, behind=behind, held=held)
+    return Look(now=now, door=opened, waits=waits, behind=behind, held=held)
+
+
+def ignored(entry: Entry, found: object) -> None:
+    """No card waits in this case."""
 
 
 def receipt(document: dict[str, object], *, stream: bool = False) -> httpx.Response:
@@ -93,6 +98,10 @@ def receipt(document: dict[str, object], *, stream: bool = False) -> httpx.Respo
 
 def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
     assert door.read(msgspec.json.encode(OPEN)) == OPEN
+    named = msgspec.structs.replace(OPEN, url="http://plannotator.localhost:50026/")
+    assert door.read(msgspec.json.encode(named)).running
+    assert door.endpoint(named.url) == "http://127.0.0.1:50026/mcp"
+    assert door.endpoint(OPEN.url) == "http://127.0.0.1:19080/mcp"
     assert door.read(msgspec.json.encode(CLOSED)).why == "no tailnet address"
     assert door.read(b"unreadable").why == "failed"
     assert door.stopped(1, "").why == "not running"
@@ -102,6 +111,8 @@ def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
         "http://127.0.0.1:4537",
         "https://outside.invalid:19080",
         "http://user@127.0.0.1:19080",
+        "http://plannotator.localhost.invalid:19080",
+        "https://plannotator.localhost:19080",
     ):
         blocked = msgspec.structs.replace(OPEN, url=invalid)
         assert not door.read(msgspec.json.encode(blocked)).running
@@ -117,24 +128,36 @@ def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
                 service.send(pending, WAIT.session)
 
 
-def test_away_gates_new_sends_and_preserves_held_entries() -> None:
+def test_the_door_gates_new_sends_and_preserves_held_entries() -> None:
     entry = prepare(WAIT)
     assert rules.decide(seen(WAIT), ()).send == (WAIT,)
-    assert not rules.decide(seen(WAIT, away=False), ()).send
     assert not rules.decide(seen(WAIT, opened=CLOSED), ()).send
     assert not rules.decide(msgspec.structs.replace(seen(WAIT), known=False), ()).send
-    for away in (True, False):
-        assert (
-            rules.decide(seen(away=away, held=frozenset((WAIT.key,))), (entry,))
-            == rules.Actions()
-        )
+    assert rules.decide(seen(held=frozenset((WAIT.key,))), (entry,)) == rules.Actions()
     assert rules.decide(seen(WAIT, opened=CLOSED), (entry,)) == rules.Actions()
-    assert rules.decide(seen(WAIT, away=False), (entry,)).forget == (entry,)
     assert rules.decide(seen(WAIT), (entry,)).retry == (entry,)
     assert rules.decide(seen(), (entry,)).forget == (entry,)
 
 
-def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> None:
+def test_a_new_wait_goes_one_look_after_it_began_so_an_answer_at_the_mac_buzzes_no_phone() -> (
+    None
+):
+    from datetime import timedelta
+
+    from lem.addons.inbox import schedule
+
+    assert timedelta(seconds=schedule.INTERVAL) == rules.HOLD
+    assert not rules.decide(seen(WAIT, now=NOW), ()).send
+    early = NOW + rules.HOLD - timedelta(seconds=1)
+    assert not rules.decide(seen(WAIT, now=early), ()).send
+    assert rules.decide(seen(WAIT, now=LATER), ()).send == (WAIT,)
+    # A wait that ended at the Mac before its look leaves nothing to send or withdraw.
+    assert rules.decide(seen(now=LATER), ()) == rules.Actions()
+
+
+def test_failed_send_retries_the_same_payload_and_wakes_no_session(
+    tmp_path: Path,
+) -> None:
     state = tmp_path / "state"
     guard.writable(state)
     requests: list[dict[str, object]] = []
@@ -171,6 +194,7 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
             service=service,
             wake=wake,
             prepare=prepare,
+            take=ignored,
             saved=Record(),
         )
         failed = first.run(seen(WAIT), {})
@@ -182,6 +206,7 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
             service=service,
             wake=wake,
             prepare=prepare,
+            take=ignored,
             saved=store.read(state),
         )
         done = second.run(seen(WAIT), {})
@@ -189,12 +214,7 @@ def test_failed_send_retries_the_same_payload_and_wakes_once(tmp_path: Path) -> 
         assert done.entries[0].payload is None and done.entries[0].sent is not None
         assert done.problem is None
         assert second.run(seen(WAIT), {}) == done
-    assert wakes == ["shop"]
-    assert (
-        link.shown(state, "shop", away=True).url
-        == "https://phone.test.invalid/thread/1"
-    )
-    assert link.shown(state, "shop", away=False).url is None
+    assert wakes == []
 
 
 def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) -> None:
@@ -260,21 +280,19 @@ def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) ->
             service=service,
             wake=wake,
             prepare=prepare,
+            take=ignored,
             saved=Record(),
         )
         delivery.run(seen(WAIT), {})
         replacement = msgspec.structs.replace(WAIT, session="second")
-        new = delivery.run(seen(replacement, away=False), {"shop": "second"})
+        new = delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
         assert new.entries[0].wait == WAIT and new.entries[0].woke == ("reply",)
-        delivery.run(seen(replacement, away=False), {"shop": "second"})
-        assert wakes == ["shop", "shop"]
-        assert (
-            delivery.run(seen(replacement, opened=CLOSED), {}).entries[0].wait == WAIT
-        )
+        delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
+        assert wakes == ["shop"]
         refused = delivery.run(seen(replacement), {})
         assert refused.entries[0].wait == WAIT and refused.problem
         kind = "answered"
-        removed = delivery.run(seen(away=False), {})
+        removed = delivery.run(seen(), {})
         assert not removed.entries and removed.problem is None
     sent = [call for call in calls if call["name"] == "send_message"]
     assert len(sent) == 3
@@ -300,10 +318,11 @@ def test_note_needs_no_agent_and_no_withdrawal(tmp_path: Path) -> None:
             service=client.Inbox(opened=OPEN, cwd=tmp_path, http=http),
             wake=lambda task: pytest.fail("A note must not wake a session"),
             prepare=prepare,
+            take=ignored,
             saved=Record(),
         )
         assert delivery.run(seen(NOTE), {}).entries[0].sent
-        assert not delivery.run(seen(away=False), {}).entries
+        assert not delivery.run(seen(), {}).entries
         assert len(calls) == 1
 
 
@@ -502,23 +521,41 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
     )
     monkeypatch.setattr(workspace.here, "bound", lambda folder: object())
 
+    unread = ("Lem omitted tasks/broken/task.json: the record does not read.",)
+
     def seen(*, away: bool) -> looking.Looked:
         return looking.Looked(
             looks=(),
             presence=Presence(away=away),
             forge=forge.Look(),
-            unread=("Lem omitted tasks/broken/task.json: the record does not read.",),
+            unread=unread,
         )
 
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen(away=False))
-    assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen(away=True))
+    def waiting() -> looking.Looked:
+        from lem.records.holds import BreakerHold
+
+        held = records.record(
+            "shop", status="building", hold=BreakerHold(number=1, since=NOW)
+        )
+        return looking.Looked(
+            looks=(TaskLook(record=held),),
+            presence=Presence(),
+            forge=forge.Look(),
+            unread=unread,
+        )
+
+    for away in (False, True):
+        monkeypatch.setattr(
+            workspace.looking, "looked", lambda *_, away=away: seen(away=away)
+        )
+        assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
+    monkeypatch.setattr(workspace.looking, "looked", lambda *_: waiting())
     with pytest.raises(Refusal) as refused:
         workspace.tick(target, NOW, "https://board.test.invalid")
     assert refused.value.code == "unread-task-record"
 
 
-def test_board_only_rows_and_forked_sessions_do_not_receive_questions(
+def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
     tmp_path: Path,
 ) -> None:
     from fakes.forge import LocalForge
@@ -568,12 +605,11 @@ def test_board_only_rows_and_forked_sessions_do_not_receive_questions(
     card = fact("card").row
     breaker = fact("breaker").row
     note_row = fact("session").row
-    assert source.eligible_rows((read, merge, card, breaker)) == (merge, breaker)
+    assert source.eligible_rows((read, merge, card, breaker)) == (merge, card, breaker)
     assert source.eligible_rows((read, merge, card, breaker, note_row)) == (note_row,)
 
 
 def test_what_the_merge_agent_merged_never_goes_to_the_inbox() -> None:
-    # Lem 0.4.3's Inbox record reads no row kind `merged` (`Wait.kind`).
     merged = fact("merged").row
     breaker = fact("breaker").row
     assert source.eligible_rows((merged, breaker)) == (breaker,)
@@ -639,11 +675,11 @@ def forge_refusal(tip: str) -> Refused:
 
 
 def merge_poll(
-    found: source.RowFacts, saved: tuple[Entry, ...] = (), *, away: bool = True
+    found: source.RowFacts, saved: tuple[Entry, ...] = ()
 ) -> tuple[Wait, rules.Actions]:
     wait = source.wait_of(found)
     assert wait is not None
-    return wait, rules.decide(seen(wait, away=away), saved)
+    return wait, rules.decide(seen(wait), saved)
 
 
 def sent_wait(wait: Wait) -> Entry:
@@ -677,7 +713,6 @@ def test_new_review_on_same_tip_withdraws_and_replaces_the_question(
         original.session,
     )
     assert actions.withdraw == (old,) and actions.send == (updated,)
-    assert merge_poll(changed, (old,), away=False)[1].withdraw == (old,)
     calls: list[dict[str, object]] = []
 
     def send(request: httpx.Request) -> httpx.Response:
@@ -694,6 +729,7 @@ def test_new_review_on_same_tip_withdraws_and_replaces_the_question(
             prepare=lambda wait: payload.message(
                 wait, changed, "/repo", "https://board.test.invalid", payload.Material()
             ),
+            take=ignored,
             saved=Record(entries=(old,)),
         )
         assert delivery.run(seen(updated), {}).problem is None

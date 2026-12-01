@@ -1,5 +1,6 @@
 """The message and receipt shapes of the owner's Plannotator Inbox."""
 
+from lem.addons.inbox.asked import Asked
 from lem.records.base import Frozen
 
 
@@ -41,10 +42,11 @@ class Author(Frozen, frozen=True, kw_only=True):
 
 
 class Message(Frozen, frozen=True, kw_only=True):
-    """A message's id and author, for a wake-up after a reply."""
+    """A message's id and author, for a wake-up after a reply, and its questions."""
 
     id: str
     author: Author
+    questions: tuple[Asked, ...] = ()
 
 
 class Thread(Frozen, frozen=True, kw_only=True):

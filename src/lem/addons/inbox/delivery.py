@@ -14,19 +14,22 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.addons.inbox.client import Inbox
+    from lem.addons.inbox.messages import Read
     from lem.addons.inbox.records import Entry, Look, Record, Wait
     from lem.records.base import Moment
 
 
 @dataclass(slots=True, kw_only=True)
 class Delivery:
-    """One workspace's held record and its session and Inbox effects."""
+    """One workspace's held record and its session and Inbox effects: the wake of a task's
+    live session, the draft of a message, and the take of his pick on a card."""
 
     state: Path
     now: Moment
     service: Inbox
     wake: Callable[[str], bool]
     prepare: Callable[[Wait], Entry]
+    take: Callable[[Entry, Read], None]
     saved: Record
     problems: list[str] = field(default_factory=list)
 
@@ -67,8 +70,6 @@ class Delivery:
             return
         sent = self.service.send(entry.payload, entry.wait.session)
         self.update(entry, msgspec.structs.replace(entry, payload=None, sent=sent))
-        if entry.wait.session:
-            self.wake(entry.wait.task)
 
     def withdraw(self, entry: Entry, look: Look) -> None:
         """An already answered question leaves the record without a new message."""

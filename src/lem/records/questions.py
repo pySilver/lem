@@ -14,7 +14,12 @@ type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
-    """His answer: the option and its label, his note, from where and on what, and when."""
+    """His answer: the option and its label, his note, from where and on what, and when.
+
+    An answer he gave in his Inbox is the board server's (`source` "board", which Lem 0.4.5
+    reads), with `inbox` beside it, a key that Lem 0.4.5 reads past; the next release may
+    name the Inbox in `source` and drop the key.
+    """
 
     option: str
     label: str
@@ -23,6 +28,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     via: Literal["local", "door"] | None = None
     device: Literal["phone", "computer"] | None = None
     agent: str | None = None
+    inbox: bool = False
     at: Moment
 
 

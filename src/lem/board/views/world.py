@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from datetime import datetime, tzinfo
 
     from lem.board.inputs.layout import Viewer
-    from lem.board.inputs.task.head import Fact
     from lem.board.views import backlog_read, inbox_read
     from lem.settings.team import History
 
@@ -111,7 +110,6 @@ class World:
     unknown: str | None = None
     presence: owner.Presence = field(default_factory=owner.Presence)
     backlog: backlog_read.Shelved | None = None
-    inbox_thread: Fact | None = None
     inbox: inbox_read.Inbox | None = None
     forge: Forge = field(default_factory=Forge)
     problems: tuple[str, ...] = ()

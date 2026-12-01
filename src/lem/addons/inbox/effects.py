@@ -1,4 +1,4 @@
-"""Reconcile Inbox replies with the live replacement session."""
+"""Reconcile Inbox replies with the live replacement session, and with a card that waits."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -20,8 +20,11 @@ type InboxProblem = Callable[[str], None]
 
 
 def replies(delivery: Delivery, live: dict[str, str]) -> None:
-    """A reply to an older session can wake the live replacement once."""
+    """A reply to an older session can wake the live replacement once, and his pick on a
+    card's question ends the card."""
     for entry in delivery.saved.entries:
+        if entry.sent and entry.wait.kind == "card" and entry.wait.asks:
+            attempt(delivery.problem, partial(card, delivery), entry)
         current = live.get(entry.wait.task)
         if (
             entry.sent
@@ -43,6 +46,13 @@ def reply(delivery: Delivery, entry: Entry) -> None:
         delivery.update(
             entry, msgspec.structs.replace(entry, woke=(*entry.woke, *fresh))
         )
+
+
+def card(delivery: Delivery, entry: Entry) -> None:
+    """Read the card's question in its thread, and take his pick when he sent one."""
+    if entry.sent is None:
+        return
+    delivery.take(entry, delivery.service.read(entry.sent.message_id))
 
 
 def attempt(report: InboxProblem, act: InboxAct, entry: Entry) -> None:

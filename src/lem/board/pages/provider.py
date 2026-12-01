@@ -42,7 +42,7 @@ def inputs(
     switcher = None if framed(request, drawn) else switcher_of(request, drawn)
     query = request.query_params
     return pages.page(
-        joined.with_addons(request, space, drawn),
+        joined.with_addons(request, drawn),
         wanted(parse_qs(str(query))),
         live.note_of(query.get("note"), space.checkout, drawn.viewer.task),
         selection(request, found.found.settings.state.keep_days),

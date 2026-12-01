@@ -46,7 +46,6 @@ def thing(key: str = f"breaker:{SLUG}:1:20261125T102000Z", **fields: object) -> 
         asks=True,
         session="C1",
         thread_id="msg_01ABC",
-        thread_url="http://plannotator.localhost:50026/#thread=msg_01ABC",
     )
     return replace(sent, **fields)
 
@@ -82,9 +81,7 @@ def saved(*sent: Sent, **door: object) -> bytes:
             records.Entry(
                 wait=wait,
                 key=one.key,
-                sent=messages.Sent(
-                    message_id=one.key, thread_id=one.thread_id, url=one.thread_url
-                ),
+                sent=messages.Sent(message_id=one.key, thread_id=one.thread_id),
             )
         )
     address = messages.Door(running=True, tailnet_url=TAILNET)
@@ -104,24 +101,33 @@ def said(seen: World) -> inbox.Said | None:
     return inbox.inbox_of(seen, SLUG, owed.of_task(seen, SLUG))
 
 
-def test_the_inbox_changes_nothing_while_he_is_there_while_nothing_of_the_task_went_or_for_an_old_row() -> (
+def test_the_inbox_changes_nothing_while_nothing_of_the_task_went_or_for_an_old_row() -> (
     None
 ):
     """`main`'s Inbox.test_nothing_changes_while_he_is_there_while_nothing_of_the_task_went_
-    and_for_an_old_row: the note of a session that came back is no row of the task's now; a
-    thing the server could not send yet says so only while its last call failed."""
-    assert said(breaker_world(record(thing()), Presence())) is None
+    and_for_an_old_row, changed on 2026-12-01: what went to the Inbox shows whether he is away
+    or not; the note of a session that came back is no row of the task's now; a thing the
+    server could not send yet says so only while its last call failed."""
+    local = "http://plannotator.localhost:50026/#thread=msg_01ABC"
+    for presence in (Presence(), AWAY):
+        shown = said(breaker_world(record(thing()), presence))
+        assert shown is not None
+        assert (shown.thread, shown.asks) == (local, True)
     assert said(breaker_world(None)) is None
     assert said(breaker_world(record())) is None
     note = thing(f"session:{SLUG}", kind="session", asks=False, session=None)
     assert said(breaker_world(record(note))) is None
-    unsent = thing(thread_id=None, thread_url=None)
+    unsent = thing(thread_id=None)
     failed = record(unsent, problem="the send of breaker: server_error: down")
     found = said(breaker_world(failed))
     assert found is not None
     assert found.why == inbox_words.UNSENT
     assert said(breaker_world(record(unsent))) is None
-    sent = said(breaker_world(record(thing())))
+    door = breaker_world(record(thing()))
+    phone = dataclasses.replace(
+        door, viewer=msgspec.structs.replace(door.viewer, local=False)
+    )
+    sent = said(phone)
     assert sent is not None
     assert (sent.thread, sent.asks) == (f"{TAILNET}#thread=msg_01ABC", True)
 
@@ -149,14 +155,14 @@ def test_the_record_is_the_servers_file_read_whole_and_each_why_has_its_words(
     words, changed: the board reads the add-on's door and deliveries. A file that does not
     read is no record."""
     whys = {
-        "not installed",
         "not running",
         "not answering",
         "no tailnet address",
         "failed",
     }
     assert inbox_read.INBOX == "inbox.json"
-    assert set(inbox_words.WHY) == set(inbox_words.WHY_SENT) == whys
+    assert set(inbox_words.WHY) == whys
+    assert set(inbox_words.WHY_SENT) == {*whys, "not installed"}
     other = thing(f"criteria:{SLUG}", kind="criteria")
     (tmp_path / inbox_read.INBOX).write_bytes(saved(thing(), other))
     found = inbox_read.read(tmp_path)

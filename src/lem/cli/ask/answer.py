@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.asking import ends, keys, receipts
 from lem.cli.ask import utf8
+from lem.model.owner import answer_place
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -11,6 +12,8 @@ if TYPE_CHECKING:
     from lem.records.questions import Answer
 
 type Words = dict[str, object]
+# The places of an answer the session did not see given: its result carries a `said` line.
+FAR = frozenset(("inbox", "board"))
 
 
 def submitted(raw: str | None) -> Words:
@@ -68,10 +71,11 @@ def present(raw: Words, page: str, *, source: str = "session") -> Words:
 
 
 def on_record(folder: Path, page: str, picked: Answer) -> Words:
-    """The first answer, from the board or the session."""
+    """The first answer, from the Inbox, the board or the session."""
     raw = receipts.read(keys.copies(folder, page), picked.at)
-    printed = present(raw, page, source=picked.source)
-    if picked.source == "board":
+    place = answer_place.place(picked)
+    printed = present(raw, page, source=place)
+    if place in FAR:
         printed.update(
             via=picked.via,
             device=picked.device,

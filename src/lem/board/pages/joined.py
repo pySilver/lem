@@ -10,7 +10,6 @@ if TYPE_CHECKING:
 
     from lem.board import counts
     from lem.board.views import world
-    from lem.store.places import Workspace
 
 HOP = "Lem-Hop"
 
@@ -52,8 +51,8 @@ def peer_problem(request: Request) -> str | None:
     return registry.trouble if registry else None
 
 
-def with_addons(request: Request, space: Workspace, drawn: world.World) -> world.World:
-    """The workspace problems and the Inbox action of the selected task."""
+def with_addons(request: Request, drawn: world.World) -> world.World:
+    """The workspace problems of the add-ons."""
     state = request.app.state
     problems = getattr(state, "inbox_problems", {})
     lines = (
@@ -61,12 +60,7 @@ def with_addons(request: Request, space: Workspace, drawn: world.World) -> world
         problems.get("*"),
         problems.get(drawn.viewer.workspace),
     )
-    thread = getattr(state, "inbox_thread", None)
-    slug = drawn.viewer.task
     return replace(
         drawn,
         problems=(*drawn.problems, *(line for line in lines if line)),
-        inbox_thread=thread(space.state, slug, away=drawn.presence.away)
-        if thread and slug
-        else None,
     )

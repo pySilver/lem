@@ -45,7 +45,8 @@ class Wait(Input, frozen=True, kw_only=True):
     """One thing the owner does: its id and kind, its look and icon, its verb and where it
     goes, the agterm session its verb jumps to (on this Mac only), since when and what that
     time is, the task's title and status's words, what it is about and its line, its marks
-    (green, the pull request), the reasons it is not green, his acts, and where he answers."""
+    (green, the pull request), the reasons it is not green, his acts, where he answers, and its
+    thread in his Inbox once a message of it went there."""
 
     id: Plain
     kind: Plain
@@ -63,6 +64,7 @@ class Wait(Input, frozen=True, kw_only=True):
     reasons: Reasons | None = None
     acts: Acts | None = None
     where: Inline
+    inbox: Link | None = None
 
 
 class Stack(Input, frozen=True, kw_only=True):

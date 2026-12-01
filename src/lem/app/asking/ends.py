@@ -1,13 +1,14 @@
 """The first end of a card, as the task's question and its saved payload."""
 
 from datetime import UTC, datetime
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
 from lem.app.asking import keys, receipts, saved, updates
 from lem.kernel.errors import Refusal
-from lem.model.owner import answers
+from lem.model.owner import answer_place, answers
 from lem.records.journal import task as journal_entry
 
 if TYPE_CHECKING:
@@ -17,6 +18,10 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 type Payload = receipts.Payload
+
+WHERE = MappingProxyType(
+    {"inbox": "in the Inbox", "board": "on the board", "session": "in the session"}
+)
 
 
 def time_of_answer() -> datetime:
@@ -63,13 +68,13 @@ def journal(key: str, answer: questions.Answer) -> journal_entry.OwnerAct:
         act=act,
         question=key,
         option=answer.option,
-        via=answer.via or "session",
+        via=None if answer.inbox else answer.via or "session",
     )
 
 
 def description(answer: questions.Answer) -> str:
     """What took effect and where the owner answered."""
-    where = "on the board" if answer.source == "board" else "in the session"
+    where = WHERE[answer_place.place(answer)]
     device = f" from the {answer.device}" if answer.device else ""
     at = answer.at.astimezone().strftime("%H:%M")
     if answer.option != "answered":

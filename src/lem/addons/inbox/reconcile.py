@@ -3,7 +3,7 @@
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import client, store
+from lem.addons.inbox import card_answers, client, store
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.prepare import prepare
 from lem.addons.inbox.snapshot import gather
@@ -35,6 +35,7 @@ def looked(
         ),
         wake=partial(wake, called, now),
         prepare=partial(prepare, called, link, view.facts),
+        take=partial(card_answers.take, called),
         saved=store.read(called.where.state),
     )
     return delivery.run(view.look, view.live)
