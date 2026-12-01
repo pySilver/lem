@@ -4,7 +4,7 @@ import os
 import sys
 from typing import TYPE_CHECKING
 
-from lem.app.asking import form, saved
+from lem.app.asking import form, picture, saved
 from lem.cli.ask import browser, context, glyph, html, preferences, temp_pages, waiting
 from lem.cli.ask.spec import check
 from lem.kernel import errors
@@ -40,9 +40,12 @@ def ask(spec: Spec, base: Path, call: Shown) -> Words:
 def in_overlay(
     spec: Spec, base: Path, call: Shown, here: context.Context, pref: preferences.Ask
 ) -> Words:
-    """Open this session's question and let it wait on both surfaces."""
+    """Open this session's question and let it wait on both surfaces; a card of a task past
+    the owner's yes that lacks a part of its picture is refused before it opens."""
     display = preferences.display(spec, pref, call)
     body = html.assemble(spec, base)
+    if here.task is not None:
+        picture.check(spec, here.task)
     path = temp_pages.page_file(body, quiet=call.no_status)
     try:
         opened = here.overlay.opening(path, display)

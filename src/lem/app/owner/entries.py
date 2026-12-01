@@ -2,7 +2,8 @@
 
 Every entry names its task, the owner's words of its ask, since when the task is in its status,
 the night that opened it, and its line (the wait's own line, else the newest state's); then the
-facts of its kind. The rows and the tasks are the board's own "Waits for you", in its order.
+facts of its kind (a card's page, its prompt, and whether the task goes on while it waits). The
+rows and the tasks are the board's own "Waits for you", in its order.
 """
 
 from lem.records.base import Day, Frozen, Moment, Sha, Slug
@@ -24,6 +25,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     unread: bool | None = None
     page: str | None = None
     prompt: str | None = None
+    meanwhile: str | None = None
     after: tuple[Slug, ...] | None = None
     start: str | None = None
     drop: str | None = None

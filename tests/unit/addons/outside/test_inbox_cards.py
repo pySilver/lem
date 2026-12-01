@@ -3,6 +3,7 @@ whose words would not stay one question, and the withdrawal after an answer at t
 
 import json
 import math
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import httpx
@@ -26,8 +27,6 @@ from lem.model.owner.looks import Row, Session
 from lem.store import guard, places, tasks
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.records.landing.record import Landing
 
 OPEN = Door(
@@ -135,8 +134,144 @@ def test_a_card_of_one_question_goes_as_one_question_in_the_pages_words(
     assert not cards.askable(msgspec.structs.replace(STORE, prompts=(tune,)))
     words_only = msgspec.structs.replace(STORE.prompts[0], mode="text", options=())
     text = cards.question(msgspec.structs.replace(STORE, prompts=(words_only,)))
-    assert text.startswith(":::question-text\nWhere should sessions live?")
+    assert text.startswith("Sessions live in memory")
+    assert text.endswith(":::question-text\nWhere should sessions live?\n:::")
     assert "Recommended" not in text
+
+
+# A card past the owner's yes, as `lem ask` saves it from a whole spec.
+PICTURE = Card(
+    page="p-cells",
+    session="agterm-1",
+    prompts=(
+        Prompt(
+            id="answer",
+            prompt="What should an empty cell of the report show?",
+            mode="single",
+            options=(
+                Option(
+                    id="dash",
+                    label="A dash",
+                    subtitle="the export reads no sale, and Monday stays out of the mean",
+                    recommended=True,
+                    why="the mean stays true",
+                ),
+                Option(
+                    id="zero",
+                    label="A zero",
+                    subtitle="the export counts Monday, and the mean falls by a seventh",
+                ),
+            ),
+            context=(
+                "Agreed: criterion 2, the report shows every shop of the day.\n\n"
+                "1. A shop sells nothing on Monday.\n"
+                "2. Its cell of Monday is empty.\n"
+                "3. The export reads the empty cell as a zero.\n\n"
+                "```mermaid\nflowchart LR\n  A[Empty cell] --> B{Shown as?}\n```"
+            ),
+            holds=("the export of the report",),
+            stakes="the mean that the shops see each week",
+        ),
+    ),
+)
+PICTURED = """Agreed: criterion 2, the report shows every shop of the day.
+
+1. A shop sells nothing on Monday.
+2. Its cell of Monday is empty.
+3. The export reads the empty cell as a zero.
+
+```mermaid
+flowchart LR
+  A[Empty cell] --> B{Shown as?}
+```
+
+:::question
+What should an empty cell of the report show?
+
+The work goes on; only this waits for the answer: the export of the report.
+
+Stakes: the mean that the shops see each week
+
+Holds up: the export of the report
+
+- [ ] A dash — the export reads no sale, and Monday stays out of the mean
+- [ ] A zero — the export counts Monday, and the mean falls by a seventh
+
+Recommended: A dash
+
+Why: the mean stays true
+:::
+
+[Open the task on the board](https://board)"""
+
+
+def test_a_card_past_the_owners_yes_carries_its_whole_picture_to_the_inbox(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    saved.keep(here.folder(SLUG), PICTURE, b"<html>cells</html>")
+    found = card_facts(here, card_row(PICTURE.page))
+    wait = source.wait_of(found)
+    assert wait is not None
+    assert wait.asks
+    drafted = payload.message(wait, found, "/repo", "https://board", payload.Material())
+    assert drafted.payload is not None
+    assert drafted.payload.body == PICTURED
+    stops = msgspec.structs.replace(
+        PICTURE.prompts[0], holds=(), stopped="the report cannot ship"
+    )
+    words = cards.question(msgspec.structs.replace(PICTURE, prompts=(stops,)))
+    assert "The task waits for this answer: the report cannot ship." in words
+    assert "Stopped: the report cannot ship" in words
+    assert "Holds up" not in words
+
+
+# The card.json of the spec below as the released form code of Lem 0.4.6 and of Lem 0.4.7 wrote
+# it (`v0.4.6` and `v0.4.7`, `src/lem/app/asking/form.py` and `shape.py`).
+OLD_CARDS = Path(__file__).parents[3] / "fixtures" / "board"
+OLD_SPEC = {
+    "title": "Session storage",
+    "prompt": "Where should sessions live?",
+    "context": "Sessions live in memory, so a deploy logs everyone out.",
+    "options": [
+        {
+            "id": "redis",
+            "label": "Redis",
+            "subtitle": "already runs the job queue",
+            "recommended": "no new service",
+        },
+        {"id": "pg", "label": "Postgres"},
+    ],
+}
+
+
+def kept(old: object, new: object) -> bool:
+    """Whether each key of `old`, at any depth, is in `new` with the same value."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        return all(key in new and kept(value, new[key]) for key, value in old.items())
+    if isinstance(old, list) and isinstance(new, list):
+        return len(old) == len(new) and all(map(kept, old, new, strict=True))
+    return old == new
+
+
+def test_a_card_lem_0_4_6_or_0_4_7_saved_reads_and_a_new_card_keeps_its_keys(
+    tmp_path: Path,
+) -> None:
+    from lem.app.asking import form, keys
+
+    folder = here_of(tmp_path).folder(SLUG)
+    spec: dict[str, object] = dict(OLD_SPEC)
+    written = json.loads(msgspec.json.encode(form.metadata(spec, PAGE, "agterm-1")))
+    for release in ("0.4.6", "0.4.7"):
+        raw = (OLD_CARDS / f"card-of-lem-{release}.json").read_bytes()
+        path = keys.copies(folder, PAGE)
+        path.mkdir(parents=True, exist_ok=True)
+        (path / saved.FORM).write_bytes(raw)
+        (prompt,) = saved.metadata(folder, PAGE).prompts
+        assert (prompt.stopped, prompt.holds, prompt.stakes) == (None, (), None)
+        assert [one.why for one in prompt.options] == [None, None]
+        assert prompt.prompt == "Where should sessions live?"
+        assert kept(json.loads(raw), written)
 
 
 def test_an_answer_at_the_mac_withdraws_the_cards_and_the_merges_question(
@@ -253,7 +388,7 @@ def test_a_merge_question_carries_the_head_of_the_merge_agents_review(
 
 
 def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
-    from lem.app.asking import form
+    from lem.app.asking import form, words
 
     spec: dict[str, object] = {
         "title": "Session storage",
@@ -275,11 +410,11 @@ def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
         "Pick the one you would run.",
         "Sessions live in memory.",
         "A deploy logs everyone out.",
-        form.MORE,
+        words.MORE,
     )
     assert (prompt.context or "").split("\n\n") == list(said)
     assert prompt.options == (
-        Option(id="redis", label="Redis", subtitle="runs", recommended=True),
+        Option(id="redis", label="Redis", subtitle="runs", recommended=True, why="why"),
         Option(id="Postgres", label="Postgres"),
     )
     tabs = form.metadata(
@@ -311,6 +446,9 @@ def test_a_card_whose_words_would_not_stay_one_question_goes_as_a_note() -> None
         {"options": (keep, Option(id="e", label="  "))},
         {"options": (Option(id="n", label="Two\nlines"),)},
         {"options": (Option(id="s", label="Keep", subtitle="one\ntwo"),)},
+        {"options": (Option(id="w", label="Keep", why="one\ntwo"),)},
+        {"stakes": "one\ntwo"},
+        {"holds": ("one\ntwo",)},
     ):
         assert not cards.askable(with_prompt(**changed))
     both = with_prompt(

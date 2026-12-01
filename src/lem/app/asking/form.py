@@ -1,29 +1,30 @@
-"""The names the question runtime gives to the questions and options of a checked spec, and the
-page's own words around each question, which the owner's Inbox shows with it."""
+"""The names the question runtime gives to the questions and options of a checked spec, with
+the page's own words around each question (`words.py`), which the owner's Inbox shows with it,
+and what waits for its answer."""
 
 import msgspec
 
+from lem.app.asking import words
 from lem.app.asking.shape import Card, Mode, Option, Prompt
 
 type Spec = dict[str, object]
 
-# What the Inbox says under the words of a page that also shows a block with no words of its
-# own: a chart, a picture, a table, code.
-MORE = "The card in the task's session shows more than these words."
-
 
 def metadata(spec: Spec, page: str, session: str) -> Card:
     """The card as its session and the Inbox may answer it, and the board shows it."""
+    return Card(page=page, session=session, prompts=prompts_of(spec))
+
+
+def prompts_of(spec: Spec) -> tuple[Prompt, ...]:
+    """Each question of the spec, as the card will show it."""
     questions = spec.get("questions")
     title = str(spec.get("title") or "")
     if isinstance(questions, list):
-        prompts = tuple(
+        return tuple(
             prompt_of(question, f"q{index}", title, spec.get("context"))
             for index, question in enumerate(questions, 1)
         )
-    else:
-        prompts = (prompt_of(spec, "answer", title, None),)
-    return Card(page=page, session=session, prompts=prompts)
+    return (prompt_of(spec, "answer", title, None),)
 
 
 def prompt_of(wire: Spec, default: str, title: str, shared: object) -> Prompt:
@@ -39,39 +40,13 @@ def prompt_of(wire: Spec, default: str, title: str, shared: object) -> Prompt:
             "optional": wire.get("optional", False),
             "minimum": wire.get("min", 0),
             "maximum": wire.get("max"),
-            "context": context_of(wire, shared),
+            "context": words.context_of(wire, shared),
+            "stopped": words.said(wire.get("stopped")),
+            "holds": words.holds_of(wire.get("holds")),
+            "stakes": words.said(wire.get("stakes")),
         },
         Prompt,
     )
-
-
-def context_of(wire: Spec, shared: object) -> str | None:
-    """The words the page shows with the question: its hint, the context it shares with the
-    other questions, and its own; a block with no words of its own is named once."""
-    own = [wire.get("context"), wire.get("body")]
-    said, more = words_of([wire.get("hint"), shared, *own])
-    if more:
-        said.append(MORE)
-    return "\n\n".join(said) or None
-
-
-def words_of(block: object) -> tuple[list[str], bool]:
-    """The Markdown of one block or a list of blocks, and whether a block had none."""
-    if block is None:
-        return [], False
-    if isinstance(block, str):
-        return ([block.strip()] if block.strip() else []), False
-    if isinstance(block, list):
-        said: list[str] = []
-        more = False
-        for one in block:
-            words, other = words_of(one)
-            said.extend(words)
-            more = more or other
-        return said, more
-    if isinstance(block, dict) and isinstance(block.get("md"), str):
-        return words_of(block["md"])
-    return [], True
 
 
 def mode_of(wire: Spec, choices: tuple[Option, ...]) -> Mode:
@@ -85,17 +60,18 @@ def mode_of(wire: Spec, choices: tuple[Option, ...]) -> Mode:
 
 
 def option_of(wire: str | Spec, index: int) -> Option:
-    """An option of the given name and label, or the page's own id, with its gray line and
-    whether the page recommends it."""
+    """An option of the given name and label, or the page's own id, with its gray line,
+    whether the page recommends it, and the reason it gives for that."""
     if isinstance(wire, str):
         return Option(id=wire, label=wire)
     named = str(wire.get("id") or f"o{index}")
-    subtitle = wire.get("subtitle")
+    recommended = wire.get("recommended")
     return Option(
         id=named,
         label=str(wire.get("label") or named),
-        subtitle=subtitle if isinstance(subtitle, str) and subtitle else None,
-        recommended=bool(wire.get("recommended")),
+        subtitle=words.said(wire.get("subtitle")),
+        recommended=bool(recommended),
+        why=words.said(recommended),
     )
 
 

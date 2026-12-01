@@ -232,6 +232,12 @@ def test_an_open_card_of_the_live_session_is_a_row_with_its_question_and_its_pag
     assert owed.rows(seen)[0].key == "card:export-notes:P-1"
     assert row.href.endswith("/tasks/export-notes/card/P-1?in=waits")
     assert row.where == CARD
+    assert row.sub is None
+    line = "The task waits for this answer: the export cannot start"
+    told = world(
+        task("export-notes", status="building", questions=(replace(card, note=line),))
+    )
+    assert waits_view.waits(told).stacks[0].waits[0].sub == line
 
 
 def test_a_card_the_inbox_holds_as_a_note_is_answered_in_the_session_only() -> None:

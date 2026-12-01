@@ -32,7 +32,9 @@ class Page(
 
 
 class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """Fields of one question."""
+    """Fields of one question, and what waits for its answer: why the task cannot go on
+    (`stopped`), the work that waits while the rest goes on (`holds`), and what the choice
+    affects (`stakes`)."""
 
     id: str | None = None
     header: str = ""
@@ -56,6 +58,9 @@ class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=
     controls: list[dict[str, object]] | None = None
     preview: object = None
     baseline: str | bool = False
+    stopped: str = ""
+    holds: list[str] = msgspec.field(default_factory=list)
+    stakes: str = ""
 
 
 class Option(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):

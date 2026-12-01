@@ -1,11 +1,13 @@
 """A card of a task's session in the owner's Inbox: the page's own question as one question of
 the Inbox, sent as the task's session like every other question.
 
-A card that asks one thing, with options or in words, goes as one question with the page's
-words, when its words keep the block one question; one with several questions, with values to
-tune, or with words that would end the block or add a line of its own, goes as a note that
-sends him to the task's session at the Mac. His reply comes into that session, which reads it
-and ends the card (`harness/claude-code/ask-owner.md`): no code matches his words to an option.
+A card that asks one thing, with options or in words, goes as one question: the page's words
+and its chart above the block, and in it the question, whether the task goes on, each option
+and the recommended one with why, when its words keep the block one question. One with several
+questions, with values to tune, or with words that would end the block or add a line of its
+own, goes as a note that sends him to the task's session at the Mac. His reply comes into that
+session, which reads it and ends the card (`harness/claude-code/ask-owner.md`): no code matches
+his words to an option.
 """
 
 import re
@@ -14,16 +16,16 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.addons.inbox import card_lines
 from lem.app.asking import saved
 from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
-    from lem.app.asking.shape import Card, Option, Prompt
+    from lem.app.asking.shape import Card, Prompt
     from lem.app.sessions.here import Here
 
 TEXT = "text"
-SINGLE = "single"
 # The words that open a line of the block's own (`plannotator inbox --help`, "Only in the Inbox",
 # "Decision lines and picture choices", "Before and after", "Trade-offs and prototypes", read
 # 2026-12-01).
@@ -94,37 +96,29 @@ def askable(card: Card | None) -> bool:
 
 
 def sayable(prompt: Prompt) -> bool:
-    """Whether the page's words keep the block one question: a prompt of one line, no line
-    of the context the Inbox reads as its own, and each option's label and gray line on one
-    line, the label not empty."""
+    """Whether the page's words keep the block one question: no line of the prompt or of the
+    words above the block that the Inbox reads as a line of a block, and the prompt, each
+    option's label, gray line and reason, and each line of what waits on one line, the label
+    not empty."""
     lines = (prompt.context or "").splitlines()
-    if "\n" in prompt.prompt or any(
-        OWN_LINE.match(line) for line in (prompt.prompt, *lines)
-    ):
+    if any(OWN_LINE.match(line) for line in (prompt.prompt, *lines)):
         return False
-    words = [option.label + (option.subtitle or "") for option in prompt.options]
+    taken = card_lines.taken(prompt)
     empty = any(not option.label.strip() for option in prompt.options)
-    return not empty and not any("\n" in one for one in words)
+    return not empty and not any("\n" in one for one in taken)
 
 
 def question(card: Card) -> str:
-    """The card's one question as a question block of the Inbox, in the page's words."""
+    """The card's one question in the Inbox: the page's words and its chart above, then the
+    question block with the line of whether the task goes on, the Inbox's lines of what
+    waits, each option with its gray line (past the owner's yes, the end of its story), and
+    the recommended one with why."""
     prompt = card.prompts[0]
-    parts = [prompt.prompt]
-    if prompt.context:
-        parts.append(prompt.context)
+    parts = [prompt.prompt, *card_lines.waits(prompt)]
     if prompt.mode != TEXT:
-        parts.append("\n".join(choice(option) for option in prompt.options))
-    recommended = [one.label for one in prompt.options if one.recommended]
-    if prompt.mode == SINGLE and len(recommended) == 1:
-        parts.append(f"Recommended: {recommended[0]}")
+        parts.append(card_lines.choices(prompt.options))
+    parts.extend(card_lines.recommended(prompt))
     body = "\n\n".join(parts)
     fence = FENCES[prompt.mode]
-    return f":::{fence}\n{body}\n:::"
-
-
-def choice(option: Option) -> str:
-    """One choice, with the option's gray line."""
-    if option.subtitle:
-        return f"- [ ] {option.label} — {option.subtitle}"
-    return f"- [ ] {option.label}"
+    block = f":::{fence}\n{body}\n:::"
+    return f"{prompt.context}\n\n{block}" if prompt.context else block

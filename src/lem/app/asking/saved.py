@@ -8,6 +8,7 @@ from msgspec.structs import replace
 from lem.app.asking import keys, updates
 from lem.app.asking.shape import Card
 from lem.kernel import clock, errors, files
+from lem.model.owner import after_yes
 from lem.records.journal.task import OwnerAct
 from lem.records.questions import Question
 from lem.store import tasks
@@ -22,15 +23,18 @@ FORM = "card.json"
 
 
 def keep(folder: Path, card: Card, body: bytes) -> None:
-    """Publish the page before the task cites it."""
+    """Publish the page before the task cites it. The task's question notes the line of
+    what waits for the answer, which its row of "Waits for you" shows."""
     path = keys.copies(folder, card.page)
     digest = files.publish(path / PAGE, body)
     files.publish(path / FORM, msgspec.json.encode(card))
+    first = card.prompts[0]
     asked = Question(
         id=keys.question_id(card.page),
         topic="card",
-        question=card.prompts[0].prompt,
+        question=first.prompt,
         options=("answered", "closed", "dismissed"),
+        note=after_yes.meanwhile(first.stopped, first.holds),
         digest=digest,
         asked=clock.now(),
     )
