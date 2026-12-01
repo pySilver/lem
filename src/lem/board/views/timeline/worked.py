@@ -47,7 +47,7 @@ SPANS = MappingProxyType(
 )
 BUILT = frozenset(("task", "builder"))
 RUN = "The tests of the criteria run"
-TAKEN = "The checks read the criteria again: the polish pass's result at"
+TAKEN = "The checks read the criteria again: the earlier run's result at"
 SHORT = 9
 FIX = "an investigator reproduces the bug and finds its cause"
 QUESTION = "an investigator finds the answer"
@@ -65,7 +65,7 @@ def worked(record: Record, drawn: frame.Frame) -> Iterator[frame.Drawn]:
 
 def criteria_now(record: Record, span: Span) -> tuple[str, str, str] | None:
     """While a run of the checks goes on and its commands passed: whether the tests of the
-    criteria run, or which polish pass's result of them is taken (`main:time_of`); else
+    criteria run, or which earlier run's result of them is taken (`main:time_of`); else
     None."""
     if span.name != "checks" or span.end is not None:
         return None

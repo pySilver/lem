@@ -643,7 +643,7 @@ def test_the_criteria_with_their_tests_the_check_line_and_tests_taken_from_the_p
     polished = with_landing(full(), checked=replace(CHECKED, criteria=(taken_at,)))
     assert (
         "- the tests of the criteria: 1 pass on the branch and fail on the base commit, "
-        "taken from the polish pass at a1b2c3d4e, and not run again; 1 criterion has no test"
+        "taken from the earlier run at a1b2c3d4e, and not run again; 1 criterion has no test"
     ) in text_of(polished).splitlines()
     unchecked = with_landing(full(), checked=CHECKED)
     assert "   - `sh tests/t.sh`: not checked" in text_of(unchecked)

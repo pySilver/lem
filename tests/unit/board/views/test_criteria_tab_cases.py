@@ -165,8 +165,8 @@ def test_a_taken_result_is_the_polish_pass_and_its_commit(tmp_path: Path) -> Non
         (
             "sh tests/order-date.sh",
             (
-                "passes on the branch, fails on the base commit, taken from the polish "
-                f"pass at {SHORT}, not run again"
+                "passes on the branch, fails on the base commit, taken from the earlier "
+                f"run at {SHORT}, not run again"
             ),
         ),
     )

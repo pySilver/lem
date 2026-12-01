@@ -39,6 +39,7 @@ from lem.app.landing import (
     checks_gate,
     checks_judge,
     checks_output,
+    checks_red_places,
     checks_run,
     checks_verdict,
     frame,
@@ -703,7 +704,7 @@ def live_checks(world: World) -> list[str]:
 
 
 @pytest.mark.parametrize("committed_pass", [False, True], ids=["no-commit", "commit"])
-def test_the_check_end_says_if_the_criteria_tests_came_from_polish(
+def test_the_check_end_says_if_the_criteria_tests_came_from_an_earlier_run(
     world: World,
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
@@ -730,7 +731,7 @@ def test_the_check_end_says_if_the_criteria_tests_came_from_polish(
     tip = run_git(world.worktree, "rev-parse", "HEAD")
     if committed_pass:
         taken = (
-            "The checks read the criteria again: the polish pass's result at "
+            "The checks read the criteria again: the earlier run's result at "
             f"{tip[:9]} is taken"
         )
         assert seen == [[taken]]
@@ -746,10 +747,10 @@ def test_the_check_end_says_if_the_criteria_tests_came_from_polish(
     assert criterion.red_on_base and criterion.green_on_tip
     if committed_pass:
         assert end.taken == criterion.taken_at == end.tip
-        assert "taken from the polish pass" in tell_checks.took(end)
+        assert "taken from the earlier run" in tell_checks.took(end)
     else:
         assert end.taken is None and criterion.taken_at is None
-        assert "taken from the polish pass" not in tell_checks.took(end)
+        assert "taken from the earlier run" not in tell_checks.took(end)
 
 
 def test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused(
@@ -898,6 +899,50 @@ def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_
     assert "red" not in found["task"]["criteria"]
     assert found["landing"]["checked"]["outcome"] == "refused"
     assert due(capsys, world) == "checks"
+
+
+def test_a_run_of_the_criteria_on_the_same_inputs_is_taken_with_no_fresh_worktree(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
+    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
+    criteria_tests(world, test)
+    made: list[str] = []
+    real = checks_red_places.ready
+
+    @contextmanager
+    def counted(workspace: places.Workspace, slug: str) -> Iterator[tuple[Path, Path]]:
+        made.append(slug)
+        with real(workspace, slug) as both:
+            yield both
+
+    monkeypatch.setattr(checks_red_places, "ready", counted)
+    assert checks(capsys, world)["ok"] is True
+    assert made == [SLUG]
+    # a fast-track task, with no polish pass: another command of the checks is no input of
+    # the criteria's run, so the next run takes it and makes no worktree
+    settings(world, '["test -f README.md", "true"]')
+    assert checks(capsys, world)["ok"] is True
+    assert made == [SLUG]
+    tip = run_git(world.worktree, "rev-parse", "HEAD")
+    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
+    end = record.journal[-1]
+    assert isinstance(end, CheckEnd)
+    assert end.taken == tip
+    assert record.landing and record.landing.checked
+    [criterion] = record.landing.checked.criteria
+    assert (criterion.taken_at, criterion.red_on_base, criterion.green_on_tip) == (
+        tip,
+        True,
+        True,
+    )
+    # `checks.serial` is an input: the next run makes its two worktrees again
+    settings(world, '["test -f README.md", "true"]', '["true"]')
+    assert checks(capsys, world)["ok"] is True
+    assert made == [SLUG, SLUG]
+    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
+    assert record.landing and record.landing.checked
+    assert record.landing.checked.criteria[0].taken_at is None
 
 
 def test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force(

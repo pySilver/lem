@@ -51,8 +51,8 @@ def end(entry: CheckEnd) -> Told:
 
 
 def took(entry: CheckEnd) -> str:
-    """`after 4m 26s on 3f2a1b9c0`, as far as the run's entry holds them, with the polish
-    pass's run of the criteria's tests that the run took when it took one."""
+    """`after 4m 26s on 3f2a1b9c0`, as far as the run's entry holds them, with the earlier
+    run of the criteria's tests that the run took when it took one."""
     seconds = None if entry.seconds is None else length(entry.seconds)
     parts = (
         f"after {seconds}" if seconds else "",
@@ -62,7 +62,7 @@ def took(entry: CheckEnd) -> str:
     if entry.taken is None:
         return ran
     taken = short(entry.taken)
-    said = f"the tests of the criteria taken from the polish pass at {taken}, not run again"
+    said = f"the tests of the criteria taken from the earlier run at {taken}, not run again"
     return f"{ran} · {said}" if ran else said
 
 

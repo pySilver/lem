@@ -1,6 +1,6 @@
 """The first lines of the standard track's checks (`main:land.criteria_check_line`,
 `polished`): each command; how many criteria's tests pass on the branch and fail on the base
-commit, whether the checks took them from the polish pass, and how many criteria have no test;
+commit, whether the checks took them from an earlier run, and how many criteria have no test;
 what the polish pass did; the personas' read; the scout; and the cause."""
 
 from typing import TYPE_CHECKING
@@ -21,15 +21,15 @@ LINE = "- the tests of the criteria: {0} pass on the branch and fail on the base
 
 
 def taken(record: Record) -> str:
-    """The part of the criteria's line that says the checks took the tests' run from the
-    polish pass at its commit; empty when they ran them."""
+    """The part of the criteria's line that says the checks took the tests' run from an
+    earlier run of the same inputs at its commit; empty when they ran them."""
     checked = (record.landing or Landing()).checked
     runs = checked.criteria if checked else ()
     commit = next((run.taken_at for run in runs if run.taken_at), None)
     if commit is None:
         return ""
     short = commit[:SHORT]
-    return f", taken from the polish pass at {short}, and not run again"
+    return f", taken from the earlier run at {short}, and not run again"
 
 
 def criteria_line(record: Record) -> str:
