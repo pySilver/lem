@@ -13,9 +13,10 @@ import pytest
 from fakes import records
 from lem.adapters import agterm_ctl
 from lem.app.asking import form, keys, saved
-from lem.app.asking.scripts import hashed
+from lem.app.asking.scripts import META, hashed
 from lem.app.owner import cards
 from lem.app.sessions import acts, log
+from lem.board.ask import runtime as runtime_module
 from lem.cli import lazy
 from lem.cli.ask import waiting
 from lem.kernel import paths
@@ -33,6 +34,8 @@ if TYPE_CHECKING:
     from unit.board.service.given import Board
 
 ROUTE = f"/studio/shop/tasks/{SLUG}/cards/{PAGE}"
+# The page of a card as Lem 0.4.6 saved it, built by the sources of the tag v0.4.6.
+OLD_CARD = Path(__file__).parents[2] / "fixtures" / "board" / "card-of-lem-0.4.6.html"
 REAL_CTL = agterm_ctl.ctl
 
 
@@ -255,36 +258,56 @@ def test_the_live_session_lists_its_card_and_leaves_out_the_ended_sessions_card(
         ]
 
 
-def test_a_card_saved_before_an_update_runs_this_lems_runtime_on_the_board(
+def test_a_card_that_lem_0_4_6_saved_runs_this_lems_runtime_on_the_board(
     board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A card a session of the release before saved carries its runtime, whose Submit posts to
-    the board: the board serves it with the runtime of the Lem it runs, which takes no answer,
-    and trusts that runtime's hash in the place of the old one's."""
-    opened = show(terminal, capsys)
-    root = paths.root()
-    runtime = Path("skills/lem-ask/runtime/ask.js")
-    original = (root / runtime).read_bytes()
-    newer = tmp_path / "new-release"
-    (newer / runtime).parent.mkdir(parents=True)
-    current = original + b"\n// new release\n"
-    (newer / runtime).write_bytes(current)
-    monkeypatch.setattr(paths, "root", lambda: newer)
+    """The page of a card as Lem 0.4.6 saved it (its bytes from the sources of `v0.4.6`), whose
+    runtime posts its Submit to the board: the board serves it with this Lem's runtime, which
+    takes no answer there, and trusts that runtime's hash in the place of the old one's."""
+    old = OLD_CARD.read_bytes()
+    folder = board.state / "tasks" / SLUG
+    asked: dict[str, object] = {
+        "prompt": "Keep the empty cell?",
+        "options": ["Keep", "Write a dash"],
+    }
+    saved.keep(folder, form.metadata(asked, "p-046", SESSION), old)
+    runtime = (paths.root() / "skills/lem-ask/runtime/ask.js").read_bytes()
+    before = old[
+        old.rindex(b"<script>") + len(b"<script>") : -len(b"</script></body></html>")
+    ]
+    assert hashed(before) in runtime_module.RUNTIMES
     with board.main() as client:
-        served = client.get(ROUTE + "/")
+        served = client.get(f"/studio/shop/tasks/{SLUG}/cards/p-046/")
     assert served.status_code == 200
+    assert served.content.endswith(runtime + b"</script></body></html>")
+    assert before not in served.content
     policy = served.headers["content-security-policy"]
-    saved_page = Path(opened["file"]).read_bytes()
-    assert served.content == saved_page.replace(original, current).replace(
-        hashed(original).encode(), hashed(current).encode()
-    )
-    assert hashed(current) in policy
-    assert hashed(original) not in policy
+    assert hashed(runtime) in policy
+    assert hashed(before) not in policy
+    for rule in ("connect-src 'none'", "form-action 'none'"):
+        assert rule in policy
     assert served.headers["etag"] == f'"{sha256(served.content).hexdigest()}"'
+
+
+def test_a_card_whose_last_script_is_no_runtime_of_lem_is_served_as_saved(
+    board: Board,
+) -> None:
+    script = b"document.title = 'mine'"
+    page = (
+        b"<!doctype html><html><head><"
+        + META.encode()
+        + b'"'
+        + hashed(script).encode()
+        + b'"></head><body><script>'
+        + script
+        + b"</script></body></html>"
+    )
+    folder = board.state / "tasks" / SLUG
+    asked: dict[str, object] = {"prompt": "Keep the empty cell?", "options": ["Keep"]}
+    saved.keep(folder, form.metadata(asked, "p-other", SESSION), page)
+    with board.main() as client:
+        served = client.get(f"/studio/shop/tasks/{SLUG}/cards/p-other/")
+    assert served.content == page
 
 
 def test_a_page_id_is_never_a_path(board: Board) -> None:
