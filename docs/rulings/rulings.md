@@ -203,8 +203,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
   2026-12-01)
 - **A question that waits for him stops only the work that needs its answer.** "my lack of
-  response should not stop the plan": the agent that asks names the work that waits, goes on with
-  the rest, and the task waits only when nothing else is left. (2026-12-01)
+  response should not stop the plan": the agent that asks names the work that waits and goes on
+  with the rest; a breaker still stops its task, and a hold keeps its task. (2026-12-01)
 - **A session that Lem opens never takes the focus, also when it asks him a question.** Only his
   own act selects a session (his pick in the picker, his click on the board, `lem board --follow`);
   one that waits for him shows it by its mark in the sidebar, "Waits for you" and his Inbox.
@@ -214,10 +214,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 - **The monitor is required**: a board of all tasks, and the board of one task on request, "as
   beautiful as it is now or better". (2026-11-14)
-- **Lem asks through its question page, and a question after his yes is one page with all he
-  needs to decide or to start a talk.** "every question goes via huddle, unless its something
-  fixed choice, trivial, without additional context"; the page is `lem-ask`: "Simple step by step
-  user stories and flow charts", each option as "If we choose this, then story ends that way".
+- **Lem asks through its question page, and after his yes one page holds all he needs to
+  decide or to start a talk.** "every question goes via huddle, unless its something fixed choice,
+  trivial, without additional context"; the page is `lem-ask`, and Lem calls it by itself; it has
+  "step by step user stories and flow charts", "If we choose this, then story ends that way".
   (2026-11-15, 2026-12-01)
 - **A page for the owner has the board's look.** Every page links `skills/lem/assets/lem.css`, and a
   stage builds its page from a pattern beside it. (2026-11-14)
