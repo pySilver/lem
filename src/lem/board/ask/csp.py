@@ -1,4 +1,6 @@
-"""The scripts a question page can run on the board's origin."""
+"""The scripts a question page can run on the board's origin, and the requests it may not make:
+the board shows a card to read, so the page sends no answer and no form (`connect-src` and
+`form-action` are `'none'`)."""
 
 import re
 
@@ -14,6 +16,6 @@ def policy(body: bytes) -> str:
     listed, _, _ = marked.partition(b'"')
     sources = listed.decode("ascii") if HASHES.fullmatch(listed) else "'none'"
     return (
-        f"script-src {sources}; connect-src 'self'; form-action 'none'; base-uri 'none'; "
+        f"script-src {sources}; connect-src 'none'; form-action 'none'; base-uri 'none'; "
         "object-src 'none'; frame-src 'none'; frame-ancestors 'self'"
     )

@@ -11,7 +11,7 @@ from urllib.parse import parse_qs
 from lem.board.pages import joined, live, spaces, workspace
 from lem.board.views import pages
 from lem.board.views.backlog.wanted import wanted
-from lem.board.views.panel import confirm, opened
+from lem.board.views.panel import opened
 from lem.kernel import clock
 
 if TYPE_CHECKING:
@@ -44,7 +44,7 @@ def inputs(
     return pages.page(
         joined.with_addons(request, drawn),
         wanted(parse_qs(str(query))),
-        live.note_of(query.get("note"), space.checkout, drawn.viewer.task),
+        live.note_of(space.checkout, drawn.viewer.task),
         selection(request, found.found.settings.state.keep_days),
         switcher=switcher,
     )
@@ -70,10 +70,5 @@ def switcher_of(request: Request, drawn: World) -> Switcher | None:
 
 
 def selection(request: Request, days: int) -> opened.Opened:
-    """The task step and answer fields named by this request."""
-    query = request.query_params
-    words = query.get("words", "")
-    asked = confirm.Asked(key=query.get("key"), words=words)
-    return opened.Opened(
-        page=request.path_params.get("page"), asked=asked, keep_days=days
-    )
+    """The card's page named by this request."""
+    return opened.Opened(page=request.path_params.get("page"), keep_days=days)

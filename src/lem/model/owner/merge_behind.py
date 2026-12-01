@@ -1,7 +1,6 @@
 """Whether the owner's approval of a task waits in the merge line behind another task that holds
 its front (`model/landing/merge_front.py`): the board's merge wait reads it for `front`
-(`merging.merge_wait`), and the merge's confirm step for where his merge that stands goes
-(`board/views/panel/merge_said.py`)."""
+(`merging.merge_wait`)."""
 
 from typing import TYPE_CHECKING
 

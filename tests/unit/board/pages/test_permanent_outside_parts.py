@@ -3,10 +3,8 @@
 puts a copy in place of a permanent element that a pushed part holds, and the original leaves the
 page. For the live sign, the copy's controller opens a new stream that names the page's old
 version, the server answers with a refresh of the whole page, and the details forget the last
-change; the new controller also knows no post the old one held, so that refresh stopped the start
-of a task from the backlog (2026-12-01). The afternoon's pages as the board draws them, in every view, with a task's panel on each
-of its tabs and with the New task overlay open; and the same page a minute later, as the stream
-compares the two."""
+change. The afternoon's pages as the board draws them, in every view and with a task's panel on
+each of its tabs; and the same page a minute later, as the stream compares the two."""
 
 from dataclasses import replace
 from datetime import timedelta
@@ -51,11 +49,12 @@ VIEWERS = (
         id="panel-checks",
     ),
     pytest.param(
-        msgspec.structs.replace(VIEWER, task=panel.SLUG, tab="merge"),
-        id="panel-merge",
+        msgspec.structs.replace(VIEWER, task=panel.SLUG, tab="timeline"),
+        id="panel-timeline",
     ),
     pytest.param(
-        msgspec.structs.replace(VIEWER, view="waits", new_open=True), id="new-task"
+        msgspec.structs.replace(VIEWER, task=panel.SLUG, tab="artifacts"),
+        id="panel-artifacts",
     ),
 )
 

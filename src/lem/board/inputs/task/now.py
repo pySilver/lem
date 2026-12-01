@@ -1,9 +1,9 @@
 """The large card of a task's Overview, what it does now and who acts; and its progress: the
 phases, the ring of its plan, and its numbers."""
 
-from lem.board.inputs.forms import AnswerForm, Way
 from lem.board.inputs.parts import Input, When
 from lem.board.inputs.text import Icon, Inline, Look, Plain
+from lem.board.inputs.ways import Way
 
 
 class Foot(Input, frozen=True, kw_only=True):
@@ -19,8 +19,7 @@ class Now(Input, frozen=True, kw_only=True):
     """What the task does now: its look and icon, whether it moves, its hover, Lem's first line
     of it, who acts (`You act`), its head, its state's words and the lines beside them, what its
     investigation found and where the report is, where the owner answers, the words of a breaker
-    that waits, the ways to its session and to the Inbox, the answer the board takes here, and
-    the foot."""
+    that waits, the ways to its session and to the Inbox, and the foot."""
 
     look: Look
     icon: Icon
@@ -36,7 +35,6 @@ class Now(Input, frozen=True, kw_only=True):
     where: Inline | None = None
     breaker: Plain | None = None
     ways: tuple[Way, ...] = ()
-    answer: AnswerForm | None = None
     foot: Foot
 
 

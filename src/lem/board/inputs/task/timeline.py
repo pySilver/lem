@@ -7,7 +7,7 @@ the browser's tip prints them.
 """
 
 from lem.board.inputs.activity import Happened, Tick
-from lem.board.inputs.parts import Input, Note
+from lem.board.inputs.parts import Input
 from lem.board.inputs.task.overview import Went
 from lem.board.inputs.text import Look, Plain
 from lem.records.base import Moment
@@ -86,10 +86,9 @@ class Time(Input, frozen=True, kw_only=True):
 
 
 class Timeline(Input, frozen=True, kw_only=True):
-    """The tab: the result of an act, the card of the time, the card of the events (its line
-    and its rows), and what went with a pruned task's events."""
+    """The tab: the card of the time, the card of the events (its line and its rows), and what
+    went with a pruned task's events."""
 
-    note: Note | None = None
     time: Time | None = None
     events: Plain | None = None
     feed: tuple[Happened, ...] = ()

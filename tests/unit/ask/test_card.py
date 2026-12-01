@@ -1,43 +1,39 @@
-"""The public card addresses and one answer shared between the board and the overlay."""
+"""The public card addresses, which the board serves to read, and what `lem ask` says of the
+board's view of its card."""
 
 import json
 import sys
 from base64 import b64encode
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
-from subprocess import CompletedProcess
-from threading import Barrier
 from typing import TYPE_CHECKING
 
 import pytest
 
 from fakes import records
 from lem.adapters import agterm_ctl
-from lem.app.asking import ends, form, keys, page_close, saved
+from lem.app.asking import form, keys, saved
 from lem.app.asking.scripts import hashed
 from lem.app.owner import cards
 from lem.app.sessions import acts, log
 from lem.cli import lazy
-from lem.cli.ask import card_wait, waiting
+from lem.cli.ask import waiting
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.model.owner import held
 from lem.model.owner.looks import Look, Session
-from lem.records.questions import Answer
 from lem.store import tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
 
 if TYPE_CHECKING:
+    from subprocess import CompletedProcess
+
     from lem.cli.ask.context import Context
-    from lem.records.questions import Question
     from unit.ask.conftest import Agterm
     from unit.board.service.given import Board
 
 ROUTE = f"/studio/shop/tasks/{SLUG}/cards/{PAGE}"
-ORIGIN = {"Origin": "http://127.0.0.1:4999", "Sec-Fetch-Site": "same-origin"}
 REAL_CTL = agterm_ctl.ctl
-CLOSE = ("session", "overlay", "close", "--target", SESSION, "--json")
 
 
 def show(terminal: Agterm, capsys: pytest.CaptureFixture[str]) -> dict:
@@ -51,20 +47,6 @@ def show(terminal: Agterm, capsys: pytest.CaptureFixture[str]) -> dict:
     assert opened["outcome"] == "open"
     assert opened["file"] == terminal.shown
     return opened
-
-
-def posted(digest: str, option: str = "o2", *, text: str | None = None) -> dict:
-    return {
-        "status": "answered",
-        "digest": digest,
-        "answers": {
-            "answer": {
-                "selected": [option] if option else [],
-                "labels": ["fake"],
-                "text": text,
-            }
-        },
-    }
 
 
 def test_page_routes_return_the_exact_overlay_and_only_trusted_scripts(
@@ -155,7 +137,7 @@ def test_ask_names_why_a_saved_card_stays_off_the_board(
     assert saved.question(folder, PAGE) is not None
 
 
-def test_ask_warns_that_a_card_from_an_older_pane_cannot_take_a_board_answer(
+def test_ask_warns_that_a_card_from_an_older_pane_stays_off_the_board(
     board: Board,
     terminal: Agterm,
     capsys: pytest.CaptureFixture[str],
@@ -176,34 +158,21 @@ def test_ask_warns_that_a_card_from_an_older_pane_cannot_take_a_board_answer(
     assert opened["board"] == "The board will not show the owner's card for this task."
     with board.main() as client:
         workspace = client.get("/studio/shop/")
-        assert workspace.status_code == 200
-        assert "Keep the empty cell?" not in workspace.text
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        receipt = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert receipt.status_code == 409
-    assert "no longer runs" in receipt.json()["said"]
+    assert workspace.status_code == 200
+    assert "Keep the empty cell?" not in workspace.text
 
 
-@pytest.mark.parametrize("outcome", ["pending", "answered"])
 def test_ask_reads_the_board_after_the_pane_starts_an_agent_during_the_wait(
     board: Board,
     terminal: Agterm,
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
-    outcome: str,
 ) -> None:
     terminal.grounds[SESSION] = ("zsh",)
     poll = waiting.poll
 
     def changed(here: Context, page: str) -> waiting.answer.Words | None:
         terminal.grounds[SESSION] = ("claude",)
-        if outcome == "answered":
-            with board.main() as client:
-                digest = client.head(ROUTE).headers["etag"].strip('"')
-                receipt = client.post(
-                    ROUTE + "/answer", json=posted(digest), headers=ORIGIN
-                )
-                assert receipt.status_code == 200
         return poll(here, page)
 
     monkeypatch.setattr(waiting, "poll", changed)
@@ -222,10 +191,8 @@ def test_ask_reads_the_board_after_the_pane_starts_an_agent_during_the_wait(
         == 0
     )
     picked = json.loads(capsys.readouterr().out)["result"]
-    assert picked["outcome"] == outcome
+    assert picked["outcome"] == "pending"
     assert "board" not in picked
-    if outcome == "answered":
-        assert picked["from"] == "board"
 
 
 @pytest.mark.parametrize("has_override", [False, True])
@@ -288,144 +255,6 @@ def test_the_live_session_lists_its_card_and_leaves_out_the_ended_sessions_card(
         ]
 
 
-def test_board_answer_is_the_waiters_result_and_the_only_end(
-    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        before_post = len(terminal.calls)
-        taken = client.post(
-            ROUTE + "/answer",
-            json=posted(digest, text="For the export"),
-            headers={**ORIGIN, "User-Agent": "iPhone"},
-        )
-        second = client.post(
-            ROUTE + "/answer", json=posted(digest, "o1"), headers=ORIGIN
-        )
-    assert taken.status_code == 200
-    assert second.status_code == 409
-    assert "Write a dash" in second.json()["said"]
-    assert [call for call in terminal.calls[before_post:] if call[0] != "tree"] == [
-        ("session", "overlay", "result", "--page", PAGE, "--json"),
-        CLOSE,
-    ]
-    assert terminal.shown is None
-    before_wait = len(terminal.calls)
-    assert lazy.main(["ask", "wait", PAGE, "--no-status"]) == 0
-    picked = json.loads(capsys.readouterr().out)["result"]
-    assert picked["outcome"] == "answered"
-    assert (picked["from"], picked["via"], picked["device"]) == (
-        "board",
-        "local",
-        "phone",
-    )
-    assert picked["answers"]["answer"]["labels"] == ["Write a dash"]
-    assert picked["answers"]["answer"]["text"] == "For the export"
-    assert CLOSE not in terminal.calls[before_wait:]
-    record = tasks.read(board.state, SLUG)
-    assert [row.act for row in record.journal if hasattr(row, "act")] == [
-        "card.asked",
-        "card.answered",
-    ]
-
-
-def test_board_refuses_a_card_when_its_agent_exits_to_the_shell(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    show(terminal, capsys)
-    terminal.grounds[SESSION] = ("/bin/zsh",)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 409
-    assert "no longer runs" in got.json()["said"]
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is None
-
-
-@pytest.mark.parametrize("overlay_read_fails", [False, True])
-def test_wait_keeps_the_board_pick_and_names_a_later_overlay_pick(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    *,
-    overlay_read_fails: bool,
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        response = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert response.status_code == 200
-    assert terminal.shown is None
-    terminal.outcome = "submitted"
-    terminal.payload = json.dumps(
-        {
-            "status": "answered",
-            "answers": {"answer": {"selected": ["o1"], "labels": ["Keep"]}},
-        }
-    )
-    terminal.error = "no such page" if overlay_read_fails else None
-    assert lazy.main(["ask", "wait", PAGE, "--no-status"]) == 0
-    picked = json.loads(capsys.readouterr().out)["result"]
-    assert picked["from"] == "board"
-    assert picked["answers"]["answer"]["labels"] == ["Write a dash"]
-    assert "Write a dash was recorded" in picked["said"]
-    if not overlay_read_fails:
-        assert "The later act in the session was Keep." in picked["said"]
-    assert terminal.shown is None
-    record = tasks.read(board.state, SLUG)
-    assert [row.act for row in record.journal if hasattr(row, "act")] == [
-        "card.asked",
-        "card.answered",
-    ]
-
-
-def test_board_receipt_keeps_empty_selections_for_text_and_optional_prompts(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
-    spec = tmp_path / "text.json"
-    spec.write_text(
-        json.dumps(
-            {
-                "questions": [
-                    {"id": "note", "prompt": "Why?"},
-                    {
-                        "id": "skip",
-                        "prompt": "Anything else?",
-                        "optional": True,
-                        "options": ["Yes"],
-                    },
-                ]
-            }
-        )
-    )
-    assert lazy.main(["ask", "ask", str(spec), "--no-wait"]) == 0
-    opened = json.loads(capsys.readouterr().out)["result"]
-    assert terminal.shown == opened["file"]
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        picked = {
-            "status": "answered",
-            "digest": digest,
-            "answers": {"note": {"text": "For the export"}, "skip": {}},
-        }
-        assert (
-            client.post(ROUTE + "/answer", json=picked, headers=ORIGIN).status_code
-            == 200
-        )
-    assert lazy.main(["ask", "wait", PAGE, "--no-status"]) == 0
-    receipt = json.loads(capsys.readouterr().out)["result"]
-    assert receipt["answers"] == {
-        "note": {"selected": [], "labels": [], "text": "For the export"},
-        "skip": {"selected": [], "labels": []},
-    }
-
-
 def test_board_uses_the_saved_runtime_hash_after_an_update(
     board: Board,
     terminal: Agterm,
@@ -451,276 +280,9 @@ def test_board_uses_the_saved_runtime_hash_after_an_update(
     assert hashed((newer / runtime).read_bytes()) not in policy
 
 
-def test_an_overlay_answer_already_at_the_mac_wins(
-    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
-) -> None:
-    show(terminal, capsys)
-    terminal.outcome = "submitted"
-    terminal.payload = json.dumps(posted("unused", "o1"))
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        assert (
-            client.post(
-                ROUTE + "/answer", json=posted(digest), headers=ORIGIN
-            ).status_code
-            == 409
-        )
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is None
-    assert lazy.main(["ask", "wait", PAGE, "--no-status"]) == 0
-    assert json.loads(capsys.readouterr().out)["result"]["from"] == "session"
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is not None
-
-
-def test_bad_answers_and_an_older_session_leave_the_card_open(
-    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        for wire, status in (
-            (posted("changed"), 409),
-            (posted(digest, "unknown"), 422),
-            (posted(digest, "", text="Can we do both?"), 422),
-            ({"status": "chat", "digest": digest}, 422),
-            ({"status": "dismissed"}, 204),
-            ([], 400),
-        ):
-            assert (
-                client.post(ROUTE + "/answer", json=wire, headers=ORIGIN).status_code
-                == status
-            )
-        assert (
-            client.post(
-                ROUTE + "/answer",
-                json=posted(digest),
-                headers={"Origin": "https://elsewhere.test"},
-            ).status_code
-            == 403
-        )
-        deep = (
-            b'{"status":"answered","answers":{"answer":{"extra":'
-            + b"[" * 1200
-            + b"]" * 1200
-            + b"}}}"
-        )
-        assert (
-            client.post(ROUTE + "/answer", content=deep, headers=ORIGIN).status_code
-            == 400
-        )
-        log.append(
-            board.state / "tasks" / SLUG,
-            acts.Open(
-                at=records.MOMENT, session="S2", name=SLUG, phase="shape", why="open"
-            ),
-        )
-        assert (
-            client.post(
-                ROUTE + "/answer", json=posted(digest), headers=ORIGIN
-            ).status_code
-            == 409
-        )
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is None
-
-
-def test_two_board_posts_take_one_answer(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-
-    ready = Barrier(2, timeout=5)
-    finish = ends.finish
-
-    def finish_together(
-        folder: Path, asked: Question, proposed: Answer, payload: ends.Payload
-    ) -> tuple[bool, Answer]:
-        ready.wait()
-        return finish(folder, asked, proposed, payload)
-
-    monkeypatch.setattr(ends, "finish", finish_together)
-    monkeypatch.setattr(ends, "time_of_answer", lambda: records.MOMENT)
-
-    def answer(option: str) -> int:
-        with board.main() as client:
-            return client.post(
-                ROUTE + "/answer", json=posted(digest, option), headers=ORIGIN
-            ).status_code
-
-    with ThreadPoolExecutor() as pool:
-        assert sorted(pool.map(answer, ("o1", "o2"))) == [200, 409]
-    row = tasks.read(board.state, SLUG)
-    assert row.revision == 3
-    receipts = (board.state / "tasks" / SLUG / "cards" / PAGE).glob("answer-*.json")
-    assert len(list(receipts)) == 2
-
-
-def test_unreadable_terminal_leaves_the_card_open(
-    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
-) -> None:
-    show(terminal, capsys)
-    terminal.silent = True
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 409
-    assert "no socket" in got.json()["said"]
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is None
-
-
 def test_a_page_id_is_never_a_path(board: Board) -> None:
     folder = board.state / "tasks" / SLUG
     with pytest.raises(Refusal, match="no page id"):
         keys.copies(folder, "../another-card")
     with board.main() as client:
         assert client.get(ROUTE + "-missing/").status_code == 404
-
-
-@pytest.mark.parametrize("no_wait", [False, True])
-def test_a_board_answer_closes_the_page_when_no_wait_runs(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    *,
-    no_wait: bool,
-) -> None:
-    words = ["--no-wait"] if no_wait else ["--timeout", "0"]
-    assert lazy.main(["ask", "q", "Approve the criteria?", "Yes", "No", *words]) == 0
-    asked = json.loads(capsys.readouterr().out)["result"]
-    assert asked["outcome"] == ("open" if no_wait else "pending")
-    assert terminal.shown is not None
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 200
-    assert terminal.shown is None
-    assert terminal.calls.count(CLOSE) == 1
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is not None
-
-
-def test_the_board_closes_the_page_by_its_id_wherever_its_file_is(
-    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
-) -> None:
-    show(terminal, capsys)
-    terminal.shown = "/the/servers/own/tmp/lem-ask/page.html"
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 200
-    assert terminal.shown is None
-
-
-def test_the_board_leaves_another_page_of_the_session_open(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    show(terminal, capsys)
-
-    def another_page(env: dict, *words: str, **flags: object) -> CompletedProcess[str]:
-        told = terminal.ctl(env, *words, **flags)
-        if words[0] != "tree":
-            return told
-        return CompletedProcess(words, 0, told.stdout.replace(f'"{PAGE}"', '"P2"'), "")
-
-    monkeypatch.setattr(agterm_ctl, "ctl", another_page)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 200
-    assert terminal.shown is not None
-    assert CLOSE not in terminal.calls
-
-
-def test_a_failed_close_keeps_the_answer_and_logs_the_page_and_the_reason(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    show(terminal, capsys)
-
-    def refuses_close(env: dict, *words: str, **flags: object) -> CompletedProcess[str]:
-        if words[:3] == CLOSE[:3]:
-            return terminal.reply(words, error="the overlay is busy")
-        return terminal.ctl(env, *words, **flags)
-
-    monkeypatch.setattr(agterm_ctl, "ctl", refuses_close)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 200
-    assert got.json()["said"].startswith("The owner’s answer is on record.")
-    assert tasks.read(board.state, SLUG).task.questions[0].answer is not None
-    logged = (board.home / "lem.log").read_text(encoding="utf-8")
-    assert f"the page {PAGE} did not close in session {SESSION}" in logged
-    assert "the overlay is busy" in logged
-    assert terminal.shown is not None
-
-
-def test_a_losing_board_answer_closes_nothing(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-    closes: list[str] = []
-    monkeypatch.setattr(
-        page_close, "close", lambda *args, **_flags: closes.append(args[2])
-    )
-    first = Answer(
-        at=records.MOMENT, option="dismissed", label="dismissed", source="session"
-    )
-    finish = ends.finish
-
-    def session_first(
-        folder: Path, asked: Question, proposed: Answer, payload: ends.Payload
-    ) -> tuple[bool, Answer]:
-        finish(folder, asked, first, {"status": "dismissed"})
-        return finish(folder, asked, proposed, payload)
-
-    monkeypatch.setattr(ends, "finish", session_first)
-    with board.main() as client:
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 409
-    assert closes == []
-
-
-@pytest.mark.parametrize("later", ["dismissed", "submitted"])
-def test_a_close_after_the_board_answer_is_no_later_act_of_the_owner(
-    board: Board,
-    terminal: Agterm,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-    later: str,
-) -> None:
-    show(terminal, capsys)
-    with board.main() as client:
-        digest = client.head(ROUTE).headers["etag"].strip('"')
-        got = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-    assert got.status_code == 200
-    # The poll read the record before the board's answer reached it, and agterm after.
-    monkeypatch.setattr(card_wait, "recorded", lambda *_args: None)
-    terminal.outcome = later
-    terminal.payload = json.dumps(
-        {
-            "status": "answered",
-            "answers": {"answer": {"selected": ["o1"], "labels": ["Keep"]}},
-        }
-    )
-    assert lazy.main(["ask", "wait", PAGE, "--no-status"]) == 0
-    picked = json.loads(capsys.readouterr().out)["result"]
-    assert picked["from"] == "board"
-    assert picked["answers"]["answer"]["labels"] == ["Write a dash"]
-    assert "Write a dash was recorded on the board" in picked["said"]
-    if later == "dismissed":
-        assert "later act" not in picked["said"]
-    else:
-        assert "The later act in the session was Keep." in picked["said"]

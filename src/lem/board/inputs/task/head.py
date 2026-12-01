@@ -1,9 +1,9 @@
-"""The header of a task's panel: its status with its time, its title, its key line, the owner's
-acts, what was asked, its facts, its chips; and the tabs under it."""
+"""The header of a task's panel: its status with its time, its title, its key line, the click to
+its session, what was asked, its facts, its chips; and the tabs under it."""
 
-from lem.board.inputs.forms import ActForm
 from lem.board.inputs.parts import Chip, Input, Link, When
 from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
+from lem.board.inputs.ways import Go
 
 
 class Pill(Input, frozen=True, kw_only=True):
@@ -49,17 +49,12 @@ class Fact(Input, frozen=True, kw_only=True):
 
 
 class HeadActs(Input, frozen=True, kw_only=True):
-    """The owner's acts in the header: the agterm session a button jumps to (on this Mac only),
-    and where the page may act, open a session, the link to the merge's confirm step
-    (`Merge #44…`), or the merge that runs now; and in the merge's place, why the board offers
-    none when git did not read the branch's tip. The header is the panel's one place of each: a
-    tab, a card or a fact of the panel shows none of them again."""
+    """What the header offers: the click that goes to the task's session (opened first when
+    none carries it), and the merge the board server runs now. The header is the panel's one
+    place of each: a tab, a card or a fact of the panel shows none of them again."""
 
-    jump: Plain | None = None
-    session: ActForm | None = None
-    merge: Link | None = None
+    go: Go | None = None
     merging: bool = False
-    no_merge: Plain | None = None
 
 
 class Tab(Input, frozen=True, kw_only=True):
@@ -76,8 +71,8 @@ class Tab(Input, frozen=True, kw_only=True):
 
 class TaskHead(Input, frozen=True, kw_only=True):
     """The header: the task's slug, the view it goes back to, its pill, its title, its key
-    line, the owner's acts, what was asked (none when it says what the title says), its facts
-    and its chips."""
+    line, the click to its session and the merge the server runs, what was asked (none when it
+    says what the title says), its facts and its chips."""
 
     slug: Plain
     back: Href

@@ -1,28 +1,31 @@
 """One row of Waits for you, for one thing the owner does (`board_pages.wait_article` and
 `board_model.wait_say` on `main`): its verb and where it goes, its time, its task and state, its
-facts, his acts, and where he answers.
+facts, and where he answers.
 
-The verb of a row he answers in the task's own session (his step with no answer on the board, a
-block, a session that does not answer) jumps to that session on this Mac while it lives.
+On a page of this Mac a click on the verb goes to the task's session, opened first when none
+carries it; through the tailnet door only the row of a session the task lacks opens one, at the
+Mac, and every other row links to the task's thread in the Inbox.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
-from lem.board.inputs.parts import Link
 from lem.board.inputs.waits import Wait
-from lem.board.views import offers, sessions, standing, turns, where, words
-from lem.board.views.panel import inbox, ways
-from lem.board.views.waits import acts, facts, kinds
+from lem.board.views import standing, turns, where, words
+from lem.board.views.panel import go, ways
+from lem.board.views.waits import facts, kinds
 from lem.model.owner import verbs
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import View
+    from lem.board.inputs.ways import Go
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Row
 
 UNDER: View = "waits"
+# The rows whose click opens a session through the tailnet door.
+SESSIONS = frozenset(("session", "stopped"))
 
 
 def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
@@ -38,7 +41,7 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         icon=said.icon,
         verb=verb,
         href=href_of(world, seen, row, UNDER),
-        jump=jump_of(world, seen, row),
+        go=go_of(world, seen, row),
         since=clock.since(row.since, world.clock.now, said.note),
         task=names.title_of(task.slug),
         state=standing.standing(seen, rows).label,
@@ -46,18 +49,9 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         sub=told.sub,
         marks=told.marks,
         reasons=told.reasons,
-        acts=acts.acts(world, seen, row),
         where=where.where(seen, row),
-        inbox=inbox_link(world, seen, row),
+        inbox=ways.inbox_link(world, seen.record.task.slug, (row,)),
     )
-
-
-def inbox_link(world: World, seen: Seen, row: Row) -> Link | None:
-    """The row's thread in the owner's Inbox, once a message of it went there."""
-    said = inbox.inbox_of(world, seen.record.task.slug, (row,))
-    if said is None or said.thread is None:
-        return None
-    return Link(href=said.thread, label="Inbox", title=ways.THREAD, out=True)
 
 
 def verb_of(seen: Seen, row: Row) -> str:
@@ -76,19 +70,9 @@ def href_of(world: World, seen: Seen, row: Row, under: View) -> str:
     return names.task_href(world.viewer.base, seen.record.task.slug, tab, under)
 
 
-def jump_of(world: World, seen: Seen, row: Row) -> str | None:
-    """The task's session a click on the verb goes to, on this Mac, for a row the owner
-    answers there."""
-    if not world.viewer.local or not in_session(seen, row):
+def go_of(world: World, seen: Seen, row: Row) -> Go | None:
+    """The click of the row that goes to the task's session (`go.go_of`): any row's at the
+    Mac, and through the tailnet door only a row of a session the task lacks."""
+    if not world.viewer.local and row.kind not in SESSIONS:
         return None
-    return sessions.jump_of(seen.acts, seen.session)
-
-
-def in_session(seen: Seen, row: Row) -> bool:
-    """Whether the owner answers `row` in the task's own session rather than on the board:
-    his step with no answer of the board's, a block, and a session that does not answer."""
-    if row.kind == "held":
-        return offers.open_question(seen.record.task, "skip") is None
-    return (row.kind == "blocked" and row.say is None) or (
-        row.kind == "session" and row.deaf
-    )
+    return go.go_of(world, seen)

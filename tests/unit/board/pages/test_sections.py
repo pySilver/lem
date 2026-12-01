@@ -1,4 +1,4 @@
-"""Template behavior that depends on the typed inputs, including empty states and forms."""
+"""Template behavior that depends on the typed inputs, including empty states and the one click."""
 
 import json
 import re
@@ -12,10 +12,9 @@ from fixtures.board import columns, frame, panel, shelves, waiting
 from fixtures.board.moments import BASE, NOW
 from lem.addons.peers.rows import Row as PeerRow
 from lem.board.inputs.activity import Activity, Happened, Lane, Stretch, Tick
-from lem.board.inputs.forms import ActForm, Choice, Field, TextBox
 from lem.board.inputs.layout import Viewer
 from lem.board.inputs.page import Page
-from lem.board.inputs.parts import Document, Link, Note, When
+from lem.board.inputs.parts import Document, Link, When
 from lem.board.inputs.sidebar import Notice
 from lem.board.inputs.switcher import Box, Failure, Workspaces
 from lem.board.inputs.task.artifacts import Artifacts, Body, Doc, Folder, Section, Shown
@@ -26,7 +25,7 @@ from lem.board.inputs.task.decisions import Criteria, Decision, Part
 from lem.board.inputs.task.head import Fact
 from lem.board.inputs.task.overview import Answered, Pruned
 from lem.board.inputs.task.panel import Missing, Panel
-from lem.board.inputs.task.steps import Card, Confirm, Drop, NotNow, Park
+from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.task.timeline import Mark, Spell, Time, Timeline, Track
 from lem.board.inputs.tasks import Ended, Older
 from lem.board.pages import printing, render, spaces
@@ -51,14 +50,6 @@ HAPPENED = Happened(
 SOURCE = "docs/backlog/fix special & cases.md"
 MALICIOUS = '<img src=x onerror="bad()">&'
 COPY = "Copy path"
-FORM = ActForm(
-    action=f"{BASE}/tasks",
-    label="Start a task",
-    icon="plus",
-    busy="Starting…",
-    box=TextBox(name="words", id="new-words", rows=4, required=True, longest=100),
-)
-
 ACTIVITY = Activity(
     day="today",
     ticks=(Tick(left=0, clock="14:00"), Tick(left=50, clock="16:00")),
@@ -307,110 +298,31 @@ def test_an_older_row_opens_the_task_and_an_external_pull_request() -> None:
     assert board.one(id_="older").one(tag="h2").words() == "Older tasks 1"
 
 
-def test_new_task_overlay_has_its_label_above_its_box_and_posts_the_images_and_view() -> (
+def test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form() -> (
     None
 ):
-    """Criteria 1, 2, 5 and 13: the frame draws the overlay once, closed, over the view; its
-    label stands above a box of its own width in one column, its form posts the words, the
-    view (`in`) and the images as `multipart/form-data`, and the part with the box, the
-    previews and the file input is permanent with an id of the workspace."""
-    board = read(Page(frame=for_view("waits", "Waits"), waits=waiting.WAITS))
-    overlay = board.one(id_="new-task")
-    assert "data-js-open" not in overlay.attrs
-    assert overlay.attrs["role"] == "dialog"
-    form = overlay.one(tag="form")
-    assert (form.attrs["action"], form.attrs["enctype"]) == (
-        f"{BASE}/tasks",
-        "multipart/form-data",
-    )
-    hidden = [one for one in form.all(tag="input") if one.attrs["type"] == "hidden"]
-    assert [(one.attrs["name"], one.attrs["value"]) for one in hidden] == [
-        ("in", "waits")
-    ]
-    draft = overlay.one(id_="nt-draft-shop")
-    assert "data-turbo-permanent" in draft.attrs
-    kids = [kid.tag for kid in draft.children if not isinstance(kid, str)]
-    assert kids[:2] == ["label", "textarea"]
-    label, box = draft.one(tag="label"), draft.one(tag="textarea")
-    assert label.words() == "What should Lem do?"
-    assert label.attrs["for"] == box.attrs["id"] == "nt-words-shop"
-    assert (box.attrs["name"], "required" in box.attrs) == ("words", True)
-    files = draft.one(id_="nt-images-shop")
-    assert (files.attrs["type"], files.attrs["name"], "multiple" in files.attrs) == (
-        "file",
-        "images",
-        True,
-    )
-    assert files.attrs["accept"] == "image/png,image/jpeg,image/gif,image/webp"
-    buttons = {one.words(): one.attrs["type"] for one in form.all(tag="button")}
-    assert buttons == {
-        "Cancel": "button",
-        "Start the task": "submit",
-        "Add image": "button",
-    }
-    assert not board.all(cls="nt-shot")
-
-
-def test_new_task_overlay_opens_with_the_note_of_a_refused_start_or_not_at_all() -> (
-    None
-):
-    """Criterion 11, the page's half: `new=open` draws the overlay open with the start's note
-    in it; a page that may not act has no overlay and no "+"."""
-    note = Note(look="bad", icon="alert", word="Not done.", said="Type a few words.")
-    assert frame.FRAME.new_task is not None
-    opened = msgspec.structs.replace(frame.FRAME.new_task, open=True, note=note)
-    shown = msgspec.structs.replace(frame.FRAME, new_task=opened)
-    overlay = read(Page(frame=shown, tasks=columns.TASKS)).one(id_="new-task")
-    assert "data-js-open" in overlay.attrs
-    assert overlay.one(cls="act-note").words() == "Not done. Type a few words."
-    away = msgspec.structs.replace(
-        frame.FRAME,
-        new_task=None,
-        phonebar=msgspec.structs.replace(frame.FRAME.phonebar, new_task=None),
-        topbar=msgspec.structs.replace(frame.FRAME.topbar, new_task=None),
-    )
-    board = read(Page(frame=away, tasks=columns.TASKS))
-    assert not board.all(id_="new-task")
-    assert not board.all(cls="new-task")
-
-
-def test_each_confirmation_and_card_draw_only_their_typed_action() -> None:
-    confirm = Confirm(
-        look="you",
-        label="Read the step",
-        eyebrow="Confirm",
-        form=FORM,
-        back=BACK,
-        sheet=True,
-    )
-    park = task(
-        shows="park",
-        park=Park(confirm=confirm, what="The build stopped.", said="Work stays."),
-    )
-    dropped = task(
-        shows="drop",
-        drop=Drop(confirm=confirm, what="The build waits.", said="Work stops."),
-    )
+    inbox = Link(href="https://inbox.example/#thread=t", label="Inbox", out=True)
     card = task(
         shows="card",
         card=Card(
-            confirm=msgspec.structs.replace(confirm, form=None),
+            label="A card of the task’s session",
+            eyebrow="Card",
             frame=f"{REFUND}/cards/a",
             title="A question",
             keep="card-a",
+            where="Answer this card in the task’s session at the Mac.",
+            inbox=inbox,
+            back=BACK,
         ),
     )
-    for parsed in (park, dropped):
-        step = parsed.one(id_="confirm")
-        assert step.attrs["data-controller"] == "sheet"
-        assert step.one(cls="cf-body").attrs["data-sheet-target"] == "body"
-        back = step.one(cls="cf-foot").one(tag="a")
-        assert back.words() == "Back to Tasks"
-        assert back.has("btn") and not back.has("cf-back")
-    assert card.one(id_="card-step").attrs["data-keep"] == "card-a"
-    assert card.one(id_="card-step").attrs["data-controller"] == "sheet"
-    assert not card.one(id_="card-step").all(tag="form")
-    assert card.one(tag="iframe").attrs["title"] == "A question"
+    step = card.one(id_="card-step")
+    assert step.attrs["data-keep"] == "card-a"
+    assert "data-controller" not in step.attrs
+    assert not step.all(tag="form")
+    assert step.one(tag="iframe").attrs["title"] == "A question"
+    assert "in the task’s session at the Mac" in step.one(cls="cf-foot").words()
+    links = [link.attrs["href"] for link in step.one(cls="cf-foot").all(tag="a")]
+    assert links == [inbox.href, BACK.href]
 
 
 def test_a_card_that_no_longer_waits_has_no_key_a_refresh_keeps_it_by() -> None:
@@ -422,65 +334,16 @@ def test_a_card_that_no_longer_waits_has_no_key_a_refresh_keeps_it_by() -> None:
     assert taken.words().startswith("B was taken.")
 
 
-def test_merge_shows_the_bound_tip_and_each_reason_id() -> None:
-    board = read(
-        Page(frame=frame.FRAME, tasks=columns.TASKS, panel=panel.MERGE_STEP),
-        "fragment.html",
-    )
-    step = board.one(id_="confirm")
-    assert step.attrs["data-controller"] == "sheet"
-    assert step.one(tag="form").attrs["action"] == f"{REFUND}/merge"
-    assert {
-        field.attrs["name"]: field.attrs["value"] for field in step.all(tag="input")
-    } == {
-        "tip": panel.TIP,
-        "confirm": "yes",
-    }
-    back = step.one(cls="cf-foot").one(tag="a")
-    assert back.has("btn") and not back.has("cf-back")
-    assert (
-        panel.MERGE.confirm.back and back.attrs["href"] == panel.MERGE.confirm.back.href
-    )
-    assert step.one(cls="cf-facts").all(tag="dt")[0].words() == "Pull request"
-    assert step.one(id_="cf-reasons").one(id_="cf-r1")
-    changed = msgspec.structs.replace(panel.MERGE, careful_why="Changed careful call.")
-    assert (
-        task(shows="merge", merge=changed)
-        .one(id_="confirm")
-        .attrs["data-sheet-key-value"]
-        != step.attrs["data-sheet-key-value"]
-    )
-    confirm = panel.MERGE.confirm
-    assert confirm.form
-    new_tip = "a" * len(panel.TIP)
-    fields = tuple(
-        msgspec.structs.replace(field, shown=new_tip) if field.name == "tip" else field
-        for field in confirm.form.fields
-    )
-    changed_tip = msgspec.structs.replace(
-        panel.MERGE,
-        confirm=msgspec.structs.replace(
-            confirm, form=msgspec.structs.replace(confirm.form, fields=fields)
-        ),
-    )
-    next_step = task(shows="merge", merge=changed_tip).one(id_="confirm")
-    assert next_step.attrs["data-sheet-key-value"] != step.attrs["data-sheet-key-value"]
-
-
-def test_waits_stack_buttons_and_parked_row() -> None:
+def test_waits_stack_and_parked_row() -> None:
     board = read(Page(frame=for_view("waits", "Waits for you"), waits=waiting.WAITS))
     stack = board.one(cls="wstack")
     assert "open" not in stack.attrs
     assert len(stack.all(cls="wrow", tag="article")) == 2
-    choices = [
-        button for button in board.all(tag="button") if "formaction" in button.attrs
-    ]
-    assert choices and all(choice.attrs["formmethod"] == "get" for choice in choices)
     assert board.one(id_="parked").all(tag="details")
     assert board.one(id_="waits").all(cls="wi")
 
 
-def test_backlog_filters_and_reply_forms_have_stable_ids_and_fields() -> None:
+def test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy() -> None:
     board = read(Page(frame=for_view("backlog", "Backlog"), backlog=shelves.BACKLOG))
     assert (
         board.one(id_="bl-query").attrs["data-action"]
@@ -495,11 +358,15 @@ def test_backlog_filters_and_reply_forms_have_stable_ids_and_fields() -> None:
         f"item-{shelves.RECEIPT_ITEM.key}",
         f"item-{shelves.CHECK_ITEM.key}",
     ]
-    assert len(reviewer.all(tag="form")) == 2
-    assert all(
-        form.one(tag="input").attrs["name"] == "item"
-        for form in reviewer.all(tag="form")
-    )
+    assert not board.all(tag="form")
+    lines = [
+        code.words()
+        for code in reviewer.one(id_=f"item-{shelves.RECEIPT_ITEM.key}").all(tag="code")
+    ]
+    assert lines == [
+        f"/lem new {shelves.RECEIPT_ITEM.path}",
+        f"lem proposals drop {shelves.RECEIPT_ITEM.path}",
+    ]
     assert board.one(id_="group-no").has("recessive")
 
 
@@ -825,42 +692,20 @@ def test_only_one_format_controls_every_view_key() -> None:
     assert len(board.all(id_="search")) == 1
 
 
-def test_approval_keeps_its_note_terms_and_read_key() -> None:
+def test_approval_shows_the_criteria_and_where_he_answers_with_no_form() -> None:
     terms = Document(id="md-approval", text="Read this criterion.")
     approve = Approve(
         label="Approve the criteria",
         head="Read this",
         criteria=terms,
-        plain=terms.text,
-        form=FORM,
-        back=BACK,
-        sheet=True,
+        words="Approve them in the task’s session.",
     )
-    note = Note(look="you", icon="eye", said="The text changed.")
-    ready = msgspec.structs.replace(panel.CRITERIA, approve=approve, note=note)
-    tab = task(shows="criteria", criteria=ready)
-    card = tab.one(id_="approve-criteria")
-    assert card.one(cls="act-note").words() == note.said
-    assert card.one(tag="noscript").raw() == terms.text
-    assert card.one(cls="cf-body").attrs["data-sheet-target"] == "body"
-    assert card.one(cls="cf-foot").one(tag="a").attrs["href"] == BACK.href
-    changed = msgspec.structs.replace(
-        approve, criteria=msgspec.structs.replace(terms, text="Another criterion.")
-    )
-    later = task(
-        shows="criteria", criteria=msgspec.structs.replace(ready, approve=changed)
-    )
-    assert (
-        later.one(id_="approve-criteria").attrs["data-sheet-key-value"]
-        != card.attrs["data-sheet-key-value"]
-    )
-    readonly = msgspec.structs.replace(
-        ready, approve=msgspec.structs.replace(approve, form=None)
-    )
-    passive = task(shows="criteria", criteria=readonly)
-    assert "data-controller" not in passive.one(id_="approve-criteria").attrs
-    assert not passive.one(id_="approve-criteria").all(cls="act-note")
-    assert passive.one(cls="act-note").words() == note.said
+    ready = msgspec.structs.replace(panel.CRITERIA, approve=approve)
+    card = task(shows="criteria", criteria=ready).one(id_="approve-criteria")
+    assert "data-controller" not in card.attrs
+    assert not card.all(tag="form")
+    assert card.one(id_=terms.id).one(tag="template").raw() == terms.text
+    assert card.one(cls="cf-foot").words() == approve.words
 
 
 def test_changed_added_and_removed_criteria_use_the_responsive_comparison() -> None:
@@ -917,31 +762,44 @@ def test_changed_added_and_removed_criteria_use_the_responsive_comparison() -> N
     )
 
 
-def test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session() -> (
-    None
-):
-    local = msgspec.structs.replace(waiting.BREAKER, jump="terminal-id")
-    first = msgspec.structs.replace(waiting.WAITS.stacks[0], waits=(local,))
-    waits = msgspec.structs.replace(
-        waiting.WAITS, stacks=(first, *waiting.WAITS.stacks[1:])
-    )
+def test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session() -> None:
     shown = msgspec.structs.replace(
         for_view("waits", "Waits for you"), keys=waiting.KEYS
     )
-    tree = read(Page(frame=shown, waits=waits))
-    verb = tree.one(id_=local.id).one(cls="wr-verb")
-    assert verb.attrs["href"] == local.href
-    assert verb.attrs["data-agterm-session-param"] == "terminal-id"
+    tree = read(Page(frame=shown, waits=waiting.WAITS))
+    for wait in (waiting.BREAKER, waiting.ASKED, waiting.CRITERIA, waiting.MERGE):
+        assert wait.go is not None
+        verb = tree.one(id_=wait.id).one(cls="wr-verb")
+        assert verb.attrs["href"] == wait.href
+        assert verb.attrs["data-action"] == "agterm#go"
+        assert verb.attrs["data-agterm-to-param"] == wait.go.to
+        assert not tree.one(id_=wait.id).all(tag="button")
     assert (
         tree.one(id_="waits-list").attrs["data-cursor-item-value"]
         == "article.wrow, details.wstack"
     )
     assert tree.one(id_="waits-keys").all(tag="kbd")
-    for wait in (waiting.ASKED, waiting.CRITERIA, waiting.MERGE):
-        assert wait.acts and wait.acts.links
-        assert wait.acts.links[0].href in [
-            link.attrs["href"] for link in tree.one(id_=wait.id).all(tag="a")
-        ]
+
+
+def test_a_rows_click_through_the_door_is_a_button_that_opens_a_session_at_the_mac() -> (
+    None
+):
+    viewer = msgspec.structs.replace(
+        for_view("waits", "Waits for you").viewer, local=False, door=True
+    )
+    shown = msgspec.structs.replace(for_view("waits", "Waits for you"), viewer=viewer)
+    assert waiting.NO_SESSION.go is not None
+    go = msgspec.structs.replace(
+        waiting.NO_SESSION.go, label="Open a session at the Mac"
+    )
+    row = msgspec.structs.replace(waiting.NO_SESSION, go=go)
+    stack = msgspec.structs.replace(waiting.WAITS.stacks[0], waits=(row,))
+    waits = msgspec.structs.replace(waiting.WAITS, stacks=(stack,))
+    tree = read(Page(frame=shown, waits=waits)).one(id_=row.id)
+    assert "data-action" not in tree.one(cls="wr-verb").attrs
+    button = tree.one(cls="wr-acts").one(tag="button")
+    assert (button.words(), button.attrs["type"]) == (go.label, "button")
+    assert button.attrs["data-agterm-to-param"] == go.to
 
 
 def test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer() -> None:
@@ -975,13 +833,12 @@ def test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer() 
     )
 
 
-def test_new_task_links_and_sidebar_waits_keep_their_targets() -> None:
+def test_no_new_task_link_and_sidebar_waits_keep_their_targets() -> None:
     board = read(Page(frame=frame.FRAME, tasks=columns.TASKS))
-    links = [
+    assert not [
         link for link in board.all(tag="a") if link.attrs.get("data-hotkey") == "KeyN"
     ]
-    assert [link.attrs["href"] for link in links] == [f"{BASE}/new", f"{BASE}/new"]
-    assert all("data-new-open" in link.attrs for link in links)
+    assert not board.all(cls="new-task")
     link = board.one(id_=frame.FRAME.sidebar.waits[0].id)
     assert link.attrs["href"] == frame.FRAME.sidebar.waits[0].href
     assert link.attrs["data-turbo-frame"] == "task"
@@ -1057,11 +914,13 @@ def test_breaker_card_has_its_document_and_artifact_link() -> None:
     assert card.one(tag="a").attrs["href"] == f"{REFUND}/artifacts/breaker.md"
 
 
-def test_panel_offers_the_merge_and_the_pull_request_links_from_its_head() -> None:
+def test_panel_head_offers_the_session_and_the_pull_request_link() -> None:
     head = task(head=panel.HEAD).one(id_="p-head")
-    landing = head.one(cls="p-acts").one(tag="a")
-    assert landing.attrs["href"] == f"{REFUND}/merge"
-    assert landing.attrs["data-turbo-frame"] == "task"
+    go = head.one(cls="p-acts").one(tag="button")
+    assert panel.HEAD.acts and panel.HEAD.acts.go
+    assert (go.words(), go.attrs["type"]) == ("Open the session", "button")
+    assert go.attrs["data-agterm-to-param"] == panel.HEAD.acts.go.to
+    assert not head.all(tag="form")
     assert head.one(id_="fact-pr").one(tag="a").attrs["href"] == panel.PULL.href
 
 
@@ -1083,58 +942,6 @@ def test_timeline_event_renders_its_detail_as_a_line_below_it() -> None:
     timeline = msgspec.structs.replace(TIMELINE, feed=(detail,))
     board = task(shows="timeline", timeline=timeline)
     assert board.one(id_=detail.id).one(cls="sub").words() == detail.sub
-
-
-def test_plan_drop_posts_its_own_id_to_the_confirmation() -> None:
-    original = waiting.BREAKER
-    assert original.acts and original.acts.answer
-    plan = original.acts.answer
-    drop = Choice(
-        option="drop",
-        label="Drop…",
-        icon="xmark",
-        confirm=f"{REFUND}/drop",
-        press="risk",
-    )
-    answer = msgspec.structs.replace(
-        plan, fields=(Field(name="key", shown="plan-request"),), choices=(drop,)
-    )
-    row = msgspec.structs.replace(
-        original,
-        kind="plan",
-        acts=msgspec.structs.replace(original.acts, answer=answer),
-    )
-    stack = msgspec.structs.replace(waiting.WAITS.stacks[0], waits=(row,))
-    waits = msgspec.structs.replace(waiting.WAITS, stacks=(stack,))
-    board = read(Page(frame=for_view("waits", "Waits for you"), waits=waits))
-    form = board.one(id_=row.id).one(tag="form")
-    assert form.one(tag="input").attrs["value"] == "plan-request"
-    assert form.one(tag="button").attrs["formaction"] == drop.confirm
-    assert form.one(tag="button").attrs["formmethod"] == "get"
-    assert form.attrs["data-turbo-frame"] == "_top"
-    assert form.one(tag="button").attrs["data-turbo-frame"] == "task"
-
-
-def test_panel_posts_target_the_page_but_confirmation_reads_target_the_panel() -> None:
-    reply = waiting.BREAKER.acts
-    assert reply and reply.answer and panel.OPEN.overview
-    choices = tuple(
-        Choice(option=verb, label=verb, icon="xmark", confirm=f"{REFUND}/{verb}")
-        for verb in ("park", "drop")
-    )
-    answer = msgspec.structs.replace(reply.answer, choices=choices)
-    overview = panel.OPEN.overview
-    ready = msgspec.structs.replace(
-        overview, now=msgspec.structs.replace(overview.now, answer=answer)
-    )
-    parsed = task(overview=ready)
-    form = parsed.one(id_=answer.id)
-    assert form.attrs["data-turbo-frame"] == "_top"
-    for button in form.all(tag="button"):
-        assert button.attrs["data-turbo-frame"] == "task"
-        assert button.attrs["data-turbo-action"] == "advance"
-    merge = task(shows="merge", merge=panel.MERGE)
-    assert merge.one(id_="confirm").one(tag="form").attrs["data-turbo-frame"] == "_top"
 
 
 def test_workspace_search_and_phone_status_expose_their_controls() -> None:

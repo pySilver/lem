@@ -34,19 +34,18 @@ class Branches(Protocol):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Branched:
-    """What git says of a task's branch at one tip: its newest commit, the backlog items it adds
-    (None when git cannot tell), and whether git was asked for the tip and found none."""
+    """What git says of a task's branch at one tip: its newest commit, and the backlog items it
+    adds (None when git cannot tell)."""
 
     head: Commit | None = None
     filed: tuple[Filed, ...] | None = None
-    unread: bool = False
 
 
 def at_tip(git: Branches, checkout: Path, tip: str | None, place: Place) -> Branched:
-    """The branch's facts at the commit `tip`, which no read here resolves again; a tip git did
-    not find is said so."""
+    """The branch's facts at the commit `tip`, which no read here resolves again; none for a tip
+    git did not find."""
     if tip is None:
-        return Branched(unread=True)
+        return Branched()
     since = git.merge_base(checkout, place.base, tip)
     return Branched(
         head=head_of(git, checkout, tip, since),

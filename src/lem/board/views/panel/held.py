@@ -1,5 +1,6 @@
 """Where the owner answers his own wait (`board_model.answer_of` on `main`, its branches of the
-interview, the skip of the read and the criteria): in the task's session, or on the board."""
+interview, the skip of the read and the criteria): in the task's session at the Mac, or in its
+thread in his Inbox."""
 
 from typing import TYPE_CHECKING
 
@@ -11,11 +12,10 @@ if TYPE_CHECKING:
     from lem.records.holds import OwnerHold
     from lem.records.task import Task
 
-YES_NO = "Yes, or No with your words, and Lem changes them and asks for your yes again."
+ELSEWHERE = "or in its thread in your Inbox"
 SKIP = (
     "Lem asks whether to skip the personas’ read of the criteria, since each "
-    "names only you. Answer Yes or No on this board, "
-    "or y or n in the task’s session."
+    f"names only you. Answer y or n in the task’s session, {ELSEWHERE}."
 )
 INTERVIEW = (
     "The interview runs in the task’s session. Answer its questions there, and "
@@ -23,8 +23,8 @@ INTERVIEW = (
 )
 FAST = (
     "The one criterion of a request someone else wrote waits for your yes. "
-    "Answer Yes or No under its text on this board, or y or n in the task’s "
-    "session. No needs your words: what the criterion should say."
+    f"Answer y or n in the task’s session, {ELSEWHERE}. "
+    "No needs your words: what the criterion should say."
 )
 
 
@@ -37,7 +37,7 @@ def answer(task: Task, hold: OwnerHold) -> str:
     if hold.on == "interview":
         return (
             "The criteria wait for your yes in the task’s session. Approve or change "
-            f"them there, or on this board: {YES_NO}"
+            f"them there, {ELSEWHERE}."
         )
     if hold.on == "criteria":
         return criteria(task, hold)
@@ -59,17 +59,15 @@ def criteria(task: Task, hold: OwnerHold) -> str:
         return (
             "The criteria changed from your note, and wait for your yes again, each "
             "changed one with its text before beside it. Approve or change them in the "
-            f"task’s session, or on this board: {YES_NO}"
+            f"task’s session, {ELSEWHERE}."
         )
     reads = task.criteria.reads
     if reads and not reads[-1].answered:
         return (
             "No persona answered the read of the acceptance criteria. "
-            "Approve or change them in the task’s session, "
-            f"or on this board: {YES_NO}"
+            f"Approve or change them in the task’s session, {ELSEWHERE}."
         )
     return (
         "The acceptance criteria, with the personas’ read on top, wait in the "
-        "task’s session. Approve or change them there, "
-        f"or on this board: {YES_NO}"
+        f"task’s session. Approve or change them there, {ELSEWHERE}."
     )

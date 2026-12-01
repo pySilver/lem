@@ -4,10 +4,10 @@ owner does, the pull request's two things in one stack; then the two tasks he pa
 from fixtures.board.beside import INBOX_MESSAGE
 from fixtures.board.moments import BASE, pull
 from fixtures.board.shown import since, task
-from lem.board.inputs.forms import ActForm, AnswerForm, Choice, Field, TextBox
 from lem.board.inputs.layout import KeyGroup, Keys
 from lem.board.inputs.parts import Chip, Link
-from lem.board.inputs.waits import Acts, Parked, Reason, Reasons, Stack, Wait, Waits
+from lem.board.inputs.waits import Parked, Reason, Reasons, Stack, Wait, Waits
+from lem.board.inputs.ways import Go
 
 GIFT = "gift-note-in-export"
 GIFT_KEY = f"breaker:{GIFT}:1:20261125T154000Z"
@@ -18,6 +18,11 @@ STOCK = "stock-on-product-page"
 CART = "cart-total-after-coupon"
 WAITS_FOR_YOU = "Waits for you"
 MERGE_STATE = "Waits for the merge"
+
+
+def go(slug: str) -> Go:
+    """The click of a row at the Mac, which goes to the task's session."""
+    return Go(to=f"{BASE}/tasks/{slug}/session", label="Open the session")
 
 
 def one(wait: Wait, slug: str, title: str, state: str) -> Stack:
@@ -42,6 +47,7 @@ BREAKER = Wait(
     icon="triangle-exclamation",
     verb=f"Read the breaker of {GIFT}",
     href=task(GIFT, under="waits"),
+    go=go(GIFT),
     since=since(20, "20m", "since the build stopped"),
     task="Gift note in export",
     state=WAITS_FOR_YOU,
@@ -50,41 +56,10 @@ BREAKER = Wait(
         "readers"
     ),
     sub="No option keeps the criteria you approved",
-    acts=Acts(
-        answer=AnswerForm(
-            id=f"answer-row-{GIFT_ID}",
-            action=f"{BASE}/tasks/{GIFT}/answer",
-            question=f"Breaker 1 of {GIFT}: help, park or drop the task?",
-            fields=(Field(name="key", shown=GIFT_KEY), Field(name="in", shown="waits")),
-            note=TextBox(
-                name="words",
-                id=f"ans-row-shop-{GIFT_ID}",
-                label="Help needs your words for the lead",
-                placeholder="Your words, as you would type them in the session",
-                rows=2,
-            ),
-            choices=(
-                Choice(option="help", label="Help", icon="circle-question", press="go"),
-                Choice(
-                    option="park",
-                    label="Park…",
-                    icon="folder",
-                    confirm=f"{BASE}/tasks/{GIFT}/park",
-                ),
-                Choice(
-                    option="drop",
-                    label="Drop…",
-                    icon="xmark",
-                    press="risk",
-                    confirm=f"{BASE}/tasks/{GIFT}/drop",
-                ),
-            ),
-        ),
-    ),
     where=(
-        "Read its document, first on the task’s Overview. Then help, park or drop the task "
-        "on this board, or help in the task’s session. Or type /lem park "
-        f"{GIFT} to put the task aside, or /lem drop {GIFT} to end it."
+        "Read its document, first on the task’s Overview. Then help in the task’s "
+        f"session. Or type /lem park {GIFT} to put the task aside, or /lem drop {GIFT} "
+        "to end it."
     ),
     inbox=Link(
         href=f"http://plannotator.localhost:50026/#thread={INBOX_MESSAGE}",
@@ -103,21 +78,10 @@ NO_SESSION = Wait(
     since=since(12, "12m", "since it opened"),
     task="Cart total after coupon",
     state="Investigating",
-    acts=Acts(
-        forms=(
-            ActForm(
-                action=f"{BASE}/tasks/{CART}/session",
-                label="Open a session",
-                icon="play",
-                press="go",
-                busy="Opening…",
-                fields=(Field(name="in", shown="waits"),),
-            ),
-        ),
-    ),
+    go=go(CART),
     where=(
-        "Open a session here or on the task’s header: a fresh agent reads the task’s "
-        "state and goes on from there."
+        "Open the session from this row or the task’s header, at the Mac: a fresh agent "
+        "reads the task’s state and goes on from there."
     ),
 )
 CARD_HREF = task("refund-rounding", f"card/{CARD}", under="waits")
@@ -128,24 +92,11 @@ ASKED = Wait(
     icon="user",
     verb="Round each line of a refund, or only its total?",
     href=CARD_HREF,
+    go=go("refund-rounding"),
     since=since(50, "50m", "since the session asked"),
     task="Refund rounding",
     state="Building",
-    acts=Acts(
-        links=(
-            Link(
-                href=CARD_HREF,
-                label="Answer the card…",
-                icon="user",
-                press="go",
-                frame=True,
-            ),
-        ),
-    ),
-    where=(
-        "on the card, here or in the task’s session at the Mac. The board takes an answer "
-        "with a note, never a conversation: a question back goes to the session at the Mac."
-    ),
+    where="on the card in the task’s session at the Mac, or in its thread in your Inbox.",
 )
 CRITERIA = Wait(
     id=f"wait-criterion-{STOCK}-20261125T155200Z",
@@ -154,26 +105,15 @@ CRITERIA = Wait(
     icon="file-lines",
     verb="Approve the criteria",
     href=task(STOCK, under="waits"),
+    go=go(STOCK),
     since=since(8, "8m 00s", "in this state"),
     task="Stock on product page",
     state=WAITS_FOR_YOU,
     sub="The criteria changed from your note, and wait for your yes again",
-    acts=Acts(
-        links=(
-            Link(
-                href=task(STOCK, "criteria", under="waits"),
-                label="Read and approve…",
-                icon="file-lines",
-                press="go",
-                frame=True,
-            ),
-        ),
-    ),
     where=(
         "The criteria changed from your note, and wait for your yes again, each changed "
         "one with its text before beside it. Approve or change them in the task’s session, "
-        "or on this board: Yes, or No with your words, and Lem changes them and asks for "
-        "your yes again."
+        "or in its thread in your Inbox."
     ),
 )
 REVIEW = Wait(
@@ -183,6 +123,7 @@ REVIEW = Wait(
     icon="file-lines",
     verb="Read the merge review",
     href=task(RECEIPT, under="waits"),
+    go=go(RECEIPT),
     since=since(440, "7h 20m", "since the merge agent wrote it"),
     task="Refund line on receipt",
     state=MERGE_STATE,
@@ -264,6 +205,7 @@ MERGE = Wait(
     icon="code-branch",
     verb="Merge the pull request #44",
     href=task(RECEIPT, under="waits"),
+    go=go(RECEIPT),
     since=since(448, "7h 28m", "since it was proposed"),
     task="Refund line on receipt",
     state=MERGE_STATE,
@@ -283,18 +225,7 @@ MERGE = Wait(
         ),
     ),
     reasons=reasons(f"wr-{RECEIPT}", "waits"),
-    acts=Acts(
-        links=(
-            Link(
-                href=f"{BASE}/tasks/{RECEIPT}/merge?in=waits",
-                label="Merge…",
-                icon="code-pull-request",
-                press="risk",
-                frame=True,
-            ),
-        ),
-    ),
-    where="Merge the pull request on GitHub or on this board.",
+    where="Merge the pull request on GitHub, or tell the task’s session to land it.",
 )
 WAITS = Waits(
     stacks=(

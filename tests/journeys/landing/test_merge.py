@@ -62,9 +62,7 @@ if TYPE_CHECKING:
 
 type Capsys = pytest.CaptureFixture[str]
 UTC = ZoneInfo("UTC")
-VIEWER = Viewer(
-    host="mac", workspace="repo", base="/mac/repo", local=True, may_act=True
-)
+VIEWER = Viewer(host="mac", workspace="repo", base="/mac/repo", local=True)
 MERGED = command("land", "merged", "SLUG")
 CLEAN = command("land", "clean", "SLUG")
 SERVER = command(
@@ -94,7 +92,7 @@ FAILED = (
 
 
 def owner(capsys: Capsys, world: World, *words: str) -> Envelope:
-    """The owner's merge of the tip he saw, from the board."""
+    """The owner's merge of the tip he saw."""
     tip = world.record()["landing"]["proposed"]["tip"]
     argv = (
         "land",

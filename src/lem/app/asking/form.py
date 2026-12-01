@@ -13,7 +13,7 @@ MORE = "The card in the task's session shows more than these words."
 
 
 def metadata(spec: Spec, page: str, session: str) -> Card:
-    """The card as the board and the Inbox may answer it."""
+    """The card as its session and the Inbox may answer it, and the board shows it."""
     questions = spec.get("questions")
     title = str(spec.get("title") or "")
     if isinstance(questions, list):

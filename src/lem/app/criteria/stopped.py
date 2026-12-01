@@ -37,7 +37,7 @@ def unmoved(here: Here, record: Record, raw: bytes, path: Path) -> None:
 
 def page_mark(record: Record, by: ApprovedBy) -> str | None:
     """The mark of the text the change on record put to the owner, for an approval that is
-    his own word (his yes in the session, the board's button); None for another approver,
+    his own word (his yes in the session or in his Inbox); None for another approver,
     whom the owner's page did not ask: away, the ladder may settle a flagged criterion in the
     file before `--alone` (`stages/away.md`)."""
     question = waits.question_of(record.task)

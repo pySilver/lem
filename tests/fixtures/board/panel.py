@@ -1,8 +1,6 @@
 """The panel of the board's picture of one task, `refund-line-on-receipt`, as today's board draws
-it for the owner on this Mac: its header and tabs, its Overview, Criteria and decisions, Checks
-and review, and the merge's confirm step."""
-
-import msgspec
+it for the owner on this Mac: its header and tabs, its Overview, Criteria and decisions, and
+Checks and review."""
 
 from fixtures.board import prose
 from fixtures.board.beside import OUTCOME, session
@@ -11,7 +9,6 @@ from fixtures.board.moments import BASE, pull
 from fixtures.board.receipt import CHART, DECISION_CHART, HOW, REASONS, SLUG, TIP
 from fixtures.board.shown import document, gone, since, task
 from fixtures.board.waiting import reasons
-from lem.board.inputs.forms import ActForm, Field
 from lem.board.inputs.parts import Chip, Link, Row
 from lem.board.inputs.task.cards import Building, Picture, Review, Shot, Verdict
 from lem.board.inputs.task.checks import Checks, Command, Proposal
@@ -21,7 +18,7 @@ from lem.board.inputs.task.head import Fact, HeadActs, KeyLine, Pill, Tab, TaskH
 from lem.board.inputs.task.now import Foot, Now, Phase, Phases, Ring, Stat
 from lem.board.inputs.task.overview import Overview
 from lem.board.inputs.task.panel import Panel
-from lem.board.inputs.task.steps import Confirm, Merge
+from lem.board.inputs.ways import Go
 
 SESSION = session(SLUG, 479.5)
 MEDIA = f"{BASE}/tasks/{SLUG}/media/"
@@ -35,7 +32,7 @@ ROUND_ONE = (
 ROUND_TWO = (
     "round 2, a round with the profiles that fit: clean, 0 must-fix, 0 should, 1 nit"
 )
-WHERE = "Merge the pull request on GitHub or on this board."
+WHERE = "Merge the pull request on GitHub, or tell the task’s session to land it."
 FIRST = (
     "A refund shows on the receipt as a line of its own, and the total stands under it:"
 )
@@ -50,16 +47,7 @@ HEAD = TaskHead(
     pill=Pill(look="you", label="Waits for the merge", since=since(448, "7h 28m")),
     title="Refund line on receipt",
     key_line=KeyLine(link=PULL, word="not green", look="you", icon="code-pull-request"),
-    acts=HeadActs(
-        jump=SESSION,
-        merge=Link(
-            href=f"{BASE}/tasks/{SLUG}/merge",
-            label="Merge #44…",
-            icon="code-pull-request",
-            press="risk",
-            frame=True,
-        ),
-    ),
+    acts=HeadActs(go=Go(to=f"{BASE}/tasks/{SLUG}/session", label="Open the session")),
     ask="Show a refund as a line of its own on the receipt",
     facts=(
         Fact(
@@ -469,63 +457,10 @@ CHECKS = Checks(
         time="08:32",
     ),
 )
-MERGE = Merge(
-    confirm=Confirm(
-        look="you",
-        label="Merge: confirm",
-        eyebrow="Merge #44 · confirm",
-        form=ActForm(
-            action=f"{BASE}/tasks/{SLUG}/merge",
-            label="Approve",
-            icon="code-pull-request",
-            press="risk",
-            busy="Approving…",
-            fields=(Field(name="confirm", shown="yes"), Field(name="tip", shown=TIP)),
-        ),
-        back=Link(href=task(SLUG), label="Back", frame=True),
-        sheet=True,
-    ),
-    green=False,
-    word="Not green",
-    sub="The pull request says why, and so do the rows below.",
-    reasons=reasons("cf", None),
-    facts=(
-        Fact(key="pr", term="Pull request", link=PULL),
-        Fact(
-            key="commit",
-            term="Commit",
-            text=TIP[:12],
-            mono=True,
-            sub="docs(plans): the refund line on the receipt",
-        ),
-        Fact(
-            key="branch", term="Branch", text="feat/refund-line-on-receipt", mono=True
-        ),
-        Fact(key="into", term="Into", text="main", mono=True),
-        Fact(
-            key="as",
-            term="Lands as",
-            text="one commit: `feat(receipt): a refund shows as a line of its own`",
-        ),
-    ),
-    note=(
-        "A merge cannot be undone from the board. Lem’s merge call reads the base branch "
-        "first, and it can take a minute."
-    ),
-)
 OPEN = Panel(slug=SLUG, head=HEAD, tabs=tabs("overview"), overview=OVERVIEW)
 CRITERIA_TAB = Panel(
     slug=SLUG, shows="criteria", head=HEAD, tabs=tabs("criteria"), criteria=CRITERIA
 )
 CHECKS_TAB = Panel(
     slug=SLUG, shows="checks", head=HEAD, tabs=tabs("checks"), checks=CHECKS
-)
-# A step of an act draws the header with no act of its own, and keeps the jump to the
-# task's live session.
-MERGE_STEP = Panel(
-    slug=SLUG,
-    shows="merge",
-    head=msgspec.structs.replace(HEAD, acts=HeadActs(jump=SESSION)),
-    tabs=tabs(""),
-    merge=MERGE,
 )

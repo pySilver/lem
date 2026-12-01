@@ -7,7 +7,7 @@
 <!doctype html>
 <html lang="en">
 <head>{{ head(frame.head.title, assets) }}</head>
-<body class="app" data-controller="clock agterm"{% if frame.head.jump %} data-agterm-url-value="{{ frame.head.jump }}"{% endif %}>
+<body class="app" data-controller="clock agterm">
 <div class="shell{% if viewer.rail %} railed{% endif %}" id="shell" data-controller="drawer fold hotkeys" data-action="keydown@window->drawer#escape keydown@window->hotkeys#key">
 {% set side = frame.sidebar %}{% include 'sidebar.html' %}
 <div class="scrim" data-action="click->drawer#close" aria-hidden="true"></div>
@@ -27,6 +27,5 @@
 </div></div>
 {% include 'update.html' %}
 {% set search = frame.search %}{% include 'search.html' %}
-{% set new = frame.new_task %}{% if new %}{% include 'new-task.html' %}{% endif %}
 {{ p.sprite(symbols) }}
 </body></html>

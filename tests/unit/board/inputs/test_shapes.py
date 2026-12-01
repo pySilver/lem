@@ -14,13 +14,11 @@ import pytest
 
 import lem.board.inputs
 from fixtures.board import columns, frame, panel, waiting
-from fixtures.board.held import STOCK
-from lem.board.inputs.layout import Viewer
 from lem.board.inputs.page import Page
-from lem.board.inputs.parts import Input, Link, Note, When
+from lem.board.inputs.parts import Input, Link, When
 from lem.board.inputs.switcher import Space
 from lem.board.inputs.task.panel import Missing, Panel
-from lem.board.inputs.task.steps import NotNow
+from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.tasks import Column, Older
 
 # The walking skeleton's kanban, which `board-views` and `board-pages` leave for `tasks.py`.
@@ -135,28 +133,6 @@ def test_done_keeps_its_total_when_it_draws_only_the_newest_cards() -> None:
     assert restored.older and restored.older.label == "5 older"
 
 
-@pytest.mark.parametrize("tab", ["drop", "park"])
-@pytest.mark.parametrize("key", ["breaker:gift-note-in-export:0:old", waiting.GIFT_KEY])
-def test_the_breaker_confirm_keeps_the_requested_key_and_words(
-    tab: str, key: str
-) -> None:
-    words = "Wait for the next export.\nKeep the gift note."
-    raw = msgspec.json.encode(
-        {
-            "host": "studio",
-            "workspace": "shop",
-            "base": "/studio/shop",
-            "task": waiting.GIFT,
-            "tab": tab,
-            "key": key,
-            "words": words,
-        }
-    )
-    viewer = msgspec.json.decode(raw, type=Viewer)
-    assert (viewer.tab, viewer.key, viewer.words) == (tab, key, words)
-    assert msgspec.json.decode(msgspec.json.encode(viewer), type=Viewer) == viewer
-
-
 def test_an_unreachable_workspace_keeps_its_fix_apart_from_its_last_answer() -> None:
     space = Space(
         id="ws-travel-shop",
@@ -200,60 +176,45 @@ def test_the_status_bar_carries_the_moments_of_its_read_and_its_look() -> None:
         msgspec.json.decode(old, type=type(status))
 
 
+CARD = Card(
+    label="Card",
+    eyebrow="A card of the task’s session",
+    frame=f"{frame.FRAME.viewer.base}/tasks/{panel.SLUG}/cards/A1/",
+    title="Round each line of a refund, or only its total?",
+    keep="card-A1",
+    where="on the card in the task’s session at the Mac",
+    back=Link(href=frame.FRAME.viewer.base, label="Back"),
+)
+
+
 @pytest.mark.parametrize(
     "extra",
     [
         {},
         {"overview": panel.OVERVIEW},
-        {"merge": panel.MERGE, "overview": panel.OVERVIEW},
+        {"card": CARD, "overview": panel.OVERVIEW},
     ],
 )
-def test_a_merge_panel_requires_its_confirm_body_or_an_explicit_refusal(
+def test_a_card_panel_requires_its_card_body_or_an_explicit_refusal(
     extra: dict[str, object],
 ) -> None:
-    raw = msgspec.json.encode({"slug": panel.SLUG, "shows": "merge", **extra})
+    raw = msgspec.json.encode({"slug": panel.SLUG, "shows": "card", **extra})
     with pytest.raises(msgspec.ValidationError, match="panel"):
         msgspec.json.decode(raw, type=Panel)
 
 
-def test_a_panel_keeps_an_explicit_refusal_or_missing_task() -> None:
+def test_a_panel_keeps_its_card_an_explicit_refusal_or_missing_task() -> None:
     back = Link(href=frame.FRAME.viewer.base, label="Back")
-    refusal = NotNow(id="merge", said="Lem merges it now", back=back)
+    refusal = NotNow(id="card", said="This card no longer waits for you", back=back)
     missing = Missing(title="A task", said="No task has this name", back=back.href)
     for expected in (
-        Panel(slug=panel.SLUG, shows="merge", not_now=refusal),
-        Panel(slug=panel.SLUG, shows="merge", missing=missing),
+        Panel(slug=panel.SLUG, shows="card", card=CARD),
+        Panel(slug=panel.SLUG, shows="card", not_now=refusal),
+        Panel(slug=panel.SLUG, shows="card", missing=missing),
     ):
         assert (
             msgspec.json.decode(msgspec.json.encode(expected), type=Panel) == expected
         )
-
-
-def test_a_no_without_words_keeps_its_refusal_inside_the_approval_sheet() -> None:
-    refusal = Note(
-        look="bad",
-        icon="triangle-exclamation",
-        word="Not done.",
-        said="No needs your words: what should the criteria say? Nothing was recorded.",
-    )
-    raw = msgspec.json.encode(
-        {
-            "slug": STOCK.task.slug,
-            "shows": "criteria",
-            "criteria": {
-                "approve": {
-                    "label": "Approve the criteria",
-                    "head": "The criteria wait for your yes",
-                    "sheet": True,
-                    "note": refusal,
-                },
-            },
-        }
-    )
-    criteria = msgspec.json.decode(raw, type=Panel).criteria
-    assert criteria and criteria.approve
-    assert criteria.approve.sheet and criteria.approve.note == refusal
-    assert criteria.note is None
 
 
 @pytest.mark.parametrize(
@@ -281,7 +242,7 @@ def test_the_done_view_uses_the_older_tasks_body() -> None:
 
 
 def test_a_workspace_page_can_keep_a_panel_with_its_one_view() -> None:
-    expected = Page(frame=frame.FRAME, tasks=columns.TASKS, panel=panel.MERGE_STEP)
+    expected = Page(frame=frame.FRAME, tasks=columns.TASKS, panel=panel.OPEN)
     assert msgspec.json.decode(msgspec.json.encode(expected), type=Page) == expected
 
 

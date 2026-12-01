@@ -27,7 +27,5 @@ type Icon = Annotated[str, msgspec.Meta(pattern="^[a-z0-9-]+$")]
 # Who acts, as a column, a row or a card shows it (`a-you`, `c-ok`): the owner, a lead and its
 # builders, the checks and the review, the end, nobody, Lem, a fault, a good result.
 type Look = Literal["you", "lead", "gate", "done", "quiet", "lem", "bad", "ok"]
-# The look of a button: the way on, a step that cannot be undone, or a plain one.
-type Press = Literal["go", "risk", "plain"]
 # A view of a workspace, under which a task's panel opens.
 type View = Literal["tasks", "waits", "backlog", "activity", "done"]

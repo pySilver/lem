@@ -1,6 +1,6 @@
 """Where the owner answers what waits for him in a task (`board_model.answer_of` on `main`): in
-the task's own session or on the board; for a task queued after a dropped one, in any Lem session;
-for a task two releases back, the stop's message.
+the task's own session; for a task queued after a dropped one, in any Lem session; for a task two
+releases back, the stop's message.
 
 The words of each wait of his own hold are `held.py`'s.
 """
@@ -15,11 +15,8 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Rows
     from lem.records.task import Task
 
-MERGE = "Merge the pull request on GitHub or on this board."
-PLAN = (
-    "Read the plan, then build it or drop the task on this board, "
-    "or tell the task’s session."
-)
+MERGE = "Merge the pull request on GitHub, or tell the task’s session to land it."
+PLAN = "Read the plan, then tell the task’s session to build it or to drop the task."
 
 
 def answer(task: Task, after: tuple[str, ...] = ()) -> str:
@@ -67,9 +64,9 @@ def dropped(slug: str, after: tuple[str, ...]) -> str:
 def breaker(slug: str) -> str:
     """Where he answers a breaker."""
     return (
-        "Read its document, first on the task’s Overview. Then help, park or drop "
-        "the task on this board, or help in the task’s session. Or type /lem park "
-        f"{slug} to put the task aside, or /lem drop {slug} to end it."
+        "Read its document, first on the task’s Overview. Then help in the task’s "
+        f"session. Or type /lem park {slug} to put the task aside, or /lem drop {slug} "
+        "to end it."
     )
 
 

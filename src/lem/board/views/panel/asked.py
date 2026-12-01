@@ -26,15 +26,11 @@ def cards(world: World, rows: Rows) -> tuple[Asked, ...]:
 
 
 def card(world: World, row: Row) -> Asked:
-    """One card: its prompt, since when, and the way to answer it here."""
+    """One card: its prompt, since when, and the way to read it here."""
     page = page_of(row.card or "")
-    link = None
-    if world.viewer.may_act:
-        tab = f"card/{page}"
-        href = task_href(world.viewer.base, row.task, tab, world.viewer.view)
-        link = Link(
-            href=href, label="Answer the card…", icon="user", press="go", frame=True
-        )
+    viewer = world.viewer
+    href = task_href(viewer.base, row.task, f"card/{page}", viewer.view)
+    link = Link(href=href, label="Read the card", icon="user", frame=True)
     prompt = words.capital(row.prompt or "The task’s session asks you")
     return Asked(
         page=page,

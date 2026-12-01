@@ -7,7 +7,6 @@ else is not found. A page goes under a sandbox of its own, so that opened alone 
 page of the board's origin; a link that opens a tab of its own may leave it. A picture is a PNG,
 JPEG, GIF or WebP whose extension and first bytes are the same format (`artifacts.image_type`
 on `main`): an SVG, which can carry a script, and a text with a picture's name are not found.
-The start act tells the format of an image the owner sends by the same first bytes (`format_of`).
 """
 
 from http import HTTPStatus
@@ -37,25 +36,11 @@ IMAGES = MappingProxyType(
         ".webp": WEBP_TYPE,
     }
 )
-# The extension Lem gives a picture of each format it saves (`board/acts/images.py`): one that
-# `IMAGES` maps back to the same format.
-SUFFIXES = MappingProxyType({PNG: "png", JPEG: "jpg", GIF: "gif", WEBP_TYPE: "webp"})
 MAGIC = (
     (b"\x89PNG\r\n\x1a\n", PNG),
     (b"\xff\xd8\xff", JPEG),
     (b"GIF87a", GIF),
     (b"GIF89a", GIF),
-)
-# Formats that are no picture the board takes, by the first bytes that name them and the offset
-# those stand at: a PDF, an iPhone's HEIC or AVIF photo, a TIFF.
-OTHERS = (
-    (0, b"%PDF", "PDF"),
-    (4, b"ftypheic", "HEIC"),
-    (4, b"ftypheix", "HEIC"),
-    (4, b"ftypmif1", "HEIC"),
-    (4, b"ftypavif", "AVIF"),
-    (0, b"II*\x00", "TIFF"),
-    (0, b"MM\x00*", "TIFF"),
 )
 RIFF = b"RIFF"
 # How many first bytes a picture's check reads, and where a WebP file names its format.
@@ -84,14 +69,6 @@ def format_of(head: bytes) -> str | None:
     if head.startswith(RIFF) and head[WEBP] == b"WEBP":
         return WEBP_TYPE
     return next((kind for magic, kind in MAGIC if head.startswith(magic)), None)
-
-
-def other_format(head: bytes) -> str | None:
-    """The name of a format that is no picture the board takes, by the first bytes of a file
-    (`OTHERS`), if they name one."""
-    return next(
-        (name for at, magic, name in OTHERS if head.startswith(magic, at)), None
-    )
 
 
 def read(request: Request, *, picture: bool = False) -> bytes | None:

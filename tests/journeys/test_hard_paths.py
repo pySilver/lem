@@ -4,6 +4,7 @@ and a review's open must-fix carried over a clean rebase to the server's merge o
 standing merge.
 """
 
+import os
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -270,11 +271,46 @@ def test_an_open_must_fix_carries_over_a_clean_rebase_and_the_server_merges_his_
     assert run_git(world.repo.origin, "log", "-1", "--format=%s", "main") == SUBJECT
 
 
+class Board:
+    """The board's app over the journey's workspace, which the case reads."""
+
+    def __init__(self, world: World) -> None:
+        """Put the workspace on the list of Lem's home folder, and make the server's app."""
+        from starlette.testclient import TestClient
+
+        from fakes.records import MOMENT
+        from lem.board import app, boards, install, machine, workspaces
+        from lem.board.facts import Facts
+        from lem.board.serving import Serving
+        from lem.kernel import paths
+
+        home = paths.home(os.environ)
+        workspaces.noted(home, world.checkout)
+        facts = Facts(
+            pid=os.getpid(),
+            port=4998,
+            url="http://127.0.0.1:4998/",
+            host=machine.machine_name(),
+            install=install.install_of(),
+            home=str(home),
+            started=MOMENT,
+        )
+        serving = Serving(
+            home=home, environ=os.environ, listen="127.0.0.1", stop=lambda: None
+        )
+        self.client = TestClient(
+            app.made(facts, serving),
+            base_url="http://127.0.0.1:4998",
+            client=("127.0.0.1", 50000),
+        )
+        address = boards.board_of(home, facts.host, world.checkout)
+        self.base = "/" + address.rstrip("/")
+
+
 def test_two_failed_repairs_block_the_landing_on_the_board_and_send_one_push(
     tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     from journeys import test_standard_track as standard
-    from journeys.test_acts import Board
     from lem.adapters.notify_push import PushNotifier
     from lem.board import machine
     from lem.board.push.watch import Watcher

@@ -66,11 +66,12 @@ def test_a_board_page_limits_referrers_and_refuses_a_null_origin(board: Board) -
     page = client.get(root)
     assert page.status_code == 200
     assert page.headers["referrer-policy"] == "same-origin"
+    tasks.create(board.state, record("fix-the-login", status="building"))
     response = client.post(
-        f"{root}start", data={"ask": "fix the login"}, headers={"Origin": "null"}
+        f"{root}tasks/fix-the-login/session", headers={"Origin": "null"}
     )
     assert response.status_code == 403
-    assert tasks.every(board.state) == ()
+    assert tasks.read(board.state, "fix-the-login").journal == ()
 
 
 def test_api_workspaces_counts_the_tasks_that_wait_and_build(board: Board) -> None:

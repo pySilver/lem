@@ -1,5 +1,5 @@
 """The panel of the refund line as the board draws it on the showcase afternoon (`main`'s
-`board_task.panel`, `overview_tab` and `merge_step`)."""
+`board_task.panel` and `overview_tab`)."""
 
 from typing import TYPE_CHECKING
 
@@ -19,14 +19,6 @@ def test_the_open_panel_is_the_header_the_tabs_and_the_overview(tmp_path: Path) 
     for name in ("review", "building", "verdict", "now", "phases"):
         assert getattr(found.overview, name) == getattr(expected.OVERVIEW, name), name
     assert found == expected.OPEN
-
-
-def test_the_merge_step_draws_the_header_with_no_act_and_no_current_tab(
-    tmp_path: Path,
-) -> None:
-    found = panel(world(tmp_path), SLUG, "merge")
-    assert found.merge == expected.MERGE
-    assert found == expected.MERGE_STEP
 
 
 def test_an_address_that_names_no_task_is_the_panel_that_says_so(

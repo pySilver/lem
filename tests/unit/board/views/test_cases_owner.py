@@ -15,7 +15,7 @@ from lem.board.views.panel import heads, now, opening
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.panel.answer import answer
 from lem.board.views.waits import view as waits_view
-from lem.board.views.where import where
+from lem.board.views.where import CARD, OPEN, where
 from lem.model.owner import verbs, waiting
 from lem.model.owner.looks import Look
 from lem.records.approvals import PersonaRead, Silent
@@ -202,12 +202,12 @@ def test_the_where_of_a_blocked_task_says_to_tell_its_session_what_to_do() -> No
     assert "to build it" not in said
 
 
-def test_an_open_card_of_the_live_session_is_a_row_with_its_question_answered_on_the_board() -> (
+def test_an_open_card_of_the_live_session_is_a_row_with_its_question_and_its_page() -> (
     None
 ):
     """`main`'s Cards.test_an_open_card_of_the_live_session_is_a_row_with_its_question_whose_
-    verb_opens_the_card: its key, its question as the verb, the card's own page, and where
-    he answers it; the board takes the answer, so the verb jumps to no session."""
+    verb_opens_the_card: its key, its question as the verb, the card's own page to read, and
+    where he answers it: on the card in the task's session, or in its thread in his Inbox."""
     card = Question(
         id="P-1",
         topic="card",
@@ -225,8 +225,7 @@ def test_an_open_card_of_the_live_session_is_a_row_with_its_question_answered_on
     )
     assert owed.rows(seen)[0].key == "card:export-notes:P-1"
     assert row.href.endswith("/tasks/export-notes/card/P-1?in=waits")
-    assert row.jump is None
-    assert "never a conversation" in row.where
+    assert row.where == CARD
 
 
 def reading(*reads: PersonaRead, slug: str = "gift-note") -> Seen:
@@ -579,7 +578,7 @@ def test_a_task_with_a_second_row_beside_no_session_is_answered_where_that_row_s
         first = where(found, shown.rows[0])
         assert shown.waits is not None
         assert shown.waits.where == f"{first} {answer(found.record.task)}"
-        assert first.startswith("Open a session here or on the task’s header")
+        assert first.startswith(OPEN)
 
 
 def test_a_wake_nobody_took_is_a_row_of_its_own() -> None:
@@ -618,7 +617,7 @@ def test_the_where_of_a_task_whose_session_is_gone_says_what_its_row_says() -> N
     ) == ("No session runs this task")
     assert shown.waits is not None
     said = shown.waits.where or ""
-    assert "Open a session here or on the task’s header" in said
+    assert OPEN in said
     assert "/lem drop gift-note" in said
     assert "Tell the task’s session" not in said
 
@@ -655,14 +654,11 @@ def test_criterion_1_after_the_last_answer_lem_writes_the_criteria_and_nothing_w
         assert shown.waits is None
 
 
-def test_criterion_2_the_skip_question_is_his_row_answered_on_it_and_his_no_starts_the_read() -> (
-    None
-):
+def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -> None:
     """`main`'s InterviewTurns.test_criterion_2_the_skip_question_is_his_row_and_his_no_
     starts_the_read, changed: the skip's row is his wait's (`held:SLUG`), where `main` named it
-    by its held block; its verb and the board's Yes and No are the skip question's. His no
-    starts the read and nothing waits for him; with the read in, or with his yes, the
-    criteria wait for his yes."""
+    by its held block; its verb is the skip question's. His no starts the read and nothing
+    waits for him; with the read in, or with his yes, the criteria wait for his yes."""
     from lem.model.criteria import skip, waits
     from lem.records.questions import Question
 
@@ -692,9 +688,6 @@ def test_criterion_2_the_skip_question_is_his_row_answered_on_it_and_his_no_star
         "held",
         "Lem asks whether to skip the personas' read of the criteria",
     )
-    assert row.acts is not None
-    assert row.acts.answer is not None
-    assert [one.option for one in row.acts.answer.choices] == ["yes", "no"]
     assert row.where.startswith("Lem asks whether to skip")
     assert "y or n" in (told(seen, "gift-note").now.where or "")
     said_no = reading(PersonaRead(by="lem", started=at(13)))

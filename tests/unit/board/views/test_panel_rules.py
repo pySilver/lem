@@ -1,22 +1,22 @@
 """The rules a task's panel holds beyond the afternoon's pictures (`main`'s
-`test_board_model.py` Acts, Landing, Sessions): the acts the header offers, the step a landing's
-large card names, and the header's "Open a session"."""
+`test_board_model.py` Acts, Landing, Sessions): the click the header offers, the step a
+landing's large card names, and the header's "Open the session"."""
 
-import dataclasses
 from typing import TYPE_CHECKING
 
 import msgspec
 
 from fixtures.board.make import ran
-from fixtures.board.moments import NOW, ago
+from fixtures.board.moments import BASE, NOW, ago
 from fixtures.board.receipt import SLUG
 from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.app.sessions.phase import phase_or_none
+from lem.board.inputs.ways import Go
 from lem.board.views import owed
-from lem.board.views.panel import heads, opening, ways
+from lem.board.views.panel import go, heads, opening, ways
 from lem.board.views.panel.panel import panel
 from lem.board.views.rule import ENDED
-from lem.board.views.world import Clock, Forge, Place, Seen, World
+from lem.board.views.world import Clock, Place, Seen, World
 from lem.kernel import release
 from lem.model.owner.looks import Session
 from lem.records.record import Record
@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 
     from lem.records.work import Span
 
-GIFT = "gift-note-in-export"
 PLACE = Place(repo="shop", base="main", path="/work/shop")
 
 
@@ -70,67 +69,22 @@ def newest(*, live: bool) -> Session:
     return Session(live=live, since=ago(90))
 
 
-def test_a_merge_is_offered_while_open_and_not_while_the_forge_calls_it_conflicting(
+def test_the_card_step_keeps_the_click_to_the_live_session_and_offers_no_other_act(
     tmp_path: Path,
 ) -> None:
-    """`main`'s `test_board_model.py`
-    Acts.test_a_merge_is_offered_while_open_and_not_while_the_forge_calls_it_conflicting."""
-    afternoon = world(tmp_path)
-    head = panel(afternoon, SLUG, "overview").head
-    assert head is not None
-    assert head.acts is not None
-    assert head.acts.merge is not None
-    assert head.acts.merge.label == "Merge #44…"
-    conflicting = dataclasses.replace(
-        afternoon, forge=Forge(conflicts=frozenset((SLUG,)))
-    )
-    found = panel(conflicting, SLUG, "overview")
-    assert found.head is not None
-    assert found.head.acts is not None
-    assert found.head.acts.merge is None
-    step = panel(conflicting, SLUG, "merge")
-    assert step.merge is None
-    assert step.not_now is not None
-    assert step.not_now.said.startswith("The forge calls its pull request conflicting")
-
-
-def test_a_step_page_keeps_the_jump_to_the_live_session_and_offers_no_other_act(
-    tmp_path: Path,
-) -> None:
-    """A step of an act (the merge's confirm, a park, a drop, a card) draws no act of its own,
-    and the header keeps "Open the session" while the session lives on this Mac (criterion 6):
-    the header is the one place of the jump in the panel (criterion 10)."""
+    """The step of a card draws no act of its own, and the header keeps "Open the session"
+    while the session lives on this Mac (criterion 6): the header is the one place of the click
+    in the panel (criterion 10)."""
     afternoon = world(tmp_path)
     overview = panel(afternoon, SLUG, "overview").head
     assert overview is not None
     assert overview.acts is not None
-    for step in ("merge", "park", "drop", "card"):
-        head = panel(afternoon, SLUG, step).head
-        assert head is not None
-        assert head.acts is not None, step
-        assert head.acts.jump == overview.acts.jump, step
-        assert (head.acts.session, head.acts.merge, head.acts.merging) == (
-            None,
-            None,
-            False,
-        ), step
-
-
-def test_a_park_is_offered_while_a_breaker_waits_and_not_once_the_task_is_parked(
-    tmp_path: Path,
-) -> None:
-    """`main`'s `test_board_model.py`
-    Acts.test_a_park_is_offered_while_a_breaker_waits_and_not_once_the_task_is_parked."""
-    afternoon = world(tmp_path)
-    waits = panel(afternoon, GIFT, "park")
-    assert waits.park is not None
-    assert waits.park.confirm.eyebrow == "Park · breaker 1"
-    parked = panel(afternoon, "fee-notice-to-merchants", "park")
-    assert parked.park is None
-    assert parked.not_now is not None
-    assert parked.not_now.said.startswith(
-        "Nothing to park: no breaker of this task waits for you."
-    )
+    head = panel(afternoon, SLUG, "card").head
+    assert head is not None
+    assert head.acts == overview.acts
+    assert head.acts is not None
+    assert head.acts.go is not None
+    assert not head.acts.merging
 
 
 def test_criterion_1_a_landing_card_says_the_step_that_runs_as_its_page_does() -> None:
@@ -162,8 +116,7 @@ def test_a_task_whose_phase_needs_an_agent_and_has_no_live_session_gets_the_butt
     head = panel(alone(gone), "fix-the-login", "overview").head
     assert head is not None
     assert head.acts is not None
-    assert head.acts.session is not None
-    assert head.acts.session.label == "Open a session"
+    assert head.acts.go == Go(to=f"{BASE}/tasks/fix-the-login/session", label=go.OPEN)
     working = seen_of("building", session=newest(live=True))
     found = panel(alone(working), "fix-the-login", "overview").head
     assert found is not None
@@ -171,17 +124,16 @@ def test_a_task_whose_phase_needs_an_agent_and_has_no_live_session_gets_the_butt
 
 
 def test_a_note_no_session_takes_names_the_headers_button_to_open_one() -> None:
-    """The way of a note no session takes a reply to points at the header's `Open a session`,
-    the one place of that act in the panel, and not at a button beside it."""
+    """The way of a note no session takes a reply to points at the header's `Open the
+    session`, the one place of that click in the panel, and not at a button beside it."""
     gone = seen_of("building", session=newest(live=False))
     head = panel(alone(gone), "fix-the-login", "overview").head
-    assert head and head.acts and head.acts.session
-    said = ways.gone_first(gone, opens=True)
+    assert head and head.acts and head.acts.go
+    said = ways.gone_first(gone, label=head.acts.go.label)
     assert said == (
-        "No session of the task runs now: open one with “Open a session” at the top of "
+        "No session of the task runs now: open one with “Open the session” at the top of "
         "the panel."
     )
-    assert f"“{head.acts.session.label}”" in said
 
 
 def test_a_task_that_waits_only_for_his_merge_has_the_button() -> None:
@@ -193,8 +145,8 @@ def test_a_task_that_waits_only_for_his_merge_has_the_button() -> None:
     )
     found = alone(seen)
     head = panel(found, seen.record.task.slug, "overview").head
-    assert head and head.acts and head.acts.session
-    assert head.acts.session.label == "Open a session"
+    assert head and head.acts and head.acts.go
+    assert head.acts.go.label == go.OPEN
     assert [row.kind for row in owed.rows(found)] == ["review", "merge"]
 
 

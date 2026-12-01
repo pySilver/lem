@@ -10,7 +10,6 @@ example tasks takes each session from Lem's acts alone (`sessions.from_acts`), a
 board says that the sessions are not known.
 """
 
-from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from lem.app.owner import cards, releases
@@ -24,8 +23,6 @@ from lem.board.views import (
     world,
 )
 from lem.board.views.backlog import kept as shelves
-from lem.settings import places as settings_places
-from lem.settings.load import team_of
 from lem.store import owner, places, survey
 
 if TYPE_CHECKING:
@@ -49,7 +46,7 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         viewer=ask.viewer,
         clock=ask.clock,
         version=ask.version,
-        place=place_of(checkout, ask.place) if ask.kept is None else ask.place,
+        place=ask.place,
         tasks=tuple(
             looked.alone(
                 seen_of(
@@ -79,14 +76,6 @@ def records_of(
     return releases.with_stops(read.readable), survey.warnings(state, read.unread)
 
 
-def place_of(checkout: Path, place: world.Place) -> world.Place:
-    """The board's place with the same branch history the landing reads; a page drawn from the
-    board server's kept board takes it from the kept settings instead."""
-    if not (checkout / settings_places.TEAM).is_file():
-        return place
-    return replace(place, history=team_of(checkout).branch.history)
-
-
 def seen_of(
     checkout: Path, record: Record, ask: Ask, branched: branch.Branched, *, demo: bool
 ) -> world.Seen:
@@ -104,7 +93,6 @@ def seen_of(
             acts=acts,
             head=branched.head,
             filed=branched.filed,
-            unread_tip=branched.unread,
             worktree=(worktree / ".git").exists(),
             session=session,
             stop=sessions.stop_of(record, acts, session),

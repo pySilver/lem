@@ -53,6 +53,6 @@ def test_the_two_reviews_leave_one_load_number_and_no_extra_command_or_guard() -
     assert {"dnd", "parity"}.isdisjoint(commands)
     assert "Never the whole suite" in flat("agents/lem-builder.md")
     assert "its verdict on its first line" in text("src/lem/cli/land/merge_review.py")
-    assert "Start a task opens its own session" in text(
+    assert "Start a task from it in a session at the Mac" in text(
         "src/lem/board/views/backlog/holds.py"
     )

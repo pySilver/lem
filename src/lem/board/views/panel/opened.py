@@ -4,8 +4,6 @@ the panel reads it (`Shown`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
-from lem.board.views.panel.confirm import Asked
-
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -28,12 +26,11 @@ class Sections(NamedTuple):
 
 
 class Opened(NamedTuple):
-    """What the address of a step names beyond its tab: the card's page, the question its
-    row answered and the note typed so far; and the days a pruned task's folder kept
-    everything (`state.keep_days`, None while the settings do not read)."""
+    """What the address of a step names beyond its tab: the card's page; and the days a
+    pruned task's folder kept everything (`state.keep_days`, None while the settings do not
+    read)."""
 
     page: str | None = None
-    asked: Asked = Asked()
     keep_days: int | None = None
 
 

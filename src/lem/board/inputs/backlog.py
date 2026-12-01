@@ -3,7 +3,6 @@ by the worth each gives itself, with the filter of the address and its chips."""
 
 from typing import Literal
 
-from lem.board.inputs.forms import ActForm
 from lem.board.inputs.parts import Chip, Document, Input, Link
 from lem.board.inputs.text import Href, Inline, Look, Plain
 
@@ -22,16 +21,15 @@ class Added(Input, frozen=True, kw_only=True):
 
 class Holds(Input, frozen=True, kw_only=True):
     """What the owner may do with an item: the task that builds it and the words after it
-    (`(parked) builds this item.`); else the start and the drop (where the page may act) with
-    their note; else the line he types in a session, which a button copies; or why no line
-    would keep its path."""
+    (`(parked) builds this item.`); else the line that starts a task from it in a session and,
+    for a reviewer's item that waits for him, the line that drops it, each of which a button
+    copies, with their note; or why no line would keep its path."""
 
     held_by: Link | None = None
     held: Plain | None = None
-    start: ActForm | None = None
-    drop: ActForm | None = None
-    note: Plain | None = None
     typed: Plain | None = None
+    drop: Plain | None = None
+    note: Plain | None = None
     bad: Plain | None = None
 
 

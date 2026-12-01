@@ -1,4 +1,3 @@
-{% import 'forms.html' as f %}
 {% from 'task/shared.html' import facts %}
 {% from 'task/shared.html' import back %}
 <header class="p-head{% if viewer.head_open %} open{% endif %}" id="p-head">
@@ -16,11 +15,8 @@
 {% endif %}
 <button class="p-fold" type="button" data-action="fold#head" aria-controls="p-more" aria-expanded="{{ 'true' if viewer.head_open else 'false' }}"><span class="on-closed">Details</span><span class="on-open">Less</span>{{ p.icon('chevron-down', 'ic chev') }}</button>
 </div>
-{% if head.acts %}<div class="p-acts">{% if head.acts.jump %}{{ p.jump(head.acts.jump, 'Open the session', 'btn') }}{% endif %}
-{% if head.acts.session %}{{ f.act(head.acts.session) }}{% endif %}
-{% if head.acts.merge %}{{ p.href(head.acts.merge, native) }}{% endif %}
-{% if head.acts.merging %}<span class="btn live">Merging…</span>{% endif %}
-{% if head.acts.no_merge %}<p class="sub p-nomerge">{{ head.acts.no_merge }}</p>{% endif %}</div>{% endif %}
+{% if head.acts %}<div class="p-acts">{% if head.acts.go %}{{ p.go(head.acts.go, 'btn go') }}{% endif %}
+{% if head.acts.merging %}<span class="btn live">Merging…</span>{% endif %}</div>{% endif %}
 <div class="p-more" id="p-more">
 {% if head.ask %}<div class="p-ask">{{ head.ask | inline | safe }}</div>{% endif %}
 {{ facts(head.facts, native) }}

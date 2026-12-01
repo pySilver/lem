@@ -15,7 +15,7 @@ from lem.board.facts import Facts, Install
 from lem.board.inputs.page import Page
 from lem.board.inputs.switcher import Box, Workspaces
 from lem.board.inputs.task.artifacts import Artifacts, Body, Shown
-from lem.board.inputs.task.steps import Card, Confirm, Drop, Park
+from lem.board.inputs.task.steps import Card
 from lem.board.inputs.tasks import Older
 from lem.board.pages import routes
 from lem.kernel import clock
@@ -39,7 +39,6 @@ TASK_TABS = {
     "overview": panel.OPEN,
     "criteria": panel.CRITERIA_TAB,
     "checks": panel.CHECKS_TAB,
-    "merge": panel.MERGE_STEP,
     "timeline": panel.Panel(
         slug=panel.SLUG, shows="timeline", timeline=examples.TIMELINE
     ),
@@ -47,24 +46,6 @@ TASK_TABS = {
         slug=panel.SLUG,
         shows="artifacts",
         artifacts=Artifacts(sections=(), said="Task files"),
-    ),
-    "park": panel.Panel(
-        slug=panel.SLUG,
-        shows="park",
-        park=Park(
-            confirm=Confirm(look="you", label="Park this task", eyebrow="Confirm"),
-            what="Waits",
-            said="Work stays.",
-        ),
-    ),
-    "drop": panel.Panel(
-        slug=panel.SLUG,
-        shows="drop",
-        drop=Drop(
-            confirm=Confirm(look="you", label="Drop this task", eyebrow="Confirm"),
-            what="Waits",
-            said="Work stops.",
-        ),
     ),
 }
 WORKSPACE_VIEWS = {
@@ -111,10 +92,13 @@ def task_panel(request: Request, name: str) -> panel.Panel:
             slug=slug,
             shows="card",
             card=Card(
-                confirm=Confirm(look="you", label="Question", eyebrow="Card"),
+                label="Question",
+                eyebrow="Card",
                 frame=f"{TASK}/cards/{asked}/",
                 title="Question from the task",
                 keep=f"card-{asked}",
+                where="Answer this card in the task’s session at the Mac.",
+                back=examples.BACK,
             ),
         )
     return TASK_TABS[name]
@@ -165,7 +149,7 @@ def client(tmp_path: Path) -> TestClient:
     )
     app.state.home = home
     app.state.page_inputs = inputs
-    app.state.act_revision = lambda _: ""
+    app.state.memory_revision = lambda _: ""
     return TestClient(app)
 
 
@@ -184,9 +168,6 @@ PAGES = (
     (f"{TASK}/checks", "checks", "make test"),
     (f"{TASK}/timeline", "timeline", 'id="now-work"'),
     (f"{TASK}/artifacts", "artifacts", 'id="arts-side"'),
-    (f"{TASK}/merge", "merge", "Approve"),
-    (f"{TASK}/park", "park", "Park this task"),
-    (f"{TASK}/drop", "drop", "Drop this task"),
     (f"{TASK}/artifacts/one/two", "artifact-file", "Artifact one/two"),
     (f"{TASK}/card/question", "question-card", f'src="{TASK}/cards/question/"'),
 )
@@ -228,17 +209,9 @@ def test_a_board_page_has_no_switch_of_the_sites_scheme(
     assert not [node for node in nodes if "data-lem-scheme-switch" in node.attrs], label
 
 
-def test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open(
-    client: TestClient,
-) -> None:
-    """Criterion 1: the board has no New task page; a tab that still holds its address goes
-    to the Tasks view with the overlay open."""
-    for answer in (
-        client.get(f"{WORKSPACE}/new", follow_redirects=False),
-        client.head(f"{WORKSPACE}/new", follow_redirects=False),
-    ):
-        assert answer.status_code == 303
-        assert answer.headers["location"] == f"{WORKSPACE}/?new=open"
+def test_the_old_new_task_address_is_not_found(client: TestClient) -> None:
+    """The board starts no task: its New task address is gone."""
+    assert client.get(f"{WORKSPACE}/new", follow_redirects=False).status_code == 404
 
 
 def test_task_link_can_request_just_the_turbo_frame(client: TestClient) -> None:
@@ -331,10 +304,12 @@ def test_workspace_index_reports_a_missing_input_provider(client: TestClient) ->
     assert "The board&#39;s page inputs are not available." in answer.text
 
 
-def test_workspace_page_requires_the_act_revision_binding(client: TestClient) -> None:
+def test_workspace_page_requires_the_memory_revision_binding(
+    client: TestClient,
+) -> None:
     assert isinstance(client.app, Starlette)
-    del client.app.state.act_revision
-    with pytest.raises(AttributeError, match="act_revision"):
+    del client.app.state.memory_revision
+    with pytest.raises(AttributeError, match="memory_revision"):
         client.get(f"{WORKSPACE}/")
 
 

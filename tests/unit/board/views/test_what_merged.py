@@ -1,13 +1,12 @@
-"""The list of what merged on the board (criterion 6): the row "Read what merged" of Waits for
-you with the why of the read the merge followed and "Seen", the task still in Done, where the
-owner answers it, and the merge review on the task's Overview from that read's own file, with
-"Seen" until he gave it."""
+"""A careful change the merge agent merged, on the board (criterion 6): no row of Waits for you,
+the task in Done as any landed task, and the merge review on the task's Overview from the
+read's own file, before and after the owner's Seen of `lem task seen`."""
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.board.views import previews, standing, where
+from lem.board.views import previews, standing
 from lem.board.views.panel import merged, overview
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.waits.view import waits
@@ -15,7 +14,7 @@ from lem.board.views.world import Seen
 from lem.model.owner import waiting
 from lem.records.landing.record import Landing
 from unit.board.views.small import world
-from unit.owner.merged_tasks import MERGED_AT, NOW, REVIEW, RIGHT, SLUG, landed
+from unit.owner.merged_tasks import NOW, REVIEW, RIGHT, landed
 
 if TYPE_CHECKING:
     from lem.records.record import Record
@@ -35,32 +34,16 @@ def saw(record: Record) -> Record:
     return replace(record, landing=replace(record.landing or Landing(), seen=NOW))
 
 
-def test_waits_for_you_shows_what_merged_with_seen_and_the_task_stays_done() -> None:
+def test_a_careful_merge_waits_for_nothing_and_the_task_stays_done() -> None:
     seen = shown(landed())
-    found = waits(world(seen, now=NOW))
-    assert len(found.stacks) == 1
-    row = found.stacks[0].waits[0]
-    assert (row.kind, row.verb, row.look, row.sub) == (
-        "merged",
-        "Read what merged",
-        "done",
-        RIGHT,
-    )
-    assert row.since.at == MERGED_AT
-    assert row.acts is not None
-    assert [(form.label, form.action) for form in row.acts.forms] == [
-        ("Seen", f"/studio/shop/tasks/{SLUG}/seen")
-    ]
-    assert f"/lem seen {SLUG}" in row.where
+    assert waits(world(seen, now=NOW)).stacks == ()
     rows = waiting.rows((seen.merge_look(),), away=False, now=NOW)
+    assert rows == ()
     assert standing.standing(seen, rows).column == "done"
-    told = panel_waiting.waits_for(seen, rows)
-    assert told is not None
-    assert told.where == where.where(seen, rows[0])
-    assert waits(world(shown(saw(landed())), now=NOW)).stacks == ()
+    assert panel_waiting.waits_for(seen, rows) is None
 
 
-def test_the_overview_shows_the_review_the_merge_followed_and_seen_until_given() -> (
+def test_the_overview_shows_the_review_the_merge_followed_before_and_after_the_seen() -> (
     None
 ):
     seen = shown(landed())
@@ -68,12 +51,8 @@ def test_the_overview_shows_the_review_the_merge_followed_and_seen_until_given()
     assert card is not None
     assert (card.head, card.why, card.calls) == (merged.HEAD, RIGHT, False)
     assert RIGHT in card.text.text
-    assert card.seen is not None
-    assert card.seen.label == "Seen"
     after = shown(saw(landed()))
-    card_after = merged.review(world(after, now=NOW), after)
-    assert card_after is not None
-    assert card_after.seen is None
+    assert merged.review(world(after, now=NOW), after) == card
     assert REVIEW in previews.overview(seen)
     tab = overview.overview(world(seen, now=NOW), seen, (), standing_of(seen))
     assert tab.review == card

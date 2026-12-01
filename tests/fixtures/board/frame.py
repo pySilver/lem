@@ -1,12 +1,11 @@
 """The frame of the afternoon's page Tasks, as today's board draws it for the owner on this Mac:
 its head, the phone's bar, the sidebar with what waits for him, the bar above the view, the
-status bar, the search over every card, the New task overlay, and the view's keys."""
+status bar, the search over every card, and the view's keys."""
 
 from typing import TYPE_CHECKING
 
 from fixtures.board.moments import BASE, NOW
 from fixtures.board.shown import VERSION, VIEWER, since, task
-from lem.board.inputs.forms import TextBox
 from lem.board.inputs.layout import (
     Head,
     KeyGroup,
@@ -15,7 +14,6 @@ from lem.board.inputs.layout import (
     Statusbar,
     Topbar,
 )
-from lem.board.inputs.new_task import NewTask
 from lem.board.inputs.page import Frame
 from lem.board.inputs.search import Found, Search
 from lem.board.inputs.sidebar import Flag, Notice, Sidebar, ViewButton, Waiting
@@ -42,9 +40,9 @@ WAITING = (
             f"Read the breaker of {GIFT} · Gift note in export\n"
             "The gift note has no place in the export that keeps criterion 1 and the "
             "export's readers\n"
-            "Where you answer: Read its document, first on the task’s Overview. Then help, "
-            "park or drop the task on this board, or help in the task’s session. Or type "
-            f"/lem park {GIFT} to put the task aside, or /lem drop {GIFT} to end it."
+            "Where you answer: Read its document, first on the task’s Overview. Then help in "
+            f"the task’s session. Or type /lem park {GIFT} to put the task aside, or /lem drop "
+            f"{GIFT} to end it."
         ),
     ),
     Waiting(
@@ -58,8 +56,8 @@ WAITING = (
         href=task("cart-total-after-coupon"),
         title=(
             "No session runs this task · Cart total after coupon\n"
-            "Where you answer: Open a session here or on the task’s header: a fresh agent "
-            "reads the task’s state and goes on from there."
+            "Where you answer: Open the session from this row or the task’s header, at the "
+            "Mac: a fresh agent reads the task’s state and goes on from there."
         ),
     ),
     Waiting(
@@ -73,9 +71,8 @@ WAITING = (
         href=task("refund-rounding", f"card/{CARD}"),
         title=(
             "Round each line of a refund, or only its total? · Refund rounding\n"
-            "Where you answer: on the card, here or in the task’s session at the Mac. The "
-            "board takes an answer with a note, never a conversation: a question back goes "
-            "to the session at the Mac."
+            "Where you answer: on the card in the task’s session at the Mac, or in its "
+            "thread in your Inbox."
         ),
     ),
     Waiting(
@@ -91,8 +88,7 @@ WAITING = (
             "Approve the criteria · Stock on product page\n"
             "Where you answer: The criteria changed from your note, and wait for your yes "
             "again, each changed one with its text before beside it. Approve or change them "
-            "in the task’s session, or on this board: Yes, or No with your words, and Lem "
-            "changes them and asks for your yes again."
+            "in the task’s session, or in its thread in your Inbox."
         ),
     ),
     Waiting(
@@ -285,37 +281,18 @@ SEARCH = Search(
         ),
     ),
 )
-TOPBAR = Topbar(title="Tasks", base="main", new_task=f"{BASE}/new")
-# The New task overlay, closed, over Tasks.
-NEW_TASK = NewTask(
-    action=f"{BASE}/tasks",
-    under="tasks",
-    box=TextBox(
-        name="words",
-        id="nt-words-shop",
-        label="What should Lem do?",
-        placeholder="Add the gift note to the CSV export",
-        rows=5,
-        longest=2000,
-        required=True,
-    ),
-    draft="nt-draft-shop",
-    images="nt-images-shop",
-    accept="image/png,image/jpeg,image/gif,image/webp",
-)
+TOPBAR = Topbar(title="Tasks", base="main")
 FRAME = Frame(
     viewer=VIEWER,
     head=Head(
         title="DEMO · Tasks · Lem · shop · 2 build · 5 for you",
         stream=f"{BASE}/stream",
         version=VERSION,
-        jump=f"{BASE}/agterm",
     ),
     phonebar=Phonebar(
         title="shop · demo data",
         waits=5,
         waits_label="5 tasks wait for you: open the list",
-        new_task=f"{BASE}/new",
     ),
     sidebar=SIDEBAR,
     topbar=TOPBAR,
@@ -325,7 +302,6 @@ FRAME = Frame(
         live="live-studio-shop",
     ),
     search=SEARCH,
-    new_task=NEW_TASK,
     keys=Keys(
         id="kanban-keys",
         groups=(

@@ -1,7 +1,6 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
 `where`): a session the task lacks or one that stopped, a card, a merge review, a refused or
-conflicting merge, what the merge agent merged; every other row is answered where the task says
-(`answer`).
+conflicting merge; every other row is answered where the task says (`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
 """
@@ -23,7 +22,7 @@ if TYPE_CHECKING:
 
 QUIET = QUIET_SECONDS // 60
 ANSWERED = ANSWER_SECONDS // 60
-OPEN = "Open a session here or on the task’s header:"
+OPEN = "Open the session from this row or the task’s header, at the Mac:"
 # Where he answers a session the task lacks, by the task's status.
 LACKS = MappingProxyType(
     {
@@ -42,18 +41,8 @@ DEAF = (
     "A wake-up has waited in the task’s session for 10 minutes or more. "
     "Look at the session: its agent may wait for an answer, or run a long turn."
 )
-CARD = (
-    "on the card, here or in the task’s session at the Mac. "
-    "The board takes an answer with a note, never a conversation: "
-    "a question back goes to the session at the Mac."
-)
+CARD = "on the card in the task’s session at the Mac, or in its thread in your Inbox."
 VERDICT = re.compile(r"^\s*Verdict:\s*(call|merge)\.\s*", re.IGNORECASE)
-MERGED = (
-    "The review the merge agent merged it on is the first card of the task’s Overview. "
-    "Seen, here or on that card, ends this row, as /lem seen {slug} does in any Lem session."
-)
-# Where he answers a row whose place its kind says, with the task's name.
-PLACES = MappingProxyType({"card": CARD, "merged": MERGED})
 CONFLICT = (
     "Nothing to do now: the board’s server wakes the task’s session, which "
     "brings it onto the base, and then it waits for you again."
@@ -65,9 +54,8 @@ def where(seen: Seen, row: Row) -> str:
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
-    place = PLACES.get(row.kind)
-    if place is not None:
-        return place.format(slug=task.slug)
+    if row.kind == "card":
+        return CARD
     if row.kind == "review":
         return f"The merge review is the first card of the task’s Overview. {why(row)}"
     if row.kind == "merge":
@@ -89,7 +77,7 @@ def stopped(row: Row) -> str:
             "Lem cannot read whether the task’s session works. It sent the session "
             f"the status message after {QUIET} minutes with no event of the task, and "
             f"saw no event of the task in the {ANSWERED} minutes after it. Lem opens no "
-            f"second session by itself: {OPEN.lower()} and a fresh agent reads the "
+            f"second session by itself. {OPEN} a fresh agent reads the "
             "task’s state and goes on from there. The old pane stays open in agterm."
         )
     if row.restarted:

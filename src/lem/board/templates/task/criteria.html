@@ -1,10 +1,8 @@
-{% import 'forms.html' as f %}
 {% from 'task/shared.html' import went %}
 {% from 'task/decision.html' import decision_row %}
 {% macro cases(parts) %}
 {% for case in parts %}{% if case.label %}<h4>{{ case.label }}</h4>{% endif %}<ol class="case">{% for step in case.steps %}<li>{{ step | inline | safe }}</li>{% endfor %}</ol>{% endfor %}
 {% endmacro %}
-{% if not tab.approve or not (tab.approve.answer or tab.approve.form) %}{{ p.note(tab.note) }}{% endif %}
 {% if tab.approve %}{% set approve = tab.approve %}{% include 'task/approve.html' %}{% endif %}
 {% if tab.went %}{{ went(tab.went, native) }}
 {% elif tab.ended %}<p class="empty">{{ tab.ended }}</p>

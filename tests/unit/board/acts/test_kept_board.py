@@ -1,7 +1,8 @@
 """The board the server keeps of each workspace: a task frame runs git for its own task alone and
-asks no terminal, settings or peer; a whole page draws from the kept board; the panel's Merge
-follows the tip read at the request; and the kept settings follow a commit on the base branch
-at the watch's next tick, with the main checkout on another branch."""
+asks no terminal, settings or peer; a whole page draws from the kept board; the panel draws the
+branch at the tip read at the request; and the kept settings follow a commit on the base branch
+at the watch's next tick, with the main checkout on another branch. A task a terminal opened
+draws before the next tick, and a task with no record is not found."""
 
 from collections import Counter
 from typing import TYPE_CHECKING, cast
@@ -215,41 +216,24 @@ def open_proposal(board: Board, git: ModelGit) -> str:
     return tip
 
 
-def frame(board: Board, tail: str = "") -> str:
+def frame(board: Board) -> str:
     answer = board.client.get(
-        f"{board.base}/tasks/{SLUG}{tail}", headers={"Turbo-Frame": "task"}
+        f"{board.base}/tasks/{SLUG}", headers={"Turbo-Frame": "task"}
     )
     assert answer.status_code == 200
     return answer.text
 
 
-def test_the_panels_merge_follows_the_tip_read_at_the_click_not_the_kept_one(
+def test_the_panel_draws_the_branch_at_the_tip_read_at_the_click_not_the_kept_one(
     board: Board,
 ) -> None:
     git = a_workspace(board)
     proposed = open_proposal(board, git)
     boards_of(board).tick()
-    assert "Merge #44" in frame(board)
+    assert proposed[:7] in frame(board)
     moved = committed(git, BRANCH, {"later.py": b"later\n"})
     assert workspace_of(board).tips[BRANCH] == proposed
-    panel = frame(board)
-    assert "Merge #44" not in panel
-    assert moved[:7] in panel
-    step = frame(board, "/merge")
-    assert f"the task's branch is at {moved}" in step
-
-
-def test_a_click_whose_tip_read_finds_no_branch_offers_no_merge_and_says_why(
-    board: Board,
-) -> None:
-    git = a_workspace(board)
-    open_proposal(board, git)
-    boards_of(board).tick()
-    del git.branches[BRANCH]
-    panel = frame(board)
-    assert "Merge #44" not in panel
-    assert f"The tip of {BRANCH} did not read in git" in panel
-    assert f"Lem offers the merge again once git finds {BRANCH}" in panel
+    assert moved[:7] in frame(board)
 
 
 def test_a_commit_on_the_base_changes_the_kept_settings_at_the_next_tick_on_another_branch(
@@ -292,3 +276,38 @@ def test_a_workspace_taken_off_the_list_is_forgotten_and_read_again_at_its_next_
 
 def slugs(found: Kept) -> set[str]:
     return {record.task.slug for record in found.found.read.readable}
+
+
+def watched(board: Board) -> None:
+    """A task of the workspace, and the watch's first tick: from now on a request takes the
+    board as the watch keeps it."""
+    made(board, "earlier-task", status="building")
+    boards_of(board).tick()
+    assert boards_of(board).running
+
+
+def drawn(board: Board, address: str, *, frame: bool) -> str:
+    """The task's page, or its frame, which must answer 200."""
+    headers = {"Turbo-Frame": "task"} if frame else {}
+    answer = board.client.get(address, headers=headers)
+    assert answer.status_code == 200, answer.text
+    return answer.text
+
+
+def test_a_task_a_terminal_opened_draws_on_its_page_and_its_frame_before_the_next_tick(
+    board: Board,
+) -> None:
+    watched(board)
+    made(board, "opened-in-a-terminal", status="shaping")
+    address = f"{board.base}/tasks/opened-in-a-terminal"
+    for framed in (False, True):
+        assert 'data-task="opened-in-a-terminal"' in drawn(board, address, frame=framed)
+
+
+def test_a_task_with_no_record_is_not_found_with_the_watch_running(
+    board: Board,
+) -> None:
+    watched(board)
+    for headers in ({}, {"Turbo-Frame": "task"}):
+        answer = board.client.get(f"{board.base}/tasks/no-such-task", headers=headers)
+        assert answer.status_code == 404

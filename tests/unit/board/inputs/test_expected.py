@@ -18,10 +18,11 @@ from lem.app.criteria.where import Here
 from lem.board.inputs.backlog import Backlog
 from lem.board.inputs.page import Frame
 from lem.board.inputs.parts import Document
-from lem.board.inputs.task.head import Fact, HeadActs
+from lem.board.inputs.task.head import HeadActs
 from lem.board.inputs.task.panel import Panel
 from lem.board.inputs.tasks import Tasks
 from lem.board.inputs.waits import Waits
+from lem.board.inputs.ways import Go
 from lem.model.criteria import digest
 from lem.model.criteria.read import sheet_of
 from lem.records.decisions import Taken
@@ -33,8 +34,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-    from lem.board.inputs.task.steps import Merge
-
 BY_SLUG = {each.task.slug: each for each in RECORDS}
 RECEIPT = BY_SLUG["refund-line-on-receipt"]
 EXPECTED: tuple[tuple[str, msgspec.Struct], ...] = (
@@ -45,7 +44,6 @@ EXPECTED: tuple[tuple[str, msgspec.Struct], ...] = (
     ("overview", panel.OPEN),
     ("criteria", panel.CRITERIA_TAB),
     ("checks", panel.CHECKS_TAB),
-    ("merge", panel.MERGE_STEP),
 )
 
 
@@ -138,10 +136,12 @@ def test_what_waits_answers_the_records_open_questions_and_the_parked_are_their_
     None
 ):
     gift = waiting.BREAKER
-    assert gift.acts and gift.acts.answer
-    key = next(field.shown for field in gift.acts.answer.fields if field.name == "key")
+    assert gift.id == f"wait-{waiting.GIFT_ID}"
+    assert gift.go == waiting.go(waiting.GIFT)
     question = next(
-        q for q in BY_SLUG["gift-note-in-export"].task.questions if q.id == key
+        q
+        for q in BY_SLUG["gift-note-in-export"].task.questions
+        if q.id == waiting.GIFT_KEY
     )
     assert (question.answer, question.options) == (None, ("help", "park", "drop"))
     stock = BY_SLUG["stock-on-product-page"].task
@@ -210,14 +210,10 @@ def test_the_backlog_shows_every_item_and_the_task_that_holds_one() -> None:
     assert [entry.path for entry in held] == [task.backlog_item for task in holders]
 
 
-def test_the_backlog_starts_a_task_at_the_workspace_tasks_route() -> None:
+def test_the_backlog_gives_the_line_that_starts_a_task_from_its_item() -> None:
     item = shelves.FOOTER_ITEM
-    form = item.holds.start
-    assert form
-    assert (form.action, [(field.name, field.shown) for field in form.fields]) == (
-        f"{BASE}/tasks",
-        [("item", item.path)],
-    )
+    assert item.holds.typed == f"/lem new {item.path}"
+    assert item.holds.drop is None
 
 
 def test_only_the_documents_with_charts_request_the_chart_library() -> None:
@@ -247,10 +243,6 @@ def test_the_panel_prints_the_landing_the_decisions_and_the_criteria_of_its_reco
 ):
     landing = RECEIPT.landing
     assert landing and landing.proposed and landing.checked
-    merge = panel.MERGE
-    assert merge.confirm.form
-    fields = {field.name: field.shown for field in merge.confirm.form.fields}
-    assert fields == {"confirm": "yes", "tip": landing.proposed.tip}
     taken = [each for each in RECEIPT.task.decisions if isinstance(each, Taken)]
     shown = panel.CRITERIA.decisions
     assert [(each.id, each.what, each.chose) for each in shown] == [
@@ -267,133 +259,17 @@ def test_the_panel_prints_the_landing_the_decisions_and_the_criteria_of_its_reco
     for reasons in (
         panel.OVERVIEW.verdict and panel.OVERVIEW.verdict.reasons,
         panel.CHECKS.proposal and panel.CHECKS.proposal.reasons,
-        merge.reasons,
         waiting.MERGE.reasons,
     ):
         assert reasons and len(reasons.rows) == len(landing.proposed.reasons)
 
 
-def test_the_merge_confirm_shows_the_prefix_of_the_tip_it_submits() -> None:
-    form = panel.MERGE.confirm.form
-    assert form
-    tip = next(field.shown for field in form.fields if field.name == "tip")
-    commit = next(fact for fact in panel.MERGE.facts if fact.key == "commit")
-    # The saved showcase page prints a 12-digit prefix, with the full tip in the form.
-    assert (commit.term, commit.text, commit.mono) == ("Commit", tip[:12], True)
-
-
-def assert_merge_target(merge: Merge) -> None:
+def test_the_verdict_shows_each_proposed_reason_and_its_links() -> None:
     landing = RECEIPT.landing
-    assert landing and landing.pull and landing.started
-    pull_rows = [
-        fact
-        for fact in merge.facts
-        if fact.key == "pr" or fact.term == "Pull request" or fact.link is not None
-    ]
-    into_rows = [
-        fact for fact in merge.facts if fact.key == "into" or fact.term == "Into"
-    ]
-    assert len(pull_rows) == 1
-    assert len(into_rows) == 1
-    assert (pull_rows[0].key, pull_rows[0].term) == ("pr", "Pull request")
-    assert (into_rows[0].key, into_rows[0].term) == ("into", "Into")
-    link = pull_rows[0].link
-    assert link
-    assert (link.label, link.href, into_rows[0].text) == (
-        f"acme/shop#{landing.pull.number}",
-        landing.pull.url,
-        landing.started.base_ref,
-    )
-    form = merge.confirm.form
-    assert form
-    assert merge.confirm.eyebrow == f"Merge #{landing.pull.number} · confirm"
-    assert (form.label, form.busy) == ("Approve", "Approving…")
-
-
-def test_the_merge_confirm_links_to_the_pull_and_names_its_base_branch() -> None:
-    assert_merge_target(panel.MERGE)
-
-
-def assert_merge_verdict(merge: Merge) -> None:
-    landing = RECEIPT.landing
-    assert landing and landing.proposed
-    green = landing.proposed.green
-    assert (merge.green, merge.word) == (green, "Green" if green else "Not green")
-    assert merge.confirm.form and merge.confirm.sheet
-
-
-def test_the_merge_confirm_matches_the_proposals_verdict_and_uses_a_sheet() -> None:
-    assert_merge_verdict(panel.MERGE)
-
-
-@pytest.mark.parametrize(
-    "changes",
-    [
-        {"green": True},
-        {"word": "Green"},
-        {"confirm": msgspec.structs.replace(panel.MERGE.confirm, sheet=False)},
-    ],
-    ids=("flag", "word", "sheet"),
-)
-def test_the_merge_confirm_check_refuses_false_green_and_a_disabled_sheet(
-    changes: dict[str, object],
-) -> None:
-    merge = msgspec.structs.replace(panel.MERGE, **changes)
-    with pytest.raises(AssertionError):
-        assert_merge_verdict(merge)
-
-
-@pytest.mark.parametrize(
-    ("wrong_pull", "wrong_base"),
-    [(True, True), (True, False), (False, True)],
-    ids=("both", "pull", "base"),
-)
-def test_the_merge_target_check_rejects_conflicting_rows(
-    *, wrong_pull: bool, wrong_base: bool
-) -> None:
-    other_rows = []
-    if wrong_pull:
-        other_pull = msgspec.structs.replace(
-            panel.PULL,
-            label="acme/shop#99",
-            href="https://github.com/acme/shop/pull/99",
-        )
-        other_rows.append(Fact(key="pr", term="Pull request", link=other_pull))
-    if wrong_base:
-        other_rows.append(Fact(key="into", term="Into", text="release", mono=True))
-    merge = msgspec.structs.replace(
-        panel.MERGE, facts=(*other_rows, *panel.MERGE.facts)
-    )
-    with pytest.raises(AssertionError):
-        assert_merge_target(merge)
-
-
-@pytest.mark.parametrize(
-    ("wrong_heading", "wrong_button"),
-    [(True, True), (True, False), (False, True)],
-    ids=("both", "heading", "button"),
-)
-def test_the_merge_target_check_rejects_conflicting_text(
-    *, wrong_heading: bool, wrong_button: bool
-) -> None:
-    confirm = panel.MERGE.confirm
-    form = confirm.form
-    assert form
-    if wrong_heading:
-        confirm = msgspec.structs.replace(confirm, eyebrow="Merge #99 · confirm")
-    if wrong_button:
-        form = msgspec.structs.replace(form, label="Merge pull request #99")
-        confirm = msgspec.structs.replace(confirm, form=form)
-    merge = msgspec.structs.replace(panel.MERGE, confirm=confirm)
-    with pytest.raises(AssertionError):
-        assert_merge_target(merge)
-
-
-def test_the_merge_confirm_shows_each_proposed_reason_and_its_links() -> None:
-    landing = RECEIPT.landing
-    reasons = panel.MERGE.reasons
+    verdict = panel.OVERVIEW.verdict
+    reasons = verdict and verdict.reasons
     assert landing and landing.proposed and landing.pull and reasons
-    # The saved confirm page links decision 1 and PR #44, in the first and last rows.
+    # The Overview's verdict links decision 1 and PR #44, in the first and last rows.
     number, url = landing.pull.number, landing.pull.url
     pull = f"#{number}"
     last = f"request [{pull}]({url}) answers"
@@ -421,13 +297,11 @@ def test_the_merge_confirm_shows_each_proposed_reason_and_its_links() -> None:
     ]
 
 
-def test_a_step_of_an_act_draws_the_header_with_only_the_jump_and_no_tab_shown() -> (
-    None
-):
-    assert panel.OPEN.head and panel.OPEN.head.acts
-    assert panel.MERGE_STEP.head
-    assert panel.MERGE_STEP.head.acts == HeadActs(jump=panel.SESSION)
-    assert not any(tab.current for tab in panel.MERGE_STEP.tabs)
+def test_the_header_s_one_act_goes_to_the_session_and_the_open_tab_is_current() -> None:
+    assert panel.OPEN.head
+    assert panel.OPEN.head.acts == HeadActs(
+        go=Go(to=f"{BASE}/tasks/{RECEIPT.task.slug}/session", label="Open the session")
+    )
     assert [tab.key for tab in panel.OPEN.tabs if tab.current] == ["overview"]
 
 
@@ -436,5 +310,8 @@ def test_the_types_of_the_afternoons_pages_are_the_sections_of_a_page() -> None:
     assert isinstance(columns.TASKS, Tasks)
     assert isinstance(waiting.WAITS, Waits)
     assert isinstance(shelves.BACKLOG, Backlog)
-    assert all(isinstance(each, Panel) for each in (panel.OPEN, panel.MERGE_STEP))
+    assert all(
+        isinstance(each, Panel)
+        for each in (panel.OPEN, panel.CRITERIA_TAB, panel.CHECKS_TAB)
+    )
     assert all(isinstance(each, Record) for each in RECORDS)

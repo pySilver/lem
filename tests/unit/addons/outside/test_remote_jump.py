@@ -474,9 +474,9 @@ def request_of(**headers: str) -> Request:
 
 def test_a_relayed_page_draws_the_jump_only_for_the_relaying_macs_own_page() -> None:
     marked = prefs.asker_of(request_of(**{"Lem-Hop": "1", "Lem-Agterm": "1"}))
-    assert (marked.local, marked.may_act) == (True, False)
+    assert (marked.local, marked.relayed, marked.door) == (True, True, False)
     plain = prefs.asker_of(request_of(**{"Lem-Hop": "1"}))
-    assert (plain.local, plain.may_act) == (False, False)
+    assert (plain.local, plain.relayed, plain.door) == (False, True, False)
     sent = requests.outgoing({}, (), here=True)
     assert sent[requests.HERE] == "1"
     assert requests.HERE not in requests.outgoing({"lem-agterm": "1"}, ())

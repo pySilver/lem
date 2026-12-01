@@ -1,7 +1,7 @@
 """The tab Checks and review of a task, `/HOST/WORKSPACE/tasks/SLUG/checks`: each command of the
 last run with its output, the rounds of the review, and the proposal."""
 
-from lem.board.inputs.parts import Input, Link, Note, Row
+from lem.board.inputs.parts import Input, Link, Row
 from lem.board.inputs.task.overview import Went
 from lem.board.inputs.text import Icon, Inline, Look, Plain
 from lem.board.inputs.waits import Reasons
@@ -36,12 +36,11 @@ class Proposal(Input, frozen=True, kw_only=True):
 
 
 class Checks(Input, frozen=True, kw_only=True):
-    """The tab: the result of an act, the card of the checks (its line, its commands, the
+    """The tab: the card of the checks (its line, its commands, the
     stopped or red end of a run with no command, or why there is none), the card of the review
     (its line, its rounds, the proposal, or why there is none), the words of a task that ended
     with neither, and what went with a pruned task's events."""
 
-    note: Note | None = None
     commands_said: Plain | None = None
     commands: tuple[Command, ...] = ()
     ended_run: Row | None = None

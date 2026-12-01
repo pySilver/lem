@@ -29,7 +29,7 @@ def endpoint(request: Request) -> Response:
 
 
 def headers_for(body: bytes, digest: str | None) -> dict[str, str]:
-    """Bind the browser's navigation and script policy to the verified page."""
+    """Bind the browser's cache and script policy to the verified page."""
     etag = f'"{digest}"'
     return {
         "Content-Security-Policy": csp.policy(body),
@@ -37,7 +37,6 @@ def headers_for(body: bytes, digest: str | None) -> dict[str, str]:
         "X-Content-Type-Options": "nosniff",
         "Content-Length": str(len(body)),
         "ETag": etag,
-        "Server-Timing": f"card-digest;desc={etag}",
     }
 
 

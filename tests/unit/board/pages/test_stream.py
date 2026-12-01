@@ -43,7 +43,7 @@ def test_turbo_refresh_and_quiet_ping_have_distinct_event_types() -> None:
 def at(home: Path, slug: str | None) -> Request:
     app = Starlette()
     app.state.home = home
-    app.state.act_revision = lambda _: ""
+    app.state.memory_revision = lambda _: ""
     return Request(
         {
             "type": "http",
@@ -159,7 +159,7 @@ def test_merge_refusal_between_render_and_stream_open_sends_refresh(
     state = tmp_path / "state"
     request = at(tmp_path / "home", None)
     notes = {state: "running: Merging…"}
-    request.app.state.act_revision = notes.__getitem__
+    request.app.state.memory_revision = notes.__getitem__
     look = partial(stamps.shown, request, state)
     before = look()
     notes[state] = "refused: The base moved."
@@ -181,7 +181,7 @@ def test_merge_refusal_refreshes_after_the_last_file_write(tmp_path: Path) -> No
     state = tmp_path / "state"
     request = at(tmp_path / "home", "a-task")
     notes = {state: "running: Merging…"}
-    request.app.state.act_revision = notes.__getitem__
+    request.app.state.memory_revision = notes.__getitem__
     other = tmp_path / "other"
     notes[other] = "running: Merging…"
     look = partial(stamps.shown, request, state)

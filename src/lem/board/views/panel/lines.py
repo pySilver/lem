@@ -3,7 +3,7 @@ any session (`board_task.owner_lines` on `main`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.forms import Typed, Way
+from lem.board.inputs.ways import Typed, Way
 from lem.records.holds import BreakerHold, Parked
 
 if TYPE_CHECKING:

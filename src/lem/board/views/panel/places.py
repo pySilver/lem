@@ -69,7 +69,7 @@ def session_fact(world: World, seen: Seen) -> Fact | None:
 
 def live_fact(seen: Seen) -> Fact:
     """The task's live session by its name, with its agterm id."""
-    agterm = sessions.jump_of(seen.acts, seen.session) or ""
+    agterm = sessions.live_id(seen.acts, seen.session) or ""
     opened = sessions.acted(seen.acts)
     return Fact(
         key=SESSION,

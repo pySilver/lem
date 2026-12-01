@@ -1,5 +1,5 @@
-// Run the board's stream controller through one case of a render held while a form posts or the task's
-// frame fetches a panel, or of a tab hidden and shown again, and print what it did as JSON: the query of
+// Run the board's stream controller through one case of a render held while the task's frame fetches a
+// panel, or of a tab hidden and shown again, and print what it did as JSON: the query of
 // each open of its stream, whether each render was held, the streams it closed and the signs it shows.
 import { registerHooks } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -41,7 +41,7 @@ globalThis.window = {
   addEventListener () {},
   removeEventListener () {}
 }
-globalThis.location = { pathname: scenario === 'post-frame' ? TASK : WORKSPACE, search: '' }
+globalThis.location = { pathname: WORKSPACE, search: '' }
 const markers = [{ dataset: { streamRendered: 'v1' } }]
 const listeners = new Map()
 const byId = new Map()
@@ -82,14 +82,7 @@ live.sinceValue = 'v1'
 live.element = { classList: { toggle () {} }, textContent: '', title: '' }
 live.connect()
 
-if (scenario === 'post-frame') {
-  // a form of the panel posts, a push comes during it, and the answer is the frame at the same address
-  const formSubmission = {}
-  fire('turbo:submit-start', { formSubmission })
-  push('replace')
-  fire('turbo:submit-end', { formSubmission, fetchResponse: { isHTML: true } })
-  fire('turbo:frame-load', {}, FRAME)
-} else if (scenario === 'fetch-push' || scenario === 'fetch-quiet') {
+if (scenario === 'fetch-push' || scenario === 'fetch-quiet') {
   // a click on a card: the frame fetches the task's panel, a push comes or not, and the frame loads
   fetchPanel()
   if (scenario === 'fetch-push') push('replace')

@@ -3,7 +3,6 @@
 {% macro tip(head, sub, start, end, fill=none) -%}
 data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{ start | milliseconds }}" data-to="{{ (end | milliseconds) if end else 'now' }}"{% if fill %} data-fill="{{ fill }}"{% endif %} data-action="focus->tip#move blur->tip#hide" tabindex="0" aria-label="{{ head }}{% if sub %} · {{ sub }}{% endif %}"
 {%- endmacro %}
-{{ p.note(tab.note) }}
 {{ went(tab.went, native) }}
 {% if tab.time %}{% set time = tab.time %}
 <section class="card a-{{ time.look }}" id="tl-card"><header class="card-head"><h2>Where the time went</h2>

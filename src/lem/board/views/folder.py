@@ -19,7 +19,7 @@ from lem.board.views.facts import PlanFile, Stat
 from lem.store import tasks
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Iterator
     from pathlib import Path
 
     from lem.records.work import Plan
@@ -64,13 +64,6 @@ def room(path: str, prefix: str, rooms: list[Room]) -> Iterator[Stat | None]:
                 rooms.append((entry.path, f"{name}/"))
             elif name not in OWN:
                 yield stat_of(entry, name)
-
-
-def named(folder: Path, names: Iterable[str]) -> tuple[Stat, ...]:
-    """The facts of each file of `names` that the folder holds: what a page reads of a task it
-    does not open, which it names."""
-    found = (stat_of(folder / name, name) for name in names)
-    return tuple(filter(None, found))
 
 
 type Prose = tuple[tuple[str, str], ...]

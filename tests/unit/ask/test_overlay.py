@@ -91,7 +91,7 @@ def test_stopped_task_refuses_new_picks_but_can_retire_its_card(
     stopped: str,
     ended: str,
 ) -> None:
-    from unit.ask.test_card import ORIGIN, ROUTE, posted, show
+    from unit.ask.test_card import show
 
     show(terminal, capsys)
     record = tasks.read(board.state, SLUG)
@@ -108,11 +108,6 @@ def test_stopped_task_refuses_new_picks_but_can_retire_its_card(
         lambda current: replace(current, task=task),
         expect=record.revision,
     )
-    digest = record.task.questions[0].digest
-    assert digest
-    with board.main() as client:
-        refused = client.post(ROUTE + "/answer", json=posted(digest), headers=ORIGIN)
-        assert refused.status_code == 409
     terminal.outcome = "submitted"
     terminal.payload = '"Keep"'
     late = result(capsys, ["wait", PAGE, "--no-status"])

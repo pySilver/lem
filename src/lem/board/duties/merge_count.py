@@ -20,12 +20,7 @@ if TYPE_CHECKING:
 type Records = tuple[Record, ...]
 
 
-def eligible(
-    record: Record,
-    look: forge.Look,
-    basis: MergeBasis,
-    owner_tip: str | None,
-) -> bool:
+def eligible(record: Record, look: forge.Look, basis: MergeBasis) -> bool:
     """Whether an approval is still in the merge line."""
     if (
         isinstance(record.task.hold, Parked | ReleaseHold)
@@ -34,22 +29,8 @@ def eligible(
         return False
     if merge_front.waits(record):
         return True
-    approved = board_waits(record, owner_tip) or merge_look.server_merges(record, basis)
+    approved = merge_look.server_merges(record, basis)
     return approved and not forge.conflicts(look, record)
-
-
-def board_waits(record: Record, owner_tip: str | None) -> bool:
-    """A live board approval still waits to reach the forge for its exact tip."""
-    landing = record.landing
-    if owner_tip is None or record.task.status != "open" or landing is None:
-        return False
-    proposed = landing.proposed
-    return (
-        proposed is not None
-        and proposed.tip == owner_tip
-        and landing.intent is None
-        and landing.accepted is None
-    )
 
 
 def waited(duty: Duty, slug: str, intent: merge.MergeIntent) -> merge_line.Waited:
@@ -73,12 +54,10 @@ def behind_at(duty: Duty, slug: str, records: Records) -> tuple[str, ...]:
     """The approved tasks besides the one at the forge."""
     look = forge_look.current(duty)
     bases = merge_look.bases_of(duty.here, records)
-    approvals = duty.kept.approvals()
     return tuple(
         one.task.slug
         for one in records
-        if one.task.slug != slug
-        and eligible(one, look, bases.for_task(one), approvals.get(one.task.slug))
+        if one.task.slug != slug and eligible(one, look, bases.for_task(one))
     )
 
 

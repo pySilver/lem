@@ -43,7 +43,6 @@ def head(world: World, title: str, counts: counted.Counted, *, joined: bool) -> 
         title=named,
         stream=f"{viewer.base}/stream",
         version=world.version,
-        jump=f"{viewer.base}/agterm" if viewer.local else None,
     )
 
 
@@ -71,17 +70,9 @@ def phonebar(world: World, counts: counted.Counted) -> Phonebar:
         title=title,
         waits=counts.waits,
         waits_label=f"{said}: open the list",
-        new_task=new_task(world),
     )
 
 
 def topbar(world: World, title: str) -> Topbar:
-    """The bar above the view: its name, the base its tasks land on, and the way to a new
-    task."""
-    return Topbar(title=title, base=world.place.base, new_task=new_task(world))
-
-
-def new_task(world: World) -> str | None:
-    """The way to a new task, where the page may act."""
-    viewer = world.viewer
-    return f"{viewer.base}/new" if viewer.may_act else None
+    """The bar above the view: its name, and the base its tasks land on."""
+    return Topbar(title=title, base=world.place.base)

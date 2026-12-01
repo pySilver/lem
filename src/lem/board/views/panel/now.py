@@ -1,12 +1,10 @@
 """The large card of a task's Overview (`board_task.now_card` on `main`): what it does now and
 who acts, its newest state's line, what its investigation found, where the owner answers, the
-call to a breaker's document, the ways to the session and the Inbox, the answer the board takes
-here, and the foot."""
+call to a breaker's document, the ways to the session and the Inbox, and the foot."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.now import Now
-from lem.board.views import answering, offers
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.where import recovery
@@ -14,7 +12,7 @@ from lem.model.owner import presence
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
 if TYPE_CHECKING:
-    from lem.board.inputs.forms import AnswerForm, Way
+    from lem.board.inputs.ways import Way
     from lem.board.views.standing import Standing
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
@@ -45,7 +43,6 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
         where=where_of(seen, standing, line, after),
         breaker=BREAKER if breaker and not working(seen) else None,
         ways=() if breaker else ways_of(world, seen, rows, standing),
-        answer=None if breaker else answer_of(world, seen),
         foot=now_parts.foot(world, seen, standing),
     )
 
@@ -95,15 +92,3 @@ def ways_of(
         found = ways.session_ways(world, seen)
     typed = lines.owner_lines(task) if isinstance(task.hold, Parked) else ()
     return (*found, *typed)
-
-
-def answer_of(world: World, seen: Seen) -> AnswerForm | None:
-    """The answer to a plan that waits for the owner's read, or to the skip of the personas'
-    read, until his answer is on record; none of a task two releases back, whose drop is the
-    way on."""
-    task = seen.record.task
-    for topic in ("plan", "skip"):
-        asked = offers.open_question(task, topic)
-        if asked is not None:
-            return answering.form(world, asked, "panel", world.viewer.view)
-    return None

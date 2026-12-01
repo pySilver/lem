@@ -27,7 +27,6 @@ ENV.filters.update(
     address=printing.address,
     inline=printing.inline,
     milliseconds=printing.milliseconds,
-    read_key=printing.read_key,
     task_address=task_href,
 )
 SYMBOLS = printing.icons()

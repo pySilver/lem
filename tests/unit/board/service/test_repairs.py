@@ -691,36 +691,32 @@ def test_a_quiet_open_stream_sends_its_first_ping_on_time(
     )
 
 
-def test_a_merge_note_changes_its_workspace_page_and_stream_version(
+def test_the_servers_merge_line_changes_its_workspace_page_and_stream_version(
     board: Board,
 ) -> None:
-    from lem.board.acts.notes import NOTES, Note
+    from lem.board.duties.memory import MEMORY
 
     tasks.create(board.state, record(SLUG))
     client = board.main()
-    key = (str(board.checkout), SLUG)
+    said = MEMORY.of(board.checkout).said
     other = board.checkout.parent / "other" / ".lem" / "state"
-    revision = board.app.state.act_revision
+    revision = board.app.state.memory_revision
     quiet = revision(other)
     before = revision(board.state)
-    token, first = NOTES.started(
-        key, Note(task=SLUG, act="merge", state="running", said="Merge pending")
-    )
+    said[SLUG] = "Merge pending"
     try:
-        assert first
         running = revision(board.state)
         assert running != before
-        address = f"/studio/shop/tasks/{SLUG}?note={token}"
+        address = f"/studio/shop/tasks/{SLUG}"
         page = client.get(address)
         assert page.status_code == 200 and "Merge pending" in page.text
-        NOTES.change(token, "refused", "The base moved")
-        refused = revision(board.state)
-        assert refused != running
+        said[SLUG] = "The base moved"
+        assert revision(board.state) != running
         frame = client.get(address, headers={"Turbo-Frame": "task"})
         assert frame.status_code == 200 and "The base moved" in frame.text
         assert revision(other) == quiet
     finally:
-        NOTES.ended(key)
+        said.pop(SLUG, None)
     assert revision(board.state) == before
 
 

@@ -3,6 +3,7 @@ machine's, or a workspace that is not on the list, is 404."""
 
 from http import HTTPStatus
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 from starlette.exceptions import HTTPException
 
@@ -27,3 +28,10 @@ def workspace(request: Request) -> Workspace:
             HTTPStatus.NOT_FOUND, f"no workspace {name} on the board of {host}"
         )
     return found
+
+
+def base_of(request: Request) -> str:
+    """`/HOST/WORKSPACE` of the request's address."""
+    host = quote(request.path_params["host"])
+    name = quote(request.path_params["workspace"])
+    return f"/{host}/{name}"

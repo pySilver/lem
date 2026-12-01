@@ -13,12 +13,11 @@ from lem.records.base import Moment
 
 class Viewer(Input, frozen=True, kw_only=True):
     """Who asks for the page: the machine and the workspace of its address and their base
-    (`/studio/shop`), the view under the panel, the task, tab and file the address opens, and
-    the question key and the owner's words sent to a confirm step. Whether the page is for
-    a Mac with the owner's agterm (the agterm jump: this Mac, or the Mac of the joined board
-    that relays it), whether a joined board relays it, whether it may act (on this Mac or
-    through the tailnet door), whether it is the Hotwire Native app (every link a whole
-    visit), whether the address opens the New task overlay (`new=open`); and the cookie: the
+    (`/studio/shop`), the view under the panel, and the task, tab and file the address opens.
+    Whether the page is for a Mac with the owner's agterm (the jump to a session: this Mac, or
+    the Mac of the joined board that relays it), whether a joined board relays it, whether it
+    came straight through the tailnet door (where a click opens a session a task lacks, at the
+    Mac), whether it is the Hotwire Native app (every link a whole visit); and the cookie: the
     folded columns, the folded sidebar, the panel across the whole width, its width in pixels,
     and the task's header open."""
 
@@ -29,13 +28,10 @@ class Viewer(Input, frozen=True, kw_only=True):
     task: Plain | None = None
     tab: Plain = "overview"
     path: Plain | None = None
-    key: Plain | None = None
-    words: Plain | None = None
     local: bool = False
     relayed: bool = False
-    may_act: bool = False
+    door: bool = False
     native: bool = False
-    new_open: bool = False
     folded: tuple[Plain, ...] = ()
     rail: bool = False
     full: bool = False
@@ -44,34 +40,30 @@ class Viewer(Input, frozen=True, kw_only=True):
 
 
 class Head(Input, frozen=True, kw_only=True):
-    """The page's head: its title (`Tasks · Lem · shop · 2 build · 5 for you`), the address of
-    the workspace's stream and the version the page was drawn at, which the stream answers with
-    a refresh when it moved, and the address of the agterm jump on a page for this Mac."""
+    """The page's head: its title (`Tasks · Lem · shop · 2 build · 5 for you`), and the address
+    of the workspace's stream and the version the page was drawn at, which the stream answers
+    with a refresh when it moved."""
 
     title: Plain
     stream: Href
     version: Plain
-    jump: Href | None = None
 
 
 class Phonebar(Input, frozen=True, kw_only=True):
-    """The bar at the top of a phone: the workspace (`shop · demo data`), how many tasks wait
-    for the owner and the words of its link, and the way to a new task where the page may
-    act."""
+    """The bar at the top of a phone: the workspace (`shop · demo data`), and how many tasks
+    wait for the owner and the words of its link."""
 
     title: Plain
     waits: int
     waits_label: Plain
-    new_task: Href | None = None
 
 
 class Topbar(Input, frozen=True, kw_only=True):
-    """The bar above the view: its name, the base branch its tasks land on (`main`), and the
-    way to a new task where the page may act. It holds no status: the view says its own."""
+    """The bar above the view: its name, and the base branch its tasks land on (`main`). It
+    holds no status: the view says its own."""
 
     title: Plain
     base: Plain
-    new_task: Href | None = None
 
 
 class Statusbar(Input, frozen=True, kw_only=True):

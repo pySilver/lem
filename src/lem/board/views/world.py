@@ -20,19 +20,15 @@ if TYPE_CHECKING:
 
     from lem.board.inputs.layout import Viewer
     from lem.board.views import backlog_read, inbox_read
-    from lem.settings.team import History
 
 
 class Seen(base.Frozen, frozen=True, kw_only=True):
     """A task's record and what lies beside it: Lem's acts on its sessions, the files of its
-    folder that the page reads (every one of the task the page opens, of any other the ones a
-    row reads by name, `previews.py`), the size and time of each, their text and the worktree
-    plan of the task the page opens, the newest commit of its branch, the backlog items its
-    branch
-    adds (None when git cannot tell), whether git was asked for its branch's tip and found none,
-    whether its worktree is there, its live session as the terminal shows it, the guard's stop
-    that stands over it, and whether it runs without the owner now (he is away, or the night
-    opened it)."""
+    folder for the task the page opens (`previews.py`), the size and time of each, their text
+    and its worktree plan, the newest commit of its branch, the backlog items its branch adds
+    (None when git cannot tell), whether its worktree is there, its live session as the
+    terminal shows it, the guard's stop that stands over it, and whether it runs without the
+    owner now (he is away, or the night opened it)."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -42,7 +38,6 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     stats: tuple[facts.Stat, ...] = ()
     head: facts.Commit | None = None
     filed: tuple[facts.Filed, ...] | None = None
-    unread_tip: bool = False
     worktree: bool = False
     session: Session | None = None
     stop: Stop | None = None
@@ -70,13 +65,12 @@ class Clock:
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Place:
     """The workspace: its repository's name, the base branch its tasks land on, the path of
-    its main checkout, its backlog folder, and how its branches land."""
+    its main checkout, and its backlog folder."""
 
     repo: str
     base: str
     path: str
     backlog: str = "docs/backlog"
-    history: History = "squash"
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

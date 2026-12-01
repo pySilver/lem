@@ -1,16 +1,16 @@
 """The ways from a thing that waits for the owner to where he answers it (`board_task.
 session_action` and `inbox_action` on `main`): the task's session while it lives, that none does,
-and the task's thread in the Inbox or why the phone cannot open it. The jump
-to the session and `Open a session` are the header's (`acts.head_acts`): a way names the session
-in words, so that the panel shows each act once."""
+and the task's thread in the Inbox or why the phone cannot open it. The click that goes to the
+session is the header's and the row's (`go.py`): a way names the session in words, so that the
+panel shows the click once."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.forms import Way
 from lem.board.inputs.parts import Link
+from lem.board.inputs.ways import Way
 from lem.board.views import sessions
-from lem.board.views.panel import inbox, opening
+from lem.board.views.panel import go, inbox, opening
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -19,10 +19,10 @@ if TYPE_CHECKING:
 INBOX = "inbox"
 THREAD = "Open the task’s thread in the Inbox"
 # The first words of a note no session takes a reply to, with or without the way to the
-# header's `Open a session`.
+# header's click.
 GONE = MappingProxyType(
     {
-        True: "{first}: open{again} one with “Open a session” at the top of the panel.",
+        True: "{first}: open{again} one with “{label}” at the top of the panel.",
         False: "{first}.",
     }
 )
@@ -41,11 +41,13 @@ def session_way(world: World, seen: Seen) -> Way | None:
     return Way(said="No session of the task runs now.")
 
 
-def jump_of(world: World, seen: Seen) -> str | None:
-    """The agterm session a button jumps to, on a page for this Mac."""
-    if not world.viewer.local:
+def inbox_link(world: World, slug: str, rows: Rows) -> Link | None:
+    """The thread of the things `rows` of task `slug` in the owner's Inbox, once a message of
+    them went there."""
+    said = inbox.inbox_of(world, slug, rows)
+    if said is None or said.thread is None:
         return None
-    return sessions.jump_of(seen.acts, seen.session)
+    return Link(href=said.thread, label="Inbox", title=THREAD, out=True)
 
 
 def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
@@ -86,19 +88,24 @@ def session_ways(world: World, seen: Seen) -> tuple[Way, ...]:
 
 
 def gone_way(world: World, seen: Seen, link: Link) -> Way:
-    """A note of a task no session can take a reply to: why, and, where the page may act, that
-    the header opens one."""
-    opens = opening.opens(world, seen) and world.viewer.may_act
-    said = f"{gone_first(seen, opens=opens)} The Inbox has a note, not a question."
+    """A note of a task no session can take a reply to: why, and, where a click opens one,
+    that the header does."""
+    click = go.go_of(world, seen)
+    opens = click is not None and opening.opens(world, seen)
+    label = click.label if click is not None and opens else None
+    said = f"{gone_first(seen, label=label)} The Inbox has a note, not a question."
     return Way(said=said, link=link, kind=INBOX)
 
 
-def gone_first(seen: Seen, *, opens: bool) -> str:
+def gone_first(seen: Seen, *, label: str | None) -> str:
     """Why no session takes a reply: it stopped, it does not answer, or none runs; with
-    the way to the header's `Open a session` when the page offers it."""
+    the header's click that opens one, by its words `label`, when the page offers it."""
     session = seen.session
+    opens = label is not None
     if seen.stop is not None:
-        return GONE[opens].format(first="The task’s session stopped", again=" a fresh")
+        first = "The task’s session stopped"
+        return GONE[opens].format(first=first, again=" a fresh", label=label)
     if session is not None and session.live:
         return "The task’s session does not answer."
-    return GONE[opens].format(first="No session of the task runs now", again="")
+    first = "No session of the task runs now"
+    return GONE[opens].format(first=first, again="", label=label)

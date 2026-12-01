@@ -16,7 +16,6 @@ from msgspec.structs import replace
 
 from lem.app.landing import following, frame, merge_word
 from lem.app.landing import gap as gap_step
-from lem.board.views.panel import merge_said as panel_merge_said
 from lem.board.views.panel import review as panel_review
 from lem.model.landing import (
     begin,
@@ -572,4 +571,3 @@ def test_the_boards_review_card_says_a_builder_closes_the_gap() -> None:
         True,
         "The merge review · it calls you",
     )
-    assert panel_merge_said.held(owner_look("agent")) == panel_merge_said.GAP

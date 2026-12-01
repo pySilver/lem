@@ -3,7 +3,7 @@
 command that opens a fresh session, a card its page and prompt, a task queued after a dropped one
 the owner's two words, a block its line and fix, a merge review its why, a pull request its
 address, green or each reason it is not, the forge's conflict, the merge agent's read and a
-refusal of its merge, and a careful change the merge agent merged the read it followed."""
+refusal of its merge."""
 
 from typing import TYPE_CHECKING
 
@@ -14,7 +14,6 @@ from lem.model.landing import (
     merge,
     merge_asked,
     merge_standing,
-    merged_read,
     mergeread,
 )
 from lem.model.owner import verbs
@@ -85,24 +84,7 @@ def kept_entry(row: Row, look: Look, found: Entry) -> Entry:
         return blocked_entry(record, found)
     if row.kind == "merge":
         return pull_entry(row, look, found)
-    if row.kind == "merged":
-        return merged_entry(row, look, found)
     return found
-
-
-def merged_entry(row: Row, look: Look, found: Entry) -> Entry:
-    """A careful change the merge agent merged: the why of the read the merge followed, the
-    merged head, the pull request, that read with its review file, and the owner's Seen."""
-    landing = look.record.landing or Landing()
-    slug = look.record.task.slug
-    return replace(
-        found,
-        why=row.why,
-        tip=row.tip,
-        pull_request=landing.pull,
-        merge_review=merged_read.followed(landing),
-        seen=f"lem task seen {slug}",
-    )
 
 
 def blocked_entry(record: Record, found: Entry) -> Entry:

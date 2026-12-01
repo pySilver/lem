@@ -4,7 +4,7 @@ whole."""
 
 from typing import Literal
 
-from lem.board.inputs.parts import Document, Input, Link, Note, Row
+from lem.board.inputs.parts import Document, Input, Link, Row
 from lem.board.inputs.task.criteria import Approve, Case, Criterion
 from lem.board.inputs.task.overview import Went
 from lem.board.inputs.text import Inline, Look, Plain
@@ -62,13 +62,12 @@ class Decision(Input, frozen=True, kw_only=True):
 
 
 class Criteria(Input, frozen=True, kw_only=True):
-    """The tab Criteria and decisions: the result of an act when the approval card has no
-    form, the owner's yes, the plan's `How it works`, the card of the criteria (its line, the
-    rows of their read and approval, the criteria, or why there are none), the card of the
-    decisions (its line, the decisions, a help that names no breaker, or why there is none),
-    the words of a task that ended with neither, and what went with a pruned task's events."""
+    """The tab Criteria and decisions: the owner's yes, the plan's `How it works`, the card of
+    the criteria (its line, the rows of their read and approval, the criteria, or why there are
+    none), the card of the decisions (its line, the decisions, a help that names no breaker, or
+    why there is none), the words of a task that ended with neither, and what went with a pruned
+    task's events."""
 
-    note: Note | None = None
     approve: Approve | None = None
     how: Document | None = None
     criteria_said: Plain | None = None

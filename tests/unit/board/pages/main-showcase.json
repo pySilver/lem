@@ -486,37 +486,5 @@
     "forge links": [
       "https://github.com/acme/shop/pull/44"
     ]
-  },
-  "task-refund-line-on-receipt-merge": {
-    "panel task": "refund-line-on-receipt",
-    "title": "Refund line on receipt",
-    "tabs": [
-      [
-        "ptab-overview",
-        "/studio/shop/tasks/refund-line-on-receipt"
-      ],
-      [
-        "ptab-criteria",
-        "/studio/shop/tasks/refund-line-on-receipt/criteria"
-      ],
-      [
-        "ptab-checks",
-        "/studio/shop/tasks/refund-line-on-receipt/checks"
-      ],
-      [
-        "ptab-timeline",
-        "/studio/shop/tasks/refund-line-on-receipt/timeline"
-      ],
-      [
-        "ptab-artifacts",
-        "/studio/shop/tasks/refund-line-on-receipt/artifacts"
-      ]
-    ],
-    "active tab": [],
-    "documents": [],
-    "decisions": [],
-    "forge links": [
-      "https://github.com/acme/shop/pull/44"
-    ]
   }
 }

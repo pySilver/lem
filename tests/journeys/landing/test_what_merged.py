@@ -1,7 +1,8 @@
 """The list of what merged on a real repository and `LocalForge` (criterion 6): each reply of the
 merge agent goes into a review file of its own before its read goes on record, and a careful
-change the merge agent merged waits in `lem waiting` and on the board, with the review its merge
-followed, until the owner's Seen. The world is `tests/journeys/test_skeleton.py`'s.
+change the merge agent merged waits for nothing in `lem waiting` or on the board, and shows the
+review its merge followed on its Overview, before and after the owner's Seen. The world is
+`tests/journeys/test_skeleton.py`'s.
 
 The skeleton's task is not careful, and a careful task of the fast track is not green: the
 careful case marks the proposal careful on the record before the merge agent's read, as a
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
 
     from journeys.landing.test_merge import Capsys
     from journeys.test_skeleton import World
+    from lem.board.inputs.task.cards import Review
     from lem.board.views.world import World as Board
     from lem.records.record import Record
     from lem.store.tasks import Change
@@ -79,7 +81,7 @@ def test_the_reply_goes_into_its_own_file_before_its_read_goes_on_record(
     assert (world.task_folder / "merge-review.md").read_text() == RIGHT
 
 
-def test_a_careful_merge_of_the_merge_agent_waits_for_the_owners_seen(
+def test_a_careful_merge_of_the_merge_agent_waits_for_nothing_and_shows_its_review(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     world = made(tmp_path, monkeypatch)
@@ -110,22 +112,18 @@ def test_a_careful_merge_of_the_merge_agent_waits_for_the_owners_seen(
 
     now = clock.now()
     listed = listing.listed(world.checkout, None, now, now.date())
-    assert [(entry.task, entry.seen) for entry in listed.merged] == [
-        (SLUG, f"lem task seen {SLUG}")
-    ]
+    assert (listed.pull_requests, listed.count) == ((), 0)
     board = board_of(world, now)
-    (stack,) = waits(board).stacks
-    assert stack.waits[0].verb == "Read what merged"
-    shown = next(one for one in board.tasks if one.record.task.slug == SLUG)
-    card = merged.review(board, shown)
-    assert card is not None
+    assert waits(board).stacks == ()
+    card = review_of(board)
     assert card.text.text == RIGHT
     assert card.artifact.label == review
 
     assert SEEN(capsys, world)["ok"]
-    after = listing.listed(world.checkout, None, now, now.date())
-    assert (after.merged, after.count) == ((), 0)
-    assert waits(board_of(world, now)).stacks == ()
+    assert (tasks.read(state, SLUG).landing or Landing()).seen is not None
+    after = board_of(world, now)
+    assert waits(after).stacks == ()
+    assert review_of(after) == card
 
 
 def board_of(world: World, now: datetime) -> Board:
@@ -135,7 +133,6 @@ def board_of(world: World, now: datetime) -> Board:
         workspace="repo",
         base="/mac/repo",
         local=True,
-        may_act=True,
         task=SLUG,
         tab="overview",
         view="waits",
@@ -148,3 +145,11 @@ def board_of(world: World, now: datetime) -> Board:
         home=world.folder / "home",
     )
     return gather(world.checkout, ask)
+
+
+def review_of(board: Board) -> Review:
+    """The merge review on the task's Overview."""
+    shown = next(one for one in board.tasks if one.record.task.slug == SLUG)
+    card = merged.review(board, shown)
+    assert card is not None
+    return card
