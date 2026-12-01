@@ -15,7 +15,7 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_TASK=SLUG CLAUDE_CODE_AUTO_COMPACT_WINDOW=N claude \"Read TASK_DIR/session.md and follow it.\"'"
+agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG CLAUDE_CODE_AUTO_COMPACT_WINDOW=N claude \"Read TASK_DIR/session.md and follow it.\"'"
 ```
 
 then `agtermctl session move --to bottom`, and never `agtermctl session select`: the task's session

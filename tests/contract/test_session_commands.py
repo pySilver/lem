@@ -56,7 +56,10 @@ def test_a_session_opens_starts_shows_its_signs_and_closes(tmp_path: Path) -> No
     command = standin.sessions()[-1]["command"]
     brief = state / "tasks" / SLUG / "session.md"
     assert isinstance(command, str)
-    assert f"LEM_TASK={SLUG} CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude " in command
+    assert (
+        f"LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK={SLUG} "
+        "CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude "
+    ) in command
     assert f"--model opus --effort high --plugin-dir {paths.root()} " in command
     assert f"Read {brief} and follow it." in command
     again = lem("session", "open", SLUG, cwd=repo, env=env).result()

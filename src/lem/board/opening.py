@@ -23,9 +23,12 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, MutableMapping
     from pathlib import Path
 
-# The variables of the session a server was started from: agterm's, its short names, and a
-# task's `LEM_TASK` (`serve.SESSION_VARIABLES` on `main`).
-SESSION = re.compile(r"AGTERM_\w+|AGT_(SESSION_ID|SOCKET|WINDOW_ID)|LEM_TASK")
+# The variables of the session a server was started from: agterm's, its short names, a task's
+# `LEM_TASK` (`serve.SESSION_VARIABLES` on `main`), and the plugin folder that session loaded,
+# which would make the installed Lem refuse the server's own `lem` after an update (`handover.py`).
+SESSION = re.compile(
+    r"AGTERM_\w+|AGT_(SESSION_ID|SOCKET|WINDOW_ID)|LEM_TASK|(LEM|CLAUDE)_PLUGIN_ROOT"
+)
 
 
 def detached(environ: MutableMapping[str, str]) -> None:

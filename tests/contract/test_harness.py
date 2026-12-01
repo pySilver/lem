@@ -162,6 +162,8 @@ def test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_t
     seat = Seat(agent="claude", model="opus[1m]", effort="high")
     plugin = tmp_path / "Lem's data"
     assert launch_line(brief, seat, plugin) == [
+        "LEM_PLUGIN_ROOT=",
+        "CLAUDE_PLUGIN_ROOT=",
         "LEM_TASK=gift-note",
         "CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000",
         "claude",
@@ -175,7 +177,8 @@ def test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_t
     ]
     said = bound(tmp_path).launch(Seat(agent="claude"), str(brief), tmp_path, None)
     assert said == (
-        "LEM_TASK=gift-note CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude "
+        "LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=gift-note "
+        "CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude "
         f'"Read {brief} and follow it."'
     )
     with pytest.raises(Refusal, match="backslash or a line break"):
