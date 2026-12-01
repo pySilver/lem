@@ -76,6 +76,13 @@ def digest(found: Inputs) -> str:
     return files.digest(msgspec.json.encode(found))
 
 
+def branch_change(worktree: Path, found: Inputs) -> tuple[str, ...]:
+    """Each file the branch changed from the run's base commit to its tip, as git names it."""
+    return checks_git.listed(
+        worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
+    )
+
+
 def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
     """Refuse a run that may not start (`checks_red.precondition`), and one whose test lines
     at the tip name a file the branch changed that is no test (`checks_red.only_tests`): the
@@ -93,11 +100,8 @@ def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
         fast=record.task.plan is None,
     )
     if refusal is None:
-        changed = checks_git.listed(
-            worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
-        )
         refusal = checks_red.only_tests(
-            checks_plan.at_tip(worktree, record, found), changed
+            checks_plan.at_tip(worktree, record, found), branch_change(worktree, found)
         )
     if refusal:
         raise refusal
@@ -123,9 +127,7 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
             found.tip,
             tests,
         ),
-        changed=checks_git.listed(
-            worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
-        ),
+        changed=branch_change(worktree, found),
     )
 
 
