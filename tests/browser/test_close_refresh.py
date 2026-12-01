@@ -297,6 +297,42 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     assert page.evaluate("window.stillHere") is True
 
 
+# How long the page hears nothing from its stream before the case calls it quiet, in ms: over two
+# of the watch's ticks (`pages/observations.py`, TICK_SECONDS) and four of the stream's polls.
+QUIET_MS = 3000
+
+
+def quiet(page: Page) -> None:
+    """Wait until the stream rendered nothing for QUIET_MS, so that no visit loads and no push of
+    an earlier change is on its way when the case makes its own."""
+    page.evaluate("""() => {
+      window.lastRender = performance.now()
+      document.addEventListener('turbo:before-stream-render', () => {
+        window.lastRender = performance.now()
+      })
+    }""")
+    page.wait_for_function(
+        f"performance.now() - window.lastRender > {QUIET_MS}", timeout=STREAM_WAIT
+    )
+
+
+@pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
+def test_a_lost_server_says_reconnecting_when_the_change_comes_as_parts(
+    board: Board, window: OpenWindow, *, phone: bool
+) -> None:
+    # The lost-server case above, reduced to its condition: a quiet page, then a change that the
+    # stream sends as parts and that leaves the status bar as it was (a new task with no journal).
+    page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    visit(page, board.task(RECEIPT), "#panel")
+    live(page)
+    quiet(page)
+    task_path = urlsplit(page.url).path
+    page.route(lambda url: urlsplit(url).path == task_path, empty_bad_gateway)
+    seed(board, "a-wait-while-the-server-is-gone", "A new interview", waits=True)
+    expect(page.locator("#status .st-live")).to_have_text("reconnecting", timeout=WAIT)
+    assert page.evaluate("Boolean(document.body.textContent)") is True
+
+
 def held_until_drawn(page: Page, held: list[tuple[Route, APIResponse]]) -> None:
     """Wait until the page's refresh is held, its answer drawn before the next change.
 
