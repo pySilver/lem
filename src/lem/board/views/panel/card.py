@@ -5,12 +5,10 @@ took effect, and a page that may not act says where to answer."""
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
-from lem.app.asking import ends
 from lem.board.inputs.task.steps import Card, Confirm
 from lem.board.views.panel import confirm
 from lem.board.views.panel.asked import page_of
 from lem.board.views.panel.common import stamp
-from lem.model.owner import answer_place
 
 if TYPE_CHECKING:
     from lem.board.inputs.task.steps import NotNow
@@ -88,7 +86,8 @@ def took(world: World, asked: Question) -> str:
     made = asked.answer
     if made is None:
         return "The card was closed"
-    where = ends.WHERE[answer_place.place(made)]
-    device = f", from the {made.device}" if made.device else ""
+    board = made.source == "board"
+    where = "on the board" if board else "in the session"
+    device = f", from the {made.device}" if board and made.device else ""
     at = stamp(world, made.at)
     return f"{made.label} was taken {where} at {at}{device}"

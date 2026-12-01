@@ -8,8 +8,11 @@ import msgspec
 
 from lem.addons.inbox.messages import Door
 
-# The status command's time limit in main, 2026-11-25.
-SECONDS = 60
+# The time limit of one call to the Inbox (its status command, or one HTTP call), and the time
+# one workspace's look may take before it leaves its other calls to the next look: one look of
+# the Inbox (10 s), an unmeasured estimate; the status command took 0.19 s on 2026-12-01
+# (`/usr/bin/time`, three runs).
+SECONDS = 10
 LOOPBACK = frozenset(("127.0.0.1", "::1"))
 
 

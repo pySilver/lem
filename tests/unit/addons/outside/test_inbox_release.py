@@ -1,31 +1,18 @@
-"""What the Inbox's cards write, as Lem 0.4.5 reads it, and what 0.4.5 wrote, as this release
-reads it (`AGENTS.md`, "A change of the form of a record"): the answer of a task's question
-(`task.json`), the card's page (`card.json`) and the Inbox's record (`inbox.json`), each in the
-form of `src/lem/records/questions.py`, `src/lem/app/asking/shape.py` and
-`src/lem/addons/inbox/records.py` at v0.4.5."""
+"""What the Inbox writes, as Lem 0.4.5 reads it, and what 0.4.5 wrote, as this release reads it
+(`AGENTS.md`, "A change of the form of a record"): the card's page (`card.json`) and the Inbox's
+record (`inbox.json`), in the forms of `src/lem/app/asking/shape.py`,
+`src/lem/addons/inbox/records.py` and `src/lem/addons/inbox/messages.py`, copied from the tag
+`v0.4.5`, which cannot change."""
 
 from typing import Literal
 
 import msgspec
 
 from fakes.records import MOMENT
+from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Entry, Record, Wait
 from lem.app.asking.shape import Card, Mode, Option, Prompt
 from lem.records.base import Frozen, Moment
-from lem.records.questions import Answer
-
-
-class AnswerOf045(Frozen, frozen=True, kw_only=True):
-    """`Answer` as Lem 0.4.5 reads it."""
-
-    option: str
-    label: str
-    note: str | None = None
-    source: Literal["board", "session", "card"]
-    via: Literal["local", "door"] | None = None
-    device: Literal["phone", "computer"] | None = None
-    agent: str | None = None
-    at: Moment
 
 
 class OptionOf045(Frozen, frozen=True, kw_only=True):
@@ -84,38 +71,27 @@ class WaitOf045(Frozen, frozen=True, kw_only=True):
     review_digest: str | None = None
 
 
+class SentOf045(Frozen, frozen=True, kw_only=True):
+    """The Inbox's receipt as Lem 0.4.5 reads it."""
+
+    message_id: str
+    thread_id: str | None = None
+    url: str | None = None
+
+
 class EntryOf045(Frozen, frozen=True, kw_only=True):
-    """`Entry` as Lem 0.4.5 reads it; its other structs did not change."""
+    """`Entry` as Lem 0.4.5 reads it."""
 
     wait: WaitOf045
     key: str
+    sent: SentOf045 | None = None
+    woke: tuple[str, ...] = ()
 
 
 class RecordOf045(Frozen, frozen=True, kw_only=True):
     """The Inbox's record as Lem 0.4.5 reads it."""
 
     entries: tuple[EntryOf045, ...] = ()
-
-
-def test_an_answer_from_the_inbox_reads_in_0_4_5_as_the_board_servers() -> None:
-    given = Answer(
-        option="answered",
-        label="Postgres",
-        note="one less service",
-        source="board",
-        inbox=True,
-        at=MOMENT,
-    )
-    old = msgspec.json.decode(msgspec.json.encode(given), type=AnswerOf045)
-    assert (old.option, old.label, old.note, old.source) == (
-        "answered",
-        "Postgres",
-        "one less service",
-        "board",
-    )
-    written = AnswerOf045(option="answered", label="Redis", source="board", at=MOMENT)
-    new = msgspec.json.decode(msgspec.json.encode(written), type=Answer)
-    assert (new.source, new.inbox) == ("board", False)
 
 
 def test_a_cards_page_words_read_in_0_4_5_and_its_old_page_reads_now() -> None:
@@ -161,10 +137,19 @@ def test_the_inbox_record_of_a_card_and_a_merge_reads_in_0_4_5() -> None:
                 key=f"{kind}:shop", task="shop", kind=kind, since=MOMENT, asks=True
             ),
             key=f"{kind}:shop",
+            sent=Sent(message_id="msg_1", thread_id="t1", url="/#thread=t1"),
+            woke=("reply",),
+            woke_to="second",
         )
         for kind in ("card", "merge")
     )
-    old = msgspec.json.decode(
-        msgspec.json.encode(Record(entries=entries)), type=RecordOf045
-    )
+    written = Record(entries=entries, unreached=("card:shop",))
+    old = msgspec.json.decode(msgspec.json.encode(written), type=RecordOf045)
     assert [one.wait.kind for one in old.entries] == ["card", "merge"]
+    assert old.entries[0].sent == SentOf045(
+        message_id="msg_1", thread_id="t1", url="/#thread=t1"
+    )
+    assert old.entries[0].woke == ("reply",)
+    before = msgspec.json.encode(old)
+    new = msgspec.json.decode(before, type=Record)
+    assert (new.entries[0].woke_to, new.unreached) == (None, ())

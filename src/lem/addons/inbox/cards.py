@@ -1,11 +1,14 @@
 """A card of a task's session in the owner's Inbox: the page's own question as one question of
-the Inbox (his pick there is `card_answers.py`'s).
+the Inbox, sent as the task's session like every other question.
 
 A card that asks one thing, with options or in words, goes as one question with the page's
-words; one with several questions, or with values to tune, goes as a note that sends him to the
-task's session at the Mac.
+words, when its words keep the block one question; one with several questions, with values to
+tune, or with words that would end the block or add a line of its own, goes as a note that
+sends him to the task's session at the Mac. His reply comes into that session, which reads it
+and ends the card (`harness/claude-code/ask-owner.md`): no code matches his words to an option.
 """
 
+import re
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -16,10 +19,17 @@ from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
-    from lem.app.asking.shape import Card, Option
+    from lem.app.asking.shape import Card, Option, Prompt
     from lem.app.sessions.here import Here
 
 TEXT = "text"
+SINGLE = "single"
+# A line the Inbox reads as a part of the block, not as the page's words: its end, a choice, or
+# one of its own lines (`plannotator inbox --help`, "Asking the reviewer questions", read
+# 2026-12-01).
+OWN_LINE = re.compile(
+    r"^\s*(:::|[-*+] \[[ xX]\]|(recommended|stopped|holds up|replaces):)", re.IGNORECASE
+)
 # The modes one question of the Inbox can carry, with the fence of each.
 FENCES = MappingProxyType(
     {"single": "question", "multi": "question-multi", TEXT: "question-text"}
@@ -55,10 +65,25 @@ def page_of(key: str) -> str:
 
 
 def askable(card: Card | None) -> bool:
-    """Whether the card is one question the Inbox can ask."""
+    """Whether the card is one question the Inbox can ask, in words that keep it one."""
     if card is None or len(card.prompts) != 1:
         return False
-    return card.prompts[0].mode in FENCES
+    prompt = card.prompts[0]
+    return prompt.mode in FENCES and sayable(prompt)
+
+
+def sayable(prompt: Prompt) -> bool:
+    """Whether the page's words keep the block one question: a prompt of one line, no line
+    of the context the Inbox reads as its own, and each option's label and gray line on one
+    line, the label not empty."""
+    lines = (prompt.context or "").splitlines()
+    if "\n" in prompt.prompt or any(
+        OWN_LINE.match(line) for line in (prompt.prompt, *lines)
+    ):
+        return False
+    words = [option.label + (option.subtitle or "") for option in prompt.options]
+    empty = any(not option.label.strip() for option in prompt.options)
+    return not empty and not any("\n" in one for one in words)
 
 
 def question(card: Card) -> str:
@@ -69,9 +94,9 @@ def question(card: Card) -> str:
         parts.append(prompt.context)
     if prompt.mode != TEXT:
         parts.append("\n".join(choice(option) for option in prompt.options))
-    recommended = " and ".join(one.label for one in prompt.options if one.recommended)
-    if recommended and prompt.mode != TEXT:
-        parts.append(f"Recommended: {recommended}")
+    recommended = [one.label for one in prompt.options if one.recommended]
+    if prompt.mode == SINGLE and len(recommended) == 1:
+        parts.append(f"Recommended: {recommended[0]}")
     body = "\n\n".join(parts)
     fence = FENCES[prompt.mode]
     return f":::{fence}\n{body}\n:::"

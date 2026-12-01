@@ -3,7 +3,7 @@
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import card_answers, client, store
+from lem.addons.inbox import client, effects, store
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.prepare import prepare
 from lem.addons.inbox.snapshot import gather
@@ -25,17 +25,18 @@ def looked(
     link: str,
     http: httpx.Client,
 ) -> Record:
-    """Translate the board's current waits into the Inbox's rules and effects."""
+    """Translate the board's current waits into the Inbox's rules and effects, within the
+    look's time (`door.SECONDS`)."""
+    until = effects.deadline()
     view = gather(called, seen, now)
     delivery = Delivery(
         state=called.where.state,
         now=now,
         service=client.Inbox(
-            opened=view.look.door, cwd=called.where.checkout, http=http
+            opened=view.look.door, cwd=called.where.checkout, http=http, until=until
         ),
         wake=partial(wake, called, now),
         prepare=partial(prepare, called, link, view.facts),
-        take=partial(card_answers.take, called),
         saved=store.read(called.where.state),
     )
     return delivery.run(view.look, view.live)

@@ -90,12 +90,11 @@ def polling(here: Context, page: str) -> Iterator[answer.Words | None]:
 
 
 def poll(here: Context, page: str) -> answer.Words | None:
-    """Read one turn of a wait, taking an end from any surface: the page in the session, the
-    board, or the Inbox."""
+    """Read one turn of a wait, taking an end from either surface."""
     kept = card_wait.recorded(here, page)
     if kept is not None:
-        if kept.get("from") in answer.FAR:
-            card_wait.after_far(here, page, kept)
+        if kept.get("from") == "board":
+            card_wait.after_board(here, page, kept)
         return kept
     told = here.overlay.outcome(page)
     if told.kind == "submitted":

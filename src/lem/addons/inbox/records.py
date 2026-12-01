@@ -21,22 +21,27 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
-    """A sent or pending note, with its stable idempotency key."""
+    """A sent or pending note, with its stable idempotency key, and the replies of his that
+    a wake gave to a live session, with that session (`woke_to`, a key that Lem 0.4.5 reads
+    past)."""
 
     wait: Wait
     key: str
     payload: Payload | None = None
     sent: Sent | None = None
     woke: tuple[str, ...] = ()
+    woke_to: str | None = None
 
 
 class Record(Frozen, frozen=True, kw_only=True):
-    """The board's last state of the Inbox."""
+    """The board's last state of the Inbox, with the keys of the effects the last look had no
+    time for, which the next look makes first (`unreached`, a key that Lem 0.4.5 reads past)."""
 
     door: Door = Door()
     entries: tuple[Entry, ...] = ()
     problem: str | None = None
     looked: Moment | None = None
+    unreached: tuple[str, ...] = ()
 
 
 class Look(Frozen, frozen=True, kw_only=True):

@@ -71,15 +71,15 @@ def final_answer(
     return printed
 
 
-def after_far(here: Context, page: str, kept: answer.Words) -> None:
-    """Read a later overlay pick before closing a card answered on the board or in the Inbox."""
+def after_board(here: Context, page: str, kept: answer.Words) -> None:
+    """Read a later overlay pick before closing the board's answered card."""
     try:
         told = here.overlay.outcome(page)
     except OSError, Unanswered, PageRefused:
         told = None
     if told is not None and told.kind == "submitted":
         name_later(kept, answer.label(answer.submitted(told.payload)))
-    close_far_answer(here, page)
+    close_board_answer(here, page)
 
 
 def name_later(kept: answer.Words, race: str) -> None:
@@ -88,12 +88,11 @@ def name_later(kept: answer.Words, race: str) -> None:
     kept[SAID] = f"{said} The later act in the session was {race}."
 
 
-def close_far_answer(here: Context, page: str) -> None:
-    """Clear the displayed question after an answer from the board or the Inbox reached the
-    waiter."""
+def close_board_answer(here: Context, page: str) -> None:
+    """Clear the displayed question after the board's answer reached the waiter."""
     try:
         here.overlay.close(page)
     except (OSError, Unanswered) as error:
         sys.stderr.write(
-            f"lem ask kept the owner's answer. The page could not close: {error}\n"
+            f"lem ask kept the board's answer. The page could not close: {error}\n"
         )
