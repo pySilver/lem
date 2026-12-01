@@ -3,10 +3,11 @@ name: Shadow CI
 # The landing level of Lem's tests on each pull request, as a measure only: the owner's word of
 # 2026-12-01, "Shadow CI now, as a measure only". It blocks nothing. No rule of a branch requires
 # this check, and a red run is a number to read beside the Mac's run of the same change; the Mac's
-# run stays the check of a landing. It starts on a pull request, or by hand (the Actions tab, or
-# `gh workflow run "Shadow CI" --ref BRANCH`), and never on a push to a branch. The job summary
-# gives what the comparison needs: the head, the base of the diff, the level lines, the last line,
-# and the seconds; the artifact `landing-log` keeps the whole output.
+# run stays the check of a landing. It starts on a pull request, a push to an open pull request
+# too, or by hand (the Actions tab, or `gh workflow run "Shadow CI" --ref BRANCH`); no workflow of
+# this repository subscribes to GitHub's `push` event. The job summary gives what the comparison
+# needs: the head, the base of the diff, the level lines, the last line, and the seconds; the
+# artifact `landing-log` keeps the whole output.
 on:
   pull_request:
   workflow_dispatch:
@@ -28,16 +29,23 @@ jobs:
   landing:
     # Lem's users are on macOS, and the run to compare with is the Mac's.
     runs-on: macos-latest
+    env:
+      # The change: the pull request's own head, not GitHub's merge commit.
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      # Where the change is checked, as a task's worktree on the Mac: a linked worktree under
+      # .lem/worktrees/ of the main checkout.
+      WORKTREE: ${{ github.workspace }}/.lem/worktrees/shadow-ci
     steps:
       - name: The job's start
         run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
-      # The pull request's own head, not GitHub's merge commit, as the Mac checks the task's
-      # branch. Every branch and the whole history: the landing level diffs HEAD against its fork
-      # from origin/BASE (tests/levels.py, diff_of), which a shallow clone does not hold, and the
-      # ledger's cases read an old commit of main.
+      # The main checkout is on the default branch, as the Mac's is: the landing level reads
+      # branch.base from the main checkout's .lem/settings.toml, never from the change's own
+      # (tests/levels.py, main_checkout and base_of). Every branch and the whole history: the level
+      # diffs HEAD against its fork from origin/BASE (diff_of), which a shallow clone does not
+      # hold, and the ledger's cases read an old commit of main.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
       # the Python Lem is written for, and uv, which installs Lem and its tools from uv.lock into .venv
       - uses: actions/setup-python@v7
@@ -47,47 +55,68 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      # The head of a pull request from a fork is in no branch of this repository: fetch it.
+      - name: The change's worktree
+        run: |
+          git fetch --no-tags origin "$HEAD_SHA"
+          git worktree add --detach "$WORKTREE" "$HEAD_SHA"
+      # The worktree's setup, the commands of checks.setup in .lem/settings.toml.
       - name: The app and its tools
+        working-directory: ${{ env.WORKTREE }}
         run: uv sync --locked
       # ESLint and neostandard at the versions of package-lock.json, for the ESLint gate
       - name: The JavaScript's tools
+        working-directory: ${{ env.WORKTREE }}
         run: npm ci
       # The browser level starts Playwright's headless shell and no other browser
-      # (tests/browser/conftest.py); tests/browser/chromium.py finds it in the user's cache.
+      # (tests/browser/conftest.py); tests/browser/chromium.py finds it in the user's cache. A
+      # failed download does not stop the run: a diff that reaches no browser case needs no
+      # browser, and a browser case with no Chromium fails as a fault of the machine, with the
+      # line that says so.
       - name: The browser
+        continue-on-error: true
+        working-directory: ${{ env.WORKTREE }}
         run: .venv/bin/playwright install --only-shell chromium
-      # BASE is branch.base of .lem/settings.toml, as tests/levels.py reads it (base_of). Here the
-      # checkout is the main checkout, so the file is the pull request's own.
+      # The base as the test entry reads it: branch.base of the main checkout that the worktree
+      # belongs to (tests/levels.py, main_checkout and base_of).
       - name: The base of the diff
+        working-directory: ${{ env.WORKTREE }}
         run: |
-          base=$(.venv/bin/python -I -c 'import tomllib; print(tomllib.load(open(".lem/settings.toml", "rb"))["branch"]["base"])')
+          base=$(.venv/bin/python -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0, "tests"); import levels; print(levels.base_of(levels.main_checkout(Path.cwd())))')
           {
             echo "BASE_REF=origin/$base"
             echo "BASE_SHA=$(git rev-parse "origin/$base")"
             echo "FORK_SHA=$(git merge-base "origin/$base" HEAD)"
           } >> "$GITHUB_ENV"
-      # The one command of a landing, `checks.commands` of .lem/settings.toml. CI and
-      # GITHUB_ACTIONS go: inline-snapshot reads either as a CI run, turns itself off and prints a
-      # note after pytest's last line, and 18 cases of tests/unit/core/test_runner.py that read
-      # that line failed on both runners of CI's run 46324858500 (2026-11-29). The Mac has neither.
+      # The one command of a landing, checks.commands of .lem/settings.toml. CI and
+      # GITHUB_ACTIONS go, since the Mac has neither: inline-snapshot reads either as a CI run and
+      # prints a note after pytest's last line, which failed 18 cases of
+      # tests/unit/core/test_runner.py on both runners of CI's run 46324858500 (2026-11-29);
+      # Hypothesis takes its "ci" profile, and pytest shortens no assertion's detail. The log is
+      # written outside every checkout, so that no file of a pull request stands in for it.
       - name: The landing level
         timeout-minutes: 90
+        working-directory: ${{ env.WORKTREE }}
         run: |
+          log="$RUNNER_TEMP/landing.log"
           started=$(date +%s)
           set +e
-          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee landing.log
-          code=${PIPESTATUS[0]}
+          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee "$log"
+          statuses=("${PIPESTATUS[@]}")
           set -e
           {
-            echo "LANDING_EXIT=$code"
+            echo "LANDING_EXIT=${statuses[0]}"
             echo "LANDING_SECONDS=$(( $(date +%s) - started ))"
           } >> "$GITHUB_ENV"
-          exit "$code"
+          if [ "${statuses[1]}" -ne 0 ]; then
+            echo "tee could not write $log, so the run has no log to read" >&2
+            exit 1
+          fi
+          exit "${statuses[0]}"
       - name: The summary
         if: ${{ !cancelled() }}
-        env:
-          UPDATED: ${{ github.event.pull_request.updated_at }}
         run: |
+          log="$RUNNER_TEMP/landing.log"
           {
             echo "## The landing level, as a measure"
             echo
@@ -95,27 +124,23 @@ jobs:
             echo
             echo "| | |"
             echo "|---|---|"
-            echo "| head | \`$(git rev-parse HEAD)\` |"
+            echo "| head | \`$HEAD_SHA\` |"
             echo "| base | \`${BASE_REF:-unread}\` at \`${BASE_SHA:-unread}\`, fork \`${FORK_SHA:-unread}\` |"
             echo "| exit | ${LANDING_EXIT:-the level did not end} |"
             echo "| the landing level | ${LANDING_SECONDS:-?} s |"
             echo "| the job | $(( $(date +%s) - STARTED )) s, from its first step to this one |"
-            if [ -n "$UPDATED" ]; then
-              updated=$(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$UPDATED" +%s)
-              echo "| the queue | $(( STARTED - updated )) s, from the pull request's last update ($UPDATED) to the job's first step |"
-            fi
             echo
-            if [ -f landing.log ]; then
+            if [ -f "$log" ]; then
               echo "The level lines:"
               echo
               echo '```'
-              grep -E '^level ' landing.log || echo "no level line"
+              grep -E '^level ' "$log" || echo "no level line"
               echo '```'
               echo
               echo "The last line:"
               echo
               echo '```'
-              tail -n 1 landing.log
+              tail -n 1 "$log"
               echo '```'
             else
               echo "The landing level did not start."
@@ -125,4 +150,4 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: landing-log
-          path: landing.log
+          path: ${{ runner.temp }}/landing.log

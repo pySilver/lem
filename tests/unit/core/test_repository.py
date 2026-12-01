@@ -1,8 +1,8 @@
 """The repository's own rules that core holds: the package's version is the plugin's, the
 marketplace clones the release's tag over HTTPS, one
 hatchling builds and checks it, a new worktree's setup installs the suite and ESLint, CI starts by
-hand only, the shadow CI runs the landing's command on each pull request, no workflow starts on a
-push, and no command leaves bytecode in the checkout."""
+hand only, the shadow CI runs the landing's command on each pull request, no workflow subscribes
+to the push event, and no command leaves bytecode in the checkout."""
 
 import importlib.metadata
 import json
@@ -63,41 +63,78 @@ def test_a_new_worktrees_setup_installs_the_suite_and_eslint() -> None:
     assert settings["checks"]["setup"] == ["uv sync --locked", "npm ci"]
 
 
-def triggers(workflow: Path) -> list[str]:
-    """The events that start a workflow, in the form `on:` names them: one, a list or a map.
-    The keys are read as written: PyYAML's YAML 1.1 constructor reads `on` as a boolean."""
-    composed = yaml.compose(workflow.read_text(encoding="utf-8"))
-    assert isinstance(composed, yaml.MappingNode), workflow
-    (events,) = [value for key, value in composed.value if key.value == "on"]
-    if isinstance(events, yaml.ScalarNode):
-        return [events.value]
-    if isinstance(events, yaml.SequenceNode):
-        return [event.value for event in events.value]
-    assert isinstance(events, yaml.MappingNode), workflow
-    return [key.value for key, _ in events.value]
+# The kinds of `pull_request` that start a workflow when it names none: a pull request opened or
+# opened again, and a push to it.
+PULL_REQUEST_KINDS = {"opened", "synchronize", "reopened"}
+
+
+def loaded(workflow: Path) -> dict[object, object]:
+    found = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+    assert isinstance(found, dict), workflow
+    return found
+
+
+def starts(workflow: Path) -> dict[str, object]:
+    """Each event that starts a workflow, with what `on:` gives it (None for nothing), in each
+    form `on:` takes: one name, a list or a map. PyYAML's YAML 1.1 constructor reads the key `on`
+    as the boolean true."""
+    found = loaded(workflow)
+    events = found.get(True, found.get("on"))
+    if isinstance(events, str):
+        return {events: None}
+    if isinstance(events, list):
+        return dict.fromkeys(map(str, events))
+    assert isinstance(events, dict), workflow
+    return {str(event): given for event, given in events.items()}
+
+
+def runs(workflow: Path) -> list[str]:
+    """The `run` text of each step of each job, as the runner reads it."""
+    jobs = loaded(workflow)["jobs"]
+    assert isinstance(jobs, dict), workflow
+    return [
+        step["run"]
+        for job in jobs.values()
+        for step in job["steps"]
+        if isinstance(step.get("run"), str)
+    ]
+
+
+def workflows() -> list[Path]:
+    return sorted(
+        path for path in WORKFLOWS.iterdir() if path.suffix in {".yml", ".yaml"}
+    )
 
 
 def test_ci_starts_by_hand_only() -> None:
-    assert triggers(WORKFLOWS / "ci.yml") == ["workflow_dispatch"]
+    assert list(starts(WORKFLOWS / "ci.yml")) == ["workflow_dispatch"]
 
 
 def test_the_shadow_ci_runs_the_landings_command_on_each_pull_request_and_by_hand() -> (
     None
 ):
     # The owner's word of 2026-12-01: "Shadow CI now, as a measure only". GitHub runs the
-    # command the Mac runs for a landing, so that the two runs of one change compare.
+    # command the Mac runs for a landing on each pull request and each push to it, so that the
+    # two runs of one change compare.
     workflow = WORKFLOWS / "shadow-ci.yml"
-    assert triggers(workflow) == ["pull_request", "workflow_dispatch"]
+    events = starts(workflow)
+    assert list(events) == ["pull_request", "workflow_dispatch"]
+    given = events["pull_request"] or {}
+    assert isinstance(given, dict), given
+    assert set(given.get("types", PULL_REQUEST_KINDS)) >= PULL_REQUEST_KINDS, given
     commands = tomllib.loads((ROOT / ".lem" / "settings.toml").read_text())["checks"][
         "commands"
     ]
-    text = workflow.read_text(encoding="utf-8")
+    steps = runs(workflow)
     assert commands
-    assert [command for command in commands if command not in text] == []
+    assert [
+        command for command in commands if not any(command in run for run in steps)
+    ] == []
 
 
-def test_no_workflow_starts_on_a_push() -> None:
-    found = {workflow.name: triggers(workflow) for workflow in WORKFLOWS.iterdir()}
+def test_no_workflow_subscribes_to_the_push_event() -> None:
+    # A push to an open pull request starts the shadow CI through `pull_request`.
+    found = {workflow.name: list(starts(workflow)) for workflow in workflows()}
     assert [name for name, events in found.items() if "push" in events] == []
     assert found["pages.yml"] == ["workflow_dispatch"]
 
