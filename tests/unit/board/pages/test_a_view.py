@@ -1,4 +1,4 @@
-"""The board is a view (the owner's ruling of 2026-12-01, "The board only shows things"): no page of
+"""The board is a view (the owner's ruling of 2026-12-01: "only the presentation layer"): no page of
 the afternoon, in any view or tab of a task's panel, at the Mac or through the tailnet door, holds
 a form, a post or a submit button; the app answers a write at the addresses of its one act and of
 the server's own work alone; a row that waits goes to the task's session at the Mac and links to

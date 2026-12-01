@@ -231,9 +231,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
 - **The board is a view: a row that waits links to the task's session at the Mac and to the
-  question's thread in the Inbox on the phone, and he answers in either place.** "The board only
-  shows things": no form and no button answers, starts or merges; a task starts as the last step
-  of its meeting, in a session at the Mac. (2026-12-01)
+  question's thread in the Inbox on the phone, and he answers in either place.** The board is
+  "only the presentation layer": no form and no button answers, starts or merges, and a task
+  starts in a session at the Mac, as "a closing step of the discussion about the task".
+  (2026-12-01)
 - **A newer install replaces the board server at once, and the board says once that Lem was
   updated, and to which version.** The note names the release it replaced too, on the computer
   and the phone, and he can close it (the form is the session's). (2026-11-27)
