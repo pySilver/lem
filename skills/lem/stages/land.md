@@ -164,6 +164,15 @@ their own `say`, and take the landing up as after a cut-off.
 4. **`checks`: the machine checks**, with no model in them, on the tip that will be proposed.
    - The polish pass is on that tip (step 3): the step refuses a task on the standard track
      without one (`no-polish`) before any command runs.
+   - Then the step takes the task's criteria file as `lem criteria record SLUG` reads it: the
+     plan the record names, or `criteria.md` on the fast track. A test line that differs from the
+     record goes into the record, with that command's line on the board's Activity, and the whole
+     run uses it: a repair builder's new test line needs no `lem criteria record` by anyone. A
+     file that matches the record writes nothing. A criterion whose words are not the approved
+     ones with each recorded change is refused (`criteria-differ`), on either track, before the
+     load gate and any command, and the record keeps what it had; so are the other refusals of
+     that read (`track`, a criteria file that is not there). The refusal is the run's end, and
+     the recheck of an approved task counts a `criteria-differ` as a red run (step 8).
    - Before the first command, the load gate: the start number of this machine, the developer's
      (`lem settings set load.start N --machine`, one number for every repository on it) or else
      Lem's 40. The step waits while the machine's load average is at or above it, and starts when
@@ -231,8 +240,12 @@ their own `say`, and take the landing up as after a cut-off.
      a new round; or a wait, such as the one behind the task at the front of the merge line. When
      origin cannot be read again, the run is kept and its `say` says so: `lem land next SLUG`
      names the step;
-   - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, and a red run of
-     the recheck of an approved task on either track (step 8): the repair builder below;
+   - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, a refusal
+     `criteria-differ` on either track, and a red run of the recheck of an approved task on
+     either track (step 8): the repair builder below. For `criteria-differ` the builder puts each
+     criterion's words back to the approved ones with each recorded change (`lem decisions
+     changes SLUG` gives them) and changes no criterion; a criterion that must change is the
+     owner's, as below;
    - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change,
      "stop the checks") says what comes next.
 
@@ -249,8 +262,8 @@ their own `say`, and take the landing up as after a cut-off.
 
    With fewer than two builders on that failure, `spawn-builder` with the brief below, the job
    "the repair of a failed check", and as its paths what the refusal names (the commands that
-   failed with their output files, or the criterion and its test, or the files where the bar is
-   lower) and the task's plan. For a red command of the checks the builder runs the same command
+   failed with their output files, or the criterion and its test, or the criterion whose words
+   differ, or the files where the bar is lower) and the task's plan. For a red command of the checks the builder runs the same command
    on the base. A failure the change caused, it fixes and commits, and `lem land next SLUG` names
    the checks again. A failure the base already has is not this task's to carry and not these
    checks' to hide: open a task for the failing command ("Open the task" of `stages/new.md`, with

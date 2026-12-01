@@ -50,7 +50,7 @@ from lem.board.views.timeline import frame as timeline_frame
 from lem.board.views.timeline.shapes import Held
 from lem.cli import lazy
 from lem.kernel import clock, folders
-from lem.model.criteria import read
+from lem.model.criteria import digest, read
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -622,19 +622,31 @@ PLAN = "docs/plans/receive.md"
 
 
 def standard(world: World, tests: str = NO_TEST) -> None:
-    """The task takes the standard track, with its recorded criteria in the plan."""
+    """The task takes the standard track, with its recorded criteria in the plan the record
+    names, and the owner's approval of them on that track, as a standard-track task's record
+    holds them."""
     plan = CRITERIA.replace("Size: small", "Size: full") + tests
     committed(world, PLAN, plan + "\n## Tasks\n\n1. Say receive.\n", "docs: the plan")
     sheet = read.sheet_of(plan, PLAN)
 
     def full(found: Record) -> Record:
         shape = found.task.shape and replace(found.task.shape, track="full")
+        small = found.task.criteria.approvals[-1]
+        approval = replace(
+            small,
+            number=small.number + 1,
+            by="owner",
+            size="full",
+            digest=digest.of_texts("full", small.criteria),
+            replaces=small.number,
+        )
         criteria = replace(
             found.task.criteria,
             size=sheet.size,
             why=sheet.why,
             digest=sheet.digest,
             criteria=sheet.criteria,
+            approvals=(*found.task.criteria.approvals, approval),
         )
         task = replace(found.task, shape=shape, plan=Plan(path=PLAN), criteria=criteria)
         return replace(found, task=task)
@@ -842,11 +854,24 @@ def test_a_pass_after_which_the_criteria_do_not_hold_is_refused(
 def criteria_tests(
     world: World, *tests: CriterionTest, no_test: str | None = None
 ) -> None:
-    """The task's one criterion held by `tests`, or by none and `no_test`."""
+    """The task's one criterion held by `tests`, or by none and `no_test`, in `criteria.md`,
+    which the checks take into the record before their first command."""
+    lines = [
+        f"   - test: `{test.command}` in {', '.join(f'`{name}`' for name in test.files)}\n"
+        for test in tests
+    ]
+    if no_test is not None:
+        lines.append(f"   - no test: {no_test}\n")
+    (world.task_folder / "criteria.md").write_text(CRITERIA + "".join(lines))
+
+
+def recorded_tests(world: World, *tests: CriterionTest) -> None:
+    """The task's one criterion held by `tests` in its record, as another command writes it
+    while the checks run."""
 
     def tested(found: Record) -> Record:
         criteria = found.task.criteria
-        criterion = replace(criteria.criteria[0], tests=tests, no_test=no_test)
+        criterion = replace(criteria.criteria[0], tests=tests)
         changed = replace(criteria, criteria=(criterion,))
         return replace(found, task=replace(found.task, criteria=changed))
 
@@ -862,7 +887,7 @@ def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_
     changed = CriterionTest(command="sh check.sh --other", files=("check.sh",))
 
     def owner_changes_it(gate: object) -> bool:
-        criteria_tests(world, changed)
+        recorded_tests(world, changed)
         return False
 
     monkeypatch.setattr(checks_gate.Gate, "passed", owner_changes_it)

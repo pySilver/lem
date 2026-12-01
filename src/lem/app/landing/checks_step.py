@@ -1,11 +1,13 @@
 """The step `lem land checks`, from its refusals before the first command to its record (`land.
 cmd_checks` and `checks_run` on `main`).
 
-Before anything runs: a command to run, the polish pass in the tip, and the load gate
-(`checks_ready.py`). Then the commands, the serial ones when the others passed, and the judgment
-(`checks_verdict.py`). A term from `--stop` holds from the gate to the judgment
-(`checks_stop.py`): it ends what runs, and the run is kept as stopped; once the run is judged
-the handler still holds, so that a term changes nothing and the result is kept whole. A refusal
+Before anything runs: a command to run, the criteria file taken into the record
+(`checks_take.py`), the polish pass in the tip, and the load gate (`checks_ready.py`); the rest
+of the step goes on with the record the take wrote. Then the
+commands, the serial ones when the others passed, and the judgment (`checks_verdict.py`). A
+term from `--stop` holds from the gate to the judgment (`checks_stop.py`): it ends what runs,
+and the run is kept as stopped; once the run is judged the handler still holds, so that a term
+changes nothing and the result is kept whole. A refusal
 of the run itself ends it as refused. Each end is one `CheckEnd` in the journal, with the run on
 record and the checks' span ended; after a pass, origin is read again first, so that its line
 names the step due on origin's base as it is now (`checks_after.py`).
@@ -20,6 +22,7 @@ from lem.app.landing import (
     checks_kept,
     checks_ready,
     checks_stop,
+    checks_take,
     checks_verdict,
     step,
 )
@@ -35,15 +38,15 @@ if TYPE_CHECKING:
 
 def act(context: frame.Context) -> Checked:
     """Run the checks on the tip, and record the run."""
-    checks_ready.ready(context)
+    held = checks_take.ready(context)
     stopper = checks_stop.Stopper()
     with stopper.held():
-        checks_ready.gated(context)
+        checks_ready.gated(held)
         began, ticked = clock.now(), time.monotonic()
-        checks_ready.written(context, partial(checks_ready.began, at=began))
-        verdict = checks_kept.timed(checks_verdict.judged(context, began), ticked)
+        checks_ready.written(held, partial(checks_ready.began, at=began))
+        verdict = checks_kept.timed(checks_verdict.judged(held, began), ticked)
         stopper.done = True
-        checks_ready.written(context, checks_after.kept(context, verdict))
+        checks_ready.written(held, checks_after.kept(held, verdict))
     if verdict.refusal is not None:
         raise verdict.refusal
     return verdict.run

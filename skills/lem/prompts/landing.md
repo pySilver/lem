@@ -122,8 +122,8 @@ HEAD`); the output of `git status --short`.
 ## The repair of a failed check
 
 The brief gives what the machine checks printed: the commands of the checks that failed with the files
-that hold their output, or the criterion whose test does not hold it, or the files in which the
-change lowers the bar. No check is ever edited to pass, and no expectation of an existing test,
+that hold their output, or the criterion whose test does not hold it, or the criterion whose words
+differ from the approved ones, or the files in which the change lowers the bar. No check is ever edited to pass, and no expectation of an existing test,
 no snapshot and no threshold is changed to make one pass: what the test expects is what the
 change must do. When you find that an existing test itself is wrong, change nothing of it: stop,
 and say in your reply which test, what it expects and why that is wrong.
@@ -141,7 +141,12 @@ and say in your reply which test, what it expects and why that is wrong.
   goes in your reply in one line, with the last line of `setup.log`.
 - *A criterion's test* that passes on the base commit too, or does not start there, does not hold
   its criterion: it tests something the base already did. Write the test that fails without the
-  change, and name it under the criterion in the plan.
+  change, and name it under the criterion in the plan, or in `criteria.md` in the task directory
+  on the fast track. The next checks take the new test line into the record themselves.
+- *A criterion's words* that are not the approved ones (`criteria-differ`). Put each back, word for
+  word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
+  `criteria.md`, and change no other line. A criterion that must say something else is the
+  owner's: change nothing of it, and say in your reply which criterion and why.
 - *A lowered bar* (a new suppression, a skipped or deleted test, fewer assertions). Take the
   mark out and fix what it hid. Only when the mark is right do you keep it, with the reason for
   that file in the plan under `## The bar`, as `- PATH: REASON`; the owner then reads that line

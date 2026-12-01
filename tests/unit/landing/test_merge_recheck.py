@@ -80,6 +80,7 @@ def test_a_red_recheck_keeps_its_refusal_until_a_review_covers_the_repair() -> N
     ("outcome", "code", "repair"),
     [
         ("refused", "criteria", True),
+        ("refused", "criteria-differ", True),
         ("refused", "contract-moved", False),
         ("stopped", "stopped", False),
     ],

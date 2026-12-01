@@ -2,10 +2,12 @@
 or from `criteria.md` of a fast-track task, checked against its approval and the recorded
 changes (`criteria.Task.criteria` on `main`).
 
-A task's plan comes first when it has one, and only a fast-track task is read from `criteria.md`,
-which no commit holds: the criteria of a standard-track task are at the top of its plan, and such
-a task with no plan is refused. `record` keeps what it read in the task's record, which the
-checks and the pull request read.
+A task's plan comes first when it has one (the plan its record names, which the landing's
+compare at the tip reads, before the newest in the plans folder), and only a fast-track task is
+read from `criteria.md`, which no commit holds: the criteria of a standard-track task are at the
+top of its plan, and such a task with no plan is refused. `record` keeps what it read in the
+task's record, which the checks and the pull request read; the landing's checks take the file
+the same way before their first command (`taken`, `app/landing/checks_take.py`).
 """
 
 from functools import partial
@@ -14,7 +16,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.criteria import activity, texts, where
-from lem.app.decisions.writing import Change, written
+from lem.app.decisions.writing import Change, committed, written
 from lem.kernel.errors import Refusal
 from lem.model.criteria import plan, standing
 from lem.model.decisions.changes import changes_of
@@ -27,8 +29,13 @@ if TYPE_CHECKING:
 
 
 def source(here: where.Here, record: Record) -> tuple[Path, bool]:
-    """The file the task's criteria come from, and whether it is the fast track's."""
-    where.worktree_of(here)
+    """The file the task's criteria come from, and whether it is the fast track's: the plan the
+    record names, which the landing's compare at the tip reads too, else the plan in the plans
+    folder, else `criteria.md`."""
+    worktree = where.worktree_of(here)
+    named = record.task.plan
+    if named is not None:
+        return worktree / named.path, False
     found = where.plan_of(here, record)
     if found is not None:
         return found, False
@@ -79,6 +86,19 @@ def keeping(here: where.Here, record: Record) -> tuple[Change, standing.Shown]:
     seen = shown_of(here, record)
     changed = partial(kept, seen=seen)
     return partial(activity.recorded, kept=changed, seen=seen), seen
+
+
+def taken(here: where.Here, record: Record) -> Record:
+    """The record with the criteria as they stand, refused as `lem criteria record` refuses
+    them; written with its Activity line only when they differ from `record`'s, so that
+    criteria that did not change leave the record as it was."""
+    seen = shown_of(here, record)
+    criteria = kept(record, seen=seen).task.criteria
+    if criteria == record.task.criteria:
+        return record
+    make = partial(keeping, here)
+    saved, _ = committed(here.workspace.state, here.slug, make)
+    return saved
 
 
 def recorded(folder: Path, slug: str) -> standing.Shown:
