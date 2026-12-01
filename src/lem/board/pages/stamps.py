@@ -52,6 +52,26 @@ def shown(
     )
 
 
+def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
+    """Whether a watched file moved after the request read `stamp`: the kept board's version
+    is of the files as the watch's last tick read them, and the open task's stamp of its files
+    at the request, while a draw reads the files itself, later. A stream's open takes its own
+    draw for the tab's page when the tab's token is that version, so a file written between
+    the tab's draw and the watch's next tick reaches the open's draw alone, and no push ever
+    sends it (the live sign stayed amber after a fresh look at GitHub, 2026-12-01)."""
+    home = request.app.state.home
+    acts = acts_of(request, state)
+    slug = slug_of(request)
+    kept: Kept | None = getattr(request.state, "kept", None)
+    if kept is None:
+        return watched.look(state, home, slug, acts) != stamp
+    if watched.look(state, home, revision=acts).version != kept.files:
+        return True
+    if not slug:
+        return False
+    return opened(state, slug, request.state.tip) != stamp.watched
+
+
 def opened(state: Path, slug: str, tip: Tip | None) -> str:
     """The stamp of the open task: its files', with the tip of its branch when it was read."""
     files = watched.task_files(state, slug)

@@ -60,6 +60,11 @@ class Address:
             return before
         return Seen(stamp=stamp, around=around, drawn=self.drawn(stamp))
 
+    def moved(self, seen: Seen) -> bool:
+        """Whether a file the draw of `seen` read moved after its stamp was read, so that the
+        draw may show a change the tab's page at the same stamp does not (`stamps.moved`)."""
+        return stamps.moved(self.request, self.space.state, seen.stamp)
+
     def drawn(self, stamp: watched.ViewStamp) -> parts.Drawn | None:
         """The parts of the page at the version of `stamp`; None when the page did not draw
         or its parts do not read."""

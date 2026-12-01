@@ -10,6 +10,7 @@ is the server's own difference (12 minutes between its read and its look)."""
 import re
 import shutil
 from itertools import product
+from threading import Event
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -23,6 +24,7 @@ from fixtures.board.moments import NOW, ago
 from lem.app.owner import forge
 from lem.board.duties import forge_look
 from lem.board.duties.memory import MEMORY
+from lem.board.pages import address
 from lem.records.task import Task
 from lem.store import tasks
 
@@ -31,6 +33,8 @@ if TYPE_CHECKING:
 
     from browser.conftest import OpenWindow
     from browser.server import Board
+    from lem.board.pages.parts import Drawn
+    from lem.board.watched import ViewStamp
 
 SCREENS = ((375, 812), PHONE, (430, 932), (820, 1180), DESKTOP)
 THEMES = ("light", "dark")
@@ -143,6 +147,34 @@ def test_a_look_at_github_older_than_the_limit_turns_the_sign_amber(
     expect(sign).to_have_attribute(
         "title", re.compile("looked at GitHub 1m 0[0-9]s ago")
     )
+
+
+def test_a_look_written_while_the_stream_opens_still_turns_the_sign_green(
+    board: Board, window: OpenWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 5, case 1: the page drew the old look, and the fresh look is written while
+    the open of its stream draws the page, before the watch's next tick. The open's draw holds
+    the fresh look and the page does not, so the open sends the refresh, and the sign turns
+    green. A slow draw under load gave this order, and the sign stayed amber (2026-12-01)."""
+    written = Event()
+    draw = address.Address.drawn
+    held: list[str] = []
+
+    def opening(page: address.Address, stamp: ViewStamp) -> Drawn | None:
+        if not held:
+            held.append(stamp.version)
+            written.wait(WAIT / 1000)
+        return draw(page, stamp)
+
+    monkeypatch.setattr(address.Address, "drawn", opening)
+    real(board)
+    looked(board, 12)
+    page = opened(window, board)
+    shows(page, "GitHub not checked for 12m", "you")
+    looked(board, 1)
+    written.set()
+    shows(page, "live", "ok")
+    assert held
 
 
 def test_a_look_at_github_that_failed_turns_the_sign_red_in_its_own_words(

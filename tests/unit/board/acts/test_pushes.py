@@ -14,11 +14,13 @@ from threading import Event
 from typing import TYPE_CHECKING, cast
 
 import anyio
+import msgspec
 import pytest
 from msgspec.structs import replace
 from starlette.requests import Request
 
 from fakes.records import MOMENT
+from lem.app.owner import forge
 from lem.board import stream, workspaces
 from lem.board.pages import address, parts, reader
 from lem.kernel import clock
@@ -214,6 +216,9 @@ class Opening:
         self.drew.set()
         return found
 
+    def moved(self, seen: address.Seen) -> bool:
+        return self.page.moved(seen)
+
 
 def after_the_open(
     page: address.Address, rendered: tuple[str, ...], change: Callable[[], object]
@@ -292,6 +297,40 @@ def test_a_commit_between_the_panels_draw_and_its_streams_open_takes_the_refresh
     async def check() -> None:
         async with aclosing(
             stream.pushing(page, rendered=rendered, missed=False)
+        ) as messages:
+            message = await first(messages)
+        assert message.data == stream.REFRESH
+
+    anyio.run(check)
+
+
+@pytest.mark.parametrize("written", ["forge.json", "inbox.json", "backlog"])
+def test_a_file_written_between_the_pages_draw_and_its_streams_open_takes_the_refresh(
+    board: Board, written: str
+) -> None:
+    """The page was drawn at the kept version; a file the draw reads itself (the server's
+    look at GitHub, the Inbox, an item of the backlog) is written before the stream opens and
+    before the watch's next tick, so the version is the same, and the open's draw reads the
+    new file. The tab shows the old one, and no later push would send it, since each push
+    compares with the open's draw: the open takes the refresh (the live sign stayed amber
+    after a fresh look, 2026-12-01)."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    shown = seen_of(page).stamp
+    if written == "backlog":
+        item = board.checkout / "docs" / "backlog" / "a-late-item.md"
+        item.parent.mkdir(parents=True, exist_ok=True)
+        item.write_text("---\nworth: later\n---\n# A late item\n", encoding="utf-8")
+    elif written == forge.LOOK:
+        look = forge.Look(looked=clock.now())
+        (board.state / forge.LOOK).write_bytes(msgspec.json.encode(look))
+    else:
+        (board.state / written).write_text("{}", encoding="utf-8")
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=(shown.version,), missed=False)
         ) as messages:
             message = await first(messages)
         assert message.data == stream.REFRESH
