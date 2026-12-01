@@ -563,7 +563,7 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .bl-bar input { min-height: 40px; }
   .keys { display: none; }
   .status { padding: 4px 12px; }
-  .status > :nth-child(2) { display: none; }
+  .status .st-forge { display: none; }
 }
 
 /* ==== the board as the server draws it (lem serve, board_pages.py) ====
