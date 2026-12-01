@@ -300,7 +300,6 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     task_path = urlsplit(address).path
     page.route(lambda url: urlsplit(url).path == task_path, empty_bad_gateway)
     seed(board, "a-wait-while-the-server-is-gone", "A new interview", waits=True)
-    opened_behind(page)
     expect(page.locator("#status .st-live")).to_have_text("reconnecting", timeout=WAIT)
     assert page.url == address
     assert page.evaluate("[window.stillHere, Boolean(document.body.textContent)]") == [
