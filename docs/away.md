@@ -29,6 +29,9 @@ the task's session.
   of its page. The task's session reads your reply, closes the card, and acts on your pick. A
   card with more questions or with values to set goes as a note. Answer it in the task's
   session.
+- Criteria that wait for your yes go with their text from `criteria.md` above the question, and a
+  link to the task's Criteria tab. A text of more than 60 lines shows its first 60 lines, and the
+  message attaches the whole file.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
