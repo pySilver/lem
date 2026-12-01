@@ -8,6 +8,7 @@ from msgspec.structs import replace
 
 from fakes.command import lem
 from fakes.records import MOMENT
+from lem.app.criteria import mode
 from lem.app.tasks import shape, start
 from lem.kernel.errors import Refusal
 from lem.model.task.read import ORDER_WAIT, Queue
@@ -54,6 +55,33 @@ def test_the_read_keeps_the_type_the_track_and_what_comes_next(tmp_path: Path) -
         type="fix", why="the total is wrong", track="small", careful=("money",),
         then="fast", first_line=said(ran),
     )  # fmt: skip
+
+
+def test_a_second_read_keeps_who_wrote_the_request_and_each_fact_it_does_not_name(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    first = ("--type", "fix", "--why", "the total is wrong", "--track", "full")
+    given = ("--careful", "money", "--fits", "--someone-else")
+    ran = lem(
+        "task", "read", SLUG, *first, *given, "--then", "investigation", cwd=tmp_path
+    )
+    assert ran.code == 0, ran.stdout + ran.stderr
+    small = ("--type", "fix", "--why", "one rule", "--track", "small", "--then", "fast")
+    again = lem("task", "read", SLUG, *small, cwd=tmp_path)
+    assert again.code == 0, again.stdout + again.stderr
+    record = read(where, SLUG)
+    found = record.task.shape
+    assert found is not None
+    assert (found.why, found.track, found.then) == ("one rule", "small", "fast")
+    assert (found.careful, found.fits, found.someone_else) == (("money",), True, True)
+    assert mode.not_his(record) == "someone else wrote its request"
+    named = lem("task", "read", SLUG, *small, "--careful", "refunds", cwd=tmp_path)
+    assert named.code == 0, named.stdout + named.stderr
+    shape_now = read(where, SLUG).task.shape
+    assert shape_now is not None
+    assert shape_now.careful == ("refunds",)
 
 
 def test_a_misspelled_type_is_a_wrong_call_that_names_the_types(tmp_path: Path) -> None:

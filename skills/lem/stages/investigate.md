@@ -63,7 +63,9 @@ task.
 4. **The path**, from the call:
    - *small*: the fast track, with its one criterion the rule that removes the cause, in his
      words made exact, and with nothing careful: read the cause, its place and how far the report
-     says it reaches against each topic, as step 1 of "The request" reads an ask. The
+     says it reaches against each topic, as step 1 of "The request" reads an ask. The read for
+     the fast track keeps each careful topic of the read of step 1 (`lem task show SLUG`), and a
+     careful change on the fast track is never green: the owner merges it. The
      reproducing test is the criterion's test: the fast track's builder names it under the
      criterion. Move the task back to its shape and read it for the fast track:
 

@@ -4,7 +4,9 @@
 
 The read replaces the fixed lines of a request (`type:`, `then:`, `careful:`, `after:`, the
 owner's order); `--fits` says the owner's words fit one open task, `--someone-else` that someone
-else wrote the request (`model/task/read.py`). Its `say` is the task's first line.
+else wrote the request (`model/task/read.py`). A read again keeps the careful topics, `--fits`
+and `--someone-else` of the read before when it does not name them
+(`model/task/read_again.py`). Its `say` is the task's first line.
 """
 
 from typing import Literal
@@ -80,7 +82,12 @@ COMMAND = click.Command(
             help="the fast track or the standard track",
         ),
         click.Option(
-            ["--careful"], multiple=True, help="a topic that needs care, once for each"
+            ["--careful"],
+            multiple=True,
+            help=(
+                "a topic that needs care, once for each; a read again with none keeps "
+                "the topics before"
+            ),
         ),
         click.Option(["--then"], type=choice(Then), help="what comes next"),
         click.Option(["--order"], help="the owner's order, in his words"),
@@ -93,12 +100,18 @@ COMMAND = click.Command(
         click.Option(
             ["--fits"],
             is_flag=True,
-            help="the owner's words fit the one open task --after names",
+            help=(
+                "the owner's words fit the one open task --after names; a read again "
+                "keeps it"
+            ),
         ),
         click.Option(
             ["--someone-else"],
             is_flag=True,
-            help="someone else wrote the request: its criterion waits for his yes",
+            help=(
+                "someone else wrote the request: its criterion waits for the owner's "
+                "yes; a read again keeps it"
+            ),
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

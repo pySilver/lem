@@ -5,7 +5,8 @@ it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:`
 owner's words, and with no task named the order waits for his answer (`owner: order`). A read
 again with no `--after` lifts a queue by a need that went; a queue by his order is lifted by
 his word alone (`lem task start`). A feature's parts stay in its `after`, and it waits for each
-part that has not ended (`read_parts.py`).
+part that has not ended (`read_parts.py`). A read again keeps each fact of the read before
+that it does not name (`read_again.py`).
 """
 
 from types import MappingProxyType
@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import feature_parts, holds, table
+from lem.model.task import feature_parts, holds, read_again, table
 from lem.model.task.behind import STARTED, after_dropped, word
 from lem.model.task.read_parts import Parts
 from lem.records.base import Frozen
@@ -150,9 +151,11 @@ def read(
     now: Moment,
     parts: Parts,
 ) -> Record:
-    """The record with its shape, its queue, its parts kept, and what waits for the owner
-    now."""
-    shaped = replace(record, task=replace(record.task, shape=shape))
+    """The record with its shape, each fact of the read before that it does not name kept
+    (`read_again.kept`), its queue, its parts kept, and what waits for the owner now."""
+    task = record.task
+    whole = read_again.kept(task.shape, shape)
+    shaped = replace(record, task=replace(task, shape=whole))
     record = queued(shaped, queue, now, parts)
     if not queue.after and queue.order is not None:
         return holds.waiting(record, on="order", line=ORDER_WAIT, now=now)

@@ -55,20 +55,21 @@ def read_with_line(
     shape: Shape,
     ask: tuple[reading.Queue, reading.Parts, Moment, opening.Read],
 ) -> Record:
-    """Write the shape and the first line made from the same read, the feature's parts
-    kept in its `after`."""
+    """Write the shape, with each fact of the read before that it does not name, and the first
+    line made from the same read, the feature's parts kept in its `after`."""
     queue, parts, now, words = ask
     read = reading.read(record, shape=shape, queue=queue, now=now, parts=parts)
-    return with_line(read, shape, words)
+    return with_line(read, words)
 
 
-def with_line(read: Record, shape: Shape, words: opening.Read) -> Record:
+def with_line(read: Record, words: opening.Read) -> Record:
     """Keep the line of the shape as read, before the task moves again."""
-    line = opening.line_of(read.task, words)
+    task = read.task
+    line = opening.line_of(task, words)
     first = opening.composed(line, None) if line else None
-    shape = replace(shape, first_line=first)
+    shape = None if task.shape is None else replace(task.shape, first_line=first)
     return replace(
         read,
-        task=replace(read.task, shape=shape),
+        task=replace(task, shape=shape),
         journal=first_line.with_opening(read, first),
     )
