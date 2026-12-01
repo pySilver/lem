@@ -202,7 +202,7 @@ def test_a_test_that_fails_on_the_branch_names_checks_setup() -> None:
     )
 
 
-def test_a_test_that_passes_on_the_base_too_is_told_to_name_no_changed_source_file() -> None:
+def test_the_fix_of_a_test_that_passes_on_the_base_too_names_no_source_file() -> None:
     # criteria-wait-line-says-it-waits, 2026-11-30: the line named the changed source file
     # beside the test, and the old fix sent the builder to name every file the test needs.
     problem = checks_red.problem_of(0, 0, None)
