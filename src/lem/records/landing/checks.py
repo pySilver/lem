@@ -19,8 +19,8 @@ class Outcome(Frozen, frozen=True, kw_only=True):
 
 
 class CriterionCheck(Frozen, frozen=True, kw_only=True):
-    """One criterion's tests: red on the base and green on the tip, or taken from the polish
-    pass's run at `taken_at`."""
+    """One criterion's tests: red on the base and green on the tip, or taken from the run on
+    record at `taken_at`, of the same inputs."""
 
     criterion: int
     red_on_base: bool

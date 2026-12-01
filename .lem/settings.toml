@@ -57,10 +57,11 @@ protected = []
 # starting on a loaded machine.
 commands = [".venv/bin/python -I -B tests --level landing"]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
-# time in each worktree it makes for a task, in this order, and again when a landing moves the
-# task onto a base that changed a dependency file such as uv.lock. "uv sync --locked" gives the
-# worktree its .venv, which every suite runs on (.venv/bin/python above): Lem from the worktree
-# and the tools, at the versions of uv.lock. "npm ci" gives it node_modules: ESLint and
+# time in each worktree it makes for a task, in this order, and again after each act of Lem that
+# brings commits of the base into the worktree (the landing's rebase or merge of the base, and a
+# feature's sync), whatever files they change. "uv sync --locked" gives the worktree its .venv,
+# which every suite runs on (.venv/bin/python above): Lem from the worktree and the tools, at the
+# versions of uv.lock. "npm ci" gives it node_modules: ESLint and
 # neostandard at the versions of package-lock.json, which the gates level's ESLint gate runs. npm
 # ci takes its packages from npm's cache, but asks the registry for its audit, so the setup needs
 # the network for that.

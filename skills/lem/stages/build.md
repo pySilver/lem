@@ -167,8 +167,8 @@ owner reads.
   at a test's path.
   Repair what the check names before the task is `ready`, and give its last line here. A project
   whose tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
-  `lem task worktree` runs in each worktree it makes and the landing runs again after a rebase
-  that brings in a changed dependency file; when that is missing, it is an outside
+  `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase,
+  merge or sync that brings commits of the base in; when that is missing, it is an outside
   defect for your report, not yours to set;
 - **not verified**: what you could not or did not check;
 - **decisions**: each one taken without the owner, with why and what it would take to undo, by

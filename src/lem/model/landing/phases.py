@@ -24,6 +24,7 @@ from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
 from lem.model.landing.moved_base import round_due
 from lem.model.landing.repair_limit import due as repair_due
+from lem.model.landing.setup_due import holds as setup_holds
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
 from lem.records.record import Record
@@ -33,6 +34,7 @@ type Rule = Callable[[Record, World], Held | Due]
 PREPARING: tuple[Rule, ...] = (
     start.holds,
     base.holds,
+    setup_holds,
     checks.polished,
     checks.holds,
     review.holds,

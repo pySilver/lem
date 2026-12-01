@@ -6,7 +6,8 @@ A merge someone made on GitHub, or the queue that took Lem's call, is written do
 forge shows it; a request closed with no merge drops the task. Then the line of a merge on a
 moved base goes into the pull request's text, once: a failed edit keeps the text that waits and
 this step stays due. Then the main checkout follows origin's base by a fast-forward only, and a
-checkout that cannot follow is left as it is, with git's words. Then the task lands.
+checkout that cannot follow is left as it is, with git's words; when that checkout is the
+worktree of a part's feature, the feature's setup waits from then on. Then the task lands.
 """
 
 from functools import partial
@@ -66,8 +67,11 @@ def followed(context: Context) -> str | None:
     origin's base; the line of a checkout that stays. With none, nothing follows."""
     git, checkout = context.ports.git, merge_world.base_checkout(context)
     base = context.world.rules.base
-    if checkout is None or git.tip(checkout, "HEAD") == context.world.base:
+    head = None if checkout is None else git.tip(checkout, "HEAD")
+    if checkout is None or head == context.world.base:
         return None
+    if head is not None:
+        merge_world.moving(context, checkout, head)
     made = git.fast_forward(checkout, f"origin/{base}")
     if isinstance(made, str):
         return None

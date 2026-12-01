@@ -4,7 +4,8 @@ session, `lem task sync x` merges origin's `main` into `feature/x` by a merge co
 and pushes it, and a part that the owner approved meets the moved feature branch: his merge is
 refused `base`, and its checks run on the part rebased onto the synced branch. A sync whose
 merge conflicts stops with its files and pushes nothing, and once a builder committed the
-resolution, the sync runs again and pushes it.
+resolution, the sync runs again and pushes it. The sync runs the setup before its checks, and
+again after a setup that failed.
 
 The helpers and the ports are those of `test_feature_parts.py` (real git, `LocalForge`, every
 step a command of the tree in this process). The duty runs as the server's runner runs it, with
@@ -15,12 +16,14 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from fakes.repo import run_git
 from fakes.terminal import FakeTerminal
 from journeys.test_feature_parts import (
     FEATURE,
     FEATURE_BRANCH,
+    SETTINGS,
     built,
     folder_of,
     landed,
@@ -35,11 +38,14 @@ from journeys.test_feature_parts import (
 )
 from journeys.test_skeleton import Killed, lem
 from lem.app.sessions import acts, log
-from lem.app.tasks import sync_checks
+from lem.app.tasks import setup, sync_checks
 from lem.board.duties import context, sync
 from lem.board.duties.context import Duty
 from lem.board.duties.memory import Kept
 from lem.kernel import clock
+from lem.model.landing import setup_due
+from lem.model.landing.world import Due, Rules
+from lem.model.landing.world import World as Facts
 from lem.ports.terminal import Pane
 from lem.store import places, tasks
 
@@ -390,3 +396,130 @@ def test_a_sync_cut_before_its_push_drops_its_own_merge_once_a_part_merged(
     assert parents.split()[1] == synced["before"] != lost
     listed = run_git(world.repo.origin, "rev-list", moved)
     assert lost not in listed.split()
+
+
+def test_a_sync_runs_the_setup_before_its_checks_and_again_after_it_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    started(capsys, world, {"FEATURE.md": "The feature.\n"})
+    ok(capsys, world, "task", "open", PART, "--ask", "a part", "--part-of", FEATURE)
+    # the setup copies a file that no package manager knows into the environment the checks
+    # read, outside the worktree; it fails until the owner repairs the machine
+    fixed, made_env = world.folder / "fixed", world.folder / "environment"
+    line = f"test -f {fixed} || exit 1; cp VERSION {made_env}"
+    settings = SETTINGS.decode().replace(
+        'commands = ["test -f README.md"]',
+        f'commands = ["test -f README.md", "grep -q 0.4.6 {made_env}"]\n'
+        f'setup = ["{line}"]',
+    )
+    (world.checkout / ".lem" / "settings.toml").write_text(settings)
+    world.repo.outside_commit("main", {"VERSION": b"0.4.6\n"})
+    before = world.repo.head_of(FEATURE_BRANCH)
+
+    failed = lem(capsys, world.checkout, "task", "sync", FEATURE)
+    refusal = failed["refusal"]
+    assert isinstance(refusal, dict)
+    assert refusal["code"] == "setup", failed
+    assert f"`{line}` failed (exit 1" in refusal["why"]
+    assert "nothing was pushed" in refusal["why"]
+    assert world.repo.head_of(FEATURE_BRANCH) == before
+    assert not made_env.exists()
+    assert record_of(world, FEATURE)["landing"]["setup_due"] == before
+
+    # the next sync takes the merge in the worktree as it is and runs the setup again: the
+    # checks then read the environment of the new base
+    fixed.touch()
+    synced = ok(capsys, world, "task", "sync", FEATURE)["result"]
+    assert synced["pushed"] is True
+    assert made_env.read_text() == "0.4.6\n"
+    commands = [one["command"] for one in synced["checks"]]
+    assert commands == ["test -f README.md", f"grep -q 0.4.6 {made_env}"]
+    log = folder_of(world, FEATURE) / "setup.log"
+    assert log.read_text().startswith(f"$ {line}\n")
+    assert "setup_due" not in record_of(world, FEATURE)["landing"]
+
+
+def with_setup(world: World, line: str) -> None:
+    """The main checkout's settings, with `line` as the one command of `checks.setup`."""
+    settings = SETTINGS.decode().replace(
+        'commands = ["test -f README.md"]',
+        f'commands = ["test -f README.md"]\nsetup = ["{line}"]',
+    )
+    (world.checkout / ".lem" / "settings.toml").write_text(settings)
+
+
+def test_a_sync_cut_before_its_setup_leaves_it_due_and_a_red_retry_runs_it_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    started(capsys, world, {"FEATURE.md": "The feature.\n"})
+    ok(capsys, world, "task", "open", PART, "--ask", "a part", "--part-of", FEATURE)
+    ran = world.folder / "ran"
+    with_setup(world, f"echo ran >> {ran}")
+    world.repo.outside_commit("main", {"VERSION": b"0.4.6\n", "README.md": None})
+    tree = worktree(world, FEATURE)
+    before = run_git(tree, "rev-parse", "HEAD")
+
+    # the sync is cut after its merge, before its setup ran: the setup waits on record, and
+    # the feature's base step is due for it, though the tip holds origin's base now
+    def killed(*given: object) -> None:
+        raise Killed("setup")
+
+    with monkeypatch.context() as cut:
+        cut.setattr(setup, "ran_all", killed)
+        with pytest.raises(Killed):
+            lem(capsys, world.checkout, "task", "sync", FEATURE)
+    capsys.readouterr()
+    assert run_git(tree, "rev-parse", "HEAD") != before
+    assert record_of(world, FEATURE)["landing"]["setup_due"] == before
+    found = tasks.read(world.checkout / ".lem" / "state", FEATURE)
+    head = run_git(tree, "rev-parse", "HEAD")
+    now = Facts(
+        rules=Rules(base="main"), branch="", base=head, base_tree="", now=clock.now()
+    )
+    assert setup_due.holds(found, replace(now, tip=head)) == Due(
+        step="base", why="a setup of the worktree waits (`checks.setup`)"
+    )
+
+    # the next sync runs it, clears it before its checks, and is red on the README
+    red = lem(capsys, world.checkout, "task", "sync", FEATURE)
+    assert red["refusal"]["code"] == "red", red
+    assert ran.read_text() == "ran\n"
+    assert "setup_due" not in record_of(world, FEATURE)["landing"]
+
+    # a builder's repair, and the sync after it runs no second setup
+    (tree / "README.md").write_text("The README is back.\n")
+    run_git(tree, "add", "--all")
+    run_git(tree, "commit", "--quiet", "--message", "docs: the README is back")
+    assert ok(capsys, world, "task", "sync", FEATURE)["result"]["pushed"] is True
+    assert ran.read_text() == "ran\n"
+
+
+def test_a_parts_merge_moves_the_features_worktree_and_the_next_sync_sets_it_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    started(capsys, world, {"FEATURE.md": "The feature.\n"})
+    ran = world.folder / "ran"
+    with_setup(world, f"pwd >> {ran}")
+    tree = worktree(world, FEATURE)
+    shaped(capsys, world, PART, "the notes say hello")
+    built(capsys, world, PART, {"NOTES.md": "Hello.\n"})
+    proposed(capsys, world, PART)
+    reviewed(capsys, world, PART)
+    before = run_git(tree, "rev-parse", "HEAD")
+    words = ("--by", "merger", "--message", "docs: hello")
+    ok(capsys, world, "land", "merge", PART, *words)
+    landed(capsys, world, PART)
+    # `merged` fast-forwarded the feature's worktree to the part's merge: its setup waits
+    assert run_git(tree, "rev-parse", "HEAD") == world.repo.head_of(FEATURE_BRANCH)
+    assert run_git(tree, "rev-parse", "HEAD") != before
+    assert record_of(world, FEATURE)["landing"]["setup_due"] == before
+    assert str(tree.resolve()) not in ran.read_text().splitlines()
+
+    # the feature holds origin's main already: the sync pushes nothing, and sets it up
+    synced = ok(capsys, world, "task", "sync", FEATURE)["result"]
+    assert synced["pushed"] is False
+    assert ran.read_text().splitlines()[-1] == str(tree.resolve())
+    assert "setup_due" not in record_of(world, FEATURE)["landing"]

@@ -1,6 +1,6 @@
 """What the last check of a criterion's test gave (`board_model.criterion_checks` on `main`):
 its problem, that it passes on the branch and fails on the base commit (or that the checks took
-that from the polish pass's run, with the pass's commit), or no check yet.
+that from an earlier run of the same inputs, with its commit), or no check yet.
 
 A run counts only for the criteria and tests it ran on: a criterion or a test that changed since
 has no check yet.
@@ -33,7 +33,7 @@ def run_of(record: Record, number: int, test: CriterionTest) -> RedTest | None:
 
 
 def taken_of(record: Record, number: int) -> str | None:
-    """The polish commit when the checks took the recorded run of this criterion."""
+    """The commit of the recorded run of this criterion when the checks took it."""
     checked = record.landing.checked if record.landing else None
     red = record.task.criteria.red
     if checked is None or red is None or checked.at < red.at:
@@ -71,5 +71,5 @@ def ran_on(record: Record, number: int) -> str:
     red = record.task.criteria.red
     tip = red.inputs.tip[:SHORT] if red else ""
     if taken_of(record, number) is not None:
-        return f"{HELD}, taken from the polish pass at {tip}, not run again"
+        return f"{HELD}, taken from the earlier run at {tip}, not run again"
     return f"{HELD} (checked on {tip})"

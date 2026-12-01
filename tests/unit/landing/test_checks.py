@@ -20,12 +20,12 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
 from lem.app.landing import (
-    checks_criteria,
     checks_diff,
     checks_gate,
     checks_git,
     checks_kept,
     checks_last,
+    checks_plan,
     checks_queue,
     checks_red_places,
     checks_since,
@@ -50,7 +50,7 @@ from lem.records.holds import Blocked
 from lem.records.journal.landing import CheckEnd, CheckWait, CommandEnd
 from lem.records.landing.record import Landing
 from lem.records.landing.start import PassRun, Polished
-from lem.records.red import Inputs
+from lem.records.red import Inputs, Red
 from lem.records.task import Shape
 from lem.records.work import Plan, Span
 from lem.store import places, step_refusals, steps, tasks
@@ -381,7 +381,7 @@ def test_a_run_of_another_tip_or_not_passed_holds_not() -> None:
     assert checks.holds(red, world()).why == "the checks of this tip are red"
 
 
-# The polish pass: due on the standard track, and its run of the criteria's tests taken.
+# The polish pass: due on the standard track.
 
 FULL = Shape(type="feat", why="a feature", track="full")
 DIGEST = "d" * 64
@@ -401,52 +401,22 @@ def step_of(found: Held | Due) -> str:
     return found.step if isinstance(found, Due) else "held"
 
 
-def test_the_fast_track_runs_the_tests() -> None:
-    assert not checks.pass_kept(DONE, DIGEST, small=True)
+def test_the_fast_track_has_no_polish_pass() -> None:
     assert (
         checks.polished(task(**PREPARED), world()).why
         == "the fast track has no polish pass"
     )
 
 
-def test_no_pass_or_one_not_done_runs_the_tests() -> None:
-    assert not checks.pass_kept(None, DIGEST, small=False)
-    assert not checks.pass_kept(replace(DONE, after=None), DIGEST, small=False)
+def test_no_pass_or_one_not_done_keeps_the_polish_pass_due() -> None:
     assert step_of(checks.polished(standard(), world())) == "polish"
     started = standard(polished=replace(DONE, after=None))
     assert "--done` checks what it did" in checks.polished(started, world()).why
 
 
-def test_a_pass_with_no_commits_runs_the_tests() -> None:
-    assert not checks.pass_kept(replace(DONE, commits=0), DIGEST, small=False)
-
-
-def test_the_tip_the_pass_ended_on_takes_its_result_and_names_the_pass_and_its_commit() -> (
-    None
-):
-    assert checks.pass_kept(DONE, DIGEST, small=False)
+def test_a_done_pass_names_its_commit() -> None:
     assert checks.polished(standard(polished=DONE), world()).why.startswith(
         "the polish pass is done at"
-    )
-
-
-def test_after_decides_nothing_when_the_inputs_are_the_same() -> None:
-    assert checks.pass_kept(replace(DONE, after=OTHER), DIGEST, small=False)
-
-
-def test_no_inputs_now_or_a_run_with_none_runs_the_tests() -> None:
-    assert not checks.pass_kept(replace(DONE, run=None), DIGEST, small=False)
-    assert not checks.pass_kept(DONE, "", small=False)
-
-
-def test_another_plan_file_runs_the_tests() -> None:
-    # the five inputs are one digest (`records.red.Inputs`): another plan file is another one
-    assert not checks.pass_kept(DONE, "e" * 64, small=False)
-
-
-def test_a_red_pass_run_runs_the_tests() -> None:
-    assert not checks.pass_kept(
-        replace(DONE, run=replace(RUN, outcome="red")), DIGEST, small=False
     )
 
 
@@ -1279,11 +1249,37 @@ def test_a_stop_during_the_criteria_tests_stays_a_stop_once_the_worktrees_are_go
         raise InterruptedError(15)
 
 
+# A run of the criteria's tests on record, taken again when its inputs and digest are the same.
+
+FOUND = Inputs(tip="1" * 40, base="2" * 40, plan=None, setup=("make",), serial=())
+
+
+def kept_red(
+    inputs: Inputs = FOUND, *, ok: bool = True, digest: str = DIGEST
+) -> Record:
+    """A task at the checks whose criteria, of the digest `DIGEST`, hold a run of their tests
+    on `inputs`, with no polish pass on record."""
+    made = task(**PREPARED)
+    red = Red(ok=ok, at=MOMENT, digest=digest, inputs=inputs)
+    criteria = replace(made.task.criteria, digest=DIGEST, red=red)
+    return replace(made, task=replace(made.task, criteria=criteria))
+
+
+@pytest.mark.parametrize("track", ["small", "full"])
+def test_a_passed_run_of_the_same_inputs_is_taken_with_no_polish_pass(
+    tmp_path: Path, track: str
+) -> None:
+    found = kept_red()
+    shaped = replace(found, task=replace(found.task, shape=replace(FULL, track=track)))
+    assert shaped.landing is not None
+    assert shaped.landing.polished is None
+    assert checks_plan.can_take(tmp_path, shaped, FOUND)
+
+
 @pytest.mark.parametrize("field", ["tip", "base", "plan", "setup", "serial"])
-def test_each_of_the_five_inputs_that_differs_runs_the_tests(field: str) -> None:
-    found = Inputs(
-        tip="1" * 40, base="2" * 40, plan="docs/plans/p.md", setup=("make",), serial=()
-    )
+def test_each_of_the_five_inputs_that_differs_runs_the_tests(
+    tmp_path: Path, field: str
+) -> None:
     other = {
         "tip": "3" * 40,
         "base": "4" * 40,
@@ -1291,10 +1287,18 @@ def test_each_of_the_five_inputs_that_differs_runs_the_tests(field: str) -> None
         "setup": (),
         "serial": ("e2e",),
     }
-    kept = replace(DONE, run=replace(RUN, inputs=checks_criteria.digest(found)))
-    now = checks_criteria.digest(replace(found, **{field: other[field]}))
-    assert checks.pass_kept(kept, checks_criteria.digest(found), small=False)
-    assert not checks.pass_kept(kept, now, small=False)
+    ran = replace(FOUND, **{field: other[field]})
+    assert not checks_plan.can_take(tmp_path, kept_red(ran), FOUND)
+
+
+def test_a_red_run_another_digest_or_no_run_runs_the_tests(tmp_path: Path) -> None:
+    assert not checks_plan.can_take(tmp_path, kept_red(ok=False), FOUND)
+    assert not checks_plan.can_take(tmp_path, kept_red(digest="e" * 64), FOUND)
+    none = kept_red()
+    criteria = replace(none.task.criteria, red=None)
+    assert not checks_plan.can_take(
+        tmp_path, replace(none, task=replace(none.task, criteria=criteria)), FOUND
+    )
 
 
 def test_the_length_of_a_run_is_the_monotonic_clocks_when_the_wall_clock_went_back() -> (

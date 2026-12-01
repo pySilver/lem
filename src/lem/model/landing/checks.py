@@ -21,7 +21,6 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.records.criteria import Criteria
-    from lem.records.landing.start import Polished
     from lem.records.record import Record
 
 STEP = "checks"
@@ -129,16 +128,6 @@ def unpolished(record: Record, *, in_tip: bool) -> Refusal | None:
         "branch was rewritten after the pass by something else than `lem land base`",
         f"the pass runs again: `lem land polish {slug}`, its builder, and `--done`",
     )
-
-
-def pass_kept(polish: Polished | None, now: str, *, small: bool) -> bool:
-    """Whether the checks take the polish pass's run of the criteria's tests in place of their
-    own (`land.taken_from_polish` on `main`): the standard track, a pass with commits, its run
-    passed, and its five inputs (`records.red.Inputs`, as a digest) the same now."""
-    if small or polish is None or polish.after is None or not polish.commits:
-        return False
-    ran = polish.run
-    return ran is not None and ran.outcome == "passed" and ran.inputs == now
 
 
 def moved(before: Criteria, now: Criteria) -> Refusal | None:

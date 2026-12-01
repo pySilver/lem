@@ -66,8 +66,8 @@ class CommandEnd(Frozen, frozen=True, kw_only=True):
 
 class CheckEnd(Tagged, tag="check-end", frozen=True, kw_only=True):
     """The checks ended: the outcome, the line for the owner, each command, how long the run
-    took, the tip it ran on, and the commit of the polish pass whose run of the criteria's tests
-    it took (`gate.end` on `main`)."""
+    took, the tip it ran on, and the commit of the run of the criteria's tests on record that it
+    took (`gate.end` on `main`)."""
 
     at: Moment
     outcome: Literal["passed", "red", "refused", "stopped"]

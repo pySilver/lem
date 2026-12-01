@@ -26,8 +26,8 @@ session), `/lem build`, and a task he resumed. The investigator of a bug or a qu
    `lem task worktree SLUG --branch BRANCH`, which takes a branch that exists as
    it is and starts a new one from origin's base branch after a fetch, not from the local base
    branch, which may be days old; when origin does not answer, it starts from the local one and
-   says so in one line. It runs the settings' `checks.setup` in a new worktree (the landing runs
-   it again after a rebase that brings in a changed dependency file), and the folder for
+   says so in one line. It runs the settings' `checks.setup` in a new worktree (Lem runs it
+   again after each rebase, merge or sync that brings commits of the base in), and the folder for
    worktrees is one that git ignores. The worktree is in the checkout, not in the task's
    state directory, which is in the main checkout's state folder (`.lem/state/`): the state has
    to outlive the worktree.

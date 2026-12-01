@@ -1,10 +1,14 @@
 """The checks of a sync's merge, through the runner of the landing's checks: the load gate first,
-then each command of `checks.commands` in the feature's worktree, and the serial ones under the
-serial lock when the others passed (`app/landing/checks_run.py`), each output in a file of the
-feature's folder. A term ends what runs with what it started. What the commands left that git
-neither tracks nor ignores goes after them, so that the next sync finds the worktree as it was.
+then a setup that waits in the feature's worktree (`sync_setup.py`), then each command of
+`checks.commands` there, and the serial ones under the serial lock when the others passed
+(`app/landing/checks_run.py`), each output in a file of the feature's folder. A setup that
+fails refuses the sync before any command, and stays waiting for the next sync. A term ends
+what runs with what it started. What the commands left
+that git neither tracks nor ignores goes after them, so that the next sync finds the worktree as
+it was.
 
-A run of the sync is no run of the landing: nothing of it goes on the feature's record. The
+A run of the sync is no run of the landing: nothing of it but the setup that waits goes on the
+feature's record. The
 context of a landing step over the feature (`context_of`) serves the runner and the merge lock.
 """
 
@@ -20,6 +24,7 @@ from lem.app.landing import (
     frame,
     world,
 )
+from lem.app.tasks import sync_setup
 from lem.model.task import sync_ends
 from lem.store import tasks
 
@@ -49,7 +54,7 @@ def checked(sync: Sync) -> tuple[Outcome, ...]:
     stopper = checks_stop.Stopper()
     with stopper.held():
         try:
-            outcomes = gated(context)
+            outcomes = gated(context, sync)
         except InterruptedError:
             raise sync_ends.stopped(sync.place) from None
         stopper.done = True
@@ -58,10 +63,11 @@ def checked(sync: Sync) -> tuple[Outcome, ...]:
     return outcomes
 
 
-def gated(context: frame.Context) -> tuple[Outcome, ...]:
-    """The wait at the load gate, then the commands."""
+def gated(context: frame.Context, sync: Sync) -> tuple[Outcome, ...]:
+    """The wait at the load gate, then a setup that waits, then the commands."""
     slug = context.record.task.slug
     checks_gate.landing(slug, context.workspace).passed()
+    sync_setup.settled(sync)
     with swept(context.worktree, slug):
         return checks_verdict.commands_of(context)
 
