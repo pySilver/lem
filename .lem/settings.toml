@@ -68,6 +68,11 @@ setup = ["uv sync --locked", "npm ci"]
 # The tests that two tasks cannot run at the same time. None here: the landing level holds the
 # browser level's lock itself.
 serial = []
+# The start of each command that runs the tests. A Bash command of a task's agent, or a part
+# of its shell line, that starts with one waits while the machine's load is at or above
+# load.start (the load fence); a builder's `.venv/bin/python -I -B tests --level unit PATHS`
+# starts with it. Lem does not run these.
+tests = [".venv/bin/python -I -B tests"]
 
 # The board's script. A task's worktree has no tools/board-kit/node_modules (its setup runs
 # `npm ci` at the root only), so the command installs them first. The icons need the Font
