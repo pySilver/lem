@@ -197,16 +197,13 @@ def only_tests(
     is read in its normal form first, as git reads it (`./a` and `t/../a` are `a`), and the
     refusal names it as the line writes it. A file whose language may keep a unit test in its
     source (`INLINE_TESTS`) is refused too, and its fix says where such a test goes."""
-    named = (
-        (test.criterion, written, posixpath.normpath(written))
-        for test in tests_of(criteria)
-        for written in test.files
-    )
     found = next(
         (
-            (criterion, written)
-            for criterion, written, path in named
-            if path in changed and not TEST_FILE.search(path)
+            (test.criterion, written)
+            for test in tests_of(criteria)
+            for written in test.files
+            if posixpath.normpath(written) in changed
+            and not TEST_FILE.search(posixpath.normpath(written))
         ),
         None,
     )
