@@ -29,7 +29,6 @@ type PullState = Literal["open", "closed", "merged"]
 GH = "gh"
 PR = "pr"
 JSON = "--json"
-UTF8 = "utf-8"
 # What in a caller's environment would aim gh or git at another repository than the checkout's.
 AIMED = frozenset(
     ("GH_REPO", "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")

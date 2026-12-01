@@ -9,7 +9,6 @@ if TYPE_CHECKING:
     from lem.records.landing.checks import Checked, Lowered, Outcome
     from lem.records.record import Record
 
-SHORT = 9
 NO_BAR = "- the bar: no mark of a lowered bar found"
 
 

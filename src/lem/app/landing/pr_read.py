@@ -16,9 +16,6 @@ if TYPE_CHECKING:
 FAMILIES = MappingProxyType({1: "one model family", 2: "two model families"})
 NO_WAIT = "the build started with no wait for the owner"
 WITHOUT_READ = "- the criteria: no read by the personas is on record"
-UNREAD = (
-    "- the criteria changed after the personas' read{0}, and the change was not read"
-)
 QUIET = "- the criteria were not read by the personas: {0} reads in a row, and none of the {1}"
 
 
