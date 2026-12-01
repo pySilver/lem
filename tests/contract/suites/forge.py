@@ -55,7 +55,6 @@ class ForgeContract:
         found = world.forge.find_pulls("fix-the-login", "main")
         assert [(pull.number, pull.head) for pull in found] == [(opened.number, head)]
         assert world.forge.find_pulls("fix-the-login", "elsewhere") == ()
-        assert opened.number in {pull.number for pull in world.forge.open_pulls()}
         assert world.forge.pull(opened.number).url == opened.url
         assert opened.author
         assert world.forge.pull(opened.number).author == opened.author
@@ -133,7 +132,6 @@ class ForgeContract:
         )
         assert (merged.merge_commit, merged.base_parent) == (outcome.commit, base)
         assert world.head("main") == outcome.commit
-        assert opened.number not in {pull.number for pull in world.forge.open_pulls()}
 
     def test_a_branch_copy_is_deleted_only_at_the_commit_named(
         self, tmp_path: Path

@@ -189,8 +189,6 @@ def listed(forge: LocalForge, words: list[str]) -> object:
         base = option(words, "--base")
         if option(words, "--state") == "open" and base and not option(words, "--head"):
             return [shaped(pull) for pull in forge.pulls_into(base)]
-        if option(words, "--state") == "open":
-            return [shaped(pull) for pull in forge.open_pulls()]
         found = forge.find_pulls(option(words, "--head") or "", option(words, "--base"))
         return [shaped(pull) for pull in found]
     head, base = option(words, "--head") or "", option(words, "--base") or ""
