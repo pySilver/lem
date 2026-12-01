@@ -130,6 +130,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The full level runs on `main` each night, on his Mac, and he gets its last line.** A landing
   runs a slow level only when its diff reaches it, so this run finds a break of the others between
   two releases; a red night names the commits since the last green one. (2026-11-30)
+- **GitHub runs the landing level on each pull request of Lem's repository as a measure and blocks
+  nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
+  landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
+  to an open pull request starts it as an event of the pull request. (2026-11-17, 2026-12-01)
 
 ## A decision without him: the ladder, the experts and the breaker
 

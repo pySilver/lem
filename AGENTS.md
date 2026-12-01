@@ -164,6 +164,15 @@ throwaway repository. A check that makes a dated name or reads the time keeps th
 checks that value. Never make a timing assertion depend on a step that finishes in less than
 one second.
 
+On GitHub, `.github/workflows/shadow-ci.yml` runs `--level landing` on each pull request and each
+push to it, or by hand, as a measure only: no rule of a branch requires it, and a red run blocks
+nothing. The Mac's run stays the check of a landing. It runs in a linked worktree of a checkout of
+`main`, as a task's worktree on the Mac, so that the base comes from `main`'s settings. The job
+summary gives the head, the base of the diff, the level lines, the last line and the seconds, to
+read beside the Mac's run of the same change, and the artifact `landing-log` keeps the whole
+output. `.github/workflows/ci.yml`, started by hand only, runs `gates` and `unit` on macOS and
+Linux. No workflow subscribes to GitHub's `push` event.
+
 `tests/unit/guides/` builds the site as `pages.yml` does, in a copy of the checkout, and reads the
 built pages: no request to another host, every `lem` line one the command tree takes, every link,
 `llms.txt` and the Markdown copies, every chart drawn by Pele. `tests/browser/test_site_layout.py`
@@ -248,6 +257,8 @@ Each module's docstring says what it does and why; this list says where each thi
 - `tests/`: the levels of "Checks". `fakes/` holds a stand-in for each port, `fixtures/` the board's
   afternoon of example tasks and an expert's real answer, and `ledger/` the behavior ledger of the Lem before, with the fate of
   each of its rows.
+- `.github/workflows/`: `shadow-ci.yml` and `ci.yml` (see "Checks"), and `pages.yml`, which
+  publishes the site.
 - `.claude-plugin/` and `hooks/`: what Claude Code reads to load this repository as the plugin
   `lem`. `pyproject.toml` builds the app, the package with these files under `lem/data`.
   `hooks/hooks.json` starts every hook through `hooks/run`, which finds `lem-hook`. Every text and
