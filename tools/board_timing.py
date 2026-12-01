@@ -12,6 +12,11 @@ event), with the server's part of it (`responseStart - requestStart`). Each pane
 the page left 1.5 s before the next click; `--rapid` clicks the next card as soon as the panel
 painted. `--phone` is a 390 x 844 phone that taps. Each kind prints its count, median, 90th
 percentile and maximum in ms, and the 1-minute load of the machine at its start and end.
+
+It changes nothing on the board it measures: it sends no request that writes. The browser lets
+only GET pass, and stops every request under `/api/server/` and `/api/push/` whatever its method
+(the page's update notice posts to take the owner's notice, and the push controller's key is made
+at its first read); it prints each request it stopped.
 """
 
 import argparse
@@ -21,10 +26,19 @@ import statistics
 import subprocess
 import tempfile
 import time
+from functools import partial
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
-from playwright.sync_api import BrowserContext, Page, Playwright, sync_playwright
+from playwright.sync_api import (
+    BrowserContext,
+    Page,
+    Playwright,
+    Request,
+    Route,
+    sync_playwright,
+)
 
 TASK = re.compile(r'class="tc s-[^"]*"[^>]*data-task="([a-z0-9-]+)"')
 PHONE = (
@@ -34,6 +48,9 @@ PHONE = (
 # A throwaway profile's Chromium asks no keychain of the Mac.
 ARGS = ["--use-mock-keychain"]
 POOL = 8
+# What the board's page asks that writes or makes something: the update notice it takes, and the
+# push key made at its first read.
+WRITES = ("/api/server/", "/api/push/")
 CLOSE = "turbo-frame#task a.p-close:visible, turbo-frame#task a.p-back:visible"
 # Keeps the click's time, and marks the panel's insert and the frame after it.
 ARM = """
@@ -75,7 +92,11 @@ def load() -> float:
 def summary(name: str, values: list[float]) -> dict[str, float | int | str]:
     """The count, median, 90th percentile and maximum of `values`, in ms."""
     ordered = sorted(values)
-    deciles = statistics.quantiles(ordered, n=10) if len(ordered) > 1 else ordered
+    deciles = (
+        statistics.quantiles(ordered, n=10, method="inclusive")
+        if len(ordered) > 1
+        else ordered
+    )
     return {
         "what": name,
         "n": len(ordered),
@@ -131,6 +152,17 @@ def closed(page: Page, *, phone: bool) -> None:
     page.wait_for_timeout(1500)
 
 
+def guarded(route: Route, request: Request, *, stopped: list[str]) -> None:
+    """Let a request that reads pass, and stop one that writes or that reaches the server's
+    update notice or its push key."""
+    path = urlsplit(request.url).path
+    if request.method != "GET" or path.startswith(WRITES):
+        stopped.append(f"{request.method} {path}")
+        route.abort()
+        return
+    route.continue_()
+
+
 def launched(pw: Playwright, profile: str, *, phone: bool) -> BrowserContext:
     """Headless Chromium in the throwaway profile `profile`: a 390 x 844 phone that taps, or
     a 1600 x 1000 computer."""
@@ -157,11 +189,13 @@ def opens(url: str, count: int, *, phone: bool, rapid: bool) -> dict[str, list[f
         "click to painted": [],
         "the server's answer in the click": [],
     }
+    stopped: list[str] = []
     with (
         tempfile.TemporaryDirectory(prefix="lem-board-timing-") as profile,
         sync_playwright() as pw,
     ):
         context = launched(pw, profile, phone=phone)
+        context.route("**/*", partial(guarded, stopped=stopped))
         page = context.pages[0]
         page.goto(url, wait_until="load")
         page.wait_for_timeout(2500)
@@ -175,6 +209,8 @@ def opens(url: str, count: int, *, phone: bool, rapid: bool) -> dict[str, list[f
             if not rapid:
                 closed(page, phone=phone)
         context.close()
+    for each in stopped:
+        print(json.dumps({"what": "request stopped", "request": each}))
     return found
 
 
