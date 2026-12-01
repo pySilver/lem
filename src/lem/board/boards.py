@@ -4,10 +4,11 @@ page companion of the session that asks, never as an overlay over it (the owner,
 `board.py` on `main`).
 
 The board is the machine's board server's page: a run makes sure the server runs, puts the
-workspace's main checkout on the machine's list (a state folder of example tasks stays out of it
-unless `lem serve add` adds it), and gives the address of the workspace's board,
-`http://127.0.0.1:PORT/HOST/WORKSPACE/`, or of one task, `.../tasks/SLUG`, and through the
-tailnet door when it is open. `--no-open` prints the address and opens nothing.
+workspace's main checkout on the machine's list (a state folder of example tasks, and a clone
+inside a `.lem` folder, stay out of it unless `lem serve add` adds them), and gives the address
+of the workspace's board, `http://127.0.0.1:PORT/HOST/WORKSPACE/`, or of one task,
+`.../tasks/SLUG`, and through the tailnet door when it is open. `--no-open` prints the address
+and opens nothing.
 """
 
 import shlex

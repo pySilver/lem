@@ -1,7 +1,8 @@
 """The machine's list of workspaces from every command of `lem` (`cli/listing.py`): a command in a
 repository where Lem is set up puts its main checkout there before its own work, also from the
-task's worktree, never the worktree itself; a wrong call, a repository with no settings and a
-refused workspace write no list; and a list that cannot be written is a refusal before the
+task's worktree and from a worktree beside the checkout, never the worktree itself; a probe
+clone inside another repository's `.lem` folder, a wrong call, a repository with no settings and
+a refused workspace write no list; and a list that cannot be written is a refusal before the
 command's effect, also when Lem's home folder is not there yet.
 
 Each command runs in this process (`lem.cli.lazy.main`) with a home of its own."""
@@ -13,11 +14,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.records import record
-from lem.board import workspaces
+from lem.board import editing, workspaces
 from lem.cli import lazy
 from lem.kernel import folders
 from lem.store import tasks
-from unit.task.spaces import read, workspace
+from unit.task.spaces import SETTINGS, read, workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -30,6 +31,12 @@ READ = (
     "task", "read", SLUG, "--type", "fix", "--why", "use dates", "--track", "small",
     "--then", "fast", "--after", "dates",
 )  # fmt: skip
+# Where a task's agent makes a clone of its own inside the checkout's `.lem` folder.
+PROBES = (
+    ".lem/state/tasks/settings-careful-agent-and-built-file/settings-probe",
+    ".lem/worktrees/settings-probe",
+)
+WRONG = f'{SETTINGS}careful = "agnet"\n'
 
 
 @pytest.fixture
@@ -48,10 +55,11 @@ def lem(
     return {**(json.loads(out) if out.strip() else {}), "code": code}
 
 
-def worktree_of(where: Workspace) -> Path:
-    """A linked worktree of the task, as git lays it out."""
-    tree = where.checkout / ".lem" / "worktrees" / SLUG
-    gitdir = where.checkout / ".git" / "worktrees" / SLUG
+def worktree_of(where: Workspace, tree: Path | None = None) -> Path:
+    """A linked worktree of the checkout at `tree`, the task's own by default, as git lays it
+    out."""
+    tree = tree or where.checkout / ".lem" / "worktrees" / SLUG
+    gitdir = where.checkout / ".git" / "worktrees" / tree.name
     tree.mkdir(parents=True)
     gitdir.mkdir(parents=True)
     (gitdir / "commondir").write_text("../..\n")
@@ -90,6 +98,35 @@ def test_a_read_that_queues_a_task_puts_its_repository_on_the_list_from_its_work
         str(other.checkout.resolve()),
         str(where.checkout.resolve()),
     )
+
+
+def test_a_worktree_beside_the_checkout_puts_the_checkout_on_the_list_never_itself(
+    tmp_path: Path, home: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mine = workspace(tmp_path / "lem")
+    workspaces.changed(home, str(mine.checkout.resolve()), add=True)
+    scratch = workspace(tmp_path / "lem-scratch")
+    assert lem(capsys, scratch.checkout, *OPEN)["code"] == 0
+    both = (str(mine.checkout.resolve()), str(scratch.checkout.resolve()))
+    assert workspaces.listed(home) == both
+    beside = worktree_of(scratch, tmp_path / "lem-scratch-fix")
+    assert lem(capsys, beside, "task", "list")["code"] == 0
+    assert workspaces.listed(home) == both
+
+
+@pytest.mark.parametrize("probe", PROBES)
+def test_a_clone_inside_a_lem_folder_leaves_the_list_as_it_was(
+    tmp_path: Path, home: Path, capsys: pytest.CaptureFixture[str], probe: str
+) -> None:
+    mine = workspace(tmp_path / "lem")
+    workspaces.changed(home, str(mine.checkout.resolve()), add=True)
+    clone = workspace(mine.checkout / probe, WRONG)
+    refused = lem(capsys, clone.checkout, "settings", "show")
+    assert refused["code"] == 1
+    assert "$.branch.careful" in json.dumps(refused["refusal"])
+    assert workspaces.listed(home) == (str(mine.checkout.resolve()),)
+    # the owner's own word still lists it
+    assert editing.added(home, clone.checkout).changed
 
 
 def test_a_wrong_call_a_refused_workspace_and_no_settings_write_no_list(

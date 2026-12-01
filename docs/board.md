@@ -12,6 +12,9 @@ The board shows your tasks in agterm, a browser and [your phone](phone.md), and
 The first page lists the repositories that use Lem, each with what waits for you. The address
 `/laptop/shop/tasks/gift-note` names the computer, the repository and the task.
 
+A `lem` command in a repository of yours adds it to this list. A repository whose folder is gone
+leaves the board, and a `lem` command in it adds it again. `lem serve remove <folder>` removes one.
+
 ## The server
 
 A new Claude Code session in a repository that uses Lem, or the first `lem` command of any
@@ -74,13 +77,7 @@ conversation. Only the first answer counts.
 
 ## The reviewer's items
 
-A reviewer agent writes these items from the
-[proposals of the night and the retro](away.md#the-night-and-the-retro). **Backlog** shows the
-items that passed first, and the refuted items under "Decided against".
-
-- The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
-  **Decided against** chip counts them.
-- While a task builds an item, the item shows the task's name, and leaves the backlog when the
-  task merges. When you drop the task, the item is "undecided" again.
-- **Drop** removes a reviewer's item at once, and no later reviewer passes that proposal
-  again. While a task builds the item, Lem refuses the drop and names the task.
+A reviewer agent writes these items from the proposals of the night and the retro. **Backlog**
+shows the items that passed first, and the refuted items under "Decided against".
+[The night and the retro](away.md#the-night-and-the-retro) says how Lem counts these items, how a
+task holds one and how you drop one.

@@ -7,7 +7,8 @@ of another install stays unless this one's release is higher, and one of the rel
 this one always stays, with every file of the home folder. One whose install an update
 replaced (its package folder gone, or Homebrew's `opt/lem` on another keg) is replaced whatever
 its release. `LEM_SERVE=off` starts nothing, ends nothing and writes nothing. Run in a
-workspace, it puts that workspace on the list of this build's server.
+workspace, it puts that workspace on the list of this build's server; a clone inside a `.lem`
+folder stays off.
 """
 
 import os

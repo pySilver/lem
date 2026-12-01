@@ -52,5 +52,12 @@ proposals that pass. Each refuted proposal becomes an item with `worth: no` and 
 These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git holds
 `docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these items.
 
+- The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
+  **Decided against** chip counts them.
+- While a task builds an item, the item shows the task's name, and leaves the backlog when the
+  task merges. When you drop the task, the item is "undecided" again.
+- **Drop** removes a reviewer's item at once, and no later reviewer passes that proposal
+  again. While a task builds the item, Lem refuses the drop and names the task.
+
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:
 the night at night, and the retro each morning. `/lem init` adds such a job only on your yes.

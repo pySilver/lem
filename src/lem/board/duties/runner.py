@@ -2,6 +2,14 @@
 each duty of DUTIES in its order, one at a time, never on a request's path (`serve.forge_loop`
 on `main`): the look at the forge first, the keeping of the state folder last.
 
+Before the workspaces run, each tick takes off the list each path that is no folder, such as a
+task's probe clone that the task deleted or a checkout on a volume that is not mounted, with one
+line in the server's log for each; the next `lem` command in a checkout that comes back puts it
+on the list again (`board/workspaces.py`). It takes off the line of the list only, never a
+folder, a branch or a worktree, and a folder that is there with no `.lem/` stays, as one may set
+Lem up there again. A failure of that drop is one line in the server's log, and the workspaces
+still run.
+
 Each duty is a module of this folder with `tick(duty)`, found by its fixed path. One failure
 costs no other: a workspace whose ports do not bind is its board's problem, and the next
 workspace still runs; a failed look at the forge is its board's problem, and the duties, the
@@ -15,6 +23,7 @@ folder holds `demo`) owes nothing.
 
 import os
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.board import machine, workspaces
@@ -26,7 +35,6 @@ from lem.kernel import clock
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from datetime import datetime
-    from pathlib import Path
 
     from lem.store.places import Workspace
 
@@ -54,9 +62,10 @@ BIND = "duties"
 
 
 def tick(home: Path, now: datetime | None = None) -> None:
-    """Run the duties once for each workspace of the list of Lem's home folder `home`, with
-    the server's environment."""
+    """Take off the list of Lem's home folder `home` each path that is no folder, then run the
+    duties once for each workspace of the list, with the server's environment."""
     moment = now or clock.now()
+    cleared(home)
     for name, space in spaces(home):
         kept = MEMORY.of(space.checkout)
         here = seams.attempt(partial(context.bound, space, os.environ, home))
@@ -67,6 +76,29 @@ def tick(home: Path, now: datetime | None = None) -> None:
             continue
         seams.noted(kept, name, BIND, None, None)
         ticked(context.Duty(name=name, here=here, now=moment, kept=kept))
+
+
+def cleared(home: Path) -> None:
+    """Take the gone folders off the list of Lem's home folder `home`; a failure is one line in
+    the server's log, and the workspaces still run."""
+    failed = seams.attempt(partial(dropped, home))
+    if isinstance(failed, seams.Failure):
+        context.said(
+            NAME, f"the list of workspaces kept its gone folders: {failed.said}"
+        )
+
+
+def dropped(home: Path) -> None:
+    """Take off the list of Lem's home folder `home` each path that is no folder, each under
+    the list's lock, with one line in the server's log for each; nothing on the disk changes."""
+    for path in workspaces.listed(home):
+        gone = not Path(path).is_dir()
+        if gone and workspaces.changed(home, path, add=False):
+            context.said(
+                Path(path).name,
+                f"the folder {path} is gone, so it leaves the board; "
+                "a lem command in it puts it back on the board",
+            )
 
 
 def spaces(home: Path, host: str | None = None) -> Iterator[tuple[str, Workspace]]:

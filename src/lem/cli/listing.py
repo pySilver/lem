@@ -8,8 +8,11 @@ one door every command passes, no path of a task can miss it.
 It comes after Click read the command's words, so a wrong call writes nothing, and before the
 command's own work, so a list that cannot be written is a refusal before any effect. A linked
 worktree puts its main checkout there, never itself; a checkout on the list already is no
-change. `help`, `version`, `doctor` and `uninstall` take no part: they do no work in a
-repository, and `doctor` names the move of a home folder of Lem 0.3, which this write refuses.
+change. A main checkout inside another repository's `.lem` folder, such as a task's probe clone
+under `.lem/state/tasks/SLUG/`, stays off the list (`workspaces.noted`): the command runs, and
+the owner's board never shows it. `help`, `version`, `doctor` and `uninstall` take no part:
+they do no work in a repository, and `doctor` names the move of a home folder of Lem 0.3, which
+this write refuses.
 """
 
 import copy
@@ -50,7 +53,8 @@ def listed_then(leaf: Callable[..., object], **given: object) -> object:
 
 
 def noted() -> None:
-    """Put the main checkout of the command's folder on the list, when Lem is set up there."""
+    """Put the main checkout of the command's folder on the list, when Lem is set up there and
+    the checkout is no probe inside another repository's `.lem` folder."""
     folder = place.folder()
     try:
         checkout = places.checkout_of(folder)
