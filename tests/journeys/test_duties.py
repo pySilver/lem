@@ -556,8 +556,9 @@ def test_a_red_rebase_leaves_the_line_until_its_builder_repairs_it(
     if criterion:
         upto(capsys, world, "checks")
         script = f"grep -q receive README.md && {condition}\n"
-        committed(world, "check.sh", script, "test: the word on the new base")
-        criteria_tests(world, CriterionTest(command="sh check.sh", files=("check.sh",)))
+        committed(world, "tests/check.sh", script, "test: the word on the new base")
+        test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
+        criteria_tests(world, test)
         land_again(capsys, world)
     else:
         settings(world, json.dumps([condition]))

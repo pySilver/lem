@@ -146,8 +146,8 @@ def test_the_take_writes_a_new_test_line_only_and_refuses_new_words(
 ) -> None:
     approved(checkout)
     world.plan(checkout, PLANNED)
-    show.recorded(checkout, world.SLUG)
     here = where.Here(workspace=places.workspace(checkout), slug=world.SLUG)
+    show.taken(here, world.read(checkout))
     before = world.read(checkout)
     assert show.taken(here, before) is before
     assert world.read(checkout) == before
