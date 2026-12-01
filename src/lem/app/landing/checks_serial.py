@@ -5,17 +5,21 @@ tasks cannot run at the same time (`checks.serial`), with its exit status given 
 Another run that holds the lock is waited for, and the wait says on standard error who holds it.
 The lock is the kernel's, so it goes with its process however that ends: a stale lock file of a
 dead process blocks nothing. The command runs in a process group of its own
-(`checks_group.py`).
+(`checks_group.py`). The run first goes through the gate as `lem fence` does: first in the
+machine's line, a free place (`load.slots`) and a load under `load.start`, and holds its place
+to its end; inside a run that holds one (a landing's serial command, a fence's command)
+it neither waits nor takes one. The gate comes before the lock, as in a landing, so no run waits
+for a place or the load while it holds the lock that a landing which holds a place waits for.
 """
 
 import fcntl
 import os
 import sys
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import IO, TYPE_CHECKING
 
-from lem.app.landing import checks_group
+from lem.app.landing import checks_gate, checks_group, checks_tellers, fence_run
 from lem.kernel import clock, locks
 from lem.kernel.errors import Refusal
 from lem.store import guard, places
@@ -79,11 +83,29 @@ def named(stream: IO[str], line: str) -> None:
 
 
 def ran(folder: Path, words: Sequence[str]) -> int:
-    """Run the command under the lock of the repository `folder` is in, and give its exit."""
+    """Run the command under the lock of the repository `folder` is in, after the gate
+    (`gated`), and give its exit."""
     command = words_of(words)
-    state = places.workspace(folder).state
-    guard.writable(state)
-    shown = " ".join(command)
-    with holding(places.locks_folder(state) / LOCK, shown):
-        code = checks_group.exited(command)
+    workspace = places.workspace(folder)
+    guard.writable(workspace.state)
+    with ExitStack() as freeing:
+        stop = gated(freeing, workspace.checkout)
+        if stop is not None:
+            return stop
+        with holding(places.locks_folder(workspace.state) / LOCK, " ".join(command)):
+            code = checks_group.exited(command)
     return code if code >= 0 else checks_group.SIGNALLED - code
+
+
+def gated(freeing: ExitStack, checkout: Path) -> int | None:
+    """Wait at the gate, whose place `freeing` gives back: before the lock, as a landing waits,
+    so that no run holds the lock while it waits. None when the run may go on, else the exit of
+    what stopped its wait."""
+    gate = checks_gate.Gate(
+        slug=fence_run.slug_of(os.environ),
+        repo=checkout,
+        teller=checks_tellers.Spoken(name="lem serial"),
+        test=True,
+    )
+    freeing.callback(gate.freed)
+    return fence_run.stopped(gate)

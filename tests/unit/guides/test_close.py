@@ -45,7 +45,9 @@ def test_a_lesson_about_an_installed_stage_goes_in_the_projects_lessons() -> Non
 
 
 def test_the_two_reviews_leave_one_load_number_and_no_extra_command_or_guard() -> None:
-    assert Load.__struct_fields__ == ("start",)
+    # `slots` counts the places of the heavy test runs, the plan the owner approved on
+    # 2026-12-01; the load average still has one number.
+    assert Load.__struct_fields__ == ("start", "slots")
     commands = shapes.tree()["subcommands"]
     assert isinstance(commands, dict)
     assert {"dnd", "parity"}.isdisjoint(commands)

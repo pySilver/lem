@@ -177,21 +177,24 @@ their own `say`, and take the landing up as after a cut-off.
      after the take, a test line at the tip that names a file the branch changed whose path is
      not a test's is refused (`criteria`), with that file named, still before the load gate and
      any command.
-   - Before the first command, the load gate: the start number of this machine, the developer's
-     (`lem settings set load.start N --machine`, one number for every repository on it) or else
-     Lem's 40. The step waits while the machine's load average is at or above it, and starts when
-     the load is below it. A new number, or `lem settings set load.start none --machine`, reaches
-     a run that waits at its next look (15 s). The runs that wait form one line for the machine,
-     of every repository on it: every landing goes before the test runs of a task's agents
-     that wait there (`lem fence -- COMMAND`); a landing another open task waits for (by its
-     `after`) goes first, then, of each kind, the one that waits longest, and only the first in
-     the line starts. Two runs that waited start a minute apart, so that the load shows the first
-     before the second reads it.
+   - Before the first command, the gate: a place of the machine's count of test runs, of
+     `load.slots` (`lem settings set load.slots N --machine`, Lem's 2; the count covers a
+     landing's checks, the polish pass's check of the criteria, a sync's checks, `lem fence` and
+     `lem serial`), and the start number
+     (`lem settings set load.start N --machine`, Lem's 40), each one number for every repository
+     on the machine. The step waits while every place is held or the machine's load average is
+     at or above the number, then takes a place and holds it to the end of the check of the
+     criteria, however the run ends. A new number reaches a run that waits at its next look
+     (15 s). The runs that wait form one line for the machine, of every repository on it: every
+     landing goes before the test runs of a task's agents that wait there (`lem fence --
+     COMMAND`); a landing another open task waits for (by its `after`) goes first, then, of each
+     kind, the one that waits longest, and only the first in the line starts.
      Each wait is a `check-wait` entry of the task's record, and the board shows it in the task's
-     own card ("waits for the load: 55, starts below 40", or "its checks wait behind
-     fast-track-checks-documents, which waits longer"); `--status` gives it as `waits`. Say
-     nothing of a wait: it is no news, and it needs nobody. Only `load.start` set to `none` takes
-     the gate away on a machine; `lem doctor` gives the line that sets a number.
+     own card ("its checks wait for a place: 2 of 2 are held", "waits for the load: 55, starts
+     below 40", or "its checks wait behind fast-track-checks-documents, which waits longer");
+     `--status` gives it as `waits`. Say nothing of a wait: it is no news, and it needs nobody.
+     `none` for `load.slots` takes the count away on a machine, and for `load.start` the number;
+     `lem doctor` gives the lines that set them.
    - Every command of the settings' `checks.commands` runs at the root of the task's worktree,
      each with its output in a file of the task directory. The step keeps the exact last line of
      each on the task's record, for the board. Do not read the output files. This is the one run
@@ -199,9 +202,9 @@ their own `say`, and take the landing up as after a cut-off.
      project's suite runs in its own worktree, and what two runs cannot share goes in
      `checks.serial`.
    - Then, when they all passed, each command of `checks.serial`, the tests that two tasks cannot
-     run at the same time, under the repository's one lock for them (`lem serial -- COMMAND`): the
-     step waits while a builder or another task's check holds it. Nothing else of a landing waits
-     for that lock.
+     run at the same time, under the repository's one lock for them (`lem serial -- COMMAND`), in
+     the landing's own place: the step waits while a builder or another task's check holds the
+     lock. Nothing else of a landing waits for that lock.
    - What the commands wrote that git neither tracks nor ignores (a `__pycache__` in a
      repository with no rule for it) is their output, not the tree they judged: the step removes
      each such file that was not there before the run, and the folders it empties, and names them

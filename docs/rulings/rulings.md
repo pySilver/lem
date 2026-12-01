@@ -166,11 +166,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)
-- **Landings run in parallel, and the machine's load decides when checks and a task's test runs
-  start.** The checks start only below `[load] start` of `machine.toml`, 40 when it has no number,
-  and merges go one at a time (the form is the session's). A command of a task's agent that starts
-  with an entry of `[checks] tests` waits for the same number, after the landings. (2026-11-20,
-  2026-11-22, 2026-11-30)
+- **Landings run in parallel, and a counted place decides when checks and a task's test runs start,
+  with the load as a second condition.** A landing's or a sync's checks, the polish pass's check,
+  `lem fence` and `lem serial` (a task's `[checks] tests`) take a place of `[load] slots` below
+  `[load] start`, a landing first; merges go one at a time (the form is the session's).
+  (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
   one that is not green calls him, and a careful one unless `branch.careful` says `"agent"`.**
   A careful change there keeps the full review and calls him only for his eye, a criterion to change

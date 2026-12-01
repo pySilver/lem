@@ -1,21 +1,28 @@
-"""A test run of a task's agent in the machine's one line of the load gate: a landing goes before
-it whatever came first, its wait is told on standard error in the words its agent reads, and a
-landing that waits the minute after its start names it as a test run, in the journal and on the
-board (criteria 4 and 5 of `docs/plans/2026-11-30-load-fence-on-test-commands.md`). An entry, a
-last start and a journal wait of the form the release before wrote still read, and a landing's
-keep that form."""
+"""A test run of a task's agent in the machine's one line of the gate: a landing goes before it
+whatever came first, and its wait is told on standard error in the words its agent reads
+(criteria 4 and 5 of `docs/plans/2026-11-30-load-fence-on-test-commands.md`); a landing that
+waits for a place says so in the journal and on the board. An entry and a journal wait of the
+form the release before wrote still read, and what this release writes keeps that form."""
 
+import fcntl
 import json
 import subprocess
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import IO, TYPE_CHECKING
+from typing import IO, TYPE_CHECKING, Literal
 
 import msgspec
 import pytest
 
 from fakes.records import record
-from lem.app.landing import checks_gate, checks_queue, checks_tellers, checks_wanted
+from lem.app.landing import (
+    checks_gate,
+    checks_place,
+    checks_queue,
+    checks_tellers,
+    checks_waits,
+    checks_wanted,
+)
 from lem.board.views import telling
 from lem.board.views.activity import tell_landing
 from lem.model.landing import checks_line, checks_said
@@ -60,10 +67,8 @@ class Line:
         self.own.append(made)
         return made
 
-    def look(
-        self, own: checks_queue.Own, clock: str, load: float = 31.0
-    ) -> checks_line.Look:
-        found = checks_wanted.seen(self.lock, self.folder, own, (load, 40.0), at(clock))
+    def look(self, own: checks_queue.Own, load: float = 31.0) -> checks_line.Look:
+        found = checks_wanted.seen(self.folder, own, (load, 40.0), None)
         if found.look.go:
             checks_queue.leave(own)
         return found.look
@@ -71,10 +76,6 @@ class Line:
     def leave(self, own: checks_queue.Own) -> None:
         checks_queue.leave(own)
         self.own.remove(own)
-
-    def last(self) -> dict[str, object]:
-        self.lock.seek(0)
-        return json.loads(self.lock.read())
 
 
 @pytest.fixture
@@ -119,26 +120,17 @@ def test_the_checks_of_gift_note_start_first_when_the_load_goes_below_forty(
 ) -> None:
     export = line.join(EXPORT, "18:35", test=True)
     gift = line.join(GIFT, "18:40")
-    behind = line.look(export, "18:41", load=96)
+    behind = line.look(export, load=96)
     assert (behind.go, behind.reason, behind.behind, behind.why) == (
         False,
         "behind",
         GIFT,
         "landing",
     )
-    assert line.look(gift, "18:41", load=96).reason == "load"
-    assert line.look(export, "18:44").behind == GIFT
-    assert line.look(gift, "18:44").go
-    assert line.last() == {"at": at("18:44"), "task": GIFT, "repo": str(line.repo)}
-    after = line.look(export, "18:44")
-    assert (after.reason, after.after, after.test) == ("after", GIFT, False)
-    assert line.look(export, "18:45").go
-    assert line.last() == {
-        "at": at("18:45"),
-        "task": EXPORT,
-        "repo": str(line.repo),
-        "test": True,
-    }
+    assert line.look(gift, load=96).reason == "load"
+    assert line.look(export).behind == GIFT
+    assert line.look(gift).go
+    assert line.look(export).go
 
 
 def test_a_task_that_waits_for_a_landing_does_not_make_its_test_run_wanted(
@@ -201,12 +193,12 @@ def test_a_test_run_that_waits_tells_the_load_and_the_runs_ahead_again_every_fiv
         gauges=steps.gauges(),
     )
     assert gate.passed() is True
+    gate.freed()
     assert capsys.readouterr().err.splitlines() == [
         "lem fence: the load is 96, above 40; 2 runs wait before this one",
         "lem fence: the load is 96, above 40; 2 runs wait before this one",
         "lem fence: the load is 96, above 40; 1 run waits before this one",
     ]
-    assert line.last()["test"] is True
     assert sorted(path.name for path in line.folder.glob("*.json")) == []
 
 
@@ -224,57 +216,56 @@ def test_the_line_of_a_test_run_for_each_wait() -> None:
     assert said(2, behind=GIFT, why="landing") == (
         "the load is 31, below 40; 1 run waits before this one"
     )
-    assert said(1, after=GIFT) == (
-        "the load is 31, below 40; it starts a minute after the checks of gift-note "
-        "started, so that the load shows them"
+    assert said(1, places=2, held=2) == (
+        "waits for a place, 2 of 2 are held; no run waits before this one"
     )
-    assert said(1, after=EXPORT, test=True) == (
-        "the load is 31, below 40; it starts a minute after a test run of export-notes "
-        "started, so that the load shows it"
+    assert said(3, start=0, places=2, behind=GIFT, why="landing") == (
+        "waits for its turn; 2 runs wait before this one"
     )
 
 
-# Question 8 of the plan talk: a landing that waits the minute after a test run's start says so,
-# in the journal and on the board.
+# A landing that waits for a place says so, in the journal and on the board.
 
 
-def test_a_landing_after_a_test_runs_start_names_it_in_the_journal_and_on_the_board(
+def test_a_landing_that_waits_for_a_place_names_it_in_the_journal_and_on_the_board(
     line: Line,
 ) -> None:
-    started = checks_line.LastStart(
-        at=at("18:45"), task=EXPORT, repo=str(line.repo), test=True
-    )
-    line.lock.write(msgspec.json.encode(started).decode())
-    line.lock.flush()
+    (line.home / "machine.toml").write_text("[load]\nslots = 1\n")
+    (line.home / checks_place.FOLDER).mkdir()
+    # Another run's process holds the one place, as its open lock file.
+    holder = (line.home / checks_place.FOLDER / "1.lock").open("a+")
+    fcntl.flock(holder, fcntl.LOCK_EX)
     state = places.state_of(line.repo)
     tasks.create(state, record(GIFT, status="landing"))
     workspace = places.Workspace(
         checkout=line.repo, lem=line.repo / ".lem", state=state
     )
-    steps = Steps(loads=[31.0, 31.0], clock=at("18:45") + 50, pauses=[lambda: None])
+
+    def free_the_place() -> None:
+        holder.close()
+
+    steps = Steps(loads=[31.0, 31.0], clock=at("18:45"), pauses=[free_the_place])
     gate = checks_gate.landing(GIFT, workspace, run="new")
     gate.gauges = steps.gauges()
     assert gate.passed() is True
+    gate.freed()
     waits = [
         one for one in tasks.read(state, GIFT).journal if isinstance(one, CheckWait)
     ]
     assert len(waits) == 1
     wait = waits[0]
-    assert (wait.reason, wait.after, wait.test) == ("after", EXPORT, True)
+    assert (wait.reason, wait.places, wait.held) == ("load", 1, 1)
     assert wait.say == (
-        "gift-note: the checks wait a minute after a test run of export-notes started, so "
-        "that the load shows it; then they start below 40"
+        "gift-note: the checks wait for a place: 1 of 1 are held; they start when a place "
+        "is free and the load is below 40"
     )
-    assert telling.checks_wait(wait) == (
-        "Its checks wait a minute after a test run of export-notes started"
-    )
-    assert tell_landing.waits_for(wait) == (
-        "a minute after a test run of export-notes started"
-    )
-    assert line.last() == {"at": at("18:46"), "task": GIFT, "repo": str(line.repo)}
+    assert telling.checks_wait(wait) == "Its checks wait for a place: 1 of 1 are held"
+    assert tell_landing.waits_for(wait) == "for a place: 1 of 1 are held"
 
 
-def test_a_landing_after_a_landings_start_keeps_its_words() -> None:
+def test_a_wait_a_minute_after_a_start_that_the_release_before_wrote_keeps_its_words() -> (
+    None
+):
     wait = CheckWait(
         at=datetime(2026, 11, 30, 18, 45, tzinfo=UTC), reason="after", after=GIFT
     )
@@ -284,20 +275,36 @@ def test_a_landing_after_a_landings_start_keeps_its_words() -> None:
     assert (
         tell_landing.waits_for(wait) == "a minute after the checks of gift-note started"
     )
-    landing = checks_said.Wait(load=31, start=40, after=GIFT)
-    assert checks_said.waiting(EXPORT, landing) == (
-        "export-notes: the checks wait a minute after the checks of gift-note started, so "
-        "that the load shows them; then they start below 40"
+    test = msgspec.structs.replace(wait, test=True)
+    assert tell_landing.waits_for(test) == (
+        "a minute after a test run of gift-note started"
     )
 
 
-# The two-release rule (AGENTS.md): the release before wrote no `test`, and reads what a
-# landing writes now.
+# The two-release rule (AGENTS.md): the release before reads an entry of the line and a journal
+# wait as this release writes them.
 
 
-def test_an_entry_and_a_last_start_of_the_release_before_read_and_a_landings_keep_their_form(
-    line: Line,
-) -> None:
+class CheckWaitBefore(msgspec.Struct, kw_only=True, tag="check-wait", tag_field="kind"):
+    """A journal wait as the release before (0.4.5) reads it: its keys and its reasons, unknown
+    keys read past."""
+
+    at: datetime
+    reason: Literal["load", "behind", "after"]
+    load: float | None = None
+    start_below: float | None = None
+    behind: str | None = None
+    position: int | None = None
+    after: str | None = None
+    behind_repo: str | None = None
+    why: Literal["landing", "wanted", "longer", "first"] | None = None
+    unread: tuple[str, ...] = ()
+    say: str | None = None
+    run: str | None = None
+    test: bool = False
+
+
+def test_an_entry_of_the_release_before_reads_and_a_landings_keeps_its_form() -> None:
     old_entry = {"task": GIFT, "repo": "/r/shop", "since": at("18:40")}
     read = checks_queue.entry_of(json.dumps(old_entry))
     assert read == checks_line.Entry(task=GIFT, repo="/r/shop", since=at("18:40"))
@@ -306,19 +313,9 @@ def test_an_entry_and_a_last_start_of_the_release_before_read_and_a_landings_kee
     test = json.loads(msgspec.json.encode(entry(EXPORT, "18:35", test=True)))
     assert set(old_entry) < set(test)
     assert test["test"] is True
-    old_start = {"at": at("18:44"), "task": GIFT, "repo": "/r/shop"}
-    line.lock.write(json.dumps(old_start))
-    line.lock.flush()
-    start = checks_wanted.last_start(line.lock)
-    assert start is not None and not start.test
-    assert json.loads(msgspec.json.encode(start)) == old_start
-    held = checks_line.spaced(start, at("18:44") + 10)
-    assert held is not None and (held.after, held.test) == (GIFT, False)
 
 
-def test_a_journal_wait_of_the_release_before_reads_and_a_landings_keeps_its_form() -> (
-    None
-):
+def test_a_journal_wait_of_either_release_reads_in_the_other() -> None:
     old = {
         "kind": "check-wait",
         "at": "2026-11-30T18:45:20Z",
@@ -330,7 +327,12 @@ def test_a_journal_wait_of_the_release_before_reads_and_a_landings_keeps_its_for
         "say": "export-notes: the checks wait a minute after the checks of gift-note started",
     }
     read = msgspec.json.decode(json.dumps(old), type=CheckWait)
-    assert not read.test
     assert json.loads(msgspec.json.encode(read)) == old
-    written = msgspec.structs.replace(read, test=True)
-    assert set(old) < set(json.loads(msgspec.json.encode(written)))
+    place = checks_said.Wait(load=12, start=40, places=2, held=2)
+    written = msgspec.json.encode(
+        checks_waits.wait_of(place, EXPORT, 1, at("18:45"), run="new")
+    )
+    before = msgspec.json.decode(written, type=CheckWaitBefore)
+    assert (before.reason, before.load, before.start_below) == ("load", 12, 40)
+    assert before.say == checks_said.waiting(EXPORT, place)
+    assert {"places", "held"} <= set(json.loads(written))

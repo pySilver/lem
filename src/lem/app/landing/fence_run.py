@@ -1,12 +1,14 @@
-"""`lem fence`: a test run of a task's agent waits in the machine's one line of the load gate,
-then runs, and gives its own exit.
+"""`lem fence`: a test run of a task's agent waits in the machine's one line of the gate, takes a
+place of the machine, then runs, and gives its own exit.
 
-The plugin's hook holds a test run at a high load and offers the agent the same line with
-`lem fence -- ` before the test, to start in the background (`hooks/load_fence.py`). The run
-joins the line as a test run (`checks_gate.Gate` with `test`), behind every landing that waits,
-and tells its wait on standard error (`checks_tellers.Spoken`). Below the number and first in
-the line, it runs the command in a group of its own with every descriptor its shell passed
-(`checks_group.exited` with `keep_fds`), and its exit is the command's.
+The plugin's hook holds a test run of a task's agent and offers the agent the same line with
+`lem fence -- ` before the test (`hooks/load_fence.py`). The run joins the line as a test run
+(`checks_gate.Gate` with `test`), behind every landing that waits, and tells its wait on standard
+error (`checks_tellers.Spoken`). First in the line, with a place free and the load below the
+number, it takes the place, runs the command in a group of its own with every descriptor its
+shell passed and the place's (`checks_group.exited` with `keep_fds`), and frees the place when
+the command ends; its exit is the command's. Inside a run that holds a place (`lem serial --
+lem fence -- TEST`) it runs at once and takes no second place.
 
 The agent stops the wait with a term to the background command: the run leaves the line and
 exits as the signal says, and no other run waits for it. A stop of the background command may
@@ -18,6 +20,7 @@ ends while an inner shell, the run's parent, still waits for it. A run started w
 `&` ends so at its first look after the shell that ran the `&` exits.
 """
 
+import contextlib
 import dataclasses
 import signal
 import sys
@@ -122,16 +125,17 @@ def ran(
     """Wait in the line for the repository `folder` is in, then run the command and give its
     exit; the exit of a stop when the wait stopped."""
     command = words_of(words)
-    checkout = places.workspace(folder).checkout
     gate = checks_gate.Gate(
         slug=slug_of(environ),
-        repo=checkout,
+        repo=places.workspace(folder).checkout,
         teller=checks_tellers.Spoken(),
         test=True,
         gauges=watched(gauges or checks_gate.Gauges(), above),
     )
-    stop = stopped(gate)
-    if stop is not None:
-        return stop
-    code = checks_group.exited(command, keep_fds=True)
+    with contextlib.ExitStack() as freeing:
+        freeing.callback(gate.freed)
+        stop = stopped(gate)
+        if stop is not None:
+            return stop
+        code = checks_group.exited(command, keep_fds=True)
     return code if code >= 0 else checks_group.SIGNALLED - code

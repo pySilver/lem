@@ -1,7 +1,9 @@
 """`lem land polish SLUG --done`: the check of what the polish pass committed, and the pass
-kept (`land.cmd_polish` on `main`). A refusal goes back to a builder with the same job and the
-step's message."""
+kept (`land.cmd_polish` on `main`). The check of the criteria runs in a place of the machine,
+after the gate, as a landing's does (`checks_gate.py`). A refusal goes back to a builder with
+the same job and the step's message."""
 
+from contextlib import ExitStack
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -9,9 +11,11 @@ from lem.app.landing import (
     changes,
     checks_criteria,
     checks_diff,
+    checks_gate,
     checks_plan,
     checks_ready,
     checks_record,
+    checks_tellers,
 )
 from lem.model.landing import checks_red, polish
 from lem.records.landing.start import PassRun, Polished
@@ -54,10 +58,21 @@ def run_of(context: frame.Context, commits: int) -> PassRun | None:
     """The pass's run of the criteria's tests, when it committed anything; refused when they
     do not hold."""
     if not commits:
-        found = checks_criteria.inputs(context.workspace, context.record)
-        checks_plan.verified(context.worktree, context.record, found)
+        checks_plan.verified(
+            context.worktree,
+            context.record,
+            checks_criteria.inputs(context.workspace, context.record),
+        )
         return None
-    red = checks_criteria.red(context.workspace, context.record, context.world.now)
+    gate = checks_gate.Gate(
+        slug=context.record.task.slug,
+        repo=context.workspace.checkout,
+        teller=checks_tellers.Spoken(name="lem land polish"),
+    )
+    with ExitStack() as freeing:
+        freeing.callback(gate.freed)
+        gate.passed()
+        red = checks_criteria.red(context.workspace, context.record, context.world.now)
     refused = checks_red.failed(red)
     if refused is not None:
         raise polish.unheld(refused.why)

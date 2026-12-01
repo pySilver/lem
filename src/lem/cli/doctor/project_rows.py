@@ -132,11 +132,12 @@ def fence_rows(look: Look) -> tuple[Row, ...]:
             detail=listed or NO_TESTS,
             used_for=(
                 "the load fence: a Bash command of a task's agent that starts with one of "
-                "these does not start while the machine's load is at or above load.start, and "
-                "can wait in the background with `lem fence -- COMMAND`"
+                "these goes through `lem fence -- COMMAND`, which waits for a place of the "
+                "machine (load.slots), and for its load below load.start"
             ),
             without_it=(
-                "a test run of a task's agent starts at any load, beside the landings' checks. "
+                "a test run of a task's agent takes no place, and starts beside the landings' "
+                "checks at any load. "
                 f"The owner adds `tests` under [checks] in {TEAM}: the start of each command "
                 'that runs the tests, as tests = [".venv/bin/python -I -B tests"] for the check '
                 "`.venv/bin/python -I -B tests --level landing`"

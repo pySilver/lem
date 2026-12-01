@@ -1,5 +1,5 @@
-"""The rows of this machine's settings: the load gate of the landing's checks, and the tokens
-past which a task's session compacts.
+"""The rows of this machine's settings: the gate of the counted test runs (their places and the
+load number), and the tokens past which a task's session compacts.
 
 The values are the settings in force (`settings.load.settings_of`); a file that does not read is
 the row's detail, with what stops until it reads.
@@ -20,8 +20,10 @@ if TYPE_CHECKING:
 LOAD_LINE = "lem settings set load.start N --machine"
 HANDOFF_LINE = "lem settings set handoff.tokens N --machine"
 LOAD_USED_FOR = (
-    "the checks of a landing start only while the machine's load average is below the "
-    "number set for this machine"
+    "a counted test run (a landing's checks, the polish pass's check of the criteria, a sync's "
+    "checks, `lem fence`, `lem serial`) starts only in a "
+    "free place of the machine (load.slots) and while its load average is below the number "
+    "set for this machine"
 )
 HANDOFF_USED_FOR = (
     "each task's session compacts itself past this number of tokens, with the handoff's "
@@ -54,16 +56,27 @@ def gate_said(look: Look, loaded: Loaded) -> tuple[str, str | None]:
     where = machine_file(look)
     if not start:
         return (
-            f"no gate on this machine (load.start = 0); the load average is {now}",
             (
-                f"the checks of every landing start at once, whatever the load. "
+                f"no gate on this machine (load.start = 0); the load average is {now}; "
+                f"{places_said(loaded)}"
+            ),
+            (
+                f"a counted test run waits for no load, only for a free place. "
                 f"`{LOAD_LINE}` sets a number in {where}, for every repository on this "
                 "machine"
             ),
         )
     whose = ", Lem's default" if loaded.sources["load.start"] == places.DEFAULT else ""
     said = f"the checks start below a load average of {start:g}{whose}; it is {now} ({where})"
-    return said, None
+    return f"{said}; {places_said(loaded)}", None
+
+
+def places_said(loaded: Loaded) -> str:
+    """How many counted test runs go at one time on this machine."""
+    slots = loaded.settings.load.slots
+    if not slots:
+        return "no count of the test runs (load.slots = 0)"
+    return f"{slots} counted test runs at one time (load.slots, a place each)"
 
 
 def load_row(look: Look) -> Row:

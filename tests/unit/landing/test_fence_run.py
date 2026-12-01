@@ -21,6 +21,7 @@ import pytest
 from lem.app.landing import (
     checks_gate,
     checks_group,
+    checks_place,
     checks_queue,
     checks_wanted,
     fence_run,
@@ -71,10 +72,8 @@ class Line:
         self.own.append(made)
         return made
 
-    def look(
-        self, own: checks_queue.Own, now: float, load: float = 31.0
-    ) -> checks_line.Look:
-        return checks_wanted.seen(self.lock, self.folder, own, (load, 40.0), now).look
+    def look(self, own: checks_queue.Own, load: float = 31.0) -> checks_line.Look:
+        return checks_wanted.seen(self.folder, own, (load, 40.0), None).look
 
     def tasks(self) -> list[str]:
         entries = (
@@ -156,8 +155,7 @@ def test_a_test_that_waits_at_118_runs_once_at_31_and_gives_its_exit_and_output(
     ]
     assert steps.slept == [checks_gate.LOOK, checks_gate.LOOK]
     assert line.tasks() == []
-    line.lock.seek(0)
-    assert '"task":"export-notes"' in line.lock.read()
+    assert checks_place.holders(line.home / checks_place.FOLDER) == ()
     alone = subprocess.run(
         ["sh", "-c", STAND_IN, str(runs)], capture_output=True, text=True, check=False
     )
@@ -169,8 +167,7 @@ def test_one_word_is_a_line_for_the_shell_and_a_signal_gives_its_exit(
 ) -> None:
     assert fenced(line, Steps(loads=[31.0]), "echo one && echo two; exit 3") == 3
     assert capfd.readouterr() == ("one\ntwo\n", "")
-    later = Steps(loads=[31.0], clock=SINCE + checks_line.SPACING)
-    killed = fenced(line, later, "kill -TERM $$")
+    killed = fenced(line, Steps(loads=[31.0]), "kill -TERM $$")
     assert killed == checks_group.SIGNALLED + signal.SIGTERM
 
 
@@ -212,7 +209,7 @@ def test_a_command_gets_the_descriptors_its_shell_passed(tmp_path: Path) -> None
 def test_the_command_lem_fence_runs_its_command_and_exits_as_it_did(
     line: Line, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(checks_gate, "start_of", lambda home: None)
+    monkeypatch.setattr(checks_gate, "levels_of", lambda home: (0, 0))
     assert (
         lazy.main(["--repo", str(line.repo), "fence", "--", "sh", "-c", "exit 4"]) == 4
     )
@@ -244,12 +241,11 @@ def test_a_stopped_wait_leaves_the_line_and_holds_no_other_run_back(
     assert not runs.exists()
     assert line.tasks() == [GIFT, "receipt"]
     assert "a red case" not in capfd.readouterr().err
-    landing = line.look(gift, SINCE + 400)
-    assert (landing.go, landing.reason, landing.after) == (True, None, None)
+    landing = line.look(gift)
+    assert (landing.go, landing.reason) == (True, None)
     checks_queue.leave(gift)
     line.own.remove(gift)
-    behind = line.look(later, SINCE + 400 + checks_line.SPACING)
-    assert (behind.go, behind.after) == (True, None)
+    assert line.look(later).go
 
 
 def test_a_wait_whose_process_above_ended_leaves_the_line(

@@ -41,16 +41,21 @@ class Journal:
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Spoken:
-    """A test run's wait, one line on standard error, in the words its agent reads: "lem fence:
-    the load is 96, above 40; 2 runs wait before this one"."""
+    """A test run's wait, one line on standard error after the command's name, in the words its
+    agent reads: "lem fence: waits for a place, 2 of 2 are held; 1 run waits before this one"."""
+
+    name: str = "lem fence"
 
     def told(self, wait: checks_said.Wait, position: int, now: float) -> None:
         """Write the line, at once; the line names no moment, as its agent reads it when it
         comes."""
-        sys.stderr.write(f"lem fence: {checks_said.fenced(wait, position)}\n")
+        line = checks_said.fenced(wait, position)
+        sys.stderr.write(f"{self.name}: {line}\n")
         sys.stderr.flush()
 
 
 def told_as(wait: checks_said.Wait) -> tuple[object, ...]:
-    """What makes a wait another one: why it waits, the first in the line and why."""
-    return (wait.after is None, wait.behind, wait.behind_repo, wait.why, wait.unread)
+    """What makes a wait another one: why it waits (a place, how many are held), the first in
+    the line and why."""
+    first = (wait.behind, wait.behind_repo, wait.why)
+    return (wait.held, *first, wait.unread)

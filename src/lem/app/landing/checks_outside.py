@@ -1,0 +1,54 @@
+"""The test runs of a repository that hold no place: the measure of how often a test run of the
+machine goes past the count of `load.slots` (`checks_place.py`).
+
+At each take of a place, one look at the process table: a process in the repository (its main
+checkout or a worktree under it) whose command starts with an entry of `checks.tests` of the
+main checkout, by the load fence's rule (`hooks/test_runs.py`), and that has no holder of a
+place above it, is outside the count: a test behind `bash -c`, a script, `make test`, or a
+command the fence does not read. The take writes their number into its line of `places.log`; it
+refuses nothing. A repository with no settings file names no test command and has none.
+"""
+
+from typing import TYPE_CHECKING
+
+import psutil
+
+from lem.hooks import test_runs
+from lem.settings import places
+from lem.settings.load import team_of
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+    from pathlib import Path
+
+
+def counted(repo: Path, holders: Collection[int]) -> int:
+    """How many test runs of `repo` run now with no holder of a place above them."""
+    if not (repo / places.TEAM).is_file():
+        return 0
+    entries = test_runs.entries_of(list(team_of(repo).checks.tests))
+    if not entries:
+        return 0
+    held = frozenset(holders)
+    found = psutil.process_iter(["cmdline", "cwd"])
+    return sum(outside(process, repo, entries, held) for process in found)
+
+
+def outside(
+    process: psutil.Process,
+    repo: Path,
+    entries: tuple[test_runs.Entry, ...],
+    held: frozenset[int],
+) -> bool:
+    """Whether `process` is a test run of `repo` with no holder of a place above it or in it."""
+    words = list(process.info.get("cmdline") or ())
+    where = process.info.get("cwd") or ""
+    if not where.startswith(str(repo)):
+        return False
+    if not any(test_runs.begins(words, entry) for entry in entries):
+        return False
+    try:
+        above = {parent.pid for parent in process.parents()}
+    except psutil.Error:
+        return False
+    return held.isdisjoint({*above, process.pid})

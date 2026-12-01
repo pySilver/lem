@@ -39,26 +39,61 @@ BEHIND_WHY = MappingProxyType(
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """Why a run waits at the load gate: the load and the start number, the run it waits a
-    minute after and whether that start was a test run (`test`, left out of the JSON when not),
-    or the first in the line, its repository when not this one, and why it goes first; `unread`
-    names each repository whose state did not read at this look."""
+    """Why a run waits at the gate: the load and the start number (0, no gate), the machine's
+    places when it counts them, how many are held when the run waits for one, or the first in
+    the line, its repository when not this one, and why it goes first; `unread` names each
+    repository whose state did not read at this look."""
 
     load: float
     start: float
-    after: str | None = None
+    places: int | None = None
+    held: int | None = None
     behind: str | None = None
     behind_repo: str | None = None
     why: Behind | None = None
     unread: tuple[str, ...] = ()
-    test: bool = False
 
-    def started(self) -> str:
-        """The start this run waits a minute after, and why: the checks of a task, or a test
-        run of one, which the load average needs that minute to show."""
-        if self.test:
-            return f"a test run of {self.after} started, so that the load shows it"
-        return f"the checks of {self.after} started, so that the load shows them"
+    def starts(self) -> str:
+        """When the run starts, in the words after "they start": once a place is free, below
+        the start number, or both."""
+        below = f"below {self.start:g}"
+        if self.places is None:
+            return below
+        free = "when a place is free"
+        return f"{free} and the load is {below}" if self.start else free
+
+    def taken(self) -> str:
+        """The places held, in the words after "wait for a place: "."""
+        return f"{self.held} of {self.places} are held"
+
+    def said(self, slug: str) -> str:
+        """The line of the wait, for the owner and the board, before what did not read."""
+        if self.behind:
+            other = self.behind
+            if self.behind_repo:
+                other = f"{self.behind} of {Path(self.behind_repo).name}"
+            words = BEHIND_WHY[self.why or "first"]
+            return f"{slug}: the checks wait behind {other}, {words}; they start {self.starts()}"
+        if self.held is None:
+            return (
+                f"{slug}: the checks wait for the load: {self.load:g}, they start below "
+                f"{self.start:g}"
+            )
+        return f"{slug}: the checks wait for a place: {self.taken()}; they start {self.starts()}"
+
+    def level(self) -> str:
+        """What a test run waits for, as its agent reads it: a place, the load against the
+        start number, or its turn."""
+        load, start = f"{self.load:g}", f"{self.start:g}"
+        if self.held is not None:
+            return f"waits for a place, {self.taken()}"
+        if self.start and self.load > self.start:
+            return f"the load is {load}, above {start}"
+        if self.start and self.load == self.start:
+            return f"the load is {load}, not below {start}"
+        if self.start:
+            return f"the load is {load}, below {start}"
+        return "waits for its turn"
 
 
 def ended(
@@ -122,48 +157,22 @@ def resumed(slug: str, at: Moment, outcome: Ending) -> str:
 
 def waiting(slug: str, wait: Wait) -> str:
     """The one line of a run that waits, for the owner and the board."""
-    start = f"{wait.start:g}"
-    if wait.behind:
-        other = wait.behind
-        if wait.behind_repo:
-            other = f"{wait.behind} of {Path(wait.behind_repo).name}"
-        words = BEHIND_WHY[wait.why or "first"]
-        said = (
-            f"{slug}: the checks wait behind {other}, {words}; they start below {start}"
-        )
-    elif wait.after:
-        said = (
-            f"{slug}: the checks wait a minute after {wait.started()}; then they start below "
-            f"{start}"
-        )
-    else:
-        said = f"{slug}: the checks wait for the load: {wait.load:g}, they start below {start}"
     unread = (
         f"; the state of {Path(repo).name} does not read, so its landings count as wanted "
         "by no task"
         for repo in wait.unread
     )
-    return said + "".join(unread)
+    return wait.said(slug) + "".join(unread)
 
 
 def fenced(wait: Wait, position: int) -> str:
-    """The one line of a test run that waits, for its agent: the load against the start number,
-    then the runs ahead of it in the line (`position` counts from 1), or the start it waits a
-    minute after when it is first."""
-    load, start = f"{wait.load:g}", f"{wait.start:g}"
-    if wait.load > wait.start:
-        level = f"the load is {load}, above {start}"
-    elif wait.load == wait.start:
-        level = f"the load is {load}, not below {start}"
-    else:
-        level = f"the load is {load}, below {start}"
+    """The one line of a test run that waits, for its agent: what it waits for (`Wait.level`),
+    then the runs ahead of it in the line (`position` counts from 1)."""
     ahead = position - 1
     if ahead == 1:
         rest = "1 run waits before this one"
     elif ahead:
         rest = f"{ahead} runs wait before this one"
-    elif wait.after:
-        rest = f"it starts a minute after {wait.started()}"
     else:
         rest = "no run waits before this one"
-    return f"{level}; {rest}"
+    return f"{wait.level()}; {rest}"

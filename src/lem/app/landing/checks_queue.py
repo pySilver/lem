@@ -1,6 +1,6 @@
-"""The machine's line of the runs that wait at the load gate, in Lem's home folder: `load.line/`
-holds one file for each run that waits, `PID.json`, locked by that run for its whole wait, and
-`load.lock` is held by one look at a time and keeps the last start (`land.line_join`,
+"""The machine's line of the runs that wait at the gate, in Lem's home folder: `load.line/` holds
+one file for each run that waits, `PID.json`, locked by that run for its whole wait, and
+`load.lock` is held by one look at a time, and by the free of a place (`land.line_join`,
 `line_leave`, `line_live` and `line_wanted` on `main`).
 
 An entry is live while a process holds its file's lock, however late its look comes; a lock that

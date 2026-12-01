@@ -14,6 +14,11 @@ def now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
 
 
+def of_seconds(seconds: float) -> datetime:
+    """The moment of `seconds` of the epoch, in UTC, to the second."""
+    return datetime.fromtimestamp(seconds, UTC).replace(microsecond=0)
+
+
 def minute(moment: datetime) -> str:
     """`2026-11-24T10:18Z`: the moment as the board and a line for the owner show it."""
     return moment.astimezone(UTC).strftime(MINUTES)

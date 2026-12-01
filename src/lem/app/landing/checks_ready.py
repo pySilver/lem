@@ -1,9 +1,10 @@
 """What the checks do before their first command (`land.checks_ready` and the gate's end in
 `land.checks_run` on `main`): refuse a run with no command, refuse a run whose criteria may
-not run, give the polish pass back when the tip lost it, and wait at the load gate, where a stop
-ends the run before it began. Between the first refusal and the others the criteria file is
-taken into the record (`checks_take.py`). Every write reads the record as it is now: the gate
-and the criteria's check write it while the step runs.
+not run, give the polish pass back when the tip lost it, and wait at the gate for a place of the
+machine, which the run holds until it ends, where a stop ends the run before it began. Between
+the first refusal and the others the criteria file is taken into the record (`checks_take.py`).
+Every write reads the record as it is now: the gate and the criteria's check write it while the
+step runs.
 """
 
 from functools import partial
@@ -71,15 +72,19 @@ def stopped_before(record: Record, *, at: Moment) -> Record:
     return changes.noted(record, CheckEnd(at=at, outcome="stopped", say=said))
 
 
-def gated(context: frame.Context) -> None:
-    """Wait at the load gate; a stop there ends the run before its first command."""
+def gated(context: frame.Context) -> checks_gate.Gate:
+    """Wait at the gate, and give it with the run's place, which its caller frees however the
+    run ends; a stop at the gate ends the run before its first command."""
     workspace, slug = context.workspace, context.record.task.slug
+    gate = checks_gate.landing(slug, workspace, run=context.run)
     try:
-        checks_gate.landing(slug, workspace, run=context.run).passed()
+        gate.passed()
     except InterruptedError:
+        gate.freed()
         written(context, partial(stopped_before, at=clock.now()))
         raise Refusal(
             "stopped",
             "the checks were stopped before their first command",
             f"`lem land checks {slug}` runs them again",
         ) from None
+    return gate

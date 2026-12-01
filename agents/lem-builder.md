@@ -70,9 +70,14 @@ What holds for every builder, unless your job says otherwise as above:
 4. **Check what you changed.** Run the tests of the files you wrote or edited and of their direct
    callers, and the formatter, the linter and the type checker the project's `AGENTS.md` names.
    Never the whole suite, whatever your brief says: it runs one time, in the checks before the
-   pull request. A test of a suite that two tasks cannot run at the same time (one the settings
-   list under `checks.serial`, or one that belongs to such a suite) you run through the `lem
-   serial` line your brief gives, never bare: it waits while another run holds the lock.
+   pull request. Run each test command as `lem fence -- COMMAND` from your first run: it waits
+   for a place of the machine behind the landings, then runs the test and gives its own output
+   and exit, and Lem's hook denies a test command of the project's `checks.tests` without it.
+   When it may wait, run it as a background command and go on with the rest of your task; when
+   nothing is left but the test, wait for it. A test of a suite that two tasks cannot run at the
+   same time (one the settings list under `checks.serial`, or one that belongs to such a suite)
+   you run through the `lem serial` line your brief gives, never bare: it waits for its place
+   and while another run holds the lock.
 5. **Commit your own work** on the task's branch, by naming its paths: `git -C WORKTREE add --
    PATHS`, then `git -C WORKTREE commit -m MESSAGE -- PATHS`, which commits those paths whatever
    else is staged. Never stage a path that is not your task's, and never `git add -A` or `git add
