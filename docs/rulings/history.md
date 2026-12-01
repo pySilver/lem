@@ -123,8 +123,6 @@ bullet.
   (2026-11-16)
 - **A plan may end with a documentation task.** `skills/lem/stages/plan.md` (step 1, the
   documentation task, last). (2026-11-16)
-- **No CI on a push for now.** `.github/workflows/ci.yml` (its comment and `on: workflow_dispatch`).
-  (2026-11-17)
 - **The tests are chosen by what can fail, and a task is quick**: the tests are to be useful and
   fast. `AGENTS.md` ("Checks", the loop). (2026-11-18, 2026-11-19)
 - **Two builders of one plan that run at one moment commit only their own paths.**
