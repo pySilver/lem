@@ -17,7 +17,7 @@ from fakes.command import lem
 from lem.app.owner import presence
 from lem.kernel import folders, locks, paths
 from lem.kernel.errors import Fault, Refusal
-from lem.model.owner.spans import spans
+from lem.model.owner.presence import alone
 from lem.records.owner import Presence
 from lem.records.tickets import Ticket
 from lem.store import owner, tasks
@@ -96,8 +96,7 @@ def test_away_names_every_open_task_and_writes_once(tmp_path: Path) -> None:
     }
     result(lem("task", "open", "new-task", "--ask", "sort the dates", cwd=tmp_path))
     opened = tasks.read(where.state, "new-task").task
-    (running,) = spans(opened, owner.read(home()))
-    assert (running.start, running.end) == (opened.opened, None)
+    assert alone(opened, owner.read(home()))
     again = result(lem("owner", "away", "--words", "away again", cwd=tmp_path))
     assert (again["written"], again["words"], again["tasks"]) == (
         False,
@@ -108,8 +107,7 @@ def test_away_names_every_open_task_and_writes_once(tmp_path: Path) -> None:
     assert owner.read(home()).seen == 1
     back = result(lem("owner", "back", "--words", "I'm back", cwd=tmp_path))
     assert back["tasks"] == ["new-task", "report-dates"]
-    (closed,) = spans(opened, owner.read(home()))
-    assert (closed.start, closed.end) == (opened.opened, owner.read(home()).since)
+    assert not alone(opened, owner.read(home()))
 
 
 @pytest.mark.parametrize("second_words", ["I'm away", "Away at lunch"])
