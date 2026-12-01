@@ -4,7 +4,6 @@ from secrets import token_hex
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import body, note
-from lem.addons.inbox.criteria import Shown
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.records import Entry
 from lem.records.base import Frozen
@@ -26,21 +25,11 @@ class Material(Frozen, frozen=True, kw_only=True):
     plan: str | None = None
     breaker: str | None = None
     review: str | None = None
-    criteria: Shown | None = None
+    criteria: str | None = None
 
     def above(self) -> str | None:
-        """The text above the question: the breaker's document, or the criteria."""
-        if self.criteria is not None:
-            return self.criteria.text
-        return self.breaker
-
-    def attachment(self, wait: Wait) -> str | None:
-        """The file the question attaches: the plan, or the whole criteria when cut."""
-        if not wait.session:
-            return None
-        if wait.kind == "plan":
-            return self.plan
-        return None if self.criteria is None else self.criteria.attach
+        """The text above the question: the criteria, or the breaker's document."""
+        return self.criteria or self.breaker
 
 
 def message(
@@ -51,7 +40,7 @@ def message(
     written: Material,
 ) -> Entry:
     """Build the note or question and include the task's own board link."""
-    attachment = written.attachment(wait)
+    attachment = written.plan if wait.session and wait.kind == "plan" else None
     words = words_of(wait, found, written)
     key = f"lem-{wait.key}-{token_hex(6)}"
     payload = Payload(

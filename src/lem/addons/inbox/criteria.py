@@ -2,44 +2,35 @@
 the text of `criteria.md` in the task's folder as the task's session wrote it, so that he says yes
 to what he reads (the fast track's one criterion with its case, or the standard track's set).
 
-A text of more than MAX_LINES lines shows its first MAX_LINES with a line that gives the count, and
-the message attaches the whole file. A text with a line that the Inbox reads as the start or the
-end of a block of its own (`:::`) goes inside a code fence, longer than any run of backticks in
-it, so that no line of the criteria becomes a question of the thread.
+The text always goes in one code fence, longer than any run of backticks in it, so that no line
+of it is read as a block, a fence or a choice of the Inbox, and a cut leaves nothing open. A text
+of more than MAX_LINES lines shows its first MAX_LINES, with a line that gives the count and says
+where the whole text is: the message attaches no file, since the Inbox reads question blocks out
+of an attached Markdown file.
 """
 
 import re
 
 from lem.app.criteria.where import NAME
-from lem.records.base import Frozen
 
 # How many lines of the criteria the question shows (the lead's choice: a set of five criteria
 # with their cases and tests is about 40 lines; an unmeasured estimate).
 MAX_LINES = 60
-# A line the Inbox reads as the edge of a block of its own.
-BLOCK = re.compile(r"^\s*:::", re.MULTILINE)
 TICKS = re.compile(r"`+")
 FENCE_MIN = 3
 
 
-class Shown(Frozen, frozen=True, kw_only=True):
-    """The criteria as the question shows them, and the file the message attaches when they
-    are cut."""
-
-    text: str
-    attach: str | None = None
-
-
-def shown(text: str, path: str) -> Shown:
-    """The criteria of `text`, read from `path`, as the question shows them."""
+def shown(text: str) -> str:
+    """The criteria of `text` as the question shows them."""
     lines = text.splitlines()
-    cut = len(lines) > MAX_LINES
-    kept = "\n".join(lines[:MAX_LINES]) if cut else text
-    block = fenced(kept) if BLOCK.search(kept) else kept
-    if not cut:
-        return Shown(text=block)
-    told = f"The first {MAX_LINES} of its {len(lines)} lines; the whole {NAME} is attached."
-    return Shown(text=f"{block}\n\n{told}", attach=path)
+    block = fenced("\n".join(lines[:MAX_LINES]))
+    if len(lines) <= MAX_LINES:
+        return block
+    told = (
+        f"The first {MAX_LINES} of its {len(lines)} lines: the whole text is on the task's "
+        f"Criteria tab, and in {NAME} of the task's folder."
+    )
+    return f"{block}\n\n{told}"
 
 
 def fenced(text: str) -> str:

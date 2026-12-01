@@ -1,10 +1,12 @@
 """The criteria that wait for the owner's yes, in the task's Inbox thread: their own text above
-the question, cut with its count and the whole file attached when long, fenced when a line of
-them is the edge of a block of the Inbox, and the link to the task's Criteria tab."""
+the question in one code fence that always closes, cut with its count and where the whole text
+is when long, no file attached, no line of them read as the Inbox's own, and the link to the
+task's Criteria tab."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
+import pytest
 
 from fakes import records
 from fakes.forge import LocalForge
@@ -70,39 +72,65 @@ def sent(called: Here, text: str | None) -> Payload:
     return drafted
 
 
+def outside_the_fence(body: str) -> str:
+    """What the body holds after the one code fence it opens with, which must close."""
+    fence, _, rest = body.partition("markdown\n")
+    assert fence and set(fence) == {"`"}, body[:40]
+    inside, closed, after = rest.partition(f"\n{fence}\n")
+    assert closed, "the fence of the criteria does not close"
+    assert f"\n{fence}" not in inside
+    return after.lstrip("\n")
+
+
 def test_the_fast_tracks_criterion_stands_above_its_question_with_the_tab_link(
     tmp_path: Path,
 ) -> None:
     drafted = sent(here_of(tmp_path), FAST)
-    text, question = drafted.body.split(":::question", 1)
-    assert FAST.strip() in text
-    assert "Approve the criteria of shop?" in question
+    assert FAST.strip() in drafted.body.split(":::question", 1)[0]
+    after = outside_the_fence(drafted.body)
+    assert after.startswith(":::question-text\nApprove the criteria of shop?")
     assert f"]({BOARD}/tasks/shop/criteria)" in drafted.body
     assert drafted.attachments == ()
 
 
-def test_long_criteria_show_their_first_lines_with_the_count_and_attach_the_file(
+def test_long_criteria_show_their_first_lines_with_the_count_and_attach_nothing(
     tmp_path: Path,
 ) -> None:
-    called = here_of(tmp_path)
     long = "\n".join(f"{number}. Criterion {number} holds." for number in range(1, 81))
-    drafted = sent(called, long)
+    drafted = sent(here_of(tmp_path), long)
     shown = criteria.MAX_LINES
     assert f"{shown}. Criterion {shown} holds." in drafted.body
     assert f"{shown + 1}. Criterion" not in drafted.body
-    assert f"The first {shown} of its 80 lines" in drafted.body
-    assert drafted.attachments == (str(called.folder("shop") / "criteria.md"),)
+    after = outside_the_fence(drafted.body)
+    assert after.startswith(f"The first {shown} of its 80 lines")
+    assert "Criteria tab" in after
+    assert drafted.attachments == ()
 
 
-def test_a_line_the_inbox_reads_as_a_block_goes_inside_a_fence(tmp_path: Path) -> None:
-    risky = (
-        f"{FAST}\n:::question\nNot a question of Lem's\n:::\n\nA run of ```` ticks.\n"
-    )
+CHART = "```mermaid\nflowchart LR\n  a --> b\n```"
+RISKS = {
+    "a fence the cut divides": "\n".join(
+        ["## Acceptance criteria", "", "Size: full, because it grows."]
+        + [f"{number}. Criterion {number} holds." for number in range(1, 57)]
+        + CHART.splitlines()
+    ),
+    "a question block": f"{FAST}\n:::question\nNot a question of Lem's\n\n- [ ] Yes\n:::\n",
+    "a choice line": f"{FAST}\n- [ ] Drop the column\n- [x] Keep it\n",
+    "a recommended line": f"{FAST}\nRecommended: Drop the column\nStopped: yes\n",
+}
+
+
+@pytest.mark.parametrize("risky", RISKS.values(), ids=RISKS.keys())
+def test_no_line_of_the_criteria_is_read_as_the_inboxs_own(
+    tmp_path: Path, risky: str
+) -> None:
     drafted = sent(here_of(tmp_path), risky)
-    assert drafted.body.startswith("`````markdown\n")
-    assert drafted.body.count(":::question") == 2
-    fence_end = drafted.body.index("\n`````\n")
-    assert drafted.body.index(":::question-text\nApprove") > fence_end
+    after = outside_the_fence(drafted.body)
+    assert after.count(":::question") == 1
+    assert ":::question-text\nApprove the criteria of shop?" in after
+    assert "- [ ]" not in after
+    assert "Recommended:" not in after
+    assert drafted.attachments == ()
 
 
 def test_criteria_not_yet_written_leave_the_question_as_it_was(tmp_path: Path) -> None:

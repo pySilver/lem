@@ -60,7 +60,7 @@ def document(called: Here, found: RowFacts) -> str | None:
         return None
 
 
-def criteria_of(called: Here, found: RowFacts) -> criteria.Shown | None:
+def criteria_of(called: Here, found: RowFacts) -> str | None:
     """The criteria that wait for his yes, as `criteria.md` in the task's folder has them;
     None when it does not read."""
     folder = called.folder(found.row.task)
@@ -68,7 +68,7 @@ def criteria_of(called: Here, found: RowFacts) -> criteria.Shown | None:
         text = read_document(folder, criteria.NAME)
     except OSError, UnicodeError:
         return None
-    return criteria.shown(text, str(folder / criteria.NAME)) if text else None
+    return criteria.shown(text) if text else None
 
 
 def review(called: Here, found: RowFacts) -> str | None:
