@@ -2,7 +2,9 @@
 session when none carries it (`session.cmd_wake` on `main`).
 
 The agent reads the task's files, never the line. A wake keeps the pull request's head it was
-for, so that a conflict is woken once for each head. With no live session it opens one, as
+for, so that a conflict is woken once for each head, and a wake of the merge line keeps the
+commit of origin's base it was for too (`Aim`), so that it is woken once for each tip and base.
+With no live session it opens one, as
 `open --why WHY`; but the owner's act on a task that then gets no session (a park) has nothing to
 wake, and is no refusal; and a thing of the task in the owner's Inbox opens no session, since it
 waits there for the session that comes. A task two releases back gets no line but the one
@@ -11,10 +13,12 @@ after its merge, whose session cleans it up. The guard's status message is `guar
 
 from typing import TYPE_CHECKING
 
+import msgspec
+
 from lem.app.sessions import log, opening, queued, seen
 from lem.app.sessions.acts import Wake, WakeWhy
 from lem.app.tasks import release
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -35,18 +39,49 @@ class Woken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     say: str
 
 
+class Aim(Frozen, frozen=True, kw_only=True):
+    """What a wake is for: why, the pull request's head (or for `sync` the base commit to take
+    in), the commit of origin's base a wake of the merge line names, and the moment since which
+    a wake on record counts as one for this aim (`since`), which no act keeps: a wake before
+    the owner's approval was not for it."""
+
+    why: WakeWhy
+    head: str | None = None
+    base: str | None = None
+    since: Moment | None = None
+
+    def act(self, session: str, now: datetime) -> Wake:
+        """The act on record of this wake of the session `session` at `now`, or at the aim's
+        `since` when that is later (an approval written after the moment of the server's
+        look), so that the wake counts for the aim at the next look."""
+        at = now if self.since is None else max(now, self.since)
+        return Wake(
+            at=at, session=session, why=self.why, head=self.head, base=self.base
+        )
+
+    def counted_from(self, moment: Moment) -> Aim:
+        """This aim, with only the wakes on record at `moment` or after counted for it."""
+        return msgspec.structs.replace(self, since=moment)
+
+
 def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -> Woken:
     """Send the line to the task's live session, or open one."""
+    return sent(here, slug, Aim(why=why, head=head), now)
+
+
+def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
+    """Send the line for `aim` to the task's live session, or open one; the act on record
+    names its head and its base."""
+    why = aim.why
     if why != "merged":
         queued.release_stop(release.checked(here.where.state, slug).task)
     newest = log.newest_open(log.read(here.folder(slug)))
     pane = seen.look(here).carries(newest, now)
     if newest is None or pane is None:
-        return opened(here, slug, why, head, now)
+        return opened(here, slug, aim, now)
     line = f"lem: {slug} {why}"
     here.ports.terminal.tell(newest.session, line)
-    woke = Wake(at=now, session=newest.session, why=why, head=head)
-    log.reached(here.folder(slug), woke)
+    log.reached(here.folder(slug), aim.act(newest.session, now))
     return Woken(
         task=slug,
         session=newest.session,
@@ -57,11 +92,10 @@ def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -
     )
 
 
-def opened(
-    here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime
-) -> Woken:
+def opened(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """With no live session: nothing for the Inbox or a task that gets no session on the
-    owner's act, else a new session."""
+    owner's act, else a new session, and for a wake with a head its act beside the open."""
+    why = aim.why
     task = tasks.read(here.where.state, slug).task
     gets = here.phase_or_none(task) is not None
     if why == "inbox" or (why == "owner" and not gets):
@@ -70,9 +104,8 @@ def opened(
             task=slug, session=None, why=why, woke=False, opened=False, say=said
         )
     made = opening.open_session(here, slug, why, None, now)
-    if head:
-        woke = Wake(at=now, session=made.session, why=why, head=head)
-        log.reached(here.folder(slug), woke)
+    if aim.head:
+        log.reached(here.folder(slug), aim.act(made.session, now))
     return Woken(
         task=slug,
         session=made.session,

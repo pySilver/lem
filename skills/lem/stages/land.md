@@ -498,6 +498,13 @@ their own `say`, and take the landing up as after a cut-off.
      its `why` in one line ("the merge agent read it and found nothing for you; the board's server
      merges it"), and wait for the wake-up: `lem: SLUG merged` takes step 9, and `lem: SLUG refused`
      the refusal of step 8. The server is there: each `lem` command starts it when none runs.
+     While another task holds the front of the merge line, that merge is refused `front` and
+     keeps nothing (step 8): it waits for the front. When the front's merge moves the base, the
+     read covers the tip on the new base no more, unless the new base has the same tree; once the
+     base is at rest (no task holds the front, and no merge call of any task is open), the server
+     wakes you with `lem: SLUG refused`, once for that base and with no refusal on record. Run
+     `lem land next SLUG`: `merge-review` is this step again on the new base, and a merge it names
+     is the server's, as above.
    - It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
      (a missing test, a test that asserts less than its criterion), in a careful change of a
      project whose `branch.careful` is `agent`, nothing else makes him merge, and the task had no
@@ -575,8 +582,9 @@ their own `say`, and take the landing up as after a cut-off.
    moved base go one at a time, in the order of the approvals. An older approval that comes back
    from its builder's fix waits behind the task whose recheck holds the front. When the holder
    merges or falls out of the front, the next approval holds it
-   at once, and the server wakes that task's session for its run. A task with no approval of the
-   owner never holds the front, and merges while no task holds it.
+   at once, and the server wakes that task's session for its run with `lem: SLUG refused`, once
+   for each base, also when that session answered the wake of its refusal before. A task with no
+   approval of the owner never holds the front, and merges while no task holds it.
    Each merge is an intent on the task's record before the call to GitHub. Run the original
    `lem land merge` command with the same arguments if the run ended before it recorded GitHub's
    answer. Lem reads what GitHub shows before any new call. When GitHub shows only an open pull

@@ -16,15 +16,17 @@ While a task holds the front of the merge line (`model/landing/merge_front.py`: 
 run on the moved base or open after it ended green, else the oldest approval that still waits in
 the line), the server starts no merge of another task, and it wakes the session of that task
 alone for its run of the checks on the moved base; when it merges or leaves the front, the next
-approval holds it, and the next tick wakes its session.
+approval holds it, and the next tick wakes its session. While the base is at rest, it wakes the
+session of each task whose merge waits for the merge agent's read of the base as it is now
+after a read that said merge (`merge_wakes.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.owner import forge, releases
 from lem.board import merge_look
-from lem.board.duties import forge_look, merge_order, merge_run, wakes
-from lem.model.landing import merge_front, merge_recheck, merge_standing, mergeread
+from lem.board.duties import forge_look, merge_order, merge_run, merge_wakes
+from lem.model.landing import merge_front, merge_standing, mergeread
 from lem.records.holds import Parked, ReleaseHold
 from lem.store import tasks
 
@@ -39,36 +41,39 @@ if TYPE_CHECKING:
 
 def tick(duty: Duty) -> None:
     """Start the next merge, the front's alone while a task holds the front of the merge
-    line, and wake the session of the stale approval at the front."""
-    records, holder = waiting(duty)
-    look = forge_look.current(duty)
-    bases = merge_look.bases_of(duty.here, records)
+    line, and wake the sessions whose step the merge line waits for."""
+    line = looked(duty)
     if not duty.kept.running():
-        for record in merge_order.ordered(bases, records, holder):
-            if start(duty, record, look, bases.for_task(record)):
+        for record in merge_order.ordered(line.bases, tried(duty, line), line.holder):
+            if start(duty, record, line.look, line.bases.for_task(record)):
                 break
-    for record in records:
-        if record.task.slug == holder:
-            wake_stale(duty, record, look, bases.for_task(record), duty.kept.running())
+    merge_wakes.woken(duty, line)
 
 
-def waiting(duty: Duty) -> tuple[tuple[Record, ...], str | None]:
-    """The open tasks whose next attempt does not wait for a retry, and the task that holds
-    the front of the merge line, read from every task's record (`merge_front.front`)."""
-    every = releases.with_stops(tasks.every(duty.state))
-    opened = (record for record in every if record.task.status == "open")
+def tried(duty: Duty, line: merge_wakes.Line) -> tuple[Record, ...]:
+    """The open tasks whose next attempt does not wait for the retry of a failed merge."""
     may_try = duty.kept.due
     now = duty.now
-    tried = tuple(record for record in opened if may_try(key_of(record), now))
-    return tried, merge_front.front(every)
+    return tuple(one for one in line.opened if may_try(key_of(one), now))
+
+
+def looked(duty: Duty) -> merge_wakes.Line:
+    """The open tasks, the task that holds the front of the merge line, read from every
+    task's record (`merge_front.front`), the forge's last look, and each task's base."""
+    every = releases.with_stops(tasks.every(duty.state))
+    opened = tuple(record for record in every if record.task.status == "open")
+    return merge_wakes.Line(
+        opened=opened,
+        holder=merge_front.front(every),
+        look=forge_look.current(duty),
+        bases=merge_look.bases_of(duty.here, opened),
+    )
 
 
 def start(
     duty: Duty, record: Record, look: forge.Look, basis: merge_look.MergeBasis
 ) -> bool:
     """Start this task when the server owns its merge."""
-    if recheck(record, basis.base):
-        return False
     running = duty.kept.running()
     by = merger_of(record, look, running, basis)
     return by is not None and merge_run.started(duty, record, by, key_of(record))
@@ -85,51 +90,13 @@ def merger_of(
     landing = record.landing
     if landing is None or landing.phase != "open":
         return None
-    if not merge_look.server_merges(record, basis) and not recheck(record, basis.base):
+    if not merge_look.server_merges(record, basis):
         return None
     waits = landing.intent is not None or landing.accepted is not None
     held = isinstance(record.task.hold, Parked | ReleaseHold)
     if waits or held or record.task.slug in running or forge.conflicts(look, record):
         return None
     return "merger" if merge_standing.standing_of(record) is None else "owner"
-
-
-def recheck(record: Record, base: str | None) -> bool:
-    """Whether a newly stale approval needs its session to recheck the change."""
-    landing = record.landing
-    if record.task.status != "open" or landing is None or landing.refused is not None:
-        return False
-    return bool(
-        base
-        and merge_recheck.moved(landing, base)
-        and merge_standing.standing_of(record)
-    )
-
-
-def wake_stale(
-    duty: Duty,
-    record: Record,
-    look: forge.Look,
-    basis: merge_look.MergeBasis,
-    running: Collection[str],
-) -> None:
-    """Wake the session once for the proposed tip and the new base it must check."""
-    base = basis.base
-    if (
-        base is None
-        or not recheck(record, base)
-        or merger_of(record, look, running, basis) != "owner"
-    ):
-        return
-    slug = record.task.slug
-    standing = merge_standing.standing_of(record)
-    if standing is None:
-        return
-    key = ("recheck", slug, standing.tip, base)
-    if duty.kept.owed(key, duty.now) and wakes.woken(
-        duty, slug, "refused", standing.tip
-    ):
-        duty.kept.done.add(key)
 
 
 def key_of(record: Record) -> Key:

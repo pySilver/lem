@@ -227,7 +227,7 @@ def approved_on_a_moved_base(here: Here, slug: str, at: datetime) -> None:
     tasks.update(here.where.state, slug, lambda one: replace(one, landing=landing), 1)
 
 
-def test_an_approval_behind_the_front_of_the_merge_line_is_woken_once_at_the_front(
+def test_the_refusal_of_an_approval_that_stands_is_the_merge_dutys_to_wake(
     tmp_path: Path,
 ) -> None:
     here = here_of(tmp_path)
@@ -235,9 +235,6 @@ def test_an_approval_behind_the_front_of_the_merge_line_is_woken_once_at_the_fro
     approved_on_a_moved_base(here, "task-d", LATER)
     kept = Kept()
     conflict.tick(duty_of(here, HOUR, kept))
-    conflict.tick(duty_of(here, HOUR + timedelta(minutes=1), kept))
-    assert [why for why, _ in wakes(here, "task-a")] == ["refused"]
-    assert wakes(here, "task-d") == []
     found = tasks.read(here.where.state, "task-a")
     tasks.update(
         here.where.state,
@@ -245,9 +242,9 @@ def test_an_approval_behind_the_front_of_the_merge_line_is_woken_once_at_the_fro
         lambda one: replace(one, task=replace(one.task, status="landed")),
         found.revision,
     )
-    conflict.tick(duty_of(here, HOUR + timedelta(minutes=2), kept))
-    conflict.tick(duty_of(here, HOUR + timedelta(minutes=3), kept))
-    assert [why for why, _ in wakes(here, "task-d")] == ["refused"]
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=1), kept))
+    assert wakes(here, "task-a") == []
+    assert wakes(here, "task-d") == []
 
 
 def test_a_conflict_of_an_approval_behind_the_front_is_woken_once_it_holds_the_front(

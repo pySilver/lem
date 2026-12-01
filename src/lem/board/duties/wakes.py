@@ -54,6 +54,21 @@ def for_head(duty: Duty, slug: str, why: WakeWhy, head: str) -> bool:
     return (why, head) in named
 
 
+def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
+    """Whether a wake of the task's session for `aim` named its head and its base, which the
+    session's acts keep, so that a server that starts again sends no second wake; only a wake
+    at the aim's `since` or after counts when it names one."""
+    acts = log.read(duty.here.folder(slug))
+    since = aim.since
+    woken = (
+        act
+        for act in acts
+        if isinstance(act, Wake) and (since is None or act.at >= since)
+    )
+    named = {(act.why, act.head, act.base) for act in woken}
+    return (aim.why, aim.head, aim.base) in named
+
+
 def after_end(duty: Duty, slug: str) -> bool:
     """Whether a session got the wake for this task's one end or opened after it."""
     reached = log.read(duty.here.folder(slug))
@@ -66,14 +81,21 @@ def woken(
     slug: str,
     why: WakeWhy,
     head: str | None = None,
+    base: str | None = None,
 ) -> bool:
     """Wake the task's session for `why` unless that wake failed within the retry's wait; the
     wake's line, or why it failed, goes to the server's log."""
+    return aimed(duty, slug, waking.Aim(why=why, head=head, base=base))
+
+
+def aimed(duty: Duty, slug: str, aim: waking.Aim) -> bool:
+    """Wake the task's session for `aim`, whole with its `since`, as `woken` says."""
+    why = aim.why
     key = ("wake", slug, why)
     if not duty.kept.due(key, duty.now):
         return False
     try:
-        said = waking.wake(duty.here, slug, why, head, duty.now).say
+        said = waking.sent(duty.here, slug, aim, duty.now).say
     except (Refusal, Fault) as error:
         duty.kept.ended(key, duty.now, ran=False)
         duty.say(f"lem session wake {slug} --why {why} failed: {error}")
