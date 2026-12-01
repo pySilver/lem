@@ -22,8 +22,9 @@ and has a Tailscale address, Lem sends what waits for you to it. This occurs als
 not away. Each task has a thread there with its name. A question there has the same answers as in
 the task's session.
 
-- Lem sends a thing 10 to 20 seconds after it starts to wait. An answer in the session before
-  then sends nothing to your phone.
+- Lem sends a question or a card 10 to 20 seconds after it starts to wait. An answer in the
+  session before then sends nothing to your phone. A merge, and the note of a task with no
+  session, can go at once.
 - A card (a question page of the task) that asks one thing goes as that question, with the words
   of its page. The task's session reads your reply, closes the card, and acts on your pick. A
   card with more questions or with values to set goes as a note. Answer it in the task's
@@ -38,6 +39,10 @@ the task's session.
 On the board, the page of the task and its row in "Waits for you" link to its thread. When the
 Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
 then says why it has no link.
+
+Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude
+Code. Install the plugin and turn the Inbox on before the task sessions start. A session that
+started before then gets no reply from the Inbox: answer its questions in the session at the Mac.
 
 See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
 

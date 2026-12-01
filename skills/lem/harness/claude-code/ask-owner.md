@@ -51,8 +51,9 @@ The owner's inbox is the Plannotator Inbox. The board's server sends each thing 
 there once, whether his mark says away or not, in the thread named by the task's slug, as the
 task's newest Claude Code session (`plannotator inbox call --session claude-code:ID`,
 `inbox.py`), and withdraws its question as the same session when the thing leaves the list. It
-sends a thing one look (10 s) after it starts to wait, so that an answer he gives here at once
-sends nothing to his phone. Plannotator brings his
+sends most things one look (10 s) after they start to wait, so that an answer he gives here at
+once sends nothing to his phone; a merge, and the note of a task with no session, can go in the
+first look. Plannotator brings his
 reply back into the session the message went as ("Where replies go" in `plannotator inbox --help`,
 read 2026-11-22). With no Inbox on the machine, or one with no tailnet address, nothing goes there,
 and what waits stays in the session and on the board. To write in a thread, use Plannotator's
@@ -72,24 +73,34 @@ whose session no longer runs the task, so Plannotator did not bring it here; whe
 then, the server keeps that question open and wakes the next session of the task. Read the task's
 thread yourself: `read_thread` with `asked_by: "anyone"` and `project_path` the main checkout
 lists the threads, the one whose `thread_name` is the slug is the task's, and `read_thread` with
-its `thread_id` reads it. A reply of his after its newest question is his answer, taken as below.
+its `thread_id` reads it. A reply of his answers the questions it quotes, taken as below.
 Put up no card for a thing the inbox already asks (a breaker, a plan, a merge, a blocked task, an
 order of his, the yes/no rows): it stays one line and the waiting mark here.
 
 **A card in the inbox.** A card that asks one question also goes to his inbox as that question,
 in the page's words, as every other thing; one whose words would not stay one question goes as a
-note that sends him here. His reply comes here as below. When it answers the card that is up,
-close the card's page (`lem ask close PAGEID`), say in one line which answer was taken and that it
-came from the inbox, and act on his pick as on his typed word: log the decision `--by owner` with
-his words as `--words` and the reply's id in `--why`. When his words name no one option of the
-card (two options of one label, his own words, a question back), answer him in the thread and
-leave the card up. When the card was answered here first, his later reply is words to answer in
-the thread, not a second answer.
+note that sends him here. His reply comes here as below. First read his pick against the card's
+options: the inbox may cut a label at a dash between spaces, and lets him pick more or fewer
+options than the card takes. When his words name no one option, or not as many as the card
+takes (two options of one label, his own words, a question back), answer him in the thread and
+leave the card up. Else close the card (`lem ask close PAGEID`); its result decides. With
+`answered` (his pick on the page here or on the board came first), that answer stands: act on it
+as "A card in a task's session" says, and say in one line in the thread that it was taken and his
+reply was not. With `closed`, his reply is the answer: say in one line which answer was taken and
+that it came from the inbox, and act on his pick as on his typed word, logged `--by owner` with
+his words as `--words` and the reply's id in `--why`. With `dismissed` or `gone`, the card no
+longer waits: his reply is words to answer in the thread.
 
 **His reply** arrives as a new message that starts `Plannotator Inbox:`, with his words and
-"Answers to your questions". It is his answer, as if he typed it in the session, to the one thing its
-message named (breaker N, the merge of the commit TIP, the plan, the blocked task, his order), and
-only while that thing still waits:
+"Answers to your questions", where each answer stands under the words of the question it answers
+(`### Q2. <question>`). One thread holds every question of the task (a criteria hold and a card
+can both be in it), so take each answer for the question its words name, never for "the newest
+question". It is his answer, as if he typed it in the session, to the one thing that question
+named (breaker N, the merge of the commit TIP, the plan, the blocked task, his order, a card), and
+only while that thing still waits. An act already on record for that question is not done again:
+`lem criteria approve` records a new approval each time it runs and refuses no second one, so the
+check of step 1 is yours; `lem ask close` of a card that ended changes nothing and returns the
+answer on record.
 
 1. Read `lem task show SLUG` before you act. When the task left that wait (his park on the board or
    his word at the Mac came first, the task is `parked`, a newer state block, another proposal than

@@ -341,8 +341,9 @@ question. On a touch screen the page hides the keyboard hints. Save questions fo
 for the task's session, where the page offers **Discuss in chat**.
 
 A card that asks one question also goes to the owner's Inbox as that question, with the page's
-words, and his reply there comes into the task's session, which closes the card (`lem ask close`)
-and acts on his pick; one whose words would not stay one question goes there as a note.
+words, and his reply there comes into the task's session, which closes the card (`lem ask close`):
+an answer on the page that came first stands, else his reply is the answer. One whose words would
+not stay one question goes there as a note.
 
 A card ends once. The overlay wait and the board both read the first end on the task record.
 
