@@ -1,5 +1,5 @@
 """The committed criteria the checks and polish may use, and the test lines as the plan at the
-run's tip writes them, which the checks lay over the rule of a test line before their first
+run's tip writes them, which the checks hold to the rule of a test line before their first
 command (`checks_red.only_tests`)."""
 
 from typing import TYPE_CHECKING
