@@ -57,13 +57,13 @@ def test_the_read_keeps_the_type_the_track_and_what_comes_next(tmp_path: Path) -
     )  # fmt: skip
 
 
-def test_a_second_read_keeps_who_wrote_the_request_and_the_fit_and_judges_care_again(
+def test_a_second_read_keeps_who_wrote_the_request_and_judges_care_again(
     tmp_path: Path,
 ) -> None:
     where = workspace(tmp_path)
     made(where, SLUG, status="shaping")
     first = ("--type", "fix", "--why", "the total is wrong", "--track", "full")
-    given = ("--careful", "money", "--fits", "--someone-else")
+    given = ("--careful", "money", "--someone-else")
     ran = lem(
         "task", "read", SLUG, *first, *given, "--then", "investigation", cwd=tmp_path
     )
@@ -91,23 +91,26 @@ def test_a_second_read_keeps_who_wrote_the_request_and_the_fit_and_judges_care_a
     assert mode.not_his(corrected) is None
 
 
-def test_the_fit_holds_for_the_order_and_the_task_it_was_read_for(
+def test_the_fit_holds_while_the_queue_keeps_its_order_and_its_task(
     tmp_path: Path,
 ) -> None:
     where = workspace(tmp_path)
     made(where, "first", status="building")
+    made(where, "second", status="building")
     made(where, SLUG, status="shaping")
     words = ("--type", "feat", "--why", "a note", "--track", "full", "--then", "lead")
     ordered = ("--after", "first", "--order", "after the footer")
     ran = lem("task", "read", SLUG, *words, *ordered, "--fits", cwd=tmp_path)
     assert ran.code == 0, ran.stdout + ran.stderr
-    again = lem("task", "read", SLUG, *words, *ordered, cwd=tmp_path)
+    # no --order: the queue keeps the order it holds, and the fit with it
+    again = lem("task", "read", SLUG, *words, "--after", "first", cwd=tmp_path)
     assert again.code == 0, again.stdout + again.stderr
-    kept = read(where, SLUG).task.shape
-    assert kept is not None
-    assert kept.fits
-    other = ("--after", "first", "--order", "after the header")
-    judged = lem("task", "read", SLUG, *words, *other, cwd=tmp_path)
+    kept = read(where, SLUG).task
+    assert (kept.order, kept.after) == ("after the footer", ("first",))
+    assert kept.shape is not None
+    assert kept.shape.fits
+    more = ("--after", "first", "--after", "second")
+    judged = lem("task", "read", SLUG, *words, *more, cwd=tmp_path)
     assert judged.code == 0, judged.stdout + judged.stderr
     found = read(where, SLUG).task.shape
     assert found is not None

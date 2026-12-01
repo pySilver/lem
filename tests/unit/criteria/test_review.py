@@ -21,6 +21,7 @@ from lem.model.criteria import contract, digest, reads, waits
 from lem.model.decisions.criterion import Asked
 from lem.model.landing import green
 from lem.model.task.read import Queue
+from lem.records.questions import Answer, Question
 from lem.records.task import Shape
 from lem.records.work import Span
 from lem.store import places, tasks
@@ -486,3 +487,38 @@ def test_away_the_ladder_s_settled_text_is_approved_alone_over_the_change_on_rec
     settled.write_text(CHANGED.replace("1042", "1043"), encoding="utf-8")
     alone = approve.Asked(by="alone", path=settled)
     assert approve.approved(checkout, world.SLUG, alone).by == "alone"
+
+
+def test_after_his_no_on_the_board_a_read_asks_his_yes_to_the_new_text_again(
+    tmp_path: Path,
+) -> None:
+    checkout = world.workspace(tmp_path / "no")
+    fast = Shape(type="docs", why="a word", track="small", then="fast")
+    shown = digest.shown(world.SMALL.encode())
+    no = Answer(
+        option="no",
+        label="No",
+        note="say receive",
+        source="board",
+        at=world.EARLY,
+    )
+    asked = Question(
+        id="criterion:gift-note:20260101T090000Z",
+        topic="criterion",
+        question="Approve the criteria?",
+        options=("yes", "no"),
+        digest=shown,
+        asked=world.EARLY,
+        answer=no,
+    )
+    world.task(checkout, hold=world.WAITS, shape=fast, questions=(asked,))
+    sheet = world.sheet(checkout, world.SMALL)
+    assert waits.said_no(world.read(checkout).task) == no
+    sheet.write_text(world.SMALL.replace("recieve", "receieve"), encoding="utf-8")
+    shaping.shaped(checkout, world.SLUG, fast, Queue(wait="criteria"))
+    task = world.read(checkout).task
+    assert task.hold is not None
+    assert task.hold != world.WAITS
+    assert waits.said_no(task) is None
+    yes = approve.Asked(by="owner", path=sheet)
+    assert approve.approved(checkout, world.SLUG, yes).by == "owner"

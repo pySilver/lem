@@ -7,7 +7,7 @@ approve a teammate's ticket in the owner's name: a read again without `--someone
 read of a resumed request, and a read again that put a new criteria wait over the one whose
 question holds the mark of the text the owner's page showed. `--owner-wrote` corrects a read
 that said someone else wrote it. The fit of the owner's words to one open task holds for the
-order and the tasks it was read for. The careful topics stay each read's own.
+order and the tasks the queue holds after the read. The careful topics stay each read's own.
 """
 
 from typing import TYPE_CHECKING
@@ -62,18 +62,27 @@ def someone_else(task: Task, given: Shape, again: Again) -> bool:
 
 def fits(task: Task, given: Shape, again: Again) -> bool:
     """Whether the owner's words fit the one open task: yes on `--fits`, else as the read
-    before said while the read names the same order and the same tasks."""
+    before said while the queue after the read holds the same order and the same tasks."""
     before = task.shape
-    same = again.order is not None and again.order == task.order
+    same = order_kept(task, again) == task.order and task.order is not None
     return given.fits or bool(
         before and before.fits and same and set(again.after) == set(task.after)
     )
 
 
+def order_kept(task: Task, again: Again) -> str | None:
+    """The order the queue holds after the read: a task queued by an order keeps it
+    (`read.queued`), else the read's."""
+    if task.after and task.order is not None:
+        return task.order
+    return again.order
+
+
 def marked_wait(task: Task, wait: str | None) -> OwnerHold | None:
-    """The criteria wait whose question holds the mark of the text the owner's page showed,
-    which a read again keeps when it asks no other wait of him (`wait`); None when there is
-    none."""
+    """The criteria wait whose open question holds the mark of the text the owner's page
+    showed, which a read again keeps when it asks no other wait of him (`wait`); None when
+    there is none. An answered question (his No on the board) keeps nothing: the read asks
+    him again under a new wait, so that the board offers his yes to the new text."""
     hold = task.hold
     if wait not in KEEPS_MARK or not isinstance(hold, OwnerHold):
         return None
@@ -81,4 +90,6 @@ def marked_wait(task: Task, wait: str | None) -> OwnerHold | None:
         return None
     key = owner_question.key_of("criterion", task.slug, hold.since)
     asked = question_keys.recorded(task, key)
-    return hold if asked is not None and asked.digest is not None else None
+    if asked is None or asked.answer is not None or asked.digest is None:
+        return None
+    return hold
