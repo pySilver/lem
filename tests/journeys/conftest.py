@@ -1,10 +1,10 @@
 """Each journey has a home folder of Lem of its own, with the load gate taken away.
 
-The entry gives each pytest process one home (`tests/conftest.py`). The load gate keeps the
-machine's line and its last start there (`app/landing/checks_gate.py`), so one journey could
-wait behind another on the same worker. Each journey starts with a home of its own whose
-`machine.toml` sets `[load] start = 0`. A journey that tests the gate sets its own number there
-(`tests/journeys/landing/test_checks.py`, `machine`).
+The entry gives each pytest process one home (`tests/conftest.py`). The gate keeps the machine's
+line and its places there (`app/landing/checks_gate.py`), so one journey could wait behind
+another on the same worker. Each journey starts with a home of its own whose `machine.toml` sets
+`[load] start = 0`; its places are its own. A journey that tests the gate sets its own number
+there (`tests/journeys/landing/test_checks.py`, `machine`).
 """
 
 import os
