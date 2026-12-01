@@ -1,6 +1,6 @@
 """The facts under a row's verb on Waits for you (`board_pages.wait_article` on `main`): a
-breaker's what and why, the line of the owner's wait when the verb does not say it, whether the
-task goes on while a card waits, and a merge's marks and its reasons, or what green means."""
+breaker's what and why, the line of the owner's wait when the verb does not say it, what
+waits for a card's answer, and a merge's marks and its reasons, or what green means."""
 
 from typing import TYPE_CHECKING, NamedTuple
 

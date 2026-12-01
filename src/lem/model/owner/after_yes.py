@@ -5,8 +5,8 @@ Past his yes, a question that comes back to him is one page with the whole pictu
 (`harness/claude-code/ask-owner.md`), and the task goes on with all work that does not need the
 answer: the agent that asks names the work that waits (`holds`), or says why the task cannot go
 on at all (`stopped`). The row of "Waits for you", `lem waiting`, the card's page and the Inbox
-say that in the same line. Before his yes (the interview, the criteria that wait for it) the shape
-keeps its own form.
+say that in the same line, which stays true while the question is open. Before his yes (the
+interview, the criteria that wait for it) the shape keeps its own form.
 """
 
 from typing import TYPE_CHECKING
@@ -32,13 +32,14 @@ def after_yes(task: Task) -> bool:
 
 
 def meanwhile(stopped: str | None, holds: tuple[str, ...]) -> str | None:
-    """The line of what the task does while the question waits: it waits for the answer, or
-    its work goes on and only the work named waits; None for a question that says neither."""
+    """The line of what waits for the answer, a fact of the question for as long as it is
+    open: the whole task, or only the work named; None for a question that says neither. It
+    never says what the session does now, which the board shows apart."""
     if stopped:
-        return f"The task waits for this answer: {plain(stopped)}"
+        return f"The whole task waits for this answer: {plain(stopped)}."
     if holds:
         named = "; ".join(plain(one) for one in holds)
-        return f"The work goes on; only this waits for the answer: {named}"
+        return f"Only this waits for the answer: {named}. The rest of the task does not wait."
     return None
 
 

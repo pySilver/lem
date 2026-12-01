@@ -2,7 +2,7 @@
 
 Every entry names its task, the owner's words of its ask, since when the task is in its status,
 the night that opened it, and its line (the wait's own line, else the newest state's); then the
-facts of its kind (a card's page, its prompt, and whether the task goes on while it waits). The
+facts of its kind (a card's page, its prompt, and what waits for its answer). The
 rows and the tasks are the board's own "Waits for you", in its order.
 """
 

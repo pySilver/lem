@@ -5,7 +5,16 @@ import sys
 from typing import TYPE_CHECKING
 
 from lem.app.asking import form, picture, saved
-from lem.cli.ask import browser, context, glyph, html, preferences, temp_pages, waiting
+from lem.cli.ask import (
+    attachments,
+    browser,
+    context,
+    glyph,
+    html,
+    preferences,
+    temp_pages,
+    waiting,
+)
 from lem.cli.ask.spec import check
 from lem.kernel import errors
 from lem.ports.faults import Unanswered
@@ -21,9 +30,13 @@ if TYPE_CHECKING:
     from lem.cli.ask.spec import Spec
 
 
-def ask(spec: Spec, base: Path, call: Shown) -> Words:
-    """Use the owner's requested surface, or name the reason a page cannot open."""
+def ask(spec: Spec, base: Path, call: Shown, *, demo: bool = False) -> Words:
+    """Use the owner's requested surface, or name the reason a page cannot open. A question
+    of a task past the owner's yes that lacks a part of its picture is refused first, whatever
+    surface would show it; a demo page is no question of a task."""
     check(spec)
+    if not demo:
+        pictured(spec, base)
     if os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0":
         return {OUTCOME: "unattended", HINT: "the owner is away from this session"}
     pref = preferences.defaults()
@@ -37,15 +50,21 @@ def ask(spec: Spec, base: Path, call: Shown) -> Words:
     return in_overlay(spec, base, call, here, pref)
 
 
+def pictured(spec: Spec, base: Path) -> None:
+    """Refuse a question of the task `LEM_TASK` names, past the owner's yes, that lacks a part
+    of its picture, with the files of its blocks read first."""
+    folder = context.task_folder()
+    if folder is not None:
+        attachments.attach(spec, base)
+        picture.check(spec, folder)
+
+
 def in_overlay(
     spec: Spec, base: Path, call: Shown, here: context.Context, pref: preferences.Ask
 ) -> Words:
-    """Open this session's question and let it wait on both surfaces; a card of a task past
-    the owner's yes that lacks a part of its picture is refused before it opens."""
+    """Open this session's question and let it wait on both surfaces."""
     display = preferences.display(spec, pref, call)
     body = html.assemble(spec, base)
-    if here.task is not None:
-        picture.check(spec, here.task)
     path = temp_pages.page_file(body, quiet=call.no_status)
     try:
         opened = here.overlay.opening(path, display)

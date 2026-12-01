@@ -2,7 +2,7 @@
 the Inbox, sent as the task's session like every other question.
 
 A card that asks one thing, with options or in words, goes as one question: the page's words
-and its chart above the block, and in it the question, whether the task goes on, each option
+and its chart above the block, and in it the question, what waits for the answer, each option
 and the recommended one with why, when its words keep the block one question. One with several
 questions, with values to tune, or with words that would end the block or add a line of its
 own, goes as a note that sends him to the task's session at the Mac. His reply comes into that
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import card_lines
+from lem.addons.inbox import card_lines, whole
 from lem.app.asking import saved
 from lem.kernel.errors import Fault
 
@@ -97,20 +97,21 @@ def askable(card: Card | None) -> bool:
 
 def sayable(prompt: Prompt) -> bool:
     """Whether the page's words keep the block one question: no line of the prompt or of the
-    words above the block that the Inbox reads as a line of a block, and the prompt, each
-    option's label, gray line and reason, and each line of what waits on one line, the label
-    not empty."""
+    words above the block that the Inbox reads as a line of a block, every fence above the
+    block closed, and the prompt, each option's label, gray line and reason, and each line of
+    what waits with no line break of any kind, the label not empty."""
     lines = (prompt.context or "").splitlines()
     if any(OWN_LINE.match(line) for line in (prompt.prompt, *lines)):
         return False
     taken = card_lines.taken(prompt)
     empty = any(not option.label.strip() for option in prompt.options)
-    return not empty and not any("\n" in one for one in taken)
+    kept = whole.closed(lines) and all(map(whole.one_line, taken))
+    return kept and not empty
 
 
 def question(card: Card) -> str:
     """The card's one question in the Inbox: the page's words and its chart above, then the
-    question block with the line of whether the task goes on, the Inbox's lines of what
+    question block with the line of what waits for the answer, the Inbox's lines of what
     waits, each option with its gray line (past the owner's yes, the end of its story), and
     the recommended one with why."""
     prompt = card.prompts[0]

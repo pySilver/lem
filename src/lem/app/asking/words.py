@@ -2,11 +2,15 @@
 Markdown, a `mermaid` chart as its fenced source, which the Inbox draws, and one line for any
 other block; and a piece of text of the spec, trimmed, or none."""
 
+import re
+
 # What the Inbox says under the words of a page that also shows a block with no words of its
 # own: a data chart, a picture, a table, code.
 MORE = "The card in the task's session shows more than these words."
 
 type Spec = dict[str, object]
+# The fewest backticks of a fence.
+FENCE = 3
 
 
 def holds_of(listed: object) -> tuple[str, ...]:
@@ -56,5 +60,14 @@ def block_words(block: object) -> tuple[list[str], bool]:
         return words_of(block["md"])
     chart = block.get("mermaid")
     if isinstance(chart, str):
-        return [f"```mermaid\n{chart.strip()}\n```"], False
+        fence = fence_of(chart)
+        return [f"{fence}mermaid\n{chart.strip()}\n{fence}"], False
     return [], True
+
+
+def fence_of(source: str) -> str:
+    """A fence of backticks that no line of `source` can close: one longer than its longest
+    run of backticks, and three at least."""
+    runs = re.findall("`+", source)
+    longest = max((len(run) for run in runs), default=0)
+    return "`" * max(FENCE, longest + 1)

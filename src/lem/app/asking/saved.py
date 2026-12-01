@@ -23,7 +23,7 @@ FORM = "card.json"
 
 
 def keep(folder: Path, card: Card, body: bytes) -> None:
-    """Publish the page before the task cites it. The task's question notes the line of
+    """Publish the page before the task cites it. The task's question keeps the line of
     what waits for the answer, which its row of "Waits for you" shows."""
     path = keys.copies(folder, card.page)
     digest = files.publish(path / PAGE, body)
@@ -34,7 +34,7 @@ def keep(folder: Path, card: Card, body: bytes) -> None:
         topic="card",
         question=first.prompt,
         options=("answered", "closed", "dismissed"),
-        note=after_yes.meanwhile(first.stopped, first.holds),
+        meanwhile=after_yes.meanwhile(first.stopped, first.holds),
         digest=digest,
         asked=clock.now(),
     )

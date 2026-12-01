@@ -188,7 +188,7 @@ flowchart LR
 :::question
 What should an empty cell of the report show?
 
-The work goes on; only this waits for the answer: the export of the report.
+Only this waits for the answer: the export of the report. The rest of the task does not wait.
 
 Stakes: the mean that the shops see each week
 
@@ -221,9 +221,78 @@ def test_a_card_past_the_owners_yes_carries_its_whole_picture_to_the_inbox(
         PICTURE.prompts[0], holds=(), stopped="the report cannot ship"
     )
     words = cards.question(msgspec.structs.replace(PICTURE, prompts=(stops,)))
-    assert "The task waits for this answer: the report cannot ship." in words
+    assert "The whole task waits for this answer: the report cannot ship." in words
     assert "Stopped: the report cannot ship" in words
     assert "Holds up" not in words
+
+
+def sent(here: Here, card: Card) -> tuple[bool, str]:
+    """Whether the Inbox asks `card` as a question, and the body of its message."""
+    saved.keep(here.folder(SLUG), card, card.page.encode())
+    found = card_facts(here, card_row(card.page))
+    wait = source.wait_of(found)
+    assert wait is not None
+    drafted = payload.message(wait, found, "/repo", "https://board", payload.Material())
+    assert drafted.payload is not None
+    return wait.asks, drafted.payload.body
+
+
+def pictured(page: str, **changed: object) -> Card:
+    """The card past the owner's yes, on page `page`, with other fields of its question."""
+    shown = msgspec.structs.replace(PICTURE.prompts[0], **changed)
+    return msgspec.structs.replace(PICTURE, page=page, prompts=(shown,))
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"context": "Agreed: criterion 2.\n\n````text\n1. a step"},
+        {"context": "Agreed: criterion 2.\n\n~~~\n1. a step\n```"},
+        {"options": (Option(id="d", label="A dash", why="it is true\r- [ ] A third"),)},
+        {"options": (Option(id="d", label="A dash\rB"),)},
+        {"options": (Option(id="d", label="A dash", subtitle="one\u2028two"),)},
+        {"stakes": "the mean\rStopped: all"},
+        {"holds": ("the export\x85the report",)},
+        {"stopped": "the report\u2029cannot ship", "holds": ()},
+    ],
+    ids=[
+        "an-open-four-backtick-fence",
+        "a-tilde-fence-a-backtick-fence-cannot-close",
+        "a-carriage-return-in-why",
+        "a-carriage-return-in-a-label",
+        "a-line-separator-in-a-subtitle",
+        "a-carriage-return-in-stakes",
+        "a-next-line-in-holds",
+        "a-paragraph-separator-in-stopped",
+    ],
+)
+def test_words_that_could_lose_the_question_send_a_note(
+    tmp_path: Path, changed: dict[str, object]
+) -> None:
+    """A fence left open above the block, or a line break of any kind in a one-line field,
+    would hide the question or add a choice: the Inbox gets the note, never the block."""
+    asks, body = sent(here_of(tmp_path), pictured("p-unsafe", **changed))
+    assert not asks
+    assert body.startswith(cards.SESSION)
+    assert ":::question" not in body
+
+
+def test_a_chart_whose_source_holds_a_fence_gets_a_longer_fence(tmp_path: Path) -> None:
+    """A `mermaid` source with three backticks in it is fenced with four, so it cannot close
+    its fence early, and the question below it stays one block."""
+    from lem.app.asking import form
+
+    chart = "flowchart LR\n  A[```] --> B"
+    spec: dict[str, object] = {
+        "prompt": "What should an empty cell show?",
+        "context": [{"mermaid": chart}],
+        "options": ["A dash", "A zero"],
+    }
+    card = form.metadata(spec, "p-chart", "agterm-1")
+    assert card.prompts[0].context == f"````mermaid\n{chart}\n````"
+    asks, body = sent(here_of(tmp_path), card)
+    assert asks
+    assert body.startswith(f"````mermaid\n{chart}\n````\n\n:::question\n")
 
 
 # The card.json of the spec below as the released form code of Lem 0.4.6 and of Lem 0.4.7 wrote

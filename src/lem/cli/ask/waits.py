@@ -1,4 +1,4 @@
-"""What waits for a question's answer, as the page shows it: the line of whether the task goes on
+"""What waits for a question's answer, as the page shows it: the line of what waits
 (`model/owner/after_yes.py`) and what the choice affects, one callout at the end of the
 question's own words, above its options. The runtime draws no key of its own for it."""
 
@@ -24,7 +24,7 @@ def told(question: Spec) -> Spec:
     line = after_yes.meanwhile(words.said(question.get("stopped")), holds)
     if line is None:
         return question
-    lines = [f"**Meanwhile:** {line}."]
+    lines = [f"**What waits:** {line}"]
     stakes = words.said(question.get("stakes"))
     if stakes:
         lines.append(f"**At stake:** {stakes}")

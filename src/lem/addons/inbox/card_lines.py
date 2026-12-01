@@ -1,5 +1,5 @@
 """The lines of a card's question block in the owner's Inbox, beside its question
-(`cards.py`): whether the task goes on while it waits, in plain words and in the Inbox's own
+(`cards.py`): what waits for the answer, in plain words and in the Inbox's own
 lines (`Stakes:`, `Stopped:`, `Holds up:`), each option as a choice with its gray line, and the
 recommended option with why (`Recommended:`, `Why:`), as `plannotator inbox --help` gives them
 ("Only in the Inbox", "Decision lines and picture choices", read 2026-12-01)."""
@@ -26,10 +26,10 @@ def taken(prompt: Prompt) -> list[str]:
 
 
 def waits(prompt: Prompt) -> list[str]:
-    """Whether the task goes on, in plain words, then the Inbox's own lines of it: what the
+    """What waits for the answer, in plain words, then the Inbox's own lines of it: what the
     choice affects, why the task cannot go on, and the work that waits."""
     line = after_yes.meanwhile(prompt.stopped, prompt.holds)
-    said = [f"{line}."] if line else []
+    said = [line] if line else []
     if prompt.stakes:
         said.append(f"Stakes: {prompt.stakes}")
     if prompt.stopped:

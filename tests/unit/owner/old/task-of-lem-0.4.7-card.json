@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "release": "0.4.7",
+  "revision": 2,
+  "task": {
+    "slug": "shop",
+    "ask": "keep the cells",
+    "opened": "2026-12-01T12:00:00Z",
+    "status": "building",
+    "since": "2026-12-01T12:00:00Z",
+    "questions": [
+      {
+        "id": "card:p-store",
+        "topic": "card",
+        "question": "Where should sessions live?",
+        "options": [
+          "answered",
+          "closed",
+          "dismissed"
+        ],
+        "digest": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
+        "asked": "2026-12-01T23:36:24Z"
+      }
+    ]
+  },
+  "landing": null,
+  "journal": [
+    {
+      "kind": "owner-act",
+      "at": "2026-12-01T23:36:24Z",
+      "act": "card.asked",
+      "question": "card:p-store"
+    }
+  ]
+}

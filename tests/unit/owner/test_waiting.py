@@ -423,20 +423,20 @@ def test_a_card_of_the_live_session_waits_until_it_is_answered() -> None:
     assert rows(seen(done, session=session)) == []
 
 
-def test_a_cards_entry_says_whether_the_task_goes_on_while_it_waits() -> None:
+def test_a_cards_entry_says_what_waits_for_its_answer() -> None:
     """`lem waiting` gives a card's line of what waits beside its prompt: the task's question
     keeps it from the card past the owner's yes; a card that said nothing has none."""
-    line = "The work goes on; only this waits for the answer: the export"
+    line = "Only this waits for the answer: the export. The rest of the task does not wait."
     card = Question(
         id="page-7",
         topic="card",
         question="which name?",
         options=("a", "b"),
-        note=line,
+        meanwhile=line,
         asked=MOMENT,
     )
     session = replace(live(), cards=frozenset({card.id}))
-    for asked, said in ((card, line), (replace(card, note=None), None)):
+    for asked, said in ((card, line), (replace(card, meanwhile=None), None)):
         found = seen(look(status="building", questions=(asked,)), session=session)
         (row,) = waiting.rows((found,), away=False, now=NOW)
         entry = briefs.entry_of(row, found)

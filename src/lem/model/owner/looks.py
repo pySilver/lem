@@ -80,7 +80,7 @@ class Look(Frozen, frozen=True, kw_only=True):
 class Row(Frozen, frozen=True, kw_only=True):
     """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
     Inbox's), its task, and since when; then the facts of its kind (a card's `meanwhile` is the
-    line of whether the task goes on while it waits)."""
+    line of what waits for its answer)."""
 
     kind: Kind
     key: str

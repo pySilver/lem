@@ -3,6 +3,7 @@ picture, and with the whole picture its record holds the recommended option and 
 waits for the answer, which its page and its row of "Waits for you" say in one line."""
 
 import json
+import webbrowser
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -10,7 +11,7 @@ import msgspec
 import pytest
 
 from fakes import records
-from lem.app.asking import picture, saved
+from lem.app.asking import form, picture, saved
 from lem.app.owner import cards
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
@@ -18,11 +19,11 @@ from lem.model.owner import after_yes, held
 from lem.model.owner.looks import Look, Session
 from lem.records.approvals import Approval
 from lem.records.holds import OwnerHold
+from lem.records.record import Record
 from lem.store import tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
 
 if TYPE_CHECKING:
-    from lem.records.record import Record
     from unit.ask.conftest import Agterm
     from unit.board.service.given import Board
 
@@ -35,7 +36,10 @@ YES = Approval(
     digest="d",
     criteria=(),
 )
-GOES_ON = "The work goes on; only this waits for the answer: the export of the report"
+WAITS = (
+    "Only this waits for the answer: the export of the report. The rest of the task does "
+    "not wait."
+)
 # Each option with the end of its story, the first recommended with its reason.
 OPTIONS: list[dict[str, object]] = [
     {
@@ -89,7 +93,10 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     terminal: Agterm,
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Refused in the overlay and in the browser before anything opens, with the spec form as
+    its fix; a demo opens; the whole card opens and keeps what waits."""
     past_yes(board)
     quick = ["ask", "q", "Keep the empty cell?", "*Keep|as today", "Write a dash"]
     assert lazy.main([*quick, "--no-wait"]) == 1
@@ -99,8 +106,12 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
         assert part in refused["why"]
     assert "two options" not in refused["why"]
     assert "A question after the owner's yes" in refused["fix"]
+    assert "`lem ask ask SPEC`" in refused["fix"]
     assert terminal.shown is None
     assert saved.question(board.state / "tasks" / SLUG, PAGE) is None
+    monkeypatch.setattr(webbrowser, "open", lambda _: pytest.fail("no page opens"))
+    assert lazy.main([*quick, "--browser", "--timeout", "1"]) == 1
+    assert json.loads(capsys.readouterr().out)["refusal"]["code"] == "ask-picture"
 
     spec = tmp_path / "whole.json"
     spec.write_text(json.dumps(WHOLE), encoding="utf-8")
@@ -108,7 +119,7 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     assert json.loads(capsys.readouterr().out)["result"]["outcome"] == "open"
     assert terminal.shown is not None
     page = Path(terminal.shown).read_text(encoding="utf-8")
-    assert f"**Meanwhile:** {GOES_ON}." in page
+    assert f"**What waits:** {WAITS}" in page
     assert "**At stake:** the mean that the shops see each week" in page
 
     folder = board.state / "tasks" / SLUG
@@ -123,7 +134,10 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     record = tasks.read(board.state, SLUG)
     session = Session(live=True, since=records.MOMENT, id=SESSION.lower())
     eyes = Look(record=record, session=cards.in_session(folder, record, session))
-    assert [row.meanwhile for row in held.card_rows(eyes)] == [GOES_ON]
+    assert [row.meanwhile for row in held.card_rows(eyes)] == [WAITS]
+    terminal.shown = None
+    assert lazy.main(["ask", "demo", "pick", "--no-wait"]) == 0
+    assert json.loads(capsys.readouterr().out)["result"]["outcome"] == "open"
 
 
 def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
@@ -142,6 +156,12 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
         ({**WHOLE, "mode": "multi"}, "two options"),
         ({**WHOLE, "stakes": ""}, "`stakes`"),
         ({**WHOLE, "holds": []}, "`stopped` or `holds`"),
+        ({**WHOLE, "stopped": "the report cannot ship"}, "not both"),
+        ({**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": "a DASH"}]}, "own"),
+        (
+            {**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": "Zero - 0"}]},
+            "own",
+        ),
     )
     for spec, lacked in cases:
         with pytest.raises(Refusal) as refused:
@@ -162,6 +182,30 @@ def test_a_task_is_past_the_yes_only_with_an_approval_and_out_of_its_shape() -> 
     assert not after_yes.after_yes(msgspec.structs.replace(task, status="shaping"))
     waits = OwnerHold(on="criteria", line="the criteria wait", since=records.MOMENT)
     assert not after_yes.after_yes(msgspec.structs.replace(task, hold=waits))
-    stops = after_yes.meanwhile("the report cannot ship.", ("the export",))
-    assert stops == "The task waits for this answer: the report cannot ship"
+    stops = after_yes.meanwhile("the report cannot ship.", ())
+    assert stops == "The whole task waits for this answer: the report cannot ship."
     assert after_yes.meanwhile(None, ()) is None
+
+
+# A task with an open card, as the store and the card code of Lem 0.4.7 wrote it (`v0.4.7`).
+OLD_TASK = Path(__file__).parents[1] / "owner" / "old" / "task-of-lem-0.4.7-card.json"
+
+
+def test_a_card_question_lem_0_4_7_wrote_reads_and_a_new_one_keeps_its_keys(
+    board: Board,
+) -> None:
+    raw = OLD_TASK.read_bytes()
+    (old,) = msgspec.json.decode(raw, type=Record).task.questions
+    assert (old.topic, old.meanwhile, old.note) == ("card", None, None)
+    found = Look(
+        record=msgspec.json.decode(raw, type=Record),
+        session=Session(live=True, since=records.MOMENT, cards=frozenset({old.id})),
+    )
+    assert [row.meanwhile for row in held.card_rows(found)] == [None]
+    folder = board.state / "tasks" / SLUG
+    saved.keep(folder, form.metadata(WHOLE, "p-new", SESSION), b"<html></html>")
+    (new,) = tasks.read(board.state, SLUG).task.questions
+    assert new.meanwhile == WAITS
+    written = msgspec.to_builtins(new)
+    (kept,) = json.loads(raw)["task"]["questions"]
+    assert kept.keys() <= written.keys()
