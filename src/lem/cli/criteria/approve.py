@@ -7,8 +7,8 @@
 
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
 showed, and nothing when the file changed since. After a change of the criteria, the mark of the
-text the change put to him is on record, and a file of other bytes is refused, with or without
-`--shown`. `--small`: Lem approves the one criterion of a
+text the change put to him is on record, and his yes to a file of other bytes is refused, with or
+without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.

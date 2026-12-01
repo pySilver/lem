@@ -202,8 +202,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
    text the page showed: the record keeps the `shown` that `lem criteria change` or its
-   `--unchanged` printed, and `approve` refuses a file of other bytes (`shown-changed`), so that a
-   text that moved since is approved by nobody; no `--shown` is needed. The criteria are then kept word for word with a digest, and the plan's
+   `--unchanged` printed, so that a text that moved since is approved by nobody, and no
+   `--shown` is needed. `approve` refuses `criteria.md` of other bytes with `changed-meanwhile`,
+   and another file with `shown-changed`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's
    criteria have to be those, with only the test lines added: a criterion the build changes, adds or
    drops has its own record (`lem decisions criterion`), and the pull request is not green for it.
    Start no lead span before approval. The landing reads the typed interview and lead spans.
