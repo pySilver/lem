@@ -41,7 +41,7 @@ duty:restart-on-command	kept	journeys.test_server.test_a_command_starts_the_serv
 duty:start-if-missing	kept	journeys.test_server_slice.test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	
 duty:stop-server-jobs	kept	journeys.test_server_slice.test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean	
 duty:stream-heartbeat	changed	unit.board.service.test_repairs.test_a_quiet_open_stream_sends_its_first_ping_on_time	a `ping` event every 10 s (sse-starlette), with no id
-duty:trim-server-log	kept	unit.board.test_slice.test_the_start_log_starts_again_empty_past_its_cap	
+duty:trim-server-log	changed	unit.board.test_slice.test_the_start_log_keeps_its_newest_half_from_a_whole_line_past_its_cap	past the cap a start keeps the newest half of the log, from its first whole line, in place of an empty log, so the lines of the hours before stay (board-looks-at-open-pull-requests, criterion 4)
 route:GET /api/push/key	kept	unit.board.service.test_push.test_the_machines_key_is_made_once_kept_to_its_owner_and_given_as_its_public_point	
 route:GET /api/push/latest	kept	unit.board.service.test_push.test_a_test_push_to_the_device_that_asks_is_recorded_with_no_request	
 route:GET /api/server	kept	unit.board.service.test_routes.test_api_server_names_the_server_of_this_home_folder_with_its_own_header	

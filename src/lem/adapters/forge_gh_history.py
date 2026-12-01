@@ -1,9 +1,11 @@
-"""Find the first parent outside the commits that GitHub replayed."""
+"""Find the first parent outside the commits that GitHub replayed; an answer of gh that is not
+the commit or the list asked for is `Unanswered` (`forge_gh_json.decoded`)."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.adapters.forge_gh_json import decoded
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
@@ -39,14 +41,14 @@ class Commit(msgspec.Struct, frozen=True):
 def found(gh: Gh, sha: str) -> Commit:
     """The forge's commit at a specific ID."""
     said = gh.said("api", f"repos/{gh.named()}/commits/{sha}")
-    return msgspec.json.decode(said, type=Commit)
+    return decoded(said, Commit, f"commit {sha}")
 
 
 def originals(gh: Gh, pull: GhPull) -> tuple[Commit, ...]:
     """The PR's original commits, including all pages before the API's list limit."""
     path = f"repos/{gh.named()}/pulls/{pull.number}/commits?per_page=100"
     said = gh.said("api", path, "--paginate", "--slurp")
-    pages = msgspec.json.decode(said, type=Pages.__value__)
+    pages = decoded(said, Pages.__value__, f"commit list of pull request {pull.number}")
     listed = tuple(commit for page in pages for commit in page)
     head = listed[-1].sha if listed else None
     if head != pull.head_ref_oid:

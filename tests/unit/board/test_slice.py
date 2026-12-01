@@ -596,14 +596,35 @@ def test_the_peers_table_is_matched_before_the_addresses_of_this_machine(
     assert client.get(board.address).status_code == 200
 
 
-def test_the_start_log_starts_again_empty_past_its_cap(tmp_path: Path) -> None:
+def test_the_start_log_keeps_its_newest_half_from_a_whole_line_past_its_cap(
+    tmp_path: Path,
+) -> None:
     log = tmp_path / start.LOG
+    # a first line of 10,000 bytes, then 230,000 lines of 13 bytes: 3,000,000 bytes
+    lines = b"".join(f"line {number:07d}\n".encode() for number in range(230_000))
+    body = b"h" * 9_999 + b"\n" + lines
+    assert len(body) == 3_000_000
+    # the newest 1,500,000 bytes start inside a line, at byte 1,500,000
+    assert body[1_499_999:1_500_000] != b"\n"
+    log.write_bytes(body)
+    start.trimmed(log)
+    kept = log.read_bytes()
+    assert kept == body[1_500_008:]
+    assert kept.startswith(b"line 0114616\n")
+    assert kept.endswith(b"line 0229999\n")
+    # 1,499,992 bytes are still past the cap: the next start halves them again, and their
+    # newest 749,996 bytes start at a line start, so all of them stay
+    start.trimmed(log)
+    again = log.read_bytes()
+    assert again == body[2_250_004:]
+    assert len(again) == 749_996
+    assert again.startswith(b"line 0172308\n")
+    start.trimmed(log)
+    assert log.read_bytes() == again
+    # a log of one line with no end keeps no part of it
     log.write_bytes(b"x" * (start.LOG_CAP + 1))
     start.trimmed(log)
     assert log.read_bytes() == b""
-    log.write_bytes(b"kept\n")
-    start.trimmed(log)
-    assert log.read_bytes() == b"kept\n"
     start.trimmed(tmp_path / "none.log")
 
 

@@ -1,20 +1,26 @@
 """The board server's look at the forge: at the first tick and then every three minutes, only at a
 GitHub origin and with a pull request open, written whole into `forge.json`; the forge's silence
-as the board's problem; and the bookkeeping of a pull request the forge merged or closed, once,
+as the board's problem, and on record in `forge.json` with the forge's words; and the bookkeeping of a pull request the forge merged or closed, once,
 again after a failure only when five minutes passed, and never while this server runs its
 merge."""
 
+import subprocess
 import threading
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
+import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.records import MOMENT
+from lem.adapters import forge_gh_shell
+from lem.adapters.forge_gh_pulls import Pulls
+from lem.adapters.forge_gh_queue import Oid
 from lem.app.landing import merged
-from lem.app.owner import forge
+from lem.app.owner import forge, forge_open
 from lem.board.duties import conflict, forge_look, merge, runner, seams
 from lem.board.duties import forge as duty
 from lem.board.duties.memory import Kept
@@ -27,14 +33,12 @@ from lem.records.holds import Parked
 from lem.records.landing.merge import MergeAccepted
 from lem.store import tasks
 from unit.board.duties.test_wakes import wakes
-from unit.board.duties.world import duty_of, looked, opened
+from unit.board.duties.world import PULL, duty_of, looked, opened
 from unit.owner.looked import TIP, proposed, read
 from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from lem.app.sessions.here import Here
 
@@ -104,7 +108,9 @@ def test_the_look_is_written_whole_for_the_list_of_what_waits_and_the_conflicts_
     duty.tick(duty_of(here, HOUR))
     look = forge.read(here.where.state)
     assert look.looked == HOUR
-    assert look.seen == {"gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING")}
+    assert look.seen == {
+        "gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING", looked=HOUR)
+    }
 
 
 def test_a_workspace_with_no_pull_request_open_asks_the_forge_nothing(
@@ -333,3 +339,233 @@ def test_a_damaged_task_keeps_its_facts_and_stops_no_other_pull_requests_look(
     assert kept.problems == {"merged:broken": "old"}
     seen = forge.read(here.where.state).seen
     assert seen["broken"] == forge.Seen(head=TIP, mergeable="CONFLICTING")
+
+
+def test_a_look_that_skips_an_unread_task_leaves_its_clock_and_the_bar_warns_at_its_time(
+    tmp_path: Path,
+) -> None:
+    """Question 4 of the plan talk: both pull requests are seen at 15:29; at a look of 118 at
+    15:33 the record of 117 does not read, and it reads again at 15:34; at 15:35 the clock of
+    117 still counts from 15:29, so a missed look starves it, and 118 not."""
+    here = here_of(tmp_path)
+    for slug, number in (("first", 117), ("second", 118)):
+        pull = Pull(
+            number=number,
+            url=f"https://github.com/o/r/pull/{number}",
+            title=slug,
+            state="open",
+            head=TIP,
+            head_ref=f"feat/{slug}",
+            base="main",
+            mergeable="mergeable",
+        )
+        opened(here, slug, pull=replace(PULL, number=number))
+        found = here.ports.forge
+        assert isinstance(found, LocalForge)
+        found.pulls[number] = pull
+    seen_at = MOMENT.replace(hour=15, minute=29)
+    kept = Kept()
+    duty.tick(duty_of(here, seen_at, kept))
+    record = here.folder("first") / "task.json"
+    body = record.read_bytes()
+    record.write_text("{")
+    duty.tick(duty_of(here, seen_at + timedelta(minutes=4), kept))
+    record.write_bytes(body)
+    look = forge.read(here.where.state)
+    assert look.looked == seen_at + timedelta(minutes=4)
+    assert look.seen["first"].looked == seen_at
+    assert look.seen["second"].looked == seen_at + timedelta(minutes=4)
+    records = tuple(tasks.read(here.where.state, slug) for slug in ("first", "second"))
+    now = seen_at + timedelta(minutes=6)
+    looks = forge_open.looks_of(look)
+    assert forge_open.starved(records, looks, now) == {117: 360.0}
+
+
+def test_a_forge_json_of_lem_0_4_4_reads_and_a_new_write_keeps_its_every_key(
+    tmp_path: Path,
+) -> None:
+    """The rule of two releases: a `Seen` with no `looked` and a look with no failed look, as
+    Lem 0.4.4 writes them, read, and the `Seen` counts from the file's look; the form of 0.4.4
+    reads a new write, with a failed look in it, with each old key."""
+    old = (
+        b'{"looked":"2026-11-25T06:46:00Z","seen":{"gift-note":'
+        b'{"head":"' + TIP.encode() + b'","mergeable":"CONFLICTING"}}}'
+    )
+    state = here_of(tmp_path).where.state
+    (state / forge.LOOK).write_bytes(old)
+    look = forge.read(state)
+    assert look.said is None
+    assert look.seen["gift-note"] == forge.Seen(head=TIP, mergeable="CONFLICTING")
+    assert look.seen["gift-note"].looked is None
+    assert (look.failed, look.failure) == (None, None)
+    assert forge_open.looks_of(look) == {"gift-note": look.looked}
+    written = forge.Look(
+        looked=HOUR,
+        seen={"gift-note": forge.Seen(head=TIP, mergeable="CONFLICTING", looked=HOUR)},
+        failed=HOUR - LOOK,
+        failure="gh: authentication required",
+    )
+    before = msgspec.json.decode(msgspec.json.encode(written), type=OldLook)
+    assert before == OldLook(
+        looked=HOUR, seen={"gift-note": OldSeen(head=TIP, mergeable="CONFLICTING")}
+    )
+
+
+class OldSeen(msgspec.Struct, frozen=True, kw_only=True):
+    """`Seen` of `forge.json` as Lem 0.4.4 reads it."""
+
+    head: str
+    mergeable: str | None = None
+
+
+class OldLook(msgspec.Struct, frozen=True, kw_only=True):
+    """`Look` of `forge.json` as Lem 0.4.4 reads it."""
+
+    looked: datetime | None = None
+    seen: dict[str, OldSeen] = msgspec.field(default_factory=dict)
+    said: str | None = None
+
+
+def test_a_failed_look_stays_on_record_after_the_pull_request_closes_and_a_good_look(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 3: a good look at 12:55; the look at 13:00 fails with gh's "gh:
+    authentication required", and leaves the good look's time and marks as they were; pull
+    request 44 closes, a look at 13:09 sees it and its bookkeeping drops the task; at 17:38 no
+    pull request is open and `forge.json` still holds 13:00 and gh's words."""
+    here = here_of(tmp_path)
+    opened(here, "gift-note", proposed=proposed())
+    pulled(here, mergeable="conflicting")
+    kept = Kept()
+    good = MOMENT.replace(hour=12, minute=55)
+    duty.tick(duty_of(here, good, kept))
+    before = forge.read(here.where.state)
+    said = subprocess.CompletedProcess(
+        ["gh"], 4, stdout="", stderr="gh: authentication required\n"
+    )
+    refusal = forge_gh_shell.unanswered(
+        said, forge_gh_shell.Gh(checkout=tmp_path, environ={})
+    )
+    assert isinstance(refusal, Refusal)
+
+    def signed_out(number: int) -> Pull:
+        raise refusal
+
+    failed_at = MOMENT.replace(hour=13, minute=0)
+    with monkeypatch.context() as patch:
+        patch.setattr(here.ports.forge, "pull", signed_out)
+        duty.tick(duty_of(here, failed_at, kept))
+    look = forge.read(here.where.state)
+    assert (look.looked, look.seen) == (good, before.seen)
+    assert look.failed == failed_at
+    assert look.failure is not None
+    assert look.failure.endswith("gh said: gh: authentication required")
+    assert kept.look == look
+    assert "gift-note" in conflict_marks(here, kept)
+
+    pulled(here, state="closed")
+    ran = dropping(here, monkeypatch)
+    closed_at = MOMENT.replace(hour=13, minute=9)
+    duty.tick(duty_of(here, closed_at, kept))
+    assert ran == ["gift-note"]
+    assert tasks.read(here.where.state, "gift-note").task.status == "dropped"
+    look = forge.read(here.where.state)
+    assert (look.looked, look.failed, look.failure) == (
+        closed_at,
+        failed_at,
+        refusal.why,
+    )
+
+    duty.tick(duty_of(here, MOMENT.replace(hour=17, minute=38), kept))
+    look = forge.read(here.where.state)
+    assert (look.looked, look.failed) == (closed_at, failed_at)
+    assert "gh: authentication required" in (look.failure or "")
+
+
+def conflict_marks(here: Here, kept: Kept) -> list[str]:
+    """The tasks the look in memory calls conflicting, as the merge and conflict duties read
+    it."""
+    look = forge_look.current(duty_of(here, HOUR, kept))
+    return [
+        slug for slug, seen in look.seen.items() if seen.mergeable == forge.CONFLICTING
+    ]
+
+
+def dropping(here: Here, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The bookkeeping the server runs, each dropping its task as a close on GitHub does."""
+    ran: list[str] = []
+
+    def run(folder: Path, slug: str) -> None:
+        ran.append(slug)
+        found = tasks.read(here.where.state, slug)
+        tasks.update(
+            here.where.state,
+            slug,
+            lambda one: replace(one, task=replace(one.task, status="dropped")),
+            found.revision,
+        )
+
+    monkeypatch.setattr(merged, "run", run)
+    return ran
+
+
+class NullPull(Pulls):
+    """gh answers `null` for the pull request: GitHub has none of that number."""
+
+    def said(self, *args: str, given: str | None = None) -> str:
+        return "null\n"
+
+    def named(self) -> str:
+        return "o/r"
+
+
+class NullCommit(Pulls):
+    """gh shows pull request 44 merged, and answers `null` for a commit of its history."""
+
+    def said(self, *args: str, given: str | None = None) -> str:
+        if args[:2] != ("api", "graphql"):
+            return "null\n"
+        return msgspec.json.encode(
+            forge_gh_shell.GhPull(
+                number=44,
+                url=PULL.url,
+                title=PULL.title,
+                body="",
+                state="MERGED",
+                head_ref_oid=TIP,
+                head_ref_name="feat/gift-note",
+                base_ref_name="main",
+                merge_commit=Oid("c" * 40),
+            )
+        ).decode()
+
+    def named(self) -> str:
+        return "o/r"
+
+
+@pytest.mark.parametrize(
+    ("shown", "asked"),
+    [(NullPull, "pull request 44"), (NullCommit, f"commit {'c' * 40}")],
+)
+def test_an_answer_of_gh_that_does_not_decode_is_unanswered_and_kept_as_a_failed_look(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shown: type[Pulls], asked: str
+) -> None:
+    """Decision 6: a `null` of gh for the pull request, or for a commit of a merged one's
+    history (`forge_gh_history.found`), is `Unanswered`, which the look keeps as a failure
+    and which runs no bookkeeping."""
+    here = here_of(tmp_path)
+    opened(here, "gift-note", proposed=proposed())
+    gh = shown(checkout=tmp_path, environ={})
+    with pytest.raises(Unanswered) as unanswered:
+        gh.pull(44)
+    words = str(unanswered.value)
+    assert words.startswith(f"gh: no {asked} in its answer: ")
+    assert "null" in words
+    ran = booking(monkeypatch)
+    monkeypatch.setattr(here.ports.forge, "pull", gh.pull)
+    kept = Kept()
+    duty.tick(duty_of(here, HOUR, kept))
+    assert ran == []
+    look = forge.read(here.where.state)
+    assert (look.looked, look.failed, look.failure) == (None, HOUR, words)
+    assert kept.problems["forge"].endswith(words)

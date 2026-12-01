@@ -14,6 +14,7 @@ other (decision 30); the workspace page names it.
 from typing import TYPE_CHECKING
 
 from lem.app.landing.pull_identity import seen
+from lem.app.owner import forge_open
 from lem.board.duties import forge_book, forge_look
 from lem.model.landing import phases, queue_evidence
 from lem.store import survey, tasks
@@ -30,7 +31,7 @@ def tick(duty: Duty) -> None:
     request: a merge that ends during the look is still left to itself."""
     running = duty.kept.running()
     records, unread = survey.records(duty.state)
-    numbers = numbered(records)
+    numbers = forge_open.numbered(records)
     forge_book.forgotten(duty, {*numbers.keys(), *unread})
     recorded(duty, records, numbers, running)
     if not numbers:
@@ -82,13 +83,3 @@ def reconcile_state(duty: Duty, slug: str, pull: Pull) -> str | None:
 def merging(duty: Duty, slug: str, running: frozenset[str]) -> bool:
     """Whether this server runs the task's merge, or ran it when the look began."""
     return slug in running or slug in duty.kept.running()
-
-
-def numbered(records: tuple[Record, ...]) -> dict[str, int]:
-    """Each open task with a pull request, and its number."""
-    found: dict[str, int] = {}
-    for record in records:
-        pull = record.landing.pull if record.landing else None
-        if record.task.status == "open" and pull is not None:
-            found[record.task.slug] = pull.number
-    return found

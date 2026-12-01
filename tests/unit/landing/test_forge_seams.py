@@ -197,3 +197,22 @@ def test_the_command_that_points_origin_at_github_keeps_a_path_with_a_space(
     )
     run_git(Path(words[0]), *words[1:4], "git@github.com:owner/repo.git")
     assert gh.named() == "owner/repo"
+
+
+class SignedOut(Gh):
+    """A gh with no login for GitHub: every call exits 4 with its words on standard error."""
+
+    def tried(self, *args: str, given: str | None = None) -> CompletedProcess[str]:
+        return CompletedProcess(
+            ["gh", *args], 4, stdout="", stderr="gh: authentication required\n"
+        )
+
+
+def test_a_gh_with_no_login_is_refused_with_its_own_last_line_in_the_why(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(Refusal) as refused:
+        SignedOut(checkout=tmp_path, environ={}).said("pr", "list")
+    assert refused.value.code == "gh-login"
+    assert refused.value.why.endswith("; gh said: gh: authentication required")
+    assert "gh auth login" in refused.value.fix

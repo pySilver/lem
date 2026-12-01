@@ -144,6 +144,9 @@ def test_a_gh_with_no_login_is_refused_with_its_fix(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as refused:
         world.forge.find_pulls("fix-the-login", "main")
     assert refused.value.code == "gh-login"
+    assert refused.value.why.endswith(
+        "gh said: To get started with GitHub CLI, please run:  gh auth login"
+    )
     assert "gh auth login" in refused.value.fix
 
 

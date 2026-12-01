@@ -3,6 +3,7 @@ sidebar with what waits for the owner, the bars, the search over every card and 
 overlay of `fixtures.board.frame`."""
 
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -10,14 +11,20 @@ import pytest
 
 from fixtures.board import frame
 from fixtures.board.moments import HOST, WORKSPACE
+from lem.app.owner import forge
 from lem.board.inputs.parts import Note
 from lem.board.inputs.switcher import Switcher
 from lem.board.views.frame.page import Beside
 from lem.board.views.frame.page import frame as framed
+from lem.board.views.frame.status import WARNED, statusbar
+from lem.board.views.looked import forge_of
+from lem.board.views.world import Forge
 from unit.board.views.afternoon import world
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.board.views.world import World
 
 
 def test_the_frame_of_the_afternoons_page_tasks_is_todays(tmp_path: Path) -> None:
@@ -83,3 +90,145 @@ def test_an_address_with_new_open_draws_the_overlay_open_with_the_starts_note(
     closed = framed(seen, Beside(), note).new_task
     assert closed is not None
     assert (closed.open, closed.note) == (False, None)
+
+
+def test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age(
+    tmp_path: Path,
+) -> None:
+    """With no task open, the board asks GitHub nothing: its status bar says that no pull
+    request is open, not the age of the last look (10h 51m on 2026-11-30, read as a fault)."""
+    seen = world(tmp_path)
+    quiet = replace(
+        seen,
+        tasks=tuple(one for one in seen.tasks if one.record.task.status != "open"),
+        demo=False,
+        forge=Forge(looked=seen.clock.now - timedelta(hours=10, minutes=51)),
+    )
+    bar = statusbar(quiet)
+    assert "no pull request is open" in bar.forge.lower()
+    assert "ago" not in bar.forge
+    assert "10h" not in bar.forge
+    assert bar.forge_when is None
+    assert not bar.forge_bad
+
+
+# Criterion 2's case: task 117 moves to `open` at 15:27, and the last look, of 06:46, saw it not.
+MOVED = datetime(2026, 11, 30, 15, 27, tzinfo=UTC)
+MORNING = datetime(2026, 11, 30, 6, 46, tzinfo=UTC)
+
+
+def open_117(seen: World, now: datetime, forge: Forge) -> World:
+    """The afternoon `seen` with one task in `open`, its pull request 117, moved there at
+    15:27, the board drawn at `now` with the forge's look `forge`."""
+    shown = next(
+        one for one in seen.tasks if one.record.landing and one.record.landing.pull
+    )
+    found = shown.record
+    assert found.landing is not None
+    assert found.landing.pull is not None
+    pull = msgspec.structs.replace(found.landing.pull, number=117)
+    record = msgspec.structs.replace(
+        found,
+        task=msgspec.structs.replace(found.task, status="open", since=MOVED),
+        landing=msgspec.structs.replace(found.landing, pull=pull),
+    )
+    others = tuple(one for one in seen.tasks if one.record.task.status != "open")
+    task = msgspec.structs.replace(shown, record=record)
+    return replace(
+        seen,
+        tasks=(task, *others),
+        demo=False,
+        forge=forge,
+        clock=replace(seen.clock, now=now),
+    )
+
+
+def test_the_status_bar_warns_of_an_open_pull_request_that_got_no_look_for_two_intervals(
+    tmp_path: Path,
+) -> None:
+    """Criterion 2: pull request 117 opened at 15:27 and the last look was at 06:46, with no
+    duty run; at 15:33, two intervals after the move to the second, the bar names 117 and six
+    minutes in red; a look at 15:34 that saw it takes the warning away."""
+    afternoon = world(tmp_path)
+    morning = Forge(looked=MORNING)
+    before = statusbar(open_117(afternoon, MOVED + timedelta(seconds=359), morning))
+    assert "no look" not in before.forge
+    assert not before.forge_bad
+    at = datetime(2026, 11, 30, 15, 33, tzinfo=UTC)
+    bar = statusbar(open_117(afternoon, at, morning))
+    assert bar.forge == "pull request 117 got no look for 6m 00s"
+    assert bar.forge_bad
+    looked = datetime(2026, 11, 30, 15, 34, tzinfo=UTC)
+    slug = open_117(afternoon, looked, morning).tasks[0].record.task.slug
+    after = Forge(looked=looked, looks={slug: looked})
+    seen = statusbar(open_117(afternoon, looked + timedelta(seconds=10), after))
+    assert seen.forge == "the board looked at GitHub 10s ago"
+    assert not seen.forge_bad
+
+
+def test_the_warnings_hover_names_the_last_failed_look_when_it_is_newer_than_the_good_one(
+    tmp_path: Path,
+) -> None:
+    """A look at 13:00 failed with gh's words after the good look of 06:46: at 15:33 the
+    warning's hover names it, at its clock time and in the forge's words; a failed look older
+    than the good one is not named."""
+    afternoon = world(tmp_path)
+    at = datetime(2026, 11, 30, 15, 33, tzinfo=UTC)
+    words = "gh has no login for GitHub; gh said: gh: authentication required"
+    state = tmp_path / "state"
+    state.mkdir()
+    kept = forge.Look(
+        looked=MORNING, failed=datetime(2026, 11, 30, 13, 0, tzinfo=UTC), failure=words
+    )
+    (state / forge.LOOK).write_bytes(msgspec.json.encode(kept))
+    failed = forge_of(state, ())
+    assert (failed.looked, failed.failed, failed.failure) == (
+        kept.looked,
+        kept.failed,
+        words,
+    )
+    bar = statusbar(open_117(afternoon, at, failed))
+    assert bar.forge == "pull request 117 got no look for 6m 00s"
+    assert bar.forge_title == f"{WARNED}; the look at 13:00 failed: {words}"
+    older = replace(failed, failed=MORNING - timedelta(minutes=6))
+    assert statusbar(open_117(afternoon, at, older)).forge_title == WARNED
+
+
+def test_the_status_bar_names_each_starved_pull_request_and_keeps_a_read_error_in_sight(
+    tmp_path: Path,
+) -> None:
+    """Two starved pull requests are one line with each number and the age of the longest;
+    with none open, a `forge.json` that does not read follows criterion 1's words in red."""
+    afternoon = world(tmp_path)
+    at = datetime(2026, 11, 30, 15, 40, tzinfo=UTC)
+    one = open_117(afternoon, at, Forge(looked=MORNING))
+    task = one.tasks[0]
+    landing = task.record.landing
+    assert landing is not None
+    assert landing.pull is not None
+    other = msgspec.structs.replace(
+        task.record,
+        task=msgspec.structs.replace(
+            task.record.task, slug="other", since=MOVED + timedelta(minutes=5)
+        ),
+        landing=msgspec.structs.replace(
+            landing, pull=msgspec.structs.replace(landing.pull, number=118)
+        ),
+    )
+    two = replace(one, tasks=(*one.tasks, msgspec.structs.replace(task, record=other)))
+    bar = statusbar(two)
+    assert bar.forge == "pull requests 117 and 118 got no look for 13m"
+    assert bar.forge_bad
+    damaged = Forge(problem="Lem could not read the forge facts in forge.json: bad")
+    quiet = replace(
+        afternoon,
+        tasks=tuple(one for one in afternoon.tasks if one.record.task.status != "open"),
+        demo=False,
+        forge=damaged,
+    )
+    said = statusbar(quiet)
+    assert said.forge == (
+        "no pull request is open; the board asks GitHub nothing; Lem could not read the "
+        "forge facts in forge.json: bad"
+    )
+    assert said.forge_bad
