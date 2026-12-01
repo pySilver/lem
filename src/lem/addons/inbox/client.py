@@ -74,8 +74,7 @@ class Inbox:
         if not self.opened.running or not door.local(self.opened.url):
             raise failed("the owner's Inbox is not running at a local address")
         asked = rpc.call(action, payload, str(self.cwd), session)
-        address = (self.opened.url or "").rstrip("/")
-        url = f"{address}/mcp"
+        url = door.endpoint(self.opened.url)
         response = self.request(url, msgspec.json.encode(asked))
         stream = response.headers.get("content-type", "").startswith(
             "text/event-stream"
