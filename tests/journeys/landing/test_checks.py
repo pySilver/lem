@@ -965,13 +965,15 @@ def test_a_source_file_put_on_a_test_line_after_its_record_is_refused_before_the
         pytest.fail("the checks reached the load gate before they refused the line")
 
     monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
+    red = lem(capsys, world.checkout, "criteria", "red", SLUG)["refusal"]
+    [kept] = record_of(world)["task"]["criteria"]["criteria"][0]["tests"]
+    assert kept["files"] == ["tests/check.sh"]
+    assert red["code"] == "criteria", red
+    assert red["why"].startswith(f"criterion 1: its test line names {source}, ")
     refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "criteria", refused
-    assert refused["why"].startswith(f"criterion 1: its test line names {source}, ")
+    assert (refused["code"], refused["why"]) == ("criteria", red["why"])
     assert refused["fix"].startswith(f"remove {source} from the test line")
     assert not marker.exists()
-    red = lem(capsys, world.checkout, "criteria", "red", SLUG)["refusal"]
-    assert (red["code"], red["why"]) == ("criteria", refused["why"])
 
 
 def test_a_changed_file_outside_the_tests_on_the_fast_tracks_line_is_refused_at_once(
