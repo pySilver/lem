@@ -30,6 +30,11 @@ from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeDone, MergeOutcome
 from lem.ports.place import Place
 
+
+def no_count() -> None:
+    """No merge line in a case of the forge alone: the merge itself counts in Lem."""
+
+
 TESTS = Path(__file__).resolve().parents[1]
 LAUNCHER = """#!/bin/sh
 exec {python} -I -B -c 'import runpy, sys; sys.path.insert(0, "{tests}"); \
@@ -95,7 +100,7 @@ def test_a_merge_pins_the_head_it_names_and_squashes(tmp_path: Path) -> None:
     world = gh_world(tmp_path)
     head = world.push("fix-the-login", {"a.txt": b"a\n"})
     opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
-    world.forge.merge(opened.number, head, "squash", TEXT)
+    world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count)
     merging = [call for call in world.calls() if call[:2] == ["pr", "merge"]]
     assert len(merging) == 1
     assert merging[0][merging[0].index("--match-head-commit") + 1] == head
@@ -110,7 +115,7 @@ def test_a_rebase_merge_replays_each_commit_and_reports_the_base_before_them(
     head = world.push("fix-the-login", {"b.txt": b"b\n"})
     base = world.head("main")
     opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
-    done = world.forge.merge(opened.number, head, "rebase", TEXT)
+    done = world.forge.merge(opened.number, head, "rebase", TEXT, at_call=no_count)
     assert isinstance(done, MergeDone)
     assert done.base_parent == base
     assert world.forge.pull(opened.number).base_parent == base
@@ -257,7 +262,7 @@ def test_a_merge_that_github_answers_with_no_such_repository_keeps_that_answer(
     state = json.loads(world.state.read_text())
     world.state.write_text(json.dumps({**state, "forgets": True}))
     with pytest.raises(Refusal) as refused:
-        world.forge.merge(opened.number, head, "squash", TEXT)
+        world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count)
     assert refused.value.code == "unknown-repo"
     assert "owner/project" in refused.value.why
     assert world.calls()[-1][:2] == ["pr", "merge"]
@@ -270,7 +275,7 @@ def test_a_lost_reply_before_the_merge_is_no_refusal(tmp_path: Path) -> None:
     state = json.loads(world.state.read_text())
     world.state.write_text(json.dumps({**state, "lose": "before"}))
     with pytest.raises(Unanswered, match="error connecting"):
-        world.forge.merge(opened.number, head, "squash", TEXT)
+        world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count)
     assert world.forge.pull(opened.number).state == "open"
 
 
@@ -282,7 +287,7 @@ def test_a_lost_reply_after_the_merge_gives_the_merge_the_forge_shows(
     opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
     state = json.loads(world.state.read_text())
     world.state.write_text(json.dumps({**state, "lose": "after"}))
-    outcome = world.forge.merge(opened.number, head, "squash", TEXT)
+    outcome = world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count)
     assert isinstance(outcome, MergeDone)
     assert outcome.merged_head == head
 
@@ -300,7 +305,7 @@ def test_a_rebase_counts_its_commits_from_githubs_total_not_a_list_it_caps(
     world.push("fix-the-login", {"a.txt": b"a\n"})
     head = world.push("fix-the-login", {"b.txt": b"b\n"})
     opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
-    world.forge.merge(opened.number, head, "rebase", TEXT)
+    world.forge.merge(opened.number, head, "rebase", TEXT, at_call=no_count)
     asked = [
         call for call in world.calls() if call[0] == "api" and "/pulls/" in call[1]
     ]
@@ -374,9 +379,9 @@ def test_a_pull_request_behind_its_base_reads_behind_and_its_merge_is_refused_so
     assert world.forge.pull(opened.number).behind is False
     base = world.push("main", {"NOTES.md": b"a teammate's note\n"})
     assert world.forge.pull(opened.number).behind is True
-    assert world.forge.merge(opened.number, head, "squash", TEXT) == MergeBehind(
-        said=BEHIND_SAID
-    )
+    assert world.forge.merge(
+        opened.number, head, "squash", TEXT, at_call=no_count
+    ) == MergeBehind(said=BEHIND_SAID)
     assert world.head("main") == base
     asked = [call for call in world.calls() if call[:2] == ["api", "graphql"]]
     assert all("mergeStateStatus" in " ".join(call) for call in asked)

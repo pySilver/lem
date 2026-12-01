@@ -615,9 +615,16 @@ def test_githubs_refusal_of_a_branch_behind_its_base_keeps_nothing_and_takes_a_n
     world.forge.up_to_date = True
     merge = world.forge.merge
 
-    def between(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+    def between(
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
+    ) -> object:
         moved(world, "BETWEEN.md")
-        return merge(number, head, method, text)
+        return merge(number, head, method, text, at_call=at_call)
 
     monkeypatch.setattr(world.forge, "merge", between)
     refused = MERGE(capsys, world)["refusal"]
@@ -650,9 +657,16 @@ def test_his_own_merge_refused_by_github_as_behind_stands_and_merges_after_the_n
     world.forge.up_to_date = True
     merge = world.forge.merge
 
-    def between(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+    def between(
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
+    ) -> object:
         moved(world, "BETWEEN.md")
-        return merge(number, head, method, text)
+        return merge(number, head, method, text, at_call=at_call)
 
     monkeypatch.setattr(world.forge, "merge", between)
     refused = owner(capsys, world)["refusal"]
@@ -855,6 +869,8 @@ def test_each_merge_call_from_a_session_is_counted_once_in_the_merge_line(
         (SLUG, "owner", 0),
         (SLUG, "owner", 0),
     ]
+    # No board server looked at the forge here: each line says its look is missing.
+    assert {one.unread for one in lines} == {("forge.json",)}
 
 
 # ---- a stop, a lost reply and a fault around the merge call ----
@@ -886,11 +902,18 @@ def lose(monkeypatch: pytest.MonkeyPatch, world: World) -> None:
     """The forge's merge call fails once before it reaches GitHub."""
     merge, lost = world.forge.merge, [True]
 
-    def call(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+    def call(
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
+    ) -> object:
         if lost:
             lost.pop()
             raise Unanswered("gh", "error connecting to api.github.com")
-        return merge(number, head, method, text)
+        return merge(number, head, method, text, at_call=at_call)
 
     monkeypatch.setattr(world.forge, "merge", call)
 
@@ -1109,10 +1132,15 @@ def test_a_retarget_after_the_locked_read_is_no_landing_and_cleans_nothing(
     merge = world.forge.merge
 
     def retargeted(
-        number: int, head: str, method: MergeMethod, text: MergeText
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> object:
         world.forge.retarget(number, "release")
-        return merge(number, head, method, text)
+        return merge(number, head, method, text, at_call=at_call)
 
     monkeypatch.setattr(world.forge, "merge", retargeted)
     refused = MERGE(capsys, world)["refusal"]
@@ -1134,9 +1162,16 @@ def test_a_merge_on_github_between_the_look_and_the_call_lands_uncovered(
     upto(capsys, world, "merge")
     merge = world.forge.merge
 
-    def between(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+    def between(
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
+    ) -> object:
         moved(world, "BETWEEN.md")
-        return merge(number, head, method, text)
+        return merge(number, head, method, text, at_call=at_call)
 
     monkeypatch.setattr(world.forge, "merge", between)
     made_merge = MERGE(capsys, world)

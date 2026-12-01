@@ -42,12 +42,14 @@ def eligible(record: Record, look: forge.Look, basis: merge_look.MergeBasis) -> 
 def waited(
     here: Here, slug: str, intent: merge.MergeIntent, say: Say
 ) -> merge_line.Waited:
-    """The count and names of the other approved tasks at this call."""
-    state = here.where.state
-    records, unread = survey.records(state)
-    for warning in survey.warnings(state, unread):
+    """The count and names of the other approved tasks at this call; `unread` names each
+    record that did not read, and `forge.json` when the server's look at the forge is missing
+    or damaged, since a conflict it would show cannot take a task out of the count then."""
+    records, unread = survey.records(here.where.state)
+    for warning in survey.warnings(here.where.state, unread):
         say(warning)
-    behind = behind_at(here, slug, releases.with_stops(records))
+    look = forge.read(here.where.state)
+    behind = behind_at(here, slug, releases.with_stops(records), look)
     return merge_line.Waited(
         at=intent.at,
         task=slug,
@@ -55,13 +57,19 @@ def waited(
         by=intent.by,
         waiting=len(behind),
         behind=behind,
-        unread=unread,
+        unread=(*unread, *missing(look)),
     )
 
 
-def behind_at(here: Here, slug: str, records: Records) -> tuple[str, ...]:
+def missing(look: forge.Look) -> tuple[str, ...]:
+    """`forge.json` when the server's look at the forge is missing or did not read."""
+    return (forge.LOOK,) if look.looked is None else ()
+
+
+def behind_at(
+    here: Here, slug: str, records: Records, look: forge.Look
+) -> tuple[str, ...]:
     """The approved tasks besides the one at the forge."""
-    look = forge.read(here.where.state)
     bases = merge_look.bases_of(here, records)
     return tuple(
         one.task.slug

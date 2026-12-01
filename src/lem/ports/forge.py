@@ -3,13 +3,17 @@
 `merge` pins only the head: a retarget after the read is a race no client can close, so the
 caller checks the destination `pull` reports after every merge (`landing.md` H 2). An update with
 no title changes the body alone, so that a title the owner gave on the forge stays, and gives
-the pull request as the forge holds it after the edit. A ref is deleted by its full name, only
+the pull request as the forge holds it after the edit. `at_call` runs once, after every read the
+merge needs and right before the request that merges, so that what it records (the count of the
+merge line) stands for a request that went. A ref is deleted by its full name, only
 at the commit named.
 """
 
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.ports.forge_facts import (
         MergeMethod,
         MergeOutcome,
@@ -35,6 +39,8 @@ class ForgePulls(Protocol):
         expected_head: Sha,
         method: MergeMethod,
         text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> MergeOutcome: ...
 
 

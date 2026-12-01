@@ -214,7 +214,14 @@ def merged(forge: LocalForge, state: State, number: int, words: list[str]) -> ob
     if state.forgets:
         state.cut = True
         raise Unanswered("gh", f"GraphQL: {unresolved(state.name)} (repository)")
-    outcome = forge.merge(number, head, method, MergeText(subject=subject, body=body))
+    # The adapter counted already, right before it ran this `gh pr merge`.
+    outcome = forge.merge(
+        number,
+        head,
+        method,
+        MergeText(subject=subject, body=body),
+        at_call=lambda: None,
+    )
     if state.lose == "after":
         raise Unanswered("gh", "read tcp: connection reset by peer")
     if isinstance(outcome, MergeBehind):

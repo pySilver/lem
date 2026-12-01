@@ -31,6 +31,8 @@ from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeDone, MergeTaken, Repo
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.ports.forge import Forge
     from lem.ports.forge_facts import MergeMethod, MergeOutcome, MergeText, Pull
 
@@ -109,12 +111,19 @@ class Pulls(Gh):
         )
 
     def merge(
-        self, number: int, expected_head: str, method: MergeMethod, text: MergeText
+        self,
+        number: int,
+        expected_head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> MergeOutcome:
         pinned = ("--match-head-commit", expected_head, f"--{method}")
         replayed = self.commits(number) if method == "rebase" else 1
         words = (*pinned, "--subject", text.subject, *BODY)
         called = (PR, "merge", str(number), *words)
+        at_call()
         ran = self.tried(*called, given=text.body)
         if ran.returncode and forge_gh_origin.unknown(ran):
             raise forge_gh_origin.unknown_repo(self.checkout, self.named())

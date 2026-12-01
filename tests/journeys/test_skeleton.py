@@ -632,11 +632,18 @@ def lost(monkeypatch: pytest.MonkeyPatch, world: World, *, reached: bool) -> Non
     counted), or before the call reached it."""
     merge, lose = world.forge.merge, [True]
 
-    def merged(number: int, head: str, method: MergeMethod, text: MergeText) -> object:
+    def merged(
+        number: int,
+        head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
+    ) -> object:
         if lose and not reached:
             lose.pop()
             raise Unanswered("gh", "error connecting to api.github.com")
-        made = merge(number, head, method, text)
+        made = merge(number, head, method, text, at_call=at_call)
         if lose:
             lose.pop()
             world.acts.done.append("merge")

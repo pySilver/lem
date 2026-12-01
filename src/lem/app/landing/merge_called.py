@@ -6,6 +6,7 @@ The intent stays when the call ends with no answer (a lost reply raises `Unanswe
 only what the forge shows replaces it, under the merge lock, before any new call.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
@@ -62,18 +63,23 @@ def called(
     *,
     asked: Asked,
 ) -> object:
-    """Write the intent of `merging`, the call of the merge `asked` for, count the approved
-    tasks that wait (`merge_count.py`, said by `say` when the count fails), call the forge's
-    merge pinned to its tip, and write its answer. A call that ends with no answer raises and
-    leaves the intent for the reconcile."""
+    """Write the intent of `merging`, the call of the merge `asked` for, call the forge's merge
+    pinned to its tip, which counts the approved tasks that wait right before its request
+    (`merge_count.py`, said by `say` when the count fails), and write its answer. A call that
+    ends with no answer raises and leaves the intent for the reconcile."""
     intent = replace(merging.intent, at=clock.now())
     number = record.landing.pull.number if record.landing and record.landing.pull else 0
     written = context.write(
         record, lambda before: changes.landing(before, intent=intent)
     )
     text = forge_facts.MergeText(subject=merging.subject, body=merging.body)
-    counted(context, intent, say)
-    outcome = context.ports.forge.merge(number, intent.tip, merging.method, text)
+    outcome = context.ports.forge.merge(
+        number,
+        intent.tip,
+        merging.method,
+        text,
+        at_call=partial(counted, context, intent, say),
+    )
     return answered(context, written, (intent, asked), (number, outcome))
 
 

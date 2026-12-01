@@ -294,9 +294,14 @@ def test_the_server_finishes_a_confirmed_merge_after_a_lost_reply(
     call = world.forge.merge
 
     def lost(
-        number: int, expected_head: str, method: MergeMethod, text: MergeText
+        number: int,
+        expected_head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> None:
-        call(number, expected_head, method, text)
+        call(number, expected_head, method, text, at_call=at_call)
         raise Unanswered("gh", "connection reset after the merge")
 
     monkeypatch.setattr(world.forge, "merge", lost)
@@ -846,9 +851,14 @@ def test_the_server_recovers_a_lost_queue_reply_without_a_second_merge_call(
     call = world.forge.merge
 
     def lost(
-        number: int, expected_head: str, method: MergeMethod, text: MergeText
+        number: int,
+        expected_head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> None:
-        call(number, expected_head, method, text)
+        call(number, expected_head, method, text, at_call=at_call)
         raise Unanswered("gh", "connection reset after the queue took the merge")
 
     monkeypatch.setattr(world.forge, "merge", lost)
