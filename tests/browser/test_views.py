@@ -335,7 +335,8 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
     expect(page.locator("#status .st-live")).to_contain_text(
         "live", timeout=STREAM_WAIT
     )
-    page.evaluate("""document.addEventListener('turbo:before-stream-render', event => {
+    page.evaluate("""window.live = document.querySelector('#status .st-live')
+    document.addEventListener('turbo:before-stream-render', event => {
       if (['refresh', 'replace'].includes(event.detail.newStream?.action)) {
         queueMicrotask(() => { window.heldBacklogChange = event.defaultPrevented })
       }
@@ -347,10 +348,11 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
         backlog_item(
             board, "browser-refresh", "This item arrives while the start waits"
         )
-        # Read once a second, so that a hold a later render undoes never passes: a push whose
-        # status bar carried the stream's own element once undid it within 20 ms (2026-12-01).
-        page.wait_for_function(
-            "window.heldBacklogChange === true", timeout=STREAM_WAIT, polling=1000
+        page.wait_for_function("window.heldBacklogChange === true", timeout=STREAM_WAIT)
+        # A push that names the stream's own element puts a clone in its place, whose new
+        # controller knows no post and lets the next refresh stop it (2026-12-01).
+        assert page.evaluate(
+            "document.querySelector('#status .st-live') === window.live"
         )
         expect(page.locator("#item-browser-refresh")).to_have_count(0)
         expect(item).to_have_attribute("open", "")

@@ -891,8 +891,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .a-tree { font-size: var(--text-lg); }
   /* the phone's status bar says one short thing: live and the last change, or what did not read */
   .app .status > :not(.st-right), .app .status .st-right > :not(.st-live) { display: none; }
-  .app .status.bad > :first-child { display: inline; }
-  .app .status.bad .st-right { display: none; }
+  .app .status:has(> .st-left > .bad) > :first-child { display: inline; }
+  .app .status:has(> .st-left > .bad) .st-right { display: none; }
   .app .status .st-right { margin-left: 0; }
 }
 

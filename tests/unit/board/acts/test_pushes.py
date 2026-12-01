@@ -180,6 +180,22 @@ def test_no_part_carries_a_permanent_element(board: Board, tail: str) -> None:
     assert [part.id for part in found if reader.PERMANENT in part.html] == []
 
 
+def test_a_warning_that_comes_pushes_the_status_bar_and_no_refresh(
+    board: Board,
+) -> None:
+    """A warning of the status bar comes as a push of its part: the page's refresh would start
+    a visit that stops a post the owner sends in its 150 ms (Turbo's debounce)."""
+    a_workspace(board)
+    page = opened_at(board)
+
+    def unreadable() -> None:
+        (board.state / "tasks" / OTHER / "task.json").write_text("{")
+
+    going = pushed_ids(page, unreadable)
+    assert "status-read" in going
+    assert 'class="bad"' in drawn(page).parts["status-read"].html
+
+
 async def first(messages: AsyncGenerator[ServerSentEvent]) -> ServerSentEvent:
     with anyio.fail_after(5):
         return await anext(messages)
