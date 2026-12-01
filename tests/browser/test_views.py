@@ -299,6 +299,18 @@ def test_the_sidebar_foot_names_the_release_of_lem_in_a_smaller_type_on_every_vi
         assert sizes[0] < sizes[1], (tail, sizes)
 
 
+def test_the_phones_status_bar_says_live_and_a_warning_alone(
+    board: Board, window: OpenWindow
+) -> None:
+    page = window(PHONE, phone=True).pages[0]
+    visit(page, f"{board.url}/")
+    expect(page.locator("#status .st-live")).to_be_visible()
+    expect(page.locator("#status-read")).to_be_hidden()
+    (board.state / "tasks" / RECEIPT / "task.json").write_text("{")
+    expect(page.locator("#status-read .bad")).to_be_visible(timeout=STREAM_WAIT)
+    expect(page.locator("#status .st-live")).to_be_hidden()
+
+
 def test_backlog_and_other_views_keep_the_key_line_at_the_foot(
     board: Board,
     window: OpenWindow,
@@ -335,7 +347,8 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
     expect(page.locator("#status .st-live")).to_contain_text(
         "live", timeout=STREAM_WAIT
     )
-    page.evaluate("""document.addEventListener('turbo:before-stream-render', event => {
+    page.evaluate("""window.live = document.querySelector('#status .st-live')
+    document.addEventListener('turbo:before-stream-render', event => {
       if (['refresh', 'replace'].includes(event.detail.newStream?.action)) {
         queueMicrotask(() => { window.heldBacklogChange = event.defaultPrevented })
       }
@@ -348,6 +361,11 @@ def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
             board, "browser-refresh", "This item arrives while the start waits"
         )
         page.wait_for_function("window.heldBacklogChange === true", timeout=STREAM_WAIT)
+        # A push that names the stream's own element puts a clone in its place, whose new
+        # controller knows no post and lets the next refresh stop it (2026-12-01).
+        assert page.evaluate(
+            "document.querySelector('#status .st-live') === window.live"
+        )
         expect(page.locator("#item-browser-refresh")).to_have_count(0)
         expect(item).to_have_attribute("open", "")
     finally:
