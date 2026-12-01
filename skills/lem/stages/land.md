@@ -172,7 +172,10 @@ their own `say`, and take the landing up as after a cut-off.
      ones with each recorded change is refused (`criteria-differ`), on either track, before the
      load gate and any command, and the record keeps what it had; so are the other refusals of
      that read (`track`, a criteria file that is not there). The refusal is the run's end, and
-     the recheck of an approved task counts a `criteria-differ` as a red run (step 8).
+     the recheck of an approved task counts a `criteria-differ` as a red run (step 8). Right
+     after the take, a test line at the tip that names a file the branch changed whose path is
+     not a test's is refused (`criteria`), with that file named, still before the load gate and
+     any command.
    - Before the first command, the load gate: the start number of this machine, the developer's
      (`lem settings set load.start N --machine`, one number for every repository on it) or else
      Lem's 40. The step waits while the machine's load average is at or above it, and starts when

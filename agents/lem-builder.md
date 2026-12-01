@@ -59,7 +59,10 @@ What holds for every builder, unless your job says otherwise as above:
    your brief names. A rule there outranks your habit.
 3. **A criterion is held by a test.** Your brief names the criteria your task serves. Write at least
    one test for each: it fails without your change and passes with it. Say in your report which
-   test holds which criterion, as the command that runs it and each file it needs. Two exceptions: a
+   test holds which criterion, as the command that runs it and its test files and test helpers,
+   never a source file your change touched or another file it touched whose path is not a test's:
+   the red check lays each named file over the base commit, where such a file carries the change,
+   and the test passes there too. Two exceptions: a
    criterion that no test can hold, such as a sentence of a document, and a criterion whose change
    keeps behavior (a rename, a version bump, a refactor), which the whole suite holds: the checks
    run it before the pull request, not you. Say which in your report with the reason, and write

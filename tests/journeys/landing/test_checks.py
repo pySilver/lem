@@ -836,8 +836,8 @@ def test_checks_on_a_tip_that_lost_the_pass_give_the_pass_back(
 def test_a_pass_after_which_the_criteria_do_not_hold_is_refused(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    committed(world, "check.sh", "grep -q receive README.md\n", "test: the word")
-    standard(world, "   - test: `sh check.sh` in `check.sh`\n")
+    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
+    standard(world, "   - test: `sh tests/check.sh` in `tests/check.sh`\n")
     polish(capsys, world)
     committed(world, "README.md", "The README says recieve.\n", "docs: undo")
     refused = polish(capsys, world, "--done")["refusal"]
@@ -882,9 +882,10 @@ def recorded_tests(world: World, *tests: CriterionTest) -> None:
 def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_old_one(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    committed(world, "check.sh", "grep -q receive README.md\n", "test: the word")
-    criteria_tests(world, CriterionTest(command="sh check.sh", files=("check.sh",)))
-    changed = CriterionTest(command="sh check.sh --other", files=("check.sh",))
+    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
+    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
+    criteria_tests(world, test)
+    changed = replace(test, command="sh tests/check.sh --other")
 
     def owner_changes_it(gate: object) -> bool:
         recorded_tests(world, changed)
@@ -943,13 +944,65 @@ def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_comm
     assert not marker.exists()
 
 
+def test_a_source_file_put_on_a_test_line_after_its_record_is_refused_before_the_gate(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = "src/lem/model/task/first_steps.py"
+    committed(world, source, "WAITS = 'the queue waits'\n", "fix: the wait line")
+    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
+    line = "   - test: `sh tests/check.sh` in `tests/check.sh`"
+    standard(world, f"{line}\n")
+    assert polish(capsys, world)["ok"]
+    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
+    done = polish(capsys, world, "--done")
+    assert done["ok"], done
+    plan = (world.worktree / PLAN).read_text()
+    committed(world, PLAN, plan.replace(line, f"{line} `{source}`"), "docs: the line")
+    marker = world.folder / "ran"
+    settings(world, f'["touch {marker}"]')
+
+    def gate_reached(gate: object) -> bool:
+        pytest.fail("the checks reached the load gate before they refused the line")
+
+    monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
+    red = lem(capsys, world.checkout, "criteria", "red", SLUG)["refusal"]
+    [kept] = record_of(world)["task"]["criteria"]["criteria"][0]["tests"]
+    assert kept["files"] == ["tests/check.sh"]
+    assert red["code"] == "criteria", red
+    assert red["why"].startswith(f"criterion 1: its test line names {source}, ")
+    refused = checks(capsys, world)["refusal"]
+    assert (refused["code"], refused["why"]) == ("criteria", red["why"])
+    assert refused["fix"].startswith(f"remove {source} from the test line")
+    assert not marker.exists()
+
+
+def test_a_changed_file_outside_the_tests_on_the_fast_tracks_line_is_refused_at_once(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
+    named = ("tests/check.sh", "README.md")
+    criteria_tests(world, CriterionTest(command="sh tests/check.sh", files=named))
+    marker = world.folder / "ran"
+    settings(world, f'["touch {marker}"]')
+
+    def gate_reached(gate: object) -> bool:
+        pytest.fail("the checks reached the load gate before they refused the line")
+
+    monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
+    refused = checks(capsys, world)["refusal"]
+    assert refused["code"] == "criteria", refused
+    assert refused["why"].startswith("criterion 1: its test line names README.md, ")
+    assert not marker.exists()
+
+
 def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:
     pid_file = world.folder / "criterion.pid"
     script = f"echo $$ > {pid_file}; sleep 60\n"
-    committed(world, "check.sh", script, "test: a slow one")
-    criteria_tests(world, CriterionTest(command="sh check.sh", files=("check.sh",)))
+    committed(world, "tests/check.sh", script, "test: a slow one")
+    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
+    criteria_tests(world, test)
     proc = running(world, child)
     reached(
         lambda: pid_file.is_file() and pid_file.read_text().strip(),

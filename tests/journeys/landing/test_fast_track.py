@@ -1,4 +1,5 @@
-"""A fast-track repair with a criterion's test, with or without a builder's backlog item."""
+"""A fast-track repair with a criterion's test, with or without a builder's backlog item, and a
+test line that names a source file the branch changed, refused at its record."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -228,3 +229,70 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
         "ran with item" if with_item else "ran",
         "ran",
     ]  # A single trial on each side.
+
+
+# The branch of criteria-wait-line-says-it-waits (2026-11-30): a source file and its test.
+QUEUE_TEST = "tests/unit/task/test_queue.py"
+FIRST_STEPS = "src/lem/model/task/first_steps.py"
+WAIT_LINE = (
+    "## Acceptance criteria\n\nSize: small, because it is one line.\n\n"
+    "1. The wait line says it waits.\n"
+)
+
+
+def line_of(*files: str) -> str:
+    """The criterion's test line, naming `files`."""
+    named = " ".join(f"`{name}`" for name in files)
+    return f"   - test: `uv run pytest {QUEUE_TEST}` in {named}\n"
+
+
+def record_refused(
+    capsys: pytest.CaptureFixture[str], world: World, *files: str
+) -> str:
+    """`lem criteria record` of a test line naming `files`: why it is refused, with the record
+    as it was."""
+    (world.task_folder / "criteria.md").write_text(WAIT_LINE + line_of(*files))
+    before = world.record()["task"]["criteria"]
+    refused = lem(capsys, world.checkout, "criteria", "record", SLUG)
+    assert (refused["code"], refused["refusal"]["code"]) == (1, "criteria"), refused
+    assert world.record()["task"]["criteria"] == before
+    assert refused["refusal"]["fix"].startswith(
+        f"remove {files[-1]} from the test line"
+    )
+    return refused["refusal"]["why"]
+
+
+def test_a_test_line_that_names_a_changed_source_file_is_refused_at_its_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    call(capsys, world, "task", "open", "--ask", "The wait line must say it waits.")
+    read = ("--type", "fix", "--why", "it is silent", "--track", "small")
+    call(capsys, world, "task", "read", *read, "--then", "fast")
+    (world.task_folder / "criteria.md").write_text(WAIT_LINE)
+    call(capsys, world, "criteria", "approve", "--small")
+    call(capsys, world, "task", "worktree")
+    call(capsys, world, "task", "move", "building", "--line", "one builder")
+    files: dict[str, bytes | None] = {
+        FIRST_STEPS: b"WAITS = True\n",
+        QUEUE_TEST: b"def test_it(): pass\n",
+    }
+    commit(world, "fix(task): the wait line says it waits", files)
+    why = record_refused(capsys, world, QUEUE_TEST, FIRST_STEPS)
+    assert f"its test line names {FIRST_STEPS}, a file the branch changed" in why
+    readme = world.worktree / "README.md"
+    readme.write_text("The README says receive.\n")
+    assert "names README.md, a file" in record_refused(
+        capsys, world, QUEUE_TEST, "README.md"
+    )
+    run_git(world.worktree, "checkout", "--", "README.md")
+    new = world.worktree / "src" / "wait.py"
+    new.write_text("WAIT = 1\n")
+    assert "names src/wait.py, a file" in record_refused(
+        capsys, world, QUEUE_TEST, "src/wait.py"
+    )
+    new.unlink()
+    (world.task_folder / "criteria.md").write_text(WAIT_LINE + line_of(QUEUE_TEST))
+    call(capsys, world, "criteria", "record")
+    kept = world.record()["task"]["criteria"]["criteria"][0]["tests"]
+    assert kept[0]["files"] == [QUEUE_TEST]

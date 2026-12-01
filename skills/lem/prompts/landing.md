@@ -142,7 +142,12 @@ and say in your reply which test, what it expects and why that is wrong.
 - *A criterion's test* that passes on the base commit too, or does not start there, does not hold
   its criterion: it tests something the base already did. Write the test that fails without the
   change, and name it under the criterion in the plan, or in `criteria.md` in the task directory
-  on the fast track. The next checks take the new test line into the record themselves.
+  on the fast track, with its test files and test helpers only. The next checks take the new test
+  line into the record themselves.
+- *A test line that names a file the branch changed whose path is not a test's*, which the
+  refusal names: laid over the base commit, that file carries the change there. Remove it from
+  the line in the plan or in `criteria.md`; when a test is in that file, move the test into a test
+  file and name that file.
 - *A criterion's words* that are not the approved ones (`criteria-differ`). Put each back, word for
   word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
   `criteria.md`, and change no other line. A criterion that must say something else is the

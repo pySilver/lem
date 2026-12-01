@@ -1,7 +1,8 @@
 """The rules of the check that each criterion's tests pass on the branch and fail on the base
 (`model/landing/checks_red.py`): which test runs under the serial lock, which script file a test
 starts and whether a worktree lacks it (`app/landing/checks_red_run.py`), what went wrong with a
-test from its two exits, and the refusals of a run that may not start or did not hold."""
+test from its two exits, the refusals of a run that may not start or did not hold, and the
+refusal of a test line that names a file the branch changed which is no test."""
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -194,9 +195,21 @@ def test_a_test_that_fails_on_the_branch_names_checks_setup() -> None:
     missing = checks_red.problem_of(0, 2, "tests/login.sh")
     assert missing == (
         "does not start on the base commit (exit 2: its script file tests/login.sh is not "
-        "on the base commit), so its failure there proves nothing. If a file it needs is a "
-        "helper of the test, name it among the criterion's files; if what is absent is the "
-        "change itself, make the test fail on it and not stop before it"
+        "on the base commit), so its failure there proves nothing. If what the base lacks "
+        "is a helper of the test, name it among the criterion's files, at a test's path, "
+        "and never a source file the branch changed; if what is absent is the change "
+        "itself, make the test fail on it and not stop before it"
+    )
+
+
+def test_the_fix_of_a_test_that_passes_on_the_base_too_names_no_source_file() -> None:
+    # criteria-wait-line-says-it-waits, 2026-11-30: the line named the changed source file
+    # beside the test, and the old fix sent the builder to name every file the test needs.
+    problem = checks_red.problem_of(0, 0, None)
+    assert problem == (
+        "passes on the base commit too, so it does not test the change. Name only the test "
+        "files and the test helpers on its line, never a source file the branch changed: "
+        "laid over the base commit, that file carries the change there"
     )
 
 
@@ -291,3 +304,100 @@ def test_a_run_that_did_not_hold_is_refused_in_the_words_of_its_first_problem() 
     )
     good = Red(ok=True, at=MOMENT, digest="d", inputs=FOUND, tests=(held,))
     assert checks_red.failed(good) is None
+
+
+# The branch of criteria-wait-line-says-it-waits (2026-11-30), and its test line.
+QUEUE_TEST = "tests/unit/task/test_queue.py"
+FIRST_STEPS = "src/lem/model/task/first_steps.py"
+WAIT_LINE = frozenset((QUEUE_TEST, FIRST_STEPS))
+# What criterion 2 names, of which the branch changed all but the last.
+HELPERS = (
+    QUEUE_TEST,
+    "tests/fixtures/orders.json",
+    "pkg/order_test.go",
+    "testdata/orders.json",
+)
+HELPERS_CHANGED = WAIT_LINE | set(HELPERS[:3])
+GENERAL_FIX = "and name only test files and test helpers there"
+INLINE_FIX = "move it into a test file, since the file laid over the base commit"
+SCRIPT_FIX = "is the test itself, move it to a test's path"
+
+
+def line_of(*files: str, number: int = 1) -> Criterion:
+    """A criterion whose one test line names `files`."""
+    test = CriterionTest(command=f"uv run pytest {QUEUE_TEST}", files=files)
+    return Criterion(number=number, text="the wait line says it waits", tests=(test,))
+
+
+def test_a_test_line_that_names_a_changed_source_file_is_refused() -> None:
+    refusal = checks_red.only_tests(
+        (TESTED, line_of(QUEUE_TEST, FIRST_STEPS, number=2)), WAIT_LINE
+    )
+    assert refusal is not None
+    assert refusal.code == "criteria"
+    assert refusal.why == (
+        f"criterion 2: its test line names {FIRST_STEPS}, a file the branch changed whose "
+        "path is not a test's: laid over the base commit, it carries the change there, and "
+        "the test passes on the base too"
+    )
+    assert refusal.fix == (
+        f"remove {FIRST_STEPS} from the test line of criterion 2, "
+        f"and name only test files and test helpers there; when {FIRST_STEPS} is the test "
+        "itself, move it to a test's path and name it there"
+    )
+    assert checks_red.only_tests((TESTED, line_of(QUEUE_TEST)), WAIT_LINE) is None
+
+
+@pytest.mark.parametrize(
+    "written",
+    [f"./{FIRST_STEPS}", f"./tests/../{FIRST_STEPS}", f"tests/../{FIRST_STEPS}"],
+)
+def test_a_changed_source_file_is_refused_in_each_spelling_git_reads_as_it(
+    written: str,
+) -> None:
+    refusal = checks_red.only_tests((line_of(QUEUE_TEST, written),), WAIT_LINE)
+    assert refusal is not None
+    assert f"its test line names {written}, a file the branch changed" in refusal.why
+    assert refusal.fix.startswith(f"remove {written} from the test line of criterion 1")
+
+
+def test_a_new_script_named_on_its_line_is_told_to_move_to_a_test_path() -> None:
+    script = CriterionTest(command="sh check.sh", files=("check.sh",))
+    criterion = Criterion(number=1, text="the word is there", tests=(script,))
+    refusal = checks_red.only_tests((criterion,), frozenset(("check.sh",)))
+    assert refusal is not None
+    assert refusal.fix.endswith(
+        "; when check.sh is the test itself, move it to a test's path and name it there"
+    )
+
+
+@pytest.mark.parametrize("named", HELPERS)
+def test_a_named_test_file_or_a_file_the_branch_did_not_change_goes_through(
+    named: str,
+) -> None:
+    assert checks_red.only_tests((line_of(named),), HELPERS_CHANGED) is None
+
+
+def test_a_line_of_test_files_and_an_unchanged_helper_goes_through() -> None:
+    assert checks_red.only_tests((line_of(*HELPERS),), HELPERS_CHANGED) is None
+
+
+def test_a_changed_rust_file_is_refused_with_where_its_test_goes() -> None:
+    changed = frozenset(("src/lib.rs", "tests/export.rs"))
+    inline = checks_red.only_tests((line_of("src/lib.rs"),), changed)
+    assert inline is not None
+    assert "its test line names src/lib.rs, a file the branch changed" in inline.why
+    assert inline.fix == (
+        f"remove src/lib.rs from the test line of criterion 1, {GENERAL_FIX}; when the "
+        f"test is in src/lib.rs, {INLINE_FIX} carries the change"
+    )
+    beside = checks_red.only_tests((line_of("tests/export.rs", "src/lib.rs"),), changed)
+    assert beside is not None
+    assert beside.fix.startswith(
+        f"remove src/lib.rs from the test line of criterion 1, {GENERAL_FIX}"
+    )
+    assert checks_red.only_tests((line_of("tests/export.rs"),), changed) is None
+    plain = checks_red.only_tests((line_of(FIRST_STEPS),), WAIT_LINE)
+    assert plain is not None
+    assert INLINE_FIX not in plain.fix
+    assert SCRIPT_FIX not in inline.fix
