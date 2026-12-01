@@ -1,0 +1,111 @@
+"""The version guard's hand-over (`lem.__main__`): which commands answer in a session whose
+plugin is of another release than the app, and what the refusal tells a task's session.
+
+Only the hand-over's commands answer, read by their place in the command: `session next` with its
+flag `--update`, the close of the caller's own pane (`session close --session` with the pane's id,
+so an old pane never closes the fresh one), the check of the handoff and the read of the record.
+None changes a landing. A task's session (`LEM_TASK`) that still carries its task is told the
+hand-over step by step, with its phase and its exact close, in words that need no stage file: the
+stage files it loaded are the old plugin's. One that handed its task over already is told so, and
+to stop. The task's files are read only here, on the refusal's path (`app/sessions/guarded.py`).
+"""
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
+# The variables that name the pane of agterm a command runs in (`adapters/terminal_agterm.py`).
+CALLERS = ("AGTERM_SESSION_ID", "AGT_SESSION_ID")
+# The commands of the hand-over that take no condition beside their place.
+READS = (["session", "handoff"], ["task", "show"])
+LAND = "land"
+CLOSE = "lem session close {slug} --session {pane} --why handoff --when-unselected"
+NEXT_LAND = (
+    "Under `## Next step`, write `lem land next {slug}`, then the step it names, and what of "
+    "the landing waits to be done."
+)
+NEXT_STEP = "Under `## Next step`, write the one step the fresh session takes first."
+STEPS = (
+    "this session loaded Lem's plugin of another release, so {slug} goes on in a fresh "
+    "session of its phase ({phase}), which loads the plugin of this app. A builder or another "
+    "subagent does none of this: it ends its work and says in its reply that `lem` refused "
+    "for the version. The session's own agent takes these steps, in this order, and runs no "
+    "other `lem` command; when one of them refuses with a fix that names another `lem` "
+    "command, that command is the owner's: say it in one line, and stop. 1. Wait until each "
+    "builder, subagent and test run that this session started has ended, or stop it, and "
+    "start none. 2. Commit the finished work in the task's worktree; what is not finished "
+    "goes into the handoff. 3. Write `handoff.md` in the task directory "
+    "(`task directory:` in `session.md`), whole: the first line `task: {slug} · from "
+    "{phase} · written: YYYY-MM-DDTHH:MMZ`, the time UTC now; then the headings `## Settled`, "
+    "`## Open`, `## Next step`, `## Failed` and `## Changed files`, each with at least one line "
+    "under it (`none` where there is nothing). Under `## Open`, one line for each span that "
+    "`lem task show {slug}` gives with no `end`: its name and job, that its builder ended, and "
+    "the commit it left; the fresh session ends it. {next} Under `## Changed files`, one line "
+    "for each file this session changed: a hyphen, its path in backticks, a colon and its "
+    "status (committed in SHA, not committed). 4. Run `lem session next {slug} --update`; when "
+    "it refuses, do what its fix says, then run it again. 5. Run `{close}` in the background, "
+    "say the `say` of step 4 in one line, and stop."
+)
+GONE = (
+    "this session handed {slug} over already, and the task goes on in its session {carrier}. "
+    "Do nothing more for the task here: no step, no file and no `lem` command, but the close "
+    "of this session, `{close}`, run in the background; then stop."
+)
+
+
+def pane_of(environ: Mapping[str, str]) -> str | None:
+    """The pane of agterm the command runs in; None outside agterm."""
+    named = (environ.get(name, "").strip() for name in CALLERS)
+    return next((one for one in named if one), None)
+
+
+def session_named(options: list[str]) -> str | None:
+    """The value of `--session` among the words `options`."""
+    for at, word in enumerate(options):
+        if word.startswith("--session="):
+            return word.partition("=")[2]
+        if word == "--session" and at + 1 < len(options):
+            return options[at + 1]
+    return None
+
+
+def answers(words: list[str], pane: str | None) -> bool:
+    """Whether the command of `words`, past `--repo`, is one of the hand-over; its options
+    are the words after its verb and before a `--`."""
+    head, options = words[:2], words[2:]
+    if "--" in options:
+        options = options[: options.index("--")]
+    if head == ["session", "next"]:
+        return "--update" in options
+    if head == ["session", "close"]:
+        return own_close(options, pane)
+    return head in READS
+
+
+def own_close(options: list[str], pane: str | None) -> bool:
+    """Whether the close of `options` names the caller's own pane, `pane`, by `--session`."""
+    named = session_named(options)
+    if not pane or not named:
+        return False
+    return named.upper() == pane.upper()
+
+
+def fix(start: Path, slug: str, environ: Mapping[str, str]) -> str:
+    """The refusal's fix in a session of the task `slug`: the hand-over with the task's phase
+    and this pane's close, or, after the hand-over, the stop."""
+    from lem.app.sessions import guarded
+
+    pane = pane_of(environ)
+    found = guarded.seen(start, slug, pane)
+    close = (
+        CLOSE.format(slug=slug, pane=pane) if pane else "the `close` that step 4 gives"
+    )
+    if found is not None and found.carried_by is not None:
+        return GONE.format(slug=slug, carrier=found.carried_by, close=close)
+    phase = found.phase if found is not None and found.phase else "PHASE"
+    then = NEXT_LAND if phase == LAND else NEXT_STEP
+    return STEPS.format(
+        slug=slug, phase=phase, next=then.format(slug=slug), close=close
+    )

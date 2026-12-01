@@ -25,6 +25,7 @@ LAUNCH = "LEM_TASK=gift-note CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude 'Read
     ("ground", "runs"),
     [
         ((SHELL, "-l", "-c", LAUNCH), True),
+        ((SHELL, "-l", "-c", f"LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= {LAUNCH}"), True),
         (("/usr/local/bin/claude", "--resume"), True),
         (("node", "/opt/claude/bin/codex"), True),
         ((SHELL, "-lc", "make test"), False),

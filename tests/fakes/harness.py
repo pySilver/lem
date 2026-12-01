@@ -1,9 +1,11 @@
 """`FakeHarness`: the `Harness` port over seats and transcripts a test sets, with every launch
-recorded."""
+recorded; the plugin a session loads is the folder of an installed one that a test sets
+(`installed`), else `plugin_dir`, and each launch records the folder it loads (`loaded`)."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from lem.hooks import versions
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
 
 if TYPE_CHECKING:
@@ -19,9 +21,12 @@ class FakeHarness:
     signs_of: dict[str, Signs] = field(default_factory=dict)
     tokens_of: dict[str, Tokens] = field(default_factory=dict)
     launches: list[tuple[Seat, str, Path, Path | None]] = field(default_factory=list)
+    installed: Path | None = None
+    loaded: list[Path | None] = field(default_factory=list)
 
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
         self.launches.append((seat, brief, cwd, plugin_dir))
+        self.loaded.append(self.installed or plugin_dir)
         return f"claude-{len(self.launches)}"
 
     def transcripts(self, task: str) -> tuple[Transcript, ...]:
@@ -44,3 +49,6 @@ class FakeHarness:
 
     def available(self, seat: Seat) -> Missing | None:
         return self.missing.get(seat.agent)
+
+    def plugin_release(self, plugin_dir: Path) -> str:
+        return versions.version_of(str(self.installed or plugin_dir))

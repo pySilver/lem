@@ -21,6 +21,8 @@ AGAIN = (
     ("plugin", "installs Lem's plugin again"),
     ("app", "installs Lem again"),
 )
+# What follows the owner's update in the line, unless the caller names what does.
+RESTART = "starts the session again"
 
 
 def app_root() -> str | None:
@@ -57,48 +59,49 @@ def numbers(version: str) -> tuple[int, ...] | None:
     return tuple(int(part) for part in parts)
 
 
-def behind(plugin: str, app: str) -> str | None:
+def behind(plugin: str, app: str, then: str = RESTART) -> str | None:
     """The line for the plugin at `plugin` and the app at `app` when their versions differ,
-    naming the one that is behind with its update command; None when they are one version.
-    Two manifests of the same bytes are one version, read with no parse."""
+    naming the one that is behind with its update command, and `then`, what follows it; None
+    when they are one version. Two manifests of the same bytes are one version, read with no
+    parse."""
     if same_bytes(f"{plugin}/{MANIFEST}", f"{app}/{MANIFEST}"):
         return None
     theirs, mine = version_of(plugin), version_of(app)
     if theirs == mine:
         return None
-    return damaged(theirs, mine) or ordered(plugin, app, theirs, mine)
+    both = (theirs, mine)
+    return damaged(theirs, mine, then) or ordered(plugin, app, both, then)
 
 
-def ordered(plugin: str, app: str, theirs: str, mine: str) -> str:
-    """The line for two versions that both read: the half behind and its update command, or
-    both commands when one is no version of numbers."""
+def ordered(plugin: str, app: str, both: tuple[str, str], then: str) -> str:
+    """The line for two versions that both read, the plugin's and the app's: the half behind
+    and its update command, or both commands when one is no version of numbers."""
+    theirs, mine = both
     plugin_numbers, app_numbers = numbers(theirs), numbers(mine)
     if plugin_numbers is None or app_numbers is None:
         return (
             f"lem: Lem's plugin {theirs} ({plugin}) and Lem's app {mine} ({app}) are two "
-            f"versions; the owner runs `{APP_UPDATE}` and `{PLUGIN_UPDATE}`, and starts the "
-            "session again"
+            f"versions; the owner runs `{APP_UPDATE}` and `{PLUGIN_UPDATE}`, and {then}"
         )
     if plugin_numbers < app_numbers:
         return (
             f"lem: Lem's plugin {theirs} ({plugin}) is behind Lem's app {mine}; the owner "
-            f"runs `{PLUGIN_UPDATE}` and starts the session again"
+            f"runs `{PLUGIN_UPDATE}` and {then}"
         )
     return (
         f"lem: Lem's app {mine} ({app}) is behind Lem's plugin {theirs}; the owner runs "
-        f"`{APP_UPDATE}` and starts the session again"
+        f"`{APP_UPDATE}` and {then}"
     )
 
 
-def damaged(theirs: str, mine: str) -> str | None:
+def damaged(theirs: str, mine: str, then: str) -> str | None:
     """The line for a half whose manifest does not read: it names the file and why, and the
     fix, to install that half again; None when both read."""
     for (half, fix), version in zip(AGAIN, (theirs, mine), strict=True):
         if version.startswith(UNREADABLE):
             return (
                 "lem: Lem cannot tell whether Lem's plugin and Lem's app are two versions: "
-                f"the {half}'s manifest is {version}; the owner {fix} and starts the session "
-                "again"
+                f"the {half}'s manifest is {version}; the owner {fix} and {then}"
             )
     return None
 

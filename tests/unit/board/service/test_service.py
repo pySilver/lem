@@ -22,6 +22,7 @@ from fakes.terminal import FakeTerminal
 from lem.board import (
     companion,
     editing,
+    handover,
     install,
     look,
     machine,
@@ -279,10 +280,25 @@ def test_a_server_leaves_the_session_it_was_started_from() -> None:
         "AGTERM_SESSION_ID": "S1",
         "AGT_SOCKET": "/tmp/x",
         "LEM_TASK": "fix-the-login",
+        "LEM_PLUGIN_ROOT": "/cache/lem/lem/0.4.5",
+        "CLAUDE_PLUGIN_ROOT": "/cache/lem/lem/0.4.5",
         "PATH": "/usr/bin",
     }
     opening.detached(environ)
     assert environ == {"PATH": "/usr/bin"}
+
+
+def test_the_hand_over_after_an_update_gives_its_ensure_no_plugin_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    environ = {"LEM_PLUGIN_ROOT": "/cache/lem/lem/0.4.5", "PATH": "/usr/bin"}
+    opening.detached(environ)
+    given: dict[str, object] = {}
+    monkeypatch.setattr(
+        handover.subprocess, "Popen", lambda *args, **kwargs: given.update(kwargs)
+    )
+    handover.launched(tmp_path / "lem", tmp_path, environ)
+    assert given["env"] == {"PATH": "/usr/bin"}
 
 
 async def first_refresh(state: Path, home: Path, change: Path) -> str | None:

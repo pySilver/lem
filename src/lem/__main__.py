@@ -4,18 +4,21 @@
 The first word is read past the root's `--repo PATH`. In a session whose
 `session-start` hook named Lem's plugin in `LEM_PLUGIN_ROOT`, every other command refuses with
 the one line that names the half that is behind, when the plugin and this app are two versions
-(the design's part 5). Then it starts the board server when none lives (`board/look.py`).
+(the design's part 5), but the few commands of the hand-over after an update. In a task's session
+(`LEM_TASK`), the refusal's fix is that hand-over, step by step (`cli/version_guard.py`). Then it
+starts the board server when none lives (`board/look.py`).
 """
 
 import os
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 
 from lem.board import look
-from lem.cli import lazy
-from lem.hooks import versions
+from lem.cli import lazy, version_guard
+from lem.hooks import versions, where
 from lem.kernel import paths
 from lem.kernel.envelope import Envelope, Refused
 
@@ -24,33 +27,58 @@ if TYPE_CHECKING:
 
 # The commands that answer whatever the plugin's version.
 UNCHECKED = ("help", "--help", "-h", "version", "doctor", "uninstall")
+# What follows the owner's update in the line of a task's session: the hand-over, no restart.
+GOES_ON = "the task goes on in a fresh session of the same phase"
+RESTART_FIX = "the owner updates the half that is behind and starts the session again"
+
+
+def words_of(argv: list[str]) -> list[str]:
+    """The command's words, past the root's `--repo PATH` or `--repo=PATH`."""
+    words = list(argv)
+    if words and words[0] == "--repo":
+        return words[2:]
+    if words and words[0].startswith("--repo="):
+        return words[1:]
+    return words
 
 
 def first_word(argv: list[str]) -> str | None:
     """The command's first word, past the root's `--repo PATH` or `--repo=PATH`."""
-    words = list(argv)
-    if words and words[0] == "--repo":
-        words = words[2:]
-    elif words and words[0].startswith("--repo="):
-        words = words[1:]
+    words = words_of(argv)
     return words[0] if words else None
 
 
+def start_of(argv: list[str]) -> Path:
+    """The folder the command starts in: the root's `--repo PATH`, else the working one."""
+    if len(argv) > 1 and argv[0] == "--repo":
+        return Path(argv[1])
+    if argv and argv[0].startswith("--repo="):
+        return Path(argv[0].partition("=")[2])
+    return Path.cwd()
+
+
+def answers(words: list[str], environ: Mapping[str, str]) -> bool:
+    """Whether the command of `words` answers whatever the plugin's version."""
+    if not words or words[0] in UNCHECKED:
+        return True
+    return version_guard.answers(words, version_guard.pane_of(environ))
+
+
 def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
-    """The refusal of a command whose session loaded a plugin of another version."""
+    """The refusal of a command whose session loaded a plugin of another version; in a
+    task's session, its fix is the hand-over (`cli/version_guard.py`)."""
     plugin = environ.get("LEM_PLUGIN_ROOT", "")
-    first = first_word(argv)
-    if not plugin or first is None or first in UNCHECKED:
+    if not plugin or answers(words_of(argv), environ):
         return None
-    line = versions.behind(plugin, str(paths.root()))
+    slug = where.slug_of(environ)
+    then = versions.RESTART if slug is None else GOES_ON
+    line = versions.behind(plugin, str(paths.root()), then)
     if line is None:
         return None
-    refused = Refused(
-        code="version",
-        why=line,
-        fix="the owner updates the half that is behind and starts the session again",
-    )
-    return Envelope(ok=False, refusal=refused)
+    fix = RESTART_FIX
+    if slug is not None:
+        fix = version_guard.fix(start_of(argv), slug, environ)
+    return Envelope(ok=False, refusal=Refused(code="version", why=line, fix=fix))
 
 
 def main() -> None:

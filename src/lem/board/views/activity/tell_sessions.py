@@ -26,6 +26,7 @@ OPENED = MappingProxyType(
     {
         "new": "for a new task",
         "handoff": "for the next phase",
+        "update": "after an update of Lem, for the same phase",
         "dead": "in place of one that was gone",
         "merged": "after the merge, for the cleanup",
         "conflict": "to bring its pull request onto the base",

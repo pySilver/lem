@@ -1,12 +1,13 @@
 """The launch line of a task's session on Claude Code, for the `Harness` port on Claude Code
 (`harness_claude`).
 
-The line is `LEM_TASK=SLUG`, which the `session-start` hook reads, then
-`CLAUDE_CODE_AUTO_COMPACT_WINDOW=N`, the number of tokens past which the session compacts itself
-with the handoff's form, then `claude`, the seat's model and effort, `--plugin-dir` when the
-project loads no installed plugin, and the first prompt, `Read BRIEF and follow it.`. Each word
-is quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
-nothing those read inside them, so that the usual line stays readable in agterm's tree.
+The line is the plugin's folder of the session it came from, emptied, `LEM_TASK=SLUG`, which the
+`session-start` hook reads, then `CLAUDE_CODE_AUTO_COMPACT_WINDOW=N`, the number of tokens past
+which the session compacts itself with the handoff's form, then `claude`, the seat's model and
+effort, `--plugin-dir` when the project loads no installed plugin, and the first prompt, `Read
+BRIEF and follow it.`. Each word is quoted for sh, zsh and fish alike: bare when it needs no
+quote, in double quotes when it holds nothing those read inside them, so that the usual line stays
+readable in agterm's tree.
 
 N is `[handoff] tokens` of the machine's `machine.toml` in Lem's home folder, else the owner's
 number for every repository, as `lem.settings.load.machine_of` reads and checks it; 0 leaves the
@@ -27,6 +28,11 @@ if TYPE_CHECKING:
     from lem.ports.harness import Seat
 
 AGENT = "claude"
+# The plugin's folder of the session the launch comes from, emptied, so that only the new
+# session's own `session-start` hook names one: a value inherited from an old session would name
+# the old plugin. Set empty, not unset: `env -u` would hide the agent from `sessions/agents.py`,
+# which reads the first word after the `NAME=value` words of the line.
+UNSET = ("LEM_PLUGIN_ROOT=", "CLAUDE_PLUGIN_ROOT=")
 # A backslash or a line break: no quote carries it to every login shell (fish reads a
 # backslash inside quotes as an escape).
 UNQUOTABLE = re.compile(r"[\\\n]")
@@ -53,7 +59,7 @@ def launch_words(
 ) -> list[str]:
     """The words of the launch line, before their quotes."""
     slug = brief.parent.name
-    words = [f"LEM_TASK={slug}"]
+    words = [*UNSET, f"LEM_TASK={slug}"]
     if tokens is not None:
         words.append(f"CLAUDE_CODE_AUTO_COMPACT_WINDOW={tokens}")
     words.append(AGENT)

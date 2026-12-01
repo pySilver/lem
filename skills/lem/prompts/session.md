@@ -5,8 +5,10 @@ merge. A fresh agent takes over at each change of phase. What you do not write i
 nobody knows.
 
 `session.md` in the task directory, which your first message named, gives `task:` (the slug),
-`phase:`, `opened because:`, `task directory:`, `main checkout:` and `worktree:`. `SKILL_DIR` is
-the directory above this file's.
+`phase:`, `opened because:`, `task directory:`, `main checkout:` and `worktree:`; a session that a
+hand-over opened (`handoff`, `update`) also has `read first:`, which names the record's command
+and the handoff's path, the two reads of steps 3 and 4 below. `SKILL_DIR` is the directory above
+this file's.
 
 ## First: is this the task's newest session?
 
@@ -38,8 +40,10 @@ after this session handed over: say where the task goes on, and do nothing of th
 5. The texts of what the record says comes next, below, and nothing else.
 
 `opened because:` says why the session opened: `new` (a new request), `handoff` (the agent before
-you handed over), `dead` (the one before died, and the owner opened this one), `stopped` (the one
-before showed no sign of work, or no event of the task when Lem could not read it, after Lem's
+you handed over), `update` (the session before met Lem's version guard after an update of Lem and
+handed the task over inside its phase: its `handoff.md` says where the work stopped, and its `##
+Next step` is your first step once the record agrees), `dead` (the one before died, and the owner
+opened this one), `stopped` (the one before showed no sign of work, or no event of the task when Lem could not read it, after Lem's
 status message, and Lem's guard, or the owner's "Open a
 session" on the stopped task, opened this one beside it; its pane stays open as `SLUG · replaced`
 and closes itself when it wakes, and it handed nothing over: go on from the record), `merged`,
@@ -127,7 +131,9 @@ Your phase ends when the record gives the next one: the owner's yes to the crite
 comes), `ready` (the landing comes). Hand it on, in this order:
 
 1. **Wait for your own background work.** No builder and no check of yours runs any more: no script
-   sees a subagent, so only you know.
+   sees a subagent, so only you know. `lem session next` refuses only while a step of the task
+   holds its step lock (a run of the checks), and a span you leave open goes over to the next
+   session: say in `handoff.md` that its builder ended, with its commit.
 2. **The record** that ends your phase: `lem task move SLUG STATUS --line "WHY"`.
 3. **`handoff.md`** in the task directory, whole, in the form of `SKILL_DIR/templates/handoff.md`:
    the line `task: SLUG · from PHASE · written: TIME`, PHASE being the phase that ends by the
@@ -143,6 +149,19 @@ comes), `ready` (the landing comes). Hand it on, in this order:
 
 **"hand off"**, in the owner's words, starts a fresh session in the same phase: the same steps,
 with no move of the record and `lem session next SLUG --same`.
+
+**An update.** When a `lem` command of this session refuses with the code `version`, this session
+loaded Lem's plugin of another release than the app's: it happens to a live session after an
+update of Lem. The task goes on in a fresh session of the same phase, which loads the new plugin.
+The refusal's fix gives the steps in full, with the task's phase and this session's own close,
+because the stage files this session read are the old plugin's: wait for your builders and test
+runs, commit what is finished, write `handoff.md` with a line for each open span, run `lem session
+next SLUG --update`, start the close with `run-in-background`, and stop. In the landing, its next
+step is `lem land next SLUG`. Until then, only the commands of that hand-over answer: `lem session
+next SLUG --update`, the close of this session by its own id (`lem session close SLUG --session
+YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
+and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
+that this session handed the task over, and it does nothing more but close itself.
 
 Inside a phase you do not restart. When the context passes the owner's number, Claude Code
 compacts this session by itself, with the handoff's headings as the summary's form, and puts the

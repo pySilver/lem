@@ -27,16 +27,39 @@ writes the cause in `serve.log` and continues to serve what it can.
 
 - **The app and the plugin must have the same release.** When they differ, a command of Lem stops with
   one line that names the part that is behind. `lem doctor`, `lem help`, `lem version` and
-  `lem uninstall` still answer.
+  `lem uninstall` still answer. The commands of the hand-over of a live task also answer (see
+  [A live task at an update](#a-live-task-at-an-update)).
 - **Auto-update** of the plugin is off by default. To turn it on, type `/plugin`, open
   **Marketplaces**, select `lem`, and turn on auto-update. Then update the app too.
 - **A live session keeps its old plugin loaded.** If the app has a different release, Lem refuses
-  task commands in that session. Start a new session with the matching plugin.
+  task commands in that session. A task session then hands its task over to a new session. In
+  another session, start a new session with the matching plugin.
 - **Your release**: `lem version` gives it. `claude plugin list` shows the plugin's, on the
   `Version` line of `lem@lem`.
 - **A release older than a teammate's**: git does not share `.lem/state/`, so your tasks stay
   yours. When the teammate's release adds a key to `.lem/settings.toml`, your Lem stops at each
   command and names the key. Update, and Lem goes on.
+
+## A live task at an update
+
+A task session that runs during an update keeps the plugin of the old release. Its next `lem`
+command stops. The message tells the agent of that session what to do, so you do not restart
+the session. The agent does these steps:
+
+1. It waits until its builders and its test runs stop.
+2. It commits the work that is complete.
+3. It writes `handoff.md` in the task directory.
+4. It runs `lem session next <task> --update`.
+5. It starts the close of its own session in the background, and stops.
+
+Lem then opens a new session for the same phase of the task. The new session loads the new
+plugin. It reads the task record and `handoff.md`, and it continues from the step that the
+handoff names. The old session closes when you are not in it. If it gets more work after that,
+it only tells you where the task continues.
+
+`lem session next --update` stops while a step of the landing holds the task, for example a check
+run. It also stops when the new session would load a plugin of a different release than the app.
+Then update the part that is behind, as the message tells you.
 
 ## A task of an older release
 
