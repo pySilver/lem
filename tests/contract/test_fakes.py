@@ -5,13 +5,11 @@ from typing import TYPE_CHECKING
 from contract.suites.outside import (
     HarnessContract,
     JudgeContract,
-    NotifierContract,
-    Reached,
     TrackerContract,
 )
 from contract.suites.terminal import TerminalContract
 from fakes.harness import FakeHarness
-from fakes.outside import FakeJudge, FakeTracker, RecordingNotifier
+from fakes.outside import FakeJudge, FakeTracker
 from fakes.terminal import FakeTerminal
 from lem.ports.terminal import Unreadable
 from lem.ports.tracker import TicketView
@@ -36,17 +34,6 @@ class TestFakeTracker(TrackerContract):
             id="MBZ-12", title="Fix the login", body="", state="open", url="u"
         )
         return FakeTracker(tickets={"MBZ-12": ticket}), "MBZ-12"
-
-
-class TestRecordingNotifier(NotifierContract):
-    def notifier(self) -> tuple[RecordingNotifier, Reached]:
-        notifier = RecordingNotifier()
-
-        def reached() -> tuple[tuple[str, ...], tuple[str, ...]]:
-            started = tuple(wait.id for wait in notifier.started_waits)
-            return started, tuple(notifier.ended_waits)
-
-        return notifier, reached
 
 
 class TestFakeJudge(JudgeContract):

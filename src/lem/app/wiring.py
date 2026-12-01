@@ -1,4 +1,4 @@
-"""`Ports`: the seven ports a use case takes as its first argument, built at call time (the
+"""`Ports`: the six ports a use case takes as its first argument, built at call time (the
 design's part 4).
 
 A test builds `Ports` from its fakes (`tests/fakes`), or replaces one port of the bound set
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from lem.ports.git import Git
     from lem.ports.harness import Harness
     from lem.ports.judge import Judge
-    from lem.ports.notifier import Notifier
     from lem.ports.place import Place
     from lem.ports.terminal import Terminal
     from lem.ports.tracker import Tracker
@@ -30,7 +29,6 @@ class Ports:
     terminal: Terminal
     harness: Harness
     tracker: Tracker
-    notifier: Notifier
     judge: Judge
 
 
@@ -47,6 +45,5 @@ def bound(place: Place) -> Ports:
         terminal=cast("Terminal", adapter("lem.adapters.terminal_agterm", place)),
         harness=cast("Harness", adapter("lem.adapters.harness_claude", place)),
         tracker=cast("Tracker", adapter("lem.adapters.tracker_github", place)),
-        notifier=cast("Notifier", adapter("lem.adapters.notify_push", place)),
         judge=cast("Judge", adapter("lem.adapters.judge_jev", place)),
     )

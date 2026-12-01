@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, cast
 
 from fakes.forge import LocalForge
 from fakes.harness import FakeHarness
-from fakes.outside import FakeJudge, FakeTracker, RecordingNotifier
+from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git
 from fakes.terminal import FakeTerminal
 from journeys.test_feature_parts import (
@@ -98,7 +98,6 @@ def made(folder: Path, monkeypatch: pytest.MonkeyPatch) -> World:
         terminal=FakeTerminal(),
         harness=FakeHarness(),
         tracker=FakeTracker(),
-        notifier=RecordingNotifier(),
         judge=FakeJudge(),
     )
     monkeypatch.setattr(wiring, "bound", lambda place: ports)
