@@ -552,11 +552,12 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .kanban { gap: 0; padding: 0; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .kanban::-webkit-scrollbar { display: none; }
   .col, .col.folded { flex: 0 0 100%; min-width: 100%; max-width: none; scroll-snap-align: start; scroll-snap-stop: always; border: 0; border-radius: 0; background: none; cursor: auto; }
-  /* one column shows at a time, named by its tab; its line stands alone over its cards */
+  /* one column shows at a time, named by its tab; its line stands alone over its cards, in a
+     column folded on a wider window too, whose head here is no rail */
   .col-head:not(:has(.col-line)) { display: none; }
-  .col-head:has(.col-line) { min-height: 0; padding: 8px 12px 0; border-bottom: 0; }
+  .col-head:has(.col-line), .col.folded .col-head:has(.col-line) { flex-direction: row; gap: 0 8px; height: auto; min-height: 0; padding: 8px 12px 0; border-bottom: 0; }
   .col-head:has(.col-line) > :not(.col-line) { display: none; }
-  .col-line { padding: 0; }
+  .col-line, .col.folded .col-line { display: block; padding: 0; }
   .col-body { padding: 8px 12px 16px; gap: 8px; }
   .panel, .stage.full .panel { position: fixed; inset: 0; z-index: 30; width: auto; border-left: 0; }
   .p-grip { display: none; }

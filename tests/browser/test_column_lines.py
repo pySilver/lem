@@ -5,8 +5,11 @@ tablet and a computer, in light and dark. Each line shows under its column's nam
 in amber, no text of the bar or of a column's head is cut or lies over another, and above a
 phone's width the names of the open columns stand on one line."""
 
+import json
+import re
 from itertools import product
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 import pytest
 from playwright.sync_api import expect
@@ -15,6 +18,7 @@ from browser.board_ui import WAIT, box, in_screen, visit
 from browser.chromium import DESKTOP, PHONE
 from fixtures.board import make
 from fixtures.board.moments import NOW
+from lem.board.prefs import COOKIE
 from lem.records.landing.propose import Proposed
 from lem.records.landing.record import Landing, Pull
 from lem.records.task import Task
@@ -175,3 +179,32 @@ def test_each_column_says_its_line_under_its_name_at_each_width_in_light_and_dar
     whole(now)
     in_screen(now, screen)
     apart(now, page.locator("#waits-list > *").first)
+
+
+@pytest.mark.parametrize(
+    "screen",
+    [one for one in SCREENS if one[0] <= PHONE_WIDTH],
+    ids=lambda value: "x".join(map(str, value)),
+)
+def test_a_column_folded_on_a_computer_shows_its_line_and_its_cards_whole_on_a_phone(
+    board: Board, window: OpenWindow, screen: tuple[int, int]
+) -> None:
+    """Criterion 7: the fold is the cookie's, so a phone draws the columns the owner folded on a
+    computer as folded too; there each one's line still stands over its cards, and its head
+    leaves the cards their room."""
+    queued(board)
+    not_green(board)
+    context = window(screen, phone=True)
+    folded = json.dumps({"folded": [key for key, _said in LINES]})
+    context.add_cookies([{"name": COOKIE, "value": quote(folded), "url": board.url}])
+    page = context.pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, f"{board.url}/", "#kanban")
+    for key, said in LINES:
+        column = page.locator(f"#col-{key}")
+        expect(column).to_have_class(re.compile(r"\bfolded\b"))
+        line_under_its_name(page, key, said, phone=True)
+        body = column.locator(".col-body")
+        first = column.locator("article.tc").first
+        assert box(first)[1] >= box(body)[1] - 1
+        assert box(first)[1] + box(first)[3] <= box(body)[1] + box(body)[3] + 1
