@@ -94,8 +94,10 @@ GitHub. The session that makes the release takes each step, in this order:
    `NUMBER` too.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`.
-4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`; it builds with uv from
-   the release's `uv.lock`.
+4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
+   `version`, the `sha256` of the tag's archive, and the release's commit in its `build-commit`
+   line and in its test. It builds with uv from the release's `uv.lock`. Then `lem version` of the
+   installed app says `NUMBER` and that commit.
 
 A red full run stops the release. A case that failed is a defect: the session finds the merge that
 broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A
