@@ -1,8 +1,10 @@
 """A workspace read once for a page (`board_model.Reader` on `main`): every task's record and what
 lies beside it, the owner's presence, the Inbox's record, and the mark of example tasks.
 
-This module reads the workspace through the store, the backlog, the Inbox and the git port.
-`previews.py` reads the bodies the requested page uses. The views render the `World` they make. The
+This module reads the workspace through the store, the backlog (as the board server keeps it,
+`backlog/kept.py`), the Inbox and the git port. `previews.py` reads what the requested page uses
+of each task's folder: the files of the task it opens, and the bodies it shows. The views render
+the `World` they make. The
 terminal's list of sessions comes in from the server (`ask.Ask.listed`); with none, a board of
 example tasks takes each session from Lem's acts alone (`sessions.from_acts`), and any other
 board says that the sessions are not known.
