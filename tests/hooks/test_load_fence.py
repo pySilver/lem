@@ -1,6 +1,8 @@
 """The load fence as Claude Code runs it: the manifest's line through `hooks/run`, with a Bash
-event of a task's agent, in a real repository. The app is this checkout's hook with the machine's
-load average set by the case, since no case can set the real one."""
+event of a task's agent, in a real repository: a test run goes through `lem fence` at any load
+on a machine that counts its places, and only at a high load on one that does not. The app is
+this checkout's hook with the machine's load average set by the case, since no case can set the
+real one."""
 
 import json
 import sys
@@ -102,10 +104,12 @@ def test_a_branch_that_drops_the_list_still_has_its_test_runs_fenced(
 ) -> None:
     repo = repository(tmp_path / "repo", LISTED)
     tree = worktree(repo, UNLISTED)
-    said = reason(fenced(tmp_path, tree, RUN, 118.0))
-    assert said.startswith("The load is 118, above 40, so Lem's load fence held")
+    said = reason(fenced(tmp_path, tree, RUN, 3.0))
+    assert said.startswith(
+        "Lem counts the heavy test runs of this machine (2 at one time)"
+    )
     assert f"`lem fence -- {RUN}`" in said
-    assert fenced(tmp_path, tree, "git status", 118.0) == b""
+    assert fenced(tmp_path, tree, "git status", 3.0) == b""
 
 
 def test_a_main_checkout_on_another_branch_reads_the_list_of_the_base(
@@ -134,19 +138,32 @@ def test_the_base_the_defaults_file_names_gives_the_list_on_another_branch(
     assert f"`lem fence -- {RUN}`" in said
 
 
-def test_below_the_number_or_with_a_start_of_0_a_test_run_starts_as_typed(
+def test_a_wrapped_serial_test_run_is_denied_at_a_low_load(tmp_path: Path) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    typed = f"timeout 900 lem serial -- {RUN}"
+    said = reason(fenced(tmp_path, repo.checkout, typed, 0.4))
+    assert f"run `lem fence -- {typed}`." in said
+
+
+def machine(tmp_path: Path, body: str) -> None:
+    """The machine's settings `body` in the home of the cases."""
+    home = tmp_path / "config" / "lem"
+    home.mkdir(parents=True, exist_ok=True)
+    (home / folders.MARKER).write_bytes(folders.FORM)
+    (home / "machine.toml").write_text(body)
+
+
+def test_with_no_count_below_the_number_or_with_a_start_of_0_a_test_run_starts_as_typed(
     tmp_path: Path,
 ) -> None:
     repo = repository(tmp_path / "repo", LISTED)
+    machine(tmp_path, "[load]\nslots = 0\n")
     assert fenced(tmp_path, repo.checkout, RUN, 12.0) == b""
     assert fenced(tmp_path, repo.checkout, RUN, 39.9) == b""
     assert reason(fenced(tmp_path, repo.checkout, RUN, 40.0)).startswith(
         "The load is 40, at 40"
     )
-    home = tmp_path / "config" / "lem"
-    home.mkdir(parents=True)
-    (home / folders.MARKER).write_bytes(folders.FORM)
-    (home / "machine.toml").write_text("[load]\nstart = 0\n")
+    machine(tmp_path, "[load]\nstart = 0\nslots = 0\n")
     assert fenced(tmp_path, repo.checkout, RUN, 118.0) == b""
 
 

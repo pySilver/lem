@@ -1,6 +1,7 @@
 """The rules of the load fence's hook, called as functions: which parts of a Bash line are test
-runs, the line offered back with `lem fence -- `, the words of the deny, the load and the number
-as the gate reads them, and each case in which it says nothing."""
+runs, past the wrapper words `timeout N`, `time` and `env NAME=VALUE`, the line offered back with
+`lem fence -- `, the words of the deny, the load, the number and the places as the gate reads
+them, and each case in which it says nothing."""
 
 import json
 from typing import TYPE_CHECKING
@@ -112,6 +113,58 @@ def test_a_serial_test_run_gets_the_fence_outside_the_lock(
 
 
 @pytest.mark.parametrize(
+    ("line", "back"),
+    [
+        (
+            f"timeout 900 lem serial -- {RUN}",
+            f"lem fence -- timeout 900 lem serial -- {RUN}",
+        ),
+        (
+            f"timeout -s KILL -k 5 600 {RUN}",
+            f"lem fence -- timeout -s KILL -k 5 600 {RUN}",
+        ),
+        (
+            f"timeout --preserve-status 10m {RUN}",
+            f"lem fence -- timeout --preserve-status 10m {RUN}",
+        ),
+        (f"time {RUN}", f"lem fence -- time {RUN}"),
+        (f"time -p {RUN}", f"lem fence -- time -p {RUN}"),
+        (f"env LEM_X=1 B=2 {RUN}", f"lem fence -- env LEM_X=1 B=2 {RUN}"),
+        (f"/usr/bin/env A=1 time {RUN}", f"lem fence -- /usr/bin/env A=1 time {RUN}"),
+        (
+            f"lem serial -- timeout 900 {RUN}",
+            f"lem fence -- lem serial -- timeout 900 {RUN}",
+        ),
+        (
+            f"cd /w && A=1 timeout 900 {RUN}",
+            f"cd /w && A=1 lem fence -- timeout 900 {RUN}",
+        ),
+    ],
+)
+def test_a_test_run_behind_a_wrapper_word_gets_the_fence_before_the_wrapper(
+    line: str, back: str
+) -> None:
+    assert offered(line) == back
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"timeout 900 lem fence -- {RUN}",
+        f"time lem serial -- lem fence -- {RUN}",
+        "timeout 900 ruff check src",
+        f"env -i {RUN}",
+        f"nice {RUN}",
+        f"bash -c '{RUN}'",
+    ],
+)
+def test_a_fenced_run_another_command_or_another_wrapper_behind_a_wrapper_gets_nothing(
+    line: str,
+) -> None:
+    assert offered(line) is None
+
+
+@pytest.mark.parametrize(
     "line",
     [
         f"cat > notes.md <<EOF\n{RUN}\nEOF",
@@ -186,18 +239,29 @@ def test_the_entries_are_the_words_of_each_listed_command() -> None:
         test_runs.entries_of(TEST)
 
 
-def test_the_deny_names_the_load_the_number_and_the_line_that_waits() -> None:
-    said = json.loads(load_fence.denied(118.0, 40.0, FENCED))
+def test_the_deny_names_the_line_that_waits_for_a_place() -> None:
+    said = json.loads(load_fence.denied(12.0, 40.0, 2, FENCED))
     decision = said["hookSpecificOutput"]
     assert decision["hookEventName"] == "PreToolUse"
     assert decision["permissionDecision"] == "deny"
     reason = decision["permissionDecisionReason"]
-    assert reason.startswith("The load is 118, above 40, so Lem's load fence held")
-    assert f"wait in the background as `{FENCED}`" in reason
-    assert "below 40" in reason
+    assert reason.startswith(
+        "Lem counts the heavy test runs of this machine (2 at one time), so a test run of a "
+        f"task's agent goes through `lem fence -- `: run `{FENCED}`. It waits for a place,"
+    )
+    assert reason.count("`lem fence -- ") == 2
     assert "background command" in reason
     assert "\n" not in reason
-    at = json.loads(load_fence.denied(40.0, 40.0, FENCED))
+
+
+def test_with_no_count_the_deny_names_the_load_and_the_number() -> None:
+    said = json.loads(load_fence.denied(118.0, 40.0, 0, FENCED))
+    reason = said["hookSpecificOutput"]["permissionDecisionReason"]
+    assert reason.startswith(
+        "The load is 118, above 40, so a test run of a task's agent"
+    )
+    assert f"run `{FENCED}`. It waits until the load is below 40," in reason
+    at = json.loads(load_fence.denied(40.0, 40.0, 0, FENCED))
     assert (
         "The load is 40, at 40" in at["hookSpecificOutput"]["permissionDecisionReason"]
     )
@@ -210,6 +274,7 @@ def test_the_hook_and_the_gate_read_the_load_alike(
     assert load_fence.load_now() == checks_gate.load_now() == 40.0
     assert not load_fence.load_now() < load_fence.LOAD_START
     assert load_fence.LOAD_START == machine.LOAD_START
+    assert load_fence.LOAD_SLOTS == machine.LOAD_SLOTS
 
 
 def home(tmp_path: Path, body: str | None, *, marked: bool = True) -> dict[str, str]:
@@ -224,27 +289,30 @@ def home(tmp_path: Path, body: str | None, *, marked: bool = True) -> dict[str, 
 
 
 @pytest.mark.parametrize(
-    ("body", "marked", "start"),
+    ("body", "marked", "levels"),
     [
-        (None, True, 40.0),
-        ("[serve]\nport = 4536\n", True, 40.0),
-        ("[load]\nstart = 12\n", True, 12.0),
-        ("[load]\nstart = 0\n", True, 0.0),
-        ("[load]\nstart = 12\n", False, 40.0),
+        (None, True, (40.0, 2)),
+        ("[serve]\nport = 4536\n", True, (40.0, 2)),
+        ("[load]\nstart = 12\n", True, (12.0, 2)),
+        ("[load]\nstart = 0\nslots = 0\n", True, (0.0, 0)),
+        ("[load]\nslots = 1\n", True, (40.0, 1)),
+        ("[load]\nstart = 12\n", False, (40.0, 2)),
     ],
 )
-def test_the_number_is_the_machines_load_start(
-    tmp_path: Path, body: str | None, *, marked: bool, start: float
+def test_the_numbers_are_the_machines_load_start_and_slots(
+    tmp_path: Path, body: str | None, *, marked: bool, levels: tuple[float, int]
 ) -> None:
-    assert load_fence.start_of(home(tmp_path, body, marked=marked)) == start
+    assert load_fence.levels_of(home(tmp_path, body, marked=marked)) == levels
 
 
 def test_a_relative_home_or_a_number_of_another_kind_is_no_fence(
     tmp_path: Path,
 ) -> None:
-    assert load_fence.start_of({"XDG_CONFIG_HOME": "config"}) == 0
+    assert load_fence.levels_of({"XDG_CONFIG_HOME": "config"}) == (0, 0)
     with pytest.raises(TypeError):
-        load_fence.start_of(home(tmp_path, "[load]\nstart = 'high'\n"))
+        load_fence.levels_of(home(tmp_path, "[load]\nstart = 'high'\n"))
+    with pytest.raises(TypeError):
+        load_fence.levels_of(home(tmp_path / "half", "[load]\nslots = 1.5\n"))
 
 
 def checkout(tmp_path: Path, settings: str) -> Path:
@@ -282,24 +350,39 @@ def held(
 LISTED = f'[checks]\ntests = ["{TEST}"]\n'
 
 
-def test_a_test_run_of_a_task_at_a_high_load_is_denied_with_its_line(
+def test_a_test_run_of_a_task_is_denied_with_its_line_at_any_load(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     folder = checkout(tmp_path, LISTED)
-    said = held(monkeypatch, home(tmp_path, None), bash(folder, RUN), 118.0)
+    for load in (0.5, 12.0, 118.0):
+        said = held(monkeypatch, home(tmp_path, None), bash(folder, RUN), load)
+        reason = json.loads(said)["hookSpecificOutput"]["permissionDecisionReason"]
+        assert reason.startswith("Lem counts the heavy test runs of this machine")
+        assert f"`{FENCED}`" in reason
+
+
+def test_a_wrapped_serial_test_run_is_denied_with_the_fences_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = checkout(tmp_path, LISTED)
+    typed = f"timeout 900 lem serial -- {RUN}"
+    said = held(monkeypatch, home(tmp_path, None), bash(folder, typed), 3.0)
+    reason = json.loads(said)["hookSpecificOutput"]["permissionDecisionReason"]
+    assert f"run `lem fence -- {typed}`." in reason
+
+
+def test_with_no_count_a_test_run_waits_only_at_a_high_load(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = checkout(tmp_path, LISTED)
+    uncounted = home(tmp_path, "[load]\nslots = 0\n")
+    assert held(monkeypatch, uncounted, bash(folder, RUN), 12.0) == ""
+    assert held(monkeypatch, uncounted, bash(folder, RUN), 39.9) == ""
+    said = held(monkeypatch, uncounted, bash(folder, RUN), 118.0)
     reason = json.loads(said)["hookSpecificOutput"]["permissionDecisionReason"]
     assert reason.startswith("The load is 118, above 40")
-    assert f"`{FENCED}`" in reason
-
-
-def test_below_the_number_or_with_a_start_of_0_a_test_run_is_left_alone(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    folder = checkout(tmp_path, LISTED)
-    assert held(monkeypatch, home(tmp_path, None), bash(folder, RUN), 12.0) == ""
-    assert held(monkeypatch, home(tmp_path, None), bash(folder, RUN), 39.9) == ""
-    zero = home(tmp_path / "zero", "[load]\nstart = 0\n")
-    assert held(monkeypatch, zero, bash(folder, RUN), 118.0) == ""
+    nothing = home(tmp_path / "zero", "[load]\nstart = 0\nslots = 0\n")
+    assert held(monkeypatch, nothing, bash(folder, RUN), 118.0) == ""
 
 
 @pytest.mark.parametrize(
