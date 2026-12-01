@@ -80,6 +80,7 @@ def gated(context: frame.Context) -> checks_gate.Gate:
     try:
         gate.passed()
     except InterruptedError:
+        gate.freed()
         written(context, partial(stopped_before, at=clock.now()))
         raise Refusal(
             "stopped",
