@@ -22,7 +22,7 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 class Entry(Frozen, frozen=True, kw_only=True):
     """A sent or pending note, with its stable idempotency key, and the replies of his that
-    a wake gave to a live session, with that session (`woke_to`, a key that Lem 0.4.5 reads
+    a wake gave to a live session, with that session (`woke_to`, a key that Lem 0.4.6 reads
     past)."""
 
     wait: Wait
@@ -35,7 +35,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
 
 class Record(Frozen, frozen=True, kw_only=True):
     """The board's last state of the Inbox, with the keys of the effects the last look had no
-    time for, which the next look makes first (`unreached`, a key that Lem 0.4.5 reads past)."""
+    time for, which the next look makes first (`unreached`, a key that Lem 0.4.6 reads past)."""
 
     door: Door = Door()
     entries: tuple[Entry, ...] = ()

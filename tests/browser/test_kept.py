@@ -3,8 +3,9 @@
 light and dark; and the contrast of each mark in one of the six hues against what lies under it.
 
 Both pass on that commit by design: they guard what must not get worse (criteria 6 and 8 of the
-board's views, tight like Linear), and are no criterion's test line. The board only shows things
-(the owner's ruling of 2026-12-01): its one act is the click that goes to a task's session.
+board's views, tight like Linear), and are no criterion's test line. The board is a view, "only
+the presentation layer" (the owner's ruling of 2026-12-01): its one act is the click that goes to
+a task's session.
 """
 
 import json

@@ -10,7 +10,7 @@ type End = Literal["answered", "dismissed", "closed"]
 
 class Option(Frozen, frozen=True, kw_only=True):
     """An option as the card showed it, with its gray line and whether it is the one the
-    session recommends (`subtitle` and `recommended`, keys that Lem 0.4.5 reads past)."""
+    session recommends (`subtitle` and `recommended`, keys that Lem 0.4.6 reads past)."""
 
     id: str
     label: str
@@ -20,7 +20,7 @@ class Option(Frozen, frozen=True, kw_only=True):
 
 class Prompt(Frozen, frozen=True, kw_only=True):
     """One question on the page, with its options and mode, and the page's words around it
-    in Markdown (`context`, a key that Lem 0.4.5 reads past)."""
+    in Markdown (`context`, a key that Lem 0.4.6 reads past)."""
 
     id: str
     prompt: str

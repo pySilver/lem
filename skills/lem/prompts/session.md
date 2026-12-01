@@ -32,7 +32,7 @@ after this session handed over: say where the task goes on, and do nothing of th
    step in this repository: where the stage's text says otherwise, follow the line. No line lifts
    what a script refuses.
 3. **The record**: `lem task show SLUG`, this task's status, its hold with its line, its newest
-   state line, and its `board_answer`, an answer that the board of Lem 0.4.5 took to the row of
+   state line, and its `board_answer`, an answer that the board of Lem 0.4.6 took to the row of
    that hold, which "A wake-up" takes. The record is the truth.
 4. **`handoff.md`** in the task directory, when it is there: what the agent before you settled,
    left open, tried and changed. A session that died leaves an old one: where its `written:` time
@@ -56,16 +56,16 @@ you to `SKILL_DIR/stages/feature.md` first.
 ## What comes next
 
 - **The shape**: no shape on the record yet, a new request, or the owner's hold with the line `the
-  request waits for one answer`: "The request" of `SKILL_DIR/stages/new.md`. Opened because `new`,
+  request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`. Opened because `new`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
   line, and it is where he corrects your read. The owner's hold with the line `the criteria wait for
   the owner: a small change that someone else asked for`: the fast track's wait for his yes to its
   one criterion ("The fast track" of `SKILL_DIR/stages/new.md`, step 1), never the interview. With
-  his approval on record (`by: owner` in `lem criteria approved SLUG`, from the board or a session
-  before you), take `SKILL_DIR/stages/start.md`, which starts its one builder; otherwise show him
-  the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
+  his approval on record (`by: owner` in `lem criteria approved SLUG`, from the board of Lem 0.4.6
+  or a session before you), take `SKILL_DIR/stages/start.md`, which starts its one builder;
+  otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
   hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
@@ -178,7 +178,7 @@ His answer may also come from his inbox (`inbox-reply`): the board's server send
 
 The board takes no answer. Before you act on his typed word for a row of a plan, a breaker, "Skip
 the persona read?", "Approve this criterion?" or "Approve the criteria?", read `board_answer` of
-`lem task show SLUG`: when it holds an answer that the board of Lem 0.4.5 took for the hold now,
+`lem task show SLUG`: when it holds an answer that the board of Lem 0.4.6 took for the hold now,
 that answer came first. Take it as "A wake-up" says, and say in one line which was taken and from
 where (his Drop from the phone at 15:40 came first, and his typed "build" was not taken).
 
@@ -232,7 +232,7 @@ start its read of the base as it is now (step 7); if it names `lem land merge SL
 read of that base is on record already and the merge is the board's server's: run no merge, say in
 one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
 the front, wait for the next wake. A red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
-says. `owner` follows his word: an answer that the board of Lem 0.4.5 took (below), while
+says. `owner` follows his word: an answer that the board of Lem 0.4.6 took (below), while
 this session may wait for him, or his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
@@ -248,7 +248,7 @@ on with the next step that "What comes next" gives. When this session shows no s
 has no event in those 10 minutes, the owner sees the task as stopped and opens the fresh one. A
 line that the files do not bear out changes nothing.
 
-**An answer the board took.** The board of Lem 0.4.5 took an answer to a plan that waits for his
+**An answer the board took.** The board of Lem 0.4.6 took an answer to a plan that waits for his
 read, a breaker, "Skip the persona read?", "Approve this criterion?" of the fast track and "Approve
 the criteria?" of the standard track, each with a note; this release's board takes none, and a
 record of that release may still hold one, which this part reads until the release after this one

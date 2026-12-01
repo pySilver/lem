@@ -336,8 +336,8 @@ If `LEM_TASK` names a task in the repository, Lem keeps the page and its questio
 `cards/` folder. It adds the card's question and digest to `task.json`. The same page opens from
 the board's **Waits for you** list. A question from an ordinary terminal session has no task card.
 
-The board takes a choice with a note, a text answer to a text question, or the values of a tune
-question. On a touch screen the page hides the keyboard hints. Save questions for the conversation
+The board shows the card to read and takes no answer: the owner answers in the overlay or in his
+Inbox. On a touch screen the page hides the keyboard hints. Save questions for the conversation
 for the task's session, where the page offers **Discuss in chat**.
 
 A card that asks one question also goes to the owner's Inbox as that question, with the page's
@@ -347,13 +347,11 @@ not stay one question goes there as a note.
 
 A card ends once. The overlay wait and the board both read the first end on the task record.
 
-- `result.from` is `session` for the overlay or `board` for the board.
-- A board answer also gives `via` (`local` or `door`), `device` (`phone` or `computer`), and
-  a `said` line. When the board's answer is the first end, the board server closes the card's
-  page in the session at once, also with no wait (after `--no-wait`, or after a wait that
-  returned `pending`). A wait that still runs reads the same answer.
-- If the owner answers on the board after a wait returns `pending`, `lem ask wait PAGEID` reads
-  the answer from the task record. A later answer or close leaves the first result in place.
+- `result.from` is `session` for the overlay.
+- `result.from` is `board` for an answer that the board of Lem 0.4.6 took. It also gives `via`
+  (`local` or `door`), `device` (`phone` or `computer`), and a `said` line.
+- After a wait returns `pending`, `lem ask wait PAGEID` reads the answer from the task record. A
+  later answer or close leaves the first result in place.
 
 ## Recommending
 

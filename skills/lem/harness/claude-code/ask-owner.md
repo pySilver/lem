@@ -36,7 +36,7 @@ conversation and put up the same spec again. Each session can show one card. The
 The card is on the board too: its row in "Waits for you" opens the same page to read, on the Mac
 or the phone, and it takes no pick there. He answers here, or in his inbox ("A card in the inbox"
 below). The result's `from` says where the answer came from; `board` is an answer that the board of
-Lem 0.4.5 took before this release, with `via` (`local` or `door`), `device` (`phone` or
+Lem 0.4.6 took before this release, with `via` (`local` or `door`), `device` (`phone` or
 `computer`) and a `said` line. Say the `said` line in the session as it is, one line: which answer
 was taken and from where. Then act on his pick as on his typed word, log his decision `--by owner`
 with the note (the answer's `text`) as `--words`, and the card's `pageID`, `from`, `via` and
@@ -104,7 +104,7 @@ answer on record.
    came first, the task is `parked`, a newer state block, another proposal than
    TIP), act on nothing. Answer in the thread, as yourself, that the question no longer applies and
    what took effect. Read the task's `task.json` in the directory from `lem task dir SLUG`. If the matching
-   question there holds an answer that the board of Lem 0.4.5 took, that answer came first and
+   question there holds an answer that the board of Lem 0.4.6 took, that answer came first and
    counts: take it as `prompts/session.md`, "A wake-up", says, and
    say in one line in the session and in one line in the thread which answer was taken, from where,
    and that his reply came after it.
