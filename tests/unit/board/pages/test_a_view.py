@@ -2,18 +2,17 @@
 the afternoon, in any view or tab of a task's panel, at the Mac or through the tailnet door, holds
 a form, a post or a submit button; the app answers a write at the addresses of its one act and of
 the server's own work alone; a row that waits goes to the task's session at the Mac and links to
-its thread in the Inbox through the door; and a record that Lem 0.4.5 wrote, with an answer and a
+its thread in the Inbox through the door; and a record that Lem 0.4.6 wrote, with an answer and a
 merge of its board and the owner's Seen, still reads and draws."""
 
-from datetime import timedelta
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING
 
-import msgspec
 import pytest
 from msgspec.structs import replace
 from starlette.routing import Route
 
-from fakes.records import MOMENT, record
 from fixtures.board import waiting
 from fixtures.board.beside import INBOX_MESSAGE, INBOX_TAILNET
 from fixtures.board.moments import BASE, NOW
@@ -23,27 +22,23 @@ from lem.addons.peers import routes as peers
 from lem.board import app
 from lem.board.pages import render
 from lem.board.views import pages
+from lem.board.views.activity import tell_task
 from lem.board.views.ask import Ask
 from lem.board.views.gather import gather
 from lem.board.views.panel.opened import Opened
 from lem.board.views.waits import view as waits
 from lem.board.views.world import Clock, Place
-from lem.model.task.release import BEFORE
-from lem.records.journal.task import OwnerAct, StateNoted
-from lem.records.landing.merge import Merged
-from lem.records.landing.propose import Proposed, Standing
-from lem.records.landing.record import Landing, Pull
-from lem.records.questions import Answer, Question
 from lem.store import places, tasks
 from unit.board.pages.markup import Parsed
 from unit.board.views.afternoon import world
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.board.inputs.layout import Viewer
     from lem.board.views.world import World
 
+# A landed task's record as Lem 0.4.6 wrote it, its bytes from v0.4.6's own encoder.
+OLD_RECORD = Path(__file__).with_name("task-of-lem-0.4.6.json")
+OLD_SLUG = b"old-board-task"
 # The owner through the tailnet door: no agterm, no relay.
 DOOR = replace(VIEWER, local=False, door=True)
 TABS = ("overview", "criteria", "checks", "timeline", "artifacts", "card")
@@ -161,77 +156,17 @@ def test_through_the_door_a_row_links_to_its_inbox_thread_and_goes_to_no_session
 
 
 def old_record(slug: str, *, seen: bool = True) -> bytes:
-    """A landed task as Lem 0.4.5 wrote it: his answer the board took from the phone, his merge
-    from the board's confirm step that stood, the merge agent's careful merge, and his Seen
-    (none with `seen` false)."""
-    asked = Question(
-        id=f"breaker:{slug}:1:20261125T100000Z",
-        topic="breaker",
-        question=f"Breaker 1 of {slug}: help, park or drop the task?",
-        options=("help", "park", "drop"),
-        asked=MOMENT,
-        answer=Answer(
-            option="help",
-            label="Help",
-            note="Keep the column.",
-            source="board",
-            via="door",
-            device="phone",
-            agent="Mozilla/5.0 (iPhone)",
-            at=MOMENT + timedelta(minutes=5),
-        ),
-    )
-    proposed = Proposed(
-        tip="a" * 40,
-        base="b" * 40,
-        green=True,
-        who_acts="owner",
-        careful=True,
-        at=MOMENT + timedelta(hours=1),
-    )
-    landing = Landing(
-        phase="merged",
-        pull=Pull(number=44, url="https://github.com/o/r/pull/44", title="feat: it"),
-        proposed=proposed,
-        standing=Standing(
-            tip="a" * 40,
-            reasons_digest="d" * 16,
-            by_act="board",
-            at=MOMENT + timedelta(hours=2),
-        ),
-        merged=Merged(
-            by="merger",
-            via="board",
-            commit="c" * 40,
-            merged_head="a" * 40,
-            parent="b" * 40,
-            destination="main",
-            base_merged="b" * 40,
-            at=MOMENT + timedelta(hours=3),
-        ),
-        seen=MOMENT + timedelta(hours=4) if seen else None,
-    )
-    acts = tuple(
-        OwnerAct(at=MOMENT + timedelta(minutes=minute), act=act, via=via)
-        for minute, act, via in (
-            (1, "start", "local"),
-            (5, "answer", "door"),
-            (120, "merge", "local"),
-            (240, "seen", "door"),
-        )
-    )
-    states = (
-        StateNoted(at=MOMENT, status="shaping", line="the shape starts"),
-        StateNoted(at=MOMENT + timedelta(hours=3), status="landed", line="merged"),
-    )
-    made = record(slug, status="landed", questions=(asked,))
-    written = replace(
-        made,
-        release=BEFORE,
-        landing=landing,
-        journal=tuple(sorted((*states, *acts), key=lambda entry: entry.at)),
-    )
-    return msgspec.json.encode(written)
+    """A landed task as Lem 0.4.6, the release before, wrote it (`OLD_RECORD`, the bytes its own
+    structs encoded): his answer the board took from the phone, his merge from the board's
+    confirm step that stood, the merge agent's careful merge, and his Seen; with `seen` false,
+    no Seen and no act of it, as a careful merge he never saw."""
+    written = json.loads(OLD_RECORD.read_bytes().replace(OLD_SLUG, slug.encode()))
+    if not seen:
+        del written["landing"]["seen"]
+        written["journal"] = [
+            entry for entry in written["journal"] if entry.get("act") != "seen"
+        ]
+    return json.dumps(written).encode()
 
 
 def laid(tmp_path: Path, slug: str, body: bytes) -> Path:
@@ -245,12 +180,15 @@ def laid(tmp_path: Path, slug: str, body: bytes) -> Path:
     return checkout
 
 
-def test_a_record_of_lem_0_4_5_with_a_board_answer_merge_and_seen_reads_and_draws(
+def test_a_record_of_the_release_before_with_a_board_answer_merge_and_seen_reads_and_draws(
     tmp_path: Path,
 ) -> None:
-    slug = "old-board-task"
+    """The bytes of Lem 0.4.6 read, and each event of the task shows on Activity in its words,
+    from where he acted; the task waits for nothing."""
+    slug = OLD_SLUG.decode()
     checkout = laid(tmp_path, slug, old_record(slug))
     found = tasks.read(places.state_of(checkout), slug)
+    assert found.release == "0.4.6"
     assert found.landing is not None
     assert found.landing.seen is not None
     assert found.landing.standing is not None
@@ -258,9 +196,20 @@ def test_a_record_of_lem_0_4_5_with_a_board_answer_merge_and_seen_reads_and_draw
     answer = found.task.questions[0].answer
     assert answer is not None
     assert (answer.source, answer.via, answer.device) == ("board", "door", "phone")
-    for view in ("tasks", "waits", "done", "activity"):
+    for view in ("tasks", "waits", "done"):
         seen = gather(checkout, ask_of(tmp_path, replace(VIEWER, view=view)))
         assert render.section("page.html", pages.page(seen))
+    feed = gather(checkout, ask_of(tmp_path, replace(VIEWER, view="activity")))
+    text = Parsed(render.section("page.html", pages.page(feed))).root.words()
+    for act, via in (
+        ("start", "local"),
+        ("answer", "door"),
+        ("merge", "local"),
+        ("seen", "door"),
+    ):
+        assert tell_task.ACTED[act] in text, act
+        assert tell_task.VIA[via] in text, via
+    assert "the shape starts" in text
     for tab in ("overview", "timeline"):
         viewer = replace(VIEWER, task=slug, tab=tab)
         drawn = render.section(

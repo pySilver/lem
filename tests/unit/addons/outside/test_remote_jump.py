@@ -6,7 +6,7 @@ joined board a stand-in transport."""
 import asyncio
 import subprocess
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import httpx
 import msgspec
@@ -14,6 +14,7 @@ import pytest
 from starlette.applications import Starlette
 from starlette.requests import Request
 
+from fakes.records import MOMENT, record
 from lem.adapters import agterm_remote, agterm_reply
 from lem.adapters.agterm_group_forms import Attached, Group, Member, Reply
 from lem.adapters.agterm_remote_forms import Listing, Moded
@@ -31,14 +32,17 @@ from lem.addons.peers import (
     routes,
     table,
 )
+from lem.app.sessions import log
+from lem.app.sessions.acts import Open
 from lem.board import prefs
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
+from lem.store import places, tasks
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.store.places import Workspace
 
 PEER = "mini"
 PORT = 19037
@@ -46,8 +50,6 @@ LOCAL = "http://127.0.0.1:4636"
 SENT = {"origin": LOCAL, "sec-fetch-site": "same-origin"}
 SESSION = "6F1C2A30-0000-4000-8000-000000000007"
 JUMP = f"/{PEER}/shop/agterm/{SESSION}"
-# The workspace of a case whose read of the records stands in.
-NO_SPACE = cast("Workspace", SimpleNamespace())
 
 
 def test_a_row_attached_from_the_session_is_chosen_and_any_other_is_not() -> None:
@@ -512,18 +514,28 @@ def test_the_relay_marks_a_page_read_on_this_mac_and_not_one_through_the_door(
     assert marks == ["1", None]
 
 
-def test_the_joined_board_passes_its_record_repair_on(
-    monkeypatch: pytest.MonkeyPatch,
+def test_a_damaged_task_stops_no_jump_to_a_known_session_and_names_its_repair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def unread(space: object, session: str) -> str | None:
-        raise Refusal("records", "task.json does not read", "the owner restores it")
-
-    monkeypatch.setattr(origin.jump, "named", unread)
-    told = origin.found(NO_SPACE, SESSION, {})
-    assert told == origin.Told(
-        code="records", why="task.json does not read", fix="the owner restores it"
+    """The joined board's lookup of the session a page names, on records as they are: a
+    session the newest open of a task names is found while another task's record does not
+    read; any other session is refused with that record's path and its repair, since the
+    damaged task may be the one that names it."""
+    space = workspace(tmp_path / "shop")
+    tasks.create(space.state, record("gift-note", status="building"))
+    log.append(
+        places.task_folder(space.state, "gift-note"),
+        Open(at=MOMENT, session=SESSION, name="gift-note", phase="build", why="new"),
     )
-    monkeypatch.setattr(origin.jump, "named", lambda space, session: None)
-    assert origin.found(NO_SPACE, SESSION, {}) == origin.Told(
-        code=origin.GONE, why="That is no session of this workspace's tasks."
+    tasks.create(space.state, record("broken", status="building"))
+    damaged = places.task_folder(space.state, "broken") / tasks.RECORD
+    damaged.write_text("{")
+    monkeypatch.setattr(origin, "live", lambda _environ: (True, ""))
+    assert origin.found(space, SESSION.lower(), {}) == origin.Origin(
+        session=SESSION, live=True, said=""
     )
+    other = origin.found(space, SESSION.replace("0007", "0008"), {})
+    assert isinstance(other, origin.Told)
+    assert other.code == "unread-task-record"
+    assert str(damaged) in other.why
+    assert "restore" in other.fix
