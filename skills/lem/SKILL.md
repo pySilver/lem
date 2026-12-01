@@ -172,16 +172,19 @@ helper from another, ask once in the terminal, in one line, with your guess firs
 interview about this first, before I open a task? (y/n)". Never a page for this.
 
 A task runs on from `new` to its pull request without the owner, unless a stage file names a stop.
-Between two of the owner's messages a task's session only waits: a builder that stops wakes it, and
-so do the end of a command it runs in the background and a wake-up from the board's server.
+A question that waits for him stops only the work that needs its answer: the session goes on with
+the rest, and waits when nothing else is left (`prompts/session.md`, "While the owner is needed").
+While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
+background and a wake-up from the board's server.
 
 ## What holds in every stage
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   breaker, and the pull request when the merge agent calls him; a task on the fast track needs him
   at its pull request only. He answers in the task's own session, or from his inbox
-  (`inbox-reply`). The build asks him nothing, there
-  or away. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
+  (`inbox-reply`). A question that comes back to him after his yes is one page with the whole
+  picture (`ask-owner`), and the task goes on with the work that does not need its answer. The
+  build asks him nothing, there or away. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick past the personas makes the pull request not green. Only
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later

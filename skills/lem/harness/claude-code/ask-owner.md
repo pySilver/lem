@@ -19,15 +19,26 @@ a path, a number), a bare go-ahead on a step just described, and a fixed, trivia
 needs no context. The owner's global instructions say how a question is told; they outrank this
 file.
 
+**A question after his yes** to the criteria is a card, never a line in the session: one page with
+the whole picture, as "A question after the owner's yes" in `lem-ask`'s `SKILL.md` gives it. What
+was agreed, the case in numbered steps with real names and values, a `mermaid` chart where the
+logic branches, each option as the end of that story with its cost, exactly one recommended with
+its reason, and what waits for the answer: `holds`, the work that needs the answer, or `stopped`,
+why nothing can go on, with `stakes`. `lem ask` refuses a card of such a task that lacks a part
+(`ask-picture`); write the missing part and put the card up again. A line stays for a value he
+types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
+
 What waits for him reaches his inbox through the board's server, which is its one sender, whether
 he is away or not (`inbox-reply`, below). A session sends no question there itself: one that is
 not a thing of "Waits for you" (`lem waiting --task SLUG`) waits for him in the session.
 
-**A card in a task's session** waits for his answer with no time limit, and the session still
-takes a wake-up meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's
-`run_in_background`, and without `--follow`, so that the card takes no focus. The session's turn
-then ends while the card is up, so a wake-up reaches it (the mailbox hook hands mail over between
-two turns, "A wake-up" in `task-session.md`), and the end of the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID` the same way.
+**A card in a task's session** waits for his answer with no time limit, and the session goes on
+meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
+without `--follow`, so that the card takes no focus. The session goes on with the work that the
+card's `holds` leaves out (`prompts/session.md`, "While the owner is needed"); when nothing is left
+that does not need the answer, its turn ends while the card is up, so a wake-up reaches it (the
+mailbox hook hands mail over between two turns, "A wake-up" in `task-session.md`), and the end of
+the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID` the same way.
 The outcome `dismissed` means the owner closed the card. If the outcome is `chat`, or the
 answer has `text` and no selection on a choice question, answer the owner in the session's
 conversation and put up the same spec again. Each session can show one card. The outcome
@@ -76,8 +87,9 @@ Put up no card for a thing the inbox already asks (a breaker, a plan, a merge, a
 order of his, the yes/no rows): it stays one line and the waiting mark here.
 
 **A card in the inbox.** A card that asks one question also goes to his inbox as that question,
-in the page's words, as every other thing; one whose words would not stay one question goes as a
-note that sends him here. His reply comes here as below. First read his pick against the card's
+as every other thing: the page's words and its charts above it, each option with its subtitle,
+the recommended one with why, and what waits; one whose words would not stay one question goes
+as a note that sends him here. His reply comes here as below. First read his pick against the card's
 options: the inbox may cut a label at a dash between spaces, and lets him pick more or fewer
 options than the card takes. When his words name no one option, or not as many as the card
 takes (two options of one label, his own words, a question back), answer him in the thread and
