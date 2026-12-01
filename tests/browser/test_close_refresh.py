@@ -261,6 +261,9 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     merge_read_for_tip(board)
     release = held_merge(board)
     page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    # Each change comes as the page's refresh, so the refresh after the seed meets the gone
+    # server; a pushed part fetches nothing and would meet it only by chance.
+    page.route(STREAM, refreshes_only)
     visit(page, board.task(RECEIPT), "#panel")
     live(page)
     if phone:
@@ -317,12 +320,14 @@ def quiet(page: Page) -> None:
 
 
 @pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
-def test_a_lost_server_says_reconnecting_when_the_change_comes_as_parts(
+def test_a_lost_server_says_reconnecting_after_a_quiet_page(
     board: Board, window: OpenWindow, *, phone: bool
 ) -> None:
-    # The lost-server case above, reduced to its condition: a quiet page, then a change that the
-    # stream sends as parts and that leaves the status bar as it was (a new task with no journal).
+    # The lost-server case above, reduced to the order that once left it "live": a quiet page,
+    # then a change that leaves the status bar as it was (a new task with no journal). Pushed as
+    # parts, that change fetched nothing; as the page's refresh, it meets the gone server.
     page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    page.route(STREAM, refreshes_only)
     visit(page, board.task(RECEIPT), "#panel")
     live(page)
     quiet(page)
