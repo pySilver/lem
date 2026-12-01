@@ -254,7 +254,7 @@ def test_fast_track_criterion_can_be_answered_inline() -> None:
     )
 
 
-def test_tasks_reads_artifact_metadata_without_preview_bodies(
+def test_tasks_lists_no_task_folder_and_reads_no_preview_body(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from unit.board.views.afternoon import world as afternoon
@@ -268,7 +268,7 @@ def test_tasks_reads_artifact_metadata_without_preview_bodies(
 
     monkeypatch.setattr(folder, "text_of", read)
     found = afternoon(tmp_path, VIEWER)
-    assert any("merge-review.md" in seen.files for seen in found.tasks)
+    assert all(seen.files == () for seen in found.tasks)
     assert names == []
 
 

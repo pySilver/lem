@@ -1,7 +1,14 @@
 """The files of a task's folder, for its board: every path in it that is a document of the task,
-and the text of each file the board shows as text, read as it is (the design's part 3, "Prose
-and artifacts"): its markdown, its logs, its records and its pages, up to `CAP` bytes each."""
+with its size and time, and the text of each file the board shows as text, read as it is (the
+design's part 3, "Prose and artifacts"): its markdown, its logs, its records and its pages, up to
+`CAP` bytes each.
 
+A folder is listed in one walk of `os.scandir`, which tells a folder from a file with no `stat`,
+and each file is stated once: `is_file()` and then `stat()` on each path made 7,548 `stat` calls
+for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01)."""
+
+import contextlib
+import os
 from datetime import UTC, datetime
 from stat import S_ISREG
 from typing import TYPE_CHECKING
@@ -12,6 +19,7 @@ from lem.board.views.facts import PlanFile, Stat
 from lem.store import tasks
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
     from pathlib import Path
 
     from lem.records.work import Plan
@@ -25,15 +33,44 @@ UNSHOWN = frozenset((kinds.BINARY, kinds.IMAGE))
 # review tool's log can be megabytes. A guess, not a measurement (`artifacts.CAP` on `main`).
 CAP = 300_000
 
+# A folder of the walk, and the path in the task's folder that its files' paths begin with.
+type Room = tuple[str, str]
 
-def files_of(folder: Path) -> tuple[str, ...]:
-    """Every file under the task's folder, by its path in it, in order; none when the folder
-    is not there."""
-    if not folder.is_dir():
-        return ()
-    paths = (path for path in folder.rglob("*") if path.is_file())
-    names = (path.relative_to(folder).as_posix() for path in paths)
-    return tuple(sorted(name for name in names if name not in OWN))
+
+def listed(folder: Path) -> tuple[Stat, ...]:
+    """Every regular file under the task's folder, a link to one too, with its size and time,
+    by its path in it, in order; none when the folder is not there. A link to a folder is not
+    followed."""
+    found: list[Stat] = []
+    rooms: list[Room] = [(str(folder), "")]
+    while rooms:
+        found.extend(filter(None, room(*rooms.pop(), rooms)))
+    return tuple(sorted(found, key=lambda stat: stat.path))
+
+
+def room(path: str, prefix: str, rooms: list[Room]) -> Iterator[Stat | None]:
+    """The documents of one folder of the walk, each stated once (None for one that is no
+    regular file); each folder in it goes on `rooms`. A folder or an entry that does not read
+    is left out (one whose type takes an `lstat` that a folder with no search access refuses),
+    as `Path.rglob` and `is_file()` left it out."""
+    try:
+        entries = list(os.scandir(path))
+    except OSError:
+        return
+    for entry in entries:
+        name = f"{prefix}{entry.name}"
+        with contextlib.suppress(OSError):
+            if entry.is_dir(follow_symlinks=False):
+                rooms.append((entry.path, f"{name}/"))
+            elif name not in OWN:
+                yield stat_of(entry, name)
+
+
+def named(folder: Path, names: Iterable[str]) -> tuple[Stat, ...]:
+    """The facts of each file of `names` that the folder holds: what a page reads of a task it
+    does not open, which it names."""
+    found = (stat_of(folder / name, name) for name in names)
+    return tuple(filter(None, found))
 
 
 type Prose = tuple[tuple[str, str], ...]
@@ -54,7 +91,10 @@ def prose_of(folder: Path, files: tuple[str, ...]) -> Prose:
 def text_of(folder: Path, name: str) -> str | None:
     """The text of a file within its folder, up to `CAP` bytes."""
     path = (folder / name).resolve()
-    if not path.is_relative_to(folder.resolve()) or size_of(path) > CAP:
+    if not path.is_relative_to(folder.resolve()):
+        return None
+    stat = stat_of(path, name)
+    if stat is None or stat.size > CAP:
         return None
     try:
         body = path.read_bytes()
@@ -67,22 +107,9 @@ def text_of(folder: Path, name: str) -> str | None:
         return None
 
 
-def size_of(path: Path) -> int:
-    """The bytes of a file, or none past the cap when it does not read."""
-    try:
-        return path.stat().st_size
-    except OSError:
-        return CAP + 1
-
-
-def stats_of(folder: Path, files: tuple[str, ...]) -> tuple[Stat, ...]:
-    """The size and the time of each file of the folder that still reads."""
-    found = (stat_of(folder / name, name) for name in files)
-    return tuple(stat for stat in found if stat is not None)
-
-
-def stat_of(path: Path, name: str) -> Stat | None:
-    """A regular file's facts, with its name relative to the folder that holds it."""
+def stat_of(path: Path | os.DirEntry[str], name: str) -> Stat | None:
+    """A regular file's facts, a link's to one too, with its name relative to the folder that
+    holds it; a walk's entry gives the `stat` it keeps."""
     try:
         found = path.stat()
     except OSError:

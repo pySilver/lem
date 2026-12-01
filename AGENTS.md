@@ -259,6 +259,9 @@ Each module's docstring says what it does and why; this list says where each thi
 - `tests/`: the levels of "Checks". `fakes/` holds a stand-in for each port, `fixtures/` the board's
   afternoon of example tasks and an expert's real answer, and `ledger/` the behavior ledger of the Lem before, with the fate of
   each of its rows.
+- `tools/`: `board-kit` (see `skills/lem/assets/`), and `board_timing.py`, which a person or an
+  agent runs by hand against a running board: how long a task's frame and a click on a card
+  take, as a median, a 90th percentile and a maximum. It asserts nothing, and no level runs it.
 - `.github/workflows/`: `shadow-ci.yml` and `ci.yml` (see "Checks"), and `pages.yml`, which
   publishes the site.
 - `.claude-plugin/` and `hooks/`: what Claude Code reads to load this repository as the plugin

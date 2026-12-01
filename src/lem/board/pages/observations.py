@@ -20,10 +20,10 @@ from threading import Lock
 from time import monotonic
 from typing import TYPE_CHECKING
 
-from lem.board import count_look, counts, workspaces
+from lem.board import count_look, counts, turns, workspaces
 from lem.board.duties import context
 from lem.board.pages import kept, live
-from lem.board.turns import Turn
+from lem.board.views.backlog.kept import Shelf
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -40,13 +40,14 @@ NAME = "the watch of the boards"
 
 @dataclass
 class Keeper:
-    """One workspace's board, read under its lock, and its counts with the version and the
-    moment they were counted at."""
+    """One workspace's board, read under its lock, its counts with the version and the moment
+    they were counted at, and its backlog as its pages last read it (`backlog/kept.py`)."""
 
     lock: Lock = field(default_factory=Lock)
     board: kept.Kept | None = None
     count: counts.Count = field(default_factory=counts.Count)
     counted: tuple[str, float] = ("", 0)
+    shelf: Shelf = field(default_factory=Shelf)
 
     def read(
         self, space: Workspace, home: Path, environ: Mapping[str, str]
@@ -169,6 +170,6 @@ class Observations:
             for checkout in set(self.keepers) - kept:
                 self.keepers.pop(checkout)
 
-    def turn(self) -> Turn:
+    def turn(self) -> turns.Turn:
         """The watch as a loop of the server's life."""
-        return Turn(name=NAME, every=TICK_SECONDS, step=self.tick)
+        return turns.Turn(name=NAME, every=TICK_SECONDS, step=self.tick)

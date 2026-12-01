@@ -1,8 +1,10 @@
 """A workspace read once for a page (`board_model.Reader` on `main`): every task's record and what
 lies beside it, the owner's presence, the Inbox's record, and the mark of example tasks.
 
-This module reads the workspace through the store, the backlog, the Inbox and the git port.
-`previews.py` reads the bodies the requested page uses. The views render the `World` they make. The
+This module reads the workspace through the store, the backlog (as the board server keeps it,
+`backlog/kept.py`), the Inbox and the git port. `previews.py` reads what the requested page uses
+of each task's folder: the files of the task it opens, and the bodies it shows. The views render
+the `World` they make. The
 terminal's list of sessions comes in from the server (`ask.Ask.listed`); with none, a board of
 example tasks takes each session from Lem's acts alone (`sessions.from_acts`), and any other
 board says that the sessions are not known.
@@ -15,14 +17,13 @@ from lem.app.owner import cards, releases
 from lem.app.sessions import log
 from lem.board.views import (
     branch,
-    folder,
     inbox_read,
     looked,
     previews,
     sessions,
     world,
 )
-from lem.board.views.backlog import read as shelf
+from lem.board.views.backlog import kept as shelves
 from lem.settings import places as settings_places
 from lem.settings.load import team_of
 from lem.store import owner, places, survey
@@ -60,7 +61,7 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
         presence=presence,
-        backlog=shelf.read(checkout, ask.place, ask.ledger, ask.clock.now),
+        backlog=shelves.shelved(checkout, ask),
         inbox=inbox_read.read(state),
         forge=looked.forge_of(state, records),
         demo=demo,
@@ -96,15 +97,11 @@ def seen_of(
     session = cards.in_session(
         where, record, sessions.of(record, acts, ask.listed, demo=demo)
     )
-    files = folder.files_of(where)
     return previews.read(
         world.Seen(
             record=record,
             basis=ask.bases.for_task(record),
             acts=acts,
-            files=files,
-            plan_file=folder.plan_of(worktree, record.task.plan),
-            stats=folder.stats_of(where, files),
             head=branched.head,
             filed=branched.filed,
             unread_tip=branched.unread,
