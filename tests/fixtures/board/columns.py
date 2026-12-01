@@ -5,7 +5,7 @@ from fixtures.board.moments import pull
 from fixtures.board.receipt import REASONS
 from fixtures.board.shown import gone, kind, since, task
 from lem.board.inputs.parts import Chip, Link
-from lem.board.inputs.tasks import Column, TaskCard, Tasks
+from lem.board.inputs.tasks import Column, Said, TaskCard, Tasks
 
 GREEN = (
     "The checks passed with the bar where it was, the review left no must-fix, no "
@@ -119,6 +119,7 @@ BUILD = Column(
     look="lead",
     title="Building",
     total=2,
+    line=(Said(words="2 at work"),),
     empty="No task builds",
     cards=(
         TaskCard(
@@ -199,6 +200,7 @@ DONE = Column(
     look="done",
     title="Done",
     total=3,
+    line=(Said(words="2 landed today"),),
     empty="Nothing landed yet",
     cards=(
         TaskCard(

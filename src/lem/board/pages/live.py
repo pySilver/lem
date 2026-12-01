@@ -11,13 +11,15 @@ if TYPE_CHECKING:
 
 
 def revision(state: Path) -> str:
-    """The current workspace's merge notes and the duty results that appear on its pages."""
+    """The current workspace's merge notes and the duty results that appear on its pages: the
+    problems as its status bar shows them (`MEMORY.problems_of`), a failed loop of the server
+    too, so that each one that comes or goes moves the board's version."""
     checkout = state.parent.parent
     kept = MEMORY.of(checkout)
     notes = snapshot(str(checkout))
     shown = (
         notes,
-        tuple(kept.problems.values()),
+        MEMORY.problems_of(checkout),
         sorted(kept.running()),
         kept.said.copy(),
     )

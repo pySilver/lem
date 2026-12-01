@@ -1,7 +1,10 @@
 {% set status = frame.statusbar %}
+{# The footer and the stream's sign stand outside every push part: Turbo's stream renderer puts a
+copy in place of a permanent element that a pushed part holds, and the copy starts a new stream,
+whose open names the page's old version and takes a refresh of the whole page. So the server's
+facts, which change with each draw, are a part of their own, with nothing permanent in it. #}
 <footer class="status" id="status">
-<span class="st-left" id="status-read" data-part>{% for problem in status.problems %}<span class="bad">{{ problem }}</span>{% endfor %}
-<span>read {{ p.when(status.read) }} · {{ status.events }}</span></span>
-<span class="st-right"><span class="st-forge{% if status.forge_bad %} bad{% endif %}" id="status-forge" data-part title="{{ status.forge_title }}">{{ status.forge | inline | safe }}</span>
-<span class="st-live" id="{{ status.live }}" data-turbo-permanent data-controller="stream" data-stream-url-value="{{ frame.head.stream }}" data-stream-since-value="{{ frame.head.version }}">connecting…</span></span>
+<i class="st-facts{% if status.problems %} bad{% endif %}" id="status-facts" data-part hidden data-read="{{ status.read | milliseconds }}"{% if status.looked %} data-looked="{{ status.looked | milliseconds }}"{% endif %}{% if status.look %} data-look="{{ status.look }}"{% endif %}{% if status.missed is not none %} data-missed="{{ status.missed * 1000 }}" data-warning="{{ status.warning }}"{% endif %}{% if status.bad %} data-bad="{{ status.bad }}" data-bad-lines="{{ status.problems | join('\n') }}"{% endif %}></i>
+<span class="st-live" id="{{ status.live }}" data-turbo-permanent data-controller="stream" data-stream-url-value="{{ frame.head.stream }}" data-stream-since-value="{{ frame.head.version }}" data-action="click->stream#toggle keydown.enter->stream#toggle keydown.space->stream#toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="{{ status.live }}-details">connecting…</span>
+<span class="st-details" id="{{ status.live }}-details" data-turbo-permanent hidden></span>
 </footer>

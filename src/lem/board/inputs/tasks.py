@@ -37,15 +37,25 @@ class TaskCard(Input, frozen=True, kw_only=True):
     selected: bool = False
 
 
+class Said(Input, frozen=True, kw_only=True):
+    """A part of the line under a column's name: its words (`3 queued`) and its look, the
+    owner's amber for what he should see (`1 not green`)."""
+
+    words: Plain
+    look: Look | None = None
+
+
 class Column(Input, frozen=True, kw_only=True):
-    """A column: its key and look, its title, its total before any limit on its cards, its
-    words when empty, whether the owner folded it, its cards, and Done's link to the tasks
-    it has no card for."""
+    """A column: its key and look, its title, its total before any limit on its cards, the
+    parts of the line under its name (none when no part counts a task), its words when empty,
+    whether the owner folded it, its cards, and Done's link to the tasks it has no card
+    for."""
 
     key: Plain
     look: Look
     title: Plain
     total: int
+    line: tuple[Said, ...] = ()
     empty: Plain
     folded: bool = False
     cards: tuple[TaskCard, ...] = ()

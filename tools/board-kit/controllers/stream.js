@@ -10,7 +10,8 @@
 // server draws what the page shows. An open after a render names the versions the page shows (`?rendered=`,
 // once for each token: the page's, and the open panel's, which is newer after a click drew the panel and a
 // push for the cards did not come yet); the tokens are hidden elements of their own, outside the permanent
-// live indicator. The server refreshes the page when one of them is not the version now. An open after the
+// live indicator. The server refreshes the page when one of them is not the version now, and when a file or
+// a line of its memory that the open's draw read moved after that version (stream.py). An open after the
 // page may have missed a change (back into view, out of the back-forward cache, Turbo's snapshot shown by a
 // back or forward gesture, or after its stream went down) names it as `?since=`, and the server sends a
 // refresh at once whatever the log, since a change the page missed may add no line to it (the owner's mark,
@@ -56,7 +57,7 @@
 // still fails (the server stopped between the two) leaves the page as it is (refresh.js) and takes the
 // stream as down.
 import { Controller } from '@hotwired/stimulus'
-import { ago } from './time.js'
+import { ago, span } from './time.js'
 import { cardLoading, done, pageDone, pageLoading } from '../loading.js'
 
 const POLL_MS = 10000
@@ -65,6 +66,9 @@ const POLL_MS = 10000
 const SILENCE_MS = 25000
 const ASK_MS = 5000
 const REFRESH = '<turbo-stream action="refresh"></turbo-stream>'
+// whether the owner tapped the sign open, to read its details on a line of their own: the page's, not the
+// element's, since a refresh of the page may draw the sign anew
+let unfolded = false
 // the task in an address of the workspace
 const TASK = /^\/[^/]+\/[^/]+\/tasks\/([a-z0-9-]+)(?:\/|$)/
 
@@ -144,7 +148,7 @@ export default class extends Controller {
     this.onFetchAnswer = ev => { if (panelFrame(ev) && !ev.detail.fetchResponse?.isHTML) this.failed() }
     this.onFrameMissing = ev => { if (panelFrame(ev)) this.fetched() }
     // the board's sign goes when the page it missed renders, or when the page cannot get it
-    this.onRendered = ev => { if (!ev.detail?.pushed) pageDone() }
+    this.onRendered = ev => { if (!ev.detail?.pushed) pageDone(); this.say() }
     this.onCache = () => { done(); pageDone() }
     document.addEventListener('turbo:submit-start', this.onPostStart)
     document.addEventListener('turbo:submit-end', this.onPostEnd)
@@ -326,24 +330,81 @@ export default class extends Controller {
     this.say()
   }
 
+  // a tap on the sign, or Enter or Space on it, shows its details on a line of their own, or hides them
+  toggle (ev) {
+    ev.preventDefault()
+    unfolded = !unfolded
+    this.say()
+  }
+
+  // The facts the server drew into the status bar (status.html), on a part of their own beside the sign,
+  // read again at each tick, so that facts a push or a refresh replaced count at once. The sign stands
+  // outside every part: a push of a part that held it would put a copy in its place (Turbo's stream
+  // renderer keeps a permanent element so), and the copy's controller would open a stream behind. The
+  // look's age is the server's own difference (its read less its look) and the time since this page got
+  // those facts, so a clock of the browser that differs from the server's (a joined computer, a board of
+  // example tasks) counts no wrong age. The server says which open pull requests a missed look starves
+  // (`forge_open.starved`) and how long the longest waited at its read; the wait shown grows by the same
+  // time since.
+  facts (now) {
+    const data = document.getElementById('status-facts')?.dataset ?? {}
+    if (data.read !== this.read || this.readAt === undefined) { this.read = data.read; this.readAt = now }
+    const since = now - this.readAt
+    const age = data.looked ? Number(data.read) - Number(data.looked) + since : null
+    return {
+      since,
+      age,
+      look: data.look,
+      missed: 'missed' in data ? Number(data.missed) + since : null,
+      warning: data.warning,
+      bad: data.bad,
+      lines: data.badLines
+    }
+  }
+
+  // "read the state 5s ago · looked at GitHub 1m 24s ago · last change just now"
+  details (now, facts) {
+    const parts = [`read the state ${ago(facts.since)}`, facts.age === null ? facts.look : `looked at GitHub ${ago(facts.age)}`]
+    if (this.lastMessage) parts.push(`last change ${ago(now - this.lastMessage)}`)
+    return parts.filter(Boolean).join(' · ')
+  }
+
+  // The one sign of the status bar, the worst state first: the stream's own words while it is down, in
+  // red; what is wrong in the server's words, in red; a missed look at an open pull request, in amber,
+  // with the pull requests it starves on hover; else a green "live". Its details show on hover, and on a
+  // line of their own while the owner tapped the sign open.
   say () {
     const now = Date.now()
+    const facts = this.facts(now)
+    const details = this.details(now, facts)
     let text, title
+    let look = ''
     if (!this.down && this.source?.readyState === EventSource.OPEN) {
-      text = this.lastMessage ? `live · last change ${ago(now - this.lastMessage)}` : 'live'
-      title = 'lem serve tells this page each change of the workspace, and the page changes with it'
+      if (facts.bad) {
+        [text, title, look] = [facts.bad, `${facts.lines}\n${details}`, 'bad']
+      } else if (facts.missed !== null) {
+        [text, title, look] = [`GitHub not checked for ${span(facts.missed)}`, `${facts.warning}\n${details}`, 'you']
+      } else {
+        [text, title, look] = ['live', details, 'ok']
+      }
     } else if (!this.down) {
       text = this.again ? 'reconnecting' : 'connecting…'
       title = this.again ? 'The page opens a new stream to lem serve, which sends it what it missed' : 'The page opens its stream to lem serve'
     } else {
       text = 'reconnecting'
+      look = 'bad'
       const since = new Date(this.down).toLocaleTimeString()
       title = this.answered && this.answered > this.down
         ? `The stream is down since ${since}, and lem serve answers: the page reads itself again and opens a new stream every ${POLL_MS / 1000}s`
         : `lem serve does not answer since ${since}: the page tries again every ${POLL_MS / 1000}s`
     }
-    this.element.classList.toggle('down', Boolean(this.down))
+    for (const each of ['ok', 'you', 'bad']) this.element.classList.toggle(each, look === each)
     if (this.element.textContent !== text) this.element.textContent = text
     this.element.title = title
+    this.element.ariaExpanded = String(unfolded)
+    const line = document.getElementById(`${this.element.id}-details`)
+    if (!line) return
+    if (line.textContent !== details) line.textContent = details
+    line.hidden = !unfolded
   }
 }

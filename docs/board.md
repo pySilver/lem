@@ -29,12 +29,20 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 
 ## The views
 
-- **Tasks** (`T`): who acts next? One column for each actor.
+- **Tasks** (`T`): who acts next? One column for each actor. A line under the name of a column
+  tells what its tasks do now, as "1 at work · 3 queued". A pull request in "Checks and review"
+  that is not green shows in amber on that line. When its merge waits for you, its card shows in
+  "Waits for you" with the chip "not green".
 - **Waits for you** (`W`): what must I do?
   [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
 - **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the
   backlog in groups by worth, each item with who added it and when.
 - **Activity** (`A`): where did the time go? A chart of each task, and every event.
+
+The footer shows one sign: a green "live", or amber or red words when something is wrong, as
+"GitHub not checked for 12m". Hover over it, or tap it, to see when the board read the state and
+looked at GitHub. The sign turns amber when the board did not look at an open pull request for two
+of its look intervals. With no pull request open, the board asks GitHub nothing.
 
 **Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
 

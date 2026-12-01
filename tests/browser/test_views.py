@@ -302,13 +302,20 @@ def test_the_sidebar_foot_names_the_release_of_lem_in_a_smaller_type_on_every_vi
 def test_the_phones_status_bar_says_live_and_a_warning_alone(
     board: Board, window: OpenWindow
 ) -> None:
+    """The phone's status bar is the one live sign: "live", and a warning in its place, in
+    red, with no other text beside it."""
     page = window(PHONE, phone=True).pages[0]
     visit(page, f"{board.url}/")
-    expect(page.locator("#status .st-live")).to_be_visible()
-    expect(page.locator("#status-read")).to_be_hidden()
+    sign = page.locator("#status .st-live")
+    expect(sign).to_be_visible()
+    expect(sign).to_have_text("live", timeout=STREAM_WAIT)
     (board.state / "tasks" / RECEIPT / "task.json").write_text("{")
-    expect(page.locator("#status-read .bad")).to_be_visible(timeout=STREAM_WAIT)
-    expect(page.locator("#status .st-live")).to_be_hidden()
+    expect(sign).to_have_text("1 file does not read", timeout=STREAM_WAIT)
+    expect(sign).to_have_class(re.compile(r"\bbad\b"))
+    expect(sign).to_be_visible()
+    expect(page.locator("#status")).to_have_text(
+        "1 file does not read", use_inner_text=True
+    )
 
 
 def test_backlog_and_other_views_keep_the_key_line_at_the_foot(

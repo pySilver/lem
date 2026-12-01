@@ -14,6 +14,7 @@ the tab takes the page's own refresh.
 No part holds a permanent element. Turbo renders a push with each permanent element it names
 swapped for a clone of the page's, and the controller on that element starts again: the stream's
 own element (`status.html`) in a part forgot the post it held at each push (2026-12-01).
+`tests/unit/board/pages/test_permanent_outside_parts.py` holds this for every view.
 """
 
 import html

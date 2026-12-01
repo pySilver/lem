@@ -43,8 +43,7 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
     state = checkout / places.STATE
     demo = (state / DEMO).is_file()
     presence = owner.read(ask.home)
-    read = survey.records(state) if read is None else read
-    records = releases.with_stops(read.readable)
+    records, unread = records_of(state, read)
     return world.World(
         viewer=ask.viewer,
         clock=ask.clock,
@@ -65,8 +64,18 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         inbox=inbox_read.read(state),
         forge=looked.forge_of(state, records),
         demo=demo,
-        problems=survey.warnings(state, read.unread),
+        problems=unread,
+        unread=unread,
     )
+
+
+def records_of(
+    state: Path, read: survey.Survey | None
+) -> tuple[tuple[Record, ...], tuple[str, ...]]:
+    """The records of the state folder `state` that read (`read`, or read now), each with its
+    stops, and the line the board shows for each record that does not read."""
+    read = survey.records(state) if read is None else read
+    return releases.with_stops(read.readable), survey.warnings(state, read.unread)
 
 
 def place_of(checkout: Path, place: world.Place) -> world.Place:

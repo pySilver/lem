@@ -198,12 +198,6 @@ def test_the_open_criteria_question_accepts_the_file_shown_to_the_owner(
     assert sheet.change.after == digest.of_texts(sheet.size, sheet.criteria)
 
 
-def test_the_status_bar_counts_every_entry_of_the_afternoons_journals() -> None:
-    entries = sum(len(each.journal) for each in RECORDS)
-    assert entries == frame.ENTRIES
-    assert frame.FRAME.statusbar.events == f"{entries} entries"
-
-
 def test_the_backlog_shows_every_item_and_the_task_that_holds_one() -> None:
     paths = {name for name, _ in BACKLOG} | {
         f".lem/state/backlog/{name}" for name, _ in REVIEWED

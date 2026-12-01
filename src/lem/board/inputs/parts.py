@@ -53,7 +53,7 @@ class Link(Input, frozen=True, kw_only=True):
 
 
 class Chip(Input, frozen=True, kw_only=True):
-    """A small mark: its words (`**2** landed today`), its icon and look, its hover, whether it
+    """A small mark: its words (`2 must-fix`), its icon and look, its hover, whether it
     moves (a step that runs), where it links (a pull request), and an age after its words."""
 
     label: Inline

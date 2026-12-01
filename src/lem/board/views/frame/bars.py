@@ -1,18 +1,30 @@
 """The page's head, the phone's bar and the bar above the view (`board_pages.layout` and `topbar`
-on `main`): the title with what builds and what waits, the stream, the way to a new task where the
-page may act, and the chips of the base branch, the pull requests proposed, the look at GitHub
-and the tasks landed today."""
+on `main`): the title with what builds and what waits, the stream, and the way to a new task where
+the page may act. The bar above the view names the view and the base branch its tasks land on, and
+holds no status: each column of Tasks says its own (`column_line`), each other view counts in its
+own headings, and the status bar says whether the board is live."""
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.layout import Head, Phonebar, Topbar
 from lem.board.inputs.names import title_of
-from lem.board.views.frame import counted, forge
+from lem.board.views.frame import counted
 
 if TYPE_CHECKING:
     from lem.board.views.world import World
 
 DEMO = "DEMO · "
+# The title of each view.
+TITLES = MappingProxyType(
+    {
+        "tasks": "Tasks",
+        "waits": "Waits for you",
+        "backlog": "Backlog",
+        "activity": "Activity",
+        "done": "Older ended tasks",
+    }
+)
 
 
 def head(world: World, title: str, counts: counted.Counted, *, joined: bool) -> Head:
@@ -63,14 +75,10 @@ def phonebar(world: World, counts: counted.Counted) -> Phonebar:
     )
 
 
-def topbar(world: World, title: str, summary: str) -> Topbar:
-    """The bar above the view."""
-    return Topbar(
-        title=title,
-        summary=summary,
-        chips=forge.chips(world),
-        new_task=new_task(world),
-    )
+def topbar(world: World, title: str) -> Topbar:
+    """The bar above the view: its name, the base its tasks land on, and the way to a new
+    task."""
+    return Topbar(title=title, base=world.place.base, new_task=new_task(world))
 
 
 def new_task(world: World) -> str | None:

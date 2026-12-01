@@ -8,9 +8,10 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
+from lem.board.inputs.tasks import Said
 from lem.board.views import pages, tasks, telling
 from lem.board.views.activity.view import activity
-from lem.board.views.frame import counted, summary
+from lem.board.views.frame import counted
 from lem.board.views.frame.page import Beside, frame
 from lem.records.holds import OwnerHold, Parked
 from lem.records.journal.landing import CheckEnd, CheckWait
@@ -129,13 +130,16 @@ def test_status_since_is_when_the_task_entered_its_status_and_the_bar_shows_its_
 def test_topline_a_building_task_whose_session_is_gone_waits_for_you_on_the_top_line() -> (
     None
 ):
-    """`TopLine.test_a_building_task_whose_session_is_gone_waits_for_you_on_the_top_line`."""
+    """`TopLine.test_a_building_task_whose_session_is_gone_waits_for_you_on_the_top_line`,
+    changed: the bar above the view holds no count, and the line under Building counts the task
+    at work while the sidebar counts it as one that waits for the owner."""
     seen = world(replace(task(line="lead: builder", status="building"), session=gone()))
     counts = counted.counted(seen)
     assert [row.key for group in counts.stacks for row in group] == [
         "session:gift-note"
     ]
-    assert summary.tasks_line(counts) == "1 waits for you, 1 builds"
+    assert tasks.tasks(seen).columns[1].line == (Said(words="1 at work"),)
+    assert frame(seen, Beside()).sidebar.waits_count == 1
     assert (counts.waits, counts.count("you")) == (1, 0)
 
 
@@ -143,11 +147,13 @@ def test_topline_a_task_whose_merge_review_calls_you_is_one_on_the_top_line_and_
     None
 ):
     """`TopLine.test_a_task_whose_merge_review_calls_you_is_one_on_the_top_line_and_in_the_sidebar`
-    and `WaitingByTask.test_a_task_whose_merge_review_calls_the_owner_is_one_entry_of_its_two_things_and_counts_once`."""
+    and `WaitingByTask.test_a_task_whose_merge_review_calls_the_owner_is_one_entry_of_its_two_things_and_counts_once`,
+    changed: the bar above the view holds no count, and Waits for you has no line under its
+    name, since its card says what the owner does."""
     seen = world(calling("logo-eyes", 73, 10))
     counts = counted.counted(seen)
     assert counts.things == 2
-    assert summary.tasks_line(counts) == "1 waits for you"
+    assert tasks.tasks(seen).columns[0].line == ()
     assert (counts.waits, counts.count("you")) == (1, 1)
     side = frame(seen, Beside()).sidebar
     assert (side.waits_count, side.waits_title) == (1, "2 things you do, in 1 task")

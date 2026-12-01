@@ -98,7 +98,8 @@ class World:
     """One workspace at the minute of a page: who asks, the clock, the version of the state
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the owner's presence, the backlog's read, the Inbox's record, the
-    look at the forge, and whether the tasks are examples."""
+    look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
+    does not read (`unread`), and whether the tasks are examples."""
 
     viewer: Viewer
     clock: Clock
@@ -112,5 +113,6 @@ class World:
     inbox: inbox_read.Inbox | None = None
     forge: Forge = field(default_factory=Forge)
     problems: tuple[str, ...] = ()
+    unread: tuple[str, ...] = ()
     running: frozenset[str] = frozenset()
     demo: bool = False

@@ -6,8 +6,9 @@ listener and the client): a view takes it to make every address and to leave out
 may not do, and the template takes it for the classes of the frame.
 """
 
-from lem.board.inputs.parts import Chip, Input, When
-from lem.board.inputs.text import Href, Inline, Plain, View
+from lem.board.inputs.parts import Input
+from lem.board.inputs.text import Href, Plain, View
+from lem.records.base import Moment
 
 
 class Viewer(Input, frozen=True, kw_only=True):
@@ -63,28 +64,29 @@ class Phonebar(Input, frozen=True, kw_only=True):
 
 
 class Topbar(Input, frozen=True, kw_only=True):
-    """The bar above the view: its name, what it holds in one line, the chips (the base
-    branch, the pull requests proposed, the look at GitHub with its age, the tasks landed
-    today), and the way to a new task where the page may act."""
+    """The bar above the view: its name, the base branch its tasks land on (`main`), and the
+    way to a new task where the page may act. It holds no status: the view says its own."""
 
     title: Plain
-    summary: Plain
-    chips: tuple[Chip, ...] = ()
+    base: Plain
     new_task: Href | None = None
 
 
 class Statusbar(Input, frozen=True, kw_only=True):
-    """The status bar: what did not read (each a problem, the page's look bad), when the
-    workspace's files were read and how many events (`147 events`), the look at the forge with
-    its age, hover and whether it failed, and the id of the line the stream writes `live` into."""
+    """The status bar's one live sign and the facts its stream reads in the browser: each line
+    of what is wrong (the page's look bad) and the sign's words for it (`1 file does not read`),
+    when the workspace's files were read, when the board last looked at the forge or the words
+    in place of a look (`GitHub not asked yet`), the seconds of the longest wait of the open
+    pull requests a missed look starves at that read and the hover that names them, and the id
+    of the sign the stream draws."""
 
     problems: tuple[Plain, ...] = ()
-    read: When
-    events: Plain
-    forge: Inline
-    forge_title: Plain
-    forge_bad: bool = False
-    forge_when: When | None = None
+    bad: Plain | None = None
+    read: Moment
+    looked: Moment | None = None
+    look: Plain | None = None
+    missed: int | None = None
+    warning: Plain | None = None
     live: Plain
 
 

@@ -14,13 +14,17 @@ from threading import Event
 from typing import TYPE_CHECKING, cast
 
 import anyio
+import msgspec
 import pytest
 from msgspec.structs import replace
 from starlette.requests import Request
 
 from fakes.records import MOMENT
+from lem.app.owner import forge
 from lem.board import stream, workspaces
-from lem.board.pages import address, parts, reader
+from lem.board.duties import forge_look
+from lem.board.duties.memory import MEMORY
+from lem.board.pages import address, parts
 from lem.kernel import clock
 from lem.records.workspace import Row
 from lem.store import tasks
@@ -169,17 +173,6 @@ def test_the_open_panels_frame_goes_as_one_part(board: Board) -> None:
     assert 'id="stream-panel"' in frame.html
 
 
-@pytest.mark.parametrize("tail", ["/", "/backlog", f"/tasks/{SLUG}"])
-def test_no_part_carries_a_permanent_element(board: Board, tail: str) -> None:
-    """Turbo renders a push with each permanent element it names swapped for a clone of the
-    page's, so the controller on that element starts again: the stream's forgot the post it
-    held, and the refresh its new open took stopped the start of a task from the backlog
-    (2026-12-01)."""
-    a_workspace(board)
-    found = drawn(opened_at(board, tail)).parts.values()
-    assert [part.id for part in found if reader.PERMANENT in part.html] == []
-
-
 def test_a_warning_that_comes_pushes_the_status_bar_and_no_refresh(
     board: Board,
 ) -> None:
@@ -192,8 +185,8 @@ def test_a_warning_that_comes_pushes_the_status_bar_and_no_refresh(
         (board.state / "tasks" / OTHER / "task.json").write_text("{")
 
     going = pushed_ids(page, unreadable)
-    assert "status-read" in going
-    assert 'class="bad"' in drawn(page).parts["status-read"].html
+    assert "status-facts" in going
+    assert 'class="st-facts bad"' in drawn(page).parts["status-facts"].html
 
 
 async def first(messages: AsyncGenerator[ServerSentEvent]) -> ServerSentEvent:
@@ -297,6 +290,99 @@ def test_a_commit_between_the_panels_draw_and_its_streams_open_takes_the_refresh
         assert message.data == stream.REFRESH
 
     anyio.run(check)
+
+
+@pytest.mark.parametrize("written", ["forge.json", "inbox.json", "backlog"])
+def test_a_file_written_between_the_pages_draw_and_its_streams_open_takes_the_refresh(
+    board: Board, written: str
+) -> None:
+    """The page was drawn at the kept version; a file the draw reads itself (the server's
+    look at GitHub, the Inbox, an item of the backlog) is written before the stream opens and
+    before the watch's next tick, so the version is the same, and the open's draw reads the
+    new file. The tab shows the old one, and no later push would send it, since each push
+    compares with the open's draw: the open takes the refresh (the live sign stayed amber
+    after a fresh look, 2026-12-01)."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    shown = seen_of(page).stamp
+    if written == "backlog":
+        item = board.checkout / "docs" / "backlog" / "a-late-item.md"
+        item.parent.mkdir(parents=True, exist_ok=True)
+        item.write_text("---\nworth: later\n---\n# A late item\n", encoding="utf-8")
+    elif written == forge.LOOK:
+        look = forge.Look(looked=clock.now())
+        (board.state / forge.LOOK).write_bytes(msgspec.json.encode(look))
+    else:
+        (board.state / written).write_text("{}", encoding="utf-8")
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=(shown.version,), missed=False)
+        ) as messages:
+            message = await first(messages)
+        assert message.data == stream.REFRESH
+
+    anyio.run(check)
+
+
+def test_a_line_of_the_servers_memory_set_and_taken_away_between_two_ticks_goes_away(
+    board: Board,
+) -> None:
+    """The server keeps a problem in memory after the tab's draw and before the watch's next
+    tick: the open's draw shows it and the tab takes the refresh. The problem goes before that
+    tick too, so no version ever moves: the stream draws again at its next poll, since its
+    last draw was not settled, and pushes the status bar's facts with no problem (the live
+    sign stayed red, 2026-12-01)."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    shown = seen_of(page).stamp
+    kept = MEMORY.of(board.checkout)
+    kept.problems[forge_look.PROBLEM] = "the board cannot ask GitHub"
+
+    async def check() -> None:
+        async with aclosing(
+            stream.pushing(page, rendered=(shown.version,), missed=False)
+        ) as messages:
+            opened = await first(messages)
+            kept.problems.pop(forge_look.PROBLEM, None)
+            gone = await first(messages)
+        assert opened.data == stream.REFRESH
+        assert "status-facts" in TARGET.findall(str(gone.data))
+        assert "the board cannot ask GitHub" not in str(gone.data)
+
+    try:
+        anyio.run(check)
+    finally:
+        kept.problems.pop(forge_look.PROBLEM, None)
+
+
+def test_a_failed_loop_of_the_server_moves_the_version_and_pushes_the_status_bar(
+    board: Board,
+) -> None:
+    """Every board's status bar shows a loop of the server whose last step failed, so the
+    failure moves the board's version at the watch's next tick, and the stream pushes the
+    status bar's facts; with no move, the tab would show the failure only at the next
+    change of something else."""
+    a_workspace(board)
+    boards_of(board).tick()
+    page = opened_at(board)
+    before = seen_of(page)
+    MEMORY.looped("the loop of the case", "the loop of the case failed")
+    try:
+        boards_of(board).tick()
+        after = seen_of(page, before)
+    finally:
+        MEMORY.looped("the loop of the case", None)
+    assert after.stamp != before.stamp
+    assert before.drawn is not None
+    assert after.drawn is not None
+    going = parts.pushed(before.drawn, after.drawn)
+    assert going is not None, "the page outside every part changed"
+    facts = [part for part in going if part.id == "status-facts"]
+    assert len(facts) == 1
+    assert "the loop of the case failed" in facts[0].html
 
 
 def test_the_first_sent_is_the_draw_of_the_opens_address(board: Board) -> None:
