@@ -196,7 +196,9 @@ def only_tests(
     one the branch did not change. `changed` holds the paths as git names them. A named file
     is read in its normal form first, as git reads it (`./a` and `t/../a` are `a`), and the
     refusal names it as the line writes it. A file whose language may keep a unit test in its
-    source (`INLINE_TESTS`) is refused too, and its fix says where such a test goes."""
+    source (`INLINE_TESTS`) is refused too, and its fix says where such a test goes; the fix
+    for any other file says to move it to a test's path when it is the test itself, a new
+    script, which removed from the line would be absent on the base commit."""
     found = next(
         (
             (test.criterion, written)
@@ -210,11 +212,11 @@ def only_tests(
     if found is None:
         return None
     number, name = found
-    inline = (
+    tail = (
         f"; when the test is in {name}, move it into a test file, since the file laid over "
         "the base commit carries the change"
         if PurePosixPath(name).suffix in INLINE_TESTS
-        else ""
+        else f"; when {name} is the test itself, move it to a test's path and name it there"
     )
     return Refusal(
         CODE,
@@ -222,5 +224,5 @@ def only_tests(
         "path is not a test's: laid over the base commit, it carries the change there, and "
         "the test passes on the base too",
         f"remove {name} from the test line of criterion {number}, and name only test files "
-        f"and test helpers there{inline}",
+        f"and test helpers there{tail}",
     )

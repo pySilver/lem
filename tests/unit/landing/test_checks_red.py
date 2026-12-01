@@ -320,6 +320,7 @@ HELPERS = (
 HELPERS_CHANGED = WAIT_LINE | set(HELPERS[:3])
 GENERAL_FIX = "and name only test files and test helpers there"
 INLINE_FIX = "move it into a test file, since the file laid over the base commit"
+SCRIPT_FIX = "is the test itself, move it to a test's path"
 
 
 def line_of(*files: str, number: int = 1) -> Criterion:
@@ -341,7 +342,8 @@ def test_a_test_line_that_names_a_changed_source_file_is_refused() -> None:
     )
     assert refusal.fix == (
         f"remove {FIRST_STEPS} from the test line of criterion 2, "
-        "and name only test files and test helpers there"
+        f"and name only test files and test helpers there; when {FIRST_STEPS} is the test "
+        "itself, move it to a test's path and name it there"
     )
     assert checks_red.only_tests((TESTED, line_of(QUEUE_TEST)), WAIT_LINE) is None
 
@@ -357,6 +359,16 @@ def test_a_changed_source_file_is_refused_in_each_spelling_git_reads_as_it(
     assert refusal is not None
     assert f"its test line names {written}, a file the branch changed" in refusal.why
     assert refusal.fix.startswith(f"remove {written} from the test line of criterion 1")
+
+
+def test_a_new_script_named_on_its_line_is_told_to_move_to_a_test_path() -> None:
+    script = CriterionTest(command="sh check.sh", files=("check.sh",))
+    criterion = Criterion(number=1, text="the word is there", tests=(script,))
+    refusal = checks_red.only_tests((criterion,), frozenset(("check.sh",)))
+    assert refusal is not None
+    assert refusal.fix.endswith(
+        "; when check.sh is the test itself, move it to a test's path and name it there"
+    )
 
 
 @pytest.mark.parametrize("named", HELPERS)
@@ -388,3 +400,4 @@ def test_a_changed_rust_file_is_refused_with_where_its_test_goes() -> None:
     plain = checks_red.only_tests((line_of(FIRST_STEPS),), WAIT_LINE)
     assert plain is not None
     assert INLINE_FIX not in plain.fix
+    assert SCRIPT_FIX not in inline.fix
