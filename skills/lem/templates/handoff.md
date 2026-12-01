@@ -8,7 +8,9 @@ the summary of a compaction (the PreCompact hook gives it these five headings) a
 resume`. A fresh agent reads the record first (`lem task show SLUG`), then this file: the task's
 state block is the truth; this file says how the work stands inside it, and a reader follows the
 state where this file is older. Inside a phase, "Next step" is the step the fresh agent takes
-first, and "Changed files" says which files are not committed yet. Link a plan, a record or a
+first (in the landing, `lem land next SLUG`), "Open" names each span the record still has open,
+that its builder ended and the commit it left, and "Changed files" says which files are not
+committed yet. Link a plan, a record or a
 commit by its path or its id, and copy none of their text. PHASE is shape, build, land or fast,
 the phase that ends, or for a hand-over inside a phase the phase the task is in; the time is UTC.
 `lem session handoff SLUG --check` refuses a file without each part, and `lem session next` checks

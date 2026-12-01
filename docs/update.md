@@ -46,18 +46,20 @@ A task session that runs during an update keeps the plugin of the old release. I
 command stops. The message tells the agent of that session what to do, so you do not restart
 the session. The agent does these steps:
 
-1. It waits until its builders and its check runs stop.
+1. It waits until its builders and its test runs stop.
 2. It commits the work that is complete.
 3. It writes `handoff.md` in the task directory.
 4. It runs `lem session next <task> --update`.
+5. It starts the close of its own session in the background, and stops.
 
 Lem then opens a new session for the same phase of the task. The new session loads the new
 plugin. It reads the task record and `handoff.md`, and it continues from the step that the
-handoff names. The old session closes when you are not in it.
+handoff names. The old session closes when you are not in it. If it gets more work after that,
+it only tells you where the task continues.
 
-`lem session next --update` stops while a builder or a check run of the task continues, and it
-names the item to wait for. It also stops when the new session would load a plugin of a different
-release than the app. Then update the part that is behind, as the message tells you.
+`lem session next --update` stops while a step of the landing holds the task, for example a check
+run. It also stops when the new session would load a plugin of a different release than the app.
+Then update the part that is behind, as the message tells you.
 
 ## A task of an older release
 

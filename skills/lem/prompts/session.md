@@ -130,9 +130,10 @@ is stale: do nothing for it.
 Your phase ends when the record gives the next one: the owner's yes to the criteria (the build
 comes), `ready` (the landing comes). Hand it on, in this order:
 
-1. **Wait for your own background work.** No builder and no check of yours runs any more. `lem
-   session next` refuses while a step of the task holds its step lock or a builder's span is open,
-   and names what to wait for; a subagent you started without a span only you know of.
+1. **Wait for your own background work.** No builder and no check of yours runs any more: no script
+   sees a subagent, so only you know. `lem session next` refuses only while a step of the task
+   holds its step lock (a run of the checks), and a span you leave open goes over to the next
+   session: say in `handoff.md` that its builder ended, with its commit.
 2. **The record** that ends your phase: `lem task move SLUG STATUS --line "WHY"`.
 3. **`handoff.md`** in the task directory, whole, in the form of `SKILL_DIR/templates/handoff.md`:
    the line `task: SLUG · from PHASE · written: TIME`, PHASE being the phase that ends by the
@@ -152,13 +153,15 @@ with no move of the record and `lem session next SLUG --same`.
 **An update.** When a `lem` command of this session refuses with the code `version`, this session
 loaded Lem's plugin of another release than the app's: it happens to a live session after an
 update of Lem. The task goes on in a fresh session of the same phase, which loads the new plugin.
-The refusal's fix gives the steps in full, because the stage files this session read are the old
-plugin's: wait for your builders and test runs, commit what is finished, write `handoff.md` from
-the phase the task is in now, run `lem session next SLUG --update`, start its `close` with
-`run-in-background`, and stop. Until then, only the commands of that hand-over answer: `lem session
-next SLUG --update`, `lem session close`, `lem session handoff`, `lem task show` and the end of a
-span (`lem task span SLUG ... end`). A builder that meets the refusal ends its work and says so in
-its reply; the hand-over is the session's.
+The refusal's fix gives the steps in full, with the task's phase and this session's own close,
+because the stage files this session read are the old plugin's: wait for your builders and test
+runs, commit what is finished, write `handoff.md` with a line for each open span, run `lem session
+next SLUG --update`, start the close with `run-in-background`, and stop. In the landing, its next
+step is `lem land next SLUG`. Until then, only the commands of that hand-over answer: `lem session
+next SLUG --update`, the close of this session by its own id (`lem session close SLUG --session
+YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
+and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
+that this session handed the task over, and it does nothing more but close itself.
 
 Inside a phase you do not restart. When the context passes the owner's number, Claude Code
 compacts this session by itself, with the handoff's headings as the summary's form, and puts the
