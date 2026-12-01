@@ -1,4 +1,11 @@
-"""Read the bodies a page shows and keep the other files as metadata."""
+"""Read what a page reads of a task's folder: every file of the task the page opens, with its
+size and time, and the plan in its worktree; of any other task, only the files a row of the page
+reads by name (the fast track's criterion on Waits for you). Then the bodies the page shows; the
+other files stay metadata.
+
+So a page's work grows with the files of the task it opens and with the rows that wait, never
+with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
+on the owner's board of 50 tasks (measured 2026-12-01)."""
 
 from typing import TYPE_CHECKING
 
@@ -20,7 +27,9 @@ if TYPE_CHECKING:
 
 
 def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
-    """Read only this page's previews, including a selected plan from its worktree."""
+    """The task of `seen` with the files of its folder `where` that this page reads, and only
+    this page's previews, a selected plan from its worktree too."""
+    seen = listed(seen, viewer, where, worktree)
     names = names_of(seen, viewer)
     plan = seen.plan_file
     if (
@@ -34,15 +43,37 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
     return replace(seen, prose=folder.prose_of(where, names), plan_file=plan)
 
 
+def listed(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
+    """The task of `seen` with its folder's files as this page reads them."""
+    task = seen.record.task
+    if task.slug != viewer.task:
+        stats = folder.named(where, wanted(seen, viewer))
+        return replace(seen, files=tuple(stat.path for stat in stats), stats=stats)
+    stats = folder.listed(where)
+    return replace(
+        seen,
+        files=tuple(stat.path for stat in stats),
+        stats=stats,
+        plan_file=folder.plan_of(worktree, task.plan),
+    )
+
+
+def wanted(seen: Seen, viewer: Viewer) -> frozenset[str]:
+    """The files of the folder of the task of `seen` that the page reads by name when it does
+    not open the task: the fast track's criterion on its row of Waits for you."""
+    task = seen.record.task
+    inline = viewer.view == "waits" and viewer.may_act and fast(task)
+    if inline and waits.hold_of(task) is not None:
+        return frozenset((spots.CRITERIA_DOC,))
+    return frozenset()
+
+
 def names_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
     """The task folder's files this page uses, in their folder's order."""
     task = seen.record.task
+    names = set(wanted(seen, viewer))
     panel = viewer.task == task.slug
-    names: set[str] = set()
-    inline = viewer.view == "waits" and viewer.may_act and fast(task)
-    if waits.hold_of(task) is not None and (
-        inline or (panel and viewer.tab == "criteria")
-    ):
+    if panel and viewer.tab == "criteria" and waits.hold_of(task) is not None:
         names.add(spots.CRITERIA_DOC)
     if panel and viewer.tab == "overview":
         names.update(overview(seen))

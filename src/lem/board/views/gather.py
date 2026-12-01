@@ -15,7 +15,6 @@ from lem.app.owner import cards, releases
 from lem.app.sessions import log
 from lem.board.views import (
     branch,
-    folder,
     inbox_read,
     looked,
     previews,
@@ -96,15 +95,11 @@ def seen_of(
     session = cards.in_session(
         where, record, sessions.of(record, acts, ask.listed, demo=demo)
     )
-    files = folder.files_of(where)
     return previews.read(
         world.Seen(
             record=record,
             basis=ask.bases.for_task(record),
             acts=acts,
-            files=files,
-            plan_file=folder.plan_of(worktree, record.task.plan),
-            stats=folder.stats_of(where, files),
             head=branched.head,
             filed=branched.filed,
             unread_tip=branched.unread,

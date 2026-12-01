@@ -20,7 +20,7 @@ from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.board.views import folder as documents
 from lem.board.views.ask import Ask
 from lem.board.views.backlog.ledger import Adding
-from lem.board.views.gather import gather
+from lem.board.views.gather import WORKTREES, gather
 from lem.board.views.world import Clock, Place
 from lem.ports.git_facts import Commit
 from lem.store import places
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.board.inputs.layout import Viewer
-    from lem.board.views.world import World
+    from lem.board.views.world import Seen, World
 
 RECEIPT_BRANCH = "feat/refund-line-on-receipt"
 SUBJECT = "docs(plans): the refund line on the receipt"
@@ -84,7 +84,8 @@ class AfternoonLedger:
 
 
 def world(folder: Path, viewer: Viewer | None = None) -> World:
-    """The afternoon for one viewer, or all its fixture prose for direct view tests."""
+    """The afternoon for one viewer, or for direct view tests with every task as a page that
+    opens it reads it."""
     checkout = lay(folder)
     for name, body in CODE:
         path = checkout / name
@@ -102,14 +103,21 @@ def world(folder: Path, viewer: Viewer | None = None) -> World:
     seen = gather(checkout, ask)
     if viewer is not None:
         return seen
-    state = places.state_of(checkout)
-    tasks = tuple(
-        replace(
-            task,
-            prose=documents.prose_of(
-                places.task_folder(state, task.record.task.slug), task.files
-            ),
-        )
-        for task in seen.tasks
+    return change(seen, tasks=tuple(opened(checkout, task) for task in seen.tasks))
+
+
+def opened(checkout: Path, seen: Seen) -> Seen:
+    """The task of `seen` as a page that opens it reads its folder (`views/previews.py`), with
+    the text of every file it shows as text: a page reads only the folder of the task it
+    opens."""
+    slug = seen.record.task.slug
+    where = places.task_folder(places.state_of(checkout), slug)
+    stats = documents.listed(where)
+    files = tuple(stat.path for stat in stats)
+    return replace(
+        seen,
+        files=files,
+        stats=stats,
+        plan_file=documents.plan_of(checkout / WORKTREES / slug, seen.record.task.plan),
+        prose=documents.prose_of(where, files),
     )
-    return change(seen, tasks=tasks)

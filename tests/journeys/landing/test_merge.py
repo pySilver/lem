@@ -217,9 +217,10 @@ def pinned_to(world: World, told: Envelope) -> None:
 
 def board_pull(world: World) -> tuple[str, tuple[str, ...]]:
     """What the board's Artifacts tab says of the task's pull request text, and the documents
-    its section of the pull request lists, read from the task's own files."""
+    its section of the pull request lists, read from the task's own files: the tab of the
+    panel that opens it, the one task a page lists the folder of."""
     ask = Ask(
-        viewer=VIEWER,
+        viewer=replace(VIEWER, task=SLUG, tab="artifacts"),
         clock=Clock(now=clock.now(), zone=UTC),
         version="v",
         place=Place(repo="repo", base="main", path=str(world.checkout)),

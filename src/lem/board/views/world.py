@@ -26,8 +26,10 @@ if TYPE_CHECKING:
 
 class Seen(base.Frozen, frozen=True, kw_only=True):
     """A task's record and what lies beside it: Lem's acts on its sessions, the files of its
-    folder, the size and time of each, their text and the worktree plan, the newest commit of
-    its branch, the backlog items its branch
+    folder that the page reads (every one of the task the page opens, of any other the ones a
+    row reads by name, `previews.py`), the size and time of each, their text and the worktree
+    plan of the task the page opens, the newest commit of its branch, the backlog items its
+    branch
     adds (None when git cannot tell), whether git was asked for its branch's tip and found none,
     whether its worktree is there, its live session as the terminal shows it, the guard's stop
     that stands over it, and whether it runs without the owner now (he is away, or the night
