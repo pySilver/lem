@@ -214,6 +214,15 @@ def test_the_old_new_task_address_is_not_found(client: TestClient) -> None:
     assert client.get(f"{WORKSPACE}/new", follow_redirects=False).status_code == 404
 
 
+@pytest.mark.parametrize("step", ["drop", "merge", "park"])
+def test_a_confirm_step_of_the_board_is_not_found(
+    client: TestClient, step: str
+) -> None:
+    """The board takes no drop, merge or park: their confirm steps are gone."""
+    for method in (client.get, client.head):
+        assert method(f"{TASK}/{step}", follow_redirects=False).status_code == 404
+
+
 def test_task_link_can_request_just_the_turbo_frame(client: TestClient) -> None:
     answer = client.get(f"{TASK}/overview", headers={"Turbo-Frame": "task"})
     assert answer.status_code == 200
