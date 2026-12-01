@@ -143,7 +143,7 @@ lem task sync NAME
 ```
 
 It merges origin's base into `feature/NAME` by a merge commit, never a rebase, runs the settings'
-checks on the merge, and pushes it.
+`checks.setup` and then its checks on the merge, and pushes it.
 
 - *Exit 0*: say its `say` in one line.
 - *`conflict`*: `spawn-builder` with the landing's builder brief (`stages/land.md`), the job "the
@@ -152,6 +152,8 @@ checks on the merge, and pushes it.
   sync again.
 - *`red`*: the same brief, the job "the repair of a failed check", and as its paths the commands
   that failed with their output files. Then run the sync again.
+- *`setup`*: the same brief and job, and as its paths the command, its exit and `setup.log`. Then
+  run the sync again, which runs the setup again.
 - *`lease`*, *`stopped`* or *`fetch`*: run the sync again, as its fix says.
 - After two builders on the same failure, start no third. Tell the owner the refusal's `why` and
   `fix` in one line, mark this session as waiting for him (`mark-waiting`), and wait for his word.

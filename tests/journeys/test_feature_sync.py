@@ -4,7 +4,8 @@ session, `lem task sync x` merges origin's `main` into `feature/x` by a merge co
 and pushes it, and a part that the owner approved meets the moved feature branch: his merge is
 refused `base`, and its checks run on the part rebased onto the synced branch. A sync whose
 merge conflicts stops with its files and pushes nothing, and once a builder committed the
-resolution, the sync runs again and pushes it.
+resolution, the sync runs again and pushes it. The sync runs the setup before its checks, and
+again after a setup that failed.
 
 The helpers and the ports are those of `test_feature_parts.py` (real git, `LocalForge`, every
 step a command of the tree in this process). The duty runs as the server's runner runs it, with
@@ -21,6 +22,7 @@ from fakes.terminal import FakeTerminal
 from journeys.test_feature_parts import (
     FEATURE,
     FEATURE_BRANCH,
+    SETTINGS,
     built,
     folder_of,
     landed,
@@ -390,3 +392,43 @@ def test_a_sync_cut_before_its_push_drops_its_own_merge_once_a_part_merged(
     assert parents.split()[1] == synced["before"] != lost
     listed = run_git(world.repo.origin, "rev-list", moved)
     assert lost not in listed.split()
+
+
+def test_a_sync_runs_the_setup_before_its_checks_and_again_after_it_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    started(capsys, world, {"FEATURE.md": "The feature.\n"})
+    ok(capsys, world, "task", "open", PART, "--ask", "a part", "--part-of", FEATURE)
+    # the setup copies a file that no package manager knows into the environment the checks
+    # read, outside the worktree; it fails until the owner repairs the machine
+    fixed, made_env = world.folder / "fixed", world.folder / "environment"
+    line = f"test -f {fixed} || exit 1; cp VERSION {made_env}"
+    settings = SETTINGS.decode().replace(
+        'commands = ["test -f README.md"]',
+        f'commands = ["test -f README.md", "grep -q 0.4.6 {made_env}"]\n'
+        f'setup = ["{line}"]',
+    )
+    (world.checkout / ".lem" / "settings.toml").write_text(settings)
+    world.repo.outside_commit("main", {"VERSION": b"0.4.6\n"})
+    before = world.repo.head_of(FEATURE_BRANCH)
+
+    failed = lem(capsys, world.checkout, "task", "sync", FEATURE)
+    refusal = failed["refusal"]
+    assert isinstance(refusal, dict)
+    assert refusal["code"] == "setup", failed
+    assert f"`{line}` failed (exit 1" in refusal["why"]
+    assert "nothing was pushed" in refusal["why"]
+    assert world.repo.head_of(FEATURE_BRANCH) == before
+    assert not made_env.exists()
+
+    # the next sync takes the merge in the worktree as it is and runs the setup again: the
+    # checks then read the environment of the new base
+    fixed.touch()
+    synced = ok(capsys, world, "task", "sync", FEATURE)["result"]
+    assert synced["pushed"] is True
+    assert made_env.read_text() == "0.4.6\n"
+    commands = [one["command"] for one in synced["checks"]]
+    assert commands == ["test -f README.md", f"grep -q 0.4.6 {made_env}"]
+    log = folder_of(world, FEATURE) / "setup.log"
+    assert log.read_text().startswith(f"$ {line}\n")

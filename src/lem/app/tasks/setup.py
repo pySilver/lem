@@ -2,8 +2,9 @@
 `main`): without it a fast-track task whose builder runs no test reaches the checks with no
 packages, and the checks fail on what the change did not cause (a probe on 2026-11-18:
 `setup = ["npm ci"]`, a README fix, and the checks red on a missing package). The setup runs
-again after the landing's `base` moves the branch onto a base that changed a dependency file
-(`app/landing/base_setup.py`), with its own refusal.
+again after each act of Lem that brings commits of origin's base into a worktree, each with its
+own refusal: the landing's `base` (`app/landing/base_setup.py`) and a feature's sync, before
+the checks of its merge (`app/tasks/sync_checks.py`).
 
 Each command runs in the project's own shell line, its output into `setup.log` of the task's
 folder. A command that fails stops the rest; in a new worktree it is refused with its exit, and

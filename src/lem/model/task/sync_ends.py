@@ -1,5 +1,6 @@
-"""How a sync of a feature ends when its merge is made: the checks red or stopped, origin's
-branch moved again and again under the push, and the line for the owner of a sync that ran.
+"""How a sync of a feature ends when its merge is made: the setup failed, the checks red or
+stopped, origin's branch moved again and again under the push, and the line for the owner of a
+sync that ran.
 """
 
 from typing import TYPE_CHECKING
@@ -9,6 +10,19 @@ from lem.kernel.errors import Refusal
 if TYPE_CHECKING:
     from lem.model.task.sync_stops import Place
     from lem.records.landing.checks import Outcome
+
+
+def setup(place: Place, command: str, code: int, log: str) -> Refusal:
+    """A command of `checks.setup` failed before the checks of the merge: the command, its
+    exit and the file of its output."""
+    return Refusal(
+        "setup",
+        f"origin/{place.base} came into the worktree {place.worktree}, so Lem ran "
+        f"checks.setup there before the checks, and `{command}` failed (exit {code}; its "
+        f"output is in {log}); the merge stays in the worktree, and nothing was pushed",
+        "repair the command in .lem/settings.toml of the main checkout, or the environment "
+        f"in {place.worktree}, {place.again}",
+    )
 
 
 def red(place: Place, outcomes: tuple[Outcome, ...]) -> Refusal:
