@@ -27,7 +27,12 @@ LOG = "serve.log"
 # The size past which the log starts again empty at a start (`serve.LOG_CAP` on `main`).
 LOG_CAP = 1_000_000
 # How long a start may take until the server answers, in seconds, and how often it is asked.
-START_WAIT = 10.0
+# A start needs about 1.4 s of CPU before its first answer (1.33 to 1.54 s in five starts on the
+# owner's MacBook Pro, ten cores, at load averages of 35 to 38, 2026-11-30); at load averages of
+# 43 to 95 the same day, six server journeys there gave no answer in 10 s. 30 s is a guess with
+# room for a load of 95, not a measurement; a good start returns at its first answer, so only a
+# server that never answers waits it out.
+START_WAIT = 30.0
 POLL = 0.1
 # The last lines of the log that a failed start shows.
 TAIL = 4
