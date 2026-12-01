@@ -1,13 +1,15 @@
-"""`base` runs `checks.setup` again in the worktree after a move that brought in a changed
-dependency file, and no setup after one that brought in none (`app/landing/base_setup.py`;
-criteria 1 to 3 of `docs/plans/2026-11-30-rebase-with-new-lock-runs-setup.md`), over `ModelGit`
-with real shell commands in the worktree. The setup is a command that copies the worktree's
-`uv.lock` into a mark file outside it, since a real `uv sync --locked` needs the network."""
+"""`base` runs `checks.setup` again in the worktree after each move that brings commits of
+origin's base in, whatever files they change, keeps it due after a setup that failed until one
+passes, and runs none when the tip holds the base already (`app/landing/base_setup.py`), over
+`ModelGit` with real shell commands in the worktree. The setup is a command that copies a file
+of the worktree into a mark file outside it, the environment the checks then read, since a real
+`uv sync --locked` needs the network."""
 
 import dataclasses
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
@@ -17,7 +19,9 @@ from lem.app.tasks import setup
 from lem.kernel.errors import Refusal
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.world import Rules
+from lem.records.base import Frozen, Sha
 from lem.records.landing.start import Resolution
+from lem.records.record import Record
 from lem.store.places import Workspace
 from unit.landing.test_base_rebuild import Here
 from unit.landing.worlds import BRANCH, STARTED, task, world
@@ -27,7 +31,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app import wiring
-    from lem.records.record import Record
 
 FILES = {
     "README.md": b"the board\n",
@@ -35,6 +38,7 @@ FILES = {
     "uv.lock": b"lock 1\n",
     "src/lem/board/app.py": b"app 1\n",
     "src/lem/form.py": b"form 1\n",
+    ".claude-plugin/plugin.json": b'{"version": "0.4.5"}\n',
 }
 OURS = {"src/lem/form.py": b"form 2\n"}
 # A commit on origin's main that adds python-multipart, and one of a README and code alone.
@@ -43,6 +47,19 @@ PACKAGE = {
     "uv.lock": b"lock 1\npython-multipart\n",
 }
 CODE = {"README.md": b"the board, again\n", "src/lem/board/app.py": b"app 2\n"}
+# A release's commit, which changes only a file that no package manager knows: uv reads it as a
+# cache key of the build, so the installed package says the old version until a sync.
+RELEASE = {".claude-plugin/plugin.json": b'{"version": "0.4.6"}\n'}
+# A commit that takes PACKAGE back.
+REVERT = {"pyproject.toml": FILES["pyproject.toml"], "uv.lock": FILES["uv.lock"]}
+
+
+class LandingOf045(Frozen, frozen=True, kw_only=True):
+    """The setup that waits as Lem 0.4.5 reads it from a landing: the key and its type are
+    the same in this release (`git diff v0.4.5 -- src/lem/records/` was empty on
+    2026-12-01)."""
+
+    setup_due: Sha | None = None
 
 
 def mark_of(folder: Path) -> Path:
@@ -57,8 +74,9 @@ def landing(
     ours: Mapping[str, bytes] = OURS,
 ) -> Here:
     """A task with a commit of its own of `ours` whose worktree was made from origin's main,
-    then a teammate's commit of `theirs` on origin's main, landing with the base's settings
-    naming `setup_line` (by default, a copy of the worktree's lock file into the mark)."""
+    then a teammate's commit of `theirs` on origin's main (none when it is empty), landing
+    with the base's settings naming `setup_line` (by default, a copy of the worktree's lock
+    file into the mark)."""
     git = ModelGit.init(folder / "checkout", dict(FILES))
     where = folder / "worktree"
     git.worktree_add(git.checkout, where, BRANCH, "main")
@@ -66,7 +84,8 @@ def landing(
         (where / path).write_bytes(body)
     tip = git.commit(where, "the form", tuple(ours))
     assert isinstance(tip, str), tip
-    git.outside_commit("main", dict(theirs))
+    if theirs:
+        git.outside_commit("main", dict(theirs))
     git.fetch(where)
     onto = git.tip(where, "origin/main")
     assert onto is not None
@@ -78,7 +97,7 @@ def landing(
         ports=cast("wiring.Ports", SimpleNamespace(git=git)),
         workspace=Workspace(checkout=git.checkout, lem=folder / ".lem", state=state),
         record=task(started=STARTED),
-        world=world(base=onto, tip=tip, base_in_tip=False, rules=rules),
+        world=world(base=onto, tip=tip, base_in_tip=not theirs, rules=rules),
         place=folder,
     )
 
@@ -134,17 +153,30 @@ def test_a_rebase_onto_a_base_that_changed_the_lock_file_runs_the_setup_on_it(
     assert mark_of(tmp_path).read_bytes() == PACKAGE["uv.lock"]
 
 
-def test_a_rebase_onto_a_base_that_changed_no_dependency_file_runs_no_setup(
-    tmp_path: Path,
+@pytest.mark.parametrize("theirs", [RELEASE, CODE], ids=["plugin.json", "code"])
+def test_a_rebase_onto_a_base_that_changed_no_dependency_file_runs_the_setup(
+    tmp_path: Path, theirs: Mapping[str, bytes]
 ) -> None:
-    context = landing(tmp_path, CODE)
+    line = f"cat .claude-plugin/plugin.json README.md > {mark_of(tmp_path)}"
+    context = landing(tmp_path, theirs, (line,))
     based = base.act(context)
     assert based.base == context.world.base
-    assert (
-        context.git.show(context.worktree, based.tip, "README.md") == CODE["README.md"]
-    )
+    # the environment the checks read after the move is the one of the new base
+    found = {**FILES, **theirs}
+    seen = found[".claude-plugin/plugin.json"] + found["README.md"]
+    assert mark_of(tmp_path).read_bytes() == seen
+    assert context.last().setup_due is None
+    assert context.git.clean(context.worktree)
+
+
+def test_a_tip_that_holds_the_base_already_runs_no_setup(tmp_path: Path) -> None:
+    context = landing(tmp_path, {})
+    based = base.act(context)
+    assert based.base == context.world.base
+    assert based.tip == context.world.tip
     assert not mark_of(tmp_path).exists()
     assert not (context.folder / setup.LOG).exists()
+    assert context.last().setup_due is None
 
 
 def test_a_failed_setup_refuses_and_the_next_base_runs_it_again(tmp_path: Path) -> None:
@@ -155,9 +187,10 @@ def test_a_failed_setup_refuses_and_the_next_base_runs_it_again(tmp_path: Path) 
     log = context.folder / setup.LOG
     assert found.code == "setup"
     assert f"`{line}` failed (exit 1; its output is in {log})" in found.why
-    assert "(pyproject.toml, uv.lock)" in found.why
+    assert found.why.startswith("origin/main came into the worktree")
     assert found.fix.endswith(
-        f"then lem land base {context.record.task.slug} runs again, and runs the setup again"
+        f"then run lem land base {context.record.task.slug} again, which runs the setup "
+        "again"
     )
     # the record holds only the mark of the rebase, so the move is not on record
     mark = context.last().based
@@ -237,7 +270,6 @@ def test_a_failed_setup_runs_again_after_origins_base_moved_on_before_the_next_b
     moved = moved_on(context, CODE)
     found = refused(moved)
     assert found.code == "setup"
-    assert "(pyproject.toml, uv.lock)" in found.why
     # the run after the fix moves nothing, and still runs the setup that failed twice
     fixed.touch()
     based = base.act(again(moved))
@@ -263,11 +295,49 @@ def test_a_features_first_merge_past_a_conflict_runs_the_setup_at_the_next_base(
     assert based.tip == made
 
 
-def test_the_tasks_own_change_of_the_lock_file_brings_no_setup(tmp_path: Path) -> None:
-    ours = {**OURS, "uv.lock": b"lock 1\nour package\n"}
-    context = landing(tmp_path, CODE, ours=ours)
-    based = base.act(context)
-    assert based.base == context.world.base
-    assert context.git.show(context.worktree, based.tip, "uv.lock") == ours["uv.lock"]
-    assert not mark_of(tmp_path).exists()
-    assert not (context.folder / setup.LOG).exists()
+def test_a_base_that_takes_the_files_back_after_a_failed_setup_still_runs_it(
+    tmp_path: Path,
+) -> None:
+    fixed = tmp_path / "fixed"
+    line = f"test -f {fixed} || exit 1; cat uv.lock >> {mark_of(tmp_path)}"
+    context = landing(tmp_path, PACKAGE, (line,))
+    assert refused(context).code == "setup"
+    # origin's main takes the package back before the next base: the setup that failed left
+    # an environment of neither lock file, so it runs again
+    moved = moved_on(context, REVERT)
+    assert refused(moved).code == "setup"
+    fixed.touch()
+    based = base.act(again(moved))
+    assert mark_of(tmp_path).read_bytes() == REVERT["uv.lock"]
+    assert based.base == moved.world.base
+    assert context.last().setup_due is None
+
+
+def test_a_record_of_045_with_a_setup_that_waits_runs_it_and_045_reads_what_this_writes(
+    tmp_path: Path,
+) -> None:
+    fixed = tmp_path / "fixed"
+    line = f"test -f {fixed} || exit 1; cat uv.lock >> {mark_of(tmp_path)}"
+    context = landing(tmp_path, PACKAGE, (line,))
+    git, where, tip = context.git, context.worktree, context.world.tip
+    assert tip is not None
+    fork = git.merge_base(where, tip, context.world.base)
+    assert fork is not None
+    # this release writes the setup that waits as 0.4.5 does: the commit of origin's base
+    # whose setup the worktree has, which 0.4.5's reader takes
+    assert refused(context).code == "setup"
+    written = msgspec.json.encode(context.last())
+    assert msgspec.json.decode(written, type=LandingOf045).setup_due == fork
+    # a record 0.4.5 wrote: its setup waits, and the tip holds the base already (a builder
+    # rebased it), so nothing moves; this release reads it and runs the setup
+    made = git.rebase(where, context.world.base, reapply=False)
+    assert isinstance(made, str), made
+    raw = msgspec.json.decode(msgspec.json.encode(task(started=STARTED)))
+    raw["landing"]["setup_due"] = fork
+    record = msgspec.json.decode(msgspec.json.encode(raw), type=Record)
+    assert record.landing is not None
+    assert record.landing.setup_due == fork
+    fixed.touch()
+    base.act(again(context, record))
+    assert mark_of(tmp_path).read_bytes() == PACKAGE["uv.lock"]
+    assert context.last().setup_due is None

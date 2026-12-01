@@ -5,9 +5,9 @@ fails or that git refuses is undone, and nothing of it is kept but the files a b
 resolves; what the rebase kept of the change is judged from git's merges
 (`model/landing/base.py`). A feature takes in origin's base by a merge commit, as its sync does
 (`base_merge.py`). After the move and before its record, `checks.setup` runs again in the
-worktree when what origin's base brought in changed a dependency file (`base_setup.py`); the
-setup that waits goes on record before the move and leaves it only when the setup passed, so the
-next run after a failed setup sets it up again."""
+worktree when the move brought commits of origin's base in (`base_setup.py`); the setup that
+waits goes on record before the move and leaves it only when the setup passed, so the next run
+after a failed setup sets it up again."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -94,8 +94,8 @@ def recorded(context: frame.Context, after: base.After) -> Based:
 
 def act(context: frame.Context) -> Based:
     """Bring the tip onto origin's base when it does not hold it, set the worktree up again
-    when the move brought in a changed dependency file, and record where it is and what the
-    move showed of the change."""
+    when the move brought commits of the base in, and record where it is and what the move
+    showed of the change."""
     context, after = moved(base_setup.due(context))
     context = base_setup.settled(context, after)
     based = recorded(context, after)

@@ -1,14 +1,14 @@
-"""`checks.setup` again after `base`'s move, before its record: when what origin's base brought
-in since the tip before the move forked from it changed a dependency file
-(`model/landing/setup_due.py`), the setup runs in the task's worktree, its output in `setup.log`
-of the task's folder, so that the polish pass, a repair builder and the checks after it run in
-an environment that matches the new lock file. A move that brought in none runs no setup.
+"""`checks.setup` again after `base`'s move, before its record: when the move brings commits of
+origin's base into the task's worktree (`model/landing/setup_due.py`), the setup runs there, its
+output in `setup.log` of the task's folder, so that the polish pass, a repair builder and the
+checks after it run in the environment the new base gives. A move that brings in nothing of the
+base (the tip holds it already) runs no setup.
 
 The commands come from the main checkout's settings as the base has them (`world.rules`), so a
 task's branch cannot change them. Before the move, the commit of origin's base whose setup the
 worktree has goes on the record as the setup that waits (`Landing.setup_due`), and it leaves the
 record only once the setup after a move passed: a move that git stops, a setup that fails or is
-cut, and a later move onto a base that moved on again all run the setup from that commit.
+cut, and every later run of `base` run the setup, whatever the base holds by then.
 
 The mark of the tip before a move is written here too (`mark`, `base_kept.marked`): a rebase
 writes it before it starts (`base.py`), and a merge of origin's base, which writes none before
@@ -42,23 +42,12 @@ def mark(context: frame.Context) -> frame.Context:
 
 
 def forked(context: frame.Context) -> Sha:
-    """The commit of origin's base whose setup the worktree has: the setup that waits on
-    record, else the commit the tip before the move forked from."""
+    """The commit of origin's base whose setup the worktree has: the commit the tip before
+    the move forked from."""
     landing = context.record.landing or Landing()
-    if landing.setup_due is not None:
-        return landing.setup_due
     git, where, onto = context.ports.git, context.worktree, context.world.base
     start = setup_due.start(landing, context.world)
     return git.merge_base(where, start, onto) or onto
-
-
-def brought_in(context: frame.Context, fork: Sha) -> tuple[str, ...]:
-    """The dependency files origin's base changed between `fork` and the base the move goes
-    onto."""
-    git, where, onto = context.ports.git, context.worktree, context.world.base
-    if fork == onto:
-        return ()
-    return setup_due.brought(git.diff_stat(where, fork, onto).paths)
 
 
 def waiting(context: frame.Context, fork: Sha | None) -> frame.Context:
@@ -69,18 +58,17 @@ def waiting(context: frame.Context, fork: Sha | None) -> frame.Context:
 
 def due(context: frame.Context) -> frame.Context:
     """Before the move: the context with the setup that waits on record, when the settings
-    name a setup and origin's base brought in a changed dependency file since the commit
-    whose setup the worktree has."""
+    name a setup and the tip before the move does not hold origin's base, so that the move
+    brings commits of it in."""
     landing = context.record.landing or Landing()
     if not context.world.rules.setup or landing.setup_due is not None:
         return context
     fork = forked(context)
-    return waiting(context, fork) if brought_in(context, fork) else context
+    return context if fork == context.world.base else waiting(context, fork)
 
 
-def ran(context: frame.Context, files: tuple[str, ...]) -> None:
-    """Run `checks.setup` in the worktree; refused at the first command that fails, with the
-    dependency files `files` the move brought in."""
+def ran(context: frame.Context) -> None:
+    """Run `checks.setup` in the worktree; refused at the first command that fails."""
     commands = context.world.rules.setup
     one = setup.failed(setup.ran_all(commands, context.worktree, context.folder))
     if one is not None:
@@ -90,21 +78,19 @@ def ran(context: frame.Context, files: tuple[str, ...]) -> None:
             log=str(context.folder / setup.LOG),
             where=str(context.worktree),
         )
-        raise setup_due.failed(context.record, context.world, files, said)
+        raise setup_due.failed(context.record, context.world, said)
 
 
 def settled(context: frame.Context, after: After) -> frame.Context:
-    """Run `checks.setup` in the worktree when a setup waits and the move brought in a changed
-    dependency file since it, and give the context after it, with no setup that waits;
-    refused at the first command that fails."""
+    """Run `checks.setup` in the worktree when a setup waits, whatever the move brought in,
+    and give the context after it, with no setup that waits; refused at the first command
+    that fails, with the setup still waiting."""
     landing = context.record.landing or Landing()
-    fork = landing.setup_due
-    if fork is None:
+    if landing.setup_due is None:
         return context
-    files = brought_in(context, fork) if context.world.rules.setup else ()
-    if files:
+    if context.world.rules.setup:
         # A merge wrote no mark before it, as a rebase does.
         if setup_due.unmarked(landing, context.world, after.tip):
             context = mark(context)
-        ran(context, files)
+        ran(context)
     return waiting(context, None)
