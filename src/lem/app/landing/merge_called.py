@@ -13,23 +13,21 @@ from msgspec.structs import replace
 from lem.app.landing import (
     changes,
     merge_behind,
+    merge_count,
     merge_reply,
     pull_identity,
     reconcile,
 )
+from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.ports import forge_facts
-from lem.records.landing import merge as facts
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from lem.app.landing.frame import Context
     from lem.model.landing.merge_asked import Asked
     from lem.model.landing.merge_call import Merging
+    from lem.records.landing import merge as facts
     from lem.records.record import Record
-
-type BeforeCall = Callable[[facts.MergeIntent], None]
 
 
 def answered(
@@ -60,11 +58,12 @@ def called(
     context: Context,
     record: Record,
     merging: Merging,
-    before_call: BeforeCall | None,
+    say: merge_count.Say,
     *,
     asked: Asked,
 ) -> object:
-    """Write the intent of `merging`, the call of the merge `asked` for, call the forge's
+    """Write the intent of `merging`, the call of the merge `asked` for, count the approved
+    tasks that wait (`merge_count.py`, said by `say` when the count fails), call the forge's
     merge pinned to its tip, and write its answer. A call that ends with no answer raises and
     leaves the intent for the reconcile."""
     intent = replace(merging.intent, at=clock.now())
@@ -73,7 +72,12 @@ def called(
         record, lambda before: changes.landing(before, intent=intent)
     )
     text = forge_facts.MergeText(subject=merging.subject, body=merging.body)
-    if before_call is not None:
-        before_call(intent)
+    counted(context, intent, say)
     outcome = context.ports.forge.merge(number, intent.tip, merging.method, text)
     return answered(context, written, (intent, asked), (number, outcome))
+
+
+def counted(context: Context, intent: facts.MergeIntent, say: merge_count.Say) -> None:
+    """Record how many approved tasks wait at this call of the forge's merge."""
+    here = Here(where=context.workspace, ports=context.ports)
+    merge_count.at_call(here, context.record.task.slug, intent, say)

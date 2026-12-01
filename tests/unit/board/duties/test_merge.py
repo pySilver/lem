@@ -13,11 +13,11 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
-from lem.app.landing import merge
+from lem.app.landing import merge, merge_count
 from lem.app.owner import forge
 from lem.app.sessions import acts, log, waking
 from lem.app.tasks import resume
-from lem.board.duties import conflict, merge_count
+from lem.board.duties import conflict
 from lem.board.duties import merge as duty
 from lem.board.duties.memory import Kept
 from lem.kernel import clock
@@ -39,7 +39,6 @@ from unit.sessions.world import here_of, made
 if TYPE_CHECKING:
     from datetime import datetime
 
-    from lem.app.landing.merge_called import BeforeCall
     from lem.app.sessions.here import Here
     from lem.model.landing.merge_asked import Asked
     from lem.records.record import Record
@@ -55,7 +54,7 @@ def asking(
     asked: list[Asked] = []
 
     def merged(
-        folder: Path, slug: str, given: Asked, *, before_call: BeforeCall | None
+        folder: Path, slug: str, given: Asked, *, say: merge_count.Say
     ) -> Envelope:
         asked.append(given)
         if refusal is not None:
@@ -198,13 +197,15 @@ def test_a_parked_approval_waits_for_resume_before_the_server_dispatches_it(
     asked = asking(monkeypatch)
     board = duty_of(here, HOUR)
     intent = MergeIntent(tip=BASE, by="merger", via="server", at=HOUR)
-    assert merge_count.waited(board, "other", intent).behind == ()
+    assert merge_count.waited(board.here, "other", intent, board.say).behind == ()
     duty.tick(board)
     ended(board.kept)
     assert asked == []
 
     resume.resumed(here.where.checkout, "stands")
-    assert merge_count.waited(board, "other", intent).behind == ("stands",)
+    assert merge_count.waited(board.here, "other", intent, board.say).behind == (
+        "stands",
+    )
     duty.tick(board)
     ended(board.kept)
     assert [(one.by, one.standing, one.tip) for one in asked] == [("owner", True, TIP)]
@@ -494,7 +495,8 @@ def test_the_merge_wait_count_keeps_standing_approval_until_rebase_checks_fail(
         found.revision,
     )
     intent = MergeIntent(tip=TIP, by="merger", via="server", at=HOUR)
-    waited = merge_count.waited(duty_of(here, HOUR), "merges", intent)
+    board = duty_of(here, HOUR)
+    waited = merge_count.waited(here, "merges", intent, board.say)
     assert (waited.waiting, waited.behind) == (
         (0, ()) if stage in {"red", "repairing"} else (1, ("stands",))
     )

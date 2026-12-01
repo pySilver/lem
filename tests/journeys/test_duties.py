@@ -35,10 +35,10 @@ from journeys.test_skeleton import (
 )
 from lem.adapters.git_cli import GitCli
 from lem.app import wiring
-from lem.app.landing import changes, frame, merge, merged
+from lem.app.landing import changes, frame, merge, merge_line, merged
 from lem.app.sessions import acts, log
 from lem.board import turns
-from lem.board.duties import merge_line, runner
+from lem.board.duties import runner
 from lem.board.duties.memory import MEMORY
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.app.landing.frame import Context
-    from lem.app.landing.merge_called import BeforeCall
+    from lem.app.landing.merge_count import Say
     from lem.board.duties.context import Duty
     from lem.ports.forge_facts import MergeMethod, MergeText
     from lem.records.record import Record
@@ -383,7 +383,7 @@ def test_merge_line_records_only_forge_calls_and_counts_current_eligible_approva
     decide = merge.locked
 
     def finish_another_before_the_call(
-        context: Context, asked: Asked, before_call: BeforeCall | None
+        context: Context, asked: Asked, say: Say
     ) -> object:
         other = tasks.read(state, "was-waiting")
         tasks.update(
@@ -393,7 +393,7 @@ def test_merge_line_records_only_forge_calls_and_counts_current_eligible_approva
             other.revision,
         )
         damaged.write_text("{")
-        return decide(context, asked, before_call)
+        return decide(context, asked, say)
 
     monkeypatch.setattr(merge, "locked", finish_another_before_the_call)
     kept = MEMORY.of(world.checkout)

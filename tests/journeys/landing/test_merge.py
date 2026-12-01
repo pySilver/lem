@@ -36,7 +36,7 @@ from journeys.test_skeleton import (
     proposal,
     upto,
 )
-from lem.app.landing import changes, frame, merge, merge_lock
+from lem.app.landing import changes, frame, merge, merge_line, merge_lock
 from lem.board.inputs.layout import Viewer
 from lem.board.views.artifacts.tab import artifacts
 from lem.board.views.ask import Ask
@@ -834,6 +834,27 @@ def test_after_githubs_refusal_the_owners_word_lands_it(
     assert owner(capsys, world)["ok"] is True
     assert calls(world) == 2
     landed(capsys, world)
+
+
+def test_each_merge_call_from_a_session_is_counted_once_in_the_merge_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """The owner's word from his session, or from his Inbox reply that the session takes, calls
+    the forge with no board server: each call puts its count in `merge-line.jsonl` as the
+    server's merge does (the ruling of the merge line, "at each merge")."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    world.forge.refuse = "Required status check is expected"
+    assert owner(capsys, world)["refusal"]["code"] == "github"
+    world.forge.refuse = None
+    assert owner(capsys, world)["ok"] is True
+    state = world.repo.checkout / ".lem" / "state"
+    lines = merge_line.read(state)
+    assert calls(world) == len(lines) == 2
+    assert [(one.task, one.by, one.waiting) for one in lines] == [
+        (SLUG, "owner", 0),
+        (SLUG, "owner", 0),
+    ]
 
 
 # ---- a stop, a lost reply and a fault around the merge call ----

@@ -9,8 +9,8 @@ and a test builds it from the records it holds.
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from lem.app.owner import merge_look
 from lem.app.sessions.acts import Act
-from lem.board import merge_look
 from lem.board.views import facts
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.records import base, owner, record

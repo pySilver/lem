@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import (
     merge_called,
+    merge_count,
     merge_lock,
     merge_step,
     merge_word,
@@ -50,7 +51,7 @@ def shown(context: Context, intent: MergeIntent) -> Refusal | Found:
 def locked(
     context: Context,
     asked: merge_asked.Asked,
-    before_call: merge_called.BeforeCall | None = None,
+    say: merge_count.Say = merge_count.on_stderr,
 ) -> object:
     """Under the merge lock, on the record and the world read again: reconcile an intent on
     record, else merge on the evidence as it is now."""
@@ -71,20 +72,20 @@ def locked(
     )
     if isinstance(decided, Refusal):
         raise reconcile.kept(context, record, decided, asked)
-    return merge_called.called(context, record, decided, before_call, asked=asked)
+    return merge_called.called(context, record, decided, say, asked=asked)
 
 
 def act(
     context: Context,
     *,
     asked: merge_asked.Asked,
-    before_call: merge_called.BeforeCall | None = None,
+    say: merge_count.Say = merge_count.on_stderr,
 ) -> object:
     """Take the merge lock, read the record and the world again, and merge on what they say
     now (`main:land.merge_locked`)."""
     with merge_lock.held(context):
         refreshed = context.again(ends=step_release.has_intent(context.record))
-        return locked(refreshed, asked, before_call)
+        return locked(refreshed, asked, say)
 
 
 def run(
@@ -92,10 +93,10 @@ def run(
     slug: str,
     asked: merge_asked.Asked,
     *,
-    before_call: merge_called.BeforeCall | None = None,
+    say: merge_count.Say = merge_count.on_stderr,
 ) -> Envelope:
     """`lem land merge SLUG --by owner|merger [--message M] [--via V] [--standing] [--tip T]
     [--checked MOMENT]`."""
     hooks = merge_step.Hooks(admits=partial(merge_word.admits, asked))
-    action = partial(act, asked=asked, before_call=before_call)
+    action = partial(act, asked=asked, say=say)
     return merge_step.landed(folder, slug, merge.STEP, action, hooks)

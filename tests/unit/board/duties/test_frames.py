@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Literal
 import pytest
 
 from fakes.records import MOMENT
+from lem.app.landing.merge_line import Waited, noted
 from lem.app.sessions import acts, log
-from lem.board.duties.merge_line import Waited, noted
 from lem.records.sessions import SessionLine
 from lem.store import sessions
 from unit.owner.looked import TIP

@@ -598,9 +598,10 @@ their own `say`, and take the landing up as after a cut-off.
    the earlier tip on record): `next` names `merge-review`, since a read of an earlier tip counts
    for nothing.
 8. **The merge.** One route for every merge: `lem land merge` merges the
-   pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. The
-   board's server gives it `--tip`, the commit the owner's confirm step showed or the merge agent's
-   review read: a proposal made since is refused (`tip`), with nothing merged or kept. Lem's
+   pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. It
+   takes `--tip`: the board's server gives the commit the merge agent's review read, and the owner's
+   merge gives the commit his question named, in the session or in the Inbox. A proposal made since
+   is refused (`tip`), with nothing merged or kept. Lem's
    merge calls go one at a time: a second `lem land merge` waits for the end of the one that runs,
    writes a `merge-wait` entry for the board ("waits for the merge of gift-note"), and reads the
    base branch after the first one merged. When the owner says to land several tasks, run their

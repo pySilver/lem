@@ -23,8 +23,7 @@ after a read that said merge (`merge_wakes.py`).
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import forge, releases
-from lem.board import merge_look
+from lem.app.owner import forge, merge_look, releases
 from lem.board.duties import forge_look, merge_order, merge_run, merge_wakes
 from lem.model.landing import merge_front, merge_standing, mergeread
 from lem.records.holds import Parked, ReleaseHold
