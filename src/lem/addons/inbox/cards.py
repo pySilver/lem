@@ -1,13 +1,13 @@
 """A card of a task's session in the owner's Inbox: the page's own question as one question of
 the Inbox, sent as the task's session like every other question.
 
-A card that asks one thing, with options or in words, goes as one question: the page's words
-and its chart above the block, and in it the question, what waits for the answer, each option
-and the recommended one with why, when its words keep the block one question. One with several
-questions, with values to tune, or with words that would end the block or add a line of its
-own, goes as a note that sends him to the task's session at the Mac. His reply comes into that
-session, which reads it and ends the card (`harness/claude-code/ask-owner.md`): no code matches
-his words to an option.
+A card that asks one thing, with options or in words, goes as one question with the page's
+words, when its words keep the block one question; one with several questions, with values to
+tune, or with words that would end the block or add a line of its own, goes as a note that
+sends him to the task's session at the Mac. A card past the owner's yes goes as the text that
+Lem builds from the parts of its picture (`picture.py`), and none of its page's free words. His
+reply comes into that session, which reads it and ends the card
+(`harness/claude-code/ask-owner.md`): no code matches his words to an option.
 """
 
 import re
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import card_lines, whole
+from lem.addons.inbox import card_lines, picture
 from lem.app.asking import saved
 from lem.kernel.errors import Fault
 
@@ -96,30 +96,37 @@ def askable(card: Card | None) -> bool:
 
 
 def sayable(prompt: Prompt) -> bool:
-    """Whether the page's words keep the block one question: no line of the prompt or of the
-    words above the block that the Inbox reads as a line of a block, every fence above the
-    block closed, and the prompt, each option's label, gray line and reason, and each line of
-    what waits with no line break of any kind, the label not empty."""
+    """Whether the card's words keep the block one question: a card past the owner's yes by
+    the parts of its picture (`picture.py`); any other by its page's words, a prompt of one
+    line, no line of the context the Inbox reads as its own, and each option's label and gray
+    line on one line, the label not empty."""
+    if prompt.agreed:
+        return picture.sayable(prompt)
     lines = (prompt.context or "").splitlines()
-    if any(OWN_LINE.match(line) for line in (prompt.prompt, *lines)):
+    if "\n" in prompt.prompt or any(
+        OWN_LINE.match(line) for line in (prompt.prompt, *lines)
+    ):
         return False
-    taken = card_lines.taken(prompt)
+    words = [option.label + (option.subtitle or "") for option in prompt.options]
     empty = any(not option.label.strip() for option in prompt.options)
-    kept = whole.closed(lines) and all(map(whole.one_line, taken))
-    return kept and not empty
+    return not empty and not any("\n" in one for one in words)
 
 
-def question(card: Card) -> str:
-    """The card's one question in the Inbox: the page's words and its chart above, then the
-    question block with the line of what waits for the answer, the Inbox's lines of what
-    waits, each option with its gray line (past the owner's yes, the end of its story), and
-    the recommended one with why."""
+def question(card: Card, meanwhile: str | None = None) -> str:
+    """The card's one question in the Inbox: a card past the owner's yes from the parts of its
+    picture, with the line of what waits that its task's record keeps (`picture.py`); any
+    other as a question block in its page's words."""
     prompt = card.prompts[0]
-    parts = [prompt.prompt, *card_lines.waits(prompt)]
+    if prompt.agreed:
+        return picture.question(prompt, meanwhile)
+    parts = [prompt.prompt]
+    if prompt.context:
+        parts.append(prompt.context)
     if prompt.mode != TEXT:
         parts.append(card_lines.choices(prompt.options))
-    parts.extend(card_lines.recommended(prompt))
+    marked = card_lines.recommended(prompt)
+    if marked is not None:
+        parts.append(f"Recommended: {marked.label}")
     body = "\n\n".join(parts)
     fence = FENCES[prompt.mode]
-    block = f":::{fence}\n{body}\n:::"
-    return f"{prompt.context}\n\n{block}" if prompt.context else block
+    return f":::{fence}\n{body}\n:::"

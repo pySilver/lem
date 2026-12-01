@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 def ask(spec: Spec, base: Path, call: Shown, *, demo: bool = False) -> Words:
     """Use the owner's requested surface, or name the reason a page cannot open. A question
     of a task past the owner's yes that lacks a part of its picture is refused first, whatever
-    surface would show it; a demo page is no question of a task."""
+    surface would show it. A demo page has no task: it is not checked, and it is no card."""
     check(spec)
     if not demo:
         pictured(spec, base)
@@ -43,6 +43,8 @@ def ask(spec: Spec, base: Path, call: Shown, *, demo: bool = False) -> Words:
     preferences.apply(spec, pref, call)
     waiting.check_time(call.timeout)
     here = context.here()
+    if demo and here is not None:
+        here = context.Context(overlay=here.overlay, task=None)
     if call.browser or (here is None and pref.browser):
         return browser.question(spec, base, call)
     if here is None:

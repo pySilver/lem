@@ -5,7 +5,7 @@ from html import escape
 from typing import TYPE_CHECKING
 
 from lem.app.asking.scripts import marker
-from lem.cli.ask import attachments, library, waits
+from lem.cli.ask import attachments, library, pictured
 from lem.cli.ask.spec import check
 from lem.kernel import paths
 
@@ -28,10 +28,10 @@ def build(spec: Spec, base: Path) -> bytes:
 
 
 def assemble(spec: Spec, base: Path) -> bytes:
-    """Build the same page for a file, an overlay and the board, with what waits for each
-    answer shown above its options."""
+    """Build the same page for a file, an overlay and the board, with the parts of each
+    question's picture shown above its options."""
     attachments.attach(spec, base)
-    return frame(waits.shown(spec)).encode("utf-8")
+    return frame(pictured.shown(spec)).encode("utf-8")
 
 
 def frame(spec: Spec) -> str:

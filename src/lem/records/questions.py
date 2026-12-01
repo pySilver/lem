@@ -28,9 +28,9 @@ class Answer(Frozen, frozen=True, kw_only=True):
 
 class Question(Frozen, frozen=True, kw_only=True):
     """A question: its id, topic and words, the options, the note shown with it, the digest of
-    what it shows, when it was asked, and his answer once he gave one; a card past his yes also
-    keeps the line of what waits for its answer (`meanwhile`, a key that Lem 0.4.7 reads
-    past)."""
+    what it shows, when it was asked, and his answer once he gave one; a card asked past his yes
+    also keeps the line of what waits for its answer (`meanwhile`, a key that Lem 0.4.7 reads
+    past), and a card asked before it has none."""
 
     id: str
     topic: Topic

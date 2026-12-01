@@ -32,9 +32,10 @@ class Page(
 
 
 class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """Fields of one question, and what waits for its answer: why the task cannot go on
-    (`stopped`), the work that waits while the rest goes on (`holds`), and what the choice
-    affects (`stakes`)."""
+    """Fields of one question; the parts of its picture after the owner's yes: what was agreed
+    (`agreed`), the case in one line for each step (`case`) and its `mermaid` source (`chart`);
+    and what waits for its answer: why the task cannot go on (`stopped`), the work that waits
+    while the rest goes on (`holds`), and what the choice affects (`stakes`)."""
 
     id: str | None = None
     header: str = ""
@@ -58,6 +59,9 @@ class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=
     controls: list[dict[str, object]] | None = None
     preview: object = None
     baseline: str | bool = False
+    agreed: str = ""
+    case: list[str] = msgspec.field(default_factory=list)
+    chart: str = ""
     stopped: str = ""
     holds: list[str] = msgspec.field(default_factory=list)
     stakes: str = ""

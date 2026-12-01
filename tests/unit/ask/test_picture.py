@@ -54,19 +54,19 @@ OPTIONS: list[dict[str, object]] = [
         "subtitle": "the export counts Monday, and the mean falls by a seventh",
     },
 ]
-# A whole card past the owner's yes: what was agreed, the case in steps and its chart, the
-# options, and what waits.
+# A whole card past the owner's yes: what was agreed, the case in steps, its chart, the
+# options, what waits, and free words for the page only.
 WHOLE: dict[str, object] = {
     "title": "Empty cells",
     "prompt": "What should an empty cell of the report show?",
-    "context": [
-        "Agreed: criterion 2, the report shows every shop of the day.",
-        (
-            "1. A shop sells nothing on Monday.\n2. Its cell of Monday is empty.\n"
-            "3. The export reads the empty cell as a zero."
-        ),
-        {"mermaid": "flowchart LR\n  A[Empty cell] --> B{Shown as?}"},
+    "agreed": "criterion 2, the report shows every shop of the day.",
+    "case": [
+        "A shop sells nothing on Monday.",
+        "Its cell of Monday is empty.",
+        "The export reads the empty cell as a zero.",
     ],
+    "chart": "flowchart LR\n  A[Empty cell] --> B{Shown as?}",
+    "context": "The export runs at 06:00.",
     "options": OPTIONS,
     "holds": ["the export of the report"],
     "stakes": "the mean that the shops see each week",
@@ -75,7 +75,8 @@ WHOLE: dict[str, object] = {
 
 def past_yes(board: Board) -> None:
     """The task of the overlay, past the owner's yes: building, with his approval."""
-    tasks.update(board.state, SLUG, approved, expect=1)
+    revision = tasks.read(board.state, SLUG).revision
+    tasks.update(board.state, SLUG, approved, expect=revision)
 
 
 def approved(record: Record) -> Record:
@@ -102,11 +103,12 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     assert lazy.main([*quick, "--no-wait"]) == 1
     refused = json.loads(capsys.readouterr().out)["refusal"]
     assert refused["code"] == "ask-picture"
-    for part in ("the case", "`subtitle`", "`recommended`", "`stopped` or `holds`"):
+    for part in ("`agreed`", "`case`", "`subtitle`", "`recommended`", "`stopped` and"):
         assert part in refused["why"]
     assert "two options" not in refused["why"]
     assert "A question after the owner's yes" in refused["fix"]
     assert "`lem ask ask SPEC`" in refused["fix"]
+    assert '"agreed": "...", "case": ["...", "..."]' in refused["fix"]
     assert terminal.shown is None
     assert saved.question(board.state / "tasks" / SLUG, PAGE) is None
     monkeypatch.setattr(webbrowser, "open", lambda _: pytest.fail("no page opens"))
@@ -119,8 +121,28 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     assert json.loads(capsys.readouterr().out)["result"]["outcome"] == "open"
     assert terminal.shown is not None
     page = Path(terminal.shown).read_text(encoding="utf-8")
-    assert f"**What waits:** {WAITS}" in page
-    assert "**At stake:** the mean that the shops see each week" in page
+    shown = json.loads(
+        page[
+            page.index('id="hd-spec">') + 13 : page.index(
+                "</script>", page.index('id="hd-spec">')
+            )
+        ]
+    )
+    assert "context" not in shown
+    assert shown["body"] == [
+        "**Agreed:** criterion 2, the report shows every shop of the day.",
+        (
+            "1. A shop sells nothing on Monday.\n2. Its cell of Monday is empty.\n"
+            "3. The export reads the empty cell as a zero."
+        ),
+        {"mermaid": "flowchart LR\n  A[Empty cell] --> B{Shown as?}"},
+        {
+            "callout": f"**What waits:** {WAITS}\n\n**At stake:** the mean that the shops "
+            "see each week",
+            "tone": "warn",
+        },
+        "The export runs at 06:00.",
+    ]
 
     folder = board.state / "tasks" / SLUG
     prompt = saved.metadata(folder, PAGE).prompts[0]
@@ -129,15 +151,27 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
         ("zero", False, None),
     ]
     assert (prompt.stopped, prompt.holds) == (None, ("the export of the report",))
-    assert prompt.context is not None
-    assert "```mermaid\nflowchart LR" in prompt.context
+    assert (prompt.agreed, len(prompt.case)) == (WHOLE["agreed"], 3)
+    assert prompt.chart == WHOLE["chart"]
+    assert prompt.context == "The export runs at 06:00."
     record = tasks.read(board.state, SLUG)
     session = Session(live=True, since=records.MOMENT, id=SESSION.lower())
     eyes = Look(record=record, session=cards.in_session(folder, record, session))
     assert [row.meanwhile for row in held.card_rows(eyes)] == [WAITS]
-    terminal.shown = None
+
+
+def test_a_demo_in_a_tasks_session_is_no_card_of_the_task(
+    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A demo has no task: in a task past the owner's yes it opens unchecked, the task keeps
+    no card question, and `lem waiting` has no card row."""
+    past_yes(board)
     assert lazy.main(["ask", "demo", "pick", "--no-wait"]) == 0
     assert json.loads(capsys.readouterr().out)["result"]["outcome"] == "open"
+    assert terminal.shown is not None
+    assert tasks.read(board.state, SLUG).task.questions == ()
+    assert lazy.main(["waiting"]) == 0
+    assert json.loads(capsys.readouterr().out)["result"]["cards"] == []
 
 
 def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
@@ -151,17 +185,21 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
     picture.check(stops, folder)
     cases = (
         ({**WHOLE, "questions": [WHOLE, WHOLE]}, "one question"),
-        ({**WHOLE, "context": "A shop sells nothing."}, "the case"),
+        ({**WHOLE, "agreed": " "}, "`agreed`"),
+        ({**WHOLE, "case": ["A shop sells nothing."]}, "`case`"),
+        (
+            {**WHOLE, "case": ["A shop sells\rnothing.", "Its cell is empty."]},
+            "one line",
+        ),
         ({**WHOLE, "options": OPTIONS[:1]}, "two options"),
         ({**WHOLE, "mode": "multi"}, "two options"),
         ({**WHOLE, "stakes": ""}, "`stakes`"),
-        ({**WHOLE, "holds": []}, "`stopped` or `holds`"),
-        ({**WHOLE, "stopped": "the report cannot ship"}, "not both"),
-        ({**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": "a DASH"}]}, "own"),
+        ({**WHOLE, "holds": []}, "exactly one of `stopped` and `holds`"),
         (
-            {**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": "Zero - 0"}]},
-            "own",
+            {**WHOLE, "stopped": "it cannot ship"},
+            "exactly one of `stopped` and `holds`",
         ),
+        ({**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": "a DASH"}]}, "own"),
     )
     for spec, lacked in cases:
         with pytest.raises(Refusal) as refused:
@@ -173,6 +211,25 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
         with pytest.raises(Refusal) as refused:
             picture.check({**WHOLE, "options": listed}, folder)
         assert "`recommended`" in refused.value.why
+
+
+@pytest.mark.parametrize(
+    "label",
+    ["Zero - for now", "Zero\u00a0—\u00a0for now", "Zero\u2009–\u2009for now"],
+    ids=[
+        "a-hyphen-between-spaces",
+        "an-em-dash-between-no-break-spaces",
+        "an-en-dash-between-thin-spaces",
+    ],
+)
+def test_a_label_the_inbox_would_cut_at_a_dash_is_refused(
+    board: Board, label: str
+) -> None:
+    past_yes(board)
+    options = [OPTIONS[0], {**OPTIONS[1], "label": label}]
+    with pytest.raises(Refusal) as refused:
+        picture.check({**WHOLE, "options": options}, board.state / "tasks" / SLUG)
+    assert "a label of its own" in refused.value.why
 
 
 def test_a_task_is_past_the_yes_only_with_an_approval_and_out_of_its_shape() -> None:
@@ -194,6 +251,8 @@ OLD_TASK = Path(__file__).parents[1] / "owner" / "old" / "task-of-lem-0.4.7-card
 def test_a_card_question_lem_0_4_7_wrote_reads_and_a_new_one_keeps_its_keys(
     board: Board,
 ) -> None:
+    """A card question of Lem 0.4.7 reads with no line; a new one keeps each old key, and the
+    line of what waits only when it is asked past the owner's yes."""
     raw = OLD_TASK.read_bytes()
     (old,) = msgspec.json.decode(raw, type=Record).task.questions
     assert (old.topic, old.meanwhile, old.note) == ("card", None, None)
@@ -203,9 +262,11 @@ def test_a_card_question_lem_0_4_7_wrote_reads_and_a_new_one_keeps_its_keys(
     )
     assert [row.meanwhile for row in held.card_rows(found)] == [None]
     folder = board.state / "tasks" / SLUG
+    saved.keep(folder, form.metadata(WHOLE, "p-shape", SESSION), b"<html></html>")
+    past_yes(board)
     saved.keep(folder, form.metadata(WHOLE, "p-new", SESSION), b"<html></html>")
-    (new,) = tasks.read(board.state, SLUG).task.questions
-    assert new.meanwhile == WAITS
+    before, new = tasks.read(board.state, SLUG).task.questions
+    assert (before.meanwhile, new.meanwhile) == (None, WAITS)
     written = msgspec.to_builtins(new)
     (kept,) = json.loads(raw)["task"]["questions"]
     assert kept.keys() <= written.keys()

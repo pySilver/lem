@@ -1,22 +1,52 @@
 """The page's own words of a question, as the card keeps them for the owner's Inbox: its
-Markdown, a `mermaid` chart as its fenced source, which the Inbox draws, and one line for any
-other block; and a piece of text of the spec, trimmed, or none."""
+Markdown, and one line for any other block; a piece of text of the spec, trimmed, or none, and a
+list of such pieces; and the parts of a card's picture that each must be one line.
+"""
 
-import re
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from lem.app.asking.shape import Prompt
 
 # What the Inbox says under the words of a page that also shows a block with no words of its
 # own: a data chart, a picture, a table, code.
 MORE = "The card in the task's session shows more than these words."
 
 type Spec = dict[str, object]
-# The fewest backticks of a fence.
-FENCE = 3
 
 
-def holds_of(listed: object) -> tuple[str, ...]:
-    """The pieces of work that wait for the answer, each in its words."""
+def pieces(listed: object) -> tuple[str, ...]:
+    """A list of the spec as its pieces of text, each trimmed, the empty ones left out: the
+    steps of a case, the pieces of work that wait for an answer."""
     named = (said(one) for one in listed) if isinstance(listed, list) else ()
     return tuple(one for one in named if one)
+
+
+def parts(prompt: Prompt) -> list[str]:
+    """Each part of a card's picture that must be one line: the prompt, what was agreed, each
+    step of the case, what waits, and each option's label, gray line and reason; not the
+    chart, which is fenced whole."""
+    lines = [prompt.prompt, *prompt.case, *prompt.holds]
+    named = (prompt.agreed, prompt.stopped, prompt.stakes)
+    lines.extend(one for one in named if one)
+    for option in prompt.options:
+        said_of = (option.label, option.subtitle, option.why)
+        lines.extend(one for one in said_of if one)
+    return lines
+
+
+def numbered(steps: tuple[str, ...]) -> str:
+    """The steps as a numbered list of Markdown, one line each."""
+    lines = []
+    for at, step in enumerate(steps, 1):
+        lines.append(f"{at}. {step}")
+    return "\n".join(lines)
+
+
+def one_line(text: str) -> bool:
+    """Whether `text` holds no line break: no line feed, no carriage return, and no other
+    character that `str.splitlines` breaks at."""
+    return not text or text.splitlines() == [text]
 
 
 def said(words: object) -> str | None:
@@ -48,26 +78,6 @@ def words_of(block: object) -> tuple[list[str], bool]:
             found.extend(words)
             more = more or other
         return found, more
-    return block_words(block)
-
-
-def block_words(block: object) -> tuple[list[str], bool]:
-    """The Markdown of one block that is not text: its own Markdown, or a chart as its
-    fenced source, which the Inbox draws; any other block has none."""
-    if not isinstance(block, dict):
-        return [], True
-    if isinstance(block.get("md"), str):
+    if isinstance(block, dict) and isinstance(block.get("md"), str):
         return words_of(block["md"])
-    chart = block.get("mermaid")
-    if isinstance(chart, str):
-        fence = fence_of(chart)
-        return [f"{fence}mermaid\n{chart.strip()}\n{fence}"], False
     return [], True
-
-
-def fence_of(source: str) -> str:
-    """A fence of backticks that no line of `source` can close: one longer than its longest
-    run of backticks, and three at least."""
-    runs = re.findall("`+", source)
-    longest = max((len(run) for run in runs), default=0)
-    return "`" * max(FENCE, longest + 1)

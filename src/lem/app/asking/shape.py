@@ -25,9 +25,11 @@ class Option(Frozen, frozen=True, kw_only=True):
 
 class Prompt(Frozen, frozen=True, kw_only=True):
     """One question on the page, with its options and mode, the page's words around it in
-    Markdown (`context`, a key that Lem 0.4.6 reads past), and what waits for its answer: why
-    the task cannot go on at all (`stopped`), the work that waits while the rest goes on
-    (`holds`), and what the choice affects (`stakes`), keys that Lem 0.4.7 reads past."""
+    Markdown (`context`, a key that Lem 0.4.6 reads past), and, keys that Lem 0.4.7 reads
+    past, the parts of its picture after the owner's yes: what was agreed (`agreed`, one line),
+    the case (`case`, one line for each step), its `mermaid` source (`chart`), and what waits
+    for its answer: why the task cannot go on at all (`stopped`), the work that waits while the
+    rest goes on (`holds`), and what the choice affects (`stakes`)."""
 
     id: str
     prompt: str
@@ -37,6 +39,9 @@ class Prompt(Frozen, frozen=True, kw_only=True):
     minimum: int = 0
     maximum: int | None = None
     context: str | None = None
+    agreed: str | None = None
+    case: tuple[str, ...] = ()
+    chart: str | None = None
     stopped: str | None = None
     holds: tuple[str, ...] = ()
     stakes: str | None = None
