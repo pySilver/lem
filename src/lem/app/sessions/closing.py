@@ -133,13 +133,13 @@ def chosen(closing: Closing, acts: tuple[Act, ...]) -> str:
         raise Refusal(
             "not-the-tasks",
             f"{named} is no session of {slug}: Lem opened no such session for it",
-            "lem session list gives each task's session; close a session under its own "
-            f"task, or leave out --session to close {slug}'s newest",
+            f"close a session under its own task, or leave out --session to close {slug}'s "
+            "newest",
         )
     if not opens:
         raise Refusal(
             "no-session",
             f"no session of {slug} is on record: there is nothing to close",
-            "lem session list gives each task's session",
+            "close nothing: the task has no session that Lem opened",
         )
     return mine[0] if mine else opens[-1]

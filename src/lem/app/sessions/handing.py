@@ -8,13 +8,13 @@ the shape through the build hands off from the build (`session.phase_left` on `m
 refuses while the record still gives that phase, unless `same` (the owner's "hand off" inside a
 phase) or `update` (a session that met the version guard after an update of Lem); and a
 `handoff.md` that is not in its form, not from the phase that ends, or older than that session.
-Every hand-over waits for the task's running work, a step that holds its step lock or a builder's
-open span (`hand_checks.at_work`), so that the fresh session is never a second writer; `update`
-also refuses while the fresh session would load a plugin of another release than this app. The
-session that leaves is the caller's, else the task's newest; it is named `SLUG · handed off`, and
-the line that closes it once the owner has left it is given for the leaving agent to run in the
-background. When another session of the task runs already, which took the task over, it refuses.
-The open is on record with why it opened: `handoff`, or `update`.
+Every hand-over waits while a step of the task holds its step lock (`hand_checks.at_work`); a
+span that is open goes over to the fresh session. `update` also refuses while the fresh session
+would load a plugin of another release than this app. The session that leaves is the caller's,
+else the task's newest; it is named `SLUG · handed off`, and the line that closes it once the
+owner has left it is given for the leaving agent to run in the background. When another session
+of the task runs already, which took the task over, it refuses. The open is on record with why it
+opened: `handoff`, or `update`.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -58,7 +58,7 @@ def hand_on(
     after an update; refused while the task's work runs."""
     newest = newest_of(here, slug)
     ended = ending(here, slug, newest, same=same or why == "update")
-    hand_checks.at_work(here.where.state, tasks.read(here.where.state, slug))
+    hand_checks.at_work(here.where.state, slug)
     if why == "update":
         hand_checks.loads_this_release(here, slug)
     handoff.checked(here.folder(slug), slug, ended, newest.at)

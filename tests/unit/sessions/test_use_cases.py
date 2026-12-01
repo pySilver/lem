@@ -14,6 +14,7 @@ from fakes.ports import fake_ports
 from fakes.records import MOMENT, record
 from lem.app.sessions import acts, brief, closing, handing, listing, log, opening
 from lem.app.sessions.here import Here
+from lem.cli import version_guard
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat, Signs, Transcript
@@ -302,7 +303,14 @@ def spanned(here: Here, *spans: Span) -> None:
     )
 
 
-def test_an_update_hands_the_task_on_in_its_phase_only_once_its_work_ended(
+def older_plugin(folder: Path) -> Path:
+    """A plugin folder of a release before this app's."""
+    (folder / ".claude-plugin").mkdir(parents=True)
+    (folder / ".claude-plugin" / "plugin.json").write_text('{"version": "0.0.1"}')
+    return folder
+
+
+def test_an_update_hands_the_task_on_in_its_phase_once_no_step_holds_it(
     tmp_path: Path,
 ) -> None:
     terminal, harness = with_caller(), SigningHarness()
@@ -321,19 +329,8 @@ def test_an_update_hands_the_task_on_in_its_phase_only_once_its_work_ended(
     assert "the step checks of gift-note runs" in checking.value.why
     assert checking.value.fix.startswith("wait until it ends")
     builder = Span(name="task", job="task 1 of 2", start=MOMENT)
-    repair = Span(name="builder", job="the repair of a failed check", start=MOMENT)
-    lead = Span(name="lead", by="session", start=MOMENT)
-    spanned(here, lead, builder, repair)
-    with pytest.raises(Refusal) as building_still:
-        handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
-    assert building_still.value.code == "at-work"
-    assert "2 builder span(s) of gift-note are open" in building_still.value.why
-    assert (
-        "`lem task span gift-note task end --of 1/2`; `lem task span gift-note builder "
-        "end --job 'the repair of a failed check'`" in building_still.value.fix
-    )
-    spanned(here, lead, msgspec.structs.replace(builder, end=MOMENT))
-    harness.installed = "0.0.1"
+    spanned(here, Span(name="lead", by="session", start=MOMENT), builder)
+    harness.installed = older_plugin(tmp_path / "plugin-0.0.1")
     with pytest.raises(Refusal) as unfinished:
         handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
     assert unfinished.value.code == "update-unfinished"
@@ -351,6 +348,8 @@ def test_an_update_hands_the_task_on_in_its_phase_only_once_its_work_ended(
     assert got.close == (
         f"lem session close {SLUG} --session session-1 --why handoff --when-unselected"
     )
+    assert builder in tasks.read(here.where.state, SLUG).task.spans
+    assert harness.loaded[-1] == paths.root()
     opens = [line for line in log.read(folder) if isinstance(line, acts.Open)]
     assert [(line.why, line.phase) for line in opens] == [
         ("new", "build"),
@@ -365,7 +364,7 @@ def test_an_update_hands_the_task_on_in_its_phase_only_once_its_work_ended(
     ) in lines
 
 
-def test_a_hand_over_at_a_change_of_phase_waits_for_the_tasks_builders_too(
+def test_a_hand_over_at_a_change_of_phase_waits_for_the_step_lock_too(
     tmp_path: Path,
 ) -> None:
     here = here_of(tmp_path)
@@ -374,15 +373,64 @@ def test_a_hand_over_at_a_change_of_phase_waits_for_the_tasks_builders_too(
     here = dataclasses.replace(here, caller="session-1")
     (here.folder(SLUG) / "handoff.md").write_text(HANDOFF)
     building(here)
-    spanned(here, Span(name="small", start=MOMENT))
-    with pytest.raises(Refusal) as refused:
+    with (
+        steps.step(here.where.state, SLUG, "sync", MOMENT),
+        pytest.raises(Refusal, match="the step sync of gift-note runs"),
+    ):
         handing.hand_on(here, SLUG, same=False, now=LATER)
-    assert "`lem task span gift-note small end`" in refused.value.fix
-    spanned(here, Span(name="small", start=MOMENT, end=MOMENT))
     assert handing.hand_on(here, SLUG, same=False, now=LATER).phase == "build"
     lines = (here.folder(SLUG) / brief.BRIEF).read_text().splitlines()
     assert "opened because: handoff" in lines
     assert any(line.startswith("read first: the record") for line in lines)
+
+
+def test_the_guard_tells_the_session_that_carries_its_task_the_hand_over_and_an_old_one_to_stop(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    made(here, status="building", lead="session")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    pane = {"AGTERM_SESSION_ID": "SESSION-1"}
+    steps_of = version_guard.fix(tmp_path, SLUG, pane)
+    assert f"`task: {SLUG} · from build · written: YYYY-MM-DDTHH:MMZ`" in steps_of
+    close = (
+        f"lem session close {SLUG} --session SESSION-1 --why handoff --when-unselected"
+    )
+    assert f"5. Run `{close}` in the background" in steps_of
+    assert "lem land next" not in steps_of
+    assert version_guard.answers(
+        ["session", "close", SLUG, "--session", "session-1"], "SESSION-1"
+    )
+    assert not version_guard.answers(
+        ["session", "close", SLUG, "--why", "handoff"], "SESSION-1"
+    )
+    assert not version_guard.answers(
+        ["session", "close", SLUG, "--session", "session-2"], "SESSION-1"
+    )
+    (here.folder(SLUG) / "handoff.md").write_text(
+        HANDOFF.replace("from shape", "from build")
+    )
+    handing.hand_on(
+        dataclasses.replace(here, caller="session-1"), SLUG, same=True, now=LATER
+    )
+    stop = version_guard.fix(tmp_path, SLUG, pane)
+    assert stop.startswith(f"this session handed {SLUG} over already")
+    assert "(session-2)" in stop
+    assert f"`{close}`" in stop
+    assert "lem session next" not in stop
+    landing = msgspec.structs.replace(
+        tasks.read(here.where.state, SLUG).task, status="ready"
+    )
+    current = tasks.read(here.where.state, SLUG)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda before: msgspec.structs.replace(before, task=landing),
+        current.revision,
+    )
+    fresh = version_guard.fix(tmp_path, SLUG, {"AGTERM_SESSION_ID": "session-2"})
+    assert f"`lem land next {SLUG}`" in fresh
+    assert "· from land ·" in fresh
 
 
 def closing_of(**fields: object) -> closing.Closing:

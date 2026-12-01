@@ -16,7 +16,8 @@ import gates
 import levels
 from fakes.command import Ran, lem
 from lem.__main__ import RESTART_FIX, refusal
-from lem.cli import lazy
+from lem.adapters import terminal_agterm
+from lem.cli import lazy, version_guard
 from lem.hooks import versions
 from lem.kernel import paths
 
@@ -300,7 +301,12 @@ def test_in_a_tasks_session_a_landing_command_names_the_hand_over_which_answers(
 ) -> None:
     own = versions.version_of(str(paths.root()))
     old = plugin_of(tmp_path / "old", "0.0.1")
-    env = {**os.environ, "LEM_PLUGIN_ROOT": str(old), "LEM_TASK": "fix-the-login"}
+    env = {
+        **os.environ,
+        "LEM_PLUGIN_ROOT": str(old),
+        "LEM_TASK": "fix-the-login",
+        "AGTERM_SESSION_ID": "S-1",
+    }
     stopped = lem("land", "checks", "fix-the-login", cwd=tmp_path, env=env)
     assert stopped.code == 1
     refused = stopped.envelope()["refusal"]
@@ -315,13 +321,17 @@ def test_in_a_tasks_session_a_landing_command_names_the_hand_over_which_answers(
     assert "starts the session again" not in fix
     steps = [
         "A builder or another subagent does none of this",
+        "that command is the owner's: say it in one line, and stop",
         "1. Wait until each builder, subagent and test run",
         "2. Commit the finished work",
         "3. Write `handoff.md` in the task directory",
         "`task: fix-the-login · from PHASE · written: YYYY-MM-DDTHH:MMZ`",
         "`## Settled`, `## Open`, `## Next step`, `## Failed` and `## Changed files`",
         "4. Run `lem session next fix-the-login --update`",
-        "5. Start the command of its `next` in the background",
+        (
+            "5. Run `lem session close fix-the-login --session S-1 --why handoff "
+            "--when-unselected` in the background"
+        ),
     ]
     assert all(step in fix for step in steps), fix
     assert [fix.index(step) for step in steps] == sorted(
@@ -334,7 +344,13 @@ def test_in_a_tasks_session_a_landing_command_names_the_hand_over_which_answers(
         ["--repo", str(tmp_path), "land", "start", "fix-the-login"],
         ["task", "move", "fix-the-login", "ready"],
         ["task", "span", "fix-the-login", "task", "start", "--of", "1/2"],
+        ["task", "span", "fix-the-login", "task", "end", "--of", "1/2"],
+        ["task", "span", "end", "lead", "start", "--by", "session"],
         ["session", "next", "fix-the-login", "--same"],
+        ["session", "next", "fix-the-login", "--", "--update"],
+        ["session", "close", "fix-the-login", "--why", "handoff"],
+        ["session", "close", "fix-the-login", "--session", "S-2", "--why", "handoff"],
+        ["session", "list"],
         ["session", "open", "fix-the-login"],
         ["session", "wake", "fix-the-login", "--why", "owner"],
     )
@@ -346,10 +362,11 @@ def test_in_a_tasks_session_a_landing_command_names_the_hand_over_which_answers(
     handing = (
         ["session", "next", "fix-the-login", "--update"],
         ["--repo", str(tmp_path), "session", "next", "fix-the-login", "--update"],
-        ["session", "close", "fix-the-login", "--session", "S-1", "--why", "handoff"],
+        ["session", "next", "--update", "fix-the-login"],
+        ["session", "close", "fix-the-login", "--session", "s-1", "--why", "handoff"],
+        ["session", "close", "fix-the-login", "--session=S-1", "--why", "handoff"],
         ["session", "handoff", "fix-the-login", "--check"],
         ["task", "show", "fix-the-login"],
-        ["task", "span", "fix-the-login", "task", "end", "--of", "1/2"],
     )
     for argv in handing:
         assert refusal(argv, env) is None, argv
@@ -376,3 +393,7 @@ def test_the_line_names_the_half_that_is_behind(tmp_path: Path) -> None:
     said = versions.behind(str(broken), str(app)) or ""
     assert "are two versions" in said
     assert "unreadable" in said
+
+
+def test_the_guard_reads_the_pane_by_the_terminals_own_variables() -> None:
+    assert version_guard.CALLERS == terminal_agterm.CALLERS
