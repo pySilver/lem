@@ -431,7 +431,7 @@
         }
         b.appendChild(body)
         b.addEventListener('click', () => { q.hl = i; choose(q, i) })
-        b.addEventListener('dblclick', () => { if (q.mode === 'single') { q.sel = new Set([i]); next() } })
+        b.addEventListener('dblclick', () => { if (q.mode === 'single' && !ON_BOARD) { q.sel = new Set([i]); next() } })
         box.appendChild(b); q.optEls.push(b)
       })
       el.appendChild(box)
