@@ -154,6 +154,10 @@ flowchart TD
   the sign turns amber by its rule of a missed look, `forge_open.starved`, and not by a limit of
   10 minutes of its own (decision 5).
 
+## The bar
+
+- tests/unit/board/inputs/test_expected.py: the case `test_the_status_bar_counts_every_entry_of_the_afternoons_journals` pinned the footer's count of the journals' entries (`Statusbar.events`, "118 entries", and the fixture's `frame.ENTRIES`), which criterion 4 takes off every view ("The count "2363 entries" shows nowhere"); `Statusbar` has no `events` field now, so the case has nothing left to assert. That no count of entries shows is held by `test_the_status_bar_holds_one_sign_and_no_count_of_entries` in `tests/unit/board/views/test_live_sign.py`, by `tests/unit/board/pages/test_live_sign.py` and by `tests/browser/test_live_sign.py`, and the afternoon's footer stays held whole by `tests/unit/board/views/test_frame.py`, which compares the made status bar with `frame.FRAME.statusbar`.
+
 ## What it will not verify
 
 - The window title and the sidebar: out of scope (decisions 1 and 3 of the task).
