@@ -132,7 +132,6 @@ class Worktree:
 
     branch: str
     rebase: RebaseState | None = None
-    before_rebase: str | None = None
     merging: Merging | None = None
     replay: Replay | None = None
 
@@ -630,7 +629,6 @@ class ModelGit:
         current, stopped = self.replay_from(target, shas, reapply=reapply)
         if stopped is not None:
             place.rebase = RebaseState(onto=target)
-            place.before_rebase = head
             return self.stopped_at(worktree, stopped)
         self.branches[place.branch] = current
         self.lay(worktree, self.objects[current].tree)
@@ -640,7 +638,6 @@ class ModelGit:
         place = self.worktree(worktree)
         keep = self.untracked(worktree)
         place.rebase = None
-        place.before_rebase = None
         place.replay = None
         self.lay(worktree, self.objects[self.must(worktree, "HEAD")].tree, keep=keep)
 
@@ -711,7 +708,7 @@ class ModelGit:
         if again is not None:
             return self.stopped_at(worktree, again)
         keep = self.untracked(worktree)
-        place.rebase = place.replay = place.before_rebase = None
+        place.rebase = place.replay = None
         self.branches[place.branch] = current
         self.lay(worktree, self.objects[current].tree, keep=keep)
         return current

@@ -37,7 +37,6 @@ if TYPE_CHECKING:
 
 EXPORT = "export-notes"
 GIFT = "gift-note"
-THE_TEST = ".venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks.py"
 # A stand-in of the test of criterion 2: it counts its runs, says its one failed case and exits 1.
 STAND_IN = (
     'echo run >> "$0"; echo "1 failed, 214 passed"; echo "a red case" >&2; exit 1'
