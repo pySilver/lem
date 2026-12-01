@@ -35,13 +35,10 @@ conversation and put up the same spec again. Each session can show one card. The
 
 The card is on the board too: its row in "Waits for you" opens the same page, on the Mac or the
 phone, and his pick there ends the card's own command as a pick on the card does ("A card of a
-task's session" in lem-ask's `SKILL.md`); the command closes its own page first. A card that asks
-one question, with options or in words, also goes to his inbox as that question in the page's
-words, and his pick there ends the card's own command the same way; a card of several questions,
-or of values to set, goes there as a note that sends him to this session. The result's `from`
-says where the answer came from, `session`, `board` or `inbox`; a board answer also carries `via`
-(`local` or `door`) and `device` (`phone` or `computer`), an answer from the board or the inbox a
-`said` line, and so does every answer when two came before the command read either. Say the `said` line in the session as it is, one
+task's session" in lem-ask's `SKILL.md`); the command closes its own page first. The result's
+`from` says where the answer came from, `session` or `board`; a board answer also carries `via`
+(`local` or `door`), `device` (`phone` or `computer`) and a `said` line, and so does every answer
+when two came before the command read either. Say the `said` line in the session as it is, one
 line: which answer was taken and from where. Then act on his pick as on his typed word, log his
 decision `--by owner` with the note (the answer's `text`) as `--words`, and the card's `pageID`,
 `from`, `via` and `device` in `--why` ("his pick on the board, card PAGEID, via door, from the
@@ -71,19 +68,23 @@ names" in `SKILL.md` holds over one, so that each thing reaches the Inbox once. 
 a thread only to answer a reply of his, as below.
 
 **The wake.** The server wakes the session with `lem: SLUG inbox` after his reply came in a thread
-whose session no longer runs the task, so Plannotator did not bring it here. Read the task's
+whose session no longer runs the task, so Plannotator did not bring it here; when no session runs
+then, the server keeps that question open and wakes the next session of the task. Read the task's
 thread yourself: `read_thread` with `asked_by: "anyone"` and `project_path` the main checkout
 lists the threads, the one whose `thread_name` is the slug is the task's, and `read_thread` with
 its `thread_id` reads it. A reply of his after its newest question is his answer, taken as below.
 Put up no card for a thing the inbox already asks (a breaker, a plan, a merge, a blocked task, an
 order of his, the yes/no rows): it stays one line and the waiting mark here.
 
-**His reply to a card's question** is the card's answer: the server reads his pick in the thread
-and records it within a look, and the card's own command then returns it with `from: "inbox"` and
-its `said` line. Act on that result as on a pick on the board, not on the reply, and do not close
-the card for it (a close before the server's look would end the card without his pick). A reply
-that picks none of the card's options (his own words in place of one, a skip) leaves the card
-waiting: answer him in the thread.
+**A card in the inbox.** A card that asks one question also goes to his inbox as that question,
+in the page's words, as every other thing; one whose words would not stay one question goes as a
+note that sends him here. His reply comes here as below. When it answers the card that is up,
+close the card's page (`lem ask close PAGEID`), say in one line which answer was taken and that it
+came from the inbox, and act on his pick as on his typed word: log the decision `--by owner` with
+his words as `--words` and the reply's id in `--why`. When his words name no one option of the
+card (two options of one label, his own words, a question back), answer him in the thread and
+leave the card up. When the card was answered here first, his later reply is words to answer in
+the thread, not a second answer.
 
 **His reply** arrives as a new message that starts `Plannotator Inbox:`, with his words and
 "Answers to your questions". It is his answer, as if he typed it in the session, to the one thing its
@@ -105,9 +106,8 @@ only while that thing still waits:
    and nothing is merged that he did not read; his "Not now" leaves the pull request open. An answer
    that asks something back or thinks aloud is no pick: say in the thread what you read, and wait
    for his yes there or at the Mac.
-3. Close a card that asks about the same thing when one is up (`lem ask close`: the card's own
-   command then returns the outcome `closed`, which needs no act; never the card whose own
-   question this reply answers, above), clear the waiting mark (its reverse in
+3. Close the card when one is up (`lem ask close`: the card's own command then returns the
+   outcome `closed`, which needs no act), clear the waiting mark (its reverse in
    `../claude-code.md`), and say in one line in the session and in one line in the thread that his
    answer came from the Inbox and what it did. Do this before the stage's own last act (the close
    of a parked or dropped task's session).

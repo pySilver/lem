@@ -25,8 +25,9 @@ the task's session.
 - Lem sends a thing 10 to 20 seconds after it starts to wait. An answer in the session before
   then sends nothing to your phone.
 - A card (a question page of the task) that asks one thing goes as that question, with the words
-  of its page. Your pick there is the answer of the card. A card with more questions, or with
-  values to set, goes as a note: answer it in the task's session.
+  of its page. The task's session reads your reply, closes the card, and acts on your pick. A
+  card with more questions or with values to set goes as a note. Answer it in the task's
+  session.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
