@@ -174,7 +174,7 @@ A question of the interview, his yes, a breaker's document, a plan he asked to r
 is his to do: mark this session as waiting for him (`mark-waiting`) first, then say it in one line,
 the last text of your turn, and wait. Nothing else of the task runs meanwhile, and nothing needs a watch of yours
 but the one of his mark in the shape (`SKILL_DIR/stages/away.md`).
-While he is away, his answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
+His answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
 
 His typed word and his answer on the board can both come for one row of the board (a plan, a
 breaker, "Skip the persona read?", "Approve this criterion?", "Approve the criteria?"), and the
@@ -187,8 +187,8 @@ wake-up" says.
 
 This session opened with no focus, and it never takes the focus, also for a question only he can
 answer: the owner may be typing in another session, and his keys stay there. He sees that this one
-waits by its mark in the sidebar, the board's "Waits for you" and, while he is away, his inbox,
-and he comes here when he chooses. Only his own act selects a session.
+waits by its mark in the sidebar, the board's "Waits for you" and his inbox, and he comes here
+when he chooses. Only his own act selects a session.
 
 ## A wake-up
 
@@ -239,10 +239,9 @@ says. `owner` follows his word: his act on the board (his answer to a row of it:
 this session may wait for him, or his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
-start of the build; a task he parked ends this session ("The end"). `inbox` says that a thing of
-this task went to the owner's inbox, or that his reply came there in a thread whose session no
-longer runs the task: take `inbox-reply`, which reads `owner` of `lem waiting` and puts up a
-card while he is away, or reads the task's thread after his back. `status` is Lem's guard of a
+start of the build; a task he parked ends this session ("The end"). `inbox` says that his reply
+came to the owner's inbox in a thread whose session no longer runs the task: take `inbox-reply`,
+which reads the task's thread. `status` is Lem's guard of a
 stopped session: in `building`, `ready` or `landing`, this session showed no sign of work for 45
 minutes (no event of the task, no turn, no subagent that writes, no shell command that runs; the
 owner's numbers, 2026-11-22), or, when Lem cannot read this session's signs, the task had no event

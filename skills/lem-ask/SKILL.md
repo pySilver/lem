@@ -152,7 +152,8 @@ from the file. Point at the file instead and `lem ask` reads it when it builds t
   preset only if the user kept it untouched; `from` names the preset they started from and then changed.
 - `extra` appears when page JavaScript called `api.setExtra(...)`.
 - `from` appears on the answer of a card in a task's session of Lem: `session` for a pick on the card,
-  `board` for the owner's answer on Lem's board (see [A card of a task's session](#a-card-of-a-tasks-session)).
+  `board` for the owner's answer on Lem's board, `inbox` for his pick in his Inbox (see
+  [A card of a task's session](#a-card-of-a-tasks-session)).
 Every page outcome has exit 0. Read `result.outcome`:
 
 - `chat` with `text`: the owner pressed **Discuss in chat**. Take the question back to the terminal.
@@ -340,15 +341,19 @@ The board takes a choice with a note, a text answer to a text question, or the v
 question. On a touch screen the page hides the keyboard hints. Save questions for the conversation
 for the task's session, where the page offers **Discuss in chat**.
 
-A card ends once. The overlay wait and the board both read the first end on the task record.
+A card that asks one question also goes to the owner's Inbox as that question, with the page's
+words; a card of several questions, or of values to set, goes there as a note that names the
+session. A card ends once. The overlay wait, the board and the Inbox all read the first end on the
+task record.
 
-- `result.from` is `session` for the overlay or `board` for the board.
-- A board answer also gives `via` (`local` or `door`), `device` (`phone` or `computer`), and
-  a `said` line. When the board's answer is the first end, the board server closes the card's
-  page in the session at once, also with no wait (after `--no-wait`, or after a wait that
-  returned `pending`). A wait that still runs reads the same answer.
-- If the owner answers on the board after a wait returns `pending`, `lem ask wait PAGEID` reads
-  the answer from the task record. A later answer or close leaves the first result in place.
+- `result.from` is `session` for the overlay, `board` for the board, or `inbox` for the Inbox.
+- A board answer also gives `via` (`local` or `door`) and `device` (`phone` or `computer`). A board
+  or Inbox answer gives a `said` line. When the board's answer is the first end, the board server
+  closes the card's page in the session at once, also with no wait (after `--no-wait`, or after a
+  wait that returned `pending`). After the Inbox's answer, the wait closes the page. A wait that
+  still runs reads the same answer.
+- If the owner answers on the board or in the Inbox after a wait returns `pending`,
+  `lem ask wait PAGEID` reads the answer from the task record. A later answer or close leaves the first result in place.
 
 ## Recommending
 

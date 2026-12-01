@@ -61,8 +61,8 @@ there.
 The board puts the document first on the task, and its "Waits for you" and a push to his phone
 tell him. He answers one of three ways: he helps, in a talk about the document in the task's
 session; he parks the task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume
-SLUG` goes back to the talk after either. While he is away, the breaker also reaches his inbox with
-the same three answers, and help, park or drop may come from there as well (`inbox-reply`): the
+SLUG` goes back to the talk after either. The breaker also reaches his inbox with the same three
+answers, away or not, and help, park or drop may come from there as well (`inbox-reply`): the
 first answer counts, and it is his as if typed here. The board's row has Help, Park and Drop with
 a note, and his pick there is his typed word too (`prompts/session.md`, "His answer on the
 board"): Help brings his note as his first part of the talk, Drop is `/lem drop SLUG`, and Park the
