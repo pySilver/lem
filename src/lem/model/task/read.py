@@ -5,8 +5,8 @@ it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:`
 owner's words, and with no task named the order waits for his answer (`owner: order`). A read
 again with no `--after` lifts a queue by a need that went; a queue by his order is lifted by
 his word alone (`lem task start`). A feature's parts stay in its `after`, and it waits for each
-part that has not ended (`read_parts.py`). A read again keeps who wrote the request and the fit
-to an open task when it does not name them (`read_again.py`).
+part that has not ended (`read_parts.py`). What a read again keeps of the read before is
+`read_again.py`'s.
 """
 
 from types import MappingProxyType
@@ -151,14 +151,17 @@ def read(
     now: Moment,
     parts: Parts,
 ) -> Record:
-    """The record with its shape, who wrote the request and the fit kept (`read_again.kept`),
-    its queue, its parts kept, and what waits for the owner now."""
-    task = record.task
-    whole = read_again.kept(task.shape, shape)
-    shaped = replace(record, task=replace(task, shape=whole))
+    """The record with its shape (`read_again.kept` makes it from the read before), its
+    queue, its parts kept, and what waits for the owner now: a criteria wait whose question
+    holds the mark of the text his page showed stays, unless the read asks another wait of
+    him."""
+    marked = read_again.marked_wait(record.task, queue.wait)
+    shaped = replace(record, task=replace(record.task, shape=shape))
     record = queued(shaped, queue, now, parts)
     if not queue.after and queue.order is not None:
         return holds.waiting(record, on="order", line=ORDER_WAIT, now=now)
+    if marked is not None:
+        return replace(record, task=replace(record.task, hold=marked))
     wait = queue.wait
     if wait is not None:
         return holds.waiting(record, on=wait, line=WAITS[wait], now=now)

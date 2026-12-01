@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.tasks import first_line, release
+from lem.app.tasks import first_line, read_facts, release
 from lem.kernel import clock
 from lem.model.task import first_line as opening
 from lem.model.task import read as reading
@@ -21,16 +21,25 @@ if TYPE_CHECKING:
     from lem.records.task import Shape
 
 
-def shaped(folder: Path, slug: str, shape: Shape, queue: reading.Queue) -> Record:
-    """Record the read of the task `slug`, and give its record as written."""
+def shaped(
+    folder: Path,
+    slug: str,
+    shape: Shape,
+    queue: reading.Queue,
+    *,
+    owner_wrote: bool = False,
+) -> Record:
+    """Record the read of the task `slug`, with what it keeps of the read before
+    (`read_facts.shape_of`), and give its record as written."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
     parts = checked(where, record, queue)
     words = first_line.gathered(where, record.task)
+    whole = read_facts.shape_of(where, record, shape, queue, owner_wrote=owner_wrote)
     return tasks.update(
         where.state,
         slug,
-        partial(read_with_line, shape=shape, ask=(queue, parts, clock.now(), words)),
+        partial(read_with_line, shape=whole, ask=(queue, parts, clock.now(), words)),
         record.revision,
     )
 
@@ -55,21 +64,21 @@ def read_with_line(
     shape: Shape,
     ask: tuple[reading.Queue, reading.Parts, Moment, opening.Read],
 ) -> Record:
-    """Write the shape, with who wrote the request and the fit kept, and the first line made
-    from the same read, the feature's parts kept in its `after`."""
+    """Write the shape and the first line made from the same read, the feature's parts
+    kept in its `after`."""
     queue, parts, now, words = ask
-    read = reading.read(record, shape=shape, queue=queue, now=now, parts=parts)
-    return with_line(read, words)
+    done = reading.read(record, shape=shape, queue=queue, now=now, parts=parts)
+    return with_line(done, words)
 
 
-def with_line(read: Record, words: opening.Read) -> Record:
+def with_line(done: Record, words: opening.Read) -> Record:
     """Keep the line of the shape as read, before the task moves again."""
-    task = read.task
+    task = done.task
     line = opening.line_of(task, words)
     first = opening.composed(line, None) if line else None
     shape = None if task.shape is None else replace(task.shape, first_line=first)
     return replace(
-        read,
+        done,
         task=replace(task, shape=shape),
-        journal=first_line.with_opening(read, first),
+        journal=first_line.with_opening(done, first),
     )

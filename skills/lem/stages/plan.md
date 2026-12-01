@@ -19,8 +19,7 @@ lem --repo WORKTREE task read SLUG --type TYPE --why "WHY" --track full --then l
 ```
 
 Take `TYPE`, `WHY` and each `--careful` topic from `shape` in `lem task show SLUG`; the read keeps
-who wrote the request and the fit to an open task. Keep any other dependencies and the owner's
-`--order`. End the lead's span with `lem task span SLUG lead end`, then
+who wrote the request. Keep any other dependencies and the owner's `--order`. End the lead's span with `lem task span SLUG lead end`, then
 write `report.md` as `stages/build.md` gives it and `handoff.md`, and close this session as step 7
 of "The request" (`stages/new.md`) says. `lem task may-start` keeps the task in the queue until
 that task is landed or answered, and the board's server opens its session then, or wakes it when

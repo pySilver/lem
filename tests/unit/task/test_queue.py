@@ -75,13 +75,57 @@ def test_a_second_read_keeps_who_wrote_the_request_and_the_fit_and_judges_care_a
     found = record.task.shape
     assert found is not None
     assert (found.why, found.track, found.then) == ("one rule", "small", "fast")
-    assert (found.careful, found.fits, found.someone_else) == ((), True, True)
+    assert (found.careful, found.someone_else) == ((), True)
     assert mode.not_his(record) == "someone else wrote its request"
     named = lem("task", "read", SLUG, *small, "--careful", "refunds", cwd=tmp_path)
     assert named.code == 0, named.stdout + named.stderr
     shape_now = read(where, SLUG).task.shape
     assert shape_now is not None
-    assert shape_now.careful == ("refunds",)
+    assert (shape_now.careful, shape_now.someone_else) == (("refunds",), True)
+    # the owner corrects the read: he wrote the request himself
+    his = lem("task", "read", SLUG, *small, "--owner-wrote", cwd=tmp_path)
+    assert his.code == 0, his.stdout + his.stderr
+    corrected = read(where, SLUG)
+    assert corrected.task.shape is not None
+    assert corrected.task.shape.someone_else is False
+    assert mode.not_his(corrected) is None
+
+
+def test_the_fit_holds_for_the_order_and_the_task_it_was_read_for(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status="building")
+    made(where, SLUG, status="shaping")
+    words = ("--type", "feat", "--why", "a note", "--track", "full", "--then", "lead")
+    ordered = ("--after", "first", "--order", "after the footer")
+    ran = lem("task", "read", SLUG, *words, *ordered, "--fits", cwd=tmp_path)
+    assert ran.code == 0, ran.stdout + ran.stderr
+    again = lem("task", "read", SLUG, *words, *ordered, cwd=tmp_path)
+    assert again.code == 0, again.stdout + again.stderr
+    kept = read(where, SLUG).task.shape
+    assert kept is not None
+    assert kept.fits
+    other = ("--after", "first", "--order", "after the header")
+    judged = lem("task", "read", SLUG, *words, *other, cwd=tmp_path)
+    assert judged.code == 0, judged.stdout + judged.stderr
+    found = read(where, SLUG).task.shape
+    assert found is not None
+    assert not found.fits
+
+
+def test_the_first_read_of_a_resumed_request_keeps_who_wrote_it(tmp_path: Path) -> None:
+    where = workspace(tmp_path)
+    theirs = Shape(
+        type="fix", why="a teammate's ticket", track="small", someone_else=True
+    )
+    made(where, SLUG, status="dropped", shape=theirs)
+    made(where, "gift-note-2", status="shaping", resumed_from=SLUG)
+    small = ("--type", "fix", "--why", "one rule", "--track", "small", "--then", "fast")
+    ran = lem("task", "read", "gift-note-2", *small, cwd=tmp_path)
+    assert ran.code == 0, ran.stdout + ran.stderr
+    record = read(where, "gift-note-2")
+    assert mode.not_his(record) == "someone else wrote its request"
 
 
 def test_a_misspelled_type_is_a_wrong_call_that_names_the_types(tmp_path: Path) -> None:

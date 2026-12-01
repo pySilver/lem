@@ -3,7 +3,8 @@
 Read when the owner corrects a task: `/lem be-careful [task]`, `/lem standard-track [task]`,
 `/lem drop [task]`, or a sentence that plainly says the same ("be careful with this one", "drop
 the footer task"). Lem's first line for a
-request ends with these words, so that his next message can correct its read.
+request ends with these words, so that his next message can correct its read. A sentence that
+says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
 
 **Which task.** The one he names. With none named, in a task's session, that session's task. In
 another session, the task this conversation is about, when exactly one fits: say which task you
@@ -67,6 +68,16 @@ request" over the fast track's; the interview starts when the wait ends (`prompt
 move from the fast track to the standard track is his or its builder's; a change of the type is his
 only. Once its pull request exists (the task is `open` or ended), say in one line that the track no
 longer changes, and that a new request does it.
+
+## Who wrote it
+
+A read says once who wrote the request, and each read after keeps it. When he says he wrote a
+request that its read gave to someone else, read it again with `--owner-wrote`; when he says
+someone else wrote it, with `--someone-else`. Give the type, its reason, the track, each careful
+topic and the path of the read before (`lem task show SLUG`), and the same `--after` and
+`--order`. `lem task read` refuses a task past its shape: once it builds, the correction changes
+no approval, and the pull request says who approved the criteria. Write the brief's `request by:`
+line again to match.
 
 ## drop
 
