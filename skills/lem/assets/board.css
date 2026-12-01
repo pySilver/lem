@@ -234,6 +234,9 @@ h2.p-title { font-family: var(--sans); color: var(--fg); }
 .facts .mono { font-size: var(--text-sm); }
 .facts a, .p-ask a { color: var(--accent-ink); text-underline-offset: 3px; }
 .facts .btn { padding: 0 8px; font-size: var(--text-sm); min-height: 24px; }
+/* a fact's long line (the careful call's reason) stands under the facts, across their width, after its term */
+.fact-note { margin: 0; color: var(--dim); font-size: var(--text-body); line-height: 1.5; overflow-wrap: anywhere; }
+.fact-note span { color: var(--fg); font-weight: 600; margin-right: 8px; }
 .p-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .p-tags:empty { display: none; }
 

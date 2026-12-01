@@ -31,7 +31,8 @@ class Fact(Input, frozen=True, kw_only=True):
     """A fact of the header (Type, Careful, Waits for, Parked, Branch, Pull request, Session, In
     this state) or of the merge step: its key and term, its word in bold, its text, whether the
     text is a name in monospace, whether it is the owner's (his look), its hover, its link, its
-    time, the line under it, and the words a button copies."""
+    time, the line under it, the words a button copies, and its note: a long line that stands
+    under all the facts, across their width, so that it grows no row of them."""
 
     key: Plain
     term: Plain
@@ -44,6 +45,7 @@ class Fact(Input, frozen=True, kw_only=True):
     when: When | None = None
     sub: Inline | None = None
     copy: Plain | None = None
+    note: Inline | None = None
 
 
 class HeadActs(Input, frozen=True, kw_only=True):

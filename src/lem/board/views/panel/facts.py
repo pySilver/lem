@@ -44,7 +44,8 @@ def type_fact(seen: Seen) -> Fact | None:
 
 
 def careful_fact(seen: Seen) -> Fact | None:
-    """The careful call and why; before one, that the review calls it."""
+    """The careful call, with its reason as the fact's note under the facts, where a long one
+    grows no row of them; before a call, that the review calls it."""
     record = seen.record
     careful = careful_of(record)
     if careful is not None:
@@ -54,7 +55,7 @@ def careful_fact(seen: Seen) -> Fact | None:
             term="Careful",
             bold="yes" if careful.careful else "no",
             yours=careful.careful,
-            sub=careful.why or None,
+            note=careful.why or None,
             title=title,
         )
     if closed(record.task):
