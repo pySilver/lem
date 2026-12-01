@@ -6,8 +6,11 @@ A task's plan comes first when it has one (the plan its record names, which the 
 compare at the tip reads, before the newest in the plans folder), and only a fast-track task is
 read from `criteria.md`, which no commit holds: the criteria of a standard-track task are at the
 top of its plan, and such a task with no plan is refused. `record` keeps what it read in the
-task's record, which the checks and the pull request read; the landing's checks take the file
-the same way before their first command (`taken`, `app/landing/checks_take.py`).
+task's record, which the checks and the pull request read, and refuses first a test line that
+names a file the branch changed whose path is not a test's (`branch.py`). The landing's checks
+take the file as `record` reads it before their first command (`taken`,
+`app/landing/checks_take.py`), and refuse such a test line right after
+(`app/landing/checks_criteria.py`).
 """
 
 from functools import partial
