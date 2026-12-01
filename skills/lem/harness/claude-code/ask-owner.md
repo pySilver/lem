@@ -23,9 +23,10 @@ file.
 the whole picture, as "A question after the owner's yes" in `lem-ask`'s `SKILL.md` gives it. What
 was agreed, the case in numbered steps with real names and values, a `mermaid` chart where the
 logic branches, each option as the end of that story with its cost, exactly one recommended with
-its reason, and what waits for the answer: `holds`, the work that needs the answer, or `stopped`,
-why nothing can go on, with `stakes`. `lem ask` refuses a card of such a task that lacks a part
-(`ask-picture`); write the missing part and put the card up again. A line stays for a value he
+its reason, and what waits for the answer: one of `holds`, the work that needs the answer, and
+`stopped`, why nothing can go on, with `stakes`. `lem ask` refuses a card of such a task that
+lacks a part (`ask-picture`); write the missing part in the spec file and put the card up again
+with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
 What waits for him reaches his inbox through the board's server, which is its one sender, whether

@@ -372,9 +372,12 @@ picture, in this order:
   this, the story ends that way"), and what it costs.
 - exactly one option with `recommended` as a string: the one you would take, and why, in a few
   words.
-- what waits for the answer, keys of the question: `holds`, a list of the pieces of work that need
-  the answer while the rest of the task goes on; or `stopped`, why nothing of the task can go on
-  until he answers. And `stakes`: one sentence of what the choice affects, in product terms.
+- what waits for the answer, keys of the question, one of the two: `holds`, a list of the pieces
+  of work that need the answer while the rest of the task goes on; or `stopped`, why nothing of
+  the task can go on until he answers. And `stakes`: one sentence of what the choice affects, in
+  product terms.
+- labels of their own: no two the same, and none with a dash between spaces, where the Inbox may
+  cut a label from its gray line.
 
 ```json
 {
@@ -396,13 +399,19 @@ picture, in this order:
 ```
 
 `lem ask` refuses such a card that lacks a part (`refusal.code` `ask-picture`, with each missing
-part in `why`) before the page opens: one question, not a `questions` list; the case in two
-numbered steps or more; two options or more of one pick; a `subtitle` on each; exactly one
-`recommended` with its reason; `stopped` or `holds`, with `stakes`. It checks that each part is
-there, not how it reads. The page shows what waits in one line above the options, and so do the
-card's row in "Waits for you", `lem waiting` (`meanwhile`) and the Inbox, which also gets
-`Stakes:`, `Stopped:` or `Holds up:`, `Recommended:` and `Why:` lines. A card of a task in its
-shape (the interview, the criteria page) asks as before.
+part in `why`) before the page opens, in agterm or in the browser: one question, not a
+`questions` list; the case in two numbered steps or more; two options or more of one pick; labels
+of their own; a `subtitle` on each; exactly one `recommended` with its reason; one of `stopped`
+and `holds`, with `stakes`. It checks that each part is there, not how it reads. `lem ask q`
+cannot carry these parts: write a spec file and run `lem ask ask SPEC`. `lem ask demo` is no
+question of a task and is not checked.
+
+The page shows what waits in one line above the options, and so do the card's row in "Waits for
+you", `lem waiting` (`meanwhile`) and the Inbox: "Only this waits for the answer: X. The rest of
+the task does not wait.", or "The whole task waits for this answer: WHY." The line is a fact of
+the question for as long as it is open; it never says what the session does now, which the board
+shows. The Inbox also gets `Stakes:`, `Stopped:` or `Holds up:`, `Recommended:` and `Why:` lines.
+A card of a task in its shape (the interview, the criteria page) asks as before.
 
 ## Recommending
 

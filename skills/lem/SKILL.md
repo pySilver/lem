@@ -174,6 +174,9 @@ interview about this first, before I open a task? (y/n)". Never a page for this.
 A task runs on from `new` to its pull request without the owner, unless a stage file names a stop.
 A question that waits for him stops only the work that needs its answer: the session goes on with
 the rest, and waits when nothing else is left (`prompts/session.md`, "While the owner is needed").
+These waits keep their own stop: the interview and his yes to the criteria (nothing is built
+before his yes), a breaker (it stops its task), a plan he asked to read, and a block of the
+machine, which waits for his "go on".
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 
