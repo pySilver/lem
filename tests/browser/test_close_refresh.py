@@ -261,6 +261,9 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
     merge_read_for_tip(board)
     release = held_merge(board)
     page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    # Each change comes as the page's refresh, so the refresh after the seed meets the gone
+    # server; a pushed part fetches nothing and would meet it only by chance.
+    page.route(STREAM, refreshes_only)
     visit(page, board.task(RECEIPT), "#panel")
     live(page)
     if phone:
@@ -295,6 +298,44 @@ def test_an_approval_shows_its_merge_and_a_lost_server_never_blanks_the_page(
         str(server_count(page, board)), timeout=STREAM_WAIT
     )
     assert page.evaluate("window.stillHere") is True
+
+
+# How long the page hears nothing from its stream before the case calls it quiet, in ms: over two
+# of the watch's ticks (`pages/observations.py`, TICK_SECONDS) and four of the stream's polls.
+QUIET_MS = 3000
+
+
+def quiet(page: Page) -> None:
+    """Wait until the stream rendered nothing for QUIET_MS, so that no visit loads and no push of
+    an earlier change is on its way when the case makes its own."""
+    page.evaluate("""() => {
+      window.lastRender = performance.now()
+      document.addEventListener('turbo:before-stream-render', () => {
+        window.lastRender = performance.now()
+      })
+    }""")
+    page.wait_for_function(
+        f"performance.now() - window.lastRender > {QUIET_MS}", timeout=STREAM_WAIT
+    )
+
+
+@pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
+def test_a_lost_server_says_reconnecting_after_a_quiet_page(
+    board: Board, window: OpenWindow, *, phone: bool
+) -> None:
+    # The lost-server case above, reduced to the order that once left it "live": a quiet page,
+    # then a change that leaves the status bar as it was (a new task with no journal). Pushed as
+    # parts, that change fetched nothing; as the page's refresh, it meets the gone server.
+    page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    page.route(STREAM, refreshes_only)
+    visit(page, board.task(RECEIPT), "#panel")
+    live(page)
+    quiet(page)
+    task_path = urlsplit(page.url).path
+    page.route(lambda url: urlsplit(url).path == task_path, empty_bad_gateway)
+    seed(board, "a-wait-while-the-server-is-gone", "A new interview", waits=True)
+    expect(page.locator("#status .st-live")).to_have_text("reconnecting", timeout=WAIT)
+    assert page.evaluate("Boolean(document.body.textContent)") is True
 
 
 def held_until_drawn(page: Page, held: list[tuple[Route, APIResponse]]) -> None:
