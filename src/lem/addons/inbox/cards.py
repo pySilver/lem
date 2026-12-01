@@ -24,9 +24,11 @@ TEXT = "text"
 FENCES = MappingProxyType(
     {"single": "question", "multi": "question-multi", TEXT: "question-text"}
 )
+# The note of a card the Inbox cannot ask as one question: several questions, values to set, or
+# a page whose card.json does not read.
 SESSION = (
-    "The card asks more than one question, or asks for values to set: answer it in the "
-    "task's session at the Mac."
+    "The Inbox cannot ask this card as one question: answer it in the task's session at the "
+    "Mac."
 )
 
 
