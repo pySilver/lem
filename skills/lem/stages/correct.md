@@ -48,8 +48,8 @@ A task on the fast track takes the standard track with an interview, until its p
 the interview (`stages/interview.md`), the personas' read, and his approval, which replaces the
 fast track's. A builder that runs then finishes, and its commits stay on the branch for the lead;
 wait for its stop (its reply wakes you), since its last state would stand over yours. Then move
-it back to its shape and read it again for the standard track, with the type and its reason of the
-read before (`lem task show SLUG`); the read keeps its careful topics and who wrote the request:
+it back to its shape and read it again for the standard track, with the type, its reason and each
+careful topic of the read before (`lem task show SLUG`); the read keeps who wrote the request:
 
 ```bash
 lem task move SLUG shaping

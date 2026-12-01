@@ -5,8 +5,8 @@ it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:`
 owner's words, and with no task named the order waits for his answer (`owner: order`). A read
 again with no `--after` lifts a queue by a need that went; a queue by his order is lifted by
 his word alone (`lem task start`). A feature's parts stay in its `after`, and it waits for each
-part that has not ended (`read_parts.py`). A read again keeps each fact of the read before
-that it does not name (`read_again.py`).
+part that has not ended (`read_parts.py`). A read again keeps who wrote the request and the fit
+to an open task when it does not name them (`read_again.py`).
 """
 
 from types import MappingProxyType
@@ -151,8 +151,8 @@ def read(
     now: Moment,
     parts: Parts,
 ) -> Record:
-    """The record with its shape, each fact of the read before that it does not name kept
-    (`read_again.kept`), its queue, its parts kept, and what waits for the owner now."""
+    """The record with its shape, who wrote the request and the fit kept (`read_again.kept`),
+    its queue, its parts kept, and what waits for the owner now."""
     task = record.task
     whole = read_again.kept(task.shape, shape)
     shaped = replace(record, task=replace(task, shape=whole))

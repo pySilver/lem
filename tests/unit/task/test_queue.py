@@ -57,7 +57,7 @@ def test_the_read_keeps_the_type_the_track_and_what_comes_next(tmp_path: Path) -
     )  # fmt: skip
 
 
-def test_a_second_read_keeps_who_wrote_the_request_and_each_fact_it_does_not_name(
+def test_a_second_read_keeps_who_wrote_the_request_and_the_fit_and_judges_care_again(
     tmp_path: Path,
 ) -> None:
     where = workspace(tmp_path)
@@ -75,7 +75,7 @@ def test_a_second_read_keeps_who_wrote_the_request_and_each_fact_it_does_not_nam
     found = record.task.shape
     assert found is not None
     assert (found.why, found.track, found.then) == ("one rule", "small", "fast")
-    assert (found.careful, found.fits, found.someone_else) == (("money",), True, True)
+    assert (found.careful, found.fits, found.someone_else) == ((), True, True)
     assert mode.not_his(record) == "someone else wrote its request"
     named = lem("task", "read", SLUG, *small, "--careful", "refunds", cwd=tmp_path)
     assert named.code == 0, named.stdout + named.stderr

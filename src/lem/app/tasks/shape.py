@@ -55,8 +55,8 @@ def read_with_line(
     shape: Shape,
     ask: tuple[reading.Queue, reading.Parts, Moment, opening.Read],
 ) -> Record:
-    """Write the shape, with each fact of the read before that it does not name, and the first
-    line made from the same read, the feature's parts kept in its `after`."""
+    """Write the shape, with who wrote the request and the fit kept, and the first line made
+    from the same read, the feature's parts kept in its `after`."""
     queue, parts, now, words = ask
     read = reading.read(record, shape=shape, queue=queue, now=now, parts=parts)
     return with_line(read, words)
