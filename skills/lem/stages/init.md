@@ -190,8 +190,10 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   and nothing about it is said;
 - `checks.setup`: what a new worktree needs before its tests can run (`uv sync`, `npm ci`), from
   the lock files and the test configuration in `examined.md`. `lem task worktree` runs it one
-  time in each worktree it makes, and the landing runs it again after a rebase that brings in a
-  changed dependency file, so each command is one that can run twice;
+  time in each worktree it makes, and Lem runs it again after each rebase, merge or sync that
+  brings commits of the base into a worktree, whatever files they change. So each command is one
+  that can run again and again, and costs little when it has nothing to do (in Lem's own
+  repository, `uv sync --locked` and `npm ci` took under two seconds together, 2026-12-01);
 - the sentences of what must never go wrong (`flow.topics`) the owner confirmed;
 - `branch.land = "agent"`: the merge agent reads each proposed task and merges a green one that is
   not careful, and calls the owner for every other one, until he says that he merges each one;

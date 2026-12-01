@@ -90,8 +90,8 @@ Lem pushes each task and opens its pull request on GitHub with no question. Your
 this.
 
 A task's worktree has no `.env` file or test database. Put the commands that make them in
-[`checks.setup`](settings.md#checks). Lem runs them again when a landing moves the task onto a
-base that changed a dependency file, such as `uv.lock`. Each command must be safe to run two times.
+[`checks.setup`](settings.md#checks). Lem runs them again each time it brings new commits of the
+base into the worktree. Each command must be safe to run again.
 
 ## What Lem keeps
 

@@ -134,11 +134,11 @@ and say in your reply which test, what it expects and why that is wrong.
   through `lem --repo WORKTREE serial -- COMMAND`, never bare. A failure the change caused, you fix and commit. A failure
   the base already has, you do not fix here and do not hide: say so, with the last line of the
   command on the base and on the branch.
-- *A command of `checks.setup`* that failed after `lem land base` moved the branch onto a base
-  that changed a dependency file. Read `setup.log`, and repair in the worktree what makes it
-  fail. The command itself comes from the settings of the main checkout, which you do not
-  change: what only the owner can repair (the command in the settings, a tool the machine lacks)
-  goes in your reply in one line, with the last line of `setup.log`.
+- *A command of `checks.setup`* that failed after Lem brought commits of the base into the
+  worktree (`lem land base`, or a feature's sync). Read `setup.log`, and repair in the worktree
+  what makes it fail. The command itself comes from the settings of the main checkout, which you
+  do not change: what only the owner can repair (the command in the settings, a tool the machine
+  lacks) goes in your reply in one line, with the last line of `setup.log`.
 - *A criterion's test* that passes on the base commit too, or does not start there, does not hold
   its criterion: it tests something the base already did. Write the test that fails without the
   change, and name it under the criterion in the plan, or in `criteria.md` in the task directory

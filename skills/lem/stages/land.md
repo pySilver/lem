@@ -132,16 +132,17 @@ their own `say`, and take the landing up as after a cut-off.
    which the fix names. Then run the step again. Lem runs the plain
    rebase only; the refusal's rebase is the one that applies every commit
    (`--reapply-cherry-picks`) when the plain one leaves out a commit whose patch the base holds,
-   and its why says so. When the rebase (for a feature, the merge of its base) changed a
-   dependency file of a package manager (`uv.lock`, `package.json` and the like, a list in Lem's
-   code), the step runs the settings' `checks.setup` in the task's worktree before it records the
-   move, with its output in `setup.log` in the task directory, so that the polish pass, the checks
-   and every builder after it work in an environment that matches the base; a move that changed
-   none runs no setup. A command of it that fails refuses `setup`: its why says that the base
-   brought in a changed dependency file and names the command, its exit and `setup.log`, and the
-   move stays unrecorded, so the next run of the step runs the setup again. `spawn-builder` with
-   the brief below, the job "the repair of a failed check", and as its paths the command, its exit
-   and `setup.log`, as for a red run; then run the step again. What only the owner can repair (the
+   and its why says so. When the rebase (for a feature, the merge of its base), or a builder's
+   repair of a conflict with the base, brought commits of the base into the worktree, whatever
+   files they change, the step runs the settings' `checks.setup` in the task's worktree before it
+   records the move, with its output in `setup.log` in the task directory, so that the polish
+   pass, the checks and every builder after it work in an environment that matches the base; a
+   tip that holds the base already runs no setup. A command of it that fails refuses `setup`: its
+   why says that the base came into the worktree and names the command, its exit and
+   `setup.log`, and the setup stays due until one passes, so each next run of the step runs it
+   again, whatever the base holds by then. `spawn-builder` with the brief below, the job "the
+   repair of a failed check", and as its paths the command, its exit and `setup.log`, as for a
+   red run; then run the step again. What only the owner can repair (the
    command in the settings, a tool the machine lacks), the builder's reply names, and that goes to
    him in one line. A review carries over a rebase only when git's merge of the base and the
    tip before is clean and is the new tip's tree. Otherwise the step goes on and keeps `unshown`
@@ -213,10 +214,12 @@ their own `say`, and take the landing up as after a cut-off.
      refused (`tracked-change`), since its result is about another tree.
    - Each criterion's tests pass on the branch and fail on the base commit. The step reads the
      criteria again (`lem criteria inputs SLUG`), and that read refuses as a run of the tests
-     would. When the polish pass committed anything and its run of the tests had the same five
-     inputs (the tip, the base commit, the plan file, `checks.setup` and `checks.serial`), the
-     step takes that run's result and runs no tests; the pull request and the board say that it
-     was taken from the pass at its commit. Otherwise it runs `lem criteria red SLUG`.
+     would. When the run of the tests on record passed, with the criteria as they are now and the
+     same five inputs (the tip, the base commit, the plan file, `checks.setup` and
+     `checks.serial`), the step takes that run's result and runs no tests, whoever ran it (the
+     polish pass, a builder, an earlier run of the checks); the pull request and the board say
+     that it was taken from the earlier run at its commit. Otherwise it runs
+     `lem criteria red SLUG`, in two fresh worktrees.
    - The change did not lower the bar: no new lint or type suppression, no skipped or deleted
      test, no fewer assertions in a test file. A lowered bar passes only with a reason for that
      file in the plan, under `## The bar`, as `- PATH: REASON`; and then the request is not
