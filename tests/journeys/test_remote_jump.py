@@ -134,8 +134,7 @@ def test_the_jump_attaches_the_minis_session_then_selects_its_row(
 
     page, first, again, refused = asyncio.run(run())
     assert page.status_code == 200, page.text
-    assert 'data-agterm-url-value="/mini/shop/agterm"' in page.text
-    assert f'data-agterm-session-param="{SESSION}"' in page.text
+    assert f'data-agterm-to-param="{JUMP}"' in page.text
     assert first.json() == {
         "done": True,
         "said": "Opened the session of mini on this Mac.",
