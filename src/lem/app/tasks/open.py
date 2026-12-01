@@ -10,7 +10,7 @@ pass; other words are another request under the same name (`open_again.py`).
 
 from typing import TYPE_CHECKING
 
-from lem.app.tasks import feature, open_again, pictures, taken
+from lem.app.tasks import feature, open_again, pictures, pictures_saved, taken
 from lem.app.tasks.opening import fresh
 from lem.kernel import clock, locks
 from lem.model.task import claim, part_of
@@ -38,11 +38,11 @@ class Opened(Frozen, frozen=True, kw_only=True):
 
 def opened(folder: Path, asked: Asked) -> Opened:
     """Open the task `asked` names, from the folder of the call, with the owner's pictures in
-    its `media/` folder: a picture Lem cannot read and a branch origin has are refused before
-    its record is written."""
-    given = pictures.read(asked.images)
-    made = recorded(folder, pictures.asked_with(asked, given))
-    note = pictures.saved(made.folder, given)
+    its `media/` folder: a file that is no picture and a branch origin has are refused before
+    anything is written; a new task's pictures are in its folder before its record."""
+    asked = pictures.with_pictures(asked)
+    made = recorded(folder, asked)
+    note = None if made.made else pictures_saved.saved(made.folder, asked.pictures)
     if note is None:
         return made
     said = note if made.said is None else f"{made.said} {note}"
@@ -93,6 +93,7 @@ def created(
         return made_by(found.state, retry, made=False)
     opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
+    pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])
     written = workspace.published(found.state, record)
     return made_by(found.state, written.task, said=seen[0])

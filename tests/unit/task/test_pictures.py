@@ -1,6 +1,9 @@
 """`lem task open --image PATH`: the owner's pictures of a task that starts in a session go into
-its `media/` folder, and its ask names each with a digest of its bytes; a path Lem cannot read
-opens no task, the same open again is a retry, and other bytes under a picture's name stay."""
+its `media/` folder before its record, and its ask names each with a digest of its bytes; a file
+that is no picture by the rules of the board's start in 0.4.6 (a regular file, no link, a PNG,
+JPEG, GIF or WebP by its first bytes, at most 20 MB, at most 10) opens no task, a disk that
+refuses a picture leaves no task, the same open again is a retry, and other bytes under a
+picture's name stay."""
 
 from typing import TYPE_CHECKING
 
@@ -8,6 +11,7 @@ import pytest
 
 from fakes.command import lem
 from lem.app.tasks import open as opening
+from lem.app.tasks import pictures
 from lem.app.tasks.opening import Asked
 from lem.kernel import files
 from lem.kernel.errors import Refusal
@@ -113,3 +117,51 @@ def test_an_open_with_no_picture_keeps_his_words_alone(tmp_path: Path) -> None:
     opening.opened(where.checkout, Asked(slug="gift-note-cut", ask=ASK))
     assert read(where, "gift-note-cut").task.ask == ASK
     assert not (where.state / "tasks" / "gift-note-cut" / "media").exists()
+
+
+@pytest.mark.parametrize("kind", ["link", "text", "large", "folder", "eleven"])
+def test_a_file_that_is_no_picture_of_the_boards_rules_opens_no_task(
+    tmp_path: Path, kind: str
+) -> None:
+    where = workspace(tmp_path / "shop")
+    screenshot, _photo = pasted(tmp_path)
+    given = tmp_path / "given.png"
+    paths = [str(given)]
+    if kind == "link":
+        given.symlink_to(screenshot)
+    elif kind == "text":
+        given.write_text("ssh-rsa AAAA a private key, not a picture")
+    elif kind == "large":
+        given.write_bytes(PNG)
+        with given.open("r+b") as stream:
+            stream.truncate(pictures.IMAGE_BYTES + 1)
+    elif kind == "folder":
+        given.mkdir()
+    else:
+        paths = [str(screenshot)] * (pictures.IMAGES_MAX + 1)
+    asked = Asked(slug="gift-note-cut", ask=ASK, images=tuple(paths))
+    with pytest.raises(Refusal) as refused:
+        opening.opened(where.checkout, asked)
+    assert refused.value.code == "image"
+    assert not (where.state / "tasks" / "gift-note-cut").exists()
+
+
+def test_a_disk_that_refuses_a_picture_leaves_no_task_and_the_same_open_completes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    where = workspace(tmp_path / "shop")
+    screenshot, _photo = pasted(tmp_path)
+    asked = Asked(slug="gift-note-cut", ask=ASK, images=(str(screenshot),))
+
+    def full(_path: object, _body: bytes) -> str:
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(files, "publish", full)
+        with pytest.raises(Refusal) as refused:
+            opening.opened(where.checkout, asked)
+    assert "No space left on device" in refused.value.why
+    assert not (where.state / "tasks" / "gift-note-cut" / "task.json").exists()
+    assert opening.opened(where.checkout, asked).made
+    media = where.state / "tasks" / "gift-note-cut" / "media"
+    assert (media / "image-1.png").read_bytes() == PNG

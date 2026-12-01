@@ -18,35 +18,12 @@ from starlette.responses import PlainTextResponse, Response
 
 from lem.board import taskfile_read
 from lem.board.pages import place
+from lem.model.task.pictures import HEAD, image_type
 
 if TYPE_CHECKING:
     from starlette.requests import Request
 
 PAGES = (".html", ".htm")
-PNG = "image/png"
-JPEG = "image/jpeg"
-GIF = "image/gif"
-WEBP_TYPE = "image/webp"
-IMAGES = MappingProxyType(
-    {
-        ".png": PNG,
-        ".jpg": JPEG,
-        ".jpeg": JPEG,
-        ".gif": GIF,
-        ".webp": WEBP_TYPE,
-    }
-)
-MAGIC = (
-    (b"\x89PNG\r\n\x1a\n", PNG),
-    (b"\xff\xd8\xff", JPEG),
-    (b"GIF87a", GIF),
-    (b"GIF89a", GIF),
-)
-RIFF = b"RIFF"
-# How many first bytes a picture's check reads, and where a WebP file names its format.
-HEAD = 16
-WEBP_AT = 8
-WEBP = slice(WEBP_AT, WEBP_AT + len(RIFF))
 SANDBOX = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox"
 NOT_FOUND = "Not found."
 PICTURE = MappingProxyType(
@@ -55,20 +32,6 @@ PICTURE = MappingProxyType(
         "Content-Security-Policy": "default-src 'none'; sandbox",
     }
 )
-
-
-def image_type(name: str, head: bytes) -> str | None:
-    """The type of a picture the board shows, by its extension and its first bytes alike."""
-    suffix = name[name.rfind(".") :].lower()
-    found = format_of(head)
-    return found if found is not None and found == IMAGES.get(suffix) else None
-
-
-def format_of(head: bytes) -> str | None:
-    """The picture format the first bytes of a file name, if any."""
-    if head.startswith(RIFF) and head[WEBP] == b"WEBP":
-        return WEBP_TYPE
-    return next((kind for magic, kind in MAGIC if head.startswith(magic)), None)
 
 
 def read(request: Request, *, picture: bool = False) -> bytes | None:
