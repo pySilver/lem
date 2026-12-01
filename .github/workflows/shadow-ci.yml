@@ -1,0 +1,128 @@
+name: Shadow CI
+
+# The landing level of Lem's tests on each pull request, as a measure only: the owner's word of
+# 2026-12-01, "Shadow CI now, as a measure only". It blocks nothing. No rule of a branch requires
+# this check, and a red run is a number to read beside the Mac's run of the same change; the Mac's
+# run stays the check of a landing. It starts on a pull request, or by hand (the Actions tab, or
+# `gh workflow run "Shadow CI" --ref BRANCH`), and never on a push to a branch. The job summary
+# gives what the comparison needs: the head, the base of the diff, the level lines, the last line,
+# and the seconds; the artifact `landing-log` keeps the whole output.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the run of the older one.
+concurrency:
+  group: shadow-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # bash with -e and -o pipefail; the default shell has no pipefail.
+    shell: bash
+
+jobs:
+  landing:
+    # Lem's users are on macOS, and the run to compare with is the Mac's.
+    runs-on: macos-latest
+    steps:
+      - name: The job's start
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      # The pull request's own head, not GitHub's merge commit, as the Mac checks the task's
+      # branch. Every branch and the whole history: the landing level diffs HEAD against its fork
+      # from origin/BASE (tests/levels.py, diff_of), which a shallow clone does not hold, and the
+      # ledger's cases read an old commit of main.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      # the Python Lem is written for, and uv, which installs Lem and its tools from uv.lock into .venv
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: The app and its tools
+        run: uv sync --locked
+      # ESLint and neostandard at the versions of package-lock.json, for the ESLint gate
+      - name: The JavaScript's tools
+        run: npm ci
+      # The browser level starts Playwright's headless shell and no other browser
+      # (tests/browser/conftest.py); tests/browser/chromium.py finds it in the user's cache.
+      - name: The browser
+        run: .venv/bin/playwright install --only-shell chromium
+      # BASE is branch.base of .lem/settings.toml, as tests/levels.py reads it (base_of). Here the
+      # checkout is the main checkout, so the file is the pull request's own.
+      - name: The base of the diff
+        run: |
+          base=$(.venv/bin/python -I -c 'import tomllib; print(tomllib.load(open(".lem/settings.toml", "rb"))["branch"]["base"])')
+          {
+            echo "BASE_REF=origin/$base"
+            echo "BASE_SHA=$(git rev-parse "origin/$base")"
+            echo "FORK_SHA=$(git merge-base "origin/$base" HEAD)"
+          } >> "$GITHUB_ENV"
+      # The one command of a landing, `checks.commands` of .lem/settings.toml. CI and
+      # GITHUB_ACTIONS go: inline-snapshot reads either as a CI run, turns itself off and prints a
+      # note after pytest's last line, and 18 cases of tests/unit/core/test_runner.py that read
+      # that line failed on both runners of CI's run 46324858500 (2026-11-29). The Mac has neither.
+      - name: The landing level
+        timeout-minutes: 90
+        run: |
+          started=$(date +%s)
+          set +e
+          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee landing.log
+          code=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "LANDING_EXIT=$code"
+            echo "LANDING_SECONDS=$(( $(date +%s) - started ))"
+          } >> "$GITHUB_ENV"
+          exit "$code"
+      - name: The summary
+        if: ${{ !cancelled() }}
+        env:
+          UPDATED: ${{ github.event.pull_request.updated_at }}
+        run: |
+          {
+            echo "## The landing level, as a measure"
+            echo
+            echo "This run blocks nothing. The Mac's run stays the check of a landing."
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| head | \`$(git rev-parse HEAD)\` |"
+            echo "| base | \`${BASE_REF:-unread}\` at \`${BASE_SHA:-unread}\`, fork \`${FORK_SHA:-unread}\` |"
+            echo "| exit | ${LANDING_EXIT:-the level did not end} |"
+            echo "| the landing level | ${LANDING_SECONDS:-?} s |"
+            echo "| the job | $(( $(date +%s) - STARTED )) s, from its first step to this one |"
+            if [ -n "$UPDATED" ]; then
+              updated=$(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$UPDATED" +%s)
+              echo "| the queue | $(( STARTED - updated )) s, from the pull request's last update ($UPDATED) to the job's first step |"
+            fi
+            echo
+            if [ -f landing.log ]; then
+              echo "The level lines:"
+              echo
+              echo '```'
+              grep -E '^level ' landing.log || echo "no level line"
+              echo '```'
+              echo
+              echo "The last line:"
+              echo
+              echo '```'
+              tail -n 1 landing.log
+              echo '```'
+            else
+              echo "The landing level did not start."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: landing-log
+          path: landing.log
