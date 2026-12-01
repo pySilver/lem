@@ -1,6 +1,6 @@
 """What one page of the board reads, counted and never timed (`AGENTS.md`, "Checks"): a task's
 panel walks the folder of its own task and of no other, so its work is the same in a workspace of
-two tasks and of twelve."""
+two tasks and of twelve; and the backlog is read again only when a file its read reads moved."""
 
 import os
 from dataclasses import dataclass, field
@@ -14,6 +14,7 @@ from lem.board import app, install, machine, workspaces
 from lem.board.facts import Facts
 from lem.board.serving import Serving
 from lem.board.views import folder
+from lem.board.views.backlog import read as backlog
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -150,3 +151,21 @@ def test_a_panel_reads_the_same_folders_in_a_workspace_of_two_tasks_and_of_twelv
     )
     others = [path for path in (*many.walks, *many.stats) if f"/{OPEN}" not in path]
     assert others == []
+
+
+def test_a_second_page_with_nothing_moved_reads_no_backlog_item(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    board = served(tmp_path, 2)
+    read: list[str] = []
+    entry = backlog.entry
+    monkeypatch.setattr(
+        backlog, "entry", lambda *each: read.append(each[1]) or entry(*each)
+    )
+    # the first page reads the item, the second the file its `where` names (`backlog/kept.py`)
+    for _ in range(2):
+        board.client.get(f"{board.address}tasks/{OPEN}", headers=FRAME)
+    assert read == ["docs/backlog/tidy.md"] * 2
+    board.client.get(f"{board.address}tasks/{OPEN}", headers=FRAME)
+    board.client.get(board.address)
+    assert read == ["docs/backlog/tidy.md"] * 2

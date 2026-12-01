@@ -45,17 +45,18 @@ def read(request: Request, board: Kept, version: str) -> world.World:
 
 def asking(request: Request, board: Kept, version: str) -> Ask:
     """What the page asks of the kept board: its records, settings, sessions and merge bases,
-    and the tasks' branches as `branches` gives them."""
+    the tasks' branches as `branches` gives them, and the backlog its workspace's keeper
+    keeps between pages."""
     found = board.found
-    wanted = viewer.asking(
-        request, found.here.where, found.settings.branch.base, version
-    )
+    space = found.here.where
+    wanted = viewer.asking(request, space, found.settings.branch.base, version)
     wanted = replace(
         wanted,
         place=replace(wanted.place, history=found.settings.branch.history),
         git=found.here.ports.git,
         listed=found.listed,
         bases=found.bases,
+        shelf=request.app.state.boards.keeper(space).shelf,
     )
     return replace(wanted, kept=branches(request, board, wanted))
 

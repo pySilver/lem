@@ -21,7 +21,7 @@ from lem.board.views import (
     sessions,
     world,
 )
-from lem.board.views.backlog import read as shelf
+from lem.board.views.backlog import kept as shelves
 from lem.settings import places as settings_places
 from lem.settings.load import team_of
 from lem.store import owner, places, survey
@@ -59,7 +59,7 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
         presence=presence,
-        backlog=shelf.read(checkout, ask.place, ask.ledger, ask.clock.now),
+        backlog=shelves.shelved(checkout, ask),
         inbox=inbox_read.read(state),
         forge=looked.forge_of(state, records),
         demo=demo,
