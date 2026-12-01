@@ -10,7 +10,8 @@
 // server draws what the page shows. An open after a render names the versions the page shows (`?rendered=`,
 // once for each token: the page's, and the open panel's, which is newer after a click drew the panel and a
 // push for the cards did not come yet); the tokens are hidden elements of their own, outside the permanent
-// live indicator. The server refreshes the page when one of them is not the version now. An open after the
+// live indicator. The server refreshes the page when one of them is not the version now, and when a file or
+// a line of its memory that the open's draw read moved after that version (stream.py). An open after the
 // page may have missed a change (back into view, out of the back-forward cache, Turbo's snapshot shown by a
 // back or forward gesture, or after its stream went down) names it as `?since=`, and the server sends a
 // refresh at once whatever the log, since a change the page missed may add no line to it (the owner's mark,

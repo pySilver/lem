@@ -703,7 +703,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .app .feed .row .rlink { font-weight: 600; }
 
 /* the status line's sign: grey while the stream opens, green while it is live and all is right, amber
-   when the look at GitHub is too old, red when something is wrong or the stream is down */
+   when an open pull request got no look at GitHub for two look intervals, red when something is wrong
+   or the stream is down */
 .app .st-live { min-width: 0; overflow-wrap: anywhere; cursor: pointer; border-radius: var(--r-sm); }
 .app .st-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--dim); margin-right: 8px; vertical-align: 1px; }
 .app .st-live.ok::before { background: var(--ok); }
