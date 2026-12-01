@@ -31,10 +31,6 @@ if TYPE_CHECKING:
     from lem.model.criteria.note import Shown
 
 
-NEEDS = "--typed and --file need --words, his note"
-TAKES = "only --typed and --file take --words"
-
-
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem criteria change`."""
 
