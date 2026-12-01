@@ -18,11 +18,17 @@ def test_update_gives_task_recovery_and_no_steps_for_lem_03_or_https() -> None:
     assert recovery.index("/lem drop") < recovery.index("/lem resume")
 
 
-def test_update_requires_a_new_session_with_the_matching_plugin() -> None:
+def test_update_hands_a_live_task_over_and_asks_no_restart_of_its_session() -> None:
     update = guide("update.md")
     assert "keeps its old plugin loaded" in update
     assert "refuses task commands" in update
-    assert "Start a new session with the matching plugin" in update
+    assert "start a new session with the matching plugin" in update
+    live = update[update.index("## A live task at an update") :]
+    live = live[: live.index("## A task of an older release")]
+    assert "you do not restart the session" in live
+    assert "`lem session next <task> --update`" in live
+    assert "for the same phase of the task" in live
+    assert live.index("waits until its builders") < live.index("writes `handoff.md`")
 
 
 def test_standard_track_waits_for_the_owner_only_when_needed() -> None:

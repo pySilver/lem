@@ -61,7 +61,10 @@ shape (the request read, an investigation, the interview and the criteria, with 
 build (the lead and its builders), and the landing (the checks, the review, the pull request, the
 merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
 writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
-one once the owner left it. The fast track is one session from the request to the merge, since a
+one once the owner left it. A live session that meets Lem's version guard after an update hands
+its task over the same way inside its phase, with `lem session next SLUG --update`, once its
+builders and checks ended; the guard's refusal gives the steps (`prompts/session.md`, "An
+update"). The fast track is one session from the request to the merge, since a
 fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).
 Inside a phase, past the owner's number of tokens, Claude Code compacts the session by itself, with
 the handoff's headings as its summary. Its standing brief is `prompts/session.md`.
