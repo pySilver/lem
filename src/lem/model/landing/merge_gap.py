@@ -108,9 +108,10 @@ def session_step(
         return None
     slug, job = record.task.slug, BUILDER
     said = (
-        f"a builder closes the gap the merge agent named; when it replies, lem task span "
-        f'{slug} builder end --job "{job}", then lem land next {slug} names the new round '
-        "for its commit, or the owner's wait when it committed nothing"
+        f"a builder closes the gap the merge agent named; when it replies with a commit, "
+        f"lem land next {slug} names the new round: run lem land start {slug} first, and "
+        f'only then lem task span {slug} builder end --job "{job}"; when it committed '
+        f"nothing, end the span first, then do what lem land next {slug} names"
     )
     return Due(step="wait", why=said)
 

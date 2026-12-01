@@ -526,15 +526,20 @@ their own `say`, and take the landing up as after a cut-off.
      starts a builder with the job "the close of a gap": the `paths` line of its brief (below) gives the review's path from `paths` and the
      gap's sentence from `why`. Tell the owner in one line that a builder closes the
      gap the merge agent named, with that sentence; "Waits for you" shows no merge for him
-     while the span is open. When the builder replies, end its span, `lem task span SLUG builder
-     end --job "the close of a gap"`. When it ended with a commit, `lem land next SLUG` names
-     `start`: run the
-     new round as for a moved tip (`start`, `base`, `checks`, the review that is due, `propose`),
-     and the new tip gets its review whatever rounds came before the gap, and a fresh merge
-     agent's read. A builder that ends with no commit, once its span ends, and a second gap of the
-     same task are the owner's wait, as for any call: never a second builder. A session that finds
-     the wait "a builder closes the gap" with no builder of its own at work ends the span, and
-     `lem land next SLUG` then names what is due.
+     while the span is open. When the builder replies with a commit, `lem land next SLUG` names
+     `start` for the moved tip: run `lem land start SLUG` first, and only then end its span,
+     `lem task span SLUG builder end --job "the close of a gap"`. Once `start` ran the task is
+     `landing` and no merge of the old tip can show; a span that ends before it shows the owner
+     "Read the merge review" and a merge row of the old tip until `start`. Then run the rest of
+     the new round as for a moved tip (`base`, `checks`, the review that is due, `propose`), and
+     the new tip gets its review whatever rounds came before the gap, and a fresh merge agent's
+     read. When the builder replies with no commit, end its span first, and then do what `lem
+     land next SLUG` names: the owner's wait on the base the read covers, or a new read or a new
+     round when origin's base moved meanwhile. A builder that ends with no commit and a second
+     gap of the same task are the owner's, as for any call: never a second builder. A session
+     that finds the gap's span open with no builder of its own at work runs `lem land start
+     SLUG` first when `lem land next SLUG` names `start`, and then ends the span; otherwise it
+     ends the span and does what `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: the merge waits for him. A careful change
      that the owner merges (where `branch.careful` is `owner`, Lem's default, or on his own careful
      word), a request that is not green, and every task of a project whose `branch.land` is `owner`
@@ -768,7 +773,8 @@ SLUG builder start --job "JOB"` with the job of its brief, and when it replies, 
 SLUG builder end --job "JOB"` with the same job. The polish pass is the one builder job whose span
 `lem land polish` marks itself, as
 `checks` and `read` mark the span of the checks and of a review that is due. The close of a gap
-takes only the end: `lem land gap` marks its start.
+takes only the end: `lem land gap` marks its start, and when its builder committed, the end
+comes after `lem land start` (step 7).
 
 A task queued `after` this one starts by itself when this one is `landed` or `answered`: the
 board's server opens its session, or wakes it when it still runs. When this one is dropped, it

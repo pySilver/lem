@@ -4,16 +4,19 @@
 `gone`: the task's phase needs an agent and its newest session is gone from the terminal, two
 minutes after that session or the task opened. `deaf`: its session lives and left a wake-up
 unanswered. The list skips the row when it cannot tell if the session lives, and for a parked
-task. An open task needs its session only while the merge agent reads it, which the session
-starts. A queued task needs one once all the tasks it waits for landed or were answered. A landed or
-dropped task needs one while its worktree is there, since its cleanup is the session's.
+task. An open task needs its session only while its merge waits for that session: while the
+merge agent reads it, which the session starts, and while it waits for a new round, which the
+session runs (`relands` in `merging.py`: a read asked another round, the owner's merge stands on a
+moved base, his careful word came after the proposal, or a builder closes a gap the read names). A
+queued task needs one once all the tasks it waits for landed or were answered. A landed or dropped
+task needs one while its worktree is there, since its cleanup is the session's.
 """
 
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.owner.looks import Row
-from lem.model.owner.merging import merge_wait
+from lem.model.owner.merging import RELANDS, merge_wait
 from lem.records.holds import Parked
 
 if TYPE_CHECKING:
@@ -32,6 +35,8 @@ GRACE = timedelta(minutes=2)
 ENDED = frozenset(("landed", "answered", "dropped"))
 CLEANED = frozenset(("landed", "dropped"))
 DONE = frozenset(("landed", "answered"))
+# The waits of an open task's merge that its own session answers (`merging.merge_wait`).
+SESSION_WAITS = frozenset(("reads", RELANDS))
 
 
 def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
@@ -60,7 +65,7 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
     if task.status in ENDED:
         return task.status in CLEANED and look.worktree
     if task.status == "open":
-        return merge_wait(look) == "reads"
+        return merge_wait(look) in SESSION_WAITS
     if task.status == "queued":
         return bool(task.after) and all(
             before is not None and before.status in DONE

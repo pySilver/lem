@@ -1,6 +1,9 @@
 """A fresh session beside the one the guard stopped, on the owner's "Open a session" while the stop
 stands: `lem session open SLUG --why stopped`, after the guard's one more look, which may open
-nothing and say why (`serve.act_session` and `NOT_OPENED` on `main`).
+nothing and say why (`serve.act_session` and `NOT_OPENED` on `main`). A stopped session that is
+gone, or a task the guard no longer watches (one outside building, ready and landing with no hold,
+such as an open, landed or dropped one), takes the open of a task with none, so that the button of
+its "no session" row opens one.
 """
 
 from types import MappingProxyType
@@ -17,25 +20,25 @@ if TYPE_CHECKING:
 NOT_OPENED = MappingProxyType(
     {
         "working": "Its session works again, so no session was opened.",
-        "status": (
-            "The task is no longer building, ready or landing, so no session was opened."
-        ),
         "unread": (
             "The board cannot read whether its session works, and its stop no longer "
             "waits for you, so no session was opened beside it."
         ),
     }
 )
-GONE = "gone"
+# The guard's reasons that leave the open to the one of a task with none: the stopped session is
+# gone, or the task is outside the statuses the guard watches.
+UNWATCHED = frozenset(("gone", "status"))
 GOES_ON = "Its agent reads the task’s state and goes on from there."
 
 
 def beside(asked: Asked) -> str | None:
     """A fresh session beside the one the guard stopped, while the stop stands; None when that
-    session is gone, which takes the open of a task with none."""
+    session is gone or the guard no longer watches the task, which takes the open of a task
+    with none."""
     bound = here.bound(asked.checkout)
     acted = guard_steps.stepped(bound, asked.slug, "restart", None, asked.now)
-    if acted.why == GONE:
+    if acted.why in UNWATCHED:
         return None
     if not acted.acted:
         why = NOT_OPENED.get(acted.why or "", acted.say)

@@ -12,9 +12,20 @@ from msgspec.structs import replace
 from fakes.git import ModelGit
 from lem.app.landing import frame, merge_facts, review_brief, review_facts
 from lem.model.landing import careful, merge
+from lem.records.landing.propose import GapRound
 from lem.store import tasks
 from unit.landing.merges import facing, opened
-from unit.landing.worlds import BASE, OPENED, PREPARED, PROPOSED, PULL, TIP, task, world
+from unit.landing.worlds import (
+    BASE,
+    MOMENT,
+    OPENED,
+    PREPARED,
+    PROPOSED,
+    PULL,
+    TIP,
+    task,
+    world,
+)
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -91,6 +102,21 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
         True,
         None,
     )
+
+
+def test_the_merge_agent_gets_the_tasks_gap_round_or_null(tmp_path: Path) -> None:
+    gap = "No test runs the new verb restart; add one that asserts the new pid."
+    used = GapRound(tip=TIP, gap=gap, at=MOMENT)
+    context = context_of(tmp_path, {"reads": (), "gap_round": used})
+    landing = context.record.landing
+    assert landing is not None
+    facts = merge_facts.facts_of(context, landing, (PULL, PROPOSED))
+    shown = msgspec.json.decode(msgspec.json.encode(facts))
+    assert (shown["gap_round"]["tip"], shown["gap_round"]["gap"]) == (TIP, gap)
+    none = merge_facts.facts_of(
+        context, replace(landing, gap_round=None), (PULL, PROPOSED)
+    )
+    assert msgspec.json.decode(msgspec.json.encode(none))["gap_round"] is None
 
 
 def test_the_review_reads_the_change_from_the_base_its_branch_is_on(

@@ -22,7 +22,9 @@ criterion; `report`; `notes`; `investigation`), the `reviews`, the command that 
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
 `careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
 who merges a careful change), `owner_merges`, `relands`, how many times this
-proposal landed again (another round on a moved base, a conflict), `pictures`, the pictures of
+proposal landed again (another round on a moved base, a conflict), `gap_round`, the task's gap
+round (its `tip`, the tip the gap was named on, its `gap`, the gap's sentence, and its `at`), or
+null when the task used none, `pictures`, the pictures of
 the task's `media/` folder by paths relative to `task_directory`, `filed`, the paths of every
 item the branch adds to the backlog folder, relative to the repository root, `stand_ins`, each
 seat that stood in for another in this task (the reviewer, the
@@ -109,8 +111,8 @@ is not null still gets `Verdict: call.`, and its base line says whether his merg
 on this base. On `Base: another round.` nothing merges: the task lands again and its checks run on
 the new base, and your verdict goes on to the new tip when the rebase meets no conflict, or when a
 builder resolves one, or Lem rebuilds its built files, and the one read of the resolution finds
-nothing, on a request that is not careful. A gap you name beside `Base: another round.` goes on to
-the new tip with your verdict, and a builder closes it there.
+nothing, on a request that is not careful. While `gap_round` is null, a gap you name beside
+`Base: another round.` goes on to the new tip with your verdict, and a builder closes it there.
 
 ## Decide
 
@@ -146,10 +148,14 @@ the new tip with your verdict, and a builder closes it there.
   task; the checks, the review and a fresh merge agent then read the new tip, and the owner is not
   asked. A gap is never a look that only he can give, a criterion that must change, a change that
   is not what he asked for, or a decision whose pick you would not take: each of those is a call.
-  A gap names one piece of work: with two, or with one gap and a call beside it, call. When the
-  task had its gap round already, a gap you name calls the owner, so write the review for him as
-  for any call. On a change that is not careful, or where `land_careful` is `owner`, that work is
-  a call: Lem sends no builder, and the owner reads your review.
+  A gap names one piece of work: with two, or with one gap and a call beside it, call. When
+  `gap_round` is not null, the task had its gap round: no builder comes, and work a builder could
+  do is a call, written for the owner (below). The builder's commit is the one whose message names
+  the round's gap (`git -C WORKTREE log RANGE`); find it by that message and not by its place in
+  `range`, since the new round's `base` step rebases the task's own commits onto a moved base and
+  gives them new shas after `gap_round.tip`. On a change that is not careful, or where
+  `land_careful` is `owner`, that work is a call: Lem sends no builder, and the owner reads your
+  review.
 - **Merge** otherwise. A green change whose `owner_merges` is null, that does what its criteria
   say, with nothing you would show him, is merged at once, careful or not. That is the point of
   you: his attention goes only where something waits for it.
@@ -164,15 +170,17 @@ Your review is markdown, and its first line is the verdict, exactly `Verdict: me
 line is your call on the base, exactly `Base: safe.` or `Base: another round.`, followed on the
 same line by one sentence that says why: what moved, and why it does or does not touch this change
 ("Base: safe. The one commit that moved changes only docs/board.md, which this change and its tests
-do not read."). A gap has its own form: the first line is `Verdict: call.` alone, with no
-sentence, and the next line (after the base line when `moved` is not null) is `Gap:` followed by
-one sentence that says what the builder adds or fixes, with the file and the criterion ("Gap: No
-test runs the new verb `restart`; add one in tests/unit/serve that asserts the server's new pid,
-for criterion 2."). A sentence on the verdict's line makes the call the owner's, and the landing
-then reads a `Gap:` line below it as text of the review. The landing reads those lines; nothing
-else of it is parsed. It refuses a reply
-with no call on a moved base, or a call with no sentence, and asks a fresh agent again; a second
-such reply counts as another round. The sentence of a safe call goes word for word into the pull
+do not read."). While `gap_round` is null, a gap has its own form: the first line is `Verdict:
+call.` alone, with no sentence, and the next line (after the base line when `moved` is not null)
+is `Gap:` followed by one sentence that says what the builder adds or fixes, with the file and
+the criterion ("Gap: No test runs the new verb `restart`; add one in tests/unit/serve that asserts
+the server's new pid, for criterion 2."). A sentence on the verdict's line makes the call the
+owner's, and the landing then reads a `Gap:` line below it as text of the review. When
+`gap_round` is not null, the work a builder could do is `Verdict: call.` with its sentence on the
+verdict line, as any call, and the review says that the task used its gap round, the round's gap,
+what the builder's commits closed, and what the new gap is. The landing reads those lines; nothing
+else of it is parsed. It refuses a reply with no call on a moved base, or a call with no sentence,
+and asks a fresh agent again; a second such reply counts as another round. The sentence of a safe call goes word for word into the pull
 request's text and, with a squash merge, into the merge commit, beside the base the checks ran on
 and the base the change merged on: write it for someone who reads the history a year later, with
 the files by name.

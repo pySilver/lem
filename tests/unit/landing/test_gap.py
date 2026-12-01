@@ -8,12 +8,14 @@ change its call is the owner's."""
 from datetime import timedelta
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Literal, cast
+from unittest.mock import Mock
 
 import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import following, merge_word
+from lem.app.landing import following, frame, merge_word
+from lem.app.landing import gap as gap_step
 from lem.board.views.panel import merge_said as panel_merge_said
 from lem.board.views.panel import review as panel_review
 from lem.model.landing import (
@@ -37,12 +39,14 @@ from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
 from lem.records.work import Span
+from lem.store import tasks
 from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
 from unit.landing.releases import LandingOf043, MergeReadOf043
 from unit.landing.worlds import (
     BASE,
     MOMENT,
     OPENED,
+    OTHER,
     READ,
     REVIEWED,
     TIP,
@@ -50,8 +54,11 @@ from unit.landing.worlds import (
     world,
 )
 from unit.owner import looked
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.landing.frame import Context
     from lem.records.base import Moment
     from lem.records.record import Record
@@ -195,6 +202,81 @@ def test_the_session_waits_while_the_gaps_builder_works_and_the_owner_after_it()
         ),
     )
     assert phases.due(other_tip, world).by == "owner"
+
+
+def test_the_builders_commit_names_the_new_round_while_its_span_is_still_open() -> None:
+    working = careful_open(gap_round=ROUND)
+    working = replace(working, task=replace(working.task, spans=WORKS))
+    built = phases.opened(working, facing(rules=AGENT, tip=OTHER, local=OTHER))
+    assert (built.step, built.why) == (
+        "start",
+        "the tip moved after the proposal: a new round",
+    )
+
+
+START = "lem land start fix-the-login"
+SPAN_END = 'lem task span fix-the-login builder end --job "the close of a gap"'
+NEXT = "lem land next fix-the-login"
+
+
+def in_order(said: str, *found: str) -> bool:
+    """Whether each of `found` stands in `said`, each after the one before it."""
+    places = [said.find(one) for one in found]
+    return -1 not in places and places == sorted(places)
+
+
+def ordered(said: str | None) -> None:
+    """A text of the gap's wait: after a commit the new round's start comes before the span's
+    end, and with no commit the span's end comes before what `lem land next` names."""
+    assert said is not None
+    committed, nothing = said.split("committed nothing", 1)
+    assert in_order(committed, START, SPAN_END), said
+    assert in_order(nothing, "end the span", NEXT), said
+
+
+def test_the_wait_of_the_gaps_builder_starts_the_new_round_before_the_span_ends() -> (
+    None
+):
+    working = careful_open(gap_round=ROUND)
+    working = replace(working, task=replace(working.task, spans=WORKS))
+    waits = merge_gap.session_step(working, GAPPED, "agent")
+    assert waits is not None
+    assert waits.step == "wait"
+    ordered(waits.why)
+
+
+def test_the_builders_brief_starts_the_new_round_before_the_span_ends() -> None:
+    told = gap_step.told(
+        "fix-the-login", gap_step.Gapped(gap_round=ROUND, review="/t/merge-review.md")
+    )
+    assert told is not None
+    ordered(told.why)
+
+
+OWN_REVIEW = "merge-review-111111111111-bbbbbbbbbbbb-1-1-1.md"
+
+
+def test_the_gaps_builder_gets_the_reads_own_review_not_an_older_merge_review(
+    tmp_path: Path,
+) -> None:
+    # the read at the tip wrote its own review file and its record, and stopped before it
+    # wrote merge-review.md, which still holds the read before it
+    where = workspace(tmp_path)
+    named = replace(GAPPED, review=OWN_REVIEW)
+    record = tasks.create(where.state, careful_open(reads=(READ, named)))
+    context = frame.Context(
+        ports=Mock(), workspace=where, record=record, world=facing(rules=AGENT)
+    )
+    (context.folder / OWN_REVIEW).write_text(GAP_REPLY)
+    (context.folder / "merge-review.md").write_text("Verdict: merge. An older read.\n")
+    gapped = gap_step.opened(context)
+    assert gapped.review == str(context.folder / OWN_REVIEW)
+    told = gap_step.told(record.task.slug, gapped)
+    assert told is not None
+    assert told.paths == (str(context.folder / OWN_REVIEW),)
+    kept = tasks.read(where.state, record.task.slug).landing
+    assert kept is not None
+    assert kept.gap_round == replace(ROUND, at=context.world.now)
 
 
 def test_the_gap_step_writes_the_round_and_starts_its_builders_span() -> None:
