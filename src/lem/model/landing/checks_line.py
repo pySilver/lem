@@ -43,14 +43,13 @@ class Room(Frozen, frozen=True, kw_only=True):
 
 class Look(Frozen, frozen=True, kw_only=True):
     """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line, for
-    a `place`, with the places and how many are held, or for the `load`."""
+    a `place`, with how many are held, or for the `load`."""
 
     go: bool
     reason: Literal["behind", "place", "load"] | None = None
     behind: str | None = None
     behind_repo: str | None = None
     why: Behind | None = None
-    places: int | None = None
     held: int | None = None
 
 
@@ -96,7 +95,7 @@ def look(line: Line, own: Entry, levels: Levels, room: Room | None) -> Look:
             why=why(first, own),
         )
     if room is not None and room.held >= room.places:
-        return Look(go=False, reason="place", places=room.places, held=room.held)
+        return Look(go=False, reason="place", held=room.held)
     load, start = levels
     if start and load >= start:
         return Look(go=False, reason="load")

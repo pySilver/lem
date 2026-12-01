@@ -1,9 +1,11 @@
-"""The places of the machine's heavy test runs (`load.slots`): a run takes one for its whole life
-and the system frees it when the last process of the run ends, a kill too; three runs that ask
-at one moment with two places start two at once and the third when one ends; a landing that
-waits goes before a test run that waited longer; a `lem serial` and a `lem fence` inside each
-other hold one place; with `slots = 0` nothing is counted; and the log of the places never shows
-more holders than places.
+"""The places of the machine's counted test runs (`load.slots`): the `lem` process that takes one
+holds it for the run's whole life, and the system frees it when that process ends, a kill too;
+three runs that ask at one moment with two places start two at once and the third when one
+ends; a landing that waits goes before a test run that waited longer; a `lem serial` and a `lem
+fence` inside each other, a child started with `close_fds` and a worker two levels down hold one
+place, by the holder above them; with `slots = 0` nothing is counted; each line of the log holds
+the count in force, never more holders than places, and at a take the test runs that hold
+none.
 
 The runs are real `lem fence` and `lem serial` processes in a throwaway repository and a home of
 their own, through a runner that looks every fifth of a second, not every 15 seconds; the start
@@ -109,15 +111,13 @@ class Machine:
         return [msgspec.json.decode(line, type=checks_place.Logged) for line in lines]
 
     def held(self) -> int:
-        return checks_place.room(self.home / checks_place.FOLDER, 0).held
+        return len(checks_place.holders(self.home / checks_place.FOLDER))
 
 
 @pytest.fixture
 def machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Machine]:
     config = tmp_path / "config"
     environ = {**os.environ, "XDG_CONFIG_HOME": str(config)}
-    environ.pop(procs.PLACE, None)
-    monkeypatch.delenv(procs.PLACE, raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
     home = folders.home_for_writing(environ)
     (home / "machine.toml").write_text("[load]\nstart = 100000\nslots = 2\n")
@@ -176,9 +176,10 @@ def test_three_runs_with_two_places_start_two_and_the_third_when_one_ends(
     assert [line.act for line in log].count("free") == 3
     assert {line.kind for line in log} == {"test"}
     assert {line.task for line in log} == {"one", "two", "three"}
+    assert {line.places for line in log} == {2}
 
 
-def test_a_killed_run_frees_its_place_when_the_last_process_of_it_ends(
+def test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on(
     machine: Machine,
 ) -> None:
     runs = {task: machine.fence(task) for task in ("one", "two", "three")}
@@ -194,14 +195,11 @@ def test_a_killed_run_frees_its_place_when_the_last_process_of_it_ends(
     [test] = fence.children()
     os.kill(fence.pid, signal.SIGKILL)
     runs[first].wait(timeout=REACH)
-    # The test the killed fence started still runs, with the place's descriptor: the place
-    # stays held, and the third run still waits.
-    time.sleep(STILL)
-    assert test.is_running()
-    assert not machine.started(waiting)
-    assert machine.held() == 2
-    test.kill()
+    # The place goes with its one holder; the test the killed fence started runs on, outside
+    # the count, which is the cost of a holder of one process.
     reached(lambda: machine.started(waiting), "the third run's start after the kill")
+    assert test.is_running()
+    test.kill()
     for task in ("one", "two", "three"):
         machine.stop(task)
     never_past(machine.log(), 2)
@@ -229,6 +227,71 @@ def test_a_lem_serial_and_a_lem_fence_inside_each_other_hold_one_place(
     assert run.wait(timeout=REACH) == 0
     log = machine.log()
     assert [(line.act, line.held) for line in log] == [("take", 1), ("free", 0)]
+
+
+# A child that Python starts closes every descriptor but its standard three, and a worker sits
+# two levels under the holder: each finds the holder among the processes above it.
+CHILD = "import subprocess, sys\nsubprocess.run(sys.argv[1:], check=True)\n"
+
+
+@pytest.mark.parametrize("levels", [1, 2], ids=["close_fds child", "two levels down"])
+def test_a_child_with_close_fds_and_a_worker_two_levels_down_hold_no_second_place(
+    machine: Machine, levels: int
+) -> None:
+    (machine.home / "machine.toml").write_text("[load]\nstart = 100000\nslots = 1\n")
+    child = machine.repo.parent / "child.py"
+    child.write_text(CHILD)
+    mark = str(machine.repo / "one")
+    serial = machine.lem("serial", "--", "sh", "-c", TEST, mark)
+    inner = [sys.executable, "-I", "-B", str(child), *serial]
+    if levels == 2:
+        inner = [sys.executable, "-I", "-B", str(child), *inner]
+    run = machine.start("one", *machine.lem("fence", "--", *inner))
+    reached(lambda: machine.started("one"), "the worker's start")
+    assert machine.held() == 1
+    machine.stop("one")
+    assert run.wait(timeout=REACH) == 0
+    assert [(line.act, line.held) for line in machine.log()] == [
+        ("take", 1),
+        ("free", 0),
+    ]
+
+
+def test_a_take_counts_the_test_runs_of_the_repository_that_hold_no_place(
+    machine: Machine,
+) -> None:
+    (machine.repo / ".lem" / "settings.toml").write_text(
+        '[checks]\ntests = ["sleep"]\n'
+    )
+    outside = subprocess.Popen(["sleep", "600"], cwd=machine.repo)
+    try:
+        run = machine.fence("one")
+        reached(lambda: machine.started("one"), "the fence's start")
+        machine.stop("one")
+        assert run.wait(timeout=REACH) == 0
+    finally:
+        outside.kill()
+        outside.wait(timeout=REACH)
+    take, free = machine.log()
+    # The fence's own `sleep 0.05` runs under its holder, so only the other one counts.
+    assert (take.act, take.outside, free.act, free.outside) == ("take", 1, "free", 0)
+
+
+def test_each_line_holds_the_count_in_force_at_its_moment(machine: Machine) -> None:
+    gate = checks_gate.Gate(
+        slug="gift-note", repo=machine.repo, teller=checks_tellers.Spoken()
+    )
+    try:
+        gate.passed()
+        (machine.home / "machine.toml").write_text(
+            "[load]\nstart = 100000\nslots = 1\n"
+        )
+    finally:
+        gate.freed()
+    assert [(line.act, line.places) for line in machine.log()] == [
+        ("take", 2),
+        ("free", 1),
+    ]
 
 
 def test_a_landings_serial_command_runs_in_the_landings_place(machine: Machine) -> None:
@@ -272,9 +335,9 @@ def test_a_landing_that_waits_starts_before_a_test_run_that_waited_longer(
         checks_queue.joined(line, landing, 94002),
     )
     try:
-        room = checks_place.room(folder, 1)
+        room = checks_place.room(machine.home, 1)
         held = checks_wanted.seen(line, waits[1], (3.0, 100000.0), room).look
-        assert (held.reason, held.places, held.held) == ("place", 1, 1)
+        assert (held.reason, held.held) == ("place", 1)
         behind = checks_wanted.seen(line, waits[0], (3.0, 100000.0), room).look
         assert (behind.reason, behind.behind, behind.why) == (
             "behind",
@@ -282,7 +345,7 @@ def test_a_landing_that_waits_starts_before_a_test_run_that_waited_longer(
             "landing",
         )
         holder.close()
-        room = checks_place.room(folder, 1)
+        room = checks_place.room(machine.home, 1)
         assert checks_wanted.seen(
             line, waits[0], (3.0, 100000.0), room
         ).look.behind == ("gift-note")
@@ -311,7 +374,28 @@ def test_with_no_count_a_run_takes_no_place_and_writes_no_line(
     assert machine.log() == []
 
 
-def test_a_place_named_for_another_home_or_not_held_here_is_no_holder(
+ASKS = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "from lem.app.landing import checks_place\n"
+    "home = Path(sys.argv[1])\n"
+    "print(checks_place.inside(home, home / 'load.lock'))\n"
+)
+
+
+def asked(home: Path) -> str:
+    """What a child of this process says: whether it runs inside a holder of `home`."""
+    ran = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", ASKS, str(home)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=REACH,
+    )
+    return ran.stdout.strip()
+
+
+def test_a_child_is_inside_a_held_place_of_its_parent_and_of_no_other(
     tmp_path: Path,
 ) -> None:
     home = tmp_path / "home"
@@ -320,14 +404,15 @@ def test_a_place_named_for_another_home_or_not_held_here_is_no_holder(
     ended = subprocess.Popen(["true"])
     ended.wait()
     with path.open("a+") as stream:
-        descriptor = stream.fileno()
-        named = f"{descriptor}:{ended.pid}:{path}"
-        assert checks_place.inside(home, {procs.PLACE: named})
-        assert procs.passed({procs.PLACE: named}) == (descriptor,)
-        assert not checks_place.inside(tmp_path / "other", {procs.PLACE: named})
-    gone = f"{descriptor}:{ended.pid}:{path}"
-    assert procs.passed({procs.PLACE: gone}) == ()
-    assert not checks_place.inside(home, {procs.PLACE: gone})
-    above = f"{descriptor}:{os.getppid()}:{path}"
-    assert checks_place.inside(home, {procs.PLACE: above})
-    assert not checks_place.inside(home, {})
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        stream.write(str(os.getpid()))
+        stream.flush()
+        assert asked(home) == "True"
+        assert asked(tmp_path / "other") == "False"
+        stream.seek(0)
+        stream.truncate()
+        stream.write(str(ended.pid))
+        stream.flush()
+        assert asked(home) == "False"
+    path.write_text(str(os.getpid()))
+    assert asked(home) == "False"

@@ -1,5 +1,6 @@
-"""The gate before a heavy test run: the first command of a landing's checks, and the command of
-`lem fence` or `lem serial` (`land.wait_for_load` and `gate_look` on `main`).
+"""The gate before a counted test run: the first command of a landing's checks, the polish pass's
+check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`
+(`land.wait_for_load` and `gate_look` on `main`).
 
 A run waits until it is first in the machine's one line of the runs that wait
 (`model/landing/checks_line.py`), a place of the machine is free (`load.slots`), and the
@@ -81,13 +82,12 @@ class Gate:
         """Wait until the run may start, and hold its place when the machine counts them, until
         `freed`; whether it waited. A run inside a run that holds a place starts at once."""
         home = folders.home_for_writing(os.environ)
-        if checks_place.inside(home, os.environ):
+        if checks_place.inside(home, home / LOCK):
             return False
         with contextlib.ExitStack() as leaving:
             leaving.callback(self.left)
             while True:
-                start, slots = levels_of(home)
-                if not (start or slots) or self.looked(home, start, slots).go:
+                if self.looked(home).go:
                     return self.said is not None
 
     def freed(self) -> None:
@@ -97,7 +97,8 @@ class Gate:
         if held is not None:
             home = folders.home_for_writing(os.environ)
             with locks.held(home / LOCK):
-                held.freed(home, clock.of_seconds(self.gauges.clock()))
+                _, slots = levels_of(home)
+                held.freed(home, clock.of_seconds(self.gauges.clock()), slots)
 
     def left(self) -> None:
         """The run leaves the line, when it is in it."""
@@ -105,17 +106,18 @@ class Gate:
             checks_queue.leave(self.own)
             self.own = None
 
-    def looked(self, home: Path, start: float, slots: int) -> checks_line.Look:
-        """One look under the hold of `load.lock`, where a start takes its place; a wait is
-        told, and paused."""
-        levels = (self.gauges.load(), start)
+    def looked(self, home: Path) -> checks_line.Look:
+        """One look under the hold of `load.lock`, with the numbers in force at that moment,
+        where a start takes its place; a wait is told, and paused. With no count and no start
+        number the run starts at once."""
         with locks.held(home / LOCK):
-            own = self.joined(home)
-            room = (
-                checks_place.room(home / checks_place.FOLDER, slots) if slots else None
-            )
-            found = checks_wanted.seen(home / LINE, own, levels, room)
-            if found.look.go and slots:
+            start, slots = levels_of(home)
+            if not (start or slots):
+                return checks_line.Look(go=True)
+            levels = (self.gauges.load(), start)
+            room = checks_place.room(home, slots)
+            found = checks_wanted.seen(home / LINE, self.joined(home), levels, room)
+            if found.look.go:
                 self.place = checks_place.taken(home, slots, taking(self, slots))
         if found.look.go:
             found.admitted()

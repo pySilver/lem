@@ -4,7 +4,7 @@ Claude Code runs it before each Bash call (`PreToolUse`, matcher `Bash`), in a t
 in its subagents alike. It holds a call only in a task's session (`LEM_TASK`; `hooks/run` starts
 no Python without it), and only when a part of the command starts with an entry of `[checks]
 tests` (`test_runs`) of the team's file that counts for the main checkout, never the task's
-branch (`team_file`). On a machine that counts the places of its heavy test runs (`[load] slots`
+branch (`team_file`). On a machine that counts the places of its test runs (`[load] slots`
 of Lem's home `machine.toml`, 2 when it names none, the gate's `LOAD_SLOTS`), it holds such a
 call at any load, since the count holds only while each test run takes a place. With `slots = 0`
 it holds one only while the load average of the last minute, rounded as the load gate rounds it
@@ -114,7 +114,7 @@ def denied(load: float, start: float, slots: int, offer: str) -> str:
     import json
 
     if slots > 0:
-        held = f"Lem counts the heavy test runs of this machine ({slots} at one time)"
+        held = f"Lem counts the test runs of this machine ({slots} at one time)"
         waits = "for a place"
     else:
         above = "above" if load > start else "at"

@@ -105,9 +105,7 @@ def test_a_branch_that_drops_the_list_still_has_its_test_runs_fenced(
     repo = repository(tmp_path / "repo", LISTED)
     tree = worktree(repo, UNLISTED)
     said = reason(fenced(tmp_path, tree, RUN, 3.0))
-    assert said.startswith(
-        "Lem counts the heavy test runs of this machine (2 at one time)"
-    )
+    assert said.startswith("Lem counts the test runs of this machine (2 at one time)")
     assert f"`lem fence -- {RUN}`" in said
     assert fenced(tmp_path, tree, "git status", 3.0) == b""
 
@@ -138,11 +136,15 @@ def test_the_base_the_defaults_file_names_gives_the_list_on_another_branch(
     assert f"`lem fence -- {RUN}`" in said
 
 
-def test_a_wrapped_serial_test_run_is_denied_at_a_low_load(tmp_path: Path) -> None:
+def test_a_wrapped_test_run_is_denied_at_a_low_load_and_a_serial_one_is_not(
+    tmp_path: Path,
+) -> None:
     repo = repository(tmp_path / "repo", LISTED)
-    typed = f"timeout 900 lem serial -- {RUN}"
+    typed = f"timeout 900 {RUN}"
     said = reason(fenced(tmp_path, repo.checkout, typed, 0.4))
     assert f"run `lem fence -- {typed}`." in said
+    serial = f"timeout 900 lem serial -- {RUN}"
+    assert fenced(tmp_path, repo.checkout, serial, 0.4) == b""
 
 
 def machine(tmp_path: Path, body: str) -> None:

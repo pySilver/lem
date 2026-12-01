@@ -155,7 +155,7 @@ def test_a_test_that_waits_at_118_runs_once_at_31_and_gives_its_exit_and_output(
     ]
     assert steps.slept == [checks_gate.LOOK, checks_gate.LOOK]
     assert line.tasks() == []
-    assert not checks_place.room(line.home / checks_place.FOLDER, 2).held
+    assert checks_place.holders(line.home / checks_place.FOLDER) == ()
     alone = subprocess.run(
         ["sh", "-c", STAND_IN, str(runs)], capture_output=True, text=True, check=False
     )

@@ -843,7 +843,7 @@ def test_the_first_in_the_line_waits_for_a_place_while_every_one_is_held(
     talk = line.join(TALK_TASK, "12:17")
     full = checks_line.Room(places=2, held=2)
     wait = line.look(first, room=full).look
-    assert (wait.go, wait.reason, wait.places, wait.held) == (False, "place", 2, 2)
+    assert (wait.go, wait.reason, wait.held) == (False, "place", 2)
     assert line.look(talk, room=full).look.reason == "behind"
     over = line.look(first, load=45, room=checks_line.Room(places=2, held=3)).look
     assert (over.reason, over.held) == ("place", 3)

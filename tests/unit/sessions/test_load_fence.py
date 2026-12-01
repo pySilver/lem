@@ -73,12 +73,17 @@ def test_each_test_part_of_a_line_gets_lem_fence_and_the_rest_stays(
         f"lem serial -- lem fence -- {RUN}",
         f"lem --repo /w serial -- lem fence -- {RUN}",
         f"lem fence -- lem --repo /w serial -- {RUN}",
+        f"lem serial -- {RUN}",
+        f"lem --repo=/w serial -- {RUN}",
+        f"/opt/homebrew/bin/lem --repo /w serial -- {RUN}",
+        f"cd /w && NAME=1 lem serial -- {RUN}",
+        f"timeout 900 lem serial -- {RUN}",
         f"echo {RUN}",
         ".venv/bin/python -I tests",
         "/opt/x.venv/bin/python -I -B tests",
     ],
 )
-def test_data_a_comment_a_fenced_run_and_another_command_are_no_test_run(
+def test_data_a_comment_a_run_of_lem_and_another_command_are_no_test_run(
     line: str,
 ) -> None:
     assert offered(line) is None
@@ -87,38 +92,7 @@ def test_data_a_comment_a_fenced_run_and_another_command_are_no_test_run(
 @pytest.mark.parametrize(
     ("line", "back"),
     [
-        (f"lem serial -- {RUN}", f"lem fence -- lem serial -- {RUN}"),
-        (
-            f"lem --repo /w serial -- {RUN}",
-            f"lem fence -- lem --repo /w serial -- {RUN}",
-        ),
-        (
-            f"lem --repo=/w serial -- {RUN}",
-            f"lem fence -- lem --repo=/w serial -- {RUN}",
-        ),
-        (
-            f"/opt/homebrew/bin/lem --repo /w serial -- {RUN}",
-            f"lem fence -- /opt/homebrew/bin/lem --repo /w serial -- {RUN}",
-        ),
-        (
-            f"cd /w && NAME=1 lem serial -- {RUN}",
-            f"cd /w && NAME=1 lem fence -- lem serial -- {RUN}",
-        ),
-    ],
-)
-def test_a_serial_test_run_gets_the_fence_outside_the_lock(
-    line: str, back: str
-) -> None:
-    assert offered(line) == back
-
-
-@pytest.mark.parametrize(
-    ("line", "back"),
-    [
-        (
-            f"timeout 900 lem serial -- {RUN}",
-            f"lem fence -- timeout 900 lem serial -- {RUN}",
-        ),
+        (f"timeout 900 {RUN}", f"lem fence -- timeout 900 {RUN}"),
         (
             f"timeout -s KILL -k 5 600 {RUN}",
             f"lem fence -- timeout -s KILL -k 5 600 {RUN}",
@@ -131,10 +105,6 @@ def test_a_serial_test_run_gets_the_fence_outside_the_lock(
         (f"time -p {RUN}", f"lem fence -- time -p {RUN}"),
         (f"env LEM_X=1 B=2 {RUN}", f"lem fence -- env LEM_X=1 B=2 {RUN}"),
         (f"/usr/bin/env A=1 time {RUN}", f"lem fence -- /usr/bin/env A=1 time {RUN}"),
-        (
-            f"lem serial -- timeout 900 {RUN}",
-            f"lem fence -- lem serial -- timeout 900 {RUN}",
-        ),
         (
             f"cd /w && A=1 timeout 900 {RUN}",
             f"cd /w && A=1 lem fence -- timeout 900 {RUN}",
@@ -246,7 +216,7 @@ def test_the_deny_names_the_line_that_waits_for_a_place() -> None:
     assert decision["permissionDecision"] == "deny"
     reason = decision["permissionDecisionReason"]
     assert reason.startswith(
-        "Lem counts the heavy test runs of this machine (2 at one time), so a test run of a "
+        "Lem counts the test runs of this machine (2 at one time), so a test run of a "
         f"task's agent goes through `lem fence -- `: run `{FENCED}`. It waits for a place,"
     )
     assert reason.count("`lem fence -- ") == 2
@@ -357,18 +327,20 @@ def test_a_test_run_of_a_task_is_denied_with_its_line_at_any_load(
     for load in (0.5, 12.0, 118.0):
         said = held(monkeypatch, home(tmp_path, None), bash(folder, RUN), load)
         reason = json.loads(said)["hookSpecificOutput"]["permissionDecisionReason"]
-        assert reason.startswith("Lem counts the heavy test runs of this machine")
+        assert reason.startswith("Lem counts the test runs of this machine")
         assert f"`{FENCED}`" in reason
 
 
-def test_a_wrapped_serial_test_run_is_denied_with_the_fences_line(
+def test_a_wrapped_test_run_is_denied_and_a_serial_one_takes_its_own_place(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     folder = checkout(tmp_path, LISTED)
-    typed = f"timeout 900 lem serial -- {RUN}"
+    typed = f"timeout 900 {RUN}"
     said = held(monkeypatch, home(tmp_path, None), bash(folder, typed), 3.0)
     reason = json.loads(said)["hookSpecificOutput"]["permissionDecisionReason"]
     assert f"run `lem fence -- {typed}`." in reason
+    serial = f"timeout 900 lem serial -- {RUN}"
+    assert held(monkeypatch, home(tmp_path, None), bash(folder, serial), 3.0) == ""
 
 
 def test_with_no_count_a_test_run_waits_only_at_a_high_load(

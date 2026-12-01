@@ -36,7 +36,7 @@ def test_the_load_gate_is_lems_default_a_number_set_here_or_away(stage: Stage) -
     assert default.detail is not None
     assert "below a load average of 40, Lem's default" in default.detail
     assert default.detail.endswith(
-        "; 2 heavy test runs at one time (load.slots, a place each)"
+        "; 2 counted test runs at one time (load.slots, a place each)"
     )
     assert (
         default.used_for is not None and "`lem fence`, `lem serial`" in default.used_for
@@ -51,13 +51,13 @@ def test_the_load_gate_is_lems_default_a_number_set_here_or_away(stage: Stage) -
     assert away.found is False
     assert (away.detail or "").startswith("no gate on this machine (load.start = 0)")
     assert (away.without_it or "").startswith(
-        "a heavy test run waits for no load, only for a free place."
+        "a counted test run waits for no load, only for a free place."
     )
     assert "lem settings set load.start N --machine" in (away.without_it or "")
     machine(stage, "[load]\nslots = 0\n")
     uncounted = load_row(stage.look())
     assert (uncounted.detail or "").endswith(
-        "; no count of the heavy test runs (load.slots = 0)"
+        "; no count of the test runs (load.slots = 0)"
     )
 
 
