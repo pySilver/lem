@@ -80,8 +80,9 @@ for a larger change. A reviewer marks each finding as a must-fix, a should (wort
 
 ## Many tasks at once
 
-Many tasks build and land at the same time, and Lem merges one at a time. While the load of your
-computer is at or above [`load.start`](settings.md#configlemmachinetoml), 40 by default, the checks
-of a landing wait. A command of a task's agent that starts with an entry of
-[`checks.tests`](settings.md#checks) waits after them, as `lem fence -- COMMAND` in the background.
-Other commands, and tests in your own sessions, start at once.
+Many tasks build and land at the same time, and Lem merges one at a time. Your computer has a
+number of places for heavy test runs, [`load.slots`](settings.md#configlemmachinetoml), 2 by
+default. The checks of a landing start in a free place while the load is below `load.start`.
+They hold the place until they end. A command of a task's agent that starts with an
+entry of [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a place
+after the landings. Other commands, and tests in your own sessions, start at once.

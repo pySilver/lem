@@ -88,7 +88,7 @@ runs the commands below one time, in the worktree of the task. When you change `
 | Setting | Default | Use |
 | --- | --- | --- |
 | `checks.commands` | `[]` | your tests, the whole suite. Add a linter only when no git hook runs it. With no command, only the task that adds one can land |
-| `checks.tests` | `[]` | the start of each command that runs your tests, such as `".venv/bin/python -I -B tests"`. Lem does not run these. A Bash command of a task's agent that starts with one is a test run. A part of its shell line that starts with one is a test run too. A test run does not start while the load is at or above `load.start`. The agent can let it wait with `lem fence -- COMMAND`. With no entry, the fence holds no command, and `lem doctor` says so |
+| `checks.tests` | `[]` | the start of each command that runs your tests, such as `".venv/bin/python -I -B tests"`. Lem does not run these. A Bash command of a task's agent that starts with one is a test run. A part of its shell line that starts with one is a test run too. A test run runs as `lem fence -- COMMAND`, which takes a place of the computer (`load.slots`). The load fence holds the command as typed and gives the agent that line. With `load.slots = 0` it holds a test run only while the load is at or above `load.start`. With no entry, the fence holds no command, and `lem doctor` says so |
 | `checks.serial` | `[]` | the tests that two tasks cannot run at the same time, such as an end-to-end suite with fixed ports. They run after `checks.commands`, one task at a time |
 | `checks.setup` | `[]` | what a new worktree needs before its tests can run, such as `"uv sync"` or `"npm ci"`. Lem runs it again each time a landing or a feature's sync brings new commits of the base into the worktree, whatever files they change. Each command must be safe to run again. When a command fails there, the landing or the sync stops and names the command and `setup.log`, and the next run runs the setup again |
 
@@ -232,7 +232,8 @@ The settings of this computer, for every repository on it.
 
 | Setting | Default | Use |
 | --- | --- | --- |
-| `load.start` | `40` | the load average under which the checks of a landing start, and a test run of a task's agent (`checks.tests`). `none` writes `0`, which removes the limit. `lem settings show` gives the load now |
+| `load.start` | `40` | the load average under which a heavy test run starts: the checks of a landing, and a test run of a task's agent (`checks.tests`). `none` writes `0`, which removes the limit. `lem settings show` gives the load now |
+| `load.slots` | `2` | how many heavy test runs go at one time on this computer: the checks of a landing, `lem fence` and `lem serial`. Each holds its place until it ends, and a landing goes first. `2` is a guess for 10 cores, where a run starts 4 test workers; measure your own. `none` writes `0`, which removes the count. Each take and each free of a place is one line of `places.log` in Lem's home folder |
 | `serve.port` | `4536` | the port of the board server |
 | `serve.tailscale` | `false` | `true` opens the door: a second port of the board server, which only your Tailscale login reaches. `lem serve door on` and `lem serve door off` set it |
 | `serve.tailscale_port` | `4537` | the port of that door |

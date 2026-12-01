@@ -28,9 +28,11 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    holds it`. The checks run the whole suite one time before the pull request, and that is the
    proof; you do not run it.
 4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
-   type checker the project's `AGENTS.md` names. A test that the settings' `checks.serial` lists
+   type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`
+   from the first run: it takes a place of the machine for heavy test runs, and Lem's hook
+   denies a test command without it. A test that the settings' `checks.serial` lists
    (`lem --repo WORKTREE settings show`), or that belongs to such a suite, two tasks cannot run at
-   the same time: run it through `lem --repo WORKTREE serial -- COMMAND`,
+   the same time: run it through `lem fence -- lem --repo WORKTREE serial -- COMMAND`,
    never bare.
 5. **Does the fast track still fit?** Read `flow.topics` in `lem --repo WORKTREE settings show`, the sentences of
    what must never go wrong here. Stop when the change could reach one (in doubt, it could), needs
