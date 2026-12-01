@@ -1169,34 +1169,16 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .rtext .case-runs { margin: 4px 0 0; }
 .app .rtext .case-runs ol.case { margin: 4px 0 0; }
 
-/* The board's acts: the owner's yes to the criteria, a merge from its confirm step, the park of a task a
-   breaker holds. One button style: `go` is the plain main act, `risk` an act no "no" takes back (a merge),
-   which has the bad hue; a button is disabled while its request runs (Turbo sets `disabled`, and says the
-   button's `data-turbo-submits-with`). On a phone each act's buttons are a full-width stack. */
-.btn.risk { background: var(--bad); border-color: var(--bad); color: #fff; }
-.btn.risk:hover { background: color-mix(in srgb, var(--bad) 86%, #000); border-color: color-mix(in srgb, var(--bad) 86%, #000); }
-.btn[disabled], .btn.busy { opacity: .6; cursor: progress; pointer-events: none; }
-.btn.busy { color: var(--dim); }
-.act-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
-.act-form.act-stack { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-width: min(100%, 260px); }
+/* The board's one act, the click that goes to a task's session ("Open the session"): a `go` button, disabled
+   while its request runs (the agterm controller). On a phone a row's and a header's buttons are a full-width
+   stack. */
+.btn[disabled] { opacity: .6; cursor: progress; pointer-events: none; }
 .act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.act-say { font-size: var(--text-body); color: var(--dim); }
-.act-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); font-weight: 500; color: var(--dim); }
-.act-field input, .act-field textarea { font: var(--text-field) var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 4px 8px; min-width: 0; }
-.act-field textarea { resize: vertical; min-height: 6.5em; line-height: 1.45; }
-.act-field input:focus, .act-field textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; border-color: var(--accent); }
 .app .wr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .p-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
 .verdict.a-bad { --actor: var(--bad); } .verdict.a-gate { --actor: var(--gate); }
 .act-note { margin-bottom: 12px; }
 .approve { box-shadow: inset 3px 0 0 var(--you); }
-.approve-body { display: flex; flex-direction: column; gap: 12px; }
-.approve-body .md, .approve-body .cf-plain { padding: 8px 12px; border-radius: var(--r-lg); background: var(--bg); border: 1px solid var(--line); }
-/* the approval's criteria for a browser with no script, which leaves the markdown block with its template alone and
-   draws no empty box of it */
-.cf-plain { margin: 0; font: var(--text-sm)/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.approve-body .md:has(> template:only-child) { display: none; }
-.approve-body .act-note { margin-bottom: 0; }
 /* a change of the criteria from the owner's note (board_task.py `change_block`): each changed criterion's text
    before beside its new text, side by side on a wide screen, one under the other on a phone, each wrapped */
 .cf-change { display: flex; flex-direction: column; gap: 8px; }
@@ -1210,123 +1192,20 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .cf-text p { margin: 0; font-size: var(--text-body); line-height: 1.5; }
 .cf-text ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--text-body); line-height: 1.5; }
 @media (max-width: 700px) { .cf-pair { grid-template-columns: minmax(0, 1fr); } }
-.approve .cf-acts { margin-top: 0; }
-/* the way back of a step that a desktop shows inside its tab (the approval's): only its overlay needs one */
-.cf-back { display: none; }
 .confirm { display: flex; flex-direction: column; gap: 8px; box-shadow: inset 3px 0 0 var(--actor); }
 .confirm > p, .confirm > :is(.cf-body, .cf-foot) > p { margin: 0; font-size: var(--text-body); line-height: 1.5; overflow-wrap: anywhere; }
-/* the three parts of an act's step (board_task.py `confirm_card`): outside the phone's overlay they take
-   no box, so the card's column and its gap reach the same children as with no parts */
+/* the three parts of the criteria's card and of a card's step: they take no box, so the card's column and its
+   gap reach the same children as with no parts */
 .cf-head, .cf-body, .cf-foot { display: contents; }
 .confirm .sub { color: var(--dim); }
-.cf-first { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--actor) 10%, var(--bg)); border: 1px solid color-mix(in srgb, var(--actor) 35%, var(--line)); }
-.cf-first .fi { width: 24px; height: 24px; }
-.cf-word { font-size: var(--text-xl); font-weight: 650; letter-spacing: -.01em; color: var(--ink); margin-right: 8px; }
-.cf-first .sub { display: block; margin-top: 0; font-size: var(--text-sm); }
-.cf-careful { vertical-align: 2px; }
-.cf-careful-why { color: color-mix(in srgb, var(--bad) 58%, var(--fg)); }
-.cf-facts { margin: 0; font-size: var(--text-body); }
-.cf-facts .mono { font-size: var(--text-sm); }
-.cf-note { font-size: var(--text-sm) !important; color: var(--dim); }
-/* the one answer form of a row the board answers with its own buttons (board_pages.py `answer_form`), in the
-   row of "Waits for you" and on the task's page: its question, one note field, and the options as buttons */
-.answer-form { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; max-width: 640px; }
-.answer-form .ans-q { margin: 0; font-size: var(--text-body); font-weight: 650; color: var(--ink); }
-.answer-form .act-field textarea { min-height: 3.2em; }
-.answer-form .ans-acts { margin-top: 0; }
-.app .wr-answer { flex-direction: column; align-items: stretch; }
-.wr-criterion { padding: 8px 12px; border-radius: var(--r-lg); background: var(--bg); border: 1px solid var(--line); }
-/* a card of the task's session (board_task.py `card_step`): the card's own page, as lem ask built it, in a frame */
+/* a card of the task's session (board_task.py `card_step`): the card's own page, as lem ask built it, in a frame,
+   to read */
 .card-frame { display: block; width: 100%; height: min(78vh, 820px); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
 @media (max-width: 700px) {
   .act-row, .app .wr-acts { flex-direction: column; align-items: stretch; }
-  .act-row > .btn, .act-row .act-form, .app .wr-acts > .btn, .app .wr-acts .act-form { width: 100%; }
-  .act-form .btn, .act-row > .btn, .app .wr-acts > .btn, .p-acts .btn { width: 100%; min-height: 44px; font-size: var(--text-lg); }
-  .act-form { flex-direction: column; align-items: stretch; }
-  .act-field input, .act-field textarea { padding: 8px 12px; }
+  .act-row > .btn, .app .wr-acts > .btn { width: 100%; }
+  .act-row > .btn, .app .wr-acts > .btn, .p-acts .btn { width: 100%; min-height: 44px; font-size: var(--text-lg); }
   .p-acts { margin-top: 0; }
-  /* on a phone a step that has its button, once its controller runs (`sheet`, which sets data-js-sheet), is an
-     overlay over the panel: the head and the foot with the button stay in view, and the body is the one part
-     that scrolls. The controller reads that the body scrolls from its style here, the one place that says what
-     a phone is, and keeps the button off until the body was scrolled to its end. */
-  .app .panel:has(.cf-sheet[data-js-sheet]) { overflow: hidden; }
-  /* the approval keeps its body and its foot in .approve-body, which the overlay's column then goes through */
-  .app .cf-sheet[data-js-sheet] { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 0; padding: 0; border-radius: 0; }
-  .app .cf-sheet[data-js-sheet] > .approve-body { display: contents; }
-  .app .cf-sheet[data-js-sheet] .cf-head { display: block; flex: none; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid var(--line); }
-  .app .cf-sheet[data-js-sheet] .cf-head:focus { outline: none; }
-  .app .cf-sheet[data-js-sheet] .cf-head > .card-head { margin-bottom: 0; }
-  .app .cf-sheet[data-js-sheet] .cf-body { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; overflow-y: auto;
-    overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px 16px 8px; }
-  .app .cf-sheet[data-js-sheet] .cf-body > * { flex: none; }
-  /* a step's body is a page to read before its act (the merge's facts, its verdict and its reasons): its parts stand
-     12 px apart, as the cards of a tab do */
-  .app .confirm.cf-sheet[data-js-sheet] .cf-body { gap: 12px; }
-  .app .cf-sheet[data-js-sheet] .cf-foot { display: block; flex: none; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-  .app .cf-sheet[data-js-sheet] .cf-foot > .act-row { margin-top: 0; }
-  .app .cf-sheet[data-js-sheet] .cf-back { display: inline-flex; }
-  .app .cf-sheet[data-js-sheet] .btn[aria-disabled="true"] { opacity: .6; }
-  /* an answer form in the overlay's foot (the criteria's Yes and No with a note): the head says what it asks, so the
-     question goes, the note takes the foot's width, the options stand in one row with Back at its end, and the body
-     keeps the screen to be read */
-  .app .cf-sheet[data-js-sheet] .cf-foot > .act-row:has(> .answer-form) { position: relative; }
-  .app .cf-sheet[data-js-sheet] .answer-form .ans-q { display: none; }
-  .app .cf-sheet[data-js-sheet] .answer-form .ans-acts { flex-direction: row; padding-right: 88px; }
-  .app .cf-sheet[data-js-sheet] .answer-form .ans-acts > .btn { flex: 1 1 0; width: auto; }
-  .app .cf-sheet[data-js-sheet] .cf-foot > .act-row:has(> .answer-form) > .cf-back { position: absolute; right: 0; bottom: 0; width: 80px; min-height: 44px; }
-  /* the card's frame takes the overlay's height, and the card's page is the one part that scrolls */
-  .app .cf-sheet[data-js-sheet] .cf-body:has(> .card-frame) { padding: 0; overflow: hidden; }
-  .app .cf-sheet[data-js-sheet] .cf-body > .card-frame { flex: 1 1 auto; height: auto; min-height: 0; border: 0; border-radius: 0; }
-}
-
-/* ---- a new task (the "+" and the New task overlay, new-task.html) ----
-   Drawn closed on every page that may act; the new-task controller opens it with data-js-open, which a morph
-   keeps, and the server draws it open for a start that came back refused (new=open). On a computer a box of
-   640 px in the upper third over the dimmed board, as Linear's "New issue": the label above a box as wide as
-   the box, the previews under it, "Add image" at the bottom left and the two buttons at the bottom right. On a
-   phone it fills the screen, the buttons stand in its top bar, where the keyboard cannot cover them, and "Add
-   image" under the previews. */
-.bar .new-task { margin-left: auto; }
-.mbar .new-task { display: none; }
-.app .nt { display: none; }
-.app .nt[data-js-open] { display: flex; position: fixed; inset: 0; z-index: 49; justify-content: center; align-items: flex-start; padding: 16px;
-  background: rgba(20, 16, 8, .38); }
-.app .nt-box { position: relative; top: 12vh; width: min(640px, 100%); max-height: min(640px, 80vh); margin: 0; display: grid; min-height: 0; overflow: hidden;
-  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "title title" "body body" "foot acts";
-  background: var(--tile); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: 0 24px 60px -24px rgba(40, 30, 10, .5); }
-:root[data-palette="dark"] .app .nt[data-js-open] { background: rgba(0, 0, 0, .6); }
-:root[data-palette="dark"] .app .nt-box { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
-.app .nt-title { grid-area: title; margin: 0; padding: 16px 16px 0; font-size: var(--text-md); font-weight: 600; color: var(--dim); }
-.app .nt-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
-.app .nt-body > .act-note { margin-bottom: 0; }
-.app .nt-draft { display: flex; flex-direction: column; gap: 8px; }
-.app .nt-draft label { font-size: var(--text-md); font-weight: 600; color: var(--fg); }
-.app .nt-draft textarea { display: block; width: 100%; min-height: 7.5em; padding: 8px 12px; resize: vertical; line-height: 1.5; border-radius: var(--r-lg); }
-.app .nt-error { margin: 0; font-size: var(--text-sm); color: color-mix(in srgb, var(--bad) 58%, var(--fg)); }
-.app .nt-shots { display: flex; flex-wrap: wrap; gap: 8px; }
-.app .nt-shots:empty { display: none; }
-.app .nt-shot { position: relative; width: 112px; height: 84px; margin: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--card); }
-.app .nt-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.app .nt-shot button { position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
-  border: 0; border-radius: var(--r-pill); background: rgba(20, 16, 8, .72); color: #fff; font-size: var(--text-lg); line-height: 1; cursor: pointer; }
-.app .nt-file { position: absolute; width: 0; height: 0; visibility: hidden; }
-.app .nt-foot { grid-area: foot; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; border-top: 1px solid var(--line); }
-.app .nt-keys { font-size: var(--text-sm); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app .nt-acts { grid-area: acts; display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 0; border-top: 1px solid var(--line); }
-@media (max-width: 700px) {
-  .mbar .new-task { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: var(--r-pill); }
-  .mbar .new-task span { display: none; }
-  .bar .new-task { display: none; }
-  .app .nt[data-js-open] { padding: 0; }
-  .app .nt-box { top: 0; width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top);
-    grid-template-rows: auto minmax(0, auto) 1fr; grid-template-areas: "title acts" "body body" "foot foot"; }
-  .app .nt-title { align-self: stretch; display: flex; align-items: center; padding: 0 12px 0 16px; font-size: var(--text-lg); color: var(--fg); border-bottom: 1px solid var(--line); }
-  .app .nt-acts { padding: 8px 12px 8px 0; border-top: 0; border-bottom: 1px solid var(--line); }
-  .app .nt-acts .btn, .app .nt-add { min-height: 44px; }
-  .app .nt-shot button { width: 32px; height: 32px; }
-  .app .nt-foot { align-self: start; padding: 0 16px max(8px, env(safe-area-inset-bottom)); border-top: 0; }
-  .app .nt-keys { display: none; }
 }
 
 /* ---- the search over every card (search_box in board_pages.py) ----
@@ -1354,7 +1233,6 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .search-none { padding: 12px 8px; color: var(--dim); font-size: var(--text-body); }
 .app .search-keys { flex: none; padding: 8px 16px; border-top: 1px solid var(--line); }
 .bar .search-open { margin-left: auto; }
-.bar .search-open ~ .new-task { margin-left: 0; }
 .mbar .search-open { display: none; }
 @media (max-width: 700px) {
   .app .search[data-js-open] { padding: max(8px, env(safe-area-inset-top)) 8px 8px; }

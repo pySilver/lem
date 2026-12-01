@@ -1,12 +1,14 @@
 /* lem-ask runtime: renders the spec in <script id="hd-spec"> and hands the answer back.
    Answer path, first that applies: agterm page bridge (session.overlay.submit), the local
-   HTTP fallback server or the board (POST answer, a path relative to the page; the reply's `said`
-   is shown, and a refusal leaves the page to answer again), else a preview banner showing the JSON. */
+   HTTP fallback server (POST answer, a path relative to the page; the reply's `said` is shown, and
+   a refusal leaves the page to answer again), else a preview banner showing the JSON. On Lem's
+   board the page is only read: it takes no choice and sends nothing. */
 (function () {
   'use strict'
   const SPEC = JSON.parse(document.getElementById('hd-spec').textContent)
-  // Lem's board serves a card of a task's session at .../cards/PAGEID/ (the card route) and takes an
-  // answer with a note, never a wish to talk: there the page offers no "Discuss in chat", nor its keys.
+  // Lem's board serves a card of a task's session at .../cards/PAGEID/ (the card route) to read: the owner
+  // answers it in the task's session at the Mac or in his Inbox, so there the page takes no choice, no
+  // words and no send, and says where he answers.
   const ON_BOARD = location.protocol.startsWith('http') && /\/cards\/[^/]+\/?$/.test(location.pathname)
   const BROWSER_LOAD = ON_BOARD ? null : document.querySelector('meta[name="lem-ask-load"]')?.content
   const CHAT = SPEC.chat !== false && !ON_BOARD
@@ -444,6 +446,7 @@
       if (t.value) ta.value = t.value
       ta.rows = q.mode === 'text' ? 5 : 1
       ta.addEventListener('input', () => { autosize(ta); refresh() })
+      if (ON_BOARD) { ta.readOnly = true; ta.placeholder = '' }
       w.appendChild(ta); el.appendChild(w); q.ta = ta
     }
     app.appendChild(el)
@@ -465,13 +468,18 @@
   const chatBtn = $('button', 'hd-btn ghost', 'Discuss in chat <kbd>⌥⏎</kbd>'); chatBtn.type = 'button'; chatBtn.onclick = () => deliver({ status: 'chat', text: allText() })
   if (CHAT) foot.appendChild(chatBtn)
   const submitBtn = $('button', 'hd-btn primary', ''); submitBtn.type = 'button'; submitBtn.onclick = () => next()
-  foot.appendChild(submitBtn)
+  if (ON_BOARD) {
+    keys.hidden = true
+    foot.appendChild($('span', 'hd-status', 'Answer this card in the task’s session at the Mac, or in its thread in your Inbox.'))
+    if (qs.length > 1) { submitBtn.onclick = () => go(cur + 1); foot.appendChild(submitBtn) }
+  } else foot.appendChild(submitBtn)
   app.appendChild(foot)
 
   function autosize (ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 3, 260) + 'px' }
   function allText () { return qs.map((q) => (q.ta ? q.ta.value.trim() : '')).filter(Boolean).join('\n\n') }
 
   function choose (q, i) {
+    if (ON_BOARD) return
     if (q.mode === 'tune') {
       const o = q.options[i]; q.sel = new Set([i]); q.from = o.id
       Object.assign(q.values, o.values || {}); q.syncControls(); q.draw(); refresh(); return
@@ -519,6 +527,7 @@
       keys.innerHTML = `<span><kbd>⏎</kbd> send</span><span><kbd>1</kbd>–<kbd>${Math.min(qs.length, 9)}</kbd> edit an answer</span><span><kbd>Esc</kbd> back</span>`
       return
     }
+    if (ON_BOARD) { submitBtn.innerHTML = 'Next question'; submitBtn.disabled = last; return }
     submitBtn.innerHTML = esc(last ? (willReview() ? 'Review' : SPEC.submitLabel || 'Submit') : 'Next') + ' <kbd>⏎</kbd>'
     submitBtn.disabled = !valid(q)
     const n = Math.min(q.options.length, 9); const list = n && q.optEls[0].parentElement.classList.contains('list')
@@ -576,6 +585,7 @@
   function go (i) { reviewing = false; cur = Math.max(0, Math.min(qs.length - 1, i)); if (qs[cur].draw) qs[cur].draw(); refresh(); const q = qs[cur]; if (q.mode === 'text' && q.ta) q.ta.focus(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo({ top: 0 }) }
   function next () {
     if (finished) return
+    if (ON_BOARD) return go(cur + 1)
     if (reviewing) return finish()
     const q = qs[cur]
     if (!valid(q)) return flash(q.mode === 'text' ? 'Type an answer first' : 'Pick an option or write something')
@@ -608,23 +618,14 @@
     page.hash = ''
     return page.href
   }
-  function pageDigest () {
-    // This is the response that supplied the document, even if the address has changed.
-    const navigation = performance.getEntriesByType('navigation')[0]
-    const digest = navigation?.serverTiming?.find(entry => entry.name === 'card-digest')?.description
-    if (!digest) throw new Error('Load the card again')
-    return digest
-  }
   async function deliver (v) {
     if (finished) return; finished = true
     const value = JSON.stringify(v)
     try {
       if (window.agterm && window.agterm.request) { await window.agterm.request('session.overlay.submit', { args: { value } }); return }
       if (location.protocol.startsWith('http')) {
-        // A path relative to the page: the browser fallback serves it at / and takes /answer, and the
-        // board serves a card under .../cards/PAGEID/ and takes the card's own answer route there.
-        const posted = ON_BOARD ? { ...v, digest: pageDigest() } : v
-        const r = await fetch(answerURL(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(posted) })
+        // A path relative to the page: the browser fallback serves it at / and takes /answer.
+        const r = await fetch(answerURL(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) })
         let reply = {}
         try { reply = JSON.parse((await r.text()) || '{}') || {} } catch (e) { reply = {} }
         const said = typeof reply.said === 'string' ? reply.said : ''
@@ -800,7 +801,8 @@
   window.lemAsk = api
 
   refresh()
-  if (qs[0].mode === 'text' && qs[0].ta) qs[0].ta.focus()
+  if (ON_BOARD) app.querySelectorAll('.hd-ctl input, .hd-ctl select, .hd-ctl button').forEach((el) => { el.disabled = true })
+  if (qs[0].mode === 'text' && qs[0].ta && !ON_BOARD) qs[0].ta.focus()
   qs.forEach((q) => q.ta && autosize(q.ta))
   ready = true; flush()
   // The spec's top-level `script` is its author's code too, run once with `api` (SKILL.md).

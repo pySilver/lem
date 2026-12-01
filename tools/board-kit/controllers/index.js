@@ -13,11 +13,9 @@ import EdgesController from './edges.js'
 import FoldController from './fold.js'
 import HotkeysController from './hotkeys.js'
 import MarkdownController from './markdown.js'
-import NewTaskController from './newtask.js'
 import PanelController from './panel.js'
 import PushController from './push.js'
 import SearchController from './search.js'
-import SheetController from './sheet.js'
 import SplitterController from './splitter.js'
 import StreamController from './stream.js'
 import TipController from './tip.js'
@@ -37,11 +35,9 @@ export const CONTROLLERS = {
   fold: FoldController,
   hotkeys: HotkeysController,
   markdown: MarkdownController,
-  'new-task': NewTaskController,
   panel: PanelController,
   push: PushController,
   search: SearchController,
-  sheet: SheetController,
   splitter: SplitterController,
   stream: StreamController,
   tip: TipController,

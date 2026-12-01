@@ -50,11 +50,13 @@ server fills, with its tables in a box that scrolls sideways, its pictures from 
 folder, GitHub's alerts as callouts and its charts drawn, kept through a refresh while its text is the
 same: `data-keep` in `app.js`), `chart` (a chart fit to its box, whole and never larger than drawn, or
 sideways in its box when its words would be too small; a click opens it over the whole window, where
-it pans and zooms), `sheet` (a merge's, a park's or an approval's step with its button: on a phone an
-overlay whose button comes on when its text was read to the end) and `copy`.
+it pans and zooms) and `copy`.
 
 ## What only agterm does
 
-agterm gives a page served over http no bridge, so the `agterm` controller asks the server: a page the
-server drew for this Mac posts the jump to a task's session to
-`/HOST/WORKSPACE/agterm/SESSION`. The server selects the session. A page through the tailnet door has no such button.
+The board takes one act: a click that goes to a task's session. agterm gives a page served over http no
+bridge, so the `agterm` controller asks the server: a page the server drew for this Mac posts to
+`/HOST/WORKSPACE/tasks/SLUG/session`, and the server selects the task's session, or opens one first when
+none carries it. Through the tailnet door the same address only opens the session a task lacks, at the Mac.
+On a page a joined board relays, the click posts to `/PEER/WORKSPACE/agterm/SESSION`, and this Mac attaches
+that machine's session.

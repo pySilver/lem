@@ -17,14 +17,6 @@
 // refresh at once whatever the log, since a change the page missed may add no line to it (the owner's mark,
 // the settings, a task's files). With a task open, the stream watches that task's files too (`&task=`).
 //
-// A refresh or a push that comes while a form of the page is posted waits for the post's end: Turbo's
-// visit of the refresh would stop the post, and a push's morph of the part that holds the form would leave
-// the post with no form to answer, so the page would never follow its answer (the start of a task from a
-// backlog item stayed on the backlog while its session opened, 2026-11-23). An act's own lines come into
-// the log before it answers, so its change comes during the post. At the post's end, an answer with a
-// page drops what was held, since that page was drawn after the lines and Turbo shows it. A post that
-// ended with no page to show (the network failed, nothing answered) gets the refresh then.
-//
 // The page's address decides which render may change the panel, and a render drawn for another address
 // never lands. While the task's frame fetches a panel (a click on a card or on a tab of the panel), a
 // refresh or a push that comes is dropped, never rendered: both tasks' panels share the frame's id, so a
@@ -37,7 +29,7 @@
 // card shows "Loading ..." from the fetch's start to its end (loading.js), and after a failed fetch it
 // stays as it was.
 //
-// A render dropped (during a post or a frame's fetch) or a refresh visit cancelled leaves the page owing a
+// A render dropped (during a frame's fetch) or a refresh visit cancelled leaves the page owing a
 // change: the stream opens again as soon as the answer, the frame or the failure is in, at the same address
 // too, and its open says `since=`, so the server sends what the page missed, drawn for its address now.
 //
@@ -121,18 +113,12 @@ export default class extends Controller {
       this.owed = true
       this.open()
     }
-    // the forms being posted, and whether a refresh waits for their end
-    this.posts = new Set()
-    this.held = false
-    this.onPostStart = ev => this.posts.add(ev.detail.formSubmission)
-    this.onPostEnd = ev => this.posted(ev.detail)
     // a refresh that found no server: the stream that sent it is as good as down
     this.onFailed = () => { this.close(); this.went() }
     this.onRender = ev => {
-      if (!['refresh', 'replace'].includes(ev.detail.newStream?.action) || !(this.posts.size || this.loading)) return
+      if (!['refresh', 'replace'].includes(ev.detail.newStream?.action) || !this.loading) return
       ev.preventDefault()
-      if (this.posts.size) this.held = true
-      if (this.loading) this.loading.held = true
+      this.loading.held = true
     }
     // the card the owner clicked last, whose task's panel the frame's next fetch brings
     this.onClick = ev => { this.clicked = ev.target instanceof Element ? ev.target.closest('.tc-link')?.closest('.tc[data-task]') : null }
@@ -150,8 +136,6 @@ export default class extends Controller {
     // the board's sign goes when the page it missed renders, or when the page cannot get it
     this.onRendered = ev => { if (!ev.detail?.pushed) pageDone(); this.say() }
     this.onCache = () => { done(); pageDone() }
-    document.addEventListener('turbo:submit-start', this.onPostStart)
-    document.addEventListener('turbo:submit-end', this.onPostEnd)
     document.addEventListener('turbo:before-stream-render', this.onRender)
     document.addEventListener('lem:refresh-failed', this.onFailed)
     document.addEventListener('visibilitychange', this.onShow)
@@ -173,8 +157,6 @@ export default class extends Controller {
   }
 
   disconnect () {
-    document.removeEventListener('turbo:submit-start', this.onPostStart)
-    document.removeEventListener('turbo:submit-end', this.onPostEnd)
     document.removeEventListener('turbo:before-stream-render', this.onRender)
     document.removeEventListener('lem:refresh-failed', this.onFailed)
     document.removeEventListener('visibilitychange', this.onShow)
@@ -252,16 +234,6 @@ export default class extends Controller {
     window.Turbo.disconnectStreamSource(this.source)
     this.source.close()
     this.source = null
-  }
-
-  // a post ended: what it held is dropped when Turbo shows the answer's page, and the page owes a change;
-  // else the refresh is rendered now
-  posted ({ formSubmission, fetchResponse }) {
-    this.posts.delete(formSubmission)
-    if (this.posts.size || !this.held) return
-    this.held = false
-    if (fetchResponse?.isHTML) this.owe()
-    else window.Turbo.renderStreamMessage(REFRESH)
   }
 
   // the task's frame starts to fetch a panel: a refresh visit that runs is cancelled, and the clicked card,
