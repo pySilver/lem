@@ -22,7 +22,8 @@ from lem.records.holds import Parked
 from lem.records.journal.task import StateNoted
 from lem.records.sessions import SessionLine
 from lem.records.task import Shape
-from lem.store import places, sessions, tasks
+from lem.records.work import Span
+from lem.store import places, sessions, steps, tasks
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import CALLER, with_caller
 from unit.sessions.terminal import LookingTerminal as FakeTerminal
@@ -287,6 +288,101 @@ def test_next_with_same_opens_a_fresh_session_of_the_same_phase(tmp_path: Path) 
     with pytest.raises(Refusal, match="no session of other-task"):
         made(here, "other-task")
         handing.hand_on(here, "other-task", same=True, now=LATER)
+
+
+def spanned(here: Here, *spans: Span) -> None:
+    """The task's record with `spans`."""
+    current = tasks.read(here.where.state, SLUG)
+    task = msgspec.structs.replace(current.task, spans=spans)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda before: msgspec.structs.replace(before, task=task),
+        current.revision,
+    )
+
+
+def test_an_update_hands_the_task_on_in_its_phase_only_once_its_work_ended(
+    tmp_path: Path,
+) -> None:
+    terminal, harness = with_caller(), SigningHarness()
+    here = here_of(tmp_path, terminal, harness)
+    made(here, status="building", lead="session")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    here = dataclasses.replace(here, caller="session-1")
+    folder = here.folder(SLUG)
+    (folder / "handoff.md").write_text(HANDOFF.replace("from shape", "from build"))
+    with (
+        steps.step(here.where.state, SLUG, "checks", MOMENT),
+        pytest.raises(Refusal) as checking,
+    ):
+        handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
+    assert checking.value.code == "at-work"
+    assert "the step checks of gift-note runs" in checking.value.why
+    assert checking.value.fix.startswith("wait until it ends")
+    builder = Span(name="task", job="task 1 of 2", start=MOMENT)
+    repair = Span(name="builder", job="the repair of a failed check", start=MOMENT)
+    lead = Span(name="lead", by="session", start=MOMENT)
+    spanned(here, lead, builder, repair)
+    with pytest.raises(Refusal) as building_still:
+        handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
+    assert building_still.value.code == "at-work"
+    assert "2 builder span(s) of gift-note are open" in building_still.value.why
+    assert (
+        "`lem task span gift-note task end --of 1/2`; `lem task span gift-note builder "
+        "end --job 'the repair of a failed check'`" in building_still.value.fix
+    )
+    spanned(here, lead, msgspec.structs.replace(builder, end=MOMENT))
+    harness.installed = "0.0.1"
+    with pytest.raises(Refusal) as unfinished:
+        handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
+    assert unfinished.value.code == "update-unfinished"
+    assert "would load Lem's plugin 0.0.1" in unfinished.value.why
+    assert "claude plugin update lem@lem --scope project" in unfinished.value.fix
+    harness.installed = None
+    assert terminal.openings[1:] == []
+    got = handing.hand_on(here, SLUG, same=False, now=LATER, why="update")
+    assert (got.session, got.phase, got.old, got.ended) == (
+        "session-2",
+        "build",
+        "session-1",
+        "build",
+    )
+    assert got.close == (
+        f"lem session close {SLUG} --session session-1 --why handoff --when-unselected"
+    )
+    opens = [line for line in log.read(folder) if isinstance(line, acts.Open)]
+    assert [(line.why, line.phase) for line in opens] == [
+        ("new", "build"),
+        ("update", "build"),
+    ]
+    assert terminal.renamed == [("session-1", f"{SLUG} · handed off")]
+    lines = (folder / brief.BRIEF).read_text().splitlines()
+    assert "opened because: update" in lines
+    assert (
+        f"read first: the record, `lem task show {SLUG}`, then the handoff, "
+        f"{folder / 'handoff.md'}"
+    ) in lines
+
+
+def test_a_hand_over_at_a_change_of_phase_waits_for_the_tasks_builders_too(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    made(here, status="shaping")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    here = dataclasses.replace(here, caller="session-1")
+    (here.folder(SLUG) / "handoff.md").write_text(HANDOFF)
+    building(here)
+    spanned(here, Span(name="small", start=MOMENT))
+    with pytest.raises(Refusal) as refused:
+        handing.hand_on(here, SLUG, same=False, now=LATER)
+    assert "`lem task span gift-note small end`" in refused.value.fix
+    spanned(here, Span(name="small", start=MOMENT, end=MOMENT))
+    assert handing.hand_on(here, SLUG, same=False, now=LATER).phase == "build"
+    lines = (here.folder(SLUG) / brief.BRIEF).read_text().splitlines()
+    assert "opened because: handoff" in lines
+    assert any(line.startswith("read first: the record") for line in lines)
 
 
 def closing_of(**fields: object) -> closing.Closing:

@@ -61,7 +61,8 @@ class Tokens(Frozen, frozen=True, kw_only=True):
 
 
 class Harness(Protocol):
-    """Launch a seat, and read its transcripts."""
+    """Launch a seat, read its transcripts, and tell the release of the plugin a session
+    launched here loads (`plugin_dir` where the project loads no installed plugin)."""
 
     def launch(
         self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None
@@ -70,3 +71,4 @@ class Harness(Protocol):
     def signs(self, transcript: Transcript) -> Signs: ...
     def tokens(self, transcripts: tuple[Transcript, ...]) -> Tokens: ...
     def available(self, seat: Seat) -> Missing | None: ...
+    def plugin_release(self, plugin_dir: Path) -> str: ...

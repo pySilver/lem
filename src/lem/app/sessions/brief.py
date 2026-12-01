@@ -4,13 +4,15 @@ Its first line names `prompts/session.md` by its place under the root that `lem 
 never by the folder of the Lem that wrote it: the plugin's folder changes with each update, and
 a session reads the texts of the Lem whose `lem` it runs. The lines after it are the facts the
 session starts from; `phase:` is also what the PreCompact hook reads (`hooks/precompact.py`).
-`feature:` says that the task is a part of a feature, or a feature in parts with its parts, so
-that the session reads the feature's stage (`stages/feature.md`) from a fact and not from words of
-the ask.
+`read first:` names the record and the handoff for a session that a hand-over opened, so that
+its first text says where the task stands. `feature:` says that the task is a part of a feature,
+or a feature in parts with its parts, so that the session reads the feature's stage
+(`stages/feature.md`) from a fact and not from words of the ask.
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.sessions.handoff import HANDOFF
 from lem.app.tasks import parts
 from lem.kernel import files
 from lem.store import guard
@@ -23,6 +25,9 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 BRIEF = "session.md"
+# Why a session opens when the session before it handed the task over: at a change of phase or
+# the owner's hand off, and after an update of Lem.
+HANDED = frozenset(("handoff", "update"))
 FIRST = (
     "Read `skills/lem/prompts/session.md` in the folder that `lem version` prints as `root`, "
     "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
@@ -54,8 +59,8 @@ def feature_line(state: Path, task: Task) -> str | None:
 
 def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
     """The lines of the brief after its first: the task, its phase and why it opened, the
-    task's folder, main checkout and worktree, and for a feature or a part the line
-    `feature:`."""
+    task's folder, main checkout and worktree; for a session that a hand-over opened, what it
+    reads first; and for a feature or a part the line `feature:`."""
     worktree = here.worktree(task.slug)
     found = {
         "task": task.slug,
@@ -65,6 +70,11 @@ def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
         "main checkout": str(here.where.checkout),
         "worktree": str(worktree) if worktree else "none yet",
     }
+    if why in HANDED:
+        handoff = here.folder(task.slug) / HANDOFF
+        found["read first"] = (
+            f"the record, `lem task show {task.slug}`, then the handoff, {handoff}"
+        )
     feature = feature_line(here.where.state, task)
     if feature is not None:
         found["feature"] = feature

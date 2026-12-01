@@ -6,18 +6,22 @@ state entries the journal holds since that session opened, the newest before the
 the phase the task is in now, else the phase it opened in, so a session that led its task from
 the shape through the build hands off from the build (`session.phase_left` on `main`). It
 refuses while the record still gives that phase, unless `same` (the owner's "hand off" inside a
-phase); and a `handoff.md` that is not in its form, not from the phase that ends, or older than
-that session. The session that leaves is the caller's, else the task's newest; it is named
-`SLUG · handed off`, and the line that closes it once the owner has left it is given for the
-leaving agent to run in the background. When another session of the task runs already, which
-took the task over, it refuses.
+phase) or `update` (a session that met the version guard after an update of Lem); and a
+`handoff.md` that is not in its form, not from the phase that ends, or older than that session.
+Every hand-over waits for the task's running work, a step that holds its step lock or a builder's
+open span (`hand_checks.at_work`), so that the fresh session is never a second writer; `update`
+also refuses while the fresh session would load a plugin of another release than this app. The
+session that leaves is the caller's, else the task's newest; it is named `SLUG · handed off`, and
+the line that closes it once the owner has left it is given for the leaving agent to run in the
+background. When another session of the task runs already, which took the task over, it refuses.
+The open is on record with why it opened: `handoff`, or `update`.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.app.sessions import handoff, log, opening, queued
+from lem.app.sessions import hand_checks, handoff, log, opening, queued
 from lem.app.sessions.phase import Phase, phase_noted
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -30,6 +34,8 @@ if TYPE_CHECKING:
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
     from lem.records.record import Record
+
+type Why = Literal["handoff", "update"]
 
 
 class Handed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -45,13 +51,19 @@ class Handed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     close: str
 
 
-def hand_on(here: Here, slug: str, *, same: bool, now: datetime) -> Handed:
-    """Open the session of the next phase, or a fresh one of the same phase when `same`."""
+def hand_on(
+    here: Here, slug: str, *, same: bool, now: datetime, why: Why = "handoff"
+) -> Handed:
+    """Open the session of the next phase, or a fresh one of the same phase when `same` or
+    after an update; refused while the task's work runs."""
     newest = newest_of(here, slug)
-    ended = ending(here, slug, newest, same=same)
+    ended = ending(here, slug, newest, same=same or why == "update")
+    hand_checks.at_work(here.where.state, tasks.read(here.where.state, slug))
+    if why == "update":
+        hand_checks.loads_this_release(here, slug)
     handoff.checked(here.folder(slug), slug, ended, newest.at)
     old = here.caller or newest.session
-    made = opening.open_session(here, slug, "handoff", old, now)
+    made = opening.open_session(here, slug, why, old, now)
     return handed(here, made, old, ended)
 
 

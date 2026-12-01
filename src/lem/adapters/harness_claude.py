@@ -2,7 +2,8 @@
 
 `launch` gives the line a login shell runs to start a task's session (`claude_launch`), with
 `--plugin-dir` only where the project loads no installed plugin of Lem (`plugin_folder`,
-`claude_plugin`). BRIEF is the task's `session.md`, whose folder names the task.
+`claude_plugin`), and `plugin_release` the release of the plugin that session loads. BRIEF is
+the task's `session.md`, whose folder names the task.
 
 A transcript counts for a task by the rule of the design's part 3: read across every task's
 `sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
@@ -25,6 +26,7 @@ from lem.adapters import (
     claude_tokens,
     claude_transcript,
 )
+from lem.hooks import versions
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
 from lem.store import places, sessions
 
@@ -89,7 +91,21 @@ class ClaudeHarness:
 
 
 class ClaudeHarnessLooks(ClaudeHarness):
-    """The port, and what a task's session reads beside it."""
+    """The port whole, with the release of the plugin a session loads, and what a task's
+    session reads beside it."""
+
+    def plugin_release(self, plugin_dir: Path) -> str:
+        """The release of the plugin a session launched in this checkout loads: the
+        installed plugin's, by its folder's manifest, else by the version Claude Code's list
+        names; `plugin_dir`'s, which `--plugin-dir` names, where the project loads none."""
+        install = claude_plugin.selected(self.place.checkout, self.place.environ)
+        if install is None:
+            return versions.version_of(str(plugin_dir))
+        folder = install.folder
+        if isinstance(folder, str) and Path(folder, versions.MANIFEST).is_file():
+            return versions.version_of(folder)
+        listed = install.version
+        return listed if isinstance(listed, str) else f"{versions.UNREADABLE} release"
 
     def main_sign(self, transcript: Transcript) -> datetime | None:
         """The newest sign of the transcript's main thread alone, beside the port: the

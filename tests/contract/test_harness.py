@@ -80,7 +80,7 @@ class TestClaudeHarness(HarnessContract):
     def checkout(self, tmp_path: Path) -> None:
         self.folder = tmp_path
 
-    def harness(self) -> harness_claude.ClaudeHarness:
+    def harness(self) -> harness_claude.ClaudeHarnessLooks:
         return harness_claude.bind(place(self.folder))
 
 
@@ -276,6 +276,33 @@ def test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_pl
     assert bound(tmp_path / "elsewhere", environ=off).plugin_folder(root) == root
     (tmp_path / "claude-config" / "plugins" / "installed_plugins.json").write_text("{")
     assert bound(checkout, environ=off).plugin_folder(root) == root
+
+
+def test_the_release_a_session_loads_is_the_installed_plugins_else_the_plugin_dirs(
+    tmp_path: Path,
+) -> None:
+    checkout, root = tmp_path / "shop", tmp_path / "lem-data"
+    checkout.mkdir()
+    for folder, version in ((root, "0.4.6"), (tmp_path / "cache-0.4.5", "0.4.5")):
+        (folder / ".claude-plugin").mkdir(parents=True)
+        (folder / ".claude-plugin" / "plugin.json").write_text(
+            json.dumps({"version": version})
+        )
+
+    def loads(environ: dict[str, str]) -> str:
+        return harness_claude.bind(place(checkout, **environ)).plugin_release(root)
+
+    assert loads({}) == "0.4.6"
+    cached = str(tmp_path / "cache-0.4.5")
+    project = {"scope": "project", "projectPath": str(checkout)}
+    folder = claude_files(tmp_path, {**project, "installPath": cached, "version": "9"})
+    assert loads(folder) == "0.4.5"
+    listed = claude_files(
+        tmp_path, {**project, "installPath": "/gone", "version": "0.4.4"}
+    )
+    assert loads(listed) == "0.4.4"
+    other = claude_files(tmp_path, {"scope": "project", "projectPath": str(tmp_path)})
+    assert loads(other) == "0.4.6"
 
 
 def test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin(
