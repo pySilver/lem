@@ -36,7 +36,9 @@ if TYPE_CHECKING:
     from lem.board.inputs.layout import Viewer
     from lem.board.views.world import World
 
-# A landed task's record as Lem 0.4.6 wrote it, its bytes from v0.4.6's own encoder.
+# A landed task's record as Lem 0.4.6 wrote it, its bytes from v0.4.6's own encoder: his answer
+# the board took from the phone, his merge from the board's confirm step that stood, the merge
+# agent's careful merge, and his Seen.
 OLD_RECORD = Path(__file__).with_name("task-of-lem-0.4.6.json")
 OLD_SLUG = b"old-board-task"
 # The owner through the tailnet door: no agterm, no relay.
@@ -155,17 +157,14 @@ def test_through_the_door_a_row_links_to_its_inbox_thread_and_goes_to_no_session
     assert not [verb for verb in verbs if "data-action" in verb.attrs]
 
 
-def old_record(slug: str, *, seen: bool = True) -> bytes:
-    """A landed task as Lem 0.4.6, the release before, wrote it (`OLD_RECORD`, the bytes its own
-    structs encoded): his answer the board took from the phone, his merge from the board's
-    confirm step that stood, the merge agent's careful merge, and his Seen; with `seen` false,
-    no Seen and no act of it, as a careful merge he never saw."""
+def unseen_record(slug: str) -> bytes:
+    """The task of `OLD_RECORD` under `slug`, with no Seen and no act of it: a careful merge of
+    the merge agent that he never saw."""
     written = json.loads(OLD_RECORD.read_bytes().replace(OLD_SLUG, slug.encode()))
-    if not seen:
-        del written["landing"]["seen"]
-        written["journal"] = [
-            entry for entry in written["journal"] if entry.get("act") != "seen"
-        ]
+    del written["landing"]["seen"]
+    written["journal"] = [
+        entry for entry in written["journal"] if entry.get("act") != "seen"
+    ]
     return json.dumps(written).encode()
 
 
@@ -186,7 +185,7 @@ def test_a_record_of_the_release_before_with_a_board_answer_merge_and_seen_reads
     """The bytes of Lem 0.4.6 read, and each event of the task shows on Activity in its words,
     from where he acted; the task waits for nothing."""
     slug = OLD_SLUG.decode()
-    checkout = laid(tmp_path, slug, old_record(slug))
+    checkout = laid(tmp_path, slug, OLD_RECORD.read_bytes())
     found = tasks.read(places.state_of(checkout), slug)
     assert found.release == "0.4.6"
     assert found.landing is not None
@@ -226,7 +225,7 @@ def test_a_careful_change_the_merge_agent_merged_is_in_done_and_waits_for_nothin
     tmp_path: Path,
 ) -> None:
     slug = "careful-merged-task"
-    checkout = laid(tmp_path, slug, old_record(slug, seen=False))
+    checkout = laid(tmp_path, slug, unseen_record(slug))
     kanban = gather(checkout, ask_of(tmp_path, replace(VIEWER, view="tasks")))
     root = Parsed(render.section("page.html", pages.page(kanban))).root
     assert root.one(id_="col-done").all(id_=f"card-{slug}")
