@@ -183,18 +183,28 @@ their own `say`, and take the landing up as after a cut-off.
      `lem serial`), and the start number
      (`lem settings set load.start N --machine`, Lem's 40), each one number for every repository
      on the machine. The step waits while every place is held or the machine's load average is
-     at or above the number, then takes a place and holds it to the end of the check of the
-     criteria, however the run ends. A new number reaches a run that waits at its next look
-     (15 s). The runs that wait form one line for the machine, of every repository on it: every
-     landing goes before the test runs of a task's agents that wait there (`lem fence --
-     COMMAND`); a landing another open task waits for (by its `after`) goes first, then, of each
-     kind, the one that waits longest, and only the first in the line starts.
+     at or above the number, then takes a place and holds it to the end of the run, however
+     the run ends. A new number reaches a run that waits at its next look (15 s). The runs that
+     wait form one line for the machine, of every repository on it: every landing goes before
+     the test runs of a task's agents that wait there (`lem fence -- COMMAND`); a landing
+     another open task waits for (by its `after`) goes first, then, of each kind, the one that
+     waits longest, and only the first in the line starts.
      Each wait is a `check-wait` entry of the task's record, and the board shows it in the task's
      own card ("its checks wait for a place: 2 of 2 are held", "waits for the load: 55, starts
      below 40", or "its checks wait behind fast-track-checks-documents, which waits longer");
      `--status` gives it as `waits`. Say nothing of a wait: it is no news, and it needs nobody.
      `none` for `load.slots` takes the count away on a machine, and for `load.start` the number;
      `lem doctor` gives the lines that set them.
+   - In the place and before the first command, the preflight: the check of each criterion's
+     tests and then the read of the bar, as the last bullets of this step say, only to refuse.
+     Their refusal ends the run before the suite, with the code, the line and the record it has
+     after the commands, and a lowered bar on the fast track takes the task to `shaping` as it
+     does there. When both hold, the preflight keeps nothing on the run's record, and the run
+     goes on as the bullets below say. A criterion's test of a suite in `checks.serial` waits
+     there for the repository's serial lock, before the suite. Any other refusal in the
+     preflight (another check of the task's criteria that holds their lock, criteria that
+     changed during the wait at the gate) means no preflight: the run goes on with its commands,
+     and the bullets after them meet that refusal as they do with no preflight.
    - Every command of the settings' `checks.commands` runs at the root of the task's worktree,
      each with its output in a file of the task directory. The step keeps the exact last line of
      each on the task's record, for the board. Do not read the output files. This is the one run
@@ -204,7 +214,7 @@ their own `say`, and take the landing up as after a cut-off.
    - Then, when they all passed, each command of `checks.serial`, the tests that two tasks cannot
      run at the same time, under the repository's one lock for them (`lem serial -- COMMAND`), in
      the landing's own place: the step waits while a builder or another task's check holds the
-     lock. Nothing else of a landing waits for that lock.
+     lock.
    - What the commands wrote that git neither tracks nor ignores (a `__pycache__` in a
      repository with no rule for it) is their output, not the tree they judged: the step removes
      each such file that was not there before the run, and the folders it empties, and names them
@@ -222,14 +232,17 @@ their own `say`, and take the landing up as after a cut-off.
      `checks.serial`), the step takes that run's result and runs no tests, whoever ran it (the
      polish pass, a builder, an earlier run of the checks); the pull request and the board say
      that it was taken from the earlier run at its commit. Otherwise it runs
-     `lem criteria red SLUG`, in two fresh worktrees.
-   - The change did not lower the bar: no new lint or type suppression, no skipped or deleted
-     test, no fewer assertions in a test file. A lowered bar passes only with a reason for that
-     file in the plan, under `## The bar`, as `- PATH: REASON`; and then the request is not
-     green (step 6), because the owner reads that line himself. The fast track has no plan for
-     the reason, and the step refuses its lowered bar (`bar`) and takes the task back to
-     `shaping`, held for the owner's interview: tell the owner so in one line and go on with an
-     interview, as `stages/new.md` says for "The fast track", step 3.
+     `lem criteria red SLUG`, in two fresh worktrees. The preflight's check is that run on
+     record: with the same five inputs it stands as it was, fresh or taken, and no test runs
+     twice. A fetch that moved the base, or an edit of `checks.setup` or `checks.serial` in the
+     main checkout, while the suite ran makes the tests run again here.
+   - The change did not lower the bar, read again after the preflight's read: no new lint or type
+     suppression, no skipped or deleted test, no fewer assertions in a test file. A lowered bar
+     passes only with a reason for that file in the plan, under `## The bar`, as `- PATH: REASON`;
+     and then the request is not green (step 6), because the owner reads that line himself. The fast
+     track has no plan for the reason, and the step refuses its lowered bar (`bar`) and takes the
+     task back to `shaping`, held for the owner's interview: tell the owner so in one line and go on
+     with an interview, as `stages/new.md` says for "The fast track", step 3.
    - The size of the change, in files and changed lines, is counted, for the review.
 
    Start the step with `run-in-background`, the plain `lem land checks SLUG`, say nothing more,
