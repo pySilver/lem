@@ -166,7 +166,7 @@ BUILD = Column(
                     icon="triangle-exclamation",
                     look="bad",
                     title=(
-                        "No agent runs the task now: “Open a session” on its page starts "
+                        "No agent runs the task now: “Open the session” on its page starts "
                         "a fresh one"
                     ),
                 ),

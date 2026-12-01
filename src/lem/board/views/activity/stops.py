@@ -25,7 +25,7 @@ UNREAD = Told(
     HEAD,
     (
         f"no event of the task in the {ANSWER_MINUTES} minutes after the status message, "
-        "and Lem cannot read its session: “Open a session” on the board starts a fresh one"
+        "and Lem cannot read its session: “Open the session” on the board starts a fresh one"
     ),
 )
 AGAIN = Told(
@@ -33,7 +33,7 @@ AGAIN = Told(
     ALERT,
     HEAD,
     (
-        "no sign of work after the status message, nor in the fresh session: “Open a "
+        "no sign of work after the status message, nor in the fresh session: “Open the "
         "session” on the board starts another"
     ),
 )
@@ -43,7 +43,7 @@ ALONE = Told(
     HEAD,
     (
         "no sign of work after the status message, and Lem opened no fresh session by "
-        "itself: “Open a session” on the board starts one"
+        "itself: “Open the session” on the board starts one"
     ),
 )
 OVERTAKEN = Told(

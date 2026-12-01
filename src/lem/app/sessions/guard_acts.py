@@ -6,7 +6,7 @@ status message (`worked`).
 Each acts only when the guard still watches the task, its newest session is the one named and
 still lives with an agent in its pane, no shell command of it runs, and the rule still gives
 that step; else it acts on nothing and says why, and the board server's next look asks again.
-A restart that names no session is the owner's "Open a session" on a stopped task: it acts while
+A restart that names no session is the owner's "Open the session" on a stopped task: it acts while
 the stop stands and, when the signs read, no sign of work came after it. A restart that names
 one is the server's duty, which never acts over a stop that stands, nor beside a session whose
 signs do not read.
@@ -40,7 +40,7 @@ REFUSALS = MappingProxyType(
         ),
         "unread": (
             "its session's signs of work do not read, and Lem opens a fresh session beside "
-            'such a session only on the owner\'s "Open a session" over its logged stop'
+            'such a session only on the owner\'s "Open the session" over its logged stop'
         ),
     }
 )

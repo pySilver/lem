@@ -30,11 +30,11 @@ SESSIONS = MappingProxyType(
         ),
         "stopped": (
             "session stopped",
-            "The task’s session stopped: “Open a session” on its page starts a fresh one",
+            "The task’s session stopped: “Open the session” on its page starts a fresh one",
         ),
         "gone": (
             "no session",
-            "No agent runs the task now: “Open a session” on its page starts a fresh one",
+            "No agent runs the task now: “Open the session” on its page starts a fresh one",
         ),
     }
 )
