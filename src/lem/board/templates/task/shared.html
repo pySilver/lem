@@ -12,7 +12,8 @@
 {% if fact.when %}{{ p.when(fact.when) }}{% endif %}
 {% if fact.copy %}{{ p.copy(fact.copy, 'Copy ' ~ (fact.term | lower)) }}{% endif %}
 {% if fact.sub %}<small>{{ fact.sub | inline | safe }}</small>{% endif %}
-</dd></div>{% endfor %}</dl>{% endif %}
+</dd></div>{% endfor %}</dl>
+{% for fact in parts if fact.note %}<p class="fact-note" id="fact-{{ fact.key }}-note"><span>{{ fact.term }}</span> {{ fact.note | inline | safe }}</p>{% endfor %}{% endif %}
 {%- endmacro %}
 {% macro picture(part) -%}
 <a href="{{ part.href | address }}" target="_blank" rel="noopener"><img src="{{ part.src | address }}" alt="{{ part.alt }}" loading="lazy"></a>

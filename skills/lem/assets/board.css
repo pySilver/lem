@@ -224,7 +224,8 @@ h2.p-title { font-family: var(--sans); color: var(--fg); }
 .pill i { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--actor); }
 .pill.live i { animation: ping 2s ease-out infinite; color: var(--actor); }
 .pill span { color: var(--dim); font-weight: 500; font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
-.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: var(--text-body); line-height: 1.5; }
+/* each fact keeps its own height, its value's first line level with its label: a long value beside it grows only its own cell */
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 4px 16px; margin: 0; font-size: var(--text-body); line-height: 1.5; }
 @container (min-width: 760px) { .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); } }
 .facts dt { color: var(--dim); white-space: nowrap; }
 .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; }
@@ -233,6 +234,9 @@ h2.p-title { font-family: var(--sans); color: var(--fg); }
 .facts .mono { font-size: var(--text-sm); }
 .facts a, .p-ask a { color: var(--accent-ink); text-underline-offset: 3px; }
 .facts .btn { padding: 0 8px; font-size: var(--text-sm); min-height: 24px; }
+/* a fact's long line (the careful call's reason) stands under the facts, across their width, after its term */
+.fact-note { margin: 0; color: var(--dim); font-size: var(--text-body); line-height: 1.5; overflow-wrap: anywhere; }
+.fact-note span { color: var(--fg); font-weight: 600; margin-right: 8px; }
 .p-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .p-tags:empty { display: none; }
 
