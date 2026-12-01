@@ -63,12 +63,18 @@ def fresh(bound: Here, slug: str, now: datetime, *, before: bool) -> str | None:
 
 def opened(bound: Here, slug: str, now: datetime, via: Via) -> str | None:
     """Open the session the task needs, put his act in its journal, and say so; None when an
-    open of the same moment, from another page, opened it first."""
+    open of the same moment, from another page, opened it first, or when the guard's look
+    under the task's lock found that the stopped session works again."""
     acts = log.read(bound.folder(slug))
     newest = log.newest_open(acts)
     said = None
     if newest is not None and guard_look.stop_stands(bound, slug, acts):
-        said = restarting.beside(bound, slug, now)
+        try:
+            said = restarting.beside(bound, slug, now)
+        except Refusal as refusal:
+            if refusal.code != restarting.WORKS_AGAIN:
+                raise
+            return None
     if said is None:
         said = fresh(bound, slug, now, before=newest is not None)
     if said is None:

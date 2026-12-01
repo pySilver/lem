@@ -155,14 +155,28 @@ def test_an_open_task_whose_stopped_session_is_gone_gets_a_fresh_one_as_dead(
     assert opens(board) == ["owner", "dead"]
 
 
-def test_an_open_that_finds_work_says_so_and_opens_nothing(
+def test_a_stop_that_clears_under_the_lock_goes_to_the_session_that_works_again(
+    board: Board, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The row said "stopped", but the guard's look under the task's lock finds the session
+    works again: the click opens nothing and goes to it."""
+    old = stopped(board)
+    working = guard_steps.refused(SLUG, "session-1", "working")
+    monkeypatch.setattr(guard_steps, "stepped", lambda *_given: working)
+    assert said(board.click(SESSION)) == going.SWITCHED
+    assert board.terminal.panes[old].selected
+    assert opens(board) == ["owner"]
+    assert owner_acts(board) == []
+
+
+def test_an_open_beside_the_stop_that_the_guard_cannot_read_is_refused(
     board: Board, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     stopped(board)
-    working = guard_steps.refused(SLUG, "session-1", "working")
-    monkeypatch.setattr(guard_steps, "stepped", lambda *_given: working)
+    unread = guard_steps.refused(SLUG, "session-1", "unread")
+    monkeypatch.setattr(guard_steps, "stepped", lambda *_given: unread)
     line = said(board.click(SESSION), 422)
-    assert line.startswith(restarting.NOT_OPENED["working"])
+    assert line.startswith(restarting.NOT_OPENED["unread"])
     assert opens(board) == ["owner"]
     assert owner_acts(board) == []
 

@@ -1,6 +1,7 @@
 """A fresh session beside the one the guard stopped, on the owner's "Open the session" while the
 stop stands: `lem session open SLUG --why stopped`, after the guard's one more look, which may
-open nothing and say why (`serve.act_session` and `NOT_OPENED` on `main`). A stopped session that
+open nothing and say why (`serve.act_session` and `NOT_OPENED` on `main`), or find the stopped
+session works again, which takes the click to it (`going.py`). A stopped session that
 is gone, or a task the guard no longer watches (one outside building, ready and landing with no
 hold, such as an open, landed or dropped one), takes the open of a task with none, so that a
 click on its "no session" row opens one.
@@ -21,7 +22,6 @@ if TYPE_CHECKING:
 # reason (`serve.NOT_OPENED` on `main`).
 NOT_OPENED = MappingProxyType(
     {
-        "working": "Its session works again, so no session was opened.",
         "unread": (
             "The board cannot read whether its session works, and its stop no longer "
             "waits for you, so no session was opened beside it."
@@ -31,6 +31,9 @@ NOT_OPENED = MappingProxyType(
 # The guard's reasons that leave the open to the one of a task with none: the stopped session is
 # gone, or the task is outside the statuses the guard watches.
 UNWATCHED = frozenset(("gone", "status"))
+# The refusal of an open beside a session that works again, since the guard's stop cleared between
+# the page's read and the guard's look under the task's lock: the click goes to that session.
+WORKS_AGAIN = "works-again"
 GOES_ON = "Its agent reads the task’s state and goes on from there."
 
 
@@ -43,7 +46,8 @@ def beside(bound: Here, slug: str, now: datetime) -> str | None:
         return None
     if not acted.acted:
         why = NOT_OPENED.get(acted.why or "", acted.say)
-        raise Refusal("not-opened", why, "read the task's page again")
+        code = WORKS_AGAIN if acted.why == "working" else "not-opened"
+        raise Refusal(code, why, "read the task's page again")
     if acted.problem is not None:
         return f"A session of the task opened in agterm. {GOES_ON} {acted.problem}"
     return (
