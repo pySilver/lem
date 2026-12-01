@@ -1,5 +1,7 @@
 """The owner's careful decision applies to the proposal and to new merge calls."""
 
+from typing import TYPE_CHECKING
+
 import msgspec
 from msgspec.structs import replace
 
@@ -8,6 +10,7 @@ from lem.model.decisions import log
 from lem.model.landing import (
     careful,
     careful_words,
+    green,
     merge,
     merge_standing,
     propose,
@@ -18,18 +21,28 @@ from lem.model.landing import (
 )
 from lem.records.landing.propose import Proposed, Standing
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Reviewed
+from lem.records.landing.review import Counts, Reviewed
+from lem.records.landing.start import Resolution
+from lem.records.work import Plan
 from unit.landing.merges import BY_MERGER, code_of, facing, opened
 from unit.landing.proposals import FACTS, full, small, with_landing
 from unit.landing.worlds import (
+    BASE,
     MOMENT,
+    OTHER,
     PROPOSED,
+    PULL,
+    READ,
     REVIEWED,
     RULES,
+    STARTED,
     TIP,
     TREE,
     world,
 )
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
 
 OWNER_SAYS = "the owner says so"
 CAREFUL = log.Logged(
@@ -118,22 +131,97 @@ def test_the_latest_call_stands_when_the_record_has_only_resolution_reads() -> N
     assert careful_words.review_reason(replace(kept, reviews=(old, no))) == ()
 
 
+ROUND_SAID = replace(
+    REVIEWED,
+    tip=OTHER,
+    kind="full",
+    careful=True,
+    careful_why="it charges a card.",
+    findings=(),
+    counts=Counts(),
+    to_file=(),
+)
+RESOLUTION_SAID = replace(
+    REVIEWED,
+    attempt=2,
+    tip=TIP,
+    of="resolution",
+    scope="resolution",
+    kind="full",
+    careful=False,
+    careful_why="the resolution reaches no topic",
+    findings=(),
+    counts=Counts(),
+    to_file=(),
+)
+
+
+def resolved(**landing: object) -> Record:
+    """A task on the standard track whose round called it careful, then met a conflict with
+    the base that a builder resolved, and whose one read of the resolution says not careful."""
+    made = with_landing(
+        full(),
+        started=replace(STARTED, conflicting=True),
+        resolution=Resolution(
+            files=("shop.txt",), before=OTHER, after=TIP, base=BASE, read=2
+        ),
+        reviews=(ROUND_SAID, RESOLUTION_SAID),
+        filed=(),
+    )
+    return with_landing(made, **landing)
+
+
 def test_a_round_s_careful_call_stands_at_propose_after_a_resolution_read_says_no() -> (
     None
 ):
-    round_said = replace(
-        REVIEWED, kind="full", careful=True, careful_why="it charges a card."
+    record = resolved()
+    rules = replace(RULES, careful="owner")
+    facts = replace(FACTS, notes=f"{FACTS.notes}\n## Migration\n\nnone\n")
+    proposal = propose.decide(record, world(rules=rules), facts, "feat: the word")
+    assert isinstance(proposal, propose.Proposal), proposal
+    assert proposal.careful == ("the review says so: it charges a card",)
+    assert careful.reasons(record, careful.Edits()) == (
+        "the review says so: it charges a card.",
     )
-    resolution_said = replace(
-        REVIEWED,
-        attempt=2,
-        of="resolution",
-        careful=False,
-        careful_why="the resolution reaches no topic",
-    )
-    record = with_landing(full(), reviews=(round_said, resolution_said))
-    called = propose_careful.why(record, FACTS)
-    assert called == careful.reasons(record, careful.Edits())
-    assert called == ("the review says so: it charges a card",)
-    made = propose.made(record, world(rules=replace(RULES, careful="owner")), called)
+    made = proposal.proposed
     assert (made.green, made.careful, made.who_acts) == (True, True, "owner")
+    opened_now = with_landing(
+        replace(record, task=replace(record.task, status="open")),
+        phase="open",
+        pushed=TIP,
+        proposed=made,
+        pull=PULL,
+        reads=(READ,),
+    )
+    found = merge.authority(opened_now, facing(rules=rules))
+    assert found == merge.CAREFUL
+
+
+def test_a_proposal_saved_as_not_careful_before_the_update_is_still_the_owner_s() -> (
+    None
+):
+    saved = replace(PROPOSED, careful=False, who_acts="merger")
+    record = opened(reviews=(ROUND_SAID, RESOLUTION_SAID), proposed=saved)
+    rules = replace(RULES, careful="owner")
+    assert merge.authority(record, facing(rules=rules)) == merge.CAREFUL
+
+
+def test_the_reasons_of_a_proposal_keep_the_words_of_the_release_before() -> None:
+    """The fast track's standing approval keeps a digest of the reasons' words
+    (`merge_standing.digest_of`): a proposal made again on a clean rebase across the update
+    keeps his approval only with the same words."""
+    plan = Plan(path="docs/plans/p.md", careful="money moves")
+    planned = with_landing(small(plan=plan), reviews=(ROUND_SAID,))
+    assert propose_careful.why(planned, FACTS) == (
+        "the plan says so",
+        "the review says so: it charges a card",
+    )
+    both = replace(RESOLUTION_SAID, careful=True, careful_why="the resolution charges.")
+    twice = with_landing(small(), reviews=(ROUND_SAID, both))
+    assert propose_careful.why(twice, FACTS) == (
+        "the review says so: the resolution charges",
+    )
+    reasons = green.reasons(twice, propose_careful.why(twice, FACTS), world())
+    assert reasons[0].startswith(
+        "careful on the fast track (the review says so: the resolution charges)"
+    )

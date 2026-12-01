@@ -1,6 +1,5 @@
 """Each reason a request is careful (`land.careful` on `main`): its shape's topics, the plan's
-own call, an edit of Lem's own settings or of one machine's, and the review's call
-(`careful_words.review_reason`).
+own call, an edit of Lem's own settings or of one machine's, and the newest review's call.
 
 The shape, the plan and the review judge the change against the project's topics. An edit of
 `.lem/settings.toml` is the one rule matched by this code, not by a judgment: the file says for

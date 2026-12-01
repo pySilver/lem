@@ -22,7 +22,6 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import approve, digest, skip
 from lem.model.criteria.read import Sheet
 from lem.model.landing import (
-    careful_words,
     carry,
     items,
     merge,
@@ -1837,8 +1836,7 @@ def test_an_empty_code_block_in_the_notes_is_closed() -> None:
 def test_the_review_of_a_careful_proposal_names_a_missing_reason() -> None:
     made = replace(REVIEWED, careful=True, careful_why="")
     record = with_landing(small(), reviews=(made,))
-    assert record.landing is not None
-    assert careful_words.review_reason(record.landing) == (
+    assert propose_careful.review_call(record) == (
         "the review says so: no reason given",
     )
     bare = replace(record, task=replace(record.task, shape=None))

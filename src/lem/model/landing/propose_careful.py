@@ -1,16 +1,19 @@
-"""Why a request is careful at `propose` (`main:land.careful`, `settings_edit`,
-`local_settings_edit`): the reasons of `careful.reasons`, with the change's edits of Lem's own
-settings read from the facts `propose` gathered.
+"""Why a request is careful, and whether its plan called for a plan talk
+(`main:land.careful`, `settings_edit`, `local_settings_edit`, `talk_due`).
 
-One function says why a request is careful for the review's floor, the proposal and who merges,
-so that they cannot read the review's call apart: a full read of 2026-12-01 found that `propose`
-read only the newest review, and lost the round's careful call after a read of a conflict's
-resolution that said not careful.
+The shape's topics, the plan's own call and the newest review's call are judgments against the
+project's topics; an edit of Lem's own settings, or a commit of one machine's, is the one rule
+matched here by itself: the file says for every later task what is careful, what the checks
+run, who merges and where a task lands (audit A1 and N5 of 2026-11-17 on `main`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import careful
+from lem.model.landing import careful, careful_words
+from lem.model.landing.feature_said import careful_parts
+from lem.model.landing.green_words import reason
+from lem.model.landing.review import newest
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.feature_seen import Feature
@@ -21,8 +24,8 @@ if TYPE_CHECKING:
 PRESENT = ""
 
 
-def seen(facts: Facts) -> careful.Edits:
-    """The change's edits of Lem's own settings, as the facts of `propose` hold them."""
+def edits(facts: Facts) -> tuple[str, ...]:
+    """The reasons of the change's edits of Lem's own settings."""
     found = facts.settings
     team = careful.Seen(
         touched=careful.SETTINGS_FILE in facts.changed,
@@ -35,18 +38,38 @@ def seen(facts: Facts) -> careful.Edits:
         base=PRESENT if was or not now else None,
         tip=PRESENT if now or not was else None,
     )
-    return careful.Edits(settings=team, local=local)
-
-
-def edits(facts: Facts) -> tuple[str, ...]:
-    """The reasons of the change's edits of Lem's own settings."""
-    return careful.settings_reasons(seen(facts))
+    return careful.settings_reasons(careful.Edits(settings=team, local=local))
 
 
 def why(
     record: Record, facts: Facts, feature: Feature | None = None
 ) -> tuple[str, ...]:
-    """Each reason the request is careful; none when it is not: the owner's word, the shape's
-    topics, the plan's call, an edit of Lem's settings, the review's call and each careful
-    part of a feature."""
-    return careful.reasons(record, seen(facts), feature)
+    """Each reason the request is careful; none when it is not: the shape's topics, the
+    owner's word, the plan's call, an edit of Lem's settings, the newest review's call, and
+    each careful part of a feature."""
+    task = record.task
+    topics = task.shape.careful if task.shape else ()
+    plan = ("the plan says so",) if task.plan and task.plan.careful else ()
+    return (
+        careful_words.owner_says(record)
+        + topics
+        + plan
+        + edits(facts)
+        + review_call(record)
+        + careful_parts(feature)
+    )
+
+
+def review_call(record: Record) -> tuple[str, ...]:
+    """The review's careful call, with its reason, when the standing reviews say yes
+    (`careful_words.called`, as the review's floor and who merges read it). The words are the
+    newest answered review's when it said yes, as a proposal of the release before wrote them,
+    since the fast track's standing approval keeps a digest of them; else the round's, which a
+    read of a resolution that says no does not take back (a full read of 2026-12-01)."""
+    landing = record.landing or Landing()
+    last = newest(landing)
+    said = last if last is not None and last.careful else careful_words.called(landing)
+    if said is None:
+        return ()
+    words = reason(said.careful_why or "no reason given")
+    return (f"the review says so: {words}",)
