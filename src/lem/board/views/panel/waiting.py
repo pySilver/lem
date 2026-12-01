@@ -79,9 +79,5 @@ def answered(seen: Seen, rows: Rows) -> str:
 
 
 def elsewhere(seen: Seen, rows: Rows) -> str:
-    """Where he answers his rows but a session's: what the merge agent merged says its own
-    place, every other row where the task says."""
-    merged = next((row for row in rows if row.kind == "merged"), None)
-    if merged is not None:
-        return where(seen, merged)
+    """Where he answers his rows but a session's: where the task says."""
     return answer(seen.record.task, dropped_before(rows))
