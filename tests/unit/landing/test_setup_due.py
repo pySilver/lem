@@ -5,11 +5,12 @@ refusal of a setup that failed (`model/landing/setup_due.py`). The step itself r
 import msgspec
 
 from fakes.records import MOMENT
-from lem.model.landing import setup_due
+from lem.model.landing import base, phases, setup_due
+from lem.model.landing.world import Due, Held
 from lem.records.landing.record import Landing
 from lem.records.landing.start import Based, Resolution
 from unit.landing.releases import LandingOf043
-from unit.landing.worlds import BASE, TIP, task, world
+from unit.landing.worlds import BASE, PREPARED, TIP, task, world
 
 BEFORE = "2" * 40
 OLD = "3" * 40
@@ -93,3 +94,13 @@ def test_a_failed_setup_names_the_command_its_exit_and_its_log() -> None:
         f"{slug} again, which runs the setup again"
     )
     assert "in the new worktree" not in found.why
+
+
+def test_a_setup_that_waits_keeps_base_due_on_a_tip_that_holds_the_base() -> None:
+    record = task(**{**PREPARED, "setup_due": OLD})
+    assert isinstance(base.holds(record, world()), Held)
+    due = Due(step="base", why="a setup of the worktree waits (`checks.setup`)")
+    assert phases.preparing(record, world()) == due
+    # also when origin's base went back to a commit the tip holds
+    assert phases.preparing(record, world(base=OLD)) == due
+    assert phases.preparing(task(**PREPARED), world()).step != "base"

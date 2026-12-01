@@ -8,7 +8,9 @@ The commands come from the main checkout's settings as the base has them (`world
 task's branch cannot change them. Before the move, the commit of origin's base whose setup the
 worktree has goes on the record as the setup that waits (`Landing.setup_due`), and it leaves the
 record only once the setup after a move passed: a move that git stops, a setup that fails or is
-cut, and every later run of `base` run the setup, whatever the base holds by then.
+cut, and every later run of `base` run the setup, whatever the base holds by then, and the step
+stays due while it waits (`setup_due.holds`). A feature's sync and a part's merge, which move a
+feature's worktree outside its landing, write it too (`app/tasks/setup_mark.py`).
 
 The mark of the tip before a move is written here too (`mark`, `base_kept.marked`): a rebase
 writes it before it starts (`base.py`), and a merge of origin's base, which writes none before

@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.landing.world import Due, Held
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
@@ -51,6 +52,15 @@ def start(landing: Landing, world: World) -> Sha:
     if landing.based is not None:
         return landing.based.tip
     return world.tip or world.base
+
+
+def holds(record: Record, _world: World) -> Held | Due:
+    """A setup that waits keeps `base` due, after the rows of `base.holds` and whatever the
+    base is: a tip that holds origin's base, also one origin's base went back to, does not
+    clear it (`landing.md` C)."""
+    if (record.landing or Landing()).setup_due is None:
+        return Held(why="no setup of the worktree waits")
+    return Due(step="base", why="a setup of the worktree waits (`checks.setup`)")
 
 
 def waits(record: Record, fork: Sha | None) -> Record:

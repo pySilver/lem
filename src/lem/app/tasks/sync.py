@@ -3,10 +3,11 @@ parts (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The sync").
 
 Under the feature's step lock: its worktree is brought to origin's `feature/NAME` by a
 fast-forward, origin's base is merged in by a merge commit, the settings' checks run on the
-merge (`sync_checks.py`), and the merge is pushed with a lease on the tip it started from,
-under the workspace's merge lock, so that no push of a sync falls between a part's locked read
-and its merge call (`sync_push.py`). A part merged meanwhile makes the lease fail: the sync
-takes its own merge back and starts again from the fast-forward, TRIES times at most.
+merge (`sync_checks.py`) after a setup that waits (`sync_setup.py`), and the merge is pushed
+with a lease on the tip it started from, under the workspace's merge lock, so that no push of a
+sync falls between a part's locked read and its merge call (`sync_push.py`). A part merged
+meanwhile makes the lease fail: the sync takes its own merge back and starts again from the
+fast-forward, TRIES times at most.
 
 A conflict, a red check and a stop leave the merge in the worktree and push nothing; a builder
 resolves or repairs it there and runs the sync again, which takes the worktree as it is.
@@ -16,7 +17,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.tasks import sync_frame, sync_push, sync_tip
+from lem.app.tasks import sync_frame, sync_push, sync_setup, sync_tip
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.model.task import sync_ends
@@ -60,6 +61,7 @@ def tried(sync: sync_frame.Sync) -> sync_push.Synced:
 def attempt(sync: sync_frame.Sync) -> sync_push.Synced | None:
     """One try from the fetch to the push; None when the lease failed."""
     start, base = sync_tip.fetched(sync)
+    sync_setup.marked(sync, start, base)
     prior = sync_tip.brought(sync, start)
     merge = sync_tip.merged(sync, prior, base)
     found = sync_push.Synced(
@@ -72,5 +74,7 @@ def attempt(sync: sync_frame.Sync) -> sync_push.Synced | None:
         merge=merge,
     )
     if found.head == start:
+        # Nothing to push or check, but a part's merge may have moved the worktree.
+        sync_setup.settled(sync)
         return found
     return sync_push.published(sync, found, prior)

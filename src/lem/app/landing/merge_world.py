@@ -5,6 +5,7 @@ E)."""
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.app.tasks import setup_mark
 from lem.model.landing.clean import Facts, Rebased
 from lem.model.landing.reconcile import Trees
 from lem.store import places
@@ -99,3 +100,11 @@ def headed(gitdir: Path, ref: str) -> bool:
     if not head.is_file():
         return False
     return head.read_text(encoding="utf-8").strip() == f"ref: {ref}"
+
+
+def moving(context: Context, checkout: Path, head: Sha) -> None:
+    """Before the checkout that holds the base follows it from `head`: when that checkout is
+    the worktree of the part's feature and the settings name a setup, the feature's setup
+    waits (`app/tasks/setup_mark.py`)."""
+    if context.world.rules.setup:
+        setup_mark.part_moves(context.workspace, context.record, checkout, head)

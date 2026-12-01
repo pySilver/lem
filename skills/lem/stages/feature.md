@@ -143,7 +143,8 @@ lem task sync NAME
 ```
 
 It merges origin's base into `feature/NAME` by a merge commit, never a rebase, runs the settings'
-`checks.setup` and then its checks on the merge, and pushes it.
+`checks.setup` and then its checks on the merge, and pushes it. A setup that failed or was cut,
+here or after a part's merge, stays due: the next sync or the feature's `base` runs it.
 
 - *Exit 0*: say its `say` in one line.
 - *`conflict`*: `spawn-builder` with the landing's builder brief (`stages/land.md`), the job "the

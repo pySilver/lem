@@ -137,7 +137,7 @@ their own `say`, and take the landing up as after a cut-off.
    files they change, the step runs the settings' `checks.setup` in the task's worktree before it
    records the move, with its output in `setup.log` in the task directory, so that the polish
    pass, the checks and every builder after it work in an environment that matches the base; a
-   tip that holds the base already runs no setup. A command of it that fails refuses `setup`: its
+   tip that holds the base already runs no setup when no setup is due. A command of it that fails refuses `setup`: its
    why says that the base came into the worktree and names the command, its exit and
    `setup.log`, and the setup stays due until one passes, so each next run of the step runs it
    again, whatever the base holds by then. `spawn-builder` with the brief below, the job "the
