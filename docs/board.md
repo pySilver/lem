@@ -30,8 +30,9 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 ## The views
 
 - **Tasks** (`T`): who acts next? One column for each actor. A line under the name of a column
-  tells what its tasks do now, as "1 at work · 3 queued". A pull request that is not green shows in
-  amber on that line.
+  tells what its tasks do now, as "1 at work · 3 queued". A pull request in "Checks and review"
+  that is not green shows in amber on that line. When its merge waits for you, its card shows in
+  "Waits for you" with the chip "not green".
 - **Waits for you** (`W`): what must I do?
   [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
 - **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the

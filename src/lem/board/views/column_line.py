@@ -1,9 +1,10 @@
 """The line under each column's name on the view Tasks: what its tasks do now, each part a count
 and its words, and a part that counts no task left out. Building says how many tasks are at work
 and how many are queued; Checks and review, how many of its pull requests are open and green and
-how many are not, the second in the owner's amber, so that a pull request that is not green is
-never folded away; Done, how many tasks landed today on the page's clock. Waits for you has no
-line: its cards say what each one needs."""
+how many are not, the second in the owner's amber, so that a pull request of the column that is
+not green says so on the line; Done, how many tasks landed today on the page's clock. Waits for
+you has no line: its cards say what each one needs, a pull request whose merge waits for the
+owner among them, with its own chip "not green", and this line does not count it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
