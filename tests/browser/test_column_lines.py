@@ -2,7 +2,8 @@
 under its name (criteria 1, 2, 3, 6 and 7 of the board's status said once): the afternoon with a
 queued task and a pull request that is not green in Checks and review, at three phone widths, a
 tablet and a computer, in light and dark. Each line shows under its column's name, the amber part
-in amber, and no text of the bar or of a column's head is cut or lies over another."""
+in amber, no text of the bar or of a column's head is cut or lies over another, and above a
+phone's width the names of the open columns stand on one line."""
 
 from itertools import product
 from typing import TYPE_CHECKING
@@ -132,6 +133,16 @@ def line_under_its_name(page: Page, key: str, said: str, *, phone: bool) -> None
     assert box(line)[1] + box(line)[3] <= box(first)[1] + 1
 
 
+def names_on_one_line(page: Page) -> None:
+    """Criterion 7: above a phone's width, the name of every open column stands at the same top,
+    whether its column has a line under the name or not, and their cards start level."""
+    for part in (".col-name", ".col-body"):
+        found = page.locator(f"#kanban .col:not(.folded) {part}").all()
+        tops = [box(each)[1] for each in found]
+        assert len(tops) > 1, part
+        assert max(tops) - min(tops) <= 1, (part, tops)
+
+
 @pytest.mark.parametrize(
     ("screen", "theme"),
     list(product(SCREENS, THEMES)),
@@ -150,6 +161,8 @@ def test_each_column_says_its_line_under_its_name_at_each_width_in_light_and_dar
     expect(page.locator("#col-you .col-line")).to_have_count(0)
     for key, said in LINES:
         line_under_its_name(page, key, said, phone=phone)
+    if not phone:
+        names_on_one_line(page)
     amber = page.locator("#col-line-checks span.a-you")
     expect(amber).to_have_text("1 pull request open, not green")
     dim = page.locator("#col-line-build span").first
