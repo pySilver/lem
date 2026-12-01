@@ -84,17 +84,25 @@ def kept(record: Record, *, seen: standing.Shown) -> Record:
     return replace(record, task=replace(task, criteria=criteria))
 
 
-def keeping(here: where.Here, record: Record) -> tuple[Change, standing.Shown]:
-    """The write of the criteria as they stand for `record`, and what it shows."""
+def keeping(
+    here: where.Here, record: Record, *, tests_only: bool = False
+) -> tuple[Change, standing.Shown]:
+    """The write of the criteria as they stand for `record`, and what it shows; with
+    `tests_only`, refused when a test line names a file the branch changed that is no test
+    (`branch.checked`)."""
     seen = shown_of(here, record)
+    if tests_only:
+        branch.checked(here, record, seen.criteria)
     changed = partial(kept, seen=seen)
     return partial(activity.recorded, kept=changed, seen=seen), seen
 
 
 def taken(here: where.Here, record: Record) -> Record:
     """The record with the criteria as they stand, refused as `lem criteria record` refuses
-    them; written with its Activity line only when they differ from `record`'s, so that
-    criteria that did not change leave the record as it was."""
+    them but for a test line that names a changed source file, which the landing's checks refuse
+    right after (`app/landing/checks_criteria.py`); written with its Activity line only when
+    they differ from `record`'s, so that criteria that did not change leave the record as it
+    was."""
     seen = shown_of(here, record)
     criteria = kept(record, seen=seen).task.criteria
     if criteria == record.task.criteria:
@@ -107,12 +115,4 @@ def taken(here: where.Here, record: Record) -> Record:
 def recorded(folder: Path, slug: str) -> standing.Shown:
     """`lem criteria record SLUG`: the criteria as they stand, kept in the record."""
     here = where.here_of(folder, slug)
-    return written(here.workspace.state, slug, partial(checked, here))
-
-
-def checked(here: where.Here, record: Record) -> tuple[Change, standing.Shown]:
-    """`keeping`, refused when a test line names a file the branch changed that is no test
-    (`branch.checked`)."""
-    change, seen = keeping(here, record)
-    branch.checked(here, record, seen.criteria)
-    return change, seen
+    return written(here.workspace.state, slug, partial(keeping, here, tests_only=True))
