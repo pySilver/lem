@@ -9,6 +9,7 @@ nothing, and then the proposal's actor says what the settings were when it was p
 
 from typing import TYPE_CHECKING, Literal
 
+from lem.model.landing import careful_words
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
@@ -32,11 +33,15 @@ class Known(Frozen, frozen=True, kw_only=True):
 
 
 def careful(record: Record) -> bool:
-    """Whether the proposal, the shape or the owner's word makes the request careful."""
-    proposed, shape = (record.landing or Landing()).proposed, record.task.shape
+    """Whether the proposal, the shape, the review's standing call or the owner's word makes
+    the request careful. The review's call is read as the proposal reads it now
+    (`careful_words.called`), so a proposal saved before that reading counts it too."""
+    landing = record.landing or Landing()
+    proposed, shape = landing.proposed, record.task.shape
     return (
         bool(proposed and proposed.careful)
         or bool(shape and shape.careful)
+        or careful_words.called(landing) is not None
         or record.task.owner_careful is not None
     )
 

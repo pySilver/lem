@@ -675,7 +675,7 @@ def reproposed_conflict(
         ]
         assert head(world) != landing(world)["resolution"]["after"]
 
-    again = ok(proposal(capsys, world))
+    again = proposed_again(capsys, world, case=case)
     kept = landing(world)
     assert again["result"]["pull"]["number"] == number
     line = again["result"]["synced"]
@@ -699,6 +699,21 @@ def reproposed_conflict(
         assert due(capsys, world) == "merge-review"
         if case == "careful":
             assert "a fresh merge agent reads it: the request is careful" in line
+
+
+def proposed_again(
+    capsys: pytest.CaptureFixture[str], world: World, *, case: str
+) -> Envelope:
+    """The proposal after the resolution. A round that called the change careful stands
+    over the resolution read that says no: the notes of a careful request hold
+    ## Migration, and the agent adds it after the refusal that names it."""
+    if case != "careful":
+        return ok(proposal(capsys, world))
+    refused(proposal(capsys, world), "notes-headings")
+    again = ok(propose_with(capsys, world, "none\n\n## Migration\n\nnone\n"))
+    assert landing(world)["proposed"]["careful"] is True
+    assert landing(world)["proposed"]["who_acts"] == "owner"
+    return again
 
 
 def check_one_ended_approval(world: World) -> None:

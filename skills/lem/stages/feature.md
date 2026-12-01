@@ -70,8 +70,8 @@ At step 6, the page shows each group under its heading, with the order and the p
 once. That page alone takes one more fixed answer, "One pull request". His yes approves the
 criteria and the split together:
 
-- **His yes**: step 7, `lem criteria approve NAME --file TASK_DIR/criteria.md` (with `--shown` after
-  a change), and then "The split", in the place of `stages/start.md`.
+- **His yes**: step 7, `lem criteria approve NAME --file TASK_DIR/criteria.md`, and then "The
+  split", in the place of `stages/start.md`.
 - **"One pull request"**: his yes to the criteria and his no to the parts. Approve them as step 7
   says, split nothing, and go on to `stages/start.md` as for any task. The headings stay, and
   change nothing for a task with no parts.

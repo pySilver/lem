@@ -1,7 +1,9 @@
 """A change of the criteria that stopped between its record and its file: the record asks his
 yes to the new text, and `criteria.md` still holds the text before (`kept_before` on `main`).
 Running the change again with the same file ends it; until then nothing approves the file, and
-nothing asks again."""
+nothing asks again. And his yes to a text his page showed: the bytes approved are the ones of
+the mark the page gave, and of the mark the change on record asked him about, with or without
+`--shown`."""
 
 from typing import TYPE_CHECKING
 
@@ -12,6 +14,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.criteria.where import Here
+    from lem.records.approvals import ApprovedBy
     from lem.records.record import Record
 
 
@@ -32,13 +35,29 @@ def unmoved(here: Here, record: Record, raw: bytes, path: Path) -> None:
     )
 
 
-def unchanged_since(path: Path, raw: bytes, shown: str | None) -> None:
-    """Refuse a file whose bytes are not the ones his page showed."""
-    if shown is None or digest.shown(raw) == shown:
+def page_mark(record: Record, by: ApprovedBy) -> str | None:
+    """The mark of the text the change on record put to the owner, for an approval that is
+    his own word (his yes in the session, the board's button); None for another approver,
+    whom the owner's page did not ask: away, the ladder may settle a flagged criterion in the
+    file before `--alone` (`stages/away.md`)."""
+    question = waits.question_of(record.task)
+    return question.digest if question is not None and by == "owner" else None
+
+
+def unchanged_since(
+    path: Path, raw: bytes, shown: str | None, asked: str | None
+) -> None:
+    """Refuse a file whose bytes are not the ones the owner's page showed: the mark `shown`
+    the page gave, and the mark `asked` of the change on record (`page_mark`), with or without
+    `shown`. A full read of 2026-12-01 found that his yes with no `--shown` approved a text
+    edited after the change asked about it."""
+    marks = (mark for mark in (shown, asked) if mark is not None)
+    differs = [mark for mark in marks if mark != digest.shown(raw)]
+    if not differs:
         return
     raise Refusal(
         "shown-changed",
-        f"{path.name} changed since the page showed it (the page showed {shown}): nothing "
-        "was approved",
+        f"{path.name} changed since the page showed it (the page showed {differs[0]}): "
+        "nothing was approved",
         "read the criteria again, then approve",
     )

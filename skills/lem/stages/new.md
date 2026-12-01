@@ -449,7 +449,7 @@ queued task").
      settle, a lowered bar, or more than one plain change. Tell him in one line that it takes the
      standard track and why, from the report. Read the request again for the standard track, with
      the type, its reason and the careful topics of the read before (`lem task show SLUG`) and a
-     topic the builder found:
+     topic the builder found; the read keeps who wrote the request:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track full --then interview --wait interview

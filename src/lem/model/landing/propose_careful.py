@@ -61,9 +61,15 @@ def why(
 
 
 def review_call(record: Record) -> tuple[str, ...]:
-    """The newest answered review's careful call, with its reason, when it said yes."""
-    last = newest(record.landing or Landing())
-    if last is None or not last.careful:
+    """The review's careful call, with its reason, when the standing reviews say yes
+    (`careful_words.called`, as the review's floor and who merges read it). The words are the
+    newest answered review's when it said yes, as a proposal of the release before wrote them,
+    since the fast track's standing approval keeps a digest of them; else the round's, which a
+    read of a resolution that says no does not take back (a full read of 2026-12-01)."""
+    landing = record.landing or Landing()
+    last = newest(landing)
+    said = last if last is not None and last.careful else careful_words.called(landing)
+    if said is None:
         return ()
-    said = reason(last.careful_why or "no reason given")
-    return (f"the review says so: {said}",)
+    words = reason(said.careful_why or "no reason given")
+    return (f"the review says so: {words}",)

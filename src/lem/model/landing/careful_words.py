@@ -31,9 +31,16 @@ def standing(landing: Landing) -> list[Reviewed]:
     return answered[max(first, 0) :]
 
 
+def called(landing: Landing) -> Reviewed | None:
+    """The first standing review that calls the change careful, or None: the one source of
+    whether the review's call makes the request careful, for the review's floor, the
+    proposal and who merges."""
+    return next((review for review in standing(landing) if review.careful), None)
+
+
 def review_reason(landing: Landing) -> tuple[str, ...]:
     """The careful call of the standing reviews: a read of a resolution that calls the change
     not careful takes back no call of the round (prompt step 1, `land.moved_carry` on
     `main`)."""
-    called = [review.careful_why for review in standing(landing) if review.careful]
-    return (f"the review says so: {called[0]}",) if called else ()
+    found = called(landing)
+    return (f"the review says so: {found.careful_why}",) if found else ()

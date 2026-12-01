@@ -4,7 +4,10 @@
 
 The read replaces the fixed lines of a request (`type:`, `then:`, `careful:`, `after:`, the
 owner's order); `--fits` says the owner's words fit one open task, `--someone-else` that someone
-else wrote the request (`model/task/read.py`). Its `say` is the task's first line.
+else wrote the request, and `--owner-wrote` that the owner did (`model/task/read.py`). A read
+again keeps who wrote the request when it names neither, and the fit while it names the same
+order and tasks (`model/task/read_again.py`); its careful topics are its own. Its `say` is the
+task's first line.
 """
 
 from typing import Literal
@@ -39,7 +42,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     after: tuple[str, ...] = ()
     wait: Wait | None = None
     fits: bool = False
-    someone_else: bool = False
+    someone_else: bool | None = None
 
 
 def run(call: Call) -> Envelope:
@@ -51,10 +54,12 @@ def run(call: Call) -> Envelope:
         careful=call.careful,
         then=call.then,
         fits=call.fits,
-        someone_else=call.someone_else,
+        someone_else=bool(call.someone_else),
     )
     queue = Queue(after=call.after, order=call.order, wait=call.wait)
-    record = shaping.shaped(place.folder(), call.slug, shape, queue)
+    record = shaping.shaped(
+        place.folder(), call.slug, shape, queue, owner_wrote=call.someone_else is False
+    )
     outcome = msgspec.Raw(msgspec.json.encode(record.task.shape))
     say = record.task.shape.first_line if record.task.shape else None
     return Envelope(ok=True, outcome=outcome, say=say)
@@ -93,12 +98,19 @@ COMMAND = click.Command(
         click.Option(
             ["--fits"],
             is_flag=True,
-            help="the owner's words fit the one open task --after names",
+            help=(
+                "the owner's words fit the one open task --after names; a read again "
+                "with the same --order and --after keeps it"
+            ),
         ),
         click.Option(
-            ["--someone-else"],
-            is_flag=True,
-            help="someone else wrote the request: its criterion waits for his yes",
+            ["--someone-else/--owner-wrote"],
+            default=None,
+            help=(
+                "someone else wrote the request, and its criterion waits for the owner's "
+                "yes; or the owner wrote it. A read again that names neither keeps the "
+                "read before"
+            ),
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
