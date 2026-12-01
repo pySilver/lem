@@ -49,6 +49,11 @@ talk to copy. The board starts no task: it shows a backlog item's line `/lem new
    criteria are approved (`SKILL.md`, "A task's backlog item leaves only with the item's whole
    work"): a request that names it for other work, as an example or a place to look, keeps it with
    `lem task keep-item`.
+
+   Pass each picture of his ask that is a file you can read (a path he pasted, or the file your
+   harness names for a picture he pasted) with one `--image PATH` each: the open puts it in the
+   task's `media/` folder and names it in the ask. Say in one line each picture of his that has
+   no such file, since the task's session will not see it.
 4. **Copy the talk**, when he spoke of the request in this conversation. The task's session is no
    fork of this one, so the turns that led to the ask go to it as a file:
 

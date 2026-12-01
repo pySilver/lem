@@ -1,6 +1,6 @@
 """`lem task open`: open a task: its record and its folder.
 
-    lem task open SLUG --ask WORDS [--ticket ID] [--branch B] [--part-of NAME] ...
+    lem task open SLUG --ask WORDS [--ticket ID] [--branch B] [--image PATH] ...
 
 The task opens `shaping`, or `queued` behind each `--after`; a ticket, a backlog item and the
 dropped task `--from` names are claimed under the workspace lock, and a part joins the feature
@@ -29,6 +29,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     backlog_item: str | None = None
     origin: str | None = None
     part_of: str | None = None
+    images: tuple[str, ...] = ()
 
 
 def run(call: Call) -> opening.Opened:
@@ -71,6 +72,14 @@ COMMAND = click.Command(
         ),
         click.Option(
             ["--from", "origin"], help="the dropped task this one starts again from"
+        ),
+        click.Option(
+            ["--image", "images"],
+            multiple=True,
+            help=(
+                "a file of a picture the owner gave with the ask, once for each; it goes "
+                "into the task's media folder, and the ask names it"
+            ),
         ),
         click.Option(
             ["--part-of"],

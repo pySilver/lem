@@ -20,7 +20,8 @@ if TYPE_CHECKING:
 
 
 class Asked(Frozen, frozen=True, kw_only=True):
-    """What `lem task open` was given."""
+    """What `lem task open` was given; `pictures` is the line that names the files of `images`
+    (`app/tasks/pictures.py`), which the open writes."""
 
     slug: str
     ask: str
@@ -34,6 +35,8 @@ class Asked(Frozen, frozen=True, kw_only=True):
     origin: str | None = None
     part_of: str | None = None
     owner_act: OwnerAct | None = None
+    images: tuple[str, ...] = ()
+    pictures: str = ""
 
 
 def ticket_of(
@@ -70,14 +73,16 @@ def night_of(asked: Asked) -> dt.date | None:
 
 
 def words_of(asked: Asked) -> str:
-    """The owner's words, as given; refused when they are empty."""
-    if not asked.ask.strip():
+    """The owner's words, as given, and the line that names his pictures (`pictures.asked_with`) on
+    a line of its own; refused when the words are empty."""
+    words = asked.ask.strip()
+    if not words:
         raise Refusal(
             "ask",
             "--ask is the owner's words for this task, and they are empty",
             "give his words as he typed them",
         )
-    return asked.ask.strip()
+    return f"{words}\n{asked.pictures}" if asked.pictures else words
 
 
 def fresh(
