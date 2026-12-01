@@ -179,9 +179,9 @@ overall pick), `mode` (`single` default · `multi` · `text`; `tune` is implied 
 (multi), `layout` (`list` · `grid` · `compare` · `inline`; default `grid` when any option has a
 `preview`, `inline` for presets, else `list`), `columns`, `expanded: true` (open every option's details),
 `optional: true` (may submit empty), `text` (`false` to drop the free-text box, or
-`{label, placeholder, required, multiline, value}`), and what waits for the answer: `stopped` (why
-the task cannot go on), `holds` (a list of the work that waits while the rest goes on), `stakes`
-(what the choice affects); see [A question after the owner's yes](#a-question-after-the-owners-yes).
+`{label, placeholder, required, multiline, value}`), and the parts of a picture after the owner's
+yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`; see
+[A question after the owner's yes](#a-question-after-the-owners-yes).
 
 Any other key, at any of these levels, is an error that names the nearest valid one, since the page would
 drop it without a word. A key starting with `_` is yours (data for a `script`) and passes. A value of
@@ -342,11 +342,12 @@ The board takes a choice with a note, a text answer to a text question, or the v
 question. On a touch screen the page hides the keyboard hints. Save questions for the conversation
 for the task's session, where the page offers **Discuss in chat**.
 
-A card that asks one question also goes to the owner's Inbox as that question: the page's words
-and its `mermaid` charts above it, then each option with its subtitle, the recommended one with
-its reason, and what waits for the answer. His reply there comes into the task's session, which
-closes the card (`lem ask close`): an answer on the page that came first stands, else his reply
-is the answer. One whose words would not stay one question goes there as a note.
+A card that asks one question also goes to the owner's Inbox as that question, with the page's
+words; a card after his yes goes as the text Lem builds from its parts
+([A question after the owner's yes](#a-question-after-the-owners-yes)). His reply there comes into
+the task's session, which closes the card (`lem ask close`): an answer on the page that came first
+stands, else his reply is the answer. One whose words would not stay one question goes there as
+a note.
 
 A card ends once. The overlay wait and the board both read the first end on the task record.
 
@@ -362,32 +363,25 @@ A card ends once. The overlay wait and the board both read the first end on the 
 
 When `LEM_TASK` names a task that has an approval of its criteria and is out of its shape (not
 `shaping`, no hold on the interview, the criteria or the persona read), the owner reads the card
-far from the task, hours after he talked about it. The card is then one page with the whole
-picture, in this order:
+far from the task, hours after he talked about it. Give the picture as keys of the question, each
+one line but `chart`; Lem builds the page and the Inbox's text from them:
 
-- `context` (or `body`): what was agreed, in one or two plain sentences (the criterion or the part
-  of the plan the question touches); then what was found, as one concrete case in numbered steps
-  (`1.`, `2.`, ...), with real names and values; then a `mermaid` block where the logic branches.
-- `options`: two or more. Each `subtitle` is the end of the story if he picks it ("if we choose
-  this, the story ends that way"), and what it costs.
-- exactly one option with `recommended` as a string: the one you would take, and why, in a few
-  words.
-- what waits for the answer, keys of the question, one of the two: `holds`, a list of the pieces
-  of work that need the answer while the rest of the task goes on; or `stopped`, why nothing of
-  the task can go on until he answers. And `stakes`: one sentence of what the choice affects, in
-  product terms.
-- labels of their own: no two the same, and none with a dash between spaces, where the Inbox may
-  cut a label from its gray line.
+- `agreed`: what was agreed (the criterion or the part of the plan the question touches).
+- `case`: what was found, one concrete case with real names and values, one step for each line.
+- `chart`: a `mermaid` source, where the logic branches.
+- `options`: two or more, each label its own. Each `subtitle` is the end of the story if he picks
+  it, and what it costs. Exactly one has `recommended` as a string: why you would take it.
+- `holds`, the work that needs the answer while the rest goes on; or `stopped`, why nothing can
+  go on. One of the two, with `stakes`: what the choice affects, in product terms.
 
 ```json
 {
   "title": "Empty cells",
   "prompt": "What should an empty cell of the report show?",
-  "context": [
-    "Agreed: criterion 2, the report shows every shop of the day.",
-    "1. A shop sells nothing on Monday.\n2. Its cell of Monday is empty.\n3. The export reads the empty cell as a zero.",
-    {"mermaid": "flowchart LR\n  A[Empty cell] --> B{Shown as?}\n  B -->|dash| C[Monday out of the mean]\n  B -->|zero| D[Mean falls]"}
-  ],
+  "agreed": "criterion 2, the report shows every shop of the day.",
+  "case": ["A shop sells nothing on Monday.", "Its cell of Monday is empty.",
+           "The export reads the empty cell as a zero."],
+  "chart": "flowchart LR\n  A[Empty cell] --> B{Shown as?}\n  B -->|dash| C[Monday out of the mean]\n  B -->|zero| D[Mean falls]",
   "options": [
     {"id": "dash", "label": "A dash", "subtitle": "the export reads no sale; Monday stays out of the mean",
      "recommended": "the mean stays true"},
@@ -398,20 +392,16 @@ picture, in this order:
 }
 ```
 
-`lem ask` refuses such a card that lacks a part (`refusal.code` `ask-picture`, with each missing
-part in `why`) before the page opens, in agterm or in the browser: one question, not a
-`questions` list; the case in two numbered steps or more; two options or more of one pick; labels
-of their own; a `subtitle` on each; exactly one `recommended` with its reason; one of `stopped`
-and `holds`, with `stakes`. It checks that each part is there, not how it reads. `lem ask q`
-cannot carry these parts: write a spec file and run `lem ask ask SPEC`. `lem ask demo` is no
-question of a task and is not checked.
+`lem ask` refuses such a card that lacks a part (`ask-picture`, each missing part in `why`) before
+anything opens, in agterm or in the browser. `lem ask q` cannot carry the parts: write a spec file
+and run `lem ask ask SPEC`. A label may not hold a dash with white space around it, where the
+Inbox cuts a label. `context` and `body` stay for the page only (detail, code, a table): the
+Inbox gets the parts, and a line that the page shows more. `lem ask demo` has no task.
 
-The page shows what waits in one line above the options, and so do the card's row in "Waits for
-you", `lem waiting` (`meanwhile`) and the Inbox: "Only this waits for the answer: X. The rest of
-the task does not wait.", or "The whole task waits for this answer: WHY." The line is a fact of
-the question for as long as it is open; it never says what the session does now, which the board
-shows. The Inbox also gets `Stakes:`, `Stopped:` or `Holds up:`, `Recommended:` and `Why:` lines.
-A card of a task in its shape (the interview, the criteria page) asks as before.
+The page, the card's row in "Waits for you", `lem waiting` (`meanwhile`) and the Inbox say what
+waits in one line: "Only this waits for the answer: X. The rest of the task does not wait.", or
+"The whole task waits for this answer: WHY." It is a fact of the open question, never what the
+session does now. A card of a task in its shape (the interview, the criteria page) asks as before.
 
 ## Recommending
 

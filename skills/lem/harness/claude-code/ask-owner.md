@@ -19,14 +19,12 @@ a path, a number), a bare go-ahead on a step just described, and a fixed, trivia
 needs no context. The owner's global instructions say how a question is told; they outrank this
 file.
 
-**A question after his yes** to the criteria is a card, never a line in the session: one page with
-the whole picture, as "A question after the owner's yes" in `lem-ask`'s `SKILL.md` gives it. What
-was agreed, the case in numbered steps with real names and values, a `mermaid` chart where the
-logic branches, each option as the end of that story with its cost, exactly one recommended with
-its reason, and what waits for the answer: one of `holds`, the work that needs the answer, and
-`stopped`, why nothing can go on, with `stakes`. `lem ask` refuses a card of such a task that
-lacks a part (`ask-picture`); write the missing part in the spec file and put the card up again
-with `lem ask ask SPEC`. A line stays for a value he
+**A question after his yes** to the criteria is a card, never a line in the session: one page
+with the whole picture, given as the parts that "A question after the owner's yes" in `lem-ask`'s
+`SKILL.md` names (`agreed`, `case`, `chart`, the options with their ends and one recommended with
+its reason, one of `holds` and `stopped`, `stakes`). Lem builds the page and the Inbox's text from
+them. `lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
+the spec file and put the card up again with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
 What waits for him reaches his inbox through the board's server, which is its one sender, whether
@@ -88,9 +86,8 @@ Put up no card for a thing the inbox already asks (a breaker, a plan, a merge, a
 order of his, the yes/no rows): it stays one line and the waiting mark here.
 
 **A card in the inbox.** A card that asks one question also goes to his inbox as that question,
-as every other thing: the page's words and its charts above it, each option with its subtitle,
-the recommended one with why, and what waits; one whose words would not stay one question goes
-as a note that sends him here. His reply comes here as below. First read his pick against the card's
+as every other thing: in the page's words, or, after his yes, as the text Lem builds from the
+card's parts; one whose words would not stay one question goes as a note that sends him here. His reply comes here as below. First read his pick against the card's
 options: the inbox may cut a label at a dash between spaces, and lets him pick more or fewer
 options than the card takes. When his words name no one option, or not as many as the card
 takes (two options of one label, his own words, a question back), answer him in the thread and
