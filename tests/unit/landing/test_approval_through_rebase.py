@@ -22,6 +22,7 @@ from msgspec.structs import replace
 from lem.app.landing import (
     base,
     checks_bar,
+    checks_judge,
     checks_output,
     checks_ready,
     checks_verdict,
@@ -34,7 +35,7 @@ from lem.model.landing import (
     merge_front,
     review_cover,
 )
-from lem.records.landing.checks import ChangeSize, Checked, Lowered
+from lem.records.landing.checks import ChangeSize, Checked, Lowered, Outcome
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import OwnerMerge
 from lem.records.landing.record import Landing
@@ -290,6 +291,22 @@ def test_a_task_the_release_before_reviewed_keeps_the_word_its_checks_kept(
     assert ran(context, monkeypatch) == SAID
 
 
+def cut(_: checks_verdict.Judgment) -> None:
+    """A stop in the first command, after the criteria's check and the bar."""
+    raise checks_output.Cut(15, b"", ())
+
+
+def stopped_in_the_commands(
+    context: Here, monkeypatch: pytest.MonkeyPatch, judgment: object = cut
+) -> Checked:
+    """The run stopped where `judgment` stands in for a step of the judgment: by default in its
+    first command, with the criteria's check passed and no test in it."""
+    with monkeypatch.context() as during:
+        during.setattr(checks_judge, "criteria_run", lambda *_: (None, None))
+        during.setattr(checks_verdict.Judgment, "commanded", judgment)
+        return checks_verdict.judged(context, LATER).run
+
+
 def test_a_run_stopped_after_it_began_keeps_the_word_for_the_retry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -297,13 +314,7 @@ def test_a_run_stopped_after_it_began_keeps_the_word_for_the_retry(
     context = landing_checks(
         tmp_path, monkeypatch, checked=checked, reviews=(REVIEWED,)
     )
-
-    def cut(_: checks_verdict.Judgment) -> None:
-        raise checks_output.Cut(15, b"", ())
-
-    with monkeypatch.context() as during:
-        during.setattr(checks_verdict.Judgment, "commanded", cut)
-        stopped = checks_verdict.judged(context, LATER).run
+    stopped = stopped_in_the_commands(context, monkeypatch)
     assert stopped.outcome == "stopped"
     assert stopped.lowered == (LOWERED,)
     record = context.record
@@ -312,6 +323,31 @@ def test_a_run_stopped_after_it_began_keeps_the_word_for_the_retry(
     )
     again = dataclasses.replace(context, record=retried)
     assert ran(again, monkeypatch) == SAID
+
+
+def red_command(_: checks_verdict.Judgment) -> tuple[Outcome, ...]:
+    """The first command fails, after the criteria's check and the bar."""
+    return (
+        Outcome(command="false", exit=1, last="", output="checks/1.log", passed=False),
+    )
+
+
+def test_a_red_run_keeps_no_word_on_the_bar_for_the_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checked = replace(CHECKED, lowered=(LOWERED,))
+    context = landing_checks(
+        tmp_path, monkeypatch, checked=checked, reviews=(REVIEWED,)
+    )
+    red = stopped_in_the_commands(context, monkeypatch, red_command)
+    assert red.outcome == "red"
+    assert (red.lowered, red.bar_base, red.size) == ((), None, None)
+    record = context.record
+    retried = replace(record, landing=replace(landing_of_record(record), checked=red))
+    again = dataclasses.replace(context, record=retried)
+    # the review of the release before kept its word in its run of the checks alone, and a
+    # red run keeps none, as when the bar was read after the commands
+    assert ran(again, monkeypatch) == UNSAID
 
 
 def landing_of_record(record: Record) -> Landing:

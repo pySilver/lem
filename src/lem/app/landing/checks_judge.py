@@ -1,10 +1,11 @@
-"""What the checks judge once their commands passed (`land.checks_body` on `main`): that no
-command changed the tree it judged, that each criterion's tests pass on the branch and fail on
-the base. A run of them on record that passed is taken in place of a new one when the
-criteria's digest and its five inputs are the same now (`checks_plan.can_take`), whoever ran
-it: the polish pass, a builder's `lem criteria red`, or an earlier run of the checks. Only a
-changed input makes the two fresh worktrees of a new run (`checks_red_run.py`). The bar and the
-size are `checks_bar.py`.
+"""What the checks judge once their commands passed (`land.checks_body` on `main`), and the
+criteria's check of the preflight before them (`checks_verdict.py`): that no command changed
+the tree it judged, that each criterion's tests pass on the branch and fail on the base. A run
+of them on record that passed is taken in place of a new one when the criteria's digest and its
+five inputs are the same now (`checks_plan.can_take`), whoever ran it: the polish pass, a
+builder's `lem criteria red`, an earlier run of the checks, or this run's preflight, whose
+check stands as it was, fresh or taken. Only a changed input makes the two fresh worktrees of a
+new run (`checks_red_run.py`). The bar and the size are `checks_bar.py`.
 """
 
 from functools import partial
@@ -28,6 +29,9 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
     from lem.records.red import Red
+
+# A check of the criteria: its run, and the commit of the run on record it took, or None.
+type Found = tuple[Red | None, str | None]
 
 
 def tree_refusal(context: frame.Context, tip: str) -> Refusal | None:
@@ -69,11 +73,20 @@ def begun(context: frame.Context, at: str | None) -> None:
     checks_ready.written(context, partial(changes.noted, entry=entry))
 
 
-def criteria_run(context: frame.Context, now: Moment) -> tuple[Red | None, str | None]:
+def criteria_run(
+    context: frame.Context, now: Moment, early: Found | None = None
+) -> Found:
     """The run of the criteria's tests that the checks take: the one on record, with its
     commit, when nothing it depends on changed; else a run of their own. Its start is on
-    record first."""
+    record first. The check this run made before its commands (`early`) stands as it was,
+    fresh or taken, while its run is the one on record and nothing it depends on changed."""
     at = taken(context)
+    if (
+        early is not None
+        and at is not None
+        and early[0] == context.record.task.criteria.red
+    ):
+        return early
     begun(context, at)
     if at is not None:
         return context.record.task.criteria.red, at
