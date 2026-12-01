@@ -5,7 +5,7 @@ that stood in for another, a fact and no reason of not green; and the careful ca
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_talk, stand_ins
-from lem.model.landing import propose_careful, propose_gates
+from lem.model.landing import careful_words, propose_careful, propose_gates
 from lem.model.landing.green_words import reason
 from lem.model.landing.review import newest
 from lem.records.landing.record import Landing
@@ -24,7 +24,7 @@ def became(record: Record, facts: Facts) -> list[str]:
         how.append("by the owner's word")
     if propose_careful.edits(facts):
         how.append("by its change to the settings")
-    if propose_careful.review_call(record):
+    if careful_words.review_reason(record.landing or Landing()):
         how.append("by its review")
     return how
 

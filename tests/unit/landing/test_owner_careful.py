@@ -11,6 +11,7 @@ from lem.model.landing import (
     merge,
     merge_standing,
     propose,
+    propose_careful,
     review,
     review_due,
     review_said,
@@ -19,8 +20,16 @@ from lem.records.landing.propose import Proposed, Standing
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
 from unit.landing.merges import BY_MERGER, code_of, facing, opened
-from unit.landing.proposals import FACTS, small, with_landing
-from unit.landing.worlds import MOMENT, PROPOSED, REVIEWED, TIP, TREE, world
+from unit.landing.proposals import FACTS, full, small, with_landing
+from unit.landing.worlds import (
+    MOMENT,
+    PROPOSED,
+    REVIEWED,
+    RULES,
+    TIP,
+    TREE,
+    world,
+)
 
 OWNER_SAYS = "the owner says so"
 CAREFUL = log.Logged(
@@ -107,3 +116,24 @@ def test_the_latest_call_stands_when_the_record_has_only_resolution_reads() -> N
     )
     no = replace(past, careful=False)
     assert careful_words.review_reason(replace(kept, reviews=(old, no))) == ()
+
+
+def test_a_round_s_careful_call_stands_at_propose_after_a_resolution_read_says_no() -> (
+    None
+):
+    round_said = replace(
+        REVIEWED, kind="full", careful=True, careful_why="it charges a card."
+    )
+    resolution_said = replace(
+        REVIEWED,
+        attempt=2,
+        of="resolution",
+        careful=False,
+        careful_why="the resolution reaches no topic",
+    )
+    record = with_landing(full(), reviews=(round_said, resolution_said))
+    called = propose_careful.why(record, FACTS)
+    assert called == careful.reasons(record, careful.Edits())
+    assert called == ("the review says so: it charges a card",)
+    made = propose.made(record, world(rules=replace(RULES, careful="owner")), called)
+    assert (made.green, made.careful, made.who_acts) == (True, True, "owner")

@@ -247,7 +247,7 @@ def test_the_careful_call_names_the_shape_the_plan_the_settings_and_the_review()
     )
     facts = Facts(changed=(".lem/settings.toml",), settings=team)
     assert propose_careful.why(record, facts) == (
-        "the plan says so",
+        "the plan says so: a charge",
         (
             "the change edits [branch] of .lem/settings.toml, Lem's own settings, which say "
             "for every later task what is careful, what the checks run, who merges and where "
