@@ -76,19 +76,15 @@ def digest(found: Inputs) -> str:
     return files.digest(msgspec.json.encode(found))
 
 
-def branch_change(worktree: Path, found: Inputs) -> tuple[str, ...]:
-    """Each file the branch changed from the run's base commit to its tip, as git names it."""
-    return checks_git.listed(
-        worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
-    )
-
-
-def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
+def checked(
+    workspace: places.Workspace, record: Record, found: Inputs
+) -> tuple[str, ...]:
     """Refuse a run that may not start (`checks_red.precondition`), and one whose test lines
     at the tip name a file the branch changed that is no test (`checks_red.only_tests`): the
     plan's lines when it reads at the tip, a line edited after its record too, else the
     record's. The branch's change is `BASE..TIP`, since a worktree with changes nobody
-    committed is already refused."""
+    committed is already refused. Gives those files, as git names them, to a run that may
+    start."""
     worktree = worktree_of(workspace, record)
     base = bases.bound(workspace, record)
     onto = checks_red_places.onto_of(workspace.checkout, base)
@@ -99,19 +95,24 @@ def checked(workspace: places.Workspace, record: Record, found: Inputs) -> None:
         onto,
         fast=record.task.plan is None,
     )
-    if refusal is None:
-        refusal = checks_red.only_tests(
-            checks_plan.at_tip(worktree, record, found), branch_change(worktree, found)
-        )
     if refusal:
         raise refusal
+    changed = checks_git.listed(
+        worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
+    )
+    refusal = checks_red.only_tests(
+        checks_plan.at_tip(worktree, record, found), changed
+    )
+    if refusal:
+        raise refusal
+    return changed
 
 
 def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
     """What the run needs, once it may start: its inputs, its tests, and the files the branch
     changed, read before any test runs."""
     found = inputs(workspace, record)
-    checked(workspace, record, found)
+    changed = checked(workspace, record, found)
     worktree = worktree_of(workspace, record)
     criteria = checks_plan.verified(worktree, record, found)
     tests = checks_red.tests_of(criteria.criteria)
@@ -127,7 +128,7 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
             found.tip,
             tests,
         ),
-        changed=branch_change(worktree, found),
+        changed=changed,
     )
 
 
