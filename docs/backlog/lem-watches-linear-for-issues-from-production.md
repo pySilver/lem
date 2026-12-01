@@ -17,7 +17,7 @@ Options:
 
 - (a) The board's server reads the team's issues of a type the settings name (a label, such as
   `Sentry`) once an hour, and lists the new ones on the board as proposals, each with its source link;
-  the owner starts a task from one with "Start a task", as from a backlog item. Cost: one read an hour,
+  the owner starts a task from one with `/lem new` in a session, as from a backlog item. Cost: one read an hour,
   one setting, a new row type on the board.
 - (b) The night reads them and writes each one as a proposal of the night's file, which the morning's
   reviewer reads with the others. Cost: no new board part; an issue waits until the next morning.
