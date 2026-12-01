@@ -42,13 +42,14 @@ has these parts:
 5. The one option that the agents recommend, with the reason.
 6. What waits for your answer.
 
-Lem refuses a page that does not have these parts.
+Lem refuses a page that does not have these parts. The interview, your yes to the criteria, a
+breaker and a plan that you asked to read keep their own form.
 
 While the question waits, the task does all the work that does not need your answer. The row in
 "Waits for you" and the Inbox show one of two lines:
 
-- "The work goes on; only this waits for the answer: ..."
-- "The task waits for this answer: ..."
+- "Only this waits for the answer: ... The rest of the task does not wait."
+- "The whole task waits for this answer: ..."
 
 When your answer makes a part of that work wrong, the task repairs it, and its report says so.
 
