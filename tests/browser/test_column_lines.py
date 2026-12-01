@@ -112,9 +112,9 @@ def bar_names_the_view(page: Page, title: str, screen: tuple[int, int]) -> None:
     apart(name, base)
     in_screen(base, screen)
     if screen[0] > PHONE_WIDTH:
-        for button in (".bar-search", ".bar-new"):
-            expect(bar.locator(button)).to_be_visible()
-            apart(base, bar.locator(button))
+        search = bar.locator(".bar-search")
+        expect(search).to_be_visible()
+        apart(base, search)
 
 
 def line_under_its_name(page: Page, key: str, said: str, *, phone: bool) -> None:

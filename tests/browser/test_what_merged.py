@@ -1,6 +1,6 @@
-"""The list of what merged in the live board (criterion 6): the afternoon's typo that the merge
-agent merged, made careful, waits in Waits for you as "Read what merged"; its Overview shows the
-review the merge followed with "Seen"; a press of "Seen" ends the row, and the card stays."""
+"""What merged in the live board: the afternoon's typo that the merge agent merged, made careful,
+is no row of Waits for you; it stands in Done, and its Overview shows the review the merge
+followed, with no button."""
 
 from typing import TYPE_CHECKING
 
@@ -30,7 +30,6 @@ TEXT = (
     f"Verdict: merge.\n\n{RIGHT}\n\n"
     "One note: the same typo may sit in the invoice's email footer; no test reads it.\n"
 )
-ROW = f"#wait-merged-{SLUG}"
 
 
 def careful(record: Record) -> Record:
@@ -59,28 +58,19 @@ def merged_board(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Bo
         yield running
 
 
-def test_seen_on_the_card_ends_the_row_of_what_merged(
+def test_a_careful_merge_stands_in_done_and_its_overview_shows_the_review(
     merged_board: Board, window: OpenWindow
 ) -> None:
     page = window().pages[0]
     visit(page, f"{merged_board.url}/waits", "#waits-list")
-    row = page.locator(ROW)
-    expect(row.locator(".wr-verb")).to_have_text("Read what merged")
-    expect(row.locator(".wr-sub")).to_have_text(RIGHT)
-    expect(row.get_by_role("button", name="Seen")).to_be_visible()
+    expect(page.locator(f"#waits-list [data-task='{SLUG}']")).to_have_count(0)
 
-    visit(page, merged_board.task(SLUG, "?in=waits"), "#merge-review")
+    visit(page, f"{merged_board.url}/", "#kanban")
+    expect(page.locator(f"#col-done #card-{SLUG}")).to_be_attached()
+
+    visit(page, merged_board.task(SLUG), "#merge-review")
     card = page.locator("#merge-review")
+    expect(card).to_contain_text(RIGHT)
     expect(card).to_contain_text("One note: the same typo")
-    card.get_by_role("button", name="Seen").click()
-    expect(page.locator("#panel .act-note").first).to_contain_text(
-        "what merged no longer waits"
-    )
-    expect(page.locator("#merge-review")).to_contain_text("One note: the same typo")
-    expect(
-        page.locator("#merge-review").get_by_role("button", name="Seen")
-    ).to_have_count(0)
-    assert (merged_board.record(SLUG).landing or Landing()).seen is not None
-
-    visit(page, f"{merged_board.url}/waits", "#waits-list")
-    expect(page.locator(ROW)).to_have_count(0)
+    expect(card.locator("button, form")).to_have_count(0)
+    assert (merged_board.record(SLUG).landing or Landing()).seen is None

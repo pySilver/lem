@@ -24,12 +24,11 @@ from typing import TYPE_CHECKING
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import GIFT, RECEIPT, WAIT, visit
+from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE, dimensions
 from browser.server import serve
 from browser.test_cards import open_card, template
 from browser.test_kept import SETTLED, THEMES
-from browser.test_sheets import CONFIRM, sheet
 from fixtures.board import long_list
 from fixtures.board.moments import NOW
 
@@ -180,14 +179,12 @@ def test_the_long_list_shows_as_many_cards_and_items_whole_as_today_and_cuts_no_
 
 def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     """Open each scene of the phone whose taps are measured, and give its name: each view, the
-    drawer, the search, an item of the backlog open, the New task overlay, a task's panel, the
-    sheets of a merge, a park and a drop, and a question page."""
+    drawer, the search, an item of the backlog open, a task's panel, and a question page."""
     for scene, tail, ready in (
         ("tasks", "/", "#kanban"),
         ("waits", "/waits", "#waits-list"),
         ("backlog", "/backlog", "#backlog"),
         ("activity", "/activity", "#stage"),
-        ("new", "/?new=open", "#new-task"),
         ("panel", f"/tasks/{RECEIPT}", "#panel"),
     ):
         visit(page, f"{board.url}{tail}", ready)
@@ -203,16 +200,8 @@ def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     visit(page, f"{board.url}/backlog", "#backlog")
     item = page.locator("#item-invoice-footer-wraps")
     item.locator("summary").tap()
-    expect(item.get_by_role("button", name="Start a task")).to_be_visible()
+    expect(item.get_by_role("button", name="Copy the start command")).to_be_visible()
     yield "backlog-item"
-    for scene, slug, tail in (
-        ("merge", RECEIPT, "/merge"),
-        ("park", GIFT, "/park"),
-        ("drop", GIFT, "/drop"),
-    ):
-        visit(page, board.task(slug, tail), CONFIRM)
-        sheet(page)
-        yield scene
     page_id, _, _ = template(board, "pick")
     open_card(page, board, page_id)
     yield "question"

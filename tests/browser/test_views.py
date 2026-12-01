@@ -2,12 +2,11 @@
 
 import re
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import RECEIPT, STREAM_WAIT, WAIT, box, visit
+from browser.board_ui import RECEIPT, STREAM_WAIT, box, visit
 from browser.chromium import DESKTOP, PHONE
 from browser.test_keys import panel, seed, wait_mark
 from fixtures.board import beside, make
@@ -180,11 +179,12 @@ def test_enter_or_a_click_selects_the_waiting_interview_session(
     visit(page, f"{board.url}/waits", "#waits-list")
     row = page.locator(f"article.wrow[data-task='{slug}']")
     verb = row.locator(".wr-verb")
+    to = board.task(slug, "/session")
     for action in ("Enter", "Blur", "Click"):
         if action != "Click":
             mark_interview(page, row, blur=action == "Blur")
         with page.expect_response(
-            lambda reply: session in reply.url and reply.request.method == "POST"
+            lambda reply: reply.url == to and reply.request.method == "POST"
         ) as selected:
             if action == "Click":
                 verb.click()
@@ -231,9 +231,7 @@ def test_waits_stack_opens_both_rows_with_a_click_or_a_tap(
             expect(row.locator(".wr-verb")).to_be_visible()
             expect(row.locator(".wr-time")).to_have_text(re.compile(r"\S"))
             expect(row.locator(".wr-time")).to_be_visible()
-        expect(rows.last.get_by_role("link", name="Merge…")).to_have_attribute(
-            "href", re.compile(r"/merge\?in=waits$")
-        )
+        expect(rows.last.locator(".wr-verb")).to_have_text("Merge the pull request #44")
         click()
         expect(rows.first).to_be_hidden()
         page.close()
@@ -341,48 +339,3 @@ def test_backlog_and_other_views_keep_the_key_line_at_the_foot(
         line = page.locator(f"#{name}-keys")
         expect(line).to_be_visible()
         assert abs(box(line)[1] - foot) <= 2
-
-
-def test_start_from_backlog_reaches_the_new_task_after_the_stream_refresh(
-    board: Board,
-    window: OpenWindow,
-) -> None:
-    page = window().pages[0]
-    visit(page, f"{board.url}/backlog", "#backlog")
-    item = page.locator("#item-invoice-footer-wraps")
-    item.locator("summary").click()
-    expect(page.locator("#status .st-live")).to_contain_text(
-        "live", timeout=STREAM_WAIT
-    )
-    page.evaluate("""window.live = document.querySelector('#status .st-live')
-    document.addEventListener('turbo:before-stream-render', event => {
-      if (['refresh', 'replace'].includes(event.detail.newStream?.action)) {
-        queueMicrotask(() => { window.heldBacklogChange = event.defaultPrevented })
-      }
-    })""")
-    board.terminal.pause = True
-    item.get_by_role("button", name="Start a task").click(no_wait_after=True)
-    assert board.terminal.requested.wait(5)
-    try:
-        backlog_item(
-            board, "browser-refresh", "This item arrives while the start waits"
-        )
-        page.wait_for_function("window.heldBacklogChange === true", timeout=STREAM_WAIT)
-        # A push that names the stream's own element puts a clone in its place, whose new
-        # controller knows no post and lets the next refresh stop it (2026-12-01).
-        assert page.evaluate(
-            "document.querySelector('#status .st-live') === window.live"
-        )
-        expect(page.locator("#item-browser-refresh")).to_have_count(0)
-        expect(item).to_have_attribute("open", "")
-    finally:
-        board.terminal.proceed.set()
-    expect(page.locator("#panel")).to_be_visible(timeout=WAIT)
-    slug = page.locator("#panel").get_attribute("data-task")
-    assert slug
-    path = urlsplit(board.task(slug)).path
-    page.wait_for_url(lambda address: urlsplit(address).path == path, timeout=WAIT)
-    assert (
-        board.record(slug).task.backlog_item == "docs/backlog/invoice-footer-wraps.md"
-    )
-    assert len(board.terminal.openings) == 1

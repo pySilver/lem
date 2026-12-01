@@ -1,4 +1,6 @@
-"""Read and answer the actual question pages delivered by the board."""
+"""Read the actual question pages delivered by the board: the board shows a card of a task's
+session to read, takes no choice and no words, sends nothing, and says where the owner answers
+it."""
 
 import re
 from typing import TYPE_CHECKING
@@ -7,18 +9,15 @@ import pytest
 from msgspec.structs import replace
 from playwright.sync_api import expect
 
-from browser.board_ui import ROUNDING, STREAM_WAIT, in_screen, posts, visit
+from browser.board_ui import ROUNDING, STREAM_WAIT, box, posts, visit
 from browser.chromium import DESKTOP, PHONE
 from browser.test_close_refresh import count_on, counts, live, server_count
 from browser.test_keys import seed
 from fixtures.board.working import CARD, CARD_PROMPT
-from lem.app import wiring
-from lem.app.asking import form, keys, receipts, saved
-from lem.app.asking import live as live_session
-from lem.app.asking.overlay_read import PageOutcome
+from lem.app.asking import ends, form, saved
 from lem.app.sessions import log
-from lem.board.ask import live_card
 from lem.cli.ask import catalog, html, preferences, spec
+from lem.records.questions import Answer
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -29,7 +28,6 @@ if TYPE_CHECKING:
     from browser.conftest import OpenWindow
     from browser.server import Board
     from lem.cli.ask.spec import Spec
-    from lem.records.questions import Answer
 
 TEMPLATES = (
     "architecture",
@@ -44,18 +42,11 @@ TEMPLATES = (
     "tune",
 )
 READY = ".hd-foot"
-SUCCESS = "The owner’s answer is on record"
-
-
-@pytest.fixture
-def cards(board: Board, monkeypatch: pytest.MonkeyPatch) -> Board:
-    """The recorded agent holds its overlay without an earlier answer at the Mac."""
-    monkeypatch.setattr(live_session, "bound", wiring.bound)
-    monkeypatch.setattr(live_card, "outcome", lambda *_: PageOutcome(kind="pending"))
-    session = log.newest_open(log.read(folder(board)))
-    assert session is not None
-    board.terminal.grounds[session.session] = ("claude",)
-    return board
+WHERE = (
+    "Answer this card in the task’s session at the Mac, or in its thread in your Inbox."
+)
+TAKEN = "Only the total was taken in the session"
+PREVIEW = "Preview mode (no agterm bridge)"
 
 
 def folder(board: Board) -> Path:
@@ -113,39 +104,58 @@ def show_rounding(board: Board) -> None:
     kept(board, CARD, asked, board.checkout)
 
 
-def answer(board: Board, page: str) -> Answer:
-    question = saved.question(folder(board), page)
-    assert question is not None and question.answer is not None
-    return question.answer
-
-
-def check_rounding_answer(board: Board, note: str) -> None:
-    recorded = answer(board, CARD)
-    assert (recorded.label, recorded.note, recorded.device, recorded.source) == (
-        "Only the total",
-        note,
-        "phone",
-        "board",
+def answered_in_the_session(board: Board) -> None:
+    """The owner answers the rounding card at the Mac: the session puts his answer on record,
+    as `lem ask` does (`cli/ask/card_wait.py`)."""
+    task = folder(board)
+    asked = saved.question(task, CARD)
+    assert asked is not None and asked.answer is None
+    made = Answer(
+        option="answered",
+        label="Only the total",
+        source="session",
+        at=ends.time_of_answer(),
     )
-    found = receipts.read(keys.copies(folder(board), CARD), recorded.at)
-    assert isinstance(found["answers"], dict)
-    assert found["answers"]["answer"]["selected"] == ["total"]
+    picked = {"selected": ["total"], "labels": ["Only the total"]}
+    won, _ = ends.finish(
+        task, asked, made, {"status": "answered", "answers": {"answer": picked}}
+    )
+    assert won
 
 
-def test_waits_opens_the_phone_card_and_records_only_an_option_with_its_note(
-    cards: Board,
+def opened_card(board: Board, window: OpenWindow, *, phone: bool) -> Page:
+    """A board with the rounding card open in its task's frame, from its row of what waits: at
+    the Mac the row's verb goes to the task's session, so the task's link opens the card."""
+    page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
+    visit(page, f"{board.url}/waits", "#waits-list")
+    live(page)
+    link = page.locator(f"#wait-card-{CARD} .wr-task")
+    if phone:
+        link.tap()
+    else:
+        link.click()
+    expect(page.locator("#card-step iframe")).to_be_visible()
+    return page
+
+
+def test_waits_opens_the_phone_card_to_read_and_it_takes_no_choice_and_sends_nothing(
+    board: Board,
     window: OpenWindow,
 ) -> None:
-    show_rounding(cards)
+    show_rounding(board)
     page = window(PHONE, phone=True).pages[0]
-    visit(page, f"{cards.url}/waits", "#waits-list")
-    page.evaluate("window.waitsPage = true")
+    visit(page, f"{board.url}/waits", "#waits-list")
+    sent = posts(page)
     row = page.locator(f"#wait-card-{CARD}")
     expect(row).to_contain_text(CARD_PROMPT)
-    row.locator(".wr-verb").tap()
-    iframe = page.locator("#card-step iframe")
+    row.locator(".wr-task").tap()
+    step = page.locator("#card-step")
+    iframe = step.locator("iframe")
     expect(iframe).to_be_visible()
-    in_screen(iframe, PHONE)
+    # The card's page reads in the panel, as wide as the phone at most; no sheet holds it.
+    left, _, width, _ = box(iframe)
+    assert 0 <= left < left + width <= PHONE[0] + 1
+    expect(step.locator(".cf-foot")).to_contain_text(WHERE)
     card = iframe.content_frame
     expect(card.get_by_text("Each line", exact=True)).to_be_visible()
     expect(card.get_by_text("Only the total", exact=True)).to_be_visible()
@@ -153,42 +163,19 @@ def test_waits_opens_the_phone_card_and_records_only_an_option_with_its_note(
     expect(
         card.get_by_role("button", name="Discuss in chat", include_hidden=True)
     ).to_have_count(0)
-    field = card.locator(".hd-q.cur textarea")
-    review = card.locator(".hd-review.cur")
-    review_title = review.get_by_text("Review your answers", exact=True)
-    review_button = card.get_by_role("button", name="Review", exact=True)
-    send = card.get_by_role("button", name="Send answers", exact=True)
-    sent = posts(page)
-    field.fill("why not both?")
-    review_button.tap()
-    expect(review_title).to_be_visible()
-    expect(review.locator(".hd-note")).to_have_text("why not both?")
+    expect(card.locator(".hd-foot button:visible")).to_have_count(0)
+    expect(card.locator(".hd-foot")).to_contain_text(WHERE)
+    option = card.locator(".hd-q.cur .hd-opt").filter(has_text="Only the total")
+    option.locator(".hd-label").tap()
+    expect(option).not_to_have_class(re.compile(r"\bon\b"))
+    expect(card.locator(".hd-q.cur textarea")).not_to_be_editable()
     assert not sent
-    with page.expect_response(lambda reply: reply.request.method == "POST") as rejected:
-        send.tap()
-    assert rejected.value.status == 422
-    expect(card.locator(".hd-status")).to_contain_text("task’s session")
-    asked = saved.question(folder(cards), CARD)
+    asked = saved.question(folder(board), CARD)
     assert asked is not None and asked.answer is None
     expect(row).to_have_count(1)
-
-    review.locator(".hd-ritem").get_by_text("Edit", exact=True).tap()
-    expect(review).to_have_count(0)
-    note = "as the receipts do"
-    field.fill(note)
-    card.get_by_text("Only the total", exact=True).tap()
-    review_button.tap()
-    expect(review_title).to_be_visible()
-    expect(review.locator(".hd-chip")).to_have_text("Only the total")
-    expect(review.locator(".hd-note")).to_have_text(note)
-    assert len(sent) == 1
-    with page.expect_response(lambda reply: reply.request.method == "POST") as accepted:
-        send.tap()
-    assert accepted.value.ok
-    expect(card.locator(".hd-done")).to_contain_text(SUCCESS)
-    check_rounding_answer(cards, note)
-    expect(row).to_have_count(0, timeout=STREAM_WAIT)
-    assert page.evaluate("window.waitsPage") is True
+    shown = page.request.get(board.task(ROUNDING, f"/cards/{CARD}/"))
+    assert shown.ok
+    assert "connect-src 'none'" in shown.headers["content-security-policy"]
 
 
 # Counts each load of a card's frame, the first one too, in the page's own window.
@@ -201,113 +188,68 @@ FRAME_LOADS = """() => {
 
 
 @pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))
-def test_an_open_card_keeps_the_choice_and_the_note_through_refreshes(
-    cards: Board, window: OpenWindow, *, phone: bool
+def test_an_open_card_keeps_its_frame_through_refreshes(
+    board: Board, window: OpenWindow, *, phone: bool
 ) -> None:
-    show_rounding(cards)
-    page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
-    visit(page, f"{cards.url}/waits", "#waits-list")
-    live(page)
-    page.evaluate(FRAME_LOADS)
-    row = page.locator(f"#wait-card-{CARD} .wr-verb")
-    if phone:
-        row.tap()
-    else:
-        row.click()
-    card = page.locator("#card-step iframe").content_frame
-    option = card.locator(".hd-q.cur .hd-opt").filter(has_text="Only the total")
-    option.locator(".hd-label").click()
-    expect(option).to_have_class(re.compile(r"\bon\b"))
-    field = card.locator(".hd-q.cur textarea")
-    field.fill("For the export")
-    field.focus()
-    before = count_on(page)
-    for step in range(3):
-        seed(cards, f"a-wait-while-i-answer-{step}", "A new interview", waits=True)
-        counts(page, before + step + 1)
-    assert page.evaluate("window.cardLoads") == 1
-    expect(option).to_have_class(re.compile(r"\bon\b"))
-    expect(field).to_have_value("For the export")
-    expect(field).to_be_focused()
-
-
-def opened_card(board: Board, window: OpenWindow, *, phone: bool) -> Page:
-    """A board with the rounding card open in its task's frame, from its row of what waits."""
+    show_rounding(board)
     page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
     visit(page, f"{board.url}/waits", "#waits-list")
     live(page)
-    page.locator(f"#wait-card-{CARD} .wr-verb").click()
-    expect(page.locator("#card-step iframe")).to_be_visible()
+    page.evaluate(FRAME_LOADS)
+    link = page.locator(f"#wait-card-{CARD} .wr-task")
+    if phone:
+        link.tap()
+    else:
+        link.click()
+    card = page.locator("#card-step iframe").content_frame
+    expect(card.get_by_text("Only the total", exact=True)).to_be_visible()
+    before = count_on(page)
+    for step in range(3):
+        seed(board, f"a-wait-while-i-read-{step}", "A new interview", waits=True)
+        counts(page, before + step + 1)
+    assert page.evaluate("window.cardLoads") == 1
+    expect(card.get_by_text("Only the total", exact=True)).to_be_visible()
+
+
+def test_an_answer_in_the_session_replaces_the_open_card_on_every_board(
+    board: Board, window: OpenWindow
+) -> None:
+    show_rounding(board)
+    phone = opened_card(board, window, phone=True)
+    desktop = opened_card(board, window, phone=False)
+    answered_in_the_session(board)
+    for page in (phone, desktop):
+        expect(page.locator("#card-step")).to_contain_text(TAKEN, timeout=STREAM_WAIT)
+        expect(page.locator("#card-step iframe")).to_have_count(0)
+    before = server_count(desktop, board)
+    counts(desktop, before)
+    seed(board, "a-wait-after-the-answer", "A new interview", waits=True)
+    counts(desktop, before + 1)
+    expect(desktop.locator("#card-step")).to_contain_text(TAKEN)
+    expect(desktop.locator("#card-step iframe")).to_have_count(0)
+
+
+def answered_off_the_board(board: Board, window: OpenWindow, *, dark: bool) -> Page:
+    """The tune card's page from its file, off the board, where it takes an answer: with no
+    agterm bridge it shows the answer in its preview line, as each answer's line is drawn."""
+    _, rendered, _ = template(board, "tune")
+    tune = folder(board) / "tune.html"
+    tune.write_bytes(rendered)
+    page = window(DESKTOP, phone=False, dark=dark).pages[0]
+    page.goto(tune.as_uri())
+    page.locator(".hd-label").filter(has_text="Soft").click()
+    page.locator(".hd-foot button.primary").click()
+    expect(page.locator(".hd-done")).to_contain_text(PREVIEW)
     return page
 
 
-@pytest.mark.parametrize(
-    "phone", (True, False), ids=("phone-answers", "desktop-answers")
-)
-def test_an_answer_on_one_board_replaces_the_open_card_on_the_other(
-    cards: Board, window: OpenWindow, *, phone: bool
-) -> None:
-    show_rounding(cards)
-    here = opened_card(cards, window, phone=phone)
-    there = opened_card(cards, window, phone=not phone)
-    card = here.locator("#card-step iframe").content_frame
-    card.locator(".hd-q.cur .hd-opt").filter(has_text="Only the total").locator(
-        ".hd-label"
-    ).click()
-    card.locator(".hd-q.cur textarea").fill("For the export")
-    send = card.locator(".hd-foot button.primary")
-    send.click()
-    expect(card.locator(".hd-review.cur")).to_be_visible()
-    send.click()
-    expect(card.locator(".hd-done")).to_contain_text(SUCCESS)
-    recorded = answer(cards, CARD)
-    assert (recorded.label, recorded.note, recorded.source) == (
-        "Only the total",
-        "For the export",
-        "board",
-    )
-    taken = "Only the total was taken on the board"
-    expect(there.locator("#card-step")).to_contain_text(taken, timeout=STREAM_WAIT)
-    expect(there.locator("#card-step iframe")).to_have_count(0)
-    # The answering board's own refresh after the answer may still be on its way.
-    before = server_count(here, cards)
-    counts(here, before)
-    seed(cards, "a-wait-after-the-answer", "A new interview", waits=True)
-    counts(here, before + 1)
-    expect(here.locator("#card-step")).to_contain_text(taken)
-    expect(here.locator("#card-step iframe")).to_have_count(0)
-
-
-def test_the_board_that_took_the_answer_closes_the_card(
-    cards: Board, window: OpenWindow
-) -> None:
-    show_rounding(cards)
-    here = opened_card(cards, window, phone=False)
-    card = here.locator("#card-step iframe").content_frame
-    card.locator(".hd-q.cur .hd-opt").filter(has_text="Only the total").locator(
-        ".hd-label"
-    ).click()
-    card.locator(".hd-q.cur textarea").fill("For the export")
-    send = card.locator(".hd-foot button.primary")
-    send.click()
-    expect(card.locator(".hd-review.cur")).to_be_visible()
-    send.click()
-    expect(card.locator(".hd-done")).to_contain_text(SUCCESS)
-    assert answer(cards, CARD).source == "board"
-    expect(here.locator("#card-step iframe")).to_have_count(0, timeout=STREAM_WAIT)
-
-
 def test_the_line_after_an_answer_has_a_background_of_its_own(
-    cards: Board, window: OpenWindow
+    board: Board, window: OpenWindow
 ) -> None:
-    page_id, _, _ = template(cards, "tune")
-    page = window(DESKTOP, phone=False).pages[0]
-    open_card(page, cards, page_id)
-    page.locator(".hd-label").filter(has_text="Soft").click()
-    page.locator(".hd-foot button.primary").click()
-    done = page.locator(".hd-done")
-    expect(done).to_contain_text(SUCCESS)
-    drawn = done.evaluate("line => getComputedStyle(line).backgroundColor")
+    page = answered_off_the_board(board, window, dark=False)
+    drawn = page.locator(".hd-done").evaluate(
+        "line => getComputedStyle(line).backgroundColor"
+    )
     assert drawn not in {"rgba(0, 0, 0, 0)", "transparent"}, drawn
 
 
@@ -322,43 +264,12 @@ PAINTED = """line => {
 
 @pytest.mark.parametrize("dark", (False, True), ids=("light", "dark"))
 def test_the_line_after_an_answer_takes_the_page_s_ground_in_light_and_dark(
-    cards: Board, window: OpenWindow, *, dark: bool
+    board: Board, window: OpenWindow, *, dark: bool
 ) -> None:
-    page_id, _, _ = template(cards, "tune")
-    page = window(DESKTOP, phone=False, dark=dark).pages[0]
-    open_card(page, cards, page_id)
-    page.locator(".hd-label").filter(has_text="Soft").click()
-    page.locator(".hd-foot button.primary").click()
-    done = page.locator(".hd-done")
-    expect(done).to_contain_text(SUCCESS)
-    red, green, blue, alpha = done.evaluate(PAINTED)
+    page = answered_off_the_board(board, window, dark=dark)
+    red, green, blue, alpha = page.locator(".hd-done").evaluate(PAINTED)
     assert alpha > 200, alpha
     assert (red + green + blue < 3 * 128) is dark, (red, green, blue)
-
-
-def test_tune_records_the_slider_value_and_the_preset_it_started_from(
-    cards: Board,
-    window: OpenWindow,
-) -> None:
-    page_id, _, _ = template(cards, "tune")
-    page = window(PHONE, phone=True).pages[0]
-    open_card(page, cards, page_id)
-    page.locator(".hd-label").filter(has_text="Soft").tap()
-    slider = page.get_by_role("slider").first
-    slider.fill("20")
-    expect(page.locator(".hd-ctl-v").first).to_have_text("20px")
-    expect(page.locator(".hd-opt.on")).to_have_count(0)
-    page.locator(".hd-foot button.primary").tap()
-    expect(page.locator(".hd-done")).to_contain_text(SUCCESS)
-    recorded = answer(cards, page_id)
-    assert (recorded.device, recorded.source) == ("phone", "board")
-    found = receipts.read(keys.copies(folder(cards), page_id), recorded.at)
-    assert isinstance(found["answers"], dict)
-    picked = found["answers"]["answer"]
-    assert picked["values"]["radius"] == 20
-    assert picked["values"]["gap"] == 16
-    assert picked["selected"] == []
-    assert picked["from"] == "soft"
 
 
 LAYOUT = """() => {
@@ -427,6 +338,8 @@ def check_layout(page: Page) -> None:
 
 
 def tap_options(page: Page, question: Spec) -> None:
+    """Each option shows its label, and a tap or a double tap on it changes no choice: the
+    board takes none. Two taps of the case at one place of the screen are a double tap too."""
     choices = page.locator(".hd-q.cur .hd-opts > .hd-opt")
     options = question.get("options", [])
     assert isinstance(options, list)
@@ -444,18 +357,14 @@ def tap_options(page: Page, question: Spec) -> None:
         == labels
     )
     for option in choices.all():
-        label = option.locator(".hd-label")
-        if "on" in (option.get_attribute("class") or "").split():
-            label.tap()
-            if "on" in (option.get_attribute("class") or "").split():
-                continue
-        label.tap()
-        expect(option).to_have_class(re.compile(r"\bon\b"))
-        if option.evaluate("n => !!n.closest('.hd-q.multi')"):
-            label.tap()
+        before = option.get_attribute("class")
+        option.locator(".hd-label").tap()
+        expect(option).to_have_attribute("class", before or "")
+        option.locator(".hd-label").dblclick()
+        expect(option).to_have_attribute("class", before or "")
 
 
-def test_every_shipped_card_layout_fits_the_phone_and_the_file_keeps_desktop_keys(
+def test_every_shipped_card_layout_fits_the_phone_to_read_and_the_file_keeps_desktop_keys(
     board: Board,
     window: OpenWindow,
     tmp_path: Path,
@@ -475,10 +384,15 @@ def test_every_shipped_card_layout_fits_the_phone_and_the_file_keeps_desktop_key
             assert isinstance(questions, list)
             has_tabs = len(questions) > 1
             expect(tabs).to_have_count(len(questions) if has_tabs else 0)
+            expect(phone.locator(".hd-foot")).to_contain_text(WHERE)
+            sends = phone.locator(".hd-foot button:visible")
             if has_tabs:
+                expect(sends).to_have_text(["Next question"])
                 expect(tabs.locator(".h")).to_have_text(
                     [q.get("header") or q["prompt"] for q in questions]
                 )
+            else:
+                expect(sends).to_have_count(0)
             for index, question in enumerate(questions):
                 if has_tabs:
                     tabs.nth(index).tap()

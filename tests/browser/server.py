@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 
 import uvicorn
 
-from browser.board_ui import STREAM_WAIT
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
@@ -37,7 +36,6 @@ if TYPE_CHECKING:
     from starlette.applications import Starlette
     from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-    from lem.ports.terminal import Opening
     from lem.records.record import Record
 
 LOCAL = "127.0.0.1"
@@ -46,22 +44,13 @@ OWNER_PORTS = frozenset({4536, 4537})
 
 @dataclass
 class Terminal(FakeTerminal):
-    """The test can hold a session open request while the board refreshes."""
+    """The test reads each session the board selected in agterm, in order."""
 
     selections: list[str] = field(default_factory=list)
-    requested: Event = field(default_factory=Event)
-    proceed: Event = field(default_factory=Event)
-    pause: bool = False
 
     def select(self, session: str) -> None:
         super().select(session)
         self.selections.append(session)
-
-    def open(self, opening: Opening) -> str:
-        self.requested.set()
-        if self.pause and not self.proceed.wait(STREAM_WAIT / 1000 + 20):
-            raise AssertionError("the browser case did not release the session open")
-        return super().open(opening)
 
 
 @dataclass(frozen=True)
@@ -106,8 +95,8 @@ def afternoon(folder: Path, lay: Callable[[Path], Path] = beside.lay) -> Path:
 
 def proposed_on_a_real_branch(checkout: Path) -> None:
     """Give the refund line's open proposal a branch git reads, at a commit of its own, and put
-    that commit where the demo's files name a made-up tip: the board offers a merge only for a
-    tip git read (`board/views/merge_state.py`, `unread`)."""
+    that commit where the demo's files name a made-up tip, so that what git says of the branch
+    (`board/views/branch.py`) and the task's files name one commit."""
     folder = places.state_of(checkout) / "tasks" / RECEIPT.task.slug
     branch = RECEIPT.task.branch
     if not folder.is_dir() or branch is None:
@@ -229,7 +218,6 @@ def serve(
                 silent,
             )
         finally:
-            terminal.proceed.set()
             server.should_exit = True
             thread.join(timeout=10)
             assert not thread.is_alive(), "the scratch board did not stop"

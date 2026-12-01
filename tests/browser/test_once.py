@@ -33,10 +33,9 @@ HOLDERS = (
 )
 # Each holder that shows two acts or links of one name and one target, as `[holder, name,
 # target, places]`, each place the nearest element of an act's parent that has an id or a class.
-# An act is a visible link, button or summary; its target is where a link goes, what a button
-# posts or opens (its form's action, its own `formaction`, its name and value) and the
-# controller's act it starts with its parameters and values. A link that is a run of a sentence's
-# text counts as well: the owner reads it there.
+# An act is a visible link, button or summary; its target is where a link goes, and for a button
+# the controller's act it starts with its parameters and values (the board has no form). A link
+# that is a run of a sentence's text counts as well: the owner reads it there.
 TWICE = r"""(holders) => {
   const shown = node => node.getClientRects().length &&
     getComputedStyle(node).visibility !== 'hidden' && !node.closest('[hidden]')
@@ -48,10 +47,7 @@ TWICE = r"""(holders) => {
     const params = [...node.attributes].filter(at => at.name.startsWith('data-') &&
       (at.name.endsWith('-param') || at.name.endsWith('-value')))
       .map(at => `${at.name}=${at.value}`)
-    const form = node.form
-    const action = node.getAttribute('formaction') || (form ? form.getAttribute('action') : '')
-    return [`button ${action || ''}`, node.getAttribute('data-action') || '',
-            node.name ? `${node.name}=${node.value}` : '', ...params].join(' ')
+    return ['button', node.getAttribute('data-action') || '', ...params].join(' ')
   }
   const found = []
   for (const holder of document.querySelectorAll(holders)) {

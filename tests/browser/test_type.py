@@ -16,11 +16,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from browser.board_ui import GIFT, RECEIPT, STOCK, WAIT, visit
+from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE
 from browser.test_cards import open_card, template
 from browser.test_kept import SETTLED, THEMES
-from browser.test_sheets import APPROVAL, CONFIRM, sheet
 from fixtures.board.moments import NOW
 
 if TYPE_CHECKING:
@@ -40,7 +39,6 @@ PAGES = (
     ("/waits", "#waits-list"),
     ("/backlog", "#backlog"),
     ("/activity", "#stage"),
-    ("/?new=open", "#new-task"),
     (f"/tasks/{RECEIPT}", "#panel"),
     (f"/tasks/{RECEIPT}/criteria", "#panel"),
     (f"/tasks/{RECEIPT}/checks", "#panel"),
@@ -113,28 +111,15 @@ def test_every_page_for_the_owner_draws_five_text_sizes_or_fewer(
 
 
 def phone_fields(board: Board, page: Page) -> Iterator[str]:
-    """Open each place of the phone that has a field to type into, and give its name."""
-    for tail, ready in (
-        ("/waits", "#waits-list"),
-        ("/backlog", "#backlog"),
-        ("/?new=open", "#new-task"),
-    ):
-        visit(page, f"{board.url}{tail}", ready)
-        yield tail
+    """Open each place of the phone that has a field to type into, and give its name: the
+    backlog's filter and the search. The board takes no words of the owner's otherwise (a
+    question page shows its note field to read only)."""
+    visit(page, f"{board.url}/backlog", "#backlog")
+    yield "/backlog"
     visit(page, f"{board.url}/", "#kanban")
     page.locator("[data-search-open]:visible").first.tap()
     page.locator("#search-list").wait_for()
     yield "the search"
-    for slug, tail, selector in (
-        (GIFT, "/park", CONFIRM),
-        (GIFT, "/drop", CONFIRM),
-        (STOCK, "/criteria", APPROVAL),
-    ):
-        visit(page, board.task(slug, tail), selector)
-        sheet(page, selector)
-        yield f"{slug}{tail}"
-    open_card(page, board, template(board, "pick")[0])
-    yield "a question page"
 
 
 @pytest.mark.parametrize("theme", THEMES)

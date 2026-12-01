@@ -31,6 +31,8 @@ PEER = "desk"
 PEER_PORT = 19057
 TASK = "coupon-has-a-slug"
 SESSION = beside.session(TASK, 30.5)
+# Where the click posts: this board's own address under the machine's name.
+TO = f"/{PEER}/{WORKSPACE}/agterm/{SESSION}"
 STREAM = re.compile(r"/stream(\?.*)?$")
 
 
@@ -85,10 +87,7 @@ def test_a_joined_tasks_page_offers_the_jump_to_its_session(
     page.route(STREAM, lambda route: route.abort())
     root = joined_board.url.removesuffix(f"/{HOST}/{WORKSPACE}")
     visit(page, f"{root}/{PEER}/{WORKSPACE}/tasks/{TASK}")
-    expect(page.locator("body")).to_have_attribute(
-        "data-agterm-url-value", f"/{PEER}/{WORKSPACE}/agterm"
-    )
-    jumps = page.locator(f'button[data-agterm-session-param="{SESSION}"]')
+    jumps = page.locator(f'button[data-agterm-to-param="{TO}"]')
     expect(jumps.first).to_have_text("Open the session")
     jump = jumps.filter(visible=True).first
     jump.scroll_into_view_if_needed()
@@ -113,7 +112,7 @@ def test_the_jump_takes_no_second_click_while_its_act_runs(
     page.route(f"**/{PEER}/{WORKSPACE}/agterm/**", hold)
     root = joined_board.url.removesuffix(f"/{HOST}/{WORKSPACE}")
     visit(page, f"{root}/{PEER}/{WORKSPACE}/tasks/{TASK}")
-    jump = page.locator(f'button[data-agterm-session-param="{SESSION}"]')
+    jump = page.locator(f'button[data-agterm-to-param="{TO}"]')
     jump = jump.filter(visible=True).first
     jump.click()
     expect(jump).to_be_disabled()
