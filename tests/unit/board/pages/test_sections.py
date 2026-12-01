@@ -206,7 +206,7 @@ def test_artifacts_html_uses_a_sandbox_and_exposes_the_standalone_link() -> None
         path="view.html",
         title="View",
         kind="html",
-        icon="file-code",
+        icon="globe",
         meta="HTML",
         body=Body(where="view.html", frame=raw),
         alone=raw,
