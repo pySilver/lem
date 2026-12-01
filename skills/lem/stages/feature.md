@@ -75,7 +75,7 @@ criteria and the split together:
 - **"One pull request"**: his yes to the criteria and his no to the parts. Approve them as step 7
   says, split nothing, and go on to `stages/start.md` as for any task. The headings stay, and
   change nothing for a task with no parts.
-- **His Yes on the board** is his yes. His No whose note asks for one pull request changes no
+- **His yes replied in his Inbox** is his yes. His No whose note asks for one pull request changes no
   criterion: `lem criteria change NAME --unchanged`, then the page again, where he answers "One
   pull request".
 

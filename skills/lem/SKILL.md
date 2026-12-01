@@ -25,9 +25,10 @@ the contract in plain language and become the tests; a circuit breaker, the one 
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a careful change unless the settings say
 `branch.careful = "agent"`, for a request that is not green, for what it found, or in every task
-where the settings say `branch.land = "owner"`. A careful change it merged he reads afterwards, in
-the list of what merged.
-He answers the shape and a breaker in the task's own session, or on the board. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
+where the settings say `branch.land = "owner"`. A careful change it merged he reads afterwards, on
+its panel of the board, which shows the merge agent's review.
+He answers the shape and a breaker in the task's own session, or in its thread in his Inbox; the
+board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
 Lem names the type of each request from its words, a Conventional Commits type (`feat`, `fix`,
@@ -82,10 +83,9 @@ writes down how the talk went, and stops; the lead closes the pair and builds th
 
 **The board's server**, `lem serve`, holds what reaches across tasks, with no context of its own:
 it notices a merge or a close on GitHub and runs `lem land merged`, wakes the task's session for its
-cleanup, for a pull request that became conflicting, and after the owner's approval or park on the
-board, opens the session of a queued task when the task it waited for landed or was answered (or
-wakes it, when it still runs), opens the session of a task he starts on the board ("+" or a backlog
-item), and shows a task whose session is gone as "no session" for the owner. It guards a task in
+cleanup and for a pull request that became conflicting, opens the session of a queued task when the
+task it waited for landed or was answered (or wakes it, when it still runs), and shows a task whose
+session is gone as "no session" for the owner. It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
 minutes later with still no sign it opens a fresh session beside the old pane, once for one stop,
@@ -94,7 +94,7 @@ owner's numbers, 2026-11-22). A live session whose signs it cannot read (its new
 command that runs) it guards by the task's events alone: after 45 minutes with no event of the task
 it sends the same line, and 10 minutes later with still no event it logs the stop, which "Waits for
 you" shows as "stopped" because Lem cannot read the session; it opens no fresh session for it, and
-the owner's "Open a session" does (his answer, 2026-11-22). While a logged stop stands, it restarts
+the owner's click on the row does (his answer, 2026-11-22). While a logged stop stands, it restarts
 nothing. It never types into a session, decides, or closes one.
 
 Every task on the standard track starts with an interview or a complete request, and then a lead,
@@ -152,9 +152,9 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
 | `night` | unattended: takes backlog items, the smallest first, four at most (`/lem night N` takes N), and opens them one after another, each in its own session that runs it without the owner to its pull request; never an item of the reviewer's that the owner did not start. Where the project's `AGENTS.md` says its night proposes, it writes proposals for the morning's reviewer. Its session closes itself at its end | `stages/night.md` |
-| bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, each careful change the merge agent merged, to read, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
+| bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
 | `status <task>` | the board of one task, and its session when something of it waits for him and none runs | `stages/status.md` |
-| `seen <task>` | the owner read what the merge agent merged in a careful task: `lem task seen SLUG` ends its row "Read what merged", as "Seen" on the board does | `stages/status.md`, "What merged" |
+| a reviewer's item, his word to drop it | `lem proposals drop PATH` drops it from the backlog for good; `/lem new PATH` starts a task from it instead | `stages/status.md`, "A reviewer's item" |
 | `serve` | the board's server: `lem serve ensure` starts it when none runs, and you say where the board is, its `url`, and its `tailscale` address when the door is open | `stages/status.md`, "The board's server" |
 | `serve tailscale`, or "put the board on my phone" | opens the tailnet door from now on (`lem serve door on`) and says the address the phone opens; `serve tailscale off` closes it (`lem serve door off`) | `stages/status.md`, "The board's server" |
 | `serve join HOST`, `serve leave HOST`, `serve peers` | another computer's boards on this one's address, under its name: `lem serve join HOST`, `lem serve leave HOST`, or `lem serve peers`, the computers joined and whether each answers; say the JSON's `said` | `stages/status.md`, "The board's server" |
@@ -216,12 +216,12 @@ so do the end of a command it runs in the background and a wake-up from the boar
   is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
   `careful`, and his own careful word (`/lem be-careful`) wins over both. There, a gap a builder can
   close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
-  change a gap is a call. Each careful change the agent merged waits
-  in his list as "Read what merged" until his "Seen" (`/lem seen`).
+  change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;
+  its panel shows the agent's review.
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,
   through GitHub. `--by merger` follows the agent's own verdict only, and the board's server runs
   it: a session writes the review down and never runs that merge. `--by owner` follows only the
-  owner's own words, typed in a session or given on the board. Nothing else leaves the machine without his word: a push to another
+  owner's own words, typed in a session or given in his Inbox. Nothing else leaves the machine without his word: a push to another
   branch (the onboarding's push of the base, on his "land", is one), a message to a person.
 - **What must not go wrong takes the careful flow.** The project names it as topics,
   sentences in the owner's words of what must never go wrong (`flow.topics`), and no list of
@@ -384,7 +384,7 @@ Beside its status, a hold keeps a task where it is:
 
 | Hold | Means | Who clears it |
 | --- | --- | --- |
-| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, the skip of the personas' read, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner, in the task's session or on the board |
+| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, the skip of the personas' read, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner, in the task's session or in its thread in his Inbox |
 | `breaker` | breaker N waits for his help, park or drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), or the base is red and it waits for the task that repairs it; a failure of the machinery and no choice, so its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
 | `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
@@ -426,30 +426,24 @@ lem board --task SLUG # the board of one task
 The board is the machine's board server, `lem serve`, which keeps each workspace's board in memory,
 reads the state folder, the branches and the sessions again by a watch of its own, and pushes an
 open page only the parts that changed, so it updates by itself; a click on a card reads that task's
-branch at the click, and its panel offers no merge for a tip git did not read. `lem board` makes sure the
+branch at the click. `lem board` makes sure the
 server runs and opens the board's address, `http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is
 `.../tasks/SLUG`), as a page beside the session that opened it. It has four views (keys T, W, B and
 A): "Tasks", each task in the column of who acts on it; "Waits for you", one row for each thing the
 owner does, a task's two or more in one stack that opens, with where he does it, "no session" for a task whose session is gone while it needs
 one, and "stopped" for a task whose live session the server's guard logged as stopped, with the reason when Lem cannot read that session; "Backlog", the reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
 (a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not counted),
-then the items of the backlog path by their own `worth`, each with "start a task", which opens a task's session through the
-server, but a held one, and "Drop" on an undecided one, with the count of the undecided ones on its key; and "Activity". The owner answers there too, as on his
-typed word, with one note field for each answer: each open card of a task's live session is a row
-of "Waits for you" and a card of its Overview, which opens the card's own page; a plan that waits
-for his read has Build and Drop, a breaker Help, Park and Drop, "Skip the persona read?",
-"Approve this criterion?" and "Approve the criteria?" Yes and No, and Park and Drop ask him to
-confirm first. A No to the criteria needs his words; on the standard track it is a change, never his
-yes: the session writes the changed criteria and asks again, and the card shows each changed
-criterion's text before beside its new text (`stages/interview.md`, step 6); a note that changes no
-criterion asks again with the same text (`lem criteria change --unchanged`). A task begun on an
-older release than the board's gets none of these rows, and keeps one Approve. The first answer
-counts, and a note with no option or a wish to talk is refused: the row stays, and he asks in the
-session. The server records the answer and never decides: a card's answer ends the card's own
-`lem ask` in the session, and for a row the server wakes the session (`prompts/session.md`, "A
-wake-up"). A task opens in a panel beside the view,
-with its tabs "Overview", "Criteria and decisions", "Checks and review", "Timeline" and
-"Artifacts", and a button that opens its session when none runs or its session stopped. With the tailnet door on (`/lem
+then the items of the backlog path by their own `worth`, each with the line `/lem new PATH` to copy,
+but a held one, and on an undecided reviewer's item the line `lem proposals drop PATH`, with the
+count of the undecided ones on its key; and "Activity". The board only shows: it takes no answer,
+starts no task and merges nothing (the owner, 2026-12-01). Each row that waits says where he
+answers: at the Mac a click on the row, a card or the task's header goes to the task's session in
+agterm, and opens one first when none carries it; on the phone the row links to the task's thread
+in his Inbox, and a row of a task with no session has "Open a session at the Mac". A card of a
+task's live session is a row of "Waits for you" and a card of its Overview, which opens the card's
+own page to read. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
+decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session" in its
+header. With the tailnet door on (`/lem
 serve tailscale`, docs/board.md), the owner opens the same board on his phone at the address `lem
 board --no-open` prints as `tailnet_url`. When the server does not run, the board does not load,
 and the next `lem` command of any session starts it.

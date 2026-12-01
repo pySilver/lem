@@ -57,7 +57,7 @@ def test_the_breaker_renews_the_help_question_when_the_talk_leaves_no_decision()
     None
 ):
     path = paths.root() / "skills/lem/stages/breaker.md"
-    text = path.read_text(encoding="utf-8")
+    text = " ".join(path.read_text(encoding="utf-8").split())
     _, branch = text.split("**He leaves the talk with no decision**", 1)
     assert "take `KEY` from that answer" in branch
     assert (

@@ -319,7 +319,7 @@ def test_the_merge_line_ruling_records_the_owners_whole_choice() -> None:
     bullet = next(
         part
         for part in rulings.split("\n- ")
-        if part.startswith("**The board's button says Approve")
+        if part.startswith("**The approval stands through a moved base")
     )
     said = " ".join(bullet.split("\n\n")[0].split())
     for clause in (
@@ -333,7 +333,7 @@ def test_the_merge_line_ruling_records_the_owners_whole_choice() -> None:
         "server records how many approved tasks wait at each merge",
     ):
         assert clause in said
-    assert said.endswith("(2026-11-25, 2026-11-30)")
+    assert said.endswith("(2026-11-25, 2026-11-30, 2026-12-01)")
 
 
 def test_the_merge_review_dispatches_the_seat_and_seat_commands_handle_failure() -> (

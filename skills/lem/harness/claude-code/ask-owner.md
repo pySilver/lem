@@ -33,17 +33,15 @@ answer has `text` and no selection on a choice question, answer the owner in the
 conversation and put up the same spec again. Each session can show one card. The outcome
 `busy` names the page when that session already shows one of its question pages.
 
-The card is on the board too: its row in "Waits for you" opens the same page, on the Mac or the
-phone, and his pick there ends the card's own command as a pick on the card does ("A card of a
-task's session" in lem-ask's `SKILL.md`); the command closes its own page first. The result's
-`from` says where the answer came from, `session` or `board`; a board answer also carries `via`
-(`local` or `door`), `device` (`phone` or `computer`) and a `said` line, and so does every answer
-when two came before the command read either. Say the `said` line in the session as it is, one
-line: which answer was taken and from where. Then act on his pick as on his typed word, log his
-decision `--by owner` with the note (the answer's `text`) as `--words`, and the card's `pageID`,
-`from`, `via` and `device` in `--why` ("his pick on the board, card PAGEID, via door, from the
-phone"), and go on. A note with no option and `chat`, above, stay as they are for a pick in the
-session: the board refuses both. The outcomes `closed` and `dismissed` end the card.
+The card is on the board too: its row in "Waits for you" opens the same page to read, on the Mac
+or the phone, and it takes no pick there. He answers here, or in his inbox ("A card in the inbox"
+below). The result's `from` says where the answer came from; `board` is an answer that the board of
+Lem 0.4.5 took before this release, with `via` (`local` or `door`), `device` (`phone` or
+`computer`) and a `said` line. Say the `said` line in the session as it is, one line: which answer
+was taken and from where. Then act on his pick as on his typed word, log his decision `--by owner`
+with the note (the answer's `text`) as `--words`, and the card's `pageID`, `from`, `via` and
+`device` in `--why` ("his pick on the board, card PAGEID, via door, from the phone"), and go on.
+The outcomes `closed` and `dismissed` end the card.
 
 ## inbox-reply
 
@@ -84,7 +82,7 @@ options: the inbox may cut a label at a dash between spaces, and lets him pick m
 options than the card takes. When his words name no one option, or not as many as the card
 takes (two options of one label, his own words, a question back), answer him in the thread and
 leave the card up. Else close the card (`lem ask close PAGEID`); its result decides. With
-`answered` (his pick on the page here or on the board came first), that answer stands: act on it
+`answered` (his pick on the page here came first), that answer stands: act on it
 as "A card in a task's session" says, and say in one line in the thread that it was taken and his
 reply was not. With `closed`, his reply is the answer: say in one line which answer was taken and
 that it came from the inbox, and act on his pick as on his typed word, logged `--by owner` with
@@ -102,12 +100,12 @@ only while that thing still waits. An act already on record for that question is
 check of step 1 is yours; `lem ask close` of a card that ended changes nothing and returns the
 answer on record.
 
-1. Read `lem task show SLUG` before you act. When the task left that wait (his park on the board or
-   his word at the Mac came first, the task is `parked`, a newer state block, another proposal than
+1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac
+   came first, the task is `parked`, a newer state block, another proposal than
    TIP), act on nothing. Answer in the thread, as yourself, that the question no longer applies and
    what took effect. Read the task's `task.json` in the directory from `lem task dir SLUG`. If the matching
-   question there holds his answer from the board, the
-   board's answer came first and counts: take it as `prompts/session.md`, "A wake-up", says, and
+   question there holds an answer that the board of Lem 0.4.5 took, that answer came first and
+   counts: take it as `prompts/session.md`, "A wake-up", says, and
    say in one line in the session and in one line in the thread which answer was taken, from where,
    and that his reply came after it.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
@@ -126,4 +124,4 @@ answer on record.
 A message from the Inbox that answers no such question (a tag, a reaction, a new thread of his, a
 reply with no answer picked) is his words in the session's conversation, never an answer to a thing
 that waits: answer it in its thread. When the thing of a card leaves its wait another way (his park
-on the board, a newer state block), close the card the same way.
+at the Mac, a newer state block), close the card the same way.

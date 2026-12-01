@@ -225,8 +225,8 @@ Each module's docstring says what it does and why; this list says where each thi
 - `src/lem/`: the app. `__main__.py` is the command `lem`, and `hooks/main.py` is `lem-hook`, the
   entry of every hook, on the standard library only. The rows of its layers, from the top:
   `cli/` (a lazy group of Click commands, one leaf module for each), `board/` (the board server,
-  its pages, acts and duties) and `addons/` (the night's proposals, corrections, Jev, experts, the
-  cast, the Inbox, peers, naps, the picker), which the core never imports; `app/` (the use cases,
+  its pages, its one act and its duties) and `addons/` (the night's proposals, corrections, Jev,
+  experts, the cast, the Inbox, peers, naps, the picker), which the core never imports; `app/` (the use cases,
   each taking the ports that `app/wiring.py` builds); `adapters/` (git, `gh`, agterm, Claude Code,
   Web Push, Jev) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
   decisions, the owner, the landing); `store/` (each task's one record, written whole, and the

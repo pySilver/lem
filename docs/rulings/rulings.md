@@ -180,14 +180,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
-- **The board's button says Approve, the approval stands through a moved base and a conflict, and
-  before an approved task merges on a moved base the checks run on the task rebased onto that base,
-  in a run that keeps the front of the merge line until it ends, one approved task at a time in the
-  order of the approvals.** A task red on its rebase leaves the line and comes back after a
-  builder's fix. Its session calls the owner only when the fix needs a criterion to change or a
-  breaker applies. A task whose checks ran on the current base merges first only while no such run
-  holds the front. The board server records how many approved tasks wait at each merge. (2026-11-25,
-  2026-11-30)
+- **The approval stands through a moved base and a conflict, and before an approved task merges on
+  a moved base the checks run on the task rebased onto that base, in a run that keeps the front of
+  the merge line until it ends, one approved task at a time in the order of the approvals.**
+  A task red on its rebase leaves the line and comes back after a builder's fix. Its session calls
+  the owner only when the fix needs a criterion to change or a breaker applies. A task whose checks
+  ran on the current base merges first only while no such run holds the front. The board server
+  records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30, 2026-12-01)
 - **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so
@@ -200,9 +199,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **He says whether he is there, and Lem assumes nothing.** His being there is one status that only
   he sets, with `/lem im-away` and `/lem im-back`: no timeout, "no assumptions". (2026-11-18)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
-  session.** `/lem` and an idea in any session, or "+" on the board, opens it; a fresh agent takes
-  each phase from `handoff.md`, the first with the talk copied in by `lem session talk`.
-  (2026-11-19, 2026-11-20)
+  session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
+  `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
+  2026-12-01)
 - **A session that Lem opens never takes the focus, also when it asks him a question.** Only his
   own act selects a session (his pick in the picker, his click on the board, `lem board --follow`);
   one that waits for him shows it by its mark in the sidebar, "Waits for you" and his Inbox.
@@ -231,9 +230,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-11-20)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
-- **The board takes an answer with a note, never a conversation.** "A note with no option picked is
-  refused on the board": the row stays in "Waits for you", and he asks in the session at the Mac.
-  (2026-11-23)
+- **The board is a view: a row that waits links to the task's session at the Mac and to the
+  question's thread in the Inbox on the phone, and he answers in either place.** "The board only
+  shows things": no form and no button answers, starts or merges; a task starts as the last step
+  of its meeting, in a session at the Mac. (2026-12-01)
 - **A newer install replaces the board server at once, and the board says once that Lem was
   updated, and to which version.** The note names the release it replaced too, on the computer
   and the phone, and he can close it (the form is the session's). (2026-11-27)
@@ -339,4 +339,4 @@ him.
   is added for it. (decided 2026-11-16)
 - **Two reviews of the release, and what the session took.** Not taken: a second load number, a
   `dnd` command word, the parity tool, a guard on who wrote the merge verdict, and one on an agent's
-  item that he starts on the board (his start is his word). (decided 2026-11-21)
+  item that he starts with `/lem new` (his start is his word). (decided 2026-11-21, 2026-12-01)

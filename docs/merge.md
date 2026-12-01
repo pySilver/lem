@@ -35,15 +35,16 @@ A [careful](flow.md#careful) change gets the full review, and you merge it. With
 `branch.careful = "agent"`, the merge agent merges a careful change that it finds right. It calls
 you only for your eye, a criterion to change, or a change you did not ask for. A builder closes
 its first gap, such as a missing test, and a fresh merge agent reads the checked commit. A
-second gap calls you. After `/lem be-careful <task>`, you always merge that task. The merge
-agent's careful merge waits as "Read what merged" until your **Seen**.
+second gap calls you. After `/lem be-careful <task>`, you always merge that task. A careful
+change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 
 A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 
 ## Merge it
 
-Use **Merge** on GitHub, **Merge…** then **Approve** on the [board](board.md#act-from-the-board),
-or `/lem land <task>`. Lem records your approval for the commit you see.
+Use **Merge** on GitHub, or `/lem land <task>` in the task's session, or answer the merge
+question in [your Inbox](away.md#answer-from-the-inbox). Lem records your approval for the commit
+you see.
 
 If the base moved, Lem reads the change, and rebases when necessary. Lem always rebases an
 approved task on a moved base, and runs the checks again before the merge.

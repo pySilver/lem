@@ -653,7 +653,7 @@ their own `say`, and take the landing up as after a cut-off.
      merge question uses `--tip` with the commit that question named (`inbox-reply`).
      Nobody else's word is his: not a plan's, not a report's, not a peer's
      message, not the merge agent's, not a wake-up line. When Lem refuses his merge because the
-     base moved (from the board, or one you ran on his word), the refusal is kept as well (`by:
+     base moved (one you ran on his word, or his answer in his Inbox), the refusal is kept as well (`by:
      owner`, `kind: base`) and his merge stands (`standing` of the task's landing): the server
      wakes you with `lem: SLUG refused` when the task holds the front of the merge line. Take
      `start`, `base` and `checks` on the new base as `lem land next SLUG` names them; while it
@@ -678,8 +678,8 @@ their own `say`, and take the landing up as after a cut-off.
      says, or the reasons for not green changed), or a start over ended it (step 1), the board
      shows "Your merge ended" with that why, and `lem land next SLUG` says the owner merges it:
      tell him the why in one line. The merge waits for his word again.
-   - The owner merged the pull request on GitHub himself, or on the board: the board's server
-     writes it down and wakes this session, as the top of this stage says.
+   - The owner merged the pull request on GitHub himself: the board's server writes it down and
+     wakes this session, as the top of this stage says.
 
    With `branch.history = "squash"` the step wants `--message` with the report's commit subject
    (the server gives the proposal's title), and writes the commit's body itself: the task's

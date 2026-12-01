@@ -49,13 +49,10 @@ def test_standard_track_waits_for_the_owner_only_when_needed() -> None:
     )
 
 
-def test_board_approval_can_carry_and_the_board_server_merges_only_a_safe_change() -> (
-    None
-):
+def test_the_board_only_shows_and_its_server_merges_only_a_safe_change() -> None:
     board = guide("board.md")
-    assert "**Approve** authorizes" in board
-    assert "approval can carry to a new commit" in board
-    assert "(merge.md#merge-it)" in board
+    assert "The board only shows your tasks." in board
+    assert "It has no form and no button that answers, starts or merges." in board
     assert "merges each [safe change](merge.md#the-merge-review)" in board
 
 

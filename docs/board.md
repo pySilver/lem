@@ -54,34 +54,22 @@ The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **C
 review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
 green with each reason. `Escape` closes the panel.
 
-## Act from the board
+## Where you answer
 
-Buttons on "Waits for you" and the task pages do what Lem does on your words:
+The board only shows your tasks. It has no form and no button that answers, starts or merges.
+Each row of "Waits for you" says where you answer it:
 
-- **New task** (`+` or `N`): type a request, and paste, drop or add images (PNG, JPEG, GIF or
-  WebP). Lem opens the task's session, with the images in `.lem/state/tasks/<task>/media/`.
-  **Start a task** does the same for a backlog item.
-- **Merge…**: a page shows green or not green, the pull request and the commit first. The panel
-  offers it only for a commit that Lem read at your click. **Approve** authorizes Lem to merge
-  the commit you see. The approval can carry to a new commit after a rebase under
-  [the merge rules](merge.md#merge-it). You cannot undo a merge. On a phone, read to the end of
-  the page to enable **Approve**.
-- **Open a session**: starts an agent for a task with no running session.
-- **Seen** on "Read what merged": removes the row, as `/lem seen <task>` does.
+- **At the Mac**, click the row, a card or the task's header. Lem goes to the task's session in
+  agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there.
+- **On your phone**, the row links to the task's thread in
+  [your Inbox](away.md#answer-from-the-inbox). Answer there. A row of a task with no session has
+  **Open a session at the Mac**.
 
-You also answer a task's questions here, each with one field for a note:
+A card of a task's session shows on the board to read, with its question and its options. You
+answer it in the session or in the Inbox.
 
-- **A card**, the question page of a task's session in agterm: **Answer the card** opens
-  it. Your answer closes it there and on each board.
-- **A plan** that waits for you to read it: **Build** or **Drop**.
-- **A breaker**: **Help**, **Park** or **Drop**. Help needs a note for the task's agent.
-- **Skip the persona read?** of an interview: **Yes** or **No**.
-- **Approve this criterion?** of a small change that another person asked for, and **Approve the
-  criteria?** of the standard track: **Yes** or **No**. No needs a note: what to change. On
-  **Waits for you**, the row has **Read and approve…**, which opens the card.
-
-**Park** and **Drop** ask you to confirm first. The board takes an answer with a note, never a
-conversation. Only the first answer counts.
+The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a
+session. For a reviewer's item, `lem proposals drop <item>` drops it.
 
 ## The reviewer's items
 

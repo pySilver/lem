@@ -56,5 +56,6 @@ in the file that holds it: a night's proposal in the night's file, `.lem/state/n
 and as an item of its own in `.lem/state/backlog/`, `worth: no` with that reason. The board shows
 these items under "Decided against". The **Backlog** key excludes them. The reviewer writes the
 proposals that pass as backlog items there, one for each area. The view shows each one as undecided,
-with "Start a task" and "Drop". A task the owner starts from one lands as any task of Lem does,
-through its pull request.
+with its lines to copy: `/lem new PATH` starts a task from it in a session, and `lem proposals drop
+PATH` drops it. A task the owner starts from one lands as any task of Lem does, through its pull
+request.

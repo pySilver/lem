@@ -32,9 +32,10 @@ the task's session.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
-- The first answer counts: in the Inbox, in the session or on the board. Lem then closes the
-  question in the other places.
+- The first answer counts: in the Inbox or in the session. Lem then closes the question in the
+  other place.
 - A task with no session gets a note with a link to its page on the board, and no question.
+  There, **Open a session at the Mac** opens one.
 
 On the board, the page of the task and its row in "Waits for you" link to its thread. When the
 Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
@@ -67,8 +68,9 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
   **Decided against** chip counts them.
 - While a task builds an item, the item shows the task's name, and leaves the backlog when the
   task merges. When you drop the task, the item is "undecided" again.
-- **Drop** removes a reviewer's item at once, and no later reviewer passes that proposal
-  again. While a task builds the item, Lem refuses the drop and names the task.
+- To drop a reviewer's item, tell a session, or run `lem proposals drop <item>`, which the board
+  shows to copy. The item goes at once, and no later reviewer passes that proposal again. While a
+  task builds the item, Lem refuses the drop and names the task.
 
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:
 the night at night, and the retro each morning. `/lem init` adds such a job only on your yes.

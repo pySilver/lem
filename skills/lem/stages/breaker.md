@@ -63,10 +63,9 @@ tell him. He answers one of three ways: he helps, in a talk about the document i
 session; he parks the task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume
 SLUG` goes back to the talk after either. The breaker also reaches his inbox with the same three
 answers, away or not, and help, park or drop may come from there as well (`inbox-reply`): the
-first answer counts, and it is his as if typed here. The board's row has Help, Park and Drop with
-a note, and his pick there is his typed word too (`prompts/session.md`, "His answer on the
-board"): Help brings his note as his first part of the talk, Drop is `/lem drop SLUG`, and Park the
-board runs itself.
+first answer counts, and it is his as if typed here. A Help, Park or Drop that the board of Lem
+0.4.5 took is his typed word too (`prompts/session.md`, "An answer the board took"): Help brings his note as his
+first part of the talk, Drop is `/lem drop SLUG`, and that board ran Park itself.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
   document, `handoff.md` and the code. "What do the experts say?" is the document's line of the
@@ -74,15 +73,16 @@ board runs itself.
   the dialectic and the panel are his to call the same way.
 - **His decision** is one record: `lem decisions log SLUG --by owner --breaker N --what WHAT
   --chose "WHAT HE DECIDED" --why "HIS REASON, IN HIS WORDS"`, with `--words` for his own words
-  when they are not the `--chose` text; after his Help on the board, `--why` also names its record:
+  when they are not the `--chose` text; after a Help that the board of Lem 0.4.5 took, `--why`
+  also names its record:
   its key, `via` and `device`. When you cannot tell what he decided, ask him again. Then
   build what he decided, in this session, from `handoff.md`, the breaker's document (`breaker-N.md`)
   and that record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, with
   his decision's number: the change is his, and the pull request is not held back for it.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
-  session. If the talk began with his Help on the board, take `KEY` from that answer in
-  `lem task show SLUG`. Ask again so Help, Park and Drop return with a new question:
+  session. If the talk began with a Help that the board of Lem 0.4.5 took, take `KEY` from that
+  answer in `lem task show SLUG`. Ask again so Help, Park and Drop return with a new question:
 
   ```bash
   lem decisions reask SLUG --question KEY --line "YOUR ONE LINE TO HIS NOTE"
