@@ -36,14 +36,17 @@ class Said(NamedTuple):
 def inbox_of(world: World, slug: str, rows: Rows) -> Said | None:
     """What the page of task `slug` says of the Inbox, with its rows of what waits for the
     owner; None while it changes nothing of today's lines. A page at the Mac links the
-    thread at the Inbox's own address, a page through the door at its tailnet address."""
+    thread at the Inbox's own address; a page through the door, and one a joined board
+    relays (its record is this computer's, and the Mac that shows it is another one), at its
+    tailnet address."""
     record = world.inbox
     if not rows or record is None:
         return None
     sent = sent_of(record, slug, rows)
     if not record.running or record.tailnet_url is None:
         return closed(record, there=any(one.thread_id for one in sent))
-    origin = record.url if world.viewer.local else record.tailnet_url
+    here = world.viewer.local and not world.viewer.relayed
+    origin = record.url if here else record.tailnet_url
     return opened(record, origin or record.tailnet_url, sent)
 
 

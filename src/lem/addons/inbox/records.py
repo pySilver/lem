@@ -52,7 +52,6 @@ class Look(Frozen, frozen=True, kw_only=True):
     waits: tuple[Wait, ...]
     behind: frozenset[str] = frozenset()
     held: frozenset[str] = frozenset()
-    known: bool = True
 
 
 class Act(StrEnum):

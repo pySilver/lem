@@ -24,12 +24,33 @@ if TYPE_CHECKING:
 
 TEXT = "text"
 SINGLE = "single"
+# The words that open a line of the block's own (`plannotator inbox --help`, "Only in the Inbox",
+# "Decision lines and picture choices", "Before and after", "Trade-offs and prototypes", read
+# 2026-12-01).
+KEYWORDS = (
+    "recommended",
+    "stopped",
+    "holds up",
+    "replaces",
+    "stakes",
+    "shows",
+    "why",
+    "reversible",
+    "where",
+    "before",
+    "after",
+    "source",
+    "pros",
+    "cons",
+    "prototype",
+    "run",
+    "watching",
+)
 # A line the Inbox reads as a part of the block, not as the page's words: its end, a choice, or
 # one of its own lines (`plannotator inbox --help`, "Asking the reviewer questions", read
 # 2026-12-01).
-OWN_LINE = re.compile(
-    r"^\s*(:::|[-*+] \[[ xX]\]|(recommended|stopped|holds up|replaces):)", re.IGNORECASE
-)
+OWN_WORDS = "|".join(KEYWORDS)
+OWN_LINE = re.compile(rf"^\s*(:::|[-*+] \[[ xX]\]|({OWN_WORDS}):)", re.IGNORECASE)
 # The modes one question of the Inbox can carry, with the fence of each.
 FENCES = MappingProxyType(
     {"single": "question", "multi": "question-multi", TEXT: "question-text"}

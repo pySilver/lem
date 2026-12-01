@@ -16,10 +16,11 @@ class Viewer(Input, frozen=True, kw_only=True):
     (`/studio/shop`), the view under the panel, the task, tab and file the address opens, and
     the question key and the owner's words sent to a confirm step. Whether the page is for
     a Mac with the owner's agterm (the agterm jump: this Mac, or the Mac of the joined board
-    that relays it), whether it may act (on this Mac or through the tailnet door), whether it
-    is the Hotwire Native app (every link a whole visit), whether the address opens the New
-    task overlay (`new=open`); and the cookie: the folded columns, the folded sidebar, the
-    panel across the whole width, its width in pixels, and the task's header open."""
+    that relays it), whether a joined board relays it, whether it may act (on this Mac or
+    through the tailnet door), whether it is the Hotwire Native app (every link a whole
+    visit), whether the address opens the New task overlay (`new=open`); and the cookie: the
+    folded columns, the folded sidebar, the panel across the whole width, its width in pixels,
+    and the task's header open."""
 
     host: Plain
     workspace: Plain
@@ -31,6 +32,7 @@ class Viewer(Input, frozen=True, kw_only=True):
     key: Plain | None = None
     words: Plain | None = None
     local: bool = False
+    relayed: bool = False
     may_act: bool = False
     native: bool = False
     new_open: bool = False

@@ -66,11 +66,13 @@ def test_criterion_6_a_question_in_the_inbox_links_to_its_thread_at_the_mac_and_
         assert way.link is not None
         assert way.link.href == at_mac
         assert breaker.breaker.where is None
+    tailnet = inbox.Said(thread=f"{INBOX_TAILNET}#thread={THREAD}", asks=True)
     door = msgspec.structs.replace(there.viewer, local=False)
-    phone = dataclasses.replace(there, viewer=door)
-    assert said(phone) == inbox.Said(
-        thread=f"{INBOX_TAILNET}#thread={THREAD}", asks=True
-    )
+    assert said(dataclasses.replace(there, viewer=door)) == tailnet
+    # A joined board relays this page to the Mac it runs on: this record's own address is
+    # this computer's, so the thread opens at its tailnet address.
+    relayed = msgspec.structs.replace(there.viewer, local=True, relayed=True)
+    assert said(dataclasses.replace(there, viewer=relayed)) == tailnet
     assert inbox.thread_link("https://studio.tail4e2a.ts.net:8443", 'm"1 <x>') == (
         "https://studio.tail4e2a.ts.net:8443/#thread=m%221%20%3Cx%3E"
     )

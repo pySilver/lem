@@ -133,7 +133,6 @@ def test_the_door_gates_new_sends_and_preserves_held_entries() -> None:
     entry = prepare(WAIT)
     assert rules.decide(seen(WAIT), ()).send == (WAIT,)
     assert not rules.decide(seen(WAIT, opened=CLOSED), ()).send
-    assert not rules.decide(msgspec.structs.replace(seen(WAIT), known=False), ()).send
     assert rules.decide(seen(held=frozenset((WAIT.key,))), (entry,)) == rules.Actions()
     assert rules.decide(seen(WAIT, opened=CLOSED), (entry,)) == rules.Actions()
     assert rules.decide(seen(WAIT), (entry,)).retry == (entry,)
@@ -949,6 +948,10 @@ def test_his_reply_to_a_gone_session_wakes_the_live_one_before_the_question_is_r
         looked = delivery_of(tmp_path, http, Record(entries=(asked,)), wakes)
         alone = looked.run(seen(behind=frozenset((WAIT.key,))), {})
         assert alone.entries == (asked,) and calls == [] and wakes == []
+        # The wait stands and names no session: no live session can take a reply yet.
+        nobody = msgspec.structs.replace(WAIT, session=None)
+        kept = looked.run(seen(nobody), {})
+        assert kept.entries == (asked,) and calls == [] and wakes == []
         second = msgspec.structs.replace(WAIT, session="second")
         replaced = looked.run(seen(second), {"shop": "second"})
         assert calls[0] == "read_thread" and wakes == ["shop"]

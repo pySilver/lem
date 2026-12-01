@@ -45,10 +45,12 @@ class Prefs(msgspec.Struct, frozen=True, kw_only=True):
 
 class Asker(msgspec.Struct, frozen=True, kw_only=True):
     """Who asks for a page: whether it is for a Mac with the owner's agterm (the agterm jump:
-    this Mac, or the Mac of the joined board that relays it), whether it may act (on this Mac
-    or through the door), whether it is the Hotwire Native app, and the cookie."""
+    this Mac, or the Mac of the joined board that relays it), whether a joined board relays
+    it, whether it may act (on this Mac or through the door), whether it is the Hotwire Native
+    app, and the cookie."""
 
     local: bool
+    relayed: bool = False
     may_act: bool
     native: bool
     prefs: Prefs
@@ -98,6 +100,7 @@ def asker_of(request: HTTPConnection) -> Asker:
     agent = request.headers.get("user-agent", "")
     return Asker(
         local=jumps,
+        relayed=not direct,
         may_act=direct and (door or local),
         native=bool(NATIVE.search(agent)),
         prefs=prefs_of(request.headers.get("cookie")),

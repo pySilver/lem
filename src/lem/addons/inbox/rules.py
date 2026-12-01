@@ -9,9 +9,10 @@ the first look that sees it: a merge, whose row carries the task's moment until 
 session or a stopped one (`model/owner/need.py`). A `since` after the look's
 moment, which only another clock writes, goes at once too.
 
-A question whose row stays behind a note (no session of the task runs, or one is still
-opening) is kept until a session runs, so that his reply to it reaches that session
-(`replies.py`).
+A question whose session no longer runs the task is kept until a live session runs: its row
+stays behind a note (no session of the task runs, or one is still opening), or its wait names no
+session that could take a reply. So the look reads its thread and wakes that session before the
+question is replaced (`replies.py`).
 """
 
 from datetime import timedelta
@@ -28,8 +29,6 @@ NONE = timedelta(0)
 
 def decide(look: Look, saved: tuple[Entry, ...]) -> Actions:
     """Keep a held answer intact, and send a wait that is one look old."""
-    if not look.known:
-        return Actions()
     current = {wait.key: wait for wait in look.waits}
     edits = tuple((entry, action(look, entry, current)) for entry in saved)
     return Actions(
@@ -78,14 +77,16 @@ def action(look: Look, entry: Entry, current: dict[str, Wait]) -> Act:
 
 
 def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
-    """Keep a wait that matches; one whose row stays behind a note; and, with the door
-    closed, one whose question changed only its session."""
+    """Keep a wait that matches; one whose row stays behind a note; and one whose question
+    changed only its session, while the door is closed or no live session can take a reply
+    (the new wait names none): so a question of a session that ended stays until a live
+    session runs, and the look reads its thread before it replaces it (`replies.py`)."""
     saved = entry.wait
     if saved == wait:
         return True
     if wait is None:
         return saved.key in look.behind
-    if can_send(look):
+    if can_send(look) and wait.session is not None:
         return False
     return (saved.asks, saved.tip, saved.since, saved.review_digest) == (
         wait.asks,

@@ -35,6 +35,7 @@ def viewer_of(request: Request) -> Viewer:
         key=request.query_params.get("key"),
         words=request.query_params.get("words"),
         local=who.local,
+        relayed=who.relayed,
         may_act=who.may_act,
         native=who.native,
         new_open=request.query_params.get("new") == "open",
