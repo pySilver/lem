@@ -398,7 +398,6 @@ export default class extends Controller {
         ? `The stream is down since ${since}, and lem serve answers: the page reads itself again and opens a new stream every ${POLL_MS / 1000}s`
         : `lem serve does not answer since ${since}: the page tries again every ${POLL_MS / 1000}s`
     }
-    this.element.classList.toggle('down', Boolean(this.down))
     for (const each of ['ok', 'you', 'bad']) this.element.classList.toggle(each, look === each)
     if (this.element.textContent !== text) this.element.textContent = text
     this.element.title = title
