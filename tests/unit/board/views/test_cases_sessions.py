@@ -20,10 +20,12 @@ from lem.app.sessions import guard_look
 from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_due import due
 from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, QUIET_SECONDS, Facts
+from lem.board.inputs.ways import Go
 from lem.board.views import owed, sessions, standing, tasks, telling
-from lem.board.views.panel import heads, now, opening
+from lem.board.views.panel import go, heads, now, opening
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.waits import view as waits_view
+from lem.board.views.where import OPEN
 from lem.board.views.world import Seen
 from lem.model.owner.looks import Session
 from lem.records.holds import BreakerHold, OwnerHold, Parked
@@ -38,6 +40,8 @@ if TYPE_CHECKING:
 
 SLUG = "gift-note"
 NEWEST_TURN = "10:15:42"
+# The click of a row whose session stopped: it opens a fresh one and goes to it.
+FRESH = Go(to=f"/studio/shop/tasks/{SLUG}/session", label=go.OPEN)
 
 
 def hm(text: str) -> datetime:
@@ -443,10 +447,10 @@ def test_the_record_of_a_turn_changes_no_step_of_the_landing_and_no_fact_of_its_
     assert kinds[-1] == "worked"
 
 
-def test_a_stop_is_a_row_with_the_button_that_opens_a_fresh_session() -> None:
-    """`main`'s StoppedRow.test_a_stop_is_a_row_with_the_button_that_opens_a_fresh_session:
-    the owner acts on the board, so the verb opens the task and never jumps to the stopped
-    pane."""
+def test_a_stop_is_a_row_whose_click_opens_a_fresh_session() -> None:
+    """`main`'s StoppedRow.test_a_stop_is_a_row_with_the_button_that_opens_a_fresh_session,
+    changed: the verb opens the task's panel, and the row's one click opens a fresh session
+    and goes to it, never to the stopped pane."""
     seen = board(STOPPED)
     assert rows(seen, "13:00") == [("stopped", f"stopped:{SLUG}")]
     (row,) = waits(seen, "13:00")
@@ -457,15 +461,13 @@ def test_a_stop_is_a_row_with_the_button_that_opens_a_fresh_session() -> None:
         "since Lem logged the stop",
     )
     assert row.href == "/studio/shop/tasks/gift-note?in=waits"
-    assert row.jump is None
-    assert "Open a session here or on the task’s header" in row.where
-    assert row.acts is not None
-    assert [form.label for form in row.acts.forms] == ["Open a session"]
+    assert row.go == FRESH
+    assert OPEN in row.where
     assert opening.opens(world(seen), seen)
     found = owed.of_task(world(seen, now=hm("13:00")), SLUG)
     told = panel_waiting.waits_for(seen, found)
     assert told is not None
-    assert "Open a session here" in (told.where or "")
+    assert OPEN in (told.where or "")
 
 
 def test_a_stop_over_a_standing_stop_names_no_fresh_session_and_one_after_a_restart_does() -> (
@@ -481,8 +483,8 @@ def test_a_stop_over_a_standing_stop_names_no_fresh_session_and_one_after_a_rest
     assert row.where == (
         "The task’s session showed no sign of work in the 10 minutes after Lem asked it for "
         "its status, and Lem opened no fresh session by itself, since the task already "
-        "stopped once after its last work. Open a session here or on the task’s header: a "
-        "fresh agent reads the task’s state and goes on from there, and the old pane stays "
+        "stopped once after its last work. Open the session from this row or the task’s "
+        "header, at the Mac: a fresh agent reads the task’s state and goes on from there, and the old pane stays "
         "open in agterm."
     )
     (after,) = waits(board(STOPPED), "13:00")
@@ -534,12 +536,11 @@ def test_criterion_2_an_unread_stop_is_the_row_that_says_lem_cannot_read_the_ses
         "the status message after 45 minutes with no event of the task",
         "no event of the task in the 10 minutes after it",
         "Lem opens no second session by itself",
-        "open a session here or on the task’s header",
+        OPEN,
     ):
         assert words in row.where
     assert "fresh session that took its place" not in row.where
-    assert row.acts is not None
-    assert [form.label for form in row.acts.forms] == ["Open a session"]
+    assert row.go == FRESH
     told = panel_waiting.waits_for(
         seen, owed.of_task(world(seen, now=hm("11:50")), SLUG)
     )

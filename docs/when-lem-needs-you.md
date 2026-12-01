@@ -9,14 +9,15 @@ A task usually needs you at three points:
 2. **A circuit breaker**: a task stops, and leaves a document for you.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
-You answer the first two in the session of the task, or on the [board](board.md#act-from-the-board).
+You answer the first two in the session of the task, or in its thread in
+[your Inbox](away.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
 The build asks you nothing. A task can also need you at other times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
 - A plan of `/lem plan` waits for your read.
 - When the session of a task does no work for 55 minutes, the board server opens a fresh session
   one time. When that session also stops, or the server cannot read its work, the task waits for
-  you as "stopped". "Open a session" starts a fresh agent.
+  you as "stopped". A click on its row on the board starts a fresh agent, and goes to it.
 - A task is blocked when a tool or the computer fails, or when it comes from an
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is
@@ -24,7 +25,7 @@ The build asks you nothing. A task can also need you at other times:
 - GitHub or Lem refuses a merge.
 
 To change the acceptance criteria, tell the session of the task what to change, or answer No with
-a note on the board. Lem asks for your yes to the changed criteria, each beside its old text. The
+a note in the Inbox. Lem asks for your yes to the changed criteria, each beside its old text. The
 pull request says that they changed after the personas' read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
 it asks for your yes to the same criteria.
 
@@ -52,13 +53,12 @@ A task that takes longer than expected does not stop. The task writes `breaker.m
 broke, its root cause, the options, a recommendation and the assumptions. The board shows it first,
 and sends a notification to [your phone](phone.md).
 
-Answer in the session of the task, or with the buttons of its row:
+Answer in the session of the task, or in its thread in the Inbox:
 
-- talk about it in the session, and decide. **Help** sends your note to the agent of
-  the task, and the talk starts from it;
-- `/lem park <task>`, or **Park**: the worktree, the branch and the files stay;
-- `/lem drop <task>`, or **Drop**: the worktree goes, and the files and the commits of the branch
-  stay.
+- talk about it in the session, and decide. Your words go to the agent of the task, and the talk
+  starts from them;
+- `/lem park <task>`: the worktree, the branch and the files stay;
+- `/lem drop <task>`: the worktree goes, and the files and the commits of the branch stay.
 
 `/lem resume <task>` opens the talk again after a park or a drop. After
 [`state.keep_days`](settings.md#state), Lem cannot resume a dropped task: type `/lem` and its
@@ -73,13 +73,14 @@ The most urgent thing comes first: breakers and stopped sessions, then questions
 then plans to read, then merges. In a group, the oldest wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
-A careful change that the merge agent merged waits as "Read what merged", until your **Seen**.
+A careful change that the merge agent merged is not on the list. It is in **Done**, and its
+Overview shows the review of the merge agent.
 
 What the [night and the retro](away.md#the-night-and-the-retro) propose is not on the list. Each
 proposal that passes a reviewer agent waits in the board's [**Backlog**](board.md#the-reviewers-items).
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
-thing, with its button.
+thing. Click a row to go to the session of its task.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/task-dark.png">

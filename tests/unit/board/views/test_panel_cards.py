@@ -11,8 +11,8 @@ import pytest
 from fakes.command import lem
 from fakes.records import record as task_record
 from fixtures.board.moments import ago
-from lem.board.inputs.forms import Typed
 from lem.board.inputs.layout import Viewer
+from lem.board.inputs.ways import Typed
 from lem.board.views import owed
 from lem.board.views.panel.building import building
 from lem.board.views.panel.important import important
@@ -252,7 +252,7 @@ def test_an_ended_tasks_outcome_omits_an_empty_list_of_filed_items(
     assert card is not None and card.filed is None and card.on_branch == ()
 
 
-def test_a_breaker_that_waits_is_the_first_card_with_its_document_and_the_owners_answer(
+def test_a_breaker_that_waits_is_the_first_card_with_its_document_and_where_he_answers(
     tmp_path: Path,
 ) -> None:
     afternoon = world(tmp_path)
@@ -273,9 +273,7 @@ def test_a_breaker_that_waits_is_the_first_card_with_its_document_and_the_owners
     assert found.artifact.href.endswith("/artifacts/breaker-1.md/")
     assert found.handoff is not None
     assert found.handoff.label == "the handoff"
-    assert found.where == "help, park or drop it here, or help in the task’s session."
-    assert found.answer is not None
-    assert [one.option for one in found.answer.choices] == ["help", "park", "drop"]
+    assert found.where == "help in the task’s session."
     typed = found.ways[-1].typed
     assert typed == (
         Typed(command=f"/lem park {GIFT}", does="puts the task aside"),
@@ -291,12 +289,7 @@ def test_the_large_card_of_a_breaker_sends_the_owner_to_its_document(
     assert found.breaker == (
         "Its document is the first card above: read it, then help, park or drop the task."
     )
-    assert (found.ways, found.answer, found.where, found.shown) == (
-        (),
-        None,
-        None,
-        None,
-    )
+    assert (found.ways, found.where, found.shown) == ((), None, None)
 
 
 def test_a_parked_task_says_since_when_why_and_how_it_comes_back(
@@ -313,7 +306,6 @@ def test_a_parked_task_says_since_when_why_and_how_it_comes_back(
     assert found.breaker.where == (
         "The task is parked: this breaker waits for nobody until you bring it back."
     )
-    assert found.breaker.answer is None
     assert found.breaker.ways == ()
     typed = [line.command for way in found.now.ways for line in way.typed]
     assert typed == [f"/lem resume {FEE}", f"/lem drop {FEE}"]
@@ -368,17 +360,19 @@ def test_each_card_of_the_tasks_session_waits_with_its_way_to_answer(
     assert card.since.shown == "50m"
 
 
-def test_a_page_that_may_not_act_offers_no_answer_and_no_way_to_a_card(
+def test_a_page_away_from_the_mac_links_the_card_and_says_where_he_answers(
     tmp_path: Path,
 ) -> None:
     afternoon = world(tmp_path)
     viewer = Viewer(host="studio", workspace="shop", base=afternoon.viewer.base)
     looking = dataclasses.replace(afternoon, viewer=viewer)
-    assert overview_of(looking, "refund-rounding").cards[0].link is None
+    link = overview_of(looking, "refund-rounding").cards[0].link
+    assert link.href.endswith(
+        "/tasks/refund-rounding/card/4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
+    )
     inboxed = overview_of(looking, GIFT).breaker
     assert inboxed is not None
     assert inboxed.where is None
     breaker = overview_of(dataclasses.replace(looking, inbox=None), GIFT).breaker
     assert breaker is not None
-    assert breaker.answer is None
     assert breaker.where == "help in the task’s session."

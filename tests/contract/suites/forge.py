@@ -19,6 +19,11 @@ if TYPE_CHECKING:
 
     from lem.ports.forge import Forge
 
+
+def no_count() -> None:
+    """No merge line in a case of the forge alone: the merge itself counts in Lem."""
+
+
 TEXT = MergeText(subject="Fix the login", body="The login works again.")
 
 
@@ -99,7 +104,9 @@ class ForgeContract:
         reviewed = world.push("fix-the-login", {"a.txt": b"a\n"})
         opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
         world.push("fix-the-login", {"a.txt": b"moved\n"})
-        refused = world.forge.merge(opened.number, reviewed, "squash", TEXT)
+        refused = world.forge.merge(
+            opened.number, reviewed, "squash", TEXT, at_call=no_count
+        )
         assert isinstance(refused, MergeDenied)
         assert refused.kind == "tip"
         assert world.forge.pull(opened.number).state == "open"
@@ -112,7 +119,8 @@ class ForgeContract:
         base = world.head("main")
         opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
         outcome = world.settle(
-            opened.number, world.forge.merge(opened.number, head, "squash", TEXT)
+            opened.number,
+            world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count),
         )
         assert isinstance(outcome, MergeDone)
         assert outcome.merged_head == head

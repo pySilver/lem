@@ -21,7 +21,6 @@ from lem.model.criteria import approve, digest
 from lem.model.criteria.read import sheet_of
 
 if TYPE_CHECKING:
-    from lem.model.criteria.yes import Via
     from lem.records.approvals import Approval, ApprovedBy
     from lem.records.record import Record
 
@@ -30,16 +29,12 @@ THE_CRITERIA = "the criteria approved"
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Asked:
-    """An approval as the command or the board asks it: by whom, the file (None: the task's
-    own), the mark of the bytes his page showed, and the question and source of his yes.
-    The board supplies a pure change to check and record its answer with the approval."""
+    """An approval as the command asks it: by whom, the file (None: the task's own), and the
+    mark of the bytes his page showed."""
 
     by: ApprovedBy
     path: Path | None = None
     shown: str | None = None
-    question: str | None = None
-    via: Via = "session"
-    answer: Change | None = None
 
 
 def make(
@@ -56,12 +51,10 @@ def make(
         alone=mode.alone(record),
         other=mode.not_his(record),
         plan=asked.by in {"read", "alone"},
-        question=asked.question,
-        via=asked.via,
         shown=digest.shown(raw),
     )
     now = clock.now()
-    change = partial(approve.approved, asked=approving, now=now, answer=asked.answer)
+    change = partial(approve.approved, asked=approving, now=now)
     return change, approve.approval_of(record.task, approving, now)
 
 

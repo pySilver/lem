@@ -1,7 +1,8 @@
 """The rules of Waits for you, case by case (`main`'s `tests/unit/test_board_model.py`:
-`WaitStacks`, `AnsweredInSession`, `Breakers`): the stacks by task, the rows whose verb goes to
-the task's own session, and the parked tasks apart."""
+`WaitStacks`, `AnsweredInSession`, `Breakers`): the stacks by task, the click of each row that
+goes to the task's own session, and the parked tasks apart."""
 
+from dataclasses import replace as changed
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -9,6 +10,8 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.app.sessions.acts import Open
+from lem.board.inputs.ways import Go
+from lem.board.views.panel import go
 from lem.board.views.waits import view
 from lem.model.owner.looks import Session
 from lem.records.decisions import Breaker
@@ -17,7 +20,7 @@ from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, Proposed
 from lem.records.landing.record import Landing, Pull
 from lem.records.questions import Question
-from unit.board.views.small import gone, task, world
+from unit.board.views.small import VIEWER, gone, task, world
 
 if TYPE_CHECKING:
     from lem.board.inputs.waits import Wait
@@ -26,6 +29,8 @@ if TYPE_CHECKING:
 TIP = "a" * 40
 BASE = "b" * 40
 OPENED = Open(at=MOMENT, session="S1", name="gift-note", phase="build", why="new")
+# The click of a row at the Mac: to the task's session, opened first when none carries it.
+GO = Go(to="/studio/shop/tasks/gift-note/session", label=go.OPEN)
 INTERVIEW = OwnerHold(
     on="interview", line="the interview waits for the owner", since=MOMENT
 )
@@ -129,20 +134,21 @@ def only(seen: Seen, kind: str | None = None) -> Wait:
     return rows[0]
 
 
-def test_a_held_step_with_no_yes_on_the_board_goes_to_the_session() -> None:
+def test_a_held_step_goes_to_the_session() -> None:
     """`AnsweredInSession.test_a_held_step_with_no_yes_on_the_board_goes_to_the_session`."""
     row = only(task(status="shaping", hold=INTERVIEW))
-    assert (row.kind, row.jump) == ("held", "S1")
+    assert (row.kind, row.go) == ("held", GO)
 
 
-def test_criteria_stay_on_the_board() -> None:
-    """`AnsweredInSession.test_a_held_step_whose_yes_is_on_the_board_and_criteria_stay_on_the_board`:
-    criteria that wait for his yes, and an interview whose read is in, which is a criteria row."""
+def test_criteria_go_to_the_session_too() -> None:
+    """`AnsweredInSession.test_a_held_step_whose_yes_is_on_the_board_and_criteria_stay_on_the_board`,
+    changed: the board takes no yes, so the row of criteria that wait for his yes goes to the
+    session as every other row does."""
     hold = OwnerHold(
         on="criteria", line="the criteria wait for the owner", since=MOMENT
     )
     row = only(task(status="shaping", hold=hold))
-    assert (row.kind, row.jump) == ("criteria", None)
+    assert (row.kind, row.go) == ("criteria", GO)
 
 
 def test_a_task_its_session_stopped_goes_to_the_session() -> None:
@@ -151,24 +157,48 @@ def test_a_task_its_session_stopped_goes_to_the_session() -> None:
         why="a builder ended two times with no report", fix="tell it", since=MOMENT
     )
     row = only(task(status="building", hold=hold))
-    assert (row.kind, row.jump) == ("blocked", "S1")
+    assert (row.kind, row.go) == ("blocked", GO)
 
 
-def test_a_session_that_does_not_answer_goes_to_it_and_a_task_with_no_session_does_not() -> (
+def test_a_session_that_does_not_answer_goes_to_it_and_a_task_with_no_session_opens_one() -> (
     None
 ):
-    """`AnsweredInSession.test_a_session_that_does_not_answer_goes_to_it_and_a_task_with_no_session_does_not`."""
+    """`AnsweredInSession.test_a_session_that_does_not_answer_goes_to_it_and_a_task_with_no_session_does_not`,
+    changed: the click of a task with no session opens one first, and goes to it."""
     deaf = Session(live=True, since=MOMENT, unanswered=True)
     row = only(replace(task(status="building"), session=deaf), "session")
-    assert (row.kind, row.jump) == ("session", "S1")
+    assert (row.kind, row.go) == ("session", GO)
     row = only(replace(task(status="building"), session=gone()), "session")
-    assert (row.kind, row.jump) == ("session", None)
+    assert (row.kind, row.go) == ("session", GO)
 
 
-def test_a_merge_a_breaker_and_a_plan_stay_on_the_board() -> None:
-    """`AnsweredInSession.test_a_merge_a_breaker_a_plan_and_a_task_after_a_dropped_one_stay_on_the_board`
-    (the task after a dropped one: `test_owner_rows.py`)."""
-    assert only(calling("gift-note", 44, 1), "merge").jump is None
+def test_through_the_tailnet_door_only_the_row_of_a_session_the_task_lacks_opens_one() -> (
+    None
+):
+    """Through the tailnet door a click only opens a session a task lacks, at the Mac: the
+    row of no session has it, and the row of a live session's task has none."""
+    door = replace(VIEWER, local=False, door=True)
+    lacks = replace(task(status="building"), session=gone(), acts=(OPENED,))
+    rows = [
+        wait
+        for stack in view.waits(changed(world(lacks), viewer=door)).stacks
+        for wait in stack.waits
+    ]
+    assert [(row.kind, row.go) for row in rows] == [
+        ("session", replace(GO, label=go.AT_THE_MAC))
+    ]
+    held = replace(task(status="shaping", hold=INTERVIEW), acts=(OPENED,))
+    found = view.waits(changed(world(held), viewer=door))
+    assert [(row.kind, row.go) for stack in found.stacks for row in stack.waits] == [
+        ("held", None)
+    ]
+
+
+def test_a_merge_a_breaker_and_a_plan_go_to_the_session_too() -> None:
+    """`AnsweredInSession.test_a_merge_a_breaker_a_plan_and_a_task_after_a_dropped_one_stay_on_the_board`,
+    changed: the board answers none of them, so each row goes to the session (the task after
+    a dropped one: `test_owner_rows.py`)."""
+    assert only(calling("gift-note", 44, 1), "merge").go == GO
     breaker = Breaker(
         id=1,
         at=MOMENT,
@@ -182,17 +212,18 @@ def test_a_merge_a_breaker_and_a_plan_stay_on_the_board() -> None:
         hold=BreakerHold(number=1, since=MOMENT),
         decisions=(breaker,),
     )
-    assert (only(stopped).kind, only(stopped).jump) == ("breaker", None)
+    assert (only(stopped).kind, only(stopped).go) == ("breaker", GO)
     plan = OwnerHold(on="plan", line="the plan waits for the owner", since=MOMENT)
     row = only(task(status="planned", hold=plan))
-    assert (row.kind, row.jump) == ("plan", None)
+    assert (row.kind, row.go) == ("plan", GO)
 
 
-def test_a_session_that_does_not_live_takes_no_jump() -> None:
-    """`AnsweredInSession.test_a_session_that_does_not_live_takes_no_jump`."""
+def test_a_session_that_does_not_live_is_opened_again_by_the_click() -> None:
+    """`AnsweredInSession.test_a_session_that_does_not_live_takes_no_jump`, changed: the click
+    opens a fresh session where `main` jumped to none."""
     asleep = Session(live=False, since=MOMENT + timedelta(minutes=59))
     row = only(replace(task(status="shaping", hold=INTERVIEW), session=asleep), "held")
-    assert (row.kind, row.jump) == ("held", None)
+    assert (row.kind, row.go) == ("held", GO)
 
 
 def test_a_parked_task_waits_for_nobody_and_stands_apart() -> None:
@@ -233,4 +264,4 @@ def test_a_card_of_the_live_session_is_a_row_whose_verb_opens_the_card() -> None
     row = only(task(status="building", questions=(card,)))
     assert (row.kind, row.verb) == ("card", "Which one?")
     assert row.href == "/studio/shop/tasks/gift-note/card/PAGE-1?in=waits"
-    assert row.acts and row.acts.links[0].label == "Answer the card…"
+    assert row.go == GO

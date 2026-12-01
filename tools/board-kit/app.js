@@ -20,13 +20,9 @@ document.addEventListener('turbo:before-morph-element', ev => {
   // An element the browser drew from the server's text (a markdown artifact, data-keep: its file's
   // path, time and size) stays as it is while its key is the same: the server's version holds the text,
   // and the page's holds what it rendered. So does the step of a session's card (its page id), whose
-  // frame holds the owner's choice and words while the card waits. A card that no longer waits comes
-  // with no key, so on every board, the one that took the answer too, the frame gives way to the
-  // server's line of what was taken.
+  // frame keeps where the owner read to while the card waits. A card that no longer waits comes with no
+  // key, so the frame gives way to the server's line of what was taken.
   const next = ev.detail?.newElement
-  // The writable box keeps the owner's words until the matching form leaves the page.
-  if (ev.target.matches('input[type="text"][id], textarea[id]') && ev.target.id === next?.id &&
-      ev.target.value !== ev.target.defaultValue) ev.preventDefault()
   const keep = ev.target.dataset?.keep
   const coming = next?.dataset?.keep
   if (keep && coming === keep) ev.preventDefault()

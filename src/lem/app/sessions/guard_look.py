@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
-from lem.app.sessions.guard_rule import GUARDED, Event, Facts, Timeline
+from lem.app.sessions.guard_rule import Event, Facts, Timeline, watched
 from lem.records.base import Frozen
 from lem.records.journal.task import OwnerAct
 from lem.store import tasks
@@ -41,7 +41,7 @@ def looked(here: Here, slug: str, now: datetime) -> Looked:
 def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> Facts:
     """The facts of the task's newest session: it lives with an agent, and its signs."""
     task = record.task
-    guarded = task.status in GUARDED and task.hold is None
+    guarded = watched(task)
     shown = seen.look(here)
     pane = shown.carries(newest, now)
     if pane is None or not agents.agent_runs(shown.ground(pane.id)):
@@ -59,6 +59,14 @@ def timeline(record: Record, acts: tuple[Act, ...]) -> Timeline:
     work = (Event(kind="work", at=entry.at) for entry in entries)
     events = [*filter(None, map(event_of, acts)), *work]
     return Timeline(events=tuple(sorted(events, key=order)))
+
+
+def stop_stands(here: Here, slug: str, acts: tuple[Act, ...]) -> bool:
+    """Whether the guard's stop stands over the task `slug` now, as its row on the board reads
+    it, from its session acts `acts`: the guard watches the task, and no work after its status
+    message, no turn that answered it and no open after it cleared the stop."""
+    record = tasks.read(here.where.state, slug)
+    return watched(record.task) and timeline(record, acts).stop_stands() is not None
 
 
 def order(event: Event) -> tuple[datetime, bool]:

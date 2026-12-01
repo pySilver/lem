@@ -1,35 +1,26 @@
-"""`POST /HOST/WORKSPACE/agterm/SESSION`: the jump to a task's session, on the owner's click on
-a page of this Mac (`serve.agterm_act` on `main`; `surfaces.md` B).
-
-agterm gives a page served over http no bridge, so the page asks the server, which selects the
-session through the terminal (`Terminal.select`, the owner's act only). Only the session Lem
-opened last for a task of the workspace is taken; through the tailnet door there is no jump, as
-the phone is not this Mac. The answer is JSON, `{"done": true, "said": ...}` or `{"done":
-false, "said": ...}`, which the page shows beside its button.
+"""A task's session as the board names it, for a jump to it: the session Lem opened last for a task
+of the workspace, which `peers/origin.py` tells a joined board, and the JSON answer of a jump, which
+the open of a session (`session.py`) and the jump to a joined machine's session
+(`peers/jump.py`) give: `{"done": true, "said": ...}` or `{"done": false, "said": ...}`, which the
+page shows beside what was clicked. Through the tailnet door there is no jump, as the phone is
+not this Mac.
 """
 
-from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 
-from lem.app.sessions import here, log
-from lem.board import listener
-from lem.board.pages import place
-from lem.kernel.errors import Fault, Refusal
+from lem.app.sessions import log
 from lem.store import places, survey
 
 if TYPE_CHECKING:
-    from starlette.requests import Request
-    from starlette.responses import Response
+    from http import HTTPStatus
 
     from lem.records.record import Record
 
 
 DOOR = "The jump to a session is for a page on this Mac: the phone has no agterm."
 NONE = "That is no session of this workspace's tasks."
-SWITCHED = "Switched to the session."
 
 
 def answered(said: str, status: HTTPStatus, *, done: bool) -> JSONResponse:
@@ -56,34 +47,3 @@ def opened_last(
     opens = (log.newest_open(log.read(folder)) for folder in folders)
     ids = (one.session for one in opens if one is not None)
     return next((kept for kept in ids if log.same(kept, session)), None)
-
-
-def selected(space: places.Workspace, session: str) -> str | None:
-    """Select the session in agterm; None when it was done, else why not, with the
-    repair."""
-    try:
-        kept = named(space, session)
-    except Refusal as refusal:
-        return f"{refusal.why} {refusal.fix}"
-    if kept is None:
-        return NONE
-    try:
-        here.bound(space.checkout).ports.terminal.select(kept)
-    except Fault as fault:
-        return f"agterm did not switch: {fault}."
-    return None
-
-
-async def endpoint(request: Request) -> Response:
-    """Select the session of the address, and say what came of it."""
-    if listener.at_door(request):
-        return answered(DOOR, HTTPStatus.FORBIDDEN, done=False)
-    refused = listener.act_refusal(request)
-    if refused is not None:
-        return answered(refused, HTTPStatus.FORBIDDEN, done=False)
-    space = place.workspace(request)
-    session = request.path_params["session"]
-    said = await run_in_threadpool(selected, space, session)
-    if said is not None:
-        return answered(said, HTTPStatus.UNPROCESSABLE_ENTITY, done=False)
-    return answered(SWITCHED, HTTPStatus.OK, done=True)

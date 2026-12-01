@@ -7,11 +7,12 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.sidebar import Waiting
 from lem.board.views import owed, where
+from lem.board.views.panel import inbox
 from lem.board.views.waits import facts, kinds, rows
 
 if TYPE_CHECKING:
-    from lem.board.views.world import World
-    from lem.model.owner.looks import Rows
+    from lem.board.views.world import Seen, World
+    from lem.model.owner.looks import Row, Rows
 
 
 def waiting(world: World, stacks: tuple[Rows, ...]) -> tuple[Waiting, ...]:
@@ -50,8 +51,14 @@ def hover(world: World, group: Rows, verb: str) -> str:
     if row.kind == "breaker":
         what = facts.facts(world, seen, row, verb).what
         lines.extend([what] if what else [])
-    lines.append(f"Where you answer: {where.where(seen, row)}")
+    lines.append(answered_at(world, seen, row))
     if len(group) > 1:
         things = names.plural(len(group), "thing")
         lines.append(f"{things} of this task wait for you: Waits for you lists each")
     return "\n".join(lines)
+
+
+def answered_at(world: World, seen: Seen, row: Row) -> str:
+    """The hover's line of where the owner answers `row`."""
+    noted = inbox.noted(world, row.task, (row,))
+    return f"Where you answer: {where.where(seen, row, noted=noted)}"

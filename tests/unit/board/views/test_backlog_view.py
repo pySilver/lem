@@ -16,7 +16,7 @@ from fixtures.board.frame import SEARCH
 from fixtures.board.moments import BASE, NOW
 from fixtures.board.shelves import BACKLOG, KEYS
 from lem.board.views import pages
-from lem.board.views.backlog import groups, search, view
+from lem.board.views.backlog import groups, holds, search, view
 from lem.board.views.backlog.ledger import Adding
 from lem.board.views.backlog.read import read
 from lem.board.views.backlog.wanted import Wanted, wanted
@@ -96,18 +96,17 @@ def test_the_afternoon_s_backlog_is_the_reviewer_s_items_then_the_items_by_worth
     assert view.KEYS == KEYS
 
 
-def test_each_backlog_item_offers_only_the_acts_its_place_and_holder_allow(
+def test_each_backlog_item_gives_only_the_lines_its_place_and_holder_allow(
     tmp_path: Path,
 ) -> None:
     seen = laid(tmp_path)
     found = view.backlog(seen, Wanted())
     reviewer = next(shelf for shelf in found.shelves if shelf.key == "reviewer")
     undecided, held = reviewer.entries
-    assert undecided.holds.start and undecided.holds.drop
-    assert undecided.holds.start.fields[0].shown == undecided.path
-    assert undecided.holds.drop.fields[0].shown == undecided.path
+    assert undecided.holds.typed == f"/lem new {undecided.path}"
+    assert undecided.holds.drop == f"lem proposals drop {undecided.path}"
     assert held.holds.held_by and held.holds.held_by.label in held.holds.held_by.href
-    assert held.holds.start is None and held.holds.drop is None
+    assert held.holds.typed is None and held.holds.drop is None
     no = next(shelf for shelf in found.shelves if shelf.name == "Decided against")
     (refuted,) = no.entries
     assert refuted.holds.drop is None
@@ -118,7 +117,7 @@ def test_each_backlog_item_offers_only_the_acts_its_place_and_holder_allow(
         for entry in shelf.entries
         if entry.path == QUERY
     )
-    assert tracked.holds.start and tracked.holds.start.fields[0].shown == QUERY
+    assert tracked.holds.typed == f"/lem new {QUERY}"
     assert tracked.holds.drop is None
     made = pages.page(seen)
     key = next(button for button in made.frame.sidebar.views if button.key == "backlog")
@@ -200,19 +199,19 @@ def test_with_no_answer_from_git_no_line_says_who_added_an_item(tmp_path: Path) 
     assert entries["-read-the-receipt-s-total-by-its-label"].added is not None
 
 
-def test_a_page_that_may_not_act_gives_the_line_to_type(tmp_path: Path) -> None:
+def test_a_page_away_from_the_mac_gives_the_same_lines_to_copy(
+    tmp_path: Path,
+) -> None:
     seen = laid(tmp_path)
-    away = replace(seen, viewer=structs.replace(seen.viewer, may_act=False))
+    away = replace(seen, viewer=structs.replace(seen.viewer, local=False))
     shown = view.backlog(away, Wanted())
     receipt = shown.shelves[0].entries[0].holds
-    assert receipt.start is None
-    assert (
-        receipt.typed
-        == "/lem new .lem/state/backlog/read-the-receipt-s-total-by-its-label.md"
+    path = ".lem/state/backlog/read-the-receipt-s-total-by-its-label.md"
+    assert (receipt.typed, receipt.drop) == (
+        f"/lem new {path}",
+        f"lem proposals drop {path}",
     )
-    assert (
-        receipt.note == "Drop it on this board on the Mac or through the tailnet door."
-    )
+    assert receipt.note == holds.WAITS
 
 
 def test_with_no_read_the_view_says_so_and_the_key_counts_nothing(

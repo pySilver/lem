@@ -1,6 +1,5 @@
-{% import 'forms.html' as f %}
+{% import 'ways.html' as f %}
 {% import 'task/shared.html' as task %}
-{{ p.note(tab.note) }}
 {% if tab.images %}<section class="card building card-images" id="images" aria-label="The task’s images"><h2>Images</h2>
 <div{% if tab.images | length > 1 %} class="pair"{% endif %}>{% for image in tab.images %}<a class="pic" href="{{ image.href | address }}" target="_blank" rel="noopener" title="Open the picture at its full size"><img src="{{ image.src | address }}" alt="{{ image.alt }}" loading="lazy"></a>{% endfor %}</div>
 </section>{% endif %}
@@ -11,7 +10,7 @@
 </section>{% endif %}
 {% if tab.review %}{% set card = tab.review %}
 <section class="card building a-{{ 'you' if card.calls else 'ok' }}" id="merge-review" aria-label="The merge review"><header class="card-head"><h2{% if card.why %} title="{{ card.why }}"{% endif %}>{{ card.head }}</h2>{% if card.at %}{{ p.when(card.at) }}{% endif %}</header>
-{{ p.document(card.text) }}{{ p.href(card.artifact, native) }}{% if card.seen %}{{ f.act(card.seen) }}{% endif %}</section>
+{{ p.document(card.text) }}{{ p.href(card.artifact, native) }}</section>
 {% endif %}
 {% if tab.parked %}<section class="card building" id="parked-card"><h2>Parked</h2><p>{{ tab.parked.since }}</p><p>{{ tab.parked.why | inline | safe }}</p></section>{% endif %}
 {% if tab.breaker %}{% set card = tab.breaker %}
@@ -20,7 +19,6 @@
 {% if card.missing %}<p>{{ card.missing }}</p>{% endif %}
 {{ p.href(card.artifact, native) }}{% if card.handoff %} {{ p.href(card.handoff, native) }}{% endif %}
 {% if card.where %}<p>{{ card.where | inline | safe }}</p>{% endif %}
-{% if card.answer %}{{ f.answer(card.answer, native) }}{% endif %}
 {{ f.ways(card.ways, native) }}
 </section>{% endif %}
 {% if tab.building %}{% set card = tab.building %}

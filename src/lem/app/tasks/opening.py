@@ -6,8 +6,8 @@ import datetime as dt
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import named_item
-from lem.kernel import release
-from lem.kernel.errors import Refusal
+from lem.app.tasks import pictures as given
+from lem.kernel import errors, release
 from lem.model.task import tickets
 from lem.records import tickets as ticket_records
 from lem.records.base import Frozen, Moment
@@ -20,7 +20,8 @@ if TYPE_CHECKING:
 
 
 class Asked(Frozen, frozen=True, kw_only=True):
-    """What `lem task open` was given."""
+    """What `lem task open` was given; `pictures` is the line that names the files of `images`
+    (`app/tasks/pictures.py`), which the open writes."""
 
     slug: str
     ask: str
@@ -34,6 +35,8 @@ class Asked(Frozen, frozen=True, kw_only=True):
     origin: str | None = None
     part_of: str | None = None
     owner_act: OwnerAct | None = None
+    images: tuple[str, ...] = ()
+    pictures: tuple[given.Picture, ...] = ()
 
 
 def ticket_of(
@@ -42,7 +45,7 @@ def ticket_of(
     """The task's ticket in its one form, or None; `--ticket-repo` goes with `--ticket`."""
     if asked.ticket is None:
         if asked.ticket_repo is not None:
-            raise Refusal(
+            raise errors.Refusal(
                 "ticket-repo",
                 "--ticket-repo is the repository of the issue the task came from",
                 "give it with --ticket, or leave it out",
@@ -62,7 +65,7 @@ def night_of(asked: Asked) -> dt.date | None:
     try:
         return dt.date.fromisoformat(asked.night)
     except ValueError:
-        raise Refusal(
+        raise errors.Refusal(
             "night",
             f"--night is the night's date, YYYY-MM-DD, not {asked.night!r}",
             "give the night's date, as 2026-11-25",
@@ -70,14 +73,16 @@ def night_of(asked: Asked) -> dt.date | None:
 
 
 def words_of(asked: Asked) -> str:
-    """The owner's words, as given; refused when they are empty."""
-    if not asked.ask.strip():
-        raise Refusal(
+    """The owner's words, as given, and the line that names his pictures (`pictures.line`) on a
+    line of its own; refused when the words are empty."""
+    words = asked.ask.strip()
+    if not words:
+        raise errors.Refusal(
             "ask",
             "--ask is the owner's words for this task, and they are empty",
             "give his words as he typed them",
         )
-    return asked.ask.strip()
+    return f"{words}\n{given.line(asked.pictures)}" if asked.pictures else words
 
 
 def fresh(

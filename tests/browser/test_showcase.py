@@ -14,7 +14,6 @@ from playwright.sync_api import expect
 
 from browser.board_ui import RECEIPT, visit
 from browser.chromium import DESKTOP, PHONE, dimensions
-from browser.test_sheets import CONFIRM, GATE, SHORT_PHONE, button, scroll_end, sheet
 from fixtures.board.moments import NOW
 
 if TYPE_CHECKING:
@@ -37,14 +36,6 @@ def set_scene(page: Page, name: str) -> None:
           tab.scrollTop += after.getBoundingClientRect().top - tab.getBoundingClientRect().top - 14
         }""")
         expect(chart).to_be_in_viewport()
-    if name in {"phone-merge-off", "phone-merge-on"}:
-        found = sheet(page)
-        expect(button(found)).to_have_text(GATE)
-        expect(button(found)).to_be_disabled()
-        if name == "phone-merge-on":
-            scroll_end(found)
-            expect(button(found)).to_have_text("Approve")
-            expect(button(found)).to_be_enabled()
 
 
 def test_the_demo_afternoon_draws_the_documented_pictures(
@@ -54,7 +45,6 @@ def test_the_demo_afternoon_draws_the_documented_pictures(
 ) -> None:
     task = board.task(RECEIPT)
     waits = f"{board.url}/waits"
-    merge = board.task(RECEIPT, "/merge")
     screens = (
         ("board", f"{board.url}/", "#kanban", DESKTOP),
         ("task", task, "#merge-review", DESKTOP),
@@ -64,11 +54,9 @@ def test_the_demo_afternoon_draws_the_documented_pictures(
         ("phone-waits", waits, "#waits-list", PHONE),
         ("story", task, "#building", DESKTOP),
         ("phone-review", task, "#merge-review", PHONE),
-        ("phone-merge-off", merge, CONFIRM, SHORT_PHONE),
-        ("phone-merge-on", merge, CONFIRM, SHORT_PHONE),
     )
     themes = ("light", "dark")
-    for theme, size in product(themes, (DESKTOP, PHONE, SHORT_PHONE)):
+    for theme, size in product(themes, (DESKTOP, PHONE)):
         context = window(size, phone=size != DESKTOP, dark=theme == "dark", scale=2)
         page = context.pages[0]
         page.clock.set_fixed_time(NOW)

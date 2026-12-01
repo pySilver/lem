@@ -1,41 +1,37 @@
-"""The board's offers and documents at the seams with the task and the landing."""
+"""The board's rows and documents at the seams with the task and the landing."""
 
-from dataclasses import replace as change
 from typing import TYPE_CHECKING
 
 import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
+from lem.app.sessions.acts import Open
+from lem.board.inputs.ways import Go
 from lem.board.views import branch, folder, owed
 from lem.board.views.activity import tell_landing, tell_merge
 from lem.board.views.artifacts.tab import artifacts
 from lem.board.views.checks import reviews
 from lem.board.views.checks.tab import checks
+from lem.board.views.criteria import approve
 from lem.board.views.criteria.approve import card
 from lem.board.views.criteria.tab import criteria
-from lem.board.views.facts import Commit
-from lem.board.views.panel import merge as merge_panel
-from lem.board.views.panel.confirm import Asked
-from lem.board.views.panel.opened import Opened
+from lem.board.views.panel import go
 from lem.board.views.panel.panel import panel
 from lem.board.views.timeline.view import timeline
-from lem.board.views.waits.acts import acts
-from lem.kernel import clock
+from lem.board.views.waits import view as waits_view
 from lem.model.criteria import digest, waits
 from lem.model.decisions import breaker
-from lem.model.landing import merge_careful, mergeread
-from lem.model.owner.looks import MergeBasis, Row
+from lem.model.landing import mergeread
 from lem.model.task import holds
 from lem.records.decisions import Breaker
 from lem.records.journal.landing import ReviewRound
 from lem.records.journal.merge import ReadNoted
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
-from lem.records.task import Shape
 from unit.board.views.afternoon import AfternoonGit
 from unit.board.views.small import PLACE, VIEWER, task, world
-from unit.board.views.test_cases_merge import BASE, NEXT, PROPOSED, SLUG, TIP, opened
+from unit.board.views.test_cases_merge import BASE, PROPOSED, SLUG, TIP, opened
 from unit.board.views.test_panel_pruned import INVOICE, summarized
 
 if TYPE_CHECKING:
@@ -63,27 +59,25 @@ def awaiting(text: str, mark: str | None) -> Seen:
 @pytest.mark.parametrize(
     "mark", (None, digest.shown(OLD.encode()), digest.shown(NEW.encode()))
 )
-def test_approval_submits_only_the_digest_of_the_text_shown(mark: str | None) -> None:
+def test_approval_shows_the_text_the_file_holds_and_where_he_answers(
+    mark: str | None,
+) -> None:
     seen = awaiting(OLD, mark)
     shown = card(world(seen), seen)
     assert shown.criteria and shown.criteria.text == OLD
-    if mark == digest.shown(NEW.encode()):
-        assert shown.answer is None
-    else:
-        assert shown.answer and shown.plain == OLD
-        fields = {field.name: field.shown for field in shown.answer.fields}
-        assert fields["digest"] == digest.shown(OLD.encode())
+    assert shown.words == approve.ELSEWHERE
 
 
 @pytest.mark.parametrize("topic", ("plan", "breaker"))
-def test_fresh_hold_has_actions_and_accepts_its_confirmation_key(topic: str) -> None:
+def test_a_fresh_hold_is_a_row_that_goes_to_the_session_and_says_where_he_answers(
+    topic: str,
+) -> None:
     if topic == "plan":
         seen = task(status="planned")
         record = holds.waiting(
             seen.record, on="plan", line="The plan waits", now=MOMENT
         )
-        key = f"plan:{SLUG}:{clock.compact(MOMENT)}"
-        choices = ("build", "drop")
+        said = "tell the task’s session to build it or to drop the task"
     else:
         seen = task(status="building")
         stopped = Breaker(
@@ -97,31 +91,13 @@ def test_fresh_hold_has_actions_and_accepts_its_confirmation_key(topic: str) -> 
         record = breaker.tripped(
             seen.record, breaker=stopped, why="The criterion changed", now=MOMENT
         )
-        key = f"breaker:{SLUG}:1:{clock.compact(MOMENT)}"
-        choices = ("help", "park", "drop")
-    seen = replace(seen, record=record)
-    found = world(seen)
-    row = next(row for row in owed.rows(found) if row.kind == topic)
-    actions = acts(found, seen, row)
-    assert actions and actions.answer
-    assert tuple(choice.option for choice in actions.answer.choices) == choices
-    assert any(
-        field.name == "key" and field.shown == key for field in actions.answer.fields
-    )
-    assert panel(found, SLUG, "drop", opened=Opened(asked=Asked(key=key))).drop
-    if topic == "breaker":
-        assert panel(found, SLUG, "park", opened=Opened(asked=Asked(key=key))).park
-
-
-def test_a_moved_tip_has_no_merge_offer_and_names_the_new_round() -> None:
-    seen = opened(proposed=PROPOSED, pushed=TIP)
-    seen = replace(seen, head=Commit(sha=NEXT, subject="Change the export"))
-    found = world(seen)
-    head = panel(found, SLUG, "overview").head
-    assert head and (head.acts is None or head.acts.merge is None)
-    step = panel(found, SLUG, "merge")
-    assert step.merge is None and step.not_now
-    assert f"lem land next {SLUG} names the new round" in step.not_now.said
+        said = f"/lem park {SLUG}"
+    opened_by = Open(at=MOMENT, session="S1", name=SLUG, phase="build", why="new")
+    found = world(replace(seen, record=record, acts=(opened_by,)))
+    shown = [one for stack in waits_view.waits(found).stacks for one in stack.waits]
+    row = next(one for one in shown if one.kind == topic)
+    assert row.go == Go(to=f"/studio/shop/tasks/{SLUG}/session", label=go.OPEN)
+    assert said in row.where
 
 
 def test_a_silent_review_has_no_clean_verdict_in_checks_or_activity() -> None:
@@ -139,30 +115,6 @@ def test_a_silent_review_has_no_clean_verdict_in_checks_or_activity() -> None:
     activity = tell_landing.review(ReviewRound(at=MOMENT, review=review))
     assert "not reviewed" in row.head and row.icon != "check"
     assert "not reviewed" in activity.text and activity.look != "done"
-
-
-def test_a_green_careful_proposal_says_the_owner_merges() -> None:
-    seen = opened(
-        proposed=replace(PROPOSED, careful=True, who_acts="owner"), pushed=TIP
-    )
-    assert merge_careful.careful(seen.record)
-    step = panel(world(seen), SLUG, "merge").merge
-    assert step and step.green and step.careful
-    assert step.careful_why and "merged by a person" in step.careful_why
-
-
-def test_a_careful_proposal_the_settings_give_the_merge_agent_says_so() -> None:
-    seen = opened(
-        proposed=replace(PROPOSED, careful=True, who_acts="merger"), pushed=TIP
-    )
-    agent = replace(seen, basis=MergeBasis(land="agent", careful="agent"))
-    step = panel(world(agent), SLUG, "merge").merge
-    assert step and step.careful_why
-    assert step.careful_why.endswith(merge_panel.AGENT)
-    owner = replace(agent, basis=MergeBasis(land="agent", careful="owner"))
-    shown = panel(world(owner), SLUG, "merge").merge
-    assert shown and shown.careful_why
-    assert shown.careful_why.endswith(merge_panel.PERSON)
 
 
 def test_activity_names_a_retry_then_the_owner_after_silent_merge_reads() -> None:
@@ -225,33 +177,6 @@ def test_artifacts_shows_the_confirmed_pull_text_and_marks_the_pending_edit() ->
     ]
     assert tab.shown and tab.shown.path == PR_TEXT
     assert "newer text waits for GitHub" in tab.said
-
-
-def test_fast_track_criterion_can_be_answered_inline() -> None:
-    mark = digest.shown(OLD.encode())
-    seen = awaiting(OLD, mark)
-    shape = Shape(
-        type="feat",
-        why="Show the total",
-        track="small",
-        then="interview",
-        someone_else=True,
-    )
-    seen = replace(
-        seen, record=replace(seen.record, task=replace(seen.record.task, shape=shape))
-    )
-    found = change(world(seen), viewer=replace(VIEWER, view="waits"))
-    row = Row(kind="criteria", key="criterion", task=SLUG, since=MOMENT)
-    actions = acts(found, seen, row)
-    assert actions and actions.criterion == OLD and actions.answer
-    assert [(choice.option, choice.label) for choice in actions.answer.choices] == [
-        ("yes", "Yes"),
-        ("no", "No"),
-    ]
-    assert any(
-        field.name == "digest" and field.shown == mark
-        for field in actions.answer.fields
-    )
 
 
 def test_tasks_lists_no_task_folder_and_reads_no_preview_body(

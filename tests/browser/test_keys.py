@@ -195,14 +195,18 @@ def test_text_fields_modifiers_and_an_empty_kanban_let_the_keys_pass(
     window: OpenWindow,
 ) -> None:
     page = window().pages[0]
-    visit(page, board.task(GIFT, "/park"), "#confirm")
+    visit(page, f"{board.url}/backlog", "#backlog")
+    path = urlsplit(page.url).path
+    field = page.locator("#bl-query")
+    field.focus()
+    for key in ("j", "w", "t"):
+        page.keyboard.press(key)
+    expect(field).to_have_value("jwt")
+    assert urlsplit(page.url).path == path
+    expect(page.locator("#backlog")).to_be_visible()
+    visit(page, board.task(GIFT), "#panel")
     page.keyboard.press("j")
     before = page.locator("#kanban [data-js-cur]").get_attribute("id")
-    field = page.locator('#confirm input[name="words"]')
-    field.focus()
-    page.keyboard.press("j")
-    expect(field).to_have_value("j")
-    field.blur()
     for key in ("Meta+j", "Control+j", "Alt+j", "Control+ArrowDown"):
         page.keyboard.press(key)
         expect(page.locator("#kanban [data-js-cur]")).to_have_id(before or "")
@@ -248,9 +252,11 @@ def wait_mark(page: Page, expected: Locator) -> None:
     expect(expected.locator(":scope > summary, .wr-verb").first).to_be_focused()
 
 
-def test_waits_keys_move_and_open_without_approving_a_merge(
+def test_waits_keys_move_and_enter_goes_to_the_session_of_the_merge_row(
     board: Board, window: OpenWindow
 ) -> None:
+    """At the Mac, Enter on a marked row goes to the task's session, as a click on its verb
+    does: one post to the task's `/session`, and no panel opens."""
     page = window().pages[0]
     visit(page, f"{board.url}/waits", "#waits-list")
     sent = posts(page)
@@ -272,14 +278,16 @@ def test_waits_keys_move_and_open_without_approving_a_merge(
             break
         page.keyboard.press("j")
     wait_mark(page, merge)
-    page.keyboard.press("Enter")
-    panel(page, RECEIPT)
-    path = urlsplit(board.task(RECEIPT)).path
-    page.wait_for_url(lambda address: urlsplit(address).path == path)
-    expect(page.locator("#confirm")).to_have_count(0)
-    assert not sent
-    page.keyboard.press("Escape")
+    address = page.url
+    with page.expect_response(lambda reply: reply.request.method == "POST") as selected:
+        page.keyboard.press("Enter")
+    assert selected.value.ok
+    assert [request.url for request in sent] == [board.task(RECEIPT, "/session")]
+    expect(merge.locator("[data-js-note]")).to_have_text(
+        "Switched to the task’s session."
+    )
     expect(page.locator("#panel")).to_have_count(0)
+    assert page.url == address
     wait_mark(page, merge)
 
 

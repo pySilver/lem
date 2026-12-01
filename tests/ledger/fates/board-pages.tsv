@@ -30,11 +30,11 @@ act:Checks and review/read-review	kept	unit.board.pages.test_sections.test_a_rev
 act:Criteria and decisions/read-breaker-file	kept	unit.board.pages.test_sections.test_decision_disclosures_keep_the_story_votes_and_breaker_link	
 act:Criteria and decisions/read-criterion	kept	unit.board.pages.test_sections.test_criterion_discloses_its_steps_tests_and_chart	
 act:Criteria and decisions/read-decision	kept	unit.board.pages.test_sections.test_decision_disclosures_keep_the_story_votes_and_breaker_link	
-act:Drop confirmation/cancel	kept	unit.board.pages.test_sections.test_each_confirmation_and_card_draw_only_their_typed_action	
-act:Merge confirmation/cancel	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-act:Merge confirmation/open-pr	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-act:Merge confirmation/review	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-act:New task/cancel	changed	browser.test_new_task.test_n_opens_the_overlay_over_the_backlog_and_each_way_out_keeps_the_view_and_words	New task is an overlay over the view: Cancel closes it on the same view and keeps the words
+act:Drop confirmation/cancel	changed	unit.board.pages.test_sections.test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form	2026-12-01: the card's step draws the card's page to read, where he answers, and no form
+act:Merge confirmation/cancel	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+act:Merge confirmation/open-pr	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+act:Merge confirmation/review	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+act:New task/cancel	dropped	unit.board.pages.test_a_view.test_the_app_takes_a_write_only_at_the_addresses_of_its_one_act_and_the_servers_work	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
 act:Older tasks/open-task	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
 act:Older tasks/return	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
 act:Overview/open-card	kept	unit.board.pages.test_sections.test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer	
@@ -43,7 +43,7 @@ act:Overview/read-artifact	kept	unit.board.pages.test_sections.test_overview_lin
 act:Overview/read-breaker	kept	unit.board.pages.test_sections.test_breaker_card_has_its_document_and_artifact_link	
 act:Overview/read-merge-review	kept	unit.board.pages.test_showcase.test_showcase_matches_main_on_the_saved_section[task-refund-line-on-receipt-overview]	
 act:Overview/read-reason	kept	unit.board.pages.test_sections.test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer	
-act:Park confirmation/cancel	kept	unit.board.pages.test_sections.test_each_confirmation_and_card_draw_only_their_typed_action	
+act:Park confirmation/cancel	changed	unit.board.pages.test_sections.test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form	2026-12-01: the card's step draws the card's page to read, where he answers, and no form
 act:Search/close	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Search/filter	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Search/move	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
@@ -56,8 +56,8 @@ act:Task panel/copy-branch	kept	unit.board.pages.test_sections.test_panel_can_sh
 act:Task panel/criteria	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Task panel/details	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Task panel/expand	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
-act:Task panel/merge	kept	unit.board.pages.test_sections.test_panel_offers_the_merge_and_the_pull_request_links_from_its_head	
-act:Task panel/open-pr	kept	unit.board.pages.test_sections.test_panel_offers_the_merge_and_the_pull_request_links_from_its_head	
+act:Task panel/merge	changed	unit.board.pages.test_sections.test_panel_head_offers_the_session_and_the_pull_request_link	2026-12-01: the header offers the click to the session and no merge
+act:Task panel/open-pr	changed	unit.board.pages.test_sections.test_panel_head_offers_the_session_and_the_pull_request_link	2026-12-01: the header offers the click to the session and no merge
 act:Task panel/open-ticket	kept	unit.board.pages.test_sections.test_panel_can_show_a_ticket_or_a_copyable_branch	
 act:Task panel/overview	kept	unit.board.pages.test_showcase.test_showcase_matches_main_on_the_saved_section[task-refund-line-on-receipt-overview]	
 act:Task panel/reset-width	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
@@ -72,26 +72,26 @@ act:Tasks/open-marked	kept	browser.test_board_kit.test_installed_kit_runs_in_chr
 act:Tasks/open-task	kept	unit.board.pages.test_showcase.test_showcase_matches_main_on_the_saved_section[kanban_page]	
 act:Timeline/read-event	changed	unit.board.pages.test_sections.test_timeline_event_renders_its_detail_as_a_line_below_it	The typed event includes its detail as a visible line below it.
 act:Timeline/read-interval	kept	unit.board.pages.test_sections.test_activity_and_timeline_link_tasks_and_expose_live_spans_and_points	
-act:Waits for you/breaker-drop	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
+act:Waits for you/breaker-drop	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
 act:Waits for you/mark	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
-act:Waits for you/open-card	kept	unit.board.pages.test_sections.test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session	
+act:Waits for you/open-card	changed	unit.board.pages.test_sections.test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session	2026-12-01: every row's verb at the Mac goes to the task's session; no row links to an act
 act:Waits for you/open-marked	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
-act:Waits for you/open-task	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
-act:Waits for you/park	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
-act:Waits for you/parked-task	changed	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	The row opens the task. Its typed input carries no direct session address.
-act:Waits for you/plan-drop	kept	unit.board.pages.test_sections.test_plan_drop_posts_its_own_id_to_the_confirmation	
-act:Waits for you/read-criteria	kept	unit.board.pages.test_sections.test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session	
-act:Waits for you/read-merge	kept	unit.board.pages.test_sections.test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session	
-act:Waits for you/stack	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
+act:Waits for you/open-task	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
+act:Waits for you/park	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
+act:Waits for you/parked-task	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	The row opens the task. Its typed input carries no direct session address.; 2026-12-01: a row holds no button: its verb is the click to the task's session
+act:Waits for you/plan-drop	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+act:Waits for you/read-criteria	changed	unit.board.pages.test_sections.test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session	2026-12-01: every row's verb at the Mac goes to the task's session; no row links to an act
+act:Waits for you/read-merge	changed	unit.board.pages.test_sections.test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session	2026-12-01: every row's verb at the Mac goes to the task's session; no row links to an act
+act:Waits for you/stack	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
 act:Workspace index/open-workspace	kept	unit.board.pages.test_sections.test_index_and_failure_escape_words_and_link_to_the_board	
 act:Workspace shell/activity	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
 act:Workspace shell/backlog	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
 act:Workspace shell/close-menu	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Workspace shell/close-phone-drawer	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Workspace shell/fold-sidebar	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
-act:Workspace shell/new-task	kept	unit.board.pages.test_sections.test_new_task_links_and_sidebar_waits_keep_their_targets	
+act:Workspace shell/new-task	changed	unit.board.pages.test_sections.test_no_new_task_link_and_sidebar_waits_keep_their_targets	2026-12-01: the sidebar's rows keep their targets; there is no New task
 act:Workspace shell/open-notice	kept	unit.board.pages.test_sections.test_notice_only_links_when_the_input_names_a_task	
-act:Workspace shell/open-wait	kept	unit.board.pages.test_sections.test_new_task_links_and_sidebar_waits_keep_their_targets	
+act:Workspace shell/open-wait	changed	unit.board.pages.test_sections.test_no_new_task_link_and_sidebar_waits_keep_their_targets	2026-12-01: the sidebar's rows keep their targets; there is no New task
 act:Workspace shell/phone-drawer	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Workspace shell/switch-workspace	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Workspace shell/tasks	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
@@ -106,7 +106,7 @@ route:GET /{host}/{workspace}/	kept	unit.board.pages.test_routes.test_get_and_he
 route:GET /{host}/{workspace}/activity	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[activity]	
 route:GET /{host}/{workspace}/backlog	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[backlog]	
 route:GET /{host}/{workspace}/done	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[done]	
-route:GET /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open	the page is gone: the address goes to Tasks with the New task overlay open
+route:GET /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_is_not_found	the page is gone: the address goes to Tasks with the New task overlay open; 2026-12-01: the board starts no task: its New task address is not found
 route:GET /{host}/{workspace}/stream	changed	unit.board.pages.test_stream.test_poll_notices_replacement_and_removal[checkout/.lem/state/tasks/a-task/task.json]	The server polls (amendment A8). The refresh ID is a digest of file stamps.
 route:GET /{host}/{workspace}/tasks/{slug}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[task]	
 route:GET /{host}/{workspace}/tasks/{slug}/artifacts	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifacts]	
@@ -127,7 +127,7 @@ route:HEAD /{host}/{workspace}/	kept	unit.board.pages.test_routes.test_get_and_h
 route:HEAD /{host}/{workspace}/activity	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[activity]	
 route:HEAD /{host}/{workspace}/backlog	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[backlog]	
 route:HEAD /{host}/{workspace}/done	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[done]	
-route:HEAD /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_goes_to_tasks_with_the_overlay_open	the page is gone: the address goes to Tasks with the New task overlay open
+route:HEAD /{host}/{workspace}/new	changed	unit.board.pages.test_routes.test_the_old_new_task_address_is_not_found	the page is gone: the address goes to Tasks with the New task overlay open; 2026-12-01: the board starts no task: its New task address is not found
 route:HEAD /{host}/{workspace}/tasks/{slug}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[task]	
 route:HEAD /{host}/{workspace}/tasks/{slug}/artifacts	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifacts]	
 route:HEAD /{host}/{workspace}/tasks/{slug}/artifacts/{path...}	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[artifact-file]	
@@ -146,8 +146,8 @@ unit:tests/unit/test_board_pages.py:Keys.test_each_view_has_its_line_of_keys_in_
 unit:tests/unit/test_board_pages.py:Keys.test_the_kanban_carries_the_cursor_over_its_cards_and_one_line_of_its_keys	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
 unit:tests/unit/test_board_pages.py:Older.test_a_task_opened_from_the_list_lies_over_the_list_and_closes_back_to_it	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
 unit:tests/unit/test_board_pages.py:Older.test_each_row_opens_the_tasks_board_over_the_list_and_its_pull_request_when_it_has_one	kept	unit.board.pages.test_sections.test_an_older_row_opens_the_task_and_an_external_pull_request	
-unit:tests/unit/test_board_pages.py:ReviewerItems.test_an_undecided_item_has_start_and_drop_each_posting_its_path	kept	unit.board.pages.test_sections.test_backlog_filters_and_reply_forms_have_stable_ids_and_fields	
-unit:tests/unit/test_board_pages.py:ReviewerItems.test_the_reviewer_s_group_comes_first_the_undecided_one_first	kept	unit.board.pages.test_sections.test_backlog_filters_and_reply_forms_have_stable_ids_and_fields	
+unit:tests/unit/test_board_pages.py:ReviewerItems.test_an_undecided_item_has_start_and_drop_each_posting_its_path	changed	unit.board.pages.test_sections.test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy	2026-12-01: an item gives its lines to copy, /lem new and lem proposals drop, in place of its forms
+unit:tests/unit/test_board_pages.py:ReviewerItems.test_the_reviewer_s_group_comes_first_the_undecided_one_first	changed	unit.board.pages.test_sections.test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy	2026-12-01: an item gives its lines to copy, /lem new and lem proposals drop, in place of its forms
 unit:tests/unit/test_board_pages.py:Search.test_each_row_has_its_title_its_chip_and_the_link_a_card_has	kept	unit.board.pages.test_showcase.test_showcase_matches_main_on_the_saved_section[kanban_page]	
 unit:tests/unit/test_board_pages.py:Search.test_every_page_of_the_workspace_draws_the_box_once_closed_with_its_field	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
 unit:tests/unit/test_board_pages.py:Search.test_the_bar_and_the_phones_bar_have_the_button_that_names_its_key	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
@@ -156,33 +156,33 @@ unit:tests/unit/test_board_pages.py:SideFold.test_a_folded_sidebar_keeps_the_arr
 unit:tests/unit/test_board_pages.py:SideFold.test_an_open_sidebar_has_an_arrow_that_points_left_at_its_foot_and_the_old_icon_is_gone	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 unit:tests/unit/test_board_pages.py:SideFold.test_the_rail_shows_the_foot_with_the_arrow_alone_turned_to_the_right	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 unit:tests/unit/test_board_pages.py:Views.test_each_view_button_shows_its_plain_key_on_the_button_and_takes_that_key	kept	unit.board.pages.test_sections.test_only_one_format_controls_every_view_key	
-unit:tests/unit/test_board_pages.py:WaitStack.test_a_task_of_one_thing_is_its_plain_row_as_today	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
-unit:tests/unit/test_board_pages.py:WaitStack.test_a_task_of_two_things_is_one_closed_stack_in_the_place_of_its_first_thing	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
-unit:tests/unit/test_board_pages.py:WaitStack.test_the_stack_holds_each_thing_as_its_own_row_with_its_time_and_the_merge_button_on_the_merge_row	kept	unit.board.pages.test_sections.test_waits_stack_buttons_and_parked_row	
-unit:tests/unit/test_board_pages.py:WaitsVerb.test_a_held_row_on_a_page_for_this_mac_with_a_live_session_jumps_to_it_and_keeps_its_address	kept	unit.board.pages.test_sections.test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session	
-unit:tests/unit/test_board_pages.py:WaitsVerb.test_the_list_carries_the_cursor_over_its_rows_and_one_line_of_its_keys	kept	unit.board.pages.test_sections.test_waits_links_to_the_card_criteria_and_merge_and_can_jump_to_a_local_session	
+unit:tests/unit/test_board_pages.py:WaitStack.test_a_task_of_one_thing_is_its_plain_row_as_today	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
+unit:tests/unit/test_board_pages.py:WaitStack.test_a_task_of_two_things_is_one_closed_stack_in_the_place_of_its_first_thing	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
+unit:tests/unit/test_board_pages.py:WaitStack.test_the_stack_holds_each_thing_as_its_own_row_with_its_time_and_the_merge_button_on_the_merge_row	changed	unit.board.pages.test_sections.test_waits_stack_and_parked_row	2026-12-01: a row holds no button: its verb is the click to the task's session
+unit:tests/unit/test_board_pages.py:WaitsVerb.test_a_held_row_on_a_page_for_this_mac_with_a_live_session_jumps_to_it_and_keeps_its_address	changed	unit.board.pages.test_sections.test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session	2026-12-01: every row's verb at the Mac goes to the task's session; no row links to an act
+unit:tests/unit/test_board_pages.py:WaitsVerb.test_the_list_carries_the_cursor_over_its_rows_and_one_line_of_its_keys	changed	unit.board.pages.test_sections.test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session	2026-12-01: every row's verb at the Mac goes to the task's session; no row links to an act
 unit:tests/unit/test_board_task.py:Artifacts.test_an_artifacts_text_reaches_the_page_escaped	kept	unit.board.pages.test_sections.test_artifacts_document_keeps_its_id_and_escaped_source	
 unit:tests/unit/test_board_task.py:Backlog.test_the_filter_comes_from_the_address_and_a_value_it_does_not_know_is_no_filter	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 unit:tests/unit/test_board_task.py:CardStep.test_the_rows_way_and_the_overviews_card_open_the_step	kept	unit.board.pages.test_sections.test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer	
-unit:tests/unit/test_board_task.py:CardStep.test_the_step_frames_the_cards_own_page_at_its_route_as_an_overlay_on_a_phone	kept	unit.board.pages.test_sections.test_each_confirmation_and_card_draw_only_their_typed_action	
+unit:tests/unit/test_board_task.py:CardStep.test_the_step_frames_the_cards_own_page_at_its_route_as_an_overlay_on_a_phone	changed	unit.board.pages.test_sections.test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form	2026-12-01: the card's step draws the card's page to read, where he answers, and no form
 unit:tests/unit/test_board_task.py:InboxLine.test_the_record_reaches_the_page_escaped	kept	unit.board.pages.test_sections.test_artifacts_document_keeps_its_id_and_escaped_source	
-unit:tests/unit/test_board_task.py:MergeStep.test_only_a_step_with_its_button_has_the_controller_the_overlays_class_and_the_key_of_its_read	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-unit:tests/unit/test_board_task.py:MergeStep.test_the_head_names_the_pull_request_when_it_has_a_number	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-unit:tests/unit/test_board_task.py:MergeStep.test_the_key_of_the_read_is_another_for_another_commit_and_for_another_careful_call_on_the_same_commit	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
-unit:tests/unit/test_board_task.py:MergeStep.test_the_step_is_a_head_a_body_with_the_six_items_in_their_order_and_a_foot_with_the_form_and_back	kept	unit.board.pages.test_sections.test_merge_shows_the_bound_tip_and_each_reason_id	
+unit:tests/unit/test_board_task.py:MergeStep.test_only_a_step_with_its_button_has_the_controller_the_overlays_class_and_the_key_of_its_read	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+unit:tests/unit/test_board_task.py:MergeStep.test_the_head_names_the_pull_request_when_it_has_a_number	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+unit:tests/unit/test_board_task.py:MergeStep.test_the_key_of_the_read_is_another_for_another_commit_and_for_another_careful_call_on_the_same_commit	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
+unit:tests/unit/test_board_task.py:MergeStep.test_the_step_is_a_head_a_body_with_the_six_items_in_their_order_and_a_foot_with_the_form_and_back	dropped	unit.board.pages.test_a_view.test_no_page_holds_a_form_a_post_or_a_submit_button[mac-waits]	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
 unit:tests/unit/test_board_task.py:Overview.test_the_merge_review_is_first_on_the_overview_of_an_open_task	kept	unit.board.pages.test_showcase.test_showcase_matches_main_on_the_saved_section[task-refund-line-on-receipt-overview]	
-unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_only_an_approval_with_its_button_has_the_controller_and_the_key_of_its_read_follows_the_criteria	kept	unit.board.pages.test_sections.test_approval_keeps_its_note_terms_and_read_key	
-unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_approval_that_holds_the_button_is_a_head_a_body_with_the_criteria_and_their_plain_text_and_a_foot_with_the_form_and_back	kept	unit.board.pages.test_sections.test_approval_keeps_its_note_terms_and_read_key	
-unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_note_of_an_approval_is_first_in_the_card_that_holds_the_button_and_above_a_card_without_it	kept	unit.board.pages.test_sections.test_approval_keeps_its_note_terms_and_read_key	
-unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_park_step_is_a_head_a_body_with_what_stopped_and_what_a_park_keeps_and_a_foot_with_the_field_the_button_and_back	kept	unit.board.pages.test_sections.test_each_confirmation_and_card_draw_only_their_typed_action	
+unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_only_an_approval_with_its_button_has_the_controller_and_the_key_of_its_read_follows_the_criteria	changed	unit.board.pages.test_sections.test_approval_shows_the_criteria_and_where_he_answers_with_no_form	2026-12-01: the criteria's card shows them and where he answers, with no form and no sheet
+unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_approval_that_holds_the_button_is_a_head_a_body_with_the_criteria_and_their_plain_text_and_a_foot_with_the_form_and_back	changed	unit.board.pages.test_sections.test_approval_shows_the_criteria_and_where_he_answers_with_no_form	2026-12-01: the criteria's card shows them and where he answers, with no form and no sheet
+unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_note_of_an_approval_is_first_in_the_card_that_holds_the_button_and_above_a_card_without_it	changed	unit.board.pages.test_sections.test_approval_shows_the_criteria_and_where_he_answers_with_no_form	2026-12-01: the criteria's card shows them and where he answers, with no form and no sheet
+unit:tests/unit/test_board_task.py:ParkAndApproveSteps.test_the_park_step_is_a_head_a_body_with_what_stopped_and_what_a_park_keeps_and_a_foot_with_the_field_the_button_and_back	changed	unit.board.pages.test_sections.test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form	2026-12-01: the card's step draws the card's page to read, where he answers, and no form
 unit:tests/unit/test_markup.py:Escape.test_a_name_that_would_break_the_tag_is_refused	changed	unit.board.pages.test_sections.test_inline_markdown_leaves_raw_html_as_text	Jinja fixes the tag and attribute names in each template.
 unit:tests/unit/test_markup.py:Escape.test_a_page_is_a_doctype_and_one_html_element	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[tasks]	
 unit:tests/unit/test_markup.py:Escape.test_a_title_in_the_text_and_in_an_attribute_is_escaped	kept	unit.board.pages.test_sections.test_inline_markdown_leaves_raw_html_as_text	
-unit:tests/unit/test_markup.py:Escape.test_empty_children_and_false_attributes_are_left_out_and_true_is_bare	changed	unit.board.pages.test_sections.test_each_confirmation_and_card_draw_only_their_typed_action	Jinja conditions omit absent content and attributes.
+unit:tests/unit/test_markup.py:Escape.test_empty_children_and_false_attributes_are_left_out_and_true_is_bare	changed	unit.board.pages.test_sections.test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form	Jinja conditions omit absent content and attributes.; 2026-12-01: the card's step draws the card's page to read, where he answers, and no form
 unit:tests/unit/test_markup.py:Escape.test_markup_nests_once_and_a_plain_string_never_passes_as_html	kept	unit.board.pages.test_sections.test_inline_markdown_leaves_raw_html_as_text	
 check:tests/lem-serve.sh:a-document-with-a-chart-names-the-diagram-li-a25219f292c57409	changed	unit.board.inputs.test_expected.test_only_the_documents_with_charts_request_the_chart_library	Roadmap decision 17 selects Pele. Documents without charts omit the chart library.
 check:tests/lem-serve.sh:the-backlog-s-filter-comes-from-the-address-1750c50636461adc	kept	unit.board.views.test_backlog_view.test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off	
-unit:tests/unit/test_board_criteria_change.py:TheCard.test_a_phone_puts_the_two_texts_one_under_the_other	kept	browser.test_sheets.test_changed_criteria_stack_on_a_phone_and_sit_side_by_side_on_desktop	
+unit:tests/unit/test_board_criteria_change.py:TheCard.test_a_phone_puts_the_two_texts_one_under_the_other	dropped	unit.board.pages.test_a_view.test_the_app_takes_a_write_only_at_the_addresses_of_its_one_act_and_the_servers_work	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
 check:tests/lem-serve.sh:the-tasks-view-and-activity-draw-the-search-e106e4e423458336	kept	unit.board.views.test_kanban_rules.test_search_lists_the_columns_then_the_parked_then_every_ended_task_newest_first	
 check:tests/lem-serve.sh:a-task-s-overview-and-each-of-its-tabs-and-e-af2e3a21d12b6f83	kept	unit.board.pages.test_routes.test_get_and_head_at_the_same_address[overview]	The same test covers the other tabs and views. The frame and missing-file cases have separate route tests.
 duty:watch-owner	changed	unit.owner.test_presence.test_his_away_in_one_repository_is_read_in_another	Design §3 uses the same owner.json for each workspace. The Inbox and board read it afresh.
@@ -191,5 +191,5 @@ check:tests/lem-serve.sh:the-switcher-names-the-workspace-whole-howev-c0cd55c93d
 ruling:the-board-s-icons-are-a-subset-of-font-aweso-f7dee376d370d0c1	kept	unit.board.pages.test_sections.test_the_committed_icon_catalog_matches_the_board_kit_selection	
 check:tests/lem-serve.sh:a-back-gesture-from-a-task-s-criteria-tab-to-bc77fd75f3553a05	kept	browser.test_close_refresh.test_back_from_criteria_restores_the_overview_then_counts_the_new_file	
 check:tests/lem-serve.sh:a-phone-page-whose-network-stops-forwarding-bd7f00da021e9d83	kept	browser.test_close_refresh.test_a_silent_open_stream_reconnects_and_catches_up_both_phone_badges	
-check:tests/lem-serve.sh:a-refresh-of-the-page-keeps-the-words-the-ow-cee4c343dbf6c614	kept	browser.test_close_refresh.test_a_phone_refresh_keeps_the_words_and_focus[park]	
+check:tests/lem-serve.sh:a-refresh-of-the-page-keeps-the-words-the-ow-cee4c343dbf6c614	dropped	unit.board.pages.test_a_view.test_the_app_takes_a_write_only_at_the_addresses_of_its_one_act_and_the_servers_work	2026-12-01: the board is a view (the owner's ruling of 2026-12-01, 'The board only shows things'); it takes no answer, starts no task and merges nothing: he answers in the task's session at the Mac or in its thread in the Inbox
 check:tests/lem-serve.sh:a-refresh-soon-after-a-finger-opened-a-task-24f477b4a59c4a23	kept	browser.test_close_refresh.test_an_open_phone_panel_and_both_badges_survive_a_stream_refresh	

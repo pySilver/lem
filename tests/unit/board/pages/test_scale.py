@@ -63,7 +63,6 @@ BOARD_RINGS = (
     ".app .tc[data-js-cur]",
     ".app .bl-item[data-js-cur]",
     ".cl-stage:focus-visible",
-    ".act-field input:focus, .act-field textarea:focus",
 )
 BOARD_BOTH = (
     ".app .tc.sel[data-js-cur]",
@@ -83,11 +82,6 @@ NOT_LINES = {
     **{(BOARD, selector): {RING} for selector in BOARD_RINGS},
     **{(BOARD, selector): {BAR, RING} for selector in BOARD_BOTH},
 }
-# The scrolling body of the merge sheet on a phone: its bottom padding stays above `SLACK` (4 px) of
-# `read` in tools/board-kit/controllers/sheet.js, so that a body that ends that near its foot ends
-# in padding and never in text (the plan's decision 8).
-SHEET_BODY = ".app .cf-sheet[data-js-sheet] .cf-body"
-SHEET_FLOOR = 8.0
 # The six hues of Lem's palette, the same in light and in dark (criterion 8).
 HUES = {
     "--lead": "#33a6a0",
@@ -374,19 +368,3 @@ def test_the_six_hues_keep_their_values_in_light_and_in_dark() -> None:
     ]
     assert palettes
     assert not [rule for rule in palettes if rule.prop in HUES]
-
-
-def test_the_merge_sheets_body_ends_in_8_px_of_padding_on_a_phone() -> None:
-    known = definitions(BOARD)
-    bottoms = [
-        rule.value.split()
-        for rule in rules_of(BOARD)
-        if rule.selector == SHEET_BODY
-        and rule.media == PHONE
-        and rule.prop == "padding"
-    ]
-    assert bottoms, f"{SHEET_BODY} sets no padding on a phone"
-    for parts in bottoms:
-        bottom = parts[2] if len(parts) > 2 else parts[0]
-        for value in resolved(bottom, known, PHONE):
-            assert pixels(value) >= SHEET_FLOOR, parts

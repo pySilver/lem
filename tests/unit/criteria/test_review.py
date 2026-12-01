@@ -1,9 +1,8 @@
 """The cases of the review of the step: what a read must say to count, silence that proves
-nothing, the lead's freeze of what `record` refuses, an approval of a question that is no longer
-the wait's, a fast-track approval in the second its task grew, two changes at once, the mark the
+nothing, the lead's freeze of what `record` refuses, his approval as the yes of the question
+that waits, a fast-track approval in the second its task grew, two changes at once, the mark the
 landing compares after a new approval, and the words of a call that refuses."""
 
-import dataclasses
 from datetime import date
 from typing import TYPE_CHECKING
 
@@ -296,24 +295,24 @@ def test_a_clear_lead_read_freezes_the_plan_and_is_reported_without_a_wait(
     assert str(checkout) not in "\n".join(rendered)
 
 
-def test_a_page_of_an_older_question_approves_nothing_and_a_yes_answers_the_wait(
+def test_his_approval_answers_yes_the_question_that_waits(
     tmp_path: Path,
 ) -> None:
     checkout = world.workspace(tmp_path / "page")
     world.task(checkout, hold=world.WAITS)
     sheet = world.sheet(checkout, world.FULL)
     typed.typed(checkout, world.SLUG, "why two columns?")
-    first = waits.question_of(world.read(checkout).task)
-    assert first is not None
     again = typed.unchanged(checkout, world.SLUG)
-    old = approve.Asked(by="owner", path=sheet, shown=again.shown, question=first.id)
-    assert refused(approve.approved, checkout, world.SLUG, old).code == "other-question"
-    new = dataclasses.replace(old, question=again.question)
-    approve.approved(checkout, world.SLUG, new)
+    asked = approve.Asked(by="owner", path=sheet, shown=again.shown)
+    approve.approved(checkout, world.SLUG, asked)
     task = world.read(checkout).task
     said = task.questions[-1].answer
     assert said is not None
-    assert (task.questions[-1].id, said.option) == (again.question, "yes")
+    assert (task.questions[-1].id, said.option, said.source) == (
+        again.question,
+        "yes",
+        "session",
+    )
 
 
 def test_a_fast_track_approval_in_the_second_its_task_grew_answers_no_wait(

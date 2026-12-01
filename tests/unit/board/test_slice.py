@@ -151,7 +151,7 @@ def test_tasks_and_its_stream_work_without_a_page_provider(
         del server.state.page_inputs
     else:
         server.state.page_inputs = None
-    del server.state.act_revision
+    del server.state.memory_revision
     del server.state.environ
     tasks.create(board.state, record("fix-the-login", status="building"))
     page = board.client.get(board.address)
@@ -265,41 +265,26 @@ def test_the_card_redirects_and_serves_its_saved_page(
         assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
 
 
-def test_the_card_answer_checks_the_origin_digest_and_choice(
+def test_the_card_takes_no_answer_and_its_page_may_send_none(
     board: Board, question_card: tuple[str, bytes]
 ) -> None:
-    address, html = question_card
-    endpoint = f"{address}/answer"
+    address, _ = question_card
     before = tasks.read(board.state, "fix-the-login")
-    digest = sha256(html).hexdigest()
-    answer = {
-        "status": "answered",
-        "digest": digest,
-        "answers": {"answer": {"selected": ["Keep"]}},
-    }
-    refused = board.client.post(endpoint, json=answer)
-    assert refused.status_code == 403
-    assert "own page" in refused.json()["said"]
-
     origin = {"Origin": board.facts.url.rstrip("/")}
-    stale = board.client.post(
-        endpoint, headers=origin, json={**answer, "digest": "stale"}
-    )
-    assert stale.status_code == 409
-    assert "differs from the page the owner read" in stale.json()["said"]
-
-    wrong = {**answer, "answers": {"answer": {"selected": ["Replace"]}}}
-    unknown = board.client.post(endpoint, headers=origin, json=wrong)
-    assert unknown.status_code == 422
-    assert "choice the card did not show" in unknown.json()["said"]
+    answer = {"status": "answered", "answers": {"answer": {"selected": ["Keep"]}}}
+    posted = board.client.post(f"{address}/answer", headers=origin, json=answer)
+    assert posted.status_code in {404, 405}
     assert tasks.read(board.state, "fix-the-login") == before
+    policy = board.client.get(f"{address}/").headers["content-security-policy"]
+    assert "connect-src 'none'" in policy
+    assert "form-action 'none'" in policy
 
 
-@pytest.mark.parametrize("path", ["tasks/fix-the-login/merge", "tasks"])
-def test_a_board_act_requires_the_boards_own_origin(board: Board, path: str) -> None:
-    answer = board.client.post(f"{board.address}{path}")
+def test_the_one_act_of_the_board_requires_the_boards_own_origin(board: Board) -> None:
+    tasks.create(board.state, record("fix-the-login", status="building"))
+    answer = board.client.post(f"{board.address}tasks/fix-the-login/session")
     assert answer.status_code == 403
-    assert "board's own page" in answer.text
+    assert "board's own page" in answer.json()["said"]
 
 
 def test_api_server_says_who_serves_with_its_own_header(board: Board) -> None:

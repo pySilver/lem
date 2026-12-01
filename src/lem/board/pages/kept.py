@@ -183,12 +183,11 @@ def version_of(
 
 
 def place_of(found: snapshot.Snapshot) -> world.Place:
-    """The workspace's place as a page names it, with the kept settings' base and history."""
+    """The workspace's place as a page names it, with the kept settings' base."""
     checkout = found.here.where.checkout
     named = found.settings.branch
     return world.Place(
         repo=checkout.name,
         base=named.base or "the base branch",
         path=str(checkout),
-        history=named.history,
     )

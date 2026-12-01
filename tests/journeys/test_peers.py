@@ -84,7 +84,7 @@ def board(
     app.state.facts = SimpleNamespace(host=host, door=None)
     app.state.peer_own_rows = lambda request: own
     app.state.peer_spaces = routes.spaces
-    app.state.act_revision = live.revision
+    app.state.memory_revision = live.revision
     app.state.page_inputs = provider.inputs
     app.state.environ = os.environ
     app.state.counts = counts.Counts()
@@ -217,8 +217,8 @@ def test_peer_pages_assets_union_and_loop_guard(tmp_path: Path) -> None:
             assert " · Lem · beta/shop · " in seen.text
             assert '<span class="ws-host">beta</span>' in seen.text
             assert 'id="card-repair-export"' in seen.text
-            # The owner reads the page on this Mac: the jump posts to this board.
-            assert 'data-agterm-url-value="/beta/shop/agterm"' in seen.text
+            # The relayed page only shows: no form, and no address of a new task.
+            assert "<form" not in seen.text
             assert 'href="/alpha/app/"' in seen.text
             assert 'href="/beta/shop/new"' not in seen.text
             asset_body = await client.get("/beta/assets/test.css")

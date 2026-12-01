@@ -3,7 +3,8 @@
 light and dark; and the contrast of each mark in one of the six hues against what lies under it.
 
 Both pass on that commit by design: they guard what must not get worse (criteria 6 and 8 of the
-board's views, tight like Linear), and are no criterion's test line.
+board's views, tight like Linear), and are no criterion's test line. The board only shows things
+(the owner's ruling of 2026-12-01): its one act is the click that goes to a task's session.
 """
 
 import json
@@ -15,33 +16,22 @@ from typing import TYPE_CHECKING
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import GIFT, RECEIPT, STREAM_WAIT, WAIT, visit
+from browser.board_ui import CART, GIFT, RECEIPT, STREAM_WAIT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE
-from browser.test_sheets import CONFIRM, GATE, button, scroll_end, sheet
-from fixtures.board import make
 from fixtures.board.moments import NOW
-from lem.records.holds import OwnerHold
-from lem.records.task import Task
-from lem.store import tasks
 
 if TYPE_CHECKING:
     from playwright.sync_api import Locator, Page
 
     from browser.conftest import OpenWindow
     from browser.server import Board
-    from lem.records.holds import OwnerWait
-    from lem.records.task import Status
 
 TODAY = Path(__file__).parent / "today"
 # The widths of criterion 6: three phones, a tablet and the computer.
 SCREENS = ((375, 812), PHONE, (430, 932), (820, 1180), DESKTOP)
 THEMES = ("light", "dark")
-# A task whose plan waits for the owner's Build, and one whose persona read he may skip.
-PLANNED = "invoice-in-the-customer-s-language"
-SKIPPED = "parcel-weight-on-the-label"
 # The view each key opens, by the id of its link in the sidebar.
 KEYS = (("w", "waits"), ("b", "backlog"), ("a", "activity"), ("t", "tasks"))
-NOTE = "Wait for the export of the next month"
 # A page is settled when each text the board draws in the browser is drawn: every markdown block,
 # every chart.
 SETTLED = """() => document.fonts.status === 'loaded' &&
@@ -51,27 +41,12 @@ SETTLED = """() => document.fonts.status === 'loaded' &&
     .every(chart => chart.dataset.drawn && chart.dataset.drawn !== 'loading')"""
 
 
-def held(board: Board, slug: str, ask: str, status: Status, on: OwnerWait) -> None:
-    """A task that waits for the owner's answer on `on`, which the board asks with its own
-    buttons."""
-    hold = OwnerHold(on=on, since=NOW, line=f"The {on} waits for the owner")
-    task = Task(slug=slug, ask=ask, opened=NOW, since=NOW, status=status, hold=hold)
-    tasks.create(board.state, make.record(task, None, ()))
-
-
 def press(control: Locator, *, touch: bool) -> None:
     """Tap on a touch screen, click elsewhere."""
     if touch:
         control.tap()
     else:
         control.click()
-
-
-def answered(board: Board, slug: str, option: str) -> bool:
-    return any(
-        asked.answer is not None and asked.answer.option == option
-        for asked in board.record(slug).task.questions
-    )
 
 
 def live(page: Page) -> None:
@@ -86,100 +61,43 @@ def row_of(page: Page, slug: str) -> Locator:
     return page.locator(f"#waits-list article.wrow[data-task='{slug}']")
 
 
-# The address a press of `submitter` loads: its form's fields, the note among them, sent by GET to
-# the button's `formaction`, as the browser builds it.
-CONFIRM_STEP = """submitter => {
-  const query = new URLSearchParams(new FormData(submitter.form, submitter))
-  return `${submitter.formAction}?${query}`
-}"""
-
-
-def breaker_acts(board: Board, page: Page, *, touch: bool) -> None:
-    """Help, Park and Drop of the breaker, and the note field they carry. Park and Drop are
-    each a submit button whose `formaction` is its confirm step: the case opens the address
-    the press loads, since the press's own load of a part of the page is
-    `test_sheets.test_breaker_drop_opens_a_confirm_sheet_and_carries_the_note`'s."""
-    waits = f"{board.url}/waits"
-    visit(page, waits, "#waits-list")
-    form = row_of(page, GIFT).locator(".answer-form")
-    note = form.locator('[name="words"]')
-    expect(note).to_be_visible()
-    note.fill(NOTE)
-    expect(note).to_have_value(NOTE)
-    steps: list[tuple[str, str]] = []
-    for label, tail in (("Park…", "park"), ("Drop…", "drop")):
-        control = form.get_by_role("button", name=label, exact=True)
-        expect(control).to_be_visible()
-        expect(control).to_be_enabled()
-        expect(control).to_have_attribute("formaction", re.compile(rf"/{tail}$"))
-        steps.append((control.evaluate(CONFIRM_STEP), label))
-    for address, label in steps:
-        visit(page, address, CONFIRM)
-        found = sheet(page)
-        expect(found.locator(".cf-head")).to_contain_text(label.removesuffix("…"))
-        expect(found.locator('[name="words"]')).to_have_value(NOTE)
-        expect(button(found)).to_be_visible()
-    visit(page, waits, "#waits-list")
-    live(page)
-    form = row_of(page, GIFT).locator(".answer-form")
-    form.locator('[name="words"]').fill(NOTE)
-    help_ = form.get_by_role("button", name="Help", exact=True)
-    expect(help_).to_be_enabled()
-    with page.expect_response(lambda reply: reply.request.method == "POST") as sent:
-        press(help_, touch=touch)
-    assert sent.value.status < 400
-    assert answered(board, GIFT, "help")
-
-
-def board_answers(board: Board, page: Page, *, touch: bool) -> None:
-    """Build on a plan that waits, and Yes on the skip of a persona read."""
-    for slug, label, option in ((PLANNED, "Build", "build"), (SKIPPED, "Yes", "yes")):
-        visit(page, f"{board.url}/waits", "#waits-list")
-        live(page)
-        control = row_of(page, slug).get_by_role("button", name=label, exact=True)
-        expect(control).to_be_visible()
-        expect(control).to_be_enabled()
-        with page.expect_response(lambda reply: reply.request.method == "POST") as sent:
-            press(control, touch=touch)
-        assert sent.value.status < 400
-        assert answered(board, slug, option)
-
-
-def merge_approves_after_the_read(board: Board, page: Page) -> None:
-    visit(page, board.task(RECEIPT, "/merge?in=waits"), CONFIRM)
-    found = sheet(page)
-    control = button(found)
+def gone_to(page: Page, control: Locator, to: str, *, touch: bool) -> None:
+    """A press of `control` posts to the task's `/session`, and the board says it was done."""
     expect(control).to_be_visible()
-    if found.locator(".cf-body").evaluate(
-        "body => body.scrollHeight > body.clientHeight"
-    ):
-        expect(control).to_have_text(GATE)
-        scroll_end(found)
-    expect(control).to_have_text("Approve")
-    expect(control).to_be_enabled()
+    with page.expect_response(
+        lambda reply: reply.url == to and reply.request.method == "POST"
+    ) as sent:
+        press(control, touch=touch)
+    assert sent.value.ok
+    assert sent.value.json()["done"] is True
 
 
-def start_a_task(board: Board, page: Page, *, touch: bool) -> None:
-    """The way to a new task, the "+" that opens the New task overlay and its Cancel, and Start
-    a task on an item of the backlog."""
-    visit(page, f"{board.url}/")
-    new = page.locator("a.new-task:visible")
-    expect(new).to_have_count(1)
-    expect(new).to_have_attribute("href", re.compile(r"/new$"))
-    press(new, touch=touch)
-    expect(page.get_by_role("button", name="Start the task")).to_be_visible()
-    press(page.get_by_role("button", name="Cancel"), touch=touch)
-    expect(page.locator("#new-task")).to_be_hidden()
-    visit(page, f"{board.url}/backlog", "#backlog")
-    item = page.locator("#item-invoice-footer-wraps")
-    press(item.locator("summary"), touch=touch)
-    start = item.get_by_role("button", name="Start a task")
-    expect(start).to_be_visible()
+def session_acts(board: Board, page: Page, *, touch: bool) -> None:
+    """The click of a row that opens the session a task lacks, and the header's "Open the
+    session" of a task whose session runs, whose answer's line shows after it."""
+    visit(page, f"{board.url}/waits", "#waits-list")
     live(page)
     opened = len(board.terminal.openings)
-    press(start, touch=touch)
-    expect(page.locator("#panel")).to_be_visible(timeout=WAIT)
+    verb = row_of(page, CART).locator(".wr-verb")
+    gone_to(page, verb, board.task(CART, "/session"), touch=touch)
     assert len(board.terminal.openings) == opened + 1
+    visit(page, board.task(GIFT), "#panel")
+    live(page)
+    header = page.locator("#p-head .p-acts").get_by_role(
+        "button", name="Open the session", exact=True
+    )
+    gone_to(page, header, board.task(GIFT, "/session"), touch=touch)
+    note = page.locator("#p-head .p-acts [data-js-note]")
+    expect(note).to_have_text(re.compile(r"\S"))
+    expect(note).not_to_have_class(re.compile(r"\bbad\b"))
+
+
+def a_task_from_its_row(board: Board, page: Page, *, touch: bool) -> None:
+    """The way in to a task from its row of what waits: its name opens its panel."""
+    visit(page, f"{board.url}/waits", "#waits-list")
+    live(page)
+    press(row_of(page, GIFT).locator(".wr-task"), touch=touch)
+    expect(page.locator("#panel")).to_have_attribute("data-task", GIFT, timeout=WAIT)
 
 
 @pytest.mark.parametrize(
@@ -190,20 +108,6 @@ def start_a_task(board: Board, page: Page, *, touch: bool) -> None:
 def test_every_act_and_way_in_works_at_each_width_in_light_and_dark(
     board: Board, window: OpenWindow, screen: tuple[int, int], theme: str
 ) -> None:
-    held(
-        board,
-        PLANNED,
-        "Print each invoice in the language of the customer",
-        "planned",
-        "plan",
-    )
-    held(
-        board,
-        SKIPPED,
-        "Show the weight of the parcel on its label",
-        "shaping",
-        "skip-read",
-    )
     touch = screen != DESKTOP
     page = window(screen, phone=touch, dark=theme == "dark").pages[0]
     page.set_default_timeout(WAIT)
@@ -213,10 +117,8 @@ def test_every_act_and_way_in_works_at_each_width_in_light_and_dark(
         expect(page.locator(f"#view-{view}")).to_have_attribute(
             "aria-current", "true", timeout=WAIT
         )
-    breaker_acts(board, page, touch=touch)
-    board_answers(board, page, touch=touch)
-    merge_approves_after_the_read(board, page)
-    start_a_task(board, page, touch=touch)
+    a_task_from_its_row(board, page, touch=touch)
+    session_acts(board, page, touch=touch)
 
 
 # Each mark of the page in one of the six hues, as `[anchor, kind, label, contrast]`: its place

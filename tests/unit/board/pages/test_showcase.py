@@ -40,7 +40,6 @@ def for_view(view: View, title: str) -> Frame:
         ),
         topbar=changed(template.topbar, title=title),
         search=changed(template.search, rows=rows),
-        new_task=changed(template.new_task, under=view) if template.new_task else None,
     )
 
 
@@ -62,10 +61,6 @@ SAMPLES = (
     (
         REFUND + "checks",
         Page(frame=frame.FRAME, tasks=columns.TASKS, panel=panel.CHECKS_TAB),
-    ),
-    (
-        REFUND + "merge",
-        Page(frame=frame.FRAME, tasks=columns.TASKS, panel=panel.MERGE_STEP),
     ),
 )
 

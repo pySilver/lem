@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 SLUG = "gift-note"
 BASE = "/h/w"
-VIEWER = Viewer(host="h", workspace="w", base=BASE, local=True, may_act=True)
+VIEWER = Viewer(host="h", workspace="w", base=BASE, local=True)
 PLACE = Place(repo="shop", base="main", path="/work/shop")
 
 

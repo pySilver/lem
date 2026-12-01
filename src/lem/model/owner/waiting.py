@@ -5,17 +5,16 @@ rows grouped by task.
 A task two releases back has one row, the stop's, and nothing else of it is his until the drop.
 A stop the guard logged, or a session the task lacks, comes first; then a breaker, his wait in
 his turn, a task queued after a dropped one, his block, each open card; a plan to read; a merge
-review that calls him; a pull request whose merge waits for him; and last a careful change the
-merge agent merged, which waits for his Seen (`merged.py`), the one row of a landed task beside
-its session's. Rows of one kind keep the order of their moments. A task counts once, however
-many of its things wait.
+review that calls him; and last a pull request whose merge waits for him. A landed task has only
+its session's row. Rows of one kind keep the order of their moments. A task counts once,
+however many of its things wait.
 """
 
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.owner import held, merged, merges, need
+from lem.model.owner import held, merges, need
 from lem.model.owner.looks import Row
 from lem.records.holds import Parked, ReleaseHold
 
@@ -41,7 +40,6 @@ ORDER = MappingProxyType(
         "plan": 2,
         "review": 3,
         "merge": 4,
-        "merged": 5,
     }
 )
 
@@ -64,7 +62,7 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, away: bool, now: Moment) -
     hold = task.hold
     if isinstance(hold, ReleaseHold) and task.status not in ENDED:
         return (released_row(task.slug, hold),)
-    first = need.session_rows(look, tasks, now) + merged.merged_rows(look)
+    first = need.session_rows(look, tasks, now)
     if task.status in ENDED or isinstance(hold, Parked):
         return first
     alone = away or task.night is not None

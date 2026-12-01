@@ -6,12 +6,10 @@ A page, a task frame and a stream take a workspace's board from here, and a chan
 as a new `Kept.version`: memory, read with no file and no git. While the watch runs, a request
 reads no workspace's board itself (a request that shows a task still reads the stamps of that
 task's files and its branch's tip, `stamps.py`, and a page that draws it that task's branch at
-that tip, `workspace.py`), with two
-exceptions that read its workspace's board at once, as a tick would: an act of the board, after
-its write and before its answer (`renew`), so the page it leads to draws what it wrote; and a
-request for a task the kept board does not hold whose record is on disk, as one a terminal just
-opened (`holds`). Before the first tick, and in a server with no life (a test's app), a request
-reads the board of its own workspace at once.
+that tip, `workspace.py`), with one exception that reads its workspace's board at once, as a
+tick would: a request for a task the kept board does not hold whose record is on disk, as one a
+terminal just opened (`holds`). Before the first tick, and in a server with no life (a test's
+app), a request reads the board of its own workspace at once.
 """
 
 from collections import defaultdict
@@ -90,14 +88,6 @@ def holds(board: kept.Kept, state: Path, slug: str | None) -> bool:
     the board has it, readable or not, or when `state` holds no record of it, which the page
     then says is not found."""
     return not slug or board.has(slug) or not kept.recorded(state, slug)
-
-
-def renew(boards: Observations, space: Workspace) -> None:
-    """Read the workspace's board again now, after a write of the board's own act, so the next
-    request draws what the act wrote with no wait for the watch's tick. With no watch, a request
-    reads its board itself, so there is nothing to renew."""
-    if boards.running:
-        boards.read(space, boards.keeper(space))
 
 
 @dataclass

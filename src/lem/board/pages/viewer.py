@@ -4,9 +4,9 @@ from datetime import UTC
 from typing import TYPE_CHECKING, get_args
 
 from lem.board import prefs
-from lem.board.acts.back import base_of
 from lem.board.inputs.layout import Viewer
 from lem.board.inputs.text import View
+from lem.board.pages.place import base_of
 from lem.board.views import ask, world
 from lem.kernel import clock
 
@@ -32,13 +32,10 @@ def viewer_of(request: Request) -> Viewer:
         task=path.get("slug"),
         tab="artifacts" if route == "artifact" else route,
         path=file_of(path.get("path")),
-        key=request.query_params.get("key"),
-        words=request.query_params.get("words"),
         local=who.local,
         relayed=who.relayed,
-        may_act=who.may_act,
+        door=who.door,
         native=who.native,
-        new_open=request.query_params.get("new") == "open",
         folded=who.prefs.folded,
         rail=who.prefs.rail,
         full=who.prefs.full,

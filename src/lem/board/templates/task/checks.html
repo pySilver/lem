@@ -1,5 +1,4 @@
 {% from 'task/shared.html' import went %}
-{{ p.note(tab.note) }}
 {% if tab.went %}{{ went(tab.went, native) }}
 {% elif tab.ended %}<p class="empty">{{ tab.ended }}</p>
 {% else %}

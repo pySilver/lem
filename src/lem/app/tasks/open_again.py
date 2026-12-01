@@ -7,7 +7,7 @@ part found again before its feature waits for it goes on to the open's fetch and
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import feature
-from lem.app.tasks.opening import ticket_of
+from lem.app.tasks.opening import ticket_of, words_of
 from lem.kernel import errors
 from lem.model.task import claim, part_of
 
@@ -34,7 +34,7 @@ def again(
             f"the task {task.slug} is {task.status}, and a new task takes a slug of its own",
             "add a word to the slug",
         )
-    if task.ask.split() != asked.ask.split():
+    if task.ask.split() != words_of(asked).split():
         raise errors.Refusal(
             "task-exists",
             f"the task {task.slug} holds other words already ({task.ask!r}), and a "

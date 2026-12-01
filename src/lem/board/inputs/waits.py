@@ -1,13 +1,13 @@
 """The view Waits for you, `/HOST/WORKSPACE/waits`: one row for each thing the owner does, a
 task's two things or more in one stack, the most pressing first; then the tasks he parked.
 
-The reasons a pull request is not green, which the merge row, the Overview, Checks and review
-and the merge step each list, are `Reasons`.
+The reasons a pull request is not green, which the merge row, the Overview, and Checks and review
+each list, are `Reasons`.
 """
 
-from lem.board.inputs.forms import ActForm, AnswerForm
 from lem.board.inputs.parts import Chip, Input, Link, When
-from lem.board.inputs.text import Href, Icon, Inline, Look, Markdown, Plain
+from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
+from lem.board.inputs.ways import Go
 
 
 class Reason(Input, frozen=True, kw_only=True):
@@ -28,25 +28,13 @@ class Reasons(Input, frozen=True, kw_only=True):
     rows: tuple[Reason, ...] = ()
 
 
-class Acts(Input, frozen=True, kw_only=True):
-    """What the owner does on a row, where the page may act: the answer to its question (a
-    breaker, a plan, a skip, a criterion of the fast track, whose text comes first), the links
-    to a confirm step or a card (`Merge…`, `Park it…`, `Answer the card…`, `Read and
-    approve…`), a merge that runs (`Merging…`), and a form (`Open a session`)."""
-
-    criterion: Markdown | None = None
-    answer: AnswerForm | None = None
-    links: tuple[Link, ...] = ()
-    busy: Plain | None = None
-    forms: tuple[ActForm, ...] = ()
-
-
 class Wait(Input, frozen=True, kw_only=True):
-    """One thing the owner does: its id and kind, its look and icon, its verb and where it
-    goes, the agterm session its verb jumps to (on this Mac only), since when and what that
-    time is, the task's title and status's words, what it is about and its line, its marks
-    (green, the pull request), the reasons it is not green, his acts, where he answers, and its
-    thread in his Inbox once a message of it went there."""
+    """One thing the owner does: its id and kind, its look and icon, its verb and the panel it
+    opens, the click of its verb that goes to the task's session (at the Mac; through the
+    tailnet door only the open of a session the task lacks), since when and what that time is,
+    the task's title and status's words, what it is about and its line, its marks (green, the
+    pull request), the reasons it is not green, where he answers, and its thread in his Inbox
+    once a message of it went there."""
 
     id: Plain
     kind: Plain
@@ -54,7 +42,7 @@ class Wait(Input, frozen=True, kw_only=True):
     icon: Icon
     verb: Inline
     href: Href
-    jump: Plain | None = None
+    go: Go | None = None
     since: When
     task: Plain
     state: Plain
@@ -62,7 +50,6 @@ class Wait(Input, frozen=True, kw_only=True):
     sub: Inline | None = None
     marks: tuple[Chip, ...] = ()
     reasons: Reasons | None = None
-    acts: Acts | None = None
     where: Inline
     inbox: Link | None = None
 

@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from fixtures.board.moments import BASE
 from fixtures.board.shown import document, task
 from lem.board.inputs.backlog import Added, Backlog, Entry, Filter, Holds, Shelf
-from lem.board.inputs.forms import ActForm, Field
 from lem.board.inputs.layout import KeyGroup, Keys
 from lem.board.inputs.parts import Chip, Link
 
@@ -17,32 +16,13 @@ if TYPE_CHECKING:
 REVIEWER = (
     "added by the reviewer of the night's and the retro's proposals on 2026-11-25"
 )
-OPENS = "Lem opens the task's own session in agterm, which reads this item."
 TODAY = Chip(label="today", title="added 2026-11-25")
 STATE = ".lem/state/backlog"
 
 
-def start(path: str) -> ActForm:
-    """The form that starts a task from the item at `path`."""
-    return ActForm(
-        action=f"{BASE}/tasks",
-        label="Start a task",
-        icon="play",
-        press="go",
-        busy="Starting…",
-        fields=(Field(name="item", shown=path),),
-    )
-
-
-def drop(path: str) -> ActForm:
-    """The form that drops the reviewer's item at `path`."""
-    return ActForm(
-        action=f"{BASE}/backlog/drop",
-        label="Drop",
-        icon="xmark",
-        busy="Dropping…",
-        fields=(Field(name="item", shown=path),),
-    )
+def start(path: str) -> str:
+    """The line that starts a task from the item at `path`, which a button copies."""
+    return f"/lem new {path}"
 
 
 RECEIPT_TEXT = (
@@ -92,11 +72,11 @@ RECEIPT_ITEM = Entry(
     added=Added(said=REVIEWER),
     body=document("bl--read-the-receipt-s-total-by-its-label", RECEIPT_TEXT),
     holds=Holds(
-        start=start(f"{STATE}/read-the-receipt-s-total-by-its-label.md"),
-        drop=drop(f"{STATE}/read-the-receipt-s-total-by-its-label.md"),
+        typed=start(f"{STATE}/read-the-receipt-s-total-by-its-label.md"),
+        drop=f"lem proposals drop {STATE}/read-the-receipt-s-total-by-its-label.md",
         note=(
-            "Start a task opens its own session in agterm, which reads this item. Drop "
-            "removes the file, and the day's record of the proposals keeps the drop, so no "
+            "Start a task from it in a session at the Mac. To drop it, ask a session, or "
+            "run the drop line: the day's record of the proposals keeps the drop, so no "
             "later reviewer proposes it again."
         ),
     ),
@@ -138,7 +118,7 @@ FOOTER_ITEM = Entry(
     where="invoice/footer.py:footer",
     added=Added(said="added by t on 2026-11-25"),
     body=document("bl-invoice-footer-wraps", FOOTER_TEXT),
-    holds=Holds(start=start("docs/backlog/invoice-footer-wraps.md"), note=OPENS),
+    holds=Holds(typed=start("docs/backlog/invoice-footer-wraps.md")),
 )
 QUERY_ITEM = Entry(
     key="export-in-one-query",
@@ -149,7 +129,7 @@ QUERY_ITEM = Entry(
     where="no place in the code named",
     added=Added(said="added by t on 2026-11-25"),
     body=document("bl-export-in-one-query", QUERY_TEXT),
-    holds=Holds(start=start("docs/backlog/export-in-one-query.md"), note=OPENS),
+    holds=Holds(typed=start("docs/backlog/export-in-one-query.md")),
 )
 LINT_ITEM = Entry(
     key="-run-make-lint-before-each-commit",
@@ -160,9 +140,7 @@ LINT_ITEM = Entry(
     where="AGENTS.md",
     added=Added(said=REVIEWER),
     body=document("bl--run-make-lint-before-each-commit", LINT_TEXT),
-    holds=Holds(
-        start=start(f"{STATE}/run-make-lint-before-each-commit.md"), note=OPENS
-    ),
+    holds=Holds(typed=start(f"{STATE}/run-make-lint-before-each-commit.md")),
 )
 
 

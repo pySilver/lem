@@ -3,17 +3,14 @@
 from importlib.util import find_spec
 from typing import TYPE_CHECKING, cast
 
-import pytest
-
 from lem.app.asking import form
-from lem.app.asking.shape import Pick, Posted
-from lem.board.ask import body, verify
 from lem.cli.ask import browser, preferences
-from lem.kernel.errors import Refusal
 from lem.settings.shared import Ask
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
     from lem.cli.ask.answer import Words
     from lem.cli.ask.browser_http import BrowserServer
@@ -35,7 +32,7 @@ def test_card_modules_live_in_the_shared_app_layer() -> None:
         assert find_spec(f"lem.board.ask.{module}") is None
 
 
-def test_tune_optional_text_and_multi_use_the_saved_form() -> None:
+def test_tune_optional_text_and_multi_take_their_modes_from_the_spec() -> None:
     card = form.metadata(
         {
             "questions": [
@@ -58,35 +55,13 @@ def test_tune_optional_text_and_multi_use_the_saved_form() -> None:
         "P1",
         "S1",
     )
-    answers = {
-        "q1": Pick(controls={"radius": 14}, preset="Soft"),
-        "q2": Pick(),
-        "words": Pick(text="The owner needs both"),
-        "both": Pick(selected=("A", "B")),
-    }
-    posted = Posted(status="answered", answers=answers)
-    checked = verify.normalized(card.prompts, posted)
-    assert checked.answers["q1"].controls == {"radius": 14}
-    assert checked.answers["q1"].preset == "Soft"
-    assert checked.answers["q2"] == Pick()
-    assert checked.answers["both"].labels == ("A", "B")
-    for key, bad in (
-        ("q1", Pick()),
-        ("words", Pick(text=" ")),
-        ("both", Pick(selected=("A",))),
-    ):
-        with pytest.raises(Refusal):
-            verify.normalized(
-                card.prompts, Posted(status="answered", answers={**answers, key: bad})
-            )
-
-
-def test_posted_note_keeps_half_a_character_as_utf8() -> None:
-    picked = body.decode(
-        bytearray(rb'{"status":"answered","answers":{"answer":{"text":"A\ud800"}}}')
-    )
-    assert picked is not None
-    assert picked.answers["answer"].text == "A\ufffd"
+    assert [(one.id, one.mode, one.optional, one.minimum) for one in card.prompts] == [
+        ("q1", "tune", False, 0),
+        ("q2", "multi", True, 0),
+        ("words", "text", False, 0),
+        ("both", "multi", False, 2),
+    ]
+    assert [option.label for option in card.prompts[3].options] == ["A", "B"]
 
 
 def test_question_defaults_come_from_the_home_settings(

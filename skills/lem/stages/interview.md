@@ -5,7 +5,7 @@ The standard track with an interview, after "The request" wrote the task's brief
 yes. It runs in the task's own session, with him, and ends with criteria he approved, which the
 lead may not change without the record saying so, and with the hand-over to the build. While he
 is away it goes on without him, as `stages/away.md` says. A session that ended before the end is
-opened again on his word (the board's row, or `/lem status SLUG`), and the new one goes on from the
+opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new one goes on from the
 files these steps write as they go, so each step writes as it comes and never after the last
 question. While it waits for him, keep the watch of his mark (`stages/away.md`, "The watch").
 
@@ -129,9 +129,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    lem decisions log SLUG --by owner --what "the personas' read of the criteria" --chose "no read: the criteria name only the developer" --why "HIS ANSWER, AS HE TYPED IT"
    ```
 
-   His Yes or No on the board's row "Skip the persona read?" is the same y or n
-   (`prompts/session.md`, "His answer on the board"): on his Yes the `--why` names its record, its
-   key, `via` and `device`, and his note goes in `--words`.
+   His y or n replied in the task's thread in his Inbox is the same (`inbox-reply`). An answer
+   the board of Lem 0.4.5 took to the row "Skip the persona read?" is too (`prompts/session.md`, "An answer the board took"): on
+   its Yes the `--why` names its record, its key, `via` and `device`, and his note goes in
+   `--words`.
 
    The landing knows his word by `--by owner` and those two texts, word for word, and takes it
    only with an approval of his after it and before any lead of the task started; the pull request
@@ -158,16 +159,16 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - the directions.
    He approves, or changes a criterion, a direction or the set. A direction he changes goes into
    `directions.md` in his words and touches no criterion: his yes to the criteria is still to come
-   when his answer did not give it. A change of a criterion or of the set is never his yes, here
-   or as his No with a note on the board's card "The criteria wait for your yes" (`prompts/session.md`,
-   "His answer on the board"); it changes the criteria and asks again:
+   when his answer did not give it. A change of a criterion or of the set is never his yes, here,
+   in his Inbox, or as a No with a note that the board of Lem 0.4.5 took (`prompts/session.md`, "An answer the board took");
+   it changes the criteria and asks again:
    1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
-      and it counts from the moment you take it: record it as the answer of the board's row before
-      you write a word of the new text, `lem criteria change SLUG --typed --words "HIS NOTE"`. It
-      refuses when an answer of the board came first, and says which: his Yes there approved the
-      criteria already, and the task goes on from that approval as step 7 ends; his No there is the
-      change, from the note he wrote there, and his typed words are not taken. Say in one line which
-      answer you took and from where.
+      and it counts from the moment you take it: record it as the answer of the criteria's question
+      before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
+      NOTE"`. It refuses when an answer the board of Lem 0.4.5 took came first, and says which: a
+      Yes there approved the criteria already, and the task goes on from that approval as step 7
+      ends; a No there is the change, from the note he wrote there, and his typed words are not
+      taken. Say in one line which answer you took and from where.
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
@@ -178,16 +179,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       there.
    3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS
       NOTE"`. It keeps the text he answered, writes the new `criteria.md`, and writes the hold
-      `the criteria wait for the owner: changed from the owner's note`, so that the board's row
-      comes back as a new question, with the old text beside the new; it approves nothing. Its
+      `the criteria wait for the owner: changed from the owner's note`, so that the row of what
+      waits comes back as a new question, with the old text beside the new; it approves nothing. Its
       refusal that his Yes came first is the one of the first part. When it refuses that nothing
       changed, the file still says what he answered: write the change again. A No on record whose
-      note changes no criterion (a direction, a question: on the board's card his note is his one
-      field for words) takes no change: a direction goes into `directions.md` in his words, a
+      note changes no criterion (a direction, a question) takes no change: a direction goes into `directions.md` in his words, a
       question gets its answer on the page of the next part, and `lem criteria change SLUG
       --unchanged` writes the hold `the criteria wait for the owner: the owner's note changed
-      no criterion`, so that the board's row comes back as a new question for his yes to the same
-      text. His No on record refuses every yes to the question he answered until one of the two runs.
+      no criterion`, so that the row of what waits comes back as a new question for his yes to the
+      same text. His No on record refuses every yes to the question he answered until one of the two runs.
    4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
       change printed, a changed criterion's old text beside its new text with its number before and
       after, a removed one with its old text, an added one with its new text; the criteria it left
@@ -197,8 +197,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       After `--unchanged` the page has no pair and no such line: the criteria as they were, with
       what his note gave. His answer to this page is this step again: his yes, or another change.
 
-   Only his yes to the page, or his Yes on the board, approves the criteria: his yes here is step
-   7, and his Yes on the board approved them already (`by: owner` in `lem criteria approved SLUG`).
+   Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
+   and a Yes the board of Lem 0.4.5 took approved them already (`by: owner` in `lem criteria
+   approved SLUG`).
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
    text the page showed: the record keeps the `shown` that `lem criteria change` or its

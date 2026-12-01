@@ -42,7 +42,7 @@ def shown(
     boards: Observations | None = getattr(server, "boards", None)
     paged = getattr(server, "page_inputs", None) is not None
     if space is None or boards is None or not paged:
-        return watched.look(state, server.home, slug, acts_of(request, state))
+        return watched.look(state, server.home, slug, memory_of(request, state))
     kept = boards.of(space, slug)
     request.state.kept = kept
     request.state.tip = tip_of(kept, slug) if slug else None
@@ -53,7 +53,7 @@ def shown(
 
 
 def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
-    """Whether a watched file, or the server's memory that a page shows (`acts_of`), moved
+    """Whether a watched file, or the server's memory that a page shows (`memory_of`), moved
     after the request read `stamp`: the kept board's version is of them as the watch's last
     tick read them, and the open task's stamp of its files at the request, while a draw reads
     them itself, later. A stream's open takes its own draw for the tab's page when the tab's
@@ -62,12 +62,12 @@ def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
     a fresh look at GitHub, 2026-12-01). A line of the memory set and taken away between two
     ticks moves no version at all (the sign stayed red, the same day)."""
     home = request.app.state.home
-    acts = acts_of(request, state)
+    memory = memory_of(request, state)
     slug = slug_of(request)
     kept: Kept | None = getattr(request.state, "kept", None)
     if kept is None:
-        return watched.look(state, home, slug, acts) != stamp
-    if watched.look(state, home, revision=acts).version != kept.files:
+        return watched.look(state, home, slug, memory) != stamp
+    if watched.look(state, home, revision=memory).version != kept.files:
         return True
     if not slug:
         return False
@@ -100,10 +100,11 @@ def slug_of(request: Request) -> str | None:
     return request.path_params.get("slug") or request.query_params.get("task")
 
 
-def acts_of(request: Request, state: Path) -> str:
-    """Pages with a provider require the owner's act revision."""
+def memory_of(request: Request, state: Path) -> str:
+    """The revision of the server's memory that a page shows (`live.revision`); pages with a
+    provider require it."""
     server = request.app.state
     if getattr(server, "page_inputs", None) is not None:
-        return server.act_revision(state)
-    revision: Callable[[Path], str] | None = getattr(server, "act_revision", None)
+        return server.memory_revision(state)
+    revision: Callable[[Path], str] | None = getattr(server, "memory_revision", None)
     return revision(state) if revision else ""

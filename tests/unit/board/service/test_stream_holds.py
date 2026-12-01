@@ -1,6 +1,6 @@
-"""The page's stream drops a render that comes while a form posts or the task's frame fetches a panel,
-and then opens again with `since=`, at the same address too; a hidden tab holds no stream (criteria 6
-and 7 of `docs/plans/2026-11-29-board-card-opens-at-once.md`, task 5).
+"""The page's stream drops a render that comes while the task's frame fetches a panel, and then opens
+again with `since=`; a hidden tab holds no stream (criteria 6 and 7 of
+`docs/plans/2026-11-29-board-card-opens-at-once.md`, task 5).
 
 `stream_holds.mjs` runs `tools/board-kit/controllers/stream.js` under Node with a stand-in page, one
 case for each test, and prints the query of each open of the stream and what the controller held."""
@@ -47,12 +47,6 @@ def opens_of(found: Ran) -> list[tuple[str, str]]:
     return [
         (query["at"], "since" if "since" in query else "rendered") for query in queries
     ]
-
-
-def test_a_push_dropped_in_a_post_answered_by_the_frame_opens_with_since() -> None:
-    found = ran("post-frame")
-    assert found["held"] == [True]
-    assert opens_of(found) == [(TASK, "rendered"), (TASK, "since")]
 
 
 @pytest.mark.parametrize(("scenario", "held"), [("fetch-push", [True]), ("cancel", [])])

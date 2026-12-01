@@ -98,8 +98,7 @@ def stop_of(here: Here, record: Record, session: Session | None) -> Stop | None:
     """The guard's stop that stands over a task it watches whose session lives, else None: a
     stopped session that is gone from the terminal is a task with no session instead."""
     task = record.task
-    watched = task.status in guard_rule.GUARDED and task.hold is None
-    if not watched or session is None or not session.live:
+    if not guard_rule.watched(task) or session is None or not session.live:
         return None
     line = guard_look.timeline(record, log.read(here.folder(task.slug)))
     place = line.stop_stands()

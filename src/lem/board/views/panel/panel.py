@@ -2,8 +2,8 @@
 or step its address shows; or, for an address that names no task, the panel that says so.
 
 The tabs Criteria and decisions, Checks and review, Timeline and Artifacts are other views'; the
-caller passes the function of each it draws (`Sections`). A step of an act draws the header with
-no act of its own but the jump to the task's live session, and no tab is the current one."""
+caller passes the function of each it draws (`Sections`). A card of the task's session is a step
+of its own, under the header, and no tab is the current one."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -20,8 +20,8 @@ if TYPE_CHECKING:
     from lem.board.views.panel.opened import Opened, Sections
     from lem.board.views.world import Seen, World
 
-# The addresses that open a step of an act, not a tab.
-STEPS = frozenset(("merge", "park", "drop", "card"))
+# The addresses that open a step, not a tab.
+STEPS = frozenset(("card",))
 
 
 def panel(
@@ -42,7 +42,7 @@ def panel(
         Panel,
         slug=slug,
         shows=shows,
-        head=head.head(world, seen, rows, task.standing, acting=not step),
+        head=head.head(world, seen, rows, task.standing),
         tabs=tabs.tabs(world, slug, "" if step else shows, count(seen)),
     )
     if shows == "overview":

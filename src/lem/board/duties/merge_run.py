@@ -4,19 +4,19 @@ duty and no page.
 
 The merge takes the task's step lock and the workspace's merge lock itself, as a session's
 `lem land merge` does, so two merges of one workspace take turns. At the forge call, the count
-of approved tasks that wait goes on record (`merge_line.py`). Its end is the line the task's
+of approved tasks that wait goes on record (`app/landing/merge_count.py`), and a count that
+cannot go there is said in the server's log. Its end is the line the task's
 merge shows on the board (`Kept.said`) and in the server's log: merged, or why not. A refusal
 the merge kept on record (a `Refused` of the tip) ends the duty for that tip; any other end
 waits `memory.RETRY`.
 """
 
 import threading
-from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import merge
-from lem.board import merge_look
-from lem.board.duties import merge_count, merge_said
+from lem.app.owner import merge_look
+from lem.board.duties import merge_said
 from lem.kernel import clock, errors
 from lem.model.landing import merge_asked
 
@@ -62,7 +62,7 @@ def ran(duty: Duty, slug: str, asked: merge_asked.Asked, key: Key) -> None:
             duty.checkout,
             slug,
             asked,
-            before_call=partial(merge_count.at_call, duty, slug),
+            say=duty.say,
         )
     except (errors.Refusal, errors.Fault) as error:
         duty.kept.ended(key, clock.now(), ran=False)

@@ -14,8 +14,8 @@ from lem.board.inputs.parts import Chip, Document, When
 
 # The zone the afternoon's board shows its clock in.
 ZONE = ZoneInfo("UTC")
-# The owner on this Mac: a page that may act and jump to a session.
-VIEWER = Viewer(host="studio", workspace="shop", base=BASE, local=True, may_act=True)
+# The owner on this Mac: a page whose click goes to a task's session.
+VIEWER = Viewer(host="studio", workspace="shop", base=BASE, local=True)
 # The version of the state folder a page is drawn at, which a view takes as it is.
 VERSION = "afternoon"
 # Each request's type, as its chip says it, and its hover.

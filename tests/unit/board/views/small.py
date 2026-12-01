@@ -14,9 +14,7 @@ from lem.records.journal.task import StateNoted
 
 NOW = MOMENT + timedelta(hours=1)
 UTC = ZoneInfo("UTC")
-VIEWER = Viewer(
-    host="studio", workspace="shop", base="/studio/shop", local=True, may_act=True
-)
+VIEWER = Viewer(host="studio", workspace="shop", base="/studio/shop", local=True)
 PLACE = Place(repo="shop", base="main", path="/work/shop")
 
 

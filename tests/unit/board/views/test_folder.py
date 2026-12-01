@@ -61,13 +61,6 @@ def test_each_file_is_stated_once_and_no_path_is_asked_if_it_is_a_file(
     assert asked == []
 
 
-def test_the_named_files_are_those_the_folder_holds(tmp_path: Path) -> None:
-    (tmp_path / "criteria.md").write_text("one", encoding="utf-8")
-    (tmp_path / "plan").mkdir()
-    named = folder.named(tmp_path, ("criteria.md", "plan", "missing.md"))
-    assert [(stat.path, stat.size) for stat in named] == [("criteria.md", 3)]
-
-
 class Denied:
     """An entry whose type takes an `lstat` that its folder refuses: a folder with no search
     access, on a file system that gives no entry types."""

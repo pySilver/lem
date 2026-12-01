@@ -1,6 +1,6 @@
-"""What a page reads of a task's folder (`views/previews.py`): every file of the task it opens;
-of any other task, only the fast track's criterion that its row of Waits for you shows, and
-nothing else."""
+"""What a page reads of a task's folder (`views/previews.py`): every file of the task it opens,
+and nothing of any other task, not even the fast track's criterion its row of Waits for you
+names."""
 
 from typing import TYPE_CHECKING
 
@@ -32,11 +32,10 @@ def read(folder: Path, viewer: Viewer) -> Seen:
     return previews.read(seen, viewer, where, folder / "worktree")
 
 
-def test_a_row_of_waits_for_you_reads_the_criterion_alone(tmp_path: Path) -> None:
+def test_a_row_of_waits_for_you_reads_nothing_of_its_task(tmp_path: Path) -> None:
     viewer = replace(VIEWER, view="waits")
     seen = read(tmp_path, viewer)
-    assert seen.files == ("criteria.md",)
-    assert seen.text("criteria.md") == "the criteria.md"
+    assert (seen.files, seen.stats, seen.prose) == ((), (), ())
 
 
 def test_the_tasks_view_reads_nothing_of_a_task_it_does_not_open(

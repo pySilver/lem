@@ -1,6 +1,6 @@
-"""A board over one workspace for the owner's acts: the app of the server through Starlette's test
-client, a workspace with Lem set up, and the ports of every act bound to fakes (`wiring.bound`
-replaced), with Lem's home folder in the case's own folder."""
+"""A board over one workspace: the app of the server through Starlette's test client, a workspace
+with Lem set up, and its ports bound to fakes (`wiring.bound` replaced), with Lem's home folder in
+the case's own folder."""
 
 import os
 from dataclasses import dataclass
@@ -35,7 +35,7 @@ PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
 @dataclass
 class Board:
     """The client of the board, the workspace's checkout and state, the address of its
-    workspace, the terminal every act's ports hold, and whether the app is the door's."""
+    workspace, the terminal its ports hold, and Lem's home folder."""
 
     client: TestClient
     checkout: Path
@@ -44,12 +44,10 @@ class Board:
     terminal: LookingTerminal
     home: Path
 
-    def post(self, path: str, fields: dict[str, str], **headers: str) -> httpx.Response:
-        """A form of the board's own page, posted to `path` under the workspace."""
+    def click(self, path: str, **headers: str) -> httpx.Response:
+        """The board's own page's click, a POST to `path` under the workspace."""
         sent = {"origin": ORIGIN, "sec-fetch-site": "same-origin", **headers}
-        return self.client.post(
-            f"{self.base}{path}", data=fields, headers=sent, follow_redirects=False
-        )
+        return self.client.post(f"{self.base}{path}", headers=sent)
 
 
 def made_app(home: Path, *, door: bool) -> TestClient:
@@ -86,7 +84,7 @@ def made_app(home: Path, *, door: bool) -> TestClient:
 
 
 def board_of(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, door: bool) -> Board:
-    """A board over a workspace in `tmp_path`, its acts on fakes."""
+    """A board over a workspace in `tmp_path`, its ports on fakes."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     home = folders.home_for_writing({"XDG_CONFIG_HOME": str(tmp_path / "config")})

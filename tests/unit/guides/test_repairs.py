@@ -12,21 +12,24 @@ def flat(text: str) -> str:
     return " ".join(text.split())
 
 
-def test_the_approve_ruling_keeps_the_owners_words() -> None:
+def test_the_approval_ruling_keeps_the_owners_words() -> None:
     rulings = text_of("rulings/rulings.md")
     bullet = re.search(
-        r"- \*\*The board's button says Approve,.*?(?=\n- |\n\n)", rulings, re.DOTALL
+        r"- \*\*The approval stands through a moved base.*?(?=\n- |\n\n)",
+        rulings,
+        re.DOTALL,
     )
     assert bullet is not None
     assert flat(bullet[0]) == (
-        "- **The board's button says Approve, the approval stands through a moved base and a conflict, "
+        "- **The approval stands through a moved base and a conflict, "
         "and before an approved task merges on a moved base the checks run on the task rebased onto that base, "
         "in a run that keeps the front of the merge line until it ends, "
         "one approved task at a time in the order of the approvals.** "
         "A task red on its rebase leaves the line and comes back after a builder's fix. "
         "Its session calls the owner only when the fix needs a criterion to change or a breaker applies. "
         "A task whose checks ran on the current base merges first only while no such run holds the front. "
-        "The board server records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30)"
+        "The board server records how many approved tasks wait at each merge. "
+        "(2026-11-25, 2026-11-30, 2026-12-01)"
     )
 
 

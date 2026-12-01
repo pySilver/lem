@@ -52,7 +52,6 @@ def asking(request: Request, board: Kept, version: str) -> Ask:
     wanted = viewer.asking(request, space, found.settings.branch.base, version)
     wanted = replace(
         wanted,
-        place=replace(wanted.place, history=found.settings.branch.history),
         git=found.here.ports.git,
         listed=found.listed,
         bases=found.bases,

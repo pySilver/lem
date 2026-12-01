@@ -144,9 +144,6 @@ async function probe () {
     $('[data-zoom=close]').click()
     await pause()
     ok(!dialog.open && document.activeElement === opener, 'close did not return focus')
-  } else if (which === 'merge') {
-    const back = $('#confirm .cf-foot a')
-    ok(back.getClientRects().length && getComputedStyle(back).visibility === 'visible', 'desktop merge cancel is hidden')
   } else if (which === 'copy') {
     const button = $('[title="Copy path"]')
     let copied = ''

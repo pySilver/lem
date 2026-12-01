@@ -41,21 +41,22 @@ its things, in its words: "Refund line on receipt", then "Read the merge review"
 pull request #44". Each thing's line carries the facts of its kind, from the entry of the same
 task in the group of that kind (`breaker` in `breakers`, `session` in `no_session`, `card` in
 `cards`, `plan` in `plans`, `review` in `reviews`, `merge` in `pull_requests`, and every other
-kind in the group of its own name, `merged` in `merged`), as the list below gives them:
+kind in the group of its own name), as the list below gives them:
 
 1. `breakers`: each breaker of a task that waits for him, as `lem decisions pending` gives it:
    the task and the document's title;
 2. `no_session`: each task whose session is gone (`need: gone`) or does not answer a wake-up
-   (`need: deaf`); the board's "Open a session", or `lem session open SLUG --why dead`, opens one;
+   (`need: deaf`); a click on its row on the board, or `lem session open SLUG --why dead`, opens
+   one;
 3. `stopped`: each task whose live session showed no sign of work after the board server's status
    message and its one restart, or, for a session Lem cannot read, no event of the task after the
    status message alone, the stop the server logged; when its `unread` is true, you say that Lem
-   cannot read the task's session; the board's "Open a session", or its `open`, `lem session open
-   SLUG --why stopped`, opens a fresh one beside it;
+   cannot read the task's session; a click on its row on the board, or its `open`, `lem session
+   open SLUG --why stopped`, opens a fresh one beside it;
 4. `criteria`: each task whose acceptance criteria wait for his yes;
 5. `held`: each task that waits for a step of his or one more fact, with its `line`;
 6. `cards`: each card the task's live session put up and waits on, with its `prompt`; he answers it
-   on the board or on the card in the session;
+   on the card in the session, or in the task's thread in his Inbox;
 7. `after_dropped`: each task queued after a task that was dropped, with its words as they are:
    the list of its dropped dependencies (`after`), "start SLUG now" (`start`), which lifts the
    queue and starts it, and `/lem drop SLUG` (`drop`), which ends it. He can type either one in
@@ -73,10 +74,6 @@ kind in the group of its own name, `merged` in `merged`), as the list below give
     `conflict` is true, GitHub calls it conflicting, and the board's server wakes its session; when
     `merge_refused` holds GitHub's or Lem's refusal, say its `line`; a task with a `night` says "of
     the night".
-12. `merged`: each careful change the merge agent merged that the owner has not read yet, "Read
-    what merged" with its `why`, the merge agent's words for the read the merge followed. Its
-    whole review is the file `merge_review.review` of the task's folder, and the first card of
-    the task's Overview on the board; say its notes in one line each when he asks for them.
 
 When `sessions.known` is false, say in one line that the tasks' sessions are not known, with
 `sessions.said`: no task with no session can show then.
@@ -94,7 +91,8 @@ answer in one line.
 
 **Where he answers.** A breaker, criteria, a held step and an interview are answered in the task's
 own session: name it for each, from `lem session list`. Its newest session must have both `live`
-and `agent` true. One with no live session gets "no session" on the board, whose button opens one.
+and `agent` true. One with no live session gets "no session" on the board, and a click on that row
+opens one.
 `/lem status SLUG` opens the task's session when something of it waits for him and none runs,
 `lem session open SLUG --why owner`, and says its `say`. A pull request he reads on GitHub.
 
@@ -121,9 +119,9 @@ stays open across restarts, since the machine's settings keep it. A command the 
 terminal with no agent (a remote login) is the app's `lem` by the path an update keeps: the `board
 server` row of `lem doctor` gives that line for this computer.
 
-## What merged
+## A reviewer's item
 
-`/lem seen <task>`, or his plain word that he read what merged in a task: run `lem task seen SLUG`
-and say its `says`. "Seen" on the board writes the same. It ends the row "Read what merged" of
-that task; a task with no careful change the merge agent merged is refused, and you say the
-refusal's `why`.
+His word to drop an item the reviewer of the proposals filed (`.lem/state/backlog/NAME.md`, which
+the board shows with the line `lem proposals drop PATH` to copy): run `lem proposals drop PATH`, and
+say in one line that the item is gone and which proposals keep the drop (`proposals`); it refuses
+an item of the backlog folder and one a task holds, and you say the refusal's `why`. His word to start a task from an item is `/lem new PATH` (`stages/new.md`).

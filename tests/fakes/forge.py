@@ -35,6 +35,8 @@ from lem.ports.forge_facts import (
 from lem.ports.git_facts import Conflict
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from fakes.git import Landed
 
 # What gh says first when GitHub shows the head behind its base and a rule of the base branch
@@ -148,8 +150,15 @@ class LocalForge:
         return tuple(self.fresh(p) for p in self.pulls.values() if p.state == "open")
 
     def merge(
-        self, number: int, expected_head: str, method: MergeMethod, text: MergeText
+        self,
+        number: int,
+        expected_head: str,
+        method: MergeMethod,
+        text: MergeText,
+        *,
+        at_call: Callable[[], None],
     ) -> MergeOutcome:
+        at_call()
         self.merge_calls.append((number, expected_head))
         pull = self.pull(number)
         if pull.state != "open":

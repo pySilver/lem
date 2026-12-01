@@ -1,8 +1,8 @@
 """What one page of the board reads, counted and never timed (`AGENTS.md`, "Checks"): a task's
 panel walks, states and opens the files of its own task and of no other, but for each task's
 session acts (`gather.py`), so its work is the same in a workspace of two tasks and of twelve; a
-stream's draw over Waits for you reads of another task only the criterion its row shows; and the
-backlog is read again only when a file its read reads moved."""
+stream's draw over Waits for you reads no file of another task, not even the criterion that waits
+for the owner's yes; and the backlog is read again only when a file its read reads moved."""
 
 import builtins
 import io
@@ -224,7 +224,7 @@ def test_a_panel_reads_the_same_folders_in_a_workspace_of_two_tasks_and_of_twelv
     assert f"{OPEN}/task.md" in many.opens
 
 
-def test_a_streams_draw_over_waits_for_you_reads_of_another_task_its_criterion_alone(
+def test_a_streams_draw_over_waits_for_you_reads_no_file_of_another_task(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     board = served(tmp_path, 3, waiting=True)
@@ -256,10 +256,9 @@ def test_a_streams_draw_over_waits_for_you_reads_of_another_task_its_criterion_a
     with watching(board, monkeypatch) as work:
         seen = anyio.run(anyio.to_thread.run_sync, page.seen)
     assert seen.drawn is not None
-    assert any(CRITERION in part.html for part in seen.drawn.parts.values())
-    others = {path for path in work.read() if not path.startswith(f"{OPEN}/")}
-    assert others == {f"{ASKED}/criteria.md"}
-    assert work.opens.count(f"{ASKED}/criteria.md") == 1
+    assert not any(CRITERION in part.html for part in seen.drawn.parts.values())
+    assert not {path for path in work.read() if not path.startswith(f"{OPEN}/")}
+    assert f"{ASKED}/criteria.md" not in work.opens
 
 
 def test_a_second_page_with_nothing_moved_reads_no_backlog_item(

@@ -19,8 +19,9 @@ another device.
 The phone then gets a notification when something starts to wait for you. When the computer
 sleeps, the phone cannot open the board.
 
-On a phone, **Merge…**, **Park**, **Drop** and a card (a question of the task) open over the
-task. The page then shows the result, or why Lem refused.
+The board on the phone only shows. Each row that waits links to the task's thread in
+[your Inbox](away.md#answer-from-the-inbox), and you answer there. A task with no session has
+**Open a session at the Mac**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/phone-dark.png">

@@ -10,7 +10,7 @@
 {% if not native %} data-turbo-frame="task" data-turbo-action="advance"{% endif %}{% if anchor %} data-row="{{ anchor }}"{% endif %}
 {%- endmacro %}
 {% macro href(link, native, cls='') -%}
-<a href="{{ link.href | address }}"{% if cls or link.press %} class="{{ cls }}{% if link.press %} btn {{ link.press }}{% endif %}"{% endif %}{% if link.title %} title="{{ link.title }}"{% endif %}{% if link.out %} target="_blank" rel="noopener"{% endif %}{% if link.current %} aria-current="page"{% endif %}{% if link.frame %}{{ frame_attrs(native, link.anchor) }}{% endif %}>{{ icon(link.icon) }}{{ link.label | inline | safe }}</a>
+<a href="{{ link.href | address }}"{% if cls %} class="{{ cls }}"{% endif %}{% if link.title %} title="{{ link.title }}"{% endif %}{% if link.out %} target="_blank" rel="noopener"{% endif %}{% if link.current %} aria-current="page"{% endif %}{% if link.frame %}{{ frame_attrs(native, link.anchor) }}{% endif %}>{{ icon(link.icon) }}{{ link.label | inline | safe }}</a>
 {%- endmacro %}
 {% macro when(part, cls='') -%}
 <span{% if cls %} class="{{ cls }}"{% endif %}{% if part.title %} title="{{ part.title }}"{% endif %}{% if part.ticks == 'since' %} data-since="{{ part.at | milliseconds }}"{% elif part.ticks == 'ago' %} data-ago="{{ part.at | milliseconds }}"{% endif %}>{{ part.shown }}</span>
@@ -29,13 +29,13 @@
 <div class="ev a-{{ part.look }}" id="{{ part.id }}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ icon(part.icon) }}<div><b>{{ part.head | inline | safe }}</b>{% if part.text %} {{ part.text | inline | safe }}{% endif %}{% for sub in part.subs %}<div class="ev-sub">{{ sub | inline | safe }}</div>{% endfor %}</div>{% if part.time %}<time>{{ part.time }}</time>{% endif %}</div>
 {%- endmacro %}
 {% macro note(part) -%}
-{% if part %}<div class="act-note a-{{ part.look }}" role="status">{{ icon(part.icon) }}<div>{% if part.word %}<b>{{ part.word }}</b> {% endif %}{{ part.said | inline | safe }}</div></div>{% endif %}
+{% if part %}<div class="act-note a-{{ part.look }}" role="status">{{ icon(part.icon) }}<div>{{ part.said | inline | safe }}</div></div>{% endif %}
 {%- endmacro %}
 {% macro copy(words, label) -%}
 <button class="ibtn" type="button" title="{{ label }}" aria-label="{{ label }}" data-controller="copy" data-action="copy#copy" data-copy-text-value="{{ words }}">{{ icon('copy') }}<span class="copy-failed" role="status">Copy failed</span></button>
 {%- endmacro %}
-{% macro jump(session, label, cls='') -%}
-<button class="{{ cls }}" type="button" data-action="agterm#jump" data-agterm-session-param="{{ session }}">{{ label | inline | safe }}</button>
+{% macro go(part, cls='') -%}
+<button class="{{ cls }}" type="button" data-action="agterm#go" data-agterm-to-param="{{ part.to | address }}">{{ part.label }}</button>
 {%- endmacro %}
 {% macro reasons(part, native) -%}
 <ol id="{{ part.id }}-reasons" class="reasons">

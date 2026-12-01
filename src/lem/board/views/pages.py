@@ -4,8 +4,7 @@ one view of its address, and the panel of the task it opens.
 
 The address says the view (`Viewer.view`), the task and its tab (`Viewer.task`, `Viewer.tab`);
 the backlog's filter is the address's query (`want`), and the result of an act comes in as
-`note`, which the New task overlay shows, and not the page, when the address opens it (a
-refused start). A route of `board/pages/` reads the world (`gather.py`) and renders what this gives.
+`note`. A route of `board/pages/` reads the world (`gather.py`) and renders what this gives.
 """
 
 from functools import partial
@@ -37,13 +36,10 @@ def page(
 ) -> Page:
     """The page the world's viewer asks for; `opened` is what the address of a step of the
     task's panel names."""
-    overlay = world.viewer.new_open
     framed = partial(
         Page,
-        frame=layout.frame(
-            world, backlogged.beside(world, switcher), note if overlay else None
-        ),
-        note=None if overlay else note,
+        frame=layout.frame(world, backlogged.beside(world, switcher)),
+        note=note,
         panel=panel_of(world, opened),
     )
     return viewed.with_view(framed, world, want)

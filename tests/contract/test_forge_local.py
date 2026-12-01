@@ -17,6 +17,11 @@ from lem.ports.forge_facts import MergeDenied, MergeDone, MergeOutcome, MergeTak
 if TYPE_CHECKING:
     from pathlib import Path
 
+
+def no_count() -> None:
+    """No merge line in a case of the forge alone: the merge itself counts in Lem."""
+
+
 FILES = {"README.md": b"one\n"}
 
 
@@ -77,7 +82,9 @@ def test_a_queued_merge_is_taken_then_merged_when_the_queue_reaches_it(
     tmp_path: Path,
 ) -> None:
     forge, remote, head = opened(tmp_path, queue=True)
-    assert forge.merge(1, head, "squash", TEXT) == MergeTaken(queued="the merge queue")
+    assert forge.merge(1, head, "squash", TEXT, at_call=no_count) == MergeTaken(
+        queued="the merge queue"
+    )
     waiting = forge.pull(1)
     assert (waiting.state, waiting.queued) == ("open", "the merge queue")
     done = forge.settle(1)
@@ -88,7 +95,7 @@ def test_a_queued_merge_is_taken_then_merged_when_the_queue_reaches_it(
 
 def test_a_rule_of_the_base_refuses_in_githubs_words(tmp_path: Path) -> None:
     forge, _remote, head = opened(tmp_path, refuse="Required status check is expected")
-    assert forge.merge(1, head, "squash", TEXT) == MergeDenied(
+    assert forge.merge(1, head, "squash", TEXT, at_call=no_count) == MergeDenied(
         kind="rule", said="Required status check is expected"
     )
 
@@ -101,7 +108,9 @@ def test_another_hand_a_retarget_and_a_close_show_in_the_report(tmp_path: Path) 
     assert isinstance(forge.outside_merge(1), MergeDone)
     merged = forge.pull(1)
     assert (merged.state, merged.merged_head) == ("merged", head)
-    assert isinstance(forge.merge(1, head, "squash", TEXT), MergeDenied)
+    assert isinstance(
+        forge.merge(1, head, "squash", TEXT, at_call=no_count), MergeDenied
+    )
     second, _remote, _head = opened(tmp_path / "second")
     second.close(1)
     assert second.pull(1).state == "closed"
@@ -111,7 +120,7 @@ def test_a_lagging_report_shows_the_pull_request_open_after_its_merge(
     tmp_path: Path,
 ) -> None:
     forge, _remote, head = opened(tmp_path, lag=2)
-    assert isinstance(forge.merge(1, head, "squash", TEXT), MergeDone)
+    assert isinstance(forge.merge(1, head, "squash", TEXT, at_call=no_count), MergeDone)
     assert [forge.pull(1).state for _ in range(3)] == ["open", "open", "merged"]
 
 
@@ -120,7 +129,7 @@ def test_a_conflicting_merge_is_refused_for_the_base(tmp_path: Path) -> None:
     clash = remote.outside_commit("clash", {"README.md": b"theirs\n"})
     forge.open_pull("clash", "main", "Clash", "body")
     remote.outside_commit("main", {"README.md": b"ours\n"})
-    assert forge.merge(2, clash, "merge", TEXT) == MergeDenied(
+    assert forge.merge(2, clash, "merge", TEXT, at_call=no_count) == MergeDenied(
         kind="base", said="the merge has conflicts"
     )
     assert forge.pull(2).mergeable == "conflicting"
@@ -138,7 +147,9 @@ def test_the_queue_merges_only_the_head_it_took_of_a_request_still_open(
 ) -> None:
     forge, remote, head = opened(tmp_path, queue=True)
     base = remote.head_of("main")
-    assert isinstance(forge.merge(1, head, "squash", TEXT), MergeTaken)
+    assert isinstance(
+        forge.merge(1, head, "squash", TEXT, at_call=no_count), MergeTaken
+    )
     remote.outside_commit("fix-the-login", {"a.txt": b"later\n"})
     assert forge.settle(1) == MergeDenied(kind="tip", said="Head branch was modified")
     removed = forge.pull(1)
@@ -155,7 +166,7 @@ def test_the_queue_merges_only_the_head_it_took_of_a_request_still_open(
 def test_the_queue_does_not_merge_a_closed_request_and_says_so(tmp_path: Path) -> None:
     forge, remote, head = opened(tmp_path, queue=True)
     base = remote.head_of("main")
-    forge.merge(1, head, "squash", TEXT)
+    forge.merge(1, head, "squash", TEXT, at_call=no_count)
     forge.close(1)
     assert isinstance(forge.settle(1), MergeDenied)
     assert forge.pull(1).dequeued == "the pull request was closed"
@@ -164,7 +175,7 @@ def test_the_queue_does_not_merge_a_closed_request_and_says_so(tmp_path: Path) -
 
 def test_a_queue_that_removes_a_request_says_why(tmp_path: Path) -> None:
     forge, _remote, head = opened(tmp_path, queue=True)
-    forge.merge(1, head, "squash", TEXT)
+    forge.merge(1, head, "squash", TEXT, at_call=no_count)
     forge.dequeue(1, "a required check failed")
     assert (forge.pull(1).queued, forge.pull(1).dequeued) == (
         None,
@@ -176,7 +187,7 @@ def test_a_rebase_merge_replays_each_commit_onto_the_base(tmp_path: Path) -> Non
     forge, remote, _head = opened(tmp_path)
     second = remote.outside_commit("fix-the-login", {"b.txt": b"b\n"})
     base = remote.head_of("main")
-    done = forge.merge(1, second, "rebase", TEXT)
+    done = forge.merge(1, second, "rebase", TEXT, at_call=no_count)
     assert isinstance(done, MergeDone)
     assert done.base_parent == base
     tip = remote.objects[done.commit]

@@ -1,0 +1,7 @@
+{% import 'parts.html' as p %}
+{% macro ways(parts, native) -%}
+{% for way in parts %}<div class="answer-way {{ way.kind }}">{{ way.said | inline | safe }}
+{% if way.link %}{{ p.href(way.link, native) }}{% endif %}
+{% for typed in way.typed %}<div><code>{{ typed.command }}</code> {{ p.copy(typed.command, 'Copy command') }} {{ typed.does }}</div>{% endfor %}
+</div>{% endfor %}
+{%- endmacro %}

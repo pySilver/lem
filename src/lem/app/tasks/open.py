@@ -1,16 +1,16 @@
 """`lem task open`: a task's record and its folder, under the workspace's claim lock.
 
 The task opens `shaping`, or `queued` behind the tasks `--after` names, with the owner's words as
-he gave them. A ticket, a backlog item and the dropped task it goes on from are claimed under the
-lock with the scan of every record (`model/task/claim.py`); a part joins its feature's `after`
-there too, before its own record is published (`feature.py`). The same words again under the
-same slug are a retry and pass; other words are another request under the same name
-(`open_again.py`).
+he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`). A ticket, a
+backlog item and the dropped task it goes on from are claimed under the lock with the scan of
+every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
+own record is published (`feature.py`). The same words again under the same slug are a retry and
+pass; other words are another request under the same name (`open_again.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.tasks import feature, open_again, taken
+from lem.app.tasks import feature, open_again, pictures, pictures_saved, taken
 from lem.app.tasks.opening import fresh
 from lem.kernel import clock, locks
 from lem.model.task import claim, part_of
@@ -37,8 +37,26 @@ class Opened(Frozen, frozen=True, kw_only=True):
 
 
 def opened(folder: Path, asked: Asked) -> Opened:
-    """Open the task `asked` names, from the folder of the call: a branch origin has is
-    refused before its record is written."""
+    """Open the task `asked` names, from the folder of the call, with the owner's pictures in
+    its `media/` folder: a file that is no picture and a branch origin has are refused before
+    anything is written; a new task's pictures are in its folder before its record."""
+    asked = pictures.with_pictures(asked)
+    made = recorded(folder, asked)
+    note = None if made.made else pictures_saved.saved(made.folder, asked.pictures)
+    if note is None:
+        return made
+    said = note if made.said is None else f"{made.said} {note}"
+    return Opened(
+        slug=made.slug,
+        folder=made.folder,
+        status=made.status,
+        made=made.made,
+        said=said,
+    )
+
+
+def recorded(folder: Path, asked: Asked) -> Opened:
+    """The task's record, made or found again under the claim lock."""
     found = places.workspace(folder)
     state = places.state_of(found.checkout)
     tracker = settings_of(found.checkout).settings.tracker
@@ -75,6 +93,7 @@ def created(
         return made_by(found.state, retry, made=False)
     opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
+    pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])
     written = workspace.published(found.state, record)
     return made_by(found.state, written.task, said=seen[0])

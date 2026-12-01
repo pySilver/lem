@@ -23,9 +23,8 @@ SLUG`. A task whose next step is the owner's, or that waits behind the front, ge
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.app.owner import forge
+from lem.app.owner import forge, merge_look
 from lem.app.sessions import waking
-from lem.board import merge_look
 from lem.board.duties import wakes
 from lem.model.landing import merge_recheck, merge_standing, mergeread
 from lem.model.owner import merging

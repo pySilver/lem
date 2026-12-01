@@ -51,16 +51,15 @@ def test_with_no_backlog_read_the_key_counts_nothing_and_the_search_has_no_item(
     assert all(row.kind == "task" for row in made.frame.search.rows)
 
 
-def test_the_panel_of_the_refund_line_on_each_tab_and_its_merge_step_is_todays(
+def test_the_panel_of_the_refund_line_on_each_tab_is_todays(
     tmp_path: Path,
 ) -> None:
     """The board of one task beside the board of all tasks (the ruling "The monitor is
-    required"): `fixtures.board.panel` on its Overview, its two tabs and the merge's step."""
+    required"): `fixtures.board.panel` on its Overview and its two tabs."""
     expected = (
         ("overview", panel.OPEN),
         ("criteria", panel.CRITERIA_TAB),
         ("checks", panel.CHECKS_TAB),
-        ("merge", panel.MERGE_STEP),
     )
     for tab, wanted in expected:
         viewer = msgspec.structs.replace(VIEWER, task=panel.SLUG, tab=tab)
@@ -82,21 +81,9 @@ def test_the_pages_activity_and_older_each_draw_their_view_alone(
         assert drawn == [field], view
 
 
-def test_a_refused_start_shows_its_note_in_the_open_overlay_over_the_same_view(
-    tmp_path: Path,
-) -> None:
-    """Criterion 11, the page's half: with `new=open` the note goes into the overlay, over
-    the view the start came from, and not above the view; with no `new=open` it stays above
-    the view and the overlay is closed."""
-    note = Note(look="bad", icon="alert", word="Not done.", said="Type a few words.")
-    viewer = msgspec.structs.replace(VIEWER, view="waits", new_open=True)
-    made = pages.page(world(tmp_path / "open", viewer), note=note)
+def test_a_note_of_the_server_stands_above_the_view(tmp_path: Path) -> None:
+    note = Note(look="bad", icon="alert", said="GitHub refused the merge.")
+    viewer = msgspec.structs.replace(VIEWER, view="waits")
+    made = pages.page(world(tmp_path, viewer), note=note)
     assert made.waits == waiting.WAITS
-    assert made.note is None
-    assert made.frame.new_task is not None
-    assert (made.frame.new_task.open, made.frame.new_task.note) == (True, note)
-    plain = msgspec.structs.replace(VIEWER, view="waits")
-    made = pages.page(world(tmp_path / "plain", plain), note=note)
     assert made.note == note
-    assert made.frame.new_task is not None
-    assert (made.frame.new_task.open, made.frame.new_task.note) == (False, None)

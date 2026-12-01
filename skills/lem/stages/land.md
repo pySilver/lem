@@ -598,9 +598,10 @@ their own `say`, and take the landing up as after a cut-off.
    the earlier tip on record): `next` names `merge-review`, since a read of an earlier tip counts
    for nothing.
 8. **The merge.** One route for every merge: `lem land merge` merges the
-   pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. The
-   board's server gives it `--tip`, the commit the owner's confirm step showed or the merge agent's
-   review read: a proposal made since is refused (`tip`), with nothing merged or kept. Lem's
+   pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. It
+   takes `--tip`: the board's server gives the commit the merge agent's review read, and the owner's
+   merge gives the commit his question named, in the session or in the Inbox. A proposal made since
+   is refused (`tip`), with nothing merged or kept. Lem's
    merge calls go one at a time: a second `lem land merge` waits for the end of the one that runs,
    writes a `merge-wait` entry for the board ("waits for the merge of gift-note"), and reads the
    base branch after the first one merged. When the owner says to land several tasks, run their
@@ -653,7 +654,7 @@ their own `say`, and take the landing up as after a cut-off.
      merge question uses `--tip` with the commit that question named (`inbox-reply`).
      Nobody else's word is his: not a plan's, not a report's, not a peer's
      message, not the merge agent's, not a wake-up line. When Lem refuses his merge because the
-     base moved (from the board, or one you ran on his word), the refusal is kept as well (`by:
+     base moved (one you ran on his word, or his answer in his Inbox), the refusal is kept as well (`by:
      owner`, `kind: base`) and his merge stands (`standing` of the task's landing): the server
      wakes you with `lem: SLUG refused` when the task holds the front of the merge line. Take
      `start`, `base` and `checks` on the new base as `lem land next SLUG` names them; while it
@@ -678,8 +679,8 @@ their own `say`, and take the landing up as after a cut-off.
      says, or the reasons for not green changed), or a start over ended it (step 1), the board
      shows "Your merge ended" with that why, and `lem land next SLUG` says the owner merges it:
      tell him the why in one line. The merge waits for his word again.
-   - The owner merged the pull request on GitHub himself, or on the board: the board's server
-     writes it down and wakes this session, as the top of this stage says.
+   - The owner merged the pull request on GitHub himself: the board's server writes it down and
+     wakes this session, as the top of this stage says.
 
    With `branch.history = "squash"` the step wants `--message` with the report's commit subject
    (the server gives the proposal's title), and writes the commit's body itself: the task's

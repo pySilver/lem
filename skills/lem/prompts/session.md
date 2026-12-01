@@ -15,7 +15,7 @@ this file's.
 Before anything else, run `lem session list`. Its entry for this task gives `session`, the id of
 the task's newest session; compare it with your own id (the harness file's core, "A session's own
 id"). When they differ, a newer session carries the task: this is an old one that a relaunch of
-agterm started again, or one that Lem's guard or the owner's "Open a session" replaced after it
+agterm started again, or one that Lem's guard or the owner's click on the board replaced after it
 stopped ("A wake-up"). Say in
 one line that the task goes on in its newer session, by that entry's `name`, and close this one
 with `run-in-background`: `lem session close SLUG --session YOUR_ID --why handoff
@@ -32,8 +32,8 @@ after this session handed over: say where the task goes on, and do nothing of th
    step in this repository: where the stage's text says otherwise, follow the line. No line lifts
    what a script refuses.
 3. **The record**: `lem task show SLUG`, this task's status, its hold with its line, its newest
-   state line, and its `board_answer`, the owner's answer from the board to the row of that hold,
-   which "A wake-up" takes. The record is the truth.
+   state line, and its `board_answer`, an answer that the board of Lem 0.4.5 took to the row of
+   that hold, which "A wake-up" takes. The record is the truth.
 4. **`handoff.md`** in the task directory, when it is there: what the agent before you settled,
    left open, tried and changed. A session that died leaves an old one: where its `written:` time
    is older than the record's newest state line, follow the record.
@@ -176,14 +176,11 @@ the last text of your turn, and wait. Nothing else of the task runs meanwhile, a
 but the one of his mark in the shape (`SKILL_DIR/stages/away.md`).
 His answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
 
-His typed word and his answer on the board can both come for one row of the board (a plan, a
-breaker, "Skip the persona read?", "Approve this criterion?", "Approve the criteria?"), and the
-first counts. Before you act
-on his typed word for such a row, read `board_answer` of `lem task show SLUG`: when it holds his
-answer for the hold now, that answer came first. Take it as "A wake-up" says, and say in one
-line which was taken and from where (his Drop from the phone at 15:40 came first, and his typed
-"build" was not taken). An answer of the board that lands after that read takes no effect, as "A
-wake-up" says.
+The board takes no answer. Before you act on his typed word for a row of a plan, a breaker, "Skip
+the persona read?", "Approve this criterion?" or "Approve the criteria?", read `board_answer` of
+`lem task show SLUG`: when it holds an answer that the board of Lem 0.4.5 took for the hold now,
+that answer came first. Take it as "A wake-up" says, and say in one line which was taken and from
+where (his Drop from the phone at 15:40 came first, and his typed "build" was not taken).
 
 This session opened with no focus, and it never takes the focus, also for a question only he can
 answer: the owner may be typing in another session, and his keys stay there. He sees that this one
@@ -200,7 +197,7 @@ turn ends: mail waits while a turn runs (read 2026-11-22).
 Before you act on any wake-up, this line or a subagent's reply, run `lem session list` and check
 that this is still the task's newest session, as "First" says. When it is not, say in one line where
 the task goes on, close this session as "First" says, and do no step more. `lem: SLUG replaced` is
-always such a wake-up: Lem's guard, or the owner's "Open a session" on the stopped task, opened a
+always such a wake-up: Lem's guard, or the owner's click on the stopped task's row, opened a
 fresh session beside this one, after this one showed no sign of work, or no event of the task when
 Lem could not read it, and renamed this one `SLUG · replaced`. A turn that the owner went on with
 here after that ran to its end beside the fresh session; now this session closes.
@@ -235,7 +232,7 @@ start its read of the base as it is now (step 7); if it names `lem land merge SL
 read of that base is on record already and the merge is the board's server's: run no merge, say in
 one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
 the front, wait for the next wake. A red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
-says. `owner` follows his word: his act on the board (his answer to a row of it: below), while
+says. `owner` follows his word: an answer that the board of Lem 0.4.5 took (below), while
 this session may wait for him, or his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
@@ -251,11 +248,13 @@ on with the next step that "What comes next" gives. When this session shows no s
 has no event in those 10 minutes, the owner sees the task as stopped and opens the fresh one. A
 line that the files do not bear out changes nothing.
 
-**His answer on the board.** A plan that waits for his read, a breaker, "Skip the persona read?",
-"Approve this criterion?" of the fast track and "Approve the criteria?" of the standard track each
-have their own buttons on the board, with a note; a card of `lem-ask` ends its own command instead (`ask-owner`). On an `owner` wake, read
-`board_answer` of `lem task show SLUG` when it is present: the answer to the current hold, or the
-board's Yes that approved the criteria and cleared their hold. Its `option` is his typed word,
+**An answer the board took.** The board of Lem 0.4.5 took an answer to a plan that waits for his
+read, a breaker, "Skip the persona read?", "Approve this criterion?" of the fast track and "Approve
+the criteria?" of the standard track, each with a note; this release's board takes none, and a
+record of that release may still hold one, which this part reads until the release after this one
+drops it. A card of `lem-ask` ends its own command instead (`ask-owner`). On an `owner` wake, and
+when a session starts, read `board_answer` of `lem task show SLUG` when it is present: the answer
+to the current hold, or that board's Yes that approved the criteria and cleared their hold. Its `option` is his typed word,
 and its `note` his words on it, which
 the stage that waits takes:
 

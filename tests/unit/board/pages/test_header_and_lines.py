@@ -56,7 +56,7 @@ def test_the_bar_of_every_view_names_it_and_holds_no_status(
     assert bar.one(tag="h1").words() == title
     assert bar.one(cls="bar-base").words() == "land on main"
     assert bar.one(cls="bar-search").attrs["aria-label"] == "Search"
-    assert bar.one(cls="bar-new").attrs["aria-label"] == "New task"
+    assert not bar.all(cls="new-task")
     assert not bar.all(cls="chip")
     assert not bar.all(cls="sum")
     said = bar.words()

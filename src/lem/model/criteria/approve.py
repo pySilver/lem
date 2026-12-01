@@ -18,8 +18,6 @@ from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from lem.records.criteria import Criteria
     from lem.records.criterion import Criterion
     from lem.records.record import Record
@@ -32,16 +30,14 @@ ENDS_WAIT = frozenset(("owner", "alone"))
 class Asked(base.Frozen, frozen=True, kw_only=True):
     """An approval asked for: by whom, of which criteria, whether the task runs without the
     owner now, why its request is not his own sentence (None when it is), whether the
-    criteria may carry the lead's test lines (the plan's own), and for his yes the question
-    his page showed, where he gave it, and the mark of the bytes it showed."""
+    criteria may carry the lead's test lines (the plan's own), and for his yes the mark of the
+    bytes it approves."""
 
     by: approvals.ApprovedBy
     sheet: Sheet
     alone: bool = False
     other: str | None = None
     plan: bool = False
-    question: str | None = None
-    via: yes.Via = "session"
     shown: str | None = None
 
 
@@ -118,23 +114,14 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
     )
 
 
-def approved(
-    record: Record,
-    *,
-    asked: Asked,
-    now: base.Moment,
-    answer: Callable[[Record], Record] | None = None,
-) -> Record:
-    """The approval and its answer in one record, after the rules of who approves."""
-    if answer is not None:
-        record = answer(record)
+def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
+    """The approval and his yes in one record, after the rules of who approves."""
     task = record.task
-    yes.page_of(task, asked.question)
     refusal = refusal_of(task, asked)
     if refusal is not None:
         raise refusal
-    if answer is None and asked.by in ENDS_WAIT:
-        task = yes.answered_yes(task, asked.via, asked.shown, now)
+    if asked.by in ENDS_WAIT:
+        task = yes.answered_yes(task, asked.shown, now)
     approval = approval_of(task, asked, now)
     noted = CriteriaNoted(
         at=now,

@@ -10,7 +10,7 @@ from typing import Literal
 
 import msgspec
 
-from lem.board.inputs.text import Href, Icon, Inline, Look, Markdown, Plain, Press
+from lem.board.inputs.text import Href, Icon, Inline, Look, Markdown, Plain
 from lem.records.base import Moment
 
 
@@ -38,8 +38,7 @@ class When(Input, frozen=True, kw_only=True):
 class Link(Input, frozen=True, kw_only=True):
     """A link: where it goes, its words, its hover, whether it opens a tab of its own (the
     forge), whether it opens in the task's panel, whether it is the page shown now, its icon,
-    its look as a button (`Merge…` is a step that cannot be undone), and the row of the page it
-    opens that it shows first (`dec-1`)."""
+    and the row of the page it opens that it shows first (`dec-1`)."""
 
     href: Href
     label: Inline
@@ -48,7 +47,6 @@ class Link(Input, frozen=True, kw_only=True):
     frame: bool = False
     current: bool = False
     icon: Icon | None = None
-    press: Press | None = None
     anchor: Plain | None = None
 
 
@@ -94,10 +92,9 @@ class Document(Input, frozen=True, kw_only=True):
 
 
 class Note(Input, frozen=True, kw_only=True):
-    """The result of an act of the owner, at the top of the page it came back to: its look
-    and icon, its first word (`Running.`, `Done.`, `Not done.`, or none), and what it says."""
+    """A line at the top of the page, the board server's last word on the open task's merge:
+    its look and icon, and what it says."""
 
     look: Look
     icon: Icon
-    word: Plain | None = None
     said: Inline

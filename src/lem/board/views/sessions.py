@@ -55,8 +55,8 @@ def stop_of(
     return Stop(at=event.at, unread=event.unread, restarted=guard_rule.restarted(line))
 
 
-def jump_of(acts: tuple[Act, ...], session: Session | None) -> str | None:
-    """The agterm id of the task's session a button jumps to, while it lives."""
+def live_id(acts: tuple[Act, ...], session: Session | None) -> str | None:
+    """The agterm id of the task's session, while it lives."""
     if session is None or not session.live:
         return None
     opened = acted(acts)

@@ -82,6 +82,12 @@
               "value": true,
               "required": false
             },
+            "--image": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true
+            },
             "--part-of": {
               "aliases": [],
               "value": true,

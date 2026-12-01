@@ -12,12 +12,10 @@ from msgspec.structs import replace
 from fakes.records import MOMENT
 from lem.app.landing.mergeread import noted
 from lem.app.owner import forge
-from lem.board.inputs.task.steps import NotNow
 from lem.board.pages import render
-from lem.board.views import offers, owed, pages, sessions, standing, tasks, telling
+from lem.board.views import owed, pages, sessions, standing, tasks, telling
 from lem.board.views.checks import tab
-from lem.board.views.panel import heads, merge, now, review
-from lem.board.views.panel import merge_said as panel_merge_said
+from lem.board.views.panel import heads, now, review
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.waits import view as waits_view
 from lem.board.views.where import where
@@ -221,7 +219,6 @@ def test_a_pull_request_the_forge_calls_conflicting_is_a_row_with_nothing_to_do(
     merge = waits(seen, frozenset((SLUG,)))[-1]
     assert (merge.verb, merge.look) == ("It conflicts with the base", "bad")
     assert merge.where.startswith("Nothing to do now")
-    assert merge.acts is None
     assert waits(seen)[-1].verb == "Merge the pull request #41"
     look = forge.Look(seen={SLUG: forge.Seen(head=TIP, mergeable="CONFLICTING")})
     older = forge.Look(seen={SLUG: forge.Seen(head=NEXT, mergeable="CONFLICTING")})
@@ -232,7 +229,7 @@ def test_a_pull_request_the_forge_calls_conflicting_is_a_row_with_nothing_to_do(
 def test_an_open_pull_request_waits_for_him_only_when_its_merge_does() -> None:
     """`main`'s Merge.test_an_open_pull_request_waits_for_him_only_when_its_merge_does: the
     merge agent reads it, Lem merges it, a read that calls him, GitHub's refusal, and a read
-    of an older tip, which is none; his own merge stays offered in each."""
+    of an older tip, which is none."""
     reads = opened(proposed=PROPOSED)
     merges = opened(proposed=PROPOSED, reads=(read("merge"),))
     calls = opened(proposed=CAREFUL, reads=(read("merge"),))
@@ -259,8 +256,6 @@ def test_an_open_pull_request_waits_for_him_only_when_its_merge_does() -> None:
         "you",
     )
     assert (wait_of(older), waits(older)) == ("reads", [])
-    for seen in (reads, merges, calls, turned_down, older):
-        assert offers.merge_offered(seen)
 
 
 def test_a_base_refusal_is_the_merge_agents_to_read_and_githubs_is_his() -> None:
@@ -309,17 +304,6 @@ def test_a_merge_of_his_that_stands_is_the_servers() -> None:
     assert wait_of(older) == "owner"
 
 
-def test_a_standing_owner_approval_says_when_the_server_takes_the_merge() -> None:
-    pending = opened(proposed=CAREFUL, reads=(read("merge"),))
-    seen = standing_merge(pending)
-    found = world(seen)
-    position = standing.standing(seen, owed.rows(found))
-    assert wait_of(seen) == "merges"
-    assert panel_merge_said.why_not(found, seen, position) == (
-        "Your merge stands. Lem merges it now."
-    )
-
-
 def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() -> None:
     stands = standing_merge(opened(proposed=CAREFUL, reads=(read("merge"),)))
     behind = replace(stands, basis=MergeBasis(tree=BASE, base=BASE, front="task-a"))
@@ -334,10 +318,6 @@ def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() 
         "Proposed: your approval stands. It waits behind task-a, whose run holds the "
         "front of the merge line, and Lem lands it after that task"
     )
-    assert panel_merge_said.why_not(found, behind, position) == (
-        "Your merge stands. It waits behind task-a, whose run holds the front of the "
-        "merge line, and Lem lands it after that task."
-    )
     moved_on = MergeBasis(tree=MOVED, base=MOVED, front="task-a")
     assert wait_of(replace(stands, basis=moved_on)) == "front"
     front = replace(stands, basis=replace(moved_on, front=SLUG))
@@ -350,34 +330,32 @@ def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() 
     assert wait_of(unread) == "reads"
 
 
-def test_a_parked_merge_shows_the_way_to_resume_instead_of_an_approval() -> None:
+def test_a_parked_merge_waits_for_nobody_and_shows_the_way_to_resume() -> None:
     active = opened(proposed=CAREFUL, reads=(read("call"),))
-    assert offers.merge_offered(active)
+    assert wait_of(active) == "owner"
     for seen in (active, standing_merge(active)):
         task = replace(seen.record.task, hold=Parked(since=MOMENT))
         parked = replace(seen, record=replace(seen.record, task=task))
         assert wait_of(parked) is None
-        assert not offers.merge_offered(parked)
-        step = merge.merge(world(parked), parked, standing.standing(parked, ()))
-        assert isinstance(step, NotNow)
-        assert step.said == f"The task is parked. Resume it with /lem resume {SLUG}."
+        assert waits(parked) == []
+        shown = waits_view.waits(world(parked)).parked
+        assert [one.resume for one in shown] == [f"/lem resume {SLUG}"]
 
 
-def test_a_merge_the_moved_base_refused_is_not_offered_again_until_the_next_proposal() -> (
+def test_a_merge_the_moved_base_refused_waits_for_a_read_until_the_next_proposal() -> (
     None
 ):
     """`main`'s MovedBase.test_a_merge_the_moved_base_refused_is_not_offered_again_until_the_
-    next_proposal: his merge stands, so a second press could only meet the same moved base;
-    the merge agent's own merge that the moved base refused leaves his press offered; another
-    round offers none; the new proposal offers it."""
-    proposed = opened(proposed=CAREFUL, reads=(read("call"),))
-    assert offers.merge_offered(proposed)
+    next_proposal, changed: the board offers no merge, so what is left is who it waits for.
+    His merge stands and the moved base refused it, so the merge agent reads it; so it does
+    after its own merge that the moved base refused; another round relands it; the new
+    proposal is read again."""
     his = standing_merge(
         opened(proposed=CAREFUL, reads=(read("call"),), refused=refused("owner"))
     )
-    assert (wait_of(his), offers.merge_offered(his)) == ("reads", False)
+    assert wait_of(his) == "reads"
     merger = opened(proposed=CAREFUL, reads=(read("call"),), refused=refused())
-    assert (wait_of(merger), offers.merge_offered(merger)) == ("reads", True)
+    assert wait_of(merger) == "reads"
     round_read = read("call", minutes=4, base_call=merge_said.ROUND)
     landing = his.record.landing
     assert landing is not None
@@ -387,7 +365,7 @@ def test_a_merge_the_moved_base_refused_is_not_offered_again_until_the_next_prop
             his.record, landing=replace(landing, reads=(*landing.reads, round_read))
         ),
     )
-    assert (wait_of(another), offers.merge_offered(another)) == ("relands", False)
+    assert wait_of(another) == "relands"
     after = replace(
         landing,
         proposed=replace(CAREFUL, tip=NEXT),
@@ -396,7 +374,7 @@ def test_a_merge_the_moved_base_refused_is_not_offered_again_until_the_next_prop
         refused=None,
     )
     fresh = replace(his, record=replace(his.record, landing=after))
-    assert offers.merge_offered(fresh)
+    assert wait_of(fresh) == "reads"
 
 
 def test_a_read_with_a_verdict_answers_lems_refusal_for_the_base_and_never_githubs() -> (
@@ -634,8 +612,8 @@ def test_his_drop_is_the_way_on_for_a_task_two_releases_back_in_any_status() -> 
     """The parts the board holds of `main`'s ReleaseStop.test_what_a_task_two_releases_back_
     waits_for_is_the_stops_message_in_any_status and ReleaseStop.test_an_open_task_two_
     releases_back_is_shown_blocked_with_the_message_and_stays_open: one row with the stop's
-    message, his and blocked and never parked, no act of the board, and the message on the
-    card and where he answers."""
+    message, his and blocked and never parked, and the message on the card, on the row and
+    where he answers."""
     from lem.records.holds import Parked
 
     for status in ("open", "building", "planned", "shaping", "queued"):
@@ -649,10 +627,7 @@ def test_his_drop_is_the_way_on_for_a_task_two_releases_back_in_any_status() -> 
         where_it_stands = standing.standing(seen, rows)
         assert (where_it_stands.column, where_it_stands.label) == ("you", "Blocked")
         assert placed(seen)[2] == f"Blocked: {SAY}"
-        assert not offers.merge_offered(seen)
-        assert not offers.approvable(seen.record.task)
-        assert not offers.park_offered(seen.record.task)
-        assert waits(seen)[0].acts is None
+        assert waits(seen)[0].where == SAY
         assert waits_view.waits(world(seen)).parked == ()
     parked = released(task(status="building", hold=Parked(since=MOMENT)))
     assert waits_view.waits(world(parked)).parked == ()
@@ -674,10 +649,11 @@ def test_the_forges_last_look_is_read_from_the_state_folder(tmp_path: Path) -> N
     assert damaged.seen == {}
 
 
-def test_the_board_answers_no_plan_and_no_breaker_of_a_task_two_releases_back() -> None:
+def test_a_plan_or_a_breaker_two_releases_back_is_the_stop_s_row_alone() -> None:
     """`main`'s ReleaseStop.test_the_board_answers_no_plan_and_no_breaker_of_a_task_two_
-    releases_back: the plan's question and the breaker's park stay unanswered on the board,
-    whose head says the task began on an older release."""
+    releases_back, changed: the board answers nothing, so what is left is what it shows. The
+    plan's question and the breaker wait under the stop, whose one row is what waits, and the
+    head says the task began on an older release."""
     from lem.records.holds import BreakerHold
     from lem.records.questions import Question
 
@@ -694,9 +670,8 @@ def test_the_board_answers_no_plan_and_no_breaker_of_a_task_two_releases_back() 
     ):
         rows = owed.of_task(world(seen), SLUG)
         card = now.now(world(seen), seen, rows, standing.standing(seen, rows))
-        assert (card.answer, card.head) == (None, "It began on an older release of Lem")
-        assert waits(seen)[0].acts is None
-        assert not offers.park_offered(seen.record.task)
+        assert card.head == "It began on an older release of Lem"
+        assert [one.kind for one in waits(seen)] == ["blocked"]
 
 
 def test_the_board_reads_a_stop_two_releases_back_and_the_forges_look_before_any_command(
@@ -751,7 +726,6 @@ def test_the_board_reads_a_stop_two_releases_back_and_the_forges_look_before_any
     } <= rows
     stopped = owed.seen(shown, SLUG)
     assert isinstance(stopped.record.task.hold, ReleaseHold)
-    assert not offers.merge_offered(stopped)
     assert waits_view.waits(shown).parked == ()
     assert shown.forge.conflicts == frozenset(("fresh",))
     assert ("fresh", "merge") in rows

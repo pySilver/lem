@@ -1,8 +1,9 @@
-"""Attach the task's plan and add the workspace's board link."""
+"""Attach the task's plan, show the criteria or the breaker's document that waits for the owner
+above its question, and add the task's board link: the Criteria tab for the criteria."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges, payload, stops
+from lem.addons.inbox import criteria, merges, payload, stops
 from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
@@ -11,6 +12,8 @@ if TYPE_CHECKING:
     from lem.addons.inbox.records import Entry, Wait
     from lem.addons.inbox.source import RowFacts
     from lem.app.sessions.here import Here
+
+CRITERIA = "criteria"
 
 
 def prepare(
@@ -27,8 +30,13 @@ def prepare(
         if wait.kind == "breaker" and wait.session
         else None,
         review=review(called, found) if wait.kind == "merge" and wait.session else None,
+        criteria=criteria_of(called, found)
+        if wait.kind == CRITERIA and wait.session
+        else None,
     )
     target = f"{link.rstrip('/')}/tasks/{wait.task}"
+    if wait.kind == CRITERIA:
+        target = f"{target}/{CRITERIA}"
     return payload.message(wait, found, str(called.where.checkout), target, written)
 
 
@@ -50,6 +58,17 @@ def document(called: Here, found: RowFacts) -> str | None:
         return read_document(called.folder(found.row.task), breaker.document)
     except OSError, UnicodeError:
         return None
+
+
+def criteria_of(called: Here, found: RowFacts) -> str | None:
+    """The criteria that wait for his yes, as `criteria.md` in the task's folder has them;
+    None when it does not read."""
+    folder = called.folder(found.row.task)
+    try:
+        text = read_document(folder, criteria.NAME)
+    except OSError, UnicodeError:
+        return None
+    return criteria.shown(text) if text else None
 
 
 def review(called: Here, found: RowFacts) -> str | None:

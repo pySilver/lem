@@ -24,7 +24,6 @@ type Kind = Literal[
     "plan",
     "review",
     "merge",
-    "merged",
 ]
 
 

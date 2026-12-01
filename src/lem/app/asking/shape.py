@@ -1,8 +1,6 @@
-"""The page's card metadata and the wire form of the owner's answer."""
+"""The page's card metadata."""
 
 from typing import Literal
-
-import msgspec
 
 from lem.records.base import Frozen
 
@@ -40,22 +38,3 @@ class Card(Frozen, frozen=True, kw_only=True):
     page: str
     session: str
     prompts: tuple[Prompt, ...]
-
-
-class Pick(Frozen, frozen=True, kw_only=True):
-    """One component of the card's answer."""
-
-    selected: tuple[str, ...] = ()
-    labels: tuple[str, ...] = ()
-    text: str | None = None
-    controls: dict[str, object] | None = msgspec.field(name="values", default=None)
-    preset: str | None = msgspec.field(name="from", default=None)
-    extra: object = None
-
-
-class Posted(Frozen, frozen=True, kw_only=True):
-    """The JSON object the board's question page sends."""
-
-    status: Literal["answered", "dismissed", "chat"]
-    answers: dict[str, Pick] = msgspec.field(default_factory=dict)
-    digest: str | None = None

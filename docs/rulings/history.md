@@ -68,8 +68,6 @@ bullet.
   `tests/journeys/test_server.py::test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good`;
   `tests/journeys/test_peers.py` (the joined workspaces);
   `tests/unit/board/service/test_push.py` (the pushes). (2026-11-20)
-- **He acts from the board.**
-  `tests/journeys/test_acts.py::test_his_approval_from_the_confirm_step_lands_the_pull_request_as_his_word`. (2026-11-20)
 - **A seat is written `agent/model:effort`**
   The reviewer's too, and each of the three seats is written whole.
   `tests/unit/settings/test_load.py::test_a_seat_that_does_not_read_by_its_rule_is_refused`. (2026-11-17, 2026-11-18)

@@ -1,11 +1,9 @@
 """The board's inline Markdown, clock seconds and static icon symbols."""
 
-import hashlib
 import json
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
-import msgspec
 from markdown_it import MarkdownIt
 
 from lem.kernel import paths
@@ -30,11 +28,6 @@ def icons() -> dict[str, dict[str, str]]:
     """The symbols of the kit, whose SVG paths come from the installed assets."""
     vendor = paths.root() / "skills" / "lem" / "assets" / "vendor"
     return json.loads((vendor / "board-icons.json").read_text(encoding="utf-8"))
-
-
-def read_key(part: msgspec.Struct) -> str:
-    """The sheet's read applies only to the step and facts shown."""
-    return hashlib.sha256(msgspec.json.encode(part)).hexdigest()
 
 
 def address(href: str) -> str:

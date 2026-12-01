@@ -1,7 +1,7 @@
 """The breaker's document on a task's Overview (`board_task.breaker_card` on `main`): first while
 it waits, for the owner or, while the task is parked, for nobody; its markdown as Artifacts
-renders it, its links, where he answers, his Help, Park and Drop here, and the ways to the
-session, the Inbox and the lines he types."""
+renders it, its links, where he answers, and the ways to the session, the Inbox and the lines
+he types."""
 
 from typing import TYPE_CHECKING
 
@@ -38,6 +38,5 @@ def breaker(world: World, seen: Seen, rows: Rows) -> Breaker | None:
         artifact=artifact(world, task.slug, name),
         handoff=breaker_parts.handoff(world, seen, found),
         where=asks.where,
-        answer=asks.answer,
         ways=asks.ways,
     )

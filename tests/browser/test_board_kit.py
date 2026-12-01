@@ -112,7 +112,6 @@ BOARDS = (
         ),
     ),
     ("chart", with_panel(panel.CRITERIA_TAB)),
-    ("merge", with_panel(panel.MERGE_STEP)),
     (
         "copy",
         with_panel(

@@ -50,6 +50,13 @@ def inbox_of(world: World, slug: str, rows: Rows) -> Said | None:
     return opened(record, origin or record.tailnet_url, sent)
 
 
+def noted(world: World, slug: str, rows: Rows) -> bool:
+    """Whether the Inbox holds the thing of `rows` as a note and not as a question: a card of
+    several questions or of values to set, which he answers in the task's session only."""
+    said = inbox_of(world, slug, rows)
+    return said is not None and said.thread is not None and not said.asks
+
+
 def opened(record: Inbox, origin: str, sent: list[Sent]) -> Said | None:
     """What the page says while the phone can reach the Inbox: the thread, or that the
     server could not send the task's thing yet."""

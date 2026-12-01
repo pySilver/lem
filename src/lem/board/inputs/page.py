@@ -1,10 +1,9 @@
 """A page of a workspace whole: its frame (the head, the bars, the sidebar, the search, the
-New task overlay, the keys) and the one view and panel the address shows."""
+keys) and the one view and panel the address shows."""
 
 from lem.board.inputs.activity import Activity
 from lem.board.inputs.backlog import Backlog
 from lem.board.inputs.layout import Head, Keys, Phonebar, Statusbar, Topbar, Viewer
-from lem.board.inputs.new_task import NewTask
 from lem.board.inputs.parts import Input, Note
 from lem.board.inputs.search import Search
 from lem.board.inputs.sidebar import Sidebar
@@ -15,9 +14,8 @@ from lem.board.inputs.waits import Waits
 
 class Frame(Input, frozen=True, kw_only=True):
     """What every page of a workspace has around its view: who asks, the head, the phone's
-    bar, the sidebar, the bar above the view, the status bar, the search, the New task overlay
-    (none where the page may not act), the view's keys, and whether its tasks are examples
-    (`lem board --demo`)."""
+    bar, the sidebar, the bar above the view, the status bar, the search, the view's keys, and
+    whether its tasks are examples (`lem board --demo`)."""
 
     viewer: Viewer
     head: Head
@@ -26,7 +24,6 @@ class Frame(Input, frozen=True, kw_only=True):
     topbar: Topbar
     statusbar: Statusbar
     search: Search
-    new_task: NewTask | None = None
     keys: Keys | None = None
     demo: bool = False
 

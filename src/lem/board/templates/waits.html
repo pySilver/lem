@@ -1,9 +1,8 @@
-{% import 'forms.html' as f %}
 {% macro wait_row(wait, slug) %}
 <article class="wrow a-{{ wait.look }}" id="{{ wait.id }}" data-part data-task="{{ slug }}">
 <span class="fi">{{ p.icon(wait.icon) }}</span><div class="wr-main">
 <div class="wr-top">
-<a class="wr-verb" href="{{ wait.href | address }}"{{ p.frame_attrs(native) }}{% if wait.jump %} data-action="agterm#jump" data-agterm-session-param="{{ wait.jump }}"{% endif %}>{{ wait.verb | inline | safe }}</a>
+<a class="wr-verb" href="{{ wait.href | address }}"{{ p.frame_attrs(native) }}{% if wait.go and viewer.local %} data-action="agterm#go" data-agterm-to-param="{{ wait.go.to | address }}" title="{{ wait.go.label }}"{% endif %}>{{ wait.verb | inline | safe }}</a>
 {{ p.when(wait.since, 'wr-time') }}
 </div>
 <a class="wr-task" href="{{ wait.href | address }}"{{ p.frame_attrs(native) }}>{{ wait.task }}<span class="wr-state"> · {{ wait.state }}</span></a>
@@ -11,15 +10,7 @@
 {% if wait.sub %}<div class="wr-sub">{{ wait.sub | inline | safe }}</div>{% endif %}
 {% if wait.marks %}<div class="wr-marks">{% for mark in wait.marks %}{{ p.chip(mark, native) }}{% endfor %}</div>{% endif %}
 {% if wait.reasons %}{{ p.reasons(wait.reasons, native) }}{% endif %}
-{% if wait.acts %}
-<div class="wr-acts{% if wait.acts.answer %} wr-answer{% endif %}">
-{% if wait.acts.criterion %}<p>{{ wait.acts.criterion | inline | safe }}</p>{% endif %}
-{% if wait.acts.answer %}{{ f.answer(wait.acts.answer, native) }}{% endif %}
-{% for link in wait.acts.links %}{{ p.href(link, native) }}{% endfor %}
-{% if wait.acts.busy %}<span>{{ wait.acts.busy }}</span>{% endif %}
-{% for form in wait.acts.forms %}{{ f.act(form) }}{% endfor %}
-</div>
-{% endif %}
+{% if wait.go and not viewer.local %}<div class="wr-acts">{{ p.go(wait.go, 'btn go') }}</div>{% endif %}
 <div class="wr-where"><b>Where you answer:</b> {{ wait.where | inline | safe }}{% if wait.inbox %} {{ p.href(wait.inbox, native, 'inbox-link') }}{% endif %}</div>
 </div></article>
 {% endmacro %}

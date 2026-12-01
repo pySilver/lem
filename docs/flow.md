@@ -5,8 +5,9 @@ step.
 
 ## One session at a time
 
-`/lem` and a request opens the task in an agterm session of its own. A task has one session at a
-time. On the standard track, Lem opens a new session for each phase: the shape with you, the
+`/lem` and a request opens the task in an agterm session of its own. A picture that you paste
+with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
+at a time. On the standard track, Lem opens a new session for each phase: the shape with you, the
 build, the landing. The fast track is one session to its merge. Say "hand off" for a fresh session
 at any time. Inside a phase, Claude Code compacts the session at 600,000 tokens of context, or at the
 number of [`handoff.tokens`](settings.md#configlemmachinetoml).

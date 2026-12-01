@@ -1,4 +1,5 @@
-"""The current question of a task's hold, for the board and the answer rules."""
+"""The current question of a task's hold, for the readers of an answer that the board of Lem 0.4.6
+took to it, which waits for the task's session to take it."""
 
 from typing import TYPE_CHECKING
 
@@ -23,7 +24,7 @@ def standing(task: Task) -> Question | None:
 
 
 def active(task: Task) -> Question | None:
-    """The question of the active hold, if the board can answer it."""
+    """The question of the active hold of a task that is not ended."""
     if task.status in ENDED:
         return None
     if waits.hold_of(task) is not None:

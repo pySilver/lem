@@ -19,12 +19,17 @@ REPLACED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, and the head of
-    the merge agent's review."""
+    """The plan path to attach, the breaker text to show above the question, the head of the
+    merge agent's review, and the criteria that wait for his yes."""
 
     plan: str | None = None
     breaker: str | None = None
     review: str | None = None
+    criteria: str | None = None
+
+    def above(self) -> str | None:
+        """The text above the question: the criteria, or the breaker's document."""
+        return self.criteria or self.breaker
 
 
 def message(
@@ -36,13 +41,7 @@ def message(
 ) -> Entry:
     """Build the note or question and include the task's own board link."""
     attachment = written.plan if wait.session and wait.kind == "plan" else None
-    words = (
-        body.question(found, attachment, written.review)
-        if wait.session
-        else note.note(found)
-    )
-    if wait.session and written.breaker:
-        words = f"{written.breaker}\n\n{words}"
+    words = words_of(wait, found, written)
     key = f"lem-{wait.key}-{token_hex(6)}"
     payload = Payload(
         body=f"{words}\n\n[Open the task on the board]({link})",
@@ -53,6 +52,16 @@ def message(
         attachments=(attachment,) if attachment else (),
     )
     return Entry(wait=wait, key=key, payload=payload)
+
+
+def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
+    """The question with the text above it, or the note where no session answers."""
+    if not wait.session:
+        return note.note(found)
+    plan = written.plan if wait.kind == "plan" else None
+    words = body.question(found, plan, written.review)
+    above = written.above()
+    return f"{above}\n\n{words}" if above else words
 
 
 def withdrawal(entry: Entry, *, replaced: bool) -> Payload:

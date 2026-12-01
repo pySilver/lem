@@ -16,6 +16,7 @@ from lem.adapters.forge_gh_shell import Gh, GhPull
 from lem.app.landing import merge_reply, pull_identity
 from lem.kernel.errors import Refusal
 from lem.model.landing import queue_evidence, reconcile_queue
+from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import MergeDone, MergeText
 from lem.records.landing.merge import MergeAccepted, Refused
 from unit.landing.merges import facing, opened
@@ -158,7 +159,15 @@ def commit(sha: str, parent: str, message: str) -> dict[str, object]:
 
 def test_the_forge_recovery_read_accepts_verified_rebase_depth(tmp_path: Path) -> None:
     forge = RebaseForge(checkout=tmp_path, environ={})
-    done = forge.merge(PULL.number, TIP, "rebase", MergeText(subject="", body=""))
+    calls: list[str] = []
+    done = forge.merge(
+        PULL.number,
+        TIP,
+        "rebase",
+        MergeText(subject="", body=""),
+        at_call=lambda: calls.append("at call"),
+    )
+    assert calls == ["at call"]
     assert isinstance(done, MergeDone)
     assert done.base_parent == BASE
     recovered = forge.pull(PULL.number)
@@ -216,3 +225,29 @@ def test_a_gh_with_no_login_is_refused_with_its_own_last_line_in_the_why(
     assert refused.value.code == "gh-login"
     assert refused.value.why.endswith("; gh said: gh: authentication required")
     assert "gh auth login" in refused.value.fix
+
+
+class LookupFails(RebaseForge):
+    """The forge does not answer the look-up of how many commits a rebase replays."""
+
+    def commits(self, number: int) -> int:
+        raise Unanswered("gh", f"no answer for the commits of #{number}")
+
+    def tried(self, *args: str, given: str | None = None) -> CompletedProcess[str]:
+        raise AssertionError("no merge request goes after a failed look-up")
+
+
+def test_a_rebase_look_up_that_fails_sends_no_request_and_counts_nothing(
+    tmp_path: Path,
+) -> None:
+    forge = LookupFails(checkout=tmp_path, environ={})
+    calls: list[str] = []
+    with pytest.raises(Unanswered):
+        forge.merge(
+            PULL.number,
+            TIP,
+            "rebase",
+            MergeText(subject="", body=""),
+            at_call=lambda: calls.append("at call"),
+        )
+    assert calls == []

@@ -15,9 +15,8 @@ from lem.model.owner.looks import Look, Row
 from lem.records.base import Moment
 
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
-# The rows the Inbox never sends: a merge review, which goes as the question of its merge, and a
-# careful change the merge agent merged, a read with no answer.
-UNSENT = frozenset(("review", "merged"))
+# The rows the Inbox never sends: a merge review, which goes as the question of its merge.
+UNSENT = frozenset(("review",))
 type Live = dict[str, str]
 type Facts = tuple[RowFacts, ...]
 

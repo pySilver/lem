@@ -1,6 +1,6 @@
 """The owner's yes on the tab Criteria and decisions: the card of the criteria that wait for it,
-with the change from his note and its pairs, his answer form where the page may act, the words
-where it may not, and his answer on record until the task's session takes it."""
+with the change from his note and its pairs, the words of where he answers, and his answer on
+record until the task's session takes it."""
 
 from dataclasses import replace as changed
 from types import SimpleNamespace
@@ -11,11 +11,11 @@ from msgspec.structs import replace
 
 from fixtures.board.beside import STOCK_CRITERIA
 from fixtures.board.held import STOCK_AGAIN, STOCK_NOTE
-from fixtures.board.moments import BASE, ago
+from fixtures.board.moments import ago
 from lem.app.criteria import change, typed
-from lem.board.inputs.forms import Field
 from lem.board.inputs.task.criteria import Pair, Side
 from lem.board.views import owed
+from lem.board.views.criteria import approve
 from lem.board.views.criteria.approve import card as approval_card
 from lem.board.views.criteria.tab import criteria
 from lem.model.criteria import digest
@@ -64,7 +64,7 @@ def test_the_fast_track_card_asks_for_approval_of_one_criterion(
     assert card.label == "Approve the criterion"
 
 
-def test_a_board_read_after_an_interrupted_criteria_change_refuses_the_old_bytes(
+def test_a_board_read_after_an_interrupted_criteria_change_shows_the_file_it_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = workspace.workspace(tmp_path)
@@ -84,18 +84,18 @@ def test_a_board_read_after_an_interrupted_criteria_change_refuses_the_old_bytes
         patch.setattr(change, "files", SimpleNamespace(write_whole=cut))
         with pytest.raises(OSError, match="the file write stopped"):
             change.changed(checkout, workspace.SLUG, source, NOTE)
-    assert draw(()).answer is None
+    unread = draw(())
+    assert (unread.criteria, unread.words) == (None, approve.UNWRITTEN)
     old = (("criteria.md", sheet.read_text()),)
     stale = draw(old)
-    assert stale.answer is None
+    assert stale.criteria and stale.criteria.text != CHANGED
     assert draw(old) == stale
 
     finished = change.changed(checkout, workspace.SLUG, source, NOTE)
     assert finished.resumed
     card = draw((("criteria.md", sheet.read_text()),))
     assert card.criteria and card.criteria.text == CHANGED
-    assert card.answer
-    assert any(field.shown == finished.shown for field in card.answer.fields)
+    assert card.words == approve.ELSEWHERE
 
 
 def test_the_criteria_changed_from_his_note_wait_for_his_yes_again(
@@ -144,34 +144,21 @@ def test_the_criteria_changed_from_his_note_wait_for_his_yes_again(
         ),
     )
     assert card.criteria and card.criteria.text == STOCK_CRITERIA
-    assert card.plain == STOCK_CRITERIA
-    assert card.answer is not None
-    assert card.answer.action == f"{BASE}/tasks/{STOCK}/answer"
-    assert card.answer.question == "Approve the criteria?"
-    assert card.answer.fields == (
-        Field(name="key", shown=STOCK_AGAIN),
-        Field(name="digest", shown=shown),
-        Field(name="tab", shown="criteria"),
+    assert card.took is None
+    assert card.words == (
+        "Approve them, or say what to change, in the task’s session at the Mac, or in its "
+        "thread in your Inbox."
     )
-    assert [choice.option for choice in card.answer.choices] == ["yes", "no"]
-    assert (
-        card.answer.note.label == "No needs your words: what should the criteria say?"
-    )
-    assert card.sheet and card.back and card.back.href == f"{BASE}/tasks/{STOCK}"
-    assert card.words is None
 
 
-def test_a_page_that_may_not_act_says_where_he_approves_them(tmp_path: Path) -> None:
+def test_a_page_away_from_the_mac_says_the_same_words_of_where_he_approves_them(
+    tmp_path: Path,
+) -> None:
     found = world(tmp_path)
-    away = changed(found, viewer=replace(found.viewer, may_act=False, local=False))
+    away = changed(found, viewer=replace(found.viewer, local=False))
     card = criteria(away, owed.seen(away, STOCK)).approve
     assert card is not None
-    assert card.answer is None
-    assert not card.sheet
-    assert card.words == (
-        "Approve them in the task’s session, or on this board on the Mac or through the "
-        "tailnet door."
-    )
+    assert card.words == approve.ELSEWHERE
 
 
 def test_his_answer_on_record_waits_for_the_task_s_session(tmp_path: Path) -> None:
@@ -188,7 +175,7 @@ def test_his_answer_on_record_waits_for_the_task_s_session(tmp_path: Path) -> No
     answered = replace(seen, record=replace(seen.record, task=task))
     card = criteria(again(found, answered), answered).approve
     assert card is not None
-    assert card.answer is None
+    assert card.words is None
     assert card.took == (
         "Your answer is on record: the task’s session takes it. You picked Yes on "
         "“Approve the criteria?” at 15:58, from the phone."

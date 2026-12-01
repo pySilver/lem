@@ -1,7 +1,7 @@
 """The list of what merged, on the landing's side (`model/landing/merged_read.py`): each read's
 own review file, the read a merge followed by the base its record names, the review file
-carried over a clean rebase, retention that keeps a careful merge's files until the owner's
-Seen, and the two releases' forms of `Landing` and `MergeRead`."""
+carried over a clean rebase, retention that counts a careful merge's days as any other task's,
+and the two releases' forms of `Landing` and `MergeRead`."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -113,14 +113,15 @@ def test_a_read_carried_over_a_clean_rebase_keeps_its_review_file() -> None:
     assert (carried.tip, carried.review) == (TIP, MERGE_READ.review)
 
 
-def test_retention_keeps_a_careful_merge_young_until_the_owners_seen() -> None:
+def test_retention_counts_a_careful_merges_days_as_any_tasks() -> None:
+    # Nothing waits on the Seen: an unseen careful merge grows old as any landed task, and a
+    # Seen, an entry of the journal, is only its newest moment.
     record = careful_landed()
     later = record.task.since + KEEP + timedelta(days=1)
-    assert careful_merge.unseen(record)
-    assert rules.call_of(record, later) == "young"
+    assert careful_merge.merged_careful(record)
+    assert rules.call_of(record, later) == "old"
     said = record.task.since + KEEP
-    saw = seen.marked(record, now=said, via="session")
-    assert not careful_merge.unseen(saw)
+    saw = seen.marked(record, now=said)
     assert rules.call_of(saw, said - timedelta(days=1)) == "young"
     assert rules.call_of(saw, said + timedelta(days=1)) == "old"
     assert rules.call_of(task("landed", **{**OPENED, "merged": MERGED}), later) == "old"
@@ -154,14 +155,14 @@ def test_a_landed_landing_of_lem_0_4_3_reads_with_no_seen_and_no_review_file() -
     followed = merged_read.followed(landing)
     assert followed is not None
     assert followed.why == "It is right."
-    assert careful_merge.unseen(replace(task("landed"), landing=landing))
+    assert careful_merge.merged_careful(replace(task("landed"), landing=landing))
 
 
 def test_the_landing_after_the_seen_holds_every_key_lem_0_4_3_reads() -> None:
     record = careful_landed(
         reads=(MERGE_READ,), merged=replace(MERGED, base_read=BASE_A)
     )
-    saw = seen.marked(record, now=MOMENT + timedelta(hours=5), via="local")
+    saw = seen.marked(record, now=MOMENT + timedelta(hours=5))
     landing = saw.landing or Landing()
     written = msgspec.json.encode(landing)
     old = msgspec.json.decode(written, type=LandingOf043)
@@ -173,5 +174,7 @@ def test_the_landing_after_the_seen_holds_every_key_lem_0_4_3_reads() -> None:
     keys = msgspec.json.decode(written)
     assert keys["seen"] == "2026-11-25T15:00:00Z"
     assert keys["reads"][0]["review"] == MERGE_READ.review
-    acts = [entry.act for entry in saw.journal if isinstance(entry, OwnerAct)]
-    assert acts == ["seen"]
+    acts = [
+        (entry.act, entry.via) for entry in saw.journal if isinstance(entry, OwnerAct)
+    ]
+    assert acts == [("seen", "session")]

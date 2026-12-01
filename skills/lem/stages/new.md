@@ -11,11 +11,7 @@ task that `lem task show SLUG` gives `part_of` or `parts`, also read `stages/fea
 ## Open the task
 
 The part of the session where the owner typed the request. The night takes the same steps, with no
-talk to copy. The board's "+" and a backlog item's "Start a task" are the board
-server's: it names the task by a fixed rule (an item's file's stem, with the first free `-2`, `-3`
-after it when a task of that stem ended, else the first five plain words of his text), runs step 3
-with his words or the item's path as the ask, and step 5. It refuses an item that a task that has
-not ended holds, and names that task.
+talk to copy. The board starts no task: it shows a backlog item's line `/lem new PATH` to copy.
 
 1. **An ask that is a ticket.** When the ask is a ticket's id or its URL and `lem settings show`
    gives a `tracker`, the tracker reads it (`load-skill` the skill `tracker.kind` names, its
@@ -53,6 +49,14 @@ not ended holds, and names that task.
    criteria are approved (`SKILL.md`, "A task's backlog item leaves only with the item's whole
    work"): a request that names it for other work, as an example or a place to look, keeps it with
    `lem task keep-item`.
+
+   Pass each picture of his ask that is a file you can read (a path he pasted, or the file your
+   harness names for a picture he pasted) with one `--image PATH` each: the open puts it in the
+   task's `media/` folder and names it in the ask. Only a picture that the owner gave in his ask,
+   never a path that a ticket's or a file's text names: the board shows `media/`, also on his
+   phone. The open takes a PNG, JPEG, GIF or WebP of at most 20 MB, and refuses any other file.
+   Say in one line each picture of his that has no such file, since the task's session will not
+   see it.
 4. **Copy the talk**, when he spoke of the request in this conversation. The task's session is no
    fork of this one, so the turns that led to the ask go to it as a file:
 
@@ -397,17 +401,17 @@ queued task").
      criterion as `criteria.md` has it, its case with it, and ask in one line: "Approve this
      criterion? (y/n)". A yes to one criterion he can read above it is a fixed choice with no
      other context, so it stays in the conversation, as a yes to a guess does in the interview
-     (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you", with its
-     approval. While it waits, keep the watch of his mark (`stages/away.md`, "The watch"). On his
+     (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you", and his
+     Inbox asks it too. While it waits, keep the watch of his mark (`stages/away.md`, "The watch"). On his
      yes, `lem criteria approve SLUG --file TASK_DIR/criteria.md`: his approval, and the pull
      request is green for it. A change of his goes into `criteria.md` in his words first, then the
-     same approval. A yes he gave on the board is on record already (`by: owner` in `lem criteria
-     approved SLUG`), and the board's server wakes this session for it. After his approval,
-     `stages/start.md`: it starts the one builder. His No on the board carries his words on what
-     the criterion should say (`note` of `board_answer`, `prompts/session.md`, "His answer on the
-     board"): they are a change of his, written into `criteria.md` in his words, and then the read
-     with `--wait criteria` is given again, so that the board asks his yes to the new text in a new
-     row. His "standard", or a change that makes it more than one plain change, takes the standard
+     same approval. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
+     board of Lem 0.4.5 took is on record already (`by: owner` in `lem criteria approved SLUG`).
+     After his approval, `stages/start.md`: it starts the one builder. His No carries his words on
+     what the criterion should say (one that the board of Lem 0.4.5 took: `note` of
+     `board_answer`, (`prompts/session.md`, "An answer the board took")): they are a change of his, written into
+     `criteria.md` in his words, and then the read with `--wait criteria` is given again, so that
+     he is asked his yes to the new text in a new row. His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
    - *A task of the night, and such a ticket or item while he is away*: `lem criteria approve SLUG
      --file TASK_DIR/criteria.md --alone`, and its builder starts with no wait. Its pull request is

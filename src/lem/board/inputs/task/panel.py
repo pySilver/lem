@@ -9,20 +9,17 @@ from lem.board.inputs.task.checks import Checks
 from lem.board.inputs.task.decisions import Criteria
 from lem.board.inputs.task.head import Tab, TaskHead
 from lem.board.inputs.task.overview import Overview
-from lem.board.inputs.task.steps import Card, Drop, Merge, NotNow, Park
+from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.task.timeline import Timeline
 from lem.board.inputs.text import Href, Plain
 
-# What the address of a panel opens: a tab, or a step of an act.
+# What the address of a panel opens: a tab, or the step of a card of the task's session.
 type Shows = Literal[
     "overview",
     "criteria",
     "checks",
     "timeline",
     "artifacts",
-    "merge",
-    "park",
-    "drop",
     "card",
 ]
 
@@ -51,9 +48,6 @@ class Panel(Input, frozen=True, kw_only=True):
     checks: Checks | None = None
     timeline: Timeline | None = None
     artifacts: Artifacts | None = None
-    merge: Merge | None = None
-    park: Park | None = None
-    drop: Drop | None = None
     card: Card | None = None
     not_now: NotNow | None = None
     missing: Missing | None = None
@@ -65,9 +59,6 @@ class Panel(Input, frozen=True, kw_only=True):
             self.checks,
             self.timeline,
             self.artifacts,
-            self.merge,
-            self.park,
-            self.drop,
             self.card,
             self.not_now,
             self.missing,
@@ -76,7 +67,7 @@ class Panel(Input, frozen=True, kw_only=True):
             raise ValueError("the panel needs exactly one body")
         if self.missing is not None:
             return
-        if self.not_now is not None and self.shows in {"merge", "park", "drop", "card"}:
+        if self.not_now is not None and self.shows == "card":
             return
         if getattr(self, self.shows) is None:
             raise ValueError("the panel body must match its tab or step")

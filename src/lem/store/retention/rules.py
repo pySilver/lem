@@ -2,9 +2,7 @@
 "Retention"; `project.task_calls` and `artifacts.SMALL_RECORD` on `main`).
 
 A task is `open` until it landed, was answered or was dropped; an ended one is `young` while
-its newest moment is after the cutoff, or while its careful merge by the merge agent waits for
-the owner's Seen (`careful_merge.py`), and `old` after it: his Seen is an entry of its journal,
-so the days count from it. An old task keeps its small record:
+its newest moment is after the cutoff, and `old` after it. An old task keeps its small record:
 `task.json`, whose journal becomes one summary entry (`fold.py`) and whose citations of the
 files that go are cleared, its sessions (`sessions.jsonl`, so that Done and the token totals
 still count, and Lem's acts on them, so that no duty wakes it again), its request (`task.md`;
@@ -18,7 +16,6 @@ from msgspec.structs import replace
 
 from lem.records.criteria import Criteria
 from lem.records.journal.task import Summary
-from lem.store.retention import careful_merge
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -59,8 +56,6 @@ def call_of(record: Record, cutoff: datetime) -> Call:
     """What retention does with the task: nothing while it is open or young."""
     if record.task.status not in ENDED:
         return "open"
-    if careful_merge.unseen(record):
-        return "young"
     return "old" if newest(record) <= cutoff else "young"
 
 
