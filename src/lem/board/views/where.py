@@ -42,6 +42,8 @@ DEAF = (
     "Look at the session: its agent may wait for an answer, or run a long turn."
 )
 CARD = "on the card in the task’s session at the Mac, or in its thread in your Inbox."
+# A card the Inbox holds as a note, not a question: several questions, or values to set.
+CARD_NOTED = "on the card in the task’s session at the Mac: the Inbox has a note of it."
 VERDICT = re.compile(r"^\s*Verdict:\s*(call|merge)\.\s*", re.IGNORECASE)
 CONFLICT = (
     "Nothing to do now: the board’s server wakes the task’s session, which "
@@ -49,13 +51,14 @@ CONFLICT = (
 )
 
 
-def where(seen: Seen, row: Row) -> str:
-    """Where the owner answers `row` of the task of `seen`."""
+def where(seen: Seen, row: Row, *, noted: bool = False) -> str:
+    """Where the owner answers `row` of the task of `seen`; `noted` when the Inbox holds it as
+    a note and not as a question (`inbox.noted`): a card, then, in the task's session only."""
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
     if row.kind == "card":
-        return CARD
+        return CARD_NOTED if noted else CARD
     if row.kind == "review":
         return f"The merge review is the first card of the task’s Overview. {why(row)}"
     if row.kind == "merge":

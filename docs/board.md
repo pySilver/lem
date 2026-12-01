@@ -66,7 +66,8 @@ Each row of "Waits for you" says where you answer it:
   **Open a session at the Mac**.
 
 A card of a task's session shows on the board to read, with its question and its options. You
-answer it in the session or in the Inbox.
+answer it in the session or in the Inbox. A card with more questions, or with values to set, goes
+to the Inbox as a note. The board then says to answer it in the session.
 
 The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a
 session. For a reviewer's item, `lem proposals drop <item>` drops it.

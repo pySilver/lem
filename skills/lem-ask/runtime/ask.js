@@ -470,7 +470,7 @@
   const submitBtn = $('button', 'hd-btn primary', ''); submitBtn.type = 'button'; submitBtn.onclick = () => next()
   if (ON_BOARD) {
     keys.hidden = true
-    foot.appendChild($('span', 'hd-status', 'Answer this card in the task’s session at the Mac, or in its thread in your Inbox.'))
+    foot.appendChild($('span', 'hd-status', 'The board shows this card to read: the line under it says where you answer.'))
     if (qs.length > 1) { submitBtn.onclick = () => go(cur + 1); foot.appendChild(submitBtn) }
   } else foot.appendChild(submitBtn)
   app.appendChild(foot)

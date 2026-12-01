@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.waits import Wait
 from lem.board.views import standing, turns, where, words
-from lem.board.views.panel import go, ways
+from lem.board.views.panel import go, inbox, ways
 from lem.board.views.waits import facts, kinds
 from lem.model.owner import verbs
 from lem.records.holds import OwnerHold
@@ -49,7 +49,9 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         sub=told.sub,
         marks=told.marks,
         reasons=told.reasons,
-        where=where.where(seen, row),
+        where=where.where(
+            seen, row, noted=inbox.noted(world, seen.record.task.slug, (row,))
+        ),
         inbox=ways.inbox_link(world, seen.record.task.slug, (row,)),
     )
 

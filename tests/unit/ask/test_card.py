@@ -255,29 +255,36 @@ def test_the_live_session_lists_its_card_and_leaves_out_the_ended_sessions_card(
         ]
 
 
-def test_board_uses_the_saved_runtime_hash_after_an_update(
+def test_a_card_saved_before_an_update_runs_this_lems_runtime_on_the_board(
     board: Board,
     terminal: Agterm,
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """A card a session of the release before saved carries its runtime, whose Submit posts to
+    the board: the board serves it with the runtime of the Lem it runs, which takes no answer,
+    and trusts that runtime's hash in the place of the old one's."""
     opened = show(terminal, capsys)
     root = paths.root()
     runtime = Path("skills/lem-ask/runtime/ask.js")
     original = (root / runtime).read_bytes()
     newer = tmp_path / "new-release"
-    chart = Path("skills/lem/assets/vendor/pele.js")
-    for path in (runtime, chart):
-        (newer / path).parent.mkdir(parents=True, exist_ok=True)
-        (newer / path).write_bytes((root / path).read_bytes() + b"\n// new release\n")
+    (newer / runtime).parent.mkdir(parents=True)
+    current = original + b"\n// new release\n"
+    (newer / runtime).write_bytes(current)
     monkeypatch.setattr(paths, "root", lambda: newer)
     with board.main() as client:
         served = client.get(ROUTE + "/")
+    assert served.status_code == 200
     policy = served.headers["content-security-policy"]
-    assert served.content == Path(opened["file"]).read_bytes()
-    assert hashed(original) in policy
-    assert hashed((newer / runtime).read_bytes()) not in policy
+    saved_page = Path(opened["file"]).read_bytes()
+    assert served.content == saved_page.replace(original, current).replace(
+        hashed(original).encode(), hashed(current).encode()
+    )
+    assert hashed(current) in policy
+    assert hashed(original) not in policy
+    assert served.headers["etag"] == f'"{sha256(served.content).hexdigest()}"'
 
 
 def test_a_page_id_is_never_a_path(board: Board) -> None:

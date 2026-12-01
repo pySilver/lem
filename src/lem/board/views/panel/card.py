@@ -1,12 +1,13 @@
 """The step of a card of a task's session (`board_task.card_step` on `main`): the card's own page
 in a frame of the board, to read, with where the owner answers it, the task's session at the Mac
-or its thread in his Inbox; a card that no longer waits says what took effect."""
+or its thread in his Inbox, or the session alone when the Inbox holds the card as a note; a card
+that no longer waits says what took effect."""
 
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from lem.board.inputs.task.steps import Card
-from lem.board.views.panel import confirm, ways
+from lem.board.views.panel import confirm, inbox, ways
 from lem.board.views.panel.asked import page_of
 from lem.board.views.panel.common import stamp
 
@@ -20,6 +21,8 @@ STEP = "card-step"
 WHERE = (
     "Answer this card in the task’s session at the Mac, or in its thread in your Inbox."
 )
+# A card the Inbox holds as a note, not a question: several questions, or values to set.
+NOTED = "Answer this card in the task’s session at the Mac: the Inbox has a note of it."
 GONE = (
     "This card no longer waits for you: the session that put it up no longer runs, or it "
     "holds no such card."
@@ -38,7 +41,7 @@ def card(world: World, seen: Seen, rows: Rows, page: str) -> Card | NotNow:
         frame=frame_of(world, slug, page),
         title=row.prompt or "The card of the task’s session",
         keep=f"card-{page}",
-        where=WHERE,
+        where=NOTED if inbox.noted(world, slug, (row,)) else WHERE,
         inbox=ways.inbox_link(world, slug, (row,)),
         back=confirm.back(world, slug),
     )

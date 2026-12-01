@@ -45,6 +45,8 @@ READY = ".hd-foot"
 WHERE = (
     "Answer this card in the task’s session at the Mac, or in its thread in your Inbox."
 )
+# The card's own line on the board, under which the panel says where he answers.
+TO_READ = "The board shows this card to read: the line under it says where you answer."
 TAKEN = "Only the total was taken in the session"
 PREVIEW = "Preview mode (no agterm bridge)"
 
@@ -164,7 +166,7 @@ def test_waits_opens_the_phone_card_to_read_and_it_takes_no_choice_and_sends_not
         card.get_by_role("button", name="Discuss in chat", include_hidden=True)
     ).to_have_count(0)
     expect(card.locator(".hd-foot button:visible")).to_have_count(0)
-    expect(card.locator(".hd-foot")).to_contain_text(WHERE)
+    expect(card.locator(".hd-foot")).to_contain_text(TO_READ)
     option = card.locator(".hd-q.cur .hd-opt").filter(has_text="Only the total")
     option.locator(".hd-label").tap()
     expect(option).not_to_have_class(re.compile(r"\bon\b"))
@@ -384,7 +386,7 @@ def test_every_shipped_card_layout_fits_the_phone_to_read_and_the_file_keeps_des
             assert isinstance(questions, list)
             has_tabs = len(questions) > 1
             expect(tabs).to_have_count(len(questions) if has_tabs else 0)
-            expect(phone.locator(".hd-foot")).to_contain_text(WHERE)
+            expect(phone.locator(".hd-foot")).to_contain_text(TO_READ)
             sends = phone.locator(".hd-foot button:visible")
             if has_tabs:
                 expect(sends).to_have_text(["Next question"])
