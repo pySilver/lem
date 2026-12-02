@@ -24,8 +24,8 @@ The build asks you nothing. A task can also need you at other times:
   dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`.
 - GitHub or Lem refuses a merge.
 
-To change the acceptance criteria, tell the session of the task what to change, answer No with a
-note in the Inbox, or pick an option on a page. Your words are your approval: Lem writes the
+To change the acceptance criteria, tell the task's session what to change. You can also answer
+No with a note in the Inbox, or pick an option on a page. Your words are your approval: Lem writes the
 criteria from them and approves them, and the session shows you the new text. Lem asks for your
 yes again only when the criteria must add something that you did not say. That page names what
 Lem added, and shows each changed criterion beside its old text. The pull request quotes your
