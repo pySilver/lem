@@ -407,14 +407,16 @@ queued task").
      (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you", and his
      Inbox asks it too. On his
      yes, `lem criteria approve SLUG --file TASK_DIR/criteria.md`: his approval, and the pull
-     request is green for it. A change of his goes into `criteria.md` in his words first, then the
-     same approval with his words, `--words "HIS WORDS"`: no second yes. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
+     request is green for it. A change of his is recorded first, `lem criteria change SLUG --typed
+     --words "HIS NOTE"`, goes into `criteria.md` in his words, and then the same approval with
+     those words, `--words "HIS NOTE"`: no second yes. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
      board of Lem 0.4.6 took is on record already (`by: owner` in `lem criteria approved SLUG`).
      After his approval, `stages/start.md`: it starts the one builder. His No carries his words on
      what the criterion should say (one that the board of Lem 0.4.6 took: `note` of
      `board_answer`, (`prompts/session.md`, "An answer the board took")): they are a change of his,
-     written into `criteria.md` in his words and approved with them, `lem criteria approve SLUG
-     --file TASK_DIR/criteria.md --words "HIS WORDS"`. Only when the criterion must add something
+     on record already, written into `criteria.md` in his words and approved with them, `lem
+     criteria approve SLUG --file TASK_DIR/criteria.md --words "HIS NOTE"`; the merge agent reads
+     his words beside the criterion. Only when the criterion must add something
      he did not say is the read with `--wait criteria` given again, so that he is asked his yes to
      the new text in a new row, with what was added named. His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.

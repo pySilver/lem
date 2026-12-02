@@ -21,7 +21,9 @@ text the owner reads on GitHub; `request`; `criteria`, the fast track's
 criterion; `report`; `notes`; `investigation`), the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
 `careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
-who merges a careful change), `owner_merges`, `relands`, how many times this
+who merges a careful change), `owner_merges`, `owner_words` (null, or the owner's own `words`
+on record that approved the criteria with no second yes, the `criteria` of that approval, and
+the criteria `before` it), `relands`, how many times this
 proposal landed again (another round on a moved base, a conflict), `gap_round`, the task's gap
 round (its `tip`, the tip the gap was named on, its `gap`, the gap's sentence, and its `at`), or
 null when the task used none, `pictures`, the pictures of
@@ -129,6 +131,11 @@ nothing, on a request that is not careful. While `gap_round` is null, a gap you 
   decision whose pick you would not take, a time so far over the expected one that the reason
   matters. A missing test, a test that asserts less, or a defect whose fix is plain is a gap
   instead when it is the one thing you found in a careful change that you may merge (below).
+- **Call** when `owner_words` is not null and a criterion of its `criteria` that is new or
+  changed against `before` holds a rule his `words` do not give: Lem approved those criteria on
+  his words alone, so a rule they add is no word of his. Name that rule and the criterion in the
+  sentence after your verdict. A concrete example that only shows his rule with real values adds
+  no rule.
 - **Call** when a criterion asks for an observation the evidence cannot settle (a look that only
   the owner can give, such as how a page looks on a phone): your review names it and who can make
   it, so that the person makes it before the merge.
