@@ -50,11 +50,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    for, or whether it is needed, goes into a question as it comes ("the export already writes an
    empty cell for a missing value; keep that for the note?"), also when the report comes after
    the last question, before his yes; take his answer. It may be technical: he is a developer.
-   Ask the load once, in plain numbers: how many (rows, items, requests, users, files: this
-   feature's size), how fast it grows, and what must still hold at that size; the `## Scale` of
-   the project's profile is your guess. A change with no load (a text, a rename, a page for one
-   person) asks nothing: its load is `No load: REASON`. Each answer of his that sets the outcome
-   goes into `interview-notes.md` in the task directory as it comes, one line each, the question
+   Ask only for the load figures that are missing, in plain numbers: how many (rows, items,
+   requests, users, files: this feature's size), how fast it grows, and what must still hold at
+   that size; the `## Scale` of the project's profile is your guess. A change with no load (a
+   text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
+   answer of his that sets the outcome goes into `interview-notes.md` in the task directory as it comes, one line each, the question
    in a few words and his answer as he gave it; a question that his ask, that file or
    `directions.md` already answers is not asked again. Ask only about a gap that can change the
    work.
