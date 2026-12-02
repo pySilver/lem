@@ -15,7 +15,7 @@ moved again for an approval that already stands.
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.criteria import contract
-from lem.model.landing import careful_words, green, merge_approval
+from lem.model.landing import careful_words, green, green_reason, merge_approval
 from lem.records.landing.merge import Refused
 
 if TYPE_CHECKING:
@@ -47,7 +47,7 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
     seen = proposed.reasons if proposed else ()
     # The template has one opening parenthesis, so split limits and direction agree.
     head = green.FAST.split("(", 1)[0]  # pragma: no mutate
-    fast = green.fast(record, careful_words.owner_says(record))
+    fast = green_reason.texts(green.fast(record, careful_words.owner_says(record)))
     if not fast:
         fast = tuple(reason for reason in seen if reason.startswith(head))
     # None and an empty tuple both supply no new careful reason.

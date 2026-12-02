@@ -1,5 +1,6 @@
 """The pull request's proposal, each start of the merge agent and its read, and the owner's
-standing merge (`landing.md` A, `Proposed`, `MergeRead`, `Standing`)."""
+standing merge (`landing.md` A, `Proposed`, `MergeRead`, `Standing`), with the key of each reason
+a proposal is not green (`ReasonKey`)."""
 
 from typing import Literal
 
@@ -14,13 +15,27 @@ class OwnerMerge(Frozen, frozen=True, kw_only=True):
     why: str
 
 
+class ReasonKey(Frozen, frozen=True, kw_only=True):
+    """One reason a proposal is not green by what it is, not by its words: its kind, the fixed
+    word of the rule that gave it (`model/landing/green_reason.py`), and its subject where the
+    kind can give more than one (a path, a criterion's number, a decision's id). `unproven`
+    says that the record cannot prove which one it is: a must-fix, which the review keeps as a
+    count only. A reworded reason keeps its key."""
+
+    kind: str
+    subject: str | None = None
+    unproven: bool = False
+
+
 class Proposed(Frozen, frozen=True, kw_only=True):
     """`propose`: the tip and the base its checks ran on, the criteria's contract mark it
     proposed under, green or the reasons it is not, the careful call and whether it includes
     the owner's word, the notes, the pull request's text the forge confirmed and the body that
     waits, whether a merge read carried, the owner's standing merge, who acts on the merge, and
     the `branch.one_lab` it took (`one_lab`, a key that Lem 0.4.8 reads past; a proposal with
-    none was made under the rule of that release, which reads as `owner`)."""
+    none was made under the rule of that release, which reads as `owner`), and the key of each
+    reason in their order (`reason_keys`, a key that Lem 0.4.8 reads past; None in a proposal
+    of that release). No reader takes the keys yet."""
 
     tip: Sha
     base: Sha
@@ -38,6 +53,7 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     who_acts: Literal["owner", "merger"]
     at: Moment
     one_lab: Literal["agent", "owner"] | None = None
+    reason_keys: tuple[ReasonKey, ...] | None = None
 
 
 class MergeDispatch(Frozen, frozen=True, kw_only=True):
@@ -90,9 +106,12 @@ class GapRound(Frozen, frozen=True, kw_only=True):
 
 class Standing(Frozen, frozen=True, kw_only=True):
     """The owner's merge, refused for the base, that the server carries out when the read is
-    safe: the tip, the digest of the reasons it was not green, and his act."""
+    safe: the tip, the digest of the reasons it was not green, his act, and the keys of the
+    reasons he saw (`reason_keys`, a key that Lem 0.4.8 reads past; None where the proposal he
+    saw had none). No reader takes the keys yet: the digest decides."""
 
     tip: Sha
     reasons_digest: str
     by_act: str
     at: Moment
+    reason_keys: tuple[ReasonKey, ...] | None = None

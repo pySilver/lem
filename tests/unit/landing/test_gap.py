@@ -33,7 +33,7 @@ from lem.model.owner import merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import ending, span_forms
 from lem.records.journal.task import SpanMark
-from lem.records.landing.propose import GapRound, MergeRead
+from lem.records.landing.propose import GapRound, MergeRead, ReasonKey
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
@@ -458,11 +458,13 @@ def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
         reviewed(MOMENT - timedelta(hours=1)),
     )
     record = opened(reviews=(*before, reviewed(LATER, must_fix=1)), gap_round=ROUND)
-    assert green.review(record, None) == ("the review left 1 must-fix",)
+    [first] = green.review(record, None)
+    assert first.text == "the review left 1 must-fix"
     used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
-    assert green.review(used, None) == (
-        "two rounds reviewed it: the last one left 1 must-fix",
-    )
+    [last] = green.review(used, None)
+    assert last.text == "two rounds reviewed it: the last one left 1 must-fix"
+    # the two words of one must-fix give one key, which the record cannot prove
+    assert first.key == last.key == ReasonKey(kind="must-fix", unproven=True)
 
 
 # ---- the call and its gap over a clean rebase ----

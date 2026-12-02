@@ -39,12 +39,13 @@ def digest_of(reasons: tuple[str, ...], approved: str | None) -> str:
 
 def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
-    criteria of the proposal he saw."""
+    criteria of the proposal he saw: their digest, and the keys of the reasons beside it."""
     return Standing(
         tip=proposed.tip,
         reasons_digest=digest_of(proposed.reasons, proposed.contract),
         by_act=via,
         at=now,
+        reason_keys=proposed.reason_keys,
     )
 
 

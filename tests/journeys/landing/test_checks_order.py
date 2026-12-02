@@ -240,8 +240,9 @@ def test_criteria_that_change_while_the_commands_run_are_still_refused(
     # number as one of the criteria of now
     assert "criteria" not in checked
     record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    assert green_checks.shown(record) == (
-        "criterion 1's test was not seen to fail on the base and pass on the tip",
+    [untested] = green_checks.shown(record)
+    assert untested.text == (
+        "criterion 1's test was not seen to fail on the base and pass on the tip"
     )
     assert "the criteria changed while the checks ran" in check_end(world)["say"]
 
