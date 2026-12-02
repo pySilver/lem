@@ -7,16 +7,17 @@ waits again and again matures all the same, and a rule switched on over cards th
 none for its minutes. An edit of any key of the file starts every interval again: the safe side.
 
 His activity is read only when a card is due: the stamp of his last message, agterm's input, and
-the stamp again, last.
+the stamp again, last. A card is due as a card past his yes (`pick.due`) or as the criteria page
+before it (`pick_criteria.due`, whose read must have read `criteria.md` as it is).
 """
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.app.asking import agterm_idle, keys, saved
+from lem.app.criteria import by_time as criteria_by_time
 from lem.app.owner import auto_pick
-from lem.kernel import clock, logs, paths
-from lem.kernel.errors import Refusal
+from lem.kernel import clock, errors, logs, paths
 from lem.model.owner import pick
 from lem.store import tasks
 
@@ -32,6 +33,15 @@ if TYPE_CHECKING:
 # of step 2b).
 STEP = pick.MINUTE
 CHECK = pick.MINUTE / 4
+
+
+@dataclass(frozen=True, kw_only=True)
+class Due:
+    """A card the rule takes now, and whether it is the criteria page, which a pick approves
+    without the owner, rather than a card past his yes, whose recommended option it takes."""
+
+    asked: Question
+    criteria: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -68,7 +78,7 @@ class Watch:
         self.read = now
         try:
             found = auto_pick.rule(self.home, self.environ)
-        except Refusal:
+        except errors.Refusal:
             found = pick.Rule()
         written = auto_pick.written(self.home)
         if found != self.rule or written != self.written:
@@ -77,7 +87,7 @@ class Watch:
         self.written = written
         return found
 
-    def due(self, folder: Path, page: str, now: datetime) -> Question | None:
+    def due(self, folder: Path, page: str, now: datetime) -> Due | None:
         """The card `page` of the task in `folder` when the rule takes it now, else None. The
         record is read only from the moment the card can first be due, then at most once every
         CHECK; a card that is not the task's newest is no longer this waiter's to take."""
@@ -92,7 +102,11 @@ class Watch:
             return None
         ready = max(asked.asked, self.written) + rule.minutes * pick.MINUTE
         self.next = max(ready, now + CHECK)
-        return asked if pick.due(rule, record, asked, self.written, now) else None
+        if pick.due(rule, record, asked, self.written, now):
+            return Due(asked=asked)
+        if criteria_by_time.due(folder, record, asked, (rule, self.written, now)):
+            return Due(asked=asked, criteria=True)
+        return None
 
     def claimed(self, now: datetime, page: str, claim: Callable[[], Claim]) -> bool:
         """Whether the owner was quiet and Lem's claim of the page `page` took it; a claim that

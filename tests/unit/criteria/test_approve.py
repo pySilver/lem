@@ -150,6 +150,20 @@ def test_a_request_someone_else_wrote_waits_for_his_yes_while_he_is_there(
     assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
 
 
+def test_a_request_someone_else_wrote_is_approved_without_him_by_time(
+    checkout: Path,
+) -> None:
+    """The approval of his rule of a pick by time (`app/criteria/by_time.py`) is one without
+    him, never one in his name."""
+    shape = Shape(type="docs", why="a word", track="small", someone_else=True)
+    world.task(checkout, shape=shape)
+    path = world.sheet(checkout, world.SMALL)
+    assert refused(checkout, SMALL).code == "not-his"
+    assert approve.approved(
+        checkout, world.SLUG, approve.Asked(by="alone", path=path, by_time=True)
+    ).by == ("alone")
+
+
 def test_a_nights_task_is_approved_without_him_and_never_in_his_name(
     checkout: Path,
 ) -> None:
@@ -159,6 +173,16 @@ def test_a_nights_task_is_approved_without_him_and_never_in_his_name(
     assert approve.approved(
         checkout, world.SLUG, approve.Asked(by="alone", path=path)
     ).by == ("alone")
+
+
+def test_his_own_small_request_is_approved_in_his_name_and_never_by_time(
+    checkout: Path,
+) -> None:
+    world.task(checkout)
+    path = world.sheet(checkout, world.SMALL)
+    by_time = approve.Asked(by="alone", path=path, by_time=True)
+    assert refused(checkout, by_time).code == "his-request"
+    assert approve.approved(checkout, world.SLUG, SMALL).by == "lem"
 
 
 def test_an_approval_without_him_needs_a_task_that_runs_without_him(

@@ -1,7 +1,8 @@
 """The rows of a task that did not end, beside its session and its merge
 (`board_model.held_row` and `waits_of` on `main`): a breaker that waits, the owner's wait in his
 turn, a task queued after a dropped one, a block that is his, and each open card of its live
-session.
+session. The row of criteria whose page a pick by time may approve says the owner's rule in one
+line (`pick_criteria.line`), as a card's row does.
 
 A breaker is one row, and the hold it set is not a second. His wait is a row while it is his turn
 and his answer on the board is not on record for the session to take. A block that waits for
@@ -10,7 +11,7 @@ the task repairing the base is that task's, not his.
 
 from typing import TYPE_CHECKING
 
-from lem.model.owner import answers, pick, turns
+from lem.model.owner import answers, pick, pick_criteria, turns
 from lem.model.owner.looks import Row
 from lem.model.task import breaker_question, feature_parts
 from lem.records.holds import Blocked, BreakerHold, OwnerHold
@@ -43,6 +44,7 @@ def hold_rows(look: Look) -> tuple[Row, ...]:
             key=key_of(kind, task.slug),
             task=task.slug,
             since=hold.since,
+            takes=pick_criteria.line(look) if kind == "criteria" else None,
         ),
     )
 

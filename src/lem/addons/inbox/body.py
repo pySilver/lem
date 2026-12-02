@@ -56,7 +56,8 @@ def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
     if isinstance(hold, OwnerHold) and hold.on == "order":
         return f"Which task should {task.slug} wait for?", hold.line
     if kind == "criteria":
-        return f"Approve the criteria of {task.slug}?", common(found)[1]
+        lines = (common(found)[1], found.row.takes)
+        return f"Approve the criteria of {task.slug}?", " ".join(filter(None, lines))
     return common(found)
 
 

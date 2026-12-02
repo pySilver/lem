@@ -1,7 +1,7 @@
 """The facts under a row's verb on Waits for you (`board_pages.wait_article` on `main`): a
 breaker's what and why, the line of the owner's wait when the verb does not say it, what
-waits for a card's answer and the rule of a pick by time, and a merge's marks and its reasons,
-or what green means."""
+waits for a card's answer, the rule of a pick by time of a card or of the criteria, and a
+merge's marks and its reasons, or what green means."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -42,9 +42,11 @@ def facts(world: World, seen: Seen, row: Row, verb: str) -> Facts:
         said = " ".join(line for line in (row.meanwhile, row.takes) if line)
         return Facts(sub=said or None)
     shown = held_line(seen) if row.kind in {"held", "criteria"} else ""
-    if shown and shown.lower() != verb.lower():
-        return Facts(sub=words.capital(shown))
-    return Facts()
+    other = shown.lower() != verb.lower()
+    said = words.capital(shown) if shown and other else ""
+    if said and row.takes:
+        said = f"{said}. {row.takes}"
+    return Facts(sub=said or row.takes or None)
 
 
 def held_line(seen: Seen) -> str:
