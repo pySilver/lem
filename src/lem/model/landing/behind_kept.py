@@ -15,8 +15,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_standing
-from lem.records.landing.propose import Standing
+from lem.model.landing import merge_approval, merge_standing
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -40,6 +39,4 @@ def behind(record: Record, asked: Asked, now: Moment) -> Landing:
     word = merge_standing.word(asked)
     if proposed is None or not word or merge_standing.standing_of(record) is not None:
         return landing
-    seen = merge_standing.digest_of(proposed.reasons, proposed.contract)
-    stands = Standing(tip=proposed.tip, reasons_digest=seen, by_act=asked.via, at=now)
-    return replace(landing, standing=stands)
+    return replace(landing, standing=merge_approval.granted(proposed, asked.via, now))

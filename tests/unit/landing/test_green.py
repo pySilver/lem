@@ -13,6 +13,7 @@ from lem.model.landing import (
     careful,
     green,
     green_owner,
+    merge_approval,
     merge_standing,
     propose,
     propose_careful,
@@ -21,7 +22,7 @@ from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
-from lem.records.landing.propose import Proposed, Standing
+from lem.records.landing.propose import Proposed, ReasonKey, Standing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -196,7 +197,7 @@ def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_aga
 
 # Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
 # proposal, and the digest of that reason and the criteria's mark that his standing merge
-# holds (`merge_standing.digest_of` of 0.4.8: the sha256 of the JSON of both).
+# holds (`merge_approval.digest_of` of 0.4.8: the sha256 of the JSON of both).
 OLD_CASES = {
     "one answer, two seats named": (
         ("fable", "astra"),
@@ -242,7 +243,7 @@ def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest
     kept = with_landing(record, proposed=old, standing=stands)
     for now in (None, world(), OWNER):
         assert merge_standing.reasons_now(kept, now) == (line,)
-        assert merge_standing.digest_of((line,), contract.mark(record.task)) == digest
+        assert merge_approval.digest_of((line,), contract.mark(record.task)) == digest
         assert merge_standing.standing_of(kept, now) == stands
 
 
@@ -558,12 +559,12 @@ def test_the_last_approval_names_its_day_and_how_it_came_without_the_owner() -> 
     approvals = (approval(at=MOMENT), approval("alone", number=2, at=LATER))
     criteria = replace(record.task.criteria, approvals=approvals)
     task = replace(record.task, criteria=criteria, shape=None)
-    assert green_owner.approval(task) == (
-        (
-            f"the owner did not approve the criteria: they were approved on {LATER.date()} "
-            "while the task ran without the owner"
-        ),
+    [found] = green_owner.approval(task)
+    assert found.text == (
+        f"the owner did not approve the criteria: they were approved on {LATER.date()} "
+        "while the task ran without the owner"
     )
+    assert found.key == ReasonKey(kind="approved-alone", subject="2")
 
 
 def test_a_shape_is_optional_when_the_settings_make_the_change_careful() -> None:

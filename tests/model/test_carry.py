@@ -1,5 +1,5 @@
 """Carry and coverage over drawn landings and worlds (`model/landing/carry.py`, `resolution.py`,
-`standing.py`, `review*.py`, `merge_evidence.py`; `landing.md` D): a must-fix outlives any
+`merge_approval.py`, `review*.py`, `merge_evidence.py`; `landing.md` D): a must-fix outlives any
 carry, a read with no real verdict never carries, a safe read covers a base only by its tree, a
 review covers only its tip or the tip a shown rebase made of it, and a careful request carries
 nothing over a resolved conflict."""
@@ -13,14 +13,14 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     carry,
-    green,
+    green_review,
+    merge_approval,
     merge_evidence,
     mergeread,
     resolution,
     review,
     review_cover,
     review_due,
-    standing,
 )
 from lem.model.landing.world import Held
 from lem.records.landing.record import Landing
@@ -65,7 +65,7 @@ def test_a_must_fix_the_newest_review_left_outlives_any_carry(
     assert last is not None
     left = review.unmet(record, last, world)
     assert left[0] == f"the last one left {review.must_fix(last)} must-fix"
-    assert green.review(record, world)
+    assert green_review.review(record, world)
     assert review_due.resolution_due(landing, world) is None
     held = review.holds(record, world)
     if isinstance(held, Held):
@@ -172,9 +172,9 @@ def test_a_safe_read_covers_a_moved_base_only_while_its_tree_is_the_read_one(
 def test_a_standing_merge_never_stands_over_a_change_nobody_showed_carried(
     landing: Landing, digest: str
 ) -> None:
-    found = standing.standing(landing, digest, carried=False)
+    found = merge_approval.judged(landing, digest, carried=False)
     assert found is None or found.state == "ended"
-    stands = standing.standing(landing, digest, carried=True)
+    stands = merge_approval.judged(landing, digest, carried=True)
     if stands is not None and stands.state == "stands":
         assert landing.standing is not None
         assert landing.proposed is not None

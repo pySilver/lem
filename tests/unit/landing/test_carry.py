@@ -1,7 +1,7 @@
 """Carry and coverage over a rebase (`model/landing/carry.py`, `rebased.py`, `resolution.py`,
-`standing.py`; `landing.md` D), from the facts `base` gathered: git's merge of the reviewed tip
-onto the new base against the new tree, never a record of the rebase; each carry anchored on the
-tip proposed before, as `land.tip_carry` and `land.moved_carry` on `main` anchor it."""
+`merge_approval.py`; `landing.md` D), from the facts `base` gathered: git's merge of the reviewed
+tip onto the new base against the new tree, never a record of the rebase; each carry anchored on
+the tip proposed before, as `land.tip_carry` and `land.moved_carry` on `main` anchor it."""
 
 from datetime import timedelta
 
@@ -11,12 +11,11 @@ from msgspec.structs import replace
 from lem.model.landing import (
     base,
     carry,
-    merge_standing,
+    merge_approval,
     proposal_carry,
     propose,
     rebased,
     resolution,
-    standing,
 )
 from lem.model.landing.rebased import Clash
 from lem.records.landing.merge import Refused
@@ -211,7 +210,7 @@ RESOLVED = Landing(
 def test_a_nit_on_the_resolution_ends_approval_even_after_red_checks(
     *, red: bool
 ) -> None:
-    digest = merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    digest = merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract)
     approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     refusal = Refused(
         tip=NEW, source="lem", kind="rule", by="owner", line="red", at=MOMENT
@@ -251,7 +250,7 @@ def test_a_clean_read_of_a_resolution_carries_the_merge_read_and_the_owners_merg
     )
     owner = Standing(tip=TIP, reasons_digest="d", by_act="owner", at=MOMENT)
     carried = resolution.tip_carries(landing, NOW, careful=False)
-    assert standing.standing(
+    assert merge_approval.judged(
         replace(landing, standing=owner), "d", carried=carried
     ) == (OwnerMerge(state="stands", why="the change and its reasons stay"))
     record = replace(opened(), landing=landing)
@@ -316,25 +315,25 @@ def test_the_owners_merge_stands_while_the_change_and_its_reasons_stay() -> None
     landing = replace(MOVED_ON, standing=OWNER)
     carried = carry.proposed_carries(landing, NOW)
     assert carried
-    assert standing.standing(Landing(), "d", carried=True) is None
-    assert standing.standing(landing, "d", carried=carried) == OwnerMerge(
+    assert merge_approval.judged(Landing(), "d", carried=True) is None
+    assert merge_approval.judged(landing, "d", carried=carried) == OwnerMerge(
         state="stands", why="the change and its reasons stay"
     )
-    assert standing.standing(landing, "e", carried=carried) == OwnerMerge(
+    assert merge_approval.judged(landing, "e", carried=carried) == OwnerMerge(
         state="ended", why="the reasons it is not green changed"
     )
-    assert standing.standing(landing, "d", carried=False) == OwnerMerge(
+    assert merge_approval.judged(landing, "d", carried=False) == OwnerMerge(
         state="ended",
         why="the previous approval does not cover the change on the new base",
     )
-    unshown = standing.standing(replace(landing, based=UNSHOWN), "d", carried=False)
+    unshown = merge_approval.judged(replace(landing, based=UNSHOWN), "d", carried=False)
     assert unshown is not None
     assert unshown.why.startswith("the rebase could not be shown to keep the change")
 
 
 def test_the_owners_merge_of_another_tip_never_stands_for_this_one() -> None:
     landing = replace(MOVED_ON, standing=replace(OWNER, tip=OTHER))
-    assert standing.standing(landing, "d", carried=True) == OwnerMerge(
+    assert merge_approval.judged(landing, "d", carried=True) == OwnerMerge(
         state="ended", why="the change is not the one the owner merged"
     )
 
@@ -346,7 +345,7 @@ def test_the_same_tip_on_a_base_that_went_back_carries_nothing() -> None:
     back = world(tip=TIP, base=OTHER)
     assert not carry.proposed_carries(landing, back)
     assert carry.read_carries(landing, back) is None
-    ended = standing.standing(
+    ended = merge_approval.judged(
         landing, "d", carried=carry.proposed_carries(landing, back)
     )
     assert ended is not None
@@ -359,7 +358,7 @@ def test_a_same_tip_that_holds_the_new_base_carries_the_owners_merge_over_its_re
     # TIP holds MOVED; its checks ran on BASE, which the proposal names; origin moved to
     # MOVED, the owner's merge was refused for the base, and the recheck took `onto`, which
     # kept the tip, and passed on MOVED
-    digest = merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    digest = merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract)
     approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     refused = Refused(
         tip=TIP, source="lem", kind="base", by="owner", line="moved", at=MOMENT
@@ -394,7 +393,7 @@ def test_the_proposal_names_the_base_its_checks_ran_on() -> None:
 
 
 def test_an_ordinary_resolution_read_does_not_take_back_a_careful_round() -> None:
-    digest = merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    digest = merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract)
     approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     careful = replace(REVIEWED, careful=True, careful_why="the change charges a card")
     record = replace(
@@ -412,7 +411,7 @@ def test_an_ordinary_resolution_read_does_not_take_back_a_careful_round() -> Non
 
 def test_only_git_proof_of_filed_items_extends_the_resolution_carry() -> None:
     last = replace(RESOLUTION_READ, findings=REVIEWED.findings)
-    digest = merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    digest = merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract)
     approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     record = replace(
         opened(),
@@ -480,7 +479,7 @@ def test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict() 
 def test_an_approved_red_recheck_stands_after_the_repair_gets_a_new_review() -> None:
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract),
+        reasons_digest=merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract),
         by_act="board",
         at=MOMENT,
     )
@@ -507,7 +506,7 @@ def test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
 ):
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_standing.digest_of(PROPOSED.reasons, PROPOSED.contract),
+        reasons_digest=merge_approval.digest_of(PROPOSED.reasons, PROPOSED.contract),
         by_act="board",
         at=MOMENT,
     )

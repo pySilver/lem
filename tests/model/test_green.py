@@ -1,7 +1,7 @@
 """Green over drawn records (`model/landing/green.py`, `propose.made`; `landing.md` H 5): one
 function, whose reasons are empty exactly when the proposal says green; who merges follows from
-them; and the reasons the checks, the review, a careful fast task and the owner's approval
-give are there whenever their cause is."""
+them; the reasons the checks, the review, a careful fast task and the owner's approval give are
+there whenever their cause is; and a reason's key does not change with its words."""
 
 from typing import TYPE_CHECKING
 
@@ -16,11 +16,14 @@ from lem.model.landing import (
     merge_careful,
     merge_standing,
     propose,
+    review,
 )
 from lem.model.landing.propose_facts import small
+from lem.records.decisions import CriterionChanged, Decision, Taken
+from lem.records.landing.checks import Lowered
 from lem.records.landing.record import Landing
 from model.landings import LANDING, any_records, any_worlds
-from unit.landing.proposals import changed, taken
+from unit.landing.proposals import changed, picked, taken
 from unit.landing.worlds import PREPARED, task, world
 
 if TYPE_CHECKING:
@@ -65,8 +68,8 @@ def test_each_cause_of_not_green_gives_its_reason(
     checked = landing.checked
     if checked is None or checked.outcome != "passed":
         assert "the checks did not pass" in reasons
-    last = green.newest(landing)
-    if last is not None and green.must_fix(last):
+    last = review.newest(landing)
+    if last is not None and review.must_fix(last):
         assert any("must-fix" in reason for reason in reasons)
     if careful and small(record):
         assert reasons[0].startswith("careful on the fast track")
@@ -123,3 +126,93 @@ def test_a_change_the_owner_s_help_on_a_breaker_made_is_his_and_no_reason(
     assert ("the owner's help on breaker 1" in why) == his
     assert why.endswith('took "a field"')
     assert (not green.changed(made)) == his
+
+
+# Decisions and lowered bars that give a reason, each with words to change: a pick of the
+# dialectic, a pick no level settled, a criterion changed during the build, and the bar of the
+# guides lowered with the review's word on it or none.
+DECISIONS = (
+    picked(1, "Where the word goes", "the first line"),
+    taken(2, "Which word", "the short one", "lead", unsettled=True),
+    changed(3, "changed", 1, "the login takes a code."),
+)
+LOWERED = (
+    Lowered(
+        path="tests/unit/guides/test_guides.py",
+        how="1 assertion(s) fewer",
+        reason="the case is removed on the owner's word.",
+        reviewer="the reason holds: the owner's word says the 800 is no hard limit",
+    ),
+    Lowered(path="tests/unit/test_login.py", how="a test removed"),
+)
+OTHER_WORDS = "in other words"
+# The kinds whose words `reworded` changes.
+REWORDED = frozenset(("decision", "criterion-changed", "lowered", "fast"))
+
+
+def reworded_decision(decision: Decision) -> Decision:
+    """`decision` with other words for what was asked, what was chosen and why."""
+    if isinstance(decision, Taken):
+        return replace(decision, what=OTHER_WORDS, chose=OTHER_WORDS, why=OTHER_WORDS)
+    if isinstance(decision, CriterionChanged):
+        return replace(decision, why=f"{OTHER_WORDS}.")
+    return decision
+
+
+def reworded(record: Record) -> Record:
+    """`record` with other words in every reason it gives: each decision's, each lowered
+    bar's reason and the review's word on it."""
+    decisions = tuple(map(reworded_decision, record.task.decisions))
+    made = replace(record, task=replace(record.task, decisions=decisions))
+    landing = made.landing
+    checked = landing.checked if landing else None
+    if landing is None or checked is None:
+        return made
+    lowered = tuple(
+        replace(one, reason=OTHER_WORDS, reviewer=OTHER_WORDS if one.reviewer else None)
+        for one in checked.lowered
+    )
+    return replace(
+        made, landing=replace(landing, checked=replace(checked, lowered=lowered))
+    )
+
+
+@LANDING
+@given(
+    any_records(),
+    any_worlds() | st.none(),
+    CAREFUL,
+    st.lists(st.sampled_from(DECISIONS), unique=True, min_size=1, max_size=3),
+    st.lists(st.sampled_from(LOWERED), unique=True, max_size=2),
+)
+def test_a_changed_wording_of_any_reason_changes_no_key(
+    record: Record,
+    world: World | None,
+    careful: tuple[str, ...],
+    decisions: list[Taken | CriterionChanged],
+    lowered: list[Lowered],
+) -> None:
+    task_now = replace(record.task, decisions=(*record.task.decisions, *decisions))
+    made = replace(record, task=task_now)
+    landing = made.landing
+    if landing is not None and landing.checked is not None:
+        checked = replace(landing.checked, lowered=tuple(lowered))
+        made = replace(made, landing=replace(landing, checked=checked))
+    found = green.found(made, careful, world)
+    again = green.found(
+        reworded(made), tuple(f"{one}, {OTHER_WORDS}" for one in careful), world
+    )
+    assert [reason.key for reason in again] == [reason.key for reason in found]
+    words = tuple(reason.text for reason in found if reason.text is not None)
+    assert words == green.reasons(made, careful, world)
+    # each reason whose words the case changed: other words, the same key; a drawn decision
+    # always gives one
+    chosen = [
+        (before, after)
+        for before, after in zip(found, again, strict=True)
+        if before.key.kind in REWORDED
+    ]
+    assert chosen
+    for before, after in chosen:
+        assert after.text != before.text
+        assert after.key == before.key

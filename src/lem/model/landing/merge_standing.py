@@ -8,25 +8,22 @@ because the base moved, is kept with his merge standing: it stands while the pro
 the reasons it is not green, read again now, are the ones he saw, and the board's server carries
 it out after checks on the rebased change. GitHub's refusal of his own word for a head behind its
 base keeps his merge standing the same way, with no refusal kept (`behind_kept.py`). Only his word
-makes a standing merge. The server can record that the base moved again for an approval that
-already stands.
+makes a standing merge, and `merge_approval.py` writes it. The server can record that the base
+moved again for an approval that already stands.
 """
 
 from typing import TYPE_CHECKING, Literal
 
-import msgspec
-
-from lem.kernel import files
 from lem.model.criteria import contract
-from lem.model.landing import careful_words, green
+from lem.model.landing import careful_words, green, green_reason, merge_approval
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import Standing
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
     from lem.model.landing.merge_asked import Asked
     from lem.model.landing.world import World
     from lem.records.base import Moment
+    from lem.records.landing.propose import Standing
     from lem.records.record import Record
 
 # The kind each refusal of Lem's rules is kept under (`main:land.REFUSALS`).
@@ -42,11 +39,6 @@ KINDS: tuple[tuple[str, Kind], ...] = (
 )
 
 
-def digest_of(reasons: tuple[str, ...], approved: str | None) -> str:
-    """One digest of the reasons and criteria the owner saw."""
-    return files.digest(msgspec.json.encode((reasons, approved)))
-
-
 def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
     """The reasons the proposal is not green, read again now (`green.reasons`). The careful
     line of the fast track comes from the owner's word if he gave it, else from the proposal:
@@ -55,7 +47,7 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
     seen = proposed.reasons if proposed else ()
     # The template has one opening parenthesis, so split limits and direction agree.
     head = green.FAST.split("(", 1)[0]  # pragma: no mutate
-    fast = green.fast(record, careful_words.owner_says(record))
+    fast = green_reason.texts(green.fast(record, careful_words.owner_says(record)))
     if not fast:
         fast = tuple(reason for reason in seen if reason.startswith(head))
     # None and an empty tuple both supply no new careful reason.
@@ -64,11 +56,11 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
 
 def standing_of(record: Record, world: World | None = None) -> Standing | None:
     """The owner's merge that stands for the proposed tip: his own word refused for the base,
-    standing by `land-base`'s rule (`model/landing/standing.py`) with the reasons it is not
+    standing by `land-base`'s rule (`merge_approval.judged`) with the reasons it is not
     green read again now; or the one `propose` found standing on a new tip.
 
     A proposal that ends his approval removes its `Standing` in the same write
-    (`propose_made.carried`), so a `Standing` beside an `ended` judgment is his newer word,
+    (`merge_approval.carried`), so a `Standing` beside an `ended` judgment is his newer word,
     read by its digest like any other: the order of the writes says it came last, and no
     moment is compared, since two moments of one second tell nothing apart."""
     landing = record.landing
@@ -79,7 +71,7 @@ def standing_of(record: Record, world: World | None = None) -> Standing | None:
         return None
     running = landing.phase == "preparing" and landing.checked is None
     reasons = landing.proposed.reasons if running else reasons_now(record, world)
-    now = digest_of(reasons, contract.mark(record.task))
+    now = merge_approval.digest_of(reasons, contract.mark(record.task))
     return landing.standing if now == landing.standing.reasons_digest else None
 
 
@@ -125,7 +117,4 @@ def kept(
     proposed = record.landing.proposed if record.landing else None  # pragma: no mutate
     if proposed is None:
         return refused, None
-    seen = digest_of(proposed.reasons, proposed.contract)
-    return refused, Standing(
-        tip=refused.tip, reasons_digest=seen, by_act=asked.via, at=now
-    )
+    return refused, merge_approval.granted(proposed, asked.via, now)

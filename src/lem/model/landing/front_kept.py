@@ -15,8 +15,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_front, merge_standing
-from lem.records.landing.propose import Standing
+from lem.model.landing import merge_approval, merge_front, merge_standing
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
@@ -43,12 +42,7 @@ def kept(record: Record, refused: Refusal, asked: Asked, now: Moment) -> Landing
     proposed = landing.proposed if landing else None
     if landing is None or proposed is None or not keeps(record, refused, asked):
         return None
-    standing = Standing(
-        tip=proposed.tip,
-        reasons_digest=merge_standing.digest_of(proposed.reasons, proposed.contract),
-        by_act=asked.via,
-        at=now,
-    )
+    standing = merge_approval.granted(proposed, asked.via, now)
     old = landing.refused
     left = None if old is not None and old.tip == proposed.tip else old
     return replace(landing, standing=standing, refused=left)

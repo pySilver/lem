@@ -15,7 +15,7 @@ from msgspec.structs import replace
 
 from fakes.git import ModelGit
 from lem.app.landing import base, item_carry
-from lem.model.landing import merge_standing, proposal_carry, propose
+from lem.model.landing import merge_approval, proposal_carry, propose
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, Standing
 from lem.records.landing.review import Filed
@@ -135,7 +135,7 @@ def refused_for_the_base(reviewed: str, tip: str, first: str) -> Record:
     and the merge agent's read of it, and the owner's merge of `tip` refused because the base
     moved, kept as his approval."""
     proposed = replace(PROPOSED, tip=tip, base=first, green=False, who_acts="owner")
-    digest = merge_standing.digest_of(proposed.reasons, proposed.contract)
+    digest = merge_approval.digest_of(proposed.reasons, proposed.contract)
     read = MergeRead(
         tip=tip, base=first, base_tree=CHECKED.tree, verdict="call", at=MOMENT
     )
