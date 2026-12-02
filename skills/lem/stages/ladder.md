@@ -48,7 +48,7 @@ record shows later which level changes picks and which never does.
    brief gave it. One brief feeds one decision: a second decision briefs the experts again. On a machine with
    one of their agents (no Codex), one expert answers alone, and its pick settles the same way,
    which the record and the pull request name as one expert. Two seats of one lab in
-   `seats.experts` are two experts of one family, logged the same way. Experts that split settle
+   `seats.experts` are experts of one family, logged the same way. Experts that split settle
    nothing: the next level.
 5. **Else your pick stands**: `--by lead --unsettled`.
 
@@ -56,12 +56,12 @@ record shows later which level changes picks and which never does.
 
 - **The log is the end**, and the work goes on. The pull request stays green for a decision of the
   gate, of the personas, or of the experts when two model families on record picked the option
-  taken, or two answers or more of one family (two seats of one lab) where `branch.one_lab` says
-  `agent`, the default; the pull request then says that one lab settled it. It is not green for
-  a decision of the dialectic (your own family twice), of one expert alone, of two seats of one
-  lab where `branch.one_lab` says `owner`, or one that no level settled: the owner reads each at
-  the pull request and asks for a fix when it was wrong. An answer whose agent was not its
-  seat's counts for no family.
+  taken, or experts of one family where `branch.one_lab` says `agent`, the default: one expert
+  that answers alone keeps it green too, and the pull request says that one lab settled it. It is
+  not green for a decision of the dialectic (your own family twice), of experts of one lab where
+  `branch.one_lab` says `owner`, or one that no level settled: the owner reads each at the pull
+  request and asks for a fix when it was wrong. An answer whose agent was not its seat's counts
+  for no family, so answers of no known family settle nothing.
 - **The story.** A decision that the dialectic, the experts or no level settled is important, and
   carries its story (`prompts/writing.md`) in `--case`, `--case-was` and `--cause`; the log refuses
   one without. Its chart, when it branches, is a file you write and name with `--chart FILE`. Each

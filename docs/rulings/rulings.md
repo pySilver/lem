@@ -151,7 +151,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   takes lands in `decisions.md` at the pull request. (2026-11-17 and 2026-11-18)
 - **The build asks him nothing, and the ladder always decides.** It asks the personas first; a pick
   past them is logged with its story and is not green unless experts of two model families chose it,
-  or two of one lab where `branch.one_lab` allows it, its default: "It should be configurable".
+  or of one lab, one alone too, where `branch.one_lab` allows it: "It should be configurable".
   (2026-11-16, 2026-11-20, 2026-12-01, 2026-12-02)
 - **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
   cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops

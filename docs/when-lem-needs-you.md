@@ -146,11 +146,11 @@ The build takes each decision in doubt up a ladder, until one level settles it:
    Without Codex, one expert answers alone.
 
 The task takes the pick at once. A pick of the gate or the personas keeps the pull request green.
-A pick of the two experts keeps it green when both experts chose the same option. Two experts of
-one lab, such as two Claude seats, also keep it green. The pull request then says that one lab
-settled it. Set `branch.one_lab = "owner"` in [the settings](settings.md#branch) to merge such a
-pull request yourself. A pick of the dialectic, of one expert alone, or of the lead makes the pull
-request not green.
+A pick of the two experts keeps it green when both experts chose the same option. A pick of
+experts of one lab also keeps it green, for example of the one expert without Codex. The pull
+request then says that one lab settled it. Set `branch.one_lab = "owner"` in
+[the settings](settings.md#branch) to merge such a pull request yourself. A pick of the dialectic
+or of the lead makes the pull request not green.
 
 ## The circuit breaker
 

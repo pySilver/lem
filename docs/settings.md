@@ -76,7 +76,7 @@ Paths are relative to the root of the repository.
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
 | `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request |
 | `branch.careful` | `"owner"` | who merges a [careful change](flow.md#careful). With `"owner"`, you merge it. With `"agent"`, the merge agent merges a green careful change that it finds right, after the full review. It calls you only for a look that only you can give, a criterion that must change, or a change you did not ask for. `branch.land = "owner"` wins over it, and `/lem be-careful` on a task wins over both |
-| `branch.one_lab` | `"agent"` | who merges when two or more experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. One expert alone never keeps it green. Lem does not check that the two experts use different models |
+| `branch.one_lab` | `"agent"` | who merges when experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). This is one expert alone, as on a computer with no Codex, or two seats of one lab. With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. `branch.land = "owner"` still makes each merge yours. Lem does not check that the experts use other models than the builder |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
 | `branch.protected` | `[]` | the branches where Lem lands, pushes and deletes nothing, also a task's own branch that you add later |
 
@@ -159,7 +159,7 @@ cannot stand in, the task waits for you. Type "go on" in its session, and Lem tr
 | `seats.planner` | `"claude/opus:high"` | the planner of the plan talk |
 | `seats.merger` | `"claude/opus:high"` | the merge agent |
 | `seats.session` | `"claude/opus:high"` | the agent of the session of each task |
-| `seats.experts` | `["claude/fable:high", "codex/gpt-6.2-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Two seats of one lab, such as `["claude/opus:high", "claude/fable:high"]`, are two experts of one model family (`branch.one_lab`) |
+| `seats.experts` | `["claude/fable:high", "codex/gpt-6.2-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab` |
 | `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. `false` turns it off |
 
 ### `[naps]`
