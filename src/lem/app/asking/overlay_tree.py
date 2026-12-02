@@ -1,7 +1,6 @@
 """The open overlays of one agterm session, read from agterm's tree.
 
-The command line and the board server both read it: `lem ask` to find its own page, the server
-to close a card's page after the board's answer.
+`lem ask` reads it to find its own page, and to close that page.
 """
 
 from typing import TYPE_CHECKING

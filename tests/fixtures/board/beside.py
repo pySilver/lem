@@ -242,8 +242,8 @@ ACTS: tuple[tuple[str, tuple[Act, ...]], ...] = (
         ),
     ),
 )
-# The board server's record of what it sent to the owner's Inbox: the breaker of the gift note.
-# A page shows it whether he is away or not.
+# The board server's record of what it sent to the owner's Inbox: the breaker of the gift note,
+# which a page shows.
 INBOX_MESSAGE = "msg_01DEMOGIFTNOTEBREAKER1"
 INBOX_KEY = "breaker:gift-note-in-export:1:20261125T154000Z"
 INBOX = {

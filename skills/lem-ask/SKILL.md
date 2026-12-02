@@ -175,12 +175,14 @@ Top level: `title`, `subtitle`, `source` (replaces "Claude is asking"), `context
 and **either** the fields of one question **or** `questions: [...]` (tabs, answered in order).
 
 Question: `id`, `header`, `prompt`, `hint`, `body` (blocks; `context` works too), `recommendation` (markdown banner naming the
-overall pick), `mode` (`single` default · `multi` · `text`; `tune` is implied by `controls`), `min`/`max`
+overall pick), `mode` (`single` default · `multi` · `text` · `tune`; `tune` is also implied by `controls`), `min`/`max`
 (multi), `layout` (`list` · `grid` · `compare` · `inline`; default `grid` when any option has a
 `preview`, `inline` for presets, else `list`), `columns`, `expanded: true` (open every option's details),
-`optional: true` (may submit empty), `text` (`false` to drop the free-text box, or
-`{label, placeholder, required, multiline, value}`), and the parts of a picture after the owner's
-yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`; see
+`optional: true` (may submit empty), `text` (`true`, the default, keeps the free-text box; `false` drops it; or
+`{label, placeholder, required, multiline, value}`), `toggle: false` (on `single`, a second click
+on the picked option keeps it picked), `options` (see Option), `controls`, `preview` and `baseline`
+(see [Controls](#controls-sliders-with-a-live-preview)), and the parts of a picture after the owner's
+yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`, `undo`, `irreversible`; see
 [A question after the owner's yes](#a-question-after-the-owners-yes).
 
 Any other key, at any of these levels, is an error that names the nearest valid one, since the page would
@@ -193,7 +195,7 @@ list of strings.
 Option: `id`, `label`, `subtitle` (gray line), `recommended` (`true`, or a string = the reason, shown
 under it), `badge` (replaces the "Recommended" word), `tags` (small chips: effort, risk), `pros`, `cons`,
 `detail` (blocks, behind "details"), `preview` (a block shown as the card's visual), `default: true`
-(preselected), `values` (on a `controls` question: a preset). Strings may stand in for options:
+(preselected; `selected: true` does the same), `values` (on a `controls` question: a preset). Strings may stand in for options:
 `"options": ["Yes", "No"]`.
 
 ### Controls (sliders with a live preview)
@@ -289,13 +291,14 @@ Defaults come from `defaults.json` beside this file, overlaid by the table `[ask
 `~/.config/lem/settings.toml` (`$XDG_CONFIG_HOME/lem/settings.toml` when that variable is set) — the
 user's file is where their preferences live, so don't override them unless a question needs it. A value
 of the wrong type there (`style = "minmal"`, `browser = 2026-11-23`) is an error that names the file, the
-key and the value. Per call, a flag or the same key in the spec wins:
+key and the value. Per call, a flag or the same key in the spec wins (`style`, `size`, `review`);
+`status` and `browser` are settings under `[ask]` only, never keys of the spec, which refuses them:
 
 - `style`: `refined` (soft cards) · `minimal` (hairline rows) · `bold` (big type, filled choice) ·
   `terminal` (monospace). `--style NAME`.
 - `size`: percent of the session pane as a floating panel, `"auto"` (66–90% by content) or `"full"`.
   `--size N`, `--full`.
-- `status`: a table of `asking = [...]` and `answered = [...]` — the `agtermctl session status` arguments set while
+- `status`, under `[ask]` only: a table of `asking = [...]` and `answered = [...]` — the `agtermctl session status` arguments set while
   the question is open and after it is answered (default `blocked` / `active`; add `--color`, `--shape`,
   or `--sound default` to hear a question arrive while you are in another session).
 - `review`: the answer list shown before sending — each choice, a thumbnail of a visual one, slider

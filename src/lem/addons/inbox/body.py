@@ -25,7 +25,8 @@ CHOICES = MappingProxyType(
 def question(found: RowFacts, plan: str | None) -> str:
     """The prompt and choices the owner can answer in their thread: a card in its page's own
     words, with the line of what waits and the rule of a pick by time; a merge with why the
-    merge agent calls him (its whole review stands above the question, `payload.Material`)."""
+    merge agent calls him (its whole review is attached when its file is there; else one line
+    says that it is missing, `payload.Material`)."""
     if found.card is not None:
         return cards.question(found.card, waits(found.row))
     choices = CHOICES.get(found.row.kind, ())

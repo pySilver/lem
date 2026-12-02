@@ -19,8 +19,8 @@ from pathlib import Path
 import msgspec
 
 from lem.records.counted import Settled
+from lem.store.count import COUNT
 
-COUNT = "settled.jsonl"
 GATE = "gate"
 WHERE = (
     "The questions that reached the owner are not counted here: each is in its task's record "

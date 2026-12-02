@@ -51,8 +51,10 @@ def written(folder: Path, card: Card, number: int) -> None:
     there."""
     task = tasks.read(folder.parents[1], folder.name).task
     decision = picked.of(task, number)
-    path = folder / f"event-{number}.md"
-    if decision is None or path.exists():
+    if decision is None:
+        return
+    path = folder / picked.document(decision)
+    if path.exists():
         return
     body = text(card.prompts[0], decision, folder.name).encode()
     try:
