@@ -74,7 +74,8 @@ With these settings, Lem takes the recommended option of a question after your y
 What Lem sees on this computer:
 
 - A prompt that you type in a Claude Code session that runs the current plugin of Lem.
-- A reply in the Inbox that comes into such a session.
+- A reply in the Inbox that comes into such a session, or that the board server passes to the
+  next session of the task.
 - Any input in a window of agterm.
 
 What Lem does not see:
@@ -82,13 +83,14 @@ What Lem does not see:
 - A Codex session outside agterm.
 - The other computer.
 - GitHub.
-- The phone, when no session takes your reply.
+- The phone, while no session of the task runs.
 
 When Lem cannot tell, it takes nothing. `while_active = true` lets Lem take the option also
 while you are active. Use it to test the rule.
 
-The session of the task takes the option, only while its question page is open. The row of
-the question, `lem waiting` and the Inbox say the rule before it applies:
+Only the question page that waits in the live session of the task takes the option. When that
+session is gone, nothing takes it, and the question waits for you. The row of the question,
+`lem waiting` and the Inbox say the rule before it applies:
 
 > With no answer, Lem takes the recommended option after 30 minutes with no message and no input
 > from the owner.
@@ -99,7 +101,8 @@ never takes the option of these questions:
 - A question whose next step destroys something while the task builds. Such a step deletes
   data, changes shared history or production, spends money, or sends a message to a person. Its
   row says that only you answer it. What a merge causes later is not such a step.
-- A question of a task whose criteria Lem approved without you, and a task of the night.
+- A question of a task whose criteria you did not approve yourself, and a task of the night.
+  Lem's approval of the one criterion of your own request on the fast track counts as yours.
 - A question of a task in its landing, or with a pull request.
 - The interview, your yes to the criteria, a breaker and a plan.
 
@@ -114,8 +117,8 @@ When Lem takes an option:
 5. The pull request is not green, so you merge it. Its text holds the document. The merge
    question in the Inbox attaches it, with the review of the merge agent.
 
-Your answer after the pick still counts. The session acts on it, and puts right what the pick
-made wrong.
+Your answer after the pick still counts, at the Mac or in the Inbox. The session acts on it,
+puts right what the pick made wrong, and writes that into the document.
 
 Read the document, talk about it in the session of the task, and decide:
 

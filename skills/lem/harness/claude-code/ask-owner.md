@@ -68,13 +68,16 @@ waited his minutes and he was quiet as long: no message of his and no input in a
 ends with it: `from` is `lem`, with a `said` line and `event`, the name of the event's document,
 which Lem wrote in the task's folder (`lem task dir SLUG`) with what was asked and what Lem took.
 Say the `said` line in the session, one line, and go on as on his pick: Lem logged the decision
-itself, so log none. Write the document's two parts that hold a placeholder, what was built on
-the option and what a change to each other option would cost now, in plain words for a reader
-who does not read code, and keep them true until `lem land propose`, which refuses the task
-while one still holds its placeholder. The pull request is then not green and his to merge; its
-text holds the document, and his merge's message in his inbox attaches it. His word on the card
-that comes after the pick, at the Mac or from his inbox, rules over the pick: act on it as on
-his answer, put right what the pick made wrong, and say in the document what changed. His ruling
+itself, so log none. Write the document's two parts, in place of each line that holds `<!-- lem:
+write this part -->`: what was built on the option, and what a change to each other option would
+cost now, in plain words for a reader who does not read code. Keep them true until `lem land
+propose`, which refuses the task while one still holds that mark, and writes the file again with
+Lem's facts when it is not there. The pull request is then not green and his to merge; its text
+holds the document, and his merge's message in his inbox attaches it. A word of his that names
+this question, before the pick or after it, at the Mac or in his inbox, is his answer, and it
+rules over the pick: log it `--by owner` as his answer, follow it, put right what the pick made
+wrong, and write that into the document's "What was built on it". The pick's decision stays on
+record, so the merge stays his. His ruling
 on the event is a talk in the session: his merge, changes he names, a drop and a new request for
 another option, or a drop.
 
@@ -117,9 +120,10 @@ options: the inbox may cut a label at a dash between spaces, and lets him pick m
 options than the card takes. When his words name no one option, or not as many as the card
 takes (two options of one label, his own words, a question back), answer him in the thread and
 leave the card up. Else close the card (`lem ask close PAGEID`); its result decides. With
-`answered` (his pick on the page here came first), that answer stands: act on it
-as "A card in a task's session" says, and say in one line in the thread that it was taken and his
-reply was not. With `closed`, his reply is the answer: say in one line which answer was taken and
+`answered` and `from` other than `lem` (his pick on the page here came first), that answer stands:
+act on it as "A card in a task's session" says, and say in one line in the thread that it was
+taken and his reply was not. With `from: lem`, a pick by time came first, and his reply is his
+answer all the same: follow it as "A pick by time" says. With `closed`, his reply is the answer: say in one line which answer was taken and
 that it came from the inbox, and act on his pick as on his typed word, logged `--by owner` with
 his words as `--words` and the reply's id in `--why`. With `dismissed` or `gone`, the card no
 longer waits: his reply is words to answer in the thread.
