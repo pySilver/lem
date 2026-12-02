@@ -3,23 +3,22 @@ nobody approved or approved without him, and each decision of his taken by the d
 experts that did not settle it by `branch.one_lab`, left unsettled, or taken by time when he
 did not answer a card (`model/owner/pick.py`).
 
-`branch.one_lab` comes from the landing's world. A read with no world (the owner list, the
-board's duties) takes what the proposal on record says, as `merge_careful.setting` does for
-`branch.careful`: its reasons name a decision that experts of one lab settled only where the
-setting said `owner`."""
+`branch.one_lab` has one writer: `propose` takes it from the world and keeps it in the
+proposal (`Proposed.one_lab`). Every later read of that proposal, with a world or with none,
+takes the proposal's value, so the board, the owner list, the merge agent's facts and a
+standing merge's digest agree until the next proposal; one that names none reads as `owner`,
+the rule Lem 0.4.8 proposed under."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.decisions import experts
 from lem.model.landing import green_words
 from lem.model.owner import picked
 from lem.model.owner.pick import minutes
 from lem.records.decisions import Taken
-from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
-    from lem.model.landing.world import World
-    from lem.records.record import Record
+    from lem.model.decisions.experts import OneLab
+    from lem.records.landing.propose import Proposed
     from lem.records.task import Task
 
 UNSETTLED = "the lead's pick, which no level of the ladder settled"
@@ -61,7 +60,7 @@ def decided(decision: Taken) -> str:
     return f"decision {decision.id} was taken without the owner {what}, {who}"
 
 
-def decisions(task: Task, one_lab: experts.OneLab) -> tuple[str, ...]:
+def decisions(task: Task, one_lab: OneLab) -> tuple[str, ...]:
     """Each decision of his taken by the dialectic, by experts that did not settle it by
     `one_lab`, left unsettled, or taken by time."""
     return tuple(
@@ -71,21 +70,8 @@ def decisions(task: Task, one_lab: experts.OneLab) -> tuple[str, ...]:
     )
 
 
-def said(task: Task, reasons: tuple[str, ...]) -> experts.OneLab:
-    """What `branch.one_lab` said when a proposal with `reasons` was made: `owner` when they
-    name a decision that experts of one lab settled, else `agent`, which is exact for every
-    decision the value decides."""
-    heads = tuple(
-        f"decision {decision.id} "
-        for decision in task.decisions
-        if isinstance(decision, Taken) and experts.by_one_lab(decision)
-    )
-    return "owner" if any(line.startswith(heads) for line in reasons) else "agent"
-
-
-def one_lab(record: Record, world: World | None) -> experts.OneLab:
-    """`branch.one_lab` by the world's settings, else by the proposal on record (`said`)."""
-    if world is not None:
-        return world.rules.one_lab
-    proposed = (record.landing or Landing()).proposed
-    return said(record.task, proposed.reasons if proposed else ())
+def one_lab(proposed: Proposed | None) -> OneLab:
+    """The `branch.one_lab` a proposal took; `owner` for one of Lem 0.4.8, which names none,
+    and with no proposal."""
+    taken = proposed.one_lab if proposed else None
+    return taken or "owner"

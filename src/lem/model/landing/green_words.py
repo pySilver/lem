@@ -35,8 +35,10 @@ def reason(text: str) -> str:
 
 def taken_by(decision: Taken) -> str:
     """Who took a decision, for a line of the pull request: one expert alone is named as
-    one."""
-    if decision.by == "experts" and len(decision.advisers) == 1:
+    one, by the answers on record (a seat that gave none does not count), else by the experts
+    that could answer, for a decision of the release before."""
+    count = len(decision.answered) or len(decision.advisers)
+    if decision.by == experts.LEVEL and count == 1:
         return "one expert"
     return TAKEN_BY[decision.by]
 

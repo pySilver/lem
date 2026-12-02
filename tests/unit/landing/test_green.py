@@ -4,14 +4,24 @@ a person's to read."""
 
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import careful, green, green_owner, propose_careful
+from lem.model.criteria import contract
+from lem.model.landing import (
+    careful,
+    green,
+    green_owner,
+    merge_standing,
+    propose,
+    propose_careful,
+)
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
+from lem.records.landing.propose import Standing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -152,25 +162,62 @@ def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
 ) -> None:
     decision, by_agent, by_owner = ROWS[row]
     rules = replace(RULES, one_lab=one_lab)
-    found = green.reasons(full(decisions=(decision,)), (), world(rules=rules))
+    made = propose.made(full(decisions=(decision,)), world(rules=rules), ())
+    assert made.one_lab == one_lab
+    found = made.reasons
     keeps = by_agent if one_lab == "agent" else by_owner
     assert found == () if keeps else len(found) == 1
     if decision.by == "experts" and not keeps:
         assert found[0].endswith("which no two model families settled")
 
 
-def test_with_no_world_the_one_lab_setting_is_what_the_proposal_said() -> None:
-    one_lab = taken(1, "Where", "b", "experts", answered=(CLAUDE, CLAUDE))
-    record = full(decisions=(one_lab,))
-    assert green.reasons(record, ()) == ()
-    owner = world(rules=replace(RULES, one_lab="owner"))
-    [line] = green.reasons(record, (), owner)
-    said_owner = with_landing(record, proposed=replace(PROPOSED, reasons=(line,)))
-    assert green.reasons(said_owner, ()) == (line,)
-    said_agent = with_landing(record, proposed=PROPOSED)
-    assert green.reasons(said_agent, ()) == ()
-    # a world reads the setting as it is now, whatever the proposal said
-    assert green.reasons(said_owner, (), world()) == ()
+ALONE = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",))
+OWNER = world(rules=replace(RULES, one_lab="owner"))
+
+
+def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_again() -> (
+    None
+):
+    record = full(decisions=(ALONE,))
+    made = propose.made(record, world(), ())
+    assert (made.green, made.one_lab) == (True, "agent")
+    # the new key goes beside the keys Lem 0.4.8 reads, which a struct of msgspec with no
+    # forbid_unknown_fields reads past
+    written = msgspec.json.decode(msgspec.json.encode(made))
+    assert written.pop("one_lab") == "agent"
+    assert {"tip", "base", "green", "who_acts", "at"} <= set(written)
+    proposed = with_landing(record, proposed=made)
+    # the setting changed to "owner" after the proposal: no reader, with a world or none,
+    # finds a reason until the next proposal takes the new value
+    for now in (None, world(), OWNER):
+        assert merge_standing.reasons_now(proposed, now) == ()
+    assert not propose.made(proposed, OWNER, ()).green
+
+
+def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds() -> (
+    None
+):
+    record = full(decisions=(ALONE,))
+    [line] = green.reasons(record, (), one_lab="owner")
+    old = replace(
+        PROPOSED,
+        green=False,
+        reasons=(line,),
+        who_acts="owner",
+        contract=contract.mark(record.task),
+    )
+    assert b"one_lab" not in msgspec.json.encode(old)
+    assert old.one_lab is None
+    stands = Standing(
+        tip=old.tip,
+        reasons_digest=merge_standing.digest_of(old.reasons, old.contract),
+        by_act="board",
+        at=MOMENT,
+    )
+    kept = with_landing(record, proposed=old, standing=stands)
+    for now in (None, world(), OWNER):
+        assert merge_standing.reasons_now(kept, now) == (line,)
+        assert merge_standing.standing_of(kept, now) == stands
 
 
 def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:

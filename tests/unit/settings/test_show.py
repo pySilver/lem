@@ -148,8 +148,9 @@ def test_show_prints_the_careful_line_of_the_teams_file_with_its_file(
 def test_show_prints_the_one_lab_line_of_the_teams_file_with_its_file(
     tmp_path: Path,
 ) -> None:
-    setup = given(tmp_path, team="[branch]\none_lab = 'owner'\n")
-    found = shown(setup.checkout, setup.environ)
-    assert found.settings is not None
-    assert found.settings.branch.one_lab == "owner"
-    assert found.sources["branch.one_lab"] == ".lem/settings.toml"
+    team = {".lem/settings.toml": b"[branch]\none_lab = 'owner'\n"}
+    repo = RealRepo.init(tmp_path / "repo", team)
+    found = lem("settings", "show", cwd=repo.checkout).result()
+    assert isinstance(found, dict)
+    assert found["settings"]["branch"]["one_lab"] == "owner"
+    assert found["from"]["branch.one_lab"] == ".lem/settings.toml"

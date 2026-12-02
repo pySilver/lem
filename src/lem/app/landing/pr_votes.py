@@ -37,10 +37,13 @@ def voted(decision: Taken) -> str:
 
 
 def families(decision: Taken) -> str:
-    """The model families of the experts' answers, counted and named."""
-    named = sorted({answer.family for answer in decision.answered})
-    listed = ", ".join(named)
-    return f"{kinds(len(named))} ({listed})"
+    """The known model families of the experts' answers, counted and named, and whether an
+    answer is of a family nobody knows (`experts.UNKNOWN`), which is never a second one."""
+    named = {answer.family for answer in decision.answered}
+    known = sorted(named - {experts.UNKNOWN})
+    listed = ", ".join(known)
+    said = f"{kinds(len(known))} ({listed})" if known else "no known model family"
+    return f"{said} and an unknown one" if experts.UNKNOWN in named else said
 
 
 def agreed(decision: Taken) -> str:

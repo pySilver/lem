@@ -26,6 +26,7 @@ from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
     from lem.model.landing.world import World
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
@@ -126,14 +127,19 @@ def fast(record: Record, careful: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def reasons(
-    record: Record, careful: tuple[str, ...], world: World | None = None
+    record: Record,
+    careful: tuple[str, ...],
+    world: World | None = None,
+    one_lab: OneLab | None = None,
 ) -> tuple[str, ...]:
     """Every reason the pull request is not green, in the order the owner reads them; none
-    means green. `careful` is each reason the request is careful (`propose_careful.why`)."""
+    means green. `careful` is each reason the request is careful (`propose_careful.why`).
+    `one_lab` is the `branch.one_lab` a new proposal takes; a read again of the proposal on
+    record leaves it out and takes the proposal's (`green_owner.one_lab`)."""
     landing = record.landing or Landing()
     task = record.task
     found = fast(record, careful) + unread(record)
     found += green_checks.checks(landing) + review(record, world)
     found += green_checks.shown(record) + changed(record)
-    one_lab = green_owner.one_lab(record, world)
-    return found + green_owner.approval(task) + green_owner.decisions(task, one_lab)
+    lab = one_lab or green_owner.one_lab(landing.proposed)
+    return found + green_owner.approval(task) + green_owner.decisions(task, lab)

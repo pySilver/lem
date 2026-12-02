@@ -16,10 +16,10 @@ from lem.app.landing import (
     pr_tests,
 )
 from lem.app.landing.pr_inputs import Block, Lines, block
-from lem.model.landing import green_owner
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
@@ -39,9 +39,10 @@ def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
     return (*pr_tests.first(record), *measured, *reviews, *closing)
 
 
-def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+def blocks(
+    record: Record, proposal: Proposal, facts: Facts, one_lab: OneLab
+) -> tuple[Block, ...]:
     """The blocks of the standard track after the request."""
-    one_lab = green_owner.said(record.task, proposal.proposed.reasons)
     decided = pr_decisions.part(record, one_lab)
     notes = pr_notes.standard(record, proposal.notes, facts)
     return (
