@@ -23,8 +23,7 @@ A pull request is not green when one of these is true:
   dialectic is two agents that argue for and against;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
-- Lem approved the criteria without you: in a night task, or when their page waited your
-  minutes, by [your settings](when-lem-needs-you.md#when-you-do-not-answer);
+- Lem approved the criteria without you, in a night task;
 - Lem took the recommended option of a question that you did not answer, by
   [your settings](when-lem-needs-you.md#when-you-do-not-answer). The pull request holds the
   document of that event;

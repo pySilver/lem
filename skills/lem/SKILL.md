@@ -192,10 +192,11 @@ background and a wake-up from the board's server.
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
   "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
   he helps, parks the task or drops it. Lem takes him as away only by his own settings
-  (`[auto_pick]`): a question's page, the criteria's page too, waits his minutes with no message
-  and no input of his, and its own command then takes the recommended option or approves the
-  criteria without him (`ask-owner`, "A pick by time"); the pull request is then not green and his
-  to merge. A night's task runs without him until it ends. A task that ran without him is merged
+  (`[auto_pick]`): a question's page after his yes waits his minutes with no message and no input
+  of his, and its own command then takes the recommended option (`ask-owner`, "A pick by time");
+  the pull request is then not green and his to merge. The interview, his yes to the criteria,
+  the persona read's question, the fast-track criterion of a ticket someone else wrote and the one
+  question of a request's read wait for him, whatever the settings say. A night's task runs without him until it ends. A task that ran without him is merged
   as any other: by the merge agent, or by him when it calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
@@ -333,9 +334,9 @@ open` makes it. It holds:
   rules.
 - `criteria.md`: the criteria that wait for his yes, as the interview, a lead's wait or a change
   from his note writes them. On the fast track it is the one criterion, approved in his name (a
-  request that is not his own sentence: by him while he is there, else without him), with the test
-  line its builder adds under it, and it stands in for a plan: a task on the fast track commits no
-  plan, and the criteria and the landing read the criterion here when the branch has no plan
+  request that is not his own sentence: by him, or without him only in a task of the night), with
+  the test line its builder adds under it, and it stands in for a plan: a task on the fast track
+  commits no plan, and the criteria and the landing read the criterion here when the branch has no plan
   file. On the standard track the criteria are read only from its plan. Only `lem criteria
   approve` approves them; `lem criteria approved SLUG` prints what he approved, word for word,
   with its digest, who approved it and when, and the approvals before it. For a task on the

@@ -63,8 +63,7 @@ you  yes
 
 - Nothing merges before your tests pass and an agent that did not build the change reviews it.
 - After an interview, nothing builds before your yes to the acceptance criteria, unless the task
-  runs at night or [your settings](when-lem-needs-you.md#when-you-do-not-answer) let Lem approve
-  them.
+  runs at night.
 - Every reviewer reads a change that can affect what you said must never go wrong. Such a change
   is **careful**, and you merge it, unless your settings give it to the merge agent.
 - A step that nobody can undo stops the task, and waits for you.

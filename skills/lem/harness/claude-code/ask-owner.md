@@ -84,14 +84,6 @@ record, so the merge stays his. His ruling
 on the event is a talk in the session: his merge, changes he names, a drop and a new request for
 another option, or a drop.
 
-**The criteria's page by time.** The same settings let the criteria's page approve them without
-him: before his yes the page has no recommended option to take, so its command approves
-`criteria.md` as it is (`alone`) when the page waited his minutes, he was quiet as long, and the
-personas' read of that text passed. It then ends with `from` `lem`, the outcome `closed` and a
-`said` line, and closes the overlay. Say the `said` line in one line and go on as
-`stages/interview.md`, step 6, says; there is no event's document. A word of his that names the
-criteria after it is his answer all the same.
-
 ## inbox-reply
 
 The owner's inbox is the Plannotator Inbox. The board's server sends each thing of "Waits for you"

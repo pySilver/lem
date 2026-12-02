@@ -201,17 +201,6 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
    approved SLUG`).
 
-   **By his settings, the page's own command approves them without him.** With `[auto_pick]` on
-   in his home file, when the page waited his minutes with no message and no input of his, after
-   a read of the personas that passed (someone answered, nobody was confused, the families
-   agreed, no change of his came after it), the page's `lem ask` ends with `from: lem`, the
-   outcome `closed` and a `said` line, and the criteria carry an approval `alone` of
-   `criteria.md` as it was (`ask-owner`, "A pick by time"). Say the `said` line in one line,
-   approve nothing yourself, and go on with the end of step 7. The pull request is then not
-   green, and its merge is his. A word of his that comes after it is his answer all the same:
-   his yes is `lem criteria approve` and makes the pull request green for the criteria again, and
-   his change takes the parts of step 6. A page after a change of his, or after a read that
-   flagged a criterion, split or had no answer, waits for him whatever the settings say.
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
    text the page showed: the record keeps the `shown` that `lem criteria change` or its
@@ -228,8 +217,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
    whose criteria nobody read and whose read he did not skip (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
-   approval of his, nor one without him (`--alone` in a task of the night, or by his settings at
-   step 6): a clear read is no yes.
+   approval of his, nor one with `--alone` in a task of the night: a clear read is no yes.
 
 **Without him.** A task of the night (`night` in `lem task show SLUG`) takes these steps with no
 question to him: your guess for each question left, each logged, `lem decisions log SLUG --by lem
@@ -238,5 +226,5 @@ it then; each criterion it flagged settled as "A flagged criterion without him" 
 `stages/ladder.md` says; then `lem criteria approve SLUG --file FILE --alone` with the criteria as
 the ladder left them, and the end of step 7. The read's answers go into the pull request.
 When he leaves a task of the day, nothing is written: the question or the page waits in this
-session, and the interview's owner hold stays in place. Only the page of his yes may be taken by
-his settings (step 6); a question of the interview always waits for him.
+session, and the interview's owner hold stays in place: the interview, the persona read's question
+and his yes to the criteria always wait for him.

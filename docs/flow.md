@@ -40,8 +40,7 @@ When the request does not fit, the builder stops, and the standard track starts.
 3. **The personas read them**, as each person that the change affects.
 4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
-   personas agree. A [night task](night.md) goes on without your yes, and so does a task whose
-   criteria page waited [your minutes](when-lem-needs-you.md#when-you-do-not-answer).
+   personas agree. A [night task](night.md) goes on without your yes.
 5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
    of each builder names each other open task on the same files, with its stage, the files and the
    lines. The builder keeps to its own part and tells where the two changes meet, and the pull
