@@ -7,12 +7,15 @@ Each case is a record and a look (or none), and the answer: it stands, or the fi
 why it does not."""
 
 from datetime import timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
 import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import reconcile
+from lem.board.duties import merge_said
+from lem.kernel.errors import Refusal
 from lem.model.landing import (
     merge_approval,
     merge_approval_given,
@@ -21,10 +24,13 @@ from lem.model.landing import (
     proposal_carry,
     propose,
 )
+from lem.model.owner import merges, verbs
+from lem.model.owner.looks import Look, MergeBasis
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, ReasonKey, Standing
 from lem.records.landing.review import Counts
+from lem.store import tasks
 from unit.landing import filed_story
 from unit.landing.merges import BY_OWNER, alone, facing, opened
 from unit.landing.proposals import approval, full, picked, with_landing
@@ -43,7 +49,6 @@ from unit.landing.worlds import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from lem.model.landing.world import World
     from lem.records.record import Record
@@ -432,3 +437,22 @@ def test_pull_request_125_his_newer_word_after_a_proposal_that_ended_the_older_h
     answer = merge_approval.stands(after)
     assert answer.why is None
     assert merge_front.front((after,)) == after.task.slug
+
+
+def test_the_owners_row_and_the_line_after_a_server_merge_give_the_why_of_now(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = task_with(decided(), decisions=(WHERE, WHICH))
+    why = merge_approval.stands(record).why
+    assert why is not None
+    row = merges.merge_row(Look(record=record, basis=MergeBasis()))
+    assert row.approval == why
+    said = verbs.verb(row, record.task, record.landing)
+    assert said == f"The owner's approval does not stand: {why}"
+    monkeypatch.setattr(tasks, "read", lambda _state, _slug: record)
+    refusal = Refusal("tip", "it was refused", "the owner merges it")
+    line = merge_said.refused(Path("state"), record.task.slug, refusal)
+    assert line.endswith(f"The owner's approval does not stand: {why}")
+    # with no approval on record, the row says nothing of one
+    plain = merges.merge_row(Look(record=opened(), basis=MergeBasis()))
+    assert plain.approval is None

@@ -18,3 +18,13 @@ task-d starts its round of the checks and goes `landing`. Both now rank first, a
 goes at the same time as task-a's, not after it. One merge at a time still holds, so nothing
 merges on a base that no run covered. What fails is the owner's addition of 2026-11-30: the extra
 runs go one at a time, in the order of his approvals.
+
+The same rank can merge a later approval first (GPT 6.2 Sol's read of the one rule, finding 4,
+2026-12-02; checked in the code, not run): the owner approves task-a, then task-b, and both wait
+on the current base. The check commands of `.lem/settings.toml` change. `phases.pending` names
+`start` (`checks.holds`) before `merge_front.resumes` asks for the front, and task-b's session
+starts first. `merge_recheck.rechecks` ranks task-b first in its round and after it passes, so
+task-b holds the front and merges before task-a. GitHub's `BEHIND` path (`moved_base.round_due`)
+starts a round the same way. The repair: check the front before `start` for an approved task.
+No task record shows two approved tasks at once with a changed check command; both changes are
+the owner's own.

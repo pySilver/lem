@@ -5,7 +5,7 @@ calls the request conflicting."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import taker
+from lem.model.landing import merge_approval, taker
 from lem.model.owner import due, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
@@ -28,10 +28,12 @@ def merge_rows(look: Look) -> Rows:
 
 
 def merge_row(look: Look) -> Row:
-    """His merge of the pull request, or his check of an unresolved call."""
+    """His merge of the pull request, or his check of an unresolved call, with why his
+    approval on record does not stand now, when it does not (`merge_approval.stands`)."""
     task = look.record.task
     intent = (look.record.landing or Landing()).intent
     key = f"merge:{task.slug}"
+    answer = merge_approval.stands(look.record)
     return Row(
         kind="merge",
         key=key,
@@ -40,6 +42,7 @@ def merge_row(look: Look) -> Row:
         conflict=look.conflict,
         base_tree=look.basis.tree,
         read_after_refusal=look.read_after_refusal,
+        approval=None if answer.approval is None else answer.why,
     )
 
 

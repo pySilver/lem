@@ -40,7 +40,10 @@ def refused(state: Path, slug: str, error: Refusal | Fault) -> str:
     why = said_of(error)
     if isinstance(error, Refusal) and error.code == "github":
         return f"The merge did not go: {why}"
-    standing = merge_approval.stands(tasks.read(state, slug)).standing
+    answer = merge_approval.stands(tasks.read(state, slug))
+    standing = answer.standing
+    if standing is None and answer.approval is not None:
+        return f"The merge did not go: {why}. The owner's approval does not stand: {answer.why}"
     if standing is None:
         return f"The merge did not go: {why}"
     tip = standing.tip

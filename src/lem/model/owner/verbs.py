@@ -79,7 +79,8 @@ def session_verb(row: Row, task: Task) -> str:
 
 
 def merge_verb(row: Row, landing: Landing) -> str:
-    """The verb of a merge that waits for the owner: a refusal, a conflict, or his merge."""
+    """The verb of a merge that waits for the owner: a refusal, a conflict, why his approval
+    on record does not stand now, or his merge."""
     if landing.intent is not None:
         return "Check the pull request on GitHub"
     refused = refused_verb(row, landing)
@@ -87,10 +88,11 @@ def merge_verb(row: Row, landing: Landing) -> str:
         return refused
     if row.conflict:
         return "It conflicts with the base"
+    if row.approval is not None:
+        return f"The owner's approval does not stand: {row.approval}"
     pull = landing.pull
-    if pull is None:
-        return "Merge the pull request"
-    return f"Merge the pull request #{pull.number}"
+    number = f" #{pull.number}" if pull else ""
+    return f"Merge the pull request{number}"
 
 
 def refused_verb(row: Row, landing: Landing) -> str | None:
