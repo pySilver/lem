@@ -13,7 +13,6 @@ The gap round (`gap_round`) is the one way the agent has to it: `reviews` are th
 other fact names. With a round on record, a gap the agent names is the owner's call."""
 
 import shlex
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -31,6 +30,8 @@ from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Pull
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.landing.frame import Context
     from lem.records.landing.propose import Proposed
     from lem.records.landing.record import Landing
@@ -90,12 +91,6 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     base: Sha
     moved: Moved | None
     load: str | None = None
-
-
-def found(folder: Path, pattern: str) -> tuple[str, ...]:
-    """The files of the task's folder that `pattern` names, by their whole paths, sorted."""
-    paths = filter(Path.is_file, folder.glob(pattern))
-    return tuple(sorted(map(str, paths)))
 
 
 def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
