@@ -147,7 +147,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   takes lands in `decisions.md` at the pull request. (2026-11-17 and 2026-11-18)
 - **The build asks him nothing, and the ladder always decides.** A decision in the build goes to the
   personas first; a pick past them is logged with its story, and the pull request is not green
-  unless experts of two model families chose it: "more than one Agent approves the work".
+  unless experts of two model families chose it, as the plan's step 3 that he approved says.
   (2026-11-16, 2026-11-20, 2026-12-01)
 - **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
   cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
@@ -343,7 +343,7 @@ him.
 - **The mode and the ladder are built in the smaller of two designs.** The ladder is one stage text
   the lead applies; the script checks two persona votes or more for the option taken, and reads
   the experts' answers from their record, until a run shows a lead that records a level wrongly.
-  (decided 2026-11-18)
+  (decided 2026-11-18, 2026-12-02)
 - **An ask waits for another task when it needs that task's result, not when it names the same
   code.** Two asks that only name the same file or function each start at once, each in a worktree
   of its own. It also waits when his words put it after another task ("A task order in his words
