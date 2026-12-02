@@ -284,8 +284,15 @@ def test_the_repair_builder_ends_the_job_that_it_started() -> None:
 
 def test_the_stage_reads_the_completion_line_of_its_checks_run() -> None:
     said = text("stages/land.md")
-    assert "Say the command's top-level `say`" in said
-    assert "`result.ended.say` from `lem land checks SLUG --status`" in said
+    assert "Say its top-level `say` once, as it is and with no question" in said
+    assert (
+        "that refusal as the step gave it (`refused`: the `step`, its `code`, `why` and"
+        in said
+    )
+    assert (
+        "which holds `base` as well as `checks` until a new commit of the task" in said
+    )
+    assert "His word to go on is one command, `lem land run SLUG --go-on`" in said
 
 
 @pytest.mark.parametrize(

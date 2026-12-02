@@ -19,7 +19,7 @@ from lem.store import tasks
 
 if TYPE_CHECKING:
     from lem.app.landing import frame
-    from lem.records.base import Moment
+    from lem.records.base import Moment, Sha
     from lem.records.record import Record
 
 
@@ -66,10 +66,12 @@ def began(record: Record, *, at: Moment) -> Record:
     return checks_record.begun(cleared, name="checks", at=at)
 
 
-def stopped_before(record: Record, *, at: Moment) -> Record:
-    """The record with the run's one end, stopped before its first command."""
+def stopped_before(record: Record, *, at: Moment, tip: Sha | None) -> Record:
+    """The record with the run's one end, stopped before its first command, on the tip `tip`
+    it was to run on, so that the owner's stop holds on that tip (`model/landing/fixed.py`)."""
     said = checks_said.ended(record.task.slug, "stopped")
-    return changes.noted(record, CheckEnd(at=at, outcome="stopped", say=said))
+    end = CheckEnd(at=at, outcome="stopped", say=said, tip=tip)
+    return changes.noted(record, end)
 
 
 def gated(context: frame.Context) -> checks_gate.Gate:
@@ -81,7 +83,8 @@ def gated(context: frame.Context) -> checks_gate.Gate:
         gate.passed()
     except InterruptedError:
         gate.freed()
-        written(context, partial(stopped_before, at=clock.now()))
+        stop = partial(stopped_before, at=clock.now(), tip=context.world.tip)
+        written(context, stop)
         raise Refusal(
             "stopped",
             "the checks were stopped before their first command",
