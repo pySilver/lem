@@ -1,13 +1,11 @@
 """The owner's change of the criteria that wait for his yes, on the standard track
 (`criteria.cmd_typed`, `cmd_change`, `cmd_unchanged` and `waits_for_change` on `main`).
 
-A change he worded himself approves criteria that say exactly that and no more, with no second
-yes (`lem criteria approve --words`, `model/criteria/approve.py`). This is the path for the rest:
-when the new text must add something he did not say, his No comes first, typed in the task's
-session, and the first answer counts; the change keeps the text he answered and asks his yes
-again under a new question, with what it added. A No whose note changes no criterion (a
-direction, a question) asks again of the same text. Once the standard track has an approval, a
-criterion changes through its record instead (`lem decisions criterion`).
+His change is never his yes: his No comes first, typed in the task's session or on the board, and
+the first answer counts. The change keeps the text he answered and asks his yes again under a new
+question; a No whose note changes no criterion (a direction, a question) asks again of the same
+text. Once the standard track has an approval, a criterion changes through its record instead
+(`lem decisions criterion`).
 """
 
 from typing import TYPE_CHECKING

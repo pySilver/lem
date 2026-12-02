@@ -9,7 +9,6 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.criteria import approve, persona, where
-from lem.cli.criteria import approve as command
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
@@ -280,30 +279,3 @@ def test_the_yes_waits_while_a_change_stopped_before_its_file(checkout: Path) ->
         record.revision,
     )
     assert approve.approved(checkout, world.SLUG, owners(path)).number == 1
-
-
-def test_his_words_go_with_his_own_approval_of_a_file_and_no_page_mark() -> None:
-    given = {
-        "slug": world.SLUG,
-        "path": "criteria.md",
-        "small": False,
-        "read": False,
-        "alone": False,
-        "shown": None,
-        "words": "C2 · The empty space must go too",
-    }
-    assert command.wrong(given) is None
-    assert command.wrong({**given, "shown": "abc"}) == (
-        "--words is the owner's own approval from his worded change: no --small, "
-        "--read, --alone or --shown"
-    )
-    assert command.wrong({**given, "alone": True}) == (
-        "--words is the owner's own approval from his worded change: no --small, "
-        "--read, --alone or --shown"
-    )
-    assert command.wrong({**given, "words": "  "}) == (
-        "--words is empty: give his words as he gave them"
-    )
-    assert command.wrong({**given, "path": None}) == (
-        "approve needs --file: the criteria approved"
-    )

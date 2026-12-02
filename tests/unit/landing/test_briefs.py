@@ -12,8 +12,6 @@ from msgspec.structs import replace
 from fakes.git import ModelGit
 from lem.app.landing import frame, merge_facts, review_brief, review_facts
 from lem.model.landing import careful, merge
-from lem.records.approvals import Approval
-from lem.records.criterion import Criterion
 from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import GapRound
 from lem.store import tasks
@@ -151,46 +149,6 @@ def test_a_proposal_of_the_release_before_is_read_with_the_reasons_as_they_count
     assert now.record.landing is not None
     facts = merge_facts.facts_of(now, now.record.landing, (PULL, stale))
     assert (facts.green, facts.not_green, facts.owner_merges) == (True, (), None)
-
-
-def test_the_merge_agent_gets_the_owners_words_that_approved_the_criteria(
-    tmp_path: Path,
-) -> None:
-    context = context_of(tmp_path, {"reads": ()})
-    landing = context.record.landing
-    assert landing is not None
-    plain = merge_facts.facts_of(context, landing, (PULL, PROPOSED))
-    assert plain.owner_words is None
-    task = context.record.task
-    first = task.criteria.approvals[-1] if task.criteria.approvals else None
-    words = "criterion 1 must also cover empty rows"
-    second = Approval(
-        number=2,
-        at=MOMENT,
-        by="owner",
-        size="full",
-        why="his change",
-        digest="d",
-        criteria=(Criterion(number=1, text="An empty row exports too."),),
-        replaces=first.number if first else None,
-        words=words,
-    )
-    approvals = (*task.criteria.approvals, second)
-    record = replace(
-        context.record,
-        task=replace(task, criteria=replace(task.criteria, approvals=approvals)),
-    )
-    found = merge_facts.facts_of(
-        dataclasses.replace(context, record=record), landing, (PULL, PROPOSED)
-    )
-    assert found.owner_words is not None
-    assert (found.owner_words.words, found.owner_words.criteria) == (
-        words,
-        ("An empty row exports too.",),
-    )
-    assert found.owner_words.before == (
-        tuple(one.text for one in first.criteria) if first else ()
-    )
 
 
 def test_the_merge_agent_gets_the_tasks_gap_round_or_null(tmp_path: Path) -> None:

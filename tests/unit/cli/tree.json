@@ -871,11 +871,6 @@
               "aliases": [],
               "value": true,
               "required": false
-            },
-            "--words": {
-              "aliases": [],
-              "value": true,
-              "required": false
             }
           },
           "positionals": [

@@ -763,46 +763,6 @@ def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> 
     )
 
 
-def test_the_fast_track_quotes_the_owners_words_that_approved_its_criterion() -> None:
-    record = small()
-    worded = replace(approval("owner"), words="say receive, not recieve")
-    criteria = replace(record.task.criteria, approvals=(worded,))
-    body = text_of(replace(record, task=replace(record.task, criteria=criteria)))
-    assert (
-        'The owner approved it on 2026-11-25, from his own words: "say receive, not '
-        'recieve".'
-    ) in body
-
-
-def test_his_approval_from_his_own_words_names_them() -> None:
-    record = full()
-    worded = replace(approval("owner"), words="C2 · The empty space must go too")
-    waited = replace(
-        record.task.criteria,
-        waited=Waited(since=MOMENT, ended_by=1),
-        approvals=(worded,),
-    )
-    assert pr_read.read_line(full(criteria=waited)).endswith(
-        'the owner gave it on 2026-11-25 11:00 UTC, from his own words: "C2 · The empty '
-        'space must go too"'
-    )
-    plain = replace(record.task.criteria, approvals=(worded,))
-    assert pr_read.read_line(full(criteria=plain)).endswith(
-        'the owner approved them on 2026-11-25, from his own words: "C2 · The empty space '
-        'must go too"'
-    )
-
-
-def test_his_worded_approval_after_the_read_is_a_change_after_it() -> None:
-    record = full()
-    worded = replace(approval("owner"), words="criterion 2 must also cover empty rows")
-    criteria = replace(record.task.criteria, approvals=(worded,))
-    assert (
-        "the criteria changed once after the personas' read, from the owner's notes"
-        in pr_read.read_line(full(criteria=criteria))
-    )
-
-
 def test_an_earlier_approval_does_not_end_the_newest_wait() -> None:
     record = full()
     wait = Waited(since=LATER + timedelta(minutes=1))

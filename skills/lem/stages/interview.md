@@ -159,68 +159,51 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - the directions.
    He approves, or changes a criterion, a direction or the set. A direction he changes goes into
    `directions.md` in his words and touches no criterion: his yes to the criteria is still to come
-   when his answer did not give it. A change of a criterion or of the set that he words himself is
-   his approval of criteria that say exactly that and no more: his note, typed here or replied in
-   his Inbox, or the option he picks on a page, as he gave it. There is no second yes. Nobody
-   else's word is his: an option he did not pick, or your rewrite that adds anything, is not. A
-   No with a note that the board of Lem 0.4.6 took is such a note too (`prompts/session.md`, "An
-   answer the board took").
-   1. **His words on record first.** Before you write a word of the new text, his words must be
-      on the task's record: his note, typed here or replied in his Inbox, is his No to the criteria
-      he read, `lem criteria change SLUG --typed --words "HIS NOTE"`; an option he picked on a card
-      of this task is on record already. The command refuses when an answer the board of Lem 0.4.6
-      took came first, and says which: a Yes there approved the criteria already, and the task goes
-      on from that approval as step 7 ends; a No there is his words, from the note he wrote there.
-      Say in one line which answer you took and from where.
-   2. **The new text, in your words.** Write each criterion his words change again, in the form of
+   when his answer did not give it. A change of a criterion or of the set is never his yes, here,
+   in his Inbox, or as a No with a note that the board of Lem 0.4.6 took (`prompts/session.md`, "An answer the board took");
+   it changes the criteria and asks again:
+   1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
+      and it counts from the moment you take it: record it as the answer of the criteria's question
+      before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
+      NOTE"`. It refuses when an answer the board of Lem 0.4.6 took came first, and says which: a
+      Yes there approved the criteria already, and the task goes on from that approval as step 7
+      ends; a No there is the change, from the note he wrote there, and his typed words are not
+      taken. Say in one line which answer you took and from where.
+   2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
-      row: order 1042 with no note and a blank line exports both"). Keep the rule his words give,
+      row: order 1042 with no note and a blank line exports both"). Keep the rule his note gives,
       as a rewrite of the personas' that keeps its rule is taken, and leave every criterion his
-      words do not touch word for word.
-   3. **Nothing added: his words approve it.** When the new text says his rule and nothing he did
-      not say (its example only shows that rule with real values), write it as `criteria.md` in the
-      task directory, with no test line, and approve it at once, `lem criteria approve SLUG --file
-      TASK_DIR/criteria.md --words "HIS WORDS"`, his note or the label of the option he picked, as
-      the record has them: the command refuses words that are not his newest answer on record. It
-      ends the wait, and the pull request quotes his words beside the approval. The merge agent
-      reads his words beside these criteria and calls him when one holds a rule his words do not
-      give. Then show him the approved text in one message here, his words quoted on top, and go on
-      with step 7's end. When you cannot say "nothing added", take the next part.
-   4. **Something added: ask again.** When the new text must add something he did not say (a rule
-      his words need and do not give, a criterion more), it is not his word yet. His No is on
-      record from part 1 when his words were a note; a pick on a card needs none:
-      1. **The change**: write the whole file, `criteria.md` with that change and no test line, as
-         `criteria-change.md` in the task directory (a session after you finds it there), then
-         `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS NOTE"`. It keeps
-         the text he answered, writes the new `criteria.md`, and writes the hold `the criteria wait
-         for the owner: changed from the owner's note`, so that the row of what waits comes back as
-         a new question, with the old text beside the new; it approves nothing. When it refuses
-         that nothing changed, the file still says what he answered: write the change again. A No
-         on record whose note changes no criterion (a direction, a question) takes no change: a
-         direction goes into `directions.md` in his words, a question gets its answer on the page
-         of the next part, and `lem criteria change SLUG --unchanged` writes the hold `the criteria
-         wait for the owner: the owner's note changed no criterion`, so that the row of what waits
-         comes back as a new question for his yes to the same text. His No on record refuses a
-         plain yes to the question he answered until one of the two runs.
-      2. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; first what
-         the new text adds that his words did not say, each named as added; each pair the change
-         printed, a changed criterion's old text beside its new text with its number before and
-         after, a removed one with its old text, an added one with its new text; the criteria it
-         left as they were; and one line that the personas read the text before the change and not
-         this one. A session after you takes the pairs from `lem criteria change SLUG --pairs`.
-         After `--unchanged` the page has no pair and no such line: the criteria as they were, with
-         what his note gave. His answer to this page is this step again: his yes, or another change,
-         which takes part 3 when it adds nothing more.
+      note does not touch word for word. Write the whole file, `criteria.md` with that change and
+      no test line, as `criteria-change.md` in the task directory: a session after you finds it
+      there.
+   3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS
+      NOTE"`. It keeps the text he answered, writes the new `criteria.md`, and writes the hold
+      `the criteria wait for the owner: changed from the owner's note`, so that the row of what
+      waits comes back as a new question, with the old text beside the new; it approves nothing. Its
+      refusal that his Yes came first is the one of the first part. When it refuses that nothing
+      changed, the file still says what he answered: write the change again. A No on record whose
+      note changes no criterion (a direction, a question) takes no change: a direction goes into `directions.md` in his words, a
+      question gets its answer on the page of the next part, and `lem criteria change SLUG
+      --unchanged` writes the hold `the criteria wait for the owner: the owner's note changed
+      no criterion`, so that the row of what waits comes back as a new question for his yes to the
+      same text. His No on record refuses every yes to the question he answered until one of the two runs.
+   4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
+      change printed, a changed criterion's old text beside its new text with its number before and
+      after, a removed one with its old text, an added one with its new text; the criteria it left
+      as they were; and one line that the personas read the text before the change and not this
+      one. A session after you takes the pairs from `lem criteria change SLUG --pairs`. The personas
+      do not read it again, and the pull request says that the criteria changed after their read.
+      After `--unchanged` the page has no pair and no such line: the criteria as they were, with
+      what his note gave. His answer to this page is this step again: his yes, or another change.
 
-   The personas do not read the criteria again after his change, and the pull request says that the
-   criteria changed after their read. His yes to the page, or replied in his Inbox, is step 7; his
-   worded change of part 3 approved them already, and so did a Yes the board of Lem 0.4.6 took
-   (`by: owner` in `lem criteria approved SLUG`).
+   Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
+   and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
+   approved SLUG`).
 
-7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes, or with `--words` on his
-   worded change that adds nothing (step 6, part 3). After a change that asked again, FILE is
-   `criteria.md` in the task directory, and his yes is to the text the page showed: the record keeps the `shown` that `lem criteria change` or its
+7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
+   (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
+   text the page showed: the record keeps the `shown` that `lem criteria change` or its
    `--unchanged` printed, so that a text that moved since is approved by nobody, and no
    `--shown` is needed. `approve` refuses `criteria.md` of other bytes with `changed-meanwhile`,
    and another file with `shown-changed`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's

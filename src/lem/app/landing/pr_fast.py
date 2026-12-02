@@ -1,11 +1,10 @@
 """The fast track's criterion in the pull request's text (`main:land.small_text`): the track
-and why, who approved it when it was not the owner, his own words when they approved it, the
-criterion with what its tests gave, and each change of it during the build."""
+and why, who approved it when it was not the owner, the criterion with what its tests gave, and
+each change of it during the build."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import (
-    pr_approval,
     pr_bar,
     pr_checks,
     pr_closing,
@@ -29,13 +28,9 @@ UNREAD = "the personas did not read it."
 
 
 def approved_by(record: Record) -> str:
-    """Who approved the criterion when it was not the owner, and that no persona read it; the
-    owner's own words when his approval rests on them."""
+    """Who approved the criterion when it was not the owner, and that no persona read it."""
     approvals = record.task.criteria.approvals
     newest = approvals[-1] if approvals else None
-    if newest is not None and newest.by == "owner" and newest.words is not None:
-        day = newest.at.date().isoformat()
-        return f" The owner approved it on {day}{pr_approval.worded(newest)}."
     if newest is None or newest.by not in {"lem", "alone"}:
         return ""
     day = newest.at.date().isoformat()

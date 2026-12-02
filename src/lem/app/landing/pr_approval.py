@@ -1,5 +1,4 @@
-"""The criteria's approval and the wait it ended, in the pull request's checks, with his own
-words when a change he worded approved them."""
+"""The criteria's approval and the wait it ended, in the pull request's checks."""
 
 from typing import TYPE_CHECKING
 
@@ -22,21 +21,13 @@ def ended_by(approvals: tuple[Approval, ...], number: int | None) -> Approval | 
     )
 
 
-def worded(approval: Approval) -> str:
-    """The owner's own words that his approval rests on, when a change he worded approved
-    the criteria; none otherwise."""
-    if approval.words is None:
-        return ""
-    return f', from his own words: "{approval.words}"'
-
-
 def dated(approval: Approval | None) -> str:
     """The date and actor of an approval that counts as an answer to the owner."""
     if approval is None or approval.by not in HIS:
         return ""
     day = approval.at.date().isoformat()
     if approval.by == OWNER:
-        return f"the owner approved them on {day}{worded(approval)}"
+        return f"the owner approved them on {day}"
     return f"approved on {day} while the task ran without the owner"
 
 
@@ -44,7 +35,7 @@ def answered(end: Approval) -> str:
     """The approval that ended the wait with its time and actor."""
     when = end.at.strftime(STAMP)
     if end.by == OWNER:
-        return f"the owner gave it on {when}{worded(end)}"
+        return f"the owner gave it on {when}"
     return (
         f"the wait ended without the owner: approved on {when} "
         "while the task ran without the owner"
@@ -59,7 +50,7 @@ def waited(since: Moment, end: Approval, newest: Approval) -> str:
         return line
     again = "again " if end.by == OWNER else ""
     day = newest.at.date().isoformat()
-    return f"{line}; the owner approved them {again}on {day}{worded(newest)}"
+    return f"{line}; the owner approved them {again}on {day}"
 
 
 def of_feature(approval: Approval, feature: str) -> str:

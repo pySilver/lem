@@ -4,9 +4,7 @@
 Each approval is a new one, with a number of its own, also of a text approved before; it keeps
 the criteria word for word, each with its case and chart and with no test line, their mark, and
 the approval it replaces. The owner's yes, and an approval without him, end the wait of the
-criteria for his yes. A change he worded himself is his approval of criteria that say exactly
-that: its words must be his own on record (`worded.py`), it keeps them, and his No on record,
-whose note was that change, refuses it not.
+criteria for his yes.
 """
 
 from typing import TYPE_CHECKING
@@ -14,7 +12,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import approvers, clear, digest, skip, waits, worded, yes
+from lem.model.criteria import approvers, clear, digest, skip, waits, yes
 from lem.model.criteria.read import Sheet
 from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
@@ -32,15 +30,13 @@ ENDS_WAIT = frozenset(("owner", "alone"))
 class Asked(base.Frozen, frozen=True, kw_only=True):
     """An approval asked for: by whom, of which criteria, why its request is not his own
     sentence (None when it is), whether the criteria may carry the lead's test lines (the
-    plan's own), for his yes the mark of the bytes it approves, and for his approval that rests
-    on a change he worded himself, his words."""
+    plan's own), and for his yes the mark of the bytes it approves."""
 
     by: approvals.ApprovedBy
     sheet: Sheet
     other: str | None = None
     plan: bool = False
     shown: str | None = None
-    words: str | None = None
 
 
 def untested(asked: Asked) -> Refusal | None:
@@ -61,11 +57,7 @@ def refusal_of(task: Task, asked: Asked) -> Refusal | None:
     by, sheet = asked.by, asked.sheet
     said: Refusal | None = None
     if by in ENDS_WAIT:
-        said = (
-            approvers.no_on_record(task, owner=by == "owner")
-            if asked.words is None
-            else worded.refused(task, asked.words)
-        )
+        said = approvers.no_on_record(task, owner=by == "owner")
     said = said or untested(asked)
     if said or by == "owner":
         return said
@@ -97,7 +89,6 @@ def approval_of(task: Task, asked: Asked, now: base.Moment) -> approvals.Approva
         criteria=kept,
         how=sheet.how,
         replaces=before[-1].number if before else None,
-        words=asked.words,
     )
 
 
@@ -128,7 +119,7 @@ def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
     if refusal is not None:
         raise refusal
     if asked.by in ENDS_WAIT:
-        task = yes.answered_yes(task, asked.shown, now, words=asked.words)
+        task = yes.answered_yes(task, asked.shown, now)
     approval = approval_of(task, asked, now)
     noted = CriteriaNoted(
         at=now,

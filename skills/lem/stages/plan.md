@@ -117,9 +117,8 @@ with each of its lines and that one. Your report says the same. A task he named 
      `criteria.md` in the task directory too, the plan's section with no test line, so that the
      board can show them with Yes and No. Move to `shaping`, then repeat the task's read with
      `--track full --then lead --wait criteria` to record the hold. Put them to him
-     here, by steps 6 and 7 of `stages/interview.md`. A change he words there approves criteria
-     that say exactly that and no more; one that must add something he did not say writes the
-     changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
+     here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes: it writes
+     the changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
      After his yes, move back to `building`. The plan's section takes the approved criteria word for word, as the first
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
      on. Leave a flagged criterion as you wrote it: what you would change goes
@@ -152,9 +151,8 @@ with each of its lines and that one. Your report says the same. A task he named 
    - what it will not verify, and why;
    - `## The bar`, only when the change has to lower it (a lint or type suppression, a skipped
      or deleted test, fewer assertions in a test): one line for each such file, `- PATH: REASON`.
-     The landing refuses a lowered bar with no reason; with one, the review judges it, and the
-     pull request is not green when the review does not hold it. So lower it only where the mark
-     is right.
+     The landing refuses a lowered bar with no reason, and with one the pull request is not
+     green: the owner reads that line himself. So lower it only where the mark is right.
    Before writing, read the rule files that cover the files the plan touches and the
    project's lessons (`lem path lessons`). `lem rules
    FILE ...` prints those rule files, the ones with no scope of their own too: do not

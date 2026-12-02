@@ -282,17 +282,15 @@ the stage that waits takes:
 - `criterion`: a `yes` the board approved already (`by: owner` in `lem criteria approved SLUG`), and
   the task goes on as "What comes next" says; a `no` carries his words on what the criteria should
   say. On the fast track they are a change of his ("The fast track" of `SKILL_DIR/stages/new.md`,
-  step 1): his No with its note is on record already; write them into `criteria.md` in his words
-  and approve it with them (`--words`); only
-  when it must add something he did not say, take that step's hold again, so that the row comes
-  back under a new key, for his yes to the new text. On the standard track they are the change of
-  `SKILL_DIR/stages/interview.md`, step 6, with his note as its words: his No is on record
-  already, so part 1 runs no `--typed`; part 3 approves it with `--words` when it adds nothing,
-  and otherwise the change and the page that asks again of part 4 follow; a note that changes no criterion (a direction, a question) takes that step's
+  step 1): write them into `criteria.md` in his words, and take that step's hold again, so that
+  the row comes back under a new key, for his yes to the new text. On the standard track they
+  are the change of `SKILL_DIR/stages/interview.md`, step 6, with his note as its note: his No is on
+  record already, so its first part runs no `--typed`, and the change and the page that asks again
+  follow; a note that changes no criterion (a direction, a question) takes that step's
   `--unchanged` in place of the change. When a page of this session waits on the criteria as his
   answer comes, a yes or a no, close it first (`lem ask close`, as `ask-owner` closes a card),
   then act. A record with `source: session` is no answer of the board: it is his No typed in this
-  session, which that step's part 1 recorded, and it takes the same change, with no decision
+  session, which that step's first part recorded, and it takes the same change, with no decision
   logged for it.
 
 Log it before the stage's act, as one record: `lem decisions log SLUG --by owner --what "QUESTION"
@@ -308,12 +306,10 @@ A `criterion` `no` of the standard track is the one answer a decision does not s
 done when the hold now is the change's, `the criteria wait for the owner: changed from the
 owner's note`, or the one of `--unchanged`, `the criteria wait for the owner: the owner's note
 changed no criterion` (`board_answer` is absent then). While the hold he answered is still the
-task's, the change stopped in the middle, whatever decision names its key. Apply step 6's test
-again first: when `criteria.md` holds his rule and nothing he did not say, approve it with his
-words (part 3, `--words` with his note as the record has it), and nothing asks again; else run
-`lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends
-it, or first write that file as part 4 says when it is not there, or run `lem criteria change
-SLUG --unchanged` for a note that changes no criterion; then ask again as that step does.
+task's, the change stopped in the middle, whatever decision names its key: run `lem criteria change SLUG
+--file TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends it, or first write that
+file as the interview's step 6 says when it is not there, or run `lem criteria change SLUG
+--unchanged` for a note that changes no criterion; then ask again as that step does.
 
 On a late `owner` wake, use `task.questions` in the task directory's `task.json`. Match the old
 question by `id` and read its words and saved `answer`. If the wake gives no key, the board's

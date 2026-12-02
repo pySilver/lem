@@ -15,7 +15,7 @@ from lem.model.criteria import digest, waits
 from lem.model.criteria.pairs import pairs
 from lem.model.criteria.read import sheet_of
 from lem.records.holds import OwnerHold
-from lem.records.questions import Answer, Question
+from lem.records.questions import Answer
 from lem.store import places, tasks
 from unit.criteria import world
 
@@ -23,7 +23,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from lem.records.approvals import Approval
     from lem.records.criterion import Criterion
     from lem.records.record import Record
 
@@ -111,14 +110,12 @@ def test_his_typed_no_is_the_answer_and_twice_is_one_record(checkout: Path) -> N
     assert waits.said_no(world.read(checkout).task) is not None
 
 
-def answered_on_board(checkout: Path, option: str, note: str | None = None) -> None:
+def answered_on_board(checkout: Path, option: str) -> None:
     state = checkout / places.STATE
     record = tasks.read(state, world.SLUG)
     task = record.task
     question = waits.question(task, world.EARLY, None)
-    said = Answer(
-        option=option, label=option.title(), note=note, source="board", at=world.EARLY
-    )
+    said = Answer(option=option, label=option.title(), source="board", at=world.EARLY)
     after = waits.answered(task, question, said)
     tasks.update(
         state, world.SLUG, lambda found: replace(found, task=after), record.revision
@@ -242,109 +239,6 @@ def test_a_new_wait_of_the_same_text_takes_his_yes(checkout: Path) -> None:
     assert made.number == 1
 
 
-def worded(checkout: Path, words: str, slug: str = world.SLUG) -> Approval:
-    sheet = places.task_folder(checkout / places.STATE, slug) / "criteria.md"
-    return approve.approved(
-        checkout, slug, approve.Asked(by="owner", path=sheet, words=words)
-    )
-
-
-def card(checkout: Path, label: str, slug: str = world.SLUG, **more: object) -> None:
-    """A card of the task that he answered by picking `label`, or that Lem took by time."""
-    state = checkout / places.STATE
-    record = tasks.read(state, slug)
-    said = Answer(option="answered", label=label, source="session", at=world.EARLY)
-    asked = Question(
-        id=f"card:{slug}-c",
-        topic="card",
-        question="C. What should the panel do with a long value?",
-        options=("answered", "closed", "dismissed"),
-        asked=world.EARLY,
-        answer=replace(said, **more),
-    )
-    after = replace(record.task, questions=(*record.task.questions, asked))
-    tasks.update(state, slug, lambda found: replace(found, task=after), record.revision)
-
-
-def test_his_typed_change_on_record_is_his_approval_with_no_second_yes(
-    checkout: Path,
-) -> None:
-    typed.typed(checkout, world.SLUG, NOTE)
-    world.sheet(checkout, CHANGED)
-    made = worded(checkout, "criterion 2  must also cover empty rows")
-    task = world.read(checkout).task
-    assert (made.by, made.words, task.hold) == ("owner", NOTE, None)
-    after = sheet_of(CHANGED, "x.md")
-    assert made.digest == digest.of_texts(after.size, after.criteria)
-    [question] = task.questions
-    assert question.answer is not None
-    assert (question.answer.option, question.answer.note) == ("no", NOTE)
-
-
-def test_an_option_he_picked_on_a_card_of_the_task_is_his_approval(
-    checkout: Path,
-) -> None:
-    picked = "C2 · The empty space must go too"
-    card(checkout, picked)
-    world.sheet(checkout, CHANGED)
-    assert worded(checkout, picked).words == picked
-    assert world.read(checkout).task.hold is None
-
-
-def test_words_on_no_record_of_his_and_a_pick_by_time_approve_nothing(
-    checkout: Path,
-) -> None:
-    world.sheet(checkout, CHANGED)
-    assert refused(worded, checkout, NOTE).code == "not-his-words"
-    card(checkout, "C2 · The empty space must go too", decision=4)
-    assert refused(worded, checkout, "C2 · The empty space must go too").code == (
-        "not-his-words"
-    )
-    assert world.read(checkout).task.criteria.approvals == ()
-
-
-def test_his_words_on_another_task_approve_nothing_here(checkout: Path) -> None:
-    other = "export-notes"
-    world.task(checkout, slug=other, hold=world.WAITS)
-    world.sheet(checkout, world.FULL, slug=other)
-    card(checkout, "C2 · The empty space must go too", slug=other)
-    world.sheet(checkout, CHANGED)
-    assert refused(worded, checkout, "C2 · The empty space must go too").code == (
-        "not-his-words"
-    )
-
-
-def test_a_change_that_adds_what_he_did_not_say_asks_again_and_his_next_words_end_it(
-    checkout: Path,
-) -> None:
-    typed.typed(checkout, world.SLUG, NOTE)
-    said = change.changed(checkout, world.SLUG, new_file(checkout), NOTE)
-    sheet = checkout / ".lem/state/tasks/gift-note/criteria.md"
-    # the page asks again; his pick on it changes the text he read once more
-    picked = "C2 · The empty space must go too"
-    card(checkout, picked, at=clock.now() + timedelta(seconds=1))
-    world.sheet(checkout, CHANGED.replace("exports both", "exports both, with no gap"))
-    plain = approve.Asked(by="owner", path=sheet, shown=said.shown)
-    assert refused(approve.approved, checkout, world.SLUG, plain).code == (
-        "changed-meanwhile"
-    )
-    assert worded(checkout, picked).words == picked
-    assert world.read(checkout).task.hold is None
-
-
-def test_his_no_on_the_board_whose_note_was_the_change_takes_his_worded_approval(
-    checkout: Path,
-) -> None:
-    answered_on_board(checkout, "no", note=NOTE)
-    sheet = world.sheet(checkout, CHANGED)
-    plain = approve.Asked(by="owner", path=sheet)
-    assert refused(approve.approved, checkout, world.SLUG, plain).code == "said-no"
-    made = worded(checkout, NOTE)
-    task = world.read(checkout).task
-    assert (made.words, task.hold) == (NOTE, None)
-    assert waits.said_no(replace(task, hold=world.WAITS)) is not None
-
-
 def test_a_new_wait_needs_his_no_on_record(checkout: Path) -> None:
     assert refused(typed.unchanged, checkout, world.SLUG).code == "no-answer"
     answered_on_board(checkout, "yes")
@@ -404,12 +298,7 @@ def test_the_fast_track_and_an_approval_of_the_standard_track(tmp_path: Path) ->
     fast = world.workspace(tmp_path / "fast")
     world.task(fast, hold=world.WAITS)
     world.sheet(fast, world.SMALL)
-    # his typed change of the one criterion is recorded, and his words then approve it
-    assert typed.typed(fast, world.SLUG, NOTE).recorded
-    assert refused(change.changed, fast, world.SLUG, new_file(fast), NOTE).code == (
-        "fast-track"
-    )
-    assert worded(fast, NOTE).words == NOTE
+    assert refused(typed.typed, fast, world.SLUG, NOTE).code == "fast-track"
     full = world.workspace(tmp_path / "full")
     world.task(full)
     path = world.sheet(full, world.FULL)
