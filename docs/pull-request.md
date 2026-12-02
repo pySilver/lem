@@ -23,10 +23,10 @@ A pull request is not green when one of these is true:
   criteria. Lem also omits this reason for a change you make through a breaker;
 - the [dialectic](when-lem-needs-you.md#a-decision-in-doubt) made a decision. The dialectic is two
   agents that argue for and against;
-- the experts made a decision, and the experts of two model families did not choose the same
-  option. Experts of one lab that chose the same option settle it, also one expert alone, and
-  the pull request says "settled by one lab". When `branch.one_lab` in
-  [the settings](settings.md#branch) is `"owner"`, they do not settle it;
+- the experts made a decision that they did not settle. With `branch.one_lab = "agent"` in
+  [the settings](settings.md#branch), the default, experts of one lab settle it when they chose
+  the same option, also one expert alone. The pull request then says "settled by one lab". With
+  `"owner"`, only experts of two model families that chose the same option settle it;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
 - Lem approved the criteria without you, in a night task;
