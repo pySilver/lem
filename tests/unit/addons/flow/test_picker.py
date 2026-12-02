@@ -268,20 +268,54 @@ def test_escape_opens_nothing_and_says_nothing(
     assert opened == []
 
 
+@pytest.mark.parametrize(
+    "said",
+    ["not on the PATH: agterm's command line tool", "tree gave no answer in 30 s"],
+    ids=["no agtermctl", "no answer in 30 s"],
+)
 def test_a_terminal_that_does_not_answer_is_a_refusal_with_its_line(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, opened: list[list[str]]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, opened: list[list[str]], said: str
 ) -> None:
+    """agterm's words name the cause; the way on is a new start of the picker, and the install
+    of agtermctl only where those words say it is not on the PATH."""
+
     class Deaf(FakeTerminal):
         def picker(self, rows: tuple[PickRow, ...], cwd: Path) -> str | None:
-            raise Unanswered("agtermctl", "not on the PATH: agterm's command line tool")
+            raise Unanswered("agtermctl", said)
 
     here = here_of(tmp_path, Deaf())
     monkeypatch.setattr(looks.session_here, "bound", lambda folder: here)
     with pytest.raises(Refusal) as caught:
         picking.picked(tmp_path, NOW)
     assert caught.value.code == "terminal"
-    assert "not on the PATH" in caught.value.why
+    assert caught.value.why == f"agterm did not answer: {said}"
+    assert caught.value.fix.startswith(
+        "the owner starts the picker again; when the words "
+    )
     assert opened == []
+
+
+def test_a_board_that_did_not_open_passes_on_its_own_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`lem board` refused with its own why and fix: the picker says both, and sends the owner
+    to no check of the board server; with no refusal printed, its last line and a new pick."""
+    printed = '{"ok": false, "refusal": {"code": "x", "why": "it said why", "fix": "do this"}}'
+    runs = iter(
+        (
+            CompletedProcess([], 1, stdout=printed, stderr=""),
+            CompletedProcess([], 3, stdout="", stderr="a fault\nits last line\n"),
+        )
+    )
+    monkeypatch.setattr(
+        board, "subprocess", SimpleNamespace(run=lambda *_args, **_kw: next(runs))
+    )
+    with pytest.raises(Refusal) as refused:
+        board.opened(tmp_path, row.ALL)
+    assert (refused.value.why, refused.value.fix) == ("it said why", "do this")
+    with pytest.raises(Refusal) as faulted:
+        board.opened(tmp_path, row.ALL)
+    assert (faulted.value.why, faulted.value.fix) == ("its last line", board.AGAIN)
 
 
 def test_a_folder_outside_lem_a_repository_with_no_task_and_its_rows(

@@ -21,8 +21,9 @@ if TYPE_CHECKING:
     from lem.app.owner.forge import Look
 
 # How long a duty that failed waits before its next try. A guess (2026-11-21): long beside a
-# tick, so a missing agterm does not run a command every tick, and short beside the owner's day;
-# the board's "no session" row tells him meanwhile.
+# tick, so a call to agterm that is refused or gets no answer for some minutes does not run a
+# command every tick, and short beside the owner's day; the board's "no session" row tells him
+# meanwhile.
 RETRY_SECONDS = 300
 RETRY = timedelta(seconds=RETRY_SECONDS)
 # How often a failure that comes again writes its traceback to the server's log, in seconds. A

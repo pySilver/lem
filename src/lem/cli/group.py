@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import click
 
 from lem.cli import listing
+from lem.kernel import paths
 from lem.kernel.errors import Fault, Refusal
 
 if TYPE_CHECKING:
@@ -89,12 +90,20 @@ def loaded(path: str) -> click.Command:
     return command
 
 
-def not_whole(path: str) -> Refusal:
-    """The refusal of a command whose module is not in the package: the file, and the repair."""
+def not_whole(path: str, tree: Path = PACKAGE) -> Refusal:
+    """The refusal of a command whose module is not in the package of the tree `tree`: the
+    file, and the repair. A package that is gone as a whole is an install an update replaced
+    under this command, which runs again; one that is there without the file is broken."""
     parts = path.split(".")[2:]
-    missing = PACKAGE.joinpath(*parts).with_suffix(".py")
+    missing = tree.joinpath(*parts).with_suffix(".py")
+    if not tree.parent.is_dir():
+        return Refusal(
+            "not-whole",
+            f"{missing} is not there: {paths.replaced(tree.parent)}",
+            "the owner runs the command again",
+        )
     return Refusal(
         "not-whole",
-        f"{missing} is not there: Lem's package {PACKAGE.parent} is not whole",
+        f"{missing} is not there: Lem's package {tree.parent} is not whole",
         "the owner installs Lem again",
     )

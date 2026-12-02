@@ -25,10 +25,12 @@ def live_session(here: Here, slug: str) -> str | None:
 
 
 def unreachable(error: Unanswered) -> Refusal:
-    """The refusal of a picker agterm cannot show."""
+    """The refusal of a picker agterm cannot show: a call that got no answer in its time, was
+    refused, or found no agtermctl, as agterm's words say; only the last asks for an install."""
     return Refusal(
         "terminal",
         f"agterm did not answer: {error.said}",
-        "start the picker from an agterm chord with agtermctl installed (Help > Install "
-        "Command Line Tool); lem picker --list prints the rows",
+        "the owner starts the picker again; when the words before say that agtermctl is not "
+        "on the PATH, agterm's Help > Install Command Line Tool puts it there. lem picker "
+        "--list prints the rows",
     )

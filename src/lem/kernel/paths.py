@@ -27,9 +27,25 @@ def root(package: Path = PACKAGE) -> Path:
     checkout = package.parents[1]
     if (checkout / "skills" / "lem" / "SKILL.md").is_file():
         return checkout
+    if not package.is_dir():
+        raise Fault(
+            f"{replaced(package)}. A board server starts `lem serve ensure` of the installed "
+            "Lem by itself, which replaces it, and its log says why when that fails; the "
+            "owner runs again a command that failed on it"
+        )
     raise Fault(
         f"Lem's files are neither in {installed}, as in an installed Lem, nor in {checkout}, "
         "as in a checkout of Lem's repository: the owner installs Lem again"
+    )
+
+
+def replaced(package: Path) -> str:
+    """What happened when the package folder `package` is gone while this process runs from
+    it: an update replaced the install (`brew upgrade` removes the keg of the release
+    before), which is no broken install."""
+    return (
+        f"Lem's install at {package} is gone: an update replaced it while this process still "
+        "ran from it"
     )
 
 

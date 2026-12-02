@@ -74,7 +74,7 @@ def session_verb(row: Row, task: Task) -> str:
         step = f"Its step {row.step}" if row.step else "A step of its landing"
         return f"{step} is due, and its session did not start it"
     if row.unread:
-        return "Its session stopped, and Lem cannot read it: open a fresh one"
+        return "Lem sees no work of it, and cannot read its session"
     return "Its session stopped: open a fresh one"
 
 
