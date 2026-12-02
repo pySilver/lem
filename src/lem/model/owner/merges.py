@@ -1,10 +1,12 @@
 """The rows of an open pull request whose merge waits for the owner (`board_model.waits_of` on
-`main`): the merge review that calls him first, when the merge agent's read calls him, then his
-merge, which says whether the forge calls the request conflicting."""
+`main`), by the rule of who takes a due step (`model/owner/due.py`): the merge review that calls
+him first, when the merge agent's read calls him, then his merge, which says whether the forge
+calls the request conflicting."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.owner import merging
+from lem.model.landing import taker
+from lem.model.owner import due, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
 
@@ -16,7 +18,7 @@ if TYPE_CHECKING:
 def merge_rows(look: Look) -> Rows:
     """The merge review that calls the owner, and the merge that waits for him."""
     record = look.record
-    if merging.merge_wait(look) != merging.OWNER:
+    if due.actor_of(look) != taker.OWNER:
         return ()
     merge = merge_row(look)
     read = merging.calling(look)

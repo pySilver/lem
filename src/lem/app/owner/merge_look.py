@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.owner import merge_bases, read_order
 from lem.kernel import paths
-from lem.model.owner import merging
+from lem.model.owner import due
 from lem.model.owner.looks import Look, MergeBasis
 from lem.settings.board import for_views
 
@@ -41,5 +41,6 @@ def look(record: Record, basis: MergeBasis) -> Look:
 
 
 def server_merges(record: Record, basis: MergeBasis) -> bool:
-    """Whether the current merge belongs to the board server."""
-    return merging.merge_wait(look(record, basis)) == merging.MERGES
+    """Whether the current merge belongs to the board server, by the rule of who takes a due
+    step (`model/owner/due.py`)."""
+    return due.server_merges(look(record, basis))

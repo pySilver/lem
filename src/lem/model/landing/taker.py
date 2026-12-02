@@ -1,0 +1,81 @@
+"""Who takes the due step of a landing: the board's server, the task's session, or the owner (the
+plan's step 5, 2026-12-01: "one rule for the due step and who takes it").
+
+- `merged`: the server (its forge duty).
+- `merge`: the server for the merge agent's read or the owner's merge that stands, else the
+  owner, for his word.
+- `clean`: the server for a landed task with no hold, no ticket, and no feature or part of one;
+  else the session.
+- each other step: the session; a rest (`wait`, `done`, `none`): nobody.
+
+A task the owner parked (`Parked`, `lem task park`) has its due step, and nobody takes it until
+his resume. The step comes from `phases.py`: with the world for `lem land next`, or from the record
+and the last look for the board (`model/owner/due.py`), which reads no git; a landing that
+prepares has a step there that only the world names, and each such step is the session's.
+`lem land next`, the board's rows, the server's merge and cleanup and the wake of a cleanup read
+this rule.
+"""
+
+from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
+
+from lem.records.base import Frozen
+from lem.records.holds import Parked
+
+if TYPE_CHECKING:
+    from lem.model.landing.world import Actor, Due
+    from lem.records.record import Record
+
+SERVER: Actor = "server"
+SESSION: Actor = "session"
+OWNER: Actor = "owner"
+RESTS = frozenset(("wait", "done", "none"))
+
+
+class Facts(Frozen, frozen=True, kw_only=True):
+    """What the rule reads beside the record and the step, which its caller gathers: whether a
+    part names the task (a feature)."""
+
+    feature: bool = False
+
+
+def held(record: Record) -> bool:
+    """Whether the owner parked the task: its landing waits for his resume."""
+    return isinstance(record.task.hold, Parked)
+
+
+def actor(record: Record, due: Due | None, facts: Facts) -> Actor | None:
+    """Who takes the due step `due` of the task of `record`: None for a rest and for a parked
+    task; `due` None is a step of a landing that prepares that the record alone does not name,
+    which is the session's."""
+    if held(record):
+        return None
+    if due is None:
+        return SESSION
+    return None if due.step in RESTS else stepped(record, due, facts)
+
+
+def stepped(record: Record, due: Due, facts: Facts) -> Actor:
+    """Who takes the step `due`, which is no rest."""
+    step = due.step
+    if step == "merged":
+        return SERVER
+    if step == "merge":
+        return SERVER if due.by == "merger" or due.standing else OWNER
+    server = step == "clean" and cleans(record, feature=facts.feature)
+    return SERVER if server else SESSION
+
+
+def taken(record: Record, due: Due, facts: Facts) -> Due:
+    """The due step with who takes it."""
+    return replace(due, actor=actor(record, due, facts))
+
+
+def cleans(record: Record, *, feature: bool) -> bool:
+    """Whether the server takes the task's cleanup, done or due: a landed task with no hold, no
+    tracker ticket, and that is no feature (`feature`) and no part of one."""
+    task = record.task
+    if task.status != "landed" or task.hold is not None or record.landing is None:
+        return False
+    return task.ticket is None and not task.part_of and not feature
