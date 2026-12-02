@@ -242,6 +242,10 @@ def test_a_standard_task_goes_from_its_request_to_a_cleaned_merge(
     )
     assert "- the polish pass: 1 commit, 0 items filed in the backlog" in body
     assert "- the plan talk" not in body
+    assert (
+        "- the personas did not read these criteria, because each names only the "
+        "developer; the owner approved them on "
+    ) in body
 
 
 TALK = (
