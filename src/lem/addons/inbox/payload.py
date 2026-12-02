@@ -35,14 +35,27 @@ class Material(Frozen, frozen=True, kw_only=True):
         return self.criteria or self.breaker
 
     def paths(self) -> tuple[str, ...]:
-        """The documents to attach."""
-        return tuple(path for _, path in self.files)
+        """The documents to attach: those that are files, as one refused file refuses the
+        whole send."""
+        paths = (path for _, path in self.files)
+        return tuple(path for path in paths if Path(path).is_absolute())
 
     def named(self) -> tuple[str, ...]:
-        """The line above the question that names each attached document."""
-        return tuple(
-            f"Attached: {what}, `{Path(path).name}`." for what, path in self.files
-        )
+        """The line above the question that names each document: attached, or missing, as the
+        question still goes out for the merge that waits for him."""
+        return tuple(map(named_line, self.files))
+
+
+def named_line(document: tuple[str, str]) -> str:
+    """One document of a merge in one line: attached, or missing from the task's folder."""
+    what, path = document
+    name = Path(path).name
+    if Path(path).is_absolute():
+        return f"Attached: {what}, `{name}`."
+    return (
+        f"Missing: {what}, `{name}`, is not in the task's folder; the question goes out "
+        "all the same, as the merge waits for the owner."
+    )
 
 
 def message(

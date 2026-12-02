@@ -86,15 +86,15 @@ def merge(found: RowFacts) -> tuple[str, str]:
 
 
 def merge_said(found: RowFacts) -> str:
-    """Why the merge is the owner's, in lines Lem writes: the merge agent's call, or, for a
-    review that would merge, the rule that gives the merge to him; then each pick by time of
-    the task in one line."""
+    """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its reason
+    folded into Lem's one line (its review is attached), or, for a review that would merge, the
+    rule of Lem's that gives the merge to him (`model/owner/merging.calling`); then each pick by
+    time of the task in one line. No text of a file stands in the block."""
     read = merges.review_of(found)
-    why = (read.why or "") if read else ""
+    why = " ".join((read.why or "").split()) if read else ""
+    said = f"The merge agent calls the owner. {why}"
     if read is not None and read.verdict == "merge":
         said = f"The merge is the owner's: {why}"
-    else:
-        said = f"The merge agent calls the owner. {why}"
     task = found.look.record.task
     picks = [picked.said(one) for one in picked.picks(task)]
     return "\n\n".join([said, *picks])

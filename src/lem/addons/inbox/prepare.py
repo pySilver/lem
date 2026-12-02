@@ -68,15 +68,14 @@ def criteria_of(called: Here, found: RowFacts) -> str | None:
 
 
 def files_of(called: Here, found: RowFacts) -> tuple[tuple[str, str], ...]:
-    """The documents of a merge (`merges.documents`) that are files of the task's folder, with
-    what each is."""
+    """The documents of a merge (`merges.documents`), each with what it is: its path when it is
+    a file of the task's folder, else its name alone, which the message says is missing."""
     folder = called.folder(found.row.task)
-    found_paths = []
+    named = []
     for what, name in merges.documents(found):
         path = inside(folder, name)
-        if path is not None:
-            found_paths.append((what, str(path)))
-    return tuple(found_paths)
+        named.append((what, name if path is None else str(path)))
+    return tuple(named)
 
 
 def inside(folder: Path, name: str) -> Path | None:

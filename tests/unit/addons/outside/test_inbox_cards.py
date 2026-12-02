@@ -1,6 +1,7 @@
 """A card and a merge review in the owner's Inbox: the question each sends, the note of a card
 whose words would not stay one question, and the withdrawal after an answer at the Mac."""
 
+import dataclasses
 import json
 import math
 from typing import TYPE_CHECKING
@@ -320,6 +321,31 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_doc
         str(root / "merge-review-1.md"),
         str(root / "event-1.md"),
     )
+    # a document that is not there is named as missing, and the question still goes out
+    (folder / "event-1.md").unlink()
+    without = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
+    assert without.payload is not None
+    assert (
+        "Missing: the event of decision 1, `event-1.md`, is not in the task's folder"
+        in (without.payload.body)
+    )
+    assert without.payload.attachments == (str(root / "merge-review-1.md"),)
+
+
+def test_a_reply_that_wakes_the_next_session_counts_as_his_message(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lem.addons.inbox import replies
+    from lem.app.sessions.waking import Woken
+    from lem.hooks import heard
+
+    home = tmp_path / "home"
+    home.mkdir()
+    here = dataclasses.replace(here_of(tmp_path / "space"), home=home)
+    woken = Woken(task=SLUG, session="S2", why="inbox", woke=True, opened=False, say="")
+    monkeypatch.setattr(replies, "wake_task", lambda *_words: woken)
+    assert replies.wake(here, NOW, SLUG)
+    assert (home / heard.NAME).is_file()
 
 
 def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:

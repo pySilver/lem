@@ -5,6 +5,8 @@ runs the task, the look reads the question's thread before it replaces or drops 
 and wakes the live session once with `lem: SLUG inbox`, which reads the thread itself. The wake
 names the session it went to (`Entry.woke_to`): when that session stops before it acts, the next
 live session is woken once more, also after the question was replaced (`Delivery.carried`).
+Such a reply counts as his message for a pick by time: the wake touches `heard`, as the prompt
+hook does for a reply that a live session takes (`hooks/heard.py`).
 """
 
 from functools import partial
@@ -13,11 +15,15 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.addons.inbox.effects import attempt, due
+from lem.app.sessions.waking import wake as wake_task
+from lem.hooks import heard
 
 if TYPE_CHECKING:
     from lem.addons.inbox.delivery import Delivery
     from lem.addons.inbox.messages import Message, Read
     from lem.addons.inbox.records import Entry
+    from lem.app.sessions.here import Here
+    from lem.records.base import Moment
 
 type ReplyIds = tuple[str, ...]
 
@@ -66,3 +72,11 @@ def replies_after(found: Read, message: str, woke: ReplyIds) -> ReplyIds:
 def is_new(entry: Message, woke: ReplyIds) -> bool:
     """One owner reply the workspace did not send to the new session yet."""
     return entry.author.kind == "person" and entry.id not in woke
+
+
+def wake(called: Here, now: Moment, slug: str) -> bool:
+    """Tell a live session to read its Inbox for his replies, and note them as his message in
+    Lem's home folder, which the server's binding always names."""
+    if called.home is not None:
+        heard.touch(str(called.home))
+    return wake_task(called, slug, "inbox", None, now).woke

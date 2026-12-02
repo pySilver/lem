@@ -11,7 +11,9 @@ output that Claude Code puts in a user turn, the launch line of a task's session
 and follow it.`), the other text an agent's machinery writes there, and any prompt of a session
 that nobody attends (a scheduled job). A wake of Lem (`lem: SLUG WHY`) comes through the mailbox
 hook as the feedback of a Stop hook, which fires no `UserPromptSubmit`. A program that types
-into a pane is read as him: the hook cannot tell its keys from his.
+into a pane is read as him: the hook cannot tell its keys from his. His Inbox reply that no live
+session takes is touched by the board's server when it wakes the next session for it
+(`addons/inbox/reconcile.py`).
 """
 
 import os
@@ -53,8 +55,14 @@ def stamp(environ: Mapping[str, str], prompt: str) -> None:
     if environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0" or not his(prompt):
         return
     home = marker.home_of(environ)
-    if home is None or not marker.has(home):
-        return
+    if home is not None and marker.has(home):
+        touch(home)
+
+
+def touch(home: str) -> None:
+    """Touch `heard` in Lem's home folder `home` with no wait; any failure is silent. The
+    hook's stamp and the board's server, which takes his Inbox reply for a session that is
+    gone, both touch it here."""
     try:
         descriptor = os.open(f"{home}/{NAME}", OPEN, raw.MODE)
     except OSError:
