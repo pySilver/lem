@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import cards, merges
 from lem.addons.inbox.stops import block, breaker
+from lem.model.owner import picked
 from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
@@ -85,13 +86,18 @@ def merge(found: RowFacts) -> tuple[str, str]:
 
 
 def merge_said(found: RowFacts) -> str:
-    """Why the merge is the owner's: the merge agent's call, or, for a review that would
-    merge, the rule that gives the merge to him."""
+    """Why the merge is the owner's, in lines Lem writes: the merge agent's call, or, for a
+    review that would merge, the rule that gives the merge to him; then each pick by time of
+    the task in one line."""
     read = merges.review_of(found)
     why = (read.why or "") if read else ""
     if read is not None and read.verdict == "merge":
-        return f"The merge is the owner's: {why}"
-    return f"The merge agent calls the owner. {why}"
+        said = f"The merge is the owner's: {why}"
+    else:
+        said = f"The merge agent calls the owner. {why}"
+    task = found.look.record.task
+    picks = [picked.said(one) for one in picked.picks(task)]
+    return "\n\n".join([said, *picks])
 
 
 def merge_context(landing: Landing | None, said: str) -> str:

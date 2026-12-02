@@ -193,7 +193,7 @@ def test_an_answer_at_the_mac_withdraws_the_cards_and_the_merges_question(
     assert all(one["agent_session"] == "first" for one in withdrawn)
 
 
-def test_a_merge_question_carries_the_merge_agents_review_whole_above_it(
+def test_a_merge_question_attaches_the_merge_agents_review_and_names_it_above_the_block(
     tmp_path: Path,
 ) -> None:
     from lem.records.landing.propose import MergeRead, Proposed
@@ -240,8 +240,11 @@ def test_a_merge_question_carries_the_merge_agents_review_whole_above_it(
     drafted = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
     assert drafted.payload is not None
     words = drafted.payload.body
-    whole = f"{head}\n\n## What was built, and why\n\nThe long part."
-    assert words.startswith(f"{whole}\n\n:::question\n")
+    assert words.startswith(
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n:::question\n"
+    )
+    assert head not in words
+    assert drafted.payload.attachments == (str(folder.resolve() / "merge-review-1.md"),)
     assert "https://forge.test.invalid/pull/3" in words
     assert "The merge agent calls the owner. This is your merge" in words
     assert "- [ ] Merge" in words and "- [ ] Not now" in words
@@ -253,7 +256,7 @@ def test_a_merge_question_carries_the_merge_agents_review_whole_above_it(
     )
 
 
-def test_a_merge_question_of_a_task_that_took_an_option_by_time_holds_its_document(
+def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_document(
     tmp_path: Path,
 ) -> None:
     from lem.records.decisions import Taken
@@ -305,7 +308,18 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_holds_its_docume
     assert wait is not None
     drafted = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
     assert drafted.payload is not None
-    assert drafted.payload.body.startswith(f"{document}\n\n{review}\n\n:::question\n")
+    body = drafted.payload.body
+    assert body.startswith(
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n"
+        "Attached: the event of decision 1, `event-1.md`.\n\n:::question\n"
+    )
+    assert document not in body and review not in body
+    assert "Lem took the recommended option “A dash”" in body
+    root = folder.resolve()
+    assert drafted.payload.attachments == (
+        str(root / "merge-review-1.md"),
+        str(root / "event-1.md"),
+    )
 
 
 def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:

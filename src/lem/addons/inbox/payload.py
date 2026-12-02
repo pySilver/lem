@@ -1,5 +1,6 @@
 """Prepare a message before saving it, and withdraw with its own stable key."""
 
+from pathlib import Path
 from secrets import token_hex
 from typing import TYPE_CHECKING
 
@@ -19,23 +20,29 @@ REPLACED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, the merge
-    agent's review whole and the documents of the task's picks by time, and the criteria that
-    wait for his yes."""
+    """The plan path to attach, the breaker text to show above the question, the criteria that
+    wait for his yes, and the documents of a merge to attach, each with what it is (the merge
+    agent's review, the event of each pick by time): a document's own Markdown never stands in
+    the message, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
-    review: str | None = None
-    events: tuple[str, ...] = ()
     criteria: str | None = None
+    files: tuple[tuple[str, str], ...] = ()
 
     def above(self) -> str | None:
-        """The text above the question: the criteria, the breaker's document, or the
-        documents of the picks by time and the merge agent's review, whole, so that the
-        message is one page."""
-        review = (self.review,) if self.review else ()
-        merged = "\n\n".join((*self.events, *review))
-        return self.criteria or self.breaker or merged or None
+        """The text above the question: the criteria, or the breaker's document."""
+        return self.criteria or self.breaker
+
+    def paths(self) -> tuple[str, ...]:
+        """The documents to attach."""
+        return tuple(path for _, path in self.files)
+
+    def named(self) -> tuple[str, ...]:
+        """The line above the question that names each attached document."""
+        return tuple(
+            f"Attached: {what}, `{Path(path).name}`." for what, path in self.files
+        )
 
 
 def message(
@@ -55,7 +62,7 @@ def message(
         project_path=project,
         thread=wait.task,
         subject=f"{wait.task}: {wait.kind}",
-        attachments=(attachment,) if attachment else (),
+        attachments=(*filter(None, (attachment,)), *written.paths()),
     )
     return Entry(wait=wait, key=key, payload=payload)
 
@@ -66,8 +73,8 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
     words = body.question(found, plan)
-    above = written.above()
-    return f"{above}\n\n{words}" if above else words
+    parts = [written.above(), *written.named(), words]
+    return "\n\n".join(part for part in parts if part)
 
 
 def withdrawal(entry: Entry, *, replaced: bool, taken: str | None = None) -> Payload:

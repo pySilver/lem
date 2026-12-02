@@ -50,10 +50,7 @@ def acted_on(asked: Question, journal: tuple[Entry, ...]) -> bool:
 
 
 def answered(found: Answer) -> Told:
-    """His answer to a card: on the board, from where and on what, or in the session; or the
-    recommended option that Lem took by his settings."""
-    if found.decision is not None:
-        return Told(DONE, CHECK, "Lem took the recommended option", found.label)
+    """His answer to a card: on the board, from where and on what, or in the session."""
     if found.source != "board":
         return Told(DONE, CHECK, "You answered the card in the session")
     where = VIA.get(found.via or "", "")

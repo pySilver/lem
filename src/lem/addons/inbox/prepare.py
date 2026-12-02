@@ -1,12 +1,12 @@
-"""Attach the task's plan, show the criteria or the breaker's document that waits for the owner
-above its question, or above a merge the document of each pick by time and the merge agent's
-review, whole; and add the task's board link: the Criteria tab for the criteria."""
+"""Attach the task's plan, or to a merge the merge agent's review and the document of each pick
+by time, each named in one line above the question; show the criteria or the breaker's document
+that waits for the owner above its question; and add the task's board link: the Criteria tab for
+the criteria."""
 
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import criteria, merges, payload, stops
 from lem.app.tasks import lineage, plans
-from lem.model.owner import picked
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -32,8 +32,7 @@ def prepare(
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
-        review=review(called, found) if merge else None,
-        events=events(called, found) if merge else (),
+        files=files_of(called, found) if merge else (),
         criteria=criteria_of(called, found)
         if wait.kind == CRITERIA and wait.session
         else None,
@@ -68,23 +67,23 @@ def criteria_of(called: Here, found: RowFacts) -> str | None:
     return criteria.shown(text) if text else None
 
 
-def review(called: Here, found: RowFacts) -> str | None:
-    """The merge agent's review that calls the owner, whole; None when the read names no
-    review file or it does not read."""
-    read = merges.review_of(found)
-    if read is None or read.review is None:
-        return None
-    return read_document(called.folder(found.row.task), read.review)
-
-
-def events(called: Here, found: RowFacts) -> tuple[str, ...]:
-    """The document of each pick by time of the task, whole, as its session wrote it in the
-    task's folder; one that does not read is left out (`lem land propose` refused the task
-    without it)."""
+def files_of(called: Here, found: RowFacts) -> tuple[tuple[str, str], ...]:
+    """The documents of a merge (`merges.documents`) that are files of the task's folder, with
+    what each is."""
     folder = called.folder(found.row.task)
-    picks = picked.picks(found.look.record.task)
-    texts = (read_document(folder, picked.document(one)) for one in picks)
-    return tuple(filter(None, texts))
+    found_paths = []
+    for what, name in merges.documents(found):
+        path = inside(folder, name)
+        if path is not None:
+            found_paths.append((what, str(path)))
+    return tuple(found_paths)
+
+
+def inside(folder: Path, name: str) -> Path | None:
+    """The file `name` of the task's folder, when it is there and inside it."""
+    root = folder.resolve()
+    path = (root / name).resolve()
+    return path if path.is_relative_to(root) and path.is_file() else None
 
 
 def read_document(folder: Path, name: str) -> str | None:
