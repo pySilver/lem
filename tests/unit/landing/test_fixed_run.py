@@ -1,9 +1,9 @@
 """`lem land run SLUG` as a loop (`app/landing/fixed_run.py`): it takes each fixed step its look
 gives, under the step's own lock with the rule checked there; a step another took, or that is
 not due any more, is looked at again; a refusal stops it with that refusal as the step gave it;
-a step that keeps being refused ends it after its bound; before the checks it waits for the
-processes a run before it left, and says them when they stay. The look, the steps and the
-processes are stand-ins here; the journeys run them (`journeys.test_land_run`)."""
+a step that keeps being refused ends it after its bound; the rule is read again under the
+step's lock. The look and the steps are stand-ins here; the journeys run them
+(`journeys.test_land_run`)."""
 
 import dataclasses
 from dataclasses import dataclass, field
@@ -17,7 +17,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import record
-from lem.app.landing import checks_left, fixed_look, fixed_run, frame, step
+from lem.app.landing import fixed_look, fixed_run, frame, step
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.model.landing.world import Due
@@ -46,7 +46,6 @@ class Stand:
     looks: list[tuple[Due, bool]]
     refusals: dict[str, list[Refusal]] = field(default_factory=dict)
     taken: list[str] = field(default_factory=list)
-    left: list[tuple[int, ...]] = field(default_factory=list)
     pauses: list[float] = field(default_factory=list)
 
     def looked(self) -> tuple[Record, Due, bool]:
@@ -63,9 +62,6 @@ class Stand:
             raise queued.pop(0)
         return Envelope(ok=True)
 
-    def leftover(self, _path: Path) -> tuple[int, ...]:
-        return self.left.pop(0) if len(self.left) > 1 else (self.left or [()])[0]
-
 
 def stood(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stand: Stand
@@ -74,14 +70,7 @@ def stood(
     where = workspace(tmp_path)
     monkeypatch.setattr(fixed_look.Driver, "looked", stand.looked)
     monkeypatch.setattr(step, "landed", stand.landed)
-    monkeypatch.setattr(checks_left, "left", stand.leftover)
-    clock = [0.0]
-
-    def sleep(seconds: float) -> None:
-        stand.pauses.append(seconds)
-        clock[0] += seconds
-
-    pause = fixed_look.Pause(now=lambda: clock[0], sleep=sleep)
+    pause = fixed_look.Pause(sleep=stand.pauses.append)
     said = fixed_run.run(where.checkout, SLUG, pause)
     printed = msgspec.json.decode(msgspec.json.encode(said))
     assert isinstance(printed, dict)
@@ -133,27 +122,6 @@ def test_a_step_that_keeps_being_refused_ends_it_after_its_bound(
     assert len(stand.taken) == fixed_run.LOOKS
     assert said["result"]["ran"] == []
     assert said["result"]["due"]["step"] == "base"
-
-
-def test_the_checks_wait_for_the_processes_a_run_before_left(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    stand = Stand([(CHECKS, True), (READ, False)], left=[(4242,), (4242,), ()])
-    said = stood(tmp_path, monkeypatch, stand)
-    assert stand.pauses == [fixed_look.LOOK, fixed_look.LOOK]
-    assert stand.taken == ["checks"]
-    assert said["result"]["due"]["step"] == "read"
-
-
-def test_processes_that_stay_are_said_and_no_run_starts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    stand = Stand([(CHECKS, True)], left=[(4242,)])
-    said = stood(tmp_path, monkeypatch, stand)
-    assert stand.taken == []
-    assert said["result"]["left"] == [4242]
-    assert sum(stand.pauses) >= fixed_run.LEFT_SECONDS
-    assert "next" not in said
 
 
 def test_the_rule_is_read_again_under_the_steps_lock(tmp_path: Path) -> None:

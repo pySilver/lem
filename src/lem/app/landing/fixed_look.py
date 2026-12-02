@@ -25,17 +25,16 @@ if TYPE_CHECKING:
     from lem.model.landing.world import Due, World
     from lem.records.record import Record
 
-# How often it looks whether a step that holds the lock, or the processes a run of the checks
-# left (`fixed_run.left`), are gone, in seconds: the gate's own look (`checks_gate.LOOK`).
+# How often it looks whether a step that holds the lock is gone, in seconds: the gate's own
+# look (`checks_gate.LOOK`).
 LOOK = 15.0
 TAKES = "the session takes it"
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Pause:
-    """The command's clock in seconds and its pause; a test gives its own."""
+    """The command's pause, in seconds; a test gives its own."""
 
-    now: Callable[[], float] = time.monotonic
     sleep: Callable[[float], None] = time.sleep
 
 

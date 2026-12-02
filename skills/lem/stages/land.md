@@ -87,10 +87,9 @@ question, when it has one (the line of the checks it ran). Its `result` names th
 you, and, when a step ended in a refusal, that refusal as the step gave it (`refused`: its `code`,
 `why` and `fix`). Act on the refusal as the steps below say for it, then start the command again;
 with no refusal, take the step its `next` names. It also waits for a run of the checks that a
-session before you started, and for the test processes such a run left; `left` names those that
-stay after ten minutes: tell the owner the ids in one line. Start it again in a fresh session too:
-a passed run on record gives the review at once. While the checks run, run `lem land checks SLUG
---status` at each of your turns, and when its `overdue` turns true, say its `say` once.
+session before you started. Start it again in a fresh session too: a passed run on record gives
+the review at once. While the checks run, run `lem land checks SLUG --status` at each of your
+turns, and when its `overdue` turns true, say its `say` once.
 
 1. **`start`.** The task's landing starts and its status becomes `landing`. Another task in
    `landing` does not stop it. It needs a clean worktree: with changes nobody committed, `lem land
@@ -121,9 +120,9 @@ a passed run on record gives the review at once. While the checks run, run `lem 
    When `start` then refuses for want of a command of the checks, your one line says both.
 2. **`base`.** The base branch is brought in by a plain rebase of the task's own branch, and only
    when `lem land next SLUG` names it: a move of origin's base alone does not bring it in again
-   while a passed run covers the tip. `lem land run` takes a clean rebase, with the setup below;
-   a conflict, a setup that waits and what follows here stop it, and you run `lem land base SLUG`
-   as this step says. A commit on origin's task branch that Lem did not push (a teammate's
+   while a passed run covers the tip. `lem land run` takes it, with the setup below; a conflict,
+   a failed setup and the other refusals below stop it with their refusal, and after their repair
+   you start it again. A commit on origin's task branch that Lem did not push (a teammate's
    suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
    pushed over it: the refusal names the `git pull --rebase` that brings it into the task's
    worktree; after it, `lem land next SLUG` names the step, and the commit is then part of the

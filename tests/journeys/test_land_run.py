@@ -98,20 +98,18 @@ def test_a_standard_task_goes_to_its_review_with_one_command_before_and_after_it
     assert second["due"]["step"] == "read"
 
 
-def test_a_conflict_with_the_base_stops_the_command_at_the_base_for_the_session(
+def test_a_conflict_with_the_base_stops_the_command_with_the_bases_own_refusal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     world = made(tmp_path, monkeypatch)
     upto(capsys, world, "start")
     conflict_on_main(world)
     result = ran(capsys, world)["result"]
-    assert result["ran"] == ["start"]
+    assert result["ran"] == ["start", "base"]
+    assert result["refused"]["code"] == "conflict"
+    assert "README.md" in result["refused"]["why"]
     assert result["due"]["step"] == "base"
-    assert result["due"]["why"].endswith(
-        "; the session takes it: git's merge of the tip onto it has a conflict"
-    )
-    refused = lem(capsys, world.checkout, "land", "base", SLUG)["refusal"]
-    assert refused["code"] == "conflict"
+    assert world.record()["landing"]["resolution"]["files"] == ["README.md"]
 
 
 def test_red_checks_stop_the_command_with_the_runs_own_refusal_and_no_run_again(

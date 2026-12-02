@@ -1,8 +1,7 @@
 """What `lem land run` prints where it stops (`fixed_run.py`): the steps it took, the step due
 now with who takes it and why, the refusal of the step that ended it as that step gave it (its
-code, why and fix, never a general next step in its place), and the test processes of a run
-before it that still run; the line of the run of the checks it took; and the due step's own
-command only when nothing refused."""
+code, why and fix, never a general next step in its place); the line of the run of the checks
+it took; and the due step's own command only when nothing refused."""
 
 from typing import TYPE_CHECKING
 
@@ -25,14 +24,13 @@ class Ran(Frozen, frozen=True, kw_only=True):
     ran: tuple[str, ...]
     due: Due
     refused: Refused | None = None
-    left: tuple[int, ...] = ()
 
 
 def ended(record: Record, outcome: Ran) -> Envelope:
     """What the command prints of `outcome`, for the task of `record`."""
     step_release.reportable(record, outcome.due)
     then = None
-    if outcome.refused is None and not outcome.left:
+    if outcome.refused is None:
         then = following.following(record.task.slug, outcome.due)
     return Envelope(
         ok=True,

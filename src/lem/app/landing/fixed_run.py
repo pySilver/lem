@@ -11,26 +11,16 @@ session's own `lem land start`, `base` or `checks` at the same moment, is refuse
 finds the step done, and the command looks again (`fixed_look.py`). None runs twice.
 
 It stops at the first outcome that needs a judgment or the owner, and prints that outcome
-(`fixed_said.py`). A step that holds the lock it waits for, and before a run of the checks it
-waits until the test processes that a run before it left are gone, or says that they still run.
-So a fresh session after a dead one starts the same command: a valid pass on record gives the
-review at once, a live run is waited for, and else the steps run.
+(`fixed_said.py`). A step that holds the lock it waits for. So a fresh session (each hand-over
+opens one) starts the same command: a valid pass on record gives the review at once, a live run
+is waited for, and else the steps run.
 """
 
 from functools import partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.landing import (
-    base,
-    checks_left,
-    checks_step,
-    fixed_look,
-    fixed_said,
-    start,
-    step,
-)
-from lem.app.tasks import where
+from lem.app.landing import base, checks_step, fixed_look, fixed_said, start, step
 from lem.kernel.errors import Refusal
 from lem.model.landing import fixed, phases
 from lem.store import places
@@ -56,9 +46,6 @@ AGAIN = frozenset(("step-held", "not-due", "judged"))
 # How many looks may take a step: three steps, each looked at again after a race. A bound, so
 # that a step that stays due and keeps being refused ends the command.
 LOOKS = 8
-# How long it waits for the processes a run of the checks before it left, in seconds. A guess
-# (2026-12-02): a suite of the checks runs for minutes, and a run that died left one at most.
-LEFT_SECONDS = 600.0
 
 
 def run(folder: Path, slug: str, pause: fixed_look.Pause | None = None) -> Envelope:
@@ -78,9 +65,8 @@ def taken(driver: fixed_look.Driver) -> Envelope | None:
     """One look, and the step it takes; what the command prints when it stops here, else
     None."""
     record, due, takes = driver.looked()
-    found = left(driver) if takes and due.step == "checks" else ()
-    if not takes or found:
-        outcome = fixed_said.Ran(ran=tuple(driver.ran), due=due, left=found)
+    if not takes:
+        outcome = fixed_said.Ran(ran=tuple(driver.ran), due=due)
         return fixed_said.ended(record, outcome)
     return took(driver, due.step)
 
@@ -104,19 +90,6 @@ def refused(driver: fixed_look.Driver, verb: str, refusal: Refusal) -> Envelope 
         return None
     driver.ran.append(verb)
     return stopped(driver, fixed_said.refused_of(refusal))
-
-
-def left(driver: fixed_look.Driver) -> tuple[int, ...]:
-    """Wait until the processes that a run of the checks before this one left are gone, up to
-    LEFT_SECONDS; those that still run then."""
-    path = where.worktree(driver.workspace, driver.slug)
-    pause = driver.pause
-    since = pause.now()
-    found = checks_left.left(path)
-    while found and pause.now() - since < LEFT_SECONDS:
-        pause.sleep(fixed_look.LOOK)
-        found = checks_left.left(path)
-    return found
 
 
 def fixed_now(context: frame.Context) -> None:

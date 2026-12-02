@@ -1,7 +1,9 @@
 """Whether a due start, base or checks is the fixed kind that `lem land run` takes, or why it
 needs a judgment or the owner (`model/landing/fixed.py`), and what the command's look makes of
-each (`app/landing/fixed_look.py`), by
-the rule (`model/landing/taker.py`): the clean case of each step, and each judgment beside it."""
+each (`app/landing/fixed_look.py`): the clean case of each step, a run on this tip that did not
+pass, the owner's stop, and a task that is not free. A step that refuses by itself (a worktree
+with changes, a conflict, a failed setup) is the fixed kind here: its own refusal stops the
+command (`journeys.test_land_run`)."""
 
 from typing import TYPE_CHECKING
 
@@ -11,13 +13,9 @@ from msgspec.structs import replace
 from lem.app.landing import fixed_look
 from lem.model.landing import fixed, phases
 from lem.model.landing.feature_seen import Feature
-from lem.model.landing.world import Rules
 from lem.records.holds import Blocked
 from lem.records.journal.landing import CheckEnd
-from lem.records.landing.start import Resolution
-from lem.records.work import Span
 from unit.landing.worlds import (
-    BASE,
     CHECKED,
     MOMENT,
     OTHER,
@@ -53,6 +51,8 @@ def judged(record: Record, found: World) -> tuple[str, str | None]:
     ("record", "found", "step"),
     [
         (task("ready"), world(), "start"),
+        (task("ready"), world(clean=False), "start"),
+        (task(**UNBASED), world(base_in_tip=False, base_conflict=True), "base"),
         (task(**UNBASED), world(), "base"),
         (task(**UNBASED), world(base_in_tip=False), "base"),
         (task(**UNCHECKED), world(), "checks"),
@@ -65,6 +65,8 @@ def judged(record: Record, found: World) -> tuple[str, str | None]:
     ],
     ids=[
         "the start of a ready task",
+        "a start that refuses a worktree with changes by itself",
+        "a base that refuses a conflict by itself",
         "a base on record for the first time",
         "a clean rebase onto a moved base",
         "the first run of the checks",
@@ -84,30 +86,6 @@ def test_the_fixed_kind_of_each_step_is_the_commands(
 @pytest.mark.parametrize(
     ("record", "found", "expected"),
     [
-        (task("ready"), world(clean=False), ("start", "nobody committed")),
-        (task("ready"), world(tip=None), ("start", "no worktree")),
-        (
-            task("ready"),
-            world(rules=Rules(base="main")),
-            ("start", "no command of the checks"),
-        ),
-        (task(**UNBASED), world(rebasing=True), ("base", "in progress")),
-        (task(**UNBASED), world(remote=OTHER), ("base", "Lem did not push")),
-        (
-            task(
-                **UNBASED,
-                resolution=Resolution(files=("a",), before=TIP, after=TIP, base=BASE),
-            ),
-            world(),
-            ("base", "waits for its builder"),
-        ),
-        (task(**UNBASED, setup_due=BASE), world(), ("base", "setup")),
-        (
-            task(**UNBASED),
-            world(base_in_tip=False, base_conflict=True),
-            ("base", "conflict"),
-        ),
-        (task(**UNBASED), world(tip=BASE), ("base", "no commit of its own")),
         (task(**{**PREPARED, "checked": RED}), world(), ("checks", "is red")),
         (
             task(**{**PREPARED, "checked": replace(RED, outcome="stopped")}),
@@ -121,15 +99,6 @@ def test_the_fixed_kind_of_each_step_is_the_commands(
         ),
     ],
     ids=[
-        "a worktree with changes",
-        "no worktree",
-        "no command of the checks",
-        "a rebase in progress",
-        "a teammate's commit on origin's branch",
-        "a conflict that waits for its builder",
-        "a setup that waits",
-        "a conflict with the base",
-        "no commit of its own",
         "a red run on this tip",
         "a stopped run on this tip",
         "a refused run on this tip",
@@ -148,12 +117,6 @@ def test_a_judgment_leaves_the_step_to_the_session(
     assert due.why.endswith(f"; the session takes it: {why}")
 
 
-def test_a_protected_branch_leaves_the_start_to_the_session() -> None:
-    rules = Rules(base="main", commands=("true",), protected=(world().branch,))
-    found = world(rules=rules)
-    assert "branch.protected" in (fixed.started(task("ready"), found) or "")
-
-
 @pytest.mark.parametrize(
     ("record", "part"),
     [
@@ -161,20 +124,12 @@ def test_a_protected_branch_leaves_the_start_to_the_session() -> None:
             with_task(task(**UNCHECKED), hold=Blocked(why="w", fix="f", since=MOMENT)),
             "hold",
         ),
-        (
-            with_task(
-                task(**UNCHECKED),
-                spans=(Span(name="builder", job="the repair", start=MOMENT),),
-            ),
-            "builder works",
-        ),
         (task("open", **UNCHECKED), "open"),
         (task("landing", **{**UNCHECKED, "phase": "open"}), "open"),
         (with_task(task(**UNCHECKED), part_of="the-feature"), "a part of a feature"),
     ],
     ids=[
         "a hold",
-        "a builder at work",
         "an open task",
         "an open landing",
         "a part of a feature",
@@ -186,12 +141,6 @@ def test_no_step_of_a_task_that_is_not_free_is_the_commands(
     why = fixed.judged(record, world(), "checks")
     assert why is not None
     assert part in why
-
-
-def test_a_builder_whose_span_ended_leaves_the_step_to_the_command() -> None:
-    span = Span(name="builder", job="the repair", start=MOMENT, end=MOMENT)
-    record = with_task(task(**UNCHECKED), spans=(span,))
-    assert fixed.judged(record, world(), "checks") is None
 
 
 def test_a_feature_lands_by_its_own_steps() -> None:
