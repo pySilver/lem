@@ -19,7 +19,9 @@ from lem.board.views import where
 from lem.board.views.timeline import moves
 from lem.model.decisions import log, marks
 from lem.model.landing import (
+    behind_kept,
     careful_words,
+    front_kept,
     merge,
     merge_approval,
     merge_approval_keys,
@@ -38,7 +40,7 @@ from lem.records.record import Record
 from lem.records.task import Shape
 from unit.landing.merges import BY_MERGER, BY_OWNER, code_of, facing, opened
 from unit.landing.proposals import full, with_landing
-from unit.landing.test_approval_acts import BASE_MOVED
+from unit.landing.test_approval_acts import BASE_MOVED, FRONT
 from unit.landing.test_careful_merger import AGENT, careful_open
 from unit.landing.test_propose import text_of
 from unit.landing.worlds import MOMENT, OTHER, READ, REVIEWED, TIP, TREE, world
@@ -245,6 +247,18 @@ def test_an_approval_and_a_word_in_the_same_second_are_told_apart_by_what_it_saw
     assert merge_approval.stands(after).why == merge_approval_keys.REVIEWS
     seen = approved_seeing(reviewed(opened(), MOMENT), MOMENT)
     assert merge_approval.stands(seen).standing is not None
+
+
+def test_his_word_kept_behind_the_front_and_for_a_head_behind_keeps_the_mark_it_saw() -> (
+    None
+):
+    said = reviewed(opened())
+    front = front_kept.kept(said, FRONT, BY_OWNER, LATER)
+    assert front is not None and front.standing is not None
+    assert front.standing.review_seen == MOMENT
+    behind = behind_kept.behind(said, BY_OWNER, LATER)
+    assert behind.standing is not None
+    assert behind.standing.review_seen == MOMENT
 
 
 def test_his_word_refused_for_a_moved_base_keeps_the_mark_it_saw_and_its_carry_too() -> (
