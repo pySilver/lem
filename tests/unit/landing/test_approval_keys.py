@@ -14,6 +14,8 @@ from msgspec.structs import replace
 from lem.app.landing import reconcile
 from lem.model.landing import (
     green,
+    green_checks,
+    green_review,
     merge_approval,
     merge_asked,
     merge_front,
@@ -128,7 +130,7 @@ def must_fix_case() -> tuple[Record, Standing]:
     return with_landing(record, proposed=made, standing=stands), stands
 
 
-def test_today_the_board_drops_an_approval_with_an_uncovered_reason_that_the_merge_takes() -> (
+def test_today_the_board_drops_an_uncovered_approval_that_the_approval_check_of_the_merge_keeps() -> (
     None
 ):
     record, stands = must_fix_case()
@@ -136,8 +138,12 @@ def test_today_the_board_drops_an_approval_with_an_uncovered_reason_that_the_mer
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    uncovered = ReasonKey(kind="uncovered", unproven=True)
-    assert proposed.reason_keys == (uncovered,)
+    must = ReasonKey(kind="must-fix", unproven=True)
+    assert proposed.reason_keys == (
+        must,
+        ReasonKey(kind="uncovered", subject="stale"),
+        ReasonKey(kind="uncovered", subject="floor"),
+    )
     assert proposed.reasons[0].startswith("the review does not cover this change")
     # with no world (the board, the front of the merge line, the owner's rows, the server's
     # duty) the reason is the must-fix alone, so the digest differs and his approval does
@@ -146,14 +152,13 @@ def test_today_the_board_drops_an_approval_with_an_uncovered_reason_that_the_mer
     assert merge_standing.standing_of(record) is None
     assert not merge_front.waits(record)
     assert merge_front.front((record,)) is None
-    # with the world (the merge step) the reason is the proposal's, and it stands
+    # with the world, the approval's check of the merge step (`standing_of`, and the check
+    # of `tip_why` for his standing merge) keeps it; the whole merge is not run here
     assert merge_standing.standing_of(record, now) == stands
     assert merge_asked.tip_why(record, SERVER, now) is None
-    # the keys of the two reads differ too
-    found = [reason.key for reason in green.found(record, (), now)]
+    # the keys of the read with no world say that it cannot know the coverage
     alone_found = [reason.key for reason in green.found(record, ())]
-    assert found == [uncovered]
-    assert alone_found == [ReasonKey(kind="must-fix", unproven=True)]
+    assert alone_found == [must, ReasonKey(kind="uncovered", unproven=True)]
 
 
 def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_stands() -> (
@@ -239,8 +244,7 @@ def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> N
 def keyed(record: Record) -> tuple[tuple[ReasonKey, ...], str]:
     """The keys of the reasons the record is not green, and the digest of their words."""
     found = green.found(record, ())
-    texts = tuple(reason.text for reason in found)
-    digest = merge_approval.digest_of(texts, PROPOSED.contract)
+    digest = merge_approval.digest_of(green.reasons(record, ()), PROPOSED.contract)
     return tuple(reason.key for reason in found), digest
 
 
@@ -290,3 +294,71 @@ def test_a_new_or_replaced_reason_changes_the_keys_and_a_reworded_one_does_not(
     assert judged == OwnerMerge(
         state="ended", why="the reasons it is not green changed"
     )
+
+
+SILENT_TRY = replace(REVIEWED, answered=())
+FOUND = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
+UNKNOWN = ("uncovered", None, True, False)
+# Each state of the review: the record's reviews, the world's tip, and the keys of its
+# reasons (kind, subject, unproven, with words) for a reader with the world and for one with
+# none.
+REVIEWS = {
+    "none answered": ((), TIP, [("unreviewed", None, False, True)], None),
+    "one silent try": ((SILENT_TRY,), TIP, [("unreviewed", None, False, True)], None),
+    "two silent tries": (
+        (SILENT_TRY, replace(SILENT_TRY, attempt=2)),
+        TIP,
+        [("unreviewed", None, False, True)],
+        None,
+    ),
+    "a stale review": ((REVIEWED,), OTHER, [("uncovered", "stale", False, True)], []),
+    "a review below the floor": (
+        (replace(REVIEWED, kind="read", floor="full"),),
+        TIP,
+        [("uncovered", "floor", False, True)],
+        [],
+    ),
+    "a review that covers it": ((REVIEWED,), TIP, [], []),
+    "a must-fix": (
+        (FOUND,),
+        TIP,
+        [("must-fix", None, True, False), ("uncovered", "floor", False, True)],
+        [("must-fix", None, True, True)],
+    ),
+}
+
+
+@pytest.mark.parametrize("state", REVIEWS)
+def test_each_review_key_is_the_same_with_a_world_and_with_none_or_says_it_is_unknown(
+    state: str,
+) -> None:
+    reviews, tip, with_world, alone_extra = REVIEWS[state]
+    record = opened(reviews=reviews)
+
+    def keys_of(*, world_now: bool) -> list[tuple[object, ...]]:
+        found = green_review.review(record, facing(tip=tip) if world_now else None)
+        return [
+            (one.key.kind, one.key.subject, one.key.unproven, one.text is not None)
+            for one in found
+        ]
+
+    assert keys_of(world_now=True) == with_world
+    # with no world: the same keys where the record alone shows the cause, else what the
+    # record shows and one key that says the coverage is unknown
+    expected = with_world if alone_extra is None else [*alone_extra, UNKNOWN]
+    assert keys_of(world_now=False) == expected
+
+
+def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -> None:
+    noqa = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
+    ignored = replace(noqa, how="type: ignore", line="import os  # type: ignore")
+    other = Lowered(path="other.py", how="noqa")
+    checked = replace(CHECKED, lowered=(noqa, ignored, other))
+    landing = with_landing(opened(), checked=checked).landing
+    assert landing is not None
+    keys = [one.key for one in green_checks.checks(landing)]
+    assert keys == [
+        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
+        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
+        ReasonKey(kind="lowered", subject="other.py"),
+    ]

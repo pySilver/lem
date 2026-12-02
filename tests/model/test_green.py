@@ -16,6 +16,7 @@ from lem.model.landing import (
     merge_careful,
     merge_standing,
     propose,
+    review,
 )
 from lem.model.landing.propose_facts import small
 from lem.records.decisions import CriterionChanged, Decision, Taken
@@ -67,8 +68,8 @@ def test_each_cause_of_not_green_gives_its_reason(
     checked = landing.checked
     if checked is None or checked.outcome != "passed":
         assert "the checks did not pass" in reasons
-    last = green.newest(landing)
-    if last is not None and green.must_fix(last):
+    last = review.newest(landing)
+    if last is not None and review.must_fix(last):
         assert any("must-fix" in reason for reason in reasons)
     if careful and small(record):
         assert reasons[0].startswith("careful on the fast track")
@@ -145,6 +146,8 @@ LOWERED = (
     Lowered(path="tests/unit/test_login.py", how="a test removed"),
 )
 OTHER_WORDS = "in other words"
+# The kinds whose words `reworded` changes.
+REWORDED = frozenset(("decision", "criterion-changed", "lowered", "fast"))
 
 
 def reworded_decision(decision: Decision) -> Decision:
@@ -179,7 +182,7 @@ def reworded(record: Record) -> Record:
     any_records(),
     any_worlds() | st.none(),
     CAREFUL,
-    st.lists(st.sampled_from(DECISIONS), unique=True, max_size=3),
+    st.lists(st.sampled_from(DECISIONS), unique=True, min_size=1, max_size=3),
     st.lists(st.sampled_from(LOWERED), unique=True, max_size=2),
 )
 def test_a_changed_wording_of_any_reason_changes_no_key(
@@ -200,7 +203,16 @@ def test_a_changed_wording_of_any_reason_changes_no_key(
         reworded(made), tuple(f"{one}, {OTHER_WORDS}" for one in careful), world
     )
     assert [reason.key for reason in again] == [reason.key for reason in found]
-    words = [reason.text for reason in found]
-    assert words == list(green.reasons(made, careful, world))
-    if decisions:
-        assert [reason.text for reason in again] != words
+    words = tuple(reason.text for reason in found if reason.text is not None)
+    assert words == green.reasons(made, careful, world)
+    # each reason whose words the case changed: other words, the same key; a drawn decision
+    # always gives one
+    chosen = [
+        (before, after)
+        for before, after in zip(found, again, strict=True)
+        if before.key.kind in REWORDED
+    ]
+    assert chosen
+    for before, after in chosen:
+        assert after.text != before.text
+        assert after.key == before.key

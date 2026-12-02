@@ -20,7 +20,7 @@ from lem.board.views.panel import review as panel_review
 from lem.model.landing import (
     begin,
     carry,
-    green,
+    green_review,
     merge,
     merge_gap,
     mergeread,
@@ -458,13 +458,18 @@ def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
         reviewed(MOMENT - timedelta(hours=1)),
     )
     record = opened(reviews=(*before, reviewed(LATER, must_fix=1)), gap_round=ROUND)
-    [first] = green.review(record, None)
+    first, unknown = green_review.review(record, None)
     assert first.text == "the review left 1 must-fix"
     used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
-    [last] = green.review(used, None)
+    last, _ = green_review.review(used, None)
     assert last.text == "two rounds reviewed it: the last one left 1 must-fix"
-    # the two words of one must-fix give one key, which the record cannot prove
+    # the two words of one must-fix give one key, which the record cannot prove; with no
+    # world, the coverage is unknown and says so
     assert first.key == last.key == ReasonKey(kind="must-fix", unproven=True)
+    assert (unknown.text, unknown.key) == (
+        None,
+        ReasonKey(kind="uncovered", unproven=True),
+    )
 
 
 # ---- the call and its gap over a clean rebase ----

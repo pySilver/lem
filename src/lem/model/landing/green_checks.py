@@ -50,8 +50,11 @@ def checks(landing: Landing) -> tuple[green_reason.Reason, ...]:
     if checked is None:
         return failed
     passed = () if checked.outcome == "passed" else failed
+    paths = [one.path for one in checked.lowered]
     lowered = tuple(
-        green_reason.made("lowered", lowered_line(one), one.path)
+        green_reason.made(
+            "lowered", lowered_line(one), one.path, unproven=paths.count(one.path) > 1
+        )
         for one in checked.lowered
         if one.holds is not True
     )

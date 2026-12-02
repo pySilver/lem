@@ -1,0 +1,88 @@
+"""The reasons of green that the review gives (`main:land.not_green`), each with its key: no
+answer to the review now due, the must-fix of the newest answered review, and whether that
+review covers the change as it is now.
+
+A key says the cause, the same for a reader with the world and for one with none; what a reader
+with no world cannot know, its key says is unproven:
+
+- `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
+  were silent. The record alone shows it.
+- `must-fix`: the newest answered review left one. Always unproven: the review keeps a count of
+  them only. When the coverage's reason names it, its key goes with no words of its own.
+- `uncovered`: the newest answered review does not cover the change now, one key for each
+  cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
+  gets at the least), the first with the reason's words. With no world the coverage is unknown:
+  one `uncovered` key with no subject and no words, unproven.
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.model.landing import green_reason, review_due
+from lem.model.landing.review import STALE, must_fix, newest, unmet
+from lem.records.landing.record import Landing
+
+if TYPE_CHECKING:
+    from lem.model.landing.world import World
+    from lem.records.landing.review import Reviewed
+    from lem.records.record import Record
+
+# The review attempts nobody answered after which the request goes on to the owner as not
+# reviewed, and the rounds whose last one may leave a must-fix for him (`stages/land.md`,
+# step 5).
+SILENT_REVIEWS = 2
+ROUNDS = 2
+SILENT = "not reviewed: the review was started twice and no source answered"
+UNREVIEWED = "unreviewed"
+UNCOVERED = "uncovered"
+NOT_COVERED = "the review does not cover this change: {0}"
+
+
+def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ...]:
+    """The reasons of the review: none answered, two attempts after the newest answered one
+    nobody answered (`main:land.due_of`), or the must-fix and the coverage of the newest."""
+    landing = record.landing or Landing()
+    last = newest(landing)
+    if review_due.silent_run(landing) >= SILENT_REVIEWS:
+        return (green_reason.made(UNREVIEWED, SILENT),)
+    if last is None:
+        return (green_reason.made(UNREVIEWED, "no review read the change"),)
+    coverage = uncovered(record, last, world)
+    worded = any(reason.text for reason in coverage)
+    return fixes(landing, last, worded=worded) + coverage
+
+
+def fixes(
+    landing: Landing, last: Reviewed, *, worded: bool
+) -> tuple[green_reason.Reason, ...]:
+    """The must-fix the newest review left, the last of two rounds after the gap round
+    (`review_due.counted`) or not; with no words when the coverage's reason names it."""
+    count = must_fix(last)
+    if not count:
+        return ()
+    text = f"the review left {count} must-fix"
+    if len(review_due.counted(landing)) >= ROUNDS:
+        text = f"two rounds reviewed it: the last one left {count} must-fix"
+    return (green_reason.made("must-fix", None if worded else text, unproven=True),)
+
+
+def uncovered(
+    record: Record, last: Reviewed, world: World | None
+) -> tuple[green_reason.Reason, ...]:
+    """The coverage and scope requirements that the newest review did not meet, one key for
+    each cause; with no world, the key that says the coverage is unknown."""
+    if world is None:
+        return (green_reason.made(UNCOVERED, None, unproven=True),)
+    left = unmet(record, last, world)
+    stale = STALE in left
+    fixed = 1 if must_fix(last) else 0
+    floor = len(left) > fixed + stale
+    causes = ("stale",) * stale + ("floor",) * floor
+    return keyed(causes, NOT_COVERED.format(", and ".join(left)))
+
+
+def keyed(causes: tuple[str, ...], text: str) -> tuple[green_reason.Reason, ...]:
+    """The reason of the coverage: one key for each cause, the first with the words."""
+    return tuple(
+        green_reason.made(UNCOVERED, None if index else text, cause)
+        for index, cause in enumerate(causes)
+    )

@@ -17,19 +17,17 @@ from lem.model.landing import (
     green_checks,
     green_owner,
     green_reason,
+    green_review,
     green_words,
     propose_criteria,
-    review_due,
 )
 from lem.model.landing.propose_facts import small
-from lem.model.landing.review import must_fix, newest, unmet
 from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.world import World
-    from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
 # What green means, in one sentence that the pull request's first line and the board's copies
@@ -44,12 +42,6 @@ MEANS = (
 # The personas' reads of the criteria in a row that nobody answered after which the request
 # is proposed as not green (`stages/interview.md`, step 5).
 SILENT_READS = 2
-# The review attempts nobody answered after which the request goes on to the owner as not
-# reviewed, and the rounds whose last one may leave a must-fix for him (`stages/land.md`,
-# step 5).
-SILENT_REVIEWS = 2
-ROUNDS = 2
-SILENT = "not reviewed: the review was started twice and no source answered"
 FAST = (
     "careful on the fast track ({0}): it took the fast track, with no interview, no "
     "personas' read of its criterion and no plan, so a person reads it"
@@ -74,44 +66,6 @@ def unread(record: Record) -> tuple[green_reason.Reason, ...]:
     return (
         green_reason.made("unread", f"the criteria were not read: {started}{silent}"),
     )
-
-
-def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ...]:
-    """The reason of the review: none answered, two attempts after the newest answered one
-    nobody answered (`main:land.due_of`), or the newest left a must-fix, the last of two
-    rounds after the gap round (`review_due.counted`) or not. A must-fix is unproven: the
-    review keeps a count of them only."""
-    landing = record.landing or Landing()
-    last = newest(landing)
-    if review_due.silent_run(landing) >= SILENT_REVIEWS:
-        return (green_reason.made("silent-review", SILENT),)
-    if last is None:
-        return (green_reason.made("no-review", "no review read the change"),)
-    coverage = uncovered(record, last, world)
-    if coverage:
-        return coverage
-    count = must_fix(last)
-    if not count:
-        return ()
-    left = f"the review left {count} must-fix"
-    if len(review_due.counted(landing)) >= ROUNDS:
-        left = f"two rounds reviewed it: the last one left {count} must-fix"
-    return (green_reason.made("must-fix", left, unproven=True),)
-
-
-def uncovered(
-    record: Record, last: Reviewed, world: World | None
-) -> tuple[green_reason.Reason, ...]:
-    """The coverage and scope requirements that the latest review did not meet; unproven when
-    one of them is a must-fix, which the review keeps as a count only."""
-    if world is None:
-        return ()
-    left = unmet(record, last, world)
-    if not left or (len(left) == 1 and must_fix(last)):
-        return ()
-    joined = ", and ".join(left)
-    text = f"the review does not cover this change: {joined}"
-    return (green_reason.made("uncovered", text, unproven=bool(must_fix(last))),)
 
 
 def changed(record: Record) -> tuple[green_reason.Reason, ...]:
@@ -160,7 +114,7 @@ def found(
     landing = record.landing or Landing()
     task = record.task
     made = fast(record, careful) + unread(record)
-    made += green_checks.checks(landing) + review(record, world)
+    made += green_checks.checks(landing) + green_review.review(record, world)
     made += green_checks.shown(record) + changed(record)
     lab = one_lab or green_owner.one_lab(landing.proposed)
     return made + green_owner.approval(task) + green_owner.decisions(task, lab)
