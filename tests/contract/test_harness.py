@@ -21,12 +21,13 @@ from pathlib import Path
 import pytest
 
 from contract.suites.outside import HarnessContract
+from fakes import sessions as on_record
 from lem.adapters import claude_processes, claude_transcript, harness_claude
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
 from lem.ports.place import Place
 from lem.records.sessions import SessionLine
-from lem.store import guard, sessions
+from lem.store import guard
 
 AT = datetime(2026, 11, 25, 10, 0, tzinfo=UTC)
 SLUG = "merge-leaves-board-lock"
@@ -138,7 +139,7 @@ def logged(state: Path, slug: str, path: str, claude: str, minute: int) -> None:
     line = SessionLine(
         at=at, source="startup", claude=claude, transcript=path, task=slug
     )
-    sessions.append(folder, line)
+    on_record.append(folder, line)
 
 
 # ---- the launch line and the plugin's folder ----

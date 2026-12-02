@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
+from fakes import sessions as on_record
 from fakes.records import MOMENT, record
 from lem.app.sessions import acts, log
 from lem.kernel.errors import Refusal
@@ -25,7 +26,7 @@ from lem.records.landing.record import Landing, Pull
 from lem.records.sessions import SessionLine
 from lem.records.tickets import Ticket
 from lem.records.work import Investigation, Span, Talk
-from lem.store import guard, sessions, tasks
+from lem.store import guard, tasks
 from lem.store.retention import fold, rules
 from lem.store.retention import run as retention_run
 from lem.store.retention.run import pruned
@@ -157,7 +158,7 @@ def test_prune_keeps_a_task_with_recent_session_activity(
     folder = state / "tasks" / slug
     recent = LATER - timedelta(days=1)
     if activity == "transcript":
-        sessions.append(
+        on_record.append(
             folder,
             SessionLine(
                 at=recent,

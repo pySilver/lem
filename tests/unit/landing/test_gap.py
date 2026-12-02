@@ -458,20 +458,18 @@ def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
         reviewed(MOMENT - timedelta(hours=1)),
     )
     record = opened(reviews=(*before, reviewed(LATER, must_fix=1)), gap_round=ROUND)
-    first, unknown = green_review.review(record, None)
+    [first] = green_review.review(record, None)
     assert first.text == "the review left 1 must-fix"
     used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
-    last, _ = green_review.review(used, None)
+    [last] = green_review.review(used, None)
     assert last.text == "two rounds reviewed it: the last one left 1 must-fix"
     # one must-fix, told by the review that left it; its two words hold another fact (the
     # second round), so the keys differ by their facts; with no world, the coverage is
-    # unknown and says so
+    # unknown and gives no key
     told = green_review.identity(reviewed(LATER, must_fix=1))
     assert (first.key.kind, first.key.subject) == ("must-fix", told)
     assert (last.key.kind, last.key.subject) == ("must-fix", told)
     assert first.key.facts != last.key.facts
-    assert unknown.text is None
-    assert (unknown.key.kind, unknown.key.unproven) == ("uncovered", True)
 
 
 # ---- the call and its gap over a clean rebase ----

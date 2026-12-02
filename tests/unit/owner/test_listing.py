@@ -13,6 +13,7 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
+from fakes import sessions as on_record
 from fakes.command import lem
 from fakes.records import MOMENT
 from fakes.repo import RealRepo, run_git
@@ -32,7 +33,7 @@ from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked
 from lem.records.landing.merge import Merged
 from lem.records.landing.record import Landing, Pull
 from lem.records.sessions import SessionLine
-from lem.store import sessions, survey, tasks
+from lem.store import survey, tasks
 from unit.landing.merges import BY_MERGER, facing
 from unit.landing.merges import opened as proposed_landing
 from unit.landing.worlds import CRITERION, TREE
@@ -265,7 +266,7 @@ def working_look(tmp_path: Path, *, plan: bool, own: bool) -> Look:
         site.folder(slug),
         acts.Open(session=CALLER.id, at=MOMENT, name=slug, phase="build", why="new"),
     )
-    sessions.append(
+    on_record.append(
         site.folder(slug),
         SessionLine(
             at=MOMENT,

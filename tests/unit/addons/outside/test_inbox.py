@@ -547,13 +547,14 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
 def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
     tmp_path: Path,
 ) -> None:
+    from fakes import sessions as on_record
     from fakes.forge import LocalForge
     from fakes.git import ModelGit
     from fakes.ports import fake_ports
     from lem.addons.inbox.live import claude_of
     from lem.app.sessions.here import Here
     from lem.records.sessions import SessionLine
-    from lem.store import places, sessions
+    from lem.store import places
 
     state = tmp_path / ".lem" / "state"
     guard.writable(state)
@@ -565,7 +566,7 @@ def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
     folder = here.folder("shop")
     folder.mkdir(parents=True)
     live = fact("breaker").look
-    sessions.append(
+    on_record.append(
         folder,
         SessionLine(
             at=NOW,
@@ -575,7 +576,7 @@ def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
             task="shop",
         ),
     )
-    sessions.append(
+    on_record.append(
         folder,
         SessionLine(
             at=NOW,

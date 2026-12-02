@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from fakes import sessions as on_record
+from fakes.command import lem
 from fakes.records import MOMENT
 from lem.app.sessions import (
     acts,
@@ -36,7 +38,7 @@ from lem.records.holds import Blocked, OwnerHold, Parked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.records.sessions import SessionLine
 from lem.records.task import Shape
-from lem.store import sessions, tasks
+from lem.store import tasks
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import CALLER, LookingTerminal, with_caller
 from unit.sessions.world import SLUG, here_of, made
@@ -248,7 +250,7 @@ def test_the_list_says_whether_an_agent_runs_and_how_a_wake_went_unanswered(
         pane="SESSION-1",
         task=SLUG,
     )
-    sessions.append(here.folder(SLUG), line)
+    on_record.append(here.folder(SLUG), line)
     signed(harness, "t", Signs(sign=MOMENT, turn="ended"))
     waking.wake(here, SLUG, "merged", None, LATER)
     entry = listing.list_sessions(here, HOUR)[0]
@@ -366,7 +368,7 @@ def test_a_sessions_signs_are_its_own_transcripts_newest_and_any_shell(
             pane=pane,
             task=SLUG,
         )
-        sessions.append(here.folder(SLUG), line)
+        on_record.append(here.folder(SLUG), line)
     harness.by_task[SLUG] = tuple(
         Transcript(path=one, claude=one) for one in ("c1", "c2", "c3", "c4")
     )
@@ -387,7 +389,7 @@ def test_the_list_keeps_the_newest_timestamp_when_its_process_does_not_read(
     made(here, status="building", lead="builder")
     opening.open_session(here, SLUG, "new", None, MOMENT)
     for claude in ("c1", "c2"):
-        sessions.append(
+        on_record.append(
             here.folder(SLUG),
             SessionLine(
                 at=MOMENT,
@@ -427,10 +429,17 @@ def test_wait_ends_at_a_hold_its_until_names_as_mains_states_did(
     asked = waits.Asked(slug=SLUG, until=("planned", "held", "blocked"), every=0.0)
     got = waits.wait_for(here, asked, lambda: LATER, never)
     assert (got.status, got.hold) == ("building", "blocked")
-    assert wait.statuses("planned,held,blocked") == ("planned", "held", "blocked")
-    with pytest.raises(Refusal) as refused:
-        wait.statuses("planned,waiting")
-    assert refused.value.code == "until"
+    named = wait.statuses(" planned, held,,blocked ")
+    assert named == ("planned", "held", "blocked")
+
+
+def test_wait_refuses_a_word_of_until_that_is_no_status_as_wrong_syntax(
+    tmp_path: Path,
+) -> None:
+    ran = lem("session", "wait", SLUG, "--until", "planned,waiting", cwd=tmp_path)
+    assert (ran.code, ran.stdout) == (2, "")
+    assert "waiting is no status or hold of a task" in ran.stderr
+    assert "planned is" not in ran.stderr
 
 
 def test_a_companion_whose_agent_ended_is_gone_once_the_wait_has_started(
@@ -553,7 +562,7 @@ def test_the_turn_is_the_one_of_the_transcript_whose_main_thread_wrote_the_newes
             pane="S-1",
             task=SLUG,
         )
-        sessions.append(here.folder(SLUG), line)
+        on_record.append(here.folder(SLUG), line)
     harness.by_task[SLUG] = tuple(
         Transcript(path=one, claude=one) for one in ("c1", "c2")
     )

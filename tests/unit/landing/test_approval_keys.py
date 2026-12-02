@@ -141,15 +141,16 @@ def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() 
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    must = ("must-fix", green_review.identity(LEFT), False)
+    must = ("must-fix", green_review.identity(LEFT))
     assert named(proposed.reason_keys or ()) == [
         must,
-        ("uncovered", "stale", False),
-        ("uncovered", "floor", False),
+        ("uncovered", "stale"),
+        ("uncovered", "floor"),
     ]
     assert proposed.reasons[0].startswith("the review does not cover this change")
     # with no world the words are the must-fix alone, so the digest of the words of 0.4.9
-    # differs; the one rule takes the coverage from the proposal, and the line keeps him
+    # differs; the one rule takes the coverage from the proposal, and the line keeps him at
+    # its front (pull request 123)
     assert green.reasons(record, ()) == ("the review left 1 must-fix",)
     assert merge_approval.stands(record).standing == stands
     assert merge_front.waits(record)
@@ -157,14 +158,14 @@ def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() 
     # with the world, the merge step's check of his standing merge keeps it too
     assert merge_approval.stands(record, now).standing == stands
     assert merge_asked.tip_why(record, SERVER, now) is None
-    # the keys of the read with no world say that it cannot know the coverage
+    # the read with no world gives no key of the coverage, which only a look reads
     alone_found = named(tuple(reason.key for reason in green.found(record, ())))
-    assert alone_found == [must, ("uncovered", None, True)]
+    assert alone_found == [must]
 
 
-def named(keys: tuple[ReasonKey, ...]) -> list[tuple[str, str | None, bool]]:
-    """Each key's kind, subject and whether it is unproven, with no facts."""
-    return [(key.kind, key.subject, key.unproven) for key in keys]
+def named(keys: tuple[ReasonKey, ...]) -> list[tuple[str, str | None]]:
+    """Each key's kind and subject, with no facts."""
+    return [(key.kind, key.subject) for key in keys]
 
 
 def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_stands() -> (
@@ -355,55 +356,50 @@ SILENT_TRY = replace(REVIEWED, answered=())
 FOUND = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
 # The must-fix of `FOUND` is told by the review that left it.
 FOUND_BY = f"{TIP} 1 {MOMENT.isoformat()}"
-UNKNOWN = ("uncovered", None, True, False)
 # Each state of the review: the record's reviews, the world's tip, and the keys of its
-# reasons (kind, subject, unproven, with words) for a reader with the world and for one with
-# none.
+# reasons (kind, subject, with words) for a reader with the world and for one with none (None:
+# the same).
 REVIEWS = {
-    "none answered": ((), TIP, [("unreviewed", None, False, True)], None),
-    "one silent try": ((SILENT_TRY,), TIP, [("unreviewed", None, False, True)], None),
+    "none answered": ((), TIP, [("unreviewed", None, True)], None),
+    "one silent try": ((SILENT_TRY,), TIP, [("unreviewed", None, True)], None),
     "two silent tries": (
         (SILENT_TRY, replace(SILENT_TRY, attempt=2)),
         TIP,
-        [("unreviewed", None, False, True)],
+        [("unreviewed", None, True)],
         None,
     ),
-    "a stale review": ((REVIEWED,), OTHER, [("uncovered", "stale", False, True)], []),
+    "a stale review": ((REVIEWED,), OTHER, [("uncovered", "stale", True)], []),
     "a review below the floor": (
         (replace(REVIEWED, kind="read", floor="full"),),
         TIP,
-        [("uncovered", "floor", False, True)],
+        [("uncovered", "floor", True)],
         [],
     ),
     "a review that covers it": ((REVIEWED,), TIP, [], []),
     "a must-fix": (
         (FOUND,),
         TIP,
-        [("must-fix", FOUND_BY, False, False), ("uncovered", "floor", False, True)],
-        [("must-fix", FOUND_BY, False, True)],
+        [("must-fix", FOUND_BY, False), ("uncovered", "floor", True)],
+        [("must-fix", FOUND_BY, True)],
     ),
 }
 
 
 @pytest.mark.parametrize("state", REVIEWS)
-def test_each_review_key_is_the_same_with_a_world_and_with_none_or_says_it_is_unknown(
+def test_each_review_key_is_the_same_with_a_world_and_with_none_but_the_coverage(
     state: str,
 ) -> None:
-    reviews, tip, with_world, alone_extra = REVIEWS[state]
+    reviews, tip, with_world, alone = REVIEWS[state]
     record = opened(reviews=reviews)
 
     def keys_of(*, world_now: bool) -> list[tuple[object, ...]]:
         found = green_review.review(record, facing(tip=tip) if world_now else None)
-        return [
-            (one.key.kind, one.key.subject, one.key.unproven, one.text is not None)
-            for one in found
-        ]
+        return [(one.key.kind, one.key.subject, one.text is not None) for one in found]
 
     assert keys_of(world_now=True) == with_world
     # with no world: the same keys where the record alone shows the cause, else what the
-    # record shows and one key that says the coverage is unknown
-    expected = with_world if alone_extra is None else [*alone_extra, UNKNOWN]
-    assert keys_of(world_now=False) == expected
+    # record shows, and no key of the coverage, which only a look reads
+    assert keys_of(world_now=False) == (with_world if alone is None else alone)
 
 
 def test_a_lowered_bars_key_holds_its_file_and_how_much_lower_it_is() -> None:
@@ -415,9 +411,9 @@ def test_a_lowered_bars_key_holds_its_file_and_how_much_lower_it_is() -> None:
     assert landing is not None
     keys = [one.key for one in green_checks.checks(landing)]
     assert named(tuple(keys)) == [
-        ("lowered", "calc.py", False),
-        ("lowered", "calc.py", False),
-        ("lowered", "other.py", False),
+        ("lowered", "calc.py"),
+        ("lowered", "calc.py"),
+        ("lowered", "other.py"),
     ]
     # two marks of other kinds in one file hold other facts; the words of each name how
     assert keys[0].facts != keys[1].facts
@@ -440,7 +436,6 @@ def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:
     again = green_review.review(opened(reviews=(FOUND, later)), None)
     assert first[0].key.kind == again[0].key.kind == "must-fix"
     assert first[0].key != again[0].key
-    assert not first[0].key.unproven
 
 
 class FirstFormKey(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
@@ -459,6 +454,7 @@ def test_a_key_with_facts_holds_each_key_of_its_first_form_and_a_key_of_it_reads
     assert keys and all(key.facts is not None for key in keys)
     for key in keys:
         held_by_0_4_8(key, FirstFormKey)
-    # a key of the first form reads with no facts, which the rule does not compare
-    raw = msgspec.json.encode(FirstFormKey(kind="must-fix"))
+    # a key of the first form reads with no facts, which the rule does not compare, also one
+    # that Lem 0.4.12 wrote unproven
+    raw = msgspec.json.encode(FirstFormKey(kind="must-fix", unproven=True))
     assert msgspec.json.decode(raw, type=ReasonKey).facts is None

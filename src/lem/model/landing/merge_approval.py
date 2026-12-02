@@ -14,15 +14,16 @@ Three acts write it:
   now, the criteria are the same and each reason is one he approved; else why not
   (`merge_approval_why.py`). It moves to the new tip while the change and the criteria carry,
   a new reason too, which holds it only while it is there; it goes when the change or the
-  criteria are not his, or, for an approval with no keys, when the reasons' words changed
-  (`moved`);
+  criteria are not his, or, for an approval with no keys or keys of the first form, when the
+  reasons' words changed (`moved`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
 the proposal on record, the criteria are the ones he approved, and each reason it is not green
 now is one he approved, compared by key (`merge_approval_keys.py`); an approval with no keys
-(granted by Lem 0.4.9 or before, or on a proposal of those) by the digest of the reasons' words,
-as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red run
+(granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the first form, which
+hold no facts (Lem 0.4.10 to 0.4.12), by the digest of the reasons' words, as those releases
+judged it (`merge_texts.holds`). What the carry and the repair of a red run
 read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
 """
 
@@ -81,7 +82,8 @@ def moved(landing: Landing, made: Proposed, *, carried: bool) -> Standing | None
     """His approval after the new proposal `made`: moved to its tip while the change carried
     and the criteria are the same, also while a new reason holds it (it stands again when the
     reason goes); gone when the change or the criteria are not the ones he approved, or, for
-    an approval with no keys, when the reasons' words changed. None with no approval."""
+    an approval with no keys or keys of the first form, when the reasons' words changed. None
+    with no approval."""
     kept = landing.standing
     if kept is None:
         return None
@@ -94,7 +96,7 @@ def judgment(
 ) -> tuple[str | None, bool]:
     """Why his approval does not stand at the proposal `made` (None: it stands), and whether
     it moves to its tip: the change and the criteria, then the reasons, by key, or by the
-    digest of their words for an approval with no keys."""
+    digest of their words for an approval with no keys or keys of the first form."""
     kept, proposed = landing.standing, landing.proposed
     changed = merge_approval_why.changed(landing, made.tip, carried=carried)
     if changed is not None or kept is None or proposed is None:

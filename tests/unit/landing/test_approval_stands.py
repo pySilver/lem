@@ -405,7 +405,6 @@ def test_a_review_of_the_same_tip_before_the_approval_is_the_same_must_fix() -> 
     keys = standing.reason_keys or ()
     must = [key for key in keys if key.kind == "must-fix"]
     assert len(must) == 1
-    assert not must[0].unproven
     # the review that left it, the one on record
     assert REVIEWED.tip == TIP
     assert merge_approval.stands(record).standing == standing
@@ -433,12 +432,6 @@ def test_pull_request_118_a_commit_by_hand_after_his_approval_ends_it(
     assert found.proposed.owner_merge is not None
     assert found.proposed.owner_merge.state == "ended"
     assert proposal_carry.approval(found.record, found.world, found.proposed) is None
-
-
-def test_pull_request_123_its_approval_holds_the_front_with_no_look() -> None:
-    record, standing = must_fix_case()
-    assert merge_approval.stands(record).standing == standing
-    assert merge_front.front((record,)) == record.task.slug
 
 
 def test_pull_request_125_his_newer_word_after_a_proposal_that_ended_the_older_holds_it() -> (
