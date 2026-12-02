@@ -1900,6 +1900,11 @@
               ],
               "value": false,
               "required": false
+            },
+            "--wait": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
@@ -2649,6 +2654,23 @@
             }
           },
           "positionals": []
+        },
+        "take": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
         }
       },
       "subcommand_required": true
