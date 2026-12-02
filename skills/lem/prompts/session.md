@@ -67,7 +67,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   his approval on record (`by: owner` in `lem criteria approved SLUG`, from the board of Lem 0.4.6
   or a session before you), take `SKILL_DIR/stages/start.md`, which starts its one builder;
   otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
-  hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
+  hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand; the owner's
+  hold `skip-read`, which Lem 0.4.8 wrote for its question whether to skip the personas' read:
+  the last paragraph of that file's step 5, with his saved answer to it first. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
   the order (`the order waits for the owner`): step 1 of "The request" for its one question on
@@ -281,7 +283,8 @@ the stage that waits takes:
 - a breaker: `help` is the talk of "After it" in `SKILL_DIR/stages/breaker.md`, with his note as his
   first part of it; `drop` is `/lem drop SLUG`, as for a plan; his `park` the board ran itself
   (`board_answer` is absent, and the park ends this session);
-- `skip`, `yes` or `no`: his y or n of `SKILL_DIR/stages/interview.md`, step 5;
+- `skip`, `yes` or `no`: his word on the read, which `SKILL_DIR/stages/interview.md`, step 5,
+  takes for a task held on that question: his `no` asks for the read;
 - `criterion`: a `yes` the board approved already (`by: owner` in `lem criteria approved SLUG`), and
   the task goes on as "What comes next" says; a `no` carries his words on what the criteria should
   say. On the fast track they are a change of his ("The fast track" of `SKILL_DIR/stages/new.md`,
@@ -289,7 +292,10 @@ the stage that waits takes:
   the row comes back under a new key, for his yes to the new text. On the standard track they
   are the change of `SKILL_DIR/stages/interview.md`, step 6, with his note as its note: his No is on
   record already, so its first part runs no `--typed`, and the change and the page that asks again
-  follow; a note that changes no criterion (a direction, a question) takes that step's
+  follow; a note that asks for the read ("No, read them") while a skip of the read stands
+  (`criteria.skip` is `yes` in the task's `task.json`) takes that step's "No, read them" path
+  of its third part first: `lem criteria skip SLUG no`, `--unchanged`, the read, and the page
+  again; a note that changes no criterion (a direction, a question) takes that step's
   `--unchanged` in place of the change. When a page of this session waits on the criteria as his
   answer comes, a yes or a no, close it first (`lem ask close`, as `ask-owner` closes a card),
   then act. A record with `source: session` is no answer of the board: it is his No typed in this
@@ -299,9 +305,8 @@ the stage that waits takes:
 Log it before the stage's act, as one record: `lem decisions log SLUG --by owner --what "QUESTION"
 --chose "LABEL" --why "his answer on the board: KEY, via VIA, from the DEVICE"`, with `--words
 "NOTE"` when he wrote one, each from the record (`question`, `label`, `key`, `via`, `device`,
-`note`), so that the pull request lists it. Two take their own texts: the skip's yes takes the
-`--what` and `--chose` of step 5 word for word, so that the landing knows it, and a breaker's help
-logs the decision the talk ends with, whose `--why` names the key. Say in one line that his answer
+`note`), so that the pull request lists it. A breaker's help takes its own text: it logs the
+decision the talk ends with, whose `--why` names the key. Say in one line that his answer
 came from the board, from the phone or the computer, and what it does. The record stays until the
 next move of the record, so a later wake finds it again: when a decision of the task names its key in
 `--why`, or the talk of its Help runs in this session, it was taken, and nothing is done again.
@@ -309,7 +314,9 @@ A `criterion` `no` of the standard track is the one answer a decision does not s
 done when the hold now is the change's, `the criteria wait for the owner: changed from the
 owner's note`, or the one of `--unchanged`, `the criteria wait for the owner: the owner's note
 changed no criterion` (`board_answer` is absent then). While the hold he answered is still the
-task's, the change stopped in the middle, whatever decision names its key: run `lem criteria change SLUG
+task's, the change stopped in the middle, whatever decision names its key. A No on record
+whose note asks for the read, while a skip stands, takes the "No, read them" path above first;
+otherwise run `lem criteria change SLUG
 --file TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends it, or first write that
 file as the interview's step 6 says when it is not there, or run `lem criteria change SLUG
 --unchanged` for a note that changes no criterion; then ask again as that step does.

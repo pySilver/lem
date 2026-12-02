@@ -1,8 +1,9 @@
 """The criteria as they stand: from the plan, or the fast track's `criteria.md`; against their
-approval and each recorded change; kept in the record; their mark; the personas' read and his
-word on its skip; and the commands that print them."""
+approval and each recorded change; kept in the record; their mark; the personas' read and its
+skip when each criterion names only the developer; and the commands that print them."""
 
-from datetime import timedelta
+from datetime import date, timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -10,10 +11,13 @@ import pytest
 
 from fakes.command import lem
 from lem.app.criteria import approve, branch, marks, persona, show, skipping, where
+from lem.app.landing import pr_read
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import reads, skip
 from lem.model.landing import propose_criteria
+from lem.model.owner import waiting
+from lem.model.owner.looks import Look, Session
 from lem.records.holds import OwnerHold
 from lem.records.journal.task import CriteriaNoted
 from lem.records.work import Plan, Span
@@ -22,7 +26,6 @@ from unit.criteria import world
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from lem.records.record import Record
     from lem.records.task import Task
@@ -266,14 +269,17 @@ def test_a_lead_that_starts_before_the_skip_and_its_approval_needs_a_read(
     )
     now += timedelta(minutes=1)
     if not skip_first:
-        skipping.skipped(checkout, world.SLUG, "yes")
+        late_word = refused(skipping.skipped, checkout, world.SLUG, "yes")
+        assert late_word.code == "skip-late"
+        assert skipping.skipped(checkout, world.SLUG, "no").skip == "no"
     now += timedelta(minutes=1)
     sheet = world.sheet(checkout, world.FULL)
     approve.approved(checkout, world.SLUG, approve.Asked(by="owner", path=sheet))
     late = world.read(checkout)
     assert late.task.criteria.skip_approval is None
     problem = propose_criteria.unread(late)
-    assert problem and problem.code == "skip-late"
+    assert problem
+    assert problem.code == ("skip-late" if skip_first else "no-read")
 
     persona.noted(checkout, world.SLUG, ("start", "lead"), None)
     mark = marks.marked(checkout, world.SLUG, path).digest
@@ -327,16 +333,124 @@ def test_a_bad_read_call_writes_no_read(
     assert world.read(checkout) == before
 
 
-def test_his_word_on_the_skip_holds_the_task_and_gives_the_interview_back(
-    tmp_path: Path,
-) -> None:
+def test_the_skip_holds_nothing_and_its_no_takes_it_back(tmp_path: Path) -> None:
     checkout = world.workspace(tmp_path / "skip")
     world.task(checkout, hold=world.INTERVIEW)
-    skipping.skipped(checkout, world.SLUG, "asked")
-    task: Task = world.read(checkout).task
-    assert task.hold == OwnerHold(on="skip-read", line=skip.ASKED, since=world.EARLY)
     kept = skipping.skipped(checkout, world.SLUG, "yes")
-    assert (kept.skip, world.read(checkout).task.hold) == ("yes", world.INTERVIEW)
+    record = world.read(checkout)
+    assert kept.skip == "yes"
+    assert kept.skip_at is not None
+    assert record.task.hold == world.INTERVIEW
+    assert record.journal[-1] == CriteriaNoted(at=kept.skip_at, event="skip-yes")
+    back = skipping.skipped(checkout, world.SLUG, "no")
+    assert (back.skip, back.skip_at, back.skip_approval) == ("no", None, None)
+    assert world.read(checkout).journal == record.journal
+
+
+def test_no_read_when_each_criterion_names_only_the_developer_lands_on_his_approval(
+    checkout: Path,
+) -> None:
+    skipping.skipped(checkout, world.SLUG, "yes")
+    approved(checkout)
+    record = world.read(checkout)
+    assert record.task.hold is None
+    assert record.task.criteria.reads == ()
+    assert record.task.criteria.skip_approval == 1
+    assert propose_criteria.unread(record) is None
+    day = record.task.criteria.approvals[0].at.date().isoformat()
+    assert pr_read.read_line(record) == (
+        "- the personas did not read these criteria, because each names only the "
+        f"developer; the owner approved them on {day}"
+    )
+
+
+def test_his_read_them_takes_the_skip_back_and_the_read_runs(checkout: Path) -> None:
+    skipping.skipped(checkout, world.SLUG, "yes")
+    skipping.skipped(checkout, world.SLUG, "no")
+    path = world.sheet(checkout, world.FULL)
+    persona.noted(checkout, world.SLUG, ("start", "lem"), None)
+    assert propose_criteria.unread(world.read(checkout)) is not None
+    mark = marks.marked(checkout, world.SLUG, path).digest
+    read = reads.Found(
+        asked=2, answered=2, families=("opus",), criteria=2, flagged=0, digest=mark
+    )
+    persona.noted(checkout, world.SLUG, ("done", "lem"), read)
+    approved(checkout)
+    record = world.read(checkout)
+    assert (record.task.criteria.skip, record.task.criteria.skip_approval) == (
+        "no",
+        None,
+    )
+    assert propose_criteria.unread(record) is None
+    assert pr_read.read_line(record).startswith(
+        "- the criteria were read by 2 of 2 personas asked, one model family (opus)"
+    )
+
+
+def test_a_task_held_on_the_question_of_lem_0_4_7_reads_shows_and_ends(
+    tmp_path: Path,
+) -> None:
+    """A record that Lem 0.4.7's own code wrote (`lem criteria skip old-skip asked` of the tag
+    v0.4.7, after the interview's span ended); Lem 0.4.8 writes the same form, as
+    `git diff v0.4.7 v0.4.8 -- src/lem/records/` changes no hold, criteria or journal event
+    of it. It reads, its row waits for the owner, the new rule's skip gives the interview's wait
+    back, and his approval ends it."""
+    checkout = world.workspace(tmp_path / "old")
+    slug = "old-skip"
+    folder = places.task_folder(checkout / places.STATE, slug)
+    folder.mkdir(parents=True)
+    old = Path(__file__).parent.parent / "owner" / "old" / "task-of-lem-0.4.7-skip.json"
+    (folder / tasks.RECORD).write_bytes(old.read_bytes())
+    held = world.read(checkout, slug)
+    began = held.task.hold
+    assert isinstance(began, OwnerHold)
+    assert (held.release, began.on, held.task.criteria.skip) == (
+        "0.4.7",
+        "skip-read",
+        "asked",
+    )
+    look = Look(record=held, session=Session(live=True, since=began.since, id="s"))
+    rows = waiting.rows((look,), now=began.since + timedelta(hours=1))
+    assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
+    assert lem("criteria", "skip", slug, "yes", cwd=checkout).code == 0
+    assert world.read(checkout, slug).task.hold == OwnerHold(
+        on="interview", line=skip.INTERVIEW, since=began.since
+    )
+    path = world.sheet(checkout, world.FULL, slug)
+    approve.approved(checkout, slug, approve.Asked(by="owner", path=path))
+    ended = world.read(checkout, slug)
+    assert ended.task.criteria.skip_approval == 1
+    assert propose_criteria.unread(ended) is None
+
+
+def test_a_repeat_of_the_skip_keeps_its_approval(checkout: Path) -> None:
+    skipping.skipped(checkout, world.SLUG, "yes")
+    approved(checkout)
+    record = world.read(checkout)
+    skipping.skipped(checkout, world.SLUG, "yes")
+    again = world.read(checkout)
+    assert again.task.criteria == record.task.criteria
+    assert again.journal == record.journal
+    assert propose_criteria.unread(again) is None
+
+
+def test_a_task_of_the_night_takes_no_skip(tmp_path: Path) -> None:
+    checkout = world.workspace(tmp_path / "night")
+    world.task(checkout, night=date(2026, 12, 2))
+    assert refused(skipping.skipped, checkout, world.SLUG, "yes").code == "skip-night"
+    assert skipping.skipped(checkout, world.SLUG, "no").skip == "no"
+
+
+@pytest.mark.parametrize("word", ["yes", "no"])
+def test_a_wait_on_the_question_of_lem_0_4_8_gives_the_interview_back(
+    tmp_path: Path, word: skip.Word
+) -> None:
+    checkout = world.workspace(tmp_path / "skip")
+    asked = "the owner decides whether the personas read the criteria"
+    world.task(checkout, hold=OwnerHold(on="skip-read", line=asked, since=world.EARLY))
+    kept = skipping.skipped(checkout, world.SLUG, word)
+    task: Task = world.read(checkout).task
+    assert (kept.skip, task.hold) == (word, world.INTERVIEW)
 
 
 def test_the_commands_print_their_outcome_and_refuse_with_exit_1(

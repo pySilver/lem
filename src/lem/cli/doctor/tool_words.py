@@ -138,8 +138,9 @@ CODEX = Tool(
         "reviewer is a second Claude; an expert whose seat names codex (by default the "
         "second of seats.experts, the newest Astra of OpenAI) does not answer, so the one "
         "expert that can answer, the newest Fable of Anthropic by default, answers alone "
-        "and its pick settles a decision the experts take, and the pull "
-        "request is not green for such a decision; a persona panel has the answers of one "
+        "and its pick settles a decision the experts take: the pull request says that one "
+        'lab settled it, or is not green for it where branch.one_lab is "owner"; a persona '
+        "panel has the answers of one "
         "model family, so a split between two is not seen"
     ),
     program="codex",

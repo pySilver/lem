@@ -107,7 +107,7 @@ never takes the option of these questions:
   Lem's approval of the one criterion of your own request on the fast track counts as yours.
 - A question of a task in its landing, or with a pull request.
 - The interview, your yes to the criteria, a breaker and a plan.
-- The question to skip the personas' read, and the one question about how Lem reads a request.
+- The one question about how Lem reads a request.
 - The criterion of a ticket that another person wrote.
 
 A [night task](night.md) does not wait for you at the interview or the criteria: it approves its
@@ -146,8 +146,11 @@ The build takes each decision in doubt up a ladder, until one level settles it:
    Without Codex, one expert answers alone.
 
 The task takes the pick at once. A pick of the gate or the personas keeps the pull request green.
-A pick of the two experts keeps it green when both experts chose the same option. A pick of the
-dialectic, of one expert alone, or of the lead makes the pull request not green.
+A pick of the two experts keeps it green when both experts chose the same option. A pick of
+experts of one lab also keeps it green, for example of the one expert without Codex. The pull
+request then says that one lab settled it. Set `branch.one_lab = "owner"` in
+[the settings](settings.md#branch) to merge such a pull request yourself. A pick of the dialectic
+or of the lead makes the pull request not green.
 
 ## The circuit breaker
 

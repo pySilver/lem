@@ -43,6 +43,7 @@ def rules(workspace: Workspace) -> facts.Rules:
         base=settings_load.base_of(team),
         land=team.branch.land,
         careful=team.branch.careful,
+        one_lab=team.branch.one_lab,
         history=team.branch.history,
         protected=team.branch.protected,
         commands=team.checks.commands,

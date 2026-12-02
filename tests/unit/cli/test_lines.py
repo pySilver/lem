@@ -46,7 +46,7 @@ def test_a_value_with_small_letters_is_one_of_its_choices() -> None:
         "--by takes owner or merger, not someone"
     ]
     assert wrong("lem criteria skip SLUG maybe") == [
-        "`lem criteria skip` answer takes asked or yes or no, not maybe"
+        "`lem criteria skip` answer takes yes or no, not maybe"
     ]
 
 

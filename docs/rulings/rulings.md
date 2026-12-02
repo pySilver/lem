@@ -100,10 +100,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## The interview, the criteria and the personas
 
-- **The personas' read of the acceptance criteria is his to skip, and only when every criterion
-  names only the developer.** Lem then asks one fixed question; a criterion that names anyone else
-  gets the read, and Lem never skips it on its own judgment. On his yes Lem logs his words, he
-  approves the criteria, and the pull request stays green. (2026-11-16)
+- **In an interview, when each acceptance criterion names only the developer, Lem starts no
+  personas' read and asks no question ("No read and no question").** His criteria page says so
+  in one line, and he can ask for the read there; a criterion that names anyone else, a complete
+  ticket and a task of the night get the read. (2026-12-02)
 - **Every project of Lem has personas, and a panel asks the project's own.** `/lem init` ends with a
   cast of two or more people who would notice different things; without one the setup is not
   finished, and no generic cast stands in. (2026-11-15)
@@ -149,10 +149,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   2026-11-17 and 2026-11-18)
 - **The question gate stays, hidden, and may decide.** It has no command of his, and a decision it
   takes lands in `decisions.md` at the pull request. (2026-11-17 and 2026-11-18)
-- **The build asks him nothing, and the ladder always decides.** A decision in the build goes to the
-  personas first; a pick past them is logged with its story, and the pull request is not green
-  unless experts of two model families chose it, as the plan's step 3 that he approved says.
-  (2026-11-16, 2026-11-20, 2026-12-01)
+- **The build asks him nothing, the ladder always decides, and a setting of the project says whether
+  experts of one lab settle a decision.** It asks the personas first; a pick past them is logged
+  with its story and is not green unless experts of two model families chose it, or of one lab, one
+  alone too, where `branch.one_lab` allows it: "It should be configurable". (2026-11-16, 2026-11-20,
+  2026-12-01, 2026-12-02)
 - **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
   cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).

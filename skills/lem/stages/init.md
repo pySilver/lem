@@ -362,8 +362,9 @@ which one holds. The three models a task runs on: the builder on Opus at high ef
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
 the experts, the newest Fable of Anthropic through Claude Code and the newest Astra of OpenAI
 through Codex (`seats.experts`; "change experts SEAT SEAT"), with a word when the machine check
-found no Codex: then one expert answers alone and its pick settles a decision the experts take, not
-green, and the panel's second family does not answer. And the plugin's file: "the file installs nothing by itself;
+found no Codex: then one expert answers alone and its pick settles a decision the experts take,
+green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the panel's
+second family does not answer. And the plugin's file: "the file installs nothing by itself;
 each person who clones this repository installs Lem once in their own clone, unless they have it
 for every repository already" (`.claude/settings.json`, in the commit; "change plugin mine"
 takes it out of the commit and leaves it untracked), or the line that names the file as his to

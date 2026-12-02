@@ -1,5 +1,5 @@
 """The stretches of a task's criteria (`time_of` on `main`): Lem writes them from the interview's
-end to the personas' read, the skip question, an approval or the next move past the shape; the
+end to the personas' read, the skip of the read, an approval or the next move past the shape; the
 personas read them on their own lane. The owner's wait for his yes is `waits.py`'s.
 """
 

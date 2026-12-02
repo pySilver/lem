@@ -249,7 +249,7 @@ def test_an_explicit_large_plan_with_one_task_has_its_own_talk_reason() -> None:
     assert "with needs a session: the plan is marked large;" in fix
 
 
-def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval_stand() -> (
+def test_the_standard_track_with_no_read_is_refused_unless_the_skip_and_his_approval_stand() -> (
     None
 ):
     record = full()
@@ -259,7 +259,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
         (
             "no-read",
             "fix-the-login takes the standard track, and no read of its criteria by the personas is on record: the personas read its criteria before the build (stages/interview.md, step 5; for the standard track from a complete request stages/plan.md, step 1)",
-            "whoever ran the read records it with lem criteria read fix-the-login done; only the owner skips a read, with lem criteria skip fix-the-login yes and his approval after it, both before a lead starts",
+            "whoever ran the read records it with lem criteria read fix-the-login done; only an interview skips the read, when each criterion names only the developer, with lem criteria skip fix-the-login yes and his approval after it, both before a lead starts",
         )
     )
     skipped = replace(unread, skip="yes")
@@ -268,7 +268,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
     assert refusal_words(decided(lead)) == snapshot(
         (
             "skip-late",
-            "a lead of fix-the-login started before the owner completed the skip and approval: on the standard track from a complete request the read always runs, as the only approval there (stages/plan.md, step 1)",
+            "a lead of fix-the-login started before the skip of the read and the owner's approval after it: on the standard track from a complete request the read always runs, as the only approval there (stages/plan.md, step 1)",
             "the lead runs the read and records it with lem criteria read fix-the-login done",
         )
     )
@@ -278,7 +278,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
     ) == snapshot(
         (
             "skip-unapproved",
-            "the owner's word to skip the personas' read of fix-the-login's criteria is on record, and no approval of the owner's came after it",
+            "the skip of the personas' read of fix-the-login's criteria is on record, and no approval of the owner's came after it",
             "the owner's yes to the criteria is kept with lem criteria approve fix-the-login --file FILE (stages/interview.md, step 7)",
         )
     )
@@ -759,7 +759,8 @@ def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> 
     assert body.startswith(
         "**Green.** The checks passed with the bar where it was or lowered with a reason "
         "the review holds, the review left no must-fix, no criterion changed without the "
-        "owner's approval, and no decision past the personas was left to one model family."
+        "owner's approval, and each decision past the personas was settled by experts of two "
+        "model families, or of one lab where the settings allow it."
     )
 
 
@@ -959,13 +960,13 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
         '- Email the merchants: "send nothing", by the owner, his help on breaker 1. They '
         'read the export anyway. The owner\'s words: "no email"'
     ) in decided_part
-    waits = pr_decisions.lines(full(decisions=(breaker(1),)))
+    waits = pr_decisions.lines(full(decisions=(breaker(1),)), "agent")
     assert waits[0].endswith(
         "no option of the ladder kept the approved criteria; it waits for the owner."
     )
     votes = (("the merchant, opus", "a"), ("the accountant, sol", "a"))
     personas = pr_decisions.lines(
-        full(decisions=(taken(1, "Which", "a", "personas", votes=votes),))
+        full(decisions=(taken(1, "Which", "a", "personas", votes=votes),)), "agent"
     )
     voted = (
         '- Which: "a", by the personas: 2 votes of 2 personas, two model families, all for '
@@ -974,7 +975,7 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
     assert personas == (voted,)
     both = (Answered(family="claude", pick="a"), Answered(family="codex", pick="a"))
     agreed = taken(1, "Which", "a", "experts", answered=both)
-    assert pr_decisions.lines(full(decisions=(agreed,))) == (
+    assert pr_decisions.lines(full(decisions=(agreed,)), "agent") == (
         (
             '- Which: "a", by the experts: 2 answers of two model families (claude, '
             "codex), all for it. it holds"
@@ -982,12 +983,74 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
     )
     split = (both[0], Answered(family="codex"))
     apart = taken(1, "Which", "a", "experts", answered=split)
-    assert pr_decisions.lines(full(decisions=(apart,))) == (
+    assert pr_decisions.lines(full(decisions=(apart,)), "agent") == (
         (
             '- Which: "a", by the experts: answers of two model families (claude, '
             "codex), claude: a; codex: no option fit. it holds"
         ),
     )
+
+
+def test_a_decision_one_lab_settled_says_so_in_a_green_request_and_is_his_by_the_setting() -> (
+    None
+):
+    seats = (Answered(family="claude", pick="a"), Answered(family="claude", pick="a"))
+    lab = full(decisions=(taken(1, "Which", "a", "experts", answered=seats),))
+    line = (
+        '- Which: "a", by the experts: 2 answers of one model family (claude), all for '
+        "it; settled by one lab, with no second model family on record. it holds"
+    )
+    body = text_of(lab)
+    assert body.startswith("**Green.**")
+    assert line in body
+    fast = small(decisions=lab.task.decisions)
+    assert line in text_of(fast)
+    owners = text_of(lab, rules=replace(RULES, one_lab="owner"))
+    assert owners.startswith(
+        "**Not green.**\n\n"
+        '- decision 1 was taken without the owner (Which): "a", by the experts, which no '
+        "two model families settled"
+    )
+    assert "settled by one lab" not in owners
+    one = taken(1, "Which", "a", "experts", answered=seats[:1], advisers=("fable",))
+    assert pr_decisions.lines(full(decisions=(one,)), "agent") == (
+        (
+            '- Which: "a", by one expert: 1 answer of one model family (claude), for it; '
+            "settled by one lab, with no second model family on record. it holds"
+        ),
+    )
+    assert text_of(full(decisions=(one,))).startswith("**Green.**")
+    assert text_of(
+        full(decisions=(one,)), rules=replace(RULES, one_lab="owner")
+    ).startswith("**Not green.**")
+    # the codex seat's answer came from another agent: one known family, and one unknown
+    stood_in = (seats[0], Answered(family="unknown", pick="a"))
+    both = taken(
+        1, "Which", "a", "experts", answered=stood_in, advisers=("fable", "astra")
+    )
+    assert pr_decisions.lines(full(decisions=(both,)), "agent") == (
+        (
+            '- Which: "a", by the experts: 2 answers of one model family (claude) and an '
+            "unknown one, all for it; settled by one lab, with no second model family on "
+            "record. it holds"
+        ),
+    )
+    # the codex seat gave no answer: the line names one expert by the answers on record
+    silent = taken(
+        1, "Which", "a", "experts", answered=seats[:1], advisers=("fable", "astra")
+    )
+    assert pr_decisions.lines(full(decisions=(silent,)), "agent")[0].startswith(
+        '- Which: "a", by one expert: 1 answer of one model family (claude), for it'
+    )
+    told = full(decisions=(picked(1, "Which", "a", "experts", answered=seats),))
+    assert "Decision 1, its story" not in text_of(told)
+    assert "Decision 1, its story" in text_of(
+        told, rules=replace(RULES, one_lab="owner")
+    )
+    assert (
+        '- Which: "a", by the experts: 2 answers of one model family (claude), all for '
+        "it. it holds"
+    ) in owners
 
 
 def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> None:
@@ -1504,7 +1567,7 @@ def test_the_owners_careful_call_after_the_plan_needs_migration_notes_and_no_pla
     assert merge.authority(opened, world(), verdict=False) == merge.CAREFUL
 
 
-def test_the_first_approval_of_his_answers_his_word_to_skip_the_read() -> None:
+def test_the_first_approval_of_his_answers_the_skip_of_the_read() -> None:
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     bare = replace(record, task=replace(record.task, criteria=criteria))
@@ -1512,8 +1575,7 @@ def test_the_first_approval_of_his_answers_his_word_to_skip_the_read() -> None:
     both = owner_approval(lead_start(first), now=LATER)
     assert both.task.criteria.skip_approval == 1
     assert not isinstance(decided(both), Refusal)
-    skipped_again = skip_word(both, now=LATER)
-    assert code_of(decided(skipped_again)) == "skip-late"
+    assert skip_word(both, now=LATER) == both
 
 
 def test_an_item_head_keeps_its_worth_as_the_word_written() -> None:
@@ -2021,12 +2083,27 @@ def lead_start(record: Record) -> Record:
 def test_a_skip_cannot_move_past_prior_acts_at_the_same_moment(
     order: tuple[Callable[[Record], Record], ...],
 ) -> None:
+    """A skip after a lead is refused where it is written; one before the lead whose approval
+    came after the lead is refused at the landing; both say skip-late."""
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     record = replace(record, task=replace(record.task, criteria=criteria))
     for act in order:
-        record = act(record)
+        try:
+            record = act(record)
+        except Refusal as refusal:
+            assert refusal.code == "skip-late"
+            return
     assert code_of(decided(record)) == "skip-late"
+
+
+def test_a_skip_with_his_approval_before_the_lead_proposes_green_with_no_read() -> None:
+    record = full()
+    criteria = replace(record.task.criteria, reads=(), approvals=())
+    record = replace(record, task=replace(record.task, criteria=criteria))
+    made = decided(lead_start(owner_approval(skip_word(record))))
+    assert isinstance(made, propose.Proposal)
+    assert (made.proposed.green, made.proposed.reasons) == (True, ())
 
 
 def test_a_skip_and_approval_before_the_lead_count_at_the_same_moment() -> None:

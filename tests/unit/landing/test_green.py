@@ -2,13 +2,26 @@
 pull request (`main:tests/unit/test_land_text.py`), and the careful call that makes a fast task
 a person's to read."""
 
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import careful, green, green_owner, propose_careful
+from lem.model.criteria import contract
+from lem.model.landing import (
+    careful,
+    green,
+    green_owner,
+    merge_standing,
+    propose,
+    propose_careful,
+)
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
+from lem.records.landing.propose import Proposed, Standing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -26,7 +39,10 @@ from unit.landing.proposals import (
     taken,
     with_landing,
 )
-from unit.landing.worlds import CHECKED, MOMENT, REVIEWED
+from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
+
+if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
 
 
 def test_a_task_that_meets_the_seven_is_green_on_either_track() -> None:
@@ -66,23 +82,168 @@ def test_one_expert_alone_is_named_as_one_and_two_as_the_experts() -> None:
     )
 
 
-def test_experts_of_two_families_for_the_option_taken_keep_it_green() -> None:
-    claude = Answered(family="claude", pick="b")
-    codex = Answered(family="codex", pick="b")
-    settled = taken(1, "Where", "b", "experts", answered=(claude, codex))
-    assert green.reasons(full(decisions=(settled,)), ()) == ()
-    one_family = (claude, Answered(family="claude", pick="b"))
-    split = (claude, Answered(family="codex", pick="a"))
-    # a codex seat that another agent answered: its family is unknown, never a second one
-    replaced = (claude, Answered(family="unknown", pick="b"))
-    for answers in (one_family, (claude,), split, replaced):
-        kept = taken(1, "Where", "b", "experts", answered=answers)
-        [line] = green.reasons(full(decisions=(kept,)), ())
-        assert line.endswith("which no two model families settled")
-    sides = taken(1, "Where", "b", "dialectic", answered=(claude, codex))
-    assert green.reasons(full(decisions=(sides,)), ())[0].endswith("by the dialectic")
-    unsettled = taken(1, "Where", "b", "lead", unsettled=True)
-    assert len(green.reasons(full(decisions=(unsettled,)), ())) == 1
+CLAUDE = Answered(family="claude", pick="b")
+CODEX = Answered(family="codex", pick="b")
+# Each row: the decision, and whether it keeps the request green where `branch.one_lab` says
+# "agent" and where it says "owner".
+ROWS = {
+    "two families agree": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE, CODEX)),
+        True,
+        True,
+    ),
+    "two seats of one family agree": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE, CLAUDE)),
+        True,
+        False,
+    ),
+    "one expert alone": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",)),
+        True,
+        False,
+    ),
+    "a split": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(CLAUDE, Answered(family="claude", pick="a")),
+        ),
+        False,
+        False,
+    ),
+    # a seat that another agent answered: its family is unknown and never counts, so the
+    # known one carries the decision alone
+    "one known and one unknown family": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(CLAUDE, Answered(family="unknown", pick="b")),
+        ),
+        True,
+        False,
+    ),
+    "two unknown families": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(Answered(family="unknown", pick="b"),) * 2,
+        ),
+        False,
+        False,
+    ),
+    "a record of the release before with no answers": (
+        taken(1, "Where", "b", "experts", advisers=("fable", "astra")),
+        False,
+        False,
+    ),
+    "the dialectic": (
+        taken(1, "Where", "b", "dialectic", answered=(CLAUDE, CODEX)),
+        False,
+        False,
+    ),
+    "a pick no level settled": (
+        taken(1, "Where", "b", "lead", unsettled=True),
+        False,
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("one_lab", ["agent", "owner"])
+@pytest.mark.parametrize("row", ROWS)
+def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
+    row: str, one_lab: OneLab
+) -> None:
+    decision, by_agent, by_owner = ROWS[row]
+    rules = replace(RULES, one_lab=one_lab)
+    made = propose.made(full(decisions=(decision,)), world(rules=rules), ())
+    assert made.one_lab == one_lab
+    found = made.reasons
+    keeps = by_agent if one_lab == "agent" else by_owner
+    assert found == () if keeps else len(found) == 1
+    if decision.by == "experts" and not keeps:
+        assert found[0].endswith("which no two model families settled")
+
+
+ALONE = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",))
+OWNER = world(rules=replace(RULES, one_lab="owner"))
+
+
+def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_again() -> (
+    None
+):
+    record = full(decisions=(ALONE,))
+    made = propose.made(record, world(), ())
+    assert (made.green, made.one_lab) == (True, "agent")
+    # the new key goes beside the keys Lem 0.4.8 reads, which a struct of msgspec with no
+    # forbid_unknown_fields reads past
+    written = msgspec.json.decode(msgspec.json.encode(made))
+    assert written.pop("one_lab") == "agent"
+    assert {"tip", "base", "green", "who_acts", "at"} <= set(written)
+    proposed = with_landing(record, proposed=made)
+    # the setting changed to "owner" after the proposal: no reader, with a world or none,
+    # finds a reason until the next proposal takes the new value
+    for now in (None, world(), OWNER):
+        assert merge_standing.reasons_now(proposed, now) == ()
+    assert not propose.made(proposed, OWNER, ()).green
+
+
+# Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
+# proposal, and the digest of that reason and the criteria's mark that his standing merge
+# holds (`merge_standing.digest_of` of 0.4.8: the sha256 of the JSON of both).
+OLD_CASES = {
+    "one answer, two seats named": (
+        ("fable", "astra"),
+        (
+            'decision 1 was taken without the owner (Where): "b", by the experts, which no '
+            "two model families settled"
+        ),
+        "0b3081ad6bcee66a9e03da10a65c6be387904e505b5a66c05f97f817a1076001",
+    ),
+    "one answer, one seat named": (
+        ("fable",),
+        (
+            'decision 1 was taken without the owner (Where): "b", by one expert, which no two '
+            "model families settled"
+        ),
+        "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", OLD_CASES)
+def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds(
+    case: str,
+) -> None:
+    advisers, line, digest = OLD_CASES[case]
+    alone = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=advisers)
+    record = full(decisions=(alone,))
+    # a proposal as Lem 0.4.8 writes it: no one_lab key
+    written = msgspec.json.encode(
+        {
+            "tip": "1" * 40,
+            "base": "b" * 40,
+            "contract": "b441b9b17e84",
+            "green": False,
+            "reasons": [line],
+            "who_acts": "owner",
+            "at": "2026-11-25T10:00:00Z",
+        }
+    )
+    old = msgspec.json.decode(written, type=Proposed)
+    assert old.one_lab is None
+    stands = Standing(tip=old.tip, reasons_digest=digest, by_act="board", at=MOMENT)
+    kept = with_landing(record, proposed=old, standing=stands)
+    for now in (None, world(), OWNER):
+        assert merge_standing.reasons_now(kept, now) == (line,)
+        assert merge_standing.digest_of((line,), contract.mark(record.task)) == digest
+        assert merge_standing.standing_of(kept, now) == stands
 
 
 def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:

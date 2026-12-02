@@ -7,6 +7,7 @@ from msgspec.structs import replace
 from lem.model.landing import (
     careful_words,
     carry,
+    green_owner,
     merge_recheck,
     merge_standing,
     resolution,
@@ -56,6 +57,8 @@ def judged(
     landing = record.landing or Landing()
     resolved_carry = resolved(landing, world, proposed)
     read = carried_read(landing, world, conflict=resolved_carry)
+    if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
+        read = None  # branch.one_lab changed: a fresh read judges who merges
     approval = standing.standing(
         landing,
         merge_standing.digest_of(proposed.reasons, proposed.contract),

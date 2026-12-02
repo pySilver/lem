@@ -12,6 +12,7 @@ from typing import Literal
 
 import msgspec
 
+from lem.model.decisions.experts import OneLab
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.queue_evidence import Event
 from lem.records.base import Frozen, Moment, Sha, Slug
@@ -38,12 +39,13 @@ type Merger = Literal["owner", "merger"]
 
 class Rules(Frozen, frozen=True, kw_only=True):
     """The settings a landing reads, from the main checkout: the base, who lands, who lands a
-    careful change, what lands, the protected branches, the checks, and each built file with the
-    command that writes it."""
+    careful change, whether experts of one lab settle a decision, what lands, the protected
+    branches, the checks, and each built file with the command that writes it."""
 
     base: str
     land: Literal["agent", "owner"] = "agent"
     careful: Literal["owner", "agent"] = "owner"
+    one_lab: OneLab = "agent"
     history: Literal["squash", "keep"] = "squash"
     protected: tuple[str, ...] = ()
     commands: tuple[str, ...] = ()

@@ -1,7 +1,6 @@
 """The words green and the pull request's text share for the record's decisions: who took one,
-whether experts of two model families settled it, whether it was the owner's and taken without
-him, and why a criterion changed (`main:land.taken_by`, `without_him`, `owners_change`,
-`change_why`)."""
+whether the experts settled it, whether it was the owner's and taken without him, and why a
+criterion changed (`main:land.taken_by`, `without_him`, `owners_change`, `change_why`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -42,13 +41,13 @@ def taken_by(decision: Taken) -> str:
     return TAKEN_BY[decision.by]
 
 
-def without_him(decision: Taken) -> bool:
+def without_him(decision: Taken, one_lab: experts.OneLab) -> bool:
     """Whether a decision is the owner's and was taken without him: by the dialectic, by
-    experts that no two model families settled (`experts.settled`), a pick that no level of the
-    ladder settled, or a card's recommended option that Lem took by his settings when he did
-    not answer. He reads each one in the pull request."""
+    experts that did not settle it by `branch.one_lab` (`experts.settled`), a pick that no
+    level of the ladder settled, or a card's recommended option that Lem took by his settings
+    when he did not answer. He reads each one in the pull request."""
     picked = decision.waited is not None
-    alone = experts.one_family(decision)
+    alone = decision.by == experts.LEVEL and not experts.settled(decision, one_lab)
     return decision.by == "dialectic" or alone or decision.unsettled or picked
 
 

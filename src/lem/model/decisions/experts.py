@@ -2,12 +2,15 @@
 question, its options and its answers come from the experts' record of the question, in the
 task's own folder, never from the lead's words; each answer has the model family of the agent
 the harness started for it. Experts of two model families or more, each for the option taken,
-settle it and keep the pull request green. One family alone (one expert, two seats of one
-agent), an answer whose agent nobody named or was not its seat's (a seat another agent took),
-or a decision of the release before with no answers on record leave it the owner's.
+settle it and keep the pull request green. Where `branch.one_lab` says `agent`, Lem's default,
+one answer or more of a known family settle it too: the agent that built the change is the
+first pair of eyes, and one expert, also of its lab, is the second. Where it says `owner`, only
+two families do. An answer whose agent nobody named or was not its seat's (a seat another agent
+took) never counts, so answers of unknown family alone, or a decision of the release before with
+no answers on record, leave it the owner's with either value.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from lem.kernel.errors import Refusal
 from lem.model.decisions.ladder import CODE
@@ -16,6 +19,8 @@ from lem.records.decisions import Answered, Taken
 
 if TYPE_CHECKING:
     from lem.records.decisions import Decision, Level
+
+type OneLab = Literal["agent", "owner"]
 
 LEVEL: Level = "experts"
 # The fewest model families whose experts, each for the option taken, settle a decision.
@@ -41,17 +46,18 @@ def family(seat: str, agent: str | None) -> str:
     return seat if agent == seat else UNKNOWN
 
 
-def settled(decision: Taken) -> bool:
-    """Whether experts of two model families or more on record each took the option the
-    decision took."""
-    families = {answer.family for answer in decision.answered} - {UNKNOWN}
+def settled(decision: Taken, one_lab: OneLab) -> bool:
+    """Whether the experts' answers on record each took the option the decision took, of two
+    model families or more, or, where `one_lab` says `agent`, of one known family or more."""
+    known = {answer.family for answer in decision.answered} - {UNKNOWN}
     held = all(answer.pick == decision.chose for answer in decision.answered)
-    return decision.by == LEVEL and len(families) >= FAMILIES and held
+    least = 1 if one_lab == "agent" else FAMILIES
+    return decision.by == LEVEL and held and len(known) >= least
 
 
-def one_family(decision: Taken) -> bool:
-    """Whether the experts took a decision that no two model families settled."""
-    return decision.by == LEVEL and not settled(decision)
+def by_one_lab(decision: Taken) -> bool:
+    """Whether experts of one lab settled a decision that no two model families did."""
+    return settled(decision, "agent") and not settled(decision, "owner")
 
 
 def taken_from(briefed: Briefed, what: str | None, options: tuple[str, ...]) -> Briefed:
