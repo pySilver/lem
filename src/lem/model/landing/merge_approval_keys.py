@@ -7,7 +7,7 @@ be one he approved, as many times as he approved it. A key holds every fact its 
 hold beside their template (`ReasonKey.facts`), so a changed fact is a new key and a changed
 template is not. One that went away does not end his approval; a new one holds it for as long
 as it is there, and when it goes the approval stands again. Keys of the first form, which
-hold no facts (Lem 0.4.10 and 0.4.11 write it), are not compared: such an approval is judged by
+hold no facts (Lem 0.4.10 to 0.4.12 write it), are not compared: such an approval is judged by
 the digest of the words. The test is of the keys' form, not of a release.
 
 Which keys are of now depends on the reader:

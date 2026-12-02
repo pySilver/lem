@@ -444,7 +444,7 @@ def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:
 
 
 class FirstFormKey(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """`ReasonKey` in its first form, as Lem 0.4.10 and 0.4.11 read and write it: no facts."""
+    """`ReasonKey` in its first form, as Lem 0.4.10 to 0.4.12 read and write it: no facts."""
 
     kind: str
     subject: str | None = None

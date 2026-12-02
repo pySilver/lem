@@ -158,7 +158,7 @@ def mixed(record: Record) -> Record:
 
 def of_the_first_form(record: Record) -> Record:
     """`record` with the keys of its proposal and of his approval in their first form, with
-    no facts, as Lem 0.4.10 and 0.4.11 write them."""
+    no facts, as Lem 0.4.10 to 0.4.12 write them."""
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     assert landing.standing is not None
