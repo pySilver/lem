@@ -304,7 +304,7 @@ def test_a_task_put_after_the_one_task_that_fits_says_which() -> None:
 
 
 def held_for_his_order() -> Task:
-    """The task held while he was away, since two open tasks fit "the gift note"."""
+    """The task held for his order, since two open tasks fit "the gift note"."""
     return task(
         "export-notes-in-order",
         "/lem After the gift note: the export keeps the notes in their order",
@@ -321,7 +321,7 @@ def test_a_task_held_for_his_order_gets_its_first_line_with_his_answer() -> None
     read = first_line.Read(
         outcome="# Notes\n\n## Outcome\n\nThe export keeps the notes in their order.\n"
     )
-    # the hold names no path: no line while he is away
+    # the hold names no path: no line before his answer
     assert say(held, read) is None
     # his answer "after gift-note-in-export": queued, with his order kept
     answered = replace(held, hold=None, status="queued", after=("gift-note-in-export",))
