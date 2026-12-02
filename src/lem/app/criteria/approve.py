@@ -58,7 +58,7 @@ def make(
 
 def approved(folder: Path, slug: str, asked: Asked) -> Approval:
     """Approve the criteria of `asked` for the task `slug`."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     path = asked.path
     if asked.by == "read":
         path = Path(show.shown_of(here, here.read()).plan)

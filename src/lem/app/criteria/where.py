@@ -10,7 +10,7 @@ which its branch holds until its lead writes one of its own (`plans.found` on `m
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.app.tasks import where
+from lem.app.tasks import release, where
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
 from lem.model.task import plans
@@ -67,6 +67,15 @@ def here_of(folder: Path, slug: str) -> Here:
     workspace = places.workspace(folder)
     places.task_folder(workspace.state, slug)
     return Here(workspace=workspace, slug=slug)
+
+
+def acting_of(folder: Path, slug: str) -> Here:
+    """The places of the task `slug`, for a command that writes its record; refused, with the
+    hold `release`, when the task began two releases back (`app/tasks/release.py`). A command
+    that only shows takes `here_of`, as `lem task show` reads with no stop."""
+    here = here_of(folder, slug)
+    release.checked(here.workspace.state, slug)
+    return here
 
 
 def own_plan(folder: Path, slug: str, pattern: str) -> Path | None:

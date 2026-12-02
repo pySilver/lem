@@ -50,7 +50,8 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     a read, when it was written and which approval of the owner made it count, the change that
     waits and the moment of each change from his notes, the newest run that the tests pass on
     the branch and fail on the base, and the newest grilling of the criteria against the code
-    before his yes (a record of Lem 0.4.8 has none)."""
+    before his yes (none when no agent grilled them: the fast track, a task of the night,
+    criteria a lead wrote, or no seat that starts on the machine)."""
 
     size: Size | None = None
     why: str | None = None

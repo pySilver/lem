@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_changes
 from lem.app.landing.pr_inputs import Block, Lines, block
+from lem.model.criteria import load_part
 from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
@@ -71,9 +72,8 @@ def listed(record: Record) -> Lines:
 def full(record: Record) -> tuple[Block, ...]:
     """The standard track's criteria, the changes of the build under them, and the load the
     owner approved."""
-    criteria = record.task.criteria
-    why = criteria.why or NO_REASON
-    load = criteria.approvals[-1].load if criteria.approvals else None
+    why = record.task.criteria.why or NO_REASON
+    load = load_part.approved(record.task)
     loaded = ("", f"The load you approved: {load}") if load else ()
     lines = (f"The standard track, because {why}", "", *listed(record), *loaded)
     return (Block(heading="## Acceptance criteria", lines=lines),)

@@ -83,7 +83,7 @@ def typed(folder: Path, slug: str, words: str) -> Answered:
             "--typed needs --words",
             "--words: his note, what the criteria say",
         )
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     with here.held():
         return written(here.workspace.state, slug, partial(answering, here, note))
 
@@ -106,6 +106,6 @@ def asking(here: where.Here, record: Record) -> tuple[Change, Again]:
 
 def unchanged(folder: Path, slug: str) -> Again:
     """`lem criteria change SLUG --unchanged`."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     with here.held():
         return written(here.workspace.state, slug, partial(asking, here))

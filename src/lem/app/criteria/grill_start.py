@@ -64,7 +64,7 @@ def make(found: Grilling, record: Record) -> tuple[Change, Grilling]:
 def started(folder: Path, slug: str) -> Started:
     """`lem criteria grill SLUG start`: keep the grilling on the record, write the brief, and
     give each agent to start; with no seat that starts here, write nothing and say so."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     checkout = str(here.workspace.checkout)
     seated = grill_seats.chosen(here.workspace.checkout)
     if not seated:
