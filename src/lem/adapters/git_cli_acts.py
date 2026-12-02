@@ -12,6 +12,7 @@ or is deleted only at the commit named, and is never deleted while a worktree ha
 
 from typing import TYPE_CHECKING
 
+from lem.adapters import git_cli_worktrees as worktrees
 from lem.adapters.git_cli_facts import clean
 from lem.adapters.git_cli_ref import reset_under_lock
 from lem.adapters.git_cli_reset import ignored_collision
@@ -22,6 +23,8 @@ from lem.ports.git_facts import LEASE, Conflict, GitRefused
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.ports.git_worktree import Registered
 
 HEADS = "refs/heads/"
 MERGE_IN_PROGRESS = (
@@ -137,7 +140,7 @@ class Branches(Shell):
         return reset_under_lock(self, worktree, target, expect)
 
     def branch_delete(self, checkout: Path, branch: str, expect: str) -> bool:
-        if self.checked_out(checkout, branch):
+        if worktrees.holds(self, checkout, branch):
             return False
         ran = self.tried(checkout, "update-ref", "-d", HEADS + branch, expect)
         return not ran.returncode
@@ -153,7 +156,5 @@ class Branches(Shell):
             return GitRefused(said=last_words(ran))
         return self.head(checkout)
 
-    def checked_out(self, checkout: Path, branch: str) -> bool:
-        """Whether a worktree of the repository has `branch` checked out."""
-        listed = self.said(checkout, WORKTREE, "list", "--porcelain")
-        return f"branch {HEADS}{branch}" in listed.splitlines()
+    def registered(self, checkout: Path, path: Path, branch: str) -> Registered | None:
+        return worktrees.registered(self, checkout, path, branch)

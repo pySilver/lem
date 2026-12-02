@@ -36,6 +36,7 @@ from lem.ports.git_facts import (
     Pending,
     RebaseState,
 )
+from lem.ports.git_worktree import Registered
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -792,6 +793,12 @@ class ModelGit:
             self.branches[branch] = self.must(checkout, start)
         self.worktrees[path] = Worktree(branch=branch)
         self.lay(path, self.objects[self.branches[branch]].tree)
+
+    def registered(self, checkout: Path, path: Path, branch: str) -> Registered | None:
+        for where, place in self.worktrees.items():
+            if where != self.checkout and (where == path or place.branch == branch):
+                return Registered(path=str(where), missing=not where.exists())
+        return None
 
     def worktree_remove(self, checkout: Path, path: Path) -> None:
         self.worktree(path)

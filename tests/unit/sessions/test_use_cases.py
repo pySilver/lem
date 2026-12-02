@@ -21,6 +21,7 @@ from lem.ports.harness import Seat, Signs, Transcript
 from lem.ports.terminal import Opening, Pane
 from lem.records.holds import Parked
 from lem.records.journal.task import StateNoted
+from lem.records.landing.record import Landing
 from lem.records.sessions import SessionLine
 from lem.records.task import Shape
 from lem.records.work import Span
@@ -431,6 +432,44 @@ def test_the_guard_tells_the_session_that_carries_its_task_the_hand_over_and_an_
     fresh = version_guard.fix(tmp_path, SLUG, {"AGTERM_SESSION_ID": "session-2"})
     assert f"`lem land next {SLUG}`" in fresh
     assert "· from land ·" in fresh
+
+
+def test_the_guard_tells_an_old_session_of_a_cleaned_task_to_close_its_own_pane_only(
+    tmp_path: Path,
+) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, status="open")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    current = tasks.read(here.where.state, SLUG)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda before: msgspec.structs.replace(
+            before,
+            task=msgspec.structs.replace(before.task, status="landed"),
+            landing=Landing(phase="ended"),
+        ),
+        current.revision,
+    )
+    pane = {"AGTERM_SESSION_ID": "SESSION-1"}
+    stop = version_guard.fix(tmp_path, SLUG, pane)
+    close = (
+        f"lem session close {SLUG} --session SESSION-1 --why ended --when-unselected"
+    )
+    assert stop == (
+        f"{SLUG} has ended, and its cleanup ran already: nothing of the task is left for "
+        "this session or for a fresh one. Do nothing more for the task here: no step, no "
+        f"file and no `lem` command, but the close of this session, `{close}`, run in the "
+        "background; then stop."
+    )
+    assert "lem session next" not in stop
+    words = ["session", "close", SLUG, "--session", "SESSION-1", "--why", "ended"]
+    assert version_guard.answers(words, "SESSION-1")
+    asked = closing.Closing(slug=SLUG, why="ended", every=0.0, session="session-1")
+    got = closing.close_session(here, asked, lambda _: None, lambda: LATER)
+    assert (got.session, got.closed) == ("session-1", True)
+    assert terminal.closed == ["session-1"]
 
 
 def closing_of(**fields: object) -> closing.Closing:

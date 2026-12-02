@@ -10,7 +10,6 @@ lose the answer. The copy of a branch is deleted by a push with a lease on the c
 a push that came in between stops it.
 """
 
-import subprocess
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -27,10 +26,12 @@ from lem.adapters.forge_gh_shell import (
     last_words,
     packet,
 )
+from lem.adapters.git_cli_shell import QUIET, Shell
 from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeDone, MergeTaken, Repo
 
 if TYPE_CHECKING:
+    import subprocess
     from collections.abc import Callable
 
     from lem.ports.forge import Forge
@@ -139,23 +140,8 @@ class Refs(Gh):
 
     def delete_ref(self, name: str, expect: str) -> bool:
         lease = f"--force-with-lease={name}:{expect}"
-        ran = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(self.checkout),
-                "push",
-                "--quiet",
-                lease,
-                "origin",
-                f":{name}",
-            ],
-            capture_output=True,
-            text=True,
-            env=cleaned(self.environ),
-            stdin=subprocess.DEVNULL,
-            check=False,
-        )
+        git = Shell(environ=cleaned(self.environ))
+        ran = git.tried(self.checkout, "push", QUIET, lease, "origin", f":{name}")
         return not ran.returncode
 
 

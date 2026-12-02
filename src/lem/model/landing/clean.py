@@ -39,18 +39,84 @@ class Facts(Frozen, frozen=True, kw_only=True):
     """What git says of the local branch beyond the world: whether the local base branch
     holds its tip, whether it holds the merged head (commits after it) or the merged head
     holds it (a commit made on the forge after it), and the rebase's proof when it was
-    asked."""
+    asked; and of the worktree, whether its HEAD is the task's branch and whether a
+    cherry-pick runs there; and, when its folder is not where Lem made it, the worktree git
+    still registers for the task (`registered`: at its path, or any that holds its branch)
+    and whether that one's folder is missing."""
 
     in_local_base: bool = False
     after_merged: bool = False
     inside_merged: bool = False
     rebased: Rebased | None = None
+    on_branch: bool = True
+    picking: bool = False
+    registered: str | None = None
+    registered_missing: bool = False
 
     @property
     def apart(self) -> bool:
         """Whether the tip and the merged head hold neither the other: only then does a
         rebase's proof decide."""
         return not (self.after_merged or self.inside_merged)
+
+    def at(self, *, on_branch: bool, picking: bool) -> Facts:
+        """These facts, with the worktree's: whether its HEAD is the branch, and whether a
+        cherry-pick runs there."""
+        return replace(self, on_branch=on_branch, picking=picking)
+
+    def away(self, path: str | None, *, missing: bool) -> Facts:
+        """These facts, with the worktree git still registers for the task elsewhere."""
+        return replace(self, registered=path, registered_missing=missing)
+
+    def held(self, slug: str, world: World) -> Refusal | None:
+        """Why the worktree may not go: changes or files of its own; or, though it holds none,
+        a HEAD that is not the task's branch (a detached HEAD, another branch), whose commits
+        its removal would lose, or a rebase, a merge or a cherry-pick that runs there; and with
+        no folder where Lem made it, one that git still registers (`kept`)."""
+        if world.tip is None:
+            return self.kept(slug, world)
+        if not world.clean:
+            return Refusal(
+                "dirty",
+                f"the worktree of {slug} has changes or files of its own: nothing was removed",
+                f"the owner keeps or removes them, then lem land clean {slug} runs again",
+            )
+        runs = world.rebasing or world.merging or self.picking
+        if self.on_branch and not runs:
+            return None
+        why = "a rebase, a merge or a cherry-pick runs there"
+        if not self.on_branch:
+            why = f"its HEAD is not the branch {world.branch} (a detached HEAD, or another branch)"
+        return Refusal(
+            "in-use",
+            f"the worktree of {slug} is in use: {why}; nothing was removed",
+            f"the owner ends that work and puts the worktree back on {world.branch}, then "
+            f"lem land clean {slug} runs again",
+        )
+
+    def kept(self, slug: str, world: World) -> Refusal | None:
+        """Why nothing may go while git still registers a worktree of the task: its folder is
+        missing (deleted by hand, or on a volume that is not mounted), which only the owner's
+        or the session's `git worktree prune` ends, or a worktree, the main checkout too,
+        holds its branch."""
+        path = self.registered
+        if path is None:
+            return None
+        if self.registered_missing:
+            return Refusal(
+                "registered",
+                f"git still registers the worktree of {slug} at {path}, whose folder is "
+                "missing: nothing was removed",
+                f"the owner or the session checks that {path} is not on a volume that is not "
+                "mounted, then runs git worktree prune in the main checkout; then lem land "
+                f"clean {slug} runs again",
+            )
+        return Refusal(
+            "registered",
+            f"the branch {world.branch} of {slug} is checked out at {path}: nothing was removed",
+            f"the owner switches {path} to another branch, then lem land clean {slug} runs "
+            "again",
+        )
 
 
 class Sweep(Frozen, frozen=True, kw_only=True):
@@ -125,18 +191,15 @@ def ended(record: Record, world: World, facts: Facts) -> Sweep:
 
 def decide(record: Record, world: World, facts: Facts) -> Refusal | Sweep:
     """What goes, or why nothing may go now: a protected branch, a worktree with changes or
-    files of its own, a landed branch the forge did not merge."""
+    files of its own, a worktree in use, a landed branch the forge did not merge."""
     slug, status = record.task.slug, record.task.status
     landing = record.landing or Landing()
     guard = protected(world.branch, world.rules, "deletes") if world.branch else None
     if guard is not None:
         return guard
-    if world.tip is not None and not world.clean:
-        return Refusal(
-            "dirty",
-            f"the worktree of {slug} has changes or files of its own: nothing was removed",
-            f"the owner keeps or removes them, then lem land clean {slug} runs again",
-        )
+    held = facts.held(slug, world)
+    if held is not None:
+        return held
     if status != "landed":
         return ended(record, world, facts)
     if landing.merged is None:

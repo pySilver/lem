@@ -38,6 +38,8 @@ CLEANS = MappingProxyType(
 def verb(row: Row, task: Task, landing: Landing | None) -> str:
     """The row's verb."""
     plain = PLAIN.get(row.kind)
+    if row.kind == "blocked" and row.why is not None:
+        plain = capital(row.why)
     if row.say is not None:
         return OLDER_RELEASE
     if plain is not None:

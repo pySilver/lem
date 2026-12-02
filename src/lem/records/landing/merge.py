@@ -13,6 +13,8 @@ from lem.records.base import Frozen, Moment, Sha
 type Merger = Literal["owner", "merger"]
 # Where a merge was asked for; `github` is a merge someone made on GitHub, which Lem saw.
 type Via = Literal["session", "server", "board", "github"]
+# Who took a cleanup: the task's session, or the board server by itself.
+type Cleaner = Literal["session", "server"]
 
 
 class Refused(Frozen, frozen=True, kw_only=True):
@@ -73,11 +75,23 @@ class Merged(Frozen, frozen=True, kw_only=True):
 
 class Cleaned(Frozen, frozen=True, kw_only=True):
     """`clean`: what went (the worktree, the branch, the forge's copy) and what stayed, with
-    the rebase that made a divergent local branch."""
+    the rebase that made a divergent local branch, and who took it (`by`; none in a record of
+    Lem 0.4.7)."""
 
     worktree_gone: bool
     branch_gone: bool
     forge_branch_gone: bool
     branch_left: str | None = None
     rebased: bool = False
+    at: Moment
+    by: Cleaner | None = None
+
+
+class Unclean(Frozen, frozen=True, kw_only=True):
+    """A cleanup the board server took and that refused, which stays the owner's or the
+    session's: its code, why, the way on, and when."""
+
+    code: str
+    why: str
+    fix: str
     at: Moment

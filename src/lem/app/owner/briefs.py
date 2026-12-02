@@ -94,7 +94,11 @@ def kept_entry(row: Row, look: Look, found: Entry) -> Entry:
 
 
 def blocked_entry(record: Record, found: Entry) -> Entry:
-    """A block's entry: the release stop's message, or the block's line and its fix."""
+    """A block's entry: the release stop's message, the block's line and its fix, or the
+    refusal of the board server's cleanup and its fix."""
+    unclean = record.landing.unclean if record.landing else None
+    if unclean is not None:
+        return replace(found, line=unclean.why, fix=unclean.fix)
     hold = record.task.hold
     if isinstance(hold, ReleaseHold):
         return replace(found, line=hold.say)

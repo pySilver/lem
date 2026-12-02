@@ -53,16 +53,19 @@ CONFLICT = (
 
 def where(seen: Seen, row: Row, *, noted: bool = False) -> str:
     """Where the owner answers `row` of the task of `seen`; `noted` when the Inbox holds it as
-    a note and not as a question (`inbox.noted`): a card, then, in the task's session only."""
+    a note and not as a question (`inbox.noted`): a card, then, in the task's session only. A
+    landed task's cleanup that waits gives the record's own way on: the worktree, Lem's next
+    try, and the command."""
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
     if row.kind == "card":
         return CARD_NOTED if noted else CARD
-    if row.kind == "review":
-        return f"The merge review is the first card of the task’s Overview. {why(row)}"
-    if row.kind == "merge":
+    if row.kind in {"review", "merge"}:
         return merge(seen.record, row)
+    landing = seen.record.landing
+    if row.kind == "blocked" and landing is not None and landing.unclean is not None:
+        return landing.unclean.fix
     return answer_of(task, row.after)
 
 
@@ -110,7 +113,10 @@ def why(row: Row) -> str:
 
 
 def merge(record: Record, row: Row) -> str:
-    """Where he answers a merge: a refusal of the proposed tip, a conflict, or his merge."""
+    """Where he answers a merge review, or a merge: a refusal of the proposed tip, a
+    conflict, or his merge."""
+    if row.kind == "review":
+        return f"The merge review is the first card of the task’s Overview. {why(row)}"
     pending = recovery(record)
     if pending is not None:
         return pending

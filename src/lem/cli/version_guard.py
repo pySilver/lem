@@ -7,7 +7,10 @@ so an old pane never closes the fresh one), the check of the handoff and the rea
 None changes a landing. A task's session (`LEM_TASK`) that still carries its task is told the
 hand-over step by step, with its phase and its exact close, in words that need no stage file: the
 stage files it loaded are the old plugin's. One that handed its task over already is told so, and
-to stop. The task's files are read only here, on the refusal's path (`app/sessions/guarded.py`).
+to stop. A task that ended and whose cleanup ran already (the board's server cleans a landed
+task by itself, and wakes a live session of it after) gets no hand-over: the session is told to
+close its own pane and stop. The task's files are read only here, on the refusal's path
+(`app/sessions/guarded.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -47,6 +50,12 @@ STEPS = (
     "status (committed in SHA, not committed). 4. Run `lem session next {slug} --update`; when "
     "it refuses, do what its fix says, then run it again. 5. Run `{close}` in the background, "
     "say the `say` of step 4 in one line, and stop."
+)
+CLOSE_ENDED = "lem session close {slug} --session {pane} --why ended --when-unselected"
+DONE = (
+    "{slug} has ended, and its cleanup ran already: nothing of the task is left for this "
+    "session or for a fresh one. Do nothing more for the task here: no step, no file and no "
+    "`lem` command, but the close of this session, `{close}`, run in the background; then stop."
 )
 GONE = (
     "this session handed {slug} over already, and the task goes on in its session {carrier}. "
@@ -92,6 +101,13 @@ def own_close(options: list[str], pane: str | None) -> bool:
     return named.upper() == pane.upper()
 
 
+def done(slug: str, pane: str | None) -> str:
+    """The fix for a session of a task that ended and whose cleanup ran: the close of its own
+    pane, and the stop."""
+    close = CLOSE_ENDED.format(slug=slug, pane=pane) if pane else "its close"
+    return DONE.format(slug=slug, close=close)
+
+
 def fix(start: Path, slug: str, environ: Mapping[str, str]) -> str:
     """The refusal's fix in a session of the task `slug`: the hand-over with the task's phase
     and this pane's close, or, after the hand-over, the stop."""
@@ -99,6 +115,8 @@ def fix(start: Path, slug: str, environ: Mapping[str, str]) -> str:
 
     pane = pane_of(environ)
     found = guarded.seen(start, slug, pane)
+    if found is not None and found.done:
+        return done(slug, pane)
     close = (
         CLOSE.format(slug=slug, pane=pane) if pane else "the `close` that step 4 gives"
     )

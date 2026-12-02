@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from lem.app.sessions import log
 from lem.app.sessions.acts import Act, Open
 from lem.app.sessions.here import WORKTREES
-from lem.app.sessions.phase import Phase, phase_or_none
+from lem.app.sessions.phase import ENDED, Phase, phase_or_none
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 from lem.store import places, tasks
@@ -20,13 +20,17 @@ from lem.store import places, tasks
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.record import Record
+
 
 class Seen(Frozen, frozen=True, kw_only=True):
-    """The task's phase now, and the session that carries it when the caller's pane handed it
-    over already."""
+    """The task's phase now, the session that carries it when the caller's pane handed it
+    over already, and whether the task ended and its cleanup ran (by its session or by the
+    board's server), which leaves nothing for any session of it."""
 
     phase: Phase | None = None
     carried_by: str | None = None
+    done: bool = False
 
 
 def seen(start: Path, slug: str, pane: str | None) -> Seen | None:
@@ -36,20 +40,29 @@ def seen(start: Path, slug: str, pane: str | None) -> Seen | None:
         found = facts(start, slug)
     except Refusal, OSError:
         return None
-    phase, acts = found
-    return Seen(phase=phase, carried_by=carrier(acts, pane))
+    phase, acts, done = found
+    return Seen(phase=phase, carried_by=carrier(acts, pane), done=done)
 
 
-type Facts = tuple[Phase | None, tuple[Act, ...]]
+type Facts = tuple[Phase | None, tuple[Act, ...], bool]
 
 
 def facts(start: Path, slug: str) -> Facts:
-    """The phase of the task `slug` now, and its sessions' acts, read from `start`."""
+    """The phase of the task `slug` now, its sessions' acts, and whether it ended with its
+    cleanup run, read from `start`."""
     where = places.workspace(start)
     record = tasks.read(where.state, slug)
     worktree = (where.checkout / WORKTREES / slug / ".git").exists()
     phase = phase_or_none(record.task, worktree=worktree)
-    return phase, log.read(places.task_folder(where.state, slug))
+    acts = log.read(places.task_folder(where.state, slug))
+    return phase, acts, done(record)
+
+
+def done(record: Record) -> bool:
+    """Whether the task ended and its cleanup ran, by its session or by the board's server."""
+    landing = record.landing
+    ended = record.task.status in ENDED
+    return ended and landing is not None and landing.phase == "ended"
 
 
 def carrier(acts: tuple[Act, ...], pane: str | None) -> str | None:
