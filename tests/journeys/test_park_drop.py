@@ -83,6 +83,8 @@ def test_a_task_that_waits_for_the_owner_is_parked_and_comes_back_as_it_was(
         "small",
         "--wait",
         "request",
+        "--question",
+        "I read this as a docs fix for the fast track. Fast track? (y/n)",
     )
     ok(capsys, world, "task", "read", SLUG, *read)
     assert hold(world) == "OwnerHold"

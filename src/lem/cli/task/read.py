@@ -41,6 +41,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     order: str | None = None
     after: tuple[str, ...] = ()
     wait: Wait | None = None
+    question: str | None = None
     fits: bool = False
     someone_else: bool | None = None
 
@@ -56,7 +57,9 @@ def run(call: Call) -> Envelope:
         fits=call.fits,
         someone_else=bool(call.someone_else),
     )
-    queue = Queue(after=call.after, order=call.order, wait=call.wait)
+    queue = Queue(
+        after=call.after, order=call.order, wait=call.wait, question=call.question
+    )
     record = shaping.shaped(
         place.folder(), call.slug, shape, queue, owner_wrote=call.someone_else is False
     )
@@ -95,6 +98,13 @@ COMMAND = click.Command(
             help="a task this one waits for, once for each; it waits for all of them",
         ),
         click.Option(["--wait"], type=choice(Wait), help="what waits for the owner"),
+        click.Option(
+            ["--question"],
+            help=(
+                "with --wait request: the read's one question, on one line, the guess first; "
+                "the hold's line keeps it"
+            ),
+        ),
         click.Option(
             ["--fits"],
             is_flag=True,
