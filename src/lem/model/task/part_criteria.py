@@ -1,7 +1,7 @@
 """The check of a split's criteria against the feature's (`docs/plans/2026-11-27-a-feature-in-
 parts.md`, "The criteria of a part"): the file must be the feature's newest approval word for
 word, each criterion's text and case and the heading it is under, on the standard track, and the
-personas read it or the owner skipped the read. What a part then takes of it is
+personas read it or the read was skipped. What a part then takes of it is
 `part_carry.py`'s.
 """
 
@@ -74,7 +74,7 @@ def newest_of(task: Task) -> Approval:
 
 def approval_of(record: Record, sheet: Sheet) -> Approval:
     """The feature's newest approval, when the file is its text word for word and the
-    personas read it or the owner skipped the read; refused when not."""
+    personas read it or the read was skipped; refused when not."""
     slug = record.task.slug
     newest = newest_of(record.task)
     said = difference(newest, sheet)

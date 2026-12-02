@@ -2,7 +2,7 @@
 approved (`docs/plans/2026-11-27-a-feature-in-parts.md`, step 36b).
 
 The file must be the feature's newest approval word for word, read by the personas or with the
-read skipped on his word (`model/task/part_criteria.py`); its headings give the parts
+read skipped (`model/task/part_criteria.py`); its headings give the parts
 (`model/task/parts.py`). Once no other task holds a part's slug, `feature/NAME` is cut from
 origin's base in the feature's worktree and pushed (`split_branch.py`). Under the workspace's
 claim lock, the checks run again on the records as they are then, and the feature is written

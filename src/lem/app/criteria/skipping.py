@@ -1,5 +1,5 @@
-"""`lem criteria skip`: the owner's word on the skip of the personas' read (`project.cmd_log` of
-`read.skip.asked` on `main`)."""
+"""`lem criteria skip`: the skip of the personas' read of the criteria, or the skip taken back
+(`model/criteria/skip.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -20,19 +20,17 @@ if TYPE_CHECKING:
 
 
 def skipping(word: skip.Word, record: Record) -> tuple[Change, Criteria]:
-    """His word on the skip, on the record as it is."""
+    """The word on the skip, on the record as it is; a new skip is a line of the journal, a
+    repeat of one that stands is none."""
     now = clock.now()
     task = skip.skipped(record.task, word, now)
     journal = record.journal
-    if word != "no":
-        noted = CriteriaNoted(
-            at=now, event="skip-asked" if word == "asked" else "skip-yes"
-        )
-        journal = (*journal, noted)
+    if word == "yes" and record.task.criteria.skip != "yes":
+        journal = (*journal, CriteriaNoted(at=now, event="skip-yes"))
     return partial(replace, task=task, journal=journal), task.criteria
 
 
 def skipped(folder: Path, slug: str, word: skip.Word) -> Criteria:
-    """`lem criteria skip SLUG asked|yes|no`."""
+    """`lem criteria skip SLUG yes|no`."""
     here = where.here_of(folder, slug)
     return written(here.workspace.state, slug, partial(skipping, word))

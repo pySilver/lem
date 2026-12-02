@@ -172,7 +172,6 @@ def before_resume(capsys: Capsys, world: World, *, skipped: bool) -> None:
     )
     sheet = world.written("criteria.md", CRITERIA + NO_LOAD)
     if skipped:
-        ok(capsys, world, "criteria", "skip", SLUG, "asked")
         ok(capsys, world, "criteria", "skip", SLUG, "yes")
     else:
         mark = ok(capsys, world, "criteria", "digest", SLUG, "--file", sheet)
@@ -300,7 +299,7 @@ def test_the_successor_keeps_activity_and_proposes_after_the_owners_help(
     copied = tuple(happenings.by_entry(successor))
     names = tuple(row.told.head for row in copied)
     first = (
-        "You said to skip the personas’ read"
+        "The personas did not read the criteria: each names only you"
         if skipped
         else "The personas read the criteria"
     )

@@ -10,6 +10,7 @@ a read when it came at its end or after it.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.criteria import skip
 from lem.model.landing.propose_facts import small
 
 if TYPE_CHECKING:
@@ -61,8 +62,8 @@ def approved_after(task: Task, read: PersonaRead, by: Approvers) -> bool:
 
 
 def unread(record: Record) -> Refusal | None:
-    """The refusal of a task on the standard track with no read of its criteria, unless the
-    owner's word to skip it stands, with his approval after it and before any lead."""
+    """The refusal of a task on the standard track with no read of its criteria, unless its
+    skip stands, with his approval after it and before any lead."""
     task, slug = record.task, record.task.slug
     if small(record) or newest(task) is not None:
         return None
@@ -72,30 +73,25 @@ def unread(record: Record) -> Refusal | None:
         "no-read",
         f"{slug} takes the standard track, and no read of its criteria by the personas "
         f"is on record: the personas read its criteria before the build ({INTERVIEW})",
-        f"whoever ran the read records it with lem criteria read {slug} done; only the "
-        f"owner skips a read, with lem criteria skip {slug} yes and his approval after it, "
-        "both before a lead starts",
+        f"whoever ran the read records it with lem criteria read {slug} done; only an "
+        "interview skips the read, when each criterion names only the developer, with lem "
+        f"criteria skip {slug} yes and his approval after it, both before a lead starts",
     )
 
 
 def skipped(task: Task) -> Refusal | None:
-    """The owner's word to skip the read counts with his approval and no lead before it."""
+    """The skip of the read counts with his approval after it and no lead before it, and
+    never in a task of the night (`skip.refused`)."""
     if task.criteria.skip_approval is not None:
         return None
     slug = task.slug
-    if any(span.name == "lead" for span in task.spans):
-        return Refusal(
-            "skip-late",
-            f"a lead of {slug} started before the owner completed the skip and approval: "
-            "on the standard track from a complete "
-            "request the read always runs, as the only approval there (stages/plan.md, "
-            "step 1)",
-            f"the lead runs the read and records it with lem criteria read {slug} done",
-        )
+    refusal = skip.refused(task)
+    if refusal is not None:
+        return refusal
     return Refusal(
         "skip-unapproved",
-        f"the owner's word to skip the personas' read of {slug}'s criteria is on "
-        "record, and no approval of the owner's came after it",
+        f"the skip of the personas' read of {slug}'s criteria is on record, and no "
+        "approval of the owner's came after it",
         f"the owner's yes to the criteria is kept with {APPROVE.format(slug)} "
         "(stages/interview.md, step 7)",
     )

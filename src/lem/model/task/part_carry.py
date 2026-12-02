@@ -7,7 +7,7 @@ criteria in one record (`model/task/resumes.py breaker_task`). So the landing of
 read on record (`model/landing/propose_criteria.py unread`) of the criteria it holds
 (`app/landing/pr_unread.py`), and needs no second read and no second yes. A read of other texts
 than the approved ones keeps its own mark, so a part shows the change that read missed, as its
-feature would. The owner's skip of the read goes with his approval in the same way.
+feature would. The skip of the read goes with his approval in the same way.
 """
 
 from typing import TYPE_CHECKING
@@ -47,7 +47,7 @@ def read_of(
 
 
 def skipped(task: Task, criteria: Criteria) -> Criteria:
-    """The part's criteria with the owner's skip of the read, when his approval made it
+    """The part's criteria with the skip of the read, when his approval made it
     count for the feature."""
     kept = task.criteria
     if kept.skip != "yes" or kept.skip_approval is None:
@@ -59,7 +59,7 @@ def carried(
     feature: Task, approval: Approval, criteria: tuple[Criterion, ...]
 ) -> Criteria:
     """What the part knows of its criteria: the heading's criteria, the feature's approval as
-    its first, and the feature's read or the owner's skip of it. The feature's wait for his
+    its first, and the feature's read or its skip. The feature's wait for his
     yes stays the feature's: the part's pull request names the approval as the feature's
     (`app/landing/pr_approval.py`)."""
     own = numbered(criteria)

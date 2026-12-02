@@ -107,7 +107,7 @@ never takes the option of these questions:
   Lem's approval of the one criterion of your own request on the fast track counts as yours.
 - A question of a task in its landing, or with a pull request.
 - The interview, your yes to the criteria, a breaker and a plan.
-- The question to skip the personas' read, and the one question about how Lem reads a request.
+- The one question about how Lem reads a request.
 - The criterion of a ticket that another person wrote.
 
 A [night task](night.md) does not wait for you at the interview or the criteria: it approves its
