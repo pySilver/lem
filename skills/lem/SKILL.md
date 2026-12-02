@@ -325,9 +325,9 @@ open` makes it. It holds:
   session after it puts his page up from it with no second read.
 - `scout.md`: the scout's report of the interview, facts of the code around the ask, which only the
   criteria use.
-- `grilling/`: the brief of the grilling of the criteria and each agent's answer, word for word;
-  the record keeps what `lem criteria grill SLUG done` read from each, and `lem criteria grilled
-  SLUG` gives it to his page, his Inbox, the lead and the pull request.
+- `grilling/`: the brief of the grilling of the criteria, and each agent's answer word for word,
+  `N.md` by its number; the record keeps what `lem criteria grill SLUG done` read from each, and
+  `lem criteria grilled SLUG` gives it to his page, his Inbox, the lead and the pull request.
 - `investigation.md`: the investigator's report of a bug or a question: reproduced or not and
   how, the cause and its place or the answer, what else the cause reaches, and its call of what
   follows (`prompts/investigator.md`). It stands in for the scout's report in the interview of a

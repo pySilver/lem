@@ -91,9 +91,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    from there; its approval keeps that text), and for each criterion the facts of the report that
    shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
-5. **Show them in the conversation, and start the personas' read in the same moment**, with the
-   grilling below: the read unless each criterion names only the developer, the grilling in
-   either case. Decide the read first, in this order: (1) in doubt, the
+5. **Show them in the conversation, and start the personas' read in the same moment**, after
+   the grilling's start: `lem criteria grill SLUG start` (the grilling, below) is the first
+   command once `criteria.md` is written, before the read's start and before a skip, so that its
+   wait stands before his turn can begin. The read runs unless each criterion names only the
+   developer. Decide that first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
@@ -151,36 +153,38 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
 
    **The grilling.** One agent, or two each alone, reads the criteria against the code for
-   obstacles: what would stop the work or come back to him after his yes. It writes no plan. Start
-   it as the criteria are written, at the moment of the read, or alone when the read is skipped:
-   `lem criteria grill SLUG start`. It reads `criteria.md` of the task directory and prints the
-   brief, the checkout and each agent to start with its answer file: the experts' seats whose
-   agent this machine has, two of two model families where both start, and the fallback seat, of
-   the same lab, in place of the second when only one starts. Start each with `ask-experts`, on
-   that brief and that answer file, and start `lem criteria grill SLUG wait` with
-   `run-in-background`. As an agent ends, `lem criteria grill SLUG done --seat NAME --file
+   obstacles: what would stop the work or come back to him after his yes. It writes no plan.
+   `lem criteria grill SLUG start` reads `criteria.md` of the task directory and prints the brief,
+   the checkout and each agent to start by its number, with its answer file: the experts' seats
+   whose agent this machine has, two of two model families where both start, and the fallback
+   seat, of the same lab, in the second place when only one starts. Start each with
+   `ask-experts`, on that brief and that answer file, and start `lem criteria grill SLUG wait`
+   with `run-in-background`. As an agent ends, `lem criteria grill SLUG done --seat N --file
    ANSWER`. When its agent gives an error, ends with no answer, or `done` refuses its answer,
-   `lem criteria grill SLUG failed --seat NAME --why "WHY"`, and start the agent it prints in its
-   place, when it prints one, as you started the first. The wait ends when each agent ended or
-   failed, or 8 minutes after the start, when it writes the cut: twice the longest of 12 scouts on
-   record (1.8 to 4.0 minutes, Lem's own repository, 2026-11-27 to 2026-12-01). It prints what
-   `lem criteria grilled SLUG` prints, which step 6 puts on his page. The grilling asks him
-   nothing: an obstacle goes on his page, and he changes a criterion or says yes. It does not run
-   again after a change of the criteria (step 6). A session after you that finds `holds` true in
-   `lem criteria grilled SLUG` records each answer file that is there with `done`, and starts the
-   wait again; it ends at once when the bound has passed. A task of the night, criteria a lead
-   wrote and the fast track have no grilling: there a lead or a builder reads the code.
+   `lem criteria grill SLUG done --seat N --why "WHY"`, and start the agent it prints as
+   `stand_in`, when it prints one, as you started the first. The wait ends when each agent
+   ended, or 8 minutes after the start, when it writes the cut: twice the longest of 12 scouts on
+   record (1.8 to 4.0 minutes, Lem's own repository, 2026-11-27 to 2026-12-01). An answer after
+   the bound is refused, and his page goes out without it: what his page showed is what the
+   record holds. The wait prints what `lem criteria grilled SLUG` prints, which step 6 puts on
+   his page. When `start` prints no agent, it wrote nothing and prints the line `said`, which
+   step 6 puts on his page in place of the grilling. The grilling asks him nothing: an obstacle
+   goes on his page, and he changes a criterion or says yes. It runs once for a task's criteria,
+   also after a change of his (step 6). A task of the night, criteria a lead wrote and the fast
+   track have no grilling: there a lead or a builder reads the code.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
-     and for the grilling's wait, when one runs, before you freeze anything; after a skip there is no read to wait
-     for, and his yes freezes nothing until the page of the next bullet showed him the skip's line
+     and for the grilling's wait, when one runs, before you freeze anything: his early yes
+     freezes nothing until the read is in or skipped and the grilling ended or was cut. After a
+     skip, his yes freezes nothing until the page of the next bullet showed him the skip's line
      and he answered it. When the read is in and nobody is confused and the families agree, and
-     the grilling named no obstacle, say so in one line, with each line of the grilling's
+     each agent of the grilling ended with no obstacle, say so in one line with the grilling's
      `checks`, open no page, and freeze the criteria on that yes (step 7). When a criterion is
-     flagged, the families split or the grilling named an obstacle, open the page below for that:
-     his answer there is his yes. An approval written before the read is in counts for nothing: the build starts
-     only after the read's record (or its skip), so that no lead starts before a doubt
-     reaches him.
+     flagged, the families split, or the grilling has an obstacle, an agent that failed or an
+     agent that did not end, open the page below: his answer there is his yes. An approval
+     written before the read is in counts for nothing: the build starts only after the read's
+     record (or its skip), so that no lead starts before a doubt reaches him; and `lem criteria
+     approve` refuses while the grilling holds.
    - *Otherwise*, when the read is in or skipped and the grilling's wait ended (criteria a lead
      wrote have none), open one page through `ask-owner`:
      - the personas' result on top, for each persona and each model family, with a split
@@ -193,11 +197,13 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
        it. Never reword it before he sees it: what changes it is his;
      - the load and the directions;
-     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it, each line as Lem
-       wrote it: its `checks`, then its `obstacles`, then its `view` under a heading that says it
-       is the agents' guess of how the work can be built and not a plan. An obstacle is no
-       question, and the page asks one yes as before; his Inbox's question of the criteria
-       carries the same lines.
+     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it: its `checks`, Lem's
+       lines, as they are, then its `block` as it is, one code block of what the agents wrote,
+       each agent's obstacles and its guess of how the work can be built, which the page shows
+       as plain text and never as Markdown; a heading says that the guesses are no plan. When
+       `start` printed no agent, its line `said` in their place. An obstacle is no question,
+       and the page asks one yes as before; his Inbox's question of the criteria carries the
+       same parts.
    He approves, or changes a criterion, the load, a direction or the set. A direction he changes
    goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
    still to come when his answer did not give it. A change of a criterion or of the set is never

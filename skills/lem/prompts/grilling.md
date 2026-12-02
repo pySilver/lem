@@ -8,9 +8,10 @@ The brief that named this file gives the request (the file with the owner's word
 the facts a scout read in the code during the interview, the checkout to read, the task directory,
 and what must never go wrong here (`flow.topics`).
 
-Be quick: the owner's page waits for you, and goes out without you after a few minutes. You are
-read-only: change no file, run no command that writes, start no process that stays. The checkout is
-the owner's and other tasks build beside it.
+Be quick: the owner's page waits for you for the minutes your brief names, and goes out without
+you after them. An answer that comes later is not taken. You are read-only: change no file, run
+no command that writes, start no process that stays. The checkout is the owner's and other tasks
+build beside it.
 
 Read the criteria, their `## The load` part and the scout's facts, then the code each criterion
 reaches. Look for obstacles, and only these:
@@ -55,4 +56,5 @@ Your reply is your answer in this form, and nothing else, with no line before it
 - With no obstacle, the one line `no obstacle` stands where the obstacles would be.
 
 Lem reads this form and refuses an answer that does not hold it: a part missing, a `means:` that
-runs onto a second line, or words outside the form.
+runs onto a second line, or words outside the form. Lem shows your words as plain text, never
+as Markdown, and the lead checks each place before its plan relies on it.

@@ -43,11 +43,11 @@ Start each by its agent, and never with a model or an effort the entry does not 
 ## The grilling
 
 `lem criteria grill SLUG start` prints the same parts: `brief`, `worktree`, and in `seats` each
-agent with its `name`, `agent`, `model`, `effort` and `answer`. Start each one as an expert above,
-with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names. Record its
-answer with `lem criteria grill SLUG done --seat NAME --file ANSWER` in place of `lem experts
-record`. A Codex that exits with a code that is not 0 or leaves no answer file, a Claude agent
-that ends with an error, and an answer that `done` refuses are `lem criteria grill SLUG failed
---seat NAME --why "WHY"`; when it prints a `stand_in`, start that agent the same way, on the same
-brief. The background wait, `lem criteria grill SLUG wait`, is `run-in-background`, and its end
-wakes you as an expert's does.
+agent with its `number`, `agent`, `model`, `effort` and `answer`. Start each one as an expert
+above, with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names.
+Record its answer with `lem criteria grill SLUG done --seat N --file ANSWER` in place of `lem
+experts record`. A Codex that exits with a code that is not 0 or leaves no answer file, a Claude
+agent that ends with an error, and an answer that `done` refuses are `lem criteria grill SLUG
+done --seat N --why "WHY"`; when it prints a `stand_in`, start that agent the same way, on the
+same brief. The background wait, `lem criteria grill SLUG wait`, is `run-in-background`, and its
+end wakes you as an expert's does.
