@@ -655,14 +655,17 @@ turns true, say its `say` once.
      that stands, at the moment of his word, for the tip he saw, and the server merges it after the front with no second word; on a moved base it takes
      its run when it holds the front. Tell him in one line that it waits behind the task the
      refusal names and that his approval stands.
-     When the new proposal keeps review coverage and the same reasons for not green, it says
-     his merge `stands`. The server runs `lem land merge SLUG --by owner --via server --standing`
-     on that checked tip. Do not run that merge yourself. When the proposal
-     says his merge `ended`, with why (no review covers the change, a commit came after the rebase
-     or the resolution, the rebase met a conflict and its resolution did not carry, as step 7
-     says, or the reasons for not green changed), or a start over ended it (step 1), the board
-     shows "Your merge ended" with that why, and `lem land next SLUG` says the owner merges it:
-     tell him the why in one line. The merge waits for his word again.
+     When the new proposal keeps review coverage, the same criteria and no reason for not
+     green that he did not approve (a reworded one is the same), it says his merge `stands`. The
+     server runs `lem land merge SLUG --by owner --via server --standing` on that checked tip. Do
+     not run that merge yourself. When the change is not the one he approved (no review covers
+     it, a commit came after the rebase or the resolution, the rebase met a conflict and its
+     resolution did not carry, as step 7 says), the criteria changed, or a start over ended it
+     (step 1), his approval ends: the pull request says why, `lem land next SLUG` says the owner
+     merges it, and the merge waits for his word again. When only a reason is new (a must-fix of
+     a later review, a bar lowered further), his approval does not stand while that reason is
+     there and stands again when it goes, with no second word: the board's row names the why.
+     Tell him the why in one line either way.
    - The owner merged the pull request on GitHub himself: the board's server writes it down and
      wakes this session, as the top of this stage says.
 

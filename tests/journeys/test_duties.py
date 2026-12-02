@@ -44,7 +44,10 @@ from lem.board.duties.memory import MEMORY
 from lem.board.duties.memory import RETRY as MEMORY_RETRY
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.landing import merge_approval, merge_front
 from lem.model.landing.merge_asked import Asked
+from lem.model.owner import merging
+from lem.model.owner.looks import Look, MergeBasis
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Opening
 from lem.records.criterion import CriterionTest
@@ -248,6 +251,47 @@ def test_a_stale_server_request_leaves_the_newly_reviewed_tip_untouched(
     assert caught.value.code == "tip"
     assert world.record() == before
     assert world.forge.merge_calls == []
+
+
+def test_a_server_merge_refused_as_not_due_after_the_checks_changed_shows_and_waits(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """The case of the backlog item of 2026-12-02: the board dispatched the merge agent's
+    merge, and the project's checks changed before the server's step read the world. The live
+    rule wants a new round, so the step is not due; its refusal goes on the record as the
+    merge keeps a refusal of the merge agent's merge, so that the board shows it as a row with
+    its why and the server does not ask again in silence."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    state = world.task_folder.parents[1]
+    record = tasks.read(state, SLUG)
+    look = merging_look(record)
+    assert merging.merge_wait(look) == merging.MERGES
+    settings(world, json.dumps(["true", "test -f README.md"]))
+    with pytest.raises(Refusal) as refused:
+        merge.run(
+            world.checkout, SLUG, Asked(by="merger", via="server", subject=SUBJECT)
+        )
+    assert refused.value.code == "not-due"
+    after = tasks.read(state, SLUG)
+    kept = after.landing.refused if after.landing else None
+    assert kept is not None and (kept.source, kept.kind, kept.by) == (
+        "lem",
+        "tip",
+        "merger",
+    )
+    assert refused.value.why in kept.line
+    assert merging.merge_wait(merging_look(after)) == merging.OWNER
+    ticked(world, own_home, clock.now())
+    assert world.forge.merge_calls == []
+
+
+def merging_look(record: Record) -> Look:
+    """The board's look at the task's merge, with origin's base as the record names it."""
+    landing = record.landing
+    assert landing is not None and landing.checked is not None
+    return Look(record=record, basis=MergeBasis(base=landing.checked.base))
 
 
 def test_an_invalid_peer_does_not_stop_a_server_merge_or_its_count(
@@ -717,6 +761,36 @@ def test_the_approved_task_holds_the_front_of_the_merge_line_through_its_run(
     other_landing = tasks.read(state, other).landing
     assert other_landing is not None and other_landing.merged is not None
     assert (other_landing.merged.by, other_landing.merged.via) == ("owner", "server")
+
+
+def test_an_approved_task_whose_base_moves_twice_keeps_its_place_and_merges_on_one_word(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    state = world.task_folder.parents[1]
+    moved(world)
+    approve_on_board(world)
+    given = world.record()["landing"]["standing"]
+    for again in ("AGAIN.md", "ONCE-MORE.md"):
+        land_again(capsys, world)
+        landing = world.record()["landing"]
+        # his one word stands for the rebased tip, and keeps its moment in the line
+        assert landing["standing"]["tip"] == landing["proposed"]["tip"]
+        assert landing["standing"]["at"] == given["at"]
+        assert landing["proposed"]["owner_merge"]["state"] == "stands"
+        record = tasks.read(state, SLUG)
+        assert merge_approval.stands(record).standing is not None
+        assert merge_front.front((record,)) == SLUG
+        moved(world, again)
+        run_git(world.checkout, "fetch", "origin")
+        assert due(capsys, world) == "start"
+    land_again(capsys, world)
+    served(world, own_home, monkeypatch)
+    ticked(world, own_home, clock.now())
+    merged_by = world.record()["landing"]["merged"]
+    assert (merged_by["by"], merged_by["via"]) == ("owner", "server")
+    assert len(world.forge.merge_calls) == 1
 
 
 def test_the_ledger_names_journeys_for_the_new_tip_safe_read_and_merge_result() -> None:

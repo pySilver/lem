@@ -1,8 +1,8 @@
 """Why the owner's approval does not carry over a new round (`landing.md` D, "Standing merge";
 `land.moved_carry` on `main`): the rebase began at a tip pushed after the proposal, git could
 not show that the rebase kept the change, the tip changed after the rebase, or else the
-previous approval does not cover the change on the new base. The judgment that ends it is
-`merge_approval.judged`."""
+previous approval does not cover the change on the new base (`changed`). The judgment that
+ends it is `merge_approval.judged`."""
 
 from typing import TYPE_CHECKING
 
@@ -44,6 +44,16 @@ def changed_after_rebase(landing: Landing, tip: str | None) -> str | None:
     if tip is not None and based is not None and based.tip != tip:
         return "the tip changed after the rebase"
     return None
+
+
+def changed(landing: Landing, tip: str, *, carried: bool) -> str | None:
+    """Why the change proposed at `tip` is not the one he approved: his approval was of
+    another tip than the one proposed before, or that tip does not carry onto `tip`
+    (`carried`); None when it is his."""
+    approval, proposed = landing.standing, landing.proposed
+    if approval is None or proposed is None or approval.tip != proposed.tip:
+        return "the change is not the one the owner merged"
+    return None if carried else uncarried(landing, tip)
 
 
 def uncarried(landing: Landing, tip: str | None) -> str:

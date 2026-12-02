@@ -17,7 +17,7 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.landing.propose import MergeRead, Proposed
+    from lem.records.landing.propose import MergeRead, Proposed, Standing
     from lem.records.record import Record
 
 
@@ -49,6 +49,26 @@ def resolved(landing: Landing, world: World, proposed: Proposed) -> bool:
     return resolution.tip_carries(landing, world, careful=careful)
 
 
+def carries(record: Record, world: World, proposed: Proposed) -> bool:
+    """Whether the tip proposed before carries onto the new proposal: over a resolution a
+    review read, a clean rebase git showed (`carry.proposed_carries`), or a builder's repair
+    after red checks that a review read (`repaired`)."""
+    landing = record.landing or Landing()
+    return (
+        resolved(landing, world, proposed)
+        or carry.proposed_carries(landing, world)
+        or repaired(record, landing, world)
+    )
+
+
+def approval(record: Record, world: World, proposed: Proposed) -> Standing | None:
+    """The owner's approval after the new proposal `proposed` (`merge_approval.moved`)."""
+    landing = record.landing or Landing()
+    return merge_approval.moved(
+        landing, proposed, carried=carries(record, world, proposed)
+    )
+
+
 def judged(
     record: Record, world: World, proposed: Proposed
 ) -> tuple[Proposed, MergeRead | None]:
@@ -59,12 +79,7 @@ def judged(
     if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
         read = None  # branch.one_lab changed: a fresh read judges who merges
     judgment = merge_approval.judged(
-        landing,
-        merge_approval.digest_of(proposed.reasons, proposed.contract),
-        carried=resolved_carry
-        or carry.proposed_carries(landing, world)
-        or repaired(record, landing, world),
-        tip=proposed.tip,
+        landing, proposed, carried=carries(record, world, proposed)
     )
     why = (
         "The merge review carries after the read of the resolution."

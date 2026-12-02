@@ -30,7 +30,7 @@ from lem.app.landing import clean_taken, merged
 from lem.app.owner import forge, releases
 from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import merge_front, merge_standing
+from lem.model.landing import merge_approval, merge_front
 from lem.records.holds import ReleaseHold
 from lem.store import survey
 from lem.store.retention.fold import last_state_of, past_of
@@ -113,7 +113,7 @@ def refused(duty: Duty, record: Record) -> None:
     slug = record.task.slug
     if refusal is None or not answered_by_session(record):
         return
-    if merge_standing.standing_of(record) is not None:
+    if merge_approval.stands(record).standing is not None:
         return
     if not wakes.since(duty, slug, refusal.at):
         wakes.woken(duty, slug, "refused")

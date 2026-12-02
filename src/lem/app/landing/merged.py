@@ -101,7 +101,9 @@ def act(context: Context) -> object:
         else:
             with merge_lock.held(context):
                 context = context.again(ends=True)
-                merge_step.allowed(context, "merged", merged_beside.admits)
+                merge_step.allowed(
+                    context, "merged", merge_step.Hooks(admits=merged_beside.admits)
+                )
                 record = adopted(context)
         if isinstance(record, MergeAccepted):
             return record

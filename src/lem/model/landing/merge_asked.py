@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import feature, merge_standing
+from lem.model.landing import feature, merge_approval
 from lem.model.landing.world import Merger
 from lem.records.base import Frozen
 from lem.records.landing.merge import Via
@@ -47,18 +47,18 @@ def tip_why(record: Record, asked: Asked, world: World) -> str | None:
     proposed = (record.landing or Landing()).proposed
     shown = proposed.tip if proposed else None
     tip = asked.tip
-    word = asked.by == OWNER and not asked.standing
+    held = merge_approval.stands(record, world).why if asked.standing else None
     found = (
         (
             tip is not None and not WHOLE.fullmatch(tip),
             f"--tip is not a whole commit: {tip}",
         ),
         (
-            asked.standing and merge_standing.standing_of(record, world) is None,
-            f"no merge of the owner's stands for {shown}: the proposal ended it",
+            held is not None,
+            f"no merge of the owner's stands for {shown}: {held}",
         ),
         (
-            word and tip != shown,
+            asked.by == OWNER and not asked.standing and tip != shown,
             f"the owner's merge names {tip}, and the proposal is {shown}",
         ),
         (

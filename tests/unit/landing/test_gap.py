@@ -33,7 +33,7 @@ from lem.model.owner import merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import ending, span_forms
 from lem.records.journal.task import SpanMark
-from lem.records.landing.propose import GapRound, MergeRead, ReasonKey
+from lem.records.landing.propose import GapRound, MergeRead
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
@@ -463,13 +463,15 @@ def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
     used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
     last, _ = green_review.review(used, None)
     assert last.text == "two rounds reviewed it: the last one left 1 must-fix"
-    # the two words of one must-fix give one key, which the record cannot prove; with no
-    # world, the coverage is unknown and says so
-    assert first.key == last.key == ReasonKey(kind="must-fix", unproven=True)
-    assert (unknown.text, unknown.key) == (
-        None,
-        ReasonKey(kind="uncovered", unproven=True),
-    )
+    # one must-fix, told by the review that left it; its two words hold another fact (the
+    # second round), so the keys differ by their facts; with no world, the coverage is
+    # unknown and says so
+    told = green_review.identity(reviewed(LATER, must_fix=1))
+    assert (first.key.kind, first.key.subject) == ("must-fix", told)
+    assert (last.key.kind, last.key.subject) == ("must-fix", told)
+    assert first.key.facts != last.key.facts
+    assert unknown.text is None
+    assert (unknown.key.kind, unknown.key.unproven) == ("uncovered", True)
 
 
 # ---- the call and its gap over a clean rebase ----

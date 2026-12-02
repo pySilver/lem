@@ -12,8 +12,10 @@ from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
     merge_approval,
+    merge_approval_keys,
+    merge_front,
     merge_recheck,
-    merge_standing,
+    merge_texts,
     proposal_carry,
 )
 from lem.model.landing.merge_asked import Asked
@@ -51,7 +53,7 @@ def test_a_red_recheck_keeps_its_refusal_until_a_review_covers_the_repair() -> N
     found = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(found.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(found.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -97,7 +99,7 @@ def test_only_a_failed_criterion_check_marks_the_rebase_for_repair(
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -112,12 +114,17 @@ def test_only_a_failed_criterion_check_marks_the_rebase_for_repair(
 
 
 def test_a_standing_approval_on_an_old_base_says_which_checks_to_run() -> None:
-    approval = Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT)
+    found = opened()
+    digest = merge_texts.digest_of((), contract.mark(found.task))
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     record = opened(standing=approval)
     assert record.landing is not None
-    assert merge_recheck.due(record.landing, moved()) == Due(
+    assert merge_front.resumes(record, moved()) == Due(
         step="start", why="the approval stands: rebase and run the checks again"
     )
+    # an approval on record that does not stand now leaves the merge to the owner
+    ended = opened(standing=replace(approval, reasons_digest="d"))
+    assert merge_front.resumes(ended, moved()) is None
     refused = merge_recheck.refusal(record, moved())
     assert refused is not None
     assert (refused.code, refused.why, refused.fix) == (
@@ -132,20 +139,20 @@ def test_the_approval_stands_during_rechecks_then_uses_the_current_review() -> N
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
     open_without_checks = opened(standing=approval, checked=None)
-    assert merge_standing.standing_of(open_without_checks) is None
+    assert merge_approval.stands(open_without_checks).standing is None
     assert open_without_checks.landing is not None
     preparing = replace(
         open_without_checks,
         landing=replace(open_without_checks.landing, phase="preparing"),
     )
-    assert merge_standing.standing_of(preparing) == approval
+    assert merge_approval.stands(preparing).standing == approval
     moved_tip = moved(tip=OTHER)
-    assert merge_standing.standing_of(opened(standing=approval), moved_tip) is None
+    assert merge_approval.stands(opened(standing=approval), moved_tip).standing is None
 
 
 def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
@@ -154,23 +161,25 @@ def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
     proposed = record.landing.proposed
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act="board",
         at=MOMENT,
     )
     approved = opened(standing=approval)
-    assert merge_standing.standing_of(approved) == approval
+    assert merge_approval.stands(approved).standing == approval
     ended = replace(
         proposed, owner_merge=OwnerMerge(state="ended", why="the criteria changed")
     )
-    judged = propose_made.carried(approved, ended, None)
+    judged = propose_made.carried(approved, None, None)
     assert judged.landing is not None and judged.landing.standing is None
-    assert merge_standing.standing_of(replace_landing(judged, proposed=ended)) is None
+    assert (
+        merge_approval.stands(replace_landing(judged, proposed=ended)).standing is None
+    )
     over = ending.started_over(approved, "the owner asked for it")
     assert over.landing is not None and over.landing.proposed is not None
     assert over.landing.proposed.owner_merge is not None
     assert over.landing.proposed.owner_merge.state == "ended"
-    assert merge_standing.standing_of(over) is None
+    assert merge_approval.stands(over).standing is None
 
 
 def replace_landing(record: Record, **fields: object) -> Record:
@@ -188,14 +197,14 @@ def test_a_fast_tracks_careful_reason_stays_until_the_new_proposal() -> None:
         "no personas' read of its criterion and no plan, so a person reads it"
     )
     proposed = replace(record.landing.proposed, careful=True, reasons=(still,))
-    assert merge_standing.reasons_now(opened(proposed=proposed)) == (still,)
+    assert merge_texts.reasons_now(opened(proposed=proposed)) == (still,)
 
 
 def test_a_standing_call_checks_the_review_again_before_it_uses_the_approval() -> None:
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -205,8 +214,10 @@ def test_a_standing_call_checks_the_review_again_before_it_uses_the_approval() -
     refused = merge.decide(approved, stale, asked, TREE)
     assert isinstance(refused, Refusal)
     assert refused.code == "tip"
+    # an approval with no keys of the reasons, judged by the digest of their words
     assert refused.why == (
-        f"no merge of the owner's stands for {TIP}: the proposal ended it: nothing was merged"
+        f"no merge of the owner's stands for {TIP}: {merge_approval_keys.WORDS}: nothing "
+        "was merged"
     )
     assert "--standing" not in merge.due(approved, stale).why
 
@@ -217,7 +228,7 @@ def test_the_existing_owner_approval_requires_checks_on_the_new_base_for_any_cal
     record = opened()
     approved = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )

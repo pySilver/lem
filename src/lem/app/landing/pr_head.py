@@ -66,14 +66,15 @@ def code_review(record: Record, proposal: Proposal) -> tuple[str, ...]:
 
 
 def carried(proposal: Proposal, *, include_read: bool) -> tuple[str, ...]:
-    """What the prior merge read and the owner's approval carry into this proposal."""
+    """What the prior merge read and the owner's approval carry into this proposal: the view
+    of the one rule at the proposal (`merge_approval.judged`), it stands or why not."""
     made = proposal.proposed
     read = made.merge_review_why
     shown = (read,) if include_read and read else ()
     owner = made.owner_merge
     if owner is None:
         return shown
-    how = "stands" if owner.state == "stands" else "ended"
+    how = "stands" if owner.state == "stands" else "does not stand"
     return (*shown, f"The owner's merge {how}: {owner.why}.")
 
 

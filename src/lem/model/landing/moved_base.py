@@ -13,7 +13,11 @@ that holds it is the same change as the proposal of that tip on the base its che
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_recheck, mergeread
+from lem.model.landing import (
+    merge_approval_given,
+    merge_recheck,
+    mergeread,
+)
 from lem.model.landing.world import Due
 
 if TYPE_CHECKING:
@@ -29,7 +33,8 @@ BEHIND = (
 def strict(landing: Landing) -> str | None:
     """Why a run counts only on origin's base as it is now; None when a run on the base it
     ran on counts."""
-    if landing.standing is not None and not merge_recheck.repair(landing):
+    approved = merge_approval_given.given(landing) is not None
+    if approved and not merge_recheck.repair(landing):
         return (
             "the owner's approval stands, and its run is on origin's base as it is now"
         )

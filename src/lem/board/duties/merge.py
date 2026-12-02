@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.owner import forge, merge_look, releases
 from lem.board.duties import forge_look, merge_order, merge_run, merge_wakes
-from lem.model.landing import merge_front, merge_standing, mergeread
+from lem.model.landing import merge_approval, merge_front, mergeread
 from lem.records.holds import Parked, ReleaseHold
 from lem.store import tasks
 
@@ -95,7 +95,7 @@ def merger_of(
     held = isinstance(record.task.hold, Parked | ReleaseHold)
     if waits or held or record.task.slug in running or forge.conflicts(look, record):
         return None
-    return "merger" if merge_standing.standing_of(record) is None else "owner"
+    return "merger" if merge_approval.stands(record).standing is None else "owner"
 
 
 def key_of(record: Record) -> Key:

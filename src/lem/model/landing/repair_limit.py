@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.landing import merge_approval_given
 from lem.model.landing.world import Due
 from lem.model.task import red_base
 from lem.records.holds import Blocked
@@ -27,7 +28,7 @@ def waiting(task: Task) -> Blocked | None:
 def allowed(record: Record) -> bool:
     """Only a failed run in an ordinary landing takes this hold."""
     landing = record.landing
-    if landing is None or landing.standing is not None:
+    if landing is None or merge_approval_given.given(landing) is not None:
         return False
     return (
         record.task.status == "landing"

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import behind_kept, merge_standing
+from lem.model.landing import behind_kept, merge_approval
 
 if TYPE_CHECKING:
     from lem.app.landing.frame import Context
@@ -31,7 +31,7 @@ def refusal(record: Record, said: str) -> Refusal:
     landing = record.landing
     tip = landing.proposed.tip if landing and landing.proposed else ""
     fix = f"the task goes onto the new base and runs its checks: lem land next {slug}"
-    if merge_standing.standing_of(record) is not None:
+    if merge_approval.stands(record).standing is not None:
         fix = (
             f"{fix}; the owner's approval of {slug} stands, and its green run merges "
             "with no second approval"

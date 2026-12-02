@@ -22,6 +22,7 @@ from lem.model.landing import (
     merge_call,
     merge_front,
     merge_standing,
+    merge_texts,
     phases,
 )
 from lem.model.landing.merge_asked import Asked
@@ -90,8 +91,8 @@ def approved(found: Record, at: datetime = MOMENT) -> Record:
     the reasons and criteria it has now."""
     landing = found.landing
     assert landing is not None and landing.proposed is not None
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(found), contract.mark(found.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
     )
     standing = Standing(
         tip=landing.proposed.tip, reasons_digest=digest, by_act="board", at=at
@@ -331,13 +332,13 @@ def test_the_owners_word_behind_the_front_stands_and_merges_after_it_with_no_sec
     assert landing is not None and landing.proposed is not None
     assert landing.standing == Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of(
+        reasons_digest=merge_texts.digest_of(
             landing.proposed.reasons, landing.proposed.contract
         ),
         by_act="board",
         at=LATER,
     )
-    assert merge_standing.standing_of(kept) == landing.standing
+    assert merge_approval.stands(kept).standing == landing.standing
     assert merge_front.front((kept, rechecking())) == "task-a"
     assert phases.due(kept, moved(front="task-a")).step == "merge"
     assert code_of(merge.decide(kept, moved(front="task-a"), SERVER, MOVED_TREE)) == (
@@ -455,9 +456,9 @@ def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_f
     landing = first.landing
     assert landing is not None and landing.proposed is not None
     ended = replace(landing.proposed, owner_merge=ENDED, at=LATER)
-    judged = propose_made.opened(first, made=ended, pull=PULL)
+    judged = propose_made.opened(first, made=ended, pull=PULL, approval=None)
     assert judged.landing is not None and judged.landing.standing is None
-    assert merge_standing.standing_of(judged) is None
+    assert merge_approval.stands(judged).standing is None
     refused = merge.decide(judged, moved(), BY_OWNER, MOVED_TREE)
     assert code_of(refused) == "base"
     assert isinstance(refused, Refusal)
@@ -466,7 +467,7 @@ def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_f
     held, stands = kept
     assert stands is not None and stands.at == ended.at
     again = replace_landing(judged, refused=held, standing=stands)
-    assert merge_standing.standing_of(again) == stands
+    assert merge_approval.stands(again).standing == stands
     running = replace_landing(
         named(again, "task-a", "landing"),
         phase="preparing",

@@ -24,6 +24,7 @@ from lem.model.landing import (
     merge_approval,
     merge_front,
     merge_standing,
+    merge_texts,
     proposal_carry,
     propose,
 )
@@ -83,7 +84,7 @@ def approved(record: Record) -> Record:
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    digest = merge_approval.digest_of(proposed.reasons, proposed.contract)
+    digest = merge_texts.digest_of(proposed.reasons, proposed.contract)
     standing = Standing(
         tip=proposed.tip, reasons_digest=digest, by_act="board", at=MOMENT
     )
@@ -117,7 +118,10 @@ def proposed_on(record: Record) -> Record:
     """The record after `propose` on the tip a clean rebase made (`NOW`)."""
     made = propose.made(record, NOW, ())
     judged, read = proposal_carry.judged(record, NOW, made)
-    return propose_made.opened(record, made=judged, pull=PULL, read=read)
+    approval = proposal_carry.approval(record, NOW, made)
+    return propose_made.opened(
+        record, made=judged, pull=PULL, read=read, approval=approval
+    )
 
 
 def carried_over_a_clean_rebase() -> Record:
@@ -214,7 +218,9 @@ PUSHED_WHY = (
 
 def ended_why(landing: Landing) -> str:
     """Why a new proposal at `LATER_TIP` that no carry covers ends his approval."""
-    judged = merge_approval.judged(landing, "d", carried=False, tip=LATER_TIP)
+    judged = merge_approval.judged(
+        landing, replace(PROPOSED, tip=LATER_TIP), carried=False
+    )
     assert judged is not None and judged.state == "ended"
     return judged.why
 

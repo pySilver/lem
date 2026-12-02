@@ -7,8 +7,10 @@ with no world cannot know, its key says is unproven:
 
 - `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
   were silent. The record alone shows it.
-- `must-fix`: the newest answered review left one. Always unproven: the review keeps a count of
-  them only. When the coverage's reason names it, its key goes with no words of its own.
+- `must-fix`: the newest answered review left one; the review that left it (`identity`), since
+  the review keeps a count of them only: the same review is the same must-fix, and a later one
+  that leaves a must-fix leaves a new one. When the coverage's reason names it, its key goes
+  with no words of its own.
 - `uncovered`: the newest answered review does not cover the change now, one key for each
   cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
   gets at the least), the first with the reason's words. With no world the coverage is unknown:
@@ -35,6 +37,8 @@ SILENT = "not reviewed: the review was started twice and no source answered"
 UNREVIEWED = "unreviewed"
 UNCOVERED = "uncovered"
 NOT_COVERED = "the review does not cover this change: {0}"
+# A cause the review does not cover the change, and the lines of the floor it missed.
+type Cause = tuple[str, tuple[str, ...]]
 
 
 def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ...]:
@@ -43,9 +47,11 @@ def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ..
     landing = record.landing or Landing()
     last = newest(landing)
     if review_due.silent_run(landing) >= SILENT_REVIEWS:
-        return (green_reason.made(UNREVIEWED, SILENT),)
+        return (green_reason.made(UNREVIEWED, SILENT, facts=("silent",)),)
     if last is None:
-        return (green_reason.made(UNREVIEWED, "no review read the change"),)
+        return (
+            green_reason.made(UNREVIEWED, "no review read the change", facts=("none",)),
+        )
     coverage = uncovered(record, last, world)
     worded = any(reason.text for reason in coverage)
     return fixes(landing, last, worded=worded) + coverage
@@ -59,10 +65,21 @@ def fixes(
     count = must_fix(last)
     if not count:
         return ()
+    rounds = len(review_due.counted(landing)) >= ROUNDS
     text = f"the review left {count} must-fix"
-    if len(review_due.counted(landing)) >= ROUNDS:
+    if rounds:
         text = f"two rounds reviewed it: the last one left {count} must-fix"
-    return (green_reason.made("must-fix", None if worded else text, unproven=True),)
+    words = None if worded else text
+    facts = (count, rounds)
+    return (green_reason.made("must-fix", words, identity(last), facts=facts),)
+
+
+def identity(review: Reviewed) -> str:
+    """Which review it is on the record: the tip it read, its attempt and its moment. A
+    must-fix belongs to the review that left it, so the same newest review is the same
+    must-fix, and a later review that leaves one leaves a new one."""
+    moment = review.at.isoformat()
+    return f"{review.tip} {review.attempt} {moment}"
 
 
 def uncovered(
@@ -73,16 +90,17 @@ def uncovered(
     if world is None:
         return (green_reason.made(UNCOVERED, None, unproven=True),)
     left = unmet(record, last, world)
-    stale = STALE in left
-    fixed = 1 if must_fix(last) else 0
-    floor = len(left) > fixed + stale
-    causes = ("stale",) * stale + ("floor",) * floor
+    fixed = f"the last one left {must_fix(last)} must-fix"
+    floors = tuple(one for one in left if one not in {STALE, fixed})
+    causes = (("stale", ()),) * (STALE in left)
+    causes += (("floor", floors),) * bool(floors)
     return keyed(causes, NOT_COVERED.format(", and ".join(left)))
 
 
-def keyed(causes: tuple[str, ...], text: str) -> tuple[green_reason.Reason, ...]:
-    """The reason of the coverage: one key for each cause, the first with the words."""
+def keyed(causes: tuple[Cause, ...], text: str) -> tuple[green_reason.Reason, ...]:
+    """The reason of the coverage: one key for each cause, with the lines of the floor it
+    missed as its facts, the first with the words."""
     return tuple(
-        green_reason.made(UNCOVERED, None if index else text, cause)
-        for index, cause in enumerate(causes)
+        green_reason.made(UNCOVERED, None if index else text, cause, facts=facts)
+        for index, (cause, facts) in enumerate(causes)
     )

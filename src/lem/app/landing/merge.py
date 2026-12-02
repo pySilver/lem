@@ -14,8 +14,8 @@ from typing import TYPE_CHECKING
 from lem.app.landing import (
     merge_called,
     merge_count,
+    merge_kept,
     merge_lock,
-    merge_step,
     merge_word,
     merge_world,
     reconcile,
@@ -58,7 +58,7 @@ def locked(
     record = context.record
     stale = merge_asked.tip_refusal(record, asked, context.world)
     if stale is not None:
-        raise stale
+        raise merge_kept.server_kept(context, stale, asked)
     intent = record.landing.intent if record.landing else None
     if intent is None:
         merge_word.unchecked(asked)
@@ -97,6 +97,5 @@ def run(
 ) -> Envelope:
     """`lem land merge SLUG --by owner|merger [--message M] [--via V] [--standing] [--tip T]
     [--checked MOMENT]`."""
-    hooks = merge_step.Hooks(admits=partial(merge_word.admits, asked))
     action = partial(act, asked=asked, say=say)
-    return merge_step.landed(folder, slug, merge.STEP, action, hooks)
+    return merge_kept.landed(folder, slug, action, asked)

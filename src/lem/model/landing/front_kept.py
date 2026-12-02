@@ -27,11 +27,11 @@ if TYPE_CHECKING:
 
 def keeps(record: Record, refused: Refusal, asked: Asked) -> bool:
     """Whether this refusal keeps the owner's word: his own, refused for the front, with no
-    approval of his that stands already."""
+    approval of his that stands already (`merge_approval.stands`)."""
     return (
         refused.code == merge_front.CODE
         and merge_standing.word(asked)
-        and merge_standing.standing_of(record) is None
+        and merge_approval.stands(record).standing is None
     )
 
 

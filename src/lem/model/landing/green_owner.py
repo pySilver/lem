@@ -34,9 +34,8 @@ def approval(task: Task) -> tuple[green_reason.Reason, ...]:
     if newest.by != "alone":
         return ()
     someone = task.shape is not None and task.shape.someone_else
-    if task.mode == "alone" or not someone:
-        how = "while the task ran without the owner"
-    else:
+    how = "while the task ran without the owner"
+    if task.mode != "alone" and someone:
         how = "without the owner, since someone else wrote the request"
     day = newest.at.date().isoformat()
     return (
@@ -44,6 +43,7 @@ def approval(task: Task) -> tuple[green_reason.Reason, ...]:
             "approved-alone",
             f"the owner did not approve the criteria: they were approved on {day} {how}",
             str(newest.number),
+            facts=(how,),
         ),
     )
 

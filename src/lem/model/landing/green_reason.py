@@ -16,8 +16,8 @@ The kinds, each the rule that gives it, and its subject:
   its line, and two copies of a line with marks of one kind are alike.
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
-- `must-fix`: the review left a must-fix; none, and always unproven: the review keeps a count
-  of them only, so the record cannot tell one must-fix from another.
+- `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
+  the review keeps a count of them only, so a must-fix is told by its review.
 - `uncovered`: the review does not cover the change as it is now; `stale` or `floor`, and with
   no world no subject, unproven.
 - `criterion-changed`: a criterion changed during the build (`green.changed`); the id of the
@@ -29,6 +29,9 @@ The kinds, each the rule that gives it, and its subject:
 
 from typing import Literal
 
+import msgspec
+
+from lem.kernel import files
 from lem.records.base import Frozen
 from lem.records.landing.propose import ReasonKey
 
@@ -58,12 +61,18 @@ class Reason(Frozen, frozen=True, kw_only=True):
 
 
 def made(
-    kind: Kind, text: str | None, subject: str | None = None, *, unproven: bool = False
+    kind: Kind,
+    text: str | None,
+    subject: str | None = None,
+    *,
+    facts: tuple[object, ...] = (),
+    unproven: bool = False,
 ) -> Reason:
-    """The reason of `kind` about `subject`, in the words `text`."""
-    return Reason(
-        key=ReasonKey(kind=kind, subject=subject, unproven=unproven), text=text
-    )
+    """The reason of `kind` about `subject`, in the words `text`, which hold the template of
+    `kind` and the `facts` beside it."""
+    held = files.digest(msgspec.json.encode(facts))
+    key = ReasonKey(kind=kind, subject=subject, unproven=unproven, facts=held)
+    return Reason(key=key, text=text)
 
 
 def texts(found: tuple[Reason, ...]) -> tuple[str, ...]:

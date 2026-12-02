@@ -9,32 +9,46 @@ Three acts write it:
   merge line, or by GitHub for a head behind its base, stands with the reasons it was not green
   and the criteria he saw (`granted`). Which refusal keeps his word is the caller's
   (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`);
-- the carry: a new proposal judges it (`judged`): it stands while it was his merge of the tip
-  proposed before, that tip carries onto the tip now and the reasons are the ones he saw; else
-  it ended, with why (`merge_approval_why.py`). Then it moves to the new tip, or goes (`carried`);
+- the carry: a new proposal judges it, and the proposal keeps the view of the rule (`judged`):
+  it stands while it was his merge of the tip proposed before, that tip carries onto the tip
+  now, the criteria are the same and each reason is one he approved; else why not
+  (`merge_approval_why.py`). It moves to the new tip while the change and the criteria carry,
+  a new reason too, which holds it only while it is there; it goes when the change or the
+  criteria are not his, or, for an approval with no keys, when the reasons' words changed
+  (`moved`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
-Whether it stands now, for a reader, is `merge_standing.standing_of`.
+Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
+the proposal on record, the criteria are the ones he approved, and each reason it is not green
+now is one he approved, compared by key (`merge_approval_keys.py`); an approval with no keys
+(granted by Lem 0.4.9 or before, or on a proposal of those) by the digest of the reasons' words,
+as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red run
+read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
 """
 
 from typing import TYPE_CHECKING
 
-import msgspec
 from msgspec.structs import replace
 
-from lem.kernel import files
-from lem.model.landing import merge_approval_why
+from lem.model.landing import merge_approval_keys, merge_approval_why, merge_texts
 from lem.records.landing.propose import OwnerMerge, Standing
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.landing.world import World
     from lem.records.base import Moment
     from lem.records.landing.propose import Proposed
-    from lem.records.landing.record import Landing
+    from lem.records.record import Record
 
 
-def digest_of(reasons: tuple[str, ...], approved: str | None) -> str:
-    """One digest of the reasons and criteria the owner saw."""
-    return files.digest(msgspec.json.encode((reasons, approved)))
+def stands(record: Record, world: World | None = None) -> merge_approval_keys.Answer:
+    """Whether his approval of this task's merge stands now, for a reader with the look
+    `world` at the repository or with none, and why not when it does not."""
+    landing = record.landing or Landing()
+    why = merge_approval_keys.held(landing) or merge_approval_keys.against(
+        record, world
+    )
+    return merge_approval_keys.Answer(approval=landing.standing, why=why)
 
 
 def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
@@ -42,47 +56,62 @@ def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
     criteria of the proposal he saw: their digest, and the keys of the reasons beside it."""
     return Standing(
         tip=proposed.tip,
-        reasons_digest=digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act=via,
         at=now,
         reason_keys=proposed.reason_keys,
     )
 
 
-def judged(
-    landing: Landing, digest: str, *, carried: bool, tip: str | None = None
-) -> OwnerMerge | None:
-    """The judgment of his approval by a new proposal at `tip` whose reasons and criteria have
-    `digest`: it stands while it was his merge of the tip proposed before, that tip carries
-    onto the tip now (`carried`: `proposed_carries`, or a resolution's carry) and the reasons
-    it was not green are the same; else it ended, with why. None with no approval."""
-    kept, proposed = landing.standing, landing.proposed
+def judged(landing: Landing, made: Proposed, *, carried: bool) -> OwnerMerge | None:
+    """The view of the rule at the new proposal `made`, which the proposal keeps and its pull
+    request shows: his approval stands while it was his merge of the tip proposed before, that
+    tip carries onto the tip now (`carried`: `proposed_carries`, or a resolution's carry), the
+    criteria are the same, and each reason it is not green is one he approved (`stands`);
+    else why not. None with no approval."""
+    if landing.standing is None:
+        return None
+    why, _ = judgment(landing, made, carried=carried)
+    if why is None:
+        return OwnerMerge(state="stands", why="the change and its reasons stay")
+    return ended(why)
+
+
+def moved(landing: Landing, made: Proposed, *, carried: bool) -> Standing | None:
+    """His approval after the new proposal `made`: moved to its tip while the change carried
+    and the criteria are the same, also while a new reason holds it (it stands again when the
+    reason goes); gone when the change or the criteria are not the ones he approved, or, for
+    an approval with no keys, when the reasons' words changed. None with no approval."""
+    kept = landing.standing
     if kept is None:
         return None
-    if proposed is None or kept.tip != proposed.tip:
-        return ended("the change is not the one the owner merged")
-    if not carried:
-        return ended(merge_approval_why.uncarried(landing, tip))
-    if kept.reasons_digest != digest:
-        return ended("the reasons it is not green changed")
-    return OwnerMerge(state="stands", why="the change and its reasons stay")
+    _, moves = judgment(landing, made, carried=carried)
+    return replace(kept, tip=made.tip) if moves else None
+
+
+def judgment(
+    landing: Landing, made: Proposed, *, carried: bool
+) -> tuple[str | None, bool]:
+    """Why his approval does not stand at the proposal `made` (None: it stands), and whether
+    it moves to its tip: the change and the criteria, then the reasons, by key, or by the
+    digest of their words for an approval with no keys."""
+    kept, proposed = landing.standing, landing.proposed
+    changed = merge_approval_why.changed(landing, made.tip, carried=carried)
+    if changed is not None or kept is None or proposed is None:
+        return changed, False
+    if not merge_texts.current(kept.reason_keys) or not merge_texts.current(
+        made.reason_keys
+    ):
+        same = merge_texts.seen(kept, made)
+        return (None if same else "the reasons it is not green changed"), same
+    if made.contract != proposed.contract:
+        return merge_approval_keys.CRITERIA, False
+    return merge_approval_keys.new(kept.reason_keys or (), made.reason_keys or ()), True
 
 
 def ended(why: str) -> OwnerMerge:
     """The judgment that his approval ended, and why."""
     return OwnerMerge(state="ended", why=why)
-
-
-def carried(landing: Landing, made: Proposed) -> Landing:
-    """The landing after the proposal `made`: his approval moved to its tip while the
-    proposal's judgment says it stands, and gone when it ended; as it was with no approval or
-    no judgment."""
-    approval = made.owner_merge
-    if landing.standing is None or approval is None:
-        return landing
-    stands = approval.state == "stands"
-    kept = replace(landing.standing, tip=made.tip) if stands else None
-    return replace(landing, standing=kept)
 
 
 def cleared(landing: Landing, why: str) -> Landing:

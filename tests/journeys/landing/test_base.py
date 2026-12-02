@@ -905,7 +905,7 @@ def test_a_red_base_keeps_the_approval_only_for_the_unchanged_change(
             }[extra]
         )
         assert "standing" not in landing(world)
-        assert "The owner's merge ended:" in world.forge.bodies[1]
+        assert "The owner's merge does not stand:" in world.forge.bodies[1]
         changes = [
             e["owner_merge"]
             for e in world.record()["journal"]

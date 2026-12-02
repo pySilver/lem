@@ -13,7 +13,9 @@ from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
     merge_approval,
+    merge_approval_keys,
     merge_standing,
+    merge_texts,
     proposal_carry,
 )
 from lem.model.landing.merge_asked import Asked
@@ -74,11 +76,14 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
     )
     task = story.record.task
     story.record = replace(story.record, task=replace(task, decisions=(change,)))
-    assert merge_standing.standing_of(story.record) is None
+    assert merge_approval.stands(story.record).standing is None
+    # the story's approval holds no keys of the reasons: the digest of their words ends it
+    why = merge_approval.stands(story.record, story.world).why
+    assert why == merge_approval_keys.WORDS
     refused = merge.decide(story.record, story.world, SERVER, TREE)
     assert isinstance(refused, Refusal)
     assert refused.why == (
-        f"no merge of the owner's stands for {TIP}: the proposal ended it: nothing was merged"
+        f"no merge of the owner's stands for {TIP}: {why}: nothing was merged"
     )
     assert story.calls == []
 
@@ -86,13 +91,16 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
 def test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge() -> None:
     story = refused_for_the_base()
     landing = story.landing
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(story.record), contract.mark(story.record.task)
+    assert landing.proposed is not None
+    made = replace(
+        landing.proposed,
+        reasons=merge_texts.reasons_now(story.record),
+        contract=contract.mark(story.record.task),
     )
-    assert merge_approval.judged(landing, digest, carried=True) == OwnerMerge(
+    assert merge_approval.judged(landing, made, carried=True) == OwnerMerge(
         state="stands", why="the change and its reasons stay"
     )
-    ended = merge_approval.judged(landing, digest, carried=False)
+    ended = merge_approval.judged(landing, made, carried=False)
     assert ended == OwnerMerge(
         state="ended",
         why="the previous approval does not cover the change on the new base",

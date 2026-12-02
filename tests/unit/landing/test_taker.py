@@ -13,7 +13,7 @@ from msgspec.structs import replace
 from lem.app.landing import frame
 from lem.app.landing import next as next_step
 from lem.model.landing import phases, taker
-from lem.model.landing.merge_approval import digest_of
+from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Due, Rules
 from lem.records.holds import Parked
 from lem.records.landing.propose import Standing

@@ -10,6 +10,7 @@ commits as the tip holds them, and a later write gives the same account.
 
 from typing import TYPE_CHECKING
 
+from lem.model.landing import merge_approval_given
 from lem.records.base import Frozen, Sha
 from lem.records.journal.landing import CheckEnd
 
@@ -58,7 +59,7 @@ class Runs(Frozen, frozen=True, kw_only=True):
 def red_ends(record: Record) -> tuple[CheckEnd, ...]:
     """The journal's red runs after the owner's approval that stands, oldest first."""
     landing = record.landing
-    standing = landing.standing if landing else None
+    standing = merge_approval_given.given(landing) if landing else None
     if standing is None:
         return ()
     return tuple(

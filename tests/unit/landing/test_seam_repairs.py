@@ -17,8 +17,8 @@ from lem.model.landing import (
     checks,
     filing,
     merge,
-    merge_approval,
     merge_standing,
+    merge_texts,
     phases,
     propose,
     review,
@@ -175,7 +175,7 @@ def test_stale_checks_on_an_open_pr_get_a_new_round_even_after_a_refusal() -> No
     after = opened(refused=refused)
     assert phases.due(record, current).step == "start"
     assert phases.due(after, current).step == "start"
-    merge_step.allowed(Mock(record=after, world=current), "start", None)
+    merge_step.allowed(Mock(record=after, world=current), "start", merge_step.NONE)
 
 
 def test_checks_of_the_same_tip_are_due_on_a_new_base_only_while_his_approval_stands() -> (
@@ -218,7 +218,7 @@ def test_the_new_proposal_records_a_carried_read_and_standing_approval() -> None
     previous = opened(
         standing=Standing(
             tip=TIP,
-            reasons_digest=merge_approval.digest_of((), PROPOSED.contract),
+            reasons_digest=merge_texts.digest_of((), PROPOSED.contract),
             by_act="board",
             at=MOMENT,
         )
@@ -235,7 +235,11 @@ def test_the_new_proposal_records_a_carried_read_and_standing_approval() -> None
     assert decided.proposed.owner_merge is not None
     assert decided.proposed.owner_merge.state == "stands"
     after = propose_made.opened(
-        record, made=decided.proposed, pull=PULL, read=decided.read
+        record,
+        made=decided.proposed,
+        pull=PULL,
+        read=decided.read,
+        approval=decided.approval,
     )
     assert after.landing is not None
     assert after.landing.reads[-1].tip == NEW

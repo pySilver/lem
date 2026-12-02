@@ -55,17 +55,33 @@ CHANGE_HOW = MappingProxyType(
 
 
 def unread(record: Record) -> tuple[green_reason.Reason, ...]:
-    """The reason of the personas' read: started twice in a row and nobody answered."""
+    """The reason of the personas' read: started twice in a row and nobody answered; one key
+    for each source that did not answer, with its why, the first with the words, so that
+    fewer silent sources than the owner approved keep his approval and a new one holds it."""
     reads = propose_criteria.done(record.task)
     if propose_criteria.quiet(reads) < SILENT_READS:
         return ()
-    silent = "".join(
-        f"; no answer from {source.name} ({source.why})" for source in reads[-1].silent
+    silent = reads[-1].silent
+    text = unread_words(tuple((source.name, source.why) for source in silent))
+    if not silent:
+        return (green_reason.made("unread", text),)
+    return tuple(
+        green_reason.made(
+            "unread",
+            None if index else text,
+            source.name,
+            facts=(source.name, source.why),
+        )
+        for index, source in enumerate(silent)
     )
+
+
+def unread_words(sources: tuple[tuple[str, str], ...]) -> str:
+    """The words of the unread criteria, with each source that did not answer and why."""
+    said = (f"; no answer from {name} ({why})" for name, why in sources)
+    silent = "".join(said)
     started = "the personas' read was started twice and nobody answered"
-    return (
-        green_reason.made("unread", f"the criteria were not read: {started}{silent}"),
-    )
+    return f"the criteria were not read: {started}{silent}"
 
 
 def changed(record: Record) -> tuple[green_reason.Reason, ...]:
@@ -87,6 +103,7 @@ def changed(record: Record) -> tuple[green_reason.Reason, ...]:
                 green_words.change_why(record, change),
             ),
             str(change.id),
+            facts=(change.criterion, change.how, change.decision),
         )
         for change in left
     )
@@ -97,7 +114,7 @@ def fast(record: Record, careful: tuple[str, ...]) -> tuple[green_reason.Reason,
     if not careful or not small(record):
         return ()
     text = FAST.format(green_words.reason(careful[0]))
-    return (green_reason.made("fast", text),)
+    return (green_reason.made("fast", text, facts=(careful[0],)),)
 
 
 def found(

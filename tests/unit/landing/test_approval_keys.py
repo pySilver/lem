@@ -17,12 +17,15 @@ from lem.model.landing import (
     green_checks,
     green_review,
     merge_approval,
+    merge_approval_given,
     merge_asked,
     merge_front,
     merge_standing,
+    merge_texts,
     propose,
 )
 from lem.model.landing.merge_asked import Asked
+from lem.records.journal.landing import CheckEnd
 from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import OwnerMerge, Proposed, ReasonKey, Standing
 from lem.records.landing.review import Counts
@@ -90,7 +93,9 @@ def test_a_proposal_and_an_approval_of_lem_0_4_8_read_with_no_keys() -> None:
     assert standing.reason_keys is None
 
 
-def held_by_0_4_8(new: Proposed | Standing, old_form: type[msgspec.Struct]) -> None:
+def held_by_0_4_8(
+    new: Proposed | Standing | ReasonKey, old_form: type[msgspec.Struct]
+) -> None:
     """`new`, as this code writes it, decodes with the struct of Lem 0.4.8, and holds each
     key of that struct with its value."""
     raw = msgspec.json.encode(new)
@@ -130,35 +135,36 @@ def must_fix_case() -> tuple[Record, Standing]:
     return with_landing(record, proposed=made, standing=stands), stands
 
 
-def test_today_the_board_drops_an_uncovered_approval_that_the_approval_check_of_the_merge_keeps() -> (
-    None
-):
+def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() -> None:
     record, stands = must_fix_case()
     now = facing(tip=OTHER)
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    must = ReasonKey(kind="must-fix", unproven=True)
-    assert proposed.reason_keys == (
+    must = ("must-fix", green_review.identity(LEFT), False)
+    assert named(proposed.reason_keys or ()) == [
         must,
-        ReasonKey(kind="uncovered", subject="stale"),
-        ReasonKey(kind="uncovered", subject="floor"),
-    )
+        ("uncovered", "stale", False),
+        ("uncovered", "floor", False),
+    ]
     assert proposed.reasons[0].startswith("the review does not cover this change")
-    # with no world (the board, the front of the merge line, the owner's rows, the server's
-    # duty) the reason is the must-fix alone, so the digest differs and his approval does
-    # not stand
+    # with no world the words are the must-fix alone, so the digest of the words of 0.4.9
+    # differs; the one rule takes the coverage from the proposal, and the line keeps him
     assert green.reasons(record, ()) == ("the review left 1 must-fix",)
-    assert merge_standing.standing_of(record) is None
-    assert not merge_front.waits(record)
-    assert merge_front.front((record,)) is None
-    # with the world, the approval's check of the merge step (`standing_of`, and the check
-    # of `tip_why` for his standing merge) keeps it; the whole merge is not run here
-    assert merge_standing.standing_of(record, now) == stands
+    assert merge_approval.stands(record).standing == stands
+    assert merge_front.waits(record)
+    assert merge_front.front((record,)) == record.task.slug
+    # with the world, the merge step's check of his standing merge keeps it too
+    assert merge_approval.stands(record, now).standing == stands
     assert merge_asked.tip_why(record, SERVER, now) is None
     # the keys of the read with no world say that it cannot know the coverage
-    alone_found = [reason.key for reason in green.found(record, ())]
-    assert alone_found == [must, ReasonKey(kind="uncovered", unproven=True)]
+    alone_found = named(tuple(reason.key for reason in green.found(record, ())))
+    assert alone_found == [must, ("uncovered", None, True)]
+
+
+def named(keys: tuple[ReasonKey, ...]) -> list[tuple[str, str | None, bool]]:
+    """Each key's kind, subject and whether it is unproven, with no facts."""
+    return [(key.kind, key.subject, key.unproven) for key in keys]
 
 
 def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_stands() -> (
@@ -175,7 +181,7 @@ def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_st
     standing = (after.landing or landing).standing
     assert standing is not None and standing.at == ended.at
     # the order of the writes says his word came last; no moment is compared
-    assert merge_standing.standing_of(after) == standing
+    assert merge_approval.stands(after).standing == standing
     assert merge_front.front((after,)) == after.task.slug
 
 
@@ -186,42 +192,62 @@ def test_a_proposal_that_ends_his_approval_in_the_same_second_ends_it() -> None:
     # the approval it ended was given at the moment of the proposal
     assert landing.proposed.at == MOMENT
     assert landing.standing is None
-    assert merge_standing.standing_of(found) is None
+    assert merge_approval.stands(found).standing is None
 
 
-def recheck(checked: Checked | None) -> Record:
-    """`task-a` approved and in its run of the checks on the moved base, with `checked`."""
+def recheck(checked: Checked | None, *, keys: bool = True) -> Record:
+    """`task-a` approved and in its run of the checks on the moved base, with `checked`: his
+    approval of a proposal made with the keys of its reasons, or with `keys` False, of one of
+    Lem 0.4.9, with none."""
     found = opened(phase="preparing", based=replace(BASED, base=MOVED), checked=checked)
     found = replace(found, task=replace(found.task, slug="task-a", status="landing"))
     landing = found.landing
     assert landing is not None and landing.proposed is not None
+    proposed = landing.proposed
+    if keys:
+        proposed = propose.made(opened(), world(), ())
     return with_landing(
-        found, standing=merge_approval.granted(landing.proposed, "board", MOMENT)
+        found,
+        proposed=proposed,
+        standing=merge_approval.granted(proposed, "board", MOMENT),
     )
 
 
-# Each state of the run on the moved base: whether `standing_of` says his approval stands,
-# and whether the task holds the front of the merge line, today.
+# Each state of the run on the moved base: whether his approval stands by the one rule, and
+# whether the task holds the front of the merge line. A run that runs or passed keeps both; a
+# stopped one keeps the approval and its place by its moment, and gives the front to the next
+# until a run begins again; a red one cannot merge: the approval does not stand while the run
+# is red, the task leaves the line, and its builder's fix brings it back.
 RECHECKS = {
     "running": (None, True, True),
     "passed": (replace(CHECKED, base=MOVED), True, True),
-    "stopped": (replace(CHECKED, base=MOVED, outcome="stopped"), False, False),
+    "stopped": (replace(CHECKED, base=MOVED, outcome="stopped"), True, False),
     "red": (replace(CHECKED, base=MOVED, outcome="red"), False, False),
 }
 
 
 @pytest.mark.parametrize("state", RECHECKS)
-def test_today_a_stopped_or_red_recheck_drops_the_approval_that_a_direct_read_still_sees(
+def test_a_stopped_recheck_keeps_the_approval_and_a_red_one_holds_it(
     state: str,
 ) -> None:
     checked, stands, holds = RECHECKS[state]
     record = recheck(checked)
+    if checked is not None:
+        # the run's end on the journal, which says when the run stopped
+        end = CheckEnd(at=LATER, outcome=checked.outcome, say="the checks ended")
+        record = replace(record, journal=(*record.journal, end))
     landing = record.landing
     assert landing is not None
-    # `merge_recheck`, `moved_base`, `repair_limit` and `merge.decide` read the field itself
-    assert landing.standing is not None
-    assert (merge_standing.standing_of(record) is not None) == stands
+    # the approval on record, which the repair of a red run and the strict base read
+    assert merge_approval_given.given(landing) is not None
+    assert (merge_approval.stands(record).standing is not None) == stands
+    assert merge_front.waits(record) == stands
     assert (merge_front.front((record,)) == "task-a") == holds
+    # an approval of Lem 0.4.9 stays on its rule: the digest of the reasons of now, which a
+    # run that stopped or went red changes
+    old = replace(recheck(checked, keys=False), journal=record.journal)
+    held = merge_approval.stands(old).standing is not None
+    assert held == (state in {"running", "passed"})
 
 
 def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> None:
@@ -242,9 +268,12 @@ def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> N
 
 
 def keyed(record: Record) -> tuple[tuple[ReasonKey, ...], str]:
-    """The keys of the reasons the record is not green, and the digest of their words."""
-    found = green.found(record, ())
-    digest = merge_approval.digest_of(green.reasons(record, ()), PROPOSED.contract)
+    """The keys of the reasons the record is not green, as a proposal reads them with the
+    look of now, and the digest of their words."""
+    found = green.found(record, (), world())
+    digest = merge_texts.digest_of(
+        green.reasons(record, (), world()), PROPOSED.contract
+    )
     return tuple(reason.key for reason in found), digest
 
 
@@ -273,6 +302,17 @@ CHANGES = {
         ),
         True,
     ),
+    # pull request 119's bar, and a repair that removed one more assertion in that file
+    "a bar lowered further": (
+        with_landing(full(), checked=replace(CHECKED, lowered=(LOWERED,))),
+        with_landing(
+            full(),
+            checked=replace(
+                CHECKED, lowered=(replace(LOWERED, how="2 assertion(s) fewer"),)
+            ),
+        ),
+        False,
+    ),
 }
 
 
@@ -285,19 +325,36 @@ def test_a_new_or_replaced_reason_changes_the_keys_and_a_reworded_one_does_not(
     now_keys, now_digest = keyed(after)
     assert keys
     assert (now_keys == keys) == same
-    # the digest ends his approval for each of them, as it does today
+    # an approval with no keys: the digest of the words ends it for each of them, as in
+    # Lem 0.4.9, and the approval goes
     assert now_digest != digest
     approved = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     assert before.landing is not None
     landing = replace(before.landing, proposed=PROPOSED, standing=approved)
-    judged = merge_approval.judged(landing, now_digest, carried=True)
+    made = replace(PROPOSED, tip=OTHER, reasons=green.reasons(after, (), world()))
+    judged = merge_approval.judged(landing, made, carried=True)
     assert judged == OwnerMerge(
         state="ended", why="the reasons it is not green changed"
     )
+    assert merge_approval.moved(landing, made, carried=True) is None
+    # an approval with the keys: a reworded reason stands; a new or a replaced one does not,
+    # and the approval moves to the new tip, where it stands again when that reason goes
+    keyed_landing = replace(
+        landing,
+        proposed=replace(PROPOSED, reason_keys=keys),
+        standing=replace(approved, reason_keys=keys),
+    )
+    made = replace(made, reason_keys=now_keys)
+    view = merge_approval.judged(keyed_landing, made, carried=True)
+    assert view is not None and (view.state == "stands") == same
+    after_it = merge_approval.moved(keyed_landing, made, carried=True)
+    assert after_it is not None and after_it.tip == OTHER
 
 
 SILENT_TRY = replace(REVIEWED, answered=())
 FOUND = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
+# The must-fix of `FOUND` is told by the review that left it.
+FOUND_BY = f"{TIP} 1 {MOMENT.isoformat()}"
 UNKNOWN = ("uncovered", None, True, False)
 # Each state of the review: the record's reviews, the world's tip, and the keys of its
 # reasons (kind, subject, unproven, with words) for a reader with the world and for one with
@@ -322,8 +379,8 @@ REVIEWS = {
     "a must-fix": (
         (FOUND,),
         TIP,
-        [("must-fix", None, True, False), ("uncovered", "floor", False, True)],
-        [("must-fix", None, True, True)],
+        [("must-fix", FOUND_BY, False, False), ("uncovered", "floor", False, True)],
+        [("must-fix", FOUND_BY, False, True)],
     ),
 }
 
@@ -349,7 +406,7 @@ def test_each_review_key_is_the_same_with_a_world_and_with_none_or_says_it_is_un
     assert keys_of(world_now=False) == expected
 
 
-def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -> None:
+def test_a_lowered_bars_key_holds_its_file_and_how_much_lower_it_is() -> None:
     noqa = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
     ignored = replace(noqa, how="type: ignore", line="import os  # type: ignore")
     other = Lowered(path="other.py", how="noqa")
@@ -357,8 +414,51 @@ def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -
     landing = with_landing(opened(), checked=checked).landing
     assert landing is not None
     keys = [one.key for one in green_checks.checks(landing)]
-    assert keys == [
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="other.py"),
+    assert named(tuple(keys)) == [
+        ("lowered", "calc.py", False),
+        ("lowered", "calc.py", False),
+        ("lowered", "other.py", False),
     ]
+    # two marks of other kinds in one file hold other facts; the words of each name how
+    assert keys[0].facts != keys[1].facts
+    # pull request 119: one more assertion removed in the same file is another fact
+    fewer = Lowered(path=LOWERED.path, how="1 assertion(s) fewer")
+    more = replace(fewer, how="2 assertion(s) fewer")
+    [one] = green_checks.checks(
+        replace(landing, checked=replace(CHECKED, lowered=(fewer,)))
+    )
+    [two] = green_checks.checks(
+        replace(landing, checked=replace(CHECKED, lowered=(more,)))
+    )
+    assert (one.key.kind, one.key.subject) == (two.key.kind, two.key.subject)
+    assert one.key != two.key
+
+
+def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:
+    first = green_review.review(opened(reviews=(FOUND,)), None)
+    later = replace(FOUND, attempt=2, at=LATER)
+    again = green_review.review(opened(reviews=(FOUND, later)), None)
+    assert first[0].key.kind == again[0].key.kind == "must-fix"
+    assert first[0].key != again[0].key
+    assert not first[0].key.unproven
+
+
+class FirstFormKey(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
+    """`ReasonKey` in its first form, as Lem 0.4.10 to 0.4.12 read and write it: no facts."""
+
+    kind: str
+    subject: str | None = None
+    unproven: bool = False
+
+
+def test_a_key_with_facts_holds_each_key_of_its_first_form_and_a_key_of_it_reads() -> (
+    None
+):
+    made = propose.made(alone(), world(), ())
+    keys = made.reason_keys
+    assert keys and all(key.facts is not None for key in keys)
+    for key in keys:
+        held_by_0_4_8(key, FirstFormKey)
+    # a key of the first form reads with no facts, which the rule does not compare
+    raw = msgspec.json.encode(FirstFormKey(kind="must-fix"))
+    assert msgspec.json.decode(raw, type=ReasonKey).facts is None

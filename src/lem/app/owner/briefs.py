@@ -13,7 +13,7 @@ from lem.app.owner.entries import Entry
 from lem.model.landing import (
     merge,
     merge_asked,
-    merge_standing,
+    merge_texts,
     mergeread,
 )
 from lem.model.owner import verbs
@@ -122,7 +122,7 @@ def pull_entry(row: Row, look: Look, found: Entry) -> Entry:
     record = look.record
     landing = record.landing or Landing()
     proposed = landing.proposed
-    reasons = merge_standing.reasons_now(record) if proposed else None
+    reasons = merge_texts.reasons_now(record) if proposed else None
     if proposed is not None and not reasons and merge_asked.contract_moved(record):
         reasons = (merge.MOVED,)
     refused = landing.refused

@@ -91,7 +91,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     Inbox's), its task, and since when; then the facts of its kind (a card's `meanwhile` is the
     line of what waits for its answer, and its `takes` the line of the rule of a pick by time,
     `pick.line`; a stop's `stalled` that no stop was logged, but a due step of the session's did
-    not start, with that step, `step`, when the record names it)."""
+    not start, with that step, `step`, when the record names it; a merge's `approval` why the
+    owner's approval on record does not stand now, by the one rule)."""
 
     kind: Kind
     key: str
@@ -113,6 +114,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     read_after_refusal: bool | None = None
     stalled: bool = False
     step: str | None = None
+    approval: str | None = None
 
 
 type Rows = tuple[Row, ...]

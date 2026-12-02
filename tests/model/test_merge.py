@@ -15,8 +15,9 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     checks,
     merge,
+    merge_approval,
     merge_careful,
-    merge_standing,
+    merge_texts,
     mergeread,
     phases,
 )
@@ -99,7 +100,7 @@ def test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word(
     assert proposed is not None
     if asked.by == "merger":
         assert merge.authority(record, world) is None
-        assert not merge_standing.reasons_now(record)
+        assert not merge_texts.reasons_now(record)
         assert record.task.owner_careful is None
         assert not merge_careful.careful(record) or world.rules.careful == "agent"
         assert world.rules.land == "agent"
@@ -107,7 +108,7 @@ def test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word(
         assert read is not None
         assert read.verdict == "merge"
     elif asked.standing:
-        assert merge_standing.standing_of(record) is not None
+        assert merge_approval.stands(record).standing is not None
     else:
         assert asked.tip == proposed.tip
     refused = landing.refused

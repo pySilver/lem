@@ -20,6 +20,7 @@ from lem.model.landing import (
     merge_asked,
     merge_call,
     merge_standing,
+    merge_texts,
     propose,
 )
 from lem.model.landing.merge_asked import Asked
@@ -352,7 +353,7 @@ def test_only_the_owners_own_word_refused_for_the_base_keeps_his_merge_standing(
     )
     assert standing == Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), OPENED["proposed"].contract),
+        reasons_digest=merge_texts.digest_of((), OPENED["proposed"].contract),
         by_act="board",
         at=MOMENT,
     )
@@ -447,7 +448,7 @@ def test_the_owners_standing_merge_goes_while_its_reasons_are_the_same() -> None
     assert proposed is not None
     standing = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act="board",
         at=MOMENT,
     )
@@ -458,11 +459,11 @@ def test_the_owners_standing_merge_goes_while_its_reasons_are_the_same() -> None
     assert made.intent.by == "owner"
     other = replace(
         standing,
-        reasons_digest=merge_approval.digest_of(("another",), proposed.contract),
+        reasons_digest=merge_texts.digest_of(("another",), proposed.contract),
     )
     ended = alone(standing=other)
     assert code_of(merge.decide(ended, facing(), server, TREE)) == "tip"
-    assert merge_standing.standing_of(ended) is None
+    assert merge_approval.stands(ended).standing is None
 
 
 def test_the_owners_word_merges_a_request_that_is_not_green() -> None:
@@ -529,7 +530,15 @@ def test_a_stale_standing_merge_stops_before_the_forge_call() -> None:
         merge_app.locked(context, server)
     assert stopped.value.code == "tip"
     context.ports.forge.merge.assert_not_called()
-    context.write.assert_not_called()
+    # the refusal of the server's merge goes on the record before it leaves, so the board's
+    # next look shows it and the server does not ask again in silence
+    context.write.assert_called_once()
+    (written, change), _ = context.write.call_args
+    assert written is changed
+    after = change(changed)
+    assert after.landing is not None and after.landing.refused is not None
+    assert (after.landing.refused.kind, after.landing.refused.by) == ("tip", "owner")
+    assert merge_approval.stands(after).standing is None
 
 
 @pytest.mark.parametrize(

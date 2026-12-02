@@ -13,7 +13,7 @@ from lem.model.landing import (
     green,
     merge,
     merge_approval,
-    merge_standing,
+    merge_texts,
     propose,
     propose_careful,
     review,
@@ -104,14 +104,14 @@ def test_a_late_careful_decision_changes_the_reasons_of_a_fast_track_standing_me
 ):
     standing = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), PROPOSED.contract),
+        reasons_digest=merge_texts.digest_of((), PROPOSED.contract),
         by_act="board",
         at=MOMENT,
     )
     record = opened(standing=standing, reviews=(replace(REVIEWED, kind="full"),))
-    assert merge_standing.standing_of(record) == standing
+    assert merge_approval.stands(record).standing == standing
     changed = log.logged(record, asked=CAREFUL, now=MOMENT)
-    assert merge_standing.standing_of(changed) is None
+    assert merge_approval.stands(changed).standing is None
 
 
 def test_an_agent_decision_does_not_set_the_owners_careful_word() -> None:
@@ -209,7 +209,7 @@ def test_a_proposal_saved_as_not_careful_before_the_update_is_still_the_owner_s(
 
 def test_the_reasons_of_a_proposal_keep_the_words_of_the_release_before() -> None:
     """The fast track's standing approval keeps a digest of the reasons' words
-    (`merge_approval.digest_of`): a proposal made again on a clean rebase across the update
+    (`merge_texts.digest_of`): a proposal made again on a clean rebase across the update
     keeps his approval only with the same words."""
     plan = Plan(path="docs/plans/p.md", careful="money moves")
     planned = with_landing(small(plan=plan), reviews=(ROUND_SAID,))
