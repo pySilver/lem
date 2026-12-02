@@ -135,7 +135,6 @@ def started(capsys: Capsys, world: World) -> None:
     words = ("--type", "docs", "--why", "the docs", "--track", "full")
     ok(capsys, world, "task", "read", FEATURE, *words, "--then", "lead")
     ok(capsys, world, "task", "span", FEATURE, "interview", "start")
-    ok(capsys, world, "criteria", "skip", FEATURE, "asked")
     ok(capsys, world, "criteria", "skip", FEATURE, "yes")
     answered = world.written("criteria.md", CRITERIA + NO_LOAD)
     ok(capsys, world, "criteria", "approve", FEATURE, "--file", answered)

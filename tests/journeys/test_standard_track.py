@@ -104,7 +104,6 @@ def interviewed(capsys: Capsys, world: World) -> None:
     )
     ok(capsys, world, "task", "span", SLUG, "interview", "start")
     answered = world.written("criteria.md", CRITERIA + NO_LOAD)
-    ok(capsys, world, "criteria", "skip", SLUG, "asked")
     ok(capsys, world, "criteria", "skip", SLUG, "yes")
     ok(capsys, world, "criteria", "approve", SLUG, "--file", answered)
     ok(capsys, world, "task", "span", SLUG, "interview", "end")

@@ -172,7 +172,6 @@ def before_resume(capsys: Capsys, world: World, *, skipped: bool) -> None:
     )
     sheet = world.written("criteria.md", CRITERIA + NO_LOAD)
     if skipped:
-        ok(capsys, world, "criteria", "skip", SLUG, "asked")
         ok(capsys, world, "criteria", "skip", SLUG, "yes")
     else:
         mark = ok(capsys, world, "criteria", "digest", SLUG, "--file", sheet)

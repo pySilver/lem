@@ -1,9 +1,8 @@
-"""His word on the skip of the personas' read (`read.skip.asked` and the decision `--by owner` on
-`main`; `stages/interview.md`, step 5).
+"""The skip of the personas' read of the criteria (`stages/interview.md`, step 5).
 
-When every criterion names only the developer, the interview asks him one fixed question before
-the read starts; the read is his to skip, never the agent's. While the question waits, the task
-waits for him on it; his yes or no puts the interview's wait back, from the moment it began.
+`yes` skips the read, `no` takes the skip back, and the read runs. A task that Lem 0.4.7 held on
+the question whether to skip the read (`skip-read`) gets the interview's wait back from either
+word.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -18,33 +17,29 @@ if TYPE_CHECKING:
     from lem.records.approvals import Approval
     from lem.records.task import Task
 
-type Word = Literal["asked", "yes", "no"]
+type Word = Literal["yes", "no"]
 
-ASKED = "the owner decides whether the personas read the criteria"
 INTERVIEW = "the interview waits for the owner"
 
 
-def held(task: Task, word: Word, now: datetime) -> Hold | None:
-    """The hold after his word: the skip's while it is asked, the interview's after his
-    answer to it; any other hold stays."""
+def held(task: Task) -> Hold | None:
+    """The hold after a word on the skip: the interview's in place of the question that Lem
+    0.4.7 asked, from the moment it began; any other hold stays."""
     hold = task.hold
-    since = hold.since if isinstance(hold, OwnerHold) else now
-    if word == "asked":
-        return OwnerHold(on="skip-read", line=ASKED, since=since)
     if isinstance(hold, OwnerHold) and hold.on == "skip-read":
-        return OwnerHold(on="interview", line=INTERVIEW, since=since)
+        return OwnerHold(on="interview", line=INTERVIEW, since=hold.since)
     return hold
 
 
 def skipped(task: Task, word: Word, now: datetime) -> Task:
-    """The task with his word on the skip."""
+    """The task with the read skipped (`yes`), or with the skip taken back (`no`)."""
     criteria = replace(
         task.criteria,
         skip=word,
         skip_at=now if word == "yes" else None,
         skip_approval=None,
     )
-    return replace(task, criteria=criteria, hold=held(task, word, now))
+    return replace(task, criteria=criteria, hold=held(task))
 
 
 def approval_of(task: Task, approval: Approval) -> int | None:

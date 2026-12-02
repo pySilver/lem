@@ -327,16 +327,30 @@ def test_a_bad_read_call_writes_no_read(
     assert world.read(checkout) == before
 
 
-def test_his_word_on_the_skip_holds_the_task_and_gives_the_interview_back(
-    tmp_path: Path,
-) -> None:
+def test_the_skip_holds_nothing_and_its_no_takes_it_back(tmp_path: Path) -> None:
     checkout = world.workspace(tmp_path / "skip")
     world.task(checkout, hold=world.INTERVIEW)
-    skipping.skipped(checkout, world.SLUG, "asked")
-    task: Task = world.read(checkout).task
-    assert task.hold == OwnerHold(on="skip-read", line=skip.ASKED, since=world.EARLY)
     kept = skipping.skipped(checkout, world.SLUG, "yes")
-    assert (kept.skip, world.read(checkout).task.hold) == ("yes", world.INTERVIEW)
+    record = world.read(checkout)
+    assert kept.skip == "yes"
+    assert kept.skip_at is not None
+    assert record.task.hold == world.INTERVIEW
+    assert record.journal[-1] == CriteriaNoted(at=kept.skip_at, event="skip-yes")
+    back = skipping.skipped(checkout, world.SLUG, "no")
+    assert (back.skip, back.skip_at, back.skip_approval) == ("no", None, None)
+    assert world.read(checkout).journal == record.journal
+
+
+@pytest.mark.parametrize("word", ["yes", "no"])
+def test_a_wait_on_the_question_of_lem_0_4_7_gives_the_interview_back(
+    tmp_path: Path, word: skip.Word
+) -> None:
+    checkout = world.workspace(tmp_path / "skip")
+    asked = "the owner decides whether the personas read the criteria"
+    world.task(checkout, hold=OwnerHold(on="skip-read", line=asked, since=world.EARLY))
+    kept = skipping.skipped(checkout, world.SLUG, word)
+    task: Task = world.read(checkout).task
+    assert (kept.skip, task.hold) == (word, world.INTERVIEW)
 
 
 def test_the_commands_print_their_outcome_and_refuse_with_exit_1(

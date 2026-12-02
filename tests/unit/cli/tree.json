@@ -1129,7 +1129,6 @@
               "name": "answer",
               "count": "1",
               "choices": [
-                "asked",
                 "yes",
                 "no"
               ]
