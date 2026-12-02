@@ -19,7 +19,7 @@ the agent that gave it; `--what` and `--option` may be left out then, and given 
 record's.
 """
 
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 import click
 import msgspec
@@ -29,12 +29,10 @@ from lem.app.decisions import log as logging
 from lem.app.landing.frame import bound
 from lem.cli import place
 from lem.cli.words import choice
-from lem.model.decisions import experts
+from lem.kernel.envelope import Envelope
+from lem.model.decisions import experts, marks
 from lem.model.decisions.log import Logged
 from lem.store import places
-
-if TYPE_CHECKING:
-    from lem.records.decisions import Taken
 
 type By = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
 
@@ -98,11 +96,18 @@ def logged_of(call: Call) -> Logged:
     )
 
 
-def run(call: Call) -> Taken:
-    """Write the decision, with the number the record gives it."""
+def run(call: Call) -> Envelope:
+    """Write the decision, with the number the record gives it, and the line for the owner
+    that a word of his asks for (`marks.said`)."""
     folder = place.folder()
     ports = bound(places.workspace(folder))
-    return logging.logged(ports, folder, call.slug, logged_of(call), call.chart)
+    asked = logged_of(call)
+    taken, saved = logging.saved(ports, folder, call.slug, asked, call.chart)
+    return Envelope(
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(taken)),
+        say=marks.said(saved, taken),
+    )
 
 
 COMMAND = click.Command(

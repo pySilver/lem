@@ -1,8 +1,9 @@
-# `be-careful`, `standard-track`, `drop`
+# `be-careful`, `standard-track`, `drop`, `i-review`
 
 Read when the owner corrects a task: `/lem be-careful [task]`, `/lem standard-track [task]`,
-`/lem drop [task]`, or a sentence that plainly says the same ("be careful with this one", "drop
-the footer task"). Lem's first line for a
+`/lem drop [task]`, `/lem i-review [task]`, or a sentence that plainly says the same ("be careful
+with this one", "drop the footer task", "I review this one", "let me merge this one"). Lem's
+first line for a
 request ends with these words, so that his next message can correct its read. A sentence that
 says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
 
@@ -42,6 +43,19 @@ Then ask what his word was about, when it is not plain. A topic the settings alr
 the lead read wrong, is a lesson about that judgment (`stages/learn.md`). Something no topic names
 may be a rule for later tasks or a wish for this one task: only he knows, and only his yes puts a
 topic into the settings.
+
+## i-review
+
+The owner merges this task himself, after the merge agent's read, at any time before its merge,
+whatever `branch.land` says. "Careful with this one" is `be-careful`, the other mark. With no task
+named and no task of this session, ask for its name in one line. Log his words once with `lem
+decisions log SLUG --by owner --what "who merges the task" --chose "the owner" --why "HIS WORDS,
+AS HE TYPED THEM"`, and only when it succeeded say its `say` line, not your own: it says that the
+merge is his, or that a merge call is already on its way. When you cannot tell whether it was
+written, read `lem decisions list SLUG` before you run it again: each new log of the word holds
+an approval he gave since. The word sets `owner_review`, which the merge rule reads when it
+decides, so the server never merges the task. Unlike `be-careful` it starts nothing: no new
+landing, no other review, no careful. Nothing clears it.
 
 ## standard-track
 

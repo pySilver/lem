@@ -53,7 +53,8 @@ class Task(Frozen, frozen=True, kw_only=True):
     branch removes; `after` and `order` queue it behind other tasks, all of them, and by his
     words; `part_of` is the feature whose branch a part starts from and lands on; `mode` says
     whether it runs with the owner or alone (a night task); `owner_careful` is when the owner
-    said the task is careful until its merge (`/lem be-careful`)."""
+    said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
+    said that he reviews it before its merge (`/lem i-review`), which makes the merge his."""
 
     slug: Slug
     ask: str
@@ -74,6 +75,7 @@ class Task(Frozen, frozen=True, kw_only=True):
     mode_since: Moment | None = None
     shape: Shape | None = None
     owner_careful: Moment | None = None
+    owner_review: Moment | None = None
     lead: Literal["builder", "session", "small"] | None = None
     plan: Plan | None = None
     investigation: Investigation | None = None

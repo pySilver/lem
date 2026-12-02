@@ -35,7 +35,8 @@ def facts(world: World, seen: Seen, row: Row, verb: str) -> Facts:
     if row.kind == "breaker":
         return breaker_facts(seen)
     if row.kind == "merge":
-        return merge_facts(world, seen)
+        found = merge_facts(world, seen)
+        return found._replace(what=words.capital(row.why)) if row.why else found
     if row.kind == "card":
         said = " ".join(line for line in (row.meanwhile, row.takes) if line)
         return Facts(sub=said or None)

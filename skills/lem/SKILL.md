@@ -154,14 +154,14 @@ where the shell does not find it.
 
 `/lem` runs in any session: a task's, or one of no task. Read the stage file when the subcommand
 runs, and follow it. Do not read the others. In a task's session, `be-careful`, `standard-track`,
-`drop`, `park`, `land` and `status` with no task named mean that session's task.
+`drop`, `i-review`, `park`, `land` and `status` with no task named mean that session's task.
 
 | Subcommand | Does | Read |
 | --- | --- | --- |
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `plan <what>` | as `new`, and the lead stops at the committed plan for the owner to read. A plan is the standard track's, so the ask takes the standard track, and the task's first line says so | `stages/new.md` |
 | `build [<task> or <plan file>]` | the build of a task whose plan the owner read. With no name it lists those tasks and asks which. His "start SLUG now" for a task queued by his order removes the order, and the task starts | `stages/start.md`, "`/lem build`" |
-| `be-careful`, `standard-track`, `drop` `[<task>]` | the owner corrects a task: careful until its merge, the standard track until its pull request exists, or not wanted | `stages/correct.md` |
+| `be-careful`, `standard-track`, `drop`, `i-review` `[<task>]` | the owner corrects a task: careful until its merge, the standard track until its pull request exists, not wanted, or his merge after the merge agent's read ("I review this one"); plain words say each too | `stages/correct.md` |
 | `park`, `resume` `[<task>]` | the owner puts a task aside, a breaker's answer with his help and `drop`, or goes back to it: a parked task goes on in its own worktree, a dropped one in a new task from its handoff and its branch, and a dropped one the release stop blocked in a new request from its notes and its branch | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
@@ -240,7 +240,8 @@ background and a wake-up from the board's server.
   it finds right where `branch.careful` is `agent`, or calls the owner. With `agent`, a careful
   change still gets the project's full review, and the agent calls him for it only for a look that
   is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
-  `careful`, and his own careful word (`/lem be-careful`) wins over both. There, a gap a builder can
+  `careful`, and his own careful word (`/lem be-careful`) or his word that he reviews a task
+  (`/lem i-review`) wins over both. There, a gap a builder can
   close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
   change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;
   its panel shows the agent's review.

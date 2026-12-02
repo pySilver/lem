@@ -74,6 +74,7 @@ def part_task(feature: Task, part: Part, criteria: Criteria, now: Moment) -> Tas
         mode_since=feature.mode_since,
         shape=shape,
         owner_careful=feature.owner_careful,
+        owner_review=feature.owner_review,
         criteria=criteria,
     )
 

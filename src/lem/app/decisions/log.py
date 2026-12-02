@@ -9,7 +9,7 @@ from msgspec.structs import replace
 
 from lem.app.criteria import texts, where
 from lem.app.decisions import experts
-from lem.app.decisions.writing import Change, written
+from lem.app.decisions.writing import Change, committed
 from lem.kernel import clock
 from lem.model.decisions import chart, log
 
@@ -40,9 +40,17 @@ def logged(
 ) -> Taken:
     """`lem decisions log SLUG ...`: the decision, its chart read from `chart_file`, and for
     `--by experts` the experts that answer here."""
+    return saved(ports, folder, slug, asked, chart_file)[0]
+
+
+def saved(
+    ports: Ports, folder: Path, slug: str, asked: log.Logged, chart_file: str | None
+) -> tuple[Taken, Record]:
+    """The decision as `logged` writes it, with the record as it was saved."""
     here = where.here_of(folder, slug)
     asked = replace(asked, chart=charted(chart_file))
     if asked.by == "experts":
         found = experts.here(ports.harness, here.workspace.checkout)
         asked = replace(asked, advisers=found)
-    return written(here.workspace.state, slug, partial(taking, asked))
+    record, taken = committed(here.workspace.state, slug, partial(taking, asked))
+    return taken, record

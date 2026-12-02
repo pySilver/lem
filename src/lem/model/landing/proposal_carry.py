@@ -9,6 +9,7 @@ from lem.model.landing import (
     carry,
     green_owner,
     merge_approval,
+    merge_approval_keys,
     merge_recheck,
     resolution,
     review,
@@ -84,7 +85,10 @@ def judged(
     if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
         read = None  # branch.one_lab changed: a fresh read judges who merges
     judgment = merge_approval.judged(
-        landing, proposed, carried=carries(record, world, proposed)
+        landing,
+        proposed,
+        carried=carries(record, world, proposed),
+        heard=merge_approval_keys.heard(record),
     )
     why = (
         "The merge review carries after the read of the resolution."

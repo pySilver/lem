@@ -56,6 +56,8 @@ ROUND = frozenset(
     )
 )
 CRITERIA = "the criteria changed since the owner approved the merge"
+# Why his approval does not stand: his word that he reviews this one came after it.
+REVIEWS = "the owner said after his approval that he reviews this one"
 # Why an approval with no keys, or keys of the first form, does not stand by the digest of the
 # reasons' words.
 WORDS = "the reasons it is not green or the criteria changed since the owner approved the merge"
@@ -90,6 +92,19 @@ def held(landing: Landing) -> str | None:
     # his approval stands through Lem's own refusal for a moved base
     base = (refused.source, refused.kind) == ("lem", "base")
     return None if base else f"the merge of {refused.tip} was refused: {refused.line}"
+
+
+def heard(record: Record) -> str | None:
+    """Why his approval on record does not stand for his word that he reviews this one
+    (`Task.owner_review`): the task's mark now is not the one the approval saw when he gave it
+    (`Standing.review_seen`). A fact, not two clocks: an approval and a word in the same second
+    are told apart. A word after his approval holds it, his approval after his word stands, and
+    the same word logged again after that approval holds it again; an approval that a Lem before
+    0.4.15 wrote saw no mark, so a mark holds it."""
+    approval = (record.landing or Landing()).standing
+    if approval is None or record.task.owner_review == approval.review_seen:
+        return None
+    return REVIEWS
 
 
 def against(record: Record, world: World | None) -> str | None:

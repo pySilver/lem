@@ -151,6 +151,7 @@ def made(record: Record, world: World, careful: tuple[str, ...]) -> Proposed:
             reasons,
             marked=bool(careful),
             owner_said=record.task.owner_careful is not None,
+            reviews=record.task.owner_review is not None,
         ),
         at=world.now,
         contract=contract.mark(record.task),

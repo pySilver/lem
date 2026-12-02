@@ -74,7 +74,7 @@ Paths are relative to the root of the repository.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
-| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request |
+| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. For one task, `/lem i-review` gives the merge to you |
 | `branch.careful` | `"owner"` | who merges a [careful change](flow.md#careful). With `"owner"`, you merge it. With `"agent"`, the merge agent merges a green careful change that it finds right, after the full review. It calls you only for a look that only you can give, a criterion that must change, or a change you did not ask for. `branch.land = "owner"` wins over it, and `/lem be-careful` on a task wins over both |
 | `branch.one_lab` | `"agent"` | who merges when experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). This is one expert alone, as on a computer with no Codex, or two seats of one lab. With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. `branch.land = "owner"` still makes each merge yours. A change of the value counts from the next proposal of a pull request. Lem does not check that the experts use other models than the builder |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |

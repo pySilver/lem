@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.decisions import book, experts, ladder
+from lem.model.decisions import book, experts, ladder, marks
 from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
 from lem.records.decisions import Answered, Level, Story, Taken
@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 
 VOTE = '"PERSONA, FAMILY=OPTION", one for each answer of a persona'
 LEVEL = "NAME=ANSWER, one for each level that ran"
-CAREFUL = "whether the task is careful"
 
 
 class Logged(Frozen, frozen=True, kw_only=True):
@@ -144,7 +143,7 @@ def helpable(task: Task, number: int) -> None:
 
 def logged(record: Record, *, asked: Logged, now: datetime) -> Record:
     """The record with the decision `asked`; his help on the breaker that holds the task ends
-    that hold."""
+    that hold, and a word of his may mark the task (`marks.py`)."""
     task = record.task
     book.writable(task)
     if asked.breaker is not None:
@@ -154,12 +153,4 @@ def logged(record: Record, *, asked: Logged, now: datetime) -> Record:
     hold = task.hold
     if isinstance(hold, BreakerHold) and hold.number == asked.breaker:
         record = replace(record, task=replace(task, hold=None))
-    changed = book.added(record, taken, now)
-    if (
-        taken.by == "owner"
-        and taken.what == CAREFUL
-        and taken.chose.startswith("careful")
-    ):
-        task = replace(changed.task, owner_careful=task.owner_careful or now)
-        return replace(changed, task=task)
-    return changed
+    return marks.marked(book.added(record, taken, now), taken, now)

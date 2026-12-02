@@ -104,6 +104,7 @@ Lem merges a safe green change, and you merge the others.
 | `/lem land <task>` | you merge an open pull request yourself |
 | `/lem park [task]`, `/lem resume [task]` | you put a stopped task aside, or go back to it |
 | `/lem be-careful [task]`, `/lem standard-track [task]`, `/lem drop [task]` | you change a task: careful until the merge, the standard track until its pull request, or stopped |
+| `/lem i-review [task]`, or "I review this one" | you merge that task after the merge review, also when Lem merges the other tasks |
 | `/lem serve tailscale` | your phone gets the board |
 | `/lem learn` | Lem puts your correction into the file that owns the step |
 

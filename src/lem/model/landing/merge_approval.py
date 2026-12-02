@@ -19,11 +19,12 @@ Three acts write it:
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
-the proposal on record, the criteria are the ones he approved, and each reason it is not green
-now is one he approved, compared by key (`merge_approval_keys.py`); an approval with no keys
-(granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the first form, which
-hold no facts (Lem 0.4.10 to 0.4.12), by the digest of the reasons' words, as those releases
-judged it (`merge_texts.holds`). What the carry and the repair of a red run
+the proposal on record, he did not say after it that he reviews this one (`Task.owner_review`),
+the criteria are the ones he approved, and each reason it is not green now is one he approved,
+compared by key (`merge_approval_keys.py`); an approval with no keys (granted by Lem 0.4.9 or
+before, or on a proposal of those) or with keys of the first form, which hold no facts (Lem
+0.4.10 to 0.4.12), by the digest of the reasons' words, as those releases judged it
+(`merge_texts.holds`). What the carry and the repair of a red run
 read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
 """
 
@@ -46,33 +47,44 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
     """Whether his approval of this task's merge stands now, for a reader with the look
     `world` at the repository or with none, and why not when it does not."""
     landing = record.landing or Landing()
-    why = merge_approval_keys.held(landing) or merge_approval_keys.against(
-        record, world
+    why = (
+        merge_approval_keys.held(landing)
+        or merge_approval_keys.heard(record)
+        or merge_approval_keys.against(record, world)
     )
     return merge_approval_keys.Answer(approval=landing.standing, why=why)
 
 
-def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
+def granted(
+    proposed: Proposed, via: str, now: Moment, *, review_seen: Moment | None
+) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
-    criteria of the proposal he saw: their digest, and the keys of the reasons beside it."""
+    criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
+    his word that he reviews the task as the record holds it now (`review_seen`, the task's
+    `owner_review`), which each carry to a new tip keeps."""
     return Standing(
         tip=proposed.tip,
         reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act=via,
         at=now,
         reason_keys=proposed.reason_keys,
+        review_seen=review_seen,
     )
 
 
-def judged(landing: Landing, made: Proposed, *, carried: bool) -> OwnerMerge | None:
+def judged(
+    landing: Landing, made: Proposed, *, carried: bool, heard: str | None = None
+) -> OwnerMerge | None:
     """The view of the rule at the new proposal `made`, which the proposal keeps and its pull
     request shows: his approval stands while it was his merge of the tip proposed before, that
     tip carries onto the tip now (`carried`: `proposed_carries`, or a resolution's carry), the
-    criteria are the same, and each reason it is not green is one he approved (`stands`);
-    else why not. None with no approval."""
+    criteria are the same, each reason it is not green is one he approved, and no word of his
+    that he reviews the task holds it (`heard`, `merge_approval_keys.heard` of the record, as
+    `stands` reads it); else why not. None with no approval."""
     if landing.standing is None:
         return None
     why, _ = judgment(landing, made, carried=carried)
+    why = why or heard
     if why is None:
         return OwnerMerge(state="stands", why="the change and its reasons stay")
     return ended(why)

@@ -40,4 +40,9 @@ def behind(record: Record, asked: Asked, now: Moment) -> Landing:
     held = merge_approval.stands(record).standing
     if proposed is None or not word or held is not None:
         return landing
-    return replace(landing, standing=merge_approval.granted(proposed, asked.via, now))
+    return replace(
+        landing,
+        standing=merge_approval.granted(
+            proposed, asked.via, now, review_seen=record.task.owner_review
+        ),
+    )
