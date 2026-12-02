@@ -43,7 +43,7 @@ A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 ## Merge it
 
 Use **Merge** on GitHub, or `/lem land <task>` in the task's session, or answer the merge
-question in [your Inbox](away.md#answer-from-the-inbox). Lem records your approval for the commit
+question in [your Inbox](phone.md#answer-from-the-inbox). Lem records your approval for the commit
 you see.
 
 If the base moved, Lem reads the change, and rebases when necessary. Lem always rebases an

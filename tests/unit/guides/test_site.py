@@ -470,15 +470,20 @@ def test_each_old_address_of_a_guide_leads_to_its_page_under_docs(
 def test_each_old_address_of_a_moved_guide_leads_to_its_part_of_the_page_that_holds_it(
     landing: Path,
 ) -> None:
-    # On 2026-11-27 the guides of Linear and of GitHub Issues went into one, Start from a ticket.
-    moved = {"linear": "linear", "github-issues": "github-issues"}
-    ids = built.read(landing / "docs/tickets/index.html").ids
-    for name, heading in moved.items():
+    # On 2026-11-27 the guides of Linear and of GitHub Issues went into one, Start from a ticket;
+    # on 2026-12-02 the guide While you are away went into When Lem needs you.
+    moved = {
+        "linear": ("tickets", "linear"),
+        "github-issues": ("tickets", "github-issues"),
+        "away": ("when-lem-needs-you", "when-you-do-not-answer"),
+    }
+    for name, (holder, heading) in moved.items():
+        ids = built.read(landing / f"docs/{holder}/index.html").ids
         assert f"{name}.md" not in NAV, name
         assert heading in ids, heading
         for page, target in (
-            (landing / name / "index.html", f"../docs/tickets/#{heading}"),
-            (landing / "docs" / name / "index.html", f"../tickets/#{heading}"),
+            (landing / name / "index.html", f"../docs/{holder}/#{heading}"),
+            (landing / "docs" / name / "index.html", f"../{holder}/#{heading}"),
         ):
             tags = built.read(page).tags
             meta = [tag.attributes for tag in tags if tag.name == "meta"]
@@ -490,7 +495,7 @@ def test_each_old_address_of_a_moved_guide_leads_to_its_part_of_the_page_that_ho
                 for tag in tags
                 if tag.name == "link" and tag.attributes.get("rel") == "canonical"
             ]
-            assert canonical == [f"{SITE_URL}tickets/#{heading}"], page
+            assert canonical == [f"{SITE_URL}{holder}/#{heading}"], page
             assert not any(tag.name == "script" for tag in tags), page
 
 

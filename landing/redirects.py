@@ -36,6 +36,7 @@ PAGE = """<!doctype html>
 MOVED = {
     "linear": ("Connect Linear", "tickets", "linear"),
     "github-issues": ("Connect GitHub Issues", "tickets", "github-issues"),
+    "away": ("While you are away", "when-lem-needs-you", "when-you-do-not-answer"),
 }
 
 

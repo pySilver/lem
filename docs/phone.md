@@ -20,7 +20,7 @@ The phone then gets a notification when something starts to wait for you. When t
 sleeps, the phone cannot open the board.
 
 The board on the phone only shows. Each row that waits links to the task's thread in
-[your Inbox](away.md#answer-from-the-inbox), and you answer there. The row of a question says what
+[your Inbox](#answer-from-the-inbox), and you answer there. The row of a question says what
 waits for your answer: a part of the work, or the whole task. A task with no session has
 **Open a session at the Mac**.
 
@@ -37,6 +37,41 @@ You supply no key for the notifications. The board server makes its key, `push-k
 `~/.config/lem/`, the first time that the board opens in a browser that can show notifications.
 The server signs each notification with this key. When a device turns on the notifications, the server adds the device
 to `push.json` in the same folder.
+
+## Answer from the Inbox
+
+The [Plannotator Inbox](https://plannotator.ai/inbox/) is optional. If it runs on this computer
+and has a Tailscale address, Lem sends what waits for you to it. Each task has a thread there
+with its name. A question there has the same answers as in
+the task's session.
+
+- Lem sends a question or a card 10 to 20 seconds after it starts to wait. An answer in the
+  session before then sends nothing to your phone. A merge, and the note of a task with no
+  session, can go at once.
+- A card (a question page of the task) that asks one thing goes as that question, with the words
+  of its page. A card after your yes to the criteria goes with the parts of its page that
+  [When Lem needs you](when-lem-needs-you.md#a-question-after-your-yes) lists. The task's session reads your reply, closes the card, and acts on your pick. A card
+  with more questions or with values to set goes as a note. Answer it in the task's session.
+- Criteria that wait for your yes go with their text from `criteria.md` above the question, and a
+  link to the task's Criteria tab. A text of more than 60 lines shows its first 60 lines, and the
+  Criteria tab shows the whole text.
+- A merge that waits for you goes with the first lines of the merge agent's review and the link to
+  the pull request. Your answer approves the commit that the question names.
+  [The merge rules](merge.md#merge-it) say when that approval can carry.
+- The first answer counts: in the Inbox or in the session. Lem then closes the question in the
+  other place.
+- A task with no session gets a note with a link to its page on the board, and no question.
+  There, **Open a session at the Mac** opens one.
+
+On the board, the page of the task and its row in "Waits for you" link to its thread. When the
+Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
+then says why it has no link.
+
+Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude
+Code. Install the plugin and turn the Inbox on before the task sessions start. A session that
+started before then gets no reply from the Inbox: answer its questions in the session at the Mac.
+
+See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
 
 ## Two computers, one address
 

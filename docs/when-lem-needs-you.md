@@ -10,7 +10,7 @@ A task usually needs you at three points:
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
 You answer the first two in the session of the task, or in its thread in
-[your Inbox](away.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
+[your Inbox](phone.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
 The build asks you nothing. A task can also need you at other times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
@@ -56,8 +56,8 @@ When your answer makes a part of the work wrong, the task repairs it, and its re
 
 ## When you do not answer
 
-A question waits for your answer. Three settings let a task take the recommended option when you
-do not answer. They are off at the start. Write them in `~/.config/lem/settings.toml`:
+A question waits for your answer. Three settings let a task take the recommended option, or
+approve the criteria, when you do not answer. They are off at the start. Write them in `~/.config/lem/settings.toml`:
 
 ```toml
 [auto_pick]
@@ -106,7 +106,7 @@ never takes the option of these questions:
 - A question of a task whose criteria you did not approve yourself, and a task of the night.
   Lem's approval of the one criterion of your own request on the fast track counts as yours.
 - A question of a task in its landing, or with a pull request.
-- The interview, your yes to the criteria, a breaker and a plan.
+- The interview, a breaker and a plan.
 
 When Lem takes an option:
 
@@ -129,6 +129,23 @@ Read the document, talk about it in the session of the task, and decide:
 - **Start again another way**: `/lem drop <task>`, then `/lem` with the request and the other
   option.
 - **Drop**: `/lem drop <task>`.
+
+### The criteria
+
+With the same settings, Lem approves the criteria for you when their page waited your minutes and
+you were quiet for the same time. This occurs only when the personas read the criteria, nobody
+was confused, the two model families agreed, and you changed no criterion after the read. The
+criteria page has no recommended option, so Lem approves the criteria as they are. The row of the
+criteria says the rule before it applies:
+
+> With no answer, Lem approves the criteria without the owner after 30 minutes with no message
+> and no input from the owner.
+
+The session of the task says that Lem approved them, and the build starts. Lem writes no document
+for it: the pull request says that you did not approve the criteria, and you merge it. Your yes
+after it makes the pull request green for the criteria again, and your change of a criterion
+goes as a change. The interview always waits for you, and so does the question to skip the
+personas' read.
 
 ## A decision in doubt
 
@@ -177,7 +194,7 @@ A task is on the list only while it waits for you: not while its session works o
 A careful change that the merge agent merged is not on the list. It is in **Done**, and its
 Overview shows the review of the merge agent.
 
-What the [night and the retro](away.md#the-night-and-the-retro) propose is not on the list. Each
+What the [night and the retro](night.md) propose is not on the list. Each
 proposal that passes a reviewer agent waits in the board's [**Backlog**](board.md#the-reviewers-items).
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
