@@ -7,7 +7,7 @@ from lem.records.criterion import Criterion
 
 type Size = Literal["full", "small"]
 # owner: his yes; lem: the fast track in his name; read: the lead after a clean persona read;
-# alone: a night task, or the criteria page by the owner's rule of a pick by time.
+# alone: a night task.
 type ApprovedBy = Literal["owner", "lem", "read", "alone"]
 
 

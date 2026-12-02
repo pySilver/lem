@@ -245,17 +245,6 @@ def test_a_new_wait_needs_his_no_on_record(checkout: Path) -> None:
     assert refused(typed.unchanged, checkout, world.SLUG).code == "answered-first"
 
 
-def test_his_no_refuses_an_approval_by_time_until_the_change_from_his_note(
-    checkout: Path,
-) -> None:
-    typed.typed(checkout, world.SLUG, NOTE)
-    sheet = checkout / ".lem/state/tasks/gift-note/criteria.md"
-    alone = approve.Asked(by="alone", path=sheet, by_time=True)
-    assert refused(approve.approved, checkout, world.SLUG, alone).code == "said-no"
-    change.changed(checkout, world.SLUG, new_file(checkout), NOTE)
-    assert approve.approved(checkout, world.SLUG, alone).by == "alone"
-
-
 def test_refusals(checkout: Path, tmp_path: Path) -> None:
     assert (
         refused(change.changed, checkout, world.SLUG, new_file(checkout), " ").code

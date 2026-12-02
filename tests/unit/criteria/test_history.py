@@ -77,8 +77,7 @@ def waits_for_him(checkout: Path) -> None:
 
 
 def approved(checkout: Path, by: ApprovedBy = "owner") -> None:
-    asked = approve.Asked(by=by, path=sheet(checkout), by_time=by == "alone")
-    approve.approved(checkout, world.SLUG, asked)
+    approve.approved(checkout, world.SLUG, approve.Asked(by=by, path=sheet(checkout)))
 
 
 def changed_to(checkout: Path, text: str) -> None:
@@ -119,22 +118,6 @@ def test_his_yes_ends_the_wait_the_read_began(
     assert line(checkout).endswith(
         "the owner gave it on 2026-11-25 11:00 UTC; the owner approved them again on "
         "2026-11-26"
-    )
-
-
-def test_an_approval_without_him_ends_the_wait_and_his_later_one_is_named(
-    checkout: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    at(monkeypatch, BEGAN)
-    waits_for_him(checkout)
-    at(monkeypatch, YES)
-    approved(checkout, "alone")
-    at(monkeypatch, YES + timedelta(days=1))
-    approved(checkout)
-    assert line(checkout).endswith(
-        "the criteria waited for the owner's yes from 2026-11-25 10:00 UTC, and the wait "
-        "ended without the owner: approved on 2026-11-25 11:00 UTC while the task ran "
-        "without the owner; the owner approved them on 2026-11-26"
     )
 
 

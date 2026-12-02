@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.asking import ends, keys, receipts, saved
 from lem.cli.ask import utf8
-from lem.model.owner import pick_criteria
 from lem.model.owner import picked as owner_picked
 from lem.store import tasks
 
@@ -73,12 +72,10 @@ def present(raw: Words, page: str, *, source: str = "session") -> Words:
 
 
 def on_record(folder: Path, page: str, picked: Answer) -> Words:
-    """The first answer, from the board, the session, or a pick by time of Lem's: of a card
-    past his yes, or of the criteria page, which it approved without him."""
+    """The first answer, from the board, the session, or a pick by time of Lem's."""
     raw = receipts.read(keys.copies(folder, page), picked.at)
-    taken = by_time(folder, page, raw, picked)
-    if taken is not None:
-        return taken
+    if picked.decision is not None:
+        return by_time(folder, page, raw)
     printed = present(raw, page, source=picked.source)
     if picked.source == "board":
         printed.update(
@@ -89,26 +86,16 @@ def on_record(folder: Path, page: str, picked: Answer) -> Words:
     return printed
 
 
-def by_time(folder: Path, page: str, raw: Words, picked: Answer) -> Words | None:
-    """A pick by time of Lem's, `from` Lem, with the line that says it: the recommended option
-    it took by the owner's settings, with the name of the event's document that the session
-    writes, or the criteria it approved without him when it closed their page; None for an
-    answer that is no pick."""
+def by_time(folder: Path, page: str, raw: Words) -> Words:
+    """The recommended option Lem took by the owner's settings, `from` Lem, with the line that
+    says it and the name of the event's document that the session writes."""
+    printed = present(raw, page, source=LEM)
     record = tasks.read(folder.parents[1], folder.name)
     asked = saved.named(record, keys.question_id(page))
-    decision = owner_picked.of(record.task, picked.decision)
-    approval = (
-        pick_criteria.approval_of(record.task, picked)
-        if picked.option == "closed"
-        else None
-    )
-    if picked.decision is None and (approval is None or asked is None):
-        return None
-    printed = present(raw, page, source=LEM)
+    number = asked.answer.decision if asked and asked.answer else None
+    decision = owner_picked.of(record.task, number)
     if decision is not None:
         printed.update(
             said=owner_picked.said(decision), event=owner_picked.document(decision)
         )
-    elif approval is not None and asked is not None:
-        printed["said"] = pick_criteria.said(approval, asked)
     return printed

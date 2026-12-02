@@ -6,21 +6,18 @@ page with Lem's own value while the session shows it (`Overlay.claim`), so that 
 can come after its last look, and an act of his that came first makes the claim fail and stands.
 Only then does it end the card through the same answer transaction as his answer
 (`ends.finish`), with the pick's decision in that one write, and write the event's document
-with the facts it holds (`event_text.py`). The criteria page before his yes is not a choice of
-an option: its pick approves the criteria without him and closes the page, in one write
-(`app/criteria/by_time.py`). A claimed card whose write is refused (the task left the rule's
-reach in that moment) is closed, so that its session asks again. A card with no live waiter is
-never taken.
+with the facts it holds (`event_text.py`). A claimed card whose write is refused (the task left
+the rule's reach in that moment) is closed, so that its session asks again. A card with no live
+waiter is never taken.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.asking import ends, event_text, saved
-from lem.app.criteria import by_time as criteria_by_time
 from lem.app.sessions import log
 from lem.kernel.errors import Refusal
 from lem.model.owner import picked
-from lem.records.questions import Answer, Question
+from lem.records.questions import Answer
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -29,6 +26,7 @@ if TYPE_CHECKING:
 
     from lem.app.asking.shape import Card, Option
     from lem.app.asking.watch import Claim, Watch
+    from lem.records.questions import Question
 
 type Payload = ends.Payload
 # Lem's own value with which a waiter claims a card's page: the page's outcome then names Lem, and
@@ -40,33 +38,21 @@ def took(
     watch: Watch, folder: Path | None, page: str, claim: Callable[[], Claim]
 ) -> bool:
     """Whether a pick by time ended the card `page` of the task in `folder` now: it is due,
-    it is this waiter's session's card, it has one recommended option or is the criteria
-    page, the owner was quiet, and the waiter claimed its page (`claim`). A card of no task is
-    never taken."""
+    it is this waiter's session's card, it has one recommended option, the owner was quiet,
+    and the waiter claimed its page (`claim`). A card of no task is never taken."""
     if folder is None:
         return False
     now = watch.now()
-    found = watch.due(folder, page, now)
-    if found is None:
+    asked = watch.due(folder, page, now)
+    if asked is None:
         return False
     card = saved.metadata(folder, page)
-    option = None if found.criteria else recommended(card)
-    ours = (found.criteria or option is not None) and log.same(
-        card.session, watch.session
-    )
-    if not ours or not watch.claimed(now, page, claim):
+    option = recommended(card)
+    if option is None or not log.same(card.session, watch.session):
         return False
-    if option is None:
-        return approved(folder, found.asked, now)
-    return ended(folder, found.asked, card, option, now)
-
-
-def approved(folder: Path, asked: Question, now: datetime) -> bool:
-    """Approve the criteria without the owner and close their page, in one write; a page
-    whose write is refused is closed as a card's is."""
-    if criteria_by_time.approved(folder, asked, now):
-        return True
-    return closed(folder, asked, now)
+    if not watch.claimed(now, page, claim):
+        return False
+    return ended(folder, asked, card, option, now)
 
 
 def recommended(card: Card) -> Option | None:

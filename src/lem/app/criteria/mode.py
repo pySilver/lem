@@ -19,7 +19,5 @@ def not_his(record: Record) -> str | None:
 
 
 def alone(record: Record) -> bool:
-    """Whether the task runs without the owner: a night's task. The criteria page's own waiter
-    approves without him by his rule of a pick by time (`app/criteria/by_time.py`), and says
-    so itself."""
+    """Whether the task runs without the owner: a night's task."""
     return record.task.night is not None
