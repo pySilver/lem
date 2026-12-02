@@ -13,8 +13,8 @@ type ApprovedBy = Literal["owner", "lem", "read", "alone"]
 
 class Approval(Frozen, frozen=True, kw_only=True):
     """One approval: its number, who gave it, the size and its reason, the criteria it approved
-    and their digest (their sentences and steps, `state.whole` on `main`), and the approval it
-    replaces."""
+    and their digest (their sentences and steps, `state.whole` on `main`), the approval it
+    replaces, and the load part it approved (an approval of Lem 0.4.7 has none)."""
 
     number: int
     at: Moment
@@ -25,6 +25,7 @@ class Approval(Frozen, frozen=True, kw_only=True):
     criteria: tuple[Criterion, ...]
     how: str | None = None
     replaces: int | None = None
+    load: str | None = None
 
 
 class Silent(Frozen, frozen=True, kw_only=True):

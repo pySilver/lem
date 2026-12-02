@@ -34,8 +34,12 @@ When the request does not fit, the builder stops, and the standard track starts.
 
 ## The standard track
 
-1. **Interview, if needed.** You answer one question at a time, each with its guess. If you name a
-   library or an approach, the plan uses it.
+1. **Interview, if needed.** It is a meeting about what the change is, if you need it, why, for
+   whom, what it affects, and its load. You answer one question at a time, each with its guess.
+   Lem asks for the load figures that are missing, for example rows or requests and how fast
+   they grow. A change with no load gets "No load" and the reason. Lem keeps the load with the
+   acceptance criteria.
+   If you name a library or an approach, the plan uses it.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
 3. **The personas read them**, as each person that the change affects.
 4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request

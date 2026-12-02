@@ -1,15 +1,17 @@
 """The change of the criteria from the owner's note, above the whole criteria that wait for his
 yes again (`board_task.change_block` and `board_model.change_of` on `main`): his note, and each
 changed criterion's text before beside its new text, a removed one with its text before and an
-added one with its new text."""
+added one with its new text; when only the load changed, the load before it."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.criteria import Change, Pair, Side
 from lem.model.criteria import waits
+from lem.model.criteria.layout import load_in
 
 if TYPE_CHECKING:
+    from lem.records.criteria import Change as Changed
     from lem.records.criteria import Pair as Paired
     from lem.records.criterion import Criterion
     from lem.records.task import Task
@@ -17,6 +19,10 @@ if TYPE_CHECKING:
 EACH = (
     " Each changed criterion shows its text before beside its new text; the whole criteria "
     "follow."
+)
+LOAD_ONLY = (
+    " No criterion changed, only the load: it was “{0}”. The whole criteria follow, with the "
+    "new load."
 )
 # The sides of each kind of pair, as their labels say them.
 SIDES = MappingProxyType(
@@ -59,6 +65,12 @@ def change_of(task: Task) -> Change | None:
     if hold is None or hold.line != waits.CHANGED or change is None:
         return None
     note = f" “{change.words}”" if change.words else ""
-    said = f"Lem changed them from your note{note}.{EACH}"
-    pairs = tuple(map(pair_of, change.pairs))
-    return Change(said=said, pairs=pairs)
+    said = f"Lem changed them from your note{note}.{tail_of(change)}"
+    return Change(said=said, pairs=tuple(map(pair_of, change.pairs)))
+
+
+def tail_of(change: Changed) -> str:
+    """What follows his note: the pairs, or the load before it when only the load changed."""
+    if change.pairs:
+        return EACH
+    return LOAD_ONLY.format(load_in(change.text) or "none")

@@ -24,7 +24,9 @@ hold for this review too, with the differences below. The brief has one key more
    of `range` is the whole feature as it will merge: read it where a commit you read needs its
    context, never to review a part again. Check that the commits you read hold the criteria of
    `criteria`, and that each `remerge` keeps both sides: what the base brought, and what the
-   feature had. `resolution` and `range_diff` of the brief are null for a feature: its base is
+   feature had. When `inputs.load` gives numbers, check the whole feature against them: parts
+   that each hold the load alone can fail it together, and that is a finding of this review.
+   `resolution` and `range_diff` of the brief are null for a feature: its base is
    taken in by a merge, and a resolution of it is a `remerge`.
 2. **The careful call**, as step 2 of `review.md` says, of what you read in step 1. A part that
    `parts` names careful makes the feature careful: your call is `careful: true`, and

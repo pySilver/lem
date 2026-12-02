@@ -35,6 +35,12 @@ Size: small, because it is one word of the README.
 
 1. The README says receive, not recieve.
 """
+LOAD = """
+## The load
+
+40,000 orders a month, 2,000 more each month; an export of one month still ends in under a
+minute.
+"""
 TESTED = """   - test: `python3 -m unittest tests.test_export.GiftNote` in `tests/test_export.py`
 """
 

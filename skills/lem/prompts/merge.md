@@ -18,7 +18,8 @@ proposed `tip` your read is of, the `range` of its commits from the base the che
 shows that range, `changed`, the files it changes, its `track` (`fast` or `standard`), `files`
 (each of the task's files by its whole path, where the task has it: `pull_request_text`, the
 text the owner reads on GitHub; `request`; `criteria`, the fast track's
-criterion; `report`; `notes`; `investigation`), the `reviews`, the command that lists its
+criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,
+the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
 `careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
 who merges a careful change), `owner_merges`, `relands`, how many times this
@@ -44,9 +45,10 @@ is that file.
 1. The pull request's text first (`files.pull_request_text`): it opens with green or not green
    and each reason, then the criteria with their tests, the checks, the review and every
    decision. Then the owner's words and the criteria: what he asked for and what he approved.
-2. The diff of `range` in the worktree, against the criteria. If a recorded review answered, open
-   its files in `reviews` and say only what that review covered. If `not_green` says the review
-   started twice with no answer, tell the owner that neither attempt got an answer. Look for what a
+2. The diff of `range` in the worktree, against the criteria and `load`, when it gives
+   numbers. If a recorded review answered, open its files in `reviews` and say only
+   what that review covered. If `not_green` says the review started twice with no answer, tell
+   the owner that neither attempt got an answer. Look for what a
    person would want to know before this lands: a criterion the change does not do, a change it
    does that nobody asked for, a decision taken without him that looks wrong once you see the code.
 3. Each criterion's evidence. For each approved criterion, open the test the pull request's text
@@ -210,9 +212,10 @@ Then, in this order, each part only when it holds something:
    REASON`, with the reason the builder gave, or that it gave none. A change that shows nothing on
    a screen gets no picture and no line about pictures. A picture, or its lack, is no reason to
    call and no reason to merge: "Decide" above says which.
-3. **The results.** The checks, the criteria's tests and the review, in one or two lines; each
-   criterion whose test asserts less than it requires, and each observation the evidence cannot
-   settle, with who can make it.
+3. **The results.** The checks, the criteria's tests and the review, in one or two lines; the
+   numbers of the load, when there are some, whether the change holds them and where, in one
+   line; each criterion whose test asserts less than it requires, and each observation the
+   evidence cannot settle, with who can make it.
 4. **Decided without you.** Each decision taken without him that matters, one line each: what was
    chosen and why, and your word on it. A decision the pull request is not green for always gets
    its line.

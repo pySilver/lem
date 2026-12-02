@@ -35,30 +35,40 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report: write it word for word into `scout.md` in the task directory, and log `lem task span
    SLUG scout end`, its end. It is the one place where knowledge of the code comes up to you, and
    only as facts for the criteria: you still read no diff and write no code.
-2. **The interview.** One question at a time, each with your own guess, so that he reacts and
-   does not compose. A question he answers with a yes to your guess, or by typing a value (a
-   name, a number, a word), is one line in the conversation: that is the owner's own exception
-   to the page, "something fixed choice, trivial, without additional context". A question that
-   sets two or more options side by side, each with what it changes for a person, goes on the
-   question page (`ask-owner`), as his ruling says of every other question; put the options
-   that are ready on one page, never one page per question. The questions come from the
+2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
+   (and why now), for whom, what it affects, and the load it must hold. One question at a time,
+   each with your own guess, so that he reacts and does not compose. A question he answers with
+   a yes to your guess, or by typing a value (a name, a number, a word), is one line in the
+   conversation: that is the owner's own exception to the page, "something fixed choice,
+   trivial, without additional context". A question that sets two or more options side by side,
+   each with what it changes for a person, goes on the question page (`ask-owner`), as his ruling
+   says of every other question; put the options that are ready on one page, never one page per
+   question. The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
-   once. A fact of the scout's report may go into a later question ("the export already
-   writes an empty cell for a missing value; keep that for the note?"). It may be technical: he
-   is a developer. Each answer of his that sets the outcome goes into `interview-notes.md` in the
-   task directory as it comes, one line each, the question in a few words and his answer as he
-   gave it; a question that file or `directions.md` already answers is not asked again. Stop when
-   you can write the outcome and each rule without a guess.
+   once. What it affects comes from the scout's report: a fact of it that changes what he asked
+   for, or whether it is needed, goes into a question as it comes ("the export already writes an
+   empty cell for a missing value; keep that for the note?"), also when the report comes after
+   the last question, before his yes; take his answer. It may be technical: he is a developer.
+   Ask only for the load figures that are missing, in plain numbers: how many (rows, items,
+   requests, users, files: this feature's size), how fast it grows, and what must still hold at
+   that size; the `## Scale` of the project's profile is your guess. A change with no load (a
+   text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
+   answer of his that sets the outcome goes into `interview-notes.md` in the task directory as
+   it comes, one line each, the question in a few words and his answer as he gave it; a question
+   that his ask, that file or `directions.md` already answers is not asked again. Ask only about
+   a gap that can change the work.
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
    the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
    line each, with his words. The lead's plan follows them; a plan that departs from one is a
    decision of the build (`stages/build.md`, "A choice in the build"). Then write `task.md` again
-   with the outcome and the "done when" his answers gave, once the last question is answered. Read
-   `SKILL_DIR/prompts/writing.md` first: the `## Outcome` is its story of what he will see, Today
-   and After, with a chart when the change is a flow or a rule with branches. Once it is written,
-   log the end of the questions, `lem task span SLUG interview end`, also when they ended with
+   with the outcome and the "done when" his answers gave, once the last question is answered, and
+   beside `## Outcome` a `## Why` (why, and why now) and a `## Whether` (his answer, and what
+   spoke against the work), one or two lines each. Read `SKILL_DIR/prompts/writing.md` first:
+   the `## Outcome` is its story of what he will see, Today and After, with a chart when the
+   change is a flow or a rule with branches. Once it is written, log the end of the questions,
+   `lem task span SLUG interview end`, also when they ended with
    your guesses in a task of the night: from then on the board says that you write the criteria, and no
    longer lists the task as his while the scout still reads and you write.
    A defect outside the request, that he names or that the scout's report shows, is no part of
@@ -72,12 +82,17 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
    a business rule in plain language with one concrete example, with real names and values, and
    a case or a chart where `prompts/writing.md`, "In the acceptance criteria", asks for one. No
-   test lines: the lead adds those. Keep the file as `criteria.md` in the task directory (over the
-   fast track's one criterion, when the task came from there; its approval keeps that text), and
-   for each criterion the facts of the report that shaped it, for his page. When his ask says "as
+   test lines: the lead adds those. After them, and after `## How it works` when there is one,
+   comes `## The load`, once: his numbers in one to three lines, or `No load: REASON`; a number
+   a test can check cheaply is a criterion's example too. `lem criteria approve` checks only that
+   the part is there, in that place, and is not a bare `No load`, and keeps it in his approval,
+   where every later agent reads it (`load` in `lem criteria approved SLUG`). Keep the file as
+   `criteria.md` in the task directory (over the fast track's one criterion, when the task came
+   from there; its approval keeps that text), and for each criterion the facts of the report that
+   shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
 5. **Show them in the conversation, and start the personas' read in the same moment.** Write the
-   criteria as plain text, each with the scout's facts that shaped it beside it, and the
+   criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
    directions, and say that the personas read them now (a chart stays in the file and goes on the
    page of step 6). No page opens before the read is in.
    Log its start, `lem criteria read SLUG start --by lem`; the
@@ -156,12 +171,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
        as the file has them (a chart as the page's diagram block);
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
        it. Never reword it before he sees it: what changes it is his;
-     - the directions.
-   He approves, or changes a criterion, a direction or the set. A direction he changes goes into
-   `directions.md` in his words and touches no criterion: his yes to the criteria is still to come
-   when his answer did not give it. A change of a criterion or of the set is never his yes, here,
-   in his Inbox, or as a No with a note that the board of Lem 0.4.6 took (`prompts/session.md`, "An answer the board took");
-   it changes the criteria and asks again:
+     - the load and the directions.
+   He approves, or changes a criterion, the load, a direction or the set. A direction he changes
+   goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
+   still to come when his answer did not give it. A change of a criterion or of the set is never
+   his yes, here, in his Inbox, or as a No with a note that the board of Lem 0.4.6 took
+   (`prompts/session.md`, "An answer the board took"); it changes the criteria and asks again:
    1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
       and it counts from the moment you take it: record it as the answer of the criteria's question
       before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
@@ -174,9 +189,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
       row: order 1042 with no note and a blank line exports both"). Keep the rule his note gives,
       as a rewrite of the personas' that keeps its rule is taken, and leave every criterion his
-      note does not touch word for word. Write the whole file, `criteria.md` with that change and
-      no test line, as `criteria-change.md` in the task directory: a session after you finds it
-      there.
+      note does not touch word for word; a load his note changes takes his numbers. Write the
+      whole file, `criteria.md` with that change and no test line, as `criteria-change.md` in the
+      task directory: a session after you finds it there.
    3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS
       NOTE"`. It keeps the text he answered, writes the new `criteria.md`, and writes the hold
       `the criteria wait for the owner: changed from the owner's note`, so that the row of what
@@ -191,9 +206,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
       change printed, a changed criterion's old text beside its new text with its number before and
       after, a removed one with its old text, an added one with its new text; the criteria it left
-      as they were; and one line that the personas read the text before the change and not this
-      one. A session after you takes the pairs from `lem criteria change SLUG --pairs`. The personas
-      do not read it again, and the pull request says that the criteria changed after their read.
+      as they were; when the load changed, `load_before` beside `load_after` as the change
+      printed them; and one line that the personas read the text before the change and not this
+      one. A session after you takes the pairs and the loads from `lem criteria change SLUG
+      --pairs`. The personas do not read it again, and the
+      pull request says that the criteria changed after their read.
       After `--unchanged` the page has no pair and no such line: the criteria as they were, with
       what his note gave. His answer to this page is this step again: his yes, or another change.
 
@@ -209,6 +226,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    and another file with `shown-changed`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's
    criteria have to be those, with only the test lines added: a criterion the build changes, adds or
    drops has its own record (`lem decisions criterion`), and the pull request is not green for it.
+   His approval keeps the load too: an edit of `criteria.md` after it changes nothing that an
+   agent reads, and a new load takes his yes again to a new file.
    Start no lead span before approval. The landing reads the typed interview and lead spans.
    Then the start of the build, `stages/start.md`: it may queue the task, and otherwise
    it writes the lead's state and hands the task to a fresh lead. Criteria that a lead put to him

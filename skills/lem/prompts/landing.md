@@ -4,6 +4,7 @@ needs. Lem holds the task in its landing: move no status of it and write nothing
 Work only in the worktree, commit on the task's branch, and never push, merge or land. A path in anything you
 write is relative to the repository's root, never a path inside the worktree: the worktree is
 removed after the landing.
+`load` in `lem criteria approved SLUG` is the load the owner approved: no job here breaks it.
 
 ## The repair of a conflict with the base
 
@@ -35,8 +36,9 @@ output of `git status --short`.
 The brief gives `polish.json`, the `result` that `lem land polish` printed: the range of the task's
 own commits from the base (`range`) and their subjects (`commits`), the `plan`, the `report`, the
 interview's `outside.md` when the task has one (`outside`), the `backlog` folder, the backlog item
-the task was started from (`item`), and the files you may not change (`frozen`: each acceptance
-criterion's test file, and the plan).
+the task was started from (`item`), the files you may not change (`frozen`: each acceptance
+criterion's test file, and the plan), and `load`, the load the owner approved, which no fix
+breaks.
 
 The task's builders are done, and each of them checked its own work. This pass looks for what
 they leave behind all the same, and it looks for a short fixed list, nothing else. It is no

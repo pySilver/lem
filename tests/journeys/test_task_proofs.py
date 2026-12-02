@@ -13,7 +13,7 @@ from msgspec.structs import replace
 
 from fakes.command import lem
 from fakes.repo import RealRepo, git_env, run_git
-from journeys.agent import BUILDING, ok, refused, through
+from journeys.agent import BUILDING, NO_LOAD, ok, refused, through
 from journeys.test_park_drop import drop, tripped
 from journeys.test_skeleton import BRANCH, SLUG, made
 from journeys.test_standard_track import (
@@ -170,7 +170,7 @@ def before_resume(capsys: Capsys, world: World, *, skipped: bool) -> None:
         "--then",
         "interview",
     )
-    sheet = world.written("criteria.md", CRITERIA)
+    sheet = world.written("criteria.md", CRITERIA + NO_LOAD)
     if skipped:
         ok(capsys, world, "criteria", "skip", SLUG, "asked")
         ok(capsys, world, "criteria", "skip", SLUG, "yes")

@@ -19,9 +19,9 @@ if TYPE_CHECKING:
 HEADING = re.compile(r"^##\s+Acceptance criteria\s*$")
 HOW = re.compile(r"^##\s+How it works\s*$")
 # The next heading of a level that ends a section: `## ` for the criteria, `# ` or `## ` for
-# How it works.
+# How it works and the load.
 NEXT = re.compile(r"^## ")
-NEXT_HOW = re.compile(r"^#{1,2}\s")
+NEXT_PART = re.compile(r"^#{1,2}\s")
 MERMAID = "mermaid"
 FORM = "the plan opens with it, as `lem criteria show --help` says"
 
@@ -57,13 +57,14 @@ def bounds(rows: Rows, code: Code, name: str) -> range:
     return range(start + 1, ending(rows, code, start, NEXT))
 
 
-def how_it_works(rows: Rows, code: Code) -> str | None:
-    """The body of `## How it works`, as markdown: the chart of several criteria and the
-    sentence it shows; None when the text has none."""
-    start = heading(rows, code, HOW)
+def part(rows: Rows, code: Code, form: re.Pattern[str]) -> str | None:
+    """The body of the part whose heading `form` matches, as markdown: `## How it works`, the
+    chart of several criteria and the sentence it shows, or `## The load`; None when the text
+    has none."""
+    start = heading(rows, code, form)
     if start < 0:
         return None
-    end = ending(rows, code, start, NEXT_HOW)
+    end = ending(rows, code, start, NEXT_PART)
     body = "\n".join(rows[start + 1 : end])
     return body.strip() or None
 

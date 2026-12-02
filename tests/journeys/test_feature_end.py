@@ -22,6 +22,7 @@ from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git
 from fakes.terminal import FakeTerminal
+from journeys.agent import NO_LOAD
 from journeys.test_feature_parts import (
     FEATURE,
     FEATURE_BRANCH,
@@ -136,7 +137,7 @@ def started(capsys: Capsys, world: World) -> None:
     ok(capsys, world, "task", "span", FEATURE, "interview", "start")
     ok(capsys, world, "criteria", "skip", FEATURE, "asked")
     ok(capsys, world, "criteria", "skip", FEATURE, "yes")
-    answered = world.written("criteria.md", CRITERIA)
+    answered = world.written("criteria.md", CRITERIA + NO_LOAD)
     ok(capsys, world, "criteria", "approve", FEATURE, "--file", answered)
     ok(capsys, world, "task", "span", FEATURE, "interview", "end")
     ok(capsys, world, "task", "worktree", FEATURE, "--branch", FEATURE_BRANCH)
