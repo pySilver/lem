@@ -1,8 +1,8 @@
 """The grilling of the criteria against the code before the owner's yes: the form of an agent's
 answer and what it refuses, the seats by their numbers and the fallback of the same lab, an
-agent's end and its failure, each agent's own list as literal text, the bound that every writer
-applies, the approval that waits for the grilling, and a record of Lem 0.4.8 with no
-grilling."""
+agent's end and its failure, each agent's own list as literal text, the wait that only reads
+and ends at the bound, the approval that waits for each agent to close, and a record of Lem
+0.4.8 with no grilling."""
 
 import json
 import stat
@@ -151,18 +151,18 @@ def test_each_agent_shows_its_own_list_and_nothing_is_named_by_both() -> None:
     )
     told = grill_lines.told(task_with(together), None)
     assert told.checks == (
-        "Fable (claude/fable:high) read the criteria against the code: 2 obstacles.",
-        "Astra (claude/astra:high) read the criteria against the code: 1 obstacle.",
+        "Fable (1) read the criteria against the code: 2 obstacles.",
+        "Astra (2) read the criteria against the code: 1 obstacle.",
     )
     assert told.block == (
         "```text\n"
-        "Fable (claude/fable:high)\n"
+        "Fable (1), claude/fable:high\n"
         "  Criterion 2, at src/export/rows.py:88: An order with no note writes the word "
         "None today, so criterion 2 changes a reader too.\n"
         "  Criterion 1 and the load, at src/export/rows.py:40-52: The export reads all "
         "orders of a month at once, so 40,000 rows sit in memory.\n"
         "  Guess: A writer.\n"
-        "Astra (claude/astra:high)\n"
+        "Astra (2), claude/astra:high\n"
         "  Criterion 2, at src/export/rows.py:91: The CSV reader of the billing job takes "
         "None as a note.\n"
         "```"
@@ -170,24 +170,24 @@ def test_each_agent_shows_its_own_list_and_nothing_is_named_by_both() -> None:
     assert "both" not in str(told)
 
 
-def test_why_an_agent_failed_is_in_the_block_and_a_cut_agent_is_said() -> None:
+def test_why_an_agent_failed_is_in_the_block_also_one_that_did_not_end_in_time() -> (
+    None
+):
+    late = "did not end within 8 minutes"
     together = a_grilling(
         grill(1, "fable"),
-        grill(2, "astra", ended=None, failed="the agent has no tokens"),
-        grill(3, "opus", ended=None, stood_in_for=2),
-        cut=world.EARLY + timedelta(minutes=8),
+        grill(2, "astra", failed="the agent has no tokens"),
+        grill(3, "opus", failed=late, stood_in_for=2),
     )
     told = grill_lines.told(task_with(together), None)
     assert told.checks == (
-        "Fable (claude/fable:high) read the criteria against the code: no obstacle.",
-        "Astra (claude/astra:high) failed; why is in the block below.",
-        (
-            "Opus (claude/opus:high) did not end within 8 minutes, so its obstacles are "
-            "not here."
-        ),
+        "Fable (1) read the criteria against the code: no obstacle.",
+        "Astra (2) failed; why is in the block below.",
+        "Opus (3) failed; why is in the block below.",
     )
     assert told.block == (
-        "```text\nAstra (claude/astra:high)\n  Failed: the agent has no tokens\n```"
+        "```text\nAstra (2), claude/astra:high\n  Failed: the agent has no tokens\n"
+        f"Opus (3), claude/opus:high\n  Failed: {late}\n```"
     )
     assert told.holds is False
 
@@ -213,8 +213,10 @@ def test_an_agents_markdown_reaches_the_inbox_and_the_pull_request_as_literal_te
 ) -> None:
     obstacle = Obstacle(criteria=(1,), place="a b/`x`.py:1", means=hostile)
     found_grilling = a_grilling(
-        grill(1, "fable", obstacle, view=(hostile,)),
-        grill(2, "astra", ended=None, failed=hostile),
+        grill(
+            1, "fable", obstacle, view=(hostile,), seat="claude/opus:high[seat](/help)"
+        ),
+        grill(2, "astra", failed=hostile),
     )
     task = task_with(found_grilling)
     inbox = inbox_criteria.grilled_of(tmp_path, task)
@@ -222,8 +224,10 @@ def test_an_agents_markdown_reaches_the_inbox_and_the_pull_request_as_literal_te
     for shown in (inbox or "", pull):
         outside, inside = fenced_parts(shown)
         assert hostile not in outside
+        assert "[seat](/help)" not in outside
         assert inside.count(hostile) == 3
-        assert "Fable (claude/fable:high) read the criteria" in outside
+        assert "[seat](/help)" in inside
+        assert "Fable (1) read the criteria" in outside
 
 
 def test_one_agent_alone_and_criteria_that_changed_after_the_grilling_are_said() -> (
@@ -239,13 +243,13 @@ def test_one_agent_alone_and_criteria_that_changed_after_the_grilling_are_said()
     )
 
 
-def test_a_grilling_holds_his_turn_until_each_agent_ends_or_the_cut() -> None:
+def test_a_grilling_holds_his_turn_until_each_agent_is_closed() -> None:
     reading = a_grilling(grill(1, "fable"), grill(2, "astra", ended=None))
     waits = task_with(reading, hold=world.WAITS)
     assert rules.holds(waits)
     assert not turns.his_turn(waits)
-    cut = msgspec.structs.replace(reading, cut=world.EARLY)
-    assert turns.his_turn(task_with(cut, hold=world.WAITS))
+    closed = a_grilling(grill(1, "fable"), grill(2, "astra", ended=None, failed="late"))
+    assert turns.his_turn(task_with(closed, hold=world.WAITS))
     assert turns.his_turn(task_with(None, hold=world.WAITS))
 
 
@@ -290,11 +294,14 @@ def test_two_experts_of_two_families_grill_on_one_brief_with_its_time(
     assert started.brief is not None
     brief = Path(started.brief).read_text(encoding="utf-8")
     assert brief.startswith(grill_brief.FOLLOW)
-    assert "You have 8 minutes, until " in brief
-    assert "An answer that comes later is not taken" in brief
-    assert "What must never go wrong here (`flow.topics`):\n\n- none is set" in brief
     kept = world.read(checkout).task.criteria.grilling
     assert kept is not None
+    due = (kept.started + rules.BOUND).strftime("%H:%M:%S")
+    assert (
+        f"You have until {due} UTC, 8 minutes after the start of the grilling. An answer "
+        "that\ncomes later is not taken"
+    ) in brief
+    assert "What must never go wrong here (`flow.topics`):\n\n- none is set" in brief
     assert kept.criteria == 2
     assert (kept.load or "").startswith("40,000 orders a month")
 
@@ -365,8 +372,8 @@ def test_an_agent_that_ended_keeps_its_list_and_a_second_end_is_refused(
     told = grilled.grilled(checkout, world.SLUG)
     assert told.holds is False
     assert told.checks == (
-        "Fable (claude/fable:high) read the criteria against the code: 2 obstacles.",
-        "Astra (codex/gpt-6.2-astra:high) read the criteria against the code: no obstacle.",
+        "Fable (1) read the criteria against the code: 2 obstacles.",
+        "Astra (2) read the criteria against the code: no obstacle.",
     )
     with pytest.raises(Refusal) as twice:
         grill_done.ended(checkout, world.SLUG, 2, answered(tmp_path, 2, NONE))
@@ -403,8 +410,8 @@ def test_a_failed_agent_gets_the_fallback_once_and_its_reason_stays_in_the_block
     assert again.stand_in is None
     told = grilled.grilled(checkout, world.SLUG)
     assert told.checks[1:] == (
-        "Astra (codex/gpt-6.2-astra:high) failed; why is in the block below.",
-        "Opus (claude/opus:high) failed; why is in the block below.",
+        "Astra (2) failed; why is in the block below.",
+        "Opus (3) failed; why is in the block below.",
     )
     assert "  Failed: no tokens left" in (told.block or "")
 
@@ -417,41 +424,47 @@ def bound_passed(checkout: Path, monkeypatch: pytest.MonkeyPatch) -> Grilling:
     return began
 
 
-def test_the_wait_ends_at_the_bound_with_the_cut_and_says_who_did_not_end(
+def test_the_wait_only_reads_and_ends_at_the_bound_with_the_seats_still_open(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = checkout_of(tmp_path, monkeypatch, codex=True)
     grill_start.started(checkout, world.SLUG)
     grill_done.ended(checkout, world.SLUG, 1, answered(tmp_path, 1, NONE))
-    began = bound_passed(checkout, monkeypatch)
+    before = world.read(checkout).revision
+    began = world.read(checkout).task.criteria.grilling
+    assert began is not None
+    moments = [
+        began.started + rules.BOUND - timedelta(seconds=4),
+        began.started + rules.BOUND,
+    ]
+    monkeypatch.setattr(clock, "now", lambda: moments[0])
     pauses: list[float] = []
-    told = grill_wait.waited(checkout, world.SLUG, pauses.append)
-    assert pauses == []
-    assert told.holds is False
-    assert told.checks[-1] == (
-        "Astra (codex/gpt-6.2-astra:high) did not end within 8 minutes, so its "
-        "obstacles are not here."
-    )
-    cut = world.read(checkout).task.criteria.grilling
-    assert cut is not None
-    assert cut.cut == began.started + rules.BOUND
+
+    def pause(seconds: float) -> None:
+        pauses.append(seconds)
+        moments.pop(0)
+
+    waited = grill_wait.waited(checkout, world.SLUG, pause)
+    assert pauses == [4.0]
+    assert (waited.open, waited.passed) == ((2,), True)
+    assert waited.grilled.holds is True
+    assert world.read(checkout).revision == before
 
 
-def test_an_answer_past_the_bound_writes_the_cut_and_is_not_taken(
+def test_an_answer_in_time_recorded_after_the_bound_is_taken(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = checkout_of(tmp_path, monkeypatch, codex=True)
     grill_start.started(checkout, world.SLUG)
     bound_passed(checkout, monkeypatch)
-    with pytest.raises(Refusal) as late:
-        grill_done.ended(checkout, world.SLUG, 1, answered(tmp_path, 1, ANSWER))
-    assert late.value.code == grill_done.LATE
-    kept = world.read(checkout).task.criteria.grilling
-    assert kept is not None
-    assert kept.cut is not None
-    assert all(one.ended is None for one in kept.grills)
+    kept = grill_done.ended(checkout, world.SLUG, 1, answered(tmp_path, 1, ANSWER))
+    assert len(kept.grill.obstacles) == 2
+    late = grill_done.ended(
+        checkout, world.SLUG, 2, (None, "did not end within 8 minutes")
+    )
+    assert late.grill.failed == "did not end within 8 minutes"
     with pytest.raises(Refusal) as after:
-        grill_done.ended(checkout, world.SLUG, 2, (None, "too late"))
+        grill_done.ended(checkout, world.SLUG, 2, answered(tmp_path, 2, NONE))
     assert after.value.code == "grill-seat"
 
 
@@ -463,27 +476,26 @@ def test_the_wait_ends_at_once_when_each_agent_ended(
     for number in (1, 2):
         grill_done.ended(checkout, world.SLUG, number, answered(tmp_path, number, NONE))
     pauses: list[float] = []
-    told = grill_wait.waited(checkout, world.SLUG, pauses.append)
+    waited = grill_wait.waited(checkout, world.SLUG, pauses.append)
     assert pauses == []
-    assert told.grilling is not None
-    assert told.grilling.cut is None
+    assert (waited.open, waited.passed) == ((), False)
 
 
-def test_his_yes_is_refused_while_the_grilling_holds_and_past_the_bound_it_cuts(
+def test_his_yes_is_refused_while_an_agent_is_open_and_no_bound_lifts_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = checkout_of(tmp_path, monkeypatch, codex=True)
     grill_start.started(checkout, world.SLUG)
     yes = approve.Asked(by="owner", path=world.sheet(checkout, world.FULL + world.LOAD))
+    bound_passed(checkout, monkeypatch)
     with pytest.raises(Refusal) as early:
         approve.approved(checkout, world.SLUG, yes)
     assert early.value.code == "grilling-open"
-    bound_passed(checkout, monkeypatch)
+    assert "done --seat N" in early.value.fix
+    for number in (1, 2, 3):
+        grill_done.ended(checkout, world.SLUG, number, (None, "did not end in time"))
     approve.approved(checkout, world.SLUG, yes)
-    kept = world.read(checkout).task.criteria
-    assert kept.grilling is not None
-    assert kept.grilling.cut is not None
-    assert [one.by for one in kept.approvals] == ["owner"]
+    assert [one.by for one in world.read(checkout).task.criteria.approvals] == ["owner"]
 
 
 def test_a_second_start_is_refused_after_the_first_too(
@@ -518,7 +530,7 @@ def test_the_pull_request_shows_lems_lines_then_the_agents_block() -> None:
     lines = pr_tests.grilled(Record(release="0.4.9", task=task))
     assert lines[0] == pr_tests.GRILLED
     assert lines[1] == f"  - {grill_lines.ALONE}"
-    assert lines[3:5] == ("  ```text", "  Fable (claude/fable:high)")
+    assert lines[3:5] == ("  ```text", "  Fable (1), claude/fable:high")
     assert lines[-1] == "  ```"
     assert pr_tests.grilled(Record(release="0.4.9", task=task_with(None))) == ()
 
@@ -573,8 +585,8 @@ def test_the_board_says_that_lem_checks_the_criteria_while_the_grilling_holds() 
         task, criteria=msgspec.structs.replace(task.criteria, skip="yes")
     )
     assert held_head.waiting(task, world.INTERVIEW) == held_head.CHECKS
-    cut = msgspec.structs.replace(reading, cut=world.EARLY)
+    closed = a_grilling(grill(1, "fable"))
     ended = msgspec.structs.replace(
-        task, criteria=msgspec.structs.replace(task.criteria, grilling=cut)
+        task, criteria=msgspec.structs.replace(task.criteria, grilling=closed)
     )
     assert held_head.waiting(ended, world.INTERVIEW) == held_head.CRITERIA_YES

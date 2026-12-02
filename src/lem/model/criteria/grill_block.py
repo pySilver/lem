@@ -1,8 +1,9 @@
-"""What the agents of a grilling wrote, as every reader shows it: each agent's own list under that
-agent's name and seat, its obstacles, then its short view as its guess, then why it failed, in
-one block of literal text (`literal.fenced`), so that no word of an agent is read as Markdown,
-a link, a picture, HTML or a line of Lem's (`stages/interview.md`, step 6). Lem's own lines
-about the agents stand outside the block (`grill_lines.py`) and hold no word of theirs.
+"""What the agents of a grilling wrote, as every reader shows it: each agent's own list under
+that agent's name, number and seat, its obstacles, then its short view as its guess, then why
+it failed, in one block of literal text (`literal.fenced`), so that no word of an agent or of a
+setting is read as Markdown, a link, a picture, HTML or a line of Lem's (`stages/interview.md`,
+step 6). Lem's own lines about the agents stand outside the block (`grill_lines.py`) and hold
+no word of theirs.
 """
 
 from typing import TYPE_CHECKING
@@ -43,7 +44,7 @@ def lines_of(grill: Grill) -> list[str]:
     if not lines:
         return []
     name = grill.name.capitalize()
-    return [f"{name} ({grill.seat})", *lines]
+    return [f"{name} ({grill.number}), {grill.seat}", *lines]
 
 
 def block_of(grilling: Grilling) -> str | None:

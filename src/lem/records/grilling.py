@@ -41,14 +41,11 @@ class Grill(Frozen, frozen=True, kw_only=True):
 
 
 class Grilling(Frozen, frozen=True, kw_only=True):
-    """The newest grilling of the criteria: when it started, the mark of the criteria it read
-    and their load, how many criteria there were, each agent's grilling, and the moment the
-    owner's page stopped waiting for an agent that had not ended (`cut`): from then on no answer
-    is taken."""
+    """The one grilling of the criteria: when it started, the mark of the criteria it read and
+    their load, how many criteria there were, and each agent's grilling."""
 
     started: Moment
     digest: str
     load: str | None = None
     criteria: int
     grills: tuple[Grill, ...] = ()
-    cut: Moment | None = None

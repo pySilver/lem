@@ -9,14 +9,14 @@ The one writer of a grilling (`stages/interview.md`, step 5). `start` reads `cri
 task's folder, writes the brief, and gives each agent to start by its number, with its answer
 file; with no seat that starts on this machine it writes nothing and says so. `done` ends the
 agent N: with its answer, in the form of `skills/lem/prompts/grilling.md`, whose obstacles and
-short view it keeps, or refuses with a part missing; or with why it gave none, and then the
-fallback seat to start in its place, when one can. An answer past the bound is refused. `wait`
-ends when every agent ended, or at the bound, when it writes the cut; it then gives what `lem
-criteria grilled` gives.
+short view it keeps, or refuses with a part missing; or with why it gave none (one that did not
+end in time is one), and then the fallback seat to start in its place, when one can. A closed
+agent takes no second answer. `wait` only reads: it ends when every agent ended or at the bound,
+and gives what `lem criteria grilled` gives, the agents still open and whether the bound passed.
 """
 
 import time
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 import click
 import msgspec
@@ -25,9 +25,6 @@ from lem.app.criteria import grill_done, grill_start, grill_wait
 from lem.cli import place
 from lem.cli.checks import Given, counted
 from lem.cli.words import choice
-
-if TYPE_CHECKING:
-    from lem.model.criteria.grill_lines import Told
 
 type Moment = Literal["start", "done", "wait"]
 FORM = (
@@ -47,7 +44,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     why: str | None = None
 
 
-def run(call: Call) -> grill_start.Started | grill_done.Done | Told:
+def run(call: Call) -> grill_start.Started | grill_done.Done | grill_wait.Waited:
     """Start the grilling, end one of its agents, or wait for it."""
     folder = place.folder()
     if call.moment == "start":

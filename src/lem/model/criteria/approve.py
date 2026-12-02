@@ -123,17 +123,17 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
 
 
 def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
-    """The approval and his yes in one record, after the rules of who approves; past the
-    bound of the grilling, with its cut, and refused while the grilling still holds his page,
-    so that no yes comes before what it found."""
-    task = grilling.cut(record.task, now)
+    """The approval and his yes in one record, after the rules of who approves; refused
+    while an agent of the grilling is still open, so that no yes comes before what it found."""
+    task = record.task
     if grilling.holds(task):
         raise Refusal(
             "grilling-open",
-            f"agents still grill {task.slug}'s criteria against the code, and his page "
-            "waits for what they find",
-            f"lem criteria grill {task.slug} wait ends when they end, or at the bound; then "
-            "his page, then his yes (stages/interview.md, step 6)",
+            f"an agent still grills {task.slug}'s criteria against the code, and his page "
+            "waits for what it finds",
+            f"lem criteria grill {task.slug} done --seat N closes each open agent, with its "
+            'answer file (--file ANSWER) or why it gave none (--why "WHY"); lem criteria '
+            f"grilled {task.slug} names the open ones (stages/interview.md, step 5)",
         )
     refusal = refusal_of(task, asked)
     if refusal is None and asked.by in ENDS_WAIT:

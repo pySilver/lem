@@ -1,45 +1,58 @@
 """`lem criteria grill SLUG wait`: the wait of the owner's page for the grilling, which the
 session starts in the background (`stages/interview.md`, step 5), and a fresh session first
-(`prompts/session.md`). It does two things: it ends when no agent is open, which wakes the
-session, and past the bound it writes the cut at once; then it prints what `lem criteria
-grilled` prints (`grilled.py`), which the page takes.
+(`prompts/session.md`). It only reads: it returns when no agent is open, or when BOUND after the
+grilling's start has passed, its last sleep cut to that moment; then it prints what `lem
+criteria grilled` prints, the agents still open and whether the bound passed. It writes nothing:
+the session closes each agent still open as failed (`lem criteria grill SLUG done --why`).
 """
 
 from typing import TYPE_CHECKING
 
-from msgspec.structs import replace
-
 from lem.app.criteria import grilled, where
-from lem.app.decisions.writing import updated
 from lem.kernel import clock
 from lem.model.criteria import grilling
+from lem.model.criteria.grill_lines import Told
+from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from lem.model.criteria.grill_lines import Told
-    from lem.records.record import Record
+    from lem.records.task import Task
 
 # Seconds between two looks of `wait` (a guess, as `lem session wait` takes).
 EVERY = 10.0
 
 
-def cut_of(record: Record) -> Record:
-    """The record with its grilling cut now, when the bound has passed."""
-    return replace(record, task=grilling.cut(record.task, clock.now()))
+class Waited(Frozen, frozen=True, kw_only=True, omit_defaults=False):
+    """What `wait` prints: what `lem criteria grilled` prints, the numbers of the agents still
+    open, and whether the bound passed."""
+
+    grilled: Told
+    open: tuple[int, ...]
+    passed: bool
 
 
-def waited(folder: Path, slug: str, pause: Callable[[float], None]) -> Told:
-    """`lem criteria grill SLUG wait`: look until no agent is open, or write the cut at the
-    bound; then what the grilling found."""
+def left(task: Task) -> float:
+    """The seconds left before the bound of the task's grilling; 0 with no grilling."""
+    found = task.criteria.grilling
+    if found is None:
+        return 0
+    due = found.started + grilling.BOUND
+    return max((due - clock.now()).total_seconds(), 0)
+
+
+def waited(folder: Path, slug: str, pause: Callable[[float], None]) -> Waited:
+    """`lem criteria grill SLUG wait`: look until no agent is open or the bound passed."""
     here = where.here_of(folder, slug)
     task = here.read().task
-    while grilling.holds(task):
-        found = task.criteria.grilling
-        if found is not None and grilling.past(found, clock.now()):
-            task = updated(here.workspace.state, slug, cut_of).task
-        else:
-            pause(EVERY)
-            task = here.read().task
-    return grilled.told_of(here)
+    while grilling.holds(task) and left(task) > 0:
+        pause(min(EVERY, left(task)))
+        task = here.read().task
+    found = task.criteria.grilling
+    grills = found.grills if found else ()
+    return Waited(
+        grilled=grilled.told_of(here),
+        open=tuple(one.number for one in grills if grilling.is_open(one)),
+        passed=found is not None and left(task) <= 0,
+    )

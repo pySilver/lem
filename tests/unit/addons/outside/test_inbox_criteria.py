@@ -203,27 +203,28 @@ def test_the_grilling_stands_after_the_criteria_and_what_the_agents_wrote_is_fen
             seat="codex/gpt-6.2-astra:high",
             agent="codex",
             started=NOW,
+            ended=NOW,
+            failed="did not end within 8 minutes",
         ),
     )
-    cut = Grilling(started=NOW, digest="x", criteria=1, grills=grills, cut=NOW)
-    drafted = sent(here_of(tmp_path), FAST, grilling=cut)
+    closed = Grilling(started=NOW, digest="x", criteria=1, grills=grills)
+    drafted = sent(here_of(tmp_path), FAST, grilling=closed)
     after = outside_the_fence(drafted.body)
     grilling, question = after.split(":::question-text\n", 1)
     assert grilling.split("\n\n")[:3] == [
-        "Fable (claude/fable:high) read the criteria against the code: 1 obstacle.",
-        (
-            "Astra (codex/gpt-6.2-astra:high) did not end within 8 minutes, so its "
-            "obstacles are not here."
-        ),
+        "Fable (1) read the criteria against the code: 1 obstacle.",
+        "Astra (2) failed; why is in the block below.",
         (
             "These obstacles are of the criteria before the change: nobody grilled the "
             "new text."
         ),
     ]
     assert (
-        "```text\nFable (claude/fable:high)\n"
+        "```text\nFable (1), claude/fable:high\n"
         f"  Criterion 1, at templates/footer.html:4: {MEANS}\n"
-        "  Guess: - [ ] One footer template, included by the three pages.\n```"
+        "  Guess: - [ ] One footer template, included by the three pages.\n"
+        "Astra (2), codex/gpt-6.2-astra:high\n"
+        "  Failed: did not end within 8 minutes\n```"
     ) in grilling
     assert question.startswith("Approve the criteria of shop?\n\nThe criteria wait")
     assert "- [ ]" not in question

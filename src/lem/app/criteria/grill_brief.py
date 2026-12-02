@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import asdict
 
 from lem.app.criteria import grill_seats
-from lem.kernel import clock, files
+from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.criteria import grill_rows
 from lem.model.criteria.grilling import BOUND
@@ -32,8 +32,8 @@ FOLLOW = (
 )
 BODY = """{follow}
 
-You have {minutes} minutes, until {until} UTC. An answer that comes later is not taken: the
-owner's page goes out without it.
+You have until {until} UTC, {minutes} minutes after the start of the grilling. An answer that
+comes later is not taken: the owner's page goes out without it.
 
 request: {folder}/task.md
 criteria: {sheet}
@@ -67,7 +67,7 @@ def text_of(here: Here, until: datetime) -> str:
     return BODY.format(
         follow=FOLLOW,
         minutes=int(BOUND.total_seconds() // 60),
-        until=clock.minute(until),
+        until=until.strftime("%H:%M:%S"),
         folder=folder,
         sheet=here.sheet,
         report=reports[0] if reports else "none",

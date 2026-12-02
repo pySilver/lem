@@ -1,11 +1,11 @@
-"""The grilling as its readers show it: Lem's own line for each agent (who read, how many
-obstacles, did not end, failed), the line that one agent grilled alone, the line that the
-criteria changed after the grilling, and the block of what the agents wrote (`grill_block.py`)
-(`lem criteria grilled`).
+"""The grilling as its readers show it: Lem's own line for each agent (how many obstacles, or
+failed), the line that one agent grilled alone, the line that the criteria changed after the
+grilling, and the block of what the agents wrote (`grill_block.py`) (`lem criteria grilled`).
 
-No line of Lem's holds a word of an agent: why an agent failed is in the block. An agent that
-did not end, or that failed, is said in its own line, and its obstacles are never counted as
-none: only an agent that ended says "no obstacle".
+No line of Lem's holds a word of an agent or of a setting: an agent is named by the last word of
+its model, which holds letters and digits only, and its number; its seat and why it failed (an
+agent that did not end in time is one) are in the block. A failed agent's obstacles are never
+counted as none: only an agent that ended says "no obstacle".
 """
 
 from typing import TYPE_CHECKING
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 ALONE = "One agent alone grilled the criteria: this machine has no second seat for it."
 BEFORE = "These obstacles are of the criteria before the change: nobody grilled the new text."
 NOBODY = "No agent on this machine could check the criteria against the code."
-MINUTES = int(grilling.BOUND.total_seconds() // 60)
 
 # The mark of a set of criteria as an approval keeps it, and their load.
 type Marks = tuple[str, str | None]
@@ -47,24 +46,26 @@ def ended_line(grill: Grill, found: Grilling) -> str:
     if count:
         named = f"{count} obstacle" if count == 1 else f"{count} obstacles"
     said = f"read the criteria against the code: {named}."
-    names = {one.number: one.name.capitalize() for one in found.grills}
-    whom = names.get(grill.stood_in_for or 0)
-    if whom is not None:
-        said = f"{said} It stood in for {whom}."
+    whom = [one for one in found.grills if one.number == grill.stood_in_for]
+    if whom:
+        said = f"{said} It stood in for {named_of(whom[0])}."
     return said
 
 
+def named_of(grill: Grill) -> str:
+    """An agent as Lem's lines name it: "Fable (1)"."""
+    name = grill.name.capitalize()
+    return f"{name} ({grill.number})"
+
+
 def agent_line(grill: Grill, found: Grilling) -> str:
-    """One agent's line: its name and seat, then what came of its grilling."""
+    """One agent's line: its name and number, then what came of its grilling."""
     said = "still reads the code."
     if grill.failed is not None:
         said = "failed; why is in the block below."
     elif grill.ended is not None:
         said = ended_line(grill, found)
-    elif found.cut is not None:
-        said = f"did not end within {MINUTES} minutes, so its obstacles are not here."
-    name = grill.name.capitalize()
-    return f"{name} ({grill.seat}) {said}"
+    return f"{named_of(grill)} {said}"
 
 
 def checks_of(found: Grilling, *, changed: bool) -> tuple[str, ...]:

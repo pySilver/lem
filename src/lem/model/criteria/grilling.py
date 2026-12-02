@@ -1,12 +1,10 @@
-"""The grilling of the criteria on a task's record: its one start, each agent's end or failure,
-and the cut at the bound (`stages/interview.md`, step 5; `lem criteria grill`).
+"""The grilling of the criteria on a task's record: its one start, and each agent's end or
+failure (`stages/interview.md`, step 5; `lem criteria grill`).
 
-The owner's page waits for the grilling as it waits for the personas' read, and for BOUND at
-most. The bound is a written fact, the cut, so that no rule of his turn reads a clock: every
-writer of the grilling (`lem criteria grill SLUG wait` and `done`, `lem criteria approve`)
-applies `cut` first, on the record it writes, and an answer that comes after the cut is refused.
-What his page showed is what the record holds. A grilling with no agent open, or with its cut
-written, holds nothing.
+The record holds facts only. The owner's page waits while an agent is open, as it waits for
+the personas' read; time is the session's: `lem criteria grill SLUG wait` returns at BOUND
+after the start at most, and the session closes each agent still open as failed. A closed agent
+takes no second answer: what his page showed is what the record holds.
 """
 
 from datetime import timedelta
@@ -17,8 +15,6 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from lem.records.grilling import Grill, Grilling
     from lem.records.task import Task
 
@@ -36,32 +32,14 @@ def is_open(grill: Grill) -> bool:
 
 
 def holds(task: Task) -> bool:
-    """Whether the task's grilling holds the owner's page: an agent still reads, and no cut
-    is written."""
+    """Whether the task's grilling holds the owner's page: an agent is still open."""
     grilling = task.criteria.grilling
-    if grilling is None or grilling.cut is not None:
-        return False
-    return any(map(is_open, grilling.grills))
-
-
-def past(grilling: Grilling, now: datetime) -> bool:
-    """Whether `now` is past the bound of `grilling`: the one rule of the bound."""
-    return now >= grilling.started + BOUND
-
-
-def cut(task: Task, now: datetime) -> Task:
-    """The task with its grilling cut at `now` when it still holds and the bound has passed;
-    otherwise the task itself."""
-    grilling = task.criteria.grilling
-    if grilling is None or not holds(task) or not past(grilling, now):
-        return task
-    kept = replace(grilling, cut=now)
-    return replace(task, criteria=replace(task.criteria, grilling=kept))
+    return grilling is not None and any(map(is_open, grilling.grills))
 
 
 def begun(task: Task, grilling: Grilling) -> Task:
     """The task with `grilling`; refused when the task has one already: one grilling for its
-    criteria, also after a cut or a change of his."""
+    criteria, also after a change of his."""
     if task.criteria.grilling is not None:
         raise Refusal(
             "grilling-begun",
@@ -72,20 +50,15 @@ def begun(task: Task, grilling: Grilling) -> Task:
 
 
 def grill_of(task: Task, number: int) -> tuple[Grilling, Grill]:
-    """The task's grilling and its open agent `number`; refused when there is none, and when
-    the grilling is cut: an answer after the cut is not taken."""
+    """The task's grilling and its open agent `number`; refused when there is none: a closed
+    agent takes no second answer."""
     grilling = task.criteria.grilling
     grills = grilling.grills if grilling else ()
     grill = next((one for one in grills if one.number == number), None)
-    if (
-        grilling is None
-        or grill is None
-        or not is_open(grill)
-        or grilling.cut is not None
-    ):
+    if grilling is None or grill is None or not is_open(grill):
         raise Refusal(
             "grill-seat",
-            f"{task.slug}'s grilling has no agent {number} that is still open, before the cut",
+            f"{task.slug}'s grilling has no agent {number} that is still open",
             f"lem criteria grilled {task.slug} names each agent and what came of it",
         )
     return grilling, grill

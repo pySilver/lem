@@ -94,7 +94,9 @@ def grilled_criteria(capsys: Capsys, world: World) -> dict[str, object]:
         path = world.written(f"{number}.md", answer)
         done = ("done", "--seat", number, "--file", path)
         ok(capsys, world, "criteria", "grill", SLUG, *done)
-    page = ok(capsys, world, "criteria", "grill", SLUG, "wait")["result"]
+    waited = ok(capsys, world, "criteria", "grill", SLUG, "wait")["result"]
+    assert (waited["open"], waited["passed"]) == ([], False)
+    page = waited["grilled"]
     assert page["holds"] is False
     return page
 
@@ -106,11 +108,11 @@ def test_an_obstacle_of_the_grilling_reaches_his_page_the_lead_and_the_pull_requ
     codex_on_path(tmp_path, monkeypatch)
     page = grilled_criteria(capsys, world)
     assert page["checks"] == [
-        "Fable (claude/fable:high) read the criteria against the code: 1 obstacle.",
-        "Astra (codex/gpt-6.2-astra:high) read the criteria against the code: no obstacle.",
+        "Fable (1) read the criteria against the code: 1 obstacle.",
+        "Astra (2) read the criteria against the code: no obstacle.",
     ]
     assert page["block"] == (
-        f"```text\nFable (claude/fable:high)\n{OBSTACLE}\n"
+        f"```text\nFable (1), claude/fable:high\n{OBSTACLE}\n"
         "  Guess: One word of README.md changes, with a shell check that greps for it.\n```"
     )
     waits = ok(capsys, world, "waiting")["result"]
