@@ -113,7 +113,8 @@ def update(state: Path, slug: str, change: Change, expect: int) -> Record:
 
 def update_held(folder: Path, record: Record, change: Change) -> Record:
     """Write the next revision after the caller checked the record under its task lock, then
-    the lines of the count of questions that the change gives (`count.py`)."""
+    the count's line of each decision the change added without the owner (`count.py`), which
+    never fails the write."""
     changed = msgspec.structs.replace(change(record), revision=record.revision + 1)
     files.write_whole(folder / RECORD, encode(changed))
     count.noted(folder.parents[1], record, changed)
