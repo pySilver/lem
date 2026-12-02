@@ -34,9 +34,10 @@ class Question(Frozen, frozen=True, kw_only=True):
     """A question: its id, topic and words, the options, the note shown with it, the digest of
     what it shows, when it was asked, and his answer once he gave one; a card asked past his yes
     also keeps the line of what waits for its answer (`meanwhile`, a key that Lem 0.4.7 reads
-    past), and a card asked before it has none; and, keys that Lem 0.4.7 reads past, why such a
-    card is never taken by time: its next step destroys something while the build runs
-    (`irreversible`)."""
+    past), and a card asked before it has none; and, keys that Lem 0.4.7 reads past, how a
+    later "no" of his undoes the step that follows its recommended option (`undo`), which lets a
+    pick by time take it, or what that step destroys while the build runs (`irreversible`),
+    which never does."""
 
     id: str
     topic: Topic
@@ -48,4 +49,5 @@ class Question(Frozen, frozen=True, kw_only=True):
     answer: Answer | None = None
     took_effect: str | None = None
     meanwhile: str | None = None
+    undo: str | None = None
     irreversible: str | None = None

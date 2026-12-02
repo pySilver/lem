@@ -92,7 +92,8 @@ def by_time(folder: Path, page: str, raw: Words) -> Words:
     printed = present(raw, page, source=LEM)
     record = tasks.read(folder.parents[1], folder.name)
     asked = saved.named(record, keys.question_id(page))
-    decision = owner_picked.of(record.task, asked) if asked else None
+    number = asked.answer.decision if asked and asked.answer else None
+    decision = owner_picked.of(record.task, number)
     if decision is not None:
         printed.update(
             said=owner_picked.said(decision), event=owner_picked.document(decision)

@@ -70,6 +70,7 @@ WHOLE: dict[str, object] = {
     "options": OPTIONS,
     "holds": ["the export of the report"],
     "stakes": "the mean that the shops see each week",
+    "undo": "a later no turns the dash back into an empty cell in one commit",
 }
 
 
@@ -138,7 +139,8 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
         {"mermaid": "flowchart LR\n  A[Empty cell] --> B{Shown as?}"},
         {
             "callout": f"**What waits:** {WAITS}\n\n**At stake:** the mean that the shops "
-            "see each week",
+            "see each week\n\n**If the owner says no later:** a later no turns the dash back "
+            "into an empty cell in one commit",
             "tone": "warn",
         },
         "The export runs at 06:00.",
@@ -195,6 +197,8 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
         ({**WHOLE, "options": OPTIONS[:1]}, "two options"),
         ({**WHOLE, "mode": "multi"}, "two options"),
         ({**WHOLE, "stakes": ""}, "`stakes`"),
+        ({**WHOLE, "undo": ""}, "exactly one of `undo`"),
+        ({**WHOLE, "irreversible": "it drops a table"}, "exactly one of `undo`"),
         ({**WHOLE, "holds": []}, "exactly one of `stopped` and `holds`"),
         (
             {**WHOLE, "stopped": "it cannot ship"},

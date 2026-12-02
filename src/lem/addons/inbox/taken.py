@@ -27,5 +27,7 @@ def line(state: Path, entry: Entry) -> str | None:
         return None
     key = wait.key.removeprefix(f"card:{wait.task}:")
     asked = next((one for one in task.questions if one.id == key), None)
-    decision = picked.of(task, asked) if asked else None
+    decision = (
+        picked.of(task, asked.answer.decision) if asked and asked.answer else None
+    )
     return picked.said(decision) if decision else None

@@ -4,7 +4,7 @@ import math
 import time
 from typing import TYPE_CHECKING
 
-from lem.app.asking import keys
+from lem.app.asking import by_time, keys
 from lem.app.asking.overlay_read import PageRefused
 from lem.cli.ask import answer, card_wait, glyph, temp_pages
 from lem.cli.ask.spec import invalid
@@ -56,10 +56,12 @@ def marked_wait(here: Context, page: str, timeout: float, pref: Ask) -> answer.W
 
 
 def until(here: Context, page: str, timeout: float) -> answer.Words:
-    """Poll the two places, with the task's first answer as the record."""
+    """Poll the two places, with the task's first answer as the record; a card of a task
+    may meanwhile be taken by time (`app/asking/by_time.py`)."""
     deadline = time.monotonic() + timeout
+    watch = by_time.watching(here.overlay.environ)
     try:
-        for found in polling(here, page):
+        for found in polling(here, page, watch):
             if found is not None:
                 return found
             remaining = deadline - time.monotonic()
@@ -72,12 +74,14 @@ def until(here: Context, page: str, timeout: float) -> answer.Words:
     raise AssertionError("the overlay poll did not return an outcome")
 
 
-def polling(here: Context, page: str) -> Iterator[answer.Words | None]:
+def polling(
+    here: Context, page: str, watch: by_time.Watch
+) -> Iterator[answer.Words | None]:
     """Read the card, with a limit on consecutive failed reads."""
     unreadable = 0
     while True:
         try:
-            found = poll(here, page)
+            found = poll(here, page, watch)
         except Unanswered as error:
             unreadable += 1
             if unreadable >= UNREADABLE_LIMIT:
@@ -89,21 +93,27 @@ def polling(here: Context, page: str) -> Iterator[answer.Words | None]:
             yield found
 
 
-def poll(here: Context, page: str) -> answer.Words | None:
-    """Read one turn of a wait, taking an end from either surface."""
+def poll(
+    here: Context, page: str, watch: by_time.Watch | None = None
+) -> answer.Words | None:
+    """Read one turn of a wait, taking an end from either surface; with none, the owner's
+    act first, then a pick by time when the card is due and the caller waits (`watch`; `lem ask
+    close` takes none)."""
     kept = card_wait.recorded(here, page)
-    if kept is not None:
-        if kept.get("from") in {"board", answer.LEM}:
-            card_wait.after_board(here, page, kept)
-        return kept
-    told = here.overlay.outcome(page)
-    if told.kind == "submitted":
-        return card_wait.finished(
-            here, page, "answered", answer.submitted(told.payload)
-        )
-    if told.kind == "dismissed":
-        return card_wait.finished(here, page, "dismissed", {"status": "dismissed"})
-    return None
+    if kept is None:
+        told = here.overlay.outcome(page)
+        if told.kind == "submitted":
+            return card_wait.finished(
+                here, page, "answered", answer.submitted(told.payload)
+            )
+        if told.kind == "dismissed":
+            return card_wait.finished(here, page, "dismissed", {"status": "dismissed"})
+        if watch is None or not by_time.took(watch, here.task, page):
+            return None
+        kept = card_wait.recorded(here, page)
+    if kept is not None and kept.get("from") in {"board", answer.LEM}:
+        card_wait.after_board(here, page, kept)
+    return kept
 
 
 def unavailable(page: str, error: Unanswered | PageRefused) -> answer.Words:

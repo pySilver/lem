@@ -1,8 +1,9 @@
 """A pick by time end to end, on the world of `test_skeleton.py`: a fast task past the owner's
-yes puts a card up in its session, the card waits with no message of his, the board server's
-duty takes its recommended option at a later moment of the test's clock, the task goes on, its
-proposal is refused until the session wrote the event's document, and the pull request is then
-not green, names the pick and holds the document, and its merge is the owner's.
+yes puts a card up in its session, the card waits with no message and no input of his, the
+card's own waiter takes its recommended option at a later moment of the test's clock and writes
+the event's document with its facts, the task goes on, its proposal is refused until the
+session wrote the document's two parts, and the pull request is then not green, names the pick
+and holds the document, and its merge is the owner's.
 """
 
 import os
@@ -13,16 +14,15 @@ from fakes.terminal import FakeTerminal
 from journeys.agent import CLEAN_READ, ok, refused, small_built
 from journeys.test_skeleton import SLUG, SUBJECT, made
 from lem.app import wiring
-from lem.app.asking import form, saved
-from lem.board.duties import context
-from lem.board.duties import pick as pick_duty
-from lem.board.duties.context import Duty
-from lem.board.duties.memory import Kept
+from lem.app.asking import by_time, form, saved
+from lem.app.asking.watch import Watch
+from lem.hooks import heard
+from lem.model.decisions.event import BUILT, COST
 from lem.ports.place import Place
 from lem.ports.terminal import Pane
-from lem.store import places
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from pathlib import Path
 
     import pytest
@@ -45,35 +45,27 @@ CARD: dict[str, object] = {
     ],
     "holds": ["the table of the README"],
     "stakes": "what a reader of the README sees",
+    "undo": "a later no turns the dash back into a blank in one commit",
 }
-DOCUMENT = """# Lem took “A dash” for an empty cell of the README table
 
-## What was asked
 
-**Agreed:** criterion 1, the README spells receive.
-
-1. A row of the table has no value.
-2. Its cell is empty.
-
-## What Lem took
-
-A dash, after the card waited 31 minutes with no answer of the owner.
-
-## What was built on it
-
-An empty cell of the README table shows a dash.
-
-## The other options
-
-- **A blank**: one line of the README changes, a minute of work.
-
-## The ruling
-
-- **Approve**: merge the pull request.
-- **Changes**: say what to change in the task's session.
-- **Start again another way**: `/lem drop SLUG`, then `/lem` with the other option.
-- **Drop**: `/lem drop SLUG`.
-"""
+def waiter(home: Path, asked: datetime) -> Watch:
+    """The card's waiter, with the owner's rule on in `home`, his last message an hour before
+    the card, no input in agterm for two hours, and its clock at the card's asking, then 31
+    minutes later."""
+    home.mkdir()
+    (home / "settings.toml").write_text("[auto_pick]\non = true\nminutes = 30\n")
+    stamp = home / heard.NAME
+    stamp.write_bytes(b"")
+    old = (asked - timedelta(hours=1)).timestamp()
+    os.utime(stamp, (old, old))
+    moments = iter((asked, asked + timedelta(minutes=31)))
+    return Watch(
+        home=home,
+        environ=dict(os.environ),
+        now=lambda: next(moments),
+        idle=lambda _environ: timedelta(hours=2),
+    )
 
 
 def test_a_card_with_no_answer_is_taken_by_time_and_the_pull_request_is_the_owners(
@@ -100,18 +92,14 @@ def test_a_card_with_no_answer_is_taken_by_time_and_the_pull_request_is_the_owne
         opened=True,
     )
 
-    # the session's agent runs and puts its card up; the owner's rule is on in his home file
-    terminal.grounds[session["session"]] = ("/usr/local/bin/claude",)
+    # the session puts its card up; the owner's rule is on in his home file
     card = form.metadata(CARD, PAGE, session["session"])
     saved.keep(world.task_folder, card, b"<html></html>")
-    home = tmp_path / "duty-home"
-    home.mkdir()
-    (home / "settings.toml").write_text("[auto_pick]\non = true\nminutes = 30\n")
-    here = context.bound(places.workspace(world.checkout), os.environ, home)
     asked = saved.question(world.task_folder, PAGE)
     assert asked is not None
-    later = asked.asked + timedelta(minutes=31)
-    pick_duty.tick(Duty(name="repo", here=here, now=later, kept=Kept()))
+    watch = waiter(tmp_path / "waiter-home", asked.asked)
+    assert not by_time.took(watch, world.task_folder, PAGE)
+    assert by_time.took(watch, world.task_folder, PAGE)
     (decision,) = world.record()["task"]["decisions"]
     assert (decision["by"], decision["chose"], decision["waited"]) == (
         "lem",
@@ -140,7 +128,11 @@ def test_a_card_with_no_answer_is_taken_by_time_and_the_pull_request_is_the_owne
     notes = ("--title", SUBJECT, "--notes", world.written("none.md", "none\n"))
     refusal = refused(capsys, world, "land", "propose", SLUG, *notes)
     assert refusal["code"] == "event-document"
-    (world.task_folder / "event-1.md").write_text(DOCUMENT)
+    assert "## What was built on it" in refusal["why"]
+    path = world.task_folder / "event-1.md"
+    built = "An empty cell of the README table shows a dash."
+    cost = "one line of the README changes, a minute of work."
+    path.write_text(path.read_text().replace(BUILT, built).replace(COST, cost))
     ok(capsys, world, "land", "propose", SLUG, *notes)
 
     proposed = world.record()["landing"]["proposed"]

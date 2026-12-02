@@ -174,7 +174,9 @@ def test_ask_reads_the_board_after_the_pane_starts_an_agent_during_the_wait(
     terminal.grounds[SESSION] = ("zsh",)
     poll = waiting.poll
 
-    def changed(here: Context, page: str) -> waiting.answer.Words | None:
+    def changed(
+        here: Context, page: str, watch: object = None
+    ) -> waiting.answer.Words | None:
         terminal.grounds[SESSION] = ("claude",)
         return poll(here, page)
 

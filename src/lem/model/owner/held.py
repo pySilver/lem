@@ -116,7 +116,7 @@ def card_rows(look: Look) -> tuple[Row, ...]:
             card=one.id,
             prompt=one.question,
             meanwhile=one.meanwhile,
-            takes=pick.line(look.pick, task, one),
+            takes=pick.line(look.pick, look.record, one),
         )
         for one in task.questions
         if one.topic == "card" and one.answer is None and one.id in session.cards

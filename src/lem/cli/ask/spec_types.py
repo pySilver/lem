@@ -35,8 +35,9 @@ class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=
     """Fields of one question; the parts of its picture after the owner's yes: what was agreed
     (`agreed`), the case in one line for each step (`case`) and its `mermaid` source (`chart`);
     and what waits for its answer: why the task cannot go on (`stopped`), the work that waits
-    while the rest goes on (`holds`), and what the choice affects (`stakes`); and what the next
-    step destroys while the build runs, so that no pick by time takes it (`irreversible`)."""
+    while the rest goes on (`holds`), and what the choice affects (`stakes`); and exactly one of
+    how a later "no" undoes the next step (`undo`) and what it destroys while the build runs
+    (`irreversible`)."""
 
     id: str | None = None
     header: str = ""
@@ -66,6 +67,7 @@ class Question(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=
     stopped: str = ""
     holds: list[str] = msgspec.field(default_factory=list)
     stakes: str = ""
+    undo: str = ""
     irreversible: str = ""
 
 

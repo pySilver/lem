@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "release": "0.4.7",
+  "revision": 0,
+  "task": {
+    "slug": "fix-the-login",
+    "ask": "fix the login",
+    "opened": "2026-11-25T10:00:00Z",
+    "status": "building",
+    "since": "2026-11-25T10:00:00Z",
+    "criteria": {
+      "approvals": [
+        {
+          "number": 1,
+          "at": "2026-11-25T10:00:00Z",
+          "by": "owner",
+          "size": "full",
+          "why": "his yes",
+          "digest": "d",
+          "criteria": []
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "taken",
+        "id": 1,
+        "at": "2026-11-25T10:31:00Z",
+        "what": "What should an empty cell show?",
+        "chose": "A dash",
+        "why": "the mean stays true",
+        "by": "lem",
+        "options": [
+          "A dash",
+          "A zero"
+        ],
+        "waited": 31
+      }
+    ],
+    "questions": [
+      {
+        "id": "card:p1",
+        "topic": "card",
+        "question": "What should an empty cell show?",
+        "options": [
+          "answered",
+          "closed",
+          "dismissed"
+        ],
+        "digest": "d",
+        "asked": "2026-11-25T10:00:00Z",
+        "answer": {
+          "option": "answered",
+          "label": "A dash",
+          "source": "session",
+          "at": "2026-11-25T10:31:00Z",
+          "decision": 1
+        },
+        "meanwhile": "Only this waits for the answer: the export. The rest of the task does not wait.",
+        "undo": "a later no turns the dash back into an empty cell in one commit"
+      }
+    ]
+  },
+  "landing": null,
+  "journal": [
+    {
+      "kind": "decision",
+      "at": "2026-11-25T10:31:00Z",
+      "id": 1,
+      "what": "taken"
+    }
+  ]
+}

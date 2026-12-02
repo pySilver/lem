@@ -35,6 +35,7 @@ def keep(folder: Path, card: Card, body: bytes) -> None:
         options=("answered", "closed", "dismissed"),
         digest=digest,
         asked=clock.now(),
+        undo=first.undo,
         irreversible=first.irreversible,
     )
     line = after_yes.meanwhile(first.stopped, first.holds)

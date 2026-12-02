@@ -1,7 +1,8 @@
 """The owner's rule of a pick by time and the moment of his last message, as Lem's home folder
 holds them: `[auto_pick]` of his `settings.toml` (`settings/personal.py`), read and checked, and
 the time of change of the file `heard`, which the prompt hook touches on each message of his on
-this Mac (`hooks/heard.py`). With no such file no message of his is on record.
+this Mac (`hooks/heard.py`). With no such file no message of his is on record, which a pick
+by time reads as unknown.
 """
 
 from datetime import UTC, datetime
@@ -38,9 +39,10 @@ def ruled(looks: tuple[Look, ...], given: Rule) -> tuple[Look, ...]:
 
 
 def last_heard(home: Path) -> datetime | None:
-    """The moment of his last message on this Mac, or None when none is on record."""
+    """The moment of his last message on this Mac, or None when none is on record or the
+    stamp does not read: unknown."""
     try:
         changed = (home / heard.NAME).stat().st_mtime
-    except FileNotFoundError:
+    except OSError:
         return None
     return datetime.fromtimestamp(changed, UTC)

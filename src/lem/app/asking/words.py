@@ -24,10 +24,16 @@ def pieces(listed: object) -> tuple[str, ...]:
 
 def parts(prompt: Prompt) -> list[str]:
     """Each part of a card's picture that must be one line: the prompt, what was agreed, each
-    step of the case, what waits, what the next step destroys, and each option's label, gray
-    line and reason; not the chart, which is fenced whole."""
+    step of the case, what waits, how a "no" undoes the next step or what it destroys, and each
+    option's label, gray line and reason; not the chart, which is fenced whole."""
     lines = [prompt.prompt, *prompt.case, *prompt.holds]
-    named = (prompt.agreed, prompt.stopped, prompt.stakes, prompt.irreversible)
+    named = (
+        prompt.agreed,
+        prompt.stopped,
+        prompt.stakes,
+        prompt.undo,
+        prompt.irreversible,
+    )
     lines.extend(one for one in named if one)
     for option in prompt.options:
         said_of = (option.label, option.subtitle, option.why)
