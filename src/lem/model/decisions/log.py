@@ -5,7 +5,9 @@
 decision had, `--vote` each persona's answer, one for each model family, and `--level` what each
 level that ran answered. `owner` is a word of the owner's: his help on a breaker (`--breaker N`,
 which settles it, with his own words in `--words`), a word nobody asked for, or his yes to skip
-the personas' read; `lem` one that Lem took before the task had a lead.
+the personas' read; `lem` one that Lem took before the task had a lead. A decision of the experts
+keeps each expert's answer with its model family, as the experts' record of `--experts FOLDER`
+holds them: when every answer picked one option, it is the option taken.
 """
 
 from typing import TYPE_CHECKING
@@ -13,10 +15,10 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.decisions import book, ladder
+from lem.model.decisions import book, experts, ladder
 from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
-from lem.records.decisions import Level, Story, Taken
+from lem.records.decisions import Answered, Level, Story, Taken
 from lem.records.holds import BreakerHold, Parked
 
 if TYPE_CHECKING:
@@ -31,8 +33,8 @@ CAREFUL = "whether the task is careful"
 
 
 class Logged(Frozen, frozen=True, kw_only=True):
-    """A decision as the command gives it, its chart read and checked, and the experts that
-    answer on this machine for `--by experts`."""
+    """A decision as the command gives it, its chart read and checked, and for `--by experts`
+    the experts that answer on this machine and each answer of the experts' record."""
 
     what: str
     chose: str
@@ -49,6 +51,7 @@ class Logged(Frozen, frozen=True, kw_only=True):
     breaker: int | None = None
     words: str | None = None
     advisers: tuple[str, ...] = ()
+    answered: tuple[Answered, ...] = ()
 
 
 def text(words: str | None, flag: str) -> str | None:
@@ -79,10 +82,11 @@ def checked(asked: Logged) -> None:
             "they go with --by owner",
         )
     votes = ladder.said_pairs(asked.votes, "--vote", VOTE)
-    if asked.by == "personas":
+    refusal = experts.refused(asked.by, asked.answered, asked.chose)
+    if refusal is None and asked.by == "personas":
         refusal = ladder.by_personas(votes, spaced(asked.chose))
-        if refusal is not None:
-            raise refusal
+    if refusal is not None:
+        raise refusal
 
 
 def story_of(asked: Logged) -> Story | None:
@@ -113,6 +117,7 @@ def taken_of(asked: Logged, number: int, now: datetime) -> Taken:
         breaker=asked.breaker,
         advisers=asked.advisers,
         story=story_of(asked),
+        answered=asked.answered,
     )
 
 

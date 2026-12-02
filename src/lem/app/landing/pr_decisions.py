@@ -5,7 +5,7 @@ decision of the record with who took it and why."""
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_stories
+from lem.app.landing import pr_stories, pr_votes
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
 from lem.model.owner.pick import minutes
@@ -22,7 +22,6 @@ BREAKER_SAYS = MappingProxyType(
         "criteria": "no option of the ladder kept the approved criteria",
     }
 )
-FAMILIES = MappingProxyType({1: "one model family", 2: "two model families"})
 STAMP = "%Y-%m-%d %H:%M UTC"
 
 
@@ -51,23 +50,6 @@ def breaker_line(task: Task, breaker: Breaker) -> str:
     )
 
 
-def voters(decision: Taken, part: int) -> set[str]:
-    """The personas (part 0) or the model families (part 2) of a decision's votes, each
-    voter written `PERSONA, FAMILY`."""
-    parts = (name.partition(", ")[part] for name, _ in decision.votes)
-    return set(filter(None, parts))
-
-
-def voted(decision: Taken) -> str:
-    """How the personas settled a decision: their votes, the personas and the model
-    families, all for it."""
-    count = len(voters(decision, 2))
-    kinds = FAMILIES.get(count, "{0} model families").format(count)
-    named = f", {kinds}" if count else ""
-    personas = len(voters(decision, 0))
-    return f": {len(decision.votes)} votes of {personas} personas{named}, all for it"
-
-
 def after(decision: Taken) -> str:
     """What follows the option a decision took: by whom, why, each level's word, and the
     owner's own words; for a pick by time, how long its card waited and its event's document."""
@@ -76,15 +58,13 @@ def after(decision: Taken) -> str:
         line = ", the lead's pick, which no level of the ladder settled"
     if decision.by == "owner" and decision.breaker is not None:
         line = f"{line}, his help on breaker {decision.breaker}"
-    elif decision.by == "personas":
-        line += voted(decision)
     elif decision.waited is not None:
         waited = minutes(decision.waited)
         line = (
             f"{line}, the recommended option of a card that waited {waited} with no answer "
             f"of the owner; its event is {picked.document(decision)}, below"
         )
-    line = f"{line}. {decision.why}"
+    line = f"{line}{pr_votes.said(decision)}. {decision.why}"
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:
         line = f"{line} Each level: {levels}."

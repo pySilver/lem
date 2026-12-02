@@ -3,8 +3,9 @@
 first (`main:land.not_green`).
 
 The seven: the checks passed with the bar where it was; a review with at least one source left
-no must-fix; no criterion changed during the build; nothing of the owner's went past the
-personas without him, and no criteria were approved without him; the checks were the main
+no must-fix; no criterion changed during the build; nothing of the owner's was decided
+without him by the dialectic, by experts that no two model families settled or by no level, and
+no criteria were approved without him; the checks were the main
 checkout's own; no read of the criteria went unanswered twice; a task on the fast track is not
 careful.
 """

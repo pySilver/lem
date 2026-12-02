@@ -1,10 +1,12 @@
 """The words green and the pull request's text share for the record's decisions: who took one,
-whether it was the owner's and taken without him, and why a criterion changed
-(`main:land.taken_by`, `without_him`, `owners_change`, `change_why`)."""
+whether experts of two model families settled it, whether it was the owner's and taken without
+him, and why a criterion changed (`main:land.taken_by`, `without_him`, `owners_change`,
+`change_why`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.decisions import experts
 from lem.records.decisions import CriterionChanged, Taken
 
 if TYPE_CHECKING:
@@ -25,9 +27,6 @@ TAKEN_BY: Mapping[Level, str] = MappingProxyType(
         "experts": "the experts",
     }
 )
-# The levels of the ladder whose decision, taken without the owner, is never green: past
-# the personas.
-PAST_PERSONAS = frozenset(("dialectic", "experts"))
 
 
 def reason(text: str) -> str:
@@ -44,11 +43,13 @@ def taken_by(decision: Taken) -> str:
 
 
 def without_him(decision: Taken) -> bool:
-    """Whether a decision is the owner's and was taken without him: past the personas, a pick
-    that no level of the ladder settled, or a card's recommended option that Lem took by his
-    settings when he did not answer. He reads each one in the pull request."""
+    """Whether a decision is the owner's and was taken without him: by the dialectic, by
+    experts that no two model families settled (`experts.settled`), a pick that no level of the
+    ladder settled, or a card's recommended option that Lem took by his settings when he did
+    not answer. He reads each one in the pull request."""
     picked = decision.waited is not None
-    return decision.by in PAST_PERSONAS or decision.unsettled or picked
+    alone = experts.one_family(decision)
+    return decision.by == "dialectic" or alone or decision.unsettled or picked
 
 
 def led(record: Record, change: CriterionChanged) -> Taken | None:

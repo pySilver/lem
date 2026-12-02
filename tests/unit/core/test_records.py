@@ -5,7 +5,8 @@ import msgspec
 import pytest
 
 from fakes.records import MOMENT, record
-from lem.records.decisions import Breaker, Taken
+from lem.model.landing import green_words
+from lem.records.decisions import Answered, Breaker, Taken
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
 from lem.records.journal.entry import Entry
 from lem.records.journal.landing import CheckWait
@@ -171,3 +172,27 @@ def test_a_folded_journal_keeps_why_the_task_ended() -> None:
     read = msgspec.json.decode(msgspec.json.encode(summary), type=Entry)
     assert isinstance(read, Summary)
     assert read.last_state == last
+
+
+def test_a_decision_of_the_experts_of_the_release_before_stays_one_no_two_families_settled() -> (
+    None
+):
+    before = (
+        b'{"kind":"taken","id":3,"at":"2026-11-25T10:00:00Z","what":"Which store",'
+        b'"chose":"Redis","why":"both agree","by":"experts","advisers":["fable","astra"]}'
+    )
+    old = msgspec.json.decode(before, type=Taken)
+    assert old.answered == ()
+    assert green_words.without_him(old)
+    answers = (
+        Answered(family="claude", pick="Redis"),
+        Answered(family="codex", pick="Redis"),
+    )
+    settled = msgspec.structs.replace(old, answered=answers)
+    assert not green_words.without_him(settled)
+    written = msgspec.json.decode(msgspec.json.encode(settled))
+    assert written.pop("answered") == [
+        {"family": "claude", "pick": "Redis"},
+        {"family": "codex", "pick": "Redis"},
+    ]
+    assert written == msgspec.json.decode(before)

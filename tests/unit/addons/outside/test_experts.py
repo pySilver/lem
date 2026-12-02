@@ -7,9 +7,10 @@ import pytest
 
 from fakes.command import lem
 from fakes.repo import RealRepo, run_git, write
-from lem.addons.experts import ask, audience, record, seats
+from lem.addons.experts import answers, ask, audience, record, seats
 from lem.addons.experts.records import Asked, Brief
 from lem.kernel.errors import Refusal
+from lem.records.decisions import Answered
 
 SELLER = ".lem/personas/seller.md"
 PROFILE = ".lem/profile.md"
@@ -62,12 +63,19 @@ def test_brief_and_shared_pick(tmp_path: Path) -> None:
     first.write_text(exact)
     half = record.record(repo.checkout, saved.folder, "fable")
     assert half.agree is None and half.waiting == ("astra",)
+    assert answers.answered(repo.checkout, saved.folder) == (
+        Answered(family="claude", pick="Redis"),
+    )
     with pytest.raises(Refusal, match="already"):
         record.record(repo.checkout, saved.folder, "fable")
     Path(saved.answers["astra"]).write_text(exact)
     whole = record.record(repo.checkout, saved.folder, "astra")
     assert not whole.waiting and whole.agree == "Redis"
     assert first.read_text() == exact
+    assert answers.answered(repo.checkout, saved.folder) == (
+        Answered(family="claude", pick="Redis"),
+        Answered(family="codex", pick="Redis"),
+    )
 
 
 def test_open_question_persists_words_and_never_picks(tmp_path: Path) -> None:

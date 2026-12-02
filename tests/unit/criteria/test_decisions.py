@@ -21,6 +21,7 @@ from lem.model.decisions import chart, document
 from lem.model.decisions.criterion import Asked
 from lem.model.decisions.log import Logged
 from lem.ports.harness import Missing
+from lem.records.decisions import Answered
 from lem.records.holds import BreakerHold, Parked
 from lem.records.journal.task import DecisionNoted
 from lem.store import places, tasks
@@ -213,6 +214,24 @@ def test_the_experts_write_which_of_them_answer_here(
         ),
     )
     assert refused(logs, none, checkout, told).code == "no-expert"
+
+
+def test_the_experts_answers_go_with_their_level_and_their_shared_pick(
+    checkout: Path, ports: Ports
+) -> None:
+    both = (
+        Answered(family="claude", pick="both"),
+        Answered(family="codex", pick="both"),
+    )
+    told = lead(by="experts", story=STORY, answered=both)
+    assert logs(ports, checkout, told).answered == both
+    other = refused(logs, ports, checkout, replace(told, chose="one"))
+    assert other.why == "every expert picked 'both', and --chose says 'one'"
+    split = (both[0], Answered(family="codex", pick="one"))
+    assert logs(ports, checkout, replace(told, answered=split)).answered == split
+    assert refused(logs, ports, checkout, lead(answered=both)).why == (
+        "--experts is the record of the experts' answers"
+    )
 
 
 def test_a_chart_keeps_its_lines_without_its_fence(

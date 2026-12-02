@@ -11,7 +11,9 @@ FAMILY=OPTION", one for each model family, and `--level` what each level that ra
 yes to skip the personas' read; `lem` one that Lem took before the task had a lead. An important
 decision, `--by dialectic`, `--by experts` or `--unsettled`, carries its story: `--case`,
 `--case-was` and `--cause`, which any other decision may carry too. `--chart FILE` is one
-mermaid chart, its flowchart texts in double quotes.
+mermaid chart, its flowchart texts in double quotes. `--experts FOLDER`, with `--by experts`, is
+the folder of the question that `lem experts brief` printed: the decision keeps each answer of
+its record with the model family that gave it.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -19,6 +21,7 @@ from typing import TYPE_CHECKING, Literal
 import click
 import msgspec
 
+from lem.addons.experts import answers
 from lem.app.decisions import log as logging
 from lem.app.landing.frame import bound
 from lem.cli import place
@@ -52,10 +55,13 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     chart: str | None = None
     breaker: int | None = None
     words: str | None = None
+    experts: str | None = None
 
 
 def logged_of(call: Call) -> Logged:
-    """The decision the words give."""
+    """The decision the words give, with the answers of the experts' record it names."""
+    named = call.experts
+    answered = () if named is None else answers.answered(place.folder(), named)
     return Logged(
         what=call.what,
         chose=call.chose,
@@ -70,6 +76,7 @@ def logged_of(call: Call) -> Logged:
         story=(call.case, call.case_was, call.cause),
         breaker=call.breaker,
         words=call.words,
+        answered=answered,
     )
 
 
@@ -130,6 +137,10 @@ COMMAND = click.Command(
             ["--breaker"], type=click.INT, help="with --by owner: his help on breaker N"
         ),
         click.Option(["--words"], help="with --by owner: his words as given"),
+        click.Option(
+            ["--experts"],
+            help="with --by experts: the folder of the question, as brief printed it",
+        ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help="Log one decision taken without the owner.",

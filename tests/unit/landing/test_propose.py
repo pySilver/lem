@@ -37,6 +37,7 @@ from lem.model.landing.propose_facts import Facts, Filing
 from lem.model.landing.world import Due, Held, Rules
 from lem.model.task import span_forms, spans
 from lem.records.criteria import Waited
+from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
 from lem.records.landing.checks import CriterionCheck, Edited
 from lem.records.landing.propose import MergeRead, Standing
@@ -955,6 +956,22 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
         "it. it holds"
     )
     assert personas == (voted,)
+    both = (Answered(family="claude", pick="a"), Answered(family="codex", pick="a"))
+    agreed = taken(1, "Which", "a", "experts", answered=both)
+    assert pr_decisions.lines(full(decisions=(agreed,))) == (
+        (
+            '- Which: "a", by the experts: 2 answers of two model families (claude, '
+            "codex), all for it. it holds"
+        ),
+    )
+    split = (both[0], Answered(family="codex"))
+    apart = taken(1, "Which", "a", "experts", answered=split)
+    assert pr_decisions.lines(full(decisions=(apart,))) == (
+        (
+            '- Which: "a", by the experts: answers of two model families (claude, '
+            "codex), claude: a; codex: no option fit. it holds"
+        ),
+    )
 
 
 def test_a_change_of_a_criterion_is_one_line_with_what_it_was_and_who() -> None:
