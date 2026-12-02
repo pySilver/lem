@@ -103,7 +103,7 @@ nothing. It never types into a session, decides, or closes one.
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
 stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
-takes every other step. When the session's step is due in `ready`, `landing`, `open` or `landed`
+takes every other step, and the merge while a merge call is on record, which it reconciles. When the session's step is due in `ready`, `landing`, `open` or `landed`
 and its live session shows no sign of work for 45 minutes, "Waits for you" shows the step as one
 its session did not start; the server sends nothing for it, and the row goes when the step moves
 or a sign shows. A landing the owner holds on purpose is parked (`/lem park`): nobody takes its
