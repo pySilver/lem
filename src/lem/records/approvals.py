@@ -13,8 +13,10 @@ type ApprovedBy = Literal["owner", "lem", "read", "alone"]
 
 class Approval(Frozen, frozen=True, kw_only=True):
     """One approval: its number, who gave it, the size and its reason, the criteria it approved
-    and their digest (their sentences and steps, `state.whole` on `main`), and the approval it
-    replaces."""
+    and their digest (their sentences and steps, `state.whole` on `main`), the approval it
+    replaces, and for his approval that rests on a change he worded himself (his typed note, or
+    the option he picked on a page) his words as given (`words`, a key the release before reads
+    past)."""
 
     number: int
     at: Moment
@@ -25,6 +27,7 @@ class Approval(Frozen, frozen=True, kw_only=True):
     criteria: tuple[Criterion, ...]
     how: str | None = None
     replaces: int | None = None
+    words: str | None = None
 
 
 class Silent(Frozen, frozen=True, kw_only=True):

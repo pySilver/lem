@@ -748,6 +748,25 @@ def test_the_proposal_names_the_approval_that_ended_the_wait(
     )
 
 
+def test_his_approval_from_his_own_words_names_them() -> None:
+    record = full()
+    worded = replace(approval("owner"), words="C2 · The empty space must go too")
+    waited = replace(
+        record.task.criteria,
+        waited=Waited(since=MOMENT, ended_by=1),
+        approvals=(worded,),
+    )
+    assert pr_read.read_line(full(criteria=waited)).endswith(
+        'the owner gave it on 2026-11-25 11:00 UTC, from his own words: "C2 · The empty '
+        'space must go too"'
+    )
+    plain = replace(record.task.criteria, approvals=(worded,))
+    assert pr_read.read_line(full(criteria=plain)).endswith(
+        'the owner approved them on 2026-11-25, from his own words: "C2 · The empty space '
+        'must go too"'
+    )
+
+
 def test_an_earlier_approval_does_not_end_the_newest_wait() -> None:
     record = full()
     wait = Waited(since=LATER + timedelta(minutes=1))

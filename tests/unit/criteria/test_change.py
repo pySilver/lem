@@ -239,6 +239,55 @@ def test_a_new_wait_of_the_same_text_takes_his_yes(checkout: Path) -> None:
     assert made.number == 1
 
 
+def test_his_typed_change_is_his_approval_with_no_second_yes(checkout: Path) -> None:
+    sheet = world.sheet(checkout, CHANGED)
+    made = approve.approved(
+        checkout, world.SLUG, approve.Asked(by="owner", path=sheet, words=NOTE)
+    )
+    task = world.read(checkout).task
+    assert (made.by, made.words, task.hold) == ("owner", NOTE, None)
+    after = sheet_of(CHANGED, "x.md")
+    assert made.digest == digest.of_texts(after.size, after.criteria)
+    [question] = task.questions
+    assert question.answer is not None
+    assert (question.answer.option, question.answer.note) == ("yes", NOTE)
+
+
+def test_a_change_that_adds_what_he_did_not_say_asks_again_and_his_words_end_it(
+    checkout: Path,
+) -> None:
+    typed.typed(checkout, world.SLUG, NOTE)
+    said = change.changed(checkout, world.SLUG, new_file(checkout), NOTE)
+    sheet = checkout / ".lem/state/tasks/gift-note/criteria.md"
+    # the page asks again; his next note on it changes the text he read once more
+    picked = "C2 · The empty space must go too"
+    world.sheet(checkout, CHANGED.replace("exports both", "exports both, with no gap"))
+    plain = approve.Asked(by="owner", path=sheet, shown=said.shown)
+    assert refused(approve.approved, checkout, world.SLUG, plain).code == (
+        "changed-meanwhile"
+    )
+    made = approve.approved(
+        checkout, world.SLUG, approve.Asked(by="owner", path=sheet, words=picked)
+    )
+    assert made.words == picked
+    assert world.read(checkout).task.hold is None
+
+
+def test_his_no_on_record_whose_note_was_the_change_takes_his_worded_approval(
+    checkout: Path,
+) -> None:
+    answered_on_board(checkout, "no")
+    sheet = world.sheet(checkout, CHANGED)
+    plain = approve.Asked(by="owner", path=sheet)
+    assert refused(approve.approved, checkout, world.SLUG, plain).code == "said-no"
+    made = approve.approved(
+        checkout, world.SLUG, approve.Asked(by="owner", path=sheet, words=NOTE)
+    )
+    task = world.read(checkout).task
+    assert (made.words, task.hold) == (NOTE, None)
+    assert waits.said_no(replace(task, hold=world.WAITS)) is not None
+
+
 def test_a_new_wait_needs_his_no_on_record(checkout: Path) -> None:
     assert refused(typed.unchanged, checkout, world.SLUG).code == "no-answer"
     answered_on_board(checkout, "yes")

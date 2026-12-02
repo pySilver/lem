@@ -6,6 +6,7 @@ import pytest
 
 from fakes.records import MOMENT, record
 from lem.model.landing import green_words
+from lem.records.approvals import Approval
 from lem.records.decisions import Answered, Breaker, Taken
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
 from lem.records.journal.entry import Entry
@@ -214,3 +215,18 @@ def test_a_lowered_bar_of_the_release_before_has_no_verdict_and_the_new_one_sits
     assert written == msgspec.json.decode(before)
     word = b'{"name":"tests/test_login.py","why":"the reason holds"}'
     assert msgspec.json.decode(word, type=Named).holds is None
+
+
+def test_an_approval_of_the_release_before_rests_on_no_words_and_his_words_sit_beside_it() -> (
+    None
+):
+    before = (
+        b'{"number":1,"at":"2026-11-25T10:00:00Z","by":"owner","size":"full",'
+        b'"why":"a new column","digest":"d","criteria":[]}'
+    )
+    old = msgspec.json.decode(before, type=Approval)
+    assert old.words is None
+    worded = msgspec.structs.replace(old, words="C2 · The empty space must go too")
+    written = msgspec.json.decode(msgspec.json.encode(worded))
+    assert written.pop("words") == "C2 · The empty space must go too"
+    assert written == msgspec.json.decode(before)

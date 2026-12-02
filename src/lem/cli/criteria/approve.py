@@ -1,6 +1,7 @@
 """`lem criteria approve`: approve a task's criteria.
 
     lem criteria approve SLUG --file FILE [--shown DIGEST]
+    lem criteria approve SLUG --file FILE --words "HIS WORDS"
     lem criteria approve SLUG --small [--file FILE]
     lem criteria approve SLUG --read
     lem criteria approve SLUG --file FILE --alone
@@ -8,7 +9,9 @@
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
 showed, and nothing when the file changed since. After a change of the criteria, the mark of the
 text the change put to him is on record, and his yes to a file of other bytes is refused, with or
-without `--shown`. `--small`: Lem approves the one criterion of a
+without `--shown`. `--words`: a change the owner worded himself, his typed note or the option he
+picked on a page, as given, approves FILE, the criteria written from those words that add nothing
+he did not say; it needs no page and no mark of one. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.
@@ -39,6 +42,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     read: bool = False
     alone: bool = False
     shown: str | None = None
+    words: str | None = None
 
 
 def asked(call: Call) -> approve.Asked:
@@ -49,7 +53,10 @@ def asked(call: Call) -> approve.Asked:
     if call.read:
         return approve.Asked(by="read")
     return approve.Asked(
-        by="alone" if call.alone else "owner", path=named, shown=call.shown
+        by="alone" if call.alone else "owner",
+        path=named,
+        shown=call.shown,
+        words=call.words,
     )
 
 
@@ -72,6 +79,22 @@ def wrong(given: Given) -> str | None:
         return (
             "--shown goes with --file, the owner's own approval of what his page showed"
         )
+    return worded(given, others=bool(others))
+
+
+def worded(given: Given, *, others: bool) -> str | None:
+    """What is wrong with `--words`: it is the owner's own approval of FILE, from a change he
+    worded, so it takes no other approver and no page's `--shown`, and it is not empty."""
+    words = given["words"]
+    if words is None:
+        return None
+    if others or given["shown"] is not None:
+        return (
+            "--words is the owner's own approval from his worded change: no --small, "
+            "--read, --alone or --shown"
+        )
+    if not str(words).strip():
+        return "--words is empty: give his words as he gave them"
     return None
 
 
@@ -109,6 +132,10 @@ COMMAND = click.Command(
         click.Option(
             ["--shown"],
             help="with --file: the digest of the file as the owner's page showed it",
+        ),
+        click.Option(
+            ["--words"],
+            help="with --file: the owner's worded change that approves it, as he gave it",
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),

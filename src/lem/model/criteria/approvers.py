@@ -1,7 +1,8 @@
 """Who may approve a task's criteria, and when (`criteria.approve_held` on `main`).
 
 The owner's own yes is always allowed and always makes a new number, but not while his No to
-the wait that stands is on record. Lem's approval in his name (the fast track) and the lead's
+the wait that stands is on record, unless it rests on his own worded change (`--words`), which
+that No was. Lem's approval in his name (the fast track) and the lead's
 after a clear read (the standard track from a complete request) are only a task's first
 contract. An approval without him (`alone`) is for a night's task; it is never his yes.
 """
