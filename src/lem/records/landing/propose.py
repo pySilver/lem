@@ -21,11 +21,15 @@ class ReasonKey(Frozen, frozen=True, kw_only=True):
     kind can give more than one (a path, a criterion's number, a decision's id, the review that
     left a must-fix). `unproven` says that the record cannot prove which one it is: two lowered
     bars in one file, or the coverage to a reader with no look at the repository. A reworded
-    reason keeps its key."""
+    reason keeps its key. `facts` is the digest of the facts its words hold beside their
+    template (a count, a command, a silent source, how a bar is lower), so that a changed fact
+    is another key and a changed template is not (a key that Lem 0.4.10 reads past; None in a
+    key of that release, whose form the rule of the owner's approval does not compare)."""
 
     kind: str
     subject: str | None = None
     unproven: bool = False
+    facts: str | None = None
 
 
 class Proposed(Frozen, frozen=True, kw_only=True):

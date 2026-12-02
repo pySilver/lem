@@ -28,7 +28,7 @@ def own(checked: Checked) -> tuple[green_reason.Reason, ...]:
         f"command of the checks, and the branch's .lem/settings.toml brings {named}. "
         "Read the checks once: every later task is checked by them"
     )
-    return (green_reason.made("own-checks", text),)
+    return (green_reason.made("own-checks", text, facts=(named,)),)
 
 
 def lowered_line(lowered: Lowered) -> str:
@@ -50,10 +50,9 @@ def checks(landing: Landing) -> tuple[green_reason.Reason, ...]:
     if checked is None:
         return failed
     passed = () if checked.outcome == "passed" else failed
-    paths = [one.path for one in checked.lowered]
     lowered = tuple(
         green_reason.made(
-            "lowered", lowered_line(one), one.path, unproven=paths.count(one.path) > 1
+            "lowered", lowered_line(one), one.path, facts=(one.path, one.how)
         )
         for one in checked.lowered
         if one.holds is not True
@@ -72,6 +71,7 @@ def shown(record: Record) -> tuple[green_reason.Reason, ...]:
             f"criterion {criterion.number}'s test was not seen to fail on the base and "
             "pass on the tip",
             str(criterion.number),
+            facts=(criterion.number,),
         )
         for criterion in record.task.criteria.criteria
         if criterion.tests and criterion.number not in seen

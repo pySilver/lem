@@ -59,13 +59,17 @@ def unread(record: Record) -> tuple[green_reason.Reason, ...]:
     reads = propose_criteria.done(record.task)
     if propose_criteria.quiet(reads) < SILENT_READS:
         return ()
-    silent = "".join(
-        f"; no answer from {source.name} ({source.why})" for source in reads[-1].silent
-    )
+    silent = reads[-1].silent
+    sources = tuple((source.name, source.why) for source in silent)
+    return (green_reason.made("unread", unread_words(sources), facts=sources),)
+
+
+def unread_words(sources: tuple[tuple[str, str], ...]) -> str:
+    """The words of the unread criteria, with each source that did not answer and why."""
+    said = (f"; no answer from {name} ({why})" for name, why in sources)
+    silent = "".join(said)
     started = "the personas' read was started twice and nobody answered"
-    return (
-        green_reason.made("unread", f"the criteria were not read: {started}{silent}"),
-    )
+    return f"the criteria were not read: {started}{silent}"
 
 
 def changed(record: Record) -> tuple[green_reason.Reason, ...]:
@@ -87,6 +91,7 @@ def changed(record: Record) -> tuple[green_reason.Reason, ...]:
                 green_words.change_why(record, change),
             ),
             str(change.id),
+            facts=(change.criterion, change.how, change.decision),
         )
         for change in left
     )
@@ -97,7 +102,7 @@ def fast(record: Record, careful: tuple[str, ...]) -> tuple[green_reason.Reason,
     if not careful or not small(record):
         return ()
     text = FAST.format(green_words.reason(careful[0]))
-    return (green_reason.made("fast", text),)
+    return (green_reason.made("fast", text, facts=(careful[0],)),)
 
 
 def found(

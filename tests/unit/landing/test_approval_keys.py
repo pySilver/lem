@@ -139,12 +139,12 @@ def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() 
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    must = ReasonKey(kind="must-fix", subject=green_review.identity(LEFT))
-    assert proposed.reason_keys == (
+    must = ("must-fix", green_review.identity(LEFT), False)
+    assert named(proposed.reason_keys or ()) == [
         must,
-        ReasonKey(kind="uncovered", subject="stale"),
-        ReasonKey(kind="uncovered", subject="floor"),
-    )
+        ("uncovered", "stale", False),
+        ("uncovered", "floor", False),
+    ]
     assert proposed.reasons[0].startswith("the review does not cover this change")
     # with no world the words are the must-fix alone, so the digest of the words of 0.4.9
     # differs; the one rule takes the coverage from the proposal, and the line keeps him
@@ -156,8 +156,13 @@ def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() 
     assert merge_approval.stands(record, now).standing == stands
     assert merge_asked.tip_why(record, SERVER, now) is None
     # the keys of the read with no world say that it cannot know the coverage
-    alone_found = [reason.key for reason in green.found(record, ())]
-    assert alone_found == [must, ReasonKey(kind="uncovered", unproven=True)]
+    alone_found = named(tuple(reason.key for reason in green.found(record, ())))
+    assert alone_found == [must, ("uncovered", None, True)]
+
+
+def named(keys: tuple[ReasonKey, ...]) -> list[tuple[str, str | None, bool]]:
+    """Each key's kind, subject and whether it is unproven, with no facts."""
+    return [(key.kind, key.subject, key.unproven) for key in keys]
 
 
 def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_stands() -> (
@@ -295,6 +300,17 @@ CHANGES = {
         ),
         True,
     ),
+    # pull request 119's bar, and a repair that removed one more assertion in that file
+    "a bar lowered further": (
+        with_landing(full(), checked=replace(CHECKED, lowered=(LOWERED,))),
+        with_landing(
+            full(),
+            checked=replace(
+                CHECKED, lowered=(replace(LOWERED, how="2 assertion(s) fewer"),)
+            ),
+        ),
+        False,
+    ),
 }
 
 
@@ -388,7 +404,7 @@ def test_each_review_key_is_the_same_with_a_world_and_with_none_or_says_it_is_un
     assert keys_of(world_now=False) == expected
 
 
-def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -> None:
+def test_a_lowered_bars_key_holds_its_file_and_how_much_lower_it_is() -> None:
     noqa = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
     ignored = replace(noqa, how="type: ignore", line="import os  # type: ignore")
     other = Lowered(path="other.py", how="noqa")
@@ -396,11 +412,24 @@ def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -
     landing = with_landing(opened(), checked=checked).landing
     assert landing is not None
     keys = [one.key for one in green_checks.checks(landing)]
-    assert keys == [
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="other.py"),
+    assert named(tuple(keys)) == [
+        ("lowered", "calc.py", False),
+        ("lowered", "calc.py", False),
+        ("lowered", "other.py", False),
     ]
+    # two marks of other kinds in one file hold other facts; the words of each name how
+    assert keys[0].facts != keys[1].facts
+    # pull request 119: one more assertion removed in the same file is another fact
+    fewer = Lowered(path=LOWERED.path, how="1 assertion(s) fewer")
+    more = replace(fewer, how="2 assertion(s) fewer")
+    [one] = green_checks.checks(
+        replace(landing, checked=replace(CHECKED, lowered=(fewer,)))
+    )
+    [two] = green_checks.checks(
+        replace(landing, checked=replace(CHECKED, lowered=(more,)))
+    )
+    assert (one.key.kind, one.key.subject) == (two.key.kind, two.key.subject)
+    assert one.key != two.key
 
 
 def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:

@@ -99,12 +99,14 @@ def judgment(
     changed = merge_approval_why.changed(landing, made.tip, carried=carried)
     if changed is not None or kept is None or proposed is None:
         return changed, False
-    if kept.reason_keys is None or made.reason_keys is None:
+    if not merge_texts.current(kept.reason_keys) or not merge_texts.current(
+        made.reason_keys
+    ):
         same = merge_texts.seen(kept, made)
         return (None if same else "the reasons it is not green changed"), same
     if made.contract != proposed.contract:
         return merge_approval_keys.CRITERIA, False
-    return merge_approval_keys.new(kept.reason_keys, made.reason_keys), True
+    return merge_approval_keys.new(kept.reason_keys or (), made.reason_keys or ()), True
 
 
 def ended(why: str) -> OwnerMerge:

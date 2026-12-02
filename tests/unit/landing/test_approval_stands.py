@@ -23,7 +23,7 @@ from lem.model.landing import (
 )
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import Standing
+from lem.records.landing.propose import MergeRead, ReasonKey, Standing
 from lem.records.landing.review import Counts
 from unit.landing import filed_story
 from unit.landing.merges import BY_OWNER, alone, facing, opened
@@ -31,12 +31,14 @@ from unit.landing.proposals import approval, full, picked, with_landing
 from unit.landing.test_approval_acts import BASE_MOVED
 from unit.landing.test_approval_keys import LEFT, must_fix_case, recheck
 from unit.landing.worlds import (
+    BASE,
     CHECKED,
     MOMENT,
     OTHER,
     PULL,
     REVIEWED,
     TIP,
+    TREE,
 )
 
 if TYPE_CHECKING:
@@ -100,10 +102,61 @@ def must_fix_fixed() -> Record:
     return with_landing(found, reviews=(LEFT, later))
 
 
-def unproven() -> Record:
-    """His approval of a proposal whose run lowered two bars the record names alike."""
-    checked = replace(CHECKED, lowered=(NOQA, NOQA))
-    return approved(with_landing(opened(), checked=checked))
+def lowered(*bars: Lowered) -> Record:
+    """His approval of a proposal whose run lowered `bars`, none of which a review holds."""
+    return approved(with_landing(opened(), checked=replace(CHECKED, lowered=bars)))
+
+
+def lowered_now(record: Record, *bars: Lowered) -> Record:
+    """`record` with its run's lowered bars now `bars`."""
+    landing = record.landing
+    assert landing is not None and landing.checked is not None
+    return with_landing(record, checked=replace(landing.checked, lowered=bars))
+
+
+# The bar of pull request 119, and the same file with one more assertion removed.
+FEWER = Lowered(path="tests/unit/guides/test_guides.py", how="1 assertion(s) fewer")
+MORE = replace(FEWER, how="2 assertion(s) fewer")
+# A fresh merge read of the proposed tip after his approval that calls him.
+CALL = MergeRead(
+    tip=TIP,
+    base=BASE,
+    base_tree=TREE,
+    verdict="call",
+    why="the repaired test asserts less than its criterion",
+    at=LATER,
+)
+
+
+def read_after(found: Record, read: MergeRead) -> Record:
+    """`found` with one more merge read of its proposed tip, `read`."""
+    landing = found.landing
+    assert landing is not None
+    return with_landing(found, reads=(*landing.reads, read))
+
+
+def seen_call() -> Record:
+    """His approval of a proposal whose read he saw called him, and a fresh call after it."""
+    found = approved(alone())
+    landing = found.landing
+    assert landing is not None
+    calls = tuple(replace(one, verdict="call") for one in landing.reads)
+    return read_after(with_landing(found, reads=calls), CALL)
+
+
+def of_lem_0_4_10(record: Record) -> Record:
+    """`record` with the keys of its proposal and of his approval in the form of Lem 0.4.10:
+    no facts."""
+    landing = record.landing
+    assert landing is not None and landing.proposed is not None
+    assert landing.standing is not None
+
+    def bare(keys: tuple[ReasonKey, ...] | None) -> tuple[ReasonKey, ...]:
+        return tuple(replace(key, facts=None) for key in keys or ())
+
+    proposed = replace(landing.proposed, reason_keys=bare(landing.proposed.reason_keys))
+    standing = replace(landing.standing, reason_keys=bare(landing.standing.reason_keys))
+    return with_landing(record, proposed=proposed, standing=standing)
 
 
 def refused(
@@ -209,10 +262,44 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
         "a reason it is not green is not one the owner approved (must-fix: ",
     ),
     "a later review left none": (must_fix_fixed, None, None),
-    "a reason the record cannot prove": (
-        unproven,
+    "the same lowered bar twice, as he approved it": (
+        lambda: lowered(NOQA, NOQA),
         None,
-        "a reason it is not green is not one the owner approved (lowered: calc.py",
+        None,
+    ),
+    "one more lowered bar alike after his approval": (
+        lambda: lowered_now(lowered(NOQA, NOQA), NOQA, NOQA, NOQA),
+        None,
+        "a reason it is not green is not one the owner approved (lowered: calc.py)",
+    ),
+    "pull request 119: one more assertion removed in the same file": (
+        lambda: lowered_now(lowered(FEWER), MORE),
+        None,
+        "a reason it is not green is not one the owner approved (lowered: tests/",
+    ),
+    "a fresh merge read after his approval calls him where the one he saw said merge": (
+        lambda: read_after(approved(alone()), CALL),
+        None,
+        "a merge read after the owner's approval calls him: the repaired test",
+    ),
+    "the same call carried over a rebase": (
+        lambda: read_after(approved(alone()), replace(CALL, carried_from=OTHER)),
+        None,
+        None,
+    ),
+    "a call like the one he approved against": (seen_call, None, None),
+    "an approval in the form of Lem 0.4.10, as he saw it": (
+        lambda: of_lem_0_4_10(decided()),
+        None,
+        None,
+    ),
+    "an approval in the form of Lem 0.4.10, a reason reworded": (
+        lambda: task_with(
+            of_lem_0_4_10(decided()),
+            decisions=(replace(WHERE, what="Where the words go"),),
+        ),
+        None,
+        "the reasons it is not green or the criteria changed",
     ),
     "the careful line of the fast track, which only the proposal reads": (
         lambda: approved(opened(), careful=("the login",)),

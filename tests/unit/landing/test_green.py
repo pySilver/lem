@@ -22,7 +22,7 @@ from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
-from lem.records.landing.propose import Proposed, ReasonKey, Standing
+from lem.records.landing.propose import Proposed, Standing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -564,7 +564,8 @@ def test_the_last_approval_names_its_day_and_how_it_came_without_the_owner() -> 
         f"the owner did not approve the criteria: they were approved on {LATER.date()} "
         "while the task ran without the owner"
     )
-    assert found.key == ReasonKey(kind="approved-alone", subject="2")
+    assert (found.key.kind, found.key.subject) == ("approved-alone", "2")
+    assert found.key.facts is not None
 
 
 def test_a_shape_is_optional_when_the_settings_make_the_change_careful() -> None:

@@ -29,6 +29,9 @@ The kinds, each the rule that gives it, and its subject:
 
 from typing import Literal
 
+import msgspec
+
+from lem.kernel import files
 from lem.records.base import Frozen
 from lem.records.landing.propose import ReasonKey
 
@@ -58,12 +61,18 @@ class Reason(Frozen, frozen=True, kw_only=True):
 
 
 def made(
-    kind: Kind, text: str | None, subject: str | None = None, *, unproven: bool = False
+    kind: Kind,
+    text: str | None,
+    subject: str | None = None,
+    *,
+    facts: tuple[object, ...] = (),
+    unproven: bool = False,
 ) -> Reason:
-    """The reason of `kind` about `subject`, in the words `text`."""
-    return Reason(
-        key=ReasonKey(kind=kind, subject=subject, unproven=unproven), text=text
-    )
+    """The reason of `kind` about `subject`, in the words `text`, which hold the template of
+    `kind` and the `facts` beside it."""
+    held = files.digest(msgspec.json.encode(facts))
+    key = ReasonKey(kind=kind, subject=subject, unproven=unproven, facts=held)
+    return Reason(key=key, text=text)
 
 
 def texts(found: tuple[Reason, ...]) -> tuple[str, ...]:

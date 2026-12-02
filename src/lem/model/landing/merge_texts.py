@@ -19,7 +19,7 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.landing.propose import Proposed, Standing
+    from lem.records.landing.propose import Proposed, ReasonKey, Standing
     from lem.records.record import Record
 
 
@@ -61,3 +61,10 @@ def seen(approval: Standing, made: Proposed) -> bool:
     """Whether the reasons and criteria of the proposal `made` are the ones he saw, by the
     digest of their words: how a carry judges an approval with no keys."""
     return approval.reasons_digest == digest_of(made.reasons, made.contract)
+
+
+def current(keys: tuple[ReasonKey, ...] | None) -> bool:
+    """Whether `keys` are of the form the rule of keys compares, each with the facts of its
+    words; else the approval is judged by the digest here. None (Lem 0.4.9 and before) and a
+    key with no facts (Lem 0.4.10) are not of that form."""
+    return keys is not None and all(key.facts is not None for key in keys)

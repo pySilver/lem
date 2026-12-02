@@ -146,8 +146,9 @@ LOWERED = (
     Lowered(path="tests/unit/test_login.py", how="a test removed"),
 )
 OTHER_WORDS = "in other words"
-# The kinds whose words `reworded` changes.
-REWORDED = frozenset(("decision", "criterion-changed", "lowered", "fast"))
+# The kinds whose words `reworded` changes. The careful topic of the fast track's line is a
+# fact of that line (which topic), not its wording: it is not reworded here.
+REWORDED = frozenset(("decision", "criterion-changed", "lowered"))
 
 
 def reworded_decision(decision: Decision) -> Decision:
@@ -199,9 +200,7 @@ def test_a_changed_wording_of_any_reason_changes_no_key(
         checked = replace(landing.checked, lowered=tuple(lowered))
         made = replace(made, landing=replace(landing, checked=checked))
     found = green.found(made, careful, world)
-    again = green.found(
-        reworded(made), tuple(f"{one}, {OTHER_WORDS}" for one in careful), world
-    )
+    again = green.found(reworded(made), careful, world)
     assert [reason.key for reason in again] == [reason.key for reason in found]
     words = tuple(reason.text for reason in found if reason.text is not None)
     assert words == green.reasons(made, careful, world)
