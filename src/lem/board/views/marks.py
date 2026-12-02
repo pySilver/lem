@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
 from lem.model.landing import green
+from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Row
@@ -19,6 +20,8 @@ if TYPE_CHECKING:
 GREEN = green.MEANS
 ALERT = "triangle-exclamation"
 BAD = "bad"
+# The guard's minutes with no sign of work before a due step that did not start shows.
+QUIET = QUIET_SECONDS // 60
 # A session the task lacks, or that stopped, as its chip says it, and the chip's hover.
 SESSIONS = MappingProxyType(
     {
@@ -36,6 +39,14 @@ SESSIONS = MappingProxyType(
                 "Lem sees no work of the task, and cannot read its session: look at the "
                 "session in agterm; when it is gone or does no work, open a session from its "
                 "page to start a fresh one"
+            ),
+        ),
+        "stalled": (
+            "step not started",
+            (
+                "A step of the task is due, and its session showed no sign of work for "
+                f"{QUIET} minutes: look at the session from its page, and tell "
+                "it to go on"
             ),
         ),
         "gone": (
@@ -57,13 +68,22 @@ def session(rows: tuple[Row, ...]) -> Chip | None:
 
 def need_of(rows: tuple[Row, ...]) -> str | None:
     """What the task lacks of its session: `stopped`, `unread` (a stop of a session Lem
-    cannot read, which may still work), `deaf`, `gone`, or None."""
+    cannot read, which may still work), `stalled` (a due step its session did not start, and
+    no stop), `deaf`, `gone`, or None."""
     for row in rows:
         if row.kind == "stopped":
-            return "unread" if row.unread else "stopped"
+            return stop_of(row)
         if row.kind == "session":
             return "deaf" if row.deaf else "gone"
     return None
+
+
+def stop_of(row: Row) -> str:
+    """Which row of the kind `stopped` `row` is: a due step that did not start, a stop Lem
+    could not read, or a confirmed stop."""
+    if row.stalled:
+        return "stalled"
+    return "unread" if row.unread else "stopped"
 
 
 def checks(record: Record) -> Chip | None:

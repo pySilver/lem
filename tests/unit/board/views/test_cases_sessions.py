@@ -573,6 +573,29 @@ def test_criterion_2_an_unread_stop_is_the_row_that_says_lem_cannot_read_the_ses
     ]
 
 
+def test_the_chip_of_a_due_step_its_session_did_not_start_says_so_and_no_stop() -> None:
+    """A row of the kind `stopped` with `stalled` (no stop was logged; a due step of the
+    landing did not start): the chip names the due step and the quiet, and sends the owner
+    to the session, as the row's verb and where do."""
+    due = Row(
+        kind="stopped",
+        key=f"stopped:{SLUG}",
+        task=SLUG,
+        since=hm("11:49"),
+        stalled=True,
+        step="merged",
+    )
+    chip = marks.session((due,))
+    assert chip is not None
+    title = chip.title or ""
+    assert chip.label == "step not started"
+    assert title.startswith(
+        "A step of the task is due, and its session showed no sign of work for 45 minutes"
+    )
+    assert "stopped" not in f"{chip.label} {title}"
+    assert "fresh" not in title
+
+
 def test_lem_waiting_lists_the_stop_as_the_board_has_it_and_whether_lem_can_read_it() -> (
     None
 ):
