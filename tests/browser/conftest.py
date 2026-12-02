@@ -4,9 +4,10 @@ from contextlib import ExitStack
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 from browser import chromium
+from browser.board_ui import WAIT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -85,6 +86,16 @@ def window(tmp_path: Path, playwright: Playwright) -> Iterator[OpenWindow]:
             return found
 
         yield opened
+
+
+@pytest.fixture(scope="session", autouse=True)
+def patient() -> None:
+    """An `expect` waits as long as a page's act does (`board_ui.WAIT`), not Playwright's 5
+    seconds. Under a full run's load a page took longer than that to draw what its case
+    waited for, in two cases of two full runs (`test_keys` and `test_live_sign`, each green
+    in five runs alone, seen by 2026-12-02). A case that holds returns at once, so only a
+    case that fails takes longer."""
+    expect.set_options(timeout=WAIT)
 
 
 @pytest.fixture
