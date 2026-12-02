@@ -37,8 +37,8 @@ during the plan execution"). By his settings Lem may take the recommended option
 the spec file and put the card up again with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
-What waits for him reaches his inbox through the board's server, which is its one sender, whether
-he is away or not (`inbox-reply`, below). A session sends no question there itself: one that is
+What waits for him reaches his inbox through the board's server, which is its one sender
+(`inbox-reply`, below). A session sends no question there itself: one that is
 not a thing of "Waits for you" (`lem waiting --task SLUG`) waits for him in the session.
 
 **A card in a task's session** waits for his answer, and the session goes on meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
@@ -84,10 +84,18 @@ record, so the merge stays his. His ruling
 on the event is a talk in the session: his merge, changes he names, a drop and a new request for
 another option, or a drop.
 
+**The criteria's page by time.** The same settings let the criteria's page approve them without
+him: before his yes the page has no recommended option to take, so its command approves
+`criteria.md` as it is (`alone`) when the page waited his minutes, he was quiet as long, and the
+personas' read of that text passed. It then ends with `from` `lem`, the outcome `closed` and a
+`said` line, and closes the overlay. Say the `said` line in one line and go on as
+`stages/interview.md`, step 6, says; there is no event's document. A word of his that names the
+criteria after it is his answer all the same.
+
 ## inbox-reply
 
 The owner's inbox is the Plannotator Inbox. The board's server sends each thing of "Waits for you"
-there once, whether his mark says away or not, in the thread named by the task's slug, as the
+there once, in the thread named by the task's slug, as the
 task's newest Claude Code session (`plannotator inbox call --session claude-code:ID`,
 `inbox.py`), and withdraws its question as the same session when the thing leaves the list. It
 sends most things one look (10 s) after they start to wait, so that an answer he gives here at

@@ -92,7 +92,7 @@ what the owner must do in one line. Wait for his word.
 ## A choice in the build
 
 A surprise in the build asks the owner nothing: the ladder decides it, its pick is taken at once,
-with him there or away, and he reads it at the pull request. Only the circuit breaker stops the
+and he reads it at the pull request. Only the circuit breaker stops the
 task (`stages/breaker.md`). A decision of the plan takes these steps too (`stages/plan.md`, step
 5): there is one path for every decision. Every decision goes into the task's record through one
 script, which also puts it on the board:

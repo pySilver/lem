@@ -163,8 +163,8 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    decisions log SLUG --by owner --what "the order of the ask" --chose "no order" --why "his
    answer" --words "HIS WORDS"`, and step 7 still reads the need. An answer that still names no
    task you can tell holds the task for him, as below. One question at most; his answer settles
-   it, and you go on. A clear read asks nothing. While he is away, and for a task of the night
-   (`night` in `lem task show SLUG`), ask nothing: take the standard track, and careful in doubt.
+   it, and you go on. A clear read asks nothing. For a task of the night (`night` in `lem task
+   show SLUG`), ask nothing: take the standard track, and careful in doubt.
    For the order, when exactly one open task fits his words, take that one: step 7 queues the task
    after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`, with the task you took and
    his words. When none fits, or more than one, read the request with his words and no task to
@@ -177,8 +177,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    `--order` takes the words of his that give the order, on one line. With no `--after`, it puts
    the hold `owner: order` on the task, and the task into the list of what waits for him (`lem
    waiting`). A read that names no path prints no `say`: the task gets its first line when he
-   answers, since a line said while he is away reaches nobody, and its row in "Waits for you"
-   tells him that it waits. Start nothing: the task waits for his answer to the one question
+   answers, and its row in "Waits for you" tells him that it waits. Start nothing: the task waits for his answer to the one question
    (`prompts/session.md`, "What comes next"). His answer is the read again, with the path: with
    `--after` and the task he names it is the queue of step 7, and for "no order" it is the read of
    step 8 with no `--order`. The type goes into `task.md` with its reason, and as `--type` and
@@ -348,9 +347,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    their order". Branch feat/export-notes-in-order. It waits for gift-note-in-export, as you said;
    "start export-notes-in-order now" starts it before that. Then the standard track: an interview
    here, then acceptance criteria for your yes. After that it runs to the pull request without you.
-   Wrong read? /lem be-careful.` One you put after the one open task that fits his words, while he
-   was away, says which: `It waits for gift-note-in-export, the one open task that fits "when the
-   gift note lands"; ...`. A task that waits by a need says `It waits for gift-note-in-export, and
+   Wrong read? /lem be-careful.` A task that waits by a need says `It waits for gift-note-in-export, and
    starts when that task lands or is answered.` in the same place. The first line of a task held
    for his order comes with his answer, one time. A read that prints no `say` for a task of the
    day, other than that hold, names no path: look at its options again. A decision you took for
@@ -389,7 +386,7 @@ queued task").
    step 2 first, with the line `request by: someone else` for such a ticket or item. `lem criteria
    approve` refuses `--small` for such a task, `--alone` for his own request, and `--alone` while
    the task runs with him (`mode` in `lem task show SLUG`):
-   - *While he is there*, the criterion of a ticket or an item somebody else wrote waits for his
+   - *A ticket or an item somebody else wrote*: its criterion waits for his
      yes before its builder starts: nobody at the terminal read that request. Its read, at step 8
      of "The request", is this wait: `--wait criteria` puts the hold `owner: criteria` on the task.
 
@@ -402,7 +399,7 @@ queued task").
      criterion? (y/n)". A yes to one criterion he can read above it is a fixed choice with no
      other context, so it stays in the conversation, as a yes to a guess does in the interview
      (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you", and his
-     Inbox asks it too. While it waits, keep the watch of his mark (`stages/away.md`, "The watch"). On his
+     Inbox asks it too. On his
      yes, `lem criteria approve SLUG --file TASK_DIR/criteria.md`: his approval, and the pull
      request is green for it. A change of his goes into `criteria.md` in his words first, then the
      same approval. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
@@ -413,11 +410,9 @@ queued task").
      `criteria.md` in his words, and then the read with `--wait criteria` is given again, so that
      he is asked his yes to the new text in a new row. His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
-   - *A task of the night, and such a ticket or item while he is away*: `lem criteria approve SLUG
-     --file TASK_DIR/criteria.md --alone`, and its builder starts with no wait. Its pull request is
-     then not green, since he did not approve the criterion, and the merge agent calls him. When
-     his away mark comes while the criterion waits for his yes, approve it so and start the builder
-     (`stages/away.md`).
+   - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
+     its builder starts with no wait. Its pull request is then not green, since he did not approve
+     the criterion, and the merge agent calls him.
 2. **The brief**, `brief.md` in the task directory, with this and nothing more:
 
    ```
@@ -462,6 +457,6 @@ queued task").
      Write the lead's brief of step 6 of "The request" over the fast track's, then take
      `stages/interview.md` here: it reads the builder's `report.md` as the scout's report,
      and its commits stay on the branch for the lead. His approval of the criteria on the
-     standard track replaces the fast track's. So does an approval with `--alone` while the task
-     still runs without him (a night's task, or his away mark), also over a fast-track approval
-     that was `--alone` itself: both stay in the record, and the pull request is not green for it.
+     standard track replaces the fast track's. So does an approval with `--alone` of a night's
+     task, also over a fast-track approval that was `--alone` itself, and one that his rule of a
+     pick by time made at the criteria's page (`stages/interview.md`, step 6): both stay in the record, and the pull request is not green for it.

@@ -145,7 +145,6 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `plan <what>` | as `new`, and the lead stops at the committed plan for the owner to read. A plan is the standard track's, so the ask takes the standard track, and the task's first line says so | `stages/new.md` |
 | `build [<task> or <plan file>]` | the build of a task whose plan the owner read. With no name it lists those tasks and asks which. His "start SLUG now" for a task queued by his order removes the order, and the task starts | `stages/start.md`, "`/lem build`" |
-| `im-away`, `im-back` | the owner says that he is away, and an interview and criteria that wait for his yes go on without him, or that he is back; a build and a merge are the same either way. His word holds in every repository on this machine | `stages/away.md` |
 | `be-careful`, `standard-track`, `drop` `[<task>]` | the owner corrects a task: careful until its merge, the standard track until its pull request exists, or not wanted | `stages/correct.md` |
 | `park`, `resume` `[<task>]` | the owner puts a task aside, a breaker's answer with his help and `drop`, or goes back to it: a parked task goes on in its own worktree, a dropped one in a new task from its handoff and its branch, and a dropped one the release stop blocked in a new request from its notes and its branch | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
@@ -187,15 +186,17 @@ background and a wake-up from the board's server.
   at its pull request only. He answers in the task's own session, or from his inbox
   (`inbox-reply`). A question that comes back to him after his yes is one page with the whole
   picture (`ask-owner`), and the task goes on with the work that does not need its answer. The
-  build asks him nothing, there or away. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
+  build asks him nothing. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick past the personas makes the pull request not green. Only
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
   "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
-  he helps, parks the task or drops it. He is away or there for the whole machine: his `/lem
-  im-away` in any session holds in every repository, and it matters for an interview and criteria
-  that wait for his yes. A night's task runs without him until it ends, whatever his status. A task
-  that ran without him is merged as any other: by the merge agent, or by him when it calls him.
+  he helps, parks the task or drops it. Lem takes him as away only by his own settings
+  (`[auto_pick]`): a question's page, the criteria's page too, waits his minutes with no message
+  and no input of his, and its own command then takes the recommended option or approves the
+  criteria without him (`ask-owner`, "A pick by time"); the pull request is then not green and his
+  to merge. A night's task runs without him until it ends. A task that ran without him is merged
+  as any other: by the merge agent, or by him when it calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.

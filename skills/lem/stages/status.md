@@ -29,10 +29,7 @@ Then say what waits for him, as one list in one order, the same at every bare `/
 lem waiting
 ```
 
-While `owner` says that he is away, the list's first line says so and since when, in his clock,
-and that it holds for the whole machine, since he may have said it in another repository: "You
-are away since 14:05, in every repository on this machine; the tasks go on without you until
-/lem im-back." Then it gives the board's own entries of "Waits for you", in the board's order
+It gives the board's own entries of "Waits for you", in the board's order
 (`tasks`): one for each task, with each of its things in its order (`things`, each with its
 `key`, its `kind` and its `verb`, the board's words for it). You say them so, in plain names and
 never in task codes. A task of one thing is one line, as the board's plain row. A task of two or

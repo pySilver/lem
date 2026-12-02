@@ -357,7 +357,8 @@ A card ends once. The overlay wait and the board both read the first end on the 
   (`local` or `door`), `device` (`phone` or `computer`), and a `said` line.
 - `result.from` is `lem` for the recommended option that the card's own wait took by the owner's
   settings (`[auto_pick]`), with a `said` line and `event`, the event's document Lem wrote, whose
-  two parts the task's session writes.
+  two parts the task's session writes. For the criteria's page before his yes it is the outcome
+  `closed`, with a `said` line: the wait approved the criteria without him.
 - After a wait returns `pending`, `lem ask wait PAGEID` reads the answer from the task record. A
   later answer or close leaves the first result in place.
 

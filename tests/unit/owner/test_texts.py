@@ -38,7 +38,17 @@ def row(name: str, head: str) -> str:
     return found[0]
 
 
-def test_a_tasks_corrections_are_subcommands() -> None:
+def test_a_tasks_corrections_are_subcommands_and_no_text_marks_him_away() -> None:
+    """His presence has no command: the rule of his settings takes him as away
+    (`[auto_pick]`), and no text of the skills names a command of a mark."""
+    named = [
+        path.relative_to(SKILL.parent)
+        for path in SKILL.parent.rglob("*.md")
+        for word in ("/lem im-away", "/lem im-back", "lem owner ")
+        if word in path.read_text(encoding="utf-8")
+    ]
+    assert named == []
+    assert not (SKILL / "stages" / "away.md").exists()
     corrections = row("SKILL.md", "`be-careful`, `standard-track`, `drop`")
     assert "`stages/correct.md`" in corrections
 
