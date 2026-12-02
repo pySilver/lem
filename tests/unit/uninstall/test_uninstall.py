@@ -278,6 +278,47 @@ def test_with_no_cronn_set_up_it_asks_no_status(
     assert ("cronn",) not in machine.calls
 
 
+@pytest.mark.parametrize(
+    ("error", "why", "fix"),
+    [
+        (
+            httpx.ConnectError,
+            "nothing takes a connection on cronn's port 8123: refused",
+            "the owner starts cronn (the cronn skill, When something is not running)",
+        ),
+        (
+            httpx.ReadTimeout,
+            "cronn's status on port 8123 gave no answer Lem can read: refused",
+            "the owner waits a moment",
+        ),
+    ],
+    ids=["nothing on the port", "slow"],
+)
+def test_a_status_of_cronn_that_was_slow_asks_a_wait_and_no_start_of_cronn(
+    machine: Machine,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    error: type[httpx.TransportError],
+    why: str,
+    fix: str,
+) -> None:
+    """Only a port where nothing takes the connection says that cronn does not run; a status
+    that was slow asks for a moment's wait, then the run that finishes the uninstall."""
+
+    def status(url: str, **_given: object) -> httpx.Response:
+        machine.calls.append(("cronn",))
+        raise error("refused", request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", status)
+    refused = called(capsys, "--yes")
+    assert refused.code == 1
+    assert refused.body["refusal"] == {
+        "code": "uninstall-incomplete",
+        "why": why,
+        "fix": f"{fix}; then lem uninstall again",
+    }
+
+
 @pytest.mark.parametrize("status", ["queued", "building", "landing"])
 def test_an_open_task_refuses_before_any_removal(
     machine: Machine, capsys: pytest.CaptureFixture[str], status: Status

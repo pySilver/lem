@@ -18,15 +18,21 @@ def init(folder: Path) -> dict[str, str]:
     target = git.path / source.CAST
     if occupied(target):
         raise Refusal(
-            "cast-exists", f"the owner's cast path {target} is in use", "edit it there"
+            "cast-exists",
+            f"the owner's cast path {target} is in use",
+            "the owner edits it there",
         )
     if project.cast_at(git, state, refs.refs(git)) is not None:
         raise Refusal(
-            "cast-exists", "the default branch has the owner's cast", "use that cast"
+            "cast-exists",
+            "the default branch has the owner's cast",
+            "the owner uses that cast",
         )
     shipped = root() / "skills" / "lem-panel" / "cast"
     if not source.paths_of(shipped):
-        raise Refusal("cast-missing", "Lem has no cast templates", "install Lem again")
+        raise Refusal(
+            "cast-missing", "Lem has no cast templates", "the owner installs Lem again"
+        )
     copy_cast(shipped, target)
     return {"dir": str(target), "source": str(shipped)}
 

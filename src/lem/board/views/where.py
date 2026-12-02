@@ -92,8 +92,10 @@ def stopped(row: Row) -> str:
             "Lem cannot read whether the task’s session works. It sent the session "
             f"the status message after {QUIET} minutes with no event of the task, and "
             f"saw no event of the task in the {ANSWERED} minutes after it. Lem opens no "
-            f"second session by itself. {OPEN} a fresh agent reads the "
-            "task’s state and goes on from there. The old pane stays open in agterm."
+            "second session by itself. Look at the task’s session in agterm first: it may "
+            "still work. When it is gone or does no work, open the session from this row "
+            "or the task’s header, at the Mac: a fresh agent reads the task’s state and "
+            "goes on from there, and the old pane stays open in agterm."
         )
     if row.restarted:
         said = (
