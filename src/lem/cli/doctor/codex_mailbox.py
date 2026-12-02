@@ -15,10 +15,12 @@ if TYPE_CHECKING:
 NAME = "Codex reviewer mailbox"
 FIX = (
     "The owner adds `mailbox-chat.py codex-hook` to Codex's SessionStart hooks and trusts it "
-    "in Codex's `/hooks` dialog. Add the recipe's `host_executable` and `prefix_rule` for "
-    "`mailbox-chat.py say --file` to the Codex rules. Add `on message "
-    "/full/path/to/mailbox-chat.py agterm-hook` to agterm's hooks.conf and run "
-    "`agtermctl hooks reload`. Use the same temporary directory for agterm and the reviewer."
+    "in Codex's `/hooks` dialog. The owner adds the recipe's `host_executable` and "
+    "`prefix_rule` for `mailbox-chat.py say --file` to the Codex rules. The owner adds "
+    "`on message '/full/path/to/mailbox-chat.py' agterm-hook --codex '/full/path/to/codex'` "
+    "to agterm's hooks.conf and runs `agtermctl hooks reload`. The owner needs `--codex` "
+    "only when agterm's PATH cannot run the owner's Codex, as for an npm or nvm install, and "
+    'then names the native binary that `ps -o comm= -p "$(pgrep -nx codex)"` prints.'
 )
 
 
