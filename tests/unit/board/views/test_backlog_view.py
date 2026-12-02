@@ -174,7 +174,9 @@ def test_only_a_reviewer_s_item_says_who_added_it(tmp_path: Path) -> None:
     assert entries["invoice-footer-wraps"].added is None
     receipt = entries["-read-the-receipt-s-total-by-its-label"].added
     assert receipt is not None
-    assert receipt.said.startswith("added by the reviewer")
+    assert receipt.said == (
+        "added by the reviewer of the night's and the retro's proposals on 2026-11-25"
+    )
 
 
 def test_a_page_away_from_the_mac_gives_the_same_lines_to_copy(
