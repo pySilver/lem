@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Literal
 
 from lem.board.inputs.text import Look
 from lem.board.views import rule, stopped
+from lem.model.criteria import grilling
 from lem.model.owner import merging, turns
 from lem.records.base import Frozen, Moment
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
@@ -142,7 +143,7 @@ def status_said(seen: Seen) -> rule.Said:
 def turn_said(seen: Seen) -> rule.Said:
     """The words of a task the owner's hold or a breaker holds while it is not his turn: its
     session works on his answer, Lem goes on without him while the task runs alone, the
-    personas read the criteria, or Lem writes them."""
+    personas read the criteria, agents check them against the code, or Lem writes them."""
     task = seen.record.task
     session = seen.session
     if session is not None and session.live and session.working:
@@ -154,7 +155,7 @@ def turn_said(seen: Seen) -> rule.Said:
         return rule.READING
     if isinstance(task.hold, BreakerHold):
         return rule.HELD
-    return rule.WRITES
+    return rule.CHECKS if grilling.holds(task) else rule.WRITES
 
 
 def since_of(seen: Seen) -> Moment:

@@ -12,7 +12,16 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import approvers, clear, digest, load_part, skip, waits, yes
+from lem.model.criteria import (
+    approvers,
+    clear,
+    digest,
+    grilling,
+    load_part,
+    skip,
+    waits,
+    yes,
+)
 from lem.model.criteria.read import Sheet
 from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
@@ -114,8 +123,18 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
 
 
 def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
-    """The approval and his yes in one record, after the rules of who approves."""
+    """The approval and his yes in one record, after the rules of who approves; refused
+    while an agent of the grilling is still open, so that no yes comes before what it found."""
     task = record.task
+    if grilling.holds(task):
+        raise Refusal(
+            "grilling-open",
+            f"an agent still grills {task.slug}'s criteria against the code, and his page "
+            "waits for what it finds",
+            f"lem criteria grill {task.slug} done --seat N closes each open agent, with its "
+            'answer file (--file ANSWER) or why it gave none (--why "WHY"); lem criteria '
+            f"grilled {task.slug} names the open ones (stages/interview.md, step 5)",
+        )
     refusal = refusal_of(task, asked)
     if refusal is None and asked.by in ENDS_WAIT:
         refusal = load_part.missing(record, asked.sheet)

@@ -18,6 +18,7 @@ from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner.looks import Look, Row, Session
 from lem.records.criteria import Criteria
+from lem.records.grilling import Grill, Grilling, Obstacle
 from lem.records.holds import OwnerHold
 from lem.store.places import Workspace
 
@@ -49,14 +50,21 @@ def here_of(tmp_path: Path) -> Here:
     return called
 
 
-def sent(called: Here, text: str | None, *, skipped: bool = False) -> Payload:
-    """The question of the criteria of `shop`, with `text` as its `criteria.md`, and the
-    personas' read skipped when `skipped` says so."""
+def sent(
+    called: Here,
+    text: str | None,
+    *,
+    skipped: bool = False,
+    grilling: Grilling | None = None,
+) -> Payload:
+    """The question of the criteria of `shop`, with `text` as its `criteria.md`, the
+    personas' read skipped when `skipped` says so, and the grilling `grilling`."""
     if text is not None:
         (called.folder("shop") / "criteria.md").write_text(text, encoding="utf-8")
     record = records.record("shop")
     hold = OwnerHold(on="criteria", line="The criteria wait for your yes.", since=NOW)
     criteria = Criteria(skip="yes", skip_at=NOW) if skipped else record.task.criteria
+    criteria = msgspec.structs.replace(criteria, grilling=grilling)
     task = msgspec.structs.replace(record.task, hold=hold, criteria=criteria)
     row = Row(kind="criteria", key="held:shop", task="shop", since=NOW)
     found = source.RowFacts(
@@ -167,3 +175,57 @@ def test_criteria_that_name_only_the_developer_say_that_nobody_read_them(
     assert after.startswith(":::question-text\nApprove the criteria of shop?")
     assert f"The criteria wait for your yes.\n\n{line}" in after
     assert "did not read" not in sent(here_of(tmp_path / "read"), FAST).body
+
+
+MEANS = (
+    "The footer is a template that three pages copy, so criterion 1 touches all three."
+)
+
+
+def test_the_grilling_stands_after_the_criteria_and_what_the_agents_wrote_is_fenced(
+    tmp_path: Path,
+) -> None:
+    obstacle = Obstacle(criteria=(1,), place="templates/footer.html:4", means=MEANS)
+    grills = (
+        Grill(
+            number=1,
+            name="fable",
+            seat="claude/fable:high",
+            agent="claude",
+            started=NOW,
+            ended=NOW,
+            obstacles=(obstacle,),
+            view=("- [ ] One footer template, included by the three pages.",),
+        ),
+        Grill(
+            number=2,
+            name="astra",
+            seat="codex/gpt-6.2-astra:high",
+            agent="codex",
+            started=NOW,
+            ended=NOW,
+            failed="did not end within 8 minutes",
+        ),
+    )
+    closed = Grilling(started=NOW, digest="x", criteria=1, grills=grills)
+    drafted = sent(here_of(tmp_path), FAST, grilling=closed)
+    after = outside_the_fence(drafted.body)
+    grilling, question = after.split(":::question-text\n", 1)
+    assert grilling.split("\n\n")[:3] == [
+        "Fable (1) read the criteria against the code: 1 obstacle.",
+        "Astra (2) failed; why is in the block below.",
+        (
+            "These obstacles are of the criteria before the change: nobody grilled the "
+            "new text."
+        ),
+    ]
+    assert (
+        "```text\nFable (1), claude/fable:high\n"
+        f"  Criterion 1, at templates/footer.html:4: {MEANS}\n"
+        "  Guess: - [ ] One footer template, included by the three pages.\n"
+        "Astra (2), codex/gpt-6.2-astra:high\n"
+        "  Failed: did not end within 8 minutes\n```"
+    ) in grilling
+    assert question.startswith("Approve the criteria of shop?\n\nThe criteria wait")
+    assert "- [ ]" not in question
+    assert "Fable" not in sent(here_of(tmp_path / "none"), FAST).body

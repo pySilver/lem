@@ -6,6 +6,7 @@ and each wait of his own."""
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.criteria import grilling
 from lem.model.owner import answers, hold_question, turns
 from lem.records.holds import BreakerHold
 
@@ -24,6 +25,8 @@ OWN = MappingProxyType(
         "plan": "The plan waits for you",
     }
 )
+
+CHECKS = "Lem checks the criteria against the code"
 
 
 def held(seen: Seen) -> str:
@@ -60,10 +63,12 @@ def breaker(task: Task, *, working: bool) -> str:
 
 
 def waiting(task: Task, hold: OwnerHold) -> str:
-    """A wait of his: the personas' read, the interview and the criteria it ends in, or his
-    own step."""
+    """A wait of his: the personas' read, the check of the criteria against the code, the
+    interview and the criteria it ends in, or his own step."""
     if turns.reading(task, hold.since):
         return "The personas read the criteria"
+    if grilling.holds(task):
+        return CHECKS
     if hold.on != "interview":
         return OWN.get(hold.on, WAITS)
     if turns.asked(task) is None:

@@ -44,15 +44,25 @@ When the request does not fit, the builder stops, and the standard track starts.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Your page
    of the criteria says so in one line, and you can ask for the read there.
-4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
+4. **Agents check them against the code.** After an interview, agents read the criteria and the
+   code at the same time as the personas. When your computer has Codex, two agents of two model
+   families do the check, each alone. Without Codex, the [fallback seat](settings.md#seats) does
+   the second check. With no fallback seat, one agent does the check, and your page says so.
+   When no agent can start, nobody does the check, and your page says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
+   keep, or two criteria in conflict. It can be a load that the design cannot hold, a part
+   that nobody named, a step that you cannot undo, or a careful topic. They make no plan. Your page shows each obstacle with
+   its place in the code, and their short guess of how to build the change. An obstacle is not a
+   question: you change a criterion, or you give your yes. The page waits for the agents for 8
+   minutes at most. Then it says which agent failed, and why.
+5. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
    personas agree. A [night task](night.md) goes on without your yes.
-5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
+6. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
    of each builder names each other open task on the same files, with its stage, the files and the
    lines. The builder keeps to its own part and tells where the two changes meet, and the pull
    request names those tasks. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
-6. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
+7. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
    comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
    ([what Lem saw outside the task](pull-request.md#what-lem-saw-outside-the-task)).
 
