@@ -49,6 +49,8 @@ if TYPE_CHECKING:
 LATER = MOMENT + timedelta(minutes=3)
 # The keys that a release after `1abdb17aa` writes beside the old ones.
 NEW_KEYS = ("reason_keys",)
+# The release of Lem whose code the pins were taken on (`1abdb17aa`).
+PINNED_ON = "0.4.8"
 BASE_MOVED = Refusal("base", "the base moved", "lem land next task-a")
 FRONT = Refusal(merge_front.CODE, "task-b holds the front", "nothing to do")
 KEPT = Refused(tip=TIP, source="lem", kind="rule", line="rule", by="merger", at=MOMENT)
@@ -65,8 +67,11 @@ def without_new_keys(found: dict[str, object]) -> dict[str, object]:
 
 
 def pinned(record: Record) -> str:
-    """The sha256 of the record's JSON, with no key that a later release added."""
+    """The sha256 of the record's JSON, with no key that a later release added, and with the
+    release the pins were taken on: a record's `release` is the app's own, which no act
+    writes, and it moves with each release of Lem."""
     found = msgspec.json.decode(msgspec.json.encode(record))
+    found["release"] = PINNED_ON
     landing = found.get("landing")
     if isinstance(landing, dict):
         without_new_keys(landing)
