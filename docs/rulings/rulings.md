@@ -119,6 +119,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   affects, and the real load it must hold.** "Treat it like a meeting that we used to have before
   AI"; the load is asked in numbers, "predictable real requirements (traffic or number of db
   rows)", and kept with the criteria he approves. (2026-12-01)
+- **Before his yes, agents grill the acceptance criteria against the code for obstacles, and
+  nobody plans before his yes.** "some grilling step that checks for obstacles for what we want
+  to build before the actual plan", by two models when two are there; the obstacles go on his one
+  page, and of the questions that still come back after the plan he said "that’s the price".
+  (2026-12-02)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
   taken.** (2026-11-22)

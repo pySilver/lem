@@ -7,7 +7,8 @@ comes after.
 
 The first line says green or not green, and each reason for "not green" comes next. Then come your
 request, the acceptance criteria with their tests, the checks (your test commands), and each
-decision with who took it and why.
+decision with who took it and why. The checks also list each obstacle that agents found in the
+criteria before your yes.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It

@@ -55,6 +55,8 @@ the task's session.
 - Criteria that wait for your yes go with their text from `criteria.md` above the question, and a
   link to the task's Criteria tab. A text of more than 60 lines shows its first 60 lines, and the
   Criteria tab shows the whole text.
+  The question also shows the result of the [check against the code](flow.md#the-standard-track).
+  It has one line for each agent and for each obstacle, and the agents' guess of the build.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
