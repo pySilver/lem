@@ -151,11 +151,13 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    `shop/dates.py`. Fast track? (y/n)", or "Is the 0 wrong today, a fix, or do you want a new rule
    for refunds, a feat?" (his example of 2026-11-16: "From such input its kinda hard to deduct if
    we want to investigate the bug or its a feature request."). Before you ask it, put your guess
-   on record with the wait for his answer, `lem task read SLUG --type TYPE --why "WHY" --track
-   TRACK --wait request`, with no `--order` and no `--after`: it prints no `say`, the task stays
-   `shaping`, and the hold `the request waits for the owner` gives it its row in "Waits for you"
-   and its question in his Inbox, as an interview has. A session that takes the task up finds that
-   hold and asks the question again. His answer is the read of step 8, with no `--wait`. A
+   and the question on record, `lem task read SLUG --type TYPE --why "WHY" --track TRACK --wait
+   request --question "THE QUESTION, YOUR GUESS FIRST"`, with no `--order` and no `--after`: it
+   prints no `say`, the task stays `shaping`, and the hold's line, `the request waits for the
+   owner: ` and the question, is its row in "Waits for you" and its question in his Inbox. Then
+   ask it in the session in the same words. A session that takes the task up reads that line
+   (`hold_line` of `lem task show SLUG`) and asks it again. His answer, here or in his Inbox, is
+   the read of step 8, with no `--wait`. A
    question on the order names each answer, so that no answer
    has two readings: each open task that fits his words, and "no order": "Queue this after
    gift-note-in-export, after gift-note-on-invoice, or no order?". When one task fits, or none,
@@ -225,7 +227,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      then it takes the standard track with an interview. A ticket, an item or a report that asks for one
      plain change takes the fast track all the same: the standard track has a lead and a plan, and a
      plan is never on the fast track. When somebody else wrote it, its one criterion still waits for
-     his yes before the builder starts, while he is there ("The fast track", step 1). A ticket or
+     his yes before the builder starts, for a task of the day ("The fast track", step 1). A ticket or
      a backlog item that somebody other than the developer at the terminal wrote (its creator as
      the tracker gives it, or the author of the item's file in
      `git log`; in doubt it is somebody else's), and every item of the night, is a complete request
@@ -271,7 +273,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      sense before that result exists.
    His order queues the task here, on every track. A need is asked here before the fast track's
    builder, an investigator or the lead of a complete request. On the standard track with an
-   interview, the interview and his yes come first, while he is there, and `stages/start.md` asks
+   interview, the interview and his yes come first, for a task of the day, and `stages/start.md` asks
    the need after them (step 1). The scout and the criteria then read a base without the earlier
    task's result: a criterion that the result makes false is a change of the criteria, and the pull
    request is not green for it.
@@ -328,7 +330,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      lem task move SLUG building
      ```
 
-     For a ticket or an item somebody else wrote, while he is there, the read is the wait for his
+     For a ticket or an item somebody else wrote, in a task of the day, the read is the wait for his
      yes of "The fast track", step 1, and the move to `building` comes after his yes;
    - the standard track from a complete request: the read with `--track full --then lead`, then
      steps 1 to 3 of `stages/start.md`. This session is the lead: then follow `brief.md`; nothing
@@ -388,8 +390,8 @@ queued task").
    A request that is not his own sentence, a task of the night (`night` in `lem task show SLUG`)
    or a ticket or an item somebody else wrote, gets no approval in his name: write the brief of
    step 2 first, with the line `request by: someone else` for such a ticket or item. `lem criteria
-   approve` refuses `--small` for such a task, `--alone` for his own request, and `--alone` while
-   the task runs with him (`mode` in `lem task show SLUG`):
+   approve` refuses `--small` for such a task, `--alone` for his own request, and `--alone` for a
+   task of the day (`mode` in `lem task show SLUG`):
    - *A ticket or an item somebody else wrote*: its criterion waits for his
      yes before its builder starts: nobody at the terminal read that request. Its read, at step 8
      of "The request", is this wait: `--wait criteria` puts the hold `owner: criteria` on the task.

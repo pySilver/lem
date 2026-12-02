@@ -55,8 +55,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 ## What comes next
 
-- **The shape**: no shape on the record yet, a new request, or the owner's hold with the line `the
-  request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`. Opened because `new`,
+- **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
+  `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
+  is the rest of that line. Opened because `new`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
