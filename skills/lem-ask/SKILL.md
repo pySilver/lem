@@ -394,8 +394,10 @@ one line but `chart`; Lem builds the page and the Inbox's text from them:
 
 `lem ask` refuses such a card that lacks a part (`ask-picture`, each missing part in `why`) before
 anything opens, in agterm or in the browser. `lem ask q` cannot carry the parts: write a spec file
-and run `lem ask ask SPEC`. A label may not hold a dash with white space around it, where the
-Inbox cuts a label. `context` and `body` stay for the page only (detail, code, a table): the
+and run `lem ask ask SPEC`. The `prompt` is a plain question on one line, which opens with no
+list or task marker, no `:::` and no `Recommended:`, `Why:`, `Stakes:`, `Holds up:` or `Stopped:`.
+A label is not blank, holds no " — ", " – " or " - " (where the Inbox cuts a label), and does
+not end with such a dash. `context` and `body` stay for the page only (detail, code, a table): the
 Inbox gets the parts, and a line that the page shows more. `lem ask demo` has no task.
 
 The page, the card's row in "Waits for you", `lem waiting` (`meanwhile`) and the Inbox say what
