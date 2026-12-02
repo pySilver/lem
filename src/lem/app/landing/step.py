@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
 
 type Act = Callable[[frame.Context], object]
+type Check = Callable[[frame.Context], None]
 
 
 def opened(
@@ -59,13 +60,16 @@ def looked(context: frame.Context) -> world.Due:
 
 
 def landed(
-    folder: Path, slug: str, verb: world.Verb, act: Act, *, server: bool = False
+    folder: Path, slug: str, verb: world.Verb, act: Act, check: Check | None = None
 ) -> Envelope:
-    """Run the step `verb` of the task `slug` with its act, and give its envelope; `server`
-    when the board server's process takes it (`server_step.py`), which its lock names."""
+    """Run the step `verb` of the task `slug` with its act, and give its envelope; `check`
+    refuses it under the lock, from the record and the world of that moment, when the caller
+    may not take it (`fixed_run.py`)."""
     workspace = places.workspace(folder)
     tasks.read(workspace.state, slug)
     now = clock.now()
-    with steps.step(workspace.state, slug, verb, now, server=server) as holder:
+    with steps.step(workspace.state, slug, verb, now) as holder:
         context = allowed(opened(workspace, slug, now, verb=verb), verb)
+        if check is not None:
+            check(context)
         return step_reply.finished(context, verb, act(replace(context, run=holder.run)))

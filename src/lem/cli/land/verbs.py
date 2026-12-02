@@ -3,6 +3,7 @@
 from lem.cli.group import LazyGroup
 
 VERBS = (
+    ("run", "lem.cli.land.run"),
     ("start", "lem.cli.land.start"),
     ("base", "lem.cli.land.base"),
     ("polish", "lem.cli.land.polish"),

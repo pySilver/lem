@@ -4,8 +4,7 @@ only: the files hold the truth, and a server that starts again starts with none 
 For each workspace: when it last looked at the forge and pruned, each bookkeeping of a pull
 request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
 try), the merges and the cleanups this server runs (and the last failure of each cleanup, said
-once), the process of each task's fixed landing step it started with the revision of the record
-it started at, the line of each merge's end, the problems its board shows (`serve.Workspace.forge`,
+once), the line of each merge's end, the problems its board shows (`serve.Workspace.forge`,
 `failed`, `pruned` and `session_problem` on `main`), and when the traceback of each fault of a
 duty last went to the server's log. Beside them, the problem of each loop of the server's life
 whose last step failed, which every board shows.
@@ -14,7 +13,7 @@ whose last step failed, which every board shows.
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -31,30 +30,6 @@ RETRY = timedelta(seconds=RETRY_SECONDS)
 TRACE_EVERY = 3600.0
 
 type Key = tuple[str, ...]
-
-
-class Child(Protocol):
-    """A process the server started and does not wait for: whether it ended, and its exit."""
-
-    def poll(self) -> int | None:
-        """Its exit once it ended, else None."""
-        ...  # pragma: no cover
-
-
-@dataclass(kw_only=True)
-class Taking:
-    """The process of a task's fixed landing step that this server started, the task and the
-    revision of its record it started at, and whether its end was noted."""
-
-    slug: str
-    revision: int
-    child: Child
-    noted: bool = False
-
-    @property
-    def key(self) -> Key:
-        """What a failed process waits under: the task and the revision of its record."""
-        return ("landing", self.slug, str(self.revision))
 
 
 @dataclass
@@ -88,7 +63,6 @@ class Kept:
     merging: dict[str, threading.Thread] = field(default_factory=dict)
     cleaning: dict[str, threading.Thread] = field(default_factory=dict)
     unclean: dict[str, str] = field(default_factory=dict)
-    taking: dict[str, Taking] = field(default_factory=dict)
     said: dict[str, str] = field(default_factory=dict)
     problems: dict[str, str] = field(default_factory=dict)
     traces: Traces = field(default_factory=Traces)

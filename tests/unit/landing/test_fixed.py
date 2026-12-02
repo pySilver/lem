@@ -1,5 +1,6 @@
-"""Whether a due start, base or checks is the fixed kind that the board server takes, or why the
-task's session takes it (`model/landing/fixed.py`), and the actor `lem land next` gives each by
+"""Whether a due start, base or checks is the fixed kind that `lem land run` takes, or why it
+needs a judgment or the owner (`model/landing/fixed.py`), and what the command's look makes of
+each (`app/landing/fixed_look.py`), by
 the rule (`model/landing/taker.py`): the clean case of each step, and each judgment beside it."""
 
 from typing import TYPE_CHECKING
@@ -7,11 +8,12 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import next as next_step
+from lem.app.landing import fixed_look
 from lem.model.landing import fixed, phases
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.world import Rules
 from lem.records.holds import Blocked
+from lem.records.journal.landing import CheckEnd
 from lem.records.landing.start import Resolution
 from lem.records.work import Span
 from unit.landing.worlds import (
@@ -40,8 +42,8 @@ def with_task(record: Record, **fields: object) -> Record:
 
 
 def judged(record: Record, found: World) -> tuple[str, str | None]:
-    """The due step of the record in the world `found`, and why the session takes it (None
-    for the server's)."""
+    """The due step of the record in the world `found`, and why it needs a judgment (None for
+    the fixed kind)."""
     due = phases.due(record, found)
     assert due.step in fixed.STEPS, due
     return due.step, fixed.judged(record, found, due.step)
@@ -70,11 +72,13 @@ def judged(record: Record, found: World) -> tuple[str, str | None]:
         "checks whose definitions changed after a passed run",
     ],
 )
-def test_the_fixed_kind_of_each_step_is_the_servers(
+def test_the_fixed_kind_of_each_step_is_the_commands(
     record: Record, found: World, step: str
 ) -> None:
     assert judged(record, found) == (step, None)
-    assert next_step.taken(record, found).actor == "server"
+    due, takes = fixed_look.taking(record, found)
+    assert takes is True
+    assert due.actor == "session"
 
 
 @pytest.mark.parametrize(
@@ -139,9 +143,9 @@ def test_a_judgment_leaves_the_step_to_the_session(
     assert found_step == step
     assert why is not None
     assert part in why
-    taken = next_step.taken(record, found)
-    assert taken.actor == "session"
-    assert taken.why.endswith(f"; the session takes it: {why}")
+    due, takes = fixed_look.taking(record, found)
+    assert takes is False
+    assert due.why.endswith(f"; the session takes it: {why}")
 
 
 def test_a_protected_branch_leaves_the_start_to_the_session() -> None:
@@ -166,10 +170,17 @@ def test_a_protected_branch_leaves_the_start_to_the_session() -> None:
         ),
         (task("open", **UNCHECKED), "open"),
         (task("landing", **{**UNCHECKED, "phase": "open"}), "open"),
+        (with_task(task(**UNCHECKED), part_of="the-feature"), "a part of a feature"),
     ],
-    ids=["a hold", "a builder at work", "an open task", "an open landing"],
+    ids=[
+        "a hold",
+        "a builder at work",
+        "an open task",
+        "an open landing",
+        "a part of a feature",
+    ],
 )
-def test_no_step_of_a_task_that_is_not_free_is_the_servers(
+def test_no_step_of_a_task_that_is_not_free_is_the_commands(
     record: Record, part: str
 ) -> None:
     why = fixed.judged(record, world(), "checks")
@@ -177,7 +188,7 @@ def test_no_step_of_a_task_that_is_not_free_is_the_servers(
     assert part in why
 
 
-def test_a_builder_whose_span_ended_leaves_the_step_to_the_server() -> None:
+def test_a_builder_whose_span_ended_leaves_the_step_to_the_command() -> None:
     span = Span(name="builder", job="the repair", start=MOMENT, end=MOMENT)
     record = with_task(task(**UNCHECKED), spans=(span,))
     assert fixed.judged(record, world(), "checks") is None
@@ -186,3 +197,45 @@ def test_a_builder_whose_span_ended_leaves_the_step_to_the_server() -> None:
 def test_a_feature_lands_by_its_own_steps() -> None:
     found = world(feature=Feature())
     assert "feature" in (fixed.judged(task(**UNBASED), found, "base") or "")
+
+
+def stopped_on(record: Record, tip: str | None) -> Record:
+    """The record with the owner's stop of the checks on `tip` as its newest end."""
+    end = CheckEnd(at=MOMENT, outcome="stopped", say="stopped", tip=tip)
+    return replace(record, journal=(*record.journal, end))
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        task(**UNCHECKED),
+        task(**UNBASED),
+        task(**{**PREPARED, "checked": replace(CHECKED, inputs="x")}),
+    ],
+    ids=[
+        "checks after a stop at the gate",
+        "a base after a stop",
+        "checks whose definitions changed after the stop",
+    ],
+)
+def test_the_owners_stop_holds_on_its_tip_and_a_new_tip_goes_on(
+    record: Record,
+) -> None:
+    stopped = stopped_on(record, TIP)
+    assert judged(stopped, world())[1] == fixed.STOPPED
+    assert judged(stopped, world(tip=OTHER))[1] is None
+
+
+def test_a_stop_of_a_record_of_the_release_before_names_no_tip_and_holds_nothing() -> (
+    None
+):
+    """An earlier Lem wrote a stop at the gate with no tip: nothing tells which tip it stopped."""
+    record = stopped_on(task(**UNCHECKED), None)
+    assert judged(record, world()) == ("checks", None)
+
+
+def test_a_newer_end_after_the_stop_lets_the_command_go_on() -> None:
+    record = stopped_on(task(**UNCHECKED), TIP)
+    passed = CheckEnd(at=MOMENT, outcome="red", say="red", tip=OTHER)
+    record = replace(record, journal=(*record.journal, passed))
+    assert fixed.stopped(record, world()) is False

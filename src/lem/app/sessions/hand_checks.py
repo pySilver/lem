@@ -1,7 +1,6 @@
-"""What a hand-over to a fresh session waits for: a step of a session that holds the task's step
-lock (a run of the checks above all); and, after an update of Lem, whether the fresh session would
-load the plugin of this app at all. A step that the board server's process holds is no session's
-work: the fresh session waits for it with `lem land next SLUG --wait`, as the leaving one would.
+"""What a hand-over to a fresh session waits for: a step of the task that holds its step lock (a
+run of the checks above all); and, after an update of Lem, whether the fresh session would load the
+plugin of this app at all.
 
 Lem cannot see whether a builder or a test run of a session still works, so no check here makes a
 second writer impossible: the session that leaves waits for its own work, as the guard's refusal
@@ -25,9 +24,9 @@ if TYPE_CHECKING:
 
 
 def at_work(state: Path, slug: str) -> None:
-    """Refused, with what to wait for, while a step of a session holds the task's step lock."""
+    """Refused, with what to wait for, while a step of the task holds its step lock."""
     holder = steps.holder_of(places.task_folder(state, slug) / steps.LOCK)
-    if holder is not None and not holder.server:
+    if holder is not None:
         raise Refusal(
             "at-work",
             f"the step {holder.step} of {slug} runs, in process {holder.pid} since "

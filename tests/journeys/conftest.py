@@ -5,57 +5,22 @@ line and its places there (`app/landing/checks_gate.py`), so one journey could w
 another on the same worker. Each journey starts with a home of its own whose `machine.toml` sets
 `[load] start = 0`; its places are its own. A journey that tests the gate sets its own number
 there (`tests/journeys/landing/test_checks.py`, `machine`).
-
-The board server's process of a task's fixed landing step (`board/duties/landing.py`) runs in
-this process, to its end, so that it reads the journey's ports, as each command of a journey
-does; what it prints goes nowhere, as the server's own process prints into nothing.
 """
 
-import contextlib
-import io
 import os
 import socket
-from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
 from lem.board import machine
-from lem.board.duties import landing
-from lem.cli import lazy
 from lem.kernel import fence, folders
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 NO_GATE = "[load]\nstart = 0\n"
-
-
-@dataclass(frozen=True)
-class Ended:
-    """The server's process of a step, which ended with `code`."""
-
-    code: int
-
-    def poll(self) -> int:
-        return self.code
-
-
-@pytest.fixture(autouse=True)
-def server_takes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """`lem serve take SLUG` as the board server starts it, run here to its end: each task it
-    ran for, in order."""
-    ran: list[str] = []
-
-    def spawned(checkout: Path, slug: str) -> Ended:
-        ran.append(slug)
-        with contextlib.redirect_stdout(io.StringIO()):
-            code = lazy.main(["--repo", str(checkout), "serve", "take", slug])
-        return Ended(code)
-
-    monkeypatch.setattr(landing, "spawned", spawned)
-    return ran
 
 
 @pytest.fixture(autouse=True)

@@ -1,11 +1,10 @@
 """The step lock of a task, `tasks/SLUG/step.lock` (`landing.md` G): it covers a whole landing
 step, its effects included, and a drop's write.
 
-The file names its holder (step, pid, since, and whether the board server's own process took the
-step) while it is held, and is empty after; a looker reads the name and never takes the lock. A
-second step is refused at once with the holder's name; a drop waits. The lock is the open file's,
-so it ends with its process, and no process the step starts holds it
-(`seam:step-lock-not-inherited`).
+The file names its holder (step, pid, since) while it is held, and is empty after; a looker reads
+the name and never takes the lock. A second step is refused at once with the holder's name; a
+drop waits. The lock is the open file's, so it ends with its process, and no process the step
+starts holds it (`seam:step-lock-not-inherited`).
 """
 
 import fcntl
@@ -29,14 +28,12 @@ LOCK = "step.lock"
 
 
 class Holder(Frozen, frozen=True, kw_only=True):
-    """Who holds a task's step lock: the step, its process, since when, and whether the board
-    server's process took it (`server`)."""
+    """Who holds a task's step lock: the step, its process, and since when."""
 
     step: str
     pid: int
     since: Moment
     run: str | None = None
-    server: bool = False
 
 
 def alive(pid: int) -> bool:
@@ -83,19 +80,16 @@ def opened(path: Path, slug: str, step: str) -> TextIOWrapper:
 
 
 @contextmanager
-def step(
-    state: Path, slug: str, name: str, now: Moment, *, server: bool = False
-) -> Iterator[Holder]:
-    """Hold the step lock of `slug` for the step `name`, for the board server's process with
-    `server`; refused at once while another holds it."""
+def step(state: Path, slug: str, name: str, now: Moment) -> Iterator[Holder]:
+    """Hold the step lock of `slug` for the step `name`; refused at once while another holds
+    it."""
     path = places.task_folder(state, slug) / LOCK
     guard.writable(state)
     with opened(path, slug, name) as stream:
         if not locks.taken(stream):
             raise step_refusals.refusal(slug, name, holder_of(path))
         run = uuid4().hex if name == "checks" else None
-        pid = os.getpid()
-        holder = Holder(step=name, pid=pid, since=now, run=run, server=server)
+        holder = Holder(step=name, pid=os.getpid(), since=now, run=run)
         with named(stream, holder):
             yield holder
 
