@@ -33,9 +33,6 @@ WORKTREE = "worktree"
 STOPPED = "the check was stopped, and its commands are ended"
 REMOVED = "its worktrees are removed"
 JOIN = "; "
-GIT_FIX = (
-    "the owner reads git's words, puts the repository right, and runs the check again"
-)
 
 
 def onto_of(checkout: Path, base: str) -> str:

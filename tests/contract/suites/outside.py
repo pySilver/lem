@@ -1,36 +1,18 @@
-"""The contracts of the ports to the outside: `Harness`, `Tracker`, `Notifier` and `Judge`.
+"""The contracts of the ports to the outside: `Harness`, `Tracker` and `Judge`.
 The fakes pass them now; each adapter's step runs them against its adapter (with a stand-in
 for the tool behind it)."""
 
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import pytest
 
 from lem.ports.harness import Signs, Tokens, Transcript
 from lem.ports.judge import Candidate, Defect, NotAsked, Score
-from lem.ports.notifier import Wait
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from lem.ports.harness import Harness
     from lem.ports.judge import Judge
-    from lem.ports.notifier import Notifier
     from lem.ports.tracker import Tracker
-
-# What reached the owner: the ids of the waits told, and of the waits ended.
-type Reached = Callable[[], tuple[tuple[str, ...], tuple[str, ...]]]
-
-WAIT = Wait(
-    id="merge:fix-the-login",
-    kind="merge",
-    task="fix-the-login",
-    workspace="project",
-    say="Merge the pull request",
-    url="/host/project/tasks/fix-the-login",
-    since=datetime(2026, 11, 25, 10, 0, tzinfo=UTC),
-)
 
 
 class HarnessContract:
@@ -64,24 +46,6 @@ class TrackerContract:
         tracker, _ticket = self.tracker()
         with pytest.raises(Exception, match="no ticket"):
             tracker.read("NOPE-1")
-
-
-class NotifierContract:
-    """What every `Notifier` tells the owner: each wait once, and its end."""
-
-    def notifier(self) -> tuple[Notifier, Reached]:
-        """A notifier, and a function that gives what reached the owner: the ids started and
-        the ids ended."""
-        raise NotImplementedError
-
-    def test_a_wait_is_told_once_and_its_end_once(self) -> None:
-        notifier, reached = self.notifier()
-        notifier.started(WAIT)
-        notifier.started(WAIT)
-        notifier.ended(WAIT.id)
-        notifier.ended(WAIT.id)
-        notifier.ended("never:started")
-        assert reached() == ((WAIT.id,), (WAIT.id,))
 
 
 class JudgeContract:

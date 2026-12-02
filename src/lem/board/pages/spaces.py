@@ -119,6 +119,7 @@ def menu(
         title="Workspaces",
         groups=(group,),
         waiting=waiting,
+        waiting_title=waiting_title(waiting),
         menu="Workspaces",
         every="All workspaces",
     )
@@ -140,3 +141,11 @@ def current(world: World) -> Row:
         checks=checks,
         running=building + checks,
     )
+
+
+def waiting_title(waiting: int) -> str | None:
+    """The hover of the switcher's count: in how many other workspaces something waits."""
+    if not waiting:
+        return None
+    elsewhere = "one other workspace" if waiting == 1 else f"{waiting} other workspaces"
+    return f"In {elsewhere} something waits for you"

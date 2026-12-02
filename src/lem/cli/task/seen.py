@@ -2,7 +2,7 @@
 
     lem task seen SLUG
 
-Nothing waits for it: the command stays for a session of Lem 0.4.5 (`app/tasks/seen.py`).
+Nothing waits for it: the command stays for a session of Lem 0.4.6 (`app/tasks/seen.py`).
 """
 
 import click

@@ -1,6 +1,6 @@
 """`lem task seen`: the owner's Seen of a careful change that the merge agent merged. Nothing
 waits for it: such a change is a landed task, in Done, and its panel shows the merge agent's
-review. The command stays for a session of Lem 0.4.5, whose texts still name it; the release
+review. The command stays for a session of Lem 0.4.6, whose texts still name it; the release
 after this one may drop it, with `Landing.seen`.
 
 The Seen is one write: its moment on the landing (`Landing.seen`) and his act in the journal.

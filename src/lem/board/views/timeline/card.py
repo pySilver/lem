@@ -32,7 +32,6 @@ def time_card(record: Record, look: Look, frame: Frame, clock: Clock) -> Time:
         tracks=tracks.tracks(found, scale, frame),
         day=ticks.day(frame.start, clock.now, clock.zone),
         ticks=shown,
-        dated=any(tick.date for tick in shown),
         now=None if frame.ended else scale.place(frame.end),
     )
 

@@ -5,7 +5,6 @@ pressing first; then the tasks he parked, of which nothing waits."""
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
-from lem.board.inputs.layout import KeyGroup, Keys
 from lem.board.inputs.waits import Parked, Stack, Waits
 from lem.board.views import hovers, owed, telling, words
 from lem.board.views.waits import rows
@@ -17,14 +16,6 @@ if TYPE_CHECKING:
 
     from lem.board.inputs.waits import Wait
     from lem.board.views.world import Seen, World
-
-KEYS = Keys(
-    id="waits-keys",
-    groups=(
-        KeyGroup(keys=("J", "K", "↑", "↓"), word="move"),
-        KeyGroup(keys=("Enter",), word="go or open"),
-    ),
-)
 
 
 def waits(world: World) -> Waits:

@@ -45,15 +45,6 @@ def source(landing: Landing, target: World | Proposed) -> Sha | None:
     return review.tip if reviewed == review.tip else None
 
 
-def covers(landing: Landing, world: World) -> bool:
-    """Whether the newest answered review covers the change at the tip now: it read this tip,
-    or `base` showed that the tip it read is this tip on this base."""
-    review = newest(landing)
-    if review is None or world.tip is None:
-        return False
-    return review.tip == world.tip or source(landing, world) is not None
-
-
 def proposed_carries(landing: Landing, world: World) -> bool:
     """Whether the tip proposed before is the change now: the same tip on the base its checks
     ran on, or the same tip that `base` put on origin's base as it is now and that holds it,

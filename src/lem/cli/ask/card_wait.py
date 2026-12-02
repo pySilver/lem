@@ -21,7 +21,7 @@ SAID = "said"
 
 
 def recorded(here: Context, page: str) -> answer.Words | None:
-    """The answer an earlier waiter took, or the board of Lem 0.4.5, if one is there."""
+    """The answer an earlier waiter took, or the board of Lem 0.4.6, if one is there."""
     folder = here.task
     if folder is None:
         return None

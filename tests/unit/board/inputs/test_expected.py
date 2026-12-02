@@ -198,21 +198,30 @@ def test_the_open_criteria_question_accepts_the_file_shown_to_the_owner(
     assert sheet.change.after == digest.of_texts(sheet.size, sheet.criteria)
 
 
+def path_of(key: str) -> str:
+    """An item's path from its key on the page: the stem, `-STEM` for a reviewer's."""
+    if key.startswith("-"):
+        return f".lem/state/backlog/{key.removeprefix('-')}.md"
+    return f"docs/backlog/{key}.md"
+
+
 def test_the_backlog_shows_every_item_and_the_task_that_holds_one() -> None:
     paths = {name for name, _ in BACKLOG} | {
         f".lem/state/backlog/{name}" for name, _ in REVIEWED
     }
     entries = [entry for shelf in shelves.BACKLOG.shelves for entry in shelf.entries]
-    assert {entry.path for entry in entries} == paths
+    assert {path_of(entry.key) for entry in entries} == paths
     assert shelves.BACKLOG.every.count == len(entries)
     held = [entry for entry in entries if entry.holds.held_by]
     holders = [each.task for each in RECORDS if each.task.backlog_item]
-    assert [entry.path for entry in held] == [task.backlog_item for task in holders]
+    assert [path_of(entry.key) for entry in held] == [
+        task.backlog_item for task in holders
+    ]
 
 
 def test_the_backlog_gives_the_line_that_starts_a_task_from_its_item() -> None:
     item = shelves.FOOTER_ITEM
-    assert item.holds.typed == f"/lem new {item.path}"
+    assert item.holds.typed == f"/lem new {path_of(item.key)}"
     assert item.holds.drop is None
 
 

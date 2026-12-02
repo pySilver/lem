@@ -9,31 +9,11 @@ back to him.
 
 from typing import TYPE_CHECKING
 
-from lem.records.base import Frozen, Moment
-
 if TYPE_CHECKING:
     from lem.records.owner import Presence
     from lem.records.task import Task
 
 ENDED = frozenset(("landed", "answered", "dropped"))
-
-
-class Said(Frozen, frozen=True, kw_only=True):
-    """Who began or ended a span without him, and in which words: his own, or Lem's for a
-    night."""
-
-    by: str
-    words: str | None = None
-
-
-class Without(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One span in which a task ran without the owner: from, to (None while it runs), and the
-    words that began and ended it."""
-
-    start: Moment
-    end: Moment | None = None
-    started: Said
-    ended: Said | None = None
 
 
 def alone(task: Task, presence: Presence) -> bool:

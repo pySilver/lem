@@ -18,7 +18,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     """The words of `lem owner watch`."""
 
     seen: int | None = None
-    every: int = 5
+    every: int = watch.EVERY
 
 
 def run(call: Call) -> watch.Seen:
@@ -36,7 +36,7 @@ COMMAND = click.Command(
         click.Option(
             ["--every"],
             type=click.INT,
-            default=5,
+            default=watch.EVERY,
             help="seconds between two looks at the mark",
         ),
     ],

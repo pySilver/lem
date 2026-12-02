@@ -32,7 +32,6 @@ def entry_of(
     clock = world.clock
     return Entry(
         key=entry.key,
-        path=entry.path,
         title=entry.title,
         worth=groups.worth_of(entry),
         tags=tags.tags(entry, held, clock.now, clock.zone),

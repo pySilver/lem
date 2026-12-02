@@ -18,7 +18,7 @@ from fixtures.board.shelves import BACKLOG, KEYS
 from lem.board.views import pages
 from lem.board.views.backlog import groups, holds, search, view
 from lem.board.views.backlog.ledger import Adding
-from lem.board.views.backlog.read import read
+from lem.board.views.backlog.read import REVIEWER, read
 from lem.board.views.backlog.wanted import Wanted, wanted
 from lem.board.views.backlog_read import Entry
 from unit.board.views.afternoon import world
@@ -103,8 +103,9 @@ def test_each_backlog_item_gives_only_the_lines_its_place_and_holder_allow(
     found = view.backlog(seen, Wanted())
     reviewer = next(shelf for shelf in found.shelves if shelf.key == "reviewer")
     undecided, held = reviewer.entries
-    assert undecided.holds.typed == f"/lem new {undecided.path}"
-    assert undecided.holds.drop == f"lem proposals drop {undecided.path}"
+    path = f"{REVIEWER}/{undecided.key.removeprefix('-')}.md"
+    assert undecided.holds.typed == f"/lem new {path}"
+    assert undecided.holds.drop == f"lem proposals drop {path}"
     assert held.holds.held_by and held.holds.held_by.label in held.holds.held_by.href
     assert held.holds.typed is None and held.holds.drop is None
     no = next(shelf for shelf in found.shelves if shelf.name == "Decided against")
@@ -115,7 +116,7 @@ def test_each_backlog_item_gives_only_the_lines_its_place_and_holder_allow(
         entry
         for shelf in found.shelves
         for entry in shelf.entries
-        if entry.path == QUERY
+        if entry.key == "export-in-one-query"
     )
     assert tracked.holds.typed == f"/lem new {QUERY}"
     assert tracked.holds.drop is None

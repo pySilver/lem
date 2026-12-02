@@ -84,26 +84,24 @@ def test_why_a_rebase_carried_nothing_names_its_paths_and_each_commit_left_out()
 
 def test_the_newest_answered_review_covers_its_tip_and_a_rebase_git_showed() -> None:
     landing = Landing(reviews=(REVIEWED,), based=CARRIED)
-    assert carry.covers(landing, world(tip=TIP))
-    assert carry.covers(landing, NOW)
+    assert carry.newest(landing) == REVIEWED
     assert carry.source(landing, NOW) == TIP
-    assert not carry.covers(landing, world(tip=OTHER, base=MOVED))
-    assert not carry.covers(landing, world(tip=None))
-    assert not carry.covers(replace(landing, based=UNSHOWN), NOW)
-    assert not carry.covers(Landing(based=CARRIED), NOW)
+    assert carry.source(landing, world(tip=OTHER, base=MOVED)) is None
+    assert carry.source(replace(landing, based=UNSHOWN), NOW) is None
+    assert carry.source(Landing(based=CARRIED), NOW) is None
 
 
 def test_a_base_that_moves_nothing_keeps_the_carry_its_merge_shows() -> None:
     # base ran again on the tip its rebase made: no rebase, the same facts
     again = replace(CARRIED, before=NEW)
-    assert carry.covers(Landing(reviews=(REVIEWED,), based=again), NOW)
+    assert carry.source(Landing(reviews=(REVIEWED,), based=again), NOW) == TIP
 
 
 def test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged() -> None:
     landing = Landing(reviews=(REVIEWED,), based=CARRIED)
-    assert not carry.covers(landing, world(tip=NEW, base=BASE))
+    assert carry.source(landing, world(tip=NEW, base=BASE)) is None
     later = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
-    assert not carry.covers(replace(landing, reviews=(REVIEWED, later)), NOW)
+    assert carry.source(replace(landing, reviews=(REVIEWED, later)), NOW) is None
 
 
 def test_a_review_in_the_same_second_as_base_is_no_source_of_a_carry() -> None:
@@ -111,7 +109,6 @@ def test_a_review_in_the_same_second_as_base_is_no_source_of_a_carry() -> None:
     same = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER)
     landing = Landing(reviews=(REVIEWED, same), based=CARRIED)
     assert carry.source(landing, NOW) is None
-    assert not carry.covers(landing, NOW)
 
 
 def test_base_records_the_review_it_proved_in_the_same_second() -> None:
@@ -123,13 +120,11 @@ def test_base_records_the_review_it_proved_in_the_same_second() -> None:
     assert based.reviewed == TIP
     landing = replace(MOVED_ON, based=based)
     assert carry.source(landing, NOW) == TIP
-    assert carry.covers(landing, NOW)
     carried_read = carry.read_carries(landing, NOW)
     assert carried_read is not None and carried_read.carried_from == TIP
     new_review = replace(REVIEWED, attempt=2, tip=OTHER)
     other = replace(landing, reviews=(*landing.reviews, new_review))
     assert carry.source(other, NOW) is None
-    assert not carry.covers(other, NOW)
     assert carry.read_carries(other, NOW) is None
 
 
@@ -147,8 +142,6 @@ def test_only_a_review_of_the_change_that_someone_answered_covers_it() -> None:
     resolution_read = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
     landing = Landing(reviews=(REVIEWED, silent, resolution_read))
     assert carry.newest(landing) == REVIEWED
-    assert carry.covers(landing, world(tip=TIP))
-    assert not carry.covers(landing, world(tip=OTHER))
 
 
 def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase() -> (

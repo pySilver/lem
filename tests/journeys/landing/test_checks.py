@@ -327,7 +327,7 @@ from pathlib import Path
 sys.path[:0] = [sys.argv[1]]
 from fakes.forge import LocalForge
 from fakes.harness import FakeHarness
-from fakes.outside import FakeJudge, FakeTracker, RecordingNotifier
+from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env
 from fakes.terminal import FakeTerminal
 from lem.adapters import git_cli
@@ -337,7 +337,7 @@ from lem.ports.place import Place
 folder, checkout = Path(sys.argv[2]), Path(sys.argv[3])
 repo = RealRepo(origin=folder / "origin.git", checkout=checkout, teammate=folder / "teammate", branch="main")
 place = Place(checkout=checkout, home=folder / "home", environ=git_env())
-ports = wiring.Ports(git=git_cli.bind(place), forge=LocalForge(remote=repo), terminal=FakeTerminal(), harness=FakeHarness(), tracker=FakeTracker(), notifier=RecordingNotifier(), judge=FakeJudge())
+ports = wiring.Ports(git=git_cli.bind(place), forge=LocalForge(remote=repo), terminal=FakeTerminal(), harness=FakeHarness(), tracker=FakeTracker(), judge=FakeJudge())
 wiring.bound = lambda place: ports
 sys.exit(lazy.main(["--repo", str(checkout), "land", "checks", sys.argv[4]]))
 """

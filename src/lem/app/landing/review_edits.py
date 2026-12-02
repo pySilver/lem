@@ -14,9 +14,6 @@ if TYPE_CHECKING:
     from lem.ports.git import Git
 
 
-NAMES = frozenset((careful.SETTINGS_FILE, careful.LOCAL_SETTINGS_FILE))
-
-
 def text_of(found: bytes | None) -> str | None:
     """A file's bytes as text, or None where the commit has no such file."""
     if found is None:

@@ -18,6 +18,7 @@ from lem.records.journal.task import StateNoted
 from lem.records.task import Shape
 from lem.records.work import Plan
 from lem.settings.load import settings_of
+from lem.settings.team import Paths
 from lem.store import places
 from unit.task import spaces
 
@@ -28,6 +29,8 @@ if TYPE_CHECKING:
 
 SLUG = "gift-note"
 DAY = date(2026, 11, 25)
+# The name of a plan file when the settings name none.
+PLAN_FILE = Paths().plan_file
 WORDS = Plan(path="", tasks=3)
 
 
@@ -39,9 +42,9 @@ def plan_in(where: Workspace, slug: str, name: str) -> None:
 
 
 def test_the_name_from_the_pattern_and_the_day() -> None:
-    assert names.name(names.PLAN_FILE, SLUG, DAY) == "2026-11-25-gift-note.md"
+    assert names.name(PLAN_FILE, SLUG, DAY) == "2026-11-25-gift-note.md"
     assert names.name("<slug>-DD.MM.YYYY.md", SLUG, DAY) == "gift-note-25.11.2026.md"
-    form = names.regex(names.PLAN_FILE, None)
+    form = names.regex(PLAN_FILE, None)
     found = form.fullmatch("2026-11-25-gift-note-in-export.md")
     assert found is not None
     assert found["slug"] == "gift-note-in-export"
@@ -54,10 +57,10 @@ def test_the_newest_plan_of_the_task_or_of_the_one_it_came_from() -> None:
         "2026-11-24-gift-note-in-export.md",
         "notes.md",
     )
-    newest = names.newest(files, names.PLAN_FILE, (SLUG,))
+    newest = names.newest(files, PLAN_FILE, (SLUG,))
     assert newest == "2026-11-24-gift-note.md"
-    assert names.newest(files, names.PLAN_FILE, ("gift-note-2", SLUG)) == newest
-    assert names.newest(files, names.PLAN_FILE, ("other",)) is None
+    assert names.newest(files, PLAN_FILE, ("gift-note-2", SLUG)) == newest
+    assert names.newest(files, PLAN_FILE, ("other",)) is None
 
 
 def test_a_day_that_is_no_day_is_refused() -> None:

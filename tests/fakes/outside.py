@@ -1,14 +1,10 @@
-"""The ports to the outside a test holds: `FakeTracker`, `RecordingNotifier` and `FakeJudge`."""
+"""The ports to the outside a test holds: `FakeTracker` and `FakeJudge`."""
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from lem.ports.faults import Unanswered
 from lem.ports.judge import Candidate, Defect, NotAsked, Score
 from lem.ports.tracker import Receipt, TicketView, TrackerStep
-
-if TYPE_CHECKING:
-    from lem.ports.notifier import Wait
 
 
 @dataclass
@@ -29,26 +25,6 @@ class FakeTracker:
         self.steps.append((ticket, step, text))
         done = "closed" if step in {"land", "drop", "answer"} else "assigned"
         return Receipt(ticket=ticket, step=step, did=(done,), wrote=text)
-
-
-@dataclass
-class RecordingNotifier:
-    """The waits the owner was told of: a wait started again while it is open is no new
-    notification, and an end of a wait that is not open says nothing."""
-
-    started_waits: list[Wait] = field(default_factory=list)
-    ended_waits: list[str] = field(default_factory=list)
-    open: dict[str, Wait] = field(default_factory=dict)
-
-    def started(self, wait: Wait) -> None:
-        if wait.id in self.open:
-            return
-        self.open[wait.id] = wait
-        self.started_waits.append(wait)
-
-    def ended(self, wait_id: str) -> None:
-        if self.open.pop(wait_id, None) is not None:
-            self.ended_waits.append(wait_id)
 
 
 @dataclass

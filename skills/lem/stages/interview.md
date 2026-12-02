@@ -130,7 +130,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    ```
 
    His y or n replied in the task's thread in his Inbox is the same (`inbox-reply`). An answer
-   the board of Lem 0.4.5 took to the row "Skip the persona read?" is too (`prompts/session.md`, "An answer the board took"): on
+   the board of Lem 0.4.6 took to the row "Skip the persona read?" is too (`prompts/session.md`, "An answer the board took"): on
    its Yes the `--why` names its record, its key, `via` and `device`, and his note goes in
    `--words`.
 
@@ -160,12 +160,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    He approves, or changes a criterion, a direction or the set. A direction he changes goes into
    `directions.md` in his words and touches no criterion: his yes to the criteria is still to come
    when his answer did not give it. A change of a criterion or of the set is never his yes, here,
-   in his Inbox, or as a No with a note that the board of Lem 0.4.5 took (`prompts/session.md`, "An answer the board took");
+   in his Inbox, or as a No with a note that the board of Lem 0.4.6 took (`prompts/session.md`, "An answer the board took");
    it changes the criteria and asks again:
    1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
       and it counts from the moment you take it: record it as the answer of the criteria's question
       before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
-      NOTE"`. It refuses when an answer the board of Lem 0.4.5 took came first, and says which: a
+      NOTE"`. It refuses when an answer the board of Lem 0.4.6 took came first, and says which: a
       Yes there approved the criteria already, and the task goes on from that approval as step 7
       ends; a No there is the change, from the note he wrote there, and his typed words are not
       taken. Say in one line which answer you took and from where.
@@ -198,7 +198,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       what his note gave. His answer to this page is this step again: his yes, or another change.
 
    Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
-   and a Yes the board of Lem 0.4.5 took approved them already (`by: owner` in `lem criteria
+   and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
    approved SLUG`).
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the

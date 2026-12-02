@@ -13,7 +13,7 @@ from starlette.requests import Request
 
 from lem.app.sessions.here import bound
 from lem.board import stream
-from lem.board.pages import observations, place, stamps
+from lem.board.pages import kept, observations, place, stamps
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.board.acts.acts import SLUG, made, opened
@@ -56,7 +56,7 @@ def test_polls_and_pages_share_the_terminal_read(
     space = place.workspace(first)
     before = stamps.shown(first, space.state, space)
     made(board, "add-a-flag", status="building")
-    now[0] += observations.REFRESH_SECONDS / 2
+    now[0] += kept.REFRESH_SECONDS / 2
     after = stamps.shown(stream_request(board), space.state, space)
     assert before.version != after.version
     assert sessions.call_count == 1
@@ -64,7 +64,7 @@ def test_polls_and_pages_share_the_terminal_read(
     assert 'id="card-add-a-flag"' in page.text
     assert f'data-stream-since-value="{after.version}"' in page.text
     assert sessions.call_count == 1
-    now[0] += observations.REFRESH_SECONDS / 2
+    now[0] += kept.REFRESH_SECONDS / 2
     stamps.shown(stream_request(board), space.state, space)
     assert sessions.call_count == 2
 
@@ -114,7 +114,7 @@ def test_the_stream_refreshes_for_live_facts_without_a_task_write(
                     git.fetch(board.checkout)
                 else:
                     board.terminal.close(session, when_unselected=False)
-                now[0] += observations.REFRESH_SECONDS
+                now[0] += kept.REFRESH_SECONDS
                 event = await anext(events)
         assert isinstance(event, stream.ServerSentEvent)
         assert event.data == stream.REFRESH and event.id != version[1]
