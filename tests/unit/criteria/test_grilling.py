@@ -435,3 +435,16 @@ def test_a_record_of_the_release_before_reads_with_no_grilling_and_keeps_its_key
     assert set(old["task"]) <= set(written["task"])
     assert set(old["task"]["criteria"]) <= set(written["task"]["criteria"])
     assert "grilling" in written["task"]["criteria"]
+
+
+PROMPT = Path(__file__).parents[3] / "skills" / "lem" / "prompts" / "grilling.md"
+
+
+def test_the_example_of_the_grilling_brief_is_an_answer_lem_reads() -> None:
+    text = PROMPT.read_text(encoding="utf-8")
+    example = [line for line in text.splitlines() if line.startswith("    ")]
+    read = found("\n".join(example))
+    assert [one.criteria for one in read.obstacles] == [(2,), (1,)]
+    assert read.obstacles[1].load is True
+    assert len(read.view) == 2
+    assert "skills/lem/prompts/grilling.md" in grill_brief.FOLLOW

@@ -20,8 +20,8 @@ defect in a commit of its own and files each other one as an item, `worth: no` w
 the bar. The machine
 checks and one read review it. It has no polish pass, and the merge agent reads it and merges it. Every other request takes the standard track, and the flow asks for his attention at
 three touches: the shape, an interview while a scout reads the code around his ask, which ends
-with the criteria that the personas read before he does and that he approves, so that they are
-the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
+with the criteria that the personas read and agents grill against the code before he does and
+that he approves, so that they are the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a careful change unless the settings say
 `branch.careful = "agent"`, for a request that is not green, for what it found, or in every task
@@ -142,7 +142,7 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 
 | Subcommand | Does | Read |
 | --- | --- | --- |
-| `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
+| `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `plan <what>` | as `new`, and the lead stops at the committed plan for the owner to read. A plan is the standard track's, so the ask takes the standard track, and the task's first line says so | `stages/new.md` |
 | `build [<task> or <plan file>]` | the build of a task whose plan the owner read. With no name it lists those tasks and asks which. His "start SLUG now" for a task queued by his order removes the order, and the task starts | `stages/start.md`, "`/lem build`" |
 | `be-careful`, `standard-track`, `drop` `[<task>]` | the owner corrects a task: careful until its merge, the standard track until its pull request exists, or not wanted | `stages/correct.md` |
@@ -324,6 +324,9 @@ open` makes it. It holds:
   session after it puts his page up from it with no second read.
 - `scout.md`: the scout's report of the interview, facts of the code around the ask, which only the
   criteria use.
+- `grilling/`: the brief of the grilling of the criteria and each agent's answer, word for word;
+  the record keeps what `lem criteria grill SLUG done` read from each, and `lem criteria grilled
+  SLUG` gives it to his page, his Inbox, the lead and the pull request.
 - `investigation.md`: the investigator's report of a bug or a question: reproduced or not and
   how, the cause and its place or the answer, what else the cause reaches, and its call of what
   follows (`prompts/investigator.md`). It stands in for the scout's report in the interview of a

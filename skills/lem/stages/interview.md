@@ -91,8 +91,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    from there; its approval keeps that text), and for each criterion the facts of the report that
    shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
-5. **Show them in the conversation, and start the personas' read in the same moment**, unless
-   each criterion names only the developer. Decide that first, in this order: (1) in doubt, the
+5. **Show them in the conversation, and start the personas' read and the grilling in the same
+   moment**: the read unless each criterion names only the developer, the grilling in either
+   case. Decide that first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
@@ -148,16 +149,40 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    show SLUG`) goes on by this rule, and either word of `lem criteria skip` gives the
    interview's wait back. His saved answer to that question, when one came, decides first: on
    his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
+
+   **The grilling.** One agent, or two each alone, reads the criteria against the code for
+   obstacles: what would stop the work or come back to him after his yes. It writes no plan. Start
+   it as the criteria are written, at the moment of the read, or alone when the read is skipped:
+   `lem criteria grill SLUG start`. It reads `criteria.md` of the task directory and prints the
+   brief, the checkout and each agent to start with its answer file: the experts' seats whose
+   agent this machine has, two of two model families where both start, and the fallback seat, of
+   the same lab, in place of the second when only one starts. Start each with `ask-experts`, on
+   that brief and that answer file, and start `lem criteria grill SLUG wait` with
+   `run-in-background`. As an agent ends, `lem criteria grill SLUG done --seat NAME --file
+   ANSWER`. When its agent gives an error, ends with no answer, or `done` refuses its answer,
+   `lem criteria grill SLUG failed --seat NAME --why "WHY"`, and start the agent it prints in its
+   place, when it prints one, as you started the first. The wait ends when each agent ended or
+   failed, or 8 minutes after the start, when it writes the cut: twice the longest of 12 scouts on
+   record (1.8 to 4.0 minutes, Lem's own repository, 2026-11-27 to 2026-12-01). It prints what
+   `lem criteria grilled SLUG` prints, which step 6 puts on his page. The grilling asks him
+   nothing: an obstacle goes on his page, and he changes a criterion or says yes. It does not run
+   again after a change of the criteria (step 6). A session after you that finds `holds` true in
+   `lem criteria grilled SLUG` records each answer file that is there with `done`, and starts the
+   wait again; it ends at once when the bound has passed. A task of the night, criteria a lead
+   wrote and the fast track have no grilling: there a lead or a builder reads the code.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
-     before you freeze anything; after a skip there is no read to wait for, and his yes freezes
-     nothing until the page of the next bullet showed him the skip's line and he answered it. When the read is in and nobody is confused and the families
-     agree, say so in one line, open no page, and freeze the criteria on that yes (step 7). When a
-     criterion is flagged or the families split, open the page below for that: his answer there is
-     his yes. An approval written before the read is in counts for nothing: the build starts
+     and for the grilling's wait before you freeze anything; after a skip there is no read to wait
+     for, and his yes freezes nothing until the page of the next bullet showed him the skip's line
+     and he answered it. When the read is in and nobody is confused and the families agree, and
+     the grilling named no obstacle, say so in one line, with each line of the grilling's
+     `checks`, open no page, and freeze the criteria on that yes (step 7). When a criterion is
+     flagged, the families split or the grilling named an obstacle, open the page below for that:
+     his answer there is his yes. An approval written before the read is in counts for nothing: the build starts
      only after the read's record (or its skip), so that no lead starts before a doubt
      reaches him.
-   - *Otherwise*, when the read is in or skipped, open one page through `ask-owner`:
+   - *Otherwise*, when the read is in or skipped and the grilling's wait ended, open one page
+     through `ask-owner`:
      - the personas' result on top, for each persona and each model family, with a split
        between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
        answers do not"); after a skip, the line "The personas did not read these criteria,
@@ -167,7 +192,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
        as the file has them (a chart as the page's diagram block);
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
        it. Never reword it before he sees it: what changes it is his;
-     - the load and the directions.
+     - the load and the directions;
+     - the grilling, as `lem criteria grilled SLUG` prints it, each line as Lem wrote it: its
+       `checks`, then its `obstacles`, then its `view` under a heading that says it is the
+       agents' guess of how the work can be built and not a plan. An obstacle is no question,
+       and the page asks one yes as before; his Inbox's question of the criteria carries the
+       same lines.
    He approves, or changes a criterion, the load, a direction or the set. A direction he changes
    goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
    still to come when his answer did not give it. A change of a criterion or of the set is never
@@ -213,7 +243,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       as they were; when the load changed, `load_before` beside `load_after` as the change
       printed them; and one line on the read. For criteria the personas read before the change,
       that line says that they read the text before the change and not this one: they do not
-      read it again, and the pull request says that the criteria changed after their read. For
+      read it again, and the pull request says that the criteria changed after their read. The
+      grilling's lines stay, as `lem criteria grilled SLUG` prints them, with its line that they are
+      of the criteria before the change: nobody grills the new text. For
       criteria whose read was skipped before the change, the third part judged this text: on
       top of the page is the personas' result of the read it ran on this text, or the skip's
       line of the bullets above when it wrote the skip again. A session after you takes the

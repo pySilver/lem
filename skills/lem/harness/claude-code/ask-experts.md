@@ -1,6 +1,7 @@
 # Claude Code: ask-experts
 
-A part of `../claude-code.md`, read when a session starts the experts.
+A part of `../claude-code.md`, read when a session starts the experts, or the agents of the
+grilling of the criteria.
 
 ## ask-experts
 
@@ -38,3 +39,15 @@ Start each by its agent, and never with a model or an effort the entry does not 
   open waits for input and never starts (seen 2026-11-16, a headless Codex review). `-o` writes its last message into the answer file. You are told when the command
   exits; then record the answer with the same command, with `--agent codex`. A non-zero exit, or an answer file that is
   not there, is an expert that did not answer: the skill's step 3 says what follows.
+
+## The grilling
+
+`lem criteria grill SLUG start` prints the same parts: `brief`, `worktree`, and in `seats` each
+agent with its `name`, `agent`, `model`, `effort` and `answer`. Start each one as an expert above,
+with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names. Record its
+answer with `lem criteria grill SLUG done --seat NAME --file ANSWER` in place of `lem experts
+record`. A Codex that exits with a code that is not 0 or leaves no answer file, a Claude agent
+that ends with an error, and an answer that `done` refuses are `lem criteria grill SLUG failed
+--seat NAME --why "WHY"`; when it prints a `stand_in`, start that agent the same way, on the same
+brief. The background wait, `lem criteria grill SLUG wait`, is `run-in-background`, and its end
+wakes you as an expert's does.
