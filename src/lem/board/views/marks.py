@@ -16,8 +16,9 @@ if TYPE_CHECKING:
 
 # What green means, in the words of the first line of a green pull request.
 GREEN = (
-    "The checks passed with the bar where it was, the review left no must-fix, no "
-    "criterion changed, and no decision past the personas was taken without an answer"
+    "The checks passed with the bar where it was or lowered with a reason the review "
+    "holds, the review left no must-fix, no criterion changed, and no decision past the "
+    "personas was left to one model family"
 )
 ALERT = "triangle-exclamation"
 BAD = "bad"

@@ -18,8 +18,9 @@ if TYPE_CHECKING:
 
 # What green means, as the proposal says it.
 GREEN = (
-    "the checks passed with the bar where it was, the review left no must-fix, no "
-    "criterion changed, and no decision past the personas was taken without an answer"
+    "the checks passed with the bar where it was or lowered with a reason the review "
+    "holds, the review left no must-fix, no criterion changed, and no decision past the "
+    "personas was left to one model family"
 )
 SHORT = 7
 

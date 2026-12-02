@@ -309,6 +309,61 @@ def test_a_plan_of_four_tasks_is_proposed_only_after_its_plan_talk(
     assert world.record()["task"]["status"] == "landed"
 
 
+OLD_TEST = "tests/old.sh"
+BAR = (
+    f"\n## The bar\n\n- {OLD_TEST}: it asserts the misspelling recieve, which this change "
+    "removes\n"
+)
+
+
+def test_a_lowered_bar_whose_reason_the_review_holds_is_merged_by_the_merge_agent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    world.repo.outside_commit("main", {OLD_TEST: b"grep -q recieve README.md\n"})
+    run_git(world.checkout, "pull", "--quiet", "origin", "main")
+    shaped(capsys, world)
+    plan = planned(capsys, world, tasks=TASKS + BAR)
+    ok(capsys, world, "task", "build", plan)
+    commit(
+        world,
+        {
+            "README.md": "The README says receive.\n",
+            "tests/receive.sh": "grep -q receive README.md\n",
+        },
+        "docs: the README says receive",
+    )
+    run_git(world.worktree, "rm", "--quiet", OLD_TEST)
+    run_git(
+        world.worktree, "commit", "--quiet", "--message", "test: the old check goes"
+    )
+    ok(capsys, world, "task", "move", SLUG, "ready", "--line", "built", inside=True)
+    step(capsys, world, "start")
+    step(capsys, world, "base")
+    step(capsys, world, "polish")
+    ok(capsys, world, "land", "polish", SLUG, "--done")
+    step(capsys, world, "checks")
+    told = step(capsys, world, "read")["result"]
+    bar = [{"name": OLD_TEST, "why": "the misspelling is gone", "holds": True}]
+    said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"], "bar": bar}
+    ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
+    onward(capsys, world)
+    proposed = step(capsys, world, "propose")
+    assert proposed["result"]["green"] is True, proposed
+    body = world.forge.bodies[proposed["result"]["pull"]["number"]]
+    assert body.startswith("**Green.**")
+    assert (
+        f"  - `{OLD_TEST}` (a test file is deleted): it asserts the misspelling recieve, "
+        "which this change removes. The review: the reason holds: the misspelling is gone"
+    ) in body.splitlines()
+    merged(capsys, world)
+    record = world.record()
+    assert record["landing"]["merged"]["by"] == "merger"
+    landed = run_git(world.repo.origin, "ls-tree", "--name-only", "-r", "main")
+    assert OLD_TEST not in landed.split("\n")
+    assert "tests/receive.sh" in landed.split("\n")
+
+
 HANDOFF = """task: {slug} · from {phase} · written: {written}
 
 ## Settled
