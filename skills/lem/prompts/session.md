@@ -138,8 +138,8 @@ Your phase ends when the record gives the next one: the owner's yes to the crite
 comes), `ready` (the landing comes). Hand it on, in this order:
 
 1. **Wait for your own background work.** No builder and no check of yours runs any more: no script
-   sees a subagent, so only you know. `lem session next` refuses only while a step of the task
-   holds its step lock (a run of the checks), and a span you leave open goes over to the next
+   sees a subagent, so only you know. `lem session next` refuses only while a session's step of
+   the task holds its step lock (a run of the checks it started; the board server's runs do not), and a span you leave open goes over to the next
    session: say in `handoff.md` that its builder ended, with its commit.
 2. **The record** that ends your phase: `lem task move SLUG STATUS --line "WHY"`.
 3. **`handoff.md`** in the task directory, whole, in the form of `SKILL_DIR/templates/handoff.md`:

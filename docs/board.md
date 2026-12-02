@@ -18,7 +18,8 @@ leaves the board, and a `lem` command in it adds it again. `lem serve remove <fo
 ## The server
 
 A new Claude Code session in a repository that uses Lem, or the first `lem` command of any
-session, starts the board server. The server shows the board, merges each
+session, starts the board server. The server shows the board, starts each landing, brings in
+the base when the rebase is clean, and runs the checks. It merges each
 [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It also
 records a merge on GitHub while a task runs a new round. After a merge, it removes the worktree
 and the branch of the task. It does not remove a worktree with

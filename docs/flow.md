@@ -89,8 +89,11 @@ merge it. Then you read it after the merge.
 
 ## The checks and the review
 
-The checks run your test commands. The test of each criterion must pass on the branch and fail
-on the old code. The review is as large as the change: one read on the fast track, more reviewers
+When the build is ready, the board server starts the landing, brings in the base when the rebase
+is clean, and runs the checks. Each long step runs in a process of its own. The task's session
+waits, and takes a step only when it needs a judgment: a conflict, a setup that failed, or checks
+that failed. The checks run your test commands. The test of each criterion must pass on the branch
+and fail on the old code. The review is as large as the change: one read on the fast track, more reviewers
 for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes each must-fix, in two rounds at most. Then Lem opens
 [the pull request](pull-request.md).

@@ -102,8 +102,9 @@ nothing. It never types into a session, decides, or closes one.
 
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
-stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
-takes every other step, and the merge while a merge call is on record, which it reconciles; a
+stands, the cleanup it takes, and a `start`, `base` and `checks` that need no judgment, each in a
+process of its own while the session waits with `lem land next SLUG --wait`; the owner takes the
+merge that calls him; the task's session takes every other step, and the merge while a merge call is on record, which it reconciles; a
 parked task's step is nobody's. The server's forge look covers a `landing` task with a pull
 request on record too (not a parked one), so a merge on GitHub during a new round is recorded. In
 `open`, and in `landed` while the worktree is there, which the guard does not watch: when the due
@@ -401,8 +402,8 @@ session:
 | `shaping` | its session reads the request: an investigation, the interview, the criteria | the task's session |
 | `building` | a lead plans or builds, or the fast track's builder works | the task's session |
 | `planned` | the plan is committed and nothing builds it: the plan talk runs, or the owner reads the plan | the defender, or the owner |
-| `ready` | the report is written and the branch waits for its checks | the landing's session |
-| `landing` | the checks and the review run on it, or a builder repairs what they showed | the landing's session |
+| `ready` | the report is written and the branch waits for its checks | the board's server starts its landing; the landing's session |
+| `landing` | the checks and the review run on it, or a builder repairs what they showed | the board's server, for a clean rebase and the checks; the landing's session, for the rest |
 | `open` | it is proposed: its pull request is open on GitHub | the merge agent reads it and merges it; the owner, when it calls him |
 | `landed` | it is on the base branch | the board's server, for the cleanup's fixed part; its session, for its own part |
 | `answered` | it ended with a report and nothing to merge: a question answered, or a bug that is none | nobody |

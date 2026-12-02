@@ -15,7 +15,8 @@ that is due.
   says (unless the plain rebase left out a commit of the change), and needs no builder. Any other
   conflict is step 2: a builder resolves it, and `base` runs again, finds the builder's rebase,
   and keeps the polish pass.
-- `checks` on the new base; a red one is step 4.
+- `checks` on the new base, which the board's server runs while you wait (the top of
+  `stages/land.md`); a red one is step 4.
 - `lem land read SLUG` publishes the brief of one read of what the resolution changed
   (`resolution` and `range_diff` in the brief), or the full set for a careful request; start it as
   step 5 says. That read is no round. A finding of it is a review's finding like any other: its
