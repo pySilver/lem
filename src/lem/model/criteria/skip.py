@@ -30,6 +30,8 @@ NOT_READ = (
     "the personas did not read these criteria, because each names only the developer"
 )
 READ_THEM = 'Answer "read them" to have them read first.'
+# The same line as a sentence: on the board's Criteria tab, and first in his Inbox.
+SAID = f"{NOT_READ.capitalize()}."
 
 
 def told(criteria: Criteria) -> str | None:
@@ -37,7 +39,7 @@ def told(criteria: Criteria) -> str | None:
     None."""
     if criteria.skip != "yes":
         return None
-    return f"{NOT_READ.capitalize()}. {READ_THEM}"
+    return f"{SAID} {READ_THEM}"
 
 
 def held(task: Task) -> Hold | None:
