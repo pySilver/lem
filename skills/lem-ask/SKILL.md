@@ -180,7 +180,7 @@ overall pick), `mode` (`single` default · `multi` · `text`; `tune` is implied 
 `preview`, `inline` for presets, else `list`), `columns`, `expanded: true` (open every option's details),
 `optional: true` (may submit empty), `text` (`false` to drop the free-text box, or
 `{label, placeholder, required, multiline, value}`), and the parts of a picture after the owner's
-yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`; see
+yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`, `undo`, `irreversible`; see
 [A question after the owner's yes](#a-question-after-the-owners-yes).
 
 Any other key, at any of these levels, is an error that names the nearest valid one, since the page would
