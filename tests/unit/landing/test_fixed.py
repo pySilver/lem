@@ -14,7 +14,8 @@ from msgspec.structs import replace
 from lem.model.landing import fixed, phases
 from lem.model.landing.feature_seen import Feature
 from lem.records.holds import Blocked
-from lem.records.journal.landing import CheckEnd
+from lem.records.journal.landing import CheckEnd, CommandEnd
+from lem.records.journal.task import StateNoted
 from lem.records.work import Span
 from unit.landing.worlds import (
     CHECKED,
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
 UNBASED = {**PREPARED, "based": None}
 UNCHECKED = {**PREPARED, "checked": None}
 RED = replace(CHECKED, outcome="red")
+SUITE = CommandEnd(name="true", passed=False, last="", output="checks/r1-1.log")
 
 
 def with_task(record: Record, **fields: object) -> Record:
@@ -85,12 +87,18 @@ def test_the_fixed_kind_of_each_step_is_the_commands(
     assert due.actor == "session"
 
 
+def ended_on(record: Record, outcome: Ending, tip: str) -> Record:
+    """The record with an end of the checks of `outcome` on `tip` as its newest end, after its
+    one command ran."""
+    end = CheckEnd(at=MOMENT, outcome=outcome, say=outcome, tip=tip, commands=(SUITE,))
+    return replace(record, journal=(*record.journal, end))
+
+
 def red_on(outcome: Ending) -> Record:
     """A task whose last run of the checks on the tip of now ended `outcome`, in its record
     and its journal."""
     record = task(**{**PREPARED, "checked": replace(RED, outcome=outcome)})
-    end = CheckEnd(at=MOMENT, outcome=outcome, say=outcome, tip=TIP)
-    return replace(record, journal=(*record.journal, end))
+    return ended_on(record, outcome, TIP)
 
 
 @pytest.mark.parametrize(
@@ -194,12 +202,6 @@ def test_a_newer_end_after_the_stop_lets_the_command_go_on() -> None:
     assert fixed.holding(record, world()) is None
 
 
-def ended_on(record: Record, outcome: Ending, tip: str) -> Record:
-    """The record with an end of the checks of `outcome` on `tip` as its newest end."""
-    end = CheckEnd(at=MOMENT, outcome=outcome, say=outcome, tip=tip)
-    return replace(record, journal=(*record.journal, end))
-
-
 @pytest.mark.parametrize("outcome", ["red", "refused"])
 def test_a_red_or_refused_end_holds_the_base_too_until_a_repair_commits(
     outcome: Ending,
@@ -220,3 +222,30 @@ def test_the_owners_word_to_go_on_ends_his_stop_and_not_a_red_end() -> None:
     assert fixed.judged(stopped, world(), "base", go_on=True) is None
     red = ended_on(task(**UNBASED), "red", TIP)
     assert fixed.judged(red, world(), "base", go_on=True) is not None
+
+
+def test_a_refusal_before_the_commands_holds_nothing_and_is_taken_again() -> None:
+    """`criteria-differ`, the criteria's tests, the bar: read in about a second, and its cause
+    can go with no commit (the builder puts `criteria.md` back): the command takes the step
+    again and gives the refusal of now."""
+    early = CheckEnd(at=MOMENT, outcome="refused", say="refused", tip=TIP)
+    record = task(**UNCHECKED)
+    record = replace(record, journal=(*record.journal, early))
+    assert fixed.holding(record, world()) is None
+    assert judged(record, world()) == ("checks", None)
+
+
+def test_a_red_run_the_session_judged_the_bases_holds_nothing_once_the_block_is_cleared() -> (
+    None
+):
+    """`lem task red-base` after the red run, its repair landed, its block cleared: the tip is
+    the same, and the command takes the base onto the repaired base."""
+    red = ended_on(task(**UNBASED), "red", TIP)
+    later = MOMENT + timedelta(minutes=1)
+    blocked = StateNoted(
+        at=later, status="ready", hold="blocked", line="the base is red"
+    )
+    cleared = StateNoted(at=later, status="ready", line="the base is green again")
+    record = replace(red, journal=(*red.journal, blocked, cleared))
+    assert fixed.holding(red, world(base_in_tip=False)) is not None
+    assert fixed.holding(record, world(base_in_tip=False)) is None

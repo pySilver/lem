@@ -7,10 +7,11 @@ The command takes the three steps of a task `ready` or `landing` whose landing p
 hold, that is no feature and no part of one. A step's own refusal (a worktree with changes, a
 conflict, a failed setup, a teammate's commit) stops the command with that refusal; this rule
 holds only what no step refuses by itself, and reads one fact for it: the newest end of the
-checks when it holds the task (`holding`), red, refused or stopped on the tip of now. It holds
-`base` as it holds `checks`, so that a move of origin's base does not take the task past its
-repair or the owner's stop; a new commit of the task (its repair) ends it, and the owner's word
-to go on after his stop (`go_on`) ends a stop. A stop at the gate that names no tip (an earlier
+checks when it holds the task (`holding`): red, stopped, or refused after its commands ran, on
+the tip of now. It holds `base` as it holds `checks`, so that a move of origin's base does not
+take the task past its repair or the owner's stop; a new commit of the task (its repair) ends
+it, the block "the base is red" after a red run ends that run's hold, and the owner's word to go
+on after his stop (`go_on`) ends a stop. A stop at the gate that names no tip (an earlier
 Lem wrote it so) holds while it is the newest end and no run began after it: which tip it
 stopped is unknown, and unknown is the safe side. The command prints the end that holds.
 """
@@ -20,7 +21,9 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.model.landing import phases, taker
+from lem.model.task import red_base
 from lem.records.journal.landing import CheckEnd
+from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -31,9 +34,8 @@ STEPS = frozenset(("start", "base", "checks"))
 # The statuses of a landing that prepares, in which the command takes the three steps.
 STATUSES = frozenset(("ready", "landing"))
 STOPPED = "the owner stopped the checks on this tip"
-# The ends of the checks that hold the task, and the span a run of the checks begins.
+# The end of the checks that the owner stopped, and the span a run of the checks begins.
 STOP = "stopped"
-HOLDS = frozenset(("red", "refused", STOP))
 CHECKS = "checks"
 FEATURE = "a feature lands by the steps of `stages/feature.md`"
 TAKES = "the session takes it"
@@ -73,17 +75,34 @@ def kept(record: Record) -> str | None:
 
 
 def holding(record: Record, world: World) -> CheckEnd | None:
-    """The newest end of the checks when it holds the task: red, refused or stopped on the tip
-    of now (or on the tip that only the items `file` committed lead from), or a stop that names
-    no tip while no run began after it; else None."""
+    """The newest end of the checks when it holds the task: red, refused after its commands ran,
+    or stopped, on the tip of now (or on the tip that only the items `file` committed lead
+    from), or a stop that names no tip while no run began after it; else None. A refusal before
+    the commands (the criteria's words or tests, the bar, read in about a second) holds nothing:
+    the command takes the step again and gives the refusal of now. A red run that the session
+    judged the base's (the block "the base is red" after it) holds nothing either."""
     ends = [entry for entry in record.journal if isinstance(entry, CheckEnd)]
     end = ends[-1] if ends else None
-    if end is None or end.outcome not in HOLDS:
+    if end is None or not held_by(record, end):
         return None
     if end.tip is None:
         return end if end.outcome == STOP and not begun(record, end) else None
     here = end.tip == world.tip or world.items_from(end.tip)
     return end if here else None
+
+
+def held_by(record: Record, end: CheckEnd) -> bool:
+    """Whether the end `end` is of a kind that holds the task, whatever its tip: red unless the
+    session judged it the base's (the block "the base is red" after it, `lem task red-base`),
+    refused after its commands ran, or stopped."""
+    if end.outcome == "red":
+        states = (entry for entry in record.journal if isinstance(entry, StateNoted))
+        blocks = (state for state in states if state.line == red_base.WHY)
+        after = (state for state in blocks if state.at >= end.at)
+        return not any(state.hold == "blocked" for state in after)
+    if end.outcome == "refused":
+        return bool(end.commands)
+    return end.outcome == STOP
 
 
 def begun(record: Record, end: CheckEnd) -> bool:

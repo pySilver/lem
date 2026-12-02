@@ -36,7 +36,6 @@ if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.kernel.envelope import Envelope
     from lem.model.landing.world import Verb
-    from lem.records.record import Record
 
 # The act of each step the command takes.
 ACTS: MappingProxyType[Verb, step.Act] = MappingProxyType(
@@ -90,22 +89,32 @@ def took(
     verb = verb_of(look.due.step)
     check = partial(fixed_now, go_on=driver.go_on)
     try:
-        step.landed(driver.workspace.checkout, driver.slug, verb, ACTS[verb], check)
+        with step.held(driver.workspace.checkout, driver.slug, verb, check) as context:
+            acted(driver, context, verb)
     except Refusal as refusal:
-        heard(driver, look.record)
         stopped = refused_of(verb, refusal)
         if refusal.code in AGAIN:
             return look, stopped
         return fixed_said.after(driver, stopped)
-    heard(driver, look.record)
     driver.ran.append(verb)
     return None
 
 
-def heard(driver: fixed_look.Driver, before: Record) -> None:
-    """Keep the line of the end of the checks that the step just wrote, when it wrote one."""
+def acted(driver: fixed_look.Driver, context: frame.Context, verb: Verb) -> None:
+    """The step's act under its lock, and the line of the end of the checks that it wrote,
+    read there too, so that no other caller's line is this command's."""
+    try:
+        ACTS[verb](context)
+    except Refusal:
+        heard(driver, context)
+        raise
+    heard(driver, context)
+
+
+def heard(driver: fixed_look.Driver, context: frame.Context) -> None:
+    """Keep the line of the end of the checks that the step wrote, when it wrote one."""
     now = tasks.read(driver.workspace.state, driver.slug)
-    driver.say = fixed_said.new_line(before, now) or driver.say
+    driver.say = fixed_said.new_line(context.record, now) or driver.say
 
 
 def fixed_now(context: frame.Context, *, go_on: bool) -> None:

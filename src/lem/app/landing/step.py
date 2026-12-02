@@ -5,21 +5,21 @@ A step's act writes its evidence through `store.tasks.update` with the revision 
 across an effect. A task that does not exist is refused before any lock or look.
 """
 
+from contextlib import contextmanager
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from lem.app.landing import cleanup_world, frame, say, step_release, step_reply
 from lem.app.landing.world import gather
 from lem.kernel import clock
-from lem.model.landing import phases
+from lem.model.landing import phases, world
 from lem.store import places, steps, tasks
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from lem.kernel.envelope import Envelope
-    from lem.model.landing import world
     from lem.records.base import Moment
 
 type Act = Callable[[frame.Context], object]
@@ -59,12 +59,13 @@ def looked(context: frame.Context) -> world.Due:
     return step_reply.looked(context)
 
 
-def landed(
-    folder: Path, slug: str, verb: world.Verb, act: Act, check: Check | None = None
-) -> Envelope:
-    """Run the step `verb` of the task `slug` with its act, and give its envelope; `check`
-    refuses it under the lock, from the record and the world of that moment, when the caller
-    may not take it (`fixed_run.py`)."""
+@contextmanager
+def held(
+    folder: Path, slug: str, verb: world.Verb, check: Check | None = None
+) -> Iterator[frame.Context]:
+    """The context of the step `verb` of the task `slug`, under its step lock, refused unless
+    it is the due one; `check` refuses it there too, from the record and the world of that
+    moment, when the caller may not take it (`fixed_run.py`)."""
     workspace = places.workspace(folder)
     tasks.read(workspace.state, slug)
     now = clock.now()
@@ -72,4 +73,10 @@ def landed(
         context = allowed(opened(workspace, slug, now, verb=verb), verb)
         if check is not None:
             check(context)
-        return step_reply.finished(context, verb, act(replace(context, run=holder.run)))
+        yield replace(context, run=holder.run)
+
+
+def landed(folder: Path, slug: str, verb: world.Verb, act: Act) -> Envelope:
+    """Run the step `verb` of the task `slug` with its act, and give its envelope."""
+    with held(folder, slug, verb) as context:
+        return step_reply.finished(context, verb, act(context))

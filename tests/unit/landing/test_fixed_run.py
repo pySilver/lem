@@ -7,8 +7,9 @@ which names who holds the step; its line of the checks is the line of its own ru
 look and the steps are stand-ins here; the journeys run them (`journeys.test_land_run`)."""
 
 import dataclasses
+from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import msgspec
 import pytest
@@ -20,7 +21,6 @@ from fakes.ports import fake_ports
 from fakes.records import MOMENT, record
 from lem.app.landing import fixed_look, fixed_run, frame, step
 from lem.cli import lazy
-from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Fault, Refusal
 from lem.model.landing.world import Due
 from lem.records.journal.landing import CheckEnd
@@ -29,7 +29,7 @@ from unit.landing.worlds import CHECKED, PREPARED, TIP, task, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from lem.records.record import Record
@@ -79,19 +79,34 @@ class Stand:
         found = tasks.read(self.where.state, SLUG)
         return fixed_look.Look(record=found, due=due, takes=takes, held=None)
 
-    def landed(
-        self, _folder: Path, _slug: str, verb: str, _act: object, check: object
-    ) -> Envelope:
+    @contextmanager
+    def held(
+        self, _folder: Path, _slug: str, verb: str, check: object
+    ) -> Iterator[frame.Context]:
         assert getattr(check, "func", None) is fixed_run.fixed_now
         self.taken.append(verb)
-        said = self.writes.get(verb)
-        if said is not None:
-            current = tasks.read(self.where.state, SLUG)
-            tasks.update(self.where.state, SLUG, ended_red(said), current.revision)
-        queued = self.refusals.get(verb)
-        if queued:
-            raise queued.pop(0)
-        return Envelope(ok=True)
+        found = tasks.read(self.where.state, SLUG)
+        yield cast("frame.Context", Held(record=found))
+
+    def act(self, verb: str) -> Callable[[frame.Context], object]:
+        def acted(_context: frame.Context) -> object:
+            said = self.writes.get(verb)
+            if said is not None:
+                current = tasks.read(self.where.state, SLUG)
+                tasks.update(self.where.state, SLUG, ended_red(said), current.revision)
+            queued = self.refusals.get(verb)
+            if queued:
+                raise queued.pop(0)
+            return None
+
+        return acted
+
+
+@dataclass(frozen=True)
+class Held:
+    """The context a step's act gets under its lock, as far as the command reads it."""
+
+    record: Record
 
 
 def stand_in(
@@ -118,7 +133,9 @@ def stand_in(
         failing=failing,
     )
     monkeypatch.setattr(fixed_look.Driver, "looked", stand.looked)
-    monkeypatch.setattr(step, "landed", stand.landed)
+    monkeypatch.setattr(step, "held", stand.held)
+    acts = {verb: stand.act(verb) for verb in ("start", "base", "checks")}
+    monkeypatch.setattr(fixed_run, "ACTS", acts)
     return stand
 
 

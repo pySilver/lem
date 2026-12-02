@@ -162,6 +162,30 @@ def test_a_moved_base_does_not_take_a_red_task_past_its_repair(
     assert check_ends(world) == ["red", "passed"]
 
 
+def test_a_refusal_before_the_commands_is_taken_again_once_its_cause_is_gone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """The criterion's words differ from the approved ones in `criteria.md`, outside git: the
+    command gives `criteria-differ`, and after the words are put back the same command runs
+    the checks on the same tip."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "start")
+    path = world.task_folder / "criteria.md"
+    approved = path.read_text()
+    path.write_text(approved.replace("says receive", "says welcome"))
+    first = ran(capsys, world)["result"]
+    assert first["ran"] == ["start", "base"]
+    assert (first["refused"]["step"], first["refused"]["code"]) == (
+        "checks",
+        "criteria-differ",
+    )
+    path.write_text(approved)
+    second = ran(capsys, world)["result"]
+    assert second["ran"] == ["checks"]
+    assert second["due"]["step"] == "read"
+    assert check_ends(world) == ["refused", "passed"]
+
+
 @pytest.fixture
 def children() -> Iterator[Children]:
     """The children a case starts, each ended when the case ends."""
