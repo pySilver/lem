@@ -409,6 +409,16 @@ def test_the_committed_icon_catalog_matches_the_board_kit_selection() -> None:
     assert "Font Awesome Pro" in (kit / "README.md").read_text(encoding="utf-8")
 
 
+def test_the_built_bundle_filters_the_backlog_by_no_fact_but_stale() -> None:
+    """The committed `board-app.js` is built from today's controller: it reads `data-stale`
+    and no longer `data-new`, the fact of the chip Not committed."""
+    root = Path(__file__).resolve().parents[4]
+    bundle = root / "skills" / "lem" / "assets" / "vendor" / "board-app.js"
+    built = bundle.read_text(encoding="utf-8")
+    assert "data-stale" in built
+    assert "data-new" not in built
+
+
 def test_each_icon_a_template_or_a_view_names_is_in_the_sprite() -> None:
     """A template's `icon('NAME')` and a view's `icon="NAME"` name a symbol of the
     catalog, so that no mark draws as nothing."""
