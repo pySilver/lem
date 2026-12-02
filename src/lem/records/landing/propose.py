@@ -19,13 +19,13 @@ class ReasonKey(Frozen, frozen=True, kw_only=True):
     """One reason a proposal is not green by what it is, not by its words: its kind, the fixed
     word of the rule that gave it (`model/landing/green_reason.py`), and its subject where the
     kind can give more than one (a path, a criterion's number, a decision's id, the review that
-    left a must-fix). `unproven` says that the record cannot prove which one it is: two lowered
-    bars in one file, or the coverage to a reader with no look at the repository. A reworded
-    reason keeps its key. `facts` is the digest of the facts its words hold beside their
-    template (a count, a command, a silent source, how a bar is lower), so that a changed fact
-    is another key and a changed template is not (a key that the release before reads past;
-    None in a key of the first form, which Lem 0.4.10 and 0.4.11 write, and which the rule of
-    the owner's approval does not compare)."""
+    left a must-fix). A reworded reason keeps its key. `facts` is the digest of the facts its
+    words hold beside their template (a count, a command, a silent source, how a bar is lower),
+    so that a changed fact is another key and a changed template is not (a key that the release
+    before reads past; None in a key of the first form, which Lem 0.4.10 to 0.4.12 write, and
+    which the rule of the owner's approval does not compare). `unproven` is of the first form
+    only: Lem 0.4.10 to 0.4.12 write it true for a must-fix and for two lowered bars in one
+    file, no reader takes it, and this code writes it never; Lem 0.4.14 may drop it."""
 
     kind: str
     subject: str | None = None
@@ -42,7 +42,8 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     none was made under the rule of that release, which reads as `owner`), and the key of each
     cause it is not green (`reason_keys`, a key that Lem 0.4.8 reads past; None in a proposal
     of that release), which are not one for each reason: a cause that another reason's words
-    say has a key of its own. No reader takes the keys yet."""
+    say has a key of its own. The rule of the owner's approval reads the keys
+    (`merge_approval.stands`)."""
 
     tip: Sha
     base: Sha
@@ -115,7 +116,8 @@ class Standing(Frozen, frozen=True, kw_only=True):
     """The owner's merge, refused for the base, that the server carries out when the read is
     safe: the tip, the digest of the reasons it was not green, his act, and the keys of the
     reasons he saw (`reason_keys`, a key that Lem 0.4.8 reads past; None where the proposal he
-    saw had none). No reader takes the keys yet: the digest decides."""
+    saw had none). The rule of his approval compares the keys (`merge_approval.stands`); the
+    digest judges an approval whose keys are none or of the first form (`merge_texts.holds`)."""
 
     tip: Sha
     reasons_digest: str
