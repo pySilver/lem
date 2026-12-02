@@ -124,6 +124,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   to build before the actual plan", by two models when two are there; the obstacles go on his one
   page, and of the questions that still come back after the plan he said "that’s the price".
   (2026-12-02)
+- **After he changes the criteria, he approves the changed criteria again, also when the change
+  follows his own pick.** The second question shows him the final words and what his pick costs;
+  no pick and no word of his stands in for that yes. (2026-12-02)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
   taken.** (2026-11-22)
