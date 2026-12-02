@@ -24,8 +24,9 @@ def changes(task: Task, read: PersonaRead) -> str:
     written after the read ended, by their order, never by their second, and each approval
     from his own worded change made after the read."""
     ended = read.ended or read.started
-    worded = sum(1 for one in task.criteria.approvals if one.words and one.at >= ended)
-    count = len(task.criteria.changed) - read.changes + worded
+    worded = [one for one in task.criteria.approvals if one.words]
+    later = [one for one in worded if one.at >= ended]
+    count = len(task.criteria.changed) - read.changes + len(later)
     if count <= 0:
         return ""
     times = "once" if count == 1 else f"{count} times"
