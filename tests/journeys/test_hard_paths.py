@@ -70,6 +70,9 @@ def test_a_red_base_waits_for_its_repair_task_and_lands_after_it(
         "the base is green again",
     )
     assert world.record()["task"].get("hold") is None
+    after = ok(capsys, world, "land", "run", SLUG)["result"]
+    assert after["ran"] == ["start", "base", "checks"]
+    assert after["due"]["step"] == "read"
     small_landed(capsys, world, SLUG, SUBJECT)
     assert world.record()["task"]["status"] == "landed"
     assert (

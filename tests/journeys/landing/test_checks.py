@@ -451,6 +451,8 @@ def test_status_names_a_run_that_waits_and_a_stop_there_ends_it_before_its_first
     assert proc.returncode == 1
     assert "stopped before their first command" in out
     assert stopped["ended"]["result"] == "stopped"
+    head = run_git(world.worktree, "rev-parse", "HEAD")
+    assert record_of(world)["journal"][-1]["tip"] == head
     after = checks(capsys, world, "--status")["result"]
     assert after["running"] is False
     assert after["ended"]["resumed"].endswith(
