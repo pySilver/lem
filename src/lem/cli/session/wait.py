@@ -17,7 +17,6 @@ from lem.app.sessions import first_line, here, waits
 from lem.cli import place
 from lem.cli.checks import exactly_one
 from lem.kernel import clock
-from lem.kernel.errors import Refusal
 from lem.records.task import Status
 
 # seconds between two looks, unless the call says
@@ -40,14 +39,13 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> waits.waiting.Waited | first_line.FirstLine:
-    """Wait for the state, the entry or the first line."""
+    """Wait for the state, the entry or the first line; the words of `--until` are read first,
+    so that a wrong one is wrong syntax before any look at the workspace."""
+    until = statuses(call.until)
     bound = here.bound(place.folder())
     if call.first_line:
         asked = (call.slug, call.every, call.bound)
         return first_line.first_line(bound, asked, clock.now, time.sleep)
-    until = tuple(
-        word.strip() for word in (call.until or "").split(",") if word.strip()
-    )
     wanted = waits.Asked(
         slug=call.slug,
         until=until,
@@ -61,20 +59,21 @@ def run(call: Call) -> waits.waiting.Waited | first_line.FirstLine:
 
 # The holds `--until` names beside the statuses, as `main`'s states named them.
 HOLDS = ("held", "blocked", "parked", "release")
+KNOWN = (*get_args(Status.__value__), *HOLDS)
 
 
-def statuses(words: str) -> tuple[str, ...]:
-    """The statuses `--until` names; refused for a word that is no status."""
-    stripped = map(str.strip, words.split(","))
+def statuses(words: str | None) -> tuple[str, ...]:
+    """The statuses `--until` names, split at its commas; a word that is no status or hold of a
+    task is wrong command syntax, which Click says on standard error with exit 2."""
+    stripped = map(str.strip, (words or "").split(","))
     named = tuple(filter(None, stripped))
-    known = (*get_args(Status.__value__), *HOLDS)
-    unknown = " ".join(word for word in named if word not in known)
+    unknown = " ".join(word for word in named if word not in KNOWN)
     if unknown:
-        listed = " ".join(known)
-        raise Refusal(
-            "until",
-            f"--until names {unknown}, which is no status or hold of a task",
-            f"name statuses among {listed}, joined by commas",
+        listed = " ".join(KNOWN)
+        raise click.BadParameter(
+            f"{unknown} is no status or hold of a task: name statuses among {listed}, "
+            "joined by commas",
+            param_hint="'--until'",
         )
     return named
 

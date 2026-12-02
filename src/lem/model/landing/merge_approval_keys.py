@@ -58,7 +58,8 @@ ROUND = frozenset(
 CRITERIA = "the criteria changed since the owner approved the merge"
 # Why his approval does not stand: his word that he reviews this one came after it.
 REVIEWS = "the owner said after his approval that he reviews this one"
-# Why an approval with no keys does not stand by the digest of the reasons' words.
+# Why an approval with no keys, or keys of the first form, does not stand by the digest of the
+# reasons' words.
 WORDS = "the reasons it is not green or the criteria changed since the owner approved the merge"
 
 
@@ -108,10 +109,9 @@ def heard(record: Record) -> str | None:
 def against(record: Record, world: World | None) -> str | None:
     """Why the criteria or the reasons of now are not the ones he approved: the criteria's
     mark of now against the proposal's, which each carry of the approval kept the same, and
-    the first key of now that he did not approve or that the record cannot prove. An approval
-    or a proposal with no keys, or with keys of the first form, with no facts
-    (`merge_texts.current`), is judged by the digest of the reasons' words, as the releases
-    that wrote them judged it."""
+    the first key of now that he did not approve. An approval or a proposal with no keys, or
+    with keys of the first form, with no facts (`merge_texts.current`), is judged by the digest
+    of the reasons' words, as the releases that wrote them judged it."""
     landing = record.landing or Landing()
     approval, proposed = landing.standing, landing.proposed
     approved = approval.reason_keys if approval else None
@@ -129,9 +129,8 @@ def against(record: Record, world: World | None) -> str | None:
 
 def new(approved: Keys, found: Keys) -> str | None:
     """Why a key of now holds the approval for as long as it is there: one he did not approve,
-    or one more time than he approved it. No key of now is unproven (`ReasonKey.unproven`):
-    the one kind that can be, the coverage read with no look, comes from the proposal, which
-    a look made."""
+    or one more time than he approved it. The coverage, which only a look can read, comes from
+    the proposal for a reader with no look (`stood_in`)."""
     over = Counter(found) - Counter(approved)
     left = [one for one in found if over[one] > 0]
     if not left:

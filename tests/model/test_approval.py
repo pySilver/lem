@@ -71,9 +71,6 @@ def test_his_approval_of_the_proposal_on_record_stands_for_it(
     found = approved(record, world)
     landing = found.landing
     assert landing is not None and landing.proposed is not None
-    keys = landing.proposed.reason_keys or ()
-    if any(key.unproven for key in keys):
-        return
     answer = merge_approval.stands(found, world if look else None)
     assert answer.why is None, answer.why
 

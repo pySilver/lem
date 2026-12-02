@@ -5,6 +5,7 @@ they do not, each once, and nothing for a task that waits for the owner or out o
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from fakes import sessions as on_record
 from fakes.records import MOMENT
 from lem.app.sessions import acts, guard_acts, guard_steps, log, opening
 from lem.board.duties import guard
@@ -13,7 +14,6 @@ from lem.kernel.errors import Refusal
 from lem.ports.harness import Signs, Transcript
 from lem.records.holds import OwnerHold
 from lem.records.sessions import SessionLine
-from lem.store import sessions
 from unit.board.duties.world import duty_of
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import with_caller
@@ -46,7 +46,7 @@ def signing(here: Here, harness: SigningHarness, signs: Signs) -> None:
         pane="session-1",
         task=SLUG,
     )
-    sessions.append(here.folder(SLUG), line)
+    on_record.append(here.folder(SLUG), line)
     harness.by_task[SLUG] = (Transcript(path="t", claude="c1"),)
     harness.signs_of["t"] = signs
 

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import msgspec
 import pytest
 
+from fakes import sessions as on_record
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
@@ -25,7 +26,7 @@ from lem.records.landing.record import Landing
 from lem.records.sessions import SessionLine
 from lem.records.task import Shape
 from lem.records.work import Span
-from lem.store import places, sessions, steps, tasks
+from lem.store import places, steps, tasks
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import CALLER, with_caller
 from unit.sessions.terminal import LookingTerminal as FakeTerminal
@@ -589,7 +590,7 @@ def test_list_gives_each_tasks_newest_session_with_its_phase_now_and_its_signs(
             pane=pane,
             task=SLUG,
         )
-        sessions.append(folder, line)
+        on_record.append(folder, line)
     harness.by_task[SLUG] = (
         Transcript(path="/t/c-old", claude="c-old"),
         Transcript(path="/t/c-new", claude="c-new"),
@@ -693,7 +694,7 @@ def test_a_transcript_that_gives_nothing_is_no_sign_read(tmp_path: Path) -> None
         pane="session-1",
         task=SLUG,
     )
-    sessions.append(here.folder(SLUG), line)
+    on_record.append(here.folder(SLUG), line)
     harness.by_task[SLUG] = (Transcript(path="/gone/c1.jsonl", claude="c1"),)
     (entry,) = listing.list_sessions(here, LATER)
     assert (entry.live, entry.signs, entry.sign, entry.turn) == (

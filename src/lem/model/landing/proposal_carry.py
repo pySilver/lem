@@ -35,18 +35,23 @@ def repaired(record: Record, landing: Landing, world: World) -> bool:
     return not review.unmet(record, review.newest(landing), world)
 
 
-def carried_read(landing: Landing, world: World, *, conflict: bool) -> MergeRead | None:
-    """The usable read over the resolution or the clean rebase."""
+def carried_read(
+    landing: Landing, world: World, proposed: Proposed, *, conflict: bool
+) -> MergeRead | None:
+    """The usable read over the resolution (`resolution.carries`) or the clean rebase."""
     if not conflict:
         return carry.read_carries(landing, world)
-    prior = carry.latest(landing)
-    return carry.moved(prior, world) if prior else None
+    return resolution.carries(landing, world, careful=careful(landing, proposed))
+
+
+def careful(landing: Landing, proposed: Proposed) -> bool:
+    """The last whole-change careful call, which a conflict carry reads (`land.tip_carry`)."""
+    return proposed.careful or bool(careful_words.review_reason(landing))
 
 
 def resolved(landing: Landing, world: World, proposed: Proposed) -> bool:
     """Apply the last whole-change careful call to conflict carry (`land.tip_carry`)."""
-    careful = proposed.careful or bool(careful_words.review_reason(landing))
-    return resolution.tip_carries(landing, world, careful=careful)
+    return resolution.tip_carries(landing, world, careful=careful(landing, proposed))
 
 
 def carries(record: Record, world: World, proposed: Proposed) -> bool:
@@ -75,7 +80,7 @@ def judged(
     """Compute both judgments before the new proposal replaces the old one."""
     landing = record.landing or Landing()
     resolved_carry = resolved(landing, world, proposed)
-    read = carried_read(landing, world, conflict=resolved_carry)
+    read = carried_read(landing, world, proposed, conflict=resolved_carry)
     if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
         read = None  # branch.one_lab changed: a fresh read judges who merges
     judgment = merge_approval.judged(

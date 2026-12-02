@@ -3,7 +3,7 @@ answer to the review now due, the must-fix of the newest answered review, and wh
 review covers the change as it is now.
 
 A key says the cause, the same for a reader with the world and for one with none; what a reader
-with no world cannot know, its key says is unproven:
+with no world cannot know gives no key there:
 
 - `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
   were silent. The record alone shows it.
@@ -13,8 +13,9 @@ with no world cannot know, its key says is unproven:
   with no words of its own.
 - `uncovered`: the newest answered review does not cover the change now, one key for each
   cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
-  gets at the least), the first with the reason's words. With no world the coverage is unknown:
-  one `uncovered` key with no subject and no words, unproven.
+  gets at the least), the first with the reason's words. With no world the coverage is unknown,
+  and no key says it: a reader with no look takes the proposal's keys of it
+  (`merge_approval_keys.stood_in`).
 """
 
 from typing import TYPE_CHECKING
@@ -86,9 +87,9 @@ def uncovered(
     record: Record, last: Reviewed, world: World | None
 ) -> tuple[green_reason.Reason, ...]:
     """The coverage and scope requirements that the newest review did not meet, one key for
-    each cause; with no world, the key that says the coverage is unknown."""
+    each cause; with no world, none: the coverage is unknown there."""
     if world is None:
-        return (green_reason.made(UNCOVERED, None, unproven=True),)
+        return ()
     left = unmet(record, last, world)
     fixed = f"the last one left {must_fix(last)} must-fix"
     floors = tuple(one for one in left if one not in {STALE, fixed})

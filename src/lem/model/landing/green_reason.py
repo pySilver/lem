@@ -2,8 +2,8 @@
 the two cannot drift apart (`green.found`). The text is what the owner reads, word for word as
 before, and what the digest of his standing approval holds; the key (`ReasonKey`) says what the
 reason is: its kind, and its subject where the kind can give more than one. A key with no text
-names a cause that the words of another reason already say, or a cause that this read cannot
-know (`green_review.py`), so the keys are not one for each text.
+names a cause that the words of another reason already say (`green_review.py`), so the keys are
+not one for each text.
 
 The kinds, each the rule that gives it, and its subject:
 
@@ -11,15 +11,14 @@ The kinds, each the rule that gives it, and its subject:
 - `unread`: the personas' read of the criteria went unanswered twice (`green.unread`); none.
 - `own-checks`: the branch brought the checks (`green_checks.own`); none.
 - `not-passed`: the checks did not pass, or did not run (`green_checks.checks`); none.
-- `lowered`: a lowered bar whose reason the review does not hold; the file's path, unproven
-  when the run lowered two bars or more in that file: the record names a mark by its kind and
-  its line, and two copies of a line with marks of one kind are alike.
+- `lowered`: a lowered bar whose reason the review does not hold; the file's path, with how
+  much lower it is among its facts (`green_checks.checks`).
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
   the review keeps a count of them only, so a must-fix is told by its review.
-- `uncovered`: the review does not cover the change as it is now; `stale` or `floor`, and with
-  no world no subject, unproven.
+- `uncovered`: the review does not cover the change as it is now; `stale` or `floor`. A read
+  with no world gives none (`green_review.uncovered`).
 - `criterion-changed`: a criterion changed during the build (`green.changed`); the id of the
   change.
 - `unapproved`: nobody approved the criteria (`green_owner.approval`); none.
@@ -66,12 +65,11 @@ def made(
     subject: str | None = None,
     *,
     facts: tuple[object, ...] = (),
-    unproven: bool = False,
 ) -> Reason:
     """The reason of `kind` about `subject`, in the words `text`, which hold the template of
     `kind` and the `facts` beside it."""
     held = files.digest(msgspec.json.encode(facts))
-    key = ReasonKey(kind=kind, subject=subject, unproven=unproven, facts=held)
+    key = ReasonKey(kind=kind, subject=subject, facts=held)
     return Reason(key=key, text=text)
 
 

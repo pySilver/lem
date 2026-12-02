@@ -105,7 +105,11 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
     import json
 
     pane = environ.get("AGTERM_SESSION_ID", "").strip() or None
-    encoded = json.dumps({**line, "pane": pane}, ensure_ascii=False).encode()
+    return frame(json.dumps({**line, "pane": pane}, ensure_ascii=False).encode())
+
+
+def frame(encoded: bytes) -> bytes:
+    """The framed line of the JSON `encoded`: a line end, the JSON and a line end."""
     return b"".join((b"\n", encoded, b"\n"))
 
 
