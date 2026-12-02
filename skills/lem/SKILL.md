@@ -96,8 +96,9 @@ and when the fresh one stops too it logs the stop, which "Waits for you" shows a
 owner's numbers, 2026-11-22). A live session whose signs it cannot read (its newest turn, a shell
 command that runs) it guards by the task's events alone: after 45 minutes with no event of the task
 it sends the same line, and 10 minutes later with still no event it logs the stop, which "Waits for
-you" shows as "stopped" because Lem cannot read the session; it opens no fresh session for it, and
-the owner's click on the row does (his answer, 2026-11-22). While a logged stop stands, it restarts
+you" shows as a `stopped` row that says Lem sees no work and cannot read the session, never that
+the session stopped: it may still work. It opens no fresh session for it; the owner looks at the
+session first, and his click on the row opens one (his answer, 2026-11-22). While a logged stop stands, it restarts
 nothing. It never types into a session, decides, or closes one.
 
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the

@@ -34,6 +34,7 @@ LINE = (
 )
 STATUS = "The board’s server asked the task’s session for its status"
 STOPPED = "The task’s session stopped"
+UNREAD = "Lem sees no work of the task, and cannot read its session"
 
 
 def rows_of(made: Seen) -> list[Told]:
@@ -172,11 +173,12 @@ def test_the_timeline_says_an_unread_wake_and_stop_in_words_of_their_own() -> No
         ),
     )
     assert (unread[-1].head, unread[-1].look, unread[-1].text) == (
-        STOPPED,
+        UNREAD,
         "bad",
         (
-            "no event of the task in the 10 minutes after the status message, and "
-            "Lem cannot read its session: open a session from its page on the board to start a fresh one"
+            "no event of the task in the 10 minutes after the status message: look at the "
+            "session in agterm, as it may still work; when it is gone or does no work, open "
+            "a session from its page on the board to start a fresh one"
         ),
     )
     readable = guarded(*restarted(), *stopped())
@@ -248,7 +250,7 @@ def test_the_timeline_says_that_a_stop_over_new_work_leaves_nothing_waiting() ->
     assert "so the stop does not stand and nothing waits for you" in overtaken.text
     same = StateNoted(at=at("11:49"), status="landing", line=moved.line)
     later = guarded(wake, stop, journal=(same,))
-    assert [row.head for row in later].count(STOPPED) == 1
+    assert [row.head for row in later].count(UNREAD) == 1
     for journal in ((moved,), (same,)):
         made = seen(task(*landing(), *journal, status="landing"), OPENED, wake, stop)
         session = sessions.of(made.record, made.acts, None, demo=True)

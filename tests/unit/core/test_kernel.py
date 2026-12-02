@@ -191,8 +191,28 @@ def test_the_plugins_files_are_in_the_installed_data_or_the_checkout(
     installed = tmp_path / "site" / "lem"
     (installed / "data").mkdir(parents=True)
     assert paths.root(installed) == installed / "data"
+    broken = tmp_path / "broken" / "src" / "lem"
+    broken.mkdir(parents=True)
     with pytest.raises(Fault, match="installs Lem again"):
-        paths.root(tmp_path / "nowhere" / "src" / "lem")
+        paths.root(broken)
+
+
+def test_an_install_an_update_removed_under_a_running_lem_says_so_and_no_install_again(
+    tmp_path: Path,
+) -> None:
+    """The input of the server's log (48 times, 2026-11-30 and 12-01): `brew upgrade` removed
+    the keg of the release before while its board server still ran from it."""
+    keg = tmp_path / "Cellar" / "lem" / "0.4.4" / "libexec" / "lib" / "python3.14"
+    package = keg / "site-packages" / "lem"
+    with pytest.raises(Fault) as faulted:
+        paths.root(package)
+    said = str(faulted.value)
+    assert said.startswith(
+        f"Lem's install at {package} is gone: an update replaced it while this process "
+        "still ran from it. A board server starts `lem serve ensure` of the installed Lem by "
+        "itself, which replaces it, and its log says why when that fails"
+    )
+    assert "installs Lem again" not in said
 
 
 def test_a_commands_fault_goes_to_the_home_log_or_to_standard_error(

@@ -19,6 +19,7 @@ import pytest
 
 from fakes.records import record
 from fakes.terminal import FakeTerminal
+from lem import __main__ as entry
 from lem.board import (
     companion,
     editing,
@@ -299,6 +300,31 @@ def test_the_hand_over_after_an_update_gives_its_ensure_no_plugin_folder(
     )
     handover.launched(tmp_path / "lem", tmp_path, environ)
     assert given["env"] == {"PATH": "/usr/bin"}
+
+
+def test_a_server_started_from_a_session_of_an_older_plugin_hands_over_with_no_version_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The input of the server's log, lines 314 and 1156 (servers of 0.4.4 and 0.4.5, before
+    the server left its session's variables): the `ensure` of the hand-over refused with code
+    `version`, as the server carried the plugin folder of the session that started it. The
+    server leaves that session at its start (`server.run`), so the `ensure` it starts takes
+    no version refusal, whatever plugin the session loaded."""
+    plugin = tmp_path / "cache" / "lem" / "lem" / "0.0.1"
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin" / "plugin.json").write_text('{"version": "0.0.1"}')
+    environ = {"LEM_PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin"}
+    words = ["serve", "ensure"]
+    old = entry.refusal(words, environ)
+    assert old is not None and old.refusal is not None
+    assert old.refusal.code == "version"
+    opening.detached(environ)
+    given: dict[str, dict[str, str]] = {}
+    monkeypatch.setattr(
+        handover.subprocess, "Popen", lambda *args, **kwargs: given.update(kwargs)
+    )
+    handover.launched(tmp_path / "lem", tmp_path, environ)
+    assert entry.refusal(words, given["env"]) is None
 
 
 async def first_refresh(state: Path, home: Path, change: Path) -> str | None:

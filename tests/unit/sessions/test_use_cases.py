@@ -12,7 +12,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import MOMENT, record
-from lem.app.sessions import acts, brief, closing, handing, listing, log, opening
+from lem.app.sessions import acts, brief, closing, handing, listing, log, opening, seen
 from lem.app.sessions.here import Here
 from lem.cli import version_guard
 from lem.kernel import paths
@@ -192,6 +192,34 @@ def test_open_refuses_a_task_that_is_not_there_and_a_terminal_that_does_not_read
     made(here)
     with pytest.raises(Refusal, match="agterm does not answer"):
         opening.open_session(here, SLUG, "new", None, MOMENT)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "tree gave no answer in 30 s",
+        (
+            "Error: connect(/Users/o/Library/Application Support/agterm/agterm.sock) "
+            "failed: No such file or directory — agterm may be stopped or unable to accept "
+            "connections"
+        ),
+    ],
+    ids=["no answer in 30 s", "no socket"],
+)
+def test_a_list_agterm_does_not_give_says_agterms_words_and_asks_only_a_run_again(
+    tmp_path: Path, said: str
+) -> None:
+    """The input of the server's log (2026-12-01, three times, agterm ran each time) and of a
+    `lem` command where no agterm takes the socket: the refusal says what agterm said, and asks
+    no check of agterm."""
+    here = here_of(tmp_path, FakeTerminal(unreadable=said))
+    with pytest.raises(seen.Unlisted) as refused:
+        seen.listed(here)
+    assert (refused.value.code, refused.value.said) == ("terminal", said)
+    assert refused.value.why == f"agterm gave no list of its sessions: {said}"
+    assert refused.value.fix == "the owner runs this again"
+    assert "doctor" not in refused.value.fix
+    assert "agterm runs" not in f"{refused.value.why} {refused.value.fix}"
 
 
 def test_a_queued_task_opens_once_the_task_it_waits_for_landed(tmp_path: Path) -> None:
