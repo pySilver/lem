@@ -1,10 +1,10 @@
 """The personas' read of the criteria and the owner's approval, as one line of the pull
 request's checks (`main:land.read_line`, `approval_said`), on the standard track."""
 
-from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing.pr_approval import approved
+from lem.app.landing.pr_votes import kinds
 from lem.model.criteria import skip
 from lem.model.landing import propose_criteria
 from lem.model.task import carried
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.task import Task
 
-FAMILIES = MappingProxyType({1: "one model family", 2: "two model families"})
 NO_WAIT = "the build started with no wait for the owner"
 WITHOUT_READ = "- the criteria: no read by the personas is on record"
 QUIET = "- the criteria were not read by the personas: {0} reads in a row, and none of the {1}"
@@ -47,10 +46,8 @@ def doubts(read: PersonaRead, feature: str | None = None) -> str:
 
 def families_of(read: PersonaRead) -> str:
     """The model families that answered, counted and named."""
-    count = len(read.families)
-    families = FAMILIES.get(count, "{0} model families").format(count)
     listed = ", ".join(read.families)
-    return f"{families} ({listed})"
+    return f"{kinds(len(read.families))} ({listed})"
 
 
 def found(read: PersonaRead, feature: str | None = None) -> str:

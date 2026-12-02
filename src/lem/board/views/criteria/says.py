@@ -10,7 +10,8 @@ is the owner's help on a breaker.
 import re
 from typing import TYPE_CHECKING
 
-from lem.board.views.criteria.terms import BY_WHOM, EXPERTS, LADDER, PAST_PERSONAS
+from lem.board.views.criteria import picked
+from lem.board.views.criteria.terms import BY_WHOM, LADDER, PAST_PERSONAS
 from lem.board.views.words import capital
 
 if TYPE_CHECKING:
@@ -61,13 +62,8 @@ def how_who(taken: Taken) -> tuple[str, str]:
         how = f"the agent’s pick, which no level of the ladder settled, because {taken.why}"
         return how, "the agent’s pick, which no level settled"
     who = BY_WHOM.get(taken.by, taken.by)
-    picked = ""
-    if taken.by == "experts":
-        count = len(taken.advisers or EXPERTS)
-        picked = (
-            ", as the one expert picked it" if count == 1 else ", as both picked it"
-        )
-    return f"taken by {who}{picked}, because {taken.why}", f"by {who}"
+    chosen = picked.said(taken) if taken.by == "experts" else ""
+    return f"taken by {who}{chosen}, because {taken.why}", f"by {who}"
 
 
 def levels(taken: Taken) -> tuple[str, ...]:
