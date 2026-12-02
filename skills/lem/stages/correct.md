@@ -1,8 +1,9 @@
-# `be-careful`, `standard-track`, `drop`
+# `be-careful`, `standard-track`, `drop`, `i-review`
 
 Read when the owner corrects a task: `/lem be-careful [task]`, `/lem standard-track [task]`,
-`/lem drop [task]`, or a sentence that plainly says the same ("be careful with this one", "drop
-the footer task"). Lem's first line for a
+`/lem drop [task]`, `/lem i-review [task]`, or a sentence that plainly says the same ("be careful
+with this one", "drop the footer task", "I review this one", "let me merge this one"). Lem's
+first line for a
 request ends with these words, so that his next message can correct its read. A sentence that
 says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
 
@@ -42,6 +43,16 @@ Then ask what his word was about, when it is not plain. A topic the settings alr
 the lead read wrong, is a lesson about that judgment (`stages/learn.md`). Something no topic names
 may be a rule for later tasks or a wish for this one task: only he knows, and only his yes puts a
 topic into the settings.
+
+## i-review
+
+The owner merges this task himself, after the merge agent's read, at any time before its merge,
+whatever `branch.land` says. Log his words with `lem decisions log SLUG --by owner --what "who
+merges the task" --chose "the owner" --why "HIS WORDS, AS HE TYPED THEM"`, and say back: `SLUG:
+you merge it. Its review and its checks stay as they are.` This sets `owner_review`, which the
+merge rule reads when it decides, so the server never merges the task; a word after his approval
+of the merge holds that approval until he approves again. Unlike `be-careful` it starts nothing:
+no new landing, no other review, no careful. Nothing clears it.
 
 ## standard-track
 

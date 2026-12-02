@@ -548,8 +548,9 @@ turns true, say its `say` once.
      ends the span and does what `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: the merge waits for him. A careful change
      that the owner merges (where `branch.careful` is `owner`, Lem's default, or on his own careful
-     word), a request that is not green, and every task of a project whose `branch.land` is `owner`
-     always call him, whatever the agent found; so does a review whose verdict is `call` with no
+     word), a task he said he reviews (`stages/correct.md`, "i-review"), a request that is not
+     green, and every task of a project whose `branch.land` is `owner` always call him, whatever
+     the agent found; so does a review whose verdict is `call` with no
      gap that `lem land gap` takes, and a second answer with no verdict on a base that did not move
      (below). "Waits for you" shows "Read the
      merge review", and the review is the first card of the task on the board. Tell him in one line
@@ -620,9 +621,9 @@ turns true, say its `say` once.
    `branch.history` is `keep`. When GitHub took the call and holds it in a queue, the record keeps that,
    and `lem land merged SLUG` takes its end, a merge or GitHub's words.
    - `--by merger` is the merge agent's, and the board's server runs it after step 7, never this
-     session. The step refuses it (`merger-rule`) where `branch.land` is `owner`, for a careful
-     request that the owner merges (`branch.careful` is `owner`, or his own careful word), for one
-     that is not green, for one whose newest review made no careful call, and
+     session. The step refuses it (`merger-rule`) where `branch.land` is `owner`, for a task he
+     said he reviews, for a careful request that the owner merges (`branch.careful` is `owner`, or
+     his own careful word), for one that is not green, for one whose newest review made no careful call, and
      with no read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
      Lem's rules is kept for its tip (`refused` of the task's landing, and `merge_refused` in
      `lem waiting`, with its `source`, `github` or `lem`, and for Lem's a `kind`: `rule`, one of

@@ -35,7 +35,9 @@ A [careful](flow.md#careful) change gets the full review, and you merge it. With
 `branch.careful = "agent"`, the merge agent merges a careful change that it finds right. It calls
 you only for your eye, a criterion to change, or a change you did not ask for. A builder closes
 its first gap, such as a missing test, and a fresh merge agent reads the checked commit. A
-second gap calls you. After `/lem be-careful <task>`, you always merge that task. A careful
+second gap calls you. After `/lem be-careful <task>`, you always merge that task. After "I
+review this one" or `/lem i-review <task>`, you merge that task too, but its review and its
+checks do not change. Nothing removes this word. A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 
 A call shows two rows in "Waits for you": "Read the merge review" and the merge.

@@ -119,9 +119,9 @@ nothing, on a request that is not careful. While `gap_round` is null, a gap you 
 ## Decide
 
 - **Call** when `owner_merges` is not null: a request that is not green for any reason, a
-  project whose settings say the owner merges every task (`land` is `owner`), a careful change
-  where `land_careful` is `owner` or the owner called the request careful himself, or no careful
-  call from the review. Then the merge is his whatever you find, and your review is what he reads
+  project whose settings say the owner merges every task (`land` is `owner`), the owner's word
+  that he reviews this task, a careful change where `land_careful` is `owner` or the owner called
+  the request careful himself, or no careful call from the review. Then the merge is his whatever you find, and your review is what he reads
   first. Say in your first line what you found, also when it is "nothing wrong".
 - A careful change where `land_careful` is `agent` has `owner_merges` null: it got the project's
   full review, and you merge it when you find it right. You call the owner for it only for a
