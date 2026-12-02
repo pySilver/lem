@@ -664,7 +664,8 @@ turns true, say its `say` once.
      (step 1), his approval ends: the pull request says why, `lem land next SLUG` says the owner
      merges it, and the merge waits for his word again. When only a reason is new (a must-fix of
      a later review, a bar lowered further), his approval does not stand while that reason is
-     there and stands again when it goes, with no second word: the board's row names the why. Tell him the why in one line either way.
+     there and stands again when it goes, with no second word: the board's row names the why.
+     Tell him the why in one line either way.
    - The owner merged the pull request on GitHub himself: the board's server writes it down and
      wakes this session, as the top of this stage says.
 
