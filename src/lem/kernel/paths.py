@@ -29,8 +29,9 @@ def root(package: Path = PACKAGE) -> Path:
         return checkout
     if not package.is_dir():
         raise Fault(
-            f"{replaced(package)}. A board server hands over to the new install by itself; "
-            "the owner runs again a command that failed on it"
+            f"{replaced(package)}. A board server starts `lem serve ensure` of the installed "
+            "Lem by itself, which replaces it, and its log says why when that fails; the "
+            "owner runs again a command that failed on it"
         )
     raise Fault(
         f"Lem's files are neither in {installed}, as in an installed Lem, nor in {checkout}, "

@@ -209,7 +209,8 @@ def test_an_install_an_update_removed_under_a_running_lem_says_so_and_no_install
     said = str(faulted.value)
     assert said.startswith(
         f"Lem's install at {package} is gone: an update replaced it while this process "
-        "still ran from it. A board server hands over to the new install by itself"
+        "still ran from it. A board server starts `lem serve ensure` of the installed Lem by "
+        "itself, which replaces it, and its log says why when that fails"
     )
     assert "installs Lem again" not in said
 
