@@ -6,12 +6,9 @@ from fixtures.board.receipt import REASONS
 from fixtures.board.shown import gone, kind, since, task
 from lem.board.inputs.parts import Chip, Link
 from lem.board.inputs.tasks import Column, Said, TaskCard, Tasks
+from lem.model.landing import green
 
-GREEN = (
-    "The checks passed with the bar where it was or lowered with a reason the review "
-    "holds, the review left no must-fix, no criterion changed, and no decision past the "
-    "personas was left to one model family"
-)
+GREEN = green.MEANS
 FAST = Chip(
     label="fast track",
     icon="code",

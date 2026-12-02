@@ -748,6 +748,21 @@ def test_the_proposal_names_the_approval_that_ended_the_wait(
     )
 
 
+def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> None:
+    record = full()
+    moved = changed(1, "changed", 1, "the word moved.", was="x", now="y", by="lead")
+    later = approval("owner", 2, LATER + timedelta(days=1))
+    criteria = replace(
+        record.task.criteria, approvals=(*record.task.criteria.approvals, later)
+    )
+    body = text_of(full(decisions=(moved,), criteria=criteria))
+    assert body.startswith(
+        "**Green.** The checks passed with the bar where it was or lowered with a reason "
+        "the review holds, the review left no must-fix, no criterion changed without the "
+        "owner's approval, and no decision past the personas was left to one model family."
+    )
+
+
 def test_his_approval_from_his_own_words_names_them() -> None:
     record = full()
     worded = replace(approval("owner"), words="C2 · The empty space must go too")

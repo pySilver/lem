@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_events, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
-from lem.model.landing import runs_said
+from lem.model.landing import green, runs_said
 from lem.model.landing.green_words import reason
 
 if TYPE_CHECKING:
@@ -18,11 +18,7 @@ if TYPE_CHECKING:
     from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
 
-GREEN = (
-    "**Green.** The checks passed with the bar where it was or lowered with a reason the "
-    "review holds, the review left no must-fix, no criterion changed, and no decision "
-    "past the personas was left to one model family."
-)
+GREEN = f"**Green.** {green.MEANS}."
 
 AGENT_MERGES = (
     'The merge agent may merge it: branch.careful is "agent" in .lem/settings.toml, so it '

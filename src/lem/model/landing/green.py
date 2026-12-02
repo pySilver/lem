@@ -31,6 +31,14 @@ if TYPE_CHECKING:
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
+# What green means, in one sentence that the pull request's first line and the board's copies
+# share: true of every green request, also one whose criterion changed and the owner approved
+# the change.
+MEANS = (
+    "The checks passed with the bar where it was or lowered with a reason the review holds, "
+    "the review left no must-fix, no criterion changed without the owner's approval, and no "
+    "decision past the personas was left to one model family"
+)
 # The personas' reads of the criteria in a row that nobody answered after which the request
 # is proposed as not green (`stages/interview.md`, step 5).
 SILENT_READS = 2

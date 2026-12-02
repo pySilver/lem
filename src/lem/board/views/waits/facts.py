@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from lem.board.inputs import names
 from lem.board.inputs.parts import Chip
 from lem.board.views import hovers, reasons, words
+from lem.model.landing import green
 from lem.records.decisions import Breaker
 from lem.records.holds import OwnerHold
 from lem.records.landing.record import Landing
@@ -17,11 +18,7 @@ if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Row
 
-GREEN = (
-    "The checks passed with the bar where it was or lowered with a reason the review "
-    "holds, the review left no must-fix, no criterion changed, and no decision past the "
-    "personas was left to one model family."
-)
+GREEN = f"{green.MEANS}."
 
 
 class Facts(NamedTuple):
