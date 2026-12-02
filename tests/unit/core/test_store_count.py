@@ -13,7 +13,7 @@ from msgspec.structs import replace
 from fakes.records import MOMENT, record
 from lem.model.criteria import waits, yes
 from lem.model.decisions import breaker, log
-from lem.model.task import holds
+from lem.model.task import holds, read_question
 from lem.records.counted import Asked, Ended, Line, Settled
 from lem.records.decisions import Breaker, Taken
 from lem.records.landing.record import Landing
@@ -77,6 +77,18 @@ def test_the_criteria_wait_and_his_yes_are_one_question(tmp_path: Path) -> None:
         "Yes",
     )
     assert ended.waited == int((ended.at - MOMENT).total_seconds())
+
+
+def test_the_one_question_of_an_unclear_request_keeps_its_words(tmp_path: Path) -> None:
+    tasks.create(tmp_path, record(status="shaping"))
+    line = read_question.line_of("the read waits", "A fix, I guess: is it one? (y/n)")
+    written(
+        tmp_path,
+        lambda before: holds.waiting(before, on="request", line=line, now=MOMENT),
+    )
+    (asked,) = counted(tmp_path)
+    assert isinstance(asked, Asked)
+    assert (asked.on, asked.words) == ("request", line)
 
 
 def test_a_breaker_and_his_help_are_one_question(tmp_path: Path) -> None:
