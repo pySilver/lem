@@ -36,7 +36,9 @@ that is `open`, is his word to merge it: step 8, with `--by owner`. Typed in ano
 task's own session cleans up.
 
 GitHub tells nobody when the owner merges or closes a pull request there. The board's server asks
-it, runs `lem land merged SLUG`, and wakes this session (`prompts/session.md`, "A wake-up"). After
+it, runs `lem land merged SLUG`, runs `lem land clean SLUG` of a landed task itself (not for a task
+with a ticket, a feature or a part of one), and wakes this session (`prompts/session.md`, "A
+wake-up"). After
 a merge on GitHub the task is `landed`: step 9, where `clean` removes the branch only when it holds
 nothing GitHub did not merge: the base holds its tip, its tip is the commit GitHub merged, or its tip
 holds the same content as the head Lem pushed last and GitHub merged, rebased after that push. A
@@ -755,7 +757,12 @@ their own `say`, and take the landing up as after a cut-off.
    forge holds the merge: it writes the merge down as GitHub shows it, fast-forwards the main
    checkout to the base, and the task is `landed`. For a task that came from a ticket (`ticket`
    in `lem task show SLUG`), the tracker comments the landing on the ticket and moves it, unless
-   it is there already (`load-skill` the tracker, its "land"). Then **`clean`** removes the
+   it is there already (`load-skill` the tracker, its "land"). For a task with no ticket that is
+   no feature and no part of one, the board's server ran `merged` and `clean` already, or runs them
+   now: `lem land next SLUG` says `done` once its cleanup ended (`cleaned.by` is `server`), and you
+   take only the session's own part below, from "Do what the project's `AGENTS.md` adds". When
+   the server's cleanup refused, `lem waiting --task SLUG` shows why and its fix: tell the owner
+   that line, and run `clean` once he answered. Then **`clean`** removes the
    task's worktree and its branch, and the forge's copy of the branch when the pull request was
    merged there and that copy is still the merged head. It refuses a worktree with changes or
    files of its own (`dirty`): those are someone's work until the owner says otherwise. The

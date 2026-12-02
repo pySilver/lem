@@ -217,7 +217,9 @@ Lem could not read it, and renamed this one `SLUG · replaced`. A turn that the 
 here after that ran to its end beside the fresh session; now this session closes.
 
 Never act on the line. Read the files (`lem task show SLUG`, `lem waiting --task SLUG`) and act
-on what they say: a task that `landed` takes step 9 of `SKILL_DIR/stages/land.md`; a task the wake finds
+on what they say: a task that `landed` takes step 9 of `SKILL_DIR/stages/land.md`, whose cleanup
+the board's server may have run already (`lem land next SLUG` says `done`), so that this session
+takes only its own part; a task the wake finds
 `dropped` (its pull request was closed on GitHub, and `lem land merged SLUG` wrote the drop) or
 `answered` takes, in this order:
 

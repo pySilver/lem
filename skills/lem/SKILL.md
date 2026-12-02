@@ -82,8 +82,11 @@ the reviewer argue the plan through the mailbox before any code; the defender re
 writes down how the talk went, and stops; the lead closes the pair and builds the talked plan.
 
 **The board's server**, `lem serve`, holds what reaches across tasks, with no context of its own:
-it notices a merge or a close on GitHub and runs `lem land merged`, wakes the task's session for its
-cleanup and for a pull request that became conflicting, opens the session of a queued task when the
+it notices a merge or a close on GitHub and runs `lem land merged`; it runs `lem land clean` of a
+landed task itself, with no session (not for a task with a ticket, a feature or a part of one, and
+not over a worktree with changes of its own: that refusal is the task's row of "Waits for you");
+it wakes the task's session for its own part of the cleanup and for a pull request that became
+conflicting, opens the session of a queued task when the
 task it waited for landed or was answered (or wakes it, when it still runs), and shows a task whose
 session is gone as "no session" for the owner. It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
@@ -385,7 +388,7 @@ session:
 | `ready` | the report is written and the branch waits for its checks | the landing's session |
 | `landing` | the checks and the review run on it, or a builder repairs what they showed | the landing's session |
 | `open` | it is proposed: its pull request is open on GitHub | the merge agent reads it and merges it; the owner, when it calls him |
-| `landed` | it is on the base branch | its session, for the cleanup |
+| `landed` | it is on the base branch | the board's server, for the cleanup's fixed part; its session, for its own part |
 | `answered` | it ended with a report and nothing to merge: a question answered, or a bug that is none | nobody |
 | `dropped` | nobody will build it | nobody |
 
