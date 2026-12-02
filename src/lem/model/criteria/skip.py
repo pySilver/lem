@@ -4,7 +4,7 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, and in a task of the night. His No with the note "read them", or a
+lead of the task started, and in a task of the night. His "No, read them", or a
 change of the criteria's text, takes the skip back, and the read runs. A task that Lem 0.4.8 held
 on the question whether to skip the read (`skip-read`) gets the interview's wait back from
 either word.
@@ -34,7 +34,7 @@ INTERVIEW = "the interview waits for the owner"
 NOT_READ = (
     "the personas did not read these criteria, because each names only the developer"
 )
-READ_THEM = 'To have them read first, answer No with the note "read them".'
+READ_THEM = 'To have them read first, answer "No, read them".'
 # The same line as a sentence: on the board's Criteria tab, and first in his Inbox.
 SAID = f"{NOT_READ.capitalize()}."
 WITHOUT_HIM = 'stages/interview.md, "Without him"'
