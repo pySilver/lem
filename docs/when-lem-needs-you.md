@@ -145,7 +145,9 @@ The build takes each decision in doubt up a ladder, until one level settles it:
 4. **Two experts** answer: the latest Anthropic Fable, and the latest OpenAI Astra through Codex.
    Without Codex, one expert answers alone.
 
-The task takes the pick at once. A pick past the personas makes the pull request not green.
+The task takes the pick at once. A pick of the gate or the personas keeps the pull request green.
+A pick of the two experts keeps it green when both experts chose the same option. A pick of the
+dialectic, of one expert alone, or of the lead makes the pull request not green.
 
 ## The circuit breaker
 

@@ -146,8 +146,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The question gate stays, hidden, and may decide.** It has no command of his, and a decision it
   takes lands in `decisions.md` at the pull request. (2026-11-17 and 2026-11-18)
 - **The build asks him nothing, and the ladder always decides.** A decision in the build goes to the
-  personas first; a pick past the personas is logged with its story and makes the pull request not
-  green. (2026-11-16, 2026-11-20)
+  personas first; a pick past the personas is logged with its story, and it makes the pull request
+  not green unless experts of two model families chose its option: "it's good when more than one
+  Agent approves the work before it lands". With one family it stays not green (the form is the
+  session's). (2026-11-16, 2026-11-20, 2026-12-01)
 - **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
   cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).
@@ -341,7 +343,8 @@ him.
   file, and its edit is a task. (decided 2026-11-17)
 - **The mode and the ladder are built in the smaller of two designs.** The ladder is one stage text
   the lead applies; the script checks only two persona votes or more, all for the option taken,
-  until a real run shows a lead that records a level wrongly. (decided 2026-11-18)
+  and takes the experts' answers from their record, until a real run shows a lead that records a
+  level wrongly. (decided 2026-11-18)
 - **An ask waits for another task when it needs that task's result, not when it names the same
   code.** Two asks that only name the same file or function each start at once, each in a worktree
   of its own. It also waits when his words put it after another task ("A task order in his words

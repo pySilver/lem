@@ -44,7 +44,8 @@ task's worktree when it belongs to a task, else the one this session works in.
 3. **A decision in doubt of a task**: a lead's level 4 of the ladder (`stages/ladder.md` in the
    `lem` skill), the last one. It is a question in words, below, with the decision's options word
    for word and the facts the levels before found in `--context`; both picking one option settles
-   it, and the lead logs the pick (`--by experts`). Step 4 is then the lead's log, never a page:
+   it, and the lead logs the pick (`--by experts --experts FOLDER`, with the folder of step 1, so
+   that the decision keeps each answer with its model family). Step 4 is then the lead's log, never a page:
    nothing of a build waits for the owner.
 
 ## A question in words

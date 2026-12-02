@@ -188,7 +188,8 @@ background and a wake-up from the board's server.
   picture (`ask-owner`), and the task goes on with the work that does not need its answer. The
   build asks him nothing. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
-  one line in the task's session. A pick past the personas makes the pull request not green. Only
+  one line in the task's session. A pick of the dialectic, of experts of one model family, or one
+  that no level settled makes the pull request not green; experts of two families keep it green. Only
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
   "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
   he helps, parks the task or drops it. Lem takes him as away only by his own settings

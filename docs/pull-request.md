@@ -19,8 +19,10 @@ A pull request is not green when one of these is true:
 - the review left a must-fix after two rounds, or no reviewer answered;
 - a criterion changed during the build. You can clear this reason if you approve the revised
   criteria. Lem also omits this reason for a change you make through a breaker;
-- the [dialectic](when-lem-needs-you.md#a-decision-in-doubt) or the experts made a decision. The
-  dialectic is two agents that argue for and against;
+- the [dialectic](when-lem-needs-you.md#a-decision-in-doubt) made a decision. The dialectic is two
+  agents that argue for and against;
+- the experts made a decision, and the experts of two model families did not choose the same
+  option. One expert alone is one model family;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
 - Lem approved the criteria without you, in a night task;
