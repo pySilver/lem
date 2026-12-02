@@ -135,7 +135,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    2026-12-02): write `lem criteria skip SLUG yes`, and put the criteria to him with step 6.
    When you cannot tell, the read starts. He can still have the read: a word of his on the page
    or in his Inbox that asks for it ("read them") is `lem criteria skip SLUG no`, then the read
-   as above, and his page comes again with its result. The landing takes the skip only with an
+   as above, and his page comes again with its result. A change of his in step 6 that makes a
+   criterion name a person other than the developer takes the skip back the same way, and the
+   read runs before his page asks again. The landing takes the skip only with an
    approval of his after it and before any lead of the task started, and the pull request then
    says "the personas did not read these criteria, because each names only the developer", with
    his approval, and stays green. On the standard track from a complete request the read always
@@ -200,7 +202,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       after, a removed one with its old text, an added one with its new text; the criteria it left
       as they were; when the load changed, `load_before` beside `load_after` as the change
       printed them; and one line that the personas read the text before the change and not this
-      one. A session after you takes the pairs and the loads from `lem criteria change SLUG
+      one (after a skip, the line of the skip of step 5). A session after you takes the pairs and the loads from `lem criteria change SLUG
       --pairs`. The personas do not read it again, and the
       pull request says that the criteria changed after their read.
       After `--unchanged` the page has no pair and no such line: the criteria as they were, with
