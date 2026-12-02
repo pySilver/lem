@@ -54,6 +54,57 @@ line:
 
 When your answer makes a part of the work wrong, the task repairs it, and its report says so.
 
+## When you do not answer
+
+A question waits for your answer. Three settings let a task take the recommended option when you
+do not answer. They are off at the start. Write them in `~/.config/lem/settings.toml`:
+
+```toml
+[auto_pick]
+on = true
+minutes = 30
+while_active = false
+```
+
+With these settings, Lem takes the recommended option of a question after your yes when:
+
+1. The question waited 30 minutes.
+2. You sent no message in the same 30 minutes.
+
+Lem counts a prompt that you type in a Claude Code session on this computer. It also counts a
+reply in the Inbox that comes into such a session. `while_active = true` lets Lem take the option
+also while you write in other sessions. Use it to test the rule.
+
+The row of the question, `lem waiting` and the Inbox say the rule before it applies:
+
+> With no answer, Lem takes the recommended option after 30 minutes with no message from the
+> owner.
+
+Lem never takes the option of these questions:
+
+- A question whose next step destroys something while the task builds. Such a step deletes
+  data, changes shared history or production, spends money, or sends a message to a person. Its
+  row says that only you answer it. What a merge causes later is not such a step.
+- The interview, your yes to the criteria, a breaker and a plan.
+
+When Lem takes an option:
+
+1. The session of the task says what Lem took, and the task goes on.
+2. The question in the Inbox closes with one line: what Lem took, and when.
+3. The session writes `event-N.md` in the folder of the task (`lem task dir <task>`). It says
+   what was asked, what Lem took and what the task built on it. It gives the cost to change to
+   each other option now.
+4. The pull request is not green, so you merge it. Its text holds the document. The merge
+   question in the Inbox holds it too, with the whole review of the merge agent.
+
+Read the document, talk about it in the session of the task, and decide:
+
+- **Approve**: merge the pull request.
+- **Changes**: tell the session what to change. The task goes on.
+- **Start again another way**: `/lem drop <task>`, then `/lem` with the request and the other
+  option.
+- **Drop**: `/lem drop <task>`.
+
 ## A decision in doubt
 
 The build takes each decision in doubt up a ladder, until one level settles it:
