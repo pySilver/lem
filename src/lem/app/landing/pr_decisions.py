@@ -6,6 +6,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_stories, pr_votes
+from lem.model.decisions import experts
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
 from lem.model.owner.pick import minutes
@@ -13,7 +14,6 @@ from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
-    from lem.model.decisions.experts import OneLab
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -51,11 +51,20 @@ def breaker_line(task: Task, breaker: Breaker) -> str:
     )
 
 
-def after(decision: Taken, one_lab: OneLab) -> str:
+def who(decision: Taken) -> str:
+    """Who took a decision, in its row of the pull request: one expert by the answers on
+    record, so a seat that gave none does not count. A reason keeps `green_words.taken_by`,
+    whose words a standing merge's digest holds."""
+    if decision.by == experts.LEVEL and len(decision.answered) == 1:
+        return "one expert"
+    return taken_by(decision)
+
+
+def after(decision: Taken, one_lab: experts.OneLab) -> str:
     """What follows the option a decision took: by whom, why, each level's word, and the
     owner's own words; for a pick by time, how long its card waited and its event's document.
     `one_lab` is `branch.one_lab` as the proposal took it."""
-    line = f", by {taken_by(decision)}"
+    line = f", by {who(decision)}"
     if decision.unsettled:
         line = ", the lead's pick, which no level of the ladder settled"
     if decision.by == "owner" and decision.breaker is not None:
@@ -75,7 +84,7 @@ def after(decision: Taken, one_lab: OneLab) -> str:
     return line
 
 
-def lines(record: Record, one_lab: OneLab) -> Lines:
+def lines(record: Record, one_lab: experts.OneLab) -> Lines:
     """Each stop of the breaker, then each decision of the record."""
     task = record.task
     stops = tuple(
@@ -91,7 +100,7 @@ def lines(record: Record, one_lab: OneLab) -> Lines:
     return stops + taken
 
 
-def part(record: Record, one_lab: OneLab) -> Lines:
+def part(record: Record, one_lab: experts.OneLab) -> Lines:
     """The standard track's part of the decisions: each one, or `none`, and the story of
     each important one folded under them."""
     told = pr_stories.stories(record, one_lab)

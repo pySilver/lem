@@ -21,7 +21,7 @@ from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
-from lem.records.landing.propose import Standing
+from lem.records.landing.propose import Proposed, Standing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -39,7 +39,7 @@ from unit.landing.proposals import (
     taken,
     with_landing,
 )
-from unit.landing.worlds import CHECKED, MOMENT, PROPOSED, REVIEWED, RULES, world
+from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
@@ -194,29 +194,55 @@ def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_aga
     assert not propose.made(proposed, OWNER, ()).green
 
 
-def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds() -> (
-    None
-):
-    record = full(decisions=(ALONE,))
-    [line] = green.reasons(record, (), one_lab="owner")
-    old = replace(
-        PROPOSED,
-        green=False,
-        reasons=(line,),
-        who_acts="owner",
-        contract=contract.mark(record.task),
+# Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
+# proposal, and the digest of that reason and the criteria's mark that his standing merge
+# holds (`merge_standing.digest_of` of 0.4.8: the sha256 of the JSON of both).
+OLD_CASES = {
+    "one answer, two seats named": (
+        ("fable", "astra"),
+        (
+            'decision 1 was taken without the owner (Where): "b", by the experts, which no '
+            "two model families settled"
+        ),
+        "0b3081ad6bcee66a9e03da10a65c6be387904e505b5a66c05f97f817a1076001",
+    ),
+    "one answer, one seat named": (
+        ("fable",),
+        (
+            'decision 1 was taken without the owner (Where): "b", by one expert, which no two '
+            "model families settled"
+        ),
+        "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", OLD_CASES)
+def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds(
+    case: str,
+) -> None:
+    advisers, line, digest = OLD_CASES[case]
+    alone = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=advisers)
+    record = full(decisions=(alone,))
+    # a proposal as Lem 0.4.8 writes it: no one_lab key
+    written = msgspec.json.encode(
+        {
+            "tip": "1" * 40,
+            "base": "b" * 40,
+            "contract": "b441b9b17e84",
+            "green": False,
+            "reasons": [line],
+            "who_acts": "owner",
+            "at": "2026-11-25T10:00:00Z",
+        }
     )
-    assert b"one_lab" not in msgspec.json.encode(old)
+    old = msgspec.json.decode(written, type=Proposed)
     assert old.one_lab is None
-    stands = Standing(
-        tip=old.tip,
-        reasons_digest=merge_standing.digest_of(old.reasons, old.contract),
-        by_act="board",
-        at=MOMENT,
-    )
+    stands = Standing(tip=old.tip, reasons_digest=digest, by_act="board", at=MOMENT)
     kept = with_landing(record, proposed=old, standing=stands)
     for now in (None, world(), OWNER):
         assert merge_standing.reasons_now(kept, now) == (line,)
+        assert merge_standing.digest_of((line,), contract.mark(record.task)) == digest
         assert merge_standing.standing_of(kept, now) == stands
 
 

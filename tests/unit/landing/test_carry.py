@@ -523,3 +523,15 @@ def test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
         None,
         None,
     )
+
+
+def test_a_merge_read_carries_no_call_over_a_change_of_the_one_lab_setting() -> None:
+    new = replace(PROPOSED, tip=NEW, base=MOVED)
+    same = replace(opened(), landing=RESOLVED)
+    assert proposal_carry.judged(same, NOW, new)[1] is not None
+    # the part was proposed under "owner", and the setting says "agent" now: who merges is
+    # judged again by a fresh merge read
+    before = replace(RESOLVED, proposed=replace(PROPOSED, one_lab="owner"))
+    proposed, read = proposal_carry.judged(replace(opened(), landing=before), NOW, new)
+    assert read is None
+    assert proposed.merge_review is None
