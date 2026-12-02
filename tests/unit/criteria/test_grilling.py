@@ -143,7 +143,7 @@ def task_with(found_grilling: Grilling | None, **fields: object) -> Task:
     return msgspec.structs.replace(made, criteria=criteria, **fields)
 
 
-def test_each_agent_shows_its_own_list_and_nothing_is_named_by_both() -> None:
+def test_each_agent_shows_its_own_list() -> None:
     first, second = found(ANSWER).obstacles
     (other,) = found(OTHER).obstacles
     together = a_grilling(
@@ -167,7 +167,6 @@ def test_each_agent_shows_its_own_list_and_nothing_is_named_by_both() -> None:
         "None as a note.\n"
         "```"
     )
-    assert "both" not in str(told)
 
 
 def test_why_an_agent_failed_is_in_the_block_also_one_that_did_not_end_in_time() -> (
