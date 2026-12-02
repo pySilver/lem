@@ -6,7 +6,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_stories, pr_votes
-from lem.model.decisions import experts
+from lem.model.decisions import answered, experts
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
 from lem.model.owner.pick import minutes
@@ -55,7 +55,7 @@ def who(decision: Taken) -> str:
     """Who took a decision, in its row of the pull request: one expert by the answers on
     record, so a seat that gave none does not count. A reason keeps `green_words.taken_by`,
     whose words a standing merge's digest holds."""
-    if decision.by == experts.LEVEL and len(decision.answered) == 1:
+    if answered.count(decision) == 1:
         return "one expert"
     return taken_by(decision)
 
