@@ -122,17 +122,33 @@ def test_missing_and_stale_cast_and_init(tmp_path: Path) -> None:
         project.resolve(work)
     built = setup.init(checkout)
     assert Path(built["dir"]).is_dir()
-    with pytest.raises(Refusal, match="in use"):
+    with pytest.raises(Refusal, match="in use") as used:
         setup.init(checkout)
+    assert used.value.fix == "the owner edits it there"
     assert project.resolve(checkout).profile is None
     write(checkout, {PROFILE: b"# Project\n"})
     run_git(checkout, "add", ".lem")
     run_git(checkout, "commit", "-m", "write the cast")
     found = project.resolve(work)
     assert found.personas and found.profile
-    with pytest.raises(Refusal, match="default branch"):
+    with pytest.raises(Refusal, match="default branch") as kept:
         setup.init(work)
+    assert kept.value.fix == "the owner uses that cast"
     assert not (work / CAST).exists()
+
+
+def test_an_install_with_no_cast_templates_asks_the_owner_to_install_lem_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {"README.md": b"Test\n"})
+    (tmp_path / "plugin" / "skills" / "lem-panel" / "cast").mkdir(parents=True)
+    monkeypatch.setattr(setup, "root", lambda: tmp_path / "plugin")
+    with pytest.raises(Refusal) as refused:
+        setup.init(repo.checkout)
+    assert (refused.value.code, refused.value.fix) == (
+        "cast-missing",
+        "the owner installs Lem again",
+    )
 
 
 def test_index_only_and_invalid_settings_are_refused(tmp_path: Path) -> None:
