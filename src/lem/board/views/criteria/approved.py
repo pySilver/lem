@@ -33,10 +33,12 @@ SAID = MappingProxyType({"lem": STANDARD, "read": FROZEN})
 
 
 def subs_of(approval: Approval) -> tuple[str, ...]:
-    """The lines under the approval: what the fast track and a frozen read still allow, and
-    its number with the one it replaces."""
+    """The lines under the approval: what the fast track and a frozen read still allow, the
+    load it approved, and its number with the one it replaces."""
     said = SAID.get(approval.by)
     lines = [said] if said else []
+    if approval.load:
+        lines.append(f"the load: {approval.load}")
     replaces = approval.replaces
     if approval.number > 1 or replaces is not None:
         tail = "" if replaces is None else f"; it replaces approval {replaces}"

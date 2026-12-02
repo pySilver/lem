@@ -38,13 +38,15 @@ class Past(Frozen, frozen=True, kw_only=True):
 
 class Changes(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The approvals, the changes of the newest one in order, every change with what took it
-    over, and the expected criteria (None with no approval)."""
+    over, the expected criteria (None with no approval), and the load the newest approval
+    keeps."""
 
     approved: Approved | None = None
     approvals: tuple[Approved, ...] = ()
     changes: tuple[CriterionChanged, ...] = ()
     history: tuple[Past, ...] = ()
     expected: tuple[str, ...] | None = None
+    load: str | None = None
 
 
 def summary(approval: Approval) -> Approved:
@@ -82,4 +84,5 @@ def changes_of(task: Task) -> Changes:
         changes=current,
         history=tuple(past(one, approvals) for one in every),
         expected=applied.expected_of(newest, current),
+        load=newest.load,
     )

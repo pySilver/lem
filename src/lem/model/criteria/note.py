@@ -22,8 +22,8 @@ NAME = "criteria.md"
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """A change as the page shows it: his note, the question that waits, whether this call
-    ended a change that stopped, the file and its mark, the criteria before and after, and the
-    pairs."""
+    ended a change that stopped, the file and its mark, the criteria before and after, the
+    pairs, and the load part before and after, from the text he answered and the new one."""
 
     task: str
     words: str
@@ -34,6 +34,8 @@ class Shown(Frozen, frozen=True, kw_only=True):
     before: tuple[Criterion, ...]
     after: tuple[Criterion, ...]
     pairs: tuple[Pair, ...]
+    load_before: str | None = None
+    load_after: str | None = None
 
 
 def resumed(task: Task, shown: str) -> bool:
@@ -84,6 +86,7 @@ def shown_of(task: Task, path: str, text: str, *, again: bool) -> Shown:
             f"no change of {task.slug}'s criteria waits",
             f"lem criteria change {task.slug} --file FILE makes one",
         )
+    before, after = sheet_of(made.text, ANSWERED), sheet_of(text, NAME)
     return Shown(
         task=task.slug,
         words=made.words,
@@ -91,7 +94,9 @@ def shown_of(task: Task, path: str, text: str, *, again: bool) -> Shown:
         resumed=again,
         path=path,
         shown=digest.shown(text.encode()),
-        before=sheet_of(made.text, ANSWERED).criteria,
-        after=sheet_of(text, NAME).criteria,
+        before=before.criteria,
+        after=after.criteria,
         pairs=made.pairs,
+        load_before=before.load.text,
+        load_after=after.load.text,
     )

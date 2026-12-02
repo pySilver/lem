@@ -107,6 +107,18 @@ def test_long_criteria_show_their_first_lines_with_the_count_and_attach_nothing(
     assert drafted.attachments == ()
 
 
+def test_a_load_after_line_60_stands_first_in_a_fence_of_its_own(
+    tmp_path: Path,
+) -> None:
+    long = "\n".join(f"{number}. Criterion {number} holds." for number in range(1, 81))
+    load = "90,000 orders a month; an export of one month still ends in a minute."
+    drafted = sent(here_of(tmp_path), f"{long}\n\n## The load\n\n{load}\n")
+    assert drafted.body.startswith(f"```markdown\n## The load\n\n{load}\n```\n")
+    after = outside_the_fence(drafted.body)
+    assert after.startswith("```markdown\n1. Criterion 1 holds.")
+    assert "80. Criterion" not in after
+
+
 CHART = "```mermaid\nflowchart LR\n  a --> b\n```"
 RISKS = {
     "a fence the cut divides": "\n".join(
