@@ -68,7 +68,9 @@ while_active = false
 
 With these settings, Lem takes the recommended option of a question after your yes when:
 
-1. The question waited 30 minutes, or 30 minutes after its session first saw the settings on.
+1. The question waited 30 minutes, and 30 minutes passed since you last changed
+   `~/.config/lem/settings.toml`. A change of any setting in that file starts the 30 minutes
+   again.
 2. You were quiet for the same 30 minutes: Lem saw no message and no input from you.
 
 What Lem sees on this computer:

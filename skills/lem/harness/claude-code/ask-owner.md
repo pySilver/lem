@@ -46,7 +46,10 @@ without `--follow`, so that the card takes no focus. The session goes on with th
 card's `holds` leaves out (`prompts/session.md`, "While the owner is needed"); when nothing is left
 that does not need the answer, its turn ends while the card is up, so a wake-up reaches it (the
 mailbox hook hands mail over between two turns, "A wake-up" in `task-session.md`), and the end of
-the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID` the same way.
+the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID`
+with `--timeout 86400` the same way: the wait's own limit is 570 s, and only a waiting command
+takes a pick by time. A `notice` in the result is said in one line: a question it names must be asked
+again.
 The outcome `dismissed` means the owner closed the card. If the outcome is `chat`, or the
 answer has `text` and no selection on a choice question, answer the owner in the session's
 conversation and put up the same spec again. Each session can show one card. The outcome

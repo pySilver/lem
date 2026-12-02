@@ -325,7 +325,8 @@ key and the value. Per call, a flag or the same key in the spec wins:
 The default wait is 570 s so it fits one Bash call. The outcome `pending` gives a page id;
 run `lem ask wait PAGEID` to resume the wait. A command with `--no-wait` gives the
 outcome `open` and its page id immediately. To wait in the background, set the Bash tool's
-`run_in_background: true` and give the command `--timeout 86400`. The 570 s limit is for
+`run_in_background: true` and give the command `--timeout 86400`, and the same to `lem ask wait
+PAGEID` that resumes it: only a running wait takes a pick by time. The 570 s limit is for
 foreground calls. The overlay remains open after the wait ends, until an answer or a close.
 
 Run `lem ask close PAGEID` to close one question this session shows. Run `lem ask close` to
