@@ -284,8 +284,11 @@ def test_the_repair_builder_ends_the_job_that_it_started() -> None:
 
 def test_the_stage_reads_the_completion_line_of_its_checks_run() -> None:
     said = text("stages/land.md")
-    assert "say the `resumed` line of its `ended` once" in said
-    assert "say its top-level `say` once when it ends" in said
+    assert "Say its top-level `say` once, as it is and with no question" in said
+    assert (
+        "that refusal as the step gave it (`refused`: its `code`, `why` and `fix`)"
+        in said
+    )
 
 
 @pytest.mark.parametrize(

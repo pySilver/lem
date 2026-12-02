@@ -29,7 +29,7 @@ when a read said another round, when the owner's approval stands on a moved base
 holds the front of the merge line, or when GitHub shows the pull request behind its base (step 8,
 "the base moved"), the gap a read names (step 7), the merge, or a wait, for the owner or for the
 task at the front, and why; after GitHub's merge, step 9. What runs long runs in the background
-(the wait below, and each agent of a step), so that you can answer the owner meanwhile. `/lem
+(`lem land run`, and each agent of a step), so that you can answer the owner meanwhile. `/lem
 land`, typed by the owner for a task that is `open`, is his word to merge it: step 8, with `--by
 owner`. Typed in another session as
 `/lem land SLUG`, that session runs step 8 and then `lem session wake SLUG --why merged`, so that the
@@ -77,25 +77,26 @@ A repository whose origin is not on GitHub (`not-github`), or whose origin names
 GitHub does not know (`unknown-repo`), is refused at the first command that asks GitHub,
 `lem land next SLUG` of a `ready` task among them, with the line that points origin elsewhere:
 tell the owner that fix once.
-**The board's server takes `start`, `base` and `checks` when they need no judgment**: `lem land
-next SLUG` gives them the `actor` `server`. Run none of them then. Start `lem land next SLUG
---wait` with `run-in-background`, one at a time, say nothing, and go on with what the owner talks
-about. It only reads, and it ends when the due step is yours or the owner's, a wait, or the end
-of the task: act on what it prints as on `lem land next SLUG`, and after your step start it again.
-Start it only after the builder you started replied and you ended its span: while a builder's
-span is open, the steps stay yours. While the checks run, run `lem land checks SLUG --status` at
-each of your turns, and when its `overdue` turns true, say its `say` once; after the run, say the
-`resumed` line of its `ended` once, with no question. When the wait's `say` says that no
-board server runs, or that the server did not take the step, say it once, and run the command of
-its `next` yourself, the checks as a background command; the locks refuse a second run. A
-`start`, `base` or `checks` whose `actor` is `session` needs you, and its `why` says why after
-"the session takes it": run the step, and act on its refusal as the steps below say.
+**`start`, `base` and `checks` are one command: `lem land run SLUG`.** When `lem land next SLUG`
+names one of them, start `lem land run SLUG` with `run-in-background`, one at a time, say nothing,
+and go on with what the owner talks about. It takes the three steps one after the other while
+they need no judgment, under the locks and the gate of each, and stops at the first outcome that
+needs you or the owner. Its end wakes you. Say its top-level `say` once, as it is and with no
+question, when it has one (the line of the checks it ran). Its `result` names the steps it took
+(`ran`), the step `due` now with its `why`, which says after "the session takes it" what needs
+you, and, when a step ended in a refusal, that refusal as the step gave it (`refused`: its `code`,
+`why` and `fix`). Act on the refusal as the steps below say for it, then start the command again;
+with no refusal, take the step its `next` names. It also waits for a run of the checks that a
+session before you started, and for the test processes such a run left; `left` names those that
+stay after ten minutes: tell the owner the ids in one line. Start it again in a fresh session too:
+a passed run on record gives the review at once. While the checks run, run `lem land checks SLUG
+--status` at each of your turns, and when its `overdue` turns true, say its `say` once.
 
 1. **`start`.** The task's landing starts and its status becomes `landing`. Another task in
-   `landing` does not stop it. The server takes it for a clean worktree; it is refused for a
-   worktree with changes nobody committed (`dirty`), which the builder commits or removes. A
-   project with no command in its checks cannot land through this skill, because "nothing
-   failed" would then mean "nothing ran": the step holds the task `blocked: no checks`
+   `landing` does not stop it. It needs a clean worktree: with changes nobody committed, `lem land
+   run` stops at it, and the builder commits or removes them. A project with no command in its
+   checks cannot land through this skill, because "nothing failed" would then mean "nothing
+   ran": the step holds the task `blocked: no checks`
    instead, and you tell the owner in one line: the board's "Waits for you" shows the row, and its
    push sends it. Once the commands are in the settings, `start` again takes the task it blocked.
    The one exception is the task that sets up the checks (`stages/init.md`): when the main
@@ -120,9 +121,10 @@ its `next` yourself, the checks as a background command; the locks refuse a seco
    When `start` then refuses for want of a command of the checks, your one line says both.
 2. **`base`.** The base branch is brought in by a plain rebase of the task's own branch, and only
    when `lem land next SLUG` names it: a move of origin's base alone does not bring it in again
-   while a passed run covers the tip. The server takes a clean rebase, with the setup below. A
-   commit on origin's task branch that Lem did not push (a teammate's suggestion on the pull
-   request) stops it (`teammate`), with each such commit named. Nothing is
+   while a passed run covers the tip. `lem land run` takes a clean rebase, with the setup below;
+   a conflict, a setup that waits and what follows here stop it, and you run `lem land base SLUG`
+   as this step says. A commit on origin's task branch that Lem did not push (a teammate's
+   suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
    pushed over it: the refusal names the `git pull --rebase` that brings it into the task's
    worktree; after it, `lem land next SLUG` names the step, and the commit is then part of the
    change, with its checks and a read. `propose` asks the same before its push. A conflict is
@@ -211,14 +213,11 @@ its `next` yourself, the checks as a background command; the locks refuse a seco
      task back to `shaping`, held for the owner's interview: tell the owner so in one line and go on
      with an interview, as `stages/new.md` says for "The fast track", step 3.
 
-   The server runs them in a process of its own, one run of a task at a time: every other step
-   of the task waits for their end (`step-held`). When you run them yourself (above), start the
-   plain `lem land checks SLUG` with `run-in-background`, and say its top-level `say` once when
-   it ends. Then act by how the run ended, as `ended` of `lem land checks SLUG --status` gives
-   it:
-   - `passed`: the step `lem land next SLUG` names, step 5, or, for a task brought onto the base
-     after a conflict (`stages/conflict.md`), that path's read and its `propose`. A passed run
-     counts when origin's base moved during it or after it with no conflict (step 2);
+   `lem land run` runs them, one run of a task at a time: every other step of the task waits for
+   their end (`step-held`). Act by how the run ended, as `refused` of its result gives it:
+   - none, with `read`, `file` or `propose` due: that step, step 5, or, for a task brought onto
+     the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
+     passed run counts when origin's base moved during it or after it with no conflict (step 2);
    - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, a refusal
      `criteria-differ` on either track, and a red run of the recheck of an approved task on
      either track (step 8): the repair builder below. For `criteria-differ` the builder puts each
@@ -229,7 +228,9 @@ its `next` yourself, the checks as a background command; the locks refuse a seco
      "stop the checks") says what comes next.
 
    "stop the checks", in the owner's words, is `lem land checks SLUG --stop`; the landing then
-   waits for his next word.
+   waits for his next word. The stop holds on its tip: `lem land run` starts no run there again,
+   and says so; on his word, run `lem land checks SLUG` with `run-in-background`. A repair's new
+   commit runs as usual.
 
    A check that fails is work, and a builder's. Before you start another builder for the same
    failure, count the builders that worked on it. If two builders worked on it, start no third
