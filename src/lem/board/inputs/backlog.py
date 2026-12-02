@@ -11,12 +11,9 @@ type Worth = Literal["yes", "later", "unset", "no"]
 
 
 class Added(Input, frozen=True, kw_only=True):
-    """Who added an item and where (`added by Ann on 2026-11-24, in task fix-the-login`): the
-    words, the task it came from, and the words after the task (`, in pull request #38`)."""
+    """Who added an item: the reviewer, and the day of its `added`."""
 
     said: Plain
-    task: Link | None = None
-    after: Plain | None = None
 
 
 class Holds(Input, frozen=True, kw_only=True):
@@ -34,10 +31,9 @@ class Holds(Input, frozen=True, kw_only=True):
 
 
 class Entry(Input, frozen=True, kw_only=True):
-    """An item: its key, its title, its worth, its tags (`held by SLUG`,
-    `undecided`, `new, not committed`, `today`), the place in the code it names and why that
-    place no longer resolves, whether it is new, who added it, its text, and what the owner may
-    do with it."""
+    """An item: its key, its title, its worth, its tags (`held by SLUG`, `undecided`,
+    `today`), the place in the code it names and why that place no longer resolves, who added
+    it, its text, and what the owner may do with it."""
 
     key: Plain
     title: Inline
@@ -45,7 +41,6 @@ class Entry(Input, frozen=True, kw_only=True):
     tags: tuple[Chip, ...] = ()
     where: Plain
     where_problem: Plain | None = None
-    new: bool = False
     added: Added | None = None
     body: Document | None = None
     holds: Holds

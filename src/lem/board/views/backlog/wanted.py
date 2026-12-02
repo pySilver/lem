@@ -1,7 +1,7 @@
 """The backlog's filter as the address asks for it (`backlog_filter` and `filter_href` of
 `board_pages` on `main`): words (`q`), one worth (`worth`), and one fact (`only`): a place that
-no longer resolves, or an item git does not have committed. A value the filter does not know is
-no filter, so a shared link shows the same list.
+no longer resolves. A value the filter does not know is no filter, so a shared link shows the
+same list, and an old link with `only=new` shows the whole backlog.
 """
 
 from dataclasses import dataclass, replace
@@ -18,7 +18,7 @@ ONLY = "only"
 WORDS = "q"
 LONGEST = 200
 WORTHS = frozenset(("yes", "later", "unset", "no"))
-FACTS = frozenset(("stale", "new"))
+FACTS = frozenset(("stale",))
 # The keys of the address, in the order its query names them.
 KEYS = (WORDS, WORTH, ONLY)
 

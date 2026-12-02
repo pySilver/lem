@@ -115,7 +115,6 @@ FOOTER_ITEM = Entry(
     worth="yes",
     tags=(TODAY,),
     where="invoice/footer.py:footer",
-    added=Added(said="added by t on 2026-11-25"),
     body=document("bl-invoice-footer-wraps", FOOTER_TEXT),
     holds=Holds(typed=start("docs/backlog/invoice-footer-wraps.md")),
 )
@@ -125,7 +124,6 @@ QUERY_ITEM = Entry(
     worth="later",
     tags=(TODAY,),
     where="no place in the code named",
-    added=Added(said="added by t on 2026-11-25"),
     body=document("bl-export-in-one-query", QUERY_TEXT),
     holds=Holds(typed=start("docs/backlog/export-in-one-query.md")),
 )
@@ -198,14 +196,6 @@ BACKLOG = Backlog(
             "bad",
             0,
             "Only the items where the place the item names is not there any more",
-        ),
-        chip(
-            "only",
-            "new",
-            "Not committed",
-            "gate",
-            0,
-            "Only the items added or edited, and not committed yet",
         ),
     ),
     shelves=(

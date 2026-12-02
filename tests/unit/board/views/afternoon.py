@@ -19,7 +19,6 @@ from fixtures.board.receipt import TIP
 from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.board.views import folder as documents
 from lem.board.views.ask import Ask
-from lem.board.views.backlog.ledger import Adding
 from lem.board.views.gather import WORKTREES, gather
 from lem.board.views.world import Clock, Place
 from lem.ports.git_facts import Commit
@@ -37,8 +36,6 @@ BASE = sha("main under the receipt")
 # The workspace's path as the showcase's machine has it.
 PATH = "/work/shop"
 PLACE = Place(repo="shop", base="main", path=PATH)
-FOOTER = "docs/backlog/invoice-footer-wraps.md"
-QUERY = "docs/backlog/export-in-one-query.md"
 # The code the afternoon's items name, as `main`'s showcase writes it.
 CODE = (
     ("invoice/footer.py", "def footer(order):\n    return order.shop.address\n"),
@@ -67,22 +64,6 @@ class AfternoonGit:
         return None
 
 
-class AfternoonLedger:
-    """Git's answers of the afternoon's backlog: both items of the backlog folder committed by
-    `t` on 2026-11-25, in a commit that names no task, and nothing git does not have."""
-
-    def adds(self, where: Path, folder: str) -> tuple[Adding, ...] | None:
-        paths = (QUERY, FOOTER)
-        return (
-            Adding(
-                author="t", day="2026-11-25", subject="docs: the backlog", paths=paths
-            ),
-        )
-
-    def unsaved(self, where: Path, folder: str) -> tuple[tuple[str, str], ...] | None:
-        return ()
-
-
 def world(folder: Path, viewer: Viewer | None = None) -> World:
     """The afternoon for one viewer, or for direct view tests with every task as a page that
     opens it reads it."""
@@ -98,7 +79,6 @@ def world(folder: Path, viewer: Viewer | None = None) -> World:
         place=PLACE,
         home=folder / "home",
         git=AfternoonGit(),
-        ledger=AfternoonLedger(),
     )
     seen = gather(checkout, ask)
     if viewer is not None:

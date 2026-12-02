@@ -16,9 +16,9 @@ act:Backlog/filter-worth	kept	browser.test_board_kit.test_installed_kit_runs_in_
 act:Backlog/focus-filter	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Backlog/mark	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Backlog/move-from-filter	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
-act:Backlog/open-held-task	kept	unit.board.pages.test_sections.test_backlog_links_to_held_and_source_tasks_and_can_read_again	
-act:Backlog/open-source	kept	unit.board.pages.test_sections.test_backlog_links_to_held_and_source_tasks_and_can_read_again	
-act:Backlog/read-again	kept	unit.board.pages.test_sections.test_backlog_links_to_held_and_source_tasks_and_can_read_again	
+act:Backlog/open-held-task	kept	unit.board.pages.test_sections.test_backlog_links_to_held_tasks_and_can_read_again	
+act:Backlog/open-source	dropped	unit.board.pages.test_sections.test_backlog_links_to_held_tasks_and_can_read_again	the line of who added an item names no task: no caller has passed git to the backlog's read since 48e420aeb (2026-11-25), so the board never showed these facts; 2026-12-02 the read of git, the chip Not committed and its row facts went (the maintaining session's decision: a fact that can never be true goes)
+act:Backlog/read-again	kept	unit.board.pages.test_sections.test_backlog_links_to_held_tasks_and_can_read_again	
 act:Backlog/show-named-item	kept	browser.test_board_kit.test_installed_kit_runs_in_chromium	
 act:Charts/close	changed	browser.test_board_kit.test_installed_kit_runs_in_chromium	Pele renders the Mermaid source. The same board controls open, fit, move, zoom and close the SVG.
 act:Charts/enlarge	changed	browser.test_board_kit.test_installed_kit_runs_in_chromium	Pele renders the Mermaid source. The same board controls open, fit, move, zoom and close the SVG.

@@ -1,6 +1,5 @@
 """The tags of an item on the Backlog view (`board_pages.backlog_item` on `main`): who holds it
-or that it waits for the owner's start or drop, that it cannot be read or that git does not have
-this version yet, and how old it is."""
+or that it waits for the owner's start or drop, that it cannot be read, and how old it is."""
 
 from typing import TYPE_CHECKING
 
@@ -24,20 +23,14 @@ UNREADABLE = Chip(
     look="bad",
     title="The file of this item is a link to nothing, a folder, or not readable",
 )
-NOT_SAVED = "git does not have this version of the item yet"
-
-
-def is_new(entry: Entry) -> bool:
-    """Whether git has no commit of this version of a readable item."""
-    return entry.bad is None and (not entry.tracked or entry.changed)
 
 
 def tags(
     entry: Entry, held: Record | None, now: datetime, zone: tzinfo
 ) -> tuple[Chip, ...]:
     """The item's tags, in their order on its line."""
-    state = state_tag(entry) if entry.bad is None else UNREADABLE
-    marks = (first_tag(entry, held), state, age_tag(entry, now, zone))
+    unread = None if entry.bad is None else UNREADABLE
+    marks = (first_tag(entry, held), unread, age_tag(entry, now, zone))
     return tuple(tag for tag in marks if tag is not None)
 
 
@@ -64,11 +57,3 @@ def holder_tag(held: Record) -> Chip:
     return Chip(
         label=f"held by {slug}", look="lead", title=f"The task {slug} builds this item"
     )
-
-
-def state_tag(entry: Entry) -> Chip | None:
-    """The tag of a version git does not have: a new item, or an edited one."""
-    if not is_new(entry):
-        return None
-    said = "edited, not committed" if entry.tracked else "new, not committed"
-    return Chip(label=said, look="gate", title=NOT_SAVED)

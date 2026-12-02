@@ -2,7 +2,7 @@
 // controller holds its one rule: the server draws every item, with the chip the address picks
 // (lem_board_pages.backlog_filter), and the list shows only the items where every word typed is in the
 // item's title, name, place or text, whose worth (data-worth) is the one picked, and with the fact picked
-// (data-stale, data-new). Typing filters at once, with no request (200 items take a frame), and the
+// (data-stale). Typing filters at once, with no request (200 items take a frame), and the
 // address follows with no visit, so that a shared link and a refresh show the same list. A chip (a worth,
 // a fact, All) is a visit of its address, with the words typed so far. J and K move a cursor over the
 // items shown, Enter opens or closes the one under it, S copies the line that starts a task from it,
@@ -65,7 +65,7 @@ export default class extends Controller {
     for (const item of this.itemTargets) {
       const hay = words.length ? this.hay(item) : ''
       const hit = words.every(w => hay.includes(w)) && (!state.worth || item.dataset.worth === state.worth) &&
-        (state.only !== 'stale' || item.hasAttribute('data-stale')) && (state.only !== 'new' || item.hasAttribute('data-new'))
+        (state.only !== 'stale' || item.hasAttribute('data-stale'))
       item.toggleAttribute('data-js-out', !hit)
       if (hit) shown++
     }

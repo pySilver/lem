@@ -36,7 +36,7 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 - **Waits for you** (`W`): what must I do?
   [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
 - **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the
-  backlog in groups by worth, each item with who added it and when.
+  backlog in groups by worth, each item with the day it was added when it names one.
 - **Activity** (`A`): where did the time go? A chart of each task, and every event.
 
 The footer shows one sign: a green "live", or amber or red words when something is wrong, as
