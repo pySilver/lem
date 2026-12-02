@@ -767,6 +767,16 @@ def test_his_approval_from_his_own_words_names_them() -> None:
     )
 
 
+def test_his_worded_approval_after_the_read_is_a_change_after_it() -> None:
+    record = full()
+    worded = replace(approval("owner"), words="criterion 2 must also cover empty rows")
+    criteria = replace(record.task.criteria, approvals=(worded,))
+    assert (
+        "the criteria changed once after the personas' read, from the owner's notes"
+        in pr_read.read_line(full(criteria=criteria))
+    )
+
+
 def test_an_earlier_approval_does_not_end_the_newest_wait() -> None:
     record = full()
     wait = Waited(since=LATER + timedelta(minutes=1))

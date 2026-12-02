@@ -21,8 +21,11 @@ QUIET = "- the criteria were not read by the personas: {0} reads in a row, and n
 
 def changes(task: Task, read: PersonaRead) -> str:
     """Each change from the owner's notes after the read counts, even a reversal: the changes
-    written after the read ended, by their order, never by their second."""
-    count = len(task.criteria.changed) - read.changes
+    written after the read ended, by their order, never by their second, and each approval
+    from his own worded change made after the read."""
+    ended = read.ended or read.started
+    worded = sum(1 for one in task.criteria.approvals if one.words and one.at >= ended)
+    count = len(task.criteria.changed) - read.changes + worded
     if count <= 0:
         return ""
     times = "once" if count == 1 else f"{count} times"
