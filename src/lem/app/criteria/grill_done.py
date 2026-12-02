@@ -87,5 +87,5 @@ def end_of(
 def ended(folder: Path, slug: str, number: int, answer: Answer) -> Done:
     """`lem criteria grill SLUG done --seat N --file ANSWER|--why WHY`; `why` is kept on one
     line."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(end_of, here, number, answer))

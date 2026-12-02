@@ -10,9 +10,12 @@ picks its profiles from the diff (`stages/land.md`, the review agent). The profi
 the questions cover (the data, the person on the screen, a contract with another program, the
 rollout) and how wide the shape goes: a few questions to confirm, or the wide check of a shape
 nobody knows yet, with `lem-dialectic`, `lem-ask-expert` and the panel. Today step 2 of
-`interview.md` loads `lem-interview-me` for every task, a generic method for an ask that does not
-say for whom or why ("build me a dashboard"); it reads no `flow.topics`, no persona and no scout
-fact before its first question.
+`interview.md` is a meeting on the same six things for every task: what the thing is, whether it
+is needed, why, for whom, what it affects, and the load. Its questions come from
+`lem-interview-me`, one at a time with the session's guess, and it asks only about a gap that the
+ask leaves and that can change the work. The scout runs beside it, and a fact of the scout's
+report that changes the ask becomes a question as it comes; the load's first guess is the
+profile's `## Scale`. It still reads no `flow.topics` and no persona before its first question.
 
 The owner named the need on 2026-11-20, of the shape: "Sometimes full context is provided from
 Ticket or Backlog Item and I just approve few steps. Sometimes its a wider discussion that requires

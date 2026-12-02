@@ -14,7 +14,8 @@ type ApprovedBy = Literal["owner", "lem", "read", "alone"]
 class Approval(Frozen, frozen=True, kw_only=True):
     """One approval: its number, who gave it, the size and its reason, the criteria it approved
     and their digest (their sentences and steps, `state.whole` on `main`), the approval it
-    replaces, and the load part it approved (an approval of Lem 0.4.8 or before has none)."""
+    replaces, and the load part it approved (none when the approved text has no load part, as
+    on the fast track)."""
 
     number: int
     at: Moment

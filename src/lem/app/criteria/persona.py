@@ -69,5 +69,5 @@ def noted(
                 '[--family F]... [--silent "PERSONA, FAMILY: WHY"]... --criteria N '
                 "--flagged N [--split] --digest D",
             )
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(noting, moment, by, found))

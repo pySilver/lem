@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.model.criteria import load_part
 from lem.model.landing import polish
 from lem.records.base import Frozen
 from lem.store import reviewer_items
@@ -69,7 +70,6 @@ def tracked(named: str | None) -> str | None:
 def brief_of(context: frame.Context, kept: Polished) -> Brief:
     """The brief of the pass that started at `kept.before`."""
     task, before = context.record.task, kept.before
-    approvals = task.criteria.approvals
     base = context.ports.git.merge_base(context.worktree, before, context.world.base)
     start = base or context.world.base
     return Brief(
@@ -85,5 +85,5 @@ def brief_of(context: frame.Context, kept: Polished) -> Brief:
         backlog=polish.BACKLOG,
         started_from=tracked(task.backlog_item),
         frozen=polish.frozen(context.record),
-        load=approvals[-1].load if approvals else None,
+        load=load_part.approved(task),
     )

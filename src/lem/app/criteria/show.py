@@ -115,5 +115,5 @@ def taken(here: where.Here, record: Record) -> Record:
 
 def recorded(folder: Path, slug: str) -> standing.Shown:
     """`lem criteria record SLUG`: the criteria as they stand, kept in the record."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(keeping, here, tests_only=True))

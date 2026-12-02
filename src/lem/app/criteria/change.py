@@ -50,7 +50,7 @@ def changed(folder: Path, slug: str, path: Path, words: str) -> note.Shown:
             '--words "HIS NOTE", in his words',
         )
     text = texts.text_of(texts.bytes_of(path, "the changed criteria"), path)
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     with here.held():
         said = written(here.workspace.state, slug, partial(changing, here, note, text))
         files.write_whole(here.sheet, text.encode())
