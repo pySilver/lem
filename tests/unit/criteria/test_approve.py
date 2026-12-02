@@ -1,6 +1,7 @@
 """Who approves a task's criteria, and when: the owner's yes of the bytes his page showed, Lem's
 in his name on the fast track, the lead's after a clear read, and one without him while the task
-runs alone; each a new number, kept word for word with no test line."""
+runs alone; each a new number, kept word for word with no test line. The criteria of an
+interview of this release need their load part."""
 
 from datetime import date
 from typing import TYPE_CHECKING
@@ -8,12 +9,15 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
+from fakes.records import record
 from lem.app.criteria import approve, persona, where
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
+from lem.model.task.release import BEFORE
 from lem.records.questions import Answer, Question
 from lem.records.task import Shape
+from lem.records.work import Span
 from lem.store import places, tasks
 from unit.criteria import world
 
@@ -279,3 +283,60 @@ def test_the_yes_waits_while_a_change_stopped_before_its_file(checkout: Path) ->
         record.revision,
     )
     assert approve.approved(checkout, world.SLUG, owners(path)).number == 1
+
+
+INTERVIEW = Shape(type="feat", why="a new column", track="full", then="interview")
+NO_LOAD = (
+    "\n## The load\n\nNo load: one column of a file that a person exports by hand.\n"
+)
+
+
+@pytest.mark.parametrize(
+    "load", ["", "\n## The load\n\nNo load:\n"], ids=["none", "bare"]
+)
+def test_the_criteria_of_an_interview_with_no_load_are_not_approved(
+    checkout: Path, load: str
+) -> None:
+    world.task(checkout, shape=INTERVIEW)
+    path = world.sheet(checkout, world.FULL + load)
+    assert refused(checkout, owners(path)).code == "no-load"
+    assert world.read(checkout).task.criteria.approvals == ()
+
+
+@pytest.mark.parametrize("load", [world.LOAD, NO_LOAD], ids=["numbers", "no load"])
+def test_a_load_or_no_load_with_its_reason_is_approved(
+    checkout: Path, load: str
+) -> None:
+    world.task(checkout, shape=INTERVIEW)
+    path = world.sheet(checkout, world.FULL + load)
+    assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
+
+
+def test_an_interview_span_or_an_approval_without_him_is_checked_too(
+    checkout: Path,
+) -> None:
+    span = Span(name="interview", start=world.EARLY)
+    world.task(checkout, spans=(span,), night=date(2026, 11, 24))
+    path = world.sheet(checkout, world.FULL)
+    assert refused(checkout, approve.Asked(by="alone", path=path)).code == "no-load"
+
+
+def test_a_task_of_the_release_before_is_approved_with_no_load(checkout: Path) -> None:
+    made = record(world.SLUG, status="shaping", shape=INTERVIEW)
+    tasks.create(checkout / places.STATE, replace(made, release=BEFORE))
+    path = world.sheet(checkout, world.FULL)
+    assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
+
+
+def test_a_complete_request_and_the_fast_track_are_not_checked(
+    checkout: Path, tmp_path: Path
+) -> None:
+    lead = Shape(type="feat", why="a ticket", track="full", then="lead")
+    world.task(checkout, shape=lead)
+    path = world.sheet(checkout, world.FULL)
+    assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
+    fast = world.workspace(tmp_path / "fast")
+    small = Shape(type="docs", why="a word", track="small", then="fast")
+    world.task(fast, shape=small, spans=(Span(name="interview", start=world.EARLY),))
+    path = world.sheet(fast, world.SMALL)
+    assert approve.approved(fast, world.SLUG, owners(path)).size == "small"

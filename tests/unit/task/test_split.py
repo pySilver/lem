@@ -57,6 +57,10 @@ Size: full, because the server and both apps change.
 ### The whole feature
 
 5. An item saved on iOS is in the Android list: "milk" saved on the phone is on the tablet.
+
+## The load
+
+One user saves up to 500 items, 20 more a week; the list still opens in a second at that size.
 """
 SHAPE = Shape(type="feat", why="a new feature", track="full", then="interview")
 

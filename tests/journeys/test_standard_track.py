@@ -16,7 +16,7 @@ import pytest
 
 from fakes.repo import run_git
 from fakes.terminal import FakeTerminal
-from journeys.agent import ok
+from journeys.agent import NO_LOAD, ok
 from journeys.test_skeleton import REVIEW, SLUG, lem, made, parses
 from lem.app import wiring
 from lem.ports.place import Place
@@ -104,7 +104,7 @@ def interviewed(capsys: Capsys, world: World) -> None:
         "interview",
     )
     ok(capsys, world, "task", "span", SLUG, "interview", "start")
-    answered = world.written("criteria.md", CRITERIA)
+    answered = world.written("criteria.md", CRITERIA + NO_LOAD)
     ok(capsys, world, "criteria", "skip", SLUG, "asked")
     ok(capsys, world, "criteria", "skip", SLUG, "yes")
     ok(capsys, world, "criteria", "approve", SLUG, "--file", answered)

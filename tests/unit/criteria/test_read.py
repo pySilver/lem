@@ -1,5 +1,6 @@
 """The criteria section, read: its Size line, its numbered criteria, the steps of a case, a
-chart, the tests, How it works, and each line that is not of the form, refused with its place."""
+chart, the tests, How it works, the load, and each line that is not of the form, refused with its
+place."""
 
 import pytest
 
@@ -64,6 +65,16 @@ def test_how_it_works_is_read_and_is_no_criterion() -> None:
     sheet = sheet_of(CASE, "plan.md")
     assert len(sheet.criteria) == 2
     assert sheet.how == '```mermaid\nflowchart LR\n  A["Refund"] --> B["Invoice"]\n```'
+    assert sheet.load is None
+
+
+@pytest.mark.parametrize("heading", ["## Tasks", "## How it works"])
+def test_the_load_is_read_before_or_after_how_it_works(heading: str) -> None:
+    load = "## The load\n\n300 refunds a day; each still posts in a second.\n\n"
+    sheet = sheet_of(CASE.replace(heading, load + heading), "plan.md")
+    assert sheet.load == "300 refunds a day; each still posts in a second."
+    assert sheet.how is not None
+    assert len(sheet.criteria) == 2
 
 
 def test_a_second_chart_under_one_criterion_is_refused() -> None:

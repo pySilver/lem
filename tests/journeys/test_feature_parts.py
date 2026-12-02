@@ -24,6 +24,7 @@ from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git
 from fakes.terminal import FakeTerminal
+from journeys.agent import NO_LOAD
 from journeys.test_skeleton import (
     CRITERIA,
     NO_TEST,
@@ -329,7 +330,7 @@ def approved_feature(capsys: Capsys, world: World, *ticket: str) -> str:
     ok(capsys, world, "task", "open", FEATURE, *ask)
     words = ("--type", "docs", "--why", "the docs", "--track", "full")
     ok(capsys, world, "task", "read", FEATURE, *words, "--then", "interview")
-    path = world.written("criteria.md", SPLIT)
+    path = world.written("criteria.md", SPLIT + NO_LOAD)
     told = ok(capsys, world, "criteria", "digest", FEATURE, "--file", path)
     read = ("done", "--by", "lem", "--asked", "2", "--answered", "2")
     families = ("--family", "opus", "--family", "sol", "--criteria", "4")

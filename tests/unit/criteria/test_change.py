@@ -176,6 +176,17 @@ def test_a_second_no_changes_the_changed_text_again(checkout: Path) -> None:
     assert said.words == "and 1043"
 
 
+def test_a_change_of_the_load_alone_asks_again(checkout: Path) -> None:
+    world.sheet(checkout, world.FULL + world.LOAD)
+    typed.typed(checkout, world.SLUG, "90,000 orders a month")
+    moved = new_file(checkout, world.FULL + world.LOAD.replace("40,000", "90,000"))
+    said = change.changed(checkout, world.SLUG, moved, "90,000 orders a month")
+    hold = world.read(checkout).task.hold
+    assert said.pairs == ()
+    assert isinstance(hold, OwnerHold)
+    assert hold.line == waits.CHANGED
+
+
 def test_the_pairs_again_while_the_wait_stands(checkout: Path) -> None:
     typed.typed(checkout, world.SLUG, NOTE)
     world.sheet(checkout, world.FULL)
