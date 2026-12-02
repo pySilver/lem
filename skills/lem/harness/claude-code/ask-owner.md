@@ -23,7 +23,11 @@ file.
 with the whole picture, given as the parts that "A question after the owner's yes" in `lem-ask`'s
 `SKILL.md` names (`agreed`, `case`, `chart`, the options with their ends and one recommended with
 its reason, one of `holds` and `stopped`, `stakes`). Lem builds the page and the Inbox's text from
-them. `lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
+them. When the step that follows the answer destroys something while the build runs (it drops
+data, rewrites shared history, touches production, spends money or sends something to a person),
+say so in the card's `irreversible`, one line: by his settings Lem may otherwise take the
+recommended option when he does not answer, and such a card waits for him whatever they say. What
+a merge would cause later is no such step. `lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
 the spec file and put the card up again with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
@@ -31,8 +35,7 @@ What waits for him reaches his inbox through the board's server, which is its on
 he is away or not (`inbox-reply`, below). A session sends no question there itself: one that is
 not a thing of "Waits for you" (`lem waiting --task SLUG`) waits for him in the session.
 
-**A card in a task's session** waits for his answer with no time limit, and the session goes on
-meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
+**A card in a task's session** waits for his answer, and the session goes on meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
 without `--follow`, so that the card takes no focus. The session goes on with the work that the
 card's `holds` leaves out (`prompts/session.md`, "While the owner is needed"); when nothing is left
 that does not need the answer, its turn ends while the card is up, so a wake-up reaches it (the
@@ -52,6 +55,17 @@ was taken and from where. Then act on his pick as on his typed word, log his dec
 with the note (the answer's `text`) as `--words`, and the card's `pageID`, `from`, `via` and
 `device` in `--why` ("his pick on the board, card PAGEID, via door, from the phone"), and go on.
 The outcomes `closed` and `dismissed` end the card.
+
+**A pick by time.** With his `[auto_pick]` on, the board's server takes the recommended option of a
+card past his yes that waited his minutes while he sent no message, and the card's command ends
+with it: `from` is `lem`, with a `said` line and `event`, the name of the event's document. Say
+the `said` line in the session, one line, and go on as on his pick: Lem logged the decision
+itself, so log none. Write the document `event` in the task's folder (`lem task dir SLUG`), in the
+form of `templates/event.md` of the skill, before the next step of the work, and bring it up to
+date before `lem land propose`, which refuses the task while it lacks a part. The pull request is
+then not green and his to merge; its text and his merge's message in his inbox carry the
+document. His ruling on it is a talk in the session: his merge, changes he names, a drop and a
+new request for another option, or a drop.
 
 ## inbox-reply
 

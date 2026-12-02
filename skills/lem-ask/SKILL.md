@@ -354,6 +354,8 @@ A card ends once. The overlay wait and the board both read the first end on the 
 - `result.from` is `session` for the overlay.
 - `result.from` is `board` for an answer that the board of Lem 0.4.6 took. It also gives `via`
   (`local` or `door`), `device` (`phone` or `computer`), and a `said` line.
+- `result.from` is `lem` for the recommended option that Lem took by the owner's settings
+  (`[auto_pick]`), with a `said` line and `event`, the event's document the task's session writes.
 - After a wait returns `pending`, `lem ask wait PAGEID` reads the answer from the task record. A
   later answer or close leaves the first result in place.
 
@@ -371,6 +373,11 @@ one line but `chart`; Lem builds the page and the Inbox's text from them:
   it, and what it costs. Exactly one has `recommended` as a string: why you would take it.
 - `holds`, the work that needs the answer while the rest goes on; or `stopped`, why nothing can
   go on. One of the two, with `stakes`: what the choice affects, in product terms.
+- `irreversible`, only when the step after the answer destroys something while the build runs
+  (it drops data, rewrites shared history, touches production, spends money, sends something to
+  a person): what it destroys. By the owner's settings Lem may take the recommended option when
+  he does not answer; a card with this key waits for him whatever they say. What a merge would
+  cause later is no such step.
 
 ```json
 {

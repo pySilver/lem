@@ -215,7 +215,8 @@ Each module's docstring says what it does and why; this list says where each thi
   reviewers, the night's proposals and the naps; `writing.md` says how a document for the owner is
   written.
 - `skills/lem/templates/`: `profile.md` and `persona.md`, which onboarding fills; `handoff.md`, the
-  hand-over between two agents of a task; `breaker.md`, the breaker's document.
+  hand-over between two agents of a task; `breaker.md`, the breaker's document; `event.md`, the
+  document of a pick by time.
 - `skills/lem/harness/`: the capability contract, `README.md`, and one file for each agent, a core
   with its parts in a folder of the agent's name (`claude-code/`).
 - `skills/lem/assets/`: what `lem serve` sends under `/assets/`. `lem.css` and `lem.js` are the
