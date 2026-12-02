@@ -21,7 +21,9 @@ A new Claude Code session in a repository that uses Lem, or the first `lem` comm
 session, starts the board server. The server shows the board, merges each
 [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. After a
 merge, it removes the worktree and the branch of the task. It does not remove a worktree with
-changes that are not committed: the task then waits for you in "Waits for you", with the reason.
+changes that are not committed, or one in use. The task then waits for you in "Waits for you",
+with the reason and the path of the worktree. The server tries again by itself every few minutes,
+and the row goes when the cleanup ends.
 It never types into a session. `/lem serve stop` stops it.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what

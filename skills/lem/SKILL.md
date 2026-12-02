@@ -83,10 +83,10 @@ writes down how the talk went, and stops; the lead closes the pair and builds th
 
 **The board's server**, `lem serve`, holds what reaches across tasks, with no context of its own:
 it notices a merge or a close on GitHub and runs `lem land merged`; it runs `lem land clean` of a
-landed task itself, with no session (not for a task with a ticket, a feature or a part of one, and
-not over a worktree with changes of its own: that refusal is the task's row of "Waits for you");
-it wakes the task's session for its own part of the cleanup and for a pull request that became
-conflicting, opens the session of a queued task when the
+landed task itself, one at a time, with no session (not for a task with a ticket, a feature or a
+part of one; a worktree with changes of its own, or in use, stays, as the task's row of "Waits for
+you", and the server tries again until it can); after that cleanup it wakes a live session of the
+task for its own part, and it wakes a task's session for a pull request that became conflicting, opens the session of a queued task when the
 task it waited for landed or was answered (or wakes it, when it still runs), and shows a task whose
 session is gone as "no session" for the owner. It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no

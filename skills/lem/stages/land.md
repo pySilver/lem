@@ -758,11 +758,14 @@ their own `say`, and take the landing up as after a cut-off.
    checkout to the base, and the task is `landed`. For a task that came from a ticket (`ticket`
    in `lem task show SLUG`), the tracker comments the landing on the ticket and moves it, unless
    it is there already (`load-skill` the tracker, its "land"). For a task with no ticket that is
-   no feature and no part of one, the board's server ran `merged` and `clean` already, or runs them
-   now: `lem land next SLUG` says `done` once its cleanup ended (`cleaned.by` is `server`), and you
-   take only the session's own part below, from "Do what the project's `AGENTS.md` adds". When
-   the server's cleanup refused, `lem waiting --task SLUG` shows why and its fix: tell the owner
-   that line, and run `clean` once he answered. Then **`clean`** removes the
+   no feature and no part of one, the board's server runs `merged` and `clean` itself, and wakes
+   this session only after its cleanup: the task's worktree is gone then, so first `cd` to the
+   main checkout, where every `lem` command of this step runs. `lem land clean SLUG` then gives
+   the stored result (`by` is `server`) and `done`: give the owner its `branch_left` line, or
+   its `rebased` sentence, as below, and take only the session's own part, from "Do what the
+   project's `AGENTS.md` adds". A cleanup of the server that refused is the task's row of "Waits
+   for you" with its reason and the worktree's path, and the server tries it again by itself
+   until it ends. Then **`clean`** removes the
    task's worktree and its branch, and the forge's copy of the branch when the pull request was
    merged there and that copy is still the merged head. It refuses a worktree with changes or
    files of its own (`dirty`): those are someone's work until the owner says otherwise. The
