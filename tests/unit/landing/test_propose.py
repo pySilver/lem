@@ -763,6 +763,17 @@ def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> 
     )
 
 
+def test_the_fast_track_quotes_the_owners_words_that_approved_its_criterion() -> None:
+    record = small()
+    worded = replace(approval("owner"), words="say receive, not recieve")
+    criteria = replace(record.task.criteria, approvals=(worded,))
+    body = text_of(replace(record, task=replace(record.task, criteria=criteria)))
+    assert (
+        'The owner approved it on 2026-11-25, from his own words: "say receive, not '
+        'recieve".'
+    ) in body
+
+
 def test_his_approval_from_his_own_words_names_them() -> None:
     record = full()
     worded = replace(approval("owner"), words="C2 · The empty space must go too")

@@ -3,9 +3,10 @@ his yes, typed in the task's session, and a new wait of the same text when his n
 criterion (`criteria.cmd_typed` and `cmd_unchanged` on `main`).
 
 His typed No is the answer to the wait that stands before the session writes a word of the new
-text; an answer of the board that came first refuses it, and says which. After his No whose note
-is a direction or a question, the same `criteria.md` waits for his yes again under a new
-question, since his No refuses every yes to the one he answered.
+text, on either track: it is his words on record, which an approval with `--words` rests on
+(`model/criteria/worded.py`); an answer of the board that came first refuses it, and says
+which. After his No whose note is a direction or a question, the same `criteria.md` waits for
+his yes again under a new question, since his No refuses every yes to the one he answered.
 """
 
 from functools import partial
@@ -48,17 +49,10 @@ class Again(Frozen, frozen=True, kw_only=True):
     shown: str
 
 
-def size_of(here: where.Here) -> str | None:
-    """The size the task's `criteria.md` says, or None when there is none."""
-    if not here.sheet.is_file():
-        return None
-    return texts.sheet_at(here.sheet, "the criteria").size
-
-
 def answering(here: where.Here, words: str, record: Record) -> tuple[Change, Answered]:
     """His typed No, as the answer to the wait of `record`."""
     task = record.task
-    refusal = change.changeable(task, "small" if size_of(here) == "small" else None)
+    refusal = change.changeable(task, None)
     if refusal is not None:
         raise refusal
     after = change.typed(task, clock.now(), words)

@@ -5,7 +5,8 @@ Each approval is a new one, with a number of its own, also of a text approved be
 the criteria word for word, each with its case and chart and with no test line, their mark, and
 the approval it replaces. The owner's yes, and an approval without him, end the wait of the
 criteria for his yes. A change he worded himself is his approval of criteria that say exactly
-that: it keeps his words, and his No on record, whose note was that change, refuses it not.
+that: its words must be his own on record (`worded.py`), it keeps them, and his No on record,
+whose note was that change, refuses it not.
 """
 
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import approvers, clear, digest, skip, waits, yes
+from lem.model.criteria import approvers, clear, digest, skip, waits, worded, yes
 from lem.model.criteria.read import Sheet
 from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
@@ -59,8 +60,12 @@ def refusal_of(task: Task, asked: Asked) -> Refusal | None:
     """Why the approval `asked` may not be made now, or None."""
     by, sheet = asked.by, asked.sheet
     said: Refusal | None = None
-    if by in ENDS_WAIT and asked.words is None:
-        said = approvers.no_on_record(task, owner=by == "owner")
+    if by in ENDS_WAIT:
+        said = (
+            approvers.no_on_record(task, owner=by == "owner")
+            if asked.words is None
+            else worded.refused(task, asked.words)
+        )
     said = said or untested(asked)
     if said or by == "owner":
         return said

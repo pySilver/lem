@@ -4,9 +4,10 @@ them (the record's `ask`), the task's folder and worktree,
 the pull request, the range and its diff, the track, the task's files, the reviews, whether it
 is green (its reasons read again now, `merge_standing.reasons_now`, as `owner_merges` reads them,
 so that a proposal made before a reason stopped counting is judged by the reasons as they count
-now) and careful, who lands, who lands a careful change, why the owner merges, the task's
-gap round, the pictures, the filed items, the stand-ins, the two ways the owner tries the branch,
-the base it reads, and what moved on it.
+now) and careful, who lands, who lands a careful change, why the owner merges, the owner's
+words that approved the criteria with no second yes (`merge_worded.py`), the task's gap round,
+the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
+it reads, and what moved on it.
 
 The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
 `landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
@@ -22,6 +23,7 @@ from lem.app.landing import (
     merge_artifacts,
     merge_compared,
     merge_time,
+    merge_worded,
     merge_world,
     stand_ins,
 )
@@ -80,6 +82,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     land: str
     land_careful: str
     owner_merges: str | None
+    owner_words: merge_worded.Worded | None
     relands: int
     gap_round: GapRound | None
     time: merge_time.Time
@@ -139,6 +142,7 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         land=context.world.rules.land,
         land_careful=context.world.rules.careful,
         owner_merges=merge.authority(context.record, context.world, verdict=False),
+        owner_words=merge_worded.worded(task),
         relands=landing.relands,
         gap_round=landing.gap_round,
         time=merge_compared.compared(context.record, context.workspace.state),
