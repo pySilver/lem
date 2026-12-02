@@ -183,8 +183,9 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
     picture.check(WHOLE, folder)
     stops = {**WHOLE, "holds": [], "stopped": "the report cannot ship"}
     picture.check(stops, folder)
+    picture.check({"title": "Empty cells", "questions": [WHOLE]}, folder)
     cases = (
-        ({**WHOLE, "questions": [WHOLE, WHOLE]}, "one question"),
+        ({**WHOLE, "questions": [WHOLE, WHOLE]}, "one question, not several"),
         ({**WHOLE, "agreed": " "}, "`agreed`"),
         ({**WHOLE, "case": ["A shop sells nothing."]}, "`case`"),
         (
@@ -214,22 +215,55 @@ def test_each_part_the_card_lacks_is_named_and_a_task_in_its_shape_asks_freely(
 
 
 @pytest.mark.parametrize(
-    "label",
-    ["Zero - for now", "Zero\u00a0—\u00a0for now", "Zero\u2009–\u2009for now"],
+    ("label", "cut"),
+    [
+        ("Zero — for now", True),
+        ("Zero – for now", True),
+        ("Zero - for now", True),
+        ("Show —", True),
+        (" ", True),
+        ("Gross \u2212 refunds", False),
+    ],
     ids=[
-        "a-hyphen-between-spaces",
-        "an-em-dash-between-no-break-spaces",
-        "an-en-dash-between-thin-spaces",
+        "an-em-dash-separator",
+        "an-en-dash-separator",
+        "a-hyphen-separator",
+        "a-dash-at-the-end-that-the-written-separator-completes",
+        "a-blank-label",
+        "a-mathematical-minus-the-inbox-keeps",
     ],
 )
-def test_a_label_the_inbox_would_cut_at_a_dash_is_refused(
-    board: Board, label: str
+def test_a_label_the_inbox_would_not_read_back_whole_is_refused(
+    board: Board, label: str, *, cut: bool
 ) -> None:
     past_yes(board)
-    options = [OPTIONS[0], {**OPTIONS[1], "label": label}]
+    spec = {**WHOLE, "options": [OPTIONS[0], {**OPTIONS[1], "label": label}]}
+    folder = board.state / "tasks" / SLUG
+    if not cut:
+        picture.check(spec, folder)
+        return
     with pytest.raises(Refusal) as refused:
-        picture.check({**WHOLE, "options": options}, board.state / "tasks" / SLUG)
+        picture.check(spec, folder)
     assert "a label of its own" in refused.value.why
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    ["- [ ] Keep Redis?", ":::", "Stakes: which mean?", " "],
+    ids=[
+        "a-task-marker",
+        "the-end-of-a-block",
+        "a-line-of-the-block",
+        "a-blank-prompt",
+    ],
+)
+def test_a_prompt_that_is_no_plain_question_is_refused(
+    board: Board, prompt: str
+) -> None:
+    past_yes(board)
+    with pytest.raises(Refusal) as refused:
+        picture.check({**WHOLE, "prompt": prompt}, board.state / "tasks" / SLUG)
+    assert "`prompt`, a plain question" in refused.value.why
 
 
 def test_a_task_is_past_the_yes_only_with_an_approval_and_out_of_its_shape() -> None:

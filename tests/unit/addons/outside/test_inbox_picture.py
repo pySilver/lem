@@ -179,10 +179,19 @@ def test_a_line_break_in_a_part_sends_a_note(
 
 
 def test_a_chart_whose_source_holds_a_fence_gets_a_longer_fence(tmp_path: Path) -> None:
-    chart = "flowchart LR\n  A[```] --> B"
+    """A line of the source that is only backticks cannot close the chart's fence early, and
+    a line of mermaid's class form (`:::`) stays inside it: the question block follows whole."""
+    chart = "flowchart LR\n```\n:::done\n  A --> B"
     asks, body = sent(here_of(tmp_path), pictured("p-chart", chart=chart))
     assert asks
-    assert f"\n````mermaid\n{chart}\n````\n\n:::question\n" in body
+    start = body.index("````mermaid\n")
+    fenced, rest = body[start:].split("\n````\n\n", 1)
+    assert fenced == f"````mermaid\n{chart}"
+    assert rest.startswith(
+        ":::question\nWhat should an empty cell of the report show?\n"
+    )
+    assert rest.count("\n:::\n") == 1
+    assert rest.endswith(":::\n\n[Open the task on the board](https://board)")
 
 
 # The card.json of the spec below as the released form code of Lem 0.4.6 and of Lem 0.4.7 wrote

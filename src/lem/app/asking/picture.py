@@ -24,17 +24,22 @@ if TYPE_CHECKING:
     from lem.app.asking.shape import Prompt
 
 # What a card of several questions lacks: the one question it must be.
-ONE = "one question with options, not several (no `questions` list)"
+ONE = "one question, not several (a `questions` list of one is fine)"
 # Each part of the one question by its name, and what the card must hold for it, in the order
 # the page shows them.
 PARTS = MappingProxyType(
     {
+        "prompt": (
+            "`prompt`, a plain question on one line, which opens with no list or task marker, "
+            "no `:::` and no line of the block's own (`Recommended:`, `Why:`, `Stakes:`, "
+            "`Holds up:`, `Stopped:`)"
+        ),
         "agreed": "`agreed`, what was agreed",
         "case": "`case`, the steps of what was found, two or more",
         "options": "two options or more, of which the owner picks one",
         "labels": (
-            "a label of its own for each option, with no dash between spaces, where the "
-            "Inbox cuts a label from its gray line"
+            "a label of its own for each option, not blank, which holds no separator the "
+            "Inbox cuts a label at (' — ', ' – ', ' - ') and does not end with the dash of one"
         ),
         "ends": "the end of each option's story in its `subtitle`",
         "recommended": "exactly one option whose `recommended` is its reason",
@@ -44,15 +49,26 @@ PARTS = MappingProxyType(
 )
 # The fewest steps of the case, and the fewest options to choose from.
 FEWEST = 2
-# A dash of any kind with white space of any kind on each side (a no-break space too), where the
-# Inbox cuts a choice's label from its gray line (`plannotator inbox --help`, "Choices").
-CUT = re.compile(r"\s[\-\u2010-\u2015\u2212]\s")
+# The separators at which the Inbox cuts a choice's label from its gray line: Lem writes
+# `LABEL — SUBTITLE` (`addons/inbox/card_lines.py`), and the Inbox reads the label up to the
+# first of these. `plannotator inbox --help` ("Asking the reviewer questions", read 2026-12-02)
+# shows " — " and " - "; the third review of step 2a counted three in the installed parser, and
+# " – " is the third by inference: its compiled source was not readable here.
+SEPARATORS = (" — ", " – ", " - ")
+# The first line of a block's own that a prompt may not open with: a list or task marker, the
+# end of a block, or a line that Lem writes in the block.
+CONTROL = re.compile(
+    r"^\s*([-*+]\s|\d+[.)]\s|:::|(recommended|why|stakes|holds up|stopped)\s*:)",
+    re.IGNORECASE,
+)
 FIX = (
     "put the card up from a spec file with `lem ask ask SPEC` (`lem ask q` cannot carry its "
-    'parts), its question with the parts {"agreed": "...", "case": ["...", "..."], "chart": '
-    '"flowchart ...", "options": [{"label": "...", "subtitle": "how the story ends", '
-    '"recommended": "why"}, ...], "holds": ["..."] or "stopped": "...", "stakes": "..."}, as '
-    "`skills/lem-ask/SKILL.md` says under 'A question after the owner's yes'"
+    "parts); its question holds the parts as in this sample, where `chart` is optional and "
+    "`stopped` (a string) takes the place of `holds` when nothing can go on: "
+    '{"prompt": "Which one?", "agreed": "...", "case": ["...", "..."], "chart": '
+    r'"flowchart LR\n  A --> B", "options": [{"label": "A", "subtitle": "how the story ends", '
+    '"recommended": "why"}, {"label": "B", "subtitle": "how the story ends"}], "holds": '
+    '["..."], "stakes": "..."} (`skills/lem-ask/SKILL.md`, "A question after the owner\'s yes")'
 )
 
 
@@ -85,6 +101,7 @@ def holds(part: str, prompt: Prompt) -> bool:
     options = prompt.options
     recommended = [option for option in options if option.recommended]
     rules = {
+        "prompt": asked(prompt.prompt),
         "agreed": bool(prompt.agreed),
         "case": len(prompt.case) >= FEWEST,
         "options": prompt.mode == "single" and len(options) >= FEWEST,
@@ -103,9 +120,27 @@ def waits(prompt: Prompt) -> bool:
     return either and bool(prompt.stakes)
 
 
+def asked(question: str) -> bool:
+    """Whether the prompt is a plain question on one line that opens no line of the block's
+    own."""
+    plain = question.strip() and words.one_line(question)
+    return bool(plain) and CONTROL.match(question) is None
+
+
 def labeled(prompt: Prompt) -> bool:
-    """Whether each option has a label of its own, as the Inbox reads it: no two the same
-    in any case, and none that the Inbox would cut."""
-    labels = [option.label.strip().casefold() for option in prompt.options]
-    unique = len(set(labels)) == len(labels)
-    return unique and not any(CUT.search(label) for label in labels)
+    """Whether each option has a label of its own, as the Inbox reads it: none blank, no two
+    the same in any case, and each read back whole from the line Lem writes."""
+    labels = [option.label.strip() for option in prompt.options]
+    folded = {label.casefold() for label in labels}
+    unique = len(folded) == len(labels)
+    return unique and all(map(whole, labels))
+
+
+def whole(label: str) -> bool:
+    """Whether the Inbox reads `label` back whole from `LABEL — SUBTITLE`: not blank, no
+    separator in it, and no dash at its end that would make one with the space Lem adds."""
+    written = f"{label} — "
+    cut = min(
+        written.find(separator) for separator in SEPARATORS if separator in written
+    )
+    return bool(label) and cut == len(label)
