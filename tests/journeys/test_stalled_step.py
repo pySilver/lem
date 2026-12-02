@@ -11,6 +11,7 @@ import json
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from fakes import sessions as on_record
 from fakes.harness import FakeHarness
 from journeys.test_skeleton import SLUG, lem, made, upto
 from lem.app.landing import frame
@@ -20,7 +21,7 @@ from lem.model.owner.stalled import QUIET_SECONDS
 from lem.ports.harness import Signs, Transcript
 from lem.ports.terminal import Opening
 from lem.records.sessions import SessionLine
-from lem.store import places, sessions
+from lem.store import places
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -54,7 +55,7 @@ def live_session(
     line = SessionLine(
         at=at, source="startup", claude="c1", transcript="t", pane=session, task=SLUG
     )
-    sessions.append(world.task_folder, line)
+    on_record.append(world.task_folder, line)
     harness = ports.harness
     assert isinstance(harness, FakeHarness)
     harness.by_task[SLUG] = (Transcript(path="t", claude="c1"),)

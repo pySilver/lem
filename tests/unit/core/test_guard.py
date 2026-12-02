@@ -18,7 +18,6 @@ from fakes.repo import RealRepo
 from fakes.trips import tripped
 from lem.kernel import fence, files, folders, locks, logs
 from lem.kernel.errors import Fault, Refusal
-from lem.records.sessions import SessionLine
 from lem.store import guard, places, sessions, steps, tasks, workspace
 
 if TYPE_CHECKING:
@@ -194,9 +193,6 @@ def snapshot(state: Path) -> dict[str, bytes]:
 def acts(state: Path) -> list[tuple[str, Callable[[], object]]]:
     """Every read and write of the store, on `state`."""
     folder = state / "tasks" / "old-task"
-    line = SessionLine(
-        at=MOMENT, source="startup", claude="c", transcript="t", task="old-task"
-    )
 
     def step() -> None:
         with steps.step(state, "old-task", "base", MOMENT):
@@ -214,7 +210,6 @@ def acts(state: Path) -> list[tuple[str, Callable[[], object]]]:
         ("claim", lambda: workspace.claimed(state, lambda _every: record("new-task"))),
         ("step", step),
         ("drop", waited),
-        ("append", lambda: sessions.append(folder, line)),
         ("sessions", lambda: sessions.read(folder)),
         ("state", lambda: places.state_of(state.parents[1])),
     ]

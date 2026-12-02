@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from fakes import sessions as on_record
 from fakes.records import MOMENT, record
 from lem.app.owner import looking, scope
 from lem.app.sessions import acts, log
@@ -12,7 +13,7 @@ from lem.ports.harness import Signs, Transcript
 from lem.ports.terminal import Opening
 from lem.records.holds import BreakerHold, OwnerHold
 from lem.records.sessions import SessionLine
-from lem.store import sessions, tasks
+from lem.store import tasks
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import with_caller
 from unit.sessions.test_use_cases import here_of
@@ -71,7 +72,7 @@ def test_a_held_row_returns_when_the_reply_turn_ends(
     here = here_of(tmp_path, terminal, harness)
     tasks.create(here.where.state, record("gift-note", status="building", hold=hold))
     session = opened(here)
-    sessions.append(
+    on_record.append(
         here.folder("gift-note"),
         SessionLine(
             at=MOMENT,
