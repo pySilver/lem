@@ -7,8 +7,10 @@ with no world cannot know, its key says is unproven:
 
 - `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
   were silent. The record alone shows it.
-- `must-fix`: the newest answered review left one. Always unproven: the review keeps a count of
-  them only. When the coverage's reason names it, its key goes with no words of its own.
+- `must-fix`: the newest answered review left one; the review that left it (`identity`), since
+  the review keeps a count of them only: the same review is the same must-fix, and a later one
+  that leaves a must-fix leaves a new one. When the coverage's reason names it, its key goes
+  with no words of its own.
 - `uncovered`: the newest answered review does not cover the change now, one key for each
   cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
   gets at the least), the first with the reason's words. With no world the coverage is unknown:
@@ -62,7 +64,15 @@ def fixes(
     text = f"the review left {count} must-fix"
     if len(review_due.counted(landing)) >= ROUNDS:
         text = f"two rounds reviewed it: the last one left {count} must-fix"
-    return (green_reason.made("must-fix", None if worded else text, unproven=True),)
+    return (green_reason.made("must-fix", None if worded else text, identity(last)),)
+
+
+def identity(review: Reviewed) -> str:
+    """Which review it is on the record: the tip it read, its attempt and its moment. A
+    must-fix belongs to the review that left it, so the same newest review is the same
+    must-fix, and a later review that leaves one leaves a new one."""
+    moment = review.at.isoformat()
+    return f"{review.tip} {review.attempt} {moment}"
 
 
 def uncovered(

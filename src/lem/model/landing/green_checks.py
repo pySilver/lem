@@ -50,15 +50,28 @@ def checks(landing: Landing) -> tuple[green_reason.Reason, ...]:
     if checked is None:
         return failed
     passed = () if checked.outcome == "passed" else failed
-    paths = [one.path for one in checked.lowered]
+    marks = [mark(one) for one in checked.lowered]
     lowered = tuple(
-        green_reason.made(
-            "lowered", lowered_line(one), one.path, unproven=paths.count(one.path) > 1
-        )
+        lowered_reason(one, alike=marks.count(mark(one)))
         for one in checked.lowered
         if one.holds is not True
     )
     return own(checked) + passed + lowered
+
+
+def lowered_reason(lowered: Lowered, *, alike: int) -> green_reason.Reason:
+    """A lowered bar as a reason and its key, unproven when the run lowered `alike` bars that
+    the record names alike."""
+    return green_reason.made(
+        "lowered", lowered_line(lowered), mark(lowered), unproven=alike > 1
+    )
+
+
+def mark(lowered: Lowered) -> str:
+    """Which lowered bar it is, as the record names it: its file, how the bar is lower, and
+    the marked line where the run kept one."""
+    named = f"{lowered.path}: {lowered.how}"
+    return f"{named}: {lowered.line}" if lowered.line else named
 
 
 def shown(record: Record) -> tuple[green_reason.Reason, ...]:

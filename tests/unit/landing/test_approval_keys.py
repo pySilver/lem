@@ -139,7 +139,7 @@ def test_today_the_board_drops_an_uncovered_approval_that_the_approval_check_of_
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    must = ReasonKey(kind="must-fix", unproven=True)
+    must = ReasonKey(kind="must-fix", subject=green_review.identity(LEFT))
     assert proposed.reason_keys == (
         must,
         ReasonKey(kind="uncovered", subject="stale"),
@@ -299,6 +299,8 @@ def test_a_new_or_replaced_reason_changes_the_keys_and_a_reworded_one_does_not(
 
 SILENT_TRY = replace(REVIEWED, answered=())
 FOUND = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
+# The must-fix of `FOUND` is told by the review that left it.
+FOUND_BY = f"{TIP} 1 {MOMENT.isoformat()}"
 UNKNOWN = ("uncovered", None, True, False)
 # Each state of the review: the record's reviews, the world's tip, and the keys of its
 # reasons (kind, subject, unproven, with words) for a reader with the world and for one with
@@ -323,8 +325,8 @@ REVIEWS = {
     "a must-fix": (
         (FOUND,),
         TIP,
-        [("must-fix", None, True, False), ("uncovered", "floor", False, True)],
-        [("must-fix", None, True, True)],
+        [("must-fix", FOUND_BY, False, False), ("uncovered", "floor", False, True)],
+        [("must-fix", FOUND_BY, False, True)],
     ),
 }
 
@@ -350,16 +352,40 @@ def test_each_review_key_is_the_same_with_a_world_and_with_none_or_says_it_is_un
     assert keys_of(world_now=False) == expected
 
 
-def test_two_lowered_bars_in_one_file_give_keys_the_record_cannot_tell_apart() -> None:
+def test_two_lowered_bars_the_record_names_alike_give_keys_it_cannot_tell_apart() -> (
+    None
+):
     noqa = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
     ignored = replace(noqa, how="type: ignore", line="import os  # type: ignore")
     other = Lowered(path="other.py", how="noqa")
-    checked = replace(CHECKED, lowered=(noqa, ignored, other))
+    checked = replace(CHECKED, lowered=(noqa, ignored, other, noqa))
     landing = with_landing(opened(), checked=checked).landing
     assert landing is not None
     keys = [one.key for one in green_checks.checks(landing)]
+    # two marks of other kinds in one file are told apart by the record; two copies of one
+    # line with a mark of one kind are not
     assert keys == [
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="calc.py", unproven=True),
-        ReasonKey(kind="lowered", subject="other.py"),
+        ReasonKey(
+            kind="lowered",
+            subject="calc.py: noqa: import os  # noqa: F401",
+            unproven=True,
+        ),
+        ReasonKey(
+            kind="lowered", subject="calc.py: type: ignore: import os  # type: ignore"
+        ),
+        ReasonKey(kind="lowered", subject="other.py: noqa"),
+        ReasonKey(
+            kind="lowered",
+            subject="calc.py: noqa: import os  # noqa: F401",
+            unproven=True,
+        ),
     ]
+
+
+def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:
+    first = green_review.review(opened(reviews=(FOUND,)), None)
+    later = replace(FOUND, attempt=2, at=LATER)
+    again = green_review.review(opened(reviews=(FOUND, later)), None)
+    assert first[0].key.kind == again[0].key.kind == "must-fix"
+    assert first[0].key != again[0].key
+    assert not first[0].key.unproven

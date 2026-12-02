@@ -463,9 +463,10 @@ def test_a_must_fix_after_the_gap_is_the_first_rounds_not_the_last() -> None:
     used = opened(reviews=(*before, reviewed(LATER, must_fix=1)))
     last, _ = green_review.review(used, None)
     assert last.text == "two rounds reviewed it: the last one left 1 must-fix"
-    # the two words of one must-fix give one key, which the record cannot prove; with no
-    # world, the coverage is unknown and says so
-    assert first.key == last.key == ReasonKey(kind="must-fix", unproven=True)
+    # the two words of one must-fix give one key, told by the review that left it; with
+    # no world, the coverage is unknown and says so
+    told = green_review.identity(reviewed(LATER, must_fix=1))
+    assert first.key == last.key == ReasonKey(kind="must-fix", subject=told)
     assert (unknown.text, unknown.key) == (
         None,
         ReasonKey(kind="uncovered", unproven=True),

@@ -805,7 +805,10 @@ def test_a_review_of_the_release_before_with_no_verdict_is_taken_with_it_unknown
     assert (word.reviewer, word.holds) == ("holds: it tested nothing", None)
     [lowered] = green_checks.checks(kept.landing)
     assert (lowered.text or "").startswith("the bar is lower in `t.py`")
-    assert (lowered.key.kind, lowered.key.subject) == ("lowered", "t.py")
+    assert (lowered.key.kind, lowered.key.subject) == (
+        "lowered",
+        "t.py: a test removed",
+    )
 
 
 # The file `--record` names.
