@@ -13,7 +13,9 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.kernel import files
+from lem.model.criteria import contract
 from lem.model.landing import careful_words, green, green_reason
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
@@ -38,3 +40,17 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
         fast = tuple(reason for reason in seen if reason.startswith(head))
     # None and an empty tuple both supply no new careful reason.
     return fast + green.reasons(record, (), world)  # pragma: no mutate
+
+
+def holds(record: Record, world: World | None = None) -> bool:
+    """Whether an approval with no keys of the reasons stands by the digest, as Lem 0.4.9
+    judged it: the reasons it is not green, read again now, and the criteria of now, are the
+    ones he saw; while a round runs with no run of its checks on record, the proposal's
+    reasons stand in for the reasons of now."""
+    landing = record.landing or Landing()
+    approval, proposed = landing.standing, landing.proposed
+    if approval is None or proposed is None:
+        return False
+    running = landing.phase == "preparing" and landing.checked is None
+    reasons = proposed.reasons if running else reasons_now(record, world)
+    return digest_of(reasons, contract.mark(record.task)) == approval.reasons_digest

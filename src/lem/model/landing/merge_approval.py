@@ -14,20 +14,44 @@ Three acts write it:
   it ended, with why (`merge_approval_why.py`). Then it moves to the new tip, or goes (`carried`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
-Whether it stands now, for a reader, is `merge_standing.standing_of`.
+Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
+the proposal on record, the criteria are the ones he approved, and each reason it is not green
+now is one he approved, compared by key (`merge_approval_keys.py`); an approval with no keys
+(granted by Lem 0.4.9 or before, or on a proposal of those) by the digest of the reasons' words,
+as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red run
+read is his approval on record, whether or not it stands now (`given`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval_why, merge_texts
+from lem.model.landing import merge_approval_keys, merge_approval_why, merge_texts
 from lem.records.landing.propose import OwnerMerge, Standing
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.landing.world import World
     from lem.records.base import Moment
     from lem.records.landing.propose import Proposed
-    from lem.records.landing.record import Landing
+    from lem.records.record import Record
+
+
+def stands(record: Record, world: World | None = None) -> merge_approval_keys.Answer:
+    """Whether his approval of this task's merge stands now, for a reader with the look
+    `world` at the repository or with none, and why not when it does not."""
+    landing = record.landing or Landing()
+    why = merge_approval_keys.held(landing) or merge_approval_keys.against(
+        record, world
+    )
+    return merge_approval_keys.Answer(approval=landing.standing, why=why)
+
+
+def given(landing: Landing) -> Standing | None:
+    """His approval on record: given by his word, moved by each proposal that carried it, not
+    cleared; whether it stands now is `stands`. The repair of a red run on a moved base and the
+    strict base of his round read it."""
+    return landing.standing
 
 
 def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
