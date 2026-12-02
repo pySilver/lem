@@ -44,10 +44,13 @@ Start each by its agent, and never with a model or an effort the entry does not 
 
 `lem criteria grill SLUG start` prints the same parts: `brief`, `worktree`, and in `seats` each
 agent with its `number`, `agent`, `model`, `effort` and `answer`. Start each one as an expert
-above, with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names.
-Record its answer with `lem criteria grill SLUG done --seat N --file ANSWER` in place of `lem
-experts record`. A Codex that exits with a code that is not 0 or leaves no answer file, a Claude
-agent that ends with an error, and an answer that `done` refuses are `lem criteria grill SLUG
-done --seat N --why "WHY"`; when it prints a `stand_in`, start that agent the same way, on the
-same brief. The background wait, `lem criteria grill SLUG wait`, is `run-in-background`, and its
-end wakes you as an expert's does.
+above, with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names;
+the form of its answer is the one `prompts/grilling.md` gives, which the brief names. Keep each
+agent's `number`: the session records it by that number, `lem criteria grill SLUG done --seat N
+--file ANSWER`, in place of `lem experts record`, and `--why "WHY"` in place of `--file` for a
+Codex that exits with a code that is not 0 or leaves no answer file, a Claude agent that ends
+with an error, or an answer that `done` refused; when it prints a `stand_in`, start that agent
+the same way, on the same brief. The wait, `lem criteria grill SLUG wait`, is
+`run-in-background`, and its end wakes you as an expert's does. When it prints `passed` with
+agents still `open`, stop each one with `TaskStop` and its name, then close it with `--why "did
+not end within 8 minutes"`.

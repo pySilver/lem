@@ -47,12 +47,13 @@ When the request does not fit, the builder stops, and the standard track starts.
 4. **Agents check them against the code.** After an interview, agents read the criteria and the
    code at the same time as the personas. When your computer has Codex, two agents of two model
    families do the check, each alone. Without Codex, the [fallback seat](settings.md#seats) does
-   the second check. The agents find obstacles. An obstacle is a criterion that the code cannot
+   the second check. With no fallback seat, one agent does the check, and your page says so.
+   When no agent can start, nobody does the check, and your page says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
    keep, or two criteria in conflict. It can be a load that the design cannot hold, a part
    that nobody named, a step that you cannot undo, or a careful topic. They make no plan. Your page shows each obstacle with
    its place in the code, and their short guess of how to build the change. An obstacle is not a
    question: you change a criterion, or you give your yes. The page waits for the agents for 8
-   minutes at most. Then it says which agent did not finish.
+   minutes at most. Then it says which agent failed, and why.
 5. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
    personas agree. A [night task](night.md) goes on without your yes.
