@@ -1,5 +1,6 @@
-"""The open pull requests of a workspace, by the one rule that the board server's forge duty asks
-GitHub about and the board's status bar counts: a task in `open` with a pull request on record.
+"""The open pull requests of a workspace, by the one rule that the board's status bar counts: a
+task in `open` with a pull request on record. The board server's forge duty asks GitHub about
+those and about each new round with a pull request on record (`watched`).
 
 Of those, a missed look starves each one whose clock reached two look intervals: the clock starts
 at the later of the last look that saw that pull request (`Seen.looked` of `forge.json`) and the
@@ -10,6 +11,8 @@ server's duties, so it shows also while the duties do not run.
 """
 
 from typing import TYPE_CHECKING
+
+from lem.records.holds import Parked
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -43,6 +46,26 @@ def numbered(records: Iterable[Record]) -> dict[str, int]:
         if number is not None:
             found[record.task.slug] = number
     return found
+
+
+def watched(records: Iterable[Record]) -> dict[str, int]:
+    """Each task whose pull request the server's forge duty looks at, and its number: an open
+    one, and one in `landing` with a pull request on record, whose new round a merge on
+    GitHub can end (the rule of who takes a due step gives that `merged` to the server); not
+    one the owner parked (a blocked round can be parked), whose session books it after his
+    resume."""
+    found = numbered(records)
+    for record in records:
+        pull = record.landing.pull if record.landing else None
+        if round_of(record) and pull is not None:
+            found[record.task.slug] = pull.number
+    return found
+
+
+def round_of(record: Record) -> bool:
+    """Whether the task runs a new round that the owner did not park."""
+    task = record.task
+    return task.status == "landing" and not isinstance(task.hold, Parked)
 
 
 def looks_of(look: Look) -> dict[str, datetime]:

@@ -35,6 +35,8 @@ type Verb = Literal[
 # ready to land.
 type Rest = Literal["wait", "done", "none"]
 type Merger = Literal["owner", "merger"]
+# Who takes a due step (`taker.py`): the board's server, the task's session, or the owner.
+type Actor = Literal["server", "session", "owner"]
 
 
 class Rules(Frozen, frozen=True, kw_only=True):
@@ -132,8 +134,12 @@ class Held(Frozen, frozen=True, kw_only=True):
 
 
 class Due(Frozen, frozen=True, kw_only=True):
-    """The step that is due and why; `by` says who merges when the merge is due."""
+    """The step that is due and why; `by` says who merges when the merge is due, `standing`
+    that it is the owner's merge that stands, which the board's server carries out, and `actor`
+    who takes the step, once `taker.taken` read it (none for a rest or a parked task)."""
 
     step: Verb | Rest
     why: str
     by: Merger | None = None
+    standing: bool = False
+    actor: Actor | None = None

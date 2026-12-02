@@ -1085,3 +1085,35 @@ def test_the_wrong_base_remedy_survives_a_bookkeeping_retry(
     assert "drops the task" in kept.problems[problem]
     assert "brings the change onto main" in kept.problems[problem]
     assert world.record()["task"]["status"] == "open"
+
+
+def test_a_merge_on_github_while_a_new_round_runs_is_recorded_by_the_server(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """The read of 2026-12-02, finding 4: the rule gives `merged` of a task in a new round
+    (`landing`) to the server, and its forge duty looked only at open tasks."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    state = places.workspace(world.checkout).state
+    before = tasks.read(state, SLUG)
+    landing = before.landing
+    assert landing is not None
+    tasks.update(
+        state,
+        SLUG,
+        lambda one: replace(
+            one,
+            task=replace(one.task, status="landing"),
+            landing=replace(landing, phase="preparing"),
+        ),
+        before.revision,
+    )
+    assert due(capsys, world) != "merged"
+    world.forge.outside_merge(1)
+    assert due(capsys, world) == "merged"
+    runner.tick(own_home, clock.now())
+    record = world.record()
+    assert record["task"]["status"] == "landed"
+    assert record["landing"]["merged"]["via"] == "github"
+    assert world.forge.merge_calls == []

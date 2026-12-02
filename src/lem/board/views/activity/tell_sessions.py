@@ -6,9 +6,9 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.sessions.acts import Close, Open, Stopped, Wake
-from lem.app.sessions.guard_rule import QUIET_SECONDS
 from lem.board.views.activity import stops
 from lem.board.views.activity.told import LEM, QUIET, SPLIT, Told
+from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
     from lem.app.sessions.acts import Act

@@ -14,8 +14,10 @@ signs read. Then: `worked` when the signs read and show a turn at or after a sta
 unread clock sent; `status` QUIET_SECONDS after that sign with no status wake of its clock since;
 `restart` ANSWER_SECONDS after that wake, with signs that read, once for a run of work; `stopped`
 ANSWER_SECONDS after it, once. The owner's numbers, 2026-11-22: "lets try 45min" and "I agree
-with 10min". `main` held the `worked` step back for one release (`WRITES_WORKED`); this release
-reads no record of the one before, so it takes the step.
+with 10min". QUIET_SECONDS lives with the list's row of a due step that did not start
+(`model/owner/stalled.py`), which reads the same clock. `main` held the `worked` step back for
+one release (`WRITES_WORKED`); this release reads no record of the one before, so it takes the
+step.
 """
 
 from dataclasses import dataclass
@@ -33,7 +35,6 @@ type Step = Literal["worked", "status", "restart", "stopped"]
 STOPPED: Kind = "stopped"
 WORK: Kind = "work"
 OPEN: Kind = "open"
-QUIET_SECONDS = 2700
 ANSWER_SECONDS = 600
 GUARDED = frozenset(("building", "ready", "landing"))
 

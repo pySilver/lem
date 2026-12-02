@@ -31,7 +31,9 @@ type Kind = Literal[
 
 class Session(Frozen, frozen=True, kw_only=True):
     """The task's newest session: whether its pane has its agent, when it opened, whether
-    it left the newest wake-up unanswered, and whether its newest turn runs.
+    it left the newest wake-up unanswered, whether its newest turn runs, and its signs of work
+    as `lem session list` reads them (whether they read, its newest sign, and a shell command
+    that runs).
 
     The terminal names its id. The saved cards name the questions that belong to it.
     """
@@ -42,6 +44,9 @@ class Session(Frozen, frozen=True, kw_only=True):
     working: bool = False
     id: str | None = None
     cards: frozenset[str] = frozenset()
+    signs: bool = False
+    sign: Moment | None = None
+    shell: bool = False
 
 
 class Stop(Frozen, frozen=True, kw_only=True):
@@ -85,7 +90,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
     Inbox's), its task, and since when; then the facts of its kind (a card's `meanwhile` is the
     line of what waits for its answer, and its `takes` the line of the rule of a pick by time,
-    `pick.line`)."""
+    `pick.line`; a stop's `stalled` that no stop was logged, but a due step of the session's did
+    not start, with that step, `step`, when the record names it)."""
 
     kind: Kind
     key: str
@@ -105,6 +111,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     conflict: bool = False
     base_tree: Sha | None = None
     read_after_refusal: bool | None = None
+    stalled: bool = False
+    step: str | None = None
 
 
 type Rows = tuple[Row, ...]
