@@ -67,7 +67,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   his approval on record (`by: owner` in `lem criteria approved SLUG`, from the board of Lem 0.4.6
   or a session before you), take `SKILL_DIR/stages/start.md`, which starts its one builder;
   otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
-  hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
+  hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand; the owner's
+  hold `skip-read`, which Lem 0.4.8 wrote for its question whether to skip the personas' read:
+  the last paragraph of that file's step 5, with his saved answer to it first. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
   the order (`the order waits for the owner`): step 1 of "The request" for its one question on

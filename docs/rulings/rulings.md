@@ -100,9 +100,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## The interview, the criteria and the personas
 
-- **When each acceptance criterion names only the developer, Lem starts no personas' read and asks
-  no question ("No read and no question").** His criteria page says so in one line, and he can
-  ask for the read there; a criterion that names anyone else gets the read. (2026-12-02)
+- **In an interview, when each acceptance criterion names only the developer, Lem starts no
+  personas' read and asks no question ("No read and no question").** His criteria page says so
+  in one line, and he can ask for the read there; a criterion that names anyone else, a complete
+  ticket and a task of the night get the read. (2026-12-02)
 - **Every project of Lem has personas, and a panel asks the project's own.** `/lem init` ends with a
   cast of two or more people who would notice different things; without one the setup is not
   finished, and no generic cast stands in. (2026-11-15)

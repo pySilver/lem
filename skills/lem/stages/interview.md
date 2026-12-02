@@ -92,7 +92,13 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
 5. **Show them in the conversation, and start the personas' read in the same moment**, unless
-   each criterion names only the developer (the end of this step). Write the
+   each criterion names only the developer. Decide that first, in this order: (1) in doubt, the
+   read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
+   developer of this repository counts, whatever the word (a reader, a colleague, a customer who
+   calls an API, a person who looks at a page). When a criterion names a person other than the
+   developer (a customer, a clerk, a reader of a file), the read starts as below. When every
+   criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
+   write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
    criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
    directions, and say that the personas read them now (a chart stays in the file and goes on the
    page of step 6). No page opens before the read is in.
@@ -129,24 +135,18 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    for the criteria file the personas read, so that the record knows when he changes them after
    the read.
 
-   **No read when each criterion names only the developer.** When a criterion names a person
-   other than the developer (a customer, a clerk, a reader of a file), the read starts as above.
-   When every criterion names only the developer, start no read and ask nothing (his ruling of
-   2026-12-02): write `lem criteria skip SLUG yes`, and put the criteria to him with step 6.
-   When you cannot tell, the read starts. He can still have the read: a word of his on the page
-   or in his Inbox that asks for it ("read them") is `lem criteria skip SLUG no`, then the read
-   as above, and his page comes again with its result. A change of his in step 6 that makes a
-   criterion name a person other than the developer takes the skip back the same way, and the
-   read runs before his page asks again. The landing takes the skip only with an
-   approval of his after it and before any lead of the task started, and the pull request then
-   says "the personas did not read these criteria, because each names only the developer", with
-   his approval, and stays green. On the standard track from a complete request the read always
-   runs: there it is the only approval (`stages/plan.md`, step 1), and the landing refuses a skip
-   that comes after the lead started.
+   **The skip.** The landing takes it only with an approval of his after it and before any
+   lead of the task started, and the pull request then says "the personas did not read these
+   criteria, because each names only the developer", with his approval, and stays green. `lem
+   criteria skip` refuses it once a lead started and in a task of the night: on the standard
+   track from a complete request the read is the only approval (`stages/plan.md`, step 1), and a
+   task of the night always takes it ("Without him"). His No with the note "read them", and a
+   change of the text, take it back (step 6).
 
-   A task that Lem 0.4.7 held on its question whether to skip the read (`skip-read` in `lem task
-   show SLUG`) goes on by this rule: `lem criteria skip SLUG yes` gives the interview's wait
-   back. His answer to that question, when one came, is his word on the read: his no asks for it.
+   A task that Lem 0.4.8 held on its question whether to skip the read (`skip-read` in `lem task
+   show SLUG`) goes on by this rule, and either word of `lem criteria skip` gives the
+   interview's wait back. His saved answer to that question, when one came, decides first: on
+   his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
      before you freeze anything. When the read is in and nobody is confused and the families
@@ -159,8 +159,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - the personas' result on top, for each persona and each model family, with a split
        between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
        answers do not"); after a skip, the line "The personas did not read these criteria,
-       because each names only the developer. Answer "read them" to have them read first." in
-       its place;
+       because each names only the developer. To have them read first, answer No with the note
+       "read them"." in its place, which his Inbox's question of the criteria says too;
      - each criterion, with the scout's facts that shaped it beside it, and its case and its chart
        as the file has them (a chart as the page's diagram block);
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
@@ -197,6 +197,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       --unchanged` writes the hold `the criteria wait for the owner: the owner's note changed
       no criterion`, so that the row of what waits comes back as a new question for his yes to the
       same text. His No on record refuses every yes to the question he answered until one of the two runs.
+      The change also takes a skip of the read back, and `--unchanged` keeps it. After a change
+      of criteria whose read was skipped, judge the new text by the rule of step 5 before the
+      page asks again: when each criterion still names only the
+      developer, `lem criteria skip SLUG yes` again; else the read runs on the new text first, and
+      the page of the next part comes with its result. His No with the note "read them" changes
+      no criterion and asks for the read: after the first part, run `lem criteria skip SLUG no`,
+      then `--unchanged`, then the read of step 5, in this order, so that no row of his waits
+      while the read runs; the page of the next part comes with the personas' result.
    4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
       change printed, a changed criterion's old text beside its new text with its number before and
       after, a removed one with its old text, an added one with its new text; the criteria it left
