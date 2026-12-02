@@ -7,14 +7,17 @@ plan's step 5, 2026-12-01: "one rule for the due step and who takes it").
   `lem land merge` reconciles first.
 - `clean`: the server for a landed task with no hold, no ticket, and no feature or part of one;
   else the session.
+- `start`, `base`, `checks`: the server when the step is the fixed kind (`fixed.py`, which reads
+  the world); else the session.
 - each other step: the session; a rest (`wait`, `done`, `none`): nobody.
 
 A task the owner parked (`Parked`, `lem task park`, which takes a landing that a block keeps
 still) has its due step, and nobody takes it until his resume. The step comes from `phases.py`:
-with the world for `lem land next`, or from the record and the last look for the board
-(`model/owner/due.py`), which reads no git; a landing that prepares has a step there that only the
-world names, and each such step is the session's. `lem land next`, the board's rows, the server's
-merge and cleanup and the wake of a cleanup read this rule;
+with the world for `lem land next`, the session's wait and the server's start, base and checks,
+or from the record and the last look for the board (`model/owner/due.py`), which reads no git; a
+landing that prepares has a step there that only the world names, and each such step is the
+session's there. These read this rule, and so do the server's merge and cleanup and the wake of a
+cleanup;
 `tests/unit/board/duties/test_takers.py` holds each step it gives the server to a duty that takes
 it.
 """
@@ -23,6 +26,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.model.landing import fixed
 from lem.records.base import Frozen
 from lem.records.holds import Parked
 
@@ -38,9 +42,11 @@ RESTS = frozenset(("wait", "done", "none"))
 
 class Facts(Frozen, frozen=True, kw_only=True):
     """What the rule reads beside the record and the step, which its caller gathers: whether a
-    part names the task (a feature)."""
+    part names the task (a feature), and whether a due start, base or checks is the fixed kind
+    (`fixed.judged` gives None), which only the world tells."""
 
     feature: bool = False
+    fixed: bool = False
 
 
 def held(record: Record) -> bool:
@@ -66,6 +72,8 @@ def stepped(record: Record, due: Due, facts: Facts) -> Actor:
         return SERVER
     if step == "merge":
         return merger(record, due)
+    if step in fixed.STEPS:
+        return SERVER if facts.fixed else SESSION
     server = step == "clean" and cleans(record, feature=facts.feature)
     return SERVER if server else SESSION
 
