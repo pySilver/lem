@@ -193,11 +193,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
        it. Never reword it before he sees it: what changes it is his;
      - the load and the directions;
-     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it, each line as Lem wrote it: its
-       `checks`, then its `obstacles`, then its `view` under a heading that says it is the
-       agents' guess of how the work can be built and not a plan. An obstacle is no question,
-       and the page asks one yes as before; his Inbox's question of the criteria carries the
-       same lines.
+     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it, each line as Lem
+       wrote it: its `checks`, then its `obstacles`, then its `view` under a heading that says it
+       is the agents' guess of how the work can be built and not a plan. An obstacle is no
+       question, and the page asks one yes as before; his Inbox's question of the criteria
+       carries the same lines.
    He approves, or changes a criterion, the load, a direction or the set. A direction he changes
    goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
    still to come when his answer did not give it. A change of a criterion or of the set is never
