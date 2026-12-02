@@ -28,3 +28,11 @@ task-b holds the front and merges before task-a. GitHub's `BEHIND` path (`moved_
 starts a round the same way. The repair: check the front before `start` for an approved task.
 No task record shows two approved tasks at once with a changed check command; both changes are
 the owner's own.
+
+A refusal that the server's merge keeps for a changed check command stays after its cause goes
+(GPT 6.2 Sol's second read, 2026-12-02; checked in the code, not run): the board dispatches the
+merge agent's merge, the check commands change, and the server's step keeps its refusal as not
+due, of kind `tip` (`app/landing/merge_kept.py`). The owner puts the old commands back before the
+new round starts. The refusal stays until the next proposal: the task's row waits for him and
+the task stays out of the line, though nothing is due but the merge. The repair: the refusal
+expires when the cause it was kept for clears.

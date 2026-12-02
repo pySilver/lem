@@ -45,9 +45,9 @@ if TYPE_CHECKING:
 NEW = picked(9, "Which file", "the short one")
 NOQA = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
 LATER = MOMENT + timedelta(days=1)
-# The first words of each why where the rule holds an approval that main's rule let stand:
-# a refusal of the proposed tip on record, or a fresh merge read that calls him.
-HELD = ("the merge of ", "a merge read after the owner's approval calls him")
+# The first words of the why where the rule holds an approval that main's rule let stand:
+# a refusal of the proposed tip on record, which the line read by itself on main.
+HELD = "the merge of "
 
 
 def approved(record: Record, world: World) -> Record:
@@ -254,7 +254,7 @@ def test_an_approval_with_no_keys_stands_as_on_main(
 ) -> None:
     """The rule of main holds an approval of Lem 0.4.9 and before, but where a reader
     decided by itself before and the rule decides now: a refusal of the proposed tip but Lem's
-    own for a moved base, and a fresh merge read after his approval that calls him."""
+    own for a moved base."""
     landing = record.landing
     if landing is None or landing.standing is None:
         return

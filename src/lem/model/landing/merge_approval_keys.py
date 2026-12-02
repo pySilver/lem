@@ -10,10 +10,6 @@ as it is there, and when it goes the approval stands again. Keys of the first fo
 hold no facts (Lem 0.4.10 and 0.4.11 write it), are not compared: such an approval is judged by
 the digest of the words. The test is of the keys' form, not of a release.
 
-A merge read of the proposed tip that came after his approval, that no rebase carried, and that
-calls him where the read he saw said merge holds the approval too: the merge agent saw
-something in the change after his word. The read he saw when he approved does not.
-
 Which keys are of now depends on the reader:
 
 - with a look at the repository (the merge's own step, `lem land next`): every reason read now;
@@ -22,7 +18,6 @@ Which keys are of now depends on the reader:
 - while a round runs (`preparing`), whose evidence is whole only at its proposal: the round's
   reasons (the checks and the review) from the proposal, and a red or refused run of the round
   as a reason of now; the task's own reasons (the criteria, the decisions) read now.
-
 """
 
 from collections import Counter
@@ -35,7 +30,6 @@ from lem.model.landing import (
     green_reason,
     merge_recheck,
     merge_texts,
-    mergeread,
 )
 from lem.records.base import Frozen
 from lem.records.landing.propose import ReasonKey, Standing
@@ -81,9 +75,8 @@ class Answer(Frozen, frozen=True, kw_only=True):
 
 def held(landing: Landing) -> str | None:
     """Why no approval of his holds to the proposal on record: none was given, no proposal,
-    one for another tip that no proposal judged, a refusal of the proposed tip on record that
-    is not Lem's own for a moved base (GitHub's, or the merge's own check), or a fresh merge
-    read after his approval that calls him (`called`)."""
+    one for another tip that no proposal judged, or a refusal of the proposed tip on record
+    that is not Lem's own for a moved base (GitHub's, or the merge's own check)."""
     approval, proposed, refused = landing.standing, landing.proposed, landing.refused
     if approval is None:
         return "no approval of the owner's is on record"
@@ -91,29 +84,11 @@ def held(landing: Landing) -> str | None:
         return "no proposal is on record"
     if approval.tip != proposed.tip and proposed.owner_merge is None:
         return "the change is not the one the owner approved"
-    if refused is not None and refused.tip == proposed.tip:
-        # his approval stands through Lem's own refusal for a moved base
-        base = (refused.source, refused.kind) == ("lem", "base")
-        return (
-            None if base else f"the merge of {refused.tip} was refused: {refused.line}"
-        )
-    return called(landing, approval)
-
-
-def called(landing: Landing, approval: Standing) -> str | None:
-    """Why a merge read of the proposed tip holds his approval: it came after his approval, no
-    rebase carried it, it calls him, and the newest read he saw before his word said merge.
-    A call like the one he approved against holds nothing, nor one with no read before his
-    word (the safe read of a moved base calls him for a change he merges)."""
-    fresh = mergeread.latest(landing)
-    if fresh is None or fresh.verdict != "call" or fresh.carried_from is not None:
+    if refused is None or refused.tip != proposed.tip:
         return None
-    before = approval.at
-    seen = [read.verdict for read in landing.reads if read.at <= before]
-    if fresh.at <= before or seen[-1:] != ["merge"]:
-        return None
-    why = fresh.why or "no why given"
-    return f"a merge read after the owner's approval calls him: {why}"
+    # his approval stands through Lem's own refusal for a moved base
+    base = (refused.source, refused.kind) == ("lem", "base")
+    return None if base else f"the merge of {refused.tip} was refused: {refused.line}"
 
 
 def against(record: Record, world: World | None) -> str | None:

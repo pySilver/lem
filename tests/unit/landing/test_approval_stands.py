@@ -26,25 +26,24 @@ from lem.model.landing import (
 )
 from lem.model.owner import merges, verbs
 from lem.model.owner.looks import Look, MergeBasis
+from lem.records.approvals import Silent
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import MergeRead, ReasonKey, Standing
+from lem.records.landing.propose import ReasonKey, Standing
 from lem.records.landing.review import Counts
 from lem.store import tasks
 from unit.landing import filed_story
 from unit.landing.merges import BY_OWNER, alone, facing, opened
-from unit.landing.proposals import approval, full, picked, with_landing
+from unit.landing.proposals import QUIET, approval, full, picked, with_landing
 from unit.landing.test_approval_acts import BASE_MOVED
 from unit.landing.test_approval_keys import LEFT, must_fix_case, recheck
 from unit.landing.worlds import (
-    BASE,
     CHECKED,
     MOMENT,
     OTHER,
     PULL,
     REVIEWED,
     TIP,
-    TREE,
 )
 
 if TYPE_CHECKING:
@@ -122,31 +121,39 @@ def lowered_now(record: Record, *bars: Lowered) -> Record:
 # The bar of pull request 119, and the same file with one more assertion removed.
 FEWER = Lowered(path="tests/unit/guides/test_guides.py", how="1 assertion(s) fewer")
 MORE = replace(FEWER, how="2 assertion(s) fewer")
-# A fresh merge read of the proposed tip after his approval that calls him.
-CALL = MergeRead(
-    tip=TIP,
-    base=BASE,
-    base_tree=TREE,
-    verdict="call",
-    why="the repaired test asserts less than its criterion",
-    at=LATER,
-)
 
 
-def read_after(found: Record, read: MergeRead) -> Record:
-    """`found` with one more merge read of its proposed tip, `read`."""
-    landing = found.landing
-    assert landing is not None
-    return with_landing(found, reads=(*landing.reads, read))
+MERCHANT = Silent(name="merchant", why="no answer")
+OWNER_SEAT = Silent(name="owner", why="seat unavailable")
 
 
-def seen_call() -> Record:
-    """His approval of a proposal whose read he saw called him, and a fresh call after it."""
-    found = approved(alone())
-    landing = found.landing
-    assert landing is not None
-    calls = tuple(replace(one, verdict="call") for one in landing.reads)
-    return read_after(with_landing(found, reads=calls), CALL)
+def unread_by(*sources: Silent) -> Record:
+    """A request whose personas' read was started twice and nobody answered, the last time
+    with `sources` silent."""
+    found = full()
+    latest = replace(QUIET, silent=sources)
+    criteria = replace(found.task.criteria, reads=(QUIET, latest, latest))
+    return task_with(found, criteria=criteria)
+
+
+def unread_now(record: Record, *sources: Silent) -> Record:
+    """`record` with the newest silent read's sources now `sources`."""
+    criteria = record.task.criteria
+    latest = replace(criteria.reads[-1], silent=sources)
+    return task_with(
+        record, criteria=replace(criteria, reads=(*criteria.reads, latest))
+    )
+
+
+def mixed(record: Record) -> Record:
+    """`record` whose approval's first key is of the first form (no facts) and the others
+    hold their facts: one key of the first form makes the digest the rule."""
+    landing = record.landing
+    assert landing is not None and landing.standing is not None
+    keys = landing.standing.reason_keys or ()
+    assert keys
+    first = (replace(keys[0], facts=None), *keys[1:])
+    return with_landing(record, standing=replace(landing.standing, reason_keys=first))
 
 
 def of_the_first_form(record: Record) -> Record:
@@ -282,17 +289,28 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
         None,
         "a reason it is not green is not one the owner approved (lowered: tests/",
     ),
-    "a fresh merge read after his approval calls him where the one he saw said merge": (
-        lambda: read_after(approved(alone()), CALL),
-        None,
-        "a merge read after the owner's approval calls him: the repaired test",
-    ),
-    "the same call carried over a rebase": (
-        lambda: read_after(approved(alone()), replace(CALL, carried_from=OTHER)),
+    "fewer silent sources of the personas' read than he approved": (
+        lambda: unread_now(approved(unread_by(MERCHANT, OWNER_SEAT)), MERCHANT),
         None,
         None,
     ),
-    "a call like the one he approved against": (seen_call, None, None),
+    "a new silent source of the personas' read": (
+        lambda: unread_now(approved(unread_by(MERCHANT)), MERCHANT, OWNER_SEAT),
+        None,
+        "a reason it is not green is not one the owner approved (unread: owner)",
+    ),
+    "a mixed tuple: one key of the first form, the others with facts, as he saw it": (
+        lambda: mixed(decided()),
+        None,
+        None,
+    ),
+    "a mixed tuple, a reason reworded": (
+        lambda: task_with(
+            mixed(decided()), decisions=(replace(WHERE, what="Where the words go"),)
+        ),
+        None,
+        "the reasons it is not green or the criteria changed",
+    ),
     "an approval with keys of the first form, as he saw it": (
         lambda: of_the_first_form(decided()),
         None,

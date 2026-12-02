@@ -55,13 +55,25 @@ CHANGE_HOW = MappingProxyType(
 
 
 def unread(record: Record) -> tuple[green_reason.Reason, ...]:
-    """The reason of the personas' read: started twice in a row and nobody answered."""
+    """The reason of the personas' read: started twice in a row and nobody answered; one key
+    for each source that did not answer, with its why, the first with the words, so that
+    fewer silent sources than the owner approved keep his approval and a new one holds it."""
     reads = propose_criteria.done(record.task)
     if propose_criteria.quiet(reads) < SILENT_READS:
         return ()
     silent = reads[-1].silent
-    sources = tuple((source.name, source.why) for source in silent)
-    return (green_reason.made("unread", unread_words(sources), facts=sources),)
+    text = unread_words(tuple((source.name, source.why) for source in silent))
+    if not silent:
+        return (green_reason.made("unread", text),)
+    return tuple(
+        green_reason.made(
+            "unread",
+            None if index else text,
+            source.name,
+            facts=(source.name, source.why),
+        )
+        for index, source in enumerate(silent)
+    )
 
 
 def unread_words(sources: tuple[tuple[str, str], ...]) -> str:
