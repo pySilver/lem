@@ -12,7 +12,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 SKIP = "Lem asks whether to skip the personas' read of the criteria"
-# What Lem does for a held task's step while the task runs without the owner.
+# What Lem does for a held task's step while a night's task runs without the owner: the waits of
+# `model/owner/turns.GOES_ON`, the skip of the read in the interview's words.
 GOES_ON = MappingProxyType(
     {
         "interview": (
@@ -22,10 +23,6 @@ GOES_ON = MappingProxyType(
         "criteria": (
             "Lem settles the criteria and approves them without you, each step in the "
             "task's decisions for the pull request"
-        ),
-        "request": (
-            "Lem takes the safer read of the request and goes on without you, the read in "
-            "the task's decisions for the pull request"
         ),
     }
 )

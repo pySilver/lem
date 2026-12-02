@@ -1,13 +1,8 @@
 """Close one question page in one agterm session, while that session's overlay still shows it.
 
-The command line and the board server both close a card's page through here: the session's
-waiter when it reads the board's answer, and the server as soon as the board's answer is the
-first one. `agtermctl session overlay close` names a session and no page, so the tree is read
-first: the second of two closes finds no page and closes nothing.
-
-The server matches the page by its id alone. Its temporary folder can differ from the
-session's, so the folder of the page's file says nothing to it; the id is the card's page id,
-which only that card has.
+`lem ask` closes its own page through here, as `shows` tells it: the page that the session's
+own temporary folder holds. `agtermctl session overlay close` names a session and no page, so
+the tree is read first: the second of two closes finds no page and closes nothing.
 """
 
 from typing import TYPE_CHECKING
@@ -21,17 +16,12 @@ if TYPE_CHECKING:
 TARGET = "--target"
 
 
-def by_id(overlays: tuple[overlay_tree.Overlay, ...], page: str) -> bool:
-    """The session shows the page with this id, wherever its file is."""
-    return any(overlay.id == page for overlay in overlays)
-
-
 def close(
     environ: Mapping[str, str],
     session: str,
     page: str,
     *,
-    shows: Callable[[tuple[overlay_tree.Overlay, ...], str], bool] = by_id,
+    shows: Callable[[tuple[overlay_tree.Overlay, ...], str], bool],
 ) -> bool:
     """Close the session's overlay while it shows this page; False when it shows another
     page or none."""
