@@ -18,7 +18,7 @@ from lem.model.owner.looks import Look, Session
 from lem.model.owner.pick import Rule
 from lem.records.approvals import Approval
 from lem.records.decisions import Taken
-from lem.records.holds import BreakerHold, Hold, OwnerHold
+from lem.records.holds import BreakerHold, Hold, OwnerHold, Parked
 from lem.records.questions import Answer, Question
 from unit.landing.proposals import FACTS, full
 from unit.landing.worlds import world
@@ -128,6 +128,11 @@ def test_a_breaker_and_an_answered_card_are_never_taken() -> None:
     his = Answer(option="answered", label="A dash", source="session", at=MOMENT)
     answered = card(answer=his)
     assert not pick.due(TEST, past_yes(answered), answered, None, LATER)
+    stopped = card()
+    held_by_a_breaker = past_yes(stopped, hold=BreakerHold(number=1, since=MOMENT))
+    assert not pick.due(TEST, held_by_a_breaker, stopped, None, LATER)
+    parked = past_yes(stopped, hold=Parked(since=MOMENT, words="his park"))
+    assert not pick.due(TEST, parked, stopped, None, LATER)
 
 
 def test_of_two_cards_of_one_task_the_oldest_due_is_taken_first() -> None:

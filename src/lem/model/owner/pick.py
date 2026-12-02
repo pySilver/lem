@@ -16,8 +16,9 @@ of a pick is `picked.py`.
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from lem.model.owner import after_yes
+from lem.model.owner import after_yes, answer_wait
 from lem.records.base import Frozen
+from lem.records.holds import BreakerHold
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -38,14 +39,23 @@ class Rule(Frozen, frozen=True, kw_only=True):
 
 
 def takeable(task: Task, asked: Question) -> bool:
-    """Whether the card could be taken at all: an open card past the owner's yes, asked with
-    its whole picture."""
+    """Whether the card could be taken at all: an open card asked with its whole picture, of
+    a task that takes its answer now (`goes_on`)."""
+    whole = asked.meanwhile is not None
     return (
         asked.topic == "card"
         and asked.answer is None
-        and asked.meanwhile is not None
-        and after_yes.after_yes(task)
+        and whole
+        and goes_on(task, asked)
     )
+
+
+def goes_on(task: Task, asked: Question) -> bool:
+    """Whether the task is past the owner's yes, no breaker stops it, and it still takes the
+    card's answer (not ended, parked or held for a release)."""
+    stopped = isinstance(task.hold, BreakerHold)
+    closed = answer_wait.why_closed(task, asked) is not None
+    return after_yes.after_yes(task) and not stopped and not closed
 
 
 def line(rule: Rule, task: Task, asked: Question) -> str | None:
