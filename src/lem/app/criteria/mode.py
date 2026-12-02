@@ -1,5 +1,5 @@
-"""Whether a task runs without the owner, and whether its request is his own sentence: what
-decides who may approve its criteria."""
+"""Whether a task's request is his own sentence: with the night (`Task.night`), what decides
+who may approve its criteria."""
 
 from typing import TYPE_CHECKING
 
@@ -16,8 +16,3 @@ def not_his(record: Record) -> str | None:
     if task.shape is not None and task.shape.someone_else:
         return "someone else wrote its request"
     return None
-
-
-def alone(record: Record) -> bool:
-    """Whether the task runs without the owner: a night's task."""
-    return record.task.night is not None

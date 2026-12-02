@@ -47,7 +47,6 @@ def make(
     approving = approve.Asked(
         by=asked.by,
         sheet=sheet_of(texts.text_of(raw, path), path.name),
-        alone=mode.alone(record),
         other=mode.not_his(record),
         plan=asked.by in {"read", "alone"},
         shown=digest.shown(raw),
