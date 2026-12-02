@@ -10,9 +10,11 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
+from lem.app.landing import next as next_step
 from lem.app.owner import merge_look
 from lem.board.duties import forge as forge_duty
 from lem.board.duties import forge_book
+from lem.board.duties import landing as landing_duty
 from lem.board.duties import merge as merge_duty
 from lem.board.duties.memory import Kept
 from lem.kernel.errors import Refusal
@@ -23,9 +25,10 @@ from lem.records.landing.merge import MergeAccepted
 from lem.store import survey, tasks
 from unit.board.duties.test_clean import cleaned, landed, ticked
 from unit.board.duties.test_forge import HOUR, LOOK, booking, pulled
+from unit.board.duties.test_landing import spawned
 from unit.board.duties.test_merge import asking, ended, standing_task
 from unit.board.duties.world import duty_of, opened
-from unit.landing.worlds import MERGED, SEEN, world
+from unit.landing.worlds import MERGED, SEEN, task, world
 from unit.owner.looked import TIP, proposed, read
 from unit.sessions.world import SLUG, here_of
 
@@ -119,9 +122,22 @@ def cleanup(here: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[Actor | None, 
     return board_actor(here, found), ran == [SLUG]
 
 
+def fixed_step(
+    here: Here, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Actor | None, bool]:
+    """A task ready to land in a clean worktree: its start, the fixed kind (`fixed.py`), which
+    the landing duty takes in a process of its own."""
+    found = tasks.create(here.where.state, task("ready"))
+    spawns = spawned(monkeypatch)
+    landing_duty.tick(duty_of(here, HOUR, Kept()))
+    actor = next_step.taken(found, world()).actor
+    return actor, spawns.started == [found.task.slug]
+
+
 @pytest.mark.parametrize(
     "case",
     [
+        fixed_step,
         merged_on_record,
         merged_during_a_round,
         queued_on_github,
@@ -130,6 +146,7 @@ def cleanup(here: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[Actor | None, 
         cleanup,
     ],
     ids=[
+        "the start, base or checks of a landing that prepares",
         "merged on record",
         "merged on GitHub during a new round",
         "merged by GitHub's queue",

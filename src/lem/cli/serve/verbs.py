@@ -15,6 +15,7 @@ VERBS = (
     ("join", "lem.cli.serve.join"),
     ("leave", "lem.cli.serve.leave"),
     ("peers", "lem.cli.serve.peers"),
+    ("take", "lem.cli.serve.take"),
 )
 
 COMMAND = LazyGroup(
