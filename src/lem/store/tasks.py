@@ -15,7 +15,7 @@ import msgspec
 from lem.kernel import fence, files, locks, release
 from lem.kernel.errors import Fault, Refusal
 from lem.records.record import SCHEMA, Record
-from lem.store import guard, places, task_file
+from lem.store import count, guard, places, task_file
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -112,9 +112,11 @@ def update(state: Path, slug: str, change: Change, expect: int) -> Record:
 
 
 def update_held(folder: Path, record: Record, change: Change) -> Record:
-    """Write the next revision after the caller checked the record under its task lock."""
+    """Write the next revision after the caller checked the record under its task lock, then
+    the lines of the count of questions that the change gives (`count.py`)."""
     changed = msgspec.structs.replace(change(record), revision=record.revision + 1)
     files.write_whole(folder / RECORD, encode(changed))
+    count.noted(folder.parents[1], record, changed)
     return changed
 
 

@@ -31,10 +31,12 @@ from lem.kernel.clock import now as clock_now
 from lem.model.decisions import event
 from lem.model.owner import picked
 from lem.model.owner import waiting as owner_waiting
+from lem.records.counted import Asked, Ended, Settled
 from lem.records.decisions import Taken
 from lem.store import places, tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
 from unit.ask.test_picture import WHOLE, past_yes
+from unit.core.test_store_count import counted
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -146,6 +148,25 @@ def test_the_waiter_takes_the_card_after_the_minutes_and_its_wait_ends_from_lem(
         "event-1.md",
     )
     assert result["said"] == picked.said(decision)
+    asked, ended, settled = [
+        one
+        for one in counted(board.state)
+        if not isinstance(one, Ended | Asked) or one.on == "card"
+    ]
+    assert isinstance(asked, Asked)
+    assert (asked.id, asked.task) == (f"card:{PAGE}", SLUG)
+    assert ended == Ended(
+        at=decision.at,
+        task=SLUG,
+        id=asked.id,
+        on="card",
+        how="taken",
+        waited=31 * 60,
+        words="A dash",
+    )
+    assert settled == Settled(
+        at=decision.at, task=SLUG, by="lem", words=decision.what, chose="A dash"
+    )
     assert terminal.shown is None
     document = (board.state / "tasks" / SLUG / "event-1.md").read_text()
     assert "## What Lem took" in document
@@ -224,6 +245,10 @@ def test_his_act_in_the_same_poll_as_a_due_pick_wins(
     (asked,) = tasks.read(board.state, SLUG).task.questions
     assert asked.answer is not None
     assert asked.answer.decision is None
+    cards = [one for one in counted(board.state) if isinstance(one, Ended)]
+    assert [(one.on, one.how, one.id) for one in cards] == [
+        ("card", asked.answer.option, asked.id)
+    ]
 
 
 def test_his_dismiss_just_before_the_claim_ends_the_card_as_his(

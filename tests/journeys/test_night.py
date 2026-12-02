@@ -14,6 +14,9 @@ from journeys.test_duties import served
 from journeys.test_skeleton import SLUG, made
 from lem.board.duties import runner
 from lem.kernel import clock
+from lem.model.landing import merge
+from lem.records.counted import Asked
+from unit.core.test_store_count import counted
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -148,6 +151,13 @@ def test_a_night_task_of_an_item_runs_without_the_owner_to_a_request_he_merges(
         str(told["dispatch"]),
     )
     ok(capsys, world, "land", "merge-review", SLUG, "--file", reply, *pinned)
+    merges = [
+        one
+        for one in counted(world.task_folder.parents[1])
+        if isinstance(one, Asked) and one.on == "merge"
+    ]
+    assert [(one.task, one.id) for one in merges] == [(SLUG, f"merge:{told['tip']}")]
+    assert merges[0].words == f"{merge.NOT_GREEN}. The night's criteria wait for him."
     runner.tick(own_home, clock.now())
     waits = ok(capsys, world, "waiting")["result"]
     nights = [one["night"] for one in waits["pull_requests"]]

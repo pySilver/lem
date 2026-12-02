@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import (
     changes,
+    count_merge,
     following,
     merge_brief,
     merge_step,
@@ -134,11 +135,12 @@ def act(
     shown = f"No answer of the merge agent: {read.why}.\n" if text is None else text
     files.write_whole(context.folder / (read.review or REVIEW), shown.encode())
     record = merge_text.edited(context, context.record)
-    context.write(record, partial(noted, read=read))
+    record = context.write(record, partial(noted, read=read))
     again = mergeread.again(read)
     if again is not None:
         raise again
     files.write_whole(context.folder / REVIEW, shown.encode())
+    count_merge.noted(context, record, read)
     return read
 
 
