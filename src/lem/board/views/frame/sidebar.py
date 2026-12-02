@@ -51,10 +51,7 @@ def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
     marks = [demo_flag(notice) for notice in found if notice.kind == "demo"]
     bad = sum(1 for notice in found if notice.kind == "blocked")
     if bad:
-        title = (
-            f"{plural(bad, 'task')} stopped or with a status no stage writes: unfold the "
-            "sidebar"
-        )
+        title = f"{plural(bad, 'task')} stopped: unfold the sidebar"
         marks.append(Flag(kind="bad", look="bad", title=title, count=bad))
     return tuple(marks)
 

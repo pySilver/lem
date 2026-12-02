@@ -701,7 +701,7 @@ def test_notice_only_links_when_the_input_names_a_task() -> None:
                 task=REFUND,
                 task_title="Refund",
             ),
-            Notice(id="notice-unknown", kind="unknown", said="Unreadable"),
+            Notice(id="notice-examples", kind="demo", said="Examples"),
         ),
     )
     board = read(
@@ -711,7 +711,7 @@ def test_notice_only_links_when_the_input_names_a_task() -> None:
         )
     )
     assert board.one(id_="notice-blocked").one(tag="a").attrs["href"] == REFUND
-    assert not board.one(id_="notice-unknown").all(tag="a")
+    assert not board.one(id_="notice-examples").all(tag="a")
     assert "demo data" in board.one(cls="m-title").words()
 
 
