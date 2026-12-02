@@ -28,8 +28,8 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   names that file in one line: a task on the fast track reads nothing that only the standard track needs.
 - **A task's phases stay apart.** `plan` and `build` are the lead's, in the build phase. A step
   that reads a task's code or its diff goes to the lead, a builder or a fresh agent (the
-  investigator, the review, the merge agent), never into the shape (`new`, `interview`) or the
-  landing (`land`).
+  investigator, the grilling agent, the review, the merge agent), never into the shape (`new`,
+  `interview`) or the landing (`land`).
 - **The app is Python 3.14 on the well-known library for each job, and its texts say "the
   owner".** Click for the command line, msgspec for every record and setting, tomlkit for a
   settings edit, Starlette, uvicorn and Jinja2 for the board, httpx and pywebpush beside them, and

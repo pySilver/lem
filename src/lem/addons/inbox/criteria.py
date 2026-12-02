@@ -7,19 +7,25 @@ of it is read as a block, a fence or a choice of the Inbox, and a cut leaves not
 of more than MAX_LINES lines shows its first MAX_LINES, with a line that gives the count and says
 where the whole text is: the message attaches no file, since the Inbox reads question blocks out
 of an attached Markdown file. The load part comes first, in a fence of its own, outside that
-bound, so that no cut hides the numbers his yes approves.
+bound, so that no cut hides the numbers his yes approves. The grilling of the criteria comes after
+them: Lem's own lines, then what the agents wrote in one fence of its own, as literal text.
 """
 
-import re
+from typing import TYPE_CHECKING
 
+from lem.app.criteria import grilled
 from lem.app.criteria.where import NAME
 from lem.model.criteria.layout import load_in
+from lem.model.criteria.literal import fenced
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.task import Task
 
 # How many lines of the criteria the question shows (the lead's choice: a set of five criteria
 # with their cases and tests is about 40 lines; an unmeasured estimate).
 MAX_LINES = 60
-TICKS = re.compile(r"`+")
-FENCE_MIN = 3
 # The load part as the question shows it, above the criteria.
 LOAD = "## The load\n\n{0}"
 
@@ -39,9 +45,9 @@ def shown(text: str) -> str:
     return f"{first}{block}\n\n{told}"
 
 
-def fenced(text: str) -> str:
-    """`text` in a code fence longer than its longest run of backticks."""
-    runs = TICKS.findall(text)
-    longest = max(map(len, runs), default=0)
-    fence = "`" * max(FENCE_MIN, longest + 1)
-    return f"{fence}markdown\n{text}\n{fence}"
+def grilled_of(folder: Path, task: Task) -> str | None:
+    """The grilling of the criteria of `task`, whose folder is `folder`: Lem's lines, each a
+    paragraph, then the fenced block of what the agents wrote; None with no grilling."""
+    told = grilled.told_in(task, folder)
+    parts = (*told.checks, told.block)
+    return "\n\n".join(filter(None, parts)) or None

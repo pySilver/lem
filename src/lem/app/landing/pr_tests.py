@@ -1,11 +1,12 @@
 """The first lines of the standard track's checks (`main:land.criteria_check_line`,
 `polished`): each command; how many criteria's tests pass on the branch and fail on the base
 commit, whether the checks took them from an earlier run, and how many criteria have no test;
-what the polish pass did; the personas' read; the scout; and the cause."""
+what the polish pass did; the personas' read; the scout; the grilling; and the cause."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_checks, pr_read, pr_unread
+from lem.model.criteria import grill_lines
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -18,6 +19,7 @@ SCOUT = (
     "interview"
 )
 LINE = "- the tests of the criteria: {0} pass on the branch and fail on the base commit"
+GRILLED = "- the criteria were grilled against the code before the owner's yes:"
 
 
 def taken(record: Record) -> str:
@@ -66,12 +68,26 @@ def scout(record: Record) -> tuple[str, ...]:
     return (SCOUT,) if scouted else ()
 
 
+def grilled(record: Record) -> Lines:
+    """The grilling of the criteria before his yes, against the criteria of the newest
+    approval: Lem's lines, then what the agents wrote in one fenced block of literal text;
+    nothing when no grilling ran."""
+    task = record.task
+    told = grill_lines.told(task, grill_lines.approved_marks(task))
+    if told.grilling is None:
+        return ()
+    block = (told.block or "").splitlines()
+    checks = (f"  - {line}" for line in told.checks)
+    return (GRILLED, *checks, *(f"  {line}" for line in block))
+
+
 def first(record: Record) -> Lines:
     """The checks before the bar: each command, the criteria's tests, the polish pass, the
-    personas' read and what changed after it, the scout, and the cause."""
+    personas' read and what changed after it, the scout, the grilling, and the cause."""
     landing = record.landing or Landing()
     tests = (criteria_line(record), polish_line(landing))
     read = (pr_read.read_line(record), *pr_unread.unread(record))
     read += scout(record)
+    read += grilled(record)
     cause = pr_checks.cause(record, before=True)
     return (*pr_checks.commands(landing.checked), *tests, *read, *cause)

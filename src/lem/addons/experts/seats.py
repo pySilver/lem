@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.cast.names import name_of
 from lem.addons.experts.records import Named
 from lem.kernel.errors import Refusal
 from lem.settings import experts, seats
@@ -67,5 +66,5 @@ def named(seat: seats.Seat, place: str | None) -> Named:
     return Named(
         **msgspec.structs.asdict(seat),
         place=place,
-        name=name_of(seat.model, place or seat.agent),
+        name=experts.name_of(seat.model, place or seat.agent),
     )
