@@ -19,15 +19,16 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     feature,
+    merge_approval,
     merge_asked,
     merge_call,
     merge_careful,
     merge_evidence,
     merge_gap,
-    merge_standing,
     mergeread,
 )
 from lem.model.landing.merge_front import refusal as front_refusal
+from lem.model.landing.merge_standing import word
 from lem.model.landing.merge_texts import reasons_now
 from lem.model.landing.review import newest
 from lem.model.landing.world import Due, Merger, World
@@ -113,7 +114,7 @@ def due(record: Record, world: World) -> Due:
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
-    if merge_standing.standing_of(record, world) is not None:
+    if merge_approval.stands(record, world).standing is not None:
         slug = record.task.slug
         return Due(
             step=STEP,
@@ -174,7 +175,7 @@ def decide(
         record, world
     )
     landing = record.landing or Landing()
-    approved = asked.by == OWNER or landing.standing is not None
+    approved = asked.by == OWNER or merge_approval.given(landing) is not None
     refused = asked_now or (
         merge_evidence.forge_side(record, world, proposed)
         or merge_evidence.changed_tip(record, proposed, world.tip)
@@ -184,9 +185,7 @@ def decide(
     refused = (
         refused
         or merger_refusal(record, world, asked)
-        or front_refusal(
-            record, world, stands=merge_standing.word(asked) or asked.standing
-        )
+        or front_refusal(record, world, stands=word(asked) or asked.standing)
     )
     if refused is not None:
         return refused

@@ -13,6 +13,7 @@ from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
     merge_approval,
+    merge_approval_keys,
     merge_standing,
     merge_texts,
     proposal_carry,
@@ -76,10 +77,13 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
     task = story.record.task
     story.record = replace(story.record, task=replace(task, decisions=(change,)))
     assert merge_standing.standing_of(story.record) is None
+    # the story's approval holds no keys of the reasons: the digest of their words ends it
+    why = merge_approval.stands(story.record, story.world).why
+    assert why == merge_approval_keys.WORDS
     refused = merge.decide(story.record, story.world, SERVER, TREE)
     assert isinstance(refused, Refusal)
     assert refused.why == (
-        f"no merge of the owner's stands for {TIP}: the proposal ended it: nothing was merged"
+        f"no merge of the owner's stands for {TIP}: {why}: nothing was merged"
     )
     assert story.calls == []
 

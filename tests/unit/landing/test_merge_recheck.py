@@ -11,6 +11,7 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
+    merge_approval_keys,
     merge_recheck,
     merge_standing,
     merge_texts,
@@ -205,8 +206,10 @@ def test_a_standing_call_checks_the_review_again_before_it_uses_the_approval() -
     refused = merge.decide(approved, stale, asked, TREE)
     assert isinstance(refused, Refusal)
     assert refused.code == "tip"
+    # an approval with no keys of the reasons, judged by the digest of their words
     assert refused.why == (
-        f"no merge of the owner's stands for {TIP}: the proposal ended it: nothing was merged"
+        f"no merge of the owner's stands for {TIP}: {merge_approval_keys.WORDS}: nothing "
+        "was merged"
     )
     assert "--standing" not in merge.due(approved, stale).why
 
