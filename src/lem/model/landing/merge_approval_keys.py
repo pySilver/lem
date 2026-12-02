@@ -56,7 +56,8 @@ ROUND = frozenset(
     )
 )
 CRITERIA = "the criteria changed since the owner approved the merge"
-# Why an approval with no keys does not stand by the digest of the reasons' words.
+# Why an approval with no keys, or keys of the first form, does not stand by the digest of the
+# reasons' words.
 WORDS = "the reasons it is not green or the criteria changed since the owner approved the merge"
 
 

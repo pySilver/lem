@@ -3,9 +3,10 @@
 a merge keeps (`Standing.reasons_digest`).
 
 Who merges reads the words of now (`merge.authority`). An approval that holds no keys of the
-reasons he saw (one granted by Lem 0.4.9 or before, or on a proposal of those) is judged by the
-digest, as those releases judged it (`merge_approval.stands`); and every approval still writes
-the digest, for a reader of the release before.
+reasons he saw (one granted by Lem 0.4.9 or before, or on a proposal of those), or keys of the
+first form, with no facts (Lem 0.4.10 to 0.4.12), is judged by the digest, as those releases
+judged it (`merge_approval.stands`); and every approval still writes the digest, for a reader
+of the release before.
 """
 
 from typing import TYPE_CHECKING
@@ -44,10 +45,10 @@ def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
 
 
 def holds(record: Record, world: World | None = None) -> bool:
-    """Whether an approval with no keys of the reasons stands by the digest, as Lem 0.4.9
-    judged it: the reasons it is not green, read again now, and the criteria of now, are the
-    ones he saw; while a round runs with no run of its checks on record, the proposal's
-    reasons stand in for the reasons of now."""
+    """Whether an approval with no keys of the reasons, or keys of the first form, stands by
+    the digest, as Lem 0.4.9 judged it: the reasons it is not green, read again now, and the
+    criteria of now, are the ones he saw; while a round runs with no run of its checks on
+    record, the proposal's reasons stand in for the reasons of now."""
     landing = record.landing or Landing()
     approval, proposed = landing.standing, landing.proposed
     if approval is None or proposed is None:
@@ -59,7 +60,8 @@ def holds(record: Record, world: World | None = None) -> bool:
 
 def seen(approval: Standing, made: Proposed) -> bool:
     """Whether the reasons and criteria of the proposal `made` are the ones he saw, by the
-    digest of their words: how a carry judges an approval with no keys."""
+    digest of their words: how a carry judges an approval with no keys or keys of the first
+    form."""
     return approval.reasons_digest == digest_of(made.reasons, made.contract)
 
 
