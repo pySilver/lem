@@ -30,7 +30,8 @@ from lem.model.landing import (
 from lem.model.task import ending
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing
-from unit.landing.merges import BY_OWNER, INTENT, alone
+from lem.records.landing.record import Landing
+from unit.landing.merges import BY_OWNER, INTENT, alone, opened
 from unit.landing.test_carry import (
     CARRIED,
     NOW,
@@ -38,7 +39,7 @@ from unit.landing.test_carry import (
     RESOLUTION_READ,
     UNSHOWN,
 )
-from unit.landing.worlds import MOMENT, PULL, REVIEWED, TIP
+from unit.landing.worlds import MOMENT, PROPOSED, PULL, REVIEWED, TIP, world
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -193,3 +194,54 @@ def test_each_act_writes_the_record_it_wrote_before_but_for_the_new_keys(
 ) -> None:
     made, digest = ACTS[act]
     assert pinned(made()) == digest
+
+
+# A tip Lem pushed after the proposal of `TIP` that no proposal confirmed, the rebase that
+# began there and git did not show (`UNSHOWN`'s tip), and a later tip than the rebase left.
+PUSHED = "3" * 40
+LATER_TIP = "6" * 40
+OVERLAP = replace(UNSHOWN, before=PUSHED)
+PUSHED_WHY = (
+    f"the rebase started from `{PUSHED[:9]}`, a tip pushed after the proposal of "
+    f"`{TIP[:9]}`"
+)
+
+
+def ended_why(landing: Landing) -> str:
+    """Why a new proposal at `LATER_TIP` that no carry covers ends his approval."""
+    judged = merge_approval.judged(landing, "d", carried=False, tip=LATER_TIP)
+    assert judged is not None and judged.state == "ended"
+    return judged.why
+
+
+def test_when_the_causes_of_an_ended_carry_overlap_the_pushed_source_is_named_first() -> (
+    None
+):
+    approved = Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT)
+    landing = Landing(
+        proposed=PROPOSED, standing=approved, pushed=PUSHED, based=OVERLAP
+    )
+    # the order of `standing.standing` at `1abdb17aa`: the pushed source, then the rebase git
+    # did not show, then the tip changed after the rebase, then the approval's cover
+    assert ended_why(landing) == PUSHED_WHY
+    unpushed = replace(landing, pushed=None)
+    assert ended_why(unpushed).startswith(
+        "the rebase could not be shown to keep the change"
+    )
+    shown = replace(unpushed, based=replace(OVERLAP, carried=True, unshown_paths=()))
+    assert ended_why(shown) == "the tip changed after the rebase"
+    same = replace(
+        shown, based=replace(OVERLAP, carried=True, unshown_paths=(), tip=LATER_TIP)
+    )
+    assert ended_why(same) == (
+        "the previous approval does not cover the change on the new base"
+    )
+
+
+def test_a_grant_of_a_green_proposal_writes_no_reason_as_an_empty_list() -> None:
+    made = propose.made(opened(), world(), ())
+    assert made.green
+    assert made.reason_keys == ()
+    stands = merge_approval.granted(made, "board", MOMENT)
+    assert stands.reason_keys == ()
+    assert msgspec.json.encode(stands).endswith(b',"reason_keys":[]}')
