@@ -50,6 +50,11 @@ records of a workspace and what lies beside each, `world.Seen`), to the inputs o
    `git status --porcelain --untracked-files=all -- FOLDER`). Asked: both on `GitFacts`, with
    the `git` adapter; until then the board's read takes `Ask.ledger`, which the server leaves None
    (git cannot tell: no item says who added it).
+
+   > A later decision changed this on 2026-12-02: no port came, and the backlog's read of git,
+   > `Ask.ledger` and the chip "Not committed" were removed, since no caller had passed git to
+   > the read after `48e420aeb`.
+
 2. **`branch.Branches`** is the part of `GitFacts` a task's board reads (`tip`, `merge_base`,
    `commits`, `changed_paths`, `show`): no change asked.
 3. **`types-PyYAML`.** `backlog/head.py` catches `yaml.YAMLError` of a bad front matter;
