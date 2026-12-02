@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import checks_diff
 from lem.model.landing import bar, carry, review_cover
 from lem.records.landing.checks import ChangeSize, Lowered
+from lem.records.landing.review import Named
 
 if TYPE_CHECKING:
     from lem.app.landing import frame
@@ -24,6 +25,8 @@ if TYPE_CHECKING:
 # in the plan's own cuts. A guess (2026-11-15), not a measurement (`READ_AT` on `main`).
 READ_AT = 800
 type Paths = tuple[str, ...]
+# The review's word on each file whose bar the change lowers, by the file.
+type Words = dict[str, Named]
 
 
 def plan_of(context: frame.Context) -> tuple[str, str]:
@@ -56,7 +59,7 @@ def lowered_of(context: frame.Context, base: str, tip: str) -> bar.BarRead:
     )
 
 
-def words_of(started: frame.Context) -> dict[str, str]:
+def words_of(started: frame.Context) -> Words:
     """The review's word on each file whose bar the change lowers, read on the record and the
     world the run started from (`started`), while the newest answered review of the change
     covers the tip of that world (`review_cover.covers`); none otherwise."""
@@ -69,28 +72,33 @@ def words_of(started: frame.Context) -> dict[str, str]:
     return kept_words(landing)
 
 
-def kept_words(landing: Landing) -> dict[str, str]:
+def kept_words(landing: Landing) -> Words:
     """Each answered review's word in their order, a later one over an earlier one, as
     `review_changes.lowered` keeps them, over the word the `Checked` of `landing` gives a
-    file: a review of the release before kept its word there alone."""
+    file: a review of the release before kept its word there alone, with no verdict."""
     checked = landing.checked
     before = () if checked is None else checked.lowered
-    words = {one.path: one.reviewer for one in before if one.reviewer}
+    words = {
+        one.path: Named(name=one.path, why=one.reviewer, holds=one.holds)
+        for one in before
+        if one.reviewer
+    }
     for attempt in landing.reviews:
         if attempt.answered:
-            words.update((named.name, named.why) for named in attempt.lowered)
+            words.update((named.name, named) for named in attempt.lowered)
     return words
 
 
-def kept_marks(found: bar.BarRead, words: dict[str, str]) -> tuple[Lowered, ...]:
+def kept_marks(found: bar.BarRead, words: Words) -> tuple[Lowered, ...]:
     """The lowered bar as the record keeps it, each mark with the review's word on its file
-    in `words` (`words_of`)."""
+    in `words` (`words_of`): its sentence and whether the reason holds."""
     return tuple(
         Lowered(
             path=mark.path,
             how=mark.what,
             reason=mark.reason,
-            reviewer=words.get(mark.path),
+            reviewer=words[mark.path].why if mark.path in words else None,
+            holds=words[mark.path].holds if mark.path in words else None,
         )
         for mark in found.lowered
     )

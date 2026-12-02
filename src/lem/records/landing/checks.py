@@ -30,14 +30,17 @@ class CriterionCheck(Frozen, frozen=True, kw_only=True):
 
 class Lowered(Frozen, frozen=True, kw_only=True):
     """A file whose bar the change lowered (a removed test, an assertion loosened): the marked
-    line (160 characters at most, `land.bar_of` on `main`), the builder's reason, and the
-    reviewer's answer to it, which `land.not_green` on `main` shows beside it."""
+    line (160 characters at most, `land.bar_of` on `main`), the builder's reason, the
+    reviewer's sentence on it, and whether the review holds the reason (`holds`, a key the
+    release before reads past; None where no review gave a verdict, which leaves the lowered bar
+    a reason the request is not green)."""
 
     path: str
     how: str
     line: str | None = None
     reason: str | None = None
     reviewer: str | None = None
+    holds: bool | None = None
 
 
 class ChangeSize(Frozen, frozen=True, kw_only=True):

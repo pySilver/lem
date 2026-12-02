@@ -10,6 +10,7 @@ from inline_snapshot import snapshot
 from msgspec.structs import replace
 
 from lem.app.landing import (
+    pr_checks,
     pr_decisions,
     pr_head,
     pr_outside,
@@ -39,7 +40,7 @@ from lem.model.task import span_forms, spans
 from lem.records.criteria import Waited
 from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
-from lem.records.landing.checks import CriterionCheck, Edited
+from lem.records.landing.checks import CriterionCheck, Edited, Lowered
 from lem.records.landing.propose import MergeRead, Standing
 from lem.records.landing.review import Counts, Filed, Finding, Named
 from lem.records.landing.start import Based, Polished, Resolution
@@ -970,6 +971,35 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
         (
             '- Which: "a", by the experts: answers of two model families (claude, '
             "codex), claude: a; codex: no option fit. it holds"
+        ),
+    )
+
+
+def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> None:
+    lowered = Lowered(
+        path="tests/t.py",
+        how="a test removed",
+        reason="it tested a dead flag.",
+        reviewer="the flag is gone with 2.0",
+        holds=True,
+    )
+    unjudged = replace(lowered, path="tests/u.py", holds=None)
+    checked = replace(
+        CHECKED, lowered=(lowered, unjudged, replace(lowered, reviewer=None))
+    )
+    assert pr_checks.lowered_lines(checked, full=True) == (
+        "- the bar is lowered, with these reasons:",
+        (
+            "  - `tests/t.py` (a test removed): it tested a dead flag. The review: the "
+            "reason holds: the flag is gone with 2.0"
+        ),
+        (
+            "  - `tests/u.py` (a test removed): it tested a dead flag. The review: no "
+            "verdict: the flag is gone with 2.0"
+        ),
+        (
+            "  - `tests/t.py` (a test removed): it tested a dead flag. No review said "
+            "anything of it."
         ),
     )
 

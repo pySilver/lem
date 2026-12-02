@@ -187,7 +187,7 @@ def test_two_reads_nobody_answered_are_not_green_with_that_reason_first() -> Non
     )[0].startswith("the criteria were not read")
 
 
-def test_checks_the_branch_brought_a_lowered_bar_and_a_red_run_are_not_green() -> None:
+def test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason() -> None:
     lowered = Lowered(
         path="tests/t.py", how="a test removed", reason="it tested a dead flag."
     )
@@ -204,11 +204,21 @@ def test_checks_the_branch_brought_a_lowered_bar_and_a_red_run_are_not_green() -
             "flag. No review said anything of it."
         ),
     )
+    # a review of the release before gave a sentence and no verdict: the owner still reads it
     answered = replace(lowered, reviewer="the flag is gone; fine.")
     said = green.reasons(
         with_landing(small(), checked=replace(CHECKED, lowered=(answered,))), ()
     )
     assert said[0].endswith("The review: the flag is gone; fine.")
+    held = replace(answered, holds=True)
+    assert not green.reasons(
+        with_landing(small(), checked=replace(CHECKED, lowered=(held,))), ()
+    )
+    wrong = replace(lowered, reviewer="the flag still ships in 2.1.", holds=False)
+    [kept] = green.reasons(
+        with_landing(small(), checked=replace(CHECKED, lowered=(held, wrong))), ()
+    )
+    assert kept.endswith("The review: the flag still ships in 2.1.")
     red = green.reasons(
         with_landing(small(), checked=replace(CHECKED, outcome="red")), ()
     )

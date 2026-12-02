@@ -1,7 +1,7 @@
 """What `read --record` refuses in a review's record that its decoder takes: an attempt that
 is not the one due, a tip that is not the branch's, no careful call, a careful change under the
 full set, a round with no profile named, a full set that leaves one out, findings nobody
-answered for, and a lowered bar the record says nothing of (`land.cmd_read` on `main`).
+answered for, and a lowered bar the record gives no verdict on (`land.cmd_read` on `main`).
 
 A record that no source answered (`answered` empty, each source in `silent` with why, nothing
 found) is a silent attempt: it makes no careful call and counts as an attempt.
@@ -138,16 +138,17 @@ def names_refused(said: Said) -> Refusal | None:
 
 
 def bar_refused(said: Said, lowered: tuple[str, ...]) -> Refusal | None:
-    """Why the record says nothing of a file in which the change lowers the bar: the owner
-    reads each such file himself, with the review's word on the builder's reason."""
-    told = {named.name for named in said.lowered}
+    """Why the record says nothing of a file in which the change lowers the bar: the review
+    judges the builder's reason for each such file, and its verdict decides whether that file
+    leaves the request not green."""
+    told = {named.name for named in said.lowered if named.holds is not None}
     unsaid = [path for path in lowered if path not in told]
     if not said.answered or not unsaid:
         return None
     listed = ", ".join(unsaid)
     return Refusal(
         "bar",
-        f"the change lowers the bar in {listed} and the record says nothing of it",
-        '`bar` holds one {"name": FILE, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S '
-        "REASON} for each such file",
+        f"the change lowers the bar in {listed} and the record gives no verdict on it",
+        '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW '
+        "SAYS OF THE BUILDER'S REASON} for each such file",
     )

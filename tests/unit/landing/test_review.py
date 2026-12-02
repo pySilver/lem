@@ -767,18 +767,38 @@ def test_a_lowered_bar_the_record_says_nothing_of_is_refused_and_its_word_is_kep
     assert (refused.code, refused.why, refused.fix) == snapshot(
         (
             "bar",
-            "the change lowers the bar in t.py, u.py and the record says nothing of it",
-            '`bar` holds one {"name": FILE, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S REASON} for each such file',
+            "the change lowers the bar in t.py, u.py and the record gives no verdict on it",
+            '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S REASON} for each such file',
         )
     )
-    worded = said(lowered=(Named(name="t.py", why="the reason holds"),))
+    held = Named(name="t.py", why="the test is gone with its flag", holds=True)
+    worded = said(lowered=(held,))
     made = review.decide(record, world(), worded, facts)
     assert not isinstance(made, Refusal)
     kept = review_changes.recorded(record, review=made, said=worded)
     assert kept.landing is not None and kept.landing.checked is not None
-    assert kept.landing.checked.lowered[0].reviewer == "the reason holds"
+    word = kept.landing.checked.lowered[0]
+    assert (word.reviewer, word.holds) == ("the test is gone with its flag", True)
     # the review attempt keeps its own word, which a later run of the checks reads
     assert kept.landing.reviews[-1].lowered == review_said.kept(worded.lowered)
+
+
+def test_a_lowered_bar_the_record_gives_no_verdict_on_is_refused() -> None:
+    lowered = replace(
+        CHECKED,
+        lowered=(
+            Lowered(path="t.py", how="a test removed", reason="it tested nothing"),
+        ),
+    )
+    record = task(**{**PREPARED, "reviews": (), "filed": (), "checked": lowered})
+    facts = review_due.Facts(lowered=("t.py",))
+    unjudged = said(lowered=(Named(name="t.py", why="the reason holds"),))
+    refused = refused_of(review.decide(record, world(), unjudged, facts))
+    assert refused.why == (
+        "the change lowers the bar in t.py and the record gives no verdict on it"
+    )
+    judged = said(lowered=(Named(name="t.py", why="the flag ships", holds=False),))
+    assert not isinstance(review.decide(record, world(), judged, facts), Refusal)
 
 
 # The file `--record` names.

@@ -25,10 +25,14 @@ class Finding(Frozen, frozen=True, kw_only=True):
 
 
 class Named(Frozen, frozen=True, kw_only=True):
-    """A reviewer by its name, and why it ran, was left out or was silent."""
+    """A reviewer by its name, and why it ran, was left out or was silent; or a file whose bar
+    the change lowers, the review's sentence on the builder's reason, and whether that reason
+    holds (`holds`, a key the release before reads past; None in a word of that release, which
+    leaves the reason the owner's to read)."""
 
     name: str
     why: str
+    holds: bool | None = None
 
 
 class Counts(Frozen, frozen=True, kw_only=True):
@@ -47,7 +51,8 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
     who was silent, the findings, the counts the agent wrote, which go to `file`, and its word
     on each file whose bar the change lowers (`lowered`, a key the release before ignores; a
-    run of the checks gives it to its bar while this review covers the run's tip)."""
+    run of the checks gives it to its bar while this review covers the run's tip), each with
+    whether the builder's reason holds (`holds`, a key the release before reads past)."""
 
     attempt: int
     tip: Sha

@@ -196,3 +196,21 @@ def test_a_decision_of_the_experts_of_the_release_before_stays_one_no_two_famili
         {"family": "codex", "pick": "Redis"},
     ]
     assert written == msgspec.json.decode(before)
+
+
+def test_a_lowered_bar_of_the_release_before_has_no_verdict_and_the_new_one_sits_beside_it() -> (
+    None
+):
+    before = (
+        b'{"path":"tests/test_login.py","how":"a test removed",'
+        b'"reason":"the test checked the old form","reviewer":"holds: the form is gone"}'
+    )
+    old = msgspec.json.decode(before, type=Lowered)
+    assert old.holds is None
+    written = msgspec.json.decode(
+        msgspec.json.encode(msgspec.structs.replace(old, holds=True))
+    )
+    assert written.pop("holds") is True
+    assert written == msgspec.json.decode(before)
+    word = b'{"name":"tests/test_login.py","why":"the reason holds"}'
+    assert msgspec.json.decode(word, type=Named).holds is None

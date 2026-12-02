@@ -2,7 +2,10 @@
 `polished`): each command with what it returned, the check of the criteria, the polish pass,
 the cause a bug's investigation found, the bar, and the size of the change."""
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
+
+from lem.model.landing import green_words
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
@@ -10,6 +13,9 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 NO_BAR = "- the bar: no mark of a lowered bar found"
+VERDICTS = MappingProxyType(
+    {True: "the reason holds", False: "the reason does not hold", None: "no verdict"}
+)
 
 
 def command_line(outcome: Outcome) -> str:
@@ -52,9 +58,14 @@ def named(lowered: Lowered) -> str:
 
 
 def reasoned(lowered: Lowered) -> str:
-    """One lowered bar with the builder's reason."""
-    why = lowered.reason or "no reason given"
-    return f"  - `{lowered.path}` ({lowered.how}): {why}"
+    """One lowered bar with the builder's reason and the review's word on it: whether the
+    reason holds, with its sentence."""
+    why = green_words.reason(lowered.reason or "no reason given")
+    said = "No review said anything of it."
+    if lowered.reviewer is not None:
+        verdict = VERDICTS[lowered.holds]
+        said = f"The review: {verdict}: {lowered.reviewer}"
+    return f"  - `{lowered.path}` ({lowered.how}): {why}. {said}"
 
 
 def size(checked: Checked | None) -> str:
