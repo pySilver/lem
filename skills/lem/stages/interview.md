@@ -160,15 +160,18 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    seat, of the same lab, in the second place when only one starts. Start each with
    `ask-experts`, on that brief and that answer file, and start `lem criteria grill SLUG wait`
    with `run-in-background`. As an agent ends, `lem criteria grill SLUG done --seat N --file
-   ANSWER`. When its agent gives an error, ends with no answer, or `done` refuses its answer,
-   `lem criteria grill SLUG done --seat N --why "WHY"`, and start the agent it prints as
-   `stand_in`, when it prints one, as you started the first. The wait only reads: it ends when
-   no agent is open, or 8 minutes after the start, twice the longest of 12 scouts on record (1.8
-   to 4.0 minutes, Lem's own repository, 2026-11-27 to 2026-12-01), and prints what `lem criteria
-   grilled SLUG` prints, the agents still `open` and whether the bound `passed`. Then stop each
-   agent still open, and close it: `lem criteria grill SLUG done --seat N --why "did not end
-   within 8 minutes"`. You close every agent, and an agent that is closed takes no other answer:
-   what his page shows is what the record holds. Step 6 puts it on his page. When `start` prints
+   ANSWER`. When its agent reports an error while time is left (no tokens, no such model, its
+   tool not on this machine), or ends with no answer, or `done` refuses its answer, close it with
+   `lem criteria grill SLUG done --seat N --why "WHY" --stand-in`, and start the agent it prints
+   as `stand_in`, as you started the first; it refuses when no fallback can stand in, and then
+   close the agent with `--why` alone. The wait only reads: it ends when no agent is open, or 8
+   minutes after the start, twice the longest of 12 scouts on record (1.8 to 4.0 minutes, Lem's
+   own repository, 2026-11-27 to 2026-12-01), and prints what `lem criteria grilled SLUG` prints,
+   the agents still `open` and whether the bound `passed`. Then, in this order: record each
+   answer file of an open agent that is there, `lem criteria grill SLUG done --seat N --file
+   ANSWER`; then stop each agent still open and close it with no stand-in, `lem criteria grill
+   SLUG done --seat N --why "did not end within 8 minutes"`. You close every agent, and an agent
+   that is closed takes no other answer: what his page shows is what the record holds. Step 6 puts it on his page. When `start` prints
    no agent, it wrote nothing and prints the line `said`, which step 6 puts on his page in place
    of the grilling. The grilling asks him nothing: an obstacle goes on his page, and he changes a
    criterion or says yes. It runs once for a task's criteria, and not again after a change of

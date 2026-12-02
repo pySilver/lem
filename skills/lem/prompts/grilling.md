@@ -8,8 +8,8 @@ The brief that named this file gives the request (the file with the owner's word
 the facts a scout read in the code during the interview, the checkout to read, the task directory,
 and what must never go wrong here (`flow.topics`).
 
-Be quick: the owner's page waits for you for the minutes your brief names, and goes out without
-you after them. An answer that comes later is not taken. You are read-only: change no file, run
+Be quick: the owner's page waits for you until the time your brief names. Then the session
+closes your seat, and an answer after that close is not taken. You are read-only: change no file, run
 no command that writes, start no process that stays. The checkout is the owner's and other tasks
 build beside it.
 

@@ -47,10 +47,11 @@ agent with its `number`, `agent`, `model`, `effort` and `answer`. Start each one
 above, with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names;
 the form of its answer is the one `prompts/grilling.md` gives, which the brief names. Keep each
 agent's `number`: the session records it by that number, `lem criteria grill SLUG done --seat N
---file ANSWER`, in place of `lem experts record`, and `--why "WHY"` in place of `--file` for a
-Codex that exits with a code that is not 0 or leaves no answer file, a Claude agent that ends
-with an error, or an answer that `done` refused; when it prints a `stand_in`, start that agent
-the same way, on the same brief. The wait, `lem criteria grill SLUG wait`, is
-`run-in-background`, and its end wakes you as an expert's does. When it prints `passed` with
-agents still `open`, stop each one with `TaskStop` and its name, then close it with `--why "did
-not end within 8 minutes"`.
+--file ANSWER`, in place of `lem experts record`. A Codex that exits with a code that is not 0
+or leaves no answer file, a Claude agent that ends with an error, and an answer that `done`
+refused, while time is left, are `--why "WHY" --stand-in` in place of `--file`; start the
+`stand_in` it prints the same way, on the same brief. The wait, `lem criteria grill SLUG wait`,
+is `run-in-background`, and its end wakes you as an expert's does. When it prints `passed` with
+agents still `open`, record first each answer file that is there with `--file`; then stop each
+agent still open with `TaskStop` and its name, and close it with `--why "did not end within 8
+minutes"` and no `--stand-in`.
