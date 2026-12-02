@@ -44,6 +44,7 @@ from lem.board.duties.memory import MEMORY
 from lem.board.duties.memory import RETRY as MEMORY_RETRY
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.landing import merge_approval, merge_front
 from lem.model.landing.merge_asked import Asked
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Opening
@@ -717,6 +718,36 @@ def test_the_approved_task_holds_the_front_of_the_merge_line_through_its_run(
     other_landing = tasks.read(state, other).landing
     assert other_landing is not None and other_landing.merged is not None
     assert (other_landing.merged.by, other_landing.merged.via) == ("owner", "server")
+
+
+def test_an_approved_task_whose_base_moves_twice_keeps_its_place_and_merges_on_one_word(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    state = world.task_folder.parents[1]
+    moved(world)
+    approve_on_board(world)
+    given = world.record()["landing"]["standing"]
+    for again in ("AGAIN.md", "ONCE-MORE.md"):
+        land_again(capsys, world)
+        landing = world.record()["landing"]
+        # his one word stands for the rebased tip, and keeps its moment in the line
+        assert landing["standing"]["tip"] == landing["proposed"]["tip"]
+        assert landing["standing"]["at"] == given["at"]
+        assert landing["proposed"]["owner_merge"]["state"] == "stands"
+        record = tasks.read(state, SLUG)
+        assert merge_approval.stands(record).standing is not None
+        assert merge_front.front((record,)) == SLUG
+        moved(world, again)
+        run_git(world.checkout, "fetch", "origin")
+        assert due(capsys, world) == "start"
+    land_again(capsys, world)
+    served(world, own_home, monkeypatch)
+    ticked(world, own_home, clock.now())
+    merged_by = world.record()["landing"]["merged"]
+    assert (merged_by["by"], merged_by["via"]) == ("owner", "server")
+    assert len(world.forge.merge_calls) == 1
 
 
 def test_the_ledger_names_journeys_for_the_new_tip_safe_read_and_merge_result() -> None:

@@ -114,14 +114,15 @@ def approved(record: Record) -> Moment | None:
 
 def resumes(record: Record, world: World) -> Due | None:
     """An approval on a moved base resumes through its landing steps once it holds the front
-    of the merge line: one that stands by the one rule with the look of now
-    (`merge_approval.stands`); an approval on record that does not stand now leaves the merge
-    to the owner. While another task holds the front, the approved task waits, and its run on
-    the moved base starts when it holds the front."""
+    of the merge line: one that stands by the one rule (`merge_approval.stands`), read with no
+    look, since the review's cover of the change on the moved base is judged at the proposal
+    after its round; an approval on record that does not stand now leaves the merge to the
+    owner. While another task holds the front, the approved task waits, and its run on the
+    moved base starts when it holds the front."""
     landing = record.landing
     if landing is None or not merge_recheck.moved(landing, world.base):
         return None
-    if merge_approval.stands(record, world).standing is None:
+    if merge_approval.stands(record).standing is None:
         return None
     holder = world.front
     if holder is None or holder == record.task.slug:
