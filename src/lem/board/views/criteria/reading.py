@@ -4,6 +4,7 @@
 from typing import TYPE_CHECKING
 
 from lem.board.views.criteria.terms import criteria_count
+from lem.model.criteria import skip
 
 if TYPE_CHECKING:
     from lem.records.task import Task
@@ -12,10 +13,11 @@ NO_READ = "criteria.md in the task directory"
 
 
 def read_line(task: Task) -> str:
-    """What the newest read found, or where the criteria are when nobody read them."""
+    """What the newest read found; when nobody read them, why, as the page and the pull
+    request say it, or else where the criteria are."""
     reads = task.criteria.reads
     if not reads:
-        return NO_READ
+        return skip.SAID if task.criteria.skip == "yes" else NO_READ
     read = reads[-1]
     if not read.answered:
         return "Nobody answered the personas’ read."

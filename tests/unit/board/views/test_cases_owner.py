@@ -476,7 +476,7 @@ def test_the_interview_is_yours_and_lems_writing_runs_to_the_read_the_skip_or_an
 ):
     """`main`'s InterviewTurns.test_criterion_4_the_interview_ends_with_its_questions_and_lems_
     writing_runs_to_the_read: the interview's stretch is yours from its start to its end, and
-    Lem writes the criteria from that end to the personas' read; the skip question and his
+    Lem writes the criteria from that end to the personas' read; the skip of the read and his
     approval end Lem's writing too."""
     from lem.board.views.timeline import criteria, frame, worked
     from lem.board.views.timeline.shapes import Held
@@ -508,7 +508,7 @@ def test_the_interview_is_yours_and_lems_writing_runs_to_the_read_the_skip_or_an
         number=1, at=at(70), by="owner", size="full", why="w", digest="d", criteria=()
     )
     for ends in (
-        Criteria(skip="asked", skip_at=at(70)),
+        Criteria(skip="yes", skip_at=at(70)),
         Criteria(approvals=(approval,)),
     ):
         other = replace(made, task=replace(made.task, criteria=ends))
@@ -723,10 +723,13 @@ def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -
     """`main`'s InterviewTurns.test_criterion_2_the_skip_question_is_his_row_and_his_no_
     starts_the_read, changed: the skip's row is his wait's (`held:SLUG`), where `main` named it
     by its held block; its verb is the skip question's. His no starts the read and nothing
-    waits for him; with the read in, or with his yes, the criteria wait for his yes."""
-    from lem.model.criteria import skip, waits
+    waits for him; with the read in, or with his yes, the criteria wait for his yes. Lem asks
+    the question no more since the owner's ruling of 2026-12-02: the hold is one that Lem 0.4.8
+    wrote, which the board still shows."""
+    from lem.model.criteria import waits
     from lem.records.questions import Question
 
+    asking = "the owner decides whether the personas read the criteria"
     ended = Span(name="interview", start=at(1), end=at(5))
     asked = Question(
         id="skip:gift-note:1",
@@ -735,11 +738,11 @@ def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -
         options=("yes", "no"),
         asked=at(12),
     )
-    hold = OwnerHold(on="skip-read", line=skip.ASKED, since=MOMENT)
+    hold = OwnerHold(on="skip-read", line=asking, since=MOMENT)
     seen = world(
         task(
             "gift-note",
-            skip.ASKED,
+            asking,
             status="shaping",
             hold=hold,
             spans=(ended,),

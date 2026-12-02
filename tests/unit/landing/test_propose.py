@@ -249,7 +249,7 @@ def test_an_explicit_large_plan_with_one_task_has_its_own_talk_reason() -> None:
     assert "with needs a session: the plan is marked large;" in fix
 
 
-def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval_stand() -> (
+def test_the_standard_track_with_no_read_is_refused_unless_the_skip_and_his_approval_stand() -> (
     None
 ):
     record = full()
@@ -259,7 +259,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
         (
             "no-read",
             "fix-the-login takes the standard track, and no read of its criteria by the personas is on record: the personas read its criteria before the build (stages/interview.md, step 5; for the standard track from a complete request stages/plan.md, step 1)",
-            "whoever ran the read records it with lem criteria read fix-the-login done; only the owner skips a read, with lem criteria skip fix-the-login yes and his approval after it, both before a lead starts",
+            "whoever ran the read records it with lem criteria read fix-the-login done; only an interview skips the read, when each criterion names only the developer, with lem criteria skip fix-the-login yes and his approval after it, both before a lead starts",
         )
     )
     skipped = replace(unread, skip="yes")
@@ -268,7 +268,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
     assert refusal_words(decided(lead)) == snapshot(
         (
             "skip-late",
-            "a lead of fix-the-login started before the owner completed the skip and approval: on the standard track from a complete request the read always runs, as the only approval there (stages/plan.md, step 1)",
+            "a lead of fix-the-login started before the skip of the read and the owner's approval after it: on the standard track from a complete request the read always runs, as the only approval there (stages/plan.md, step 1)",
             "the lead runs the read and records it with lem criteria read fix-the-login done",
         )
     )
@@ -278,7 +278,7 @@ def test_the_standard_track_with_no_read_is_refused_unless_his_word_and_approval
     ) == snapshot(
         (
             "skip-unapproved",
-            "the owner's word to skip the personas' read of fix-the-login's criteria is on record, and no approval of the owner's came after it",
+            "the skip of the personas' read of fix-the-login's criteria is on record, and no approval of the owner's came after it",
             "the owner's yes to the criteria is kept with lem criteria approve fix-the-login --file FILE (stages/interview.md, step 7)",
         )
     )
@@ -1567,7 +1567,7 @@ def test_the_owners_careful_call_after_the_plan_needs_migration_notes_and_no_pla
     assert merge.authority(opened, world(), verdict=False) == merge.CAREFUL
 
 
-def test_the_first_approval_of_his_answers_his_word_to_skip_the_read() -> None:
+def test_the_first_approval_of_his_answers_the_skip_of_the_read() -> None:
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     bare = replace(record, task=replace(record.task, criteria=criteria))
@@ -1575,8 +1575,7 @@ def test_the_first_approval_of_his_answers_his_word_to_skip_the_read() -> None:
     both = owner_approval(lead_start(first), now=LATER)
     assert both.task.criteria.skip_approval == 1
     assert not isinstance(decided(both), Refusal)
-    skipped_again = skip_word(both, now=LATER)
-    assert code_of(decided(skipped_again)) == "skip-late"
+    assert skip_word(both, now=LATER) == both
 
 
 def test_an_item_head_keeps_its_worth_as_the_word_written() -> None:
@@ -2084,12 +2083,27 @@ def lead_start(record: Record) -> Record:
 def test_a_skip_cannot_move_past_prior_acts_at_the_same_moment(
     order: tuple[Callable[[Record], Record], ...],
 ) -> None:
+    """A skip after a lead is refused where it is written; one before the lead whose approval
+    came after the lead is refused at the landing; both say skip-late."""
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     record = replace(record, task=replace(record.task, criteria=criteria))
     for act in order:
-        record = act(record)
+        try:
+            record = act(record)
+        except Refusal as refusal:
+            assert refusal.code == "skip-late"
+            return
     assert code_of(decided(record)) == "skip-late"
+
+
+def test_a_skip_with_his_approval_before_the_lead_proposes_green_with_no_read() -> None:
+    record = full()
+    criteria = replace(record.task.criteria, reads=(), approvals=())
+    record = replace(record, task=replace(record.task, criteria=criteria))
+    made = decided(lead_start(owner_approval(skip_word(record))))
+    assert isinstance(made, propose.Proposal)
+    assert (made.proposed.green, made.proposed.reasons) == (True, ())
 
 
 def test_a_skip_and_approval_before_the_lead_count_at_the_same_moment() -> None:

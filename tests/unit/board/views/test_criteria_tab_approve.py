@@ -4,7 +4,7 @@ record until the task's session takes it."""
 
 from dataclasses import replace as changed
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from msgspec.structs import replace
@@ -15,7 +15,7 @@ from fixtures.board.moments import ago
 from lem.app.criteria import change, typed
 from lem.board.inputs.task.criteria import Pair, Side
 from lem.board.views import owed
-from lem.board.views.criteria import approve
+from lem.board.views.criteria import approve, reading
 from lem.board.views.criteria.approve import card as approval_card
 from lem.board.views.criteria.tab import criteria
 from lem.model.criteria import digest
@@ -215,3 +215,34 @@ def test_his_yes_is_offered_for_criteria_and_for_an_interview_only_once_its_read
     assert not offered(unread)
     assert offered(held(seen, interview, scout, ended))
     assert not offered(held(seen, None))
+
+
+def test_criteria_that_name_only_the_developer_wait_for_his_yes_with_the_line_of_the_skip(
+    tmp_path: Path,
+) -> None:
+    """With no read, because each criterion names only the developer, the card is offered
+    once the interview ended, and its read line is the page's and the pull request's."""
+    found = world(tmp_path)
+    seen = owed.seen(found, STOCK)
+    interview = OwnerHold(
+        on="interview", line="the interview waits for the owner", since=ago(31)
+    )
+    ended = held(seen, interview, Span(name="interview", start=ago(30), end=ago(22)))
+    skipped = unread_with(ended, "yes")
+    card = criteria(again(found, skipped), skipped).approve
+    assert card is not None
+    assert card.read == (
+        "The personas did not read these criteria, because each names only the "
+        "developer."
+    )
+    taken_back = unread_with(ended, "no")
+    assert reading.read_line(taken_back.record.task) == reading.NO_READ
+
+
+def unread_with(seen: Seen, skip: Literal["yes", "no"]) -> Seen:
+    """The task `seen` with no read of its criteria and the word `skip` on its skip."""
+    task = seen.record.task
+    words = replace(task.criteria, reads=(), skip=skip, skip_at=ago(21))
+    return replace(
+        seen, record=replace(seen.record, task=replace(task, criteria=words))
+    )

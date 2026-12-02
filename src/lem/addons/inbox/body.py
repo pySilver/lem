@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import cards, merges
 from lem.addons.inbox.stops import block, breaker
+from lem.model.criteria import skip
 from lem.model.owner import picked
 from lem.records.holds import Blocked, OwnerHold
 
@@ -57,7 +58,8 @@ def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
     if isinstance(hold, OwnerHold) and hold.on == "order":
         return f"Which task should {task.slug} wait for?", hold.line
     if kind == "criteria":
-        return f"Approve the criteria of {task.slug}?", common(found)[1]
+        said = (common(found)[1], skip.told(task.criteria))
+        return f"Approve the criteria of {task.slug}?", "\n\n".join(filter(None, said))
     return common(found)
 
 

@@ -197,8 +197,8 @@ background and a wake-up from the board's server.
   (`[auto_pick]`): a question's page after his yes waits his minutes with no message and no input
   of his, and its own command then takes the recommended option (`ask-owner`, "A pick by time");
   the pull request is then not green and his to merge. The interview, his yes to the criteria,
-  the persona read's question, the fast-track criterion of a ticket someone else wrote and the one
-  question of a request's read wait for him, whatever the settings say. A night's task runs without him until it ends. A task that ran without him is merged
+  the fast-track criterion of a ticket someone else wrote and the one question of a request's
+  read wait for him, whatever the settings say. A night's task runs without him until it ends. A task that ran without him is merged
   as any other: by the merge agent, or by him when it calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
@@ -394,7 +394,7 @@ Beside its status, a hold keeps a task where it is:
 
 | Hold | Means | Who clears it |
 | --- | --- | --- |
-| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, the skip of the personas' read, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner, in the task's session or in its thread in his Inbox |
+| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner, in the task's session or in its thread in his Inbox |
 | `breaker` | breaker N waits for his help, park or drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), or the base is red and it waits for the task that repairs it; a failure of the machinery and no choice, so its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
 | `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
@@ -411,7 +411,7 @@ A stage's start is a span too, so that the board's time card has a start and an 
 (the owner's pick of 2026-11-17). Logged by the agent that runs the stage, where its stage text
 says: `lem task span SLUG interview start` (before the first question; it ends once `task.md` is
 written again after the last question, and Lem's span of writing the criteria runs from there to
-`lem criteria skip SLUG asked`, `lem criteria read SLUG start` or the approval), `lem task span
+`lem criteria skip SLUG yes`, `lem criteria read SLUG start` or the approval), `lem task span
 SLUG scout start|end`, `lem criteria read SLUG start --by lem|lead` (it ends at `lem criteria read
 SLUG done`) and `lem task span SLUG investigation start --job fix|question` (the typed
 investigation record ends it). `lem task span SLUG task start|end --of N/M` marks a task of the

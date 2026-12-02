@@ -46,7 +46,7 @@ class Waited(Frozen, frozen=True, kw_only=True):
 class Criteria(Frozen, frozen=True, kw_only=True):
     """What a task knows of its criteria: the size and its reason, the parsed criteria and how
     the change works, the approvals and the newest wait for one, the persona reads, the skip of
-    a read, when the owner said yes to it and which approval made it count, the change that
+    a read, when it was written and which approval of the owner made it count, the change that
     waits and the moment of each change from his notes, and the newest run that the tests pass
     on the branch and fail on the base."""
 

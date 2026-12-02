@@ -104,7 +104,6 @@ def interviewed(capsys: Capsys, world: World) -> None:
     )
     ok(capsys, world, "task", "span", SLUG, "interview", "start")
     answered = world.written("criteria.md", CRITERIA + NO_LOAD)
-    ok(capsys, world, "criteria", "skip", SLUG, "asked")
     ok(capsys, world, "criteria", "skip", SLUG, "yes")
     ok(capsys, world, "criteria", "approve", SLUG, "--file", answered)
     ok(capsys, world, "task", "span", SLUG, "interview", "end")
@@ -243,6 +242,10 @@ def test_a_standard_task_goes_from_its_request_to_a_cleaned_merge(
     )
     assert "- the polish pass: 1 commit, 0 items filed in the backlog" in body
     assert "- the plan talk" not in body
+    assert (
+        "- the personas did not read these criteria, because each names only the "
+        "developer; the owner approved them on "
+    ) in body
 
 
 TALK = (

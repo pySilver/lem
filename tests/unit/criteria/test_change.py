@@ -8,14 +8,18 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from lem.app.criteria import approve, change, typed
+from lem.app.criteria import approve, change, marks, persona, skipping, typed
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.criteria import digest, waits
+from lem.model.criteria import digest, reads, waits
 from lem.model.criteria.pairs import pairs
 from lem.model.criteria.read import sheet_of
+from lem.model.landing import propose_criteria
+from lem.model.owner import waiting
+from lem.model.owner.looks import Look, Session
 from lem.records.holds import OwnerHold
 from lem.records.questions import Answer
+from lem.records.work import Span
 from lem.store import places, tasks
 from unit.criteria import world
 
@@ -344,3 +348,69 @@ def test_a_grown_task_keeps_its_small_approval_and_takes_the_change(
     task = world.read(grown).task
     assert [one.change for one in said.pairs] == ["changed"]
     assert task.criteria.approvals[-1].size == "small"
+
+
+def test_a_change_after_a_skip_takes_it_back_and_the_landing_asks_a_read(
+    checkout: Path,
+) -> None:
+    skipping.skipped(checkout, world.SLUG, "yes")
+    typed.typed(checkout, world.SLUG, "a customer can download the invoice")
+    said = change.changed(checkout, world.SLUG, new_file(checkout), NOTE)
+    kept = world.read(checkout).task.criteria
+    assert (kept.skip, kept.skip_at, kept.skip_approval) == ("no", None, None)
+    sheet = checkout / ".lem/state/tasks/gift-note/criteria.md"
+    asked = approve.Asked(by="owner", path=sheet, shown=said.shown)
+    approve.approved(checkout, world.SLUG, asked)
+    refusal = propose_criteria.unread(world.read(checkout))
+    assert refusal is not None
+    assert refusal.code == "no-read"
+    skipping.skipped(checkout, world.SLUG, "yes")
+    approve.approved(checkout, world.SLUG, asked)
+    landed = world.read(checkout)
+    assert landed.task.criteria.skip_approval == 2
+    assert propose_criteria.unread(landed) is None
+
+
+def test_a_no_with_no_new_text_keeps_the_skip(checkout: Path) -> None:
+    before = skipping.skipped(checkout, world.SLUG, "yes")
+    typed.typed(checkout, world.SLUG, "why two columns?")
+    typed.unchanged(checkout, world.SLUG)
+    assert world.read(checkout).task.criteria == replace(
+        before, waited=world.read(checkout).task.criteria.waited
+    )
+
+
+def rows_now(checkout: Path) -> list[tuple[str, str]]:
+    """The rows of "Waits for you" of the task now, its session idle at the Mac."""
+    record = world.read(checkout)
+    look = Look(record=record, session=Session(live=True, since=world.EARLY))
+    found = waiting.rows((look,), now=clock.now() + timedelta(hours=1))
+    return [(row.kind, row.key) for row in found]
+
+
+def test_his_no_with_read_them_leaves_no_row_until_the_read_ends(
+    tmp_path: Path,
+) -> None:
+    """His "read them" is his No with that note: his No first, then the skip taken back, the
+    same text asked again, and the read; no row of his while it runs, his row once it ends."""
+    checkout = world.workspace(tmp_path / "shop")
+    interview = Span(name="interview", start=world.EARLY, end=world.EARLY)
+    world.task(checkout, hold=world.INTERVIEW, spans=(interview,))
+    path = world.sheet(checkout, world.FULL)
+    skipping.skipped(checkout, world.SLUG, "yes")
+    his = [("criteria", f"held:{world.SLUG}")]
+    assert rows_now(checkout) == his
+    typed.typed(checkout, world.SLUG, "read them")
+    assert rows_now(checkout) == []
+    skipping.skipped(checkout, world.SLUG, "no")
+    assert rows_now(checkout) == []
+    typed.unchanged(checkout, world.SLUG)
+    persona.noted(checkout, world.SLUG, ("start", "lem"), None)
+    assert rows_now(checkout) == []
+    mark = marks.marked(checkout, world.SLUG, path).digest
+    read = reads.Found(
+        asked=2, answered=2, families=("opus",), criteria=2, flagged=0, digest=mark
+    )
+    persona.noted(checkout, world.SLUG, ("done", "lem"), read)
+    assert rows_now(checkout) == his
+    assert propose_criteria.unread(world.read(checkout)) is None

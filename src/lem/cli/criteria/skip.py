@@ -1,9 +1,9 @@
-"""`lem criteria skip`: the skip of the persona read: asked, yes or no.
+"""`lem criteria skip`: the skip of the personas' read of the criteria, or the skip taken back.
 
-    lem criteria skip SLUG asked|yes|no
+    lem criteria skip SLUG yes|no
 
-`asked` as the interview asks him, and his yes or no; on his yes the interview also logs his
-words as a decision of his (`stages/interview.md`, step 5).
+`yes` skips the read, `no` takes the skip back, and the read runs (`stages/interview.md`,
+step 5).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -18,7 +18,7 @@ from lem.cli.words import choice
 if TYPE_CHECKING:
     from lem.records.criteria import Criteria
 
-type Answer = Literal["asked", "yes", "no"]
+type Answer = Literal["yes", "no"]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -29,7 +29,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Criteria:
-    """Write the owner's word on the skip of the personas' read."""
+    """Write the skip of the personas' read, or take it back."""
     return skipping.skipped(place.folder(), call.slug, call.answer)
 
 
@@ -40,5 +40,5 @@ COMMAND = click.Command(
         click.Argument(["answer"], type=choice(Answer)),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="The skip of the persona read: asked, yes or no.",
+    help="The skip of the personas' read of the criteria: yes, or no to take it back.",
 )
