@@ -29,6 +29,8 @@ what the owner must do in one line. Wait for his word.
      writes at least one test for each, one that fails without its change, except for a criterion
      whose change keeps behavior (a rename, a bump, a refactor), which the whole suite holds at
      the checks;
+   - the load, when `load` in `lem criteria approved SLUG` gives numbers: that text in one line,
+     which the task's code must hold;
    - what the change is for, in the forms it was settled in: the `## Outcome` of `task.md` (its
      story of Today and After, and its chart), each criterion's case, and the plan's `## How it
      works` chart. They are the builder's contract beside the prose: where its reading of the

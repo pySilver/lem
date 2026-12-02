@@ -4,7 +4,7 @@
 Each approval is a new one, with a number of its own, also of a text approved before; it keeps
 the criteria word for word, each with its case and chart and with no test line, their mark, and
 the approval it replaces. The owner's yes, and an approval without him, end the wait of the
-criteria for his yes.
+criteria for his yes; after an interview, they need the criteria's load part (`load_part.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import approvers, clear, digest, skip, waits, yes
+from lem.model.criteria import approvers, clear, digest, load_part, skip, waits, yes
 from lem.model.criteria.read import Sheet
 from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
@@ -89,6 +89,7 @@ def approval_of(task: Task, asked: Asked, now: base.Moment) -> approvals.Approva
         criteria=kept,
         how=sheet.how,
         replaces=before[-1].number if before else None,
+        load=sheet.load.text or None,
     )
 
 
@@ -116,6 +117,8 @@ def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
     """The approval and his yes in one record, after the rules of who approves."""
     task = record.task
     refusal = refusal_of(task, asked)
+    if refusal is None and asked.by in ENDS_WAIT:
+        refusal = load_part.missing(record, asked.sheet)
     if refusal is not None:
         raise refusal
     if asked.by in ENDS_WAIT:

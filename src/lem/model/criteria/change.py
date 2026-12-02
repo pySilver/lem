@@ -3,9 +3,9 @@
 
 His change is never his yes: his No comes first, typed in the task's session or on the board, and
 the first answer counts. The change keeps the text he answered and asks his yes again under a new
-question; a No whose note changes no criterion (a direction, a question) asks again of the same
-text. Once the standard track has an approval, a criterion changes through its record instead
-(`lem decisions criterion`).
+question, also when it changes only the load part; a No whose note changes no criterion (a
+direction, a question) asks again of the same text. Once the standard track has an approval, a
+criterion changes through its record instead (`lem decisions criterion`).
 """
 
 from typing import TYPE_CHECKING
@@ -118,10 +118,10 @@ def changed(
             "in his words",
         )
     found = pairs.pairs(before.criteria, after.criteria)
-    if not found:
+    if not found and before.load.text == after.load.text:
         raise Refusal(
             "unchanged",
-            "the file has the same criteria as the ones the owner answered",
+            "the file has the same criteria and load as the ones the owner answered",
             "write each criterion his note changes in your words, with a concrete example; "
             f"a note that changes no criterion asks again: lem criteria change {task.slug} "
             "--unchanged",

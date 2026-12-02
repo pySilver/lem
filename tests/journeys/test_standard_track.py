@@ -10,21 +10,20 @@ it runs.
 """
 
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from fakes.repo import run_git
 from fakes.terminal import FakeTerminal
-from journeys.agent import ok
+from journeys.agent import LOADED, NO_LOAD, ok
 from journeys.test_skeleton import REVIEW, SLUG, lem, made, parses
 from lem.app import wiring
 from lem.ports.place import Place
 from lem.ports.terminal import Pane
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from journeys.test_skeleton import Envelope, World
 
 type Capsys = pytest.CaptureFixture[str]
@@ -104,7 +103,7 @@ def interviewed(capsys: Capsys, world: World) -> None:
         "interview",
     )
     ok(capsys, world, "task", "span", SLUG, "interview", "start")
-    answered = world.written("criteria.md", CRITERIA)
+    answered = world.written("criteria.md", CRITERIA + NO_LOAD)
     ok(capsys, world, "criteria", "skip", SLUG, "asked")
     ok(capsys, world, "criteria", "skip", SLUG, "yes")
     ok(capsys, world, "criteria", "approve", SLUG, "--file", answered)
@@ -148,9 +147,10 @@ def built(capsys: Capsys, world: World, plan: str) -> None:
     ok(capsys, world, "task", "move", SLUG, "ready", "--line", "built", inside=True)
 
 
-def prepared(capsys: Capsys, world: World) -> None:
+def prepared(capsys: Capsys, world: World) -> dict[str, Any]:
     """The landing of the standard track up to its proposal, each step the one `lem land next`
-    names: the polish pass commits a note, and one round of review finds nothing."""
+    names: the polish pass commits a note, and one round of review finds nothing; the review's
+    brief."""
     step(capsys, world, "start")
     step(capsys, world, "base")
     brief = step(capsys, world, "polish")["result"]
@@ -161,6 +161,7 @@ def prepared(capsys: Capsys, world: World) -> None:
     told = step(capsys, world, "read")["result"]
     said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"]}
     ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
+    return told
 
 
 def onward(capsys: Capsys, world: World) -> list[str]:
@@ -174,8 +175,9 @@ def onward(capsys: Capsys, world: World) -> list[str]:
     return ran
 
 
-def merged(capsys: Capsys, world: World) -> None:
-    """The merge agent's read and the merge, its bookkeeping and the cleanup."""
+def merged(capsys: Capsys, world: World) -> str:
+    """The merge agent's read and the merge, its bookkeeping and the cleanup; the text of the
+    merge agent's brief."""
     read = step(capsys, world, "merge-review")["result"]
     reply = world.written("reply.md", "Verdict: merge\n\nThe word and its test.\n")
     pinned = (
@@ -190,6 +192,7 @@ def merged(capsys: Capsys, world: World) -> None:
     step(capsys, world, "merge", "--by", "merger", "--message", TITLE)
     step(capsys, world, "merged")
     step(capsys, world, "clean")
+    return Path(read["brief"]).read_text(encoding="utf-8")
 
 
 def test_a_standard_task_goes_from_its_request_to_a_cleaned_merge(
@@ -434,13 +437,15 @@ def test_each_phase_of_a_standard_task_has_a_session_of_its_own(
     build = handed(capsys, world, terminal, shape, "the criteria, approved")
     assert build["result"]["phase"] == "build"
     plan = planned(capsys, world, start=False)
+    shown = ok(capsys, world, "criteria", "show", SLUG, inside=True)["result"]
+    assert shown["load"] == LOADED
     built(capsys, world, plan)
     leaving = (build["result"]["session"], "build")
     land = handed(capsys, world, terminal, leaving, f"the plan {plan}, built")
     assert land["result"]["phase"] == "land"
-    prepared(capsys, world)
+    assert prepared(capsys, world)["brief"]["inputs"]["load"] == LOADED
     step(capsys, world, "propose")
-    merged(capsys, world)
+    assert f'"load": "{LOADED}"' in merged(capsys, world)
     closed = ok(capsys, world, "session", "close", SLUG, "--why", "ended")["result"]
     assert closed["closed"] is True
     assert [one.name for one in terminal.openings] == [SLUG, SLUG, SLUG]

@@ -1,14 +1,15 @@
 """A text as the reader of the criteria takes it: its lines, those inside a code block, the
-lines of the criteria's section, its charts, and How it works."""
+lines of the criteria's section, its charts, How it works and the load."""
 
 from dataclasses import dataclass
 
-from lem.model.criteria import fences, section
+from lem.model.criteria import fences, load_text, section
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Layout:
-    """The text `name`: its rows, the code lines, the section, its charts, How it works."""
+    """The text `name`: its rows, the code lines, the section, its charts, How it works, the
+    load."""
 
     name: str
     rows: section.Rows
@@ -16,6 +17,7 @@ class Layout:
     bounds: range
     charts: section.Charts
     how: str | None
+    load: load_text.Load
 
     def chart(self, index: int) -> str | None:
         """The text of the chart whose block opens at line `index`."""
@@ -45,5 +47,14 @@ def layout_of(text: str, name: str) -> Layout:
         code=code,
         bounds=bounds,
         charts=section.charts(blocks, bounds),
-        how=section.how_it_works(rows, code),
+        how=section.part(rows, code, section.HOW),
+        load=load_text.load_of(rows, code, bounds.start - 1),
     )
+
+
+def load_in(text: str) -> str | None:
+    """The body of the one load part of `text`, wherever it stands, or None: what a reader of
+    the whole file is shown."""
+    rows = tuple(text.splitlines())
+    code = code_of(fences.fences(list(rows)))
+    return load_text.load_of(rows, code, criteria=-1).text or None

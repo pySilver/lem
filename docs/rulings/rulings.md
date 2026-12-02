@@ -115,6 +115,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   he wrote himself runs with no touch. (2026-11-17)
 - **Most requests have an interview and his check of the acceptance criteria, and the pull request
   says green or not green first.** (2026-11-16)
+- **The interview is a meeting on what the thing is, whether it is needed, why, for whom, what it
+  affects, and the real load it must hold.** "Treat it like a meeting that we used to have before
+  AI"; the load is asked in numbers, "predictable real requirements (traffic or number of db
+  rows)", and kept with the criteria he approves. (2026-12-01)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
   taken.** (2026-11-22)
