@@ -530,7 +530,15 @@ def test_a_stale_standing_merge_stops_before_the_forge_call() -> None:
         merge_app.locked(context, server)
     assert stopped.value.code == "tip"
     context.ports.forge.merge.assert_not_called()
-    context.write.assert_not_called()
+    # the refusal of the server's merge goes on the record before it leaves, so the board's
+    # next look shows it and the server does not ask again in silence
+    context.write.assert_called_once()
+    (written, change), _ = context.write.call_args
+    assert written is changed
+    after = change(changed)
+    assert after.landing is not None and after.landing.refused is not None
+    assert (after.landing.refused.kind, after.landing.refused.by) == ("tip", "owner")
+    assert merge_approval.stands(after).standing is None
 
 
 @pytest.mark.parametrize(

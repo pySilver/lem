@@ -175,7 +175,7 @@ def test_stale_checks_on_an_open_pr_get_a_new_round_even_after_a_refusal() -> No
     after = opened(refused=refused)
     assert phases.due(record, current).step == "start"
     assert phases.due(after, current).step == "start"
-    merge_step.allowed(Mock(record=after, world=current), "start", None)
+    merge_step.allowed(Mock(record=after, world=current), "start", merge_step.NONE)
 
 
 def test_checks_of_the_same_tip_are_due_on_a_new_base_only_while_his_approval_stands() -> (

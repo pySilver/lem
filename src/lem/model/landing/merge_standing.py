@@ -12,14 +12,18 @@ makes a standing merge, and `merge_approval.py` writes it. The server can record
 moved again for an approval that already stands.
 """
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
+from lem.kernel.errors import Refusal
 from lem.model.landing import merge_approval
 from lem.records.landing.merge import Refused
 
 if TYPE_CHECKING:
-    from lem.kernel.errors import Refusal
+    from collections.abc import Mapping
+
     from lem.model.landing.merge_asked import Asked
+    from lem.model.landing.world import Due
     from lem.records.base import Moment
     from lem.records.landing.propose import Standing
     from lem.records.record import Record
@@ -35,6 +39,8 @@ KINDS: tuple[tuple[str, Kind], ...] = (
     ("checks-changed", TIP),
     ("target", "target"),
 )
+# The kind a refusal of the server's merge as not due is kept under, by the step due.
+NOT_DUE: Mapping[str, Kind] = MappingProxyType({"start": TIP, "merge-review": BASE})
 
 
 def word(asked: Asked) -> bool:
@@ -48,15 +54,26 @@ def kind_of(code: str) -> Kind | None:
     return next((kind for name, kind in KINDS if name == code), None)
 
 
+def not_due(refusal: Refusal, due: Due) -> Refusal | None:
+    """The refusal of the server's merge as not due, as a kind the merge keeps: a new round
+    is due (the checks changed, the tip moved, GitHub shows it behind), so its tip waits
+    (`tip`); the merge agent's read of the base as it is now is due, so it is Lem's refusal
+    for a moved base (`base`); None for a wait or a rest, which the board's own rule waits
+    for too."""
+    code = NOT_DUE.get(due.step)
+    return None if code is None else Refusal(code, refusal.why, refusal.fix)
+
+
 def refused_of(
     record: Record, refusal: Refusal, asked: Asked, now: Moment
 ) -> Refused | None:
-    """The refusal kept for the proposed tip: the merge agent's by Lem's rules, or the
-    owner's own word for the base; None for any other, which keeps nothing."""
+    """The refusal kept for the proposed tip: the merge agent's by Lem's rules, the server's
+    carrying out of the owner's standing merge, or the owner's own word for the base; None
+    for any other, which keeps nothing."""
     proposed = record.landing.proposed if record.landing else None
     kind = kind_of(refusal.code)
-    approved = word(asked) or asked.standing
-    keeps = asked.by == "merger" or (kind == BASE and approved)
+    server = asked.by == "merger" or asked.standing
+    keeps = server or (kind == BASE and word(asked))
     if proposed is None or kind is None or not keeps:
         return None
     line = f"{refusal.why}; {refusal.fix}"
