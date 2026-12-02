@@ -172,7 +172,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    wrote and the fast track have no grilling: there a lead or a builder reads the code.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
-     and for the grilling's wait before you freeze anything; after a skip there is no read to wait
+     and for the grilling's wait, when one runs, before you freeze anything; after a skip there is no read to wait
      for, and his yes freezes nothing until the page of the next bullet showed him the skip's line
      and he answered it. When the read is in and nobody is confused and the families agree, and
      the grilling named no obstacle, say so in one line, with each line of the grilling's
@@ -181,8 +181,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      his answer there is his yes. An approval written before the read is in counts for nothing: the build starts
      only after the read's record (or its skip), so that no lead starts before a doubt
      reaches him.
-   - *Otherwise*, when the read is in or skipped and the grilling's wait ended, open one page
-     through `ask-owner`:
+   - *Otherwise*, when the read is in or skipped and the grilling's wait ended (criteria a lead
+     wrote have none), open one page through `ask-owner`:
      - the personas' result on top, for each persona and each model family, with a split
        between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
        answers do not"); after a skip, the line "The personas did not read these criteria,
