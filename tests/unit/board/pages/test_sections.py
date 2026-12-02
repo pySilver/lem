@@ -870,20 +870,16 @@ def test_no_new_task_link_and_sidebar_waits_keep_their_targets() -> None:
     assert link.attrs["data-turbo-frame"] == "task"
 
 
-def test_backlog_links_to_held_and_source_tasks_and_can_read_again() -> None:
+def test_backlog_links_to_held_tasks_and_can_read_again() -> None:
     reviewer = shelves.BACKLOG.shelves[0]
     entry = reviewer.entries[1]
     assert entry.added and entry.holds.held_by
-    attribution = msgspec.structs.replace(
-        entry.added, task=TASK_LINK, after=", in pull request #44"
-    )
-    shelf = msgspec.structs.replace(
-        reviewer, entries=(msgspec.structs.replace(entry, added=attribution),)
-    )
+    shelf = msgspec.structs.replace(reviewer, entries=(entry,))
     backlog = msgspec.structs.replace(shelves.BACKLOG, shelves=(shelf,))
     board = read(Page(frame=for_view("backlog", "Backlog"), backlog=backlog))
     row = board.one(id_=f"item-{entry.key}")
-    assert row.one(cls="bl-added").one(tag="a").attrs["href"] == REFUND
+    assert row.one(cls="bl-added").words() == entry.added.said
+    assert not row.one(cls="bl-added").all(tag="a")
     assert (
         row.one(cls="bl-actions").one(tag="a").attrs["href"] == entry.holds.held_by.href
     )

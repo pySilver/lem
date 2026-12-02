@@ -1,6 +1,6 @@
 """The read of the backlog (`board.backlog` on `main`): the items of the backlog folder of the
-main checkout, and beside them the reviewer's items of its state folder, each with its head,
-what git says of it, and whether the place in the code it names is still there.
+main checkout, and beside them the reviewer's items of its state folder, each with its head and
+whether the place in the code it names is still there.
 
 It is one of the views' reads, like `gather.py`, and changes nothing. A file that does not read
 is an entry that says why, never a read that stops.
@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.board.views.backlog import head
-from lem.board.views.backlog.known import known_of
 from lem.board.views.backlog_read import Entry, Shelved
 from lem.store.places import STATE
 
@@ -20,8 +19,6 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
-    from lem.board.views.backlog.known import Known
-    from lem.board.views.backlog.ledger import Ledger
     from lem.board.views.world import Place
 
 # The reviewer's items: `.lem/state/backlog/` of the main checkout, which git never sees.
@@ -34,41 +31,33 @@ UNREADABLE = "the file cannot be read"
 NO_HEADING = "the heading is not in the file"
 
 
-def read(checkout: Path, place: Place, git: Ledger | None, now: datetime) -> Shelved:
-    """The backlog of the main checkout `checkout` at the minute `now`, with git's answers
-    from `git` (None when git is not asked)."""
+def read(checkout: Path, place: Place, now: datetime) -> Shelved:
+    """The backlog of the main checkout `checkout` at the minute `now`."""
     folder = place.backlog
-    known = known_of(git, checkout, folder)
-    mine = entries(checkout, folder, known)
-    theirs = entries(checkout, REVIEWER, None)
-    return Shelved(
-        folder=folder,
-        reviewer=REVIEWER,
-        entries=(*mine, *theirs),
-        read=now,
-        told=known.told,
-    )
+    mine = entries(checkout, folder, reviewer=False)
+    theirs = entries(checkout, REVIEWER, reviewer=True)
+    found = (*mine, *theirs)
+    return Shelved(folder=folder, reviewer=REVIEWER, entries=found, read=now)
 
 
-def entries(checkout: Path, folder: str, known: Known | None) -> tuple[Entry, ...]:
-    """The items of `folder`, by name: of the backlog folder with what git says (`known`),
-    or the reviewer's (None). A file named `.md` alone is no item."""
+def entries(checkout: Path, folder: str, *, reviewer: bool) -> tuple[Entry, ...]:
+    """The items of `folder`, by name: of the backlog folder, or the reviewer's. A file named
+    `.md` alone is no item."""
     place = checkout / folder
     if not place.is_dir():
         return ()
     found = (path.name for path in place.glob(PATTERN))
     names = sorted(name for name in found if name != MARKDOWN)
     paths = (f"{folder}/{name}" for name in names)
-    return tuple(entry(checkout, path, known) for path in paths)
+    return tuple(entry(checkout, path, reviewer=reviewer) for path in paths)
 
 
-def entry(checkout: Path, path: str, known: Known | None) -> Entry:
-    """The item at `path`, which may not read."""
+def entry(checkout: Path, path: str, *, reviewer: bool) -> Entry:
+    """The item at `path`, which may not read: a reviewer's item, in the state folder, has
+    the key `-STEM`, and an item of the backlog folder its stem."""
     stem = stem_of(path)
-    key = f"-{stem}" if known is None else stem
-    whose = Entry(path=path, key=key, reviewer=known is None)
-    if known is not None:
-        whose = known.marked(whose)
+    key = f"-{stem}" if reviewer else stem
+    whose = Entry(path=path, key=key, reviewer=reviewer)
     try:
         raw = (checkout / path).read_text(encoding="utf-8", errors="replace")
     except OSError as error:

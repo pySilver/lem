@@ -32,7 +32,9 @@ def reads(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     read: list[str] = []
     entry = backlog.entry
     monkeypatch.setattr(
-        backlog, "entry", lambda *each: read.append(each[1]) or entry(*each)
+        backlog,
+        "entry",
+        lambda *each, **named: read.append(each[1]) or entry(*each, **named),
     )
     return read
 
@@ -57,7 +59,7 @@ def test_a_page_with_nothing_moved_reads_no_item_and_says_its_own_minute(
     assert read == ["docs/backlog/tidy.md"] * 2
     assert later.entries == first.entries
     assert later.read == NOW + timedelta(minutes=3)
-    assert later == backlog.read(checkout, PLACE, None, NOW + timedelta(minutes=3))
+    assert later == backlog.read(checkout, PLACE, NOW + timedelta(minutes=3))
 
 
 def test_an_item_written_again_is_read_again(

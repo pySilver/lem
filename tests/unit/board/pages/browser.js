@@ -94,7 +94,7 @@ async function probe () {
     filter('?worth=yes')
     ok($('#item-invoice-footer-wraps:not([data-js-out])') && $('#item-export-in-one-query[data-js-out]'), 'worth did not filter')
     filter('?only=new')
-    ok($('#item-invoice-footer-wraps:not([data-js-out])') && $('#item-export-in-one-query[data-js-out]'), 'new did not filter')
+    ok(!$('.bl-item[data-js-out]'), 'the old address only=new hid an item')
     filter('?only=stale')
     ok($('#item-export-in-one-query:not([data-js-out])') && $('#item-invoice-footer-wraps[data-js-out]'), 'stale did not filter')
     filter('?worth=unknown')

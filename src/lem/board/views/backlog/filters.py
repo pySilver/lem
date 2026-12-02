@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.inputs.backlog import Filter
 from lem.board.views.backlog import groups
-from lem.board.views.backlog.tags import is_new
 from lem.board.views.backlog.wanted import ONLY, WORTH
 
 if TYPE_CHECKING:
@@ -38,9 +37,6 @@ FACTS = (
         "bad",
         "where the place the item names is not there any more",
     ),
-    Spec(
-        ONLY, "new", "Not committed", "gate", "added or edited, and not committed yet"
-    ),
 )
 
 
@@ -63,8 +59,6 @@ def count_of(spec: Spec, entries: Entries) -> int:
     """How many items the chip keeps."""
     if spec.key == WORTH:
         return sum(1 for one in entries if groups.worth_of(one) == spec.shown)
-    if spec.shown == "new":
-        return sum(1 for one in entries if is_new(one))
     return sum(1 for one in entries if one.where and one.where_problem)
 
 

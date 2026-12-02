@@ -72,7 +72,6 @@ BACKLOG = msgspec.structs.replace(
             entries=tuple(
                 msgspec.structs.replace(
                     entry,
-                    new=entry.key == "invoice-footer-wraps",
                     holds=Holds(typed="/lem new docs/backlog/export-in-one-query.md")
                     if entry.key == "export-in-one-query"
                     else entry.holds,

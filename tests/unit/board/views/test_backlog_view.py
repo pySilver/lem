@@ -17,7 +17,6 @@ from fixtures.board.moments import BASE, NOW
 from fixtures.board.shelves import BACKLOG, KEYS
 from lem.board.views import pages
 from lem.board.views.backlog import groups, holds, search, view
-from lem.board.views.backlog.ledger import Adding
 from lem.board.views.backlog.read import REVIEWER, read
 from lem.board.views.backlog.wanted import Wanted, wanted
 from lem.board.views.backlog_read import Entry
@@ -28,7 +27,6 @@ if TYPE_CHECKING:
 
     from lem.board.views.world import World
 
-FOOTER = "docs/backlog/invoice-footer-wraps.md"
 QUERY = "docs/backlog/export-in-one-query.md"
 # The code the afternoon's items name, as `main`'s showcase writes it.
 CODE = (
@@ -38,26 +36,7 @@ CODE = (
 )
 
 
-class AfternoonLedger:
-    """Git's answers of the afternoon: both items of the backlog folder committed by `t` on
-    2026-11-25, in a commit that names no task, and nothing git does not have."""
-
-    def __init__(self, unsaved: tuple[tuple[str, str], ...] = ()) -> None:
-        self.left = unsaved
-
-    def adds(self, where: Path, folder: str) -> tuple[Adding, ...] | None:
-        paths = (QUERY, FOOTER)
-        return (
-            Adding(
-                author="t", day="2026-11-25", subject="docs: the backlog", paths=paths
-            ),
-        )
-
-    def unsaved(self, where: Path, folder: str) -> tuple[tuple[str, str], ...] | None:
-        return self.left
-
-
-def laid(folder: Path, git: AfternoonLedger | None = None) -> World:
+def laid(folder: Path) -> World:
     """The afternoon with its backlog read, the code its items name written."""
     seen = world(folder)
     checkout = folder / "shop"
@@ -65,7 +44,7 @@ def laid(folder: Path, git: AfternoonLedger | None = None) -> World:
         path = checkout / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
-    shelved = read(checkout, seen.place, git or AfternoonLedger(), NOW)
+    shelved = read(checkout, seen.place, NOW)
     return replace(seen, backlog=shelved)
 
 
@@ -175,29 +154,27 @@ def test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off(
     assert wanted({"worth": ["maybe"], "only": ["old"]}) == Wanted()
 
 
-def test_an_item_git_does_not_have_is_new_and_not_committed(tmp_path: Path) -> None:
-    """An item the closing pass filed a minute ago: new, not committed, and counted by the
-    chip Not committed; one with a change since is edited."""
-    git = AfternoonLedger(unsaved=(("??", QUERY), (" M", FOOTER)))
-    shown = view.backlog(laid(tmp_path, git), Wanted())
-    entries = {entry.key: entry for shelf in shown.shelves for entry in shelf.entries}
-    query, footer = entries["export-in-one-query"], entries["invoice-footer-wraps"]
-    assert query.new
-    assert [tag.label for tag in query.tags] == ["new, not committed", "today"]
-    assert [tag.label for tag in footer.tags] == ["edited, not committed", "today"]
-    chips = {chip.shown: chip.count for chip in shown.filters}
-    assert chips["new"] == 2
+def test_an_old_address_of_the_chip_not_committed_draws_the_whole_backlog(
+    tmp_path: Path,
+) -> None:
+    """`?only=new`, the chip Not committed that a link or a bookmark may still name, is no
+    filter: every item stays, and no chip of the filter is on or says `new`."""
+    seen = laid(tmp_path)
+    assert wanted({"only": ["new"]}) == Wanted()
+    shown = view.backlog(seen, wanted({"only": ["new"]}))
+    assert shown.every.on
+    assert not any(chip.on or chip.shown == "new" for chip in shown.filters)
+    assert sum(len(shelf.entries) for shelf in shown.shelves) == 5
+    assert shown == view.backlog(seen, Wanted())
 
 
-def test_with_no_answer_from_git_no_line_says_who_added_an_item(tmp_path: Path) -> None:
-    class Silent(AfternoonLedger):
-        def adds(self, where: Path, folder: str) -> tuple[Adding, ...] | None:
-            return None
-
-    shown = view.backlog(laid(tmp_path, Silent()), Wanted())
+def test_only_a_reviewer_s_item_says_who_added_it(tmp_path: Path) -> None:
+    shown = view.backlog(laid(tmp_path), Wanted())
     entries = {entry.key: entry for shelf in shown.shelves for entry in shelf.entries}
     assert entries["invoice-footer-wraps"].added is None
-    assert entries["-read-the-receipt-s-total-by-its-label"].added is not None
+    receipt = entries["-read-the-receipt-s-total-by-its-label"].added
+    assert receipt is not None
+    assert receipt.said.startswith("added by the reviewer")
 
 
 def test_a_page_away_from_the_mac_gives_the_same_lines_to_copy(
