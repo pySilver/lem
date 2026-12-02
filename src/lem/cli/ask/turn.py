@@ -7,6 +7,12 @@ from typing import TYPE_CHECKING
 from lem.app.asking import by_time
 from lem.cli.ask import answer, card_wait
 
+# The notice of a card whose page holds Lem's claim and no answer.
+UNFINISHED = (
+    "Lem's pick by time did not complete: the page holds Lem's claim and no answer is on "
+    "record, so the card is closed and its question must be asked again"
+)
+
 if TYPE_CHECKING:
     from lem.app.asking.watch import Watch
     from lem.cli.ask.context import Context
@@ -32,12 +38,26 @@ def poll(here: Context, page: str, watch: Watch | None = None) -> answer.Words |
 
 def acted(here: Context, page: str) -> answer.Words | None:
     """The owner's act on the page, ended as his: an answer, a chat or a dismiss. Lem's own
-    claim of the page is no act of his: the waiter that made it writes the card's end."""
+    claim of the page with no answer on record is a pick that did not complete (its waiter
+    stopped between the claim and the write): the card ends as closed, with the notice that
+    its question must be asked again."""
     told = here.overlay.outcome(page)
-    if told.kind == "submitted" and told.payload != by_time.CLAIM:
+    if told.kind == "submitted" and told.payload == by_time.CLAIM:
+        ended = card_wait.finished(here, page, "closed", {"status": "closed"})
+        ended["notice"] = UNFINISHED
+        return ended
+    if told.kind == "submitted":
         return card_wait.finished(
             here, page, "answered", answer.submitted(told.payload)
         )
     if told.kind == "dismissed":
         return card_wait.finished(here, page, "dismissed", {"status": "dismissed"})
     return None
+
+
+def noticed(words: answer.Words, looked: Watch) -> answer.Words:
+    """The result with what the waiter's watch has to say, as a claim that went to another
+    page."""
+    if looked.notices:
+        words["notice"] = " ".join(looked.notices)
+    return words

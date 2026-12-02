@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.asking.shape import Card, Option
-    from lem.app.asking.watch import Watch
+    from lem.app.asking.watch import Claim, Watch
     from lem.records.questions import Question
 
 type Payload = ends.Payload
@@ -35,7 +35,7 @@ CLAIM = '{"status": "lem-pick"}'
 
 
 def took(
-    watch: Watch, folder: Path | None, page: str, claim: Callable[[], bool]
+    watch: Watch, folder: Path | None, page: str, claim: Callable[[], Claim]
 ) -> bool:
     """Whether a pick by time ended the card `page` of the task in `folder` now: it is due,
     it is this waiter's session's card, it has one recommended option, the owner was quiet,
@@ -50,7 +50,7 @@ def took(
     option = recommended(card)
     if option is None or not log.same(card.session, watch.session):
         return False
-    if not watch.quiet(now) or not claim():
+    if not watch.claimed(now, page, claim):
         return False
     return ended(folder, asked, card, option, now)
 

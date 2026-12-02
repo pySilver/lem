@@ -1,12 +1,13 @@
 """What the card's own waiter keeps between its polls for a pick by time (`by_time.py`): Lem's
 home folder, the environment that reaches agterm, its clock and its read of agterm's input, the
 owner's rule as it last read it (at most once a minute: one snapshot for each poll), and the
-moment it first saw the rule on, from which a card's minutes count when it was asked before. So
-a rule switched on over cards that wait takes none for its minutes, and a waiter that starts
-again takes no batch.
+time his settings file was last written, from which a card's minutes count when it was asked
+before (`auto_pick.written`). That moment is the file's, not the waiter's: a card whose session
+waits again and again matures all the same, and a rule switched on over cards that wait takes
+none for its minutes. An edit of any key of the file starts every interval again: the safe side.
 
-His activity is read only when a card is due: the stamp of his last message first, agterm's
-input second, and both again right before the write.
+His activity is read only when a card is due: the stamp of his last message, agterm's input, and
+the stamp again, last.
 """
 
 from dataclasses import dataclass, field
@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.asking import agterm_idle, keys, saved
 from lem.app.owner import auto_pick
-from lem.kernel import clock, paths
+from lem.kernel import clock, logs, paths
 from lem.kernel.errors import Refusal
 from lem.model.owner import pick
 from lem.store import tasks
@@ -33,6 +34,16 @@ STEP = pick.MINUTE
 CHECK = pick.MINUTE / 4
 
 
+@dataclass(frozen=True, kw_only=True)
+class Claim:
+    """What Lem's claim of a card's page gave: whether Lem's value is the card's outcome, and
+    the id of another page that took it instead, as agterm answers the session's slot and not
+    a page."""
+
+    taken: bool
+    foreign: str | None = None
+
+
 @dataclass(kw_only=True)
 class Watch:
     """A waiter's watch of its card: where it reads, how, the agterm session it runs in, what it
@@ -45,8 +56,9 @@ class Watch:
     idle: Callable[[Mapping[str, str]], timedelta | None] = agterm_idle.idle
     rule: pick.Rule = field(default_factory=pick.Rule)
     read: datetime | None = None
-    since: datetime | None = None
+    written: datetime | None = None
     next: datetime | None = None
+    notices: list[str] = field(default_factory=list)
 
     def looked(self, now: datetime) -> pick.Rule:
         """The rule now, read again when a minute passed; a home file that does not read is
@@ -58,11 +70,11 @@ class Watch:
             found = auto_pick.rule(self.home, self.environ)
         except Refusal:
             found = pick.Rule()
-        if found != self.rule:
+        written = auto_pick.written(self.home)
+        if found != self.rule or written != self.written:
             self.next = None
         self.rule = found
-        on = found.minutes is not None
-        self.since = (self.since or now) if on else None
+        self.written = written
         return found
 
     def due(self, folder: Path, page: str, now: datetime) -> Question | None:
@@ -70,20 +82,37 @@ class Watch:
         record is read only from the moment the card can first be due, then at most once every
         CHECK; a card that is not the task's newest is no longer this waiter's to take."""
         rule = self.looked(now)
-        if (
-            self.since is None
-            or rule.minutes is None
-            or (self.next and now < self.next)
-        ):
+        early = self.next is not None and now < self.next
+        if self.written is None or rule.minutes is None or early:
             return None
         record = tasks.read(folder.parents[1], folder.name)
         asked = saved.named(record, keys.question_id(page))
         if asked is None or newest(record.task.questions) != asked.id:
             self.next = now + CHECK
             return None
-        ready = max(asked.asked, self.since) + rule.minutes * pick.MINUTE
+        ready = max(asked.asked, self.written) + rule.minutes * pick.MINUTE
         self.next = max(ready, now + CHECK)
-        return asked if pick.due(rule, record, asked, self.since, now) else None
+        return asked if pick.due(rule, record, asked, self.written, now) else None
+
+    def claimed(self, now: datetime, page: str, claim: Callable[[], Claim]) -> bool:
+        """Whether the owner was quiet and Lem's claim of the page `page` took it; a claim that
+        went to another page is said (`misrouted`)."""
+        if not self.quiet(now):
+            return False
+        found = claim()
+        if found.foreign is not None:
+            self.misrouted(page, found.foreign)
+        return found.taken
+
+    def misrouted(self, page: str, foreign: str) -> None:
+        """Say that Lem's value went to the page `foreign` and not to the card `page`: in the
+        waiter's result and in one line of `lem.log`. No pick is written."""
+        said = (
+            f"Lem's claim of card {page} answered the page {foreign} that took the session's "
+            f"slot: no pick was written, and the question of {foreign} must be asked again"
+        )
+        self.notices.append(said)
+        logs.noted(self.home, f"lem ask: {said}")
 
     def quiet(self, now: datetime) -> bool:
         """Whether the owner was quiet for the rule's minutes: a first look at the stamp of

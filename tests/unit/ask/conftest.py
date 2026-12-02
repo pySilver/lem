@@ -39,6 +39,8 @@ class Agterm:
     # An act of the owner on the page (its outcome and value) that lands just before Lem's
     # claim of it, as a submit, a chat or a dismiss that comes after the waiter's last read.
     first: tuple[str, str | None] | None = None
+    # Another page that took the session's slot between Lem's read of it and its submit.
+    foreign: str | None = None
 
     def ctl(self, env: dict, *words: str, **_flags: object) -> CompletedProcess[str]:
         self.calls.append(words)
@@ -64,6 +66,8 @@ class Agterm:
 
     def submitted(self, words: tuple[str, ...]) -> CompletedProcess[str]:
         """Answer the shown page with the value; the owner's act that came first wins."""
+        if self.foreign is not None:
+            return self.reply(words, {"pageID": self.foreign})
         if self.first is not None:
             self.outcome, self.payload = self.first
             self.shown = None

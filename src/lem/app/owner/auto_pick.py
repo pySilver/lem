@@ -41,8 +41,20 @@ def ruled(looks: tuple[Look, ...], given: Rule) -> tuple[Look, ...]:
 def last_heard(home: Path) -> datetime | None:
     """The moment of his last message on this Mac, or None when none is on record or the
     stamp does not read: unknown."""
+    return changed(home / heard.NAME)
+
+
+def written(home: Path) -> datetime | None:
+    """The moment the owner's settings file of Lem's home folder `home` was last written, from
+    which every card's minutes count: an edit of any key of it starts each interval again,
+    which errs to the side of no pick. None when it is not there or does not read."""
+    return changed(home / places.HOME)
+
+
+def changed(path: Path) -> datetime | None:
+    """The time of change of the file `path`, or None when it does not read."""
     try:
-        changed = (home / heard.NAME).stat().st_mtime
+        moment = path.stat().st_mtime
     except OSError:
         return None
-    return datetime.fromtimestamp(changed, UTC)
+    return datetime.fromtimestamp(moment, UTC)

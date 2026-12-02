@@ -18,7 +18,7 @@ from msgspec.structs import replace
 
 from lem.addons.inbox import taken
 from lem.addons.inbox.records import Entry, Wait
-from lem.app.asking import agterm_idle, saved
+from lem.app.asking import agterm_idle, by_time, saved
 from lem.app.asking.watch import Watch
 from lem.app.landing import pr_events
 from lem.app.owner import looking
@@ -64,8 +64,9 @@ class Clock:
 
 
 def opened(board: Board, tmp_path: Path, spec: dict[str, object] = WHOLE) -> Clock:
-    """The owner's rule on, a card of the task past his yes put up with `--no-wait`, his last
-    message an hour before it; the clock at the card's asking."""
+    """The owner's rule on, written at the card's asking, a card of the task past his yes put
+    up with `--no-wait`, his last message an hour before it; the clock at the card's
+    asking."""
     past_yes(board)
     board.home.mkdir(parents=True, exist_ok=True)
     (board.home / "settings.toml").write_text(RULE)
@@ -78,7 +79,14 @@ def opened(board: Board, tmp_path: Path, spec: dict[str, object] = WHOLE) -> Clo
     stamp.write_bytes(b"")
     old = (asked.asked - timedelta(hours=1)).timestamp()
     os.utime(stamp, (old, old))
+    written(board, asked.asked)
     return Clock(at=asked.asked)
+
+
+def written(board: Board, moment: datetime) -> None:
+    """The owner's settings file, last written at `moment`."""
+    at = moment.timestamp()
+    os.utime(board.home / "settings.toml", (at, at))
 
 
 def watch_of(board: Board, clock: Clock, session: str = SESSION) -> Watch:
@@ -151,17 +159,18 @@ def test_the_waiter_takes_the_card_after_the_minutes_and_its_wait_ends_from_lem(
     assert taken.line(board.state, Entry(wait=wait, key="k")) == picked.said(decision)
 
 
-def test_the_rule_switched_on_over_an_old_card_takes_it_only_after_its_minutes(
-    board: Board, tmp_path: Path
+@pytest.mark.parametrize(("changed", "taken"), [(40, True), (5, False)])
+def test_the_minutes_count_from_the_settings_file_not_from_the_waiter(
+    board: Board, tmp_path: Path, changed: int, *, taken: bool
 ) -> None:
+    """A card asked 40 minutes ago, with the settings file last written `changed` minutes
+    ago, and a waiter that started one second ago: the interval is the file's."""
     clock = opened(board, tmp_path)
-    clock.at += timedelta(hours=3)
+    clock.at += timedelta(minutes=40)
+    written(board, clock.at - timedelta(minutes=changed))
     watch = watch_of(board, clock)
-    assert polled(watch, clock, timedelta()) is None
-    assert polled(watch, clock, timedelta(minutes=29)) is None
-    assert decisions(board) == ()
-    assert polled(watch, clock, timedelta(minutes=2)) is not None
-    assert len(decisions(board)) == 1
+    assert (polled(watch, clock, timedelta(seconds=1)) is not None) is taken
+    assert len(decisions(board)) == int(taken)
 
 
 @pytest.mark.parametrize(
@@ -242,8 +251,7 @@ def test_only_the_waiter_of_the_cards_own_session_takes_it(
     assert polled(old, clock, timedelta(minutes=31)) is None
     assert decisions(board) == ()
     own = watch_of(board, clock)
-    assert polled(own, clock, timedelta()) is None
-    assert polled(own, clock, timedelta(minutes=31)) is not None
+    assert polled(own, clock, timedelta(seconds=1)) is not None
     assert len(decisions(board)) == 1
 
 
@@ -264,14 +272,15 @@ def test_a_card_marked_never_is_not_taken_and_nothing_else_takes_a_card(
     assert not [one for one in runner.DUTIES if one.endswith(".pick")]
 
 
-def test_lem_ask_close_of_a_due_card_takes_nothing(
+def test_lem_ask_close_of_a_due_card_never_enters_the_pick(
     board: Board,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The card waited past the minutes on the real clock, he was quiet, and the close
-    through the command closes it, with no pick."""
+    """The card is due on the real clock (asked and the settings written two hours ago, his
+    last message older, no input for three hours), and the close through the command closes
+    it: the pick is never entered, and no pick is written."""
     opened(board, tmp_path)
     capsys.readouterr()
     hours_ago = clock_now() - timedelta(hours=2)
@@ -283,10 +292,63 @@ def test_lem_ask_close_of_a_due_card_takes_nothing(
 
     found = tasks.read(board.state, SLUG)
     tasks.update(board.state, SLUG, older, expect=found.revision)
+    written(board, hours_ago)
     monkeypatch.setattr(agterm_idle, "idle", lambda _environ: timedelta(hours=3))
+    clock = Clock(at=clock_now())
+    assert watch_of(board, clock).due(board.state / "tasks" / SLUG, PAGE, clock.at)
+
+    def entered(*_words: object) -> bool:
+        raise AssertionError("lem ask close entered the pick")
+
+    monkeypatch.setattr(by_time, "took", entered)
     assert lazy.main(["ask", "close", PAGE]) == 0
     assert json.loads(capsys.readouterr().out)["result"]["outcome"] == "closed"
     assert decisions(board) == ()
+
+
+def test_a_claim_that_went_to_another_page_writes_no_pick_and_says_so(
+    board: Board, terminal: Agterm, tmp_path: Path
+) -> None:
+    clock = opened(board, tmp_path)
+    watch = watch_of(board, clock)
+    assert polled(watch, clock, timedelta()) is None
+    terminal.foreign = "P-OTHER"
+    assert polled(watch, clock, timedelta(minutes=31)) is None
+    assert decisions(board) == ()
+    (said,) = watch.notices
+    assert "answered the page P-OTHER" in said
+    assert "must be asked again" in said
+    assert "P-OTHER" in (board.home / "lem.log").read_text()
+    assert turn.noticed({"outcome": "pending"}, watch)["notice"] == said
+
+
+@pytest.mark.parametrize("path", ["a-new-wait", "lem-ask-close"])
+def test_a_claim_with_no_pick_on_record_ends_the_card_as_closed_with_a_notice(
+    board: Board,
+    terminal: Agterm,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    path: str,
+) -> None:
+    """A waiter that stopped between its claim and its write left the page with Lem's value
+    and no answer; the next wait or a close ends the card as closed, and says so."""
+    opened(board, tmp_path)
+    capsys.readouterr()
+    terminal.shown = None
+    terminal.outcome, terminal.payload = "submitted", by_time.CLAIM
+    if path == "a-new-wait":
+        here = ask_context.here()
+        assert here is not None
+        result = turn.poll(here, PAGE)
+    else:
+        assert lazy.main(["ask", "close", PAGE]) == 0
+        result = json.loads(capsys.readouterr().out)["result"]
+    assert result is not None
+    assert result["outcome"] == "closed"
+    assert result["notice"] == turn.UNFINISHED
+    (asked,) = tasks.read(board.state, SLUG).task.questions
+    assert asked.answer is not None
+    assert (asked.answer.option, asked.answer.decision) == ("closed", None)
 
 
 @pytest.mark.parametrize(

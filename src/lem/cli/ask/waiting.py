@@ -63,15 +63,19 @@ def until(here: Context, page: str, timeout: float) -> answer.Words:
     try:
         for found in polling(here, page, looked):
             if found is not None:
-                return found
+                return turn.noticed(found, looked)
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                hint = f"run lem ask wait {page}"
-                return {"outcome": "pending", "pageID": page, "hint": hint}
+                return turn.noticed(pending(page), looked)
             time.sleep(min(POLL, remaining))
     except PageRefused as error:
         return unavailable(page, error)
     raise AssertionError("the overlay poll did not return an outcome")
+
+
+def pending(page: str) -> answer.Words:
+    """The result of a wait that reached its limit, with the command that waits on."""
+    return {"outcome": "pending", "pageID": page, "hint": f"run lem ask wait {page}"}
 
 
 def polling(

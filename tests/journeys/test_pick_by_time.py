@@ -15,7 +15,7 @@ from journeys.agent import CLEAN_READ, ok, refused, small_built
 from journeys.test_skeleton import SLUG, SUBJECT, made
 from lem.app import wiring
 from lem.app.asking import by_time, form, saved
-from lem.app.asking.watch import Watch
+from lem.app.asking.watch import Claim, Watch
 from lem.hooks import heard
 from lem.model.decisions.event import BUILT, COST
 from lem.ports.place import Place
@@ -54,7 +54,9 @@ def waiter(home: Path, asked: datetime, session: str) -> Watch:
     the card, no input in agterm for two hours, and its clock at the card's asking, then 31
     minutes later."""
     home.mkdir()
-    (home / "settings.toml").write_text("[auto_pick]\non = true\nminutes = 30\n")
+    settings = home / "settings.toml"
+    settings.write_text("[auto_pick]\non = true\nminutes = 30\n")
+    os.utime(settings, (asked.timestamp(), asked.timestamp()))
     stamp = home / heard.NAME
     stamp.write_bytes(b"")
     old = (asked - timedelta(hours=1)).timestamp()
@@ -100,8 +102,8 @@ def test_a_card_with_no_answer_is_taken_by_time_and_the_pull_request_is_the_owne
     assert asked is not None
     watch = waiter(tmp_path / "waiter-home", asked.asked, session["session"])
     # the page is shown in the session, and Lem's claim of it is the first act on it
-    assert not by_time.took(watch, world.task_folder, PAGE, lambda: True)
-    assert by_time.took(watch, world.task_folder, PAGE, lambda: True)
+    assert not by_time.took(watch, world.task_folder, PAGE, lambda: Claim(taken=True))
+    assert by_time.took(watch, world.task_folder, PAGE, lambda: Claim(taken=True))
     (decision,) = world.record()["task"]["decisions"]
     assert (decision["by"], decision["chose"], decision["waited"]) == (
         "lem",

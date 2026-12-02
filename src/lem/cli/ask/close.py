@@ -29,13 +29,23 @@ def close(here: context.Context, wanted: str | None) -> asking.Words:
     """Only close a page opened by the question command."""
     page = here.overlay.shown(wanted)
     if page is None:
-        kept = None if wanted is None else card_wait.recorded(here, wanted)
+        kept = None if wanted is None else unshown(here, wanted)
         return kept or {"outcome": "gone"}
     ended = turn.poll(here, page)
     if ended is None:
         ended = card_wait.finished(here, page, "closed", {"status": "closed"})
     here.overlay.close(page)
     return ended
+
+
+def unshown(here: context.Context, page: str) -> asking.Words | None:
+    """The end of a card whose page is no longer shown: the answer on record, else the act
+    its page's outcome holds, ended now (a pick that did not complete is closed with its
+    notice); None for a page agterm no longer knows."""
+    try:
+        return turn.poll(here, page)
+    except PageRefused:
+        return None
 
 
 COMMAND = click.Command(

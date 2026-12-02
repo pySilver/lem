@@ -9,7 +9,7 @@ next (`undo`), and not that it destroys something while the build runs (`irrever
 J2); when it was asked with its whole picture past his own yes, not one approved without him;
 while no breaker stops the task and it still takes the card's answer; and before the task is
 proposed, so that no merge passes a pick. It is taken when it waited the rule's minutes since
-the later of its asking and the moment its waiter first saw the rule on, and when he was quiet
+the later of its asking and the moment his settings file was last written, and when he was quiet
 as long: no message of his on record (`heard`) and no input in agterm in that time. Unknown is
 not quiet. The test switch (`while_active`) takes it whatever he does, and keeps the rest.
 The record of a pick is `picked.py`.
@@ -88,7 +88,7 @@ def due(
     rule: Rule, record: Record, asked: Question, since: Moment, now: Moment
 ) -> bool:
     """Whether the card has waited the rule's minutes since the later of its asking and
-    `since`, the moment its waiter first saw the rule on, and may be taken."""
+    `since`, the moment the owner's settings were last written, and may be taken."""
     if rule.minutes is None or not takeable(record, asked):
         return False
     return now - max(asked.asked, since) >= rule.minutes * MINUTE
