@@ -17,7 +17,7 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
-from lem.app.landing import clean, clean_server, merge_step
+from lem.app.landing import clean, clean_local, clean_server, merge_step
 from lem.app.owner import looking, scope
 from lem.app.sessions import acts, log, opening, waking
 from lem.board.duties import clean as duty_clean
@@ -215,22 +215,28 @@ def test_a_feature_keeps_its_cleanup_with_its_session(
 
 
 def test_a_dirty_worktree_is_the_owners_row_and_is_tried_again_until_it_is_clean(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     here = here_of(tmp_path)
     landed(here)
     tries: list[str] = []
 
-    def dirty(folder: Path, slug: str, *_given: object) -> Envelope:
+    def dirty(folder: Path, slug: str) -> None:
         tries.append(slug)
         raise DIRTY
 
-    monkeypatch.setattr(merge_step, "landed", dirty)
+    def fetched(*_given: object) -> Envelope:
+        message = "a refusal of the worktree comes before any fetch"
+        raise AssertionError(message)
+
+    monkeypatch.setattr(clean_local, "held", dirty)
+    monkeypatch.setattr(merge_step, "landed", fetched)
     kept = Kept()
     for minutes in (1, 2, 7):
         at(monkeypatch, MOMENT + timedelta(minutes=minutes))
         ticked(here, kept, MOMENT + timedelta(minutes=minutes))
     assert tries == [SLUG, SLUG]
+    assert capsys.readouterr().err.count("did not go") == 1
     first = tasks.read(here.where.state, SLUG)
     assert first.landing is not None
     assert first.landing.unclean is not None
@@ -328,6 +334,46 @@ def wakes_of(here: Here, slug: str = SLUG) -> list[str]:
     return [
         act.why for act in log.read(here.folder(slug)) if isinstance(act, acts.Wake)
     ]
+
+
+def test_a_live_session_hears_of_the_merge_at_its_first_refusal_and_after_the_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = here_of(tmp_path, with_caller())
+    tasks.create(here.where.state, record(SLUG, status="open", since=MOMENT))
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    current = tasks.read(here.where.state, SLUG)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda one: replace(
+            one,
+            task=replace(one.task, status="landed"),
+            landing=Landing(phase="merged"),
+        ),
+        current.revision,
+    )
+    worktree(here)
+    conflict.tick(duty_of(here, LATER, Kept()))
+    assert wakes_of(here) == []
+    at(monkeypatch, MOMENT + timedelta(minutes=5))
+    clean_server.kept(here.where.checkout, SLUG, DIRTY)
+    for minutes in (2, 3, 9):
+        conflict.tick(duty_of(here, MOMENT + timedelta(minutes=minutes), Kept()))
+    assert wakes_of(here) == ["merged"]
+    ended(here, done=replace(DONE, at=MOMENT + timedelta(minutes=10)))
+    for minutes in (11, 12):
+        conflict.tick(duty_of(here, MOMENT + timedelta(minutes=minutes), Kept()))
+    assert wakes_of(here) == ["merged", "merged"]
+
+
+def test_no_session_opens_while_the_servers_cleanup_is_due(tmp_path: Path) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    landed(here)
+    woke = waking.wake(here, SLUG, "merged", None, LATER)
+    assert (woke.woke, woke.opened) == (False, False)
+    assert terminal.openings == []
 
 
 def test_no_session_opens_for_a_task_whose_cleanup_ran(tmp_path: Path) -> None:

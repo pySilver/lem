@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.app.landing import clean_taken
 from lem.app.sessions import log, opening, queued, seen
 from lem.app.sessions.acts import Wake, WakeWhy
 from lem.app.tasks import release
@@ -101,14 +102,16 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
 
 def stays(here: Here, slug: str, why: WakeWhy) -> bool:
     """Whether a wake with no live session opens none: the Inbox's, the owner's act on a task
-    that gets no session, and the `merged` wake of a task whose cleanup ran already."""
+    that gets no session, and the `merged` wake of a task whose cleanup ran already or that
+    the server cleans now (`clean_taken.due`), whose own part is a live session's alone."""
     record = tasks.read(here.where.state, slug)
     if why == "inbox":
         return True
     if why == "owner":
         return here.phase_or_none(record.task) is None
     landing = record.landing
-    return why == "merged" and landing is not None and landing.phase == "ended"
+    ended = landing is not None and landing.phase == "ended"
+    return why == "merged" and (ended or clean_taken.due(here.where.state, record))
 
 
 def opened(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:

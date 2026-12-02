@@ -1,7 +1,7 @@
 """A duty of the board server: the fixed part of a landed task's cleanup, which the server takes
 itself, as the plan's step 5 says ("Code takes each fixed step of a landing").
 
-A landed task that the server takes (`clean_server.takes`: no hold, no tracker ticket, no
+A landed task that the server takes (`clean_taken.takes`: no hold, no tracker ticket, no
 feature and no part of one) is cleaned while its record says the cleanup is due
 (`phases.settled`, the rule of `lem land next`), with or without its worktree, as `lem land
 clean SLUG` cleans it: its worktree, its branch and the forge's copy go, each only as the cleanup
@@ -24,7 +24,7 @@ import threading
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import clean_server
+from lem.app.landing import clean_server, clean_taken
 from lem.app.owner import releases
 from lem.board.duties import seams
 from lem.kernel import clock
@@ -43,7 +43,7 @@ def tick(duty: Duty) -> None:
         return
     records = releases.with_stops(survey.records(duty.state).readable)
     for record in records:
-        due = clean_server.due(duty.state, record)
+        due = clean_taken.due(duty.state, record)
         if due and started(duty, record.task.slug):
             return
 
@@ -63,17 +63,27 @@ def ran(duty: Duty, slug: str) -> None:
     key = (NAME, slug)
     done = seams.attempt(partial(clean_server.run, duty.checkout, slug))
     if isinstance(done, seams.Failure):
-        duty.kept.ended(key, clock.now(), ran=False)
-        seams.traced(duty.kept, duty.name, NAME, done)
-        duty.say(
-            f"the server's cleanup of {slug} did not go, and it is tried again in a few "
-            f"minutes: {done.said}"
-        )
+        failed(duty, slug, done)
         return
     duty.kept.ended(key, clock.now(), ran=True)
+    duty.kept.unclean.pop(slug, None)
     landing = tasks.read(duty.state, slug).landing
     cleaned = landing.cleaned if landing else None
     duty.say(f"the server ran `lem land clean {slug}`: {said(cleaned)}")
+
+
+def failed(duty: Duty, slug: str, done: seams.Failure) -> None:
+    """A failed cleanup waits the retry from now; the server's log says it when it is not the
+    one it said last for the task, so that a refusal that stays is said once."""
+    duty.kept.ended((NAME, slug), clock.now(), ran=False)
+    seams.traced(duty.kept, duty.name, NAME, done)
+    if duty.kept.unclean.get(slug) == done.said:
+        return
+    duty.kept.unclean[slug] = done.said
+    duty.say(
+        f"the server's cleanup of {slug} did not go, and it is tried again in a few "
+        f"minutes: {done.said}"
+    )
 
 
 def said(cleaned: Cleaned | None) -> str:

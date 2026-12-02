@@ -9,7 +9,9 @@ commits a merge that stopped on a conflict with the files as a builder resolved 
 that puts a commit hook in place that refuses every commit.
 """
 
+import shutil
 import time
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
@@ -18,7 +20,6 @@ from lem.ports.git_facts import LEASE, Conflict, GitRefused, Lines
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from lem.ports.git import Git
 
@@ -203,6 +204,21 @@ class GitContract:
         world.git.fetch(where)
         assert world.git.remote_head(where, "fix-the-login") == teammate
         assert world.git.tip(where, "HEAD") == third
+
+    def test_a_worktree_deleted_by_hand_stays_registered_and_one_git_removed_does_not(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        other = task_worktree(world, "other-task")
+        assert world.git.registered(world.checkout, other, "nothing") is not None
+        shutil.rmtree(where)
+        found = world.git.registered(world.checkout, where, "fix-the-login")
+        assert found is not None
+        assert found.missing
+        assert Path(found.path).resolve() == where.resolve()
+        world.git.worktree_remove(world.checkout, other)
+        assert world.git.registered(world.checkout, other, "other-task") is None
 
     def test_a_branch_is_deleted_only_at_the_commit_named(self, tmp_path: Path) -> None:
         world = self.world(tmp_path)

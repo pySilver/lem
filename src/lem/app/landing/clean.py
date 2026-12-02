@@ -81,17 +81,23 @@ def facts_of(context: Context) -> clean.Facts:
         context.world, merged, landing.pushed
     )
     found = merge_world.branch_facts(context, merged, asks=asks)
-    return found if context.world.tip is None else worktree_facts(context, found)
+    return place_facts(context, found)
 
 
-def worktree_facts(context: Context, found: clean.Facts) -> clean.Facts:
-    """The facts `found` with the worktree's: whether its HEAD is the task's branch, and
-    whether a cherry-pick runs there."""
-    git, path = context.ports.git, context.worktree
-    on_branch = git.branch_of(path) == context.world.branch
-    return found.at(
-        on_branch=on_branch, picking=bool(git.tip(path, "CHERRY_PICK_HEAD"))
-    )
+def place_facts(context: Context, found: clean.Facts) -> clean.Facts:
+    """The facts `found` with the worktree's: while it is there, whether its HEAD is the
+    task's branch and whether a cherry-pick runs there; when its folder is not where Lem made
+    it, the worktree git still registers for the task."""
+    world, git, path = context.world, context.ports.git, context.worktree
+    if world.tip is not None:
+        on_branch = git.branch_of(path) == world.branch
+        return found.at(
+            on_branch=on_branch, picking=bool(git.tip(path, "CHERRY_PICK_HEAD"))
+        )
+    if not world.branch:
+        return found
+    entry = git.registered(context.workspace.checkout, path, world.branch)
+    return found if entry is None else found.away(entry.path, missing=entry.missing)
 
 
 def act(context: Context, by: Cleaner = "session") -> Outcome:

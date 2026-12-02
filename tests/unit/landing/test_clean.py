@@ -198,3 +198,22 @@ def test_a_worktree_off_its_branch_or_in_a_git_operation_is_not_removed(
         LANDED, world(tip=None, local=None), clean.Facts(on_branch=False)
     )
     assert isinstance(gone, clean.Sweep)
+
+
+def test_a_worktree_git_still_registers_elsewhere_holds_the_cleanup() -> None:
+    gone = world(tip=None, local=TIP, remote=TIP)
+    away = clean.Facts().away("/elsewhere/gift-note", missing=True)
+    found = clean.decide(LANDED, gone, away)
+    assert isinstance(found, Refusal)
+    assert found.code == "registered"
+    assert found.why == (
+        f"git still registers the worktree of {LANDED.task.slug} at /elsewhere/gift-note, "
+        "whose folder is missing: nothing was removed"
+    )
+    assert "git worktree prune" in found.fix
+    moved = clean.decide(LANDED, gone, clean.Facts().away("/moved", missing=False))
+    assert isinstance(moved, Refusal)
+    assert moved.code == "registered"
+    assert "at /moved (moved there, or holding its branch" in moved.why
+    assert "git worktree remove /moved" in moved.fix
+    assert isinstance(clean.decide(LANDED, gone, clean.Facts()), clean.Sweep)

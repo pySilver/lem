@@ -40,7 +40,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
     holds its tip, whether it holds the merged head (commits after it) or the merged head
     holds it (a commit made on the forge after it), and the rebase's proof when it was
     asked; and of the worktree, whether its HEAD is the task's branch and whether a
-    cherry-pick runs there."""
+    cherry-pick runs there; and, when its folder is not where Lem made it, the worktree git
+    still registers for the task (`registered`: moved, or holding its branch) and whether
+    that one's folder is missing too."""
 
     in_local_base: bool = False
     after_merged: bool = False
@@ -48,6 +50,8 @@ class Facts(Frozen, frozen=True, kw_only=True):
     rebased: Rebased | None = None
     on_branch: bool = True
     picking: bool = False
+    registered: str | None = None
+    registered_missing: bool = False
 
     @property
     def apart(self) -> bool:
@@ -60,12 +64,17 @@ class Facts(Frozen, frozen=True, kw_only=True):
         cherry-pick runs there."""
         return replace(self, on_branch=on_branch, picking=picking)
 
+    def away(self, path: str | None, *, missing: bool) -> Facts:
+        """These facts, with the worktree git still registers for the task elsewhere."""
+        return replace(self, registered=path, registered_missing=missing)
+
     def held(self, slug: str, world: World) -> Refusal | None:
         """Why the worktree may not go: changes or files of its own; or, though it holds none,
         a HEAD that is not the task's branch (a detached HEAD, another branch), whose commits
-        its removal would lose, or a rebase, a merge or a cherry-pick that runs there."""
+        its removal would lose, or a rebase, a merge or a cherry-pick that runs there; and with
+        no folder where Lem made it, one that git still registers (`kept`)."""
         if world.tip is None:
-            return None
+            return self.kept(slug, world)
         if not world.clean:
             return Refusal(
                 "dirty",
@@ -83,6 +92,31 @@ class Facts(Frozen, frozen=True, kw_only=True):
             f"the worktree of {slug} is in use: {why}; nothing was removed",
             f"the owner ends that work and puts the worktree back on {world.branch}, then "
             f"lem land clean {slug} runs again",
+        )
+
+    def kept(self, slug: str, world: World) -> Refusal | None:
+        """Why nothing may go while git still registers a worktree of the task: its folder is
+        missing (deleted by hand, or on a volume that is not mounted), which only the owner's
+        or the session's `git worktree prune` ends, or it is elsewhere (moved, or holding the
+        branch)."""
+        path = self.registered
+        if path is None:
+            return None
+        if self.registered_missing:
+            return Refusal(
+                "registered",
+                f"git still registers the worktree of {slug} at {path}, whose folder is "
+                "missing: nothing was removed",
+                f"the owner or the session checks that {path} is not on a volume that is not "
+                "mounted, then runs git worktree prune in the main checkout; then lem land "
+                f"clean {slug} runs again",
+            )
+        return Refusal(
+            "registered",
+            f"git registers a worktree of {slug} at {path} (moved there, or holding its "
+            f"branch {world.branch}): nothing was removed",
+            f"the owner keeps it, or removes it with git worktree remove {path}; then lem "
+            f"land clean {slug} runs again",
         )
 
 

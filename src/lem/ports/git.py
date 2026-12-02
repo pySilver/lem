@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.git_facts import Commit, Conflict, DiffStat, GitRefused, RebaseState
+    from lem.ports.git_worktree import Registered
     from lem.records.base import Sha
 
 
@@ -79,7 +80,9 @@ class GitRewrite(GitResolve, Protocol):
 class GitBranches(Protocol):
     """The acts on worktrees and branches: add and remove a worktree, add a branch with no
     worktree, move a worktree's branch back to a commit and delete a branch, each only at the
-    commit named, and fast-forward a checkout."""
+    commit named, and fast-forward a checkout; and the worktree git still registers for a task
+    (at its path, under its name when it moved, or holding its branch), which the cleanup reads
+    before it deletes anything."""
 
     def worktree_add(
         self, checkout: Path, path: Path, branch: str, start: str
@@ -91,6 +94,9 @@ class GitBranches(Protocol):
     def reset(self, worktree: Path, commit: Sha, expect: Sha) -> Sha | GitRefused: ...
     def branch_delete(self, checkout: Path, branch: str, expect: Sha) -> bool: ...
     def fast_forward(self, checkout: Path, ref: str) -> Sha | GitRefused: ...
+    def registered(
+        self, checkout: Path, path: Path, branch: str
+    ) -> Registered | None: ...
 
 
 class GitActs(GitRewrite, GitBranches, Protocol):

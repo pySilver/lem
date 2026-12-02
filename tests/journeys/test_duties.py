@@ -867,8 +867,13 @@ def test_a_dirty_worktree_waits_as_a_row_and_is_cleaned_once_its_change_goes(
     assert world.worktree.exists()
     waiting = lem(capsys, world.checkout, "waiting", "--task", SLUG)
     assert unclean["why"] in json.dumps(waiting)
-    stray.unlink()
+    fetches = world.acts.done.count("fetch")
     runner.tick(own_home, clock.now() + MEMORY_RETRY)
+    cleaned(world)
+    assert world.acts.done.count("fetch") == fetches
+    assert world.worktree.exists()
+    stray.unlink()
+    runner.tick(own_home, clock.now() + 2 * MEMORY_RETRY)
     cleaned(world)
     record = world.record()
     assert record["landing"]["phase"] == "ended"
@@ -888,6 +893,43 @@ def test_a_cleanup_cut_off_after_its_worktree_went_ends_at_the_next_tick(
     assert record["landing"]["phase"] == "ended"
     assert record["landing"]["cleaned"]["by"] == "server"
     assert not run_git(world.checkout, "branch", "--list", BRANCH)
+
+
+def test_a_worktree_folder_deleted_by_hand_holds_the_cleanup_until_git_prunes_it(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    command("land", "merged", "SLUG")(capsys, world)
+    shutil.rmtree(world.worktree)
+    runner.tick(own_home, clock.now())
+    cleaned(world)
+    unclean = world.record()["landing"]["unclean"]
+    assert unclean["code"] == "registered"
+    assert "whose folder is missing: nothing was removed" in unclean["why"]
+    assert "git worktree prune" in unclean["fix"]
+    assert run_git(world.checkout, "branch", "--list", BRANCH)
+    assert run_git(world.checkout, "ls-remote", "origin", BRANCH)
+    run_git(world.checkout, "worktree", "prune")
+    runner.tick(own_home, clock.now() + MEMORY_RETRY)
+    cleaned(world)
+    assert world.record()["landing"]["phase"] == "ended"
+    assert not run_git(world.checkout, "branch", "--list", BRANCH)
+
+
+def test_a_worktree_moved_onto_another_branch_holds_the_cleanup(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    command("land", "merged", "SLUG")(capsys, world)
+    moved = tmp_path / "moved"
+    run_git(world.checkout, "worktree", "move", str(world.worktree), str(moved))
+    run_git(moved, "switch", "--quiet", "--create", "other-work")
+    refused = command("land", "clean", "SLUG")(capsys, world)["refusal"]
+    assert refused["code"] == "registered"
+    assert str(moved.resolve()) in refused["why"]
+    assert run_git(world.checkout, "branch", "--list", BRANCH)
+    assert run_git(world.checkout, "ls-remote", "origin", BRANCH)
+    assert moved.exists()
 
 
 def test_a_worktree_on_a_detached_head_is_not_removed(
