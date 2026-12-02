@@ -20,8 +20,10 @@ The build asks you nothing. A task can also need you at other times:
   you as "stopped". A click on its row on the board starts a fresh agent, and goes to it.
 - A step of an open pull request, or of the cleanup after a merge, can be due. The session of
   the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
-  Go to the session from the row, and tell it to go on. The row goes when the step moves or the
-  session works again.
+  This needs a live session whose work Lem can read. Each other row of the task comes first.
+  Lem sends the session no wake for it. With the Inbox on, the row goes there as a note. Go to the
+  session from the row, and tell it to go on. The row goes when the step moves or the session
+  works again.
 - A task is blocked when a tool or the computer fails, or when it comes from an
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is

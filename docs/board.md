@@ -26,7 +26,9 @@ changes that are not committed, or one in use. The task then waits for you in "W
 with the reason and the path of the worktree. The server tries again by itself every few minutes,
 and the row goes when the cleanup ends. A step of an open pull request, or of a cleanup, can be
 due while the task's session does no work. After 45 minutes, the task waits for you with
-the name of the step. The server sends nothing for it.
+the name of the step. This needs a live session whose work Lem can read. Each other row of the
+task comes first. Lem sends the session no wake for it. With the Inbox on, the row goes there as
+a note.
 It never types into a session. `/lem serve stop` stops it.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what

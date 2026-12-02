@@ -38,7 +38,9 @@ task's own session cleans up.
 GitHub tells nobody when the owner merges or closes a pull request there. The board's server asks
 it, runs `lem land merged SLUG`, runs `lem land clean SLUG` of a landed task itself (not for a task
 with a ticket, a feature or a part of one), and wakes this session (`prompts/session.md`, "A
-wake-up"). After
+wake-up"). It asks also while a new round runs with a pull request on record (not for a parked
+task), and books a merge there; a close there it leaves to the round: `propose` refuses it and
+names `lem land merged SLUG`, which drops the task. After
 a merge on GitHub the task is `landed`: step 9, where `clean` removes the branch only when it holds
 nothing GitHub did not merge: the base holds its tip, its tip is the commit GitHub merged, or its tip
 holds the same content as the head Lem pushed last and GitHub merged, rebased after that push. A

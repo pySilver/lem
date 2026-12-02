@@ -12,10 +12,13 @@ from msgspec.structs import replace
 from fakes.records import MOMENT
 from lem.app.owner import merge_look
 from lem.board.duties import forge as forge_duty
+from lem.board.duties import forge_book
 from lem.board.duties import merge as merge_duty
 from lem.board.duties.memory import Kept
+from lem.kernel.errors import Refusal
 from lem.model.landing import phases, taker
 from lem.model.owner import due
+from lem.records.holds import Blocked, Parked
 from lem.records.landing.merge import MergeAccepted
 from lem.store import survey, tasks
 from unit.board.duties.test_clean import cleaned, landed, ticked
@@ -135,25 +138,71 @@ def cleanup(here: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[Actor | None, 
         "cleanup of a landed task",
     ],
 )
-def test_each_step_the_rule_gives_the_server_is_taken_by_a_duty(
+def test_each_step_the_rule_gives_the_server_is_dispatched_by_a_duty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case
 ) -> None:
+    """The duty's dispatch: its tick calls the step's command (a stand-in here, which records
+    the call); the journeys run the real commands."""
     actor, took = case(here_of(tmp_path), monkeypatch)
     assert (actor, took) == ("server", True)
+
+
+def in_a_round(here: Here, hold: Parked | None = None) -> None:
+    """The task in a new round (`landing`) with its pull request on record, and `hold`."""
+    found = opened(here, SLUG, proposed=proposed(), phase="preparing")
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda one: replace(one, task=replace(one.task, status="landing", hold=hold)),
+        found.revision,
+    )
 
 
 def test_a_close_on_github_during_a_new_round_is_the_rounds_own(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     here = here_of(tmp_path)
-    found = opened(here, SLUG, proposed=proposed(), phase="preparing")
-    tasks.update(
-        here.where.state,
-        SLUG,
-        lambda one: replace(one, task=replace(one.task, status="landing")),
-        found.revision,
-    )
+    in_a_round(here)
     pulled(here, state="closed")
     ran = booking(monkeypatch)
     forge_duty.tick(duty_of(here, HOUR))
     assert ran == []
+
+
+def test_a_parked_round_is_not_booked_and_stays_parked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The second read of 2026-12-02: a new round whose start the removed checks blocked, then
+    his park, then a merge on GitHub. The server leaves it as `origin/main` did: its session
+    books the merge after his resume."""
+    here = here_of(tmp_path)
+    block = Blocked(why="no checks", fix="the owner names the checks", since=MOMENT)
+    in_a_round(here, Parked(since=MOMENT, words="the owner holds it", held=block))
+    pulled(here, state="merged")
+    ran = booking(monkeypatch)
+    forge_duty.tick(duty_of(here, HOUR))
+    assert ran == []
+    task = tasks.read(here.where.state, SLUG).task
+    assert (task.status, isinstance(task.hold, Parked)) == ("landing", True)
+
+
+def test_a_failed_booking_is_forgotten_once_the_session_landed_the_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The session books the merge first: the duty's refusal of that tick goes at the next."""
+    here = here_of(tmp_path)
+    in_a_round(here)
+    pulled(here, state="merged")
+    booking(monkeypatch, Refusal("not-due", "merged is not due", "lem land next"))
+    kept = Kept()
+    forge_duty.tick(duty_of(here, HOUR, kept))
+    assert f"{forge_book.BOOKKEEPING}{SLUG}" in kept.problems
+    found = tasks.read(here.where.state, SLUG)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda one: replace(one, task=replace(one.task, status="landed")),
+        found.revision,
+    )
+    forge_duty.tick(duty_of(here, HOUR + LOOK, kept))
+    assert f"{forge_book.BOOKKEEPING}{SLUG}" not in kept.problems

@@ -105,11 +105,12 @@ board's server takes `merged`, the merge for a read that says merge or the owner
 stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
 takes every other step, and the merge while a merge call is on record, which it reconciles; a
 parked task's step is nobody's. The server's forge look covers a `landing` task with a pull
-request on record too, so a merge on GitHub during a new round is recorded. In `open`, and in
-`landed` while the worktree is there, which the guard does not watch: when the session's step is
-due, nothing of the task waits for the owner, and its live session's signs read and show no work
-for 45 minutes, "Waits for you" shows the step as one its session did not start. The server
-sends nothing for it, and the row goes when the step moves or a sign shows.
+request on record too (not a parked one), so a merge on GitHub during a new round is recorded. In
+`open`, and in `landed` while the worktree is there, which the guard does not watch: when the due
+step is the session's own, the task has no other row (each other row comes first), and its live
+session's signs read and show no work for 45 minutes, "Waits for you" shows the step as one its
+session did not start. Lem sends the session no wake for it; with the Inbox on, the row goes to
+the owner's Inbox as a note. The row goes when the step moves or a sign shows.
 
 Every task on the standard track starts with an interview or a complete request, and then a lead,
 also one the owner calls careful in the ask: there is no talk before there is a plan. The plan says
