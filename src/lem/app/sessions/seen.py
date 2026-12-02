@@ -43,15 +43,27 @@ class Seen:
         return pane if alive else None
 
 
+class Unlisted(Refusal):
+    """agterm gave no list of its sessions: the call got no answer in its time, or agterm
+    refused it, in the words `said`. A command says so, and the way on is to run it again; a
+    duty of the board server says it in words of its own, as it runs again by itself
+    (`board/duties/runner.py`). Neither says that agterm does not run: Lem runs inside it."""
+
+    def __init__(self, said: str) -> None:
+        """Keep agterm's words, and the refusal of a command."""
+        super().__init__(
+            "terminal",
+            f"agterm gave no list of its sessions: {said}",
+            "the owner runs this again",
+        )
+        self.said = said
+
+
 def listed(here: Here) -> dict[str, Pane]:
     """The terminal's sessions by id in capitals; refused when the terminal cannot say."""
     panes = here.ports.terminal.sessions()
     if isinstance(panes, Unreadable):
-        raise Refusal(
-            "terminal",
-            f"agterm's sessions could not be read: {panes.why}",
-            "the owner checks that agterm runs (lem doctor), then runs this again",
-        )
+        raise Unlisted(panes.why)
     return {pane.id.upper(): pane for pane in panes}
 
 

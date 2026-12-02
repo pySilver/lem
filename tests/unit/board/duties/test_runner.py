@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import anyio
 
 from fakes.records import MOMENT
+from lem.app.sessions import seen
 from lem.board import turns, workspaces
 from lem.board.duties import context, guard, memory, prune, runner
 from lem.board.duties.memory import MEMORY, Kept, Traces
@@ -139,6 +140,34 @@ def test_a_duty_refusal_is_on_the_board_with_no_traceback(
     assert kept.problems["guard"].endswith(
         "Refusal: agterm does not answer. the owner starts agterm"
     )
+    assert traces(caplog) == []
+
+
+def test_a_duty_that_got_no_list_of_sessions_says_so_and_asks_the_owner_nothing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The input of the server's log, 2026-12-01: the guard and the conflict duty got no list
+    from agterm in 30 s, three times, while agterm ran. The board says what agterm said and
+    that the duty runs again by itself; it asks no check of agterm and no run of a command."""
+
+    def tick(_duty: object) -> None:
+        raise seen.Unlisted("tree gave no answer in 30 s")
+
+    monkeypatch.setattr(runner, "DUTIES", (GUARD,))
+    monkeypatch.setattr(guard, "tick", tick)
+    kept = Kept()
+    caplog.set_level(logging.ERROR)
+
+    runner.ticked(duty_of(here_of(tmp_path), MOMENT, kept))
+
+    assert kept.problems["guard"] == (
+        "the board's duty guard got no list of sessions from agterm: tree gave no answer in "
+        f"30 s. It runs again by itself every {runner.TICK} s, and nothing waits for the owner"
+    )
+    for asked in ("agterm runs", "doctor", "runs this again"):
+        assert asked not in kept.problems["guard"]
     assert traces(caplog) == []
 
 
