@@ -17,10 +17,7 @@ def said(taken: Taken) -> str:
     named = len(taken.advisers or EXPERTS)
     count = answered.count(taken) or named
     if count < named:
-        return (
-            ", as the one expert that answered picked it; the other gave no answer on "
-            "record"
-        )
+        return ", as the one expert that answered picked it (the other gave no answer)"
     return ", as the one expert picked it" if count == 1 else ", as both picked it"
 
 

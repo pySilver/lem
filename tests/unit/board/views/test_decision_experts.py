@@ -42,8 +42,8 @@ def test_two_experts_named_and_one_answer_say_one_and_mark_nobody() -> None:
     one = replace(TWO, answered=(CLAUDE,))
     how, _ = says.how_who(one)
     assert how == (
-        "taken by the experts, as the one expert that answered picked it; the other gave no "
-        "answer on record, because it reads first"
+        "taken by the experts, as the one expert that answered picked it (the other gave no "
+        "answer), because it reads first"
     )
     assert picked(one) == ((), ())
 
