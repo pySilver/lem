@@ -8,6 +8,7 @@ split, or a decision of the release before with no answers on record leave it th
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.decisions.ladder import CODE
 from lem.model.decisions.words import spaced
 
 if TYPE_CHECKING:
@@ -16,7 +17,6 @@ if TYPE_CHECKING:
 LEVEL: Level = "experts"
 # The fewest model families whose experts, each for the option taken, settle a decision.
 FAMILIES = 2
-CODE = "decision-form"
 
 
 def settled(decision: Taken) -> bool:
