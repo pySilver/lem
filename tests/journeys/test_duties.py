@@ -916,20 +916,17 @@ def test_a_worktree_folder_deleted_by_hand_holds_the_cleanup_until_git_prunes_it
     assert not run_git(world.checkout, "branch", "--list", BRANCH)
 
 
-def test_a_worktree_moved_onto_another_branch_holds_the_cleanup(
+def test_a_main_checkout_on_the_tasks_branch_holds_the_cleanup(
     tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
     command("land", "merged", "SLUG")(capsys, world)
-    moved = tmp_path / "moved"
-    run_git(world.checkout, "worktree", "move", str(world.worktree), str(moved))
-    run_git(moved, "switch", "--quiet", "--create", "other-work")
+    run_git(world.checkout, "worktree", "remove", str(world.worktree))
+    run_git(world.checkout, "switch", "--quiet", BRANCH)
     refused = command("land", "clean", "SLUG")(capsys, world)["refusal"]
     assert refused["code"] == "registered"
-    assert str(moved.resolve()) in refused["why"]
+    assert "is checked out at" in refused["why"]
     assert run_git(world.checkout, "branch", "--list", BRANCH)
-    assert run_git(world.checkout, "ls-remote", "origin", BRANCH)
-    assert moved.exists()
 
 
 def test_a_worktree_on_a_detached_head_is_not_removed(

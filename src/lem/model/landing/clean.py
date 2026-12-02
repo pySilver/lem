@@ -41,8 +41,8 @@ class Facts(Frozen, frozen=True, kw_only=True):
     holds it (a commit made on the forge after it), and the rebase's proof when it was
     asked; and of the worktree, whether its HEAD is the task's branch and whether a
     cherry-pick runs there; and, when its folder is not where Lem made it, the worktree git
-    still registers for the task (`registered`: moved, or holding its branch) and whether
-    that one's folder is missing too."""
+    still registers for the task (`registered`: at its path, or any that holds its branch)
+    and whether that one's folder is missing."""
 
     in_local_base: bool = False
     after_merged: bool = False
@@ -97,8 +97,8 @@ class Facts(Frozen, frozen=True, kw_only=True):
     def kept(self, slug: str, world: World) -> Refusal | None:
         """Why nothing may go while git still registers a worktree of the task: its folder is
         missing (deleted by hand, or on a volume that is not mounted), which only the owner's
-        or the session's `git worktree prune` ends, or it is elsewhere (moved, or holding the
-        branch)."""
+        or the session's `git worktree prune` ends, or a worktree, the main checkout too,
+        holds its branch."""
         path = self.registered
         if path is None:
             return None
@@ -113,10 +113,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
             )
         return Refusal(
             "registered",
-            f"git registers a worktree of {slug} at {path} (moved there, or holding its "
-            f"branch {world.branch}): nothing was removed",
-            f"the owner keeps it, or removes it with git worktree remove {path}; then lem "
-            f"land clean {slug} runs again",
+            f"the branch {world.branch} of {slug} is checked out at {path}: nothing was removed",
+            f"the owner switches {path} to another branch, then lem land clean {slug} runs "
+            "again",
         )
 
 

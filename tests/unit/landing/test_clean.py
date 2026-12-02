@@ -211,9 +211,11 @@ def test_a_worktree_git_still_registers_elsewhere_holds_the_cleanup() -> None:
         "whose folder is missing: nothing was removed"
     )
     assert "git worktree prune" in found.fix
-    moved = clean.decide(LANDED, gone, clean.Facts().away("/moved", missing=False))
-    assert isinstance(moved, Refusal)
-    assert moved.code == "registered"
-    assert "at /moved (moved there, or holding its branch" in moved.why
-    assert "git worktree remove /moved" in moved.fix
+    held = clean.decide(LANDED, gone, clean.Facts().away("/checkout", missing=False))
+    assert isinstance(held, Refusal)
+    assert held.code == "registered"
+    assert held.why == (
+        f"the branch {gone.branch} of {LANDED.task.slug} is checked out at /checkout: "
+        "nothing was removed"
+    )
     assert isinstance(clean.decide(LANDED, gone, clean.Facts()), clean.Sweep)

@@ -81,7 +81,7 @@ class GitBranches(Protocol):
     """The acts on worktrees and branches: add and remove a worktree, add a branch with no
     worktree, move a worktree's branch back to a commit and delete a branch, each only at the
     commit named, and fast-forward a checkout; and the worktree git still registers for a task
-    (at its path, under its name when it moved, or holding its branch), which the cleanup reads
+    (at its path, or any, the main checkout too, that holds its branch), which the cleanup reads
     before it deletes anything."""
 
     def worktree_add(

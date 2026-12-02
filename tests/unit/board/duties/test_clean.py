@@ -336,37 +336,6 @@ def wakes_of(here: Here, slug: str = SLUG) -> list[str]:
     ]
 
 
-def test_a_live_session_hears_of_the_merge_at_its_first_refusal_and_after_the_cleanup(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    here = here_of(tmp_path, with_caller())
-    tasks.create(here.where.state, record(SLUG, status="open", since=MOMENT))
-    opening.open_session(here, SLUG, "new", None, MOMENT)
-    current = tasks.read(here.where.state, SLUG)
-    tasks.update(
-        here.where.state,
-        SLUG,
-        lambda one: replace(
-            one,
-            task=replace(one.task, status="landed"),
-            landing=Landing(phase="merged"),
-        ),
-        current.revision,
-    )
-    worktree(here)
-    conflict.tick(duty_of(here, LATER, Kept()))
-    assert wakes_of(here) == []
-    at(monkeypatch, MOMENT + timedelta(minutes=5))
-    clean_server.kept(here.where.checkout, SLUG, DIRTY)
-    for minutes in (2, 3, 9):
-        conflict.tick(duty_of(here, MOMENT + timedelta(minutes=minutes), Kept()))
-    assert wakes_of(here) == ["merged"]
-    ended(here, done=replace(DONE, at=MOMENT + timedelta(minutes=10)))
-    for minutes in (11, 12):
-        conflict.tick(duty_of(here, MOMENT + timedelta(minutes=minutes), Kept()))
-    assert wakes_of(here) == ["merged", "merged"]
-
-
 def test_no_session_opens_while_the_servers_cleanup_is_due(tmp_path: Path) -> None:
     terminal = with_caller()
     here = here_of(tmp_path, terminal)

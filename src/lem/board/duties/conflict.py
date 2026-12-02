@@ -4,9 +4,8 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
 - `merged`: the merge ended the task (`landed`, or `dropped` because its pull request was closed
   on the forge), its worktree is still there, and no session of it was woken or opened since it
   ended: one wake, so that its session cleans up; with no live session the wake opens one. A
-  task whose cleanup the server takes (`clean_taken.py`) gets no wake while the server cleans it;
-  a session that still lives gets one once a refusal of it is on record, and one after that
-  cleanup, for its own part.
+  task whose cleanup the server takes (`clean_taken.py`) gets no wake while that cleanup is
+  due, and after it only a session that still lives gets one, for its own part.
 - `conflict`: the forge's last look calls the pull request conflicting at the head Lem proposed
   last, and no session was woken or opened for a conflict since that proposal: one wake for each
   head. After another task's merge, an open task with no conflict waits as it is (the owner's
@@ -76,21 +75,20 @@ def ended(record: Record) -> bool:
 
 
 def cleaned(duty: Duty, record: Record) -> None:
-    """Wake the ended task once while its worktree stays, so that its session cleans up. A
-    task whose cleanup the server takes gets no wake while the server cleans it; a session of
-    it that still lives gets one once a refusal of it is on record (again only when that
-    refusal changes), and one after that cleanup, for its own part."""
+    """Wake the ended task once while its worktree stays, so that its session cleans up; a
+    task whose cleanup the server takes, only after that cleanup and only in a session that
+    still lives, for its own part, and none while the cleanup is due."""
     slug = record.task.slug
-    if clean_taken.taken(duty.state, record):
-        since = clean_taken.told(record)
-        if since is None or not waking.carried(duty.here, slug, duty.now):
-            return
-        aim = waking.Aim(why="merged", since=since)
-        if not wakes.for_base(duty, slug, aim):
-            wakes.aimed(duty, slug, aim)
+    if clean_taken.due(duty.state, record):
         return
-    there = duty.here.worktree(slug) is not None
-    if there and not wakes.after_end(duty, slug):
+    landing = record.landing
+    ended = landing is not None and landing.phase == "ended"
+    if ended and clean_taken.takes(duty.state, record):
+        if not waking.carried(duty.here, slug, duty.now):
+            return
+    elif duty.here.worktree(slug) is None:
+        return
+    if not wakes.after_end(duty, slug):
         wakes.woken(duty, slug, "merged")
 
 
