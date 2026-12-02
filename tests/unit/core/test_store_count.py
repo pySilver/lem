@@ -1,4 +1,4 @@
-"""The count of the decisions taken without the owner, `questions.jsonl` (`store/count.py`): a
+"""The count of the decisions taken without the owner, `settled.jsonl` (`store/count.py`): a
 write that adds a decision of a level appends its line once, his own decision and a record
 written again or created with carried decisions append none, a prune leaves the file as it is,
 two tasks that write at once keep every line, and a count that fails leaves the write

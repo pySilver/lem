@@ -2,7 +2,7 @@
 
     .venv/bin/python -I tools/decision_count.py [--state .lem/state] [--days 14]
 
-It reads `questions.jsonl` of the state folder (`src/lem/records/counted.py`), the lines whose
+It reads `settled.jsonl` of the state folder (`src/lem/records/counted.py`), the lines whose
 moment is in the last `--days` days, and prints how many decisions each level took without the
 owner, how many of them were picks by time, and under the question gate what each of its
 decisions cited, equal citations counted together: a ruling or an earlier answer that settles
@@ -20,7 +20,7 @@ import msgspec
 
 from lem.records.counted import Settled
 
-COUNT = "questions.jsonl"
+COUNT = "settled.jsonl"
 GATE = "gate"
 WHERE = (
     "The questions that reached the owner are not counted here: each is in its task's record "

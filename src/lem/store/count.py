@@ -1,4 +1,4 @@
-"""`questions.jsonl` in the state folder (`records/counted.py`): one line for each decision that
+"""`settled.jsonl` in the state folder (`records/counted.py`): one line for each decision that
 a write of a task's record adds and that the owner did not take.
 
 Every change of a task's record passes `tasks.update_held`, which gives this module the record
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-COUNT = "questions.jsonl"
+COUNT = "settled.jsonl"
 # The longest words a line keeps of one text (unmeasured estimate), cut with "…".
 LONGEST = 500
 # What the count may raise, a defect of its own too: none reaches the write. The rule of the

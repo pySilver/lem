@@ -1,4 +1,4 @@
-"""One line of `questions.jsonl` in the state folder: a decision that a level took without the
+"""One line of `settled.jsonl` in the state folder: a decision that a level took without the
 owner, kept past a task's prune, for his ruling of 2026-12-01 "The queue now, and a count that
 decides about the coordinator".
 

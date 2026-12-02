@@ -233,7 +233,7 @@ Each module's docstring says what it does and why; this list says where each thi
   locks); `records/` and `kernel/`.
 - `.lem/`: Lem's settings, profile, cast and lessons. Its `state/`, which git ignores, holds each
   task's record and files, the night's and the retro's proposals, the reviewer's items, the
-  board server's look at GitHub and `questions.jsonl`, one line for each decision a level took
+  board server's look at GitHub and `settled.jsonl`, one line for each decision a level took
   without the owner, which a write of a task's record appends and no prune removes;
   `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
   review tool's configuration.
@@ -264,7 +264,7 @@ Each module's docstring says what it does and why; this list says where each thi
 - `tools/`: `board-kit` (see `skills/lem/assets/`), and `board_timing.py`, which a person or an
   agent runs by hand against a running board: how long a task's frame and a click on a card
   take, as a median, a 90th percentile and a maximum. It asserts nothing, and no level runs it.
-  `decision_count.py` is run by hand too: over the last days of `questions.jsonl`, the decisions
+  `decision_count.py` is run by hand too: over the last days of `settled.jsonl`, the decisions
   taken without the owner by level, the picks by time, and what the question gate's decisions
   cited. It asserts nothing; one unit case runs it on a file of its own.
 - `.github/workflows/`: `shadow-ci.yml` and `ci.yml` (see "Checks"), and `pages.yml`, which
