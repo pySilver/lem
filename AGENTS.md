@@ -232,8 +232,9 @@ Each module's docstring says what it does and why; this list says where each thi
   decisions, the owner, the landing); `store/` (each task's one record, written whole, and the
   locks); `records/` and `kernel/`.
 - `.lem/`: Lem's settings, profile, cast and lessons. Its `state/`, which git ignores, holds each
-  task's record and files, the night's and the retro's proposals, the reviewer's items and the
-  board server's look at GitHub; `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
+  task's record and files, the night's and the retro's proposals, the reviewer's items, the
+  board server's look at GitHub and the count of questions (`questions.jsonl`, which a write of a
+  task's record appends and no prune removes); `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
   review tool's configuration.
 - Lem's home folder, `$XDG_CONFIG_HOME/lem` or `~/.config/lem`: the machine's settings, the
   developer's own settings for every repository, the stamp of the owner's last message (`heard`),
@@ -262,6 +263,9 @@ Each module's docstring says what it does and why; this list says where each thi
 - `tools/`: `board-kit` (see `skills/lem/assets/`), and `board_timing.py`, which a person or an
   agent runs by hand against a running board: how long a task's frame and a click on a card
   take, as a median, a 90th percentile and a maximum. It asserts nothing, and no level runs it.
+  `question_count.py` is run by hand too: over the last days of `questions.jsonl`, how many
+  questions reached the owner by kind, their waits, the picks by time, and the decisions taken
+  without him by level. It asserts nothing; one unit case runs it on a file of its own.
 - `.github/workflows/`: `shadow-ci.yml` and `ci.yml` (see "Checks"), and `pages.yml`, which
   publishes the site.
 - `.claude-plugin/` and `hooks/`: what Claude Code reads to load this repository as the plugin
