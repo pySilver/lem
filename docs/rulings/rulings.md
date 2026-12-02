@@ -177,10 +177,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   or a change he never asked for; a builder closes a gap; he reads what merged. `seats.merger`
   comes from the repository, else `~/.config/lem/settings.toml`; `branch.land` stays the switch.
   (2026-11-20, 2026-11-30)
-- **A task that took an option this way is never merged by an agent: he reads one document of the
-  event, and rules in a talk.** "it cannot be automatically merged - I need to review a document
-  that describes whole context of the event and what it caused": approve, changes, start again
-  another way, or drop. (2026-12-01)
+- **A task that took an option by his settings is never merged by an agent: he reads one document
+  of the event, and rules in a talk.** "it cannot be automatically merged - I need to review a
+  document that describes whole context of the event and what it caused": approve, changes, start
+  again another way, or drop. (2026-12-01)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)

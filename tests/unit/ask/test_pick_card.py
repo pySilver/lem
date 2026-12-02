@@ -31,10 +31,12 @@ from lem.kernel.clock import now as clock_now
 from lem.model.decisions import event
 from lem.model.owner import picked
 from lem.model.owner import waiting as owner_waiting
+from lem.records.counted import Settled
 from lem.records.decisions import Taken
 from lem.store import places, tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
 from unit.ask.test_picture import WHOLE, past_yes
+from unit.core.test_store_count import counted
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -146,6 +148,17 @@ def test_the_waiter_takes_the_card_after_the_minutes_and_its_wait_ends_from_lem(
         "event-1.md",
     )
     assert result["said"] == picked.said(decision)
+    assert counted(board.state) == [
+        Settled(
+            at=decision.at,
+            task=SLUG,
+            by="lem",
+            what=decision.what,
+            chose="A dash",
+            why=decision.why,
+            waited=31,
+        )
+    ]
     assert terminal.shown is None
     document = (board.state / "tasks" / SLUG / "event-1.md").read_text()
     assert "## What Lem took" in document

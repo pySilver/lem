@@ -1,0 +1,25 @@
+"""One line of `settled.jsonl` in the state folder: a decision that a level took without the
+owner, kept past a task's prune, for his ruling of 2026-12-01 "The queue now, and a count that
+decides about the coordinator".
+
+The question gate's lines are the questions that an earlier answer or a ruling already settled:
+their `why` cites it. Lem appends the file and never reads it; `tools/decision_count.py` counts
+it.
+"""
+
+from lem.records.base import Moment, Slug, Tagged
+from lem.records.decisions import Level
+
+
+class Settled(Tagged, tag="settled", frozen=True, kw_only=True):
+    """A decision taken without the owner: when, the task, the level, what was asked, the
+    option chosen and why, each on one line, and for a pick by time the minutes the card
+    waited."""
+
+    at: Moment
+    task: Slug
+    by: Level
+    what: str
+    chose: str
+    why: str
+    waited: int | None = None
