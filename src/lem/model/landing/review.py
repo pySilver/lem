@@ -30,6 +30,8 @@ if TYPE_CHECKING:
 
 STEP = "read"
 RESOLVED = "a builder resolved a conflict with the base: one read of what it changed"
+# The requirement a review of an older tip leaves open (`unmet`).
+STALE = "nobody reviewed what changed after it"
 
 
 def newest(landing: Landing) -> Reviewed | None:
@@ -56,9 +58,7 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
     )
     left = (
         f"the last one left {must_fix(review)} must-fix" if must_fix(review) else None,
-        None
-        if review_cover.covers(review, landing, world)
-        else "nobody reviewed what changed after it",
+        None if review_cover.covers(review, landing, world) else STALE,
         review_cover.too_small(review, landing, least),
     )
     return tuple(reason for reason in left if reason)

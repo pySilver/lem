@@ -15,8 +15,8 @@ from msgspec.structs import replace
 
 from lem.model.criteria import contract
 from lem.model.landing import checks, merge_standing
+from lem.model.landing.merge_approval import digest_of
 from lem.model.landing.merge_asked import Asked
-from lem.model.landing.merge_standing import digest_of
 from lem.model.landing.world import Merger, PullSeen, Rules, World
 from lem.records.landing.merge import MergeAccepted, MergeIntent, Refused
 from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
