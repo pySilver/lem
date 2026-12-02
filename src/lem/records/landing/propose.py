@@ -118,10 +118,13 @@ class Standing(Frozen, frozen=True, kw_only=True):
     safe: the tip, the digest of the reasons it was not green, his act, and the keys of the
     reasons he saw (`reason_keys`, a key that Lem 0.4.8 reads past; None where the proposal he
     saw had none). The rule of his approval compares the keys (`merge_approval.stands`); the
-    digest judges an approval whose keys are none or of the first form (`merge_texts.holds`)."""
+    digest judges an approval whose keys are none or of the first form (`merge_texts.holds`).
+    `review_seen` is his word that he reviews the task (`Task.owner_review`) as the approval saw
+    it when he gave it: None where he had said none, or where a Lem before 0.4.15 wrote it."""
 
     tip: Sha
     reasons_digest: str
     by_act: str
     at: Moment
     reason_keys: tuple[ReasonKey, ...] | None = None
+    review_seen: Moment | None = None

@@ -29,11 +29,14 @@ def merge_rows(look: Look) -> Rows:
 
 def merge_row(look: Look) -> Row:
     """His merge of the pull request, or his check of an unresolved call, with why his
-    approval on record does not stand now, when it does not (`merge_approval.stands`)."""
+    approval on record does not stand now, when it does not (`merge_approval.stands`), and,
+    for a task he said he reviews, why the merge is his (`merging.owner_reason`), on the row
+    he acts on."""
     task = look.record.task
     intent = (look.record.landing or Landing()).intent
     key = f"merge:{task.slug}"
     answer = merge_approval.stands(look.record)
+    why = None if task.owner_review is None else merging.owner_reason(look)
     return Row(
         kind="merge",
         key=key,
@@ -43,6 +46,7 @@ def merge_row(look: Look) -> Row:
         base_tree=look.basis.tree,
         read_after_refusal=look.read_after_refusal,
         approval=None if answer.approval is None else answer.why,
+        why=why,
     )
 
 

@@ -21,6 +21,11 @@ if TYPE_CHECKING:
 CAREFUL = "whether the task is careful"
 REVIEW = "who merges the task"
 REVIEWER = "the owner"
+YOURS = "{slug}: you merge it. Its review and its checks stay as they are."
+ON_ITS_WAY = (
+    "{slug}: your word is on record, but a merge call is already on its way to GitHub, or in "
+    "its merge queue, and Lem does not take it back: lem land next {slug} says how it ended."
+)
 
 
 def marked(record: Record, taken: Taken, now: datetime) -> Record:
@@ -36,3 +41,17 @@ def marked(record: Record, taken: Taken, now: datetime) -> Record:
     elif taken.what == REVIEW and taken.chose == REVIEWER:
         task = replace(task, owner_review=now)
     return replace(record, task=task)
+
+
+def said(record: Record, taken: Taken) -> str | None:
+    """The line for the owner after his word that he reviews the task is saved in `record`:
+    the merge is his, or, while a merge call is on record (its intent, or GitHub's queue that
+    took it), that the call goes on and how he learns its end. None for any other decision."""
+    if (taken.by, taken.what, taken.chose) != ("owner", REVIEW, REVIEWER):
+        return None
+    landing = record.landing
+    calling = landing is not None and (
+        landing.intent is not None or landing.accepted is not None
+    )
+    line = ON_ITS_WAY if calling else YOURS
+    return line.format(slug=record.task.slug)

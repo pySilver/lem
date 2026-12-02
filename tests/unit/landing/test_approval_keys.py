@@ -77,7 +77,7 @@ def test_a_proposal_and_an_approval_of_lem_0_4_8_read_with_no_keys() -> None:
     )
     old = msgspec.json.decode(written, type=Proposed)
     assert old.reason_keys is None
-    stands = merge_approval.granted(old, "board", MOMENT)
+    stands = merge_approval.granted(old, "board", MOMENT, review_seen=None)
     assert stands.reason_keys is None
     # an approval of a proposal with no keys is written as Lem 0.4.8 wrote it
     raw = msgspec.json.encode(stands)
@@ -115,7 +115,7 @@ def test_a_proposal_and_an_approval_this_code_writes_hold_each_old_key_for_lem_0
     assert made.reason_keys is not None
     assert len(made.reason_keys) == len(made.reasons) == 1
     assert made.reason_keys[0].kind == "approved-alone"
-    stands = merge_approval.granted(made, "board", MOMENT)
+    stands = merge_approval.granted(made, "board", MOMENT, review_seen=None)
     assert stands.reason_keys == made.reason_keys
     held_by_0_4_8(made, ProposedOf048)
     held_by_0_4_8(stands, StandingOf048)
@@ -131,7 +131,7 @@ def must_fix_case() -> tuple[Record, Standing]:
     now = facing(tip=OTHER)
     record = opened(reviews=(LEFT,))
     made = propose.made(record, now, ())
-    stands = merge_approval.granted(made, "board", MOMENT)
+    stands = merge_approval.granted(made, "board", MOMENT, review_seen=None)
     return with_landing(record, proposed=made, standing=stands), stands
 
 
@@ -210,7 +210,7 @@ def recheck(checked: Checked | None, *, keys: bool = True) -> Record:
     return with_landing(
         found,
         proposed=proposed,
-        standing=merge_approval.granted(proposed, "board", MOMENT),
+        standing=merge_approval.granted(proposed, "board", MOMENT, review_seen=None),
     )
 
 
@@ -256,7 +256,7 @@ def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> N
     # review read clean
     first = propose.made(alone(), world(), ())
     resolved = alone(resolution=RESOLUTION, reviews=(REVIEWED, RESOLUTION_READ))
-    approved = merge_approval.granted(first, "board", MOMENT)
+    approved = merge_approval.granted(first, "board", MOMENT, review_seen=None)
     found = proposed_on(with_landing(resolved, proposed=first, standing=approved))
     landing = found.landing
     assert landing is not None and landing.proposed is not None

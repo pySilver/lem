@@ -95,13 +95,14 @@ def held(landing: Landing) -> str | None:
 
 
 def heard(record: Record) -> str | None:
-    """Why his approval on record does not stand for his later word: he said that he reviews
-    this one (`Task.owner_review`) after he approved the merge, so the newer word holds the
-    approval until he approves again. A word said before the approval holds nothing: he
-    approved after it."""
+    """Why his approval on record does not stand for his word that he reviews this one
+    (`Task.owner_review`): the task's mark now is not the one the approval saw when he gave it
+    (`Standing.review_seen`). A fact, not two clocks: an approval and a word in the same second
+    are told apart. A word after his approval holds it, his approval after his word stands, and
+    the same word logged again after that approval holds it again; an approval that a Lem before
+    0.4.15 wrote saw no mark, so a mark holds it."""
     approval = (record.landing or Landing()).standing
-    said = record.task.owner_review
-    if approval is None or said is None or said <= approval.at:
+    if approval is None or record.task.owner_review == approval.review_seen:
         return None
     return REVIEWS
 

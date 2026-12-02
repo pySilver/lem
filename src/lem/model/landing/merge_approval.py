@@ -55,27 +55,36 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
     return merge_approval_keys.Answer(approval=landing.standing, why=why)
 
 
-def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
+def granted(
+    proposed: Proposed, via: str, now: Moment, *, review_seen: Moment | None
+) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
-    criteria of the proposal he saw: their digest, and the keys of the reasons beside it."""
+    criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
+    his word that he reviews the task as the record holds it now (`review_seen`, the task's
+    `owner_review`), which each carry to a new tip keeps."""
     return Standing(
         tip=proposed.tip,
         reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act=via,
         at=now,
         reason_keys=proposed.reason_keys,
+        review_seen=review_seen,
     )
 
 
-def judged(landing: Landing, made: Proposed, *, carried: bool) -> OwnerMerge | None:
+def judged(
+    landing: Landing, made: Proposed, *, carried: bool, heard: str | None = None
+) -> OwnerMerge | None:
     """The view of the rule at the new proposal `made`, which the proposal keeps and its pull
     request shows: his approval stands while it was his merge of the tip proposed before, that
     tip carries onto the tip now (`carried`: `proposed_carries`, or a resolution's carry), the
-    criteria are the same, and each reason it is not green is one he approved (`stands`);
-    else why not. None with no approval."""
+    criteria are the same, each reason it is not green is one he approved, and no word of his
+    that he reviews the task holds it (`heard`, `merge_approval_keys.heard` of the record, as
+    `stands` reads it); else why not. None with no approval."""
     if landing.standing is None:
         return None
     why, _ = judgment(landing, made, carried=carried)
+    why = why or heard
     if why is None:
         return OwnerMerge(state="stands", why="the change and its reasons stay")
     return ended(why)

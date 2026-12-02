@@ -253,6 +253,6 @@ def test_a_grant_of_a_green_proposal_writes_no_reason_as_an_empty_list() -> None
     made = propose.made(opened(), world(), ())
     assert made.green
     assert made.reason_keys == ()
-    stands = merge_approval.granted(made, "board", MOMENT)
+    stands = merge_approval.granted(made, "board", MOMENT, review_seen=None)
     assert stands.reason_keys == ()
     assert msgspec.json.encode(stands).endswith(b',"reason_keys":[]}')

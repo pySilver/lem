@@ -733,3 +733,21 @@ def test_the_board_reads_a_stop_two_releases_back_and_the_forges_look_before_any
     broken = gather(tmp_path, ask)
     assert broken.forge.problem is not None
     assert forge.LOOK in broken.forge.problem
+
+
+def test_his_word_that_he_reviews_it_is_the_reason_on_the_merge_row_he_acts_on() -> (
+    None
+):
+    """The two rows of every merge the owner takes after a read: the review and the merge, the
+    merge row with his word under its verb, whatever the read said."""
+    for verdict in ("merge", "call"):
+        seen = opened(proposed=PROPOSED, reads=(read(verdict),))
+        said = replace(seen.record, task=replace(seen.record.task, owner_review=MOMENT))
+        shown = waits(replace(seen, record=said))
+        assert [(one.kind, one.verb) for one in shown] == [
+            ("review", "Read the merge review"),
+            ("merge", "Merge the pull request #41"),
+        ]
+        assert shown[1].what == "The owner said he reviews this one before the merge"
+        plain = waits(seen)
+        assert all(one.what is None for one in plain if one.kind == "merge")

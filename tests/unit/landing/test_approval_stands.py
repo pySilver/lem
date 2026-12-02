@@ -10,6 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
@@ -64,7 +65,7 @@ def approved(record: Record, careful: tuple[str, ...] = ()) -> Record:
     approval of that proposal."""
     found = with_landing(record, phase="open", pushed=TIP, pull=PULL)
     made = propose.made(found, NOW, careful)
-    granted = merge_approval.granted(made, "board", MOMENT)
+    granted = merge_approval.granted(made, "board", MOMENT, review_seen=None)
     return with_landing(found, proposed=made, standing=granted)
 
 
@@ -195,7 +196,9 @@ def keyless(record: Record) -> Record:
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    held = merge_approval.granted(replace(proposed, reason_keys=None), "board", MOMENT)
+    held = merge_approval.granted(
+        replace(proposed, reason_keys=None), "board", MOMENT, review_seen=None
+    )
     assert held.reason_keys is None
     return with_landing(record, standing=held)
 
@@ -215,6 +218,29 @@ def recheck_in(state: str) -> Record:
         "red": replace(CHECKED, base="a" * 40, outcome="red"),
     }
     return recheck(runs[state])
+
+
+EARLIER = MOMENT - timedelta(minutes=3)
+
+
+def saw(record: Record) -> Record:
+    """`record` open at its pull request, proposed, and his approval of it given through the
+    one writer, which reads the task's word that he reviews it as it is now."""
+    found = with_landing(record, phase="open", pushed=TIP, pull=PULL)
+    made = propose.made(found, NOW, ())
+    seen = found.task.owner_review
+    granted = merge_approval.granted(made, "board", MOMENT, review_seen=seen)
+    return with_landing(found, proposed=made, standing=granted)
+
+
+def of_lem_0_4_14(record: Record) -> Record:
+    """`record` with its approval as Lem 0.4.14 wrote it: no key of the word it saw."""
+    landing = record.landing
+    assert landing is not None and landing.standing is not None
+    written = msgspec.json.decode(msgspec.json.encode(landing.standing))
+    written.pop("review_seen", None)
+    old = msgspec.json.decode(msgspec.json.encode(written), type=Standing)
+    return with_landing(record, standing=old)
 
 
 # Each case: the record, the look of the reader (None: no look at the repository), and the
@@ -368,12 +394,30 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
         NOW,
         "the owner said after his approval that he reviews this one",
     ),
-    "he said before his approval that he reviews this one": (
+    "he said it in the second of his approval, which did not see it": (
+        lambda: task_with(approved(alone()), owner_review=MOMENT),
+        None,
+        "the owner said after his approval that he reviews this one",
+    ),
+    "his approval saw his word that he reviews this one": (
+        lambda: saw(task_with(alone(), owner_review=EARLIER)),
+        None,
+        None,
+    ),
+    "his approval saw his word, and he said it again after": (
         lambda: task_with(
-            approved(alone()), owner_review=MOMENT - timedelta(minutes=3)
+            saw(task_with(alone(), owner_review=EARLIER)), owner_review=LATER
         ),
         None,
+        "the owner said after his approval that he reviews this one",
+    ),
+    "an approval of Lem 0.4.14, with no key of the word it saw, and his word": (
+        lambda: task_with(
+            of_lem_0_4_14(saw(task_with(alone(), owner_review=EARLIER))),
+            owner_review=EARLIER,
+        ),
         None,
+        "the owner said after his approval that he reviews this one",
     ),
 }
 

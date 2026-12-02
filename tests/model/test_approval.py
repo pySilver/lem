@@ -4,8 +4,8 @@ of any reason never changes whether it stands; a new reason or other criteria ho
 does each change of a fact that changes the words main's digest compared; an approval with no
 keys stands as main's rule says; the merge duty, the line of approved tasks and the owner's
 merge wait follow the rule for the same record; and with his word that he reviews the task, no
-reader gives its merge to the merge agent, and an approval older than that word does not
-stand."""
+reader gives its merge to the merge agent, and an approval that did not see that word does
+not stand."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -57,7 +57,7 @@ def approved(record: Record, world: World) -> Record:
     """`record` with a proposal made with the look `world`, and his approval of it."""
     landing = record.landing or Landing()
     made = propose.made(record, world, ())
-    granted = merge_approval.granted(made, "board", MOMENT)
+    granted = merge_approval.granted(made, "board", MOMENT, review_seen=None)
     return replace(
         record, landing=replace(landing, proposed=made, standing=granted, refused=None)
     )
@@ -254,12 +254,15 @@ def test_an_approval_with_no_keys_stands_as_on_main(
 ) -> None:
     """The rule of main holds an approval of Lem 0.4.9 and before, but where a reader
     decided by itself before and the rule decides now: a refusal of the proposed tip but Lem's
-    own for a moved base."""
+    own for a moved base. Main had no word of his that he reviews the task, so the records here
+    hold none, and no approval saw one: the hold of an approval by that word is a row of the
+    table (`unit/landing/test_approval_stands.py`)."""
     landing = record.landing
     if landing is None or landing.standing is None:
         return
-    old = replace(landing.standing, reason_keys=None)
-    found = replace(record, landing=replace(landing, standing=old))
+    old = replace(landing.standing, reason_keys=None, review_seen=None)
+    task = replace(record.task, owner_review=None)
+    found = replace(record, task=task, landing=replace(landing, standing=old))
     answer = merge_approval.stands(found, world)
     oracle = main_standing_of(found, world)
     if answer.why is not None and answer.why.startswith(HELD):
@@ -299,7 +302,7 @@ def test_with_his_word_that_he_reviews_it_no_reader_gives_the_merge_to_the_agent
     assert merging.owner_reason(look) == merge.REVIEWS
     standing = merge_approval.stands(record).standing
     approval = (record.landing or Landing()).standing
-    if approval is not None and said > approval.at:
+    if approval is not None and said != approval.review_seen:
         assert standing is None
     if merging.merge_wait(look) == merging.MERGES:
         assert standing is not None

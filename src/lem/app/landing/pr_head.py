@@ -3,8 +3,8 @@
 time, folded (`pr_events.py`); the time the task ran without
 him; why it is careful, and who merges it for that: the owner, or the merge agent where the
 settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); that the owner
-reviews it before the merge, by his word (`Task.owner_review`, as the record holds it when the
-text is written: a word said after the proposal is on the board, not in this text); each built
+reviews it before the merge, by his word (`Task.owner_review`; a word said after the text
+was written reaches it at the merge review, `merge_notes.reviewed`); each built
 file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
 not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
 

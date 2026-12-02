@@ -1079,7 +1079,11 @@ def test_his_word_after_a_read_that_said_merge_stops_the_server_and_his_merge_la
     served(world, own_home, monkeypatch)
     state = world.task_folder.parents[1]
     assert merging.merge_wait(merging_look(tasks.read(state, SLUG))) == merging.MERGES
-    assert REVIEWS(capsys, world)["ok"] is True
+    logged = REVIEWS(capsys, world)
+    assert logged["ok"] is True
+    assert logged["say"] == (
+        f"{SLUG}: you merge it. Its review and its checks stay as they are."
+    )
     shown = command("task", "show", "SLUG")(capsys, world)["result"]
     assert shown["owner_review"] == world.record()["task"]["owner_review"]
     assert "intent" not in world.record()["landing"]
