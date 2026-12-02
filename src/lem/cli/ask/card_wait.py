@@ -21,7 +21,8 @@ SAID = "said"
 
 
 def recorded(here: Context, page: str) -> answer.Words | None:
-    """The answer an earlier waiter took, or the board of Lem 0.4.6, if one is there."""
+    """The answer an earlier waiter took, the board of Lem 0.4.6, or a pick by time of the
+    board's server, if one is there."""
     folder = here.task
     if folder is None:
         return None
@@ -72,7 +73,8 @@ def final_answer(
 
 
 def after_board(here: Context, page: str, kept: answer.Words) -> None:
-    """Read a later overlay pick before closing the board's answered card."""
+    """Read a later overlay pick before closing a card that the board or a pick by time
+    answered."""
     try:
         told = here.overlay.outcome(page)
     except OSError, Unanswered, PageRefused:

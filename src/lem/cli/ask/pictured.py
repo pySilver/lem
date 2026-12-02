@@ -1,14 +1,17 @@
 """The parts of a question's picture as its page shows them: what was agreed, the case as a
-numbered list, the chart, then one callout of what waits for the answer and what the choice
-affects (`model/owner/after_yes.py`), and after them the question's own free words. They go in
-its `body`, above its options; the runtime draws no key of its own for them."""
+numbered list, the chart, then one callout of what waits for the answer, what the choice
+affects (`model/owner/after_yes.py`) and what its next step destroys, and after them the
+question's own free words. They go in its `body`, above its options; the runtime draws no key
+of its own for them."""
 
 from lem.app.asking import words
 from lem.model.owner import after_yes
 
 type Spec = dict[str, object]
 # The keys of a question that are parts of its picture.
-PARTS = frozenset(("agreed", "case", "chart", "stopped", "holds", "stakes"))
+PARTS = frozenset(
+    ("agreed", "case", "chart", "stopped", "holds", "stakes", "irreversible")
+)
 
 
 def shown(spec: Spec) -> Spec:
@@ -54,7 +57,8 @@ def parts_of(question: Spec) -> list[object]:
 
 
 def callout_of(question: Spec) -> list[object]:
-    """The callout of what waits for the answer and what the choice affects, or none."""
+    """The callout of what waits for the answer, what the choice affects and what its next
+    step destroys, or none."""
     holds = words.pieces(question.get("holds"))
     line = after_yes.meanwhile(words.said(question.get("stopped")), holds)
     if line is None:
@@ -63,6 +67,9 @@ def callout_of(question: Spec) -> list[object]:
     stakes = words.said(question.get("stakes"))
     if stakes:
         lines.append(f"**At stake:** {stakes}")
+    destroys = words.said(question.get("irreversible"))
+    if destroys:
+        lines.append(f"**Only the owner answers it:** {destroys}")
     return [{"callout": "\n\n".join(lines), "tone": "warn"}]
 
 

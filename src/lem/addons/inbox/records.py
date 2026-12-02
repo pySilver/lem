@@ -8,7 +8,9 @@ from lem.records.base import Frozen, Moment
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """The identity of what waits and the facts that make it a new message."""
+    """The identity of what waits and the facts that make it a new message: a card's line of
+    the owner's rule of a pick by time too (`takes`, a key that Lem 0.4.7 reads past), so that
+    a change of his settings sends the question again with the line that is true now."""
 
     key: str
     task: str
@@ -18,6 +20,7 @@ class Wait(Frozen, frozen=True, kw_only=True):
     session: str | None = None
     tip: str | None = None
     review_digest: str | None = None
+    takes: str | None = None
 
 
 class Entry(Frozen, frozen=True, kw_only=True):

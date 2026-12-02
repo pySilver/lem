@@ -47,6 +47,7 @@ def prompt_of(wire: Spec, default: str, title: str, shared: object) -> Prompt:
             "stopped": words.said(wire.get("stopped")),
             "holds": words.pieces(wire.get("holds")),
             "stakes": words.said(wire.get("stakes")),
+            "irreversible": words.said(wire.get("irreversible")),
         },
         Prompt,
     )

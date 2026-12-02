@@ -1,6 +1,7 @@
 """The look at a workspace that the list of what waits reads (`project.waiting_model` on `main`):
-every task's record, the owner's presence, the tasks' newest sessions as the terminal shows them,
-the guard's stops that stand, the worktrees there, and the server's last look at the forge.
+every task's record, the owner's presence and his rule of a pick by time, the tasks' newest
+sessions as the terminal shows them, the guard's stops that stand, the worktrees there, and the
+server's last look at the forge.
 
 The terminal is asked once, and only when a task has a session on record. When it cannot say,
 no task can show as one with no session, and the look says why.
@@ -9,7 +10,15 @@ no task can show as one with no session, and the look says why.
 import os
 from typing import TYPE_CHECKING
 
-from lem.app.owner import cards, forge, merge_bases, read_order, releases, sessions
+from lem.app.owner import (
+    auto_pick,
+    cards,
+    forge,
+    merge_bases,
+    read_order,
+    releases,
+    sessions,
+)
 from lem.kernel import paths
 from lem.model.owner import looks as owner_looks
 from lem.records.base import Frozen
@@ -59,21 +68,24 @@ def looked_from(
     demo: bool = False,
 ) -> Looked:
     """The look at the workspace of `here` from facts already read: its records, the
-    terminal's sessions by task with why they are not known (`said`), and the merge bases."""
+    terminal's sessions by task with why they are not known (`said`), and the merge bases;
+    each task with the owner's rule of a pick by time."""
     shown, unknown = said
     seen = forge.read(here.where.state)
+    home = here.home or paths.home(os.environ)
+    looks = tuple(
+        look_of(
+            here,
+            record,
+            sessions.for_record(here, record, shown, demo=demo),
+            seen,
+            bases.for_task(record),
+        )
+        for record in releases.with_stops(read.readable)
+    )
     return Looked(
-        looks=tuple(
-            look_of(
-                here,
-                record,
-                sessions.for_record(here, record, shown, demo=demo),
-                seen,
-                bases.for_task(record),
-            )
-            for record in releases.with_stops(read.readable)
-        ),
-        presence=owner.read(here.home or paths.home(os.environ)),
+        looks=auto_pick.ruled(looks, auto_pick.rule(home, os.environ)),
+        presence=owner.read(home),
         unknown=unknown,
         forge=seen,
         unread=survey.warnings(here.where.state, read.unread),

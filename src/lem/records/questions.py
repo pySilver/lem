@@ -14,7 +14,10 @@ type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
-    """His answer: the option and its label, his note, from where and on what, and when."""
+    """His answer: the option and its label, his note, from where and on what, and when; or
+    the recommended option of a card that Lem took by his settings when he did not answer, with
+    the number of that pick's decision (`decision`, a key that Lem 0.4.7 reads past; its
+    `source` is `session`, a value that Lem 0.4.7 knows)."""
 
     option: str
     label: str
@@ -24,13 +27,16 @@ class Answer(Frozen, frozen=True, kw_only=True):
     device: Literal["phone", "computer"] | None = None
     agent: str | None = None
     at: Moment
+    decision: int | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):
     """A question: its id, topic and words, the options, the note shown with it, the digest of
     what it shows, when it was asked, and his answer once he gave one; a card asked past his yes
     also keeps the line of what waits for its answer (`meanwhile`, a key that Lem 0.4.7 reads
-    past), and a card asked before it has none."""
+    past), and a card asked before it has none; and, keys that Lem 0.4.7 reads past, why such a
+    card is never taken by time: its next step destroys something while the build runs
+    (`irreversible`)."""
 
     id: str
     topic: Topic
@@ -42,3 +48,4 @@ class Question(Frozen, frozen=True, kw_only=True):
     answer: Answer | None = None
     took_effect: str | None = None
     meanwhile: str | None = None
+    irreversible: str | None = None

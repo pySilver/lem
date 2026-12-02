@@ -10,7 +10,7 @@ the task repairing the base is that task's, not his.
 
 from typing import TYPE_CHECKING
 
-from lem.model.owner import answers, turns
+from lem.model.owner import answers, pick, turns
 from lem.model.owner.looks import Row
 from lem.model.task import breaker_question, feature_parts
 from lem.records.holds import Blocked, BreakerHold, OwnerHold
@@ -103,7 +103,7 @@ def blocked_rows(look: Look) -> tuple[Row, ...]:
 
 def card_rows(look: Look) -> tuple[Row, ...]:
     """Each open card of the task's live session, oldest first, with the line of
-    what waits for its answer."""
+    what waits for its answer and the line of the owner's rule of a pick by time."""
     task, session = look.record.task, look.session
     if session is None or not session.live:
         return ()
@@ -116,6 +116,7 @@ def card_rows(look: Look) -> tuple[Row, ...]:
             card=one.id,
             prompt=one.question,
             meanwhile=one.meanwhile,
+            takes=pick.line(look.pick, task, one),
         )
         for one in task.questions
         if one.topic == "card" and one.answer is None and one.id in session.cards

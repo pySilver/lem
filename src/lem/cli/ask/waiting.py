@@ -93,7 +93,7 @@ def poll(here: Context, page: str) -> answer.Words | None:
     """Read one turn of a wait, taking an end from either surface."""
     kept = card_wait.recorded(here, page)
     if kept is not None:
-        if kept.get("from") == "board":
+        if kept.get("from") in {"board", answer.LEM}:
             card_wait.after_board(here, page, kept)
         return kept
     told = here.overlay.outcome(page)

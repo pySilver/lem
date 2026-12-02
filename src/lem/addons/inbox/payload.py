@@ -19,17 +19,23 @@ REPLACED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, the head of the
-    merge agent's review, and the criteria that wait for his yes."""
+    """The plan path to attach, the breaker text to show above the question, the merge
+    agent's review whole and the documents of the task's picks by time, and the criteria that
+    wait for his yes."""
 
     plan: str | None = None
     breaker: str | None = None
     review: str | None = None
+    events: tuple[str, ...] = ()
     criteria: str | None = None
 
     def above(self) -> str | None:
-        """The text above the question: the criteria, or the breaker's document."""
-        return self.criteria or self.breaker
+        """The text above the question: the criteria, the breaker's document, or the
+        documents of the picks by time and the merge agent's review, whole, so that the
+        message is one page."""
+        review = (self.review,) if self.review else ()
+        merged = "\n\n".join((*self.events, *review))
+        return self.criteria or self.breaker or merged or None
 
 
 def message(
@@ -59,16 +65,18 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     if not wait.session:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
-    words = body.question(found, plan, written.review)
+    words = body.question(found, plan)
     above = written.above()
     return f"{above}\n\n{words}" if above else words
 
 
-def withdrawal(entry: Entry, *, replaced: bool) -> Payload:
-    """Withdraw the same question as the session that sent it."""
+def withdrawal(entry: Entry, *, replaced: bool, taken: str | None = None) -> Payload:
+    """Withdraw the same question as the session that sent it: with the line of what Lem
+    took when a pick by time answered it (`taken`)."""
     message_id = entry.sent.message_id if entry.sent else ""
+    said = REPLACED if replaced else WITHDRAWN
     return Payload(
-        body=REPLACED if replaced else WITHDRAWN,
+        body=taken or said,
         idempotency_key=f"{entry.key}-withdrawn",
         reply_to=message_id,
         supersedes=(message_id,),
