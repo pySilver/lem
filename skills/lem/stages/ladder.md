@@ -44,7 +44,8 @@ record shows later which level changes picks and which never does.
    Both for one option: settled, `lem decisions log SLUG --by experts --experts FOLDER --chose
    OPTION --why TEXT`, with no `--what` and no `--option`: the log takes the question and the
    options from the experts' record, keeps each answer with the model family of the agent that
-   gave it, and refuses a `--chose` that is not the option every expert picked. On a machine with
+   gave it, and refuses a `--chose` that is not the option every expert picked, exactly as the
+   brief gave it. One brief feeds one decision: a second decision briefs the experts again. On a machine with
    one of their agents (no Codex), one expert answers alone, and its pick settles the same way,
    which the record and the pull request name as one expert. Experts that split settle nothing:
    the next level.
