@@ -35,12 +35,12 @@ class Person(Frozen, frozen=True, kw_only=True):
 
 def named(parts: tuple[seats.Seat, ...]) -> tuple[Named, ...]:
     """Add the answer names and mark which agents can start."""
-    from lem.addons.cast.names import name_of
-
     return tuple(
         Named(
             **msgspec.structs.asdict(seat),
-            name=name_of(seat.model, "sol" if seat.agent == "codex" else seat.agent),
+            name=experts.name_of(
+                seat.model, "sol" if seat.agent == "codex" else seat.agent
+            ),
             here=seat.agent == "claude" or experts.answers(seat.agent, os.environ),
         )
         for seat in parts

@@ -159,8 +159,8 @@ cannot stand in, the task waits for you. Type "go on" in its session, and Lem tr
 | `seats.planner` | `"claude/opus:high"` | the planner of the plan talk |
 | `seats.merger` | `"claude/opus:high"` | the merge agent |
 | `seats.session` | `"claude/opus:high"` | the agent of the session of each task |
-| `seats.experts` | `["claude/fable:high", "codex/gpt-6.2-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab` |
-| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. `false` turns it off |
+| `seats.experts` | `["claude/fable:high", "codex/gpt-6.2-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
+| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. `false` turns it off |
 
 ### `[naps]`
 

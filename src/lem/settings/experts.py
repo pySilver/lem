@@ -5,6 +5,7 @@ An expert answers only where its agent is on the machine: Claude Code is where L
 needs its command (the owner, 2026-11-18: without Codex, "degraded to a single expert").
 """
 
+import re
 import shutil
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
     from lem.settings.shared import Seats
 
 CLAUDE = "claude"
+# A word of a model's name that holds a letter: `gpt-6.2-astra` gives `gpt` and `astra`.
+WORD = re.compile(r"[a-z0-9]*[a-z][a-z0-9]*")
 
 
 class Expert(Seat, frozen=True, kw_only=True):
@@ -53,3 +56,12 @@ def seats_of(given: Seats) -> dict[str, Seat | None]:
         for name, line in lines.items()
         if name != "experts"
     }
+
+
+def name_of(model: str | None, otherwise: str) -> str:
+    """The name of a seat in a record, which the panel's seats, the experts and the grilling
+    share: the last word of its model that contains a letter, or `otherwise`."""
+    if model is None:
+        return otherwise
+    words = WORD.findall(model.lower())
+    return words[-1] if words else otherwise

@@ -1,6 +1,7 @@
 # Claude Code: ask-experts
 
-A part of `../claude-code.md`, read when a session starts the experts.
+A part of `../claude-code.md`, read when a session starts the experts, or the agents of the
+grilling of the criteria.
 
 ## ask-experts
 
@@ -38,3 +39,19 @@ Start each by its agent, and never with a model or an effort the entry does not 
   open waits for input and never starts (seen 2026-11-16, a headless Codex review). `-o` writes its last message into the answer file. You are told when the command
   exits; then record the answer with the same command, with `--agent codex`. A non-zero exit, or an answer file that is
   not there, is an expert that did not answer: the skill's step 3 says what follows.
+
+## The grilling
+
+`lem criteria grill SLUG start` prints the same parts: `brief`, `worktree`, and in `seats` each
+agent with its `number`, `agent`, `model`, `effort` and `answer`. Start each one as an expert
+above, with the same prompt, and the `Plan` agent or `codex exec` line that its `agent` names;
+the form of its answer is the one `prompts/grilling.md` gives, which the brief names. Keep each
+agent's `number`: the session records it by that number, `lem criteria grill SLUG done --seat N
+--file ANSWER`, in place of `lem experts record`. A Codex that exits with a code that is not 0
+or leaves no answer file, a Claude agent that ends with an error, and an answer that `done`
+refused, while time is left, are `--why "WHY" --stand-in` in place of `--file`; start the
+`stand_in` it prints the same way, on the same brief. The wait, `lem criteria grill SLUG wait`,
+is `run-in-background`, and its end wakes you as an expert's does. When it prints `passed` with
+agents still `open`, record first each answer file that is there with `--file`; then stop each
+agent still open with `TaskStop` and its name, and close it with `--why "did not end within 8
+minutes"` and no `--stand-in`.
