@@ -4,8 +4,8 @@ on `main`).
 
 It ends with the line when the record has the read (`Shape`): the task named first, its type
 with the owner's words, and its track. It ends with no line, and why, when the task is a night's
-(the night's report names it), when it is parked or ended before its read, when its order waits
-for the owner, when its session is gone, and after the bound.
+(the night's report names it), when it is parked or ended before its read, when its order or the
+one question of its read waits for the owner, when its session is gone, and after the bound.
 """
 
 from typing import TYPE_CHECKING
@@ -40,6 +40,12 @@ class FirstLine(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def ended(task: Task) -> FirstLine | None:
     """How the wait ends by the task's record now, or None while it waits."""
     slug = task.slug
+    if isinstance(task.hold, OwnerHold) and task.hold.on == "request":
+        why = (
+            f"{slug} waits for the owner's answer to the one question of its read; its first "
+            "line comes with his answer, in its own session"
+        )
+        return FirstLine(task=slug, say=None, why=why)
     if task.shape is not None and task.night is None:
         return FirstLine(task=slug, say=line_of(task))
     why = ended_why(task)

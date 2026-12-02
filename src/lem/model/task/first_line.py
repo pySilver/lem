@@ -20,6 +20,9 @@ from lem.records.holds import OwnerHold
 from lem.records.task import Shape, Task, Then
 
 LEM = re.compile(r"^/lem\s+")
+# The holds under which the read waits for his answer: his order that names no task, and the one
+# question of a read that is not clear (`stages/new.md`, step 1). The line comes with his answer.
+ASKED = frozenset(("order", "request"))
 
 
 class Read(Frozen, frozen=True, kw_only=True):
@@ -64,12 +67,13 @@ def stands_in(task: Task, read: Read) -> str:
 
 def line_of(task: Task, read: Read) -> Line | None:
     """What the task's first line is made of; None for a night task, whose report names it,
-    before its read names its path, and while his order waits for his answer."""
+    before its read names its path, and while his order or the one question of its read waits
+    for his answer."""
     shape = task.shape
     hold = task.hold
     if task.night is not None or shape is None or shape.then is None:
         return None
-    if isinstance(hold, OwnerHold) and hold.on == "order":
+    if isinstance(hold, OwnerHold) and hold.on in ASKED:
         return None
     return Line(
         task=task,

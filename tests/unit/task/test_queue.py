@@ -500,3 +500,35 @@ def test_a_move_does_not_go_around_a_queue(tmp_path: Path) -> None:
     assert result(lem("task", "move", "next", "building", cwd=tmp_path))["status"] == (
         "building"
     )
+
+
+def test_the_one_question_of_a_read_is_a_row_of_his_with_no_first_line_until_he_answers(
+    tmp_path: Path,
+) -> None:
+    """The read's one question is put on record before it is asked (`stages/new.md`, step 1):
+    the guess with the hold `request`, so that it is a row of "Waits for you" and goes to his
+    Inbox as an interview does; no first line is said until his answer reads it again."""
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    guess = ("--type", "fix", "--why", "the total is wrong", "--track", "small")
+    asked = lem(
+        "task",
+        "read",
+        SLUG,
+        *guess,
+        "--then",
+        "fast",
+        "--wait",
+        "request",
+        cwd=tmp_path,
+    )
+    assert asked.code == 0, asked.stdout + asked.stderr
+    assert asked.envelope().get("say") is None
+    waits = result(lem("waiting", cwd=tmp_path))
+    assert [(row["task"], row["line"]) for row in waits["held"]] == [
+        (SLUG, "the request waits for the owner")
+    ]
+    answered = lem("task", "read", SLUG, *guess, "--then", "fast", cwd=tmp_path)
+    assert read(where, SLUG).task.hold is None
+    assert said(answered).startswith('fix: "fix the login".')
+    assert result(lem("waiting", cwd=tmp_path))["held"] == []

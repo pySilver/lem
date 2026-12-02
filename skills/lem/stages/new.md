@@ -150,8 +150,12 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    guess first, before the read of step 8: "I read this as a fix for the fast track: one rule in
    `shop/dates.py`. Fast track? (y/n)", or "Is the 0 wrong today, a fix, or do you want a new rule
    for refunds, a feat?" (his example of 2026-11-16: "From such input its kinda hard to deduct if
-   we want to investigate the bug or its a feature request."). The task stays `shaping` with no
-   read on record while the question waits, so a session that takes it up asks it again. A
+   we want to investigate the bug or its a feature request."). Before you ask it, put your guess
+   on record with the wait for his answer, `lem task read SLUG --type TYPE --why "WHY" --track
+   TRACK --wait request`, with no `--order` and no `--after`: it prints no `say`, the task stays
+   `shaping`, and the hold `the request waits for the owner` gives it its row in "Waits for you"
+   and its question in his Inbox, as an interview has. A session that takes the task up finds that
+   hold and asks the question again. His answer is the read of step 8, with no `--wait`. A
    question on the order names each answer, so that no answer
    has two readings: each open task that fits his words, and "no order": "Queue this after
    gift-note-in-export, after gift-note-on-invoice, or no order?". When one task fits, or none,
@@ -458,5 +462,4 @@ queued task").
      `stages/interview.md` here: it reads the builder's `report.md` as the scout's report,
      and its commits stay on the branch for the lead. His approval of the criteria on the
      standard track replaces the fast track's. So does an approval with `--alone` of a night's
-     task, also over a fast-track approval that was `--alone` itself, and one that his rule of a
-     pick by time made at the criteria's page (`stages/interview.md`, step 6): both stay in the record, and the pull request is not green for it.
+     task, also over a fast-track approval that was `--alone` itself: both stay in the record, and the pull request is not green for it.
