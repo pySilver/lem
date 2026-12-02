@@ -3,10 +3,10 @@ only: the files hold the truth, and a server that starts again starts with none 
 
 For each workspace: when it last looked at the forge and pruned, each bookkeeping of a pull
 request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
-try), the merges this server runs, the line of each merge's end, the problems its board
-shows (`serve.Workspace.forge`, `failed`, `pruned` and `session_problem` on `main`), and when
-the traceback of each fault of a duty last went to the server's log. Beside them, the problem of
-each loop of the server's life whose last step failed, which every board shows.
+try), the merges and the cleanups this server runs, the line of each merge's end, the problems
+its board shows (`serve.Workspace.forge`, `failed`, `pruned` and `session_problem` on `main`), and
+when the traceback of each fault of a duty last went to the server's log. Beside them, the problem
+of each loop of the server's life whose last step failed, which every board shows.
 """
 
 import threading
@@ -60,6 +60,7 @@ class Kept:
     done: set[Key] = field(default_factory=set)
     failed: dict[Key, datetime] = field(default_factory=dict)
     merging: dict[str, threading.Thread] = field(default_factory=dict)
+    cleaning: dict[str, threading.Thread] = field(default_factory=dict)
     said: dict[str, str] = field(default_factory=dict)
     problems: dict[str, str] = field(default_factory=dict)
     traces: Traces = field(default_factory=Traces)
@@ -74,6 +75,16 @@ class Kept:
                 return False
             thread.start()
             self.merging[slug] = thread
+            return True
+
+    def start_clean(self, slug: str, thread: threading.Thread) -> bool:
+        """Start one cleanup per task, none while a cleanup of it still runs."""
+        with self.merge_lock:
+            current = self.cleaning.get(slug)
+            if current is not None and current.is_alive():
+                return False
+            thread.start()
+            self.cleaning[slug] = thread
             return True
 
     def due(self, key: Key, now: datetime) -> bool:

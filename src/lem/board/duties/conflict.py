@@ -3,7 +3,9 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
 
 - `merged`: the merge ended the task (`landed`, or `dropped` because its pull request was closed
   on the forge), its worktree is still there, and no session of it was woken or opened since it
-  ended: one wake, so that its session cleans up; with no live session the wake opens one.
+  ended: one wake, so that its session cleans up; with no live session the wake opens one. Once
+  the server took the cleanup (`clean.py`), the wake goes only to a session that still lives, for
+  its own part of the cleanup.
 - `conflict`: the forge's last look calls the pull request conflicting at the head Lem proposed
   last, and no session was woken or opened for a conflict since that proposal: one wake for each
   head. After another task's merge, an open task with no conflict waits as it is (the owner's
@@ -26,6 +28,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing.merged import CLOSED
 from lem.app.owner import forge, releases
+from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
 from lem.model.landing import merge_front, merge_standing
 from lem.records.holds import ReleaseHold
@@ -72,9 +75,13 @@ def ended(record: Record) -> bool:
 
 
 def cleaned(duty: Duty, record: Record) -> None:
-    """Wake the ended task once while its worktree stays, so that its session cleans up."""
+    """Wake the ended task once while its worktree stays, so that its session cleans up; once
+    the server took the cleanup, wake only a session that still lives, for its own part."""
     slug = record.task.slug
-    if duty.here.worktree(slug) is None:
+    took = record.landing.cleaned if record.landing else None
+    by_server = took is not None and took.by == "server"
+    there = duty.here.worktree(slug) is not None
+    if not (there or (by_server and waking.carried(duty.here, slug, duty.now))):
         return
     if not wakes.after_end(duty, slug):
         wakes.woken(duty, slug, "merged")

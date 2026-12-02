@@ -63,7 +63,7 @@ if TYPE_CHECKING:
 
 type Capsys = pytest.CaptureFixture[str]
 LOOK = timedelta(seconds=180)
-NAMES = ("forge", "merge", "conflict", "queue", "sync", "guard", "prune")
+NAMES = ("forge", "clean", "merge", "conflict", "queue", "sync", "guard", "prune")
 
 
 def workspace(folder: Path) -> Path:
@@ -780,6 +780,36 @@ def test_the_board_records_the_forge_merge_and_only_wakes_the_live_task_session(
     assert terminal.sessions() == panes
     assert len(terminal.openings) == 2
     assert terminal.closed == []
+
+
+def test_a_merge_on_github_while_no_session_runs_ends_cleaned_by_the_server(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """fast-track-checks-read-criteria-file, 2026-12-01: the server recorded the merge while
+    agterm failed, and the cleanup waited 677.5 minutes for a session. Now the server cleans the
+    task itself: no session, agterm answering nothing, and no wake heard."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    terminal = frame.bound(places.workspace(world.checkout)).terminal
+    assert isinstance(terminal, FakeTerminal)
+    terminal.unreadable = "agterm did not answer"
+    world.forge.outside_merge(1)
+
+    now = clock.now()
+    runner.tick(own_home, now)
+    for run in MEMORY.of(world.checkout).cleaning.values():
+        run.join()
+
+    record = world.record()
+    assert record["task"]["status"] == "landed"
+    assert record["landing"]["phase"] == "ended"
+    assert record["landing"]["cleaned"]["by"] == "server"
+    assert not world.worktree.exists()
+    assert not run_git(world.checkout, "branch", "--list", BRANCH)
+    assert terminal.told == []
+    assert terminal.openings == []
+    assert due(capsys, world) == "done"
 
 
 def test_a_pull_request_closed_on_github_drops_the_task_and_its_branch_keeps_its_commits(

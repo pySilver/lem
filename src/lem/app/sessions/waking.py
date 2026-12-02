@@ -64,6 +64,13 @@ class Aim(Frozen, frozen=True, kw_only=True):
         return msgspec.structs.replace(self, since=moment)
 
 
+def carried(here: Here, slug: str, now: datetime) -> bool:
+    """Whether a live session carries the task now."""
+    newest = log.newest_open(log.read(here.folder(slug)))
+    pane = seen.look(here).carries(newest, now)
+    return newest is not None and pane is not None
+
+
 def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -> Woken:
     """Send the line to the task's live session, or open one."""
     return sent(here, slug, Aim(why=why, head=head), now)

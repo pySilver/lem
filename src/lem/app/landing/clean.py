@@ -14,7 +14,7 @@ from lem.app.landing import changes, clean_items, merge_step, merge_world
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
 from lem.model.landing.clean_items import Outcome, given
-from lem.records.landing.merge import Cleaned
+from lem.records.landing.merge import Cleaned, Cleaner
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -34,8 +34,8 @@ def failed(what: str, branch: str, slug: str) -> Refusal:
     )
 
 
-def swept(context: Context, sweep: clean.Sweep) -> Cleaned:
-    """Remove what `sweep` names, and say what went and what stayed."""
+def swept(context: Context, sweep: clean.Sweep, by: Cleaner) -> Cleaned:
+    """Remove what `sweep` names, and say what went and what stayed, and who took it."""
     git, world = context.ports.git, context.world
     checkout, slug = context.workspace.checkout, context.record.task.slug
     if sweep.worktree:
@@ -56,12 +56,14 @@ def swept(context: Context, sweep: clean.Sweep) -> Cleaned:
         branch_left=sweep.branch_left,
         rebased=sweep.rebased is not None,
         at=world.now,
+        by=by,
     )
 
 
 def ended(record: Record, *, cleaned: Cleaned) -> Record:
-    """The record with what the cleanup did, and the landing ended."""
-    return changes.landing(record, cleaned=cleaned, phase="ended")
+    """The record with what the cleanup did, and the landing ended; a refusal the server's
+    cleanup kept before is answered."""
+    return changes.landing(record, cleaned=cleaned, phase="ended", unclean=None)
 
 
 def facts_of(context: Context) -> clean.Facts:
@@ -74,7 +76,7 @@ def facts_of(context: Context) -> clean.Facts:
     return merge_world.branch_facts(context, merged, asks=asks)
 
 
-def act(context: Context) -> Outcome:
+def act(context: Context, by: Cleaner = "session") -> Outcome:
     """Name the backlog items an ended task's branch adds that never landed, while the branch
     is there; remove what may go, and end the landing."""
     sweep = clean.decide(context.record, context.world, facts_of(context))
@@ -84,7 +86,7 @@ def act(context: Context) -> Outcome:
     lost = clean_items.read(
         context.ports.git, checkout, context.record, context.world, sweep
     )
-    cleaned = swept(context, sweep)
+    cleaned = swept(context, sweep, by)
     context.write(context.record, partial(ended, cleaned=cleaned))
     return given(cleaned, lost)
 

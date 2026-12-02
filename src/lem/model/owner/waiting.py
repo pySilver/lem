@@ -4,10 +4,11 @@ rows grouped by task.
 
 A task two releases back has one row, the stop's, and nothing else of it is his until the drop.
 A stop the guard logged, or a session the task lacks, comes first; then a breaker, his wait in
-his turn, a task queued after a dropped one, his block, each open card; a plan to read; a merge
-review that calls him; and last a pull request whose merge waits for him. A landed task has only
-its session's row. Rows of one kind keep the order of their moments. A task counts once,
-however many of its things wait.
+his turn, a task queued after a dropped one, his block (or a landed task's cleanup that the board
+server took and that refused), each open card; a plan to read; a merge review that calls him; and
+last a pull request whose merge waits for him. A landed task has only its session's row and the
+row of its cleanup that refused. Rows of one kind keep the order of their moments. A task counts
+once, however many of its things wait.
 """
 
 from itertools import chain
@@ -63,7 +64,9 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
     if isinstance(hold, ReleaseHold) and task.status not in ENDED:
         return (released_row(task.slug, hold),)
     first = need.session_rows(look, tasks, now)
-    if task.status in ENDED or isinstance(hold, Parked):
+    if task.status in ENDED:
+        return first + unclean_rows(look)
+    if isinstance(hold, Parked):
         return first
     return first + going_rows(look, tasks)
 
@@ -73,6 +76,23 @@ def going_rows(look: Look, tasks: Mapping[str, Task]) -> Rows:
     asked = held.hold_rows(look) + held.after_rows(look, tasks)
     shown = held.blocked_rows(look) + held.card_rows(look)
     return asked + shown + merges.merge_rows(look)
+
+
+def unclean_rows(look: Look) -> Rows:
+    """The row of a landed task whose cleanup the board server took and that refused, while
+    the cleanup is still due: the owner's, or its session's, with the refusal's words."""
+    record = look.record
+    landing = record.landing
+    unclean = landing.unclean if landing else None
+    if unclean is None or landing is None or landing.phase == "ended":
+        return ()
+    slug = record.task.slug
+    why = f"the server did not clean it up: {unclean.why}"
+    return (
+        Row(
+            kind="blocked", key=f"blocked:{slug}", task=slug, since=unclean.at, why=why
+        ),
+    )
 
 
 def released_row(slug: str, hold: ReleaseHold) -> Row:
