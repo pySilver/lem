@@ -2,6 +2,9 @@
 pull request (`main:tests/unit/test_land_text.py`), and the careful call that makes a fast task
 a person's to read."""
 
+from typing import TYPE_CHECKING
+
+import pytest
 from msgspec.structs import replace
 
 from lem.model.landing import careful, green, green_owner, propose_careful
@@ -26,7 +29,10 @@ from unit.landing.proposals import (
     taken,
     with_landing,
 )
-from unit.landing.worlds import CHECKED, MOMENT, REVIEWED
+from unit.landing.worlds import CHECKED, MOMENT, PROPOSED, REVIEWED, RULES, world
+
+if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
 
 
 def test_a_task_that_meets_the_seven_is_green_on_either_track() -> None:
@@ -66,23 +72,104 @@ def test_one_expert_alone_is_named_as_one_and_two_as_the_experts() -> None:
     )
 
 
-def test_experts_of_two_families_for_the_option_taken_keep_it_green() -> None:
-    claude = Answered(family="claude", pick="b")
-    codex = Answered(family="codex", pick="b")
-    settled = taken(1, "Where", "b", "experts", answered=(claude, codex))
-    assert green.reasons(full(decisions=(settled,)), ()) == ()
-    one_family = (claude, Answered(family="claude", pick="b"))
-    split = (claude, Answered(family="codex", pick="a"))
-    # a codex seat that another agent answered: its family is unknown, never a second one
-    replaced = (claude, Answered(family="unknown", pick="b"))
-    for answers in (one_family, (claude,), split, replaced):
-        kept = taken(1, "Where", "b", "experts", answered=answers)
-        [line] = green.reasons(full(decisions=(kept,)), ())
-        assert line.endswith("which no two model families settled")
-    sides = taken(1, "Where", "b", "dialectic", answered=(claude, codex))
-    assert green.reasons(full(decisions=(sides,)), ())[0].endswith("by the dialectic")
-    unsettled = taken(1, "Where", "b", "lead", unsettled=True)
-    assert len(green.reasons(full(decisions=(unsettled,)), ())) == 1
+CLAUDE = Answered(family="claude", pick="b")
+CODEX = Answered(family="codex", pick="b")
+# Each row: the decision, and whether it keeps the request green where `branch.one_lab` says
+# "agent" and where it says "owner".
+ROWS = {
+    "two families agree": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE, CODEX)),
+        True,
+        True,
+    ),
+    "two seats of one family agree": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE, CLAUDE)),
+        True,
+        False,
+    ),
+    "one expert alone": (
+        taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",)),
+        False,
+        False,
+    ),
+    "a split": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(CLAUDE, Answered(family="claude", pick="a")),
+        ),
+        False,
+        False,
+    ),
+    # a seat that another agent answered: its family is unknown and never counts
+    "one known and one unknown family": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(CLAUDE, Answered(family="unknown", pick="b")),
+        ),
+        False,
+        False,
+    ),
+    "two unknown families": (
+        taken(
+            1,
+            "Where",
+            "b",
+            "experts",
+            answered=(Answered(family="unknown", pick="b"),) * 2,
+        ),
+        False,
+        False,
+    ),
+    "a record of the release before with no answers": (
+        taken(1, "Where", "b", "experts", advisers=("fable", "astra")),
+        False,
+        False,
+    ),
+    "the dialectic": (
+        taken(1, "Where", "b", "dialectic", answered=(CLAUDE, CODEX)),
+        False,
+        False,
+    ),
+    "a pick no level settled": (
+        taken(1, "Where", "b", "lead", unsettled=True),
+        False,
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("one_lab", ["agent", "owner"])
+@pytest.mark.parametrize("row", ROWS)
+def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
+    row: str, one_lab: OneLab
+) -> None:
+    decision, by_agent, by_owner = ROWS[row]
+    rules = replace(RULES, one_lab=one_lab)
+    found = green.reasons(full(decisions=(decision,)), (), world(rules=rules))
+    keeps = by_agent if one_lab == "agent" else by_owner
+    assert found == () if keeps else len(found) == 1
+    if decision.by == "experts" and not keeps:
+        assert found[0].endswith("which no two model families settled")
+
+
+def test_with_no_world_the_one_lab_setting_is_what_the_proposal_said() -> None:
+    one_lab = taken(1, "Where", "b", "experts", answered=(CLAUDE, CLAUDE))
+    record = full(decisions=(one_lab,))
+    assert green.reasons(record, ()) == ()
+    owner = world(rules=replace(RULES, one_lab="owner"))
+    [line] = green.reasons(record, (), owner)
+    said_owner = with_landing(record, proposed=replace(PROPOSED, reasons=(line,)))
+    assert green.reasons(said_owner, ()) == (line,)
+    said_agent = with_landing(record, proposed=PROPOSED)
+    assert green.reasons(said_agent, ()) == ()
+    # a world reads the setting as it is now, whatever the proposal said
+    assert green.reasons(said_owner, (), world()) == ()
 
 
 def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:

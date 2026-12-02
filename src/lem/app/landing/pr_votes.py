@@ -1,15 +1,18 @@
 """How a level of the ladder settled a decision, in its line of the pull request
 (`main:land.decided`): the personas by their votes, and the experts by their answers on record,
-each with the model families that gave them."""
+each with the model families that gave them, and whether one lab settled it by `branch.one_lab`."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+
+from lem.model.decisions import experts
 
 if TYPE_CHECKING:
     from lem.records.decisions import Taken
 
 FAMILIES = MappingProxyType({1: "one model family", 2: "two model families"})
 NO_FIT = "no option fit"
+ONE_LAB = "; settled by one lab, with no second model family on record"
 
 
 def kinds(count: int) -> str:
@@ -40,12 +43,14 @@ def families(decision: Taken) -> str:
     return f"{kinds(len(named))} ({listed})"
 
 
-def answered(decision: Taken) -> str:
+def answered(decision: Taken, one_lab: experts.OneLab) -> str:
     """How the experts answered a decision: their answers on record and the model families,
-    each family with its pick when not all took the option taken."""
+    each family with its pick when not all took the option taken, and whether one lab settled
+    it where `one_lab` lets it."""
     picks = [answer.pick or NO_FIT for answer in decision.answered]
     if all(pick == decision.chose for pick in picks):
-        return f": {len(picks)} answers of {families(decision)}, all for it"
+        lab = ONE_LAB if one_lab == "agent" and experts.by_one_lab(decision) else ""
+        return f": {len(picks)} answers of {families(decision)}, all for it{lab}"
     each = "; ".join(
         f"{answer.family}: {pick}"
         for answer, pick in zip(decision.answered, picks, strict=True)
@@ -53,9 +58,9 @@ def answered(decision: Taken) -> str:
     return f": answers of {families(decision)}, {each}"
 
 
-def said(decision: Taken) -> str:
+def said(decision: Taken, one_lab: experts.OneLab) -> str:
     """The votes of the personas, or the answers of the experts on record; nothing for a
     decision of another level."""
     if decision.by == "personas":
         return voted(decision)
-    return answered(decision) if decision.answered else ""
+    return answered(decision, one_lab) if decision.answered else ""

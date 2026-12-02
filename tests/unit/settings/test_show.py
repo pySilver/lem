@@ -143,3 +143,13 @@ def test_show_prints_the_careful_line_of_the_teams_file_with_its_file(
     assert found.settings is not None
     assert found.settings.branch.careful == "agent"
     assert found.sources["branch.careful"] == ".lem/settings.toml"
+
+
+def test_show_prints_the_one_lab_line_of_the_teams_file_with_its_file(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path, team="[branch]\none_lab = 'owner'\n")
+    found = shown(setup.checkout, setup.environ)
+    assert found.settings is not None
+    assert found.settings.branch.one_lab == "owner"
+    assert found.sources["branch.one_lab"] == ".lem/settings.toml"

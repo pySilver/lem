@@ -3,12 +3,11 @@
 first (`main:land.not_green`).
 
 The seven: the checks passed with the bar where it was, or lowered only where the review holds
-the reason; a review with at least one source left
-no must-fix; no criterion changed during the build; nothing of the owner's was decided
-without him by the dialectic, by experts that no two model families settled or by no level, and
-no criteria were approved without him; the checks were the main
-checkout's own; no read of the criteria went unanswered twice; a task on the fast track is not
-careful.
+the reason; a review with at least one source left no must-fix; no criterion changed during the
+build; nothing of the owner's was decided without him by the dialectic, by experts that did not
+settle it by `branch.one_lab` or by no level, and no criteria were approved without him; the
+checks were the main checkout's own; no read of the criteria went unanswered twice; a task on
+the fast track is not careful.
 """
 
 from types import MappingProxyType
@@ -36,8 +35,9 @@ if TYPE_CHECKING:
 # the change.
 MEANS = (
     "The checks passed with the bar where it was or lowered with a reason the review holds, "
-    "the review left no must-fix, no criterion changed without the owner's approval, and no "
-    "decision past the personas was left to one model family"
+    "the review left no must-fix, no criterion changed without the owner's approval, and each "
+    "decision past the personas was settled by experts of two model families, or of one lab "
+    "where the settings allow it"
 )
 # The personas' reads of the criteria in a row that nobody answered after which the request
 # is proposed as not green (`stages/interview.md`, step 5).
@@ -135,4 +135,5 @@ def reasons(
     found = fast(record, careful) + unread(record)
     found += green_checks.checks(landing) + review(record, world)
     found += green_checks.shown(record) + changed(record)
-    return found + green_owner.approval(task) + green_owner.decisions(task)
+    one_lab = green_owner.one_lab(record, world)
+    return found + green_owner.approval(task) + green_owner.decisions(task, one_lab)

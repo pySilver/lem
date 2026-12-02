@@ -13,6 +13,7 @@ from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
+    from lem.model.decisions.experts import OneLab
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -50,9 +51,10 @@ def breaker_line(task: Task, breaker: Breaker) -> str:
     )
 
 
-def after(decision: Taken) -> str:
+def after(decision: Taken, one_lab: OneLab) -> str:
     """What follows the option a decision took: by whom, why, each level's word, and the
-    owner's own words; for a pick by time, how long its card waited and its event's document."""
+    owner's own words; for a pick by time, how long its card waited and its event's document.
+    `one_lab` is `branch.one_lab` as the proposal took it."""
     line = f", by {taken_by(decision)}"
     if decision.unsettled:
         line = ", the lead's pick, which no level of the ladder settled"
@@ -64,7 +66,7 @@ def after(decision: Taken) -> str:
             f"{line}, the recommended option of a card that waited {waited} with no answer "
             f"of the owner; its event is {picked.document(decision)}, below"
         )
-    line = f"{line}{pr_votes.said(decision)}. {decision.why}"
+    line = f"{line}{pr_votes.said(decision, one_lab)}. {decision.why}"
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:
         line = f"{line} Each level: {levels}."
@@ -73,7 +75,7 @@ def after(decision: Taken) -> str:
     return line
 
 
-def lines(record: Record) -> Lines:
+def lines(record: Record, one_lab: OneLab) -> Lines:
     """Each stop of the breaker, then each decision of the record."""
     task = record.task
     stops = tuple(
@@ -82,14 +84,15 @@ def lines(record: Record) -> Lines:
         if isinstance(found, Breaker)
     )
     taken = tuple(
-        f'- {found.what}: "{found.chose}"{after(found)}'
+        f'- {found.what}: "{found.chose}"{after(found, one_lab)}'
         for found in task.decisions
         if isinstance(found, Taken)
     )
     return stops + taken
 
 
-def part(record: Record) -> Lines:
+def part(record: Record, one_lab: OneLab) -> Lines:
     """The standard track's part of the decisions: each one, or `none`, and the story of
     each important one folded under them."""
-    return (*(lines(record) or ("none",)), *pr_stories.stories(record))
+    told = pr_stories.stories(record, one_lab)
+    return (*(lines(record, one_lab) or ("none",)), *told)

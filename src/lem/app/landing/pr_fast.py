@@ -15,6 +15,7 @@ from lem.app.landing import (
 from lem.app.landing.pr_changes import change_line
 from lem.app.landing.pr_criteria import NO_REASON, criterion_lines
 from lem.app.landing.pr_inputs import Block, Lines, block
+from lem.model.landing import green_owner
 from lem.model.landing.green_words import reason
 from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
@@ -86,9 +87,10 @@ def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
 def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
     """The blocks of the fast track after the request: its criterion, its checks, its
     decisions when it has any, and the notes."""
+    one_lab = green_owner.said(record.task, proposal.proposed.reasons)
     return (
         *criterion(record),
         Block(heading="## Checks", lines=checks(record, proposal, facts)),
-        *block("## Decisions", pr_decisions.lines(record)),
+        *block("## Decisions", pr_decisions.lines(record, one_lab)),
         *pr_notes.tail(record, proposal.notes, facts),
     )
