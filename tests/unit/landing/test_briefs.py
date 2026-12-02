@@ -108,11 +108,18 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
     )
 
 
-def test_a_proposal_made_before_a_reason_stopped_counting_is_read_with_the_reasons_now(
+# The bar of a task's landing as Lem 0.4.7 wrote it: the lowered file with the builder's reason
+# and the review's sentence, and no verdict (`holds` came after it).
+BAR_OF_0_4_7 = (
+    b'[{"path":"tests/t.py","how":"2 assertion(s) fewer",'
+    b'"reason":"the fixes do not touch it.","reviewer":"holds: the fixes do not touch it"}]'
+)
+
+
+def test_a_proposal_of_the_release_before_is_read_with_the_reasons_as_they_count_now(
     tmp_path: Path,
 ) -> None:
-    # Lem 0.4.7 proposed it not green for a lowered bar that the review held, and named the
-    # owner; the reasons as they count now hold none, so the merge agent reads it green
+    # Lem 0.4.7 proposed it not green for its lowered bar and named the owner
     line = (
         "the bar is lower in `tests/t.py` (2 assertion(s) fewer). The builder: the "
         "fixes do not touch it. The review: holds: the fixes do not touch it"
@@ -121,32 +128,29 @@ def test_a_proposal_made_before_a_reason_stopped_counting_is_read_with_the_reaso
         replace(PROPOSED, green=False, reasons=(line,), who_acts="owner")
     )
     stale = msgspec.json.decode(before, type=type(PROPOSED))
-    context = context_of(tmp_path, {**OPENED, "proposed": stale, "reads": ()})
-    ports = context.ports
-    assert isinstance(ports, Mock)
-    ports.git.commits.return_value = ()
-    landing = context.record.landing
-    assert landing is not None
-    facts = merge_facts.facts_of(context, landing, (PULL, stale))
-    assert (facts.green, facts.not_green, facts.owner_merges) == (True, (), None)
-    # the same bar kept by Lem 0.4.7 has the review's sentence and no verdict: still a reason
-    kept = Lowered(
-        path="tests/t.py",
-        how="2 assertion(s) fewer",
-        reason="the fixes do not touch it.",
-        reviewer="holds: the fixes do not touch it",
-    )
-    checked = replace(CHECKED, lowered=(kept,))
+    bar = msgspec.json.decode(BAR_OF_0_4_7, type=tuple[Lowered, ...])
+    checked = replace(CHECKED, lowered=bar)
     old = context_of(
-        tmp_path / "old",
-        {**OPENED, "proposed": stale, "reads": (), "checked": checked},
+        tmp_path / "old", {**OPENED, "proposed": stale, "reads": (), "checked": checked}
     )
     assert isinstance(old.ports, Mock)
     old.ports.git.commits.return_value = ()
     assert old.record.landing is not None
+    # its bar has no verdict: the reason still counts, and the merge stays his
     said = merge_facts.facts_of(old, old.record.landing, (PULL, stale))
     assert (said.green, said.owner_merges) == (False, merge.NOT_GREEN)
     assert said.not_green[0].startswith("the bar is lower in `tests/t.py`")
+    # a review after the update holds the reason of the same bar: the same proposal is now
+    # read green, and the merge agent may merge it
+    held = replace(checked, lowered=(replace(bar[0], holds=True),))
+    now = context_of(
+        tmp_path / "now", {**OPENED, "proposed": stale, "reads": (), "checked": held}
+    )
+    assert isinstance(now.ports, Mock)
+    now.ports.git.commits.return_value = ()
+    assert now.record.landing is not None
+    facts = merge_facts.facts_of(now, now.record.landing, (PULL, stale))
+    assert (facts.green, facts.not_green, facts.owner_merges) == (True, (), None)
 
 
 def test_the_merge_agent_gets_the_owners_words_that_approved_the_criteria(
