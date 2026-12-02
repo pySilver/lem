@@ -19,7 +19,7 @@ from lem.app.owner import scope
 from lem.app.sessions import guard_look
 from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_due import due
-from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, Facts
+from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, QUIET_SECONDS, Facts
 from lem.board.inputs.ways import Go
 from lem.board.views import owed, sessions, standing, tasks, telling
 from lem.board.views.panel import go, heads, now, opening
@@ -28,7 +28,6 @@ from lem.board.views.waits import view as waits_view
 from lem.board.views.where import OPEN
 from lem.board.views.world import Seen
 from lem.model.owner.looks import Session
-from lem.model.owner.stalled import QUIET_SECONDS
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 from lem.records.journal.landing import CheckWait
 from lem.records.journal.task import OwnerAct, StateNoted
@@ -167,17 +166,6 @@ def rows(seen: Seen, at: str) -> list[tuple[str, str]]:
     return [(row.kind, row.key) for row in owed.rows(world(seen, now=hm(at)))]
 
 
-def stalled(seen: Seen, at: str) -> list[tuple[str, bool]]:
-    """The rows of the task of `seen` at `at`: each key, and whether it is a due step of the
-    session that did not start, with no stop logged (`model/owner/stalled.py`)."""
-    return [(row.key, row.stalled) for row in owed.rows(world(seen, now=hm(at)))]
-
-
-def signed(text: str, since: str = "01:33") -> Session:
-    """The live session opened at `since`, whose signs read, with its newest sign at `text`."""
-    return Session(live=True, since=hm(since), signs=True, sign=hm(text))
-
-
 def waits(seen: Seen, at: str) -> list[Wait]:
     """The rows of Waits for you of the task of `seen` at `at`."""
     shown = waits_view.waits(world(seen, now=hm(at)))
@@ -227,7 +215,7 @@ def test_a_second_unread_period_gets_its_own_record_once() -> None:
     assert step(again, at="13:01", sign="13:00") == ("worked", hm("13:00"))
     twice = (*again, worked("13:01", "13:00"))
     assert step(twice, at="13:02", sign="13:00") is None
-    assert rows(board(twice, session=signed("13:00")), "13:02") == []
+    assert rows(board(twice), "13:02") == []
 
 
 def test_a_shell_command_that_runs_is_work_and_a_session_that_is_not_live_gets_nothing() -> (
@@ -302,7 +290,7 @@ def test_a_turn_read_after_an_unread_stop_is_put_on_record_once_and_the_stop_goe
     look after the turn records it, and the clock counts from the turn."""
     logged = (*UNREAD_STOPPED, worked("11:56", "11:55"))
     assert not stands(logged)
-    assert rows(board(logged, session=signed("11:55")), "11:57") == []
+    assert rows(board(logged), "11:57") == []
     assert step(UNREAD_STOPPED, at="11:54") is None
     assert step(UNREAD_STOPPED, at="11:56", sign="11:55") == ("worked", hm("11:55"))
     for at in ("11:57", "12:39"):
@@ -311,9 +299,7 @@ def test_a_turn_read_after_an_unread_stop_is_put_on_record_once_and_the_stop_goe
     assert step(logged, at="12:39:59", **UNREAD) is None
     assert step(logged, at="12:40", **UNREAD) == ("status", hm("11:55"))
     answered = (*logged, wake("12:40"))
-    # No stop is logged: the row is the due step that the session did not start since 11:55.
-    seen = board(answered, session=signed("11:55"))
-    assert stalled(seen, "13:00") == [(f"stopped:{SLUG}", True)]
+    assert rows(board(answered), "13:00") == []
 
 
 def test_a_turn_read_between_two_unread_looks_keeps_the_stop_from_coming() -> None:
@@ -584,20 +570,11 @@ def test_lem_waiting_lists_the_stop_as_the_board_has_it_and_whether_lem_can_read
         assert (groups["no_session"], len(found)) == ((), 1)
 
 
-def test_no_stop_row_before_the_stop_and_no_row_after_a_session_opens_or_the_agent_works() -> (
-    None
-):
+def test_no_row_before_the_stop_or_after_a_session_opens_or_the_agent_works() -> None:
     """`main`'s StoppedRow.test_no_row_before_the_stop_is_logged_or_after_a_session_opens_or_
-    the_agent_works: the record of his click is no work and no open. Before the stop, the
-    fresh session of 11:49 showed no sign for 45 minutes: its due step shows as one that did
-    not start, and no stop is logged."""
-    fresh = Session(live=True, since=hm("11:49"))
-    assert stalled(board(STOPPED[:-1], fresh), "12:33") == []
-    assert stalled(board(STOPPED[:-1], fresh), "12:43") == [(f"stopped:{SLUG}", True)]
-    reopened = board(
-        (*STOPPED, opened("12:50", "S3", "stopped")),
-        Session(live=True, since=hm("12:50")),
-    )
+    the_agent_works: the record of his click is no work and no open."""
+    assert rows(board(STOPPED[:-1]), "12:43") == []
+    reopened = board((*STOPPED, opened("12:50", "S3", "stopped")))
     assert rows(reopened, "13:00") == []
     assert rows(board((*STOPPED, work("12:50"))), "13:00") == []
     clicked = OwnerAct(at=hm("12:50"), act="session", via="local")

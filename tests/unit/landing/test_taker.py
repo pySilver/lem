@@ -1,6 +1,7 @@
 """Who takes the due step of a landing (`model/landing/taker.py`): each step of the landing with
 its actor, from records the fakes build and the step `phases.due` gives; a parked task's step is
-nobody's; and `lem land next` prints the actor beside the step, and waits for a parked task."""
+nobody's; and `lem land next` prints the actor beside the step. That each step it gives the
+server is taken by a duty is `unit.board.duties.test_takers`."""
 
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
@@ -11,13 +12,10 @@ from msgspec.structs import replace
 
 from lem.app.landing import frame
 from lem.app.landing import next as next_step
-from lem.app.tasks import park, resume
-from lem.kernel.errors import Refusal
 from lem.model.landing import phases, taker
 from lem.model.landing.merge_standing import digest_of
 from lem.model.landing.world import Due, Rules
 from lem.records.holds import Parked
-from lem.records.landing.merge import Cleaned
 from lem.records.landing.propose import Standing
 from lem.records.tickets import Ticket
 from lem.store import tasks
@@ -146,18 +144,16 @@ def test_a_landing_that_prepares_whose_step_only_the_world_names_is_the_sessions
     assert taker.actor(task(**PREPARED), None, NONE) == "session"
 
 
-@pytest.mark.parametrize(
-    "record",
-    [task("ready"), task(**PREPARED), opened(), task("landed", **LANDED)],
-    ids=["ready", "landing", "open", "landed"],
-)
-def test_a_parked_task_has_its_due_step_and_nobody_takes_it(record: Record) -> None:
+def test_a_parked_task_has_its_due_step_and_nobody_takes_it() -> None:
+    """A landing blocked and then parked (`model/task/holds.park_refusal` takes a task that a
+    block keeps still): its step waits for the owner's resume."""
+    record = task(**{**PREPARED, "checked": None})
     held = Parked(since=MOMENT, words="the owner holds it")
     parked = replace(record, task=replace(record.task, hold=held))
-    assert taker.actor(parked, None, NONE) is None
-    due = phases.settled(record) or phases.due(record, facing())
+    due = phases.due(record, world())
+    assert taker.actor(record, due, NONE) == "session"
     assert taker.actor(parked, due, NONE) is None
-    assert taker.actor(record, due, NONE) is not None
+    assert taker.actor(parked, None, NONE) is None
 
 
 def next_of(
@@ -198,58 +194,3 @@ def test_lem_land_next_of_a_landed_task_says_the_server_cleans_it(
     result = printed["result"]
     assert isinstance(result, dict)
     assert (result["step"], result["actor"]) == ("clean", "server")
-
-
-def test_lem_land_next_of_a_parked_task_waits_and_a_resume_gives_the_step_back(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    record = task("open", **OPENED)
-    printed = next_of(tmp_path, monkeypatch, record)
-    result = printed["result"]
-    assert isinstance(result, dict)
-    assert (result["step"], result["actor"]) == ("merge-review", "session")
-    slug = record.task.slug
-    park.parked(tmp_path, slug, "the owner holds it for a day")
-    held = printed_of(next_step.due_now(tmp_path, slug))
-    assert "actor" not in held["result"]
-    assert held["next"]["do"] == "wait"
-    assert "lem task resume" in held["next"]["why"]
-    resume.resumed(tmp_path, slug)
-    back = printed_of(next_step.due_now(tmp_path, slug))
-    assert (back["result"]["step"], back["result"]["actor"]) == (
-        "merge-review",
-        "session",
-    )
-
-
-@pytest.mark.parametrize(
-    "record",
-    [task("ready"), task(**PREPARED), task("open", **OPENED), task("landed", **LANDED)],
-    ids=["ready", "landing", "open", "landed"],
-)
-def test_a_landing_is_held_on_the_record_and_released_in_each_of_its_states(
-    tmp_path: Path, record: Record
-) -> None:
-    where = workspace(tmp_path)
-    made = tasks.create(where.state, record)
-    slug = made.task.slug
-    park.parked(tmp_path, slug, "the owner holds it")
-    held = tasks.read(where.state, slug).task
-    assert (held.status, isinstance(held.hold, Parked)) == (record.task.status, True)
-    assert isinstance(held.hold, Parked)
-    assert held.hold.words == "the owner holds it"
-    resume.resumed(tmp_path, slug)
-    back = tasks.read(where.state, slug).task
-    assert (back.status, back.hold) == (record.task.status, None)
-
-
-def test_a_landed_task_whose_cleanup_ran_is_not_parked(tmp_path: Path) -> None:
-    where = workspace(tmp_path)
-    cleaned = Cleaned(
-        worktree_gone=True, branch_gone=True, forge_branch_gone=True, at=MOMENT
-    )
-    ended = task("landed", **{**LANDED, "phase": "ended", "cleaned": cleaned})
-    made = tasks.create(where.state, ended)
-    with pytest.raises(Refusal) as refused:
-        park.parked(tmp_path, made.task.slug, "later")
-    assert refused.value.code == "park"

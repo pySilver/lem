@@ -9,19 +9,16 @@ under "Which task", and a breaker that waits is the likely one.
 ## park
 
 A task that no agent works on is parked: one that waits for him (a breaker, criteria for his yes,
-a step of his), one blocked, and one `planned` or `queued`. So is a landing he holds on purpose,
-with his reason: a task `ready`, `landing` or `open`, or `landed` before its cleanup ran. Its
-status, its worktree, its branch and its files stay; the hold `parked` stands in place of the hold
-it had, and it leaves "Waits for you". Nobody takes the due step of a parked landing: `lem land
-next` waits, the board's server merges and cleans nothing of it, and no wake goes to it.
+a step of his), one blocked, and one `planned` or `queued`. Its status, its worktree, its branch
+and its files stay; the hold `parked` stands in place of the hold it had, and it leaves "Waits for
+you".
 
 ```bash
 lem task park SLUG --why "HIS REASON, IN HIS WORDS, OR: the owner parked it"
 ```
 
 `lem task park` refuses a task whose lead or investigator works now (park it once it stops, or
-drop it), and an ended one but a landed one whose cleanup has not run. Stop a landing's checks
-that run before its park (`lem land checks SLUG --stop`). Say in one line that the task is parked, since
+drop it), one with its landing, and an ended one. Say in one line that the task is parked, since
 when (`lem task show SLUG`), and
 that `/lem resume SLUG` brings it back. Then its session closes: typed in the task's own session,
 as its last act (`prompts/session.md`, "The end"); typed elsewhere, `lem session close SLUG --why
