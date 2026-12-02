@@ -235,7 +235,11 @@ def test_the_new_proposal_records_a_carried_read_and_standing_approval() -> None
     assert decided.proposed.owner_merge is not None
     assert decided.proposed.owner_merge.state == "stands"
     after = propose_made.opened(
-        record, made=decided.proposed, pull=PULL, read=decided.read
+        record,
+        made=decided.proposed,
+        pull=PULL,
+        read=decided.read,
+        approval=decided.approval,
     )
     assert after.landing is not None
     assert after.landing.reads[-1].tip == NEW

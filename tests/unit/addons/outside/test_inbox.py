@@ -724,7 +724,9 @@ def test_new_proposal_clears_the_previous_merge_refusal() -> None:
         record, landing=msgspec.structs.replace(landing, refused=refused)
     )
     made = msgspec.structs.replace(landing.proposed, tip="c" * 40)
-    updated = propose_made.opened(before, made=made, pull=landing.pull)
+    updated = propose_made.opened(
+        before, made=made, pull=landing.pull, approval=landing.standing
+    )
     assert updated.landing and updated.landing.proposed == made
     assert updated.landing.refused is None
 

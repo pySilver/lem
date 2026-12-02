@@ -16,6 +16,7 @@ from lem.model.landing import (
     green_review,
     merge_approval,
     merge_evidence,
+    merge_texts,
     mergeread,
     resolution,
     review,
@@ -27,6 +28,7 @@ from lem.records.landing.record import Landing
 from lem.records.landing.start import Resolution
 from model.landings import (
     LANDING,
+    NEW,
     TREES,
     any_records,
     any_worlds,
@@ -168,18 +170,21 @@ def test_a_safe_read_covers_a_moved_base_only_while_its_tree_is_the_read_one(
 
 
 @LANDING
-@given(landings("open"), st.sampled_from(("a", "b")))
+@given(landings("open"), st.sampled_from(((), ("another",))))
 def test_a_standing_merge_never_stands_over_a_change_nobody_showed_carried(
-    landing: Landing, digest: str
+    landing: Landing, reasons: tuple[str, ...]
 ) -> None:
-    found = merge_approval.judged(landing, digest, carried=False)
+    made = replace(plain.PROPOSED, tip=NEW, reasons=reasons)
+    found = merge_approval.judged(landing, made, carried=False)
     assert found is None or found.state == "ended"
-    stands = merge_approval.judged(landing, digest, carried=True)
+    assert merge_approval.moved(landing, made, carried=False) is None
+    stands = merge_approval.judged(landing, made, carried=True)
     if stands is not None and stands.state == "stands":
         assert landing.standing is not None
         assert landing.proposed is not None
         assert landing.standing.tip == landing.proposed.tip
-        assert landing.standing.reasons_digest == digest
+        if landing.standing.reason_keys is None:
+            assert merge_texts.seen(landing.standing, made)
 
 
 def test_with_no_proposal_nothing_carries_and_two_silent_reads_of_a_resolution_go_on() -> (

@@ -78,7 +78,14 @@ def opened(
     record = propose_push.pushed(context, push=proposal.push)
     pull = propose_push.pulled(context, proposal, words)
     record = context.write(
-        record, partial(propose_made.opened, made=made, pull=pull, read=proposal.read)
+        record,
+        partial(
+            propose_made.opened,
+            made=made,
+            pull=pull,
+            read=proposal.read,
+            approval=proposal.approval,
+        ),
     )
     return propose_made.given(record, made, (pull, context.world.branch))
 

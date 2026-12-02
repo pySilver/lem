@@ -19,6 +19,7 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.landing.propose import Proposed, Standing
     from lem.records.record import Record
 
 
@@ -54,3 +55,9 @@ def holds(record: Record, world: World | None = None) -> bool:
     running = landing.phase == "preparing" and landing.checked is None
     reasons = proposed.reasons if running else reasons_now(record, world)
     return digest_of(reasons, contract.mark(record.task)) == approval.reasons_digest
+
+
+def seen(approval: Standing, made: Proposed) -> bool:
+    """Whether the reasons and criteria of the proposal `made` are the ones he saw, by the
+    digest of their words: how a carry judges an approval with no keys."""
+    return approval.reasons_digest == digest_of(made.reasons, made.contract)

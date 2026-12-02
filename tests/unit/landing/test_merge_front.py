@@ -455,7 +455,7 @@ def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_f
     landing = first.landing
     assert landing is not None and landing.proposed is not None
     ended = replace(landing.proposed, owner_merge=ENDED, at=LATER)
-    judged = propose_made.opened(first, made=ended, pull=PULL)
+    judged = propose_made.opened(first, made=ended, pull=PULL, approval=None)
     assert judged.landing is not None and judged.landing.standing is None
     assert merge_standing.standing_of(judged) is None
     refused = merge.decide(judged, moved(), BY_OWNER, MOVED_TREE)

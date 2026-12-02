@@ -170,7 +170,7 @@ def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
     ended = replace(
         proposed, owner_merge=OwnerMerge(state="ended", why="the criteria changed")
     )
-    judged = propose_made.carried(approved, ended, None)
+    judged = propose_made.carried(approved, None, None)
     assert judged.landing is not None and judged.landing.standing is None
     assert merge_standing.standing_of(replace_landing(judged, proposed=ended)) is None
     over = ending.started_over(approved, "the owner asked for it")

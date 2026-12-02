@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes, pr_sync
-from lem.model.landing import merge_approval
 from lem.records.base import Frozen
 from lem.records.journal.landing import NotGreen
 from lem.records.journal.proposal import ProposalNoted
@@ -15,7 +14,7 @@ from lem.records.landing.propose import OwnerMerge
 from lem.records.landing.record import Pull
 
 if TYPE_CHECKING:
-    from lem.records.landing.propose import MergeRead, Proposed
+    from lem.records.landing.propose import MergeRead, Proposed, Standing
     from lem.records.record import Record
 
 
@@ -38,10 +37,16 @@ class Made(Frozen, frozen=True, kw_only=True):
 
 
 def opened(
-    record: Record, *, made: Proposed, pull: Pull, read: MergeRead | None = None
+    record: Record,
+    *,
+    made: Proposed,
+    pull: Pull,
+    approval: Standing | None,
+    read: MergeRead | None = None,
 ) -> Record:
-    """The record with the proposal, the pull request and the phase `open`; a request that
-    is not green names its reasons in the journal."""
+    """The record with the proposal, the pull request and the phase `open`, and the owner's
+    approval after it (`proposal_carry.approval`); a request that is not green names its
+    reasons in the journal."""
     proposal = ProposalNoted(
         at=made.at,
         tip=made.tip,
@@ -54,7 +59,7 @@ def opened(
     changed = changes.landing(
         record, proposed=made, pull=pull, phase="open", refused=None, unconfirmed=()
     )
-    changed = carried(changed, made, read)
+    changed = carried(changed, approval, read)
     changed = changes.noted(changed, proposal)
     if made.reasons:
         entry = NotGreen(at=made.at, tip=made.tip, reasons=made.reasons)
@@ -62,15 +67,16 @@ def opened(
     return changes.moved(changed, "open", f"pull request {pull.url}", made.at)
 
 
-def carried(record: Record, made: Proposed, read: MergeRead | None) -> Record:
-    """Save the carried read and move any approval that still stands to the new tip
-    (`merge_approval.carried`)."""
+def carried(
+    record: Record, approval: Standing | None, read: MergeRead | None
+) -> Record:
+    """Save the carried read and the owner's approval after the proposal: moved to its tip,
+    or gone (`merge_approval.moved`)."""
     landing = record.landing
     if landing is None:
         return record
     reads = landing.reads if read is None else (*landing.reads, read)
-    moved = merge_approval.carried(landing, made)
-    return replace(record, landing=replace(moved, reads=reads))
+    return replace(record, landing=replace(landing, standing=approval, reads=reads))
 
 
 def given(record: Record, made: Proposed, where: tuple[Pull, str]) -> Made:

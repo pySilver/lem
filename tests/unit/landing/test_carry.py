@@ -249,10 +249,10 @@ def test_a_clean_read_of_a_resolution_carries_the_merge_read_and_the_owners_merg
         "merge",
         TIP,
     )
-    owner = Standing(tip=TIP, reasons_digest="d", by_act="owner", at=MOMENT)
+    owner = OWNER
     carried = resolution.tip_carries(landing, NOW, careful=False)
     assert merge_approval.judged(
-        replace(landing, standing=owner), "d", carried=carried
+        replace(landing, standing=owner), NEXT, carried=carried
     ) == (OwnerMerge(state="stands", why="the change and its reasons stay"))
     record = replace(opened(), landing=landing)
     proposed, read = proposal_carry.judged(
@@ -309,32 +309,43 @@ def test_a_resolution_carries_no_verdict_across_proposals() -> None:
     assert not resolution.tip_carries(crossed, NOW, careful=False)
 
 
-OWNER = Standing(tip=TIP, reasons_digest="d", by_act="owner", at=MOMENT)
+# The proposal on the moved base, whose reasons' words the owner saw, and one whose words
+# changed; his approval of the tip before, by the digest of those words (no keys).
+NEXT = replace(PROPOSED, tip=NEW, base=MOVED)
+REWORDED = replace(NEXT, reasons=("another",))
+OWNER = Standing(
+    tip=TIP,
+    reasons_digest=merge_texts.digest_of(NEXT.reasons, NEXT.contract),
+    by_act="owner",
+    at=MOMENT,
+)
 
 
 def test_the_owners_merge_stands_while_the_change_and_its_reasons_stay() -> None:
     landing = replace(MOVED_ON, standing=OWNER)
     carried = carry.proposed_carries(landing, NOW)
     assert carried
-    assert merge_approval.judged(Landing(), "d", carried=True) is None
-    assert merge_approval.judged(landing, "d", carried=carried) == OwnerMerge(
+    assert merge_approval.judged(Landing(), NEXT, carried=True) is None
+    assert merge_approval.judged(landing, NEXT, carried=carried) == OwnerMerge(
         state="stands", why="the change and its reasons stay"
     )
-    assert merge_approval.judged(landing, "e", carried=carried) == OwnerMerge(
+    assert merge_approval.judged(landing, REWORDED, carried=carried) == OwnerMerge(
         state="ended", why="the reasons it is not green changed"
     )
-    assert merge_approval.judged(landing, "d", carried=False) == OwnerMerge(
+    assert merge_approval.judged(landing, NEXT, carried=False) == OwnerMerge(
         state="ended",
         why="the previous approval does not cover the change on the new base",
     )
-    unshown = merge_approval.judged(replace(landing, based=UNSHOWN), "d", carried=False)
+    unshown = merge_approval.judged(
+        replace(landing, based=UNSHOWN), NEXT, carried=False
+    )
     assert unshown is not None
     assert unshown.why.startswith("the rebase could not be shown to keep the change")
 
 
 def test_the_owners_merge_of_another_tip_never_stands_for_this_one() -> None:
     landing = replace(MOVED_ON, standing=replace(OWNER, tip=OTHER))
-    assert merge_approval.judged(landing, "d", carried=True) == OwnerMerge(
+    assert merge_approval.judged(landing, NEXT, carried=True) == OwnerMerge(
         state="ended", why="the change is not the one the owner merged"
     )
 
@@ -347,7 +358,7 @@ def test_the_same_tip_on_a_base_that_went_back_carries_nothing() -> None:
     assert not carry.proposed_carries(landing, back)
     assert carry.read_carries(landing, back) is None
     ended = merge_approval.judged(
-        landing, "d", carried=carry.proposed_carries(landing, back)
+        landing, NEXT, carried=carry.proposed_carries(landing, back)
     )
     assert ended is not None
     assert ended.state == "ended"

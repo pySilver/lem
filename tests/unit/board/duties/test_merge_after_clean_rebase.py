@@ -13,6 +13,7 @@ from fakes.records import MOMENT
 from lem.app.landing import propose_made
 from lem.board.duties import merge as duty
 from lem.board.duties.memory import Kept
+from lem.model.landing import proposal_carry
 from lem.store import tasks
 from unit.board.duties.test_merge import asking, ended
 from unit.board.duties.world import PULL, duty_of
@@ -33,8 +34,10 @@ def proposed_again(folder: Path, moves: int) -> Record:
     found = filed_story.told(folder, moves)
     assert found.proposed.owner_merge is not None
     assert found.proposed.owner_merge.state == "stands"
+    approval = proposal_carry.approval(found.record, found.world, found.proposed)
+    assert approval is not None
     record = propose_made.opened(
-        found.record, made=found.proposed, pull=PULL, read=found.read
+        found.record, made=found.proposed, pull=PULL, read=found.read, approval=approval
     )
     return replace(record, task=replace(record.task, slug=SLUG))
 

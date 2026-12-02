@@ -118,7 +118,10 @@ def proposed_on(record: Record) -> Record:
     """The record after `propose` on the tip a clean rebase made (`NOW`)."""
     made = propose.made(record, NOW, ())
     judged, read = proposal_carry.judged(record, NOW, made)
-    return propose_made.opened(record, made=judged, pull=PULL, read=read)
+    approval = proposal_carry.approval(record, NOW, made)
+    return propose_made.opened(
+        record, made=judged, pull=PULL, read=read, approval=approval
+    )
 
 
 def carried_over_a_clean_rebase() -> Record:
@@ -215,7 +218,9 @@ PUSHED_WHY = (
 
 def ended_why(landing: Landing) -> str:
     """Why a new proposal at `LATER_TIP` that no carry covers ends his approval."""
-    judged = merge_approval.judged(landing, "d", carried=False, tip=LATER_TIP)
+    judged = merge_approval.judged(
+        landing, replace(PROPOSED, tip=LATER_TIP), carried=False
+    )
     assert judged is not None and judged.state == "ended"
     return judged.why
 

@@ -25,7 +25,7 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import small
 from lem.model.landing.world import Due, Held, PullSeen, World
 from lem.records.base import Frozen
-from lem.records.landing.propose import MergeRead, Proposed
+from lem.records.landing.propose import MergeRead, Proposed, Standing
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -38,7 +38,9 @@ STEP = "propose"
 class Proposal(Frozen, frozen=True, kw_only=True):
     """What `propose` does: push or not, the pull request it adopts or edits or none, the
     proposal the record keeps (its text's path comes once the text is published), the
-    reasons the request is careful, and the notes by their headings."""
+    reasons the request is careful, the notes by their headings, the merge read it carries,
+    and the owner's approval after it (`approval`: moved to its tip, or None with none on
+    record or when the proposal ended it; `proposal_carry.approval`)."""
 
     push: bool
     adopt: PullSeen | None = None
@@ -46,6 +48,7 @@ class Proposal(Frozen, frozen=True, kw_only=True):
     careful: tuple[str, ...] = ()
     notes: propose_notes.Notes = propose_notes.Notes()
     read: MergeRead | None = None
+    approval: Standing | None = None
 
 
 def holds(record: Record, world: World) -> Held | Due:
@@ -179,4 +182,5 @@ def decide(
         read=read,
         careful=careful,
         notes=notes,
+        approval=proposal_carry.approval(record, world, proposed),
     )

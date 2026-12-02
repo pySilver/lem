@@ -69,6 +69,7 @@ from unit.landing.worlds import (
     OPENED,
     OTHER,
     PREPARED,
+    PROPOSED,
     REVIEWED,
     RULES,
     SEEN,
@@ -863,17 +864,19 @@ def test_a_rebase_from_an_unconfirmed_push_names_that_tip(*, conflict: bool) -> 
         },
     )
     assert record.landing is not None
-    ended = merge_approval.judged(record.landing, "d", carried=False, tip=OTHER)
+    ended = merge_approval.judged(
+        record.landing, replace(PROPOSED, tip=OTHER), carried=False
+    )
     assert ended is not None and ended.state == "ended"
     assert (
         ended.why
         == "the rebase started from `222222222`, a tip pushed after the proposal of `111111111`"
     )
     retried = replace(record.landing, pushed=OTHER, unconfirmed=(pushed, OTHER))
-    again = merge_approval.judged(retried, "d", carried=False, tip=OTHER)
+    again = merge_approval.judged(retried, replace(PROPOSED, tip=OTHER), carried=False)
     assert again == ended
     private = replace(record.landing, pushed=TIP)
-    other = merge_approval.judged(private, "d", carried=False, tip=OTHER)
+    other = merge_approval.judged(private, replace(PROPOSED, tip=OTHER), carried=False)
     assert other is not None and "a tip pushed" not in other.why
 
 
@@ -1693,7 +1696,7 @@ def test_the_retro_can_read_every_proposal_after_the_tip_changes() -> None:
     from lem.app.landing.propose_made import opened
     from lem.records.landing.propose import OwnerMerge
     from lem.records.record import Record
-    from unit.landing.worlds import BASED, PROPOSED, PULL
+    from unit.landing.worlds import BASED, PULL
 
     tips = (TIP, OTHER, "a" * 40)
     reasons = ((), (), ("the owner did not approve the criteria",))
@@ -1705,7 +1708,7 @@ def test_the_retro_can_read_every_proposal_after_the_tip_changes() -> None:
             based = replace(BASED, tip=tip, before=TIP, reviewed=TIP, carried=True)
             record = with_landing(record, based=based, reviews=(REVIEWED,))
             made = replace(made, merge_review="carried", owner_merge=owner_merge)
-        record = opened(record, made=made, pull=PULL)
+        record = opened(record, made=made, pull=PULL, approval=None)
     saved = msgspec.json.decode(msgspec.json.encode(record), type=Record)
     entries = msgspec.json.decode(msgspec.json.encode(saved.journal))
     proposals = [entry for entry in entries if entry["kind"] == "proposed"]

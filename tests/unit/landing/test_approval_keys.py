@@ -261,9 +261,12 @@ def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> N
 
 
 def keyed(record: Record) -> tuple[tuple[ReasonKey, ...], str]:
-    """The keys of the reasons the record is not green, and the digest of their words."""
-    found = green.found(record, ())
-    digest = merge_texts.digest_of(green.reasons(record, ()), PROPOSED.contract)
+    """The keys of the reasons the record is not green, as a proposal reads them with the
+    look of now, and the digest of their words."""
+    found = green.found(record, (), world())
+    digest = merge_texts.digest_of(
+        green.reasons(record, (), world()), PROPOSED.contract
+    )
     return tuple(reason.key for reason in found), digest
 
 
@@ -304,15 +307,30 @@ def test_a_new_or_replaced_reason_changes_the_keys_and_a_reworded_one_does_not(
     now_keys, now_digest = keyed(after)
     assert keys
     assert (now_keys == keys) == same
-    # the digest ends his approval for each of them, as it does today
+    # an approval with no keys: the digest of the words ends it for each of them, as in
+    # Lem 0.4.9, and the approval goes
     assert now_digest != digest
     approved = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     assert before.landing is not None
     landing = replace(before.landing, proposed=PROPOSED, standing=approved)
-    judged = merge_approval.judged(landing, now_digest, carried=True)
+    made = replace(PROPOSED, tip=OTHER, reasons=green.reasons(after, (), world()))
+    judged = merge_approval.judged(landing, made, carried=True)
     assert judged == OwnerMerge(
         state="ended", why="the reasons it is not green changed"
     )
+    assert merge_approval.moved(landing, made, carried=True) is None
+    # an approval with the keys: a reworded reason stands; a new or a replaced one does not,
+    # and the approval moves to the new tip, where it stands again when that reason goes
+    keyed_landing = replace(
+        landing,
+        proposed=replace(PROPOSED, reason_keys=keys),
+        standing=replace(approved, reason_keys=keys),
+    )
+    made = replace(made, reason_keys=now_keys)
+    view = merge_approval.judged(keyed_landing, made, carried=True)
+    assert view is not None and (view.state == "stands") == same
+    after_it = merge_approval.moved(keyed_landing, made, carried=True)
+    assert after_it is not None and after_it.tip == OTHER
 
 
 SILENT_TRY = replace(REVIEWED, answered=())
