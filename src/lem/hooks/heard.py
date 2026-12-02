@@ -39,6 +39,9 @@ MACHINE = (
     "[SYSTEM",
     "Another Claude session",
 )
+# The stamp opens with no wait: never through a link, and a name that is no file (a FIFO with
+# no reader) fails at once (`O_NONBLOCK`) instead of holding the prompt.
+OPEN = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK
 # The first and the last words of the launch line of a task's session
 # (`adapters/claude_launch.py`).
 LAUNCH = ("Read ", " and follow it.")
@@ -52,9 +55,16 @@ def stamp(environ: Mapping[str, str], prompt: str) -> None:
     home = marker.home_of(environ)
     if home is None or not marker.has(home):
         return
-    path = f"{home}/{NAME}"
-    if raw.append(path, b""):
-        os.utime(path, follow_symlinks=False)
+    try:
+        descriptor = os.open(f"{home}/{NAME}", OPEN, raw.MODE)
+    except OSError:
+        return
+    try:
+        os.utime(descriptor)
+    except OSError:
+        return
+    finally:
+        os.close(descriptor)
 
 
 def his(prompt: str) -> bool:
