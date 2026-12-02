@@ -19,7 +19,7 @@ from lem.app.owner import scope
 from lem.app.sessions import guard_look
 from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_due import due
-from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, QUIET_SECONDS, Facts
+from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, Facts
 from lem.board.inputs.ways import Go
 from lem.board.views import owed, sessions, standing, tasks, telling
 from lem.board.views.panel import go, heads, now, opening
@@ -28,6 +28,7 @@ from lem.board.views.waits import view as waits_view
 from lem.board.views.where import OPEN
 from lem.board.views.world import Seen
 from lem.model.owner.looks import Session
+from lem.model.owner.stalled import QUIET_SECONDS
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 from lem.records.journal.landing import CheckWait
 from lem.records.journal.task import OwnerAct, StateNoted

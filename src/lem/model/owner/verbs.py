@@ -65,14 +65,17 @@ def asked_verb(row: Row, task: Task) -> str:
 
 
 def session_verb(row: Row, task: Task) -> str:
-    """The verb of a task that lacks its session or whose session stopped."""
-    if row.kind == "stopped" and row.unread:
+    """The verb of a task that lacks its session or whose session stopped, or whose due step
+    its session did not start."""
+    if row.kind != "stopped":
+        lacks = CLEANS.get(task.status, "No session runs this task")
+        return "Its session does not answer" if row.deaf else lacks
+    if row.stalled:
+        step = f"Its step {row.step}" if row.step else "A step of its landing"
+        return f"{step} is due, and its session did not start it"
+    if row.unread:
         return "Its session stopped, and Lem cannot read it: open a fresh one"
-    if row.kind == "stopped":
-        return "Its session stopped: open a fresh one"
-    if row.deaf:
-        return "Its session does not answer"
-    return CLEANS.get(task.status, "No session runs this task")
+    return "Its session stopped: open a fresh one"
 
 
 def merge_verb(row: Row, landing: Landing) -> str:

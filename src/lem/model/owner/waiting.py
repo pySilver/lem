@@ -7,15 +7,17 @@ A stop the guard logged, or a session the task lacks, comes first; then a breake
 his turn, a task queued after a dropped one, his block (or a landed task's cleanup that the board
 server took and that refused), each open card; a plan to read; a merge review that calls him; and
 last a pull request whose merge waits for him. A landed task has only its session's row and the
-row of its cleanup that refused. Rows of one kind keep the order of their moments. A task counts
-once, however many of its things wait.
+row of its cleanup that refused. Only a task with no other row may have the row of a due
+step that its session did not start (`stalled.py`): his own rows, a card of its session among
+them, win. Rows of one kind keep the order of their moments. A task counts once, however many of
+its things wait.
 """
 
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.owner import held, merges, need
+from lem.model.owner import held, merges, need, stalled
 from lem.model.owner.looks import Row
 from lem.records.holds import Parked, ReleaseHold
 
@@ -65,10 +67,12 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
         return (released_row(task.slug, hold),)
     first = need.session_rows(look, tasks, now)
     if task.status in ENDED:
-        return first + unclean_rows(look)
-    if isinstance(hold, Parked):
-        return first
-    return first + going_rows(look, tasks)
+        found = first + unclean_rows(look)
+    elif isinstance(hold, Parked):
+        found = first
+    else:
+        found = first + going_rows(look, tasks)
+    return found or stalled.rows(look, tasks, now)
 
 
 def going_rows(look: Look, tasks: Mapping[str, Task]) -> Rows:

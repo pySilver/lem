@@ -9,12 +9,15 @@ merge agent reads it, which the session starts, and while it waits for a new rou
 session runs (`relands` in `merging.py`: a read asked another round, the owner's merge stands on a
 moved base, his careful word came after the proposal, or a builder closes a gap the read names). A
 queued task needs one once all the tasks it waits for landed or were answered. A landed or dropped
-task needs one while its worktree is there, since its cleanup is the session's.
+task needs one while its worktree is there, since its cleanup is the session's, unless the board's
+server takes it by the rule of who takes a due step (`model/owner/due.py`).
 """
 
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
+from lem.model.landing import taker
+from lem.model.owner import due
 from lem.model.owner.looks import Row
 from lem.model.owner.merging import RELANDS, merge_wait
 from lem.records.holds import Parked
@@ -63,7 +66,8 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
     """Whether the task's phase needs an agent in its session now."""
     task = look.record.task
     if task.status in ENDED:
-        return task.status in CLEANED and look.worktree
+        cleaned = task.status in CLEANED and look.worktree
+        return cleaned and due.actor_of(look, tasks.values()) != taker.SERVER
     if task.status == "open":
         return merge_wait(look) in SESSION_WAITS
     if task.status == "queued":

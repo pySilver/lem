@@ -57,12 +57,10 @@ def entry_of(row: Row, look: Look) -> Entry:
     """The entry of a row, with the facts of its kind."""
     record = look.record
     found = brief(record)
-    slug = record.task.slug
     if row.kind == "session":
         return replace(found, need="deaf" if row.deaf else "gone")
     if row.kind == "stopped":
-        command = f"lem session open {slug} --why stopped"
-        return replace(found, open=command, unread=row.unread)
+        return stopped_entry(row, record, found)
     if row.kind == "card":
         return replace(
             found,
@@ -74,6 +72,17 @@ def entry_of(row: Row, look: Look) -> Entry:
     if row.kind == "review":
         return replace(found, why=row.why, tip=row.tip)
     return kept_entry(row, look, found)
+
+
+def stopped_entry(row: Row, record: Record, found: Entry) -> Entry:
+    """The entry of a stop the guard logged, with the command that opens a fresh session; or
+    of a due step its session did not start, with the step and since when."""
+    if row.stalled:
+        verb = verbs.verb(row, record.task, record.landing)
+        return replace(found, need="stalled", since=row.since, verb=verb)
+    slug = record.task.slug
+    command = f"lem session open {slug} --why stopped"
+    return replace(found, open=command, unread=row.unread)
 
 
 def kept_entry(row: Row, look: Look, found: Entry) -> Entry:

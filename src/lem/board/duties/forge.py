@@ -3,8 +3,10 @@ the forge calls merged or closed (`serve.forge_once` on `main`).
 
 For a pull request merged or closed on the forge the server runs what `lem land merged` runs
 (`app/landing/merged.py`): a merge is written down and the task lands, a close drops it and the
-branch keeps its commits. Never for a task whose merge this server runs, when the look begins or
-when its pull request's turn comes: the merge's own step records the landing. A bookkeeping that
+branch keeps its commits. It also looks at the pull request on record of a task in a new round
+(`landing`), and books only its merge on GitHub: a close or a queue there is the round's own.
+Never for a task whose merge this server runs, when the look begins or when its pull request's
+turn comes: the merge's own step records the landing. A bookkeeping that
 fails is the board's problem and is tried again after `memory.RETRY`; one that ran is not run
 again for that pull request. Each pull request is looked at for its own task: a record that
 does not read keeps what the board knew of it, its last look and its problem, and stops no
@@ -31,7 +33,7 @@ def tick(duty: Duty) -> None:
     request: a merge that ends during the look is still left to itself."""
     running = duty.kept.running()
     records, unread = survey.records(duty.state)
-    numbers = forge_open.numbered(records)
+    numbers = forge_open.watched(records)
     forge_book.forgotten(duty, {*numbers.keys(), *unread})
     recorded(duty, records, numbers, running)
     if not numbers:
@@ -71,12 +73,19 @@ def observed(duty: Duty, pulls: forge_look.Pulls, running: frozenset[str]) -> No
 
 
 def reconcile_state(duty: Duty, slug: str, pull: Pull) -> str | None:
-    """The forge result to pass to the landing, if any."""
+    """The forge result to pass to the landing, if any: of a task in a new round (`landing`),
+    the merge alone, which `lem land merged` takes as its due step; a close or a queue there is
+    the round's own."""
+    if pull.state == "merged":
+        return pull.state
+    record = tasks.read(duty.state, slug)
+    if record.task.status == "landing":
+        return None
     if pull.state != "open":
         return pull.state
     if not pull.queued and not pull.dequeued:
         return None
-    landing = tasks.read(duty.state, slug).landing
+    landing = record.landing
     return None if landing is None else queue_evidence.action(landing, seen(pull))
 
 

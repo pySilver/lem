@@ -65,7 +65,11 @@ def session_note(seen: Seen, row: Row) -> str:
     """What the time of a row of the task's session counts from."""
     status = seen.record.task.status
     if row.kind == "stopped":
-        return "since Lem logged the stop"
+        return (
+            "since its last sign of work"
+            if row.stalled
+            else "since Lem logged the stop"
+        )
     if row.deaf:
         return "since its session opened"
     if status == "dropped":

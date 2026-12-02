@@ -100,6 +100,18 @@ you" shows as "stopped" because Lem cannot read the session; it opens no fresh s
 the owner's click on the row does (his answer, 2026-11-22). While a logged stop stands, it restarts
 nothing. It never types into a session, decides, or closes one.
 
+Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
+board's server takes `merged`, the merge for a read that says merge or the owner's merge that
+stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
+takes every other step, and the merge while a merge call is on record, which it reconciles; a
+parked task's step is nobody's. The server's forge look covers a `landing` task with a pull
+request on record too (not a parked one), so a merge on GitHub during a new round is recorded. In
+`open`, and in `landed` while the worktree is there, which the guard does not watch: when the due
+step is the session's own, the task has no other row (each other row comes first), and its live
+session's signs read and show no work for 45 minutes, "Waits for you" shows the step as one its
+session did not start. Lem sends the session no wake for it; with the Inbox on, the row goes to
+the owner's Inbox as a note. The row goes when the step moves or a sign shows.
+
 Every task on the standard track starts with an interview or a complete request, and then a lead,
 also one the owner calls careful in the ask: there is no talk before there is a plan. The plan says
 whether it is careful or large (`stages/plan.md`), because only the plan names the files and the

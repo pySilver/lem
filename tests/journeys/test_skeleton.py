@@ -618,6 +618,7 @@ def test_a_cut_after_the_intent_and_before_the_call_waits_for_the_owner(
         "step": "merge",
         "why": "a merge call is on record: it is reconciled first",
         "by": "merger",
+        "actor": "session",
     }
     refused = MERGE(capsys, world)["refusal"]
     assert refused["code"] == "intent"

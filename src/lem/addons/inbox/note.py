@@ -25,8 +25,13 @@ def note(found: RowFacts) -> str:
 
 
 def stopped(found: RowFacts) -> str:
-    """Distinguish an unreadable stop from a confirmed stopped replacement."""
+    """Distinguish an unreadable stop from a confirmed stopped replacement, and both from a
+    due step that its session did not start."""
     row = found.row
+    if row.stalled:
+        record = found.look.record
+        said = verbs.verb(row, record.task, record.landing)
+        return f"{said}. The owner can look at the session from the board."
     if row.unread:
         return (
             "Lem could not read the stopped session. Open a fresh session on the board."

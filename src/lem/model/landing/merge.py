@@ -123,6 +123,7 @@ def due(record: Record, world: World) -> Due:
                 f"(lem land merge {slug} --by owner --via server --standing)"
             ),
             by=OWNER,
+            standing=True,
         )
     if why == CALLS:
         latest = mergeread.latest(record.landing or Landing(), world.base_tree)
