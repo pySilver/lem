@@ -1534,6 +1534,28 @@
       },
       "positionals": [],
       "subcommands": {
+        "run": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--go-on": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "start": {
           "options": {
             "--help": {

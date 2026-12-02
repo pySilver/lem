@@ -29,9 +29,9 @@ when a read said another round, when the owner's approval stands on a moved base
 holds the front of the merge line, or when GitHub shows the pull request behind its base (step 8,
 "the base moved"), the gap a read names (step 7), the merge, or a wait, for the owner or for the
 task at the front, and why; after GitHub's merge, step 9. What runs long runs in the background
-(the checks, and each agent
-of a step), so that you can answer the owner meanwhile. `/lem land`, typed by the owner for a task
-that is `open`, is his word to merge it: step 8, with `--by owner`. Typed in another session as
+(`lem land run`, and each agent of a step), so that you can answer the owner meanwhile. `/lem
+land`, typed by the owner for a task that is `open`, is his word to merge it: step 8, with `--by
+owner`. Typed in another session as
 `/lem land SLUG`, that session runs step 8 and then `lem session wake SLUG --why merged`, so that the
 task's own session cleans up.
 
@@ -77,17 +77,36 @@ A repository whose origin is not on GitHub (`not-github`), or whose origin names
 GitHub does not know (`unknown-repo`), is refused at the first command that asks GitHub,
 `lem land next SLUG` of a `ready` task among them, with the line that points origin elsewhere:
 tell the owner that fix once.
-While the task is in `landing`, run `lem land checks SLUG --status` at each of your turns. When
-its `overdue` turns true, say its `say` once, with no question. Its `waits` (the checks wait for
-the machine's load, or behind another landing) is no news: the board shows it. Checks that a
-session before you started are not yours: while they run, start no step of the task, since their
-end wakes that session and not you. Once they ended, say the `resumed` line of `ended` once, never
-their own `say`, and take the landing up as after a cut-off.
+**`start`, `base` and `checks` are one command: `lem land run SLUG`.** When `lem land next SLUG`
+names one of them, start `lem land run SLUG` with `run-in-background`, one at a time, say nothing,
+and go on with what the owner talks about. It takes the three steps one after the other while
+they need no judgment, under the locks and the gate of each, and stops at the first outcome that
+needs you or the owner. Its end wakes you. Say its top-level `say` once, as it is and with no
+question, when it has one (the line of the checks it ran). Its `result` names the steps it
+completed (`ran`), the step `due` now with its `why`, which says after "the session takes it"
+what needs you; when a step ended in a refusal, that refusal as the step gave it (`refused`: the
+`step`, its `code`, `why` and `fix`); and when the last run of the checks on this tip was red,
+refused or stopped, that run's end (`held`: its `outcome`, its `say` and each failed command
+with the file of its output), which holds `base` as well as `checks` until a new commit of the
+task. Act on a refusal, or on `held` as on the refusal of its outcome, as the steps below say for
+its code, then start the command again; with neither, take the step its `next` names. A code
+this stage does not name: act on its fix, then take the step `lem land next SLUG` names by its
+own section.
+It also waits for a run of the checks that a session before you started. Start it again in a
+fresh session too: a passed run on record gives the review at once, and a run that holds the
+task gives its end. Three paths start before it, by their own steps: a task the block `no
+checks` held, once the owner added the commands (`lem land start SLUG`, step 1); an `open` task's
+new round (`lem land start SLUG`, or `--conflicting` by `stages/conflict.md`); and a feature or a
+part of one, whose steps you run one by one, the checks with `run-in-background`, with what the
+stage of a feature adds. The command stops at each of them and names it in its `why`. While the
+checks run, run `lem land checks SLUG --status` at each of your turns, and when its `overdue`
+turns true, say its `say` once.
 
 1. **`start`.** The task's landing starts and its status becomes `landing`. Another task in
-   `landing` does not stop it. It is refused for a worktree with changes nobody committed
-   (`dirty`). A project with no command in its checks cannot land through this skill, because
-   "nothing failed" would then mean "nothing ran": the step holds the task `blocked: no checks`
+   `landing` does not stop it. It needs a clean worktree: with changes nobody committed, `lem land
+   run` stops at it, and the builder commits or removes them. A project with no command in its
+   checks cannot land through this skill, because "nothing failed" would then mean "nothing
+   ran": the step holds the task `blocked: no checks`
    instead, and you tell the owner in one line: the board's "Waits for you" shows the row, and its
    push sends it. Once the commands are in the settings, `start` again takes the task it blocked.
    The one exception is the task that sets up the checks (`stages/init.md`): when the main
@@ -110,18 +129,12 @@ their own `say`, and take the landing up as after a cut-off.
    owner's standing merge ends with "the landing started over: WHY"; tell him WHY in one line.
    Checks that still cover the tip on the same base stay.
    When `start` then refuses for want of a command of the checks, your one line says both.
-2. **`base`.** The base branch is brought in by a rebase. Once the branch is on a base, a move of
-   origin's base alone does not bring it in again: it does so only before a run of the checks that
-   comes anyway (no passed run covers the tip: the first run, a run after a repair or after a
-   review's fix), when git's merge of the tip onto origin's base has a conflict, while the owner's
-   approval stands and no red run of its recheck waits for its fix (step 8), when the merge agent's
-   newest read of the proposed tip said another round (step 7), or while GitHub shows the pull
-   request behind its base and the tip does not hold it (step 8). Otherwise a moved base leaves
-   the branch where it is: the passed run on the base the branch is on counts, the review reads
-   the change from git's merge base of the tip and origin's base, and the pull request names the
-   base its checks ran on. Lem rebases the task's own branch only. Before a rebase, with a GitHub
-   remote, the step asks origin for the task's own branch: a commit there that Lem did not push (a
-   teammate's suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
+2. **`base`.** The base branch is brought in by a plain rebase of the task's own branch, and only
+   when `lem land next SLUG` names it: a move of origin's base alone does not bring it in again
+   while a passed run covers the tip. `lem land run` takes it, with the setup below; a conflict,
+   a failed setup and the other refusals below stop it with their refusal, and after their repair
+   you start it again. A commit on origin's task branch that Lem did not push (a teammate's
+   suggestion on the pull request) stops it (`teammate`), with each such commit named. Nothing is
    pushed over it: the refusal names the `git pull --rebase` that brings it into the task's
    worktree; after it, `lem land next SLUG` names the step, and the commit is then part of the
    change, with its checks and a read. `propose` asks the same before its push. A conflict is
@@ -163,7 +176,11 @@ their own `say`, and take the landing up as after a cut-off.
    looks at the worktree after git's abort: when it is not as it was (a detached HEAD, a rebase
    still in progress), it says so with the commands that put it back, and those go to the owner
    too. A builder's own rebase that is still in progress stops the step before it starts one
-   (`rebase-in-progress`): the builder finishes it or ends it, as the fix names.
+   (`rebase-in-progress`): the builder finishes it or ends it, as the fix names. A second rebase
+   of the tip that Lem's own rebase made, before anyone pushed it, is refused (`rebase-again`):
+   git may have left a commit out of the first. Its fix names the `git reset --hard` that puts
+   the branch back on the tip before Lem's rebase; that goes to the owner, since it moves the
+   branch, and after it the command runs again.
 3. **`polish`: the polish pass**, on the standard track: read `stages/polish.md` now and follow it.
    The fast track never has the pass, and `lem land polish` refuses one (`fast-track`): one builder
    changed one rule, its own checks ran, the review reads every line of it, and its builder filed
@@ -183,65 +200,24 @@ their own `say`, and take the landing up as after a cut-off.
      after the take, a test line at the tip that names a file the branch changed whose path is
      not a test's is refused (`criteria`), with that file named, still before the load gate and
      any command.
-   - Before the first command, the gate: a place of the machine's count of test runs, of
-     `load.slots` (`lem settings set load.slots N --machine`, Lem's 2; the count covers a
-     landing's checks, the polish pass's check of the criteria, a sync's checks, `lem fence` and
-     `lem serial`), and the start number
-     (`lem settings set load.start N --machine`, Lem's 40), each one number for every repository
-     on the machine. The step waits while every place is held or the machine's load average is
-     at or above the number, then takes a place and holds it to the end of the run, however
-     the run ends. A new number reaches a run that waits at its next look (15 s). The runs that
-     wait form one line for the machine, of every repository on it: every landing goes before
-     the test runs of a task's agents that wait there (`lem fence -- COMMAND`); a landing
-     another open task waits for (by its `after`) goes first, then, of each kind, the one that
-     waits longest, and only the first in the line starts.
-     Each wait is a `check-wait` entry of the task's record, and the board shows it in the task's
-     own card ("its checks wait for a place: 2 of 2 are held", "waits for the load: 55, starts
-     below 40", or "its checks wait behind fast-track-checks-documents, which waits longer");
-     `--status` gives it as `waits`. Say nothing of a wait: it is no news, and it needs nobody.
-     `none` for `load.slots` takes the count away on a machine, and for `load.start` the number;
-     `lem doctor` gives the lines that set them.
-   - In the place and before the first command, the preflight: the check of each criterion's
-     tests and then the read of the bar, as the last bullets of this step say, only to refuse.
-     Their refusal ends the run before the suite, with the code, the line and the record it has
-     after the commands, and a lowered bar on the fast track takes the task to `shaping` as it
-     does there. When both hold, the preflight keeps nothing on the run's record, and the run
-     goes on as the bullets below say. A criterion's test of a suite in `checks.serial` waits
-     there for the repository's serial lock, before the suite. Any other refusal in the
-     preflight (another check of the task's criteria that holds their lock, criteria that
-     changed during the wait at the gate) means no preflight: the run goes on with its commands,
-     and the bullets after them meet that refusal as they do with no preflight.
-   - Every command of the settings' `checks.commands` runs at the root of the task's worktree,
-     each with its output in a file of the task directory. The step keeps the exact last line of
-     each on the task's record, for the board. Do not read the output files. This is the one run
-     of the whole suite: no builder runs it. The checks of two landings run at the same time: a
-     project's suite runs in its own worktree, and what two runs cannot share goes in
-     `checks.serial`.
-   - Then, when they all passed, each command of `checks.serial`, the tests that two tasks cannot
-     run at the same time, under the repository's one lock for them (`lem serial -- COMMAND`), in
-     the landing's own place: the step waits while a builder or another task's check holds the
-     lock.
-   - What the commands wrote that git neither tracks nor ignores (a `__pycache__` in a
-     repository with no rule for it) is their output, not the tree they judged: the step removes
-     each such file that was not there before the run, and the folders it empties, and names them
-     in the run's `removed`. That is no failure and no task for an ignore rule. Nor is a
-     `__pycache__` that git ignores and that was in the worktree before the run (a builder's run
-     without `-B`) part of that tree: before the first command the step removes each one with no
-     ignored folder above it (the one in `.venv/` stays with `.venv/`) and names it in `removed`
-     too, and that is no failure either; a folder it cannot remove whole refuses the checks
-     (`bytecode-folder`) with its fix. A command that changed a tracked file or made a commit is
-     refused (`tracked-change`), since its result is about another tree.
-   - Each criterion's tests pass on the branch and fail on the base commit. The step reads the
-     criteria again (`lem criteria inputs SLUG`), and that read refuses as a run of the tests
-     would. When the run of the tests on record passed, with the criteria as they are now and the
-     same five inputs (the tip, the base commit, the plan file, `checks.setup` and
-     `checks.serial`), the step takes that run's result and runs no tests, whoever ran it (the
-     polish pass, a builder, an earlier run of the checks); the pull request and the board say
-     that it was taken from the earlier run at its commit. Otherwise it runs
-     `lem criteria red SLUG`, in two fresh worktrees. The preflight's check is that run on
-     record: with the same five inputs it stands as it was, fresh or taken, and no test runs
-     twice. A fetch that moved the base, or an edit of `checks.setup` or `checks.serial` in the
-     main checkout, while the suite ran makes the tests run again here.
+   - Before the first command, the gate: the run waits for a place of the machine's count of
+     test runs (`load.slots`, Lem's 2) while its load average is under `load.start` (Lem's 40),
+     in one line of every repository on the machine. The board shows each wait in the task's
+     card, and `--status` gives it as `waits`: say nothing of it.
+   - In its place and before the suite, the preflight checks each criterion's tests and reads
+     the bar, as the two bullets after the next say, only to refuse; its refusal ends the run
+     before the suite.
+   - Every command of `checks.commands` runs at the root of the task's worktree, and when all
+     passed each of `checks.serial`, under the repository's one lock for them. The record keeps
+     the last line of each, and its output is a file of the task directory: do not read it. This
+     is the one run of the whole suite: no builder runs it. What the commands wrote that git
+     neither tracks nor ignores, and an ignored `__pycache__` from before the run, the step
+     removes and names in `removed`: no failure. A folder it cannot remove whole refuses the
+     checks (`bytecode-folder`) with its fix, and a command that changed a tracked file or made a
+     commit refuses them (`tracked-change`).
+   - Each criterion's tests pass on the branch and fail on the base commit: `lem criteria red
+     SLUG` runs them, unless a passed run on record has the same five inputs, which the pull
+     request then names. A criterion whose tests do not hold is refused (`criteria`).
    - The change did not lower the bar, read again after the preflight's read: no new lint or type
      suppression, no skipped or deleted test, no fewer assertions in a test file. A lowered bar
      passes only with a reason for that file in the plan, under `## The bar`, as `- PATH: REASON`;
@@ -250,25 +226,12 @@ their own `say`, and take the landing up as after a cut-off.
      track has no plan for the reason, and the step refuses its lowered bar (`bar`) and takes the
      task back to `shaping`, held for the owner's interview: tell the owner so in one line and go on
      with an interview, as `stages/new.md` says for "The fast track", step 3.
-   - The size of the change, in files and changed lines, is counted, for the review.
 
-   Start the step with `run-in-background`, the plain `lem land checks SLUG`, say nothing more,
-   and go on with whatever the owner talks about. The checks of each task in `landing` run in a
-   background command of their own; one run of one task's checks at a time: every other step of
-   the task waits for their end (`step-held`), so a step refused for them is not sent again
-   before then. Their end wakes you. Say the command's top-level `say` once, as it is and with
-   no question, also in the middle of a talk about another topic. If the command gives no `say`,
-   use `result.ended.say` from `lem land checks SLUG --status` when `ended` is from this run.
-   For a refusal before the run started, say its `why`. Then act by how it ended:
-   - exit 0, `passed` in its `result`: the step its `next` names, step 5, or, for a task brought
-     onto the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
-     passed run counts when origin's base moved during it or after it with no conflict (step 2).
-     The run's end reads origin again, and its `say` names the step that is due on what it read:
-     the review, `file` or `propose`; `base` and a run again, for a conflict with the moved base,
-     an approval that stands, another round or a pull request that GitHub shows behind its base;
-     a new round; or a wait, such as the one behind the task at the front of the merge line. When
-     origin cannot be read again, the run is kept and its `say` says so: `lem land next SLUG`
-     names the step;
+   `lem land run` runs them, one run of a task at a time: every other step of the task waits for
+   their end (`step-held`). Act by how the run ended, as `refused` of its result gives it:
+   - none, with `read`, `file` or `propose` due: that step, step 5, or, for a task brought onto
+     the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
+     passed run counts when origin's base moved during it or after it with no conflict (step 2);
    - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, a refusal
      `criteria-differ` on either track, and a red run of the recheck of an approved task on
      either track (step 8): the repair builder below. For `criteria-differ` the builder puts each
@@ -276,10 +239,17 @@ their own `say`, and take the landing up as after a cut-off.
      changes SLUG` gives them) and changes no criterion; a criterion that must change is the
      owner's, as below;
    - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change,
-     "stop the checks") says what comes next.
+     "stop the checks") says what comes next;
+   - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
+     repair: take the step `lem land next SLUG` names with its own command, the checks with
+     `run-in-background`.
 
    "stop the checks", in the owner's words, is `lem land checks SLUG --stop`; the landing then
-   waits for his next word.
+   waits for his next word. The stop holds on its tip: `lem land run` takes no `base` and no
+   `checks` there again, and says so in `held`. His word to go on is one command, `lem land run
+   SLUG --go-on` with `run-in-background`: it takes the base first when origin's base moved, then
+   the checks; for a feature or a part of one, take the steps `lem land next SLUG` names, one by
+   one. A repair's new commit runs as usual.
 
    A check that fails is work, and a builder's. Before you start another builder for the same
    failure, count the builders that worked on it. If two builders worked on it, start no third
@@ -303,8 +273,8 @@ their own `say`, and take the landing up as after a cut-off.
    again once, `lem session open REPAIR --why dead`, and wait again. If the second session is
    gone, tell the owner in one line that the repair session is gone again. Keep the hold and
    wait for his word. When the repair lands, run `lem task move SLUG ready --line "the base is green again"`
-   to lift the hold. Then `lem land next SLUG` names the step that takes the landing on with what
-   it carried. If the repair is dropped or answered, tell the owner in one line and wait for his
+   to lift the hold, and start `lem land run SLUG` again: the block names the red run the base's,
+   so the command takes the landing on with what it carried. If the repair is dropped or answered, tell the owner in one line and wait for his
    word before you lift the hold. Skipping or changing a command of the checks is the owner's
    decision only.
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
