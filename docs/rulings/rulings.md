@@ -201,16 +201,16 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A task runs with him or alone, and he can let go at any stage.** At the end he reads what was
   decided and why, and what was built and why. (2026-11-17 and 2026-11-18)
 - **He says whether he is there, and Lem assumes nothing.** His being there is one status that only
-  he sets, with `/lem im-away` and `/lem im-back`: no timeout but the minutes of his own settings
-  for a question that waits, "no assumptions". (2026-11-18, 2026-12-01)
+  he sets, with `/lem im-away` and `/lem im-back`: no timeout, "no assumptions". (2026-11-18)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
   2026-12-01)
-- **By his settings, a task takes the recommended option of a question that waits for him, when
-  he sent no message for his minutes.** "an option to allow automatically approve recommended
-  option and continue work", off at the start, with a switch "to test what will happen" while he
-  writes elsewhere. (2026-12-01)
+- **By his settings, a task takes the recommended option of a question that waits for him, after
+  his minutes of no message from him: a timeout of his own, beside the mark he sets by hand.**
+  "an option to allow automatically approve recommended option and continue work" when "no
+  messages from me during some period of time"; off at the start, with a switch "to test what
+  will happen" while he writes elsewhere. (2026-12-01)
 - **A step that destroys something while the build runs is never taken this way.** "destructive
   during the plan execution", not what a merge would cause later; such a question waits for him.
   (2026-12-01)
