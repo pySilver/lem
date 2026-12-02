@@ -82,14 +82,24 @@ names one of them, start `lem land run SLUG` with `run-in-background`, one at a 
 and go on with what the owner talks about. It takes the three steps one after the other while
 they need no judgment, under the locks and the gate of each, and stops at the first outcome that
 needs you or the owner. Its end wakes you. Say its top-level `say` once, as it is and with no
-question, when it has one (the line of the checks it ran). Its `result` names the steps it took
-(`ran`), the step `due` now with its `why`, which says after "the session takes it" what needs
-you, and, when a step ended in a refusal, that refusal as the step gave it (`refused`: its `code`,
-`why` and `fix`). Act on the refusal as the steps below say for it, then start the command again;
-with no refusal, take the step its `next` names. It also waits for a run of the checks that a
-session before you started. Start it again in a fresh session too: a passed run on record gives
-the review at once. While the checks run, run `lem land checks SLUG --status` at each of your
-turns, and when its `overdue` turns true, say its `say` once.
+question, when it has one (the line of the checks it ran). Its `result` names the steps it
+completed (`ran`), the step `due` now with its `why`, which says after "the session takes it"
+what needs you; when a step ended in a refusal, that refusal as the step gave it (`refused`: the
+`step`, its `code`, `why` and `fix`); and when the last run of the checks on this tip was red,
+refused or stopped, that run's end (`held`: its `outcome`, its `say` and each failed command
+with the file of its output), which holds `base` as well as `checks` until a new commit of the
+task. Act on a refusal, or on `held` as on the refusal of its outcome, as the steps below say for
+its code, then start the command again; with neither, take the step its `next` names. A code
+this stage does not name: run `lem land next SLUG` and take the step it names by its own section.
+It also waits for a run of the checks that a session before you started. Start it again in a
+fresh session too: a passed run on record gives the review at once, and a run that holds the
+task gives its end. Three paths start before it, by their own steps: a task the block `no
+checks` held, once the owner added the commands (`lem land start SLUG`, step 1); an `open` task's
+new round (`lem land start SLUG`, or `--conflicting` by `stages/conflict.md`); and a feature or a
+part of one, whose steps you run one by one, the checks with `run-in-background`, with what the
+stage of a feature adds. The command stops at each of them and names it in its `why`. While the
+checks run, run `lem land checks SLUG --status` at each of your turns, and when its `overdue`
+turns true, say its `say` once.
 
 1. **`start`.** The task's landing starts and its status becomes `landing`. Another task in
    `landing` does not stop it. It needs a clean worktree: with changes nobody committed, `lem land
@@ -165,7 +175,11 @@ turns, and when its `overdue` turns true, say its `say` once.
    looks at the worktree after git's abort: when it is not as it was (a detached HEAD, a rebase
    still in progress), it says so with the commands that put it back, and those go to the owner
    too. A builder's own rebase that is still in progress stops the step before it starts one
-   (`rebase-in-progress`): the builder finishes it or ends it, as the fix names.
+   (`rebase-in-progress`): the builder finishes it or ends it, as the fix names. A second rebase
+   of the tip that Lem's own rebase made, before anyone pushed it, is refused (`rebase-again`):
+   git may have left a commit out of the first. Its fix names the `git reset --hard` that puts
+   the branch back on the tip before Lem's rebase; that goes to the owner, since it moves the
+   branch, and after it the command runs again.
 3. **`polish`: the polish pass**, on the standard track: read `stages/polish.md` now and follow it.
    The fast track never has the pass, and `lem land polish` refuses one (`fast-track`): one builder
    changed one rule, its own checks ran, the review reads every line of it, and its builder filed
@@ -224,12 +238,15 @@ turns, and when its `overdue` turns true, say its `say` once.
      changes SLUG` gives them) and changes no criterion; a criterion that must change is the
      owner's, as below;
    - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change,
-     "stop the checks") says what comes next.
+     "stop the checks") says what comes next;
+   - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
+     repair: run `lem land checks SLUG` with `run-in-background`, on the criteria of now.
 
    "stop the checks", in the owner's words, is `lem land checks SLUG --stop`; the landing then
-   waits for his next word. The stop holds on its tip: `lem land run` starts no run there again,
-   and says so; on his word, run `lem land checks SLUG` with `run-in-background`. A repair's new
-   commit runs as usual.
+   waits for his next word. The stop holds on its tip: `lem land run` takes no `base` and no
+   `checks` there again, and says so in `held`. His word to go on is one command, `lem land run
+   SLUG --go-on` with `run-in-background`: it takes the base first when origin's base moved, then
+   the checks. A repair's new commit runs as usual.
 
    A check that fails is work, and a builder's. Before you start another builder for the same
    failure, count the builders that worked on it. If two builders worked on it, start no third
