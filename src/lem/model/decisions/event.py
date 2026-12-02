@@ -4,11 +4,11 @@ The owner reads it far from the task, and rules on the outcome, not on the code 
 caused").
 
 Lem writes it at the pick, with the facts it holds: what was asked, from the card's parts, what
-Lem took and when, how a later "no" undoes it, and his four ways to rule. The task's session
-writes the two parts only it knows, in the place of their placeholders: what was built on the
-option, and what a change to each other option would cost now. `lem land propose` refuses a
-task whose document is not there, lacks a part, or still holds a placeholder; the check judges
-no prose.
+Lem took and when, how a later "no" undoes it, and his four ways to rule; `lem land propose`
+writes it again when it is not there. The task's session writes the two parts only it knows, in
+the place of the lines that hold the mark `MARK`: what was built on the option, and what a change
+to each other option would cost now. `lem land propose` refuses a task whose document lacks a
+part or still holds the mark; the check judges no prose.
 """
 
 from types import MappingProxyType
@@ -34,10 +34,11 @@ PARTS = MappingProxyType(
         "the ruling": "the owner's four ways, which Lem writes",
     }
 )
-# The placeholders of the two parts that the task's session writes.
-BUILT = "THE TASK'S SESSION WRITES HERE WHAT IT BUILT ON THIS OPTION, IN PLAIN WORDS."
-COST = "THE TASK'S SESSION WRITES HERE WHAT A CHANGE TO THIS OPTION WOULD COST NOW."
-PLACEHOLDERS = (BUILT, COST)
+# The one stable mark of a line that the task's session writes, and the two placeholders that
+# carry it: the check looks for the mark, never for the words beside it.
+MARK = "<!-- lem: write this part -->"
+BUILT = f"{MARK} What the task built on this option, in plain words."
+COST = f"{MARK} What a change to this option would cost now."
 
 
 def missing(text: str, name: str) -> list[str]:
@@ -68,8 +69,7 @@ def joined(found: dict[str, list[str]]) -> dict[str, str]:
 
 def written(body: str) -> bool:
     """Whether a part holds words and no placeholder."""
-    marked = any(mark in body for mark in PLACEHOLDERS)
-    return bool(body.strip()) and not marked
+    return bool(body.strip()) and MARK not in body
 
 
 def refused(task: Task, texts: Mapping[int, str]) -> Refusal | None:
@@ -85,8 +85,8 @@ def refused(task: Task, texts: Mapping[int, str]) -> Refusal | None:
                 "event-document",
                 f"{task.slug} took decision {decision.id} by time, and {name} in its folder "
                 f"is not whole: it lacks {listed}",
-                f"the task's session writes each part of {name} that holds a placeholder, "
-                "or the whole file with these five parts when it is not there, in the folder "
-                f"that lem task dir {task.slug} names: the owner reads it before his merge",
+                f"the task's session writes each line of {name} that holds {MARK}, in the "
+                f"folder that lem task dir {task.slug} names, and runs this step again, which "
+                "writes the file again with Lem's facts when it is not there",
             )
     return None

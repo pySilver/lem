@@ -4,6 +4,7 @@ pull request's text, folded, under the line of its reasons that names the pick."
 
 from typing import TYPE_CHECKING
 
+from lem.app.asking import event_text
 from lem.app.landing.pr_inputs import Block
 from lem.model.owner import picked
 
@@ -15,10 +16,12 @@ if TYPE_CHECKING:
 
 
 def texts(folder: Path, record: Record) -> tuple[tuple[int, str], ...]:
-    """The text of each pick's document in the task's folder `folder`, by the pick's number;
-    "" for one whose file is not there or does not read."""
+    """The text of each pick's document in the task's folder `folder`, by the pick's number,
+    each written again with Lem's facts when it is not there; "" for one that still does not
+    read."""
     found = []
     for decision in picked.picks(record.task):
+        event_text.again(folder, record.task, decision)
         path = folder / picked.document(decision)
         try:
             text = path.read_text(encoding="utf-8")

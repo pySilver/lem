@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 # The waits of the shape: a task under one of them is not past his yes, whatever it approved
 # before (a change of the criteria waits for his yes again).
 SHAPE = frozenset(("interview", "criteria", "skip-read"))
+# The approvals that are his yes: his own, and Lem's in his name on the fast track.
+HIS = frozenset(("owner", "lem"))
 # The statuses of a task in its landing.
 LANDING = frozenset(("landing", "open"))
 
@@ -35,11 +37,14 @@ def after_yes(task: Task) -> bool:
 
 
 def his_yes(task: Task) -> bool:
-    """Whether the task is past the owner's own yes: past his yes, its newest approval not one
-    made without him, and no task of a night, which runs without him."""
+    """Whether the task is past the owner's own yes: past his yes, its newest approval his own
+    (`owner`) or Lem's in his name on the fast track for a request that is his own sentence
+    (`lem`, `lem criteria approve --small`, `model/criteria/approvers.by_lem`), and no task of
+    a night. An approval without him (`alone`) and the lead's after the personas' read (`read`)
+    are no yes of his."""
     approvals = task.criteria.approvals
-    newest = approvals[-1].by if approvals else "alone"
-    return after_yes(task) and newest != "alone" and task.night is None
+    newest = approvals[-1].by if approvals else None
+    return after_yes(task) and newest in HIS and task.night is None
 
 
 def proposed(record: Record) -> bool:

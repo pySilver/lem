@@ -185,13 +185,19 @@ def test_a_card_of_lem_0_4_7_and_one_of_the_shape_are_never_taken() -> None:
         assert pick.line(ON, record_of(task), asked) is None
 
 
-def test_only_after_his_own_yes_criteria_approved_alone_or_a_night_never_are() -> None:
+@pytest.mark.parametrize(
+    ("by", "his"),
+    [("owner", True), ("lem", True), ("read", False), ("alone", False)],
+)
+def test_only_after_his_own_yes(by: ApprovedBy, *, his: bool) -> None:
+    """His own approval and Lem's in his name on the fast track are his yes; the lead's after
+    the personas' read and one without him are not, nor a task of the night."""
     asked = card()
-    alone = past_yes(asked, by="alone")
+    assert (
+        pick.due(TEST, record_of(past_yes(asked, by=by)), asked, MOMENT, LATER) is his
+    )
     night = replace(past_yes(asked), night=MOMENT.date())
-    for task in (alone, night):
-        assert not pick.due(TEST, record_of(task), asked, MOMENT, LATER)
-    assert pick.due(TEST, record_of(past_yes(asked, by="lem")), asked, MOMENT, LATER)
+    assert not pick.due(TEST, record_of(night), asked, MOMENT, LATER)
 
 
 def test_a_card_of_a_proposed_task_waits_for_him_so_no_merge_passes_a_pick() -> None:
@@ -324,6 +330,14 @@ def test_lem_writes_the_facts_and_the_session_writes_its_two_parts() -> None:
         "## The other options (wh",
     ]
     assert event.missing(written_by_the_session(), "event-1.md") == []
+    # the mark, not its words, says that the session has not written the part
+    renamed = made.replace("What the task built", "WHAT THE TASK BUILT")
+    assert len(event.missing(renamed, "event-1.md")) == 2
+    # a part of the card is text inside Lem's lines: no comment, tag or heading of its own
+    hidden = replace(prompt_of(), prompt="Keep it? <!-- the rest", agreed="# a heading")
+    text = event_text.text(hidden, pick_of_one(), "fix-the-login")
+    assert "Keep it? &lt;!-- the rest" in text
+    assert "\n# a heading" not in text
     untitled = written_by_the_session().split("\n", 1)[1]
     assert event.missing(untitled, "event-1.md")[0].startswith("a first line #")
 
