@@ -18,8 +18,8 @@ proposed `tip` your read is of, the `range` of its commits from the base the che
 shows that range, `changed`, the files it changes, its `track` (`fast` or `standard`), `files`
 (each of the task's files by its whole path, where the task has it: `pull_request_text`, the
 text the owner reads on GitHub; `request`; `criteria`, the fast track's
-criterion, or the interview's criteria with their `## The load`; `report`; `notes`;
-`investigation`), the `reviews`, the command that lists its
+criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,
+the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
 `careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
 who merges a careful change), `owner_merges`, `relands`, how many times this
@@ -45,8 +45,8 @@ is that file.
 1. The pull request's text first (`files.pull_request_text`): it opens with green or not green
    and each reason, then the criteria with their tests, the checks, the review and every
    decision. Then the owner's words and the criteria: what he asked for and what he approved.
-2. The diff of `range` in the worktree, against the criteria and the load of `files.criteria`,
-   when it gives numbers. If a recorded review answered, open its files in `reviews` and say only
+2. The diff of `range` in the worktree, against the criteria and `load`, when it gives
+   numbers. If a recorded review answered, open its files in `reviews` and say only
    what that review covered. If `not_green` says the review started twice with no answer, tell
    the owner that neither attempt got an answer. Look for what a
    person would want to know before this lands: a criterion the change does not do, a change it

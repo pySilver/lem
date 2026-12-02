@@ -46,19 +46,18 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    question. The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
-   once. What it affects comes from the scout's report: a constraint the request seems not to
-   know or a topic in reach that changes what he asked for goes into a question as it comes
-   ("the export already writes an empty cell for a missing value; keep that for the note?"), not
-   first onto the criteria page. It may be technical: he is a developer. Whether is his to
-   answer: say what the report shows against the work, and never decide it. Ask the load once,
-   in plain numbers: how many (rows, items, requests, users, files: this feature's size), how
-   fast it grows, and what must still hold at that size; the `## Scale` of the project's profile
-   is your guess. A change with no load (a text, a rename, a page for one person) asks nothing:
-   its load is `No load: REASON`. Each answer of his that sets the outcome goes into
-   `interview-notes.md` in the task directory as it comes, one line each, the question in a few
-   words and his answer as he gave it; a question that his ask, that file or `directions.md`
-   already answers is not asked again. Stop when you can write each of the six and each rule
-   without a guess.
+   once. What it affects comes from the scout's report: a fact of it that changes what he asked
+   for, or whether it is needed, goes into a question as it comes ("the export already writes an
+   empty cell for a missing value; keep that for the note?"), also when the report comes after
+   the last question, before his yes; take his answer. It may be technical: he is a developer.
+   Ask the load once, in plain numbers: how many (rows, items, requests, users, files: this
+   feature's size), how fast it grows, and what must still hold at that size; the `## Scale` of
+   the project's profile is your guess. A change with no load (a text, a rename, a page for one
+   person) asks nothing: its load is `No load: REASON`. Each answer of his that sets the outcome
+   goes into `interview-notes.md` in the task directory as it comes, one line each, the question
+   in a few words and his answer as he gave it; a question that his ask, that file or
+   `directions.md` already answers is not asked again. Ask only about a gap that can change the
+   work.
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
    the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
@@ -83,9 +82,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
    a business rule in plain language with one concrete example, with real names and values, and
    a case or a chart where `prompts/writing.md`, "In the acceptance criteria", asks for one. No
-   test lines: the lead adds those. After them comes `## The load`: his numbers in one to three
-   lines, or `No load: REASON`; a number a test can check cheaply is a criterion's example too.
-   `lem criteria approve` refuses the criteria of an interview without it. Keep the file as
+   test lines: the lead adds those. After them, and after `## How it works` when there is one,
+   comes `## The load`, once: his numbers in one to three lines, or `No load: REASON`; a number
+   a test can check cheaply is a criterion's example too. `lem criteria approve` checks only that
+   the part is there, in that place, and is not a bare `No load`, and keeps it in his approval,
+   where every later agent reads it (`load` in `lem criteria approved SLUG`). Keep the file as
    `criteria.md` in the task directory (over the fast track's one criterion, when the task came
    from there; its approval keeps that text), and for each criterion the facts of the report that
    shaped it, for his page. When his ask says "as
@@ -205,9 +206,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
       change printed, a changed criterion's old text beside its new text with its number before and
       after, a removed one with its old text, an added one with its new text; the criteria it left
-      as they were; the load, its old text beside the new when it changed; and one line that the
-      personas read the text before the change and not this one. A session after you takes the
-      pairs from `lem criteria change SLUG --pairs`. The personas do not read it again, and the
+      as they were; when the load changed, `load_before` beside `load_after` as the change
+      printed them; and one line that the personas read the text before the change and not this
+      one. A session after you takes the pairs and the loads from `lem criteria change SLUG
+      --pairs`. The personas do not read it again, and the
       pull request says that the criteria changed after their read.
       After `--unchanged` the page has no pair and no such line: the criteria as they were, with
       what his note gave. His answer to this page is this step again: his yes, or another change.
@@ -224,6 +226,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    and another file with `shown-changed`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's
    criteria have to be those, with only the test lines added: a criterion the build changes, adds or
    drops has its own record (`lem decisions criterion`), and the pull request is not green for it.
+   His approval keeps the load too: an edit of `criteria.md` after it changes nothing that an
+   agent reads, and a new load takes his yes again to a new file.
    Start no lead span before approval. The landing reads the typed interview and lead spans.
    Then the start of the build, `stages/start.md`: it may queue the task, and otherwise
    it writes the lead's state and hands the task to a fresh lead. Criteria that a lead put to him

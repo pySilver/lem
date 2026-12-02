@@ -136,9 +136,9 @@ with each of its lines and that one. Your report says the same. A task he named 
    - when the change builds a flow, a rule with branches or a state that moves, one chart of it
      under `## How it works`, after the criteria, below the sentence it shows, or a criterion's own
      chart directly under it;
-   - `## The load`, when `criteria.md` in the task directory has one: that part word for word,
-     then a short paragraph of how the plan holds it at that size, or nothing more after
-     `No load: REASON`;
+   - `## How it holds the load`, when `load` in `lem criteria approved SLUG` gives numbers: a
+     short paragraph of how the plan holds them at that size. The load stays in his approval:
+     `lem criteria record` refuses a plan with a `## The load` part;
    - `## Tasks`: a numbered list of one to seven tasks, each an outcome a reviewer can check
      alone and one builder can finish in a context of its own, with the criteria it serves and
      the files it expects to touch. The landing counts the numbered lines under that heading:
