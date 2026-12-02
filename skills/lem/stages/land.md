@@ -766,10 +766,8 @@ their own `say`, and take the landing up as after a cut-off.
    its `rebased` sentence, as below, and take only the session's own part, from "Do what the
    project's `AGENTS.md` adds". A cleanup of the server that refused is the task's row of "Waits
    for you" with its reason and the worktree's path, and the server tries it again by itself
-   until it ends; it wakes this session once then too, while `lem land next SLUG` still names
-   `clean`: tell the owner the row's line (`lem waiting --task SLUG`), close the plan talk's
-   pair when one is open, and leave the steps that need the worktree gone, and the close of
-   this session, until a later wake, or until he answers. Then **`clean`** removes the
+   until it ends; this session's own part waits for the wake after it. Then **`clean`**
+   removes the
    task's worktree and its branch, and the forge's copy of the branch when the pull request was
    merged there and that copy is still the merged head. It refuses a worktree with changes or
    files of its own (`dirty`): those are someone's work until the owner says otherwise. The
