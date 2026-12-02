@@ -73,7 +73,9 @@ def test_experts_of_two_families_for_the_option_taken_keep_it_green() -> None:
     assert green.reasons(full(decisions=(settled,)), ()) == ()
     one_family = (claude, Answered(family="claude", pick="b"))
     split = (claude, Answered(family="codex", pick="a"))
-    for answers in (one_family, (claude,), split):
+    # a codex seat that another agent answered: its family is unknown, never a second one
+    replaced = (claude, Answered(family="unknown", pick="b"))
+    for answers in (one_family, (claude,), split, replaced):
         kept = taken(1, "Where", "b", "experts", answered=answers)
         [line] = green.reasons(full(decisions=(kept,)), ())
         assert line.endswith("which no two model families settled")

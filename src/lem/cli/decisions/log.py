@@ -1,6 +1,7 @@
 """`lem decisions log`: log one decision taken without the owner.
 
     lem decisions log SLUG --what W --chose C --why Y --by LEVEL ...
+    lem decisions log SLUG --by experts --experts FOLDER --chose C --why Y ...
 
 `--why` holds the gate's cite, `--said` what the personas answered. `--option` is each option the
 decision had, "LABEL: what the person sees after it", `--vote` each persona's answer, "PERSONA,
@@ -12,8 +13,10 @@ yes to skip the personas' read; `lem` one that Lem took before the task had a le
 decision, `--by dialectic`, `--by experts` or `--unsettled`, carries its story: `--case`,
 `--case-was` and `--cause`, which any other decision may carry too. `--chart FILE` is one
 mermaid chart, its flowchart texts in double quotes. `--experts FOLDER`, with `--by experts`, is
-the folder of the question that `lem experts brief` printed: the decision keeps each answer of
-its record with the model family that gave it.
+the folder of this task's question that `lem experts brief --task SLUG` printed: the decision
+takes its question and options from that record, and keeps each answer with the model family of
+the agent that gave it; `--what` and `--option` may be left out then, and given they must be the
+record's.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -26,6 +29,7 @@ from lem.app.decisions import log as logging
 from lem.app.landing.frame import bound
 from lem.cli import place
 from lem.cli.words import choice
+from lem.model.decisions import experts
 from lem.model.decisions.log import Logged
 from lem.store import places
 
@@ -39,7 +43,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     """The words of `lem decisions log`."""
 
     slug: str
-    what: str
+    what: str | None = None
     chose: str
     why: str
     by: By
@@ -58,25 +62,38 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     experts: str | None = None
 
 
+def briefed_of(call: Call) -> experts.Briefed:
+    """The question, the options and the answers: the experts' record of this task that
+    `--experts` names, else the words as given, with no answers."""
+    if call.experts is not None:
+        found = answers.briefed(place.folder(), call.experts, call.slug)
+        return experts.taken_from(found, call.what, call.options)
+    if call.what is None:
+        raise click.UsageError(
+            "--what is needed, unless --experts names the experts' question",
+            click.get_current_context(silent=True),
+        )
+    return experts.Briefed(question=call.what, options=call.options, answered=())
+
+
 def logged_of(call: Call) -> Logged:
-    """The decision the words give, with the answers of the experts' record it names."""
-    named = call.experts
-    answered = () if named is None else answers.answered(place.folder(), named)
+    """The decision the words give, with the experts' record it names."""
+    briefed = briefed_of(call)
     return Logged(
-        what=call.what,
+        what=briefed.question,
         chose=call.chose,
         why=call.why,
         by=call.by,
         said=call.said,
         undo=call.undo,
-        options=call.options,
+        options=briefed.options,
         votes=call.votes,
         levels=call.levels,
         unsettled=call.unsettled,
         story=(call.case, call.case_was, call.cause),
         breaker=call.breaker,
         words=call.words,
-        answered=answered,
+        answered=briefed.answered,
     )
 
 
@@ -91,7 +108,9 @@ COMMAND = click.Command(
     "log",
     params=[
         click.Argument(["slug"]),
-        click.Option(["--what"], required=True, help="what was decided"),
+        click.Option(
+            ["--what"], help="what was decided; with --experts, the experts' question"
+        ),
         click.Option(["--chose"], required=True, help="the option chosen"),
         click.Option(["--why"], required=True, help="why"),
         click.Option(
@@ -139,7 +158,7 @@ COMMAND = click.Command(
         click.Option(["--words"], help="with --by owner: his words as given"),
         click.Option(
             ["--experts"],
-            help="with --by experts: the folder of the question, as brief printed it",
+            help="with --by experts: this task's question to the experts, its folder",
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

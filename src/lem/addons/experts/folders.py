@@ -1,11 +1,14 @@
-"""One dated folder per question, hidden from git and kept by the state store."""
+"""One dated folder per question, hidden from git and kept by the state store: in the state
+folder's `experts/` for a question of the owner's, and in the task's own folder,
+`tasks/SLUG/experts/`, for a question of a task (a decision of the ladder), so that a decision
+of one task takes no answers of another's."""
 
 import re
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.store import guard
-from lem.store.places import STATE, checkout_of
+from lem.store.places import STATE, checkout_of, task_folder
 from lem.store.retention.folders import EXPERT as NAME
 
 if TYPE_CHECKING:
@@ -17,9 +20,24 @@ TITLE_CHARS = 48
 TITLE_WORDS = 6
 
 
-def make(state: Path, question: str, at: datetime) -> Path:
+def top_of(state: Path, task: str | None) -> Path:
+    """Where the folders of questions are: the task's own folder for a question of a task,
+    which must be there, else the state folder."""
+    if task is None:
+        return state / "experts"
+    folder = task_folder(state, task)
+    if not folder.is_dir():
+        raise Refusal(
+            "expert-task",
+            f"the task {task!r} has no folder in Lem's state",
+            "name the task the question belongs to, as lem task show prints it",
+        )
+    return folder / "experts"
+
+
+def make(state: Path, question: str, at: datetime, task: str | None = None) -> Path:
     """Reserve a unique folder for a question before publishing its files."""
-    top = state / "experts"
+    top = top_of(state, task)
     top.mkdir(parents=True, exist_ok=True)
     found = re.findall(r"[a-z0-9]+", question.lower())
     words = "-".join(found[:TITLE_WORDS])
@@ -42,20 +60,22 @@ def reserve(first: Path) -> Path:
             return folder
 
 
-def existing(start: Path, named: str) -> Path:
-    """Read the saved question by its name, without following a path outside state."""
+def existing(start: Path, named: str, task: str | None = None) -> Path:
+    """Read the saved question by its name, in the task's own folder when `task` names one,
+    without following a path outside state."""
     state = checkout_of(start) / STATE
     guard.readable(state)
-    top = state / "experts"
-    folder = top / named
+    folder = top_of(state, task) / named
     if (
         NAME.fullmatch(named)
         and not folder.is_symlink()
         and (folder / "record.json").is_file()
     ):
         return folder
+    whose = f" of the task {task}" if task else ""
     raise Refusal(
         "expert-folder",
-        f"the owner's expert folder {named!r} is invalid or absent",
-        "use the folder name that lem experts brief printed",
+        f"the expert folder {named!r}{whose} is invalid or absent",
+        "use the folder name that lem experts brief printed for this question; a question "
+        "of a task is asked with --task SLUG, and its folder is in that task's own folder",
     )

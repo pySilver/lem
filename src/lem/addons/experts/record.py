@@ -67,18 +67,24 @@ def plain(answer: str | None) -> str | None:
     return " ".join(answer.split()) if answer else None
 
 
-def record(source: Path, name: str, expert: str) -> Summary:
-    """Record the answer against the seats actually assigned in the brief."""
-    folder = folders.existing(source, name)
+def record(
+    source: Path,
+    name: str,
+    expert: str,
+    where: tuple[str | None, str | None] = (None, None),
+) -> Summary:
+    """Record the answer against the seats actually assigned in the brief; `where` is the
+    task the question belongs to, and the agent the harness started for the expert."""
+    folder = folders.existing(source, name, where[0])
     path = folder / "record.json"
     with locks.held(folder / ".lock"):
         drafted = msgspec.json.decode(path.read_bytes(), type=Record)
-        checked = add(drafted, expert, folder)
+        checked = add(drafted, expert, folder, where[1])
         files.write_whole(path, msgspec.json.encode(checked))
     return summary(checked, folder)
 
 
-def add(drafted: Record, expert: str, folder: Path) -> Record:
+def add(drafted: Record, expert: str, folder: Path, agent: str | None = None) -> Record:
     """A second or unknown answer is a refusal."""
     if not any(seat.name == expert for seat in drafted.experts):
         raise Refusal(
@@ -92,7 +98,9 @@ def add(drafted: Record, expert: str, folder: Path) -> Record:
             f"{expert!r} answered already",
             "read the existing record",
         )
-    picked = read(folder / f"{expert}.md", drafted.options)
+    picked = msgspec.structs.replace(
+        read(folder / f"{expert}.md", drafted.options), agent=agent
+    )
     return msgspec.structs.replace(drafted, answers={**drafted.answers, expert: picked})
 
 
