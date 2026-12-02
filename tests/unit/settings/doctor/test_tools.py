@@ -254,7 +254,8 @@ def test_plannotator_is_optional_with_its_guide_and_the_version_found(
     )
     assert row.guide == "https://plannotator.ai/inbox/"
     assert "Plannotator Inbox" in row.used_for
-    assert "while he is away" in row.used_for
+    assert "to his phone too" in row.used_for
+    assert "away" not in row.used_for
 
 
 def test_without_plannotator_the_row_says_that_nothing_goes_to_the_inbox(
