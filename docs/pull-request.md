@@ -15,7 +15,9 @@ names each failed run, with the commands that failed and the commits after it.
 
 A pull request is not green when one of these is true:
 
-- your tests got less strict, even with a reason in the plan;
+- your tests got less strict, and the review did not agree with the reason in the plan. When the
+  review agrees with the reason, the pull request lists the file with the reason and the review's
+  word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;
 - a criterion changed during the build. You can clear this reason if you approve the revised
   criteria. Lem also omits this reason for a change you make through a breaker;

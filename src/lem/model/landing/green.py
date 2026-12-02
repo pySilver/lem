@@ -2,7 +2,8 @@
 (`landing.md` H 5; `stages/land.md` step 6), each unmet one a reason the pull request names
 first (`main:land.not_green`).
 
-The seven: the checks passed with the bar where it was; a review with at least one source left
+The seven: the checks passed with the bar where it was, or lowered only where the review holds
+the reason; a review with at least one source left
 no must-fix; no criterion changed during the build; nothing of the owner's was decided
 without him by the dialectic, by experts that no two model families settled or by no level, and
 no criteria were approved without him; the checks were the main

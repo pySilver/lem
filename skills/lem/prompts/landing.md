@@ -154,8 +154,8 @@ and say in your reply which test, what it expects and why that is wrong.
   owner's: change nothing of it, and say in your reply which criterion and why.
 - *A lowered bar* (a new suppression, a skipped or deleted test, fewer assertions). Take the
   mark out and fix what it hid. Only when the mark is right do you keep it, with the reason for
-  that file in the plan under `## The bar`, as `- PATH: REASON`; the owner then reads that line
-  himself, and the request is not green for it.
+  that file in the plan under `## The bar`, as `- PATH: REASON`; the review then judges that
+  reason, and the request is not green for it only when the review does not hold it.
 
 Your reply: for each check, whose failure it was and what you did; the tip
 (`git rev-parse HEAD`); the output of `git status --short`.
