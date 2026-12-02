@@ -118,8 +118,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 - **Nothing to do**: parked, or an ended task with its worktree gone. Say so in one line, and
   close this session (below).
 
-A subagent's reply (a builder's, the scout's, the investigator's) is a wake-up. The fact is the
-task's record and the file the reply names. A reply that holds the whole report,
+A subagent's reply (a builder's, the scout's, the investigator's, a grilling agent's) is a
+wake-up. The fact is the task's record and the file the reply names; a grilling agent's reply is
+recorded as step 5 of `stages/interview.md` says. A reply that holds the whole report,
 because its agent was refused the write, you write into the report file word for word, with one
 line at the top that says who copied it and why. A builder that ended without its last step
 (no state line, no report) is started once more with the same brief; after a second such end,

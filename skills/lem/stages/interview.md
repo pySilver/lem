@@ -93,7 +93,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
 5. **Show them in the conversation, and start the personas' read and the grilling in the same
    moment**: the read unless each criterion names only the developer, the grilling in either
-   case. Decide that first, in this order: (1) in doubt, the
+   case. Decide the read first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
@@ -193,7 +193,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
        it. Never reword it before he sees it: what changes it is his;
      - the load and the directions;
-     - the grilling, as `lem criteria grilled SLUG` prints it, each line as Lem wrote it: its
+     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it, each line as Lem wrote it: its
        `checks`, then its `obstacles`, then its `view` under a heading that says it is the
        agents' guess of how the work can be built and not a plan. An obstacle is no question,
        and the page asks one yes as before; his Inbox's question of the criteria carries the
