@@ -18,6 +18,7 @@ from lem.model.landing import (
     checks_next,
     front_kept,
     merge,
+    merge_approval,
     merge_call,
     merge_front,
     merge_standing,
@@ -89,7 +90,7 @@ def approved(found: Record, at: datetime = MOMENT) -> Record:
     the reasons and criteria it has now."""
     landing = found.landing
     assert landing is not None and landing.proposed is not None
-    digest = merge_standing.digest_of(
+    digest = merge_approval.digest_of(
         merge_standing.reasons_now(found), contract.mark(found.task)
     )
     standing = Standing(
@@ -330,7 +331,7 @@ def test_the_owners_word_behind_the_front_stands_and_merges_after_it_with_no_sec
     assert landing is not None and landing.proposed is not None
     assert landing.standing == Standing(
         tip=TIP,
-        reasons_digest=merge_standing.digest_of(
+        reasons_digest=merge_approval.digest_of(
             landing.proposed.reasons, landing.proposed.contract
         ),
         by_act="board",

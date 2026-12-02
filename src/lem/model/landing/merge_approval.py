@@ -1,0 +1,96 @@
+"""The one writer of the owner's standing approval of a merge (`Landing.standing`) and of the
+judgment of it that a proposal keeps (`Proposed.owner_merge`) (`landing.md` D, "Standing
+merge"; E, "Owner merge refused for the base"). No other module makes a `Standing` or an
+`OwnerMerge`.
+
+Three acts write it:
+
+- the grant: his own word for the tip he saw, refused for a moved base, for the front of the
+  merge line, or by GitHub for a head behind its base, stands with the reasons it was not green
+  and the criteria he saw (`granted`). Which refusal keeps his word is the caller's
+  (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`);
+- the carry: a new proposal judges it (`judged`): it stands while it was his merge of the tip
+  proposed before, that tip carries onto the tip now and the reasons are the ones he saw; else
+  it ended, with why (`merge_approval_why.py`). Then it moves to the new tip, or goes (`carried`);
+- the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
+
+Whether it stands now, for a reader, is `merge_standing.standing_of`.
+"""
+
+from typing import TYPE_CHECKING
+
+import msgspec
+from msgspec.structs import replace
+
+from lem.kernel import files
+from lem.model.landing import merge_approval_why
+from lem.records.landing.propose import OwnerMerge, Standing
+
+if TYPE_CHECKING:
+    from lem.records.base import Moment
+    from lem.records.landing.propose import Proposed
+    from lem.records.landing.record import Landing
+
+
+def digest_of(reasons: tuple[str, ...], approved: str | None) -> str:
+    """One digest of the reasons and criteria the owner saw."""
+    return files.digest(msgspec.json.encode((reasons, approved)))
+
+
+def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
+    """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
+    criteria of the proposal he saw."""
+    return Standing(
+        tip=proposed.tip,
+        reasons_digest=digest_of(proposed.reasons, proposed.contract),
+        by_act=via,
+        at=now,
+    )
+
+
+def judged(
+    landing: Landing, digest: str, *, carried: bool, tip: str | None = None
+) -> OwnerMerge | None:
+    """The judgment of his approval by a new proposal at `tip` whose reasons and criteria have
+    `digest`: it stands while it was his merge of the tip proposed before, that tip carries
+    onto the tip now (`carried`: `proposed_carries`, or a resolution's carry) and the reasons
+    it was not green are the same; else it ended, with why. None with no approval."""
+    kept, proposed = landing.standing, landing.proposed
+    if kept is None:
+        return None
+    if proposed is None or kept.tip != proposed.tip:
+        return ended("the change is not the one the owner merged")
+    if not carried:
+        return ended(merge_approval_why.uncarried(landing, tip))
+    if kept.reasons_digest != digest:
+        return ended("the reasons it is not green changed")
+    return OwnerMerge(state="stands", why="the change and its reasons stay")
+
+
+def ended(why: str) -> OwnerMerge:
+    """The judgment that his approval ended, and why."""
+    return OwnerMerge(state="ended", why=why)
+
+
+def carried(landing: Landing, made: Proposed) -> Landing:
+    """The landing after the proposal `made`: his approval moved to its tip while the
+    proposal's judgment says it stands, and gone when it ended; as it was with no approval or
+    no judgment."""
+    approval = made.owner_merge
+    if landing.standing is None or approval is None:
+        return landing
+    stands = approval.state == "stands"
+    kept = replace(landing.standing, tip=made.tip) if stands else None
+    return replace(landing, standing=kept)
+
+
+def cleared(landing: Landing, why: str) -> Landing:
+    """The landing with his approval gone at a start over; when one stood, its proposal says
+    that it ended, and why."""
+    proposed = landing.proposed
+    # only a standing merge of the owner ends: a proposal he never approved has none
+    if proposed is not None and landing.standing is not None:
+        proposed = replace(
+            proposed, owner_merge=ended(f"the landing started over: {why}")
+        )
+    return replace(landing, standing=None, proposed=proposed)

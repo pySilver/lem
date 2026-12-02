@@ -13,6 +13,7 @@ from lem.model.landing import (
     careful,
     green,
     green_owner,
+    merge_approval,
     merge_standing,
     propose,
     propose_careful,
@@ -196,7 +197,7 @@ def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_aga
 
 # Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
 # proposal, and the digest of that reason and the criteria's mark that his standing merge
-# holds (`merge_standing.digest_of` of 0.4.8: the sha256 of the JSON of both).
+# holds (`merge_approval.digest_of` of 0.4.8: the sha256 of the JSON of both).
 OLD_CASES = {
     "one answer, two seats named": (
         ("fable", "astra"),
@@ -242,7 +243,7 @@ def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest
     kept = with_landing(record, proposed=old, standing=stands)
     for now in (None, world(), OWNER):
         assert merge_standing.reasons_now(kept, now) == (line,)
-        assert merge_standing.digest_of((line,), contract.mark(record.task)) == digest
+        assert merge_approval.digest_of((line,), contract.mark(record.task)) == digest
         assert merge_standing.standing_of(kept, now) == stands
 
 

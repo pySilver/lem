@@ -17,6 +17,7 @@ from lem.model.landing import (
     checks,
     filing,
     merge,
+    merge_approval,
     merge_standing,
     phases,
     propose,
@@ -217,7 +218,7 @@ def test_the_new_proposal_records_a_carried_read_and_standing_approval() -> None
     previous = opened(
         standing=Standing(
             tip=TIP,
-            reasons_digest=merge_standing.digest_of((), PROPOSED.contract),
+            reasons_digest=merge_approval.digest_of((), PROPOSED.contract),
             by_act="board",
             at=MOMENT,
         )

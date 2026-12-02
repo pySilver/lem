@@ -21,6 +21,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     behind_kept,
     front_kept,
+    merge_approval,
     merge_front,
     merge_standing,
     proposal_carry,
@@ -76,7 +77,7 @@ def approved(record: Record) -> Record:
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    digest = merge_standing.digest_of(proposed.reasons, proposed.contract)
+    digest = merge_approval.digest_of(proposed.reasons, proposed.contract)
     standing = Standing(
         tip=proposed.tip, reasons_digest=digest, by_act="board", at=MOMENT
     )

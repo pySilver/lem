@@ -8,11 +8,10 @@ from lem.model.landing import (
     careful_words,
     carry,
     green_owner,
+    merge_approval,
     merge_recheck,
-    merge_standing,
     resolution,
     review,
-    standing,
 )
 from lem.records.landing.record import Landing
 
@@ -59,9 +58,9 @@ def judged(
     read = carried_read(landing, world, conflict=resolved_carry)
     if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
         read = None  # branch.one_lab changed: a fresh read judges who merges
-    approval = standing.standing(
+    judgment = merge_approval.judged(
         landing,
-        merge_standing.digest_of(proposed.reasons, proposed.contract),
+        merge_approval.digest_of(proposed.reasons, proposed.contract),
         carried=resolved_carry
         or carry.proposed_carries(landing, world)
         or repaired(record, landing, world),
@@ -77,7 +76,7 @@ def judged(
             proposed,
             merge_review="carried" if read else None,
             merge_review_why=why if read else None,
-            owner_merge=approval,
+            owner_merge=judgment,
         ),
         read,
     )
