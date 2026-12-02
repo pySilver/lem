@@ -225,8 +225,8 @@ Your settings for every repository on this computer.
 | `ask.browser` | `false` | `true` opens the question page in your browser when you work outside agterm |
 | `ask.status` | `{asking = ["blocked"], answered = ["active"]}` | the status of the session while a question waits, and after you answer it |
 | `auto_pick.on` | `false` | `true` lets a task take the recommended option of a question that waits for you, after your yes to its criteria. See [When you do not answer](when-lem-needs-you.md#when-you-do-not-answer) |
-| `auto_pick.minutes` | none | how many minutes a question waits, with no message from you, before Lem takes its recommended option. `auto_pick.on = true` with no `auto_pick.minutes` stops Lem, and the message names the fix |
-| `auto_pick.while_active` | `false` | `true` lets Lem take the recommended option also while you write in other sessions. It is a switch to test the rule |
+| `auto_pick.minutes` | none | how many minutes a question waits, with no message and no input from you, before Lem takes its recommended option. `auto_pick.on = true` with no `auto_pick.minutes` stops Lem, and the message names the fix |
+| `auto_pick.while_active` | `false` | `true` lets Lem take the recommended option also while you are active. It is a switch to test the rule |
 
 ## `~/.config/lem/machine.toml`
 

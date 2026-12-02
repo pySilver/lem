@@ -68,34 +68,54 @@ while_active = false
 
 With these settings, Lem takes the recommended option of a question after your yes when:
 
-1. The question waited 30 minutes.
-2. You sent no message in the same 30 minutes.
+1. The question waited 30 minutes, or 30 minutes after its session first saw the settings on.
+2. You were quiet for the same 30 minutes: Lem saw no message and no input from you.
 
-Lem counts a prompt that you type in a Claude Code session on this computer. It also counts a
-reply in the Inbox that comes into such a session. `while_active = true` lets Lem take the option
-also while you write in other sessions. Use it to test the rule.
+What Lem sees on this computer:
 
-The row of the question, `lem waiting` and the Inbox say the rule before it applies:
+- A prompt that you type in a Claude Code session that runs the current plugin of Lem.
+- A reply in the Inbox that comes into such a session.
+- Any input in a window of agterm.
 
-> With no answer, Lem takes the recommended option after 30 minutes with no message from the
-> owner.
+What Lem does not see:
 
-Lem never takes the option of these questions:
+- A Codex session outside agterm.
+- The other computer.
+- GitHub.
+- The phone, when no session takes your reply.
+
+When Lem cannot tell, it takes nothing. `while_active = true` lets Lem take the option also
+while you are active. Use it to test the rule.
+
+The session of the task takes the option, only while its question page is open. The row of
+the question, `lem waiting` and the Inbox say the rule before it applies:
+
+> With no answer, Lem takes the recommended option after 30 minutes with no message and no input
+> from the owner.
+
+The question says how a later "no" undoes the next step, or what the next step destroys. Lem
+never takes the option of these questions:
 
 - A question whose next step destroys something while the task builds. Such a step deletes
   data, changes shared history or production, spends money, or sends a message to a person. Its
   row says that only you answer it. What a merge causes later is not such a step.
+- A question of a task whose criteria Lem approved without you, and a task of the night.
+- A question of a task in its landing, or with a pull request.
 - The interview, your yes to the criteria, a breaker and a plan.
 
 When Lem takes an option:
 
 1. The session of the task says what Lem took, and the task goes on.
 2. The question in the Inbox closes with one line: what Lem took, and when.
-3. The session writes `event-N.md` in the folder of the task (`lem task dir <task>`). It says
-   what was asked, what Lem took and what the task built on it. It gives the cost to change to
-   each other option now.
-4. The pull request is not green, so you merge it. Its text holds the document. The merge
-   question in the Inbox holds it too, with the whole review of the merge agent.
+3. Lem writes `event-N.md` in the folder of the task (`lem task dir <task>`). It says what was
+   asked and what Lem took, with how a "no" undoes it.
+4. The session adds what the task built on the option, and the cost to change to each other
+   option now.
+5. The pull request is not green, so you merge it. Its text holds the document. The merge
+   question in the Inbox attaches it, with the review of the merge agent.
+
+Your answer after the pick still counts. The session acts on it, and puts right what the pick
+made wrong.
 
 Read the document, talk about it in the session of the task, and decide:
 
