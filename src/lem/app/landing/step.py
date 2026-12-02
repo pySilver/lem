@@ -58,11 +58,14 @@ def looked(context: frame.Context) -> world.Due:
     return step_reply.looked(context)
 
 
-def landed(folder: Path, slug: str, verb: world.Verb, act: Act) -> Envelope:
-    """Run the step `verb` of the task `slug` with its act, and give its envelope."""
+def landed(
+    folder: Path, slug: str, verb: world.Verb, act: Act, *, server: bool = False
+) -> Envelope:
+    """Run the step `verb` of the task `slug` with its act, and give its envelope; `server`
+    when the board server's process takes it (`server_step.py`), which its lock names."""
     workspace = places.workspace(folder)
     tasks.read(workspace.state, slug)
     now = clock.now()
-    with steps.step(workspace.state, slug, verb, now) as holder:
+    with steps.step(workspace.state, slug, verb, now, server=server) as holder:
         context = allowed(opened(workspace, slug, now, verb=verb), verb)
         return step_reply.finished(context, verb, act(replace(context, run=holder.run)))

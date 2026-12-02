@@ -12,7 +12,16 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import MOMENT, record
-from lem.app.sessions import acts, brief, closing, handing, listing, log, opening
+from lem.app.sessions import (
+    acts,
+    brief,
+    closing,
+    hand_checks,
+    handing,
+    listing,
+    log,
+    opening,
+)
 from lem.app.sessions.here import Here
 from lem.cli import version_guard
 from lem.kernel import paths
@@ -302,6 +311,23 @@ def spanned(here: Here, *spans: Span) -> None:
         lambda before: msgspec.structs.replace(before, task=task),
         current.revision,
     )
+
+
+def test_a_step_that_the_board_servers_process_holds_keeps_no_hand_over_waiting(
+    tmp_path: Path,
+) -> None:
+    """The server's start, base or checks (`app/landing/server_step.py`) is no session's work:
+    the build's session hands the task on to the landing's while the server runs them."""
+    here = here_of(tmp_path)
+    made(here, status="ready")
+    with steps.step(here.where.state, SLUG, "checks", MOMENT, server=True):
+        hand_checks.at_work(here.where.state, SLUG)
+    with (
+        steps.step(here.where.state, SLUG, "checks", MOMENT),
+        pytest.raises(Refusal) as checking,
+    ):
+        hand_checks.at_work(here.where.state, SLUG)
+    assert checking.value.code == "at-work"
 
 
 def older_plugin(folder: Path) -> Path:

@@ -5,9 +5,11 @@ It looks as `lem land next` does, after a fetch of origin, and when the due step
 base or the checks that the rule gives the server (`model/landing/taker.py`, `fixed.py`), it
 runs that step's own command in this process: `lem land start`, `base` or `checks`, with the same
 step lock, task lock, gate and records as a session's run of it. So a session that runs the same
-step at the same moment is refused `step-held`, or finds it done (`not-due`). Any other due step
-it leaves as it is, and prints what `lem land next` prints. A refusal of the step is the step's
-own, with what it writes on the record; this process repairs nothing and tries nothing again.
+step at the same moment is refused `step-held`, or finds it done (`not-due`); the lock names the
+server as its holder, so that a session's hand-over does not wait for it
+(`app/sessions/hand_checks.py`). Any other due step it leaves as it is, and prints what `lem land
+next` prints. A refusal of the step is the step's own, with what it writes on the record; this
+process repairs nothing and tries nothing again.
 """
 
 from functools import partial
@@ -29,9 +31,9 @@ type Run = Callable[[Path, str], Envelope]
 # Each step the server takes, with the command that runs it.
 RUNS: MappingProxyType[str, Run] = MappingProxyType(
     {
-        "start": partial(start.run, conflicting=False),
-        "base": base.run,
-        "checks": checks_step.run,
+        "start": partial(start.run, conflicting=False, server=True),
+        "base": partial(base.run, server=True),
+        "checks": partial(checks_step.run, server=True),
     }
 )
 

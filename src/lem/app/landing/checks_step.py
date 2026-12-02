@@ -62,6 +62,6 @@ def placed(held: frame.Context, stopper: checks_stop.Stopper) -> checks_verdict.
     return verdict
 
 
-def run(folder: Path, slug: str) -> Envelope:
-    """`lem land checks SLUG`."""
-    return step.landed(folder, slug, "checks", act)
+def run(folder: Path, slug: str, *, server: bool = False) -> Envelope:
+    """`lem land checks SLUG`; `server` when the board server's process takes it."""
+    return step.landed(folder, slug, "checks", act, server=server)

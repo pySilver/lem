@@ -66,8 +66,11 @@ def woken(folder: Path, slug: str) -> Envelope:
     return Envelope(ok=True, outcome=outcome, following=following)
 
 
-def run(folder: Path, slug: str, *, conflicting: bool) -> Envelope:
-    """`lem land start SLUG`."""
+def run(
+    folder: Path, slug: str, *, conflicting: bool, server: bool = False
+) -> Envelope:
+    """`lem land start SLUG`; `server` when the board server's process takes it."""
     if conflicting:
         return woken(folder, slug)
-    return step.landed(folder, slug, "start", partial(act, conflicting=False))
+    taken = partial(act, conflicting=False)
+    return step.landed(folder, slug, "start", taken, server=server)

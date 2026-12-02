@@ -108,6 +108,6 @@ def act(context: frame.Context) -> Based:
     return based
 
 
-def run(folder: Path, slug: str) -> Envelope:
-    """`lem land base SLUG`."""
-    return step.landed(folder, slug, "base", act)
+def run(folder: Path, slug: str, *, server: bool = False) -> Envelope:
+    """`lem land base SLUG`; `server` when the board server's process takes it."""
+    return step.landed(folder, slug, "base", act, server=server)

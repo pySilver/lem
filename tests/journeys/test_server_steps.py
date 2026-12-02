@@ -10,6 +10,7 @@ The server's process runs in this process to its end (`tests/journeys/conftest.p
 case needs a run that goes on, which runs in a child of its own.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -216,6 +217,7 @@ def test_a_restart_during_the_checks_and_after_their_end_starts_no_second_run(
     proc = child_of(world, children, "serve", "take")
     reached(lambda: running(capsys, world), "its run of the checks")
     assert due(capsys, world) == ("checks", "server")
+    assert json.loads((world.task_folder / "step.lock").read_text())["server"] is True
     for _ in range(3):
         ticked(world, Kept())
     assert server_takes == [SLUG, SLUG]
@@ -245,6 +247,7 @@ def test_a_sessions_checks_and_the_servers_refuse_each_other_in_both_orders(
     served_until(capsys, world, Kept(), "checks")
     session = child_of(world, children, "land", "checks")
     reached(lambda: running(capsys, world), "the session's run")
+    assert "server" not in json.loads((world.task_folder / "step.lock").read_text())
     ticked(world, Kept())
     assert (
         lem(capsys, world.checkout, "serve", "take", SLUG)["refusal"]["code"]
