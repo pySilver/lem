@@ -154,8 +154,9 @@ with each of its lines and that one. Your report says the same. A task he named 
    - what it will not verify, and why;
    - `## The bar`, only when the change has to lower it (a lint or type suppression, a skipped
      or deleted test, fewer assertions in a test): one line for each such file, `- PATH: REASON`.
-     The landing refuses a lowered bar with no reason, and with one the pull request is not
-     green: the owner reads that line himself. So lower it only where the mark is right.
+     The landing refuses a lowered bar with no reason. The review judges the reason: when it
+     holds, the pull request stays green; when it does not, the pull request is not green and
+     the owner reads that line himself. So lower it only where the mark is right.
    Before writing, read the rule files that cover the files the plan touches and the
    project's lessons (`lem path lessons`). `lem rules
    FILE ...` prints those rule files, the ones with no scope of their own too: do not
