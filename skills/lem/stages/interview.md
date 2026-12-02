@@ -54,10 +54,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    requests, users, files: this feature's size), how fast it grows, and what must still hold at
    that size; the `## Scale` of the project's profile is your guess. A change with no load (a
    text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
-   answer of his that sets the outcome goes into `interview-notes.md` in the task directory as it comes, one line each, the question
-   in a few words and his answer as he gave it; a question that his ask, that file or
-   `directions.md` already answers is not asked again. Ask only about a gap that can change the
-   work.
+   answer of his that sets the outcome goes into `interview-notes.md` in the task directory as
+   it comes, one line each, the question in a few words and his answer as he gave it; a question
+   that his ask, that file or `directions.md` already answers is not asked again. Ask only about
+   a gap that can change the work.
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
    the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
