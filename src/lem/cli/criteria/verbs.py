@@ -13,6 +13,8 @@ VERBS = (
     ("inputs", "lem.cli.criteria.inputs"),
     ("read", "lem.cli.criteria.read"),
     ("skip", "lem.cli.criteria.skip"),
+    ("grill", "lem.cli.criteria.grill"),
+    ("grilled", "lem.cli.criteria.grilled"),
 )
 
 COMMAND = LazyGroup(

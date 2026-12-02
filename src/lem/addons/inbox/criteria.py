@@ -7,13 +7,21 @@ of it is read as a block, a fence or a choice of the Inbox, and a cut leaves not
 of more than MAX_LINES lines shows its first MAX_LINES, with a line that gives the count and says
 where the whole text is: the message attaches no file, since the Inbox reads question blocks out
 of an attached Markdown file. The load part comes first, in a fence of its own, outside that
-bound, so that no cut hides the numbers his yes approves.
+bound, so that no cut hides the numbers his yes approves. The lines of their grilling go in the
+question's block, after the line of what waits: each opens with Lem's words.
 """
 
 import re
+from typing import TYPE_CHECKING
 
+from lem.app.criteria import grilled
 from lem.app.criteria.where import NAME
 from lem.model.criteria.layout import load_in
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.task import Task
 
 # How many lines of the criteria the question shows (the lead's choice: a set of five criteria
 # with their cases and tests is about 40 lines; an unmeasured estimate).
@@ -45,3 +53,13 @@ def fenced(text: str) -> str:
     longest = max(map(len, runs), default=0)
     fence = "`" * max(FENCE_MIN, longest + 1)
     return f"{fence}markdown\n{text}\n{fence}"
+
+
+def grilled_of(folder: Path, task: Task) -> str | None:
+    """The lines of the grilling of the criteria of `task`, whose folder is `folder`, as Lem
+    builds them, each a paragraph: each agent's, then each obstacle and each line of the short
+    view; None with no grilling."""
+    told = grilled.told_in(task, folder)
+    obstacles = (f"Obstacle: {line}" for line in told.obstacles)
+    lines = (*told.checks, *obstacles, *told.view)
+    return "\n\n".join(lines) or None

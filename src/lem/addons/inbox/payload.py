@@ -21,13 +21,15 @@ REPLACED = (
 
 class Material(Frozen, frozen=True, kw_only=True):
     """The plan path to attach, the breaker text to show above the question, the criteria that
-    wait for his yes, and the documents of a merge to attach, each with what it is (the merge
-    agent's review, the event of each pick by time): a document's own Markdown never stands in
-    the message, where an open fence or a block of its own could eat or add a question."""
+    wait for his yes with the lines of their grilling, and the documents of a merge to attach,
+    each with what it is (the merge agent's review, the event of each pick by time): a
+    document's own Markdown never stands in the message, where an open fence or a block of its
+    own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
     criteria: str | None = None
+    grilled: str | None = None
     files: tuple[tuple[str, str], ...] = ()
 
     def above(self) -> str | None:
@@ -85,7 +87,7 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     if not wait.session:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
-    words = body.question(found, plan)
+    words = body.question(found, plan, written.grilled)
     parts = [written.above(), *written.named(), words]
     return "\n\n".join(part for part in parts if part)
 

@@ -1,0 +1,86 @@
+"""The brief of a grilling and each agent's answer file (`lem criteria grill SLUG start`).
+
+One brief for every agent, `grilling/brief.md` in the task's folder: its first line names
+`prompts/grilling.md` by its place under the root that `lem version` prints, never by the folder
+of the Lem that wrote it, which an update replaces; then the files to read, and what must never go
+wrong here (`flow.topics`), so that an agent in a read-only sandbox runs no command for them.
+"""
+
+from typing import TYPE_CHECKING
+
+from msgspec.structs import asdict
+
+from lem.app.criteria import grill_seats
+from lem.kernel import files
+from lem.settings.load import settings_of
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.app.criteria.where import Here
+
+FOLDER = "grilling"
+FOLLOW = (
+    "Read `skills/lem/prompts/grilling.md` in the folder that `lem version` prints as `root`, "
+    "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
+    "with `lem doctor` as the check. Your reply is your answer, in the form that file gives, "
+    "and nothing else."
+)
+BODY = """{follow}
+
+request: {folder}/task.md
+criteria: {sheet}
+the scout's report: {report}
+checkout: {checkout}
+task directory: {folder}
+
+What must never go wrong here (`flow.topics`):
+
+{topics}
+"""
+# The facts of the code that the criteria were written from: the scout's report, a fix's
+# investigation, or the report of a fast-track builder that found a full change
+# (`stages/interview.md`, step 1).
+REPORTS = ("scout.md", "investigation.md", "report.md")
+
+
+class Assigned(grill_seats.Seated, frozen=True, kw_only=True, omit_defaults=False):
+    """One agent to start, and the file its last message goes into, word for word."""
+
+    answer: str
+
+
+def text_of(here: Here) -> str:
+    """The brief every agent of the grilling reads: the standing text, then the facts."""
+    folder = here.folder
+    reports = [folder / name for name in REPORTS if (folder / name).is_file()]
+    topics = settings_of(here.workspace.checkout).settings.flow.topics
+    listed = "\n".join(f"- {topic}" for topic in topics)
+    return BODY.format(
+        follow=FOLLOW,
+        folder=folder,
+        sheet=here.sheet,
+        report=reports[0] if reports else "none",
+        checkout=here.workspace.checkout,
+        topics=listed or "- none is set",
+    )
+
+
+def written_brief(here: Here) -> Path:
+    """The brief, written into the grilling's folder of the task."""
+    brief = here.folder / FOLDER / "brief.md"
+    brief.parent.mkdir(exist_ok=True)
+    files.write_whole(brief, text_of(here).encode())
+    return brief
+
+
+def assigned(
+    here: Here, seated: tuple[grill_seats.Seated, ...]
+) -> tuple[Assigned, ...]:
+    """Each agent to start, with its answer file in the grilling's folder of the task."""
+    place = here.folder / FOLDER
+    answers = (str(place / f"{one.name}.md") for one in seated)
+    return tuple(
+        Assigned(**asdict(one), answer=answer)
+        for one, answer in zip(seated, answers, strict=True)
+    )

@@ -1134,6 +1134,65 @@
               ]
             }
           ]
+        },
+        "grill": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--seat": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--file": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--why": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "moment",
+              "count": "1",
+              "choices": [
+                "start",
+                "done",
+                "failed",
+                "wait"
+              ]
+            }
+          ]
+        },
+        "grilled": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
         }
       },
       "subcommand_required": true

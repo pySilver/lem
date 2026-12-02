@@ -10,6 +10,7 @@ from typing import Literal
 from lem.records.approvals import Approval, PersonaRead, Size
 from lem.records.base import Frozen, Moment
 from lem.records.criterion import Criterion
+from lem.records.grilling import Grilling
 from lem.records.red import Red
 
 
@@ -47,8 +48,9 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     """What a task knows of its criteria: the size and its reason, the parsed criteria and how
     the change works, the approvals and the newest wait for one, the persona reads, the skip of
     a read, when it was written and which approval of the owner made it count, the change that
-    waits and the moment of each change from his notes, and the newest run that the tests pass
-    on the branch and fail on the base."""
+    waits and the moment of each change from his notes, the newest run that the tests pass on
+    the branch and fail on the base, and the newest grilling of the criteria against the code
+    before his yes (a record of Lem 0.4.8 has none)."""
 
     size: Size | None = None
     why: str | None = None
@@ -64,3 +66,4 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     change: Change | None = None
     changed: tuple[Moment, ...] = ()
     red: Red | None = None
+    grilling: Grilling | None = None

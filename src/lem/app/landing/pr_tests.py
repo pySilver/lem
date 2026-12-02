@@ -1,11 +1,11 @@
 """The first lines of the standard track's checks (`main:land.criteria_check_line`,
 `polished`): each command; how many criteria's tests pass on the branch and fail on the base
 commit, whether the checks took them from an earlier run, and how many criteria have no test;
-what the polish pass did; the personas' read; the scout; and the cause."""
+what the polish pass did; the personas' read; the scout; the grilling; and the cause."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_checks, pr_read, pr_unread
+from lem.app.landing import pr_checks, pr_grilled, pr_read, pr_unread
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -68,10 +68,11 @@ def scout(record: Record) -> tuple[str, ...]:
 
 def first(record: Record) -> Lines:
     """The checks before the bar: each command, the criteria's tests, the polish pass, the
-    personas' read and what changed after it, the scout, and the cause."""
+    personas' read and what changed after it, the scout, the grilling, and the cause."""
     landing = record.landing or Landing()
     tests = (criteria_line(record), polish_line(landing))
     read = (pr_read.read_line(record), *pr_unread.unread(record))
     read += scout(record)
+    read += pr_grilled.grilled(record)
     cause = pr_checks.cause(record, before=True)
     return (*pr_checks.commands(landing.checked), *tests, *read, *cause)
