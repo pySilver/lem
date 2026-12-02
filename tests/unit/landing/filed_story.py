@@ -103,10 +103,11 @@ def moved_base(git: ModelGit, where: Path, line: str) -> str:
     return onto
 
 
-def approved(folder: Path, *, hand: bool = False) -> Story:
+def approved(folder: Path, *, hand: bool = False, keys: bool = False) -> Story:
     """The task after the review of its change, the commit of `file` and the owner's approval
     of that filed tip, refused because origin's base moved; with `hand`, a builder's commit by
-    hand after his approval."""
+    hand after his approval; with `keys`, a proposal and an approval that hold the keys of
+    the reasons (none), as this release writes them."""
     git = ModelGit.init(folder / "checkout", {"README.md": b"the board\n"})
     first = git.tip(git.checkout, "main")
     assert first is not None
@@ -118,7 +119,7 @@ def approved(folder: Path, *, hand: bool = False) -> Story:
     tip = committed(git, where, HAND, b"x = 1\n", "by hand") if hand else filed
     onto = moved_base(git, where, "a ruling\n")
     (folder / "task").mkdir()
-    record = refused_for_the_base(reviewed, filed, first)
+    record = refused_for_the_base(reviewed, filed, first, keys=keys)
     context = Here(
         ports=cast("wiring.Ports", SimpleNamespace(git=git)),
         workspace=cast("Workspace", None),
@@ -129,12 +130,16 @@ def approved(folder: Path, *, hand: bool = False) -> Story:
     return Story(context=context, reviewed=reviewed, approved=filed)
 
 
-def refused_for_the_base(reviewed: str, tip: str, first: str) -> Record:
+def refused_for_the_base(
+    reviewed: str, tip: str, first: str, *, keys: bool = False
+) -> Record:
     """The record `file` and the owner's merge leave: the checks and the review of `reviewed`
     on `first`, the item `file` committed after them in `items_after`, the proposal of `tip`
     and the merge agent's read of it, and the owner's merge of `tip` refused because the base
     moved, kept as his approval."""
     proposed = replace(PROPOSED, tip=tip, base=first, green=False, who_acts="owner")
+    if keys:
+        proposed = replace(proposed, reason_keys=())
     digest = merge_texts.digest_of(proposed.reasons, proposed.contract)
     read = MergeRead(
         tip=tip, base=first, base_tree=CHECKED.tree, verdict="call", at=MOMENT
@@ -148,7 +153,13 @@ def refused_for_the_base(reviewed: str, tip: str, first: str) -> Record:
         pushed=tip,
         reads=(read,),
         phase="preparing",
-        standing=Standing(tip=tip, reasons_digest=digest, by_act="board", at=MOMENT),
+        standing=Standing(
+            tip=tip,
+            reasons_digest=digest,
+            by_act="board",
+            at=MOMENT,
+            reason_keys=proposed.reason_keys,
+        ),
         refused=Refused(
             tip=tip, source="lem", kind="base", line="moved", by="owner", at=MOMENT
         ),
@@ -196,9 +207,11 @@ def proposal(story: Story) -> Proposal:
     return Proposal(record=story.record, world=now, proposed=judged, read=read)
 
 
-def told(folder: Path, moves: int, *, hand: bool = False) -> Proposal:
+def told(
+    folder: Path, moves: int, *, hand: bool = False, keys: bool = False
+) -> Proposal:
     """The proposal after `moves` moves of origin's base, each rebased and run."""
-    story = rebased(approved(folder, hand=hand))
+    story = rebased(approved(folder, hand=hand, keys=keys))
     for _ in range(moves - 1):
         story = rebased(moved_again(story))
     return proposal(story)

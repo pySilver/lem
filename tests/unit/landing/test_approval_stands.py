@@ -12,13 +12,23 @@ from typing import TYPE_CHECKING, Literal
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval, merge_approval_given, propose
+from lem.app.landing import reconcile
+from lem.model.landing import (
+    merge_approval,
+    merge_approval_given,
+    merge_front,
+    merge_standing,
+    proposal_carry,
+    propose,
+)
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing
 from lem.records.landing.review import Counts
-from unit.landing.merges import alone, facing, opened
+from unit.landing import filed_story
+from unit.landing.merges import BY_OWNER, alone, facing, opened
 from unit.landing.proposals import approval, full, picked, with_landing
+from unit.landing.test_approval_acts import BASE_MOVED
 from unit.landing.test_approval_keys import LEFT, must_fix_case, recheck
 from unit.landing.worlds import (
     CHECKED,
@@ -31,6 +41,7 @@ from unit.landing.worlds import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from lem.model.landing.world import World
     from lem.records.record import Record
@@ -288,3 +299,49 @@ def test_a_review_of_the_same_tip_before_the_approval_is_the_same_must_fix() -> 
     # the review that left it, the one on record
     assert REVIEWED.tip == TIP
     assert merge_approval.stands(record).standing == standing
+
+
+# ---- the cases of pull requests 118, 123 and 125, with an approval that holds the keys ----
+
+
+@pytest.mark.parametrize("moves", [1, 2])
+def test_pull_request_118_his_approval_moves_over_a_clean_rebase_of_filed_items(
+    tmp_path: Path, moves: int
+) -> None:
+    found = filed_story.told(tmp_path, moves, keys=True)
+    assert found.proposed.owner_merge is not None
+    assert found.proposed.owner_merge.state == "stands"
+    after = proposal_carry.approval(found.record, found.world, found.proposed)
+    assert after is not None and after.tip == found.proposed.tip
+    assert after.reason_keys == ()
+
+
+def test_pull_request_118_a_commit_by_hand_after_his_approval_ends_it(
+    tmp_path: Path,
+) -> None:
+    found = filed_story.told(tmp_path, 1, hand=True, keys=True)
+    assert found.proposed.owner_merge is not None
+    assert found.proposed.owner_merge.state == "ended"
+    assert proposal_carry.approval(found.record, found.world, found.proposed) is None
+
+
+def test_pull_request_123_its_approval_holds_the_front_with_no_look() -> None:
+    record, standing = must_fix_case()
+    assert merge_approval.stands(record).standing == standing
+    assert merge_front.front((record,)) == record.task.slug
+
+
+def test_pull_request_125_his_newer_word_after_a_proposal_that_ended_the_older_holds_it() -> (
+    None
+):
+    found = approved(alone())
+    landing = found.landing
+    assert landing is not None and landing.proposed is not None
+    ended = replace(landing.proposed, owner_merge=merge_approval.ended("it changed"))
+    before = with_landing(found, proposed=ended, standing=None)
+    held = merge_standing.kept(before, BASE_MOVED, BY_OWNER, ended.at)
+    assert held is not None
+    after = reconcile.stood(before, held=held)
+    answer = merge_approval.stands(after)
+    assert answer.why is None
+    assert merge_front.front((after,)) == after.task.slug
