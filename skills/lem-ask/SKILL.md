@@ -179,7 +179,9 @@ overall pick), `mode` (`single` default · `multi` · `text`; `tune` is implied 
 (multi), `layout` (`list` · `grid` · `compare` · `inline`; default `grid` when any option has a
 `preview`, `inline` for presets, else `list`), `columns`, `expanded: true` (open every option's details),
 `optional: true` (may submit empty), `text` (`false` to drop the free-text box, or
-`{label, placeholder, required, multiline, value}`), and the parts of a picture after the owner's
+`{label, placeholder, required, multiline, value}`), `toggle: false` (on `single`, a second click
+on the picked option keeps it picked), `options` (see Option), `controls`, `preview` and `baseline`
+(see [Controls](#controls-sliders-with-a-live-preview)), and the parts of a picture after the owner's
 yes: `agreed`, `case`, `chart`, `stopped`, `holds`, `stakes`, `undo`, `irreversible`; see
 [A question after the owner's yes](#a-question-after-the-owners-yes).
 
@@ -193,7 +195,7 @@ list of strings.
 Option: `id`, `label`, `subtitle` (gray line), `recommended` (`true`, or a string = the reason, shown
 under it), `badge` (replaces the "Recommended" word), `tags` (small chips: effort, risk), `pros`, `cons`,
 `detail` (blocks, behind "details"), `preview` (a block shown as the card's visual), `default: true`
-(preselected), `values` (on a `controls` question: a preset). Strings may stand in for options:
+(preselected; `selected: true` does the same), `values` (on a `controls` question: a preset). Strings may stand in for options:
 `"options": ["Yes", "No"]`.
 
 ### Controls (sliders with a live preview)
