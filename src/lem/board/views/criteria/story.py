@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.criteria import Case
 from lem.board.inputs.task.decisions import Option, Story
+from lem.board.views.criteria import picked
 from lem.board.views.criteria.says import chosen_at
-from lem.board.views.criteria.terms import CASE_WAS, EXPERTS
+from lem.board.views.criteria.terms import CASE_WAS
 from lem.board.views.words import capital
 
 if TYPE_CHECKING:
@@ -70,15 +71,12 @@ def options_of(taken: Taken) -> tuple[Option, ...]:
 
 
 def option_of(decision: Taken, option: str, *, taken: bool) -> Option:
-    """One option, and the experts who picked it: each one that answered picked the option
-    the experts took."""
+    """One option, and the experts who picked it, where the record can tell
+    (`picked.names`)."""
     label, leads = parts_of(option)
-    advisers = decision.advisers or tuple(EXPERTS)
-    names = tuple(EXPERTS.get(key, key) for key in advisers)
     picks = decision.by == "experts" and option == decision.chose
-    return Option(
-        label=label, leads=leads or None, taken=taken, picked=names if picks else ()
-    )
+    names = picked.names(decision) if picks else ()
+    return Option(label=label, leads=leads or None, taken=taken, picked=names)
 
 
 def story_of(taken: Taken, how: str) -> Story | None:
