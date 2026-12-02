@@ -54,6 +54,7 @@ TABLES: Valid = (
     ("corrections", MACHINE_ONLY),
     ("seats", (Scope.home, *REPOSITORY)),
     ("ask", (Scope.home,)),
+    ("auto_pick", (Scope.home,)),
     ("flow", TEAM_ONLY),
     ("checks", TEAM_ONLY),
     ("built", TEAM_ONLY),

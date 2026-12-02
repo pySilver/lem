@@ -106,7 +106,7 @@ def test_the_page_says_where_each_table_is_valid_as_the_places_do() -> None:
             for scope, cell in zip(COLUMNS, cells[1:], strict=True)
             if cell != "no"
         )
-        found |= dict.fromkeys(re.findall(r"`\[([a-z]+)\]`", cells[0]), valid)
+        found |= dict.fromkeys(re.findall(r"`\[([a-z_]+)\]`", cells[0]), valid)
     assert found == {
         name: tuple(scope for scope in COLUMNS if scope in valid)
         for name, valid in places.TABLES
