@@ -496,7 +496,36 @@ def test_each_old_address_of_a_moved_guide_leads_to_its_part_of_the_page_that_ho
                 if tag.name == "link" and tag.attributes.get("rel") == "canonical"
             ]
             assert canonical == [f"{SITE_URL}{holder}/#{heading}"], page
-            assert not any(tag.name == "script" for tag in tags), page
+            scripts = any(tag.name == "script" for tag in tags)
+            assert scripts is (name == "away"), page
+
+
+def test_an_old_fragment_of_the_away_page_leads_to_the_part_that_took_it(
+    landing: Path,
+) -> None:
+    """On 2026-12-02 the parts of While you are away went to three pages: its Inbox part to the
+    phone's page and its night part to a page of its own; its old address with the fragment of
+    a part leads there, and the bare address to When you do not answer."""
+    parts = {
+        "answer-from-the-inbox": ("phone", "answer-from-the-inbox"),
+        "the-night-and-the-retro": ("night", ""),
+    }
+    for page, heading in parts.values():
+        assert (
+            not heading
+            or heading in built.read(landing / f"docs/{page}/index.html").ids
+        )
+    for path, up in (
+        (landing / "away" / "index.html", "../docs/"),
+        (landing / "docs" / "away" / "index.html", "../"),
+    ):
+        text = path.read_text(encoding="utf-8")
+        found = re.search(r"<script>var to=(\{.*?\});", text)
+        assert found is not None, path
+        assert json.loads(found[1]) == {
+            fragment: f"{up}{page}/" + (f"#{heading}" if heading else "")
+            for fragment, (page, heading) in parts.items()
+        }
 
 
 def test_llms_txt_lists_each_guide_and_each_markdown_copy_is_beside_its_page(
