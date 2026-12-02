@@ -41,7 +41,9 @@ When the request does not fit, the builder stops, and the standard track starts.
    acceptance criteria.
    If you name a library or an approach, the plan uses it.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
-3. **The personas read them**, as each person that the change affects.
+3. **The personas read them**, as each person that the change affects. When each criterion
+   names only you, the personas do not read them, and Lem asks you nothing about it. Your page
+   of the criteria says so in one line, and you can ask for the read there.
 4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
    personas agree. A [night task](night.md) goes on without your yes.
