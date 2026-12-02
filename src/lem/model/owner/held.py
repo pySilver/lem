@@ -102,7 +102,8 @@ def blocked_rows(look: Look) -> tuple[Row, ...]:
 
 
 def card_rows(look: Look) -> tuple[Row, ...]:
-    """Each open card of the task's live session, oldest first."""
+    """Each open card of the task's live session, oldest first, with the line of
+    what waits for its answer."""
     task, session = look.record.task, look.session
     if session is None or not session.live:
         return ()
@@ -114,6 +115,7 @@ def card_rows(look: Look) -> tuple[Row, ...]:
             since=one.asked,
             card=one.id,
             prompt=one.question,
+            meanwhile=one.meanwhile,
         )
         for one in task.questions
         if one.topic == "card" and one.answer is None and one.id in session.cards

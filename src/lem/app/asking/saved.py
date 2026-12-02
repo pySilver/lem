@@ -8,6 +8,7 @@ from msgspec.structs import replace
 from lem.app.asking import keys, updates
 from lem.app.asking.shape import Card
 from lem.kernel import clock, errors, files
+from lem.model.owner import after_yes
 from lem.records.journal.task import OwnerAct
 from lem.records.questions import Question
 from lem.store import tasks
@@ -26,23 +27,29 @@ def keep(folder: Path, card: Card, body: bytes) -> None:
     path = keys.copies(folder, card.page)
     digest = files.publish(path / PAGE, body)
     files.publish(path / FORM, msgspec.json.encode(card))
+    first = card.prompts[0]
     asked = Question(
         id=keys.question_id(card.page),
         topic="card",
-        question=card.prompts[0].prompt,
+        question=first.prompt,
         options=("answered", "closed", "dismissed"),
         digest=digest,
         asked=clock.now(),
     )
-    updates.changed(folder, lambda record: added(record, asked))
+    line = after_yes.meanwhile(first.stopped, first.holds)
+    updates.changed(folder, lambda record: added(record, asked, line))
 
 
-def added(record: Record, asked: Question) -> Record:
-    """The task with the card it asks and the journal line for it."""
+def added(record: Record, asked: Question, line: str | None) -> Record:
+    """The task with the card it asks and the journal line for it; past the owner's yes the
+    question keeps the line of what waits for its answer, which its row of "Waits for you"
+    shows, and before it none, since the shape builds nothing while he is asked."""
     if named(record, asked.id) is not None:
         raise errors.Refusal(
             "ask-page", f"the task already has {asked.id}", "ask with a new page"
         )
+    if after_yes.after_yes(record.task):
+        asked = replace(asked, meanwhile=line)
     task = replace(record.task, questions=(*record.task.questions, asked))
     act = OwnerAct(at=asked.asked, act="card.asked", question=asked.id)
     return replace(record, task=task, journal=(*record.journal, act))

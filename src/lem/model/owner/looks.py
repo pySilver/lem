@@ -79,7 +79,8 @@ class Look(Frozen, frozen=True, kw_only=True):
 
 class Row(Frozen, frozen=True, kw_only=True):
     """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
-    Inbox's), its task, and since when; then the facts of its kind."""
+    Inbox's), its task, and since when; then the facts of its kind (a card's `meanwhile` is the
+    line of what waits for its answer)."""
 
     kind: Kind
     key: str
@@ -92,6 +93,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     say: str | None = None
     card: str | None = None
     prompt: str | None = None
+    meanwhile: str | None = None
     why: str | None = None
     tip: Sha | None = None
     conflict: bool = False

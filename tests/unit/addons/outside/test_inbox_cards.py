@@ -253,7 +253,7 @@ def test_a_merge_question_carries_the_head_of_the_merge_agents_review(
 
 
 def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
-    from lem.app.asking import form
+    from lem.app.asking import form, words
 
     spec: dict[str, object] = {
         "title": "Session storage",
@@ -275,11 +275,11 @@ def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
         "Pick the one you would run.",
         "Sessions live in memory.",
         "A deploy logs everyone out.",
-        form.MORE,
+        words.MORE,
     )
     assert (prompt.context or "").split("\n\n") == list(said)
     assert prompt.options == (
-        Option(id="redis", label="Redis", subtitle="runs", recommended=True),
+        Option(id="redis", label="Redis", subtitle="runs", recommended=True, why="why"),
         Option(id="Postgres", label="Postgres"),
     )
     tabs = form.metadata(

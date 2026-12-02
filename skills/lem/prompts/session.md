@@ -171,9 +171,22 @@ background runs on through it.
 ## While the owner is needed
 
 A question of the interview, his yes, a breaker's document, a plan he asked to read, a step that
-is his to do: mark this session as waiting for him (`mark-waiting`) first, then say it in one line,
-the last text of your turn, and wait. Nothing else of the task runs meanwhile, and nothing needs a watch of yours
-but the one of his mark in the shape (`SKILL_DIR/stages/away.md`).
+is his to do, a question after his yes: mark this session as waiting for him (`mark-waiting`)
+first, then say it in one line. A question after his yes is a card with the whole picture
+(`ask-owner`), never only that line.
+
+While a question after his yes waits, the task goes on with all work that does not need his
+answer. You judge it for each question: name the work that waits for the answer (the card's
+`holds`), or say why nothing can go on (its `stopped`), and go on with the rest. When all that is
+left needs the answer, the line is the last text of your turn, and the task waits. These waits
+keep their own stop: the interview and his yes to the criteria (nothing is built before his
+yes), a breaker (it stops its task, as `SKILL_DIR/stages/breaker.md` says), a plan he asked to
+read (the build waits for his "build"), and a block of the machine (`blocked`: a seat or a
+builder that cannot start, which waits for his "go on" where its stage says). A step that is his
+to do stops only what needs it.
+When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
+one line of your report. Nothing needs a watch of yours but the one of his mark in the shape
+(`SKILL_DIR/stages/away.md`).
 His answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
 
 The board takes no answer. Before you act on his typed word for a row of a plan, a breaker, "Skip
