@@ -451,8 +451,9 @@ their own `say`, and take the landing up as after a cut-off.
    checks passed with the bar where it was, or lowered only where the review holds the reason;
    a review with at least one source left no must-fix
    and saw the change as it is; no criterion changed during the build; nothing of the owner's was
-   decided without him by the dialectic, by experts that no two model families settled, or by no
-   level (`stages/ladder.md`), and no criteria were approved without him;
+   decided without him by the dialectic, by experts that did not settle it by `branch.one_lab`
+   (two families, or one lab, one expert alone too, where it says `agent`), or by no level
+   (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
    task on the fast track is not careful. A green request that is not careful needs no read from
    the owner, nor a green careful one where `branch.careful` is `agent`: the merge agent reads it

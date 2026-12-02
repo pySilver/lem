@@ -1,7 +1,13 @@
 """The reasons of green that the owner's absence gives (`main:land.not_green`): criteria
 nobody approved or approved without him, and each decision of his taken by the dialectic, by
-experts that no two model families settled, left unsettled, or taken by time when he did not
-answer a card (`model/owner/pick.py`)."""
+experts that did not settle it by `branch.one_lab`, left unsettled, or taken by time when he
+did not answer a card (`model/owner/pick.py`).
+
+`branch.one_lab` has one writer: `propose` takes it from the world and keeps it in the
+proposal (`Proposed.one_lab`). Every later read of that proposal, with a world or with none,
+takes the proposal's value, so the board, the owner list, the merge agent's facts and a
+standing merge's digest agree until the next proposal; one that names none reads as `owner`,
+the rule Lem 0.4.8 proposed under."""
 
 from typing import TYPE_CHECKING
 
@@ -11,6 +17,8 @@ from lem.model.owner.pick import minutes
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
+    from lem.records.landing.propose import Proposed
     from lem.records.task import Task
 
 UNSETTLED = "the lead's pick, which no level of the ladder settled"
@@ -52,11 +60,18 @@ def decided(decision: Taken) -> str:
     return f"decision {decision.id} was taken without the owner {what}, {who}"
 
 
-def decisions(task: Task) -> tuple[str, ...]:
-    """Each decision of his taken by the dialectic, by experts of one model family, left
-    unsettled, or taken by time."""
+def decisions(task: Task, one_lab: OneLab) -> tuple[str, ...]:
+    """Each decision of his taken by the dialectic, by experts that did not settle it by
+    `one_lab`, left unsettled, or taken by time."""
     return tuple(
         decided(decision)
         for decision in task.decisions
-        if isinstance(decision, Taken) and green_words.without_him(decision)
+        if isinstance(decision, Taken) and green_words.without_him(decision, one_lab)
     )
+
+
+def one_lab(proposed: Proposed | None) -> OneLab:
+    """The `branch.one_lab` a proposal took; `owner` for one of Lem 0.4.8, which names none,
+    and with no proposal."""
+    taken = proposed.one_lab if proposed else None
+    return taken or "owner"

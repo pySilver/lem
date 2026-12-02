@@ -10,6 +10,7 @@ from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
+    from lem.model.decisions.experts import OneLab
     from lem.records.record import Record
 
 KNOWN = MappingProxyType(
@@ -29,12 +30,12 @@ def one_line(text: str) -> str:
     return f"{cut.rstrip(',;:.')}…"
 
 
-def important(decision: Taken) -> bool:
-    """Whether a decision's story is told: it is not green for it, or it is his help on a
-    breaker, and it has a case or a chart."""
+def important(decision: Taken, one_lab: OneLab) -> bool:
+    """Whether a decision's story is told: it is not green for it by `one_lab`, or it is his
+    help on a breaker, and it has a case or a chart."""
     his = decision.by == "owner" and decision.breaker is not None
     told = decision.story is not None or decision.chart is not None
-    return told and (without_him(decision) or his)
+    return told and (without_him(decision, one_lab) or his)
 
 
 def story_lines(decision: Taken) -> Lines:
@@ -52,11 +53,11 @@ def story_lines(decision: Taken) -> Lines:
     return (*found, "</details>")
 
 
-def stories(record: Record) -> Lines:
+def stories(record: Record, one_lab: OneLab) -> Lines:
     """The story of each important decision, in the order of the record."""
     return tuple(
         line
         for decision in record.task.decisions
-        if isinstance(decision, Taken) and important(decision)
+        if isinstance(decision, Taken) and important(decision, one_lab)
         for line in story_lines(decision)
     )

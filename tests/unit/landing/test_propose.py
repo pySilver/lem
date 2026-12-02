@@ -759,7 +759,8 @@ def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> 
     assert body.startswith(
         "**Green.** The checks passed with the bar where it was or lowered with a reason "
         "the review holds, the review left no must-fix, no criterion changed without the "
-        "owner's approval, and no decision past the personas was left to one model family."
+        "owner's approval, and each decision past the personas was settled by experts of two "
+        "model families, or of one lab where the settings allow it."
     )
 
 
@@ -959,13 +960,13 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
         '- Email the merchants: "send nothing", by the owner, his help on breaker 1. They '
         'read the export anyway. The owner\'s words: "no email"'
     ) in decided_part
-    waits = pr_decisions.lines(full(decisions=(breaker(1),)))
+    waits = pr_decisions.lines(full(decisions=(breaker(1),)), "agent")
     assert waits[0].endswith(
         "no option of the ladder kept the approved criteria; it waits for the owner."
     )
     votes = (("the merchant, opus", "a"), ("the accountant, sol", "a"))
     personas = pr_decisions.lines(
-        full(decisions=(taken(1, "Which", "a", "personas", votes=votes),))
+        full(decisions=(taken(1, "Which", "a", "personas", votes=votes),)), "agent"
     )
     voted = (
         '- Which: "a", by the personas: 2 votes of 2 personas, two model families, all for '
@@ -974,7 +975,7 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
     assert personas == (voted,)
     both = (Answered(family="claude", pick="a"), Answered(family="codex", pick="a"))
     agreed = taken(1, "Which", "a", "experts", answered=both)
-    assert pr_decisions.lines(full(decisions=(agreed,))) == (
+    assert pr_decisions.lines(full(decisions=(agreed,)), "agent") == (
         (
             '- Which: "a", by the experts: 2 answers of two model families (claude, '
             "codex), all for it. it holds"
@@ -982,12 +983,74 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
     )
     split = (both[0], Answered(family="codex"))
     apart = taken(1, "Which", "a", "experts", answered=split)
-    assert pr_decisions.lines(full(decisions=(apart,))) == (
+    assert pr_decisions.lines(full(decisions=(apart,)), "agent") == (
         (
             '- Which: "a", by the experts: answers of two model families (claude, '
             "codex), claude: a; codex: no option fit. it holds"
         ),
     )
+
+
+def test_a_decision_one_lab_settled_says_so_in_a_green_request_and_is_his_by_the_setting() -> (
+    None
+):
+    seats = (Answered(family="claude", pick="a"), Answered(family="claude", pick="a"))
+    lab = full(decisions=(taken(1, "Which", "a", "experts", answered=seats),))
+    line = (
+        '- Which: "a", by the experts: 2 answers of one model family (claude), all for '
+        "it; settled by one lab, with no second model family on record. it holds"
+    )
+    body = text_of(lab)
+    assert body.startswith("**Green.**")
+    assert line in body
+    fast = small(decisions=lab.task.decisions)
+    assert line in text_of(fast)
+    owners = text_of(lab, rules=replace(RULES, one_lab="owner"))
+    assert owners.startswith(
+        "**Not green.**\n\n"
+        '- decision 1 was taken without the owner (Which): "a", by the experts, which no '
+        "two model families settled"
+    )
+    assert "settled by one lab" not in owners
+    one = taken(1, "Which", "a", "experts", answered=seats[:1], advisers=("fable",))
+    assert pr_decisions.lines(full(decisions=(one,)), "agent") == (
+        (
+            '- Which: "a", by one expert: 1 answer of one model family (claude), for it; '
+            "settled by one lab, with no second model family on record. it holds"
+        ),
+    )
+    assert text_of(full(decisions=(one,))).startswith("**Green.**")
+    assert text_of(
+        full(decisions=(one,)), rules=replace(RULES, one_lab="owner")
+    ).startswith("**Not green.**")
+    # the codex seat's answer came from another agent: one known family, and one unknown
+    stood_in = (seats[0], Answered(family="unknown", pick="a"))
+    both = taken(
+        1, "Which", "a", "experts", answered=stood_in, advisers=("fable", "astra")
+    )
+    assert pr_decisions.lines(full(decisions=(both,)), "agent") == (
+        (
+            '- Which: "a", by the experts: 2 answers of one model family (claude) and an '
+            "unknown one, all for it; settled by one lab, with no second model family on "
+            "record. it holds"
+        ),
+    )
+    # the codex seat gave no answer: the line names one expert by the answers on record
+    silent = taken(
+        1, "Which", "a", "experts", answered=seats[:1], advisers=("fable", "astra")
+    )
+    assert pr_decisions.lines(full(decisions=(silent,)), "agent")[0].startswith(
+        '- Which: "a", by one expert: 1 answer of one model family (claude), for it'
+    )
+    told = full(decisions=(picked(1, "Which", "a", "experts", answered=seats),))
+    assert "Decision 1, its story" not in text_of(told)
+    assert "Decision 1, its story" in text_of(
+        told, rules=replace(RULES, one_lab="owner")
+    )
+    assert (
+        '- Which: "a", by the experts: 2 answers of one model family (claude), all for '
+        "it. it holds"
+    ) in owners
 
 
 def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> None:

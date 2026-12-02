@@ -15,6 +15,7 @@ from lem.settings.table import Lines, Table, Words
 
 type Land = Literal["agent", "owner"]
 type Careful = Literal["owner", "agent"]
+AGENT: Land = "agent"
 type History = Literal["squash", "keep"]
 type Kind = Literal["linear", "github"]
 # A file relative to the root of the checkout, as git names it: not absolute, no `.` or `..`
@@ -52,7 +53,8 @@ class Paths(Table, frozen=True, kw_only=True):
 
 class Branch(Table, frozen=True, kw_only=True):
     """`[branch]`: the base a task starts from and lands on, who merges, who merges a careful
-    change, what lands, and the branches Lem never touches."""
+    change, who merges a change whose decision experts of one lab settled, what lands, and the
+    branches Lem never touches."""
 
     base: Annotated[
         Words | None,
@@ -62,7 +64,7 @@ class Branch(Table, frozen=True, kw_only=True):
     ] = None
     land: Annotated[
         Land, msgspec.Meta(description='branch.land: "agent" or "owner", who merges')
-    ] = "agent"
+    ] = AGENT
     careful: Annotated[
         Careful,
         msgspec.Meta(
@@ -72,6 +74,17 @@ class Branch(Table, frozen=True, kw_only=True):
             )
         ),
     ] = "owner"
+    one_lab: Annotated[
+        Land,
+        msgspec.Meta(
+            description=(
+                'branch.one_lab: "agent" or "owner", who merges a change whose decision '
+                'experts of one model family settled, one alone too; "agent" keeps it green, '
+                '"owner" makes it the owner\'s, and land = "owner" makes each merge the '
+                "owner's"
+            )
+        ),
+    ] = AGENT
     history: Annotated[
         History, msgspec.Meta(description='branch.history: "squash" or "keep"')
     ] = "squash"

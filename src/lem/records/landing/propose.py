@@ -18,8 +18,9 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     """`propose`: the tip and the base its checks ran on, the criteria's contract mark it
     proposed under, green or the reasons it is not, the careful call and whether it includes
     the owner's word, the notes, the pull request's text the forge confirmed and the body that
-    waits, whether a merge read carried, the owner's standing merge, and who
-    acts on the merge."""
+    waits, whether a merge read carried, the owner's standing merge, who acts on the merge, and
+    the `branch.one_lab` it took (`one_lab`, a key that Lem 0.4.8 reads past; a proposal with
+    none was made under the rule of that release, which reads as `owner`)."""
 
     tip: Sha
     base: Sha
@@ -36,6 +37,7 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     owner_merge: OwnerMerge | None = None
     who_acts: Literal["owner", "merger"]
     at: Moment
+    one_lab: Literal["agent", "owner"] | None = None
 
 
 class MergeDispatch(Frozen, frozen=True, kw_only=True):

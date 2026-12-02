@@ -20,6 +20,7 @@ from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
@@ -83,12 +84,14 @@ def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
     )
 
 
-def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+def blocks(
+    record: Record, proposal: Proposal, facts: Facts, one_lab: OneLab
+) -> tuple[Block, ...]:
     """The blocks of the fast track after the request: its criterion, its checks, its
     decisions when it has any, and the notes."""
     return (
         *criterion(record),
         Block(heading="## Checks", lines=checks(record, proposal, facts)),
-        *block("## Decisions", pr_decisions.lines(record)),
+        *block("## Decisions", pr_decisions.lines(record, one_lab)),
         *pr_notes.tail(record, proposal.notes, facts),
     )
