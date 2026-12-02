@@ -16,8 +16,10 @@ The build asks you nothing. A task can also need you at other times:
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
 - A plan of `/lem plan` waits for your read.
 - When the session of a task does no work for 55 minutes, the board server opens a fresh session
-  one time. When that session also stops, or the server cannot read its work, the task waits for
-  you as "stopped". A click on its row on the board starts a fresh agent, and goes to it.
+  one time. When that session also stops, the task waits for you as "stopped". When the server
+  cannot read the work of the session, the task waits for you as "no work seen". Look at the
+  session in agterm first, because it can still work. A click on its row on the board starts a
+  fresh agent, and goes to it.
 - A step of an open pull request, or of the cleanup after a merge, can be due. The session of
   the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
   This needs a live session whose work Lem can read. Each other row of the task comes first.

@@ -4,10 +4,16 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import cards, merges
+from lem.app.sessions.guard_rule import ANSWER_SECONDS
 from lem.model.owner import verbs
+from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
+
+# The guard's minutes with no event of the task: before its status message, and after it.
+QUIET = QUIET_SECONDS // 60
+ANSWERED = ANSWER_SECONDS // 60
 
 
 def note(found: RowFacts) -> str:
@@ -34,7 +40,10 @@ def stopped(found: RowFacts) -> str:
         return f"{said}. The owner can look at the session from the board."
     if row.unread:
         return (
-            "Lem could not read the stopped session. Open a fresh session on the board."
+            f"Lem saw no event of the task for {QUIET} minutes, nor in the {ANSWERED} "
+            "minutes after it asked the session for its status, and it cannot read that "
+            "session. The owner can look at the session at the Mac, and open a fresh one "
+            "from the board when it is gone or does no work."
         )
     if row.restarted:
         return "The session stopped. Its replacement also stopped."

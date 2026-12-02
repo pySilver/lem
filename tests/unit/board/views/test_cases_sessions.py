@@ -21,13 +21,13 @@ from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_due import due
 from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, Facts
 from lem.board.inputs.ways import Go
-from lem.board.views import owed, sessions, standing, tasks, telling
+from lem.board.views import marks, owed, sessions, standing, tasks, telling
 from lem.board.views.panel import go, heads, now, opening
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.waits import view as waits_view
 from lem.board.views.where import OPEN
 from lem.board.views.world import Seen
-from lem.model.owner.looks import Session
+from lem.model.owner.looks import Row, Session
 from lem.model.owner.stalled import QUIET_SECONDS
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 from lem.records.journal.landing import CheckWait
@@ -527,7 +527,7 @@ def test_criterion_2_an_unread_stop_is_the_row_that_says_lem_cannot_read_the_ses
     (row,) = waits(seen, "11:50")
     assert (row.id, row.verb, row.since.at, row.look, row.since.title) == (
         f"wait-stopped-{SLUG}",
-        "Its session stopped, and Lem cannot read it: open a fresh one",
+        "Lem sees no work of it, and cannot read its session",
         hm("11:49"),
         "bad",
         "since Lem logged the stop",
@@ -537,11 +537,31 @@ def test_criterion_2_an_unread_stop_is_the_row_that_says_lem_cannot_read_the_ses
         "the status message after 45 minutes with no event of the task",
         "no event of the task in the 10 minutes after it",
         "Lem opens no second session by itself",
-        OPEN,
+        "Look at the task’s session in agterm first: it may still work.",
+        "When it is gone or does no work, open the session from this row",
     ):
         assert words in row.where
     assert "fresh session that took its place" not in row.where
+    assert "stopped" not in f"{row.verb} {row.where}"
+    assert row.where.index("Look at the task’s session") < row.where.index(
+        "a fresh agent"
+    )
     assert row.go == FRESH
+    chip = marks.session(
+        (
+            Row(
+                kind="stopped",
+                key=f"stopped:{SLUG}",
+                task=SLUG,
+                since=hm("11:49"),
+                unread=True,
+            ),
+        )
+    )
+    assert chip is not None
+    title = chip.title or ""
+    assert (chip.label, "stopped" in title) == ("no work seen", False)
+    assert title.index("look at the session") < title.index("a fresh one")
     told = panel_waiting.waits_for(
         seen, owed.of_task(world(seen, now=hm("11:50")), SLUG)
     )

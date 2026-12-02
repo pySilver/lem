@@ -30,6 +30,14 @@ SESSIONS = MappingProxyType(
             "session stopped",
             "The task’s session stopped: open a session from its page to start a fresh one",
         ),
+        "unread": (
+            "no work seen",
+            (
+                "Lem sees no work of the task, and cannot read its session: look at the "
+                "session in agterm; when it is gone or does no work, open a session from its "
+                "page to start a fresh one"
+            ),
+        ),
         "gone": (
             "no session",
             "No agent runs the task now: open a session from its page to start a fresh one",
@@ -48,10 +56,11 @@ def session(rows: tuple[Row, ...]) -> Chip | None:
 
 
 def need_of(rows: tuple[Row, ...]) -> str | None:
-    """What the task lacks of its session: `stopped`, `deaf`, `gone`, or None."""
+    """What the task lacks of its session: `stopped`, `unread` (a stop of a session Lem
+    cannot read, which may still work), `deaf`, `gone`, or None."""
     for row in rows:
         if row.kind == "stopped":
-            return "stopped"
+            return "unread" if row.unread else "stopped"
         if row.kind == "session":
             return "deaf" if row.deaf else "gone"
     return None

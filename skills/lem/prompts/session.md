@@ -268,7 +268,8 @@ owner's numbers, 2026-11-22), or, when Lem cannot read this session's signs, the
 for 45 minutes. Say in one line where the task stands, by its status and its newest state line, and go
 on with the next step that "What comes next" gives. When this session shows no sign of work in the
 10 minutes after the line, Lem opens a fresh one beside it; when Lem cannot read it, and the task
-has no event in those 10 minutes, the owner sees the task as stopped and opens the fresh one. A
+has no event in those 10 minutes, the owner sees that Lem sees no work and cannot read this
+session, looks at it, and opens a fresh one when it is gone or does no work. A
 line that the files do not bear out changes nothing.
 
 **An answer the board took.** The board of Lem 0.4.6 took an answer to a plan that waits for his
