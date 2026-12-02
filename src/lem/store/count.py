@@ -11,13 +11,14 @@ mix their bytes. The count never costs a write: its failure is one line in `lem.
 write stands.
 """
 
+import importlib
 import os
 import sys
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.kernel import files, folders, logs
+from lem.kernel import files, folders
 from lem.kernel.errors import Fault, Refusal
 from lem.records.counted import Settled
 from lem.records.decisions import Taken
@@ -55,7 +56,10 @@ def noted(state: Path, before: Record, after: Record) -> None:
 
 
 def logged(state: Path, error: Exception) -> None:
-    """One line in `lem.log` of Lem's home folder, else on standard error."""
+    """One line in `lem.log` of Lem's home folder, else on standard error. The log's module is
+    loaded here, on a failure only, as `cli/lazy.py` loads it: a call that writes a task pays
+    nothing for it."""
+    logs = importlib.import_module("lem.kernel.logs")
     path = state / COUNT
     said = f"lem count: {path} not written: {logs.first_line(error)}"
     try:
