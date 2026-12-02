@@ -200,11 +200,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 - **A task runs with him or alone, and he can let go at any stage.** At the end he reads what was
   decided and why, and what was built and why. (2026-11-17 and 2026-11-18)
-- **Lem takes him as away only by his settings, after his minutes with no message from him, and a
-  task then takes the recommended option of a question that waits.** "no messages from me during
-  some period of time", "This also should be settings based": off at the start, a switch "to test
-  what will happen"; the criteria's page approves them without him (the form is the session's).
-  (2026-12-01)
+- **Lem takes him as away only by his own settings: after his minutes with no message from him, a
+  task takes the recommended option of a question that waits for him.** "an option to allow
+  automatically approve recommended option and continue work" when "no messages from me during some
+  period of time"; "This also should be settings based", off at the start. (2026-12-01)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
