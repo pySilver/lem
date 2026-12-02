@@ -4,8 +4,17 @@ import os
 import sys
 from typing import TYPE_CHECKING
 
-from lem.app.asking import form, saved
-from lem.cli.ask import browser, context, glyph, html, preferences, temp_pages, waiting
+from lem.app.asking import form, picture, saved
+from lem.cli.ask import (
+    attachments,
+    browser,
+    context,
+    glyph,
+    html,
+    preferences,
+    temp_pages,
+    waiting,
+)
 from lem.cli.ask.spec import check
 from lem.kernel import errors
 from lem.ports.faults import Unanswered
@@ -21,20 +30,35 @@ if TYPE_CHECKING:
     from lem.cli.ask.spec import Spec
 
 
-def ask(spec: Spec, base: Path, call: Shown) -> Words:
-    """Use the owner's requested surface, or name the reason a page cannot open."""
+def ask(spec: Spec, base: Path, call: Shown, *, demo: bool = False) -> Words:
+    """Use the owner's requested surface, or name the reason a page cannot open. A question
+    of a task past the owner's yes that lacks a part of its picture is refused first, whatever
+    surface would show it. A demo page has no task: it is not checked, and it is no card."""
     check(spec)
+    if not demo:
+        pictured(spec, base)
     if os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0":
         return {OUTCOME: "unattended", HINT: "the owner is away from this session"}
     pref = preferences.defaults()
     preferences.apply(spec, pref, call)
     waiting.check_time(call.timeout)
     here = context.here()
+    if demo and here is not None:
+        here = context.Context(overlay=here.overlay, task=None)
     if call.browser or (here is None and pref.browser):
         return browser.question(spec, base, call)
     if here is None:
         return no_terminal()
     return in_overlay(spec, base, call, here, pref)
+
+
+def pictured(spec: Spec, base: Path) -> None:
+    """Refuse a question of the task `LEM_TASK` names, past the owner's yes, that lacks a part
+    of its picture, with the files of its blocks read first."""
+    folder = context.task_folder()
+    if folder is not None:
+        attachments.attach(spec, base)
+        picture.check(spec, folder)
 
 
 def in_overlay(

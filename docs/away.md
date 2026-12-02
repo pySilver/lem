@@ -26,9 +26,9 @@ the task's session.
   session before then sends nothing to your phone. A merge, and the note of a task with no
   session, can go at once.
 - A card (a question page of the task) that asks one thing goes as that question, with the words
-  of its page. The task's session reads your reply, closes the card, and acts on your pick. A
-  card with more questions or with values to set goes as a note. Answer it in the task's
-  session.
+  of its page. A card after your yes to the criteria goes with the parts of its page that
+  [When Lem needs you](when-lem-needs-you.md#a-question-after-your-yes) lists. The task's session reads your reply, closes the card, and acts on your pick. A card
+  with more questions or with values to set goes as a note. Answer it in the task's session.
 - Criteria that wait for your yes go with their text from `criteria.md` above the question, and a
   link to the task's Criteria tab. A text of more than 60 lines shows its first 60 lines, and the
   Criteria tab shows the whole text.

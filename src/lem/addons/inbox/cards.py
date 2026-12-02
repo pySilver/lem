@@ -4,8 +4,10 @@ the Inbox, sent as the task's session like every other question.
 A card that asks one thing, with options or in words, goes as one question with the page's
 words, when its words keep the block one question; one with several questions, with values to
 tune, or with words that would end the block or add a line of its own, goes as a note that
-sends him to the task's session at the Mac. His reply comes into that session, which reads it
-and ends the card (`harness/claude-code/ask-owner.md`): no code matches his words to an option.
+sends him to the task's session at the Mac. A card past the owner's yes goes as the text that
+Lem builds from the parts of its picture (`picture.py`), and none of its page's free words. His
+reply comes into that session, which reads it and ends the card
+(`harness/claude-code/ask-owner.md`): no code matches his words to an option.
 """
 
 import re
@@ -14,16 +16,16 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.addons.inbox import card_lines, picture
 from lem.app.asking import saved
 from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
-    from lem.app.asking.shape import Card, Option, Prompt
+    from lem.app.asking.shape import Card, Prompt
     from lem.app.sessions.here import Here
 
 TEXT = "text"
-SINGLE = "single"
 # The words that open a line of the block's own (`plannotator inbox --help`, "Only in the Inbox",
 # "Decision lines and picture choices", "Before and after", "Trade-offs and prototypes", read
 # 2026-12-01).
@@ -94,9 +96,12 @@ def askable(card: Card | None) -> bool:
 
 
 def sayable(prompt: Prompt) -> bool:
-    """Whether the page's words keep the block one question: a prompt of one line, no line
-    of the context the Inbox reads as its own, and each option's label and gray line on one
-    line, the label not empty."""
+    """Whether the card's words keep the block one question: a card past the owner's yes by
+    the parts of its picture (`picture.py`); any other by its page's words, a prompt of one
+    line, no line of the context the Inbox reads as its own, and each option's label and gray
+    line on one line, the label not empty."""
+    if prompt.agreed:
+        return picture.sayable(prompt)
     lines = (prompt.context or "").splitlines()
     if "\n" in prompt.prompt or any(
         OWN_LINE.match(line) for line in (prompt.prompt, *lines)
@@ -107,24 +112,21 @@ def sayable(prompt: Prompt) -> bool:
     return not empty and not any("\n" in one for one in words)
 
 
-def question(card: Card) -> str:
-    """The card's one question as a question block of the Inbox, in the page's words."""
+def question(card: Card, meanwhile: str | None = None) -> str:
+    """The card's one question in the Inbox: a card past the owner's yes from the parts of its
+    picture, with the line of what waits that its task's record keeps (`picture.py`); any
+    other as a question block in its page's words."""
     prompt = card.prompts[0]
+    if prompt.agreed:
+        return picture.question(prompt, meanwhile)
     parts = [prompt.prompt]
     if prompt.context:
         parts.append(prompt.context)
     if prompt.mode != TEXT:
-        parts.append("\n".join(choice(option) for option in prompt.options))
-    recommended = [one.label for one in prompt.options if one.recommended]
-    if prompt.mode == SINGLE and len(recommended) == 1:
-        parts.append(f"Recommended: {recommended[0]}")
+        parts.append(card_lines.choices(prompt.options))
+    marked = card_lines.recommended(prompt)
+    if marked is not None:
+        parts.append(f"Recommended: {marked.label}")
     body = "\n\n".join(parts)
     fence = FENCES[prompt.mode]
     return f":::{fence}\n{body}\n:::"
-
-
-def choice(option: Option) -> str:
-    """One choice, with the option's gray line."""
-    if option.subtitle:
-        return f"- [ ] {option.label} — {option.subtitle}"
-    return f"- [ ] {option.label}"

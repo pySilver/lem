@@ -64,7 +64,7 @@ def entry_of(row: Row, look: Look) -> Entry:
         command = f"lem session open {slug} --why stopped"
         return replace(found, open=command, unread=row.unread)
     if row.kind == "card":
-        return replace(found, page=row.card, prompt=row.prompt)
+        return replace(found, page=row.card, prompt=row.prompt, meanwhile=row.meanwhile)
     if row.kind == "review":
         return replace(found, why=row.why, tip=row.tip)
     return kept_entry(row, look, found)

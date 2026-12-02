@@ -24,7 +24,7 @@ def question(found: RowFacts, plan: str | None, review: str | None = None) -> st
     """The prompt and choices the owner can answer in their thread: a card in its page's own
     words, a merge with the head of the merge agent's review."""
     if found.card is not None:
-        return cards.question(found.card)
+        return cards.question(found.card, found.row.meanwhile)
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
     if found.row.kind == "merge":
