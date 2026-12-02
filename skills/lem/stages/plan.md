@@ -86,8 +86,8 @@ with each of its lines and that one. Your report says the same. A task he named 
      the task before you started. When the code shows you that it is one, still write the plan,
      and say in the report that the fast track would have fit, for Lem's next call of a track;
    - then the personas read the criteria you wrote. Here
-     the read always runs, as the only approval of this path: the owner's word to skip it belongs
-     to an interview (`stages/interview.md`, step 5), and the
+     the read always runs, as the only approval of this path: its skip, when each criterion
+     names only the developer, belongs to an interview (`stages/interview.md`, step 5), and the
      landing refuses one that comes after a lead started. The read is the persona panel's "Reading
      acceptance criteria" mode (`load-skill`), run by you while you write the rest of the plan. One
      family answers, on the Claude seats only: the build waits for this read on every

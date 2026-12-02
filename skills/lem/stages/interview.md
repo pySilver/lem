@@ -91,7 +91,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    from there; its approval keeps that text), and for each criterion the facts of the report that
    shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
-5. **Show them in the conversation, and start the personas' read in the same moment.** Write the
+5. **Show them in the conversation, and start the personas' read in the same moment**, unless
+   each criterion names only the developer (the end of this step). Write the
    criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
    directions, and say that the personas read them now (a chart stays in the file and goes on the
    page of step 6). No page opens before the read is in.
@@ -128,45 +129,36 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    for the criteria file the personas read, so that the record knows when he changes them after
    the read.
 
-   **The read is his to skip, never yours.** When a criterion names a person other than the
-   developer (a customer, a clerk, a reader of a file), the read starts and you ask nothing. When
-   every criterion names only the developer, ask one fixed question in the terminal before the
-   read starts, a fixed choice with no context: "The acceptance criteria name only you. Skip the
-   persona read? (y/n)". Log it as you ask it, `lem criteria skip SLUG asked`: the board
-   lists the task as his again until he answers, and his y or n is `lem criteria skip SLUG yes`
-   or `lem criteria skip SLUG no`. Never skip the read by your own judgment: you wrote the criteria, and the author of a
-   wrong reading sees it as clear (a Fable second opinion, 2026-11-16, which he agreed to). On his
-   no, the read starts as above. On his yes, write his words at once, then take his approval of
-   step 6 and freeze the criteria with step 7; a session after you reads that decision and asks
-   neither again:
+   **No read when each criterion names only the developer.** When a criterion names a person
+   other than the developer (a customer, a clerk, a reader of a file), the read starts as above.
+   When every criterion names only the developer, start no read and ask nothing (his ruling of
+   2026-12-02): write `lem criteria skip SLUG yes`, and put the criteria to him with step 6.
+   When you cannot tell, the read starts. He can still have the read: a word of his on the page
+   or in his Inbox that asks for it ("read them") is `lem criteria skip SLUG no`, then the read
+   as above, and his page comes again with its result. The landing takes the skip only with an
+   approval of his after it and before any lead of the task started, and the pull request then
+   says "the personas did not read these criteria, because each names only the developer", with
+   his approval, and stays green. On the standard track from a complete request the read always
+   runs: there it is the only approval (`stages/plan.md`, step 1), and the landing refuses a skip
+   that comes after the lead started.
 
-   ```bash
-   lem decisions log SLUG --by owner --what "the personas' read of the criteria" --chose "no read: the criteria name only the developer" --why "HIS ANSWER, AS HE TYPED IT"
-   ```
-
-   His y or n replied in the task's thread in his Inbox is the same (`inbox-reply`). An answer
-   the board of Lem 0.4.6 took to the row "Skip the persona read?" is too (`prompts/session.md`, "An answer the board took"): on
-   its Yes the `--why` names its record, its key, `via` and `device`, and his note goes in
-   `--words`.
-
-   The landing knows his word by `--by owner` and those two texts, word for word, and takes it
-   only with an approval of his after it and before any lead of the task started; the pull request
-   then says "the criteria: not read by the personas, on the owner's word (DATE); the owner
-   approved them", and stays green, since the decision was his. On the standard track from a complete
-   request this question is never asked: there the read is the only approval (`stages/plan.md`,
-   step 1), and the landing refuses a word to skip it that comes after the lead started.
+   A task that Lem 0.4.7 held on its question whether to skip the read (`skip-read` in `lem task
+   show SLUG`) goes on by this rule: `lem criteria skip SLUG yes` gives the interview's wait
+   back. His answer to that question, when one came, is his word on the read: his no asks for it.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
      before you freeze anything. When the read is in and nobody is confused and the families
      agree, say so in one line, open no page, and freeze the criteria on that yes (step 7). When a
      criterion is flagged or the families split, open the page below for that: his answer there is
      his yes. An approval written before the read is in counts for nothing: the build starts
-     only after the read's record (or his word to skip it), so that no lead starts before a doubt
+     only after the read's record (or its skip), so that no lead starts before a doubt
      reaches him.
-   - *Otherwise*, when the read is in, open one page through `ask-owner`:
+   - *Otherwise*, when the read is in or skipped, open one page through `ask-owner`:
      - the personas' result on top, for each persona and each model family, with a split
        between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
-       answers do not");
+       answers do not"); after a skip, the line "The personas did not read these criteria,
+       because each names only the developer. Answer "read them" to have them read first." in
+       its place;
      - each criterion, with the scout's facts that shaped it beside it, and its case and its chart
        as the file has them (a chart as the page's diagram block);
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
@@ -234,16 +226,16 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    (a complete request) start nothing here: after his yes that lead builds on, as `stages/plan.md`
    says. A stop between the approval and
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
-   whose criteria nobody read and whose read he did not skip (step 5), one whose read found a
+   whose criteria nobody read and whose read was not skipped (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
    approval of his, nor one with `--alone` in a task of the night: a clear read is no yes.
 
 **Without him.** A task of the night (`night` in `lem task show SLUG`) takes these steps with no
 question to him: your guess for each question left, each logged, `lem decisions log SLUG --by lem
---what "THE QUESTION" --chose "YOUR GUESS" --why WHY`; the personas' read, since nobody can skip
-it then; each criterion it flagged settled as "A flagged criterion without him" in
+--what "THE QUESTION" --chose "YOUR GUESS" --why WHY`; the personas' read, which a task of the
+night never skips; each criterion it flagged settled as "A flagged criterion without him" in
 `stages/ladder.md` says; then `lem criteria approve SLUG --file FILE --alone` with the criteria as
 the ladder left them, and the end of step 7. The read's answers go into the pull request.
 When he leaves a task of the day, nothing is written: the question or the page waits in this
-session, and the interview's owner hold stays in place: the interview, the persona read's question
-and his yes to the criteria always wait for him.
+session, and the interview's owner hold stays in place: the interview and his yes to the criteria
+always wait for him.

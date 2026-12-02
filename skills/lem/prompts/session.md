@@ -278,7 +278,8 @@ the stage that waits takes:
 - a breaker: `help` is the talk of "After it" in `SKILL_DIR/stages/breaker.md`, with his note as his
   first part of it; `drop` is `/lem drop SLUG`, as for a plan; his `park` the board ran itself
   (`board_answer` is absent, and the park ends this session);
-- `skip`, `yes` or `no`: his y or n of `SKILL_DIR/stages/interview.md`, step 5;
+- `skip`, `yes` or `no`: his word on the read, which `SKILL_DIR/stages/interview.md`, step 5,
+  takes for a task held on that question: his `no` asks for the read;
 - `criterion`: a `yes` the board approved already (`by: owner` in `lem criteria approved SLUG`), and
   the task goes on as "What comes next" says; a `no` carries his words on what the criteria should
   say. On the fast track they are a change of his ("The fast track" of `SKILL_DIR/stages/new.md`,
@@ -296,9 +297,8 @@ the stage that waits takes:
 Log it before the stage's act, as one record: `lem decisions log SLUG --by owner --what "QUESTION"
 --chose "LABEL" --why "his answer on the board: KEY, via VIA, from the DEVICE"`, with `--words
 "NOTE"` when he wrote one, each from the record (`question`, `label`, `key`, `via`, `device`,
-`note`), so that the pull request lists it. Two take their own texts: the skip's yes takes the
-`--what` and `--chose` of step 5 word for word, so that the landing knows it, and a breaker's help
-logs the decision the talk ends with, whose `--why` names the key. Say in one line that his answer
+`note`), so that the pull request lists it. A breaker's help takes its own text: it logs the
+decision the talk ends with, whose `--why` names the key. Say in one line that his answer
 came from the board, from the phone or the computer, and what it does. The record stays until the
 next move of the record, so a later wake finds it again: when a decision of the task names its key in
 `--why`, or the talk of its Help runs in this session, it was taken, and nothing is done again.
