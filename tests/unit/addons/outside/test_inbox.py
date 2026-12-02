@@ -370,7 +370,14 @@ def test_question_and_note_words_and_the_link() -> None:
     unread = msgspec.structs.replace(
         gone, row=msgspec.structs.replace(gone.row, unread=True)
     )
-    assert "could not read" in note.note(unread)
+    said = note.note(unread)
+    assert said.startswith(
+        "Lem saw no event of the task for 45 minutes, nor in the 10 minutes after it asked "
+        "the session for its status, and it cannot read that session."
+    )
+    assert "The owner can look at the session at the Mac" in said
+    assert "stopped" not in said
+    assert said.index("look at the session") < said.index("open a fresh one")
     release = ReleaseHold(
         began="older", running="new", say="The owner must drop and resume", since=NOW
     )

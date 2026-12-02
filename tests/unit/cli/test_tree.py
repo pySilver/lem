@@ -537,6 +537,23 @@ def test_a_command_whose_module_is_not_there_names_the_file_and_the_repair(
     assert refusal["fix"] == "the owner installs Lem again"
 
 
+def test_a_command_whose_whole_install_an_update_removed_runs_again_with_no_install(
+    tmp_path: Path,
+) -> None:
+    """The input of the server's log of 2026-11-30 and 12-01, for a command: `brew upgrade`
+    removed the keg of the release before while the command ran from it."""
+    from lem.cli import group
+
+    tree = tmp_path / "Cellar" / "lem" / "0.4.4" / "site-packages" / "lem" / "cli"
+    refused = group.not_whole("lem.cli.land.verbs", tree)
+    assert refused.code == "not-whole"
+    assert refused.why == (
+        f"{tree / 'land' / 'verbs.py'} is not there: Lem's install at {tree.parent} is gone: "
+        "an update replaced it while this process still ran from it"
+    )
+    assert refused.fix == "the owner runs the command again"
+
+
 @pytest.mark.parametrize(
     ("argv", "code"),
     [(("help",), 0), (("version",), 0), (("doctor",), 0)],

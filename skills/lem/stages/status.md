@@ -48,8 +48,9 @@ kind in the group of its own name), as the list below gives them:
 3. `stopped`: each task whose live session showed no sign of work after the board server's status
    message and its one restart, or, for a session Lem cannot read, no event of the task after the
    status message alone, the stop the server logged; when its `unread` is true, you say that Lem
-   cannot read the task's session; a click on its row on the board, or its `open`, `lem session
-   open SLUG --why stopped`, opens a fresh one beside it;
+   sees no work of the task and cannot read its session, not that the session stopped, and that
+   the owner looks at that session in agterm first, as it may still work; a click on its row on
+   the board, or its `open`, `lem session open SLUG --why stopped`, opens a fresh one beside it;
 4. `criteria`: each task whose acceptance criteria wait for his yes;
 5. `held`: each task that waits for a step of his or one more fact, with its `line`;
 6. `cards`: each card the task's live session put up and waits on, with its `prompt`; he answers it

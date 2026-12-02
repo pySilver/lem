@@ -15,8 +15,10 @@ costs no other: a workspace whose ports do not bind is its board's problem, and 
 workspace still runs; a failed look at the forge is its board's problem, and the duties, the
 keeping and the next workspace still run; a failed duty is its board's problem, and the other
 duties, the keeping and the next workspace still run; a failed keeping is one line in the
-server's log. A failure that is no refusal is a fault of Lem: its traceback goes to the server's
-log too, at most once an hour for each duty, and each tick tries the step again. A failure of
+server's log. A duty that got no list of sessions from agterm says so in words of its own, with
+no way on for the owner: the next tick runs it again. A failure that is no refusal is a fault
+of Lem: its traceback goes to the server's log too, at most once an hour for each duty, and
+each tick tries the step again. A failure of
 the tick itself ends no server (`board/turns.py`). A workspace of example tasks (its state
 folder holds `demo`) owes nothing.
 """
@@ -26,9 +28,9 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.app.sessions import seen
 from lem.board import machine, workspaces
-from lem.board.duties import context, seams
-from lem.board.duties.memory import MEMORY
+from lem.board.duties import context, memory, seams
 from lem.board.turns import Turn
 from lem.kernel import clock
 
@@ -68,7 +70,7 @@ def tick(home: Path, now: datetime | None = None) -> None:
     moment = now or clock.now()
     cleared(home)
     for name, space in spaces(home):
-        kept = MEMORY.of(space.checkout)
+        kept = memory.MEMORY.of(space.checkout)
         here = seams.attempt(partial(context.bound, space, os.environ, home))
         if isinstance(here, seams.Failure):
             seams.noted(
@@ -132,6 +134,12 @@ def worded(short: str, failed: seams.Failure | None) -> str | None:
         return None
     if short == LOOK:
         return f"the board's look at GitHub failed: {failed.said}"
+    if isinstance(failed.error, seen.Unlisted):
+        said = failed.error.said
+        return (
+            f"the board's duty {short} got no list of sessions from agterm: {said}. It "
+            f"runs again by itself every {TICK} s, and nothing waits for the owner"
+        )
     return f"the board's duty {short} failed: {failed.said}"
 
 

@@ -22,11 +22,11 @@ HEAD = "The task’s session stopped"
 UNREAD = Told(
     BAD,
     ALERT,
-    HEAD,
+    "Lem sees no work of the task, and cannot read its session",
     (
-        f"no event of the task in the {ANSWER_MINUTES} minutes after the status message, "
-        "and Lem cannot read its session: open a session from its page on the board to start a "
-        "fresh one"
+        f"no event of the task in the {ANSWER_MINUTES} minutes after the status message: "
+        "look at the session in agterm, as it may still work; when it is gone or does no "
+        "work, open a session from its page on the board to start a fresh one"
     ),
 )
 AGAIN = Told(

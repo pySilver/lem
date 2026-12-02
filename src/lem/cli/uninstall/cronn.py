@@ -77,7 +77,10 @@ def jobs_file(look: Look) -> Path:
 
 
 def lem_jobs(look: Look) -> tuple[Job, ...] | None:
-    """The jobs of cronn's status that run Lem; None when cronn is not set up here."""
+    """The jobs of cronn's status that run Lem; None when cronn is not set up here. Only a
+    port where nothing takes the connection says that cronn does not run; a status that was
+    slow or answered with an error asks for a moment's wait before the run that finishes the
+    uninstall."""
     port = tools.cronn_port(look)
     if port is None:
         if (tools.cronn_folder(look) / "cronn.env").exists():
@@ -91,11 +94,17 @@ def lem_jobs(look: Look) -> tuple[Job, ...] | None:
         answer = httpx.get(
             f"http://127.0.0.1:{port}/api/v1/status", trust_env=False, timeout=WAIT
         ).raise_for_status()
+    except httpx.ConnectError as error:
+        raise Refusal(
+            "uninstall-cronn",
+            f"nothing takes a connection on cronn's port {port}: {error}",
+            "the owner starts cronn (the cronn skill, When something is not running)",
+        ) from error
     except httpx.HTTPError as error:
         raise Refusal(
             "uninstall-cronn",
-            f"cronn's status on port {port} did not answer: {error}",
-            "the owner starts cronn (the cronn skill, When something is not running)",
+            f"cronn's status on port {port} gave no answer Lem can read: {error}",
+            "the owner waits a moment",
         ) from error
     found = msgspec.json.decode(answer.content, type=Status)
     return tuple(job for job in found.jobs if runs_lem(job.command))
