@@ -363,6 +363,18 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
         None,
         "the reasons it is not green or the criteria changed",
     ),
+    "he said after his approval that he reviews this one": (
+        lambda: task_with(approved(alone()), owner_review=LATER),
+        NOW,
+        "the owner said after his approval that he reviews this one",
+    ),
+    "he said before his approval that he reviews this one": (
+        lambda: task_with(
+            approved(alone()), owner_review=MOMENT - timedelta(minutes=3)
+        ),
+        None,
+        None,
+    ),
 }
 
 

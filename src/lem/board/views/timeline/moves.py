@@ -90,9 +90,11 @@ def planned(record: Record) -> tuple[str, str]:
 
 
 def waits_for_merge(record: Record) -> tuple[str, str]:
-    """An open pull request: the owner's merge, or the merge agent's read."""
+    """An open pull request: the owner's merge, or the merge agent's read; his own, too, once
+    he said he reviews this one after its proposal."""
     landing = record.landing
     proposed = landing.proposed if landing else None
-    if proposed is not None and proposed.who_acts == "merger":
+    reviews = record.task.owner_review is not None
+    if proposed is not None and proposed.who_acts == "merger" and not reviews:
         return shapes.MERGER, "The merge agent reads it"
     return shapes.YOU, "It waits for your merge"

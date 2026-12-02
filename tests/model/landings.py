@@ -332,10 +332,12 @@ def records(draw: st.DrawFn, statuses: tuple[str, ...] = tuple(PHASES)) -> Recor
 @st.composite
 def opened_landings(draw: st.DrawFn) -> Record:
     """An open task near the plain one whose read says merge, or one the owner merges (not
-    green, his merge standing for the base): each piece of evidence a merge reads kept, or
-    changed one way."""
+    green, his merge standing for the base, his word that he reviews it before or after his
+    approval): each piece of evidence a merge reads kept, or changed one way."""
     landing = draw(landings("open"))
     plain = draw(mostly(task("open", **{**OPENED, "reads": (READ,)}), alone()))
+    review = draw(mostly(None, EARLIER, LATER))
+    plain = replace(plain, task=replace(plain.task, owner_review=review))
     kept = plain.landing
     assert kept is not None
     seen = digest_of(merge_texts.reasons_now(plain), contract.mark(plain.task))

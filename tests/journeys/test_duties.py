@@ -1052,6 +1052,51 @@ def test_the_server_makes_the_merge_agents_merge_and_records_the_approved_tasks_
     assert SUBJECT in run_git(world.repo.origin, "log", "-1", "--format=%s", "main")
 
 
+# The owner's word, as the session writes it after "I review this one" (`stages/correct.md`).
+REVIEWS = command(
+    "decisions",
+    "log",
+    "SLUG",
+    "--by",
+    "owner",
+    "--what",
+    "who merges the task",
+    "--chose",
+    "the owner",
+    "--why",
+    "let me merge this one",
+)
+
+
+def test_his_word_after_a_read_that_said_merge_stops_the_server_and_his_merge_lands_it(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """A green task in a project whose `branch.land` is "agent": the merge agent's read said
+    merge, then the owner says he reviews this one. The server makes no merge call, `lem land
+    next` names him, and his own merge lands it."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    state = world.task_folder.parents[1]
+    assert merging.merge_wait(merging_look(tasks.read(state, SLUG))) == merging.MERGES
+    assert REVIEWS(capsys, world)["ok"] is True
+    shown = command("task", "show", "SLUG")(capsys, world)["result"]
+    assert shown["owner_review"] == world.record()["task"]["owner_review"]
+    assert "intent" not in world.record()["landing"]
+    now = clock.now()
+    ticked(world, own_home, now)
+    assert world.forge.merge_calls == []
+    named = command("land", "next", "SLUG")(capsys, world)["result"]
+    assert (named["step"], named["by"]) == ("merge", "owner")
+    assert "the owner said he reviews this one before the merge" in named["why"]
+    assert owner(capsys, world)["ok"] is True
+    assert len(world.forge.merge_calls) == 1
+    runner.tick(own_home, now + LOOK)
+    record = world.record()
+    assert record["task"]["status"] == "landed"
+    assert record["landing"]["merged"]["by"] == "owner"
+
+
 def test_the_landing_refuses_an_old_release_before_the_forge_call(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:

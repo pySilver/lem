@@ -61,6 +61,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     resumed_from: str | None = None
     first_line: str | None = None
     owner_careful: Moment | None = None
+    owner_review: Moment | None = None
     shape: task.Shape | None = None
     lead: str | None = None
     plan: work.Plan | None = None
@@ -124,6 +125,7 @@ def row(record: Record, read: task_reads.Shown) -> Row:
         backlog_item=task.backlog_item,
         resumed_from=task.resumed_from,
         owner_careful=task.owner_careful,
+        owner_review=task.owner_review,
     )
 
 

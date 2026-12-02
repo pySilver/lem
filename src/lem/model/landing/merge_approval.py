@@ -19,9 +19,10 @@ Three acts write it:
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
-the proposal on record, the criteria are the ones he approved, and each reason it is not green
-now is one he approved, compared by key (`merge_approval_keys.py`); an approval with no keys
-(granted by Lem 0.4.9 or before, or on a proposal of those) by the digest of the reasons' words,
+the proposal on record, he did not say after it that he reviews this one (`Task.owner_review`),
+the criteria are the ones he approved, and each reason it is not green now is one he approved,
+compared by key (`merge_approval_keys.py`); an approval with no keys (granted by Lem 0.4.9 or
+before, or on a proposal of those) by the digest of the reasons' words,
 as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red run
 read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
 """
@@ -45,8 +46,10 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
     """Whether his approval of this task's merge stands now, for a reader with the look
     `world` at the repository or with none, and why not when it does not."""
     landing = record.landing or Landing()
-    why = merge_approval_keys.held(landing) or merge_approval_keys.against(
-        record, world
+    why = (
+        merge_approval_keys.held(landing)
+        or merge_approval_keys.heard(record)
+        or merge_approval_keys.against(record, world)
     )
     return merge_approval_keys.Answer(approval=landing.standing, why=why)
 

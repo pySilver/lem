@@ -2,8 +2,10 @@
 his approval of a proposal made with the look of now stands for that proposal; a changed wording
 of any reason never changes whether it stands; a new reason or other criteria hold it, and so
 does each change of a fact that changes the words main's digest compared; an approval with no
-keys stands as main's rule says; and the merge duty, the line of approved tasks and the owner's
-merge wait follow the rule for the same record."""
+keys stands as main's rule says; the merge duty, the line of approved tasks and the owner's
+merge wait follow the rule for the same record; and with his word that he reviews the task, no
+reader gives its merge to the merge agent, and an approval older than that word does not
+stand."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -19,6 +21,7 @@ from lem.model.landing import (
     careful_words,
     green,
     green_reason,
+    merge,
     merge_approval,
     merge_front,
     merge_texts,
@@ -284,3 +287,25 @@ def test_the_merge_duty_the_line_and_the_owners_wait_follow_the_rule(
     by = merge_duty.merger_of(record, forge.Look(), frozenset())
     if by is not None:
         assert (by == "owner") == (standing is not None)
+
+
+@LANDING
+@given(opened_landings())
+def test_with_his_word_that_he_reviews_it_no_reader_gives_the_merge_to_the_agent(
+    record: Record,
+) -> None:
+    said = record.task.owner_review
+    if said is None:
+        return
+    look = Look(record=record, basis=MergeBasis())
+    assert merge.authority(record, verdict=False) == merge.REVIEWS
+    assert merging.owner_reason(look) == merge.REVIEWS
+    standing = merge_approval.stands(record).standing
+    approval = (record.landing or Landing()).standing
+    if approval is not None and said > approval.at:
+        assert standing is None
+    if merging.merge_wait(look) == merging.MERGES:
+        assert standing is not None
+    by = merge_duty.merger_of(record, forge.Look(), frozenset())
+    assert by in {None, "owner"}
+    assert (by == "owner") == (by is not None and standing is not None)

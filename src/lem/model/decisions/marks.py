@@ -1,0 +1,38 @@
+"""The marks that a word of the owner's sets on a task, as `lem decisions log --by owner` writes
+it: careful until its merge (`/lem be-careful`, `Task.owner_careful`), and that he reviews the
+task before its merge (`/lem i-review`, `Task.owner_review`).
+
+An agent writes a mark on his word, and the record keeps no proof of that word: a typed prompt
+is not kept. That is acceptable in one direction only, and each mark is in it: it makes the merge
+his, the safe side. So nothing clears a mark: no command, no flag, no decision; his own merge ends
+the task.
+"""
+
+from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from lem.records.decisions import Taken
+    from lem.records.record import Record
+
+CAREFUL = "whether the task is careful"
+REVIEW = "who merges the task"
+REVIEWER = "the owner"
+
+
+def marked(record: Record, taken: Taken, now: datetime) -> Record:
+    """The record with the mark that the decision `taken` of the owner's sets, if any: careful
+    until its merge, its first moment kept, or that he reviews the task before its merge, its
+    newest moment, so that a word said after his approval of the merge holds that approval
+    (`merge_approval.stands`)."""
+    task = record.task
+    if taken.by != "owner":
+        return record
+    if taken.what == CAREFUL and taken.chose.startswith("careful"):
+        task = replace(task, owner_careful=task.owner_careful or now)
+    elif taken.what == REVIEW and taken.chose == REVIEWER:
+        task = replace(task, owner_review=now)
+    return replace(record, task=task)

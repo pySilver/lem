@@ -2,7 +2,9 @@
 (`main:land.head_lines`): green, or not green with each reason; the document of each pick by
 time, folded (`pr_events.py`); the time the task ran without
 him; why it is careful, and who merges it for that: the owner, or the merge agent where the
-settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); each built
+settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); that the owner
+reviews it before the merge, by his word (`Task.owner_review`, as the record holds it when the
+text is written: a word said after the proposal is on the board, not in this text); each built
 file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
 not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
 
@@ -24,6 +26,7 @@ AGENT_MERGES = (
     'The merge agent may merge it: branch.careful is "agent" in .lem/settings.toml, so it '
     "merges a careful change it finds right and calls the owner for one it does not."
 )
+REVIEWS = "The owner reviews this one before the merge, by his word."
 
 
 def verdict(proposal: Proposal) -> Block:
@@ -45,12 +48,16 @@ def alone(record: Record) -> tuple[str, ...]:
     return (f"It ran without the owner from {stamp}.",)
 
 
-def careful(proposal: Proposal) -> tuple[str, ...]:
-    """Why the request is careful, read first, and who merges it: the owner, or the merge
-    agent where `branch.careful` gave it a careful change and nothing else calls the owner."""
+def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
+    """Why the request is careful, read first, and who merges it: the owner by his word that
+    he reviews this one, else the owner, or the merge agent where `branch.careful` gave it a
+    careful change and nothing else calls the owner."""
+    reviews = () if record.task.owner_review is None else (REVIEWS,)
     if not proposal.careful:
-        return ()
+        return reviews
     listed = "; ".join(map(reason, proposal.careful))
+    if reviews:
+        return (f"**Careful**: {listed}.", *reviews)
     if proposal.proposed.who_acts == "merger":
         return (f"**Careful**: {listed}. {AGENT_MERGES}",)
     return (f"**Careful**, so the owner merges it: {listed}.",)
@@ -89,7 +96,7 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
         *without,
         *block(
             None,
-            careful(proposal)
+            careful(record, proposal)
             + account
             + code_review(record, proposal)
             + carried(proposal, include_read=not account),
