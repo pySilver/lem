@@ -416,7 +416,7 @@ def test_a_task_held_on_the_question_of_lem_0_4_7_reads_shows_and_ends(
     assert world.read(checkout, slug).task.hold == OwnerHold(
         on="interview", line=skip.INTERVIEW, since=began.since
     )
-    path = world.sheet(checkout, world.FULL, slug)
+    path = world.sheet(checkout, world.FULL + world.LOAD, slug)
     approve.approved(checkout, slug, approve.Asked(by="owner", path=path))
     ended = world.read(checkout, slug)
     assert ended.task.criteria.skip_approval == 1

@@ -3,21 +3,20 @@
 
 His yes, or an approval without him, keeps the load in the approval (`Approval.load`), and every
 later reader takes it from the newest approval: `lem criteria approved` and `show`, the
-review's brief, the merge agent's facts, a part of a feature. A load part in the wrong place is
-refused at any such approval. Criteria of a task on the standard track that had an interview are
-refused with no load part, or with a bare `No load`; the fast track and a complete request are
-not checked. Only a task begun after `release.BEFORE` is checked, so that a task of the release
-before, whose interview asked no load, is never refused.
+review's and the polish pass's briefs, the merge agent's facts, the pull request, a part of a
+feature. A load part in the wrong place is refused at any such approval. Criteria of a task on
+the standard track that had an interview are refused with no load part, or with a bare
+`No load`; the fast track and a complete request are not checked. A task of the release before
+is checked too: its interview asked the load, and a task begun before that release builds
+nothing (`model/task/release.py`).
 """
 
 import re
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.kernel.release import newer
 from lem.model.criteria import waits
 from lem.model.landing.propose_doubts import interviewed
-from lem.model.task.release import BEFORE
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
@@ -68,11 +67,10 @@ def fix_of(task: Task, repair: str) -> str:
 
 
 def copied(record: Record, sheet: Sheet, name: str) -> Refusal | None:
-    """A plan with a load part, in a task of this release on the standard track, is refused:
-    the load is the approval's, and the plan says only how it holds it."""
+    """A plan with a load part, in a task on the standard track, is refused: the load is the
+    approval's, and the plan says only how it holds it."""
     found = sheet.load.text is not None or sheet.load.wrong is not None
-    ours = found and sheet.size == "full"
-    if not ours or not newer(record.release, BEFORE):
+    if not found or sheet.size != "full":
         return None
     slug = record.task.slug
     how = HOW if numbers(approved(record.task)) else ""
@@ -84,13 +82,12 @@ def copied(record: Record, sheet: Sheet, name: str) -> Refusal | None:
 
 
 def missing(record: Record, sheet: Sheet) -> Refusal | None:
-    """The refusal of a load part in the wrong place, or of the criteria of an interview of
-    this release with no load part; or None."""
+    """The refusal of a load part in the wrong place, or of the criteria of an interview with
+    no load part; or None."""
     task = record.task
     if sheet.load.wrong is not None:
         return Refusal("load-place", sheet.load.wrong, fix_of(task, PLACE))
-    ours = newer(record.release, BEFORE)
-    checked = ours and sheet.size == "full" and interviewed(task)
+    checked = sheet.size == "full" and interviewed(task)
     if not checked or said(sheet.load.text):
         return None
     return Refusal(

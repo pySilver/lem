@@ -1,7 +1,7 @@
 """Who approves a task's criteria, and when: the owner's yes of the bytes his page showed, Lem's
 in his name on the fast track, the lead's after a clear read, and one without him while the task
 runs alone; each a new number, kept word for word with no test line. The criteria of an
-interview of this release need their load part."""
+interview need their load part."""
 
 from datetime import date
 from typing import TYPE_CHECKING
@@ -321,11 +321,11 @@ def test_an_interview_span_or_an_approval_without_him_is_checked_too(
     assert refused(checkout, approve.Asked(by="alone", path=path)).code == "no-load"
 
 
-def test_a_task_of_the_release_before_is_approved_with_no_load(checkout: Path) -> None:
+def test_a_task_of_the_release_before_is_checked_too(checkout: Path) -> None:
     made = record(world.SLUG, status="shaping", shape=INTERVIEW)
     tasks.create(checkout / places.STATE, replace(made, release=BEFORE))
     path = world.sheet(checkout, world.FULL)
-    assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
+    assert refused(checkout, owners(path)).code == "no-load"
 
 
 def test_a_complete_request_and_the_fast_track_are_not_checked(
@@ -367,12 +367,17 @@ def test_a_plan_with_a_copy_of_the_load_is_refused(checkout: Path) -> None:
     assert "## How it holds the load" in caught.value.fix
 
 
-def test_a_plan_of_the_release_before_may_keep_its_load_part(checkout: Path) -> None:
+def test_a_plan_of_the_release_before_with_a_copy_of_the_load_is_refused_too(
+    checkout: Path,
+) -> None:
     made = record(world.SLUG, status="shaping", shape=INTERVIEW)
     tasks.create(checkout / places.STATE, replace(made, release=BEFORE))
-    approve.approved(checkout, world.SLUG, owners(world.sheet(checkout, world.FULL)))
+    path = world.sheet(checkout, world.FULL + world.LOAD)
+    approve.approved(checkout, world.SLUG, owners(path))
     world.plan(checkout, world.FULL + world.LOAD)
-    assert show.shown(checkout, world.SLUG).load is None
+    with pytest.raises(Refusal) as caught:
+        show.shown(checkout, world.SLUG)
+    assert caught.value.code == "plan-load"
 
 
 def test_a_plan_with_a_copy_of_no_load_is_not_asked_how_it_holds_it(
