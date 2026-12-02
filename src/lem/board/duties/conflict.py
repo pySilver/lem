@@ -21,7 +21,8 @@ front of the merge line (`model/landing/merge_front.py`), and gets it once it ho
 conflict round runs the checks on the new base, and that run waits its turn.
 
 A task two releases back gets no wake but the one after its merge: its pull request is still
-watched, and its session waits for the owner's drop or resume.
+watched, and its session waits for the owner's drop or resume. A task the owner parked gets no
+wake (`model/landing/taker.py`): its landing waits for his resume.
 """
 
 from typing import TYPE_CHECKING
@@ -30,7 +31,7 @@ from lem.app.landing import clean_taken, merged
 from lem.app.owner import forge, releases
 from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import merge_front, merge_standing
+from lem.model.landing import merge_front, merge_standing, taker
 from lem.records.holds import ReleaseHold
 from lem.store import survey
 from lem.store.retention.fold import last_state_of, past_of
@@ -55,11 +56,12 @@ def tick(duty: Duty) -> None:
 
 
 def watched(record: Record, holder: Slug | None) -> bool:
-    """Whether the task is open and its session may be woken: not two releases back, and not
-    an approval of the owner's that waits while another task (`holder`) holds the front of the
-    merge line, as its run on the moved base waits."""
+    """Whether the task is open and its session may be woken: not two releases back, not
+    parked, and not an approval of the owner's that waits while another task (`holder`) holds
+    the front of the merge line, as its run on the moved base waits."""
     task = record.task
-    if task.status != "open" or isinstance(task.hold, ReleaseHold):
+    stops = isinstance(task.hold, ReleaseHold) or taker.held(record)
+    if task.status != "open" or stops:
         return False
     return holder in {None, task.slug} or not merge_front.waits(record)
 
@@ -77,9 +79,9 @@ def ended(record: Record) -> bool:
 def cleaned(duty: Duty, record: Record) -> None:
     """Wake the ended task once while its worktree stays, so that its session cleans up; a
     task whose cleanup the server takes, only after that cleanup and only in a session that
-    still lives, for its own part, and none while the cleanup is due."""
+    still lives, for its own part, and none while the cleanup is due; a parked task, none."""
     slug = record.task.slug
-    if clean_taken.due(duty.state, record):
+    if taker.held(record) or clean_taken.due(duty.state, record):
         return
     landing = record.landing
     ended = landing is not None and landing.phase == "ended"

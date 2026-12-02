@@ -1,10 +1,13 @@
 """The holds a task's own commands set and clear: the owner's wait, his park and its resume,
 and what a move or a drop leaves of a hold (the design's part 3, "The task: a status and a hold").
 
-Only a task no agent works on is parked: one that waits (queued, planned), or one that a hold
-keeps still (the owner's answer, a breaker, a block). The resume gives back the hold the park put
-aside. A move clears the owner's wait, a breaker and a block, which the move answers; a drop
-keeps only the release stop, which the resume of a dropped task reads.
+Only a task no agent works on is parked: one that waits (queued, planned), one that a hold
+keeps still (the owner's answer, a breaker, a block), and a task in its landing (ready, landing,
+open, or landed while its cleanup is due), which the owner, or its session on his word, holds on
+purpose: its due step is then nobody's (`model/landing/taker.py`). The resume gives back the hold
+the park put aside, and the landing's due step with it. A move clears the owner's wait, a breaker
+and a block, which the move answers; a drop keeps only the release stop, which the resume of a
+dropped task reads.
 """
 
 from types import MappingProxyType
@@ -22,11 +25,12 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.holds import Hold, OwnerWait
     from lem.records.record import Record
-    from lem.records.task import Status, Task
+    from lem.records.task import Status
 
 STILL = frozenset(("queued", "planned"))
 ENDED = frozenset(("landed", "dropped", "answered"))
-DONE = frozenset(("ready", "landing", "open"))
+# A task in its landing, held on the owner's word.
+LANDING = frozenset(("ready", "landing", "open"))
 WHY = MappingProxyType(
     {
         "building": "its lead or its investigator works now: park it once it stops, or "
@@ -36,16 +40,14 @@ WHY = MappingProxyType(
 )
 
 
-def park_refusal(task: Task) -> Refusal | None:
-    """Why `task` may not be parked now, or None; a task parked already is no refusal."""
-    hold, status = task.hold, task.status
-    keeps_still = isinstance(hold, (OwnerHold, BreakerHold, Blocked, Parked))
-    if status not in ENDED and (status in STILL or keeps_still):
+def park_refusal(record: Record) -> Refusal | None:
+    """Why the task may not be parked now, or None; a task parked already is no refusal."""
+    task = record.task
+    if parks(record):
         return None
+    status = task.status
     if status in ENDED:
-        why = "an ended task stays ended"
-    elif status in DONE:
-        why = "its build is done: its landing goes on, or the owner drops it"
+        why = "an ended task stays ended, and its cleanup ran or has nothing to hold"
     else:
         why = WHY.get(status, "nothing of it runs to put aside")
     return Refusal(
@@ -55,12 +57,24 @@ def park_refusal(task: Task) -> Refusal | None:
     )
 
 
+def parks(record: Record) -> bool:
+    """Whether the task may be parked: it waits, a hold keeps it still, it is in its landing,
+    or it landed and its cleanup has not run."""
+    task = record.task
+    hold, status = task.hold, task.status
+    keeps_still = isinstance(hold, (OwnerHold, BreakerHold, Blocked, Parked))
+    if status not in ENDED:
+        return status in STILL or status in LANDING or keeps_still
+    landing = record.landing
+    return status == "landed" and landing is not None and landing.cleaned is None
+
+
 def parked(record: Record, *, words: str, now: Moment) -> Record:
     """The record with the hold `parked`; a task parked already keeps its park."""
     task = record.task
     if isinstance(task.hold, Parked):
         return record
-    refusal = park_refusal(task)
+    refusal = park_refusal(record)
     if refusal is not None:
         raise refusal
     entry = StateNoted(at=now, status=task.status, hold="parked", line=words)

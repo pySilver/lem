@@ -17,7 +17,7 @@ from lem.board.duties.memory import Kept
 from lem.model.criteria import contract
 from lem.model.landing import merge_standing
 from lem.model.task.read import Queue
-from lem.records.holds import ReleaseHold
+from lem.records.holds import Parked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import Standing
 from lem.records.task import Shape
@@ -213,6 +213,27 @@ def test_a_refused_merge_wakes_the_session_once_and_githubs_own_refusal_never(
     assert [why for why, _ in wakes(here, "by-merger")] == ["refused"]
     assert [why for why, _ in wakes(here, "moved-base")] == ["refused"]
     assert wakes(here, "by-github") == []
+
+
+def test_a_task_the_owner_parked_gets_no_wake_of_its_landing(tmp_path: Path) -> None:
+    """A parked landed task gets no wake for its cleanup, and a parked open one none for a
+    refused merge: its landing waits for his resume (`model/landing/taker.py`)."""
+    here = here_of(tmp_path)
+    held = Parked(since=MOMENT, words="the owner holds it")
+    made(here, status="landed", since=LATER, hold=held)
+    worktree(here)
+    merger = replace(refused("lem", "rule"), by="merger")
+    opened(here, "refused-held", proposed=proposed(), refused=merger)
+    revision = tasks.read(here.where.state, "refused-held").revision
+    tasks.update(
+        here.where.state,
+        "refused-held",
+        lambda one: replace(one, task=replace(one.task, hold=held)),
+        revision,
+    )
+    conflict.tick(duty_of(here, HOUR))
+    assert wakes(here) == []
+    assert wakes(here, "refused-held") == []
 
 
 def approved_on_a_moved_base(here: Here, slug: str, at: datetime) -> None:

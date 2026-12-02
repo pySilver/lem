@@ -105,8 +105,6 @@ def test_resume_finds_the_hold_before_the_park(
     [
         ("building", "works now"),
         ("shaping", "shapes it now"),
-        ("ready", "build is done"),
-        ("open", "build is done"),
         ("landed", "stays ended"),
     ],
 )

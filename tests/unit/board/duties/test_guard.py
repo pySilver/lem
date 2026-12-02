@@ -7,13 +7,14 @@ from typing import TYPE_CHECKING
 
 from fakes.records import MOMENT
 from lem.app.sessions import acts, guard_acts, guard_steps, log, opening
+from lem.app.tasks import park
 from lem.board.duties import guard
 from lem.board.duties.memory import Kept
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Signs, Transcript
-from lem.records.holds import OwnerHold
+from lem.records.holds import OwnerHold, Parked
 from lem.records.sessions import SessionLine
-from lem.store import sessions
+from lem.store import sessions, tasks
 from unit.board.duties.world import duty_of
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import with_caller
@@ -106,6 +107,19 @@ def test_a_session_that_still_works_and_a_task_that_waits_for_the_owner_are_not_
     assert kinds(here) == []
     held = [act for act in log.read(here.folder("held")) if isinstance(act, acts.Wake)]
     assert held == []
+
+
+def test_the_guard_sends_nothing_into_a_landing_the_owner_holds(tmp_path: Path) -> None:
+    """A hold by hand is on the record (`lem task park`): 32 of 41 status messages of the
+    inventory went into tasks a person held by hand, with no record of the hold."""
+    here = here_of(tmp_path, with_caller())
+    made(here, status="landing", lead="small")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    park.parked(here.where.checkout, SLUG, "the owner holds the landing")
+    assert isinstance(tasks.read(here.where.state, SLUG).task.hold, Parked)
+    for later in (QUIET, QUIET + timedelta(minutes=10), QUIET + timedelta(hours=3)):
+        guard.tick(duty_of(here, later))
+    assert kinds(here) == []
 
 
 def test_a_step_that_failed_waits_five_minutes_before_its_next_try(
