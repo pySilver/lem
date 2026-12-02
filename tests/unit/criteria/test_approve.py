@@ -364,12 +364,44 @@ def test_a_plan_with_a_copy_of_the_load_is_refused(checkout: Path) -> None:
     with pytest.raises(Refusal) as caught:
         show.shown(checkout, world.SLUG)
     assert caught.value.code == "plan-load"
+    assert "## How it holds the load" in caught.value.fix
 
 
-def test_a_load_before_the_criteria_is_refused_at_any_approval(checkout: Path) -> None:
+def test_a_plan_of_the_release_before_may_keep_its_load_part(checkout: Path) -> None:
+    made = record(world.SLUG, status="shaping", shape=INTERVIEW)
+    tasks.create(checkout / places.STATE, replace(made, release=BEFORE))
+    approve.approved(checkout, world.SLUG, owners(world.sheet(checkout, world.FULL)))
+    world.plan(checkout, world.FULL + world.LOAD)
+    assert show.shown(checkout, world.SLUG).load is None
+
+
+def test_a_plan_with_a_copy_of_no_load_is_not_asked_how_it_holds_it(
+    checkout: Path,
+) -> None:
+    world.task(checkout, shape=INTERVIEW)
+    approve.approved(
+        checkout, world.SLUG, owners(world.sheet(checkout, world.FULL + NO_LOAD))
+    )
+    world.plan(checkout, world.FULL + NO_LOAD)
+    with pytest.raises(Refusal) as caught:
+        show.shown(checkout, world.SLUG)
+    assert caught.value.code == "plan-load"
+    assert "How it holds" not in caught.value.fix
+
+
+def test_a_load_before_the_criteria_is_refused_at_any_approval(
+    checkout: Path, tmp_path: Path
+) -> None:
     world.task(checkout)
     path = world.sheet(checkout, world.LOAD + "\n" + world.FULL)
-    assert refused(checkout, owners(path)).code == "load-place"
+    said = refused(checkout, owners(path))
+    assert said.code == "load-place"
+    assert "move `## The load` to the end" in said.fix
+    night = world.workspace(tmp_path / "night")
+    world.task(night, night=date(2026, 11, 24))
+    path = world.sheet(night, world.LOAD + "\n" + world.FULL)
+    alone = approve.Asked(by="alone", path=path)
+    assert refused(night, alone).code == "load-place"
 
 
 def test_a_file_a_change_pinned_is_sent_through_the_change_command(

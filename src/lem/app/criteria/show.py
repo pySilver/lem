@@ -21,7 +21,7 @@ from msgspec.structs import replace
 from lem.app.criteria import activity, branch, texts, where
 from lem.app.decisions.writing import Change, committed, written
 from lem.kernel.errors import Refusal
-from lem.model.criteria import plan, standing
+from lem.model.criteria import load_part, plan, standing
 from lem.model.decisions.changes import changes_of
 from lem.settings.load import settings_of
 
@@ -59,6 +59,7 @@ def shown_of(here: where.Here, record: Record) -> standing.Shown:
     sheet = texts.sheet_at(path, "the criteria")
     changes = changes_of(record.task)
     refusal = plan.standing(sheet, changes, path.name, here.slug, small=small)
+    refusal = refusal or load_part.copied(record, sheet, path.name)
     if refusal is not None:
         raise refusal
     return standing.shown_of(here.slug, str(path), sheet, changes, small=small)

@@ -22,7 +22,8 @@ class Brief(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The task, its track, whether the pass is done, the tip it started at, the range and
     the subjects of the task's own commits, the plan, the report and the defects outside the
     task it names, the backlog's folder, the item the task started from, which the pass
-    removes when the branch still holds it, and what the pass may not change."""
+    removes when the branch still holds it, what the pass may not change, and the load the
+    owner approved (`load_part.py`), which no fix may break."""
 
     task: str
     size: str
@@ -36,6 +37,7 @@ class Brief(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     backlog: str
     started_from: str | None = msgspec.field(name="item")
     frozen: tuple[str, ...]
+    load: str | None = None
 
 
 def present(context: frame.Context, name: str) -> str | None:
@@ -67,6 +69,7 @@ def tracked(named: str | None) -> str | None:
 def brief_of(context: frame.Context, kept: Polished) -> Brief:
     """The brief of the pass that started at `kept.before`."""
     task, before = context.record.task, kept.before
+    approvals = task.criteria.approvals
     base = context.ports.git.merge_base(context.worktree, before, context.world.base)
     start = base or context.world.base
     return Brief(
@@ -82,4 +85,5 @@ def brief_of(context: frame.Context, kept: Polished) -> Brief:
         backlog=polish.BACKLOG,
         started_from=tracked(task.backlog_item),
         frozen=polish.frozen(context.record),
+        load=approvals[-1].load if approvals else None,
     )

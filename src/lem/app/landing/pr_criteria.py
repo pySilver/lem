@@ -69,7 +69,11 @@ def listed(record: Record) -> Lines:
 
 
 def full(record: Record) -> tuple[Block, ...]:
-    """The standard track's criteria, and the changes of the build under them."""
-    why = record.task.criteria.why or NO_REASON
-    lines = (f"The standard track, because {why}", "", *listed(record))
+    """The standard track's criteria, the changes of the build under them, and the load the
+    owner approved."""
+    criteria = record.task.criteria
+    why = criteria.why or NO_REASON
+    load = criteria.approvals[-1].load if criteria.approvals else None
+    loaded = ("", f"The load you approved: {load}") if load else ()
+    lines = (f"The standard track, because {why}", "", *listed(record), *loaded)
     return (Block(heading="## Acceptance criteria", lines=lines),)
