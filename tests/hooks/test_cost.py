@@ -1,6 +1,7 @@
 """What a hook costs a session's start: each selector imports only its allowed list of modules, and
 takes at most 55 ms at p95 from the installed manifest line (the design's part 5, part 11 item 5),
-measured on a quiet machine only."""
+measured on a quiet machine only: under the load average of `QUIET` when the measure begins, and
+with a bare interpreter that starts about as fast as at its best while the measure runs."""
 
 import json
 import math
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
@@ -25,6 +27,7 @@ from hooks.claude_code import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 # The budget of one selector at p95, in milliseconds, and the runs it is read over.
@@ -35,6 +38,12 @@ RUNS = 30
 # load of 8 and 57 ms at a load of 10). The packaging trial's check P4 measures every selector
 # on a quiet machine before the cutover, and is the binding number.
 QUIET = 4.0
+# How much slower than its fastest start a bare interpreter may be at p95 while the machine still
+# counts as quiet during the measure. A guess (2026-12-02): the load average is one minute's, so
+# work that begins while the 30 runs go does not move it; on that day a landing's hooks level
+# measured `stop` at 82 ms under a load average below 4, while a journeys run of another
+# worktree began. The same code measures 44 ms on a quiet machine (the note above).
+SLOW = 1.5
 
 
 def imported(code: str, stdin: bytes, **environ: str) -> set[str]:
@@ -128,15 +137,38 @@ def test_a_selector_imports_only_its_allowed_list(
     assert "lem.hooks.main" in lem
 
 
-def p95(selector: str, stdin: bytes) -> float:
-    """The 95th percentile, in milliseconds, of `RUNS` runs of the manifest's line."""
-    taken = []
+def bare() -> None:
+    """Start a bare interpreter and wait for its end: the control of the measure, which costs
+    what the machine costs now and nothing of a hook."""
+    subprocess.run(
+        [sys.executable, "-I", "-S", "-c", "pass"],
+        cwd=tempfile.gettempdir(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+
+
+def clocked(act: Callable[[], object]) -> float:
+    """The milliseconds that `act` takes."""
+    began = time.perf_counter()
+    act()
+    return (time.perf_counter() - began) * 1000
+
+
+def p95(taken: list[float]) -> float:
+    """The 95th percentile of the times `taken`."""
+    return sorted(taken)[math.ceil(0.95 * len(taken)) - 1]
+
+
+def measured(selector: str, stdin: bytes) -> tuple[float, list[float]]:
+    """The 95th percentile, in milliseconds, of `RUNS` runs of the manifest's line, and the
+    time of a bare interpreter's start after each run, in the same seconds."""
+    hooks, bares = [], []
     for _ in range(RUNS):
-        began = time.perf_counter()
-        hooked(selector, stdin)
-        taken.append((time.perf_counter() - began) * 1000)
-    taken.sort()
-    return taken[math.ceil(0.95 * RUNS) - 1]
+        hooks.append(clocked(partial(hooked, selector, stdin)))
+        bares.append(clocked(bare))
+    return p95(hooks), bares
 
 
 @pytest.mark.parametrize("selector", SELECTORS)
@@ -145,7 +177,13 @@ def test_a_selector_takes_at_most_55_ms_at_p95(selector: str, tmp_path: Path) ->
     if load > QUIET:
         pytest.skip(f"load average {load:.1f} over {QUIET}: not measured")
     workspace(tmp_path / "repo")
-    took = p95(selector, started(tmp_path / "repo"))
+    took, bares = measured(selector, started(tmp_path / "repo"))
+    best, slow = min(bares), p95(bares)
+    if took > BUDGET and slow > SLOW * best:
+        pytest.skip(
+            f"the machine was busy during the measure: a bare interpreter took {slow:.1f} ms "
+            f"at p95 against {best:.1f} ms at its best: not measured"
+        )
     assert took <= BUDGET, f"{selector}: p95 {took:.1f} ms over {RUNS} runs"
 
 
