@@ -51,8 +51,8 @@ PARTS = {
 }
 # The one line that leads an old address with a part's fragment to that part.
 ROUTE = (
-    "\n<script>var to={routes};var at=to[location.hash.slice(1)];"
-    "if(at){{location.replace(at);}}</script>"
+    "\n<script>var to={routes};var key=location.hash.slice(1);"
+    "if(Object.prototype.hasOwnProperty.call(to,key)){{location.replace(to[key]);}}</script>"
 )
 
 
