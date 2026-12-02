@@ -18,10 +18,10 @@ class OwnerMerge(Frozen, frozen=True, kw_only=True):
 class ReasonKey(Frozen, frozen=True, kw_only=True):
     """One reason a proposal is not green by what it is, not by its words: its kind, the fixed
     word of the rule that gave it (`model/landing/green_reason.py`), and its subject where the
-    kind can give more than one (a lowered bar's mark, a criterion's number, a decision's id,
-    the review that left a must-fix). `unproven` says that the record cannot prove which one it
-    is: two lowered bars that the record names alike, or the coverage to a reader with no look
-    at the repository. A reworded reason keeps its key."""
+    kind can give more than one (a path, a criterion's number, a decision's id, the review that
+    left a must-fix). `unproven` says that the record cannot prove which one it is: two lowered
+    bars in one file, or the coverage to a reader with no look at the repository. A reworded
+    reason keeps its key."""
 
     kind: str
     subject: str | None = None

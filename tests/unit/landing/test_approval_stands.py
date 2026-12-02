@@ -181,12 +181,12 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
     "a new reason": (
         lambda: task_with(decided(), decisions=(WHERE, WHICH)),
         None,
-        "a reason it is not green is new since the owner's approval (decision: 2)",
+        "a reason it is not green is not one the owner approved (decision: 2)",
     ),
     "a replaced reason": (
         lambda: task_with(decided(), decisions=(WHICH,)),
         NOW,
-        "a reason it is not green is new since the owner's approval (decision: 2)",
+        "a reason it is not green is not one the owner approved (decision: 2)",
     ),
     "the criteria changed, the reasons did not": (
         criteria_changed,
@@ -206,15 +206,15 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
     "a later review left a must-fix": (
         later_must_fix,
         None,
-        "a reason it is not green is new since the owner's approval (must-fix: ",
+        "a reason it is not green is not one the owner approved (must-fix: ",
     ),
     "a later review left none": (must_fix_fixed, None, None),
     "a reason the record cannot prove": (
         unproven,
         None,
-        "the record cannot prove that a reason it is not green (lowered: calc.py",
+        "a reason it is not green is not one the owner approved (lowered: calc.py",
     ),
-    "the careful line of the fast track, from the proposal": (
+    "the careful line of the fast track, which only the proposal reads": (
         lambda: approved(opened(), careful=("the login",)),
         None,
         None,
@@ -241,7 +241,7 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
     "its recheck is red": (
         lambda: recheck_in("red"),
         None,
-        "a reason it is not green is new since the owner's approval (not-passed)",
+        "a reason it is not green is not one the owner approved (not-passed)",
     ),
     "an approval with no keys, as he saw it": (
         lambda: keyless(decided()),

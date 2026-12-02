@@ -37,20 +37,12 @@ def keeps(record: Record, refused: Refusal, asked: Asked) -> bool:
 
 def kept(record: Record, refused: Refusal, asked: Asked, now: Moment) -> Landing | None:
     """The landing with the owner's word kept as his approval that stands since `now`, and
-    with no refusal kept for its tip; None when the refusal keeps nothing. Whether an approval
-    of his stands already is read with that refusal gone, as his word clears it."""
+    with no refusal kept for its tip; None when the refusal keeps nothing."""
     landing = record.landing
     proposed = landing.proposed if landing else None
-    if landing is None or proposed is None:
+    if landing is None or proposed is None or not keeps(record, refused, asked):
         return None
-    left = cleared(landing)
-    if not keeps(replace(record, landing=left), refused, asked):
-        return None
-    return replace(left, standing=merge_approval.granted(proposed, asked.via, now))
-
-
-def cleared(landing: Landing) -> Landing:
-    """The landing with no refusal kept for the proposed tip, which his word clears."""
-    old, proposed = landing.refused, landing.proposed
-    same = old is not None and proposed is not None and old.tip == proposed.tip
-    return replace(landing, refused=None) if same else landing
+    standing = merge_approval.granted(proposed, asked.via, now)
+    old = landing.refused
+    left = None if old is not None and old.tip == proposed.tip else old
+    return replace(landing, standing=standing, refused=left)

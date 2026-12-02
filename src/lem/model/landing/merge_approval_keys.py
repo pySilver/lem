@@ -16,14 +16,12 @@ Which keys are of now depends on the reader:
   reasons (the checks and the review) from the proposal, and a red or refused run of the round
   as a reason of now; the task's own reasons (the criteria, the decisions) read now.
 
-The careful line of the fast track comes from the owner's word when he gave it, else from the
-proposal: only `propose` reads the settings the change edits.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import contract
-from lem.model.landing import careful_words, green, merge_texts
+from lem.model.landing import careful_words, green, merge_recheck, merge_texts
 from lem.records.base import Frozen
 from lem.records.landing.propose import ReasonKey, Standing
 from lem.records.landing.record import Landing
@@ -34,7 +32,6 @@ if TYPE_CHECKING:
 
 type Keys = tuple[ReasonKey, ...]
 
-FAST = "fast"
 COVERAGE = "uncovered"
 NOT_PASSED = ReasonKey(kind="not-passed")
 # The reasons that a round's evidence gives: its checks and its review.
@@ -49,8 +46,6 @@ ROUND = frozenset(
         COVERAGE,
     )
 )
-# The outcomes of a round's run that are a reason of now while the round runs.
-FAILED = frozenset(("red", "refused"))
 CRITERIA = "the criteria changed since the owner approved the merge"
 # Why an approval with no keys does not stand by the digest of the reasons' words.
 WORDS = "the reasons it is not green or the criteria changed since the owner approved the merge"
@@ -105,8 +100,8 @@ def against(record: Record, world: World | None) -> str | None:
 
 
 def new(approved: Keys, found: Keys) -> str | None:
-    """Why a key of now ends the approval for as long as it is there: one he did not approve,
-    or one the record cannot prove."""
+    """Why a key of now holds the approval for as long as it is there: one he did not approve,
+    or one the record cannot prove (`ReasonKey.unproven`), which counts as new."""
     left = [one for one in found if one.unproven or one not in approved]
     if not left:
         return None
@@ -114,12 +109,7 @@ def new(approved: Keys, found: Keys) -> str | None:
     named = key.kind
     if key.subject:
         named = f"{named}: {key.subject}"
-    if key.unproven:
-        return (
-            f"the record cannot prove that a reason it is not green ({named}) is one the "
-            "owner approved"
-        )
-    return f"a reason it is not green is new since the owner's approval ({named})"
+    return f"a reason it is not green is not one the owner approved ({named})"
 
 
 def now(record: Record, world: World | None) -> Keys:
@@ -128,18 +118,15 @@ def now(record: Record, world: World | None) -> Keys:
     landing = record.landing or Landing()
     careful = careful_words.owner_says(record)
     found = tuple(one.key for one in green.found(record, careful, world))
-    kinds = taken(landing, world, found)
+    kinds = taken(landing, world)
     read = tuple(key for key in found if key.kind not in kinds)
     return read + stood_in(landing, kinds)
 
 
-def taken(landing: Landing, world: World | None, found: Keys) -> frozenset[str]:
-    """The kinds whose keys the proposal stands in for: the careful line of the fast track
-    with no word of the owner's, the coverage with no look, and the round's own while it
-    runs."""
+def taken(landing: Landing, world: World | None) -> frozenset[str]:
+    """The kinds whose keys the proposal stands in for: the coverage with no look, and the
+    round's own while it runs."""
     kinds: set[str] = set()
-    if all(key.kind != FAST for key in found):
-        kinds.add(FAST)
     if world is None:
         kinds.add(COVERAGE)
     if landing.phase == "preparing":
@@ -154,6 +141,6 @@ def stood_in(landing: Landing, kinds: frozenset[str]) -> Keys:
     seen = (proposed.reason_keys or ()) if proposed else ()
     taken_keys = tuple(key for key in seen if key.kind in kinds)
     running = landing.phase == "preparing" and checked is not None
-    if running and checked.outcome in FAILED:
+    if running and checked.outcome in merge_recheck.FAILED:
         return (*taken_keys, NOT_PASSED)
     return taken_keys
