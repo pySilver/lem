@@ -154,10 +154,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   2026-11-17 and 2026-11-18)
 - **The question gate stays, hidden, and may decide.** It has no command of his, and a decision it
   takes lands in `decisions.md` at the pull request. (2026-11-17 and 2026-11-18)
-- **The build asks him nothing, and the ladder always decides.** A decision in the build goes to the
-  personas first; a pick past them is logged with its story, and the pull request is not green
-  unless experts of two model families chose it, as the plan's step 3 that he approved says.
-  (2026-11-16, 2026-11-20, 2026-12-01)
+- **The build asks him nothing, the ladder always decides, and a setting of the project says whether
+  experts of one lab settle a decision.** It asks the personas first; a pick past them is logged
+  with its story and is not green unless experts of two model families chose it, or of one lab, one
+  alone too, where `branch.one_lab` allows it: "It should be configurable". (2026-11-16, 2026-11-20,
+  2026-12-01, 2026-12-02)
 - **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
   cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).

@@ -112,6 +112,7 @@ PROPOSED = Proposed(
     who_acts="merger",
     at=MOMENT,
     contract=contract.mark(task().task),
+    one_lab="agent",
 )
 PULL = Pull(number=1, url="https://github.com/o/p/pull/1", title="Fix")
 SEEN = PullSeen(

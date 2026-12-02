@@ -130,7 +130,8 @@ def written(
 def made(record: Record, world: World, careful: tuple[str, ...]) -> Proposed:
     """The proposal of the tip now: green or the reasons it is not, who merges it, and the
     base its checks ran on, which origin's base may have left since with no conflict."""
-    reasons = green.reasons(record, careful, world)
+    one_lab = world.rules.one_lab
+    reasons = green.reasons(record, careful, world, one_lab)
     # Propose is due only after a checked worktree supplies its tip.
     tip = world.tip or ""  # pragma: no mutate
     checked = (record.landing or Landing()).checked
@@ -149,6 +150,7 @@ def made(record: Record, world: World, careful: tuple[str, ...]) -> Proposed:
         ),
         at=world.now,
         contract=contract.mark(record.task),
+        one_lab=one_lab,
     )
 
 

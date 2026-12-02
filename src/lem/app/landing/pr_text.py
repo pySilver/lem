@@ -14,8 +14,9 @@ from typing import TYPE_CHECKING
 import jinja2
 
 from lem.app.landing import pr_criteria, pr_fast, pr_head, pr_standard
-from lem.app.landing.pr_inputs import Text, block
+from lem.app.landing.pr_inputs import Block, Text, block
 from lem.kernel import files
+from lem.model.landing import green_owner
 from lem.model.landing.propose_facts import small
 
 if TYPE_CHECKING:
@@ -35,13 +36,19 @@ TEMPLATES = jinja2.Environment(
 )
 
 
+def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+    """The blocks of the task's track, with the `branch.one_lab` that the proposal took, read
+    once for either track."""
+    track = pr_fast.blocks if small(record) else pr_standard.blocks
+    return track(record, proposal, facts, green_owner.one_lab(proposal.proposed))
+
+
 def body(record: Record, proposal: Proposal, facts: Facts) -> str:
     """The whole text of the pull request."""
-    track = pr_fast.blocks if small(record) else pr_standard.blocks
     opening = pr_head.blocks(record, proposal, facts)
     head = (*opening, *pr_criteria.request(record))
     parts = block(PARTS, facts.parts)
-    blocks = (*head, *parts, *track(record, proposal, facts))
+    blocks = (*head, *parts, *tracked(record, proposal, facts))
     return TEMPLATES.get_template("pr.md.j2").render(text=Text(blocks=blocks))
 
 
