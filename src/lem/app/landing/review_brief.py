@@ -41,7 +41,8 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
     request, the plan or the criterion's file, the range and the worktree, the lowered bar, the
     topics, the items the branch adds, the base's items, the items other open tasks' branches
-    add, each with its task and its `open`, and the review tool's folder."""
+    add, each with its task and its `open`, the review tool's folder, and the load the owner
+    approved (`load_part.py`), read as a criterion."""
 
     ask: str
     request: str | None = None
@@ -56,6 +57,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     elsewhere: tuple[review_facts.Seen, ...] = ()
     edited: tuple[Edited, ...] = ()
     review: str = REVIEW_TOOL
+    load: str | None = None
 
 
 class Brief(Frozen, frozen=True, kw_only=True):
@@ -94,6 +96,7 @@ def inputs(
     """The reviewer's inputs, each file of the task's folder that is there; the plan, or the
     fast track's criterion file."""
     folder, task = context.folder, context.record.task
+    approvals = task.criteria.approvals
     checked = (context.record.landing or Landing()).checked
     span = "..".join(propose_seen.span(context))
     return Inputs(
@@ -109,6 +112,7 @@ def inputs(
         backlog=found.backlog,
         elsewhere=found.elsewhere,
         edited=found.edited,
+        load=approvals[-1].load if approvals else None,
     )
 
 

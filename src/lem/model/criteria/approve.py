@@ -89,6 +89,7 @@ def approval_of(task: Task, asked: Asked, now: base.Moment) -> approvals.Approva
         criteria=kept,
         how=sheet.how,
         replaces=before[-1].number if before else None,
+        load=sheet.load.text or None,
     )
 
 

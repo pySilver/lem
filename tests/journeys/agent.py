@@ -63,7 +63,8 @@ Size: small, because it is one file.
 """
 NO_TEST = "   - no test: the change keeps behavior; the suite holds it\n"
 # The load part that the criteria of an interview end with (`stages/interview.md`, step 4).
-NO_LOAD = "\n## The load\n\nNo load: one line of a README.\n"
+LOADED = "No load: one line of a README."
+NO_LOAD = f"\n## The load\n\n{LOADED}\n"
 CLEAN_READ = {
     "kind": "read",
     "ran": [{"name": "claude", "why": "one read of one file"}],

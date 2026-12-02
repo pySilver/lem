@@ -6,6 +6,7 @@ import pytest
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest
+from lem.model.criteria.load_text import Load
 from lem.model.criteria.read import sheet_of
 
 CASE = """# Refunds
@@ -65,16 +66,39 @@ def test_how_it_works_is_read_and_is_no_criterion() -> None:
     sheet = sheet_of(CASE, "plan.md")
     assert len(sheet.criteria) == 2
     assert sheet.how == '```mermaid\nflowchart LR\n  A["Refund"] --> B["Invoice"]\n```'
-    assert sheet.load is None
+    assert sheet.load == Load()
 
 
-@pytest.mark.parametrize("heading", ["## Tasks", "## How it works"])
-def test_the_load_is_read_before_or_after_how_it_works(heading: str) -> None:
-    load = "## The load\n\n300 refunds a day; each still posts in a second.\n\n"
-    sheet = sheet_of(CASE.replace(heading, load + heading), "plan.md")
-    assert sheet.load == "300 refunds a day; each still posts in a second."
+LOAD = "## The load\n\n300 refunds a day; each still posts in a second.\n\n"
+
+
+def test_the_load_is_read_after_how_it_works() -> None:
+    sheet = sheet_of(CASE.replace("## Tasks", LOAD + "## Tasks"), "plan.md")
+    assert sheet.load == Load(text="300 refunds a day; each still posts in a second.")
     assert sheet.how is not None
     assert len(sheet.criteria) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "wrong"),
+    [
+        (CASE.replace("## How it works", LOAD + "## How it works"), "comes before"),
+        (
+            CASE.replace("## Tasks", LOAD + LOAD + "## Tasks"),
+            "has 2 `## The load` parts",
+        ),
+    ],
+    ids=["before how it works", "twice"],
+)
+def test_a_load_in_another_place_or_twice_is_said_wrong(text: str, wrong: str) -> None:
+    load = sheet_of(text, "plan.md").load
+    assert load.text is None
+    assert wrong in (load.wrong or "")
+
+
+def test_a_load_heading_in_a_code_block_is_an_example() -> None:
+    shown = CASE.replace("## Tasks", "```\n" + LOAD + "```\n\n## Tasks")
+    assert sheet_of(shown, "plan.md").load == Load()
 
 
 def test_a_second_chart_under_one_criterion_is_refused() -> None:

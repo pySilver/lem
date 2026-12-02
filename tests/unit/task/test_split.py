@@ -11,11 +11,11 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from fakes.repo import RealRepo, run_git
-from lem.app.criteria import approve, persona
+from lem.app.criteria import approve, marks, persona
 from lem.app.landing import pr_read, pr_unread
 from lem.app.tasks import split, worktree
 from lem.kernel.errors import Refusal
-from lem.model.criteria import digest, reads
+from lem.model.criteria import digest, load_part, reads
 from lem.model.criteria.read import sheet_of
 from lem.model.landing import green, green_owner, propose_criteria
 from lem.model.task import part_carry, parts, queue, split_records
@@ -313,6 +313,21 @@ def test_green_and_propose_pass_for_a_part_with_no_second_read_or_yes(
         "asked, two model families (opus, sol); nobody confused; the owner approved them "
         f"as part of {FEATURE}'s criteria on {day}"
     )
+
+
+def test_each_part_carries_the_load_the_owner_approved_for_the_feature(
+    tmp_path: Path,
+) -> None:
+    where, path = feature(tmp_path)
+    split.split(where.checkout, FEATURE, path)
+    load = read(where, FEATURE).task.criteria.approvals[-1].load
+    assert load is not None
+    assert load.startswith("One user saves up to 500 items")
+    for slug in SLUGS:
+        assert load_part.approved(read(where, slug).task) == load
+        kept = marks.approved(where.checkout, slug).approved
+        assert kept is not None
+        assert kept.load == load
 
 
 def test_the_feature_reads_counts_are_said_to_be_the_feature_s(tmp_path: Path) -> None:

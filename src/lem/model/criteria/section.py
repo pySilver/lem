@@ -1,6 +1,5 @@
 """Where the criteria are in a text: the `## Acceptance criteria` section, the charts in it, and
-the bodies of `## How it works` and `## The load` after it (`criteria.parse` and
-`criteria.how_it_works` on `main`).
+the body of `## How it works` after it (`criteria.parse` and `criteria.how_it_works` on `main`).
 
 A heading inside a code block is a line of code, never a heading: a plan may show the form in a
 fence, and what is inside one is an example.
@@ -19,7 +18,6 @@ if TYPE_CHECKING:
 
 HEADING = re.compile(r"^##\s+Acceptance criteria\s*$")
 HOW = re.compile(r"^##\s+How it works\s*$")
-LOAD = re.compile(r"^##\s+The load\s*$")
 # The next heading of a level that ends a section: `## ` for the criteria, `# ` or `## ` for
 # How it works and the load.
 NEXT = re.compile(r"^## ")

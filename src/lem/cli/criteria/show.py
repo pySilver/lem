@@ -57,9 +57,10 @@ numbered steps under its sentence and before its tests; one with branches may ca
 `mermaid` block under it, and a chart of several criteria goes under `## How it works`, after
 the section. A test names its command and its files, each in backticks; a criterion no test can
 hold says `- no test: REASON`. The criteria the owner approves have no test lines: the lead adds
-them in the plan. The criteria of an interview end with `## The load`: how many, how fast it
-grows and what must still hold at that size, or `No load: REASON`; `approve` refuses them
-without it.
+them in the plan. The criteria of an interview end with one `## The load`, after
+`## How it works` when there is one: how many, how fast it grows and what must still hold at
+that size, or `No load: REASON`. `approve` refuses them without it and keeps it in the owner's
+approval, where `show` reads it; a plan holds no load part.
 """
 
 

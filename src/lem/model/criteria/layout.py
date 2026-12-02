@@ -3,7 +3,7 @@ lines of the criteria's section, its charts, How it works and the load."""
 
 from dataclasses import dataclass
 
-from lem.model.criteria import fences, section
+from lem.model.criteria import fences, load_text, section
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -17,7 +17,7 @@ class Layout:
     bounds: range
     charts: section.Charts
     how: str | None
-    load: str | None
+    load: load_text.Load
 
     def chart(self, index: int) -> str | None:
         """The text of the chart whose block opens at line `index`."""
@@ -48,5 +48,13 @@ def layout_of(text: str, name: str) -> Layout:
         bounds=bounds,
         charts=section.charts(blocks, bounds),
         how=section.part(rows, code, section.HOW),
-        load=section.part(rows, code, section.LOAD),
+        load=load_text.load_of(rows, code, bounds.start - 1),
     )
+
+
+def load_in(text: str) -> str | None:
+    """The body of the one load part of `text`, wherever it stands, or None: what a reader of
+    the whole file is shown."""
+    rows = tuple(text.splitlines())
+    code = code_of(fences.fences(list(rows)))
+    return load_text.load_of(rows, code, criteria=-1).text or None

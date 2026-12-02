@@ -12,7 +12,7 @@
 numbered 1, 2, 3 in order; under each come the steps of its case, its chart in a `mermaid` block,
 and then its tests, or `- no test: REASON`. A chart of several criteria goes under
 `## How it works`, after the section, and the numbers the change must hold under `## The load`
-(`load_part.py`). The criteria of a feature go under a `### ` heading for each
+(`load_text.py`). The criteria of a feature go under a `### ` heading for each
 of its parts and `### The whole feature` (`headings.py`). A section that does not have this form is
 refused with the line.
 """
@@ -21,6 +21,7 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, headings, lines, section
 from lem.model.criteria.draft import Draft, charted, taken
 from lem.model.criteria.layout import Layout, layout_of
+from lem.model.criteria.load_text import Load
 from lem.records.approvals import Size
 from lem.records.base import Frozen
 from lem.records.criterion import Criterion
@@ -34,7 +35,7 @@ class Sheet(Frozen, frozen=True, kw_only=True):
     why: str
     criteria: tuple[Criterion, ...]
     how: str | None = None
-    load: str | None = None
+    load: Load = Load()
     digest: str
 
 

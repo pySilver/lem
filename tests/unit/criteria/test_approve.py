@@ -10,7 +10,7 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import record
-from lem.app.criteria import approve, persona, where
+from lem.app.criteria import approve, persona, show, where
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
@@ -340,3 +340,51 @@ def test_a_complete_request_and_the_fast_track_are_not_checked(
     world.task(fast, shape=small, spans=(Span(name="interview", start=world.EARLY),))
     path = world.sheet(fast, world.SMALL)
     assert approve.approved(fast, world.SLUG, owners(path)).size == "small"
+
+
+def test_the_approval_keeps_the_load_and_show_gives_it_not_the_file(
+    checkout: Path,
+) -> None:
+    world.task(checkout, shape=INTERVIEW)
+    path = world.sheet(checkout, world.FULL + world.LOAD)
+    made = approve.approved(checkout, world.SLUG, owners(path))
+    assert made.load == world.LOAD.split("\n\n", 1)[1].strip()
+    path.write_text(
+        world.FULL + world.LOAD.replace("40,000", "90,000"), encoding="utf-8"
+    )
+    world.plan(checkout, world.FULL)
+    assert show.shown(checkout, world.SLUG).load == made.load
+
+
+def test_a_plan_with_a_copy_of_the_load_is_refused(checkout: Path) -> None:
+    world.task(checkout, shape=INTERVIEW)
+    path = world.sheet(checkout, world.FULL + world.LOAD)
+    approve.approved(checkout, world.SLUG, owners(path))
+    world.plan(checkout, world.FULL + world.LOAD)
+    with pytest.raises(Refusal) as caught:
+        show.shown(checkout, world.SLUG)
+    assert caught.value.code == "plan-load"
+
+
+def test_a_load_before_the_criteria_is_refused_at_any_approval(checkout: Path) -> None:
+    world.task(checkout)
+    path = world.sheet(checkout, world.LOAD + "\n" + world.FULL)
+    assert refused(checkout, owners(path)).code == "load-place"
+
+
+def test_a_file_a_change_pinned_is_sent_through_the_change_command(
+    checkout: Path,
+) -> None:
+    question = Question(
+        id="criterion:gift-note:20260101T090000Z",
+        topic="criterion",
+        question="Approve the criteria?",
+        options=("yes", "no"),
+        digest=digest.shown(world.FULL.encode()),
+        asked=world.EARLY,
+    )
+    world.task(checkout, shape=INTERVIEW, hold=world.WAITS, questions=(question,))
+    path = world.sheet(checkout, world.FULL)
+    said = refused(checkout, owners(path))
+    assert said.code == "no-load"
+    assert f"lem criteria change {world.SLUG} --file FILE" in said.fix

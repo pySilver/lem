@@ -118,7 +118,7 @@ def changed(
             "in his words",
         )
     found = pairs.pairs(before.criteria, after.criteria)
-    if not found and before.load == after.load:
+    if not found and before.load.text == after.load.text:
         raise Refusal(
             "unchanged",
             "the file has the same criteria and load as the ones the owner answered",

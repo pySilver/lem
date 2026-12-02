@@ -180,11 +180,17 @@ def test_a_change_of_the_load_alone_asks_again(checkout: Path) -> None:
     world.sheet(checkout, world.FULL + world.LOAD)
     typed.typed(checkout, world.SLUG, "90,000 orders a month")
     moved = new_file(checkout, world.FULL + world.LOAD.replace("40,000", "90,000"))
+    asked = world.read(checkout).task.questions[-1].id
     said = change.changed(checkout, world.SLUG, moved, "90,000 orders a month")
-    hold = world.read(checkout).task.hold
+    task = world.read(checkout).task
     assert said.pairs == ()
-    assert isinstance(hold, OwnerHold)
-    assert hold.line == waits.CHANGED
+    assert (said.load_before or "").startswith("40,000 orders a month")
+    assert (said.load_after or "").startswith("90,000 orders a month")
+    assert said.question == task.questions[-1].id != asked
+    assert isinstance(task.hold, OwnerHold)
+    assert task.hold.line == waits.CHANGED
+    again = change.again(checkout, world.SLUG)
+    assert (again.load_before, again.load_after) == (said.load_before, said.load_after)
 
 
 def test_the_pairs_again_while_the_wait_stands(checkout: Path) -> None:

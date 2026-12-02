@@ -5,7 +5,8 @@ Once criteria are approved, a plan's criteria are the newest approval's with eac
 change applied, compared text for text and in order, each run of spaces as one; its `Size` is the
 approved track, which only the owner's next approval changes. So the lead can neither reword,
 drop nor add a criterion without the record saying so. A plan never puts a task on the fast
-track: one plain change keeps its criterion in `criteria.md` and has no plan.
+track: one plain change keeps its criterion in `criteria.md` and has no plan. Nor does it hold a
+copy of the load: the owner's approval keeps it (`load_part.py`).
 """
 
 from itertools import zip_longest
@@ -95,7 +96,20 @@ def checked(
             "Lem approves it in the owner's name before its builder starts: lem criteria "
             "approve SLUG --small",
         )
-    return None if small else small_plan(sheet, name)
+    return None if small else small_plan(sheet, name) or copied(sheet, name)
+
+
+def copied(sheet: Sheet, name: str) -> Refusal | None:
+    """A plan with a load part is refused: the load is the approval's, and the plan says only
+    how it holds it."""
+    if sheet.load.text is None and sheet.load.wrong is None:
+        return None
+    return Refusal(
+        "plan-load",
+        f"{name} has a `## The load` part, and the load is kept in the owner's approval",
+        "take it out: lem criteria approved SLUG gives the load, and the plan says how it "
+        "holds it under `## How it holds the load`",
+    )
 
 
 def standing(

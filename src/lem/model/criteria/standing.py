@@ -1,6 +1,7 @@
 """A task's criteria as they stand, as `lem criteria show` and `record` give them: the file they
 come from and whether it is the fast track's, the size and why, the marks of the criteria, How
-it works, the approval, every approval, the changes of the newest one and the history."""
+it works, the approval, every approval, the changes of the newest one, the history, and the load
+the newest approval keeps (`load_part.py`), never a copy of it in a file."""
 
 from typing import TYPE_CHECKING
 
@@ -33,6 +34,7 @@ class Shown(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     approvals: tuple[Approved, ...]
     changes: tuple[CriterionChanged, ...]
     history: tuple[Past, ...]
+    load: str | None = None
 
 
 def shown_of(
@@ -53,4 +55,5 @@ def shown_of(
         approvals=changes.approvals,
         changes=changes.changes,
         history=changes.history,
+        load=changes.load,
     )

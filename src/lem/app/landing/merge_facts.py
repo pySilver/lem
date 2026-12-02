@@ -6,7 +6,7 @@ is green (its reasons read again now, `merge_standing.reasons_now`, as `owner_me
 so that a proposal made before a reason stopped counting is judged by the reasons as they count
 now) and careful, who lands, who lands a careful change, why the owner merges, the task's gap round,
 the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
-it reads, and what moved on it.
+it reads, what moved on it, and the load the owner approved (`load_part.py`).
 
 The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
 `landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
@@ -89,6 +89,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     try_it: dict[str, str] = msgspec.field(name="try")
     base: Sha
     moved: Moved | None
+    load: str | None = None
 
 
 def found(folder: Path, pattern: str) -> tuple[str, ...]:
@@ -148,6 +149,7 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         try_it={"worktree": worktree, "checkout": f"gh pr checkout {pull.number}"},
         base=context.world.base,
         moved=moved_of(context, proposed.tip),
+        load=merge_artifacts.load_of(task),
     )
 
 
