@@ -91,9 +91,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    from there; its approval keeps that text), and for each criterion the facts of the report that
    shaped it, for his page. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
-5. **Show them in the conversation, and start the personas' read and the grilling in the same
-   moment**: the read unless each criterion names only the developer, the grilling in either
-   case. Decide the read first, in this order: (1) in doubt, the
+5. **Show them in the conversation, and start the personas' read in the same moment**, with the
+   grilling below: the read unless each criterion names only the developer, the grilling in
+   either case. Decide the read first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
