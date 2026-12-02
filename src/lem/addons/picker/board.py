@@ -14,6 +14,9 @@ from lem.kernel.errors import Refusal
 if TYPE_CHECKING:
     from pathlib import Path
 
+# The way on when `lem board` printed no refusal of its own, whose fix names the way on else.
+AGAIN = "the owner picks the task again"
+
 
 class Said(msgspec.Struct, kw_only=True):
     """The refusal of a printed envelope, when it has one."""
@@ -33,18 +36,16 @@ def opened(checkout: Path, chosen: str) -> None:
         check=False,
     )
     if ran.returncode:
-        raise Refusal(
-            "board", why_of(ran), "lem doctor says whether the board server runs"
-        )
+        said = refusal_of(ran.stdout)
+        why = said.get("why", last_of(ran))
+        raise Refusal("board", why, said.get("fix", AGAIN))
 
 
-def why_of(ran: subprocess.CompletedProcess[str]) -> str:
-    """Why the board did not open: its refusal's words, else its last line."""
-    said = refusal_of(ran.stdout)
+def last_of(ran: subprocess.CompletedProcess[str]) -> str:
+    """The last line `lem board` printed, when it printed no refusal."""
     told = ran.stderr or ran.stdout
     lines = told.strip().splitlines()
-    last = lines[-1] if lines else f"lem board exited {ran.returncode}"
-    return said.get("why", last)
+    return lines[-1] if lines else f"lem board exited {ran.returncode}"
 
 
 def refusal_of(printed: str) -> dict[str, str]:
