@@ -49,7 +49,7 @@ CARD: dict[str, object] = {
 }
 
 
-def waiter(home: Path, asked: datetime) -> Watch:
+def waiter(home: Path, asked: datetime, session: str) -> Watch:
     """The card's waiter, with the owner's rule on in `home`, his last message an hour before
     the card, no input in agterm for two hours, and its clock at the card's asking, then 31
     minutes later."""
@@ -63,6 +63,7 @@ def waiter(home: Path, asked: datetime) -> Watch:
     return Watch(
         home=home,
         environ=dict(os.environ),
+        session=session,
         now=lambda: next(moments),
         idle=lambda _environ: timedelta(hours=2),
     )
@@ -97,9 +98,10 @@ def test_a_card_with_no_answer_is_taken_by_time_and_the_pull_request_is_the_owne
     saved.keep(world.task_folder, card, b"<html></html>")
     asked = saved.question(world.task_folder, PAGE)
     assert asked is not None
-    watch = waiter(tmp_path / "waiter-home", asked.asked)
-    assert not by_time.took(watch, world.task_folder, PAGE)
-    assert by_time.took(watch, world.task_folder, PAGE)
+    watch = waiter(tmp_path / "waiter-home", asked.asked, session["session"])
+    # the page is shown in the session, and Lem's claim of it is the first act on it
+    assert not by_time.took(watch, world.task_folder, PAGE, lambda: True)
+    assert by_time.took(watch, world.task_folder, PAGE, lambda: True)
     (decision,) = world.record()["task"]["decisions"]
     assert (decision["by"], decision["chose"], decision["waited"]) == (
         "lem",

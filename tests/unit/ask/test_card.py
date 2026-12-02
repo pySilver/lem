@@ -18,7 +18,7 @@ from lem.app.owner import cards
 from lem.app.sessions import acts, log
 from lem.board.ask import runtime as runtime_module
 from lem.cli import lazy
-from lem.cli.ask import waiting
+from lem.cli.ask import turn
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.model.owner import held
@@ -172,15 +172,15 @@ def test_ask_reads_the_board_after_the_pane_starts_an_agent_during_the_wait(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     terminal.grounds[SESSION] = ("zsh",)
-    poll = waiting.poll
+    poll = turn.poll
 
     def changed(
         here: Context, page: str, watch: object = None
-    ) -> waiting.answer.Words | None:
+    ) -> turn.answer.Words | None:
         terminal.grounds[SESSION] = ("claude",)
         return poll(here, page)
 
-    monkeypatch.setattr(waiting, "poll", changed)
+    monkeypatch.setattr(turn, "poll", changed)
     assert (
         lazy.main(
             [

@@ -4,7 +4,7 @@ import click
 import msgspec
 
 from lem.app.asking.overlay_read import PageRefused
-from lem.cli.ask import asking, card_wait, context, waiting
+from lem.cli.ask import asking, card_wait, context, turn
 from lem.ports.faults import Unanswered
 
 
@@ -31,7 +31,7 @@ def close(here: context.Context, wanted: str | None) -> asking.Words:
     if page is None:
         kept = None if wanted is None else card_wait.recorded(here, wanted)
         return kept or {"outcome": "gone"}
-    ended = waiting.poll(here, page)
+    ended = turn.poll(here, page)
     if ended is None:
         ended = card_wait.finished(here, page, "closed", {"status": "closed"})
     here.overlay.close(page)

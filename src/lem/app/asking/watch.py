@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.asking import agterm_idle, keys, saved
 from lem.app.owner import auto_pick
-from lem.kernel import clock
+from lem.kernel import clock, paths
 from lem.kernel.errors import Refusal
 from lem.model.owner import pick
 from lem.store import tasks
@@ -26,53 +26,86 @@ if TYPE_CHECKING:
 
     from lem.records.questions import Question
 
-# How often the waiter reads the owner's settings again: "at most once a minute" (the review
-# round of step 2b).
+# How often the waiter reads the owner's settings again: "at most once a minute", and how often it
+# reads the record once its card can be due: "at most once every 15 seconds" (the review rounds
+# of step 2b).
 STEP = pick.MINUTE
+CHECK = pick.MINUTE / 4
 
 
 @dataclass(kw_only=True)
 class Watch:
-    """A waiter's watch of its card: where it reads, how, and what it last read."""
+    """A waiter's watch of its card: where it reads, how, the agterm session it runs in, what it
+    last read, and the moment before which it reads nothing of the card (`next`)."""
 
     home: Path
     environ: Mapping[str, str]
+    session: str | None = None
     now: Callable[[], datetime] = clock.now
     idle: Callable[[Mapping[str, str]], timedelta | None] = agterm_idle.idle
     rule: pick.Rule = field(default_factory=pick.Rule)
     read: datetime | None = None
     since: datetime | None = None
+    next: datetime | None = None
 
     def looked(self, now: datetime) -> pick.Rule:
         """The rule now, read again when a minute passed; a home file that does not read is
-        the rule off, which takes nothing."""
+        the rule off, which takes nothing. A new rule makes the card's next look now."""
         if self.read is not None and now - self.read < STEP:
             return self.rule
         self.read = now
         try:
-            self.rule = auto_pick.rule(self.home, self.environ)
+            found = auto_pick.rule(self.home, self.environ)
         except Refusal:
-            self.rule = pick.Rule()
-        on = self.rule.minutes is not None
+            found = pick.Rule()
+        if found != self.rule:
+            self.next = None
+        self.rule = found
+        on = found.minutes is not None
         self.since = (self.since or now) if on else None
-        return self.rule
+        return found
 
     def due(self, folder: Path, page: str, now: datetime) -> Question | None:
-        """The card `page` of the task in `folder` when the rule takes it now, else None."""
+        """The card `page` of the task in `folder` when the rule takes it now, else None. The
+        record is read only from the moment the card can first be due, then at most once every
+        CHECK; a card that is not the task's newest is no longer this waiter's to take."""
         rule = self.looked(now)
-        if self.since is None:
+        if (
+            self.since is None
+            or rule.minutes is None
+            or (self.next and now < self.next)
+        ):
             return None
         record = tasks.read(folder.parents[1], folder.name)
         asked = saved.named(record, keys.question_id(page))
-        if asked is None:
+        if asked is None or newest(record.task.questions) != asked.id:
+            self.next = now + CHECK
             return None
+        ready = max(asked.asked, self.since) + rule.minutes * pick.MINUTE
+        self.next = max(ready, now + CHECK)
         return asked if pick.due(rule, record, asked, self.since, now) else None
 
     def quiet(self, now: datetime) -> bool:
-        """Whether the owner was quiet for the rule's minutes: no message on record, then no
-        input in agterm; agterm is asked only after the first holds."""
-        heard = auto_pick.last_heard(self.home)
-        if not pick.quiet(self.rule, heard, agterm_idle.NEVER, now):
+        """Whether the owner was quiet for the rule's minutes: a first look at the stamp of
+        his message, then agterm's input, then the stamp again, last, so that a prompt he sent
+        during the scan stops the pick."""
+        if self.rule.while_active:
+            return True
+        if not pick.quiet(
+            self.rule, auto_pick.last_heard(self.home), agterm_idle.NEVER, now
+        ):
             return False
-        idle = None if self.rule.while_active else self.idle(self.environ)
-        return pick.quiet(self.rule, heard, idle, now)
+        idle = self.idle(self.environ)
+        return pick.quiet(self.rule, auto_pick.last_heard(self.home), idle, now)
+
+
+def newest(questions: tuple[Question, ...]) -> str | None:
+    """The id of the newest card of the task's questions."""
+    cards = [one for one in questions if one.topic == "card"]
+    return max(cards, key=lambda one: one.asked).id if cards else None
+
+
+def watching(environ: Mapping[str, str], session: str) -> Watch:
+    """The watch of a waiter in the agterm session `session`, whose process has `environ`,
+    with Lem's home folder it names."""
+    return Watch(home=paths.home(environ), environ=environ, session=session)

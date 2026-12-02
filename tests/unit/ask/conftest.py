@@ -36,6 +36,9 @@ class Agterm:
     grounds: dict[str, tuple[str, ...]] = field(
         default_factory=lambda: {SESSION: ("zsh",)}
     )
+    # An act of the owner on the page (its outcome and value) that lands just before Lem's
+    # claim of it, as a submit, a chat or a dismiss that comes after the waiter's last read.
+    first: tuple[str, str | None] | None = None
 
     def ctl(self, env: dict, *words: str, **_flags: object) -> CompletedProcess[str]:
         self.calls.append(words)
@@ -59,9 +62,22 @@ class Agterm:
             return self.reply(words)
         return self.other(words, env.get("AGTERM_WINDOW_ID"))
 
+    def submitted(self, words: tuple[str, ...]) -> CompletedProcess[str]:
+        """Answer the shown page with the value; the owner's act that came first wins."""
+        if self.first is not None:
+            self.outcome, self.payload = self.first
+            self.shown = None
+        if not self.shown:
+            return self.reply(words, error="no overlay")
+        self.outcome, self.payload = "submitted", words[words.index("--value") + 1]
+        self.shown = None
+        return self.reply(words)
+
     def other(
         self, words: tuple[str, ...], window: str | None
     ) -> CompletedProcess[str]:
+        if words[:3] == ("session", "overlay", "submit"):
+            return self.submitted(words)
         if words[0] == "tree":
             overlays = [{"id": PAGE, "file": self.shown}] if self.shown else []
             found = [

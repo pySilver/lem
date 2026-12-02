@@ -2,13 +2,16 @@
 (`model/owner/pick.py`): the least `idleMs` of agterm's open windows. `idleMs` is "milliseconds
 since the last user input in the window, omitted before any activity", on `tree` only, one
 window at a time (agterm's reference, read 2026-12-02), so the read is `agtermctl window list
---json`, then `agtermctl tree --json --window ID` for each open window. A window with no
-`idleMs` had no input since it opened.
+--json`, then `agtermctl tree --json --window ID` for each open window, through the agtermctl
+the owner named (`AGTERMCTL`) and the socket of the waiter's own session, all within one
+deadline.
 
-None when agterm does not answer, or answers in a form Lem does not read: unknown, which is not
-quiet. The waiter asks only when a card has waited its minutes and no message of his is near.
+A sample counts only when at least one open window reports `idleMs`. None when agterm does not
+answer in time, answers in a form Lem does not read, lists no open window, or no window reports
+its input: unknown, which is not quiet. The waiter asks only when a card is due.
 """
 
+import time
 from datetime import timedelta
 from subprocess import TimeoutExpired
 from typing import TYPE_CHECKING
@@ -23,9 +26,10 @@ if TYPE_CHECKING:
 # The words of one call of agtermctl, and what it said.
 type Words = tuple[str, ...]
 type Said = dict[str, object]
-# How long one call may take, in seconds: a guess, long beside the milliseconds it answers in.
-TIMEOUT = 10
-# The span of a window with no input since it opened.
+# How long the whole scan may take, in seconds: a guess, long beside the milliseconds each call
+# answers in.
+SCAN = 10.0
+# The span of a quiet that no message limits: the stamp's half of the check before the scan.
 NEVER = timedelta.max
 
 
@@ -56,36 +60,42 @@ WINDOWS = tuple[Window, ...]
 def idle(environ: Mapping[str, str]) -> timedelta | None:
     """The least time since his last input in an open window of agterm; None when unknown."""
     try:
-        return least(environ)
+        chosen = agterm_process.ask_environment(environ)
+    except ValueError:
+        return None
+    try:
+        return least(chosen, time.monotonic() + SCAN)
     except msgspec.ValidationError:
         return None
 
 
-def least(environ: Mapping[str, str]) -> timedelta | None:
-    """The least time since his last input of the open windows; None when agterm does not
-    answer."""
-    listed = called(environ, ("window", "list", "--json"))
+def least(environ: Mapping[str, str], deadline: float) -> timedelta | None:
+    """The least time since his last input of the open windows that report it; None when
+    agterm does not answer by `deadline` or no open window reports it."""
+    listed = called(environ, ("window", "list", "--json"), deadline)
     if listed is None:
         return None
-    spans = [NEVER]
+    spans = []
     for window in msgspec.convert(listed.get("windows"), WINDOWS):
         if not window.open:
             continue
-        tree = called(environ, ("tree", "--json", "--window", window.id))
+        tree = called(environ, ("tree", "--json", "--window", window.id), deadline)
         if tree is None:
             return None
         found = msgspec.convert(tree.get("tree"), Tree).idle
         if found is not None:
             spans.append(timedelta(milliseconds=found))
-    return min(spans)
+    return min(spans, default=None)
 
 
-def called(environ: Mapping[str, str], words: Words) -> Said | None:
-    """The result of `agtermctl WORDS`, or None when agterm does not give one."""
+def called(environ: Mapping[str, str], words: Words, deadline: float) -> Said | None:
+    """The result of `agtermctl WORDS`, or None when agterm does not give one by
+    `deadline`."""
+    left = deadline - time.monotonic()
+    if left <= 0:
+        return None
     try:
-        ran = agterm_process.run(
-            environ, words, window=False, stdin=None, timeout=TIMEOUT
-        )
+        ran = agterm_process.run(environ, words, window=False, stdin=None, timeout=left)
     except OSError, TimeoutExpired:
         return None
     if ran.returncode:
