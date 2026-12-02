@@ -456,10 +456,9 @@ their own `say`, and take the landing up as after a cut-off.
    for him (step 7). The step refuses while a breaker of the
    task waits for the owner (`breaker`): a `ready` was written over it, and the task goes back to
    its breaker, in the build (`prompts/session.md`, "A change of phase"). It refuses a task whose
-   card Lem took by time while its event's document `event-N.md` lacks a part
-   (`event-document`): bring it up to date in the task's folder in the form of
-   `templates/event.md` (what was built on the pick, the cost of each other option now), and run
-   the step again; such a request is not green and its merge is the owner's. It refuses a request
+   card Lem took by time while its event's document `event-N.md` is not there or a part of it
+   still holds its placeholder (`event-document`): write those parts in the task's folder (what
+   was built on the pick, the cost of each other option now), and run the step again; such a request is not green and its merge is the owner's. It refuses a request
    whose plan called for a plan talk (its own `careful: yes`, or more than three tasks) and whose
    record holds no plan talk (`plan-talk`): its lead skipped the talk (`stages/talk.md`). Move it
    with `lem task move SLUG planned --line "needs a session: careful"` (or `--line "needs a

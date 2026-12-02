@@ -354,8 +354,9 @@ A card ends once. The overlay wait and the board both read the first end on the 
 - `result.from` is `session` for the overlay.
 - `result.from` is `board` for an answer that the board of Lem 0.4.6 took. It also gives `via`
   (`local` or `door`), `device` (`phone` or `computer`), and a `said` line.
-- `result.from` is `lem` for the recommended option that Lem took by the owner's settings
-  (`[auto_pick]`), with a `said` line and `event`, the event's document the task's session writes.
+- `result.from` is `lem` for the recommended option that the card's own wait took by the owner's
+  settings (`[auto_pick]`), with a `said` line and `event`, the event's document Lem wrote, whose
+  two parts the task's session writes.
 - After a wait returns `pending`, `lem ask wait PAGEID` reads the answer from the task record. A
   later answer or close leaves the first result in place.
 
@@ -373,11 +374,12 @@ one line but `chart`; Lem builds the page and the Inbox's text from them:
   it, and what it costs. Exactly one has `recommended` as a string: why you would take it.
 - `holds`, the work that needs the answer while the rest goes on; or `stopped`, why nothing can
   go on. One of the two, with `stakes`: what the choice affects, in product terms.
-- `irreversible`, only when the step after the answer destroys something while the build runs
-  (it drops data, rewrites shared history, touches production, spends money, sends something to
-  a person): what it destroys. By the owner's settings Lem may take the recommended option when
-  he does not answer; a card with this key waits for him whatever they say. What a merge would
-  cause later is no such step.
+- Exactly one of `undo` and `irreversible`, about the step the task takes next on the
+  recommended option: `undo`, how a later "no" of the owner undoes it; `irreversible`, what it
+  destroys while the build runs (it drops data, rewrites shared history, touches production,
+  spends money, sends something to a person). What a merge would cause later is not "while the
+  build runs". By the owner's settings Lem may take the recommended option of a card with `undo`
+  when he does not answer; a card with `irreversible` waits for him whatever they say.
 
 ```json
 {
@@ -393,7 +395,8 @@ one line but `chart`; Lem builds the page and the Inbox's text from them:
     {"id": "zero", "label": "A zero", "subtitle": "the export counts Monday; the mean falls by a seventh"}
   ],
   "holds": ["the export of the report"],
-  "stakes": "the mean that the shops see each week"
+  "stakes": "the mean that the shops see each week",
+  "undo": "a later no turns the dash back into an empty cell in one commit"
 }
 ```
 

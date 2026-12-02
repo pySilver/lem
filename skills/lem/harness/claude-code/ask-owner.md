@@ -22,12 +22,18 @@ file.
 **A question after his yes** to the criteria is a card, never a line in the session: one page
 with the whole picture, given as the parts that "A question after the owner's yes" in `lem-ask`'s
 `SKILL.md` names (`agreed`, `case`, `chart`, the options with their ends and one recommended with
-its reason, one of `holds` and `stopped`, `stakes`). Lem builds the page and the Inbox's text from
-them. When the step that follows the answer destroys something while the build runs (it drops
-data, rewrites shared history, touches production, spends money or sends something to a person),
-say so in the card's `irreversible`, one line: by his settings Lem may otherwise take the
-recommended option when he does not answer, and such a card waits for him whatever they say. What
-a merge would cause later is no such step. `lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
+its reason, one of `holds` and `stopped`, `stakes`, one of `undo` and `irreversible`). Lem builds
+the page and the Inbox's text from them.
+
+**Say what the next step does, first.** Each card past his yes says, in one line, exactly one of
+two things about the step the task takes next on the recommended option: `undo`, how a later "no"
+of his undoes it, or `irreversible`, what it destroys while the build runs (it drops data,
+rewrites shared history, touches production, spends money, sends something to a person). What a
+merge would cause later is not "while the build runs" (his words of 2026-12-01: "destructive
+during the plan execution"). By his settings Lem may take the recommended option of a card with
+`undo` when he does not answer; a card with `irreversible` waits for him whatever they say.
+
+`lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
 the spec file and put the card up again with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
@@ -56,16 +62,21 @@ with the note (the answer's `text`) as `--words`, and the card's `pageID`, `from
 `device` in `--why` ("his pick on the board, card PAGEID, via door, from the phone"), and go on.
 The outcomes `closed` and `dismissed` end the card.
 
-**A pick by time.** With his `[auto_pick]` on, the board's server takes the recommended option of a
-card past his yes that waited his minutes while he sent no message, and the card's command ends
-with it: `from` is `lem`, with a `said` line and `event`, the name of the event's document. Say
-the `said` line in the session, one line, and go on as on his pick: Lem logged the decision
-itself, so log none. Write the document `event` in the task's folder (`lem task dir SLUG`), in the
-form of `templates/event.md` of the skill, before the next step of the work, and bring it up to
-date before `lem land propose`, which refuses the task while it lacks a part. The pull request is
-then not green and his to merge; its text and his merge's message in his inbox carry the
-document. His ruling on it is a talk in the session: his merge, changes he names, a drop and a
-new request for another option, or a drop.
+**A pick by time.** With his `[auto_pick]` on, the card's own command (`lem ask ask` or `lem ask
+wait`, running) takes the recommended option of a card with `undo` past his yes, when the card
+waited his minutes and he was quiet as long: no message of his and no input in agterm. It then
+ends with it: `from` is `lem`, with a `said` line and `event`, the name of the event's document,
+which Lem wrote in the task's folder (`lem task dir SLUG`) with what was asked and what Lem took.
+Say the `said` line in the session, one line, and go on as on his pick: Lem logged the decision
+itself, so log none. Write the document's two parts that hold a placeholder, what was built on
+the option and what a change to each other option would cost now, in plain words for a reader
+who does not read code, and keep them true until `lem land propose`, which refuses the task
+while one still holds its placeholder. The pull request is then not green and his to merge; its
+text holds the document, and his merge's message in his inbox attaches it. His word on the card
+that comes after the pick, at the Mac or from his inbox, rules over the pick: act on it as on
+his answer, put right what the pick made wrong, and say in the document what changed. His ruling
+on the event is a talk in the session: his merge, changes he names, a drop and a new request for
+another option, or a drop.
 
 ## inbox-reply
 

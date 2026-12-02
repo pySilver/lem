@@ -186,8 +186,8 @@ builder that cannot start, which waits for his "go on" where its stage says). A 
 to do stops only what needs it.
 When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
 one line of your report. By his settings Lem may take a card's recommended option when he does
-not answer; the card's command then ends with it, `from` Lem, and you write the event's document
-(`ask-owner`, "A pick by time"). Nothing needs a watch of yours but the one of his mark in the shape
+not answer; the card's command then ends with it, `from` Lem, and you write the two parts of the
+event's document that Lem left to you (`ask-owner`, "A pick by time"). Nothing needs a watch of yours but the one of his mark in the shape
 (`SKILL_DIR/stages/away.md`).
 His answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
 
