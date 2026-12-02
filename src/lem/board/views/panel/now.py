@@ -8,7 +8,6 @@ from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.where import recovery
-from lem.model.owner import presence
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
 if TYPE_CHECKING:
@@ -26,7 +25,6 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
     """The large card of the task of `seen`, with its rows of what waits for the owner."""
     task = seen.record.task
     after = dropped_before(rows)
-    alone = presence.alone(task, world.presence)
     breaker = isinstance(task.hold, BreakerHold)
     line = None if breaker else shown.shown(seen.record) or None
     return Now(
@@ -35,7 +33,7 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
         live=standing.live,
         opening=shown.opening(seen.record),
         who=now_parts.who_acts(standing, parked=isinstance(task.hold, Parked)),
-        head=heads.now_head(seen, after, alone=alone),
+        head=heads.now_head(seen, after),
         shown=line,
         more=more_of(seen),
         found=now_parts.found(task.investigation),

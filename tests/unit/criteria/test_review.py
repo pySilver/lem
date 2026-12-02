@@ -476,18 +476,6 @@ def test_a_read_again_keeps_the_wait_that_holds_the_mark_of_his_page(
     assert world.read(checkout).task.criteria.approvals == ()
 
 
-def test_away_the_ladder_s_settled_text_is_approved_alone_over_the_change_on_record(
-    tmp_path: Path,
-) -> None:
-    checkout = world.workspace(tmp_path / "away")
-    changed_to(checkout)
-    world.away()
-    settled = checkout / "settled.md"
-    settled.write_text(CHANGED.replace("1042", "1043"), encoding="utf-8")
-    alone = approve.Asked(by="alone", path=settled)
-    assert approve.approved(checkout, world.SLUG, alone).by == "alone"
-
-
 def test_after_his_no_on_the_board_a_read_asks_his_yes_to_the_new_text_again(
     tmp_path: Path,
 ) -> None:

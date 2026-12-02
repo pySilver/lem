@@ -34,7 +34,7 @@ MOVED = "d" * 40
 
 
 def rows(found: Look) -> list[tuple[str, str]]:
-    return [(row.kind, row.key) for row in waiting.rows((found,), away=False, now=NOW)]
+    return [(row.kind, row.key) for row in waiting.rows((found,), now=NOW)]
 
 
 def another_round() -> Look:

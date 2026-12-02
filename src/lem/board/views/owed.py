@@ -31,7 +31,7 @@ def rows(world: World) -> Rows:
     """Every row of what waits for the owner, in the list's order."""
     conflicts = world.forge.conflicts
     looks = tuple(look_of(seen, conflicts) for seen in world.tasks)
-    return waiting.rows(looks, away=world.presence.away, now=world.clock.now)
+    return waiting.rows(looks, now=world.clock.now)
 
 
 def stacks(world: World) -> tuple[Rows, ...]:

@@ -1,22 +1,12 @@
-"""What `lem waiting` prints: the owner's presence first, then each group of what waits for him,
-the board's rows and its stacks, what the list knows of the sessions and the forge, last night's
-report, the parked tasks, and the count of tasks that wait (`project.cmd_waiting` on `main`)."""
+"""What `lem waiting` prints: each group of what waits for the owner, the board's rows and its
+stacks, what the list knows of the sessions and the forge, last night's report, the parked tasks,
+and the count of tasks that wait (`project.cmd_waiting` on `main`)."""
 
 import msgspec
 
 from lem.app.owner.entries import Entry, Keyed, Stacked
 from lem.model.decisions.pending import Waits
 from lem.records.base import Day, Frozen, Moment
-
-
-class OwnerNow(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """Whether he said he is away, since when and in which words, and the number of changes
-    in the machine's mark, from which a watch of it starts."""
-
-    away: bool
-    since: Moment | None
-    words: str | None
-    seen: int
 
 
 class Known(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -43,7 +33,6 @@ class NightReport(Frozen, frozen=True, kw_only=True):
 class Waiting(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """Everything that waits for the owner, in its groups, and the board's rows and stacks."""
 
-    owner: OwnerNow
     breakers: tuple[Waits, ...]
     no_session: tuple[Entry, ...]
     stopped: tuple[Entry, ...]

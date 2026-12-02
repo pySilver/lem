@@ -25,7 +25,7 @@ SHARED = (
     "tasks/*/sessions.jsonl",
     "tasks/*/session-acts.jsonl",
 )
-OWNER = ("owner.json", "workspaces.json")
+HOME = ("workspaces.json",)
 # The files git keeps that name the branch the main checkout is on and origin's default branch,
 # which say whose copy of the team's settings counts (`settings/base.py`).
 GIT_HEADS = ("HEAD", "refs/remotes/origin/HEAD")
@@ -65,7 +65,7 @@ def files(state: Path, home: Path) -> Iterable[Path]:
     yield from state.glob(RECORDS)
     for pattern in SHARED:
         yield from state.glob(pattern)
-    for name in OWNER:
+    for name in HOME:
         yield home / name
     yield from settings_files(state.parent.parent, home)
     yield from (state.parent.parent / "docs" / "backlog").glob("*.md")

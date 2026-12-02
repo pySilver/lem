@@ -154,8 +154,6 @@ def test_a_night_task_of_an_item_runs_without_the_owner_to_a_request_he_merges(
     assert nights == [NIGHT]
     verbs = [thing["verb"] for one in waits["tasks"] for thing in one["things"]]
     assert verbs == ["Read the merge review", "Merge the pull request #1"]
-    ok(capsys, world, "owner", "away", "--words", "away")
-    ok(capsys, world, "owner", "back", "--words", "back")
     assert ok(capsys, world, "task", "show", SLUG)["result"]["mode"] == "alone"
     assert world.forge.merge_calls == []
     assert run_git(world.repo.origin, "show", f"refs/heads/docs/{SLUG}:README.md") == (

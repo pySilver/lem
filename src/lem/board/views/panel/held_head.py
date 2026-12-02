@@ -26,17 +26,17 @@ OWN = MappingProxyType(
 )
 
 
-def held(seen: Seen, *, alone: bool = False) -> str:
-    """What a held task does now; `alone` while it runs without the owner."""
+def held(seen: Seen) -> str:
+    """What a held task does now."""
     task, session = seen.record.task, seen.session
     if isinstance(task.hold, BreakerHold):
         return breaker(task, working=bool(session and session.working))
     if session is not None and session.live and session.working:
         return "Its session works on your answer"
-    return owner_held(task, alone=alone)
+    return owner_held(task)
 
 
-def owner_held(task: Task, *, alone: bool) -> str:
+def owner_held(task: Task) -> str:
     """A wait of the owner: his answer on record, a wait that goes on without him, or his
     step."""
     hold = turns.held(task)
@@ -44,7 +44,7 @@ def owner_held(task: Task, *, alone: bool) -> str:
         return WAITS
     if answers.answered_hold(task, hold):
         return "Approved: its lead has not started yet"
-    if alone and hold.on in turns.GOES_ON:
+    if turns.goes_on(task, hold):
         return "Lem goes on without you"
     return waiting(task, hold)
 

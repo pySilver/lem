@@ -13,7 +13,7 @@ APPROVED = MappingProxyType(
     {
         "owner": "You approved the criteria",
         "read": "The agent froze the criteria from the read",
-        "alone": "Lem approved the criteria while you were away",
+        "alone": "Lem approved the criteria without you",
         "lem": "Lem approved the criteria",
     }
 )

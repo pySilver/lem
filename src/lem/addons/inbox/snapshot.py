@@ -34,7 +34,7 @@ def look_of(facts: tuple[source.RowFacts, ...], seen: Looked, now: Moment) -> Lo
     """Keep rows hidden by a stopped or currently active session in the record."""
     candidates = map(source.wait_of, facts)
     waits = tuple(wait for wait in candidates if wait is not None)
-    present = waiting.rows(seen.looks, away=seen.presence.away, now=now)
+    present = waiting.rows(seen.looks, now=now)
     return Look(
         now=now,
         door=door.status(),

@@ -30,7 +30,7 @@ def listed(
     team_of(checkout)
     seen = looking.looked(here, now)
     task_reads.warned(seen.unread)
-    waits = waiting.rows(seen.looks, away=seen.presence.away, now=now)
+    waits = waiting.rows(seen.looks, now=now)
     found = rows.rows_of(records_of(seen.looks), waits, now, seen.unread)
     if not found:
         seen.require_complete()

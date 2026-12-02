@@ -56,8 +56,7 @@ def counted(space: Workspace, home: Path) -> Count:
 def count_of(seen: Looked) -> Count:
     """The counts of a look at a workspace."""
     statuses = [one.record.task.status for one in seen.looks]
-    away = seen.presence.away
-    rows = waiting.rows(seen.looks, away=away, now=clock.now())
+    rows = waiting.rows(seen.looks, now=clock.now())
     building = statuses.count("building")
     checks = statuses.count("landing")
     return Count(

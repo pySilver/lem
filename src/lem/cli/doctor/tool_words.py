@@ -99,19 +99,19 @@ PLANNOTATOR_TUI = Tool(
     program="plannotator-tui",
     guide=f"{COOKBOOK}annotate-in-plannotator-tui",
 )
-# The Inbox of what waits for the owner while he is away: without it nothing is sent there,
+# The Inbox of what waits for the owner: without it nothing is sent there,
 # and no step of a task fails.
 PLANNOTATOR = Tool(
     name="plannotator",
     need=OPTIONAL,
     used_for=(
-        "the Plannotator Inbox carries what waits for the owner while he is away, to his "
-        "phone too, and brings his answer back into the task's session"
+        "the Plannotator Inbox carries what waits for the owner, to his phone too, and "
+        "brings his answer back into the task's session"
     ),
     without_it=(
-        "nothing goes to the Plannotator Inbox. While the owner is away, items wait in "
-        "the task's session and on the board. The task page on the phone says why it "
-        "has no Inbox link"
+        "nothing goes to the Plannotator Inbox: what waits for the owner stays in the "
+        "task's session and on the board. The task page on the phone says why it has "
+        "no Inbox link"
     ),
     program="plannotator",
     guide="https://plannotator.ai/inbox/",

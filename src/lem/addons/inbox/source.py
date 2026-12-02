@@ -41,7 +41,7 @@ class RowFacts(Frozen, frozen=True, kw_only=True):
 
 def facts(looked: Looked, live: Live, now: Moment) -> Facts:
     """The rows the Inbox can carry, each beside its task."""
-    present = waiting.rows(looked.looks, away=looked.presence.away, now=now)
+    present = waiting.rows(looked.looks, now=now)
     by_task = {look.record.task.slug: look for look in looked.looks}
     eligible = eligible_rows(present)
     return tuple(RowFacts.of(row, by_task, live, now) for row in eligible)

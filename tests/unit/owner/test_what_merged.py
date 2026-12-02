@@ -35,7 +35,7 @@ def saw(record: Record) -> Record:
     ids=["careful", "careful and seen", "not careful", "the owner merged it"],
 )
 def test_a_landed_merge_has_no_row_careful_or_not(record: Record) -> None:
-    assert waiting.rows((Look(record=record),), away=False, now=NOW) == ()
+    assert waiting.rows((Look(record=record),), now=NOW) == ()
 
 
 def test_lem_waiting_lists_nothing_of_a_careful_merge_and_lem_task_seen_still_writes(
@@ -82,4 +82,4 @@ def test_the_seen_of_a_task_two_releases_back_is_written(tmp_path: Path) -> None
     assert (done.task, done.already) == (SLUG, False)
     saved = read(where, SLUG)
     assert (saved.landing or Landing()).seen == done.seen
-    assert waiting.rows((Look(record=saved),), away=False, now=NOW) == ()
+    assert waiting.rows((Look(record=saved),), now=NOW) == ()

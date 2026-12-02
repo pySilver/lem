@@ -413,42 +413,48 @@ def test_the_scouts_read_keeps_the_row_since_the_interview_may_still_ask_him() -
     assert keys(owed.rows(world(asking))) == [("held", "held:gift-note")]
 
 
-def test_while_he_is_away_a_breaker_an_order_and_one_more_fact_stay_his() -> None:
+def test_in_a_nights_task_a_breaker_an_order_and_one_more_fact_stay_his() -> None:
     """The model's part of `main`'s InterviewTurns.test_criterion_3_while_he_is_away_lem_goes_
-    on_and_only_a_breaker_and_an_order_stay_his: the interview goes on without him; a breaker,
-    an order that names no task, and an investigation's wait for one more fact stay his; at
-    his back the interview's row comes back."""
+    on_and_only_a_breaker_and_an_order_stay_his, changed on 2026-12-02 when the hand mark went:
+    a night's interview goes on without him; a breaker, an order that names no task, and an
+    investigation's wait for one more fact stay his; a task of the day keeps its interview's
+    row."""
+    night = date(2026, 11, 19)
     order = OwnerHold(on="order", line="the order waits for the owner", since=MOMENT)
     fact = OwnerHold(
         on="fact", line="the investigation waits for one more fact", since=MOMENT
     )
-    looks = (
-        Look(
-            record=task(
-                "gift-note",
-                status="shaping",
-                hold=ASKING,
-                spans=(Span(name="interview", start=at(1)),),
-            ).record
-        ),
-        Look(record=task(ORDER, status="queued", hold=order).record),
-        Look(
-            record=task(
-                "stopped-build",
-                status="building",
-                hold=BreakerHold(number=1, since=MOMENT),
-            ).record
-        ),
-        Look(record=task("zero-after-refund", status="building", hold=fact).record),
+    asking = task(
+        "gift-note",
+        status="shaping",
+        hold=ASKING,
+        spans=(Span(name="interview", start=at(1)),),
+        night=night,
     )
-    away = sorted(row.key for row in waiting.rows(looks, away=True, now=NOW))
-    assert away == [
+    breaker = BreakerHold(number=1, since=MOMENT)
+    looks = (
+        Look(record=asking.record),
+        Look(record=task(ORDER, status="queued", hold=order, night=night).record),
+        Look(
+            record=task(
+                "stopped-build", status="building", hold=breaker, night=night
+            ).record
+        ),
+        Look(
+            record=task(
+                "zero-after-refund", status="building", hold=fact, night=night
+            ).record
+        ),
+    )
+    found = sorted(row.key for row in waiting.rows(looks, now=NOW))
+    assert found == [
         "breaker:stopped-build:1",
         f"held:{ORDER}",
         "held:zero-after-refund",
     ]
-    back = [row.key for row in waiting.rows(looks, away=False, now=NOW)]
-    assert "held:gift-note" in back
+    day = replace(asking.record.task, night=None)
+    of_day = Look(record=replace(asking.record, task=day))
+    assert [row.key for row in waiting.rows((of_day,), now=NOW)] == ["held:gift-note"]
 
 
 def test_a_nights_interview_and_criteria_go_on_without_him() -> None:
@@ -462,7 +468,7 @@ def test_a_nights_interview_and_criteria_go_on_without_him() -> None:
     seen = world(interview, settles)
     assert owed.rows(seen) == ()
     found = owed.seen(seen, "gift-note")
-    assert heads.now_head(found, alone=True) == "Lem goes on without you"
+    assert heads.now_head(found) == "Lem goes on without you"
 
 
 def test_the_interview_is_yours_and_lems_writing_runs_to_the_read_the_skip_or_an_approval() -> (
@@ -774,26 +780,23 @@ def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -
     assert yes.now.head == "The criteria wait for your yes"
 
 
-def test_criterion_3_while_he_is_away_the_interview_goes_on_without_him_on_the_board() -> (
-    None
-):
+def test_criterion_3_a_nights_interview_goes_on_without_him_on_the_board() -> None:
     """The board's part of `main`'s InterviewTurns.test_criterion_3_while_he_is_away_lem_goes_
-    on_and_only_a_breaker_and_an_order_stay_his: the task is Lem's, its state and its large
-    card say that Lem goes on without him and its card's line how; the rows are
-    `test_while_he_is_away_a_breaker_an_order_and_one_more_fact_stay_his`."""
-    import dataclasses
-
-    from lem.records.owner import Presence
-
-    asking = task(
+    on_and_only_a_breaker_and_an_order_stay_his, changed on 2026-12-02 when the hand mark went:
+    a night's task is Lem's, its state and its large card say that Lem goes on without him and
+    its card's line how; the rows are
+    `test_in_a_nights_task_a_breaker_an_order_and_one_more_fact_stay_his`."""
+    spans = (Span(name="interview", start=at(1)),)
+    asking = task("gift-note", INTERVIEW, status="shaping", hold=ASKING, spans=spans)
+    night = task(
         "gift-note",
         INTERVIEW,
         status="shaping",
         hold=ASKING,
-        spans=(Span(name="interview", start=at(1)),),
+        spans=spans,
+        night=date(2026, 11, 19),
     )
-    away = Presence(away=True, since=MOMENT, words="/lem im-away")
-    seen = dataclasses.replace(world(replace(asking, alone=True)), presence=away)
+    seen = world(night)
     shown = told(seen, "gift-note")
     assert (shown.rows, shown.standing.column, shown.standing.label) == (
         (),

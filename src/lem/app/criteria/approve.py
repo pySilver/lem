@@ -5,8 +5,7 @@ The owner's yes approves FILE as it is, or, with `--shown`, the bytes his page s
 else; after a change of the criteria, his yes approves only the bytes the change put to him,
 with or without `--shown`. `--small` is Lem's approval of a fast-track task's one criterion in
 his name, from the task's `criteria.md`; `--read` the lead's freeze of the plan's criteria after
-a clear read; `--alone` an approval while the task runs without him, a night's task or while he
-is away.
+a clear read; `--alone` an approval of a night's task without him.
 """
 
 from dataclasses import dataclass

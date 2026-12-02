@@ -66,6 +66,6 @@ def home_marked(home: Path) -> Path:
 
 def home_for_writing(environ: Mapping[str, str]) -> Path:
     """Lem's home folder, for a write: every writer of the home calls this (the board's files,
-    the machine's settings, the owner's presence, the log), so none writes beside the files
+    the machine's settings, the log), so none writes beside the files
     of the Lem before."""
     return home_marked(paths.home(environ))

@@ -3,8 +3,7 @@
 The owner's own yes is always allowed and always makes a new number, but not while his No to
 the wait that stands is on record. Lem's approval in his name (the fast track) and the lead's
 after a clear read (the standard track from a complete request) are only a task's first
-contract. An approval without him (`alone`) is for a task that runs without him: a night's task,
-or any task while he is away; it is never his yes.
+contract. An approval without him (`alone`) is for a night's task; it is never his yes.
 """
 
 from typing import TYPE_CHECKING

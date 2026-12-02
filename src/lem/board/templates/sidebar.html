@@ -39,9 +39,8 @@
 {% endfor %}
 {% if side.flags %}<hr>{% endif %}
 {% for flag in side.flags %}
-{% set mark = 'moon' if flag.kind == 'away' else 'triangle-exclamation' %}
-{% if flag.href %}<a href="{{ flag.href | address }}" class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon(mark) }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</a>
-{% else %}<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon(mark) }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>{% endif %}
+{% if flag.href %}<a href="{{ flag.href | address }}" class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon('triangle-exclamation') }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</a>
+{% else %}<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon('triangle-exclamation') }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>{% endif %}
 {% endfor %}
 </nav>
 {% from 'push.html' import pushes %}{{ pushes('side') }}

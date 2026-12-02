@@ -1,5 +1,5 @@
-"""Each case of the criteria a home folder of its own: the owner's away or back, which a case
-writes there, never reaches another case of the same worker."""
+"""Each case of the criteria has a home folder of its own: what a case writes there (the log of a
+command it runs) never reaches another case of the same worker."""
 
 from typing import TYPE_CHECKING
 

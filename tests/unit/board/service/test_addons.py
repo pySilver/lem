@@ -11,7 +11,7 @@ from fakes.records import MOMENT, record
 from lem.addons.inbox import messages, records, schedule
 from lem.addons.peers import registry, rows, table
 from lem.cli.serve import inbox
-from lem.store import owner, tasks
+from lem.store import tasks
 from unit.board.pages.markup import Parsed
 
 if TYPE_CHECKING:
@@ -105,7 +105,7 @@ def test_the_inbox_turn_runs_in_the_servers_life_and_uses_the_door_for_each_real
     assert target.url == f"{opened.app.state.facts.tailnet.rstrip('/')}/studio/shop/"
 
 
-def test_the_task_page_and_waits_link_the_inbox_thread_whether_he_is_away_or_not(
+def test_the_task_page_and_waits_link_the_inbox_thread(
     board: Board,
 ) -> None:
     tasks.create(board.state, record("fix-the-login", status="building"))
@@ -127,10 +127,8 @@ def test_the_task_page_and_waits_link_the_inbox_thread_whether_he_is_away_or_not
     client = board.main()
     task = "/studio/shop/tasks/fix-the-login"
     thread = 'href="http://plannotator.localhost:50026/#thread=1"'
-    for away in (False, True):
-        owner.change(board.home, None, MOMENT, away=away)
-        assert thread in client.get(task).text
-        assert thread in client.get("/studio/shop/waits").text
+    assert thread in client.get(task).text
+    assert thread in client.get("/studio/shop/waits").text
     assert 'id="fact-inbox"' not in client.get(task).text
     closed = msgspec.structs.replace(door, tailnet_url=None, why="no tailnet address")
     path.write_bytes(msgspec.json.encode(records.Record(door=closed, entries=(entry,))))

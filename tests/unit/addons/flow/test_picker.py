@@ -49,7 +49,7 @@ NOW = MOMENT + dt.timedelta(hours=3)
 
 def picked_rows(found: list[Look]) -> tuple[PickRow, ...]:
     records = looks.records_of(tuple(found))
-    waits = waiting.rows(tuple(found), away=False, now=NOW)
+    waits = waiting.rows(tuple(found), now=NOW)
     return rows.rows_of(records, waits, NOW)
 
 

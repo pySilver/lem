@@ -44,10 +44,10 @@ ORDER = MappingProxyType(
 )
 
 
-def rows(looks: Looks, *, away: bool, now: Moment) -> Rows:
+def rows(looks: Looks, *, now: Moment) -> Rows:
     """Every row of what waits for the owner, in the list's order."""
     tasks = {look.record.task.slug: look.record.task for look in looks}
-    each = (rows_of(look, tasks, away=away, now=now) for look in looks)
+    each = (rows_of(look, tasks, now=now) for look in looks)
     return tuple(sorted(chain.from_iterable(each), key=order_of))
 
 
@@ -56,7 +56,7 @@ def order_of(row: Row) -> tuple[int, Moment]:
     return ORDER[row.kind], row.since
 
 
-def rows_of(look: Look, tasks: Mapping[str, Task], *, away: bool, now: Moment) -> Rows:
+def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
     """The rows of one task."""
     task = look.record.task
     hold = task.hold
@@ -65,13 +65,12 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, away: bool, now: Moment) -
     first = need.session_rows(look, tasks, now)
     if task.status in ENDED or isinstance(hold, Parked):
         return first
-    alone = away or task.night is not None
-    return first + going_rows(look, tasks, alone=alone)
+    return first + going_rows(look, tasks)
 
 
-def going_rows(look: Look, tasks: Mapping[str, Task], *, alone: bool) -> Rows:
+def going_rows(look: Look, tasks: Mapping[str, Task]) -> Rows:
     """The rows of a task that did not end and is not parked, beside its session's."""
-    asked = held.hold_rows(look, alone=alone) + held.after_rows(look, tasks)
+    asked = held.hold_rows(look) + held.after_rows(look, tasks)
     shown = held.blocked_rows(look) + held.card_rows(look)
     return asked + shown + merges.merge_rows(look)
 

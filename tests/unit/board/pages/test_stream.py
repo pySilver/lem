@@ -94,7 +94,7 @@ POLL_FILES = {
     "checkout/.lem/state/forge.json": True,
     "checkout/.lem/settings.toml": True,
     "checkout/docs/backlog/a.md": True,
-    "home/owner.json": True,
+    "home/workspaces.json": True,
 }
 
 

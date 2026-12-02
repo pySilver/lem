@@ -62,7 +62,6 @@ def rows_of(record: Record, live: Session) -> list[Row]:
     """The rows of what waits for the owner of the task of `record`."""
     found = waiting.rows(
         (Look(record=record, session=live),),
-        away=False,
         now=MOMENT + timedelta(hours=1),
     )
     return [row for row in found if row.task == record.task.slug]

@@ -1,5 +1,5 @@
-"""What the views of a workspace read: each task's record and what lies beside it, the owner's
-presence, the tasks' sessions as the terminal showed them, the backlog, the Inbox's record, the
+"""What the views of a workspace read: each task's record and what lies beside it, the tasks'
+sessions as the terminal showed them, the backlog, the Inbox's record, the
 look at the forge, and who asks for the page at what minute.
 
 A view is a pure function of this value: `gather.py` reads it from a workspace once for a page,
@@ -13,7 +13,7 @@ from lem.app.owner import merge_look
 from lem.app.sessions.acts import Act
 from lem.board.views import facts
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
-from lem.records import base, owner, record
+from lem.records import base, record
 
 if TYPE_CHECKING:
     from datetime import datetime, tzinfo
@@ -27,8 +27,7 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     folder for the task the page opens (`previews.py`), the size and time of each, their text
     and its worktree plan, the newest commit of its branch, the backlog items its branch adds
     (None when git cannot tell), whether its worktree is there, its live session as the
-    terminal shows it, the guard's stop that stands over it, and whether it runs without the
-    owner now (he is away, or the night opened it)."""
+    terminal shows it, and the guard's stop that stands over it."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -41,7 +40,6 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     worktree: bool = False
     session: Session | None = None
     stop: Stop | None = None
-    alone: bool = False
 
     basis: MergeBasis = MergeBasis()
 
@@ -92,7 +90,7 @@ class Forge:
 class World:
     """One workspace at the minute of a page: who asks, the clock, the version of the state
     folder, the place, each task, whether the terminal could say which sessions live (None when
-    it could, else why not), the owner's presence, the backlog's read, the Inbox's record, the
+    it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
     does not read (`unread`), and whether the tasks are examples."""
 
@@ -102,7 +100,6 @@ class World:
     place: Place
     tasks: tuple[Seen, ...]
     unknown: str | None = None
-    presence: owner.Presence = field(default_factory=owner.Presence)
     backlog: backlog_read.Shelved | None = None
     inbox: inbox_read.Inbox | None = None
     forge: Forge = field(default_factory=Forge)

@@ -1,5 +1,5 @@
 """The look at a workspace that the list of what waits reads (`project.waiting_model` on `main`):
-every task's record, the owner's presence and his rule of a pick by time, the tasks' newest
+every task's record and the owner's rule of a pick by time, the tasks' newest
 sessions as the terminal shows them, the guard's stops that stand, the worktrees there, and the
 server's last look at the forge.
 
@@ -22,8 +22,7 @@ from lem.app.owner import (
 from lem.kernel import paths
 from lem.model.owner import looks as owner_looks
 from lem.records.base import Frozen
-from lem.records.owner import Presence
-from lem.store import owner, survey
+from lem.store import survey
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -34,11 +33,10 @@ if TYPE_CHECKING:
 
 
 class Looked(Frozen, frozen=True, kw_only=True):
-    """The workspace's tasks as the list reads them, the owner's presence, why the sessions
-    are not known (None when they are), the forge's last look, and what the survey omitted."""
+    """The workspace's tasks as the list reads them, why the sessions are not known (None when
+    they are), the forge's last look, and what the survey omitted."""
 
     looks: owner_looks.Looks
-    presence: Presence
     unknown: str | None = None
     forge: forge.Look
     unread: tuple[str, ...] = ()
@@ -85,7 +83,6 @@ def looked_from(
     )
     return Looked(
         looks=auto_pick.ruled(looks, auto_pick.rule(home, os.environ)),
-        presence=owner.read(home),
         unknown=unknown,
         forge=seen,
         unread=survey.warnings(here.where.state, read.unread),

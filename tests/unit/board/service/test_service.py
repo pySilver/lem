@@ -323,7 +323,7 @@ async def first_refresh(state: Path, home: Path, change: Path) -> str | None:
     return event.id
 
 
-@pytest.mark.parametrize("which", ["owner.json", "settings", "demo", "artifact"])
+@pytest.mark.parametrize("which", ["workspaces.json", "settings", "demo", "artifact"])
 def test_the_stream_polls_the_files_the_pages_read_beside_the_records(
     tmp_path: Path, which: str
 ) -> None:
@@ -333,7 +333,7 @@ def test_the_stream_polls_the_files_the_pages_read_beside_the_records(
     home = tmp_path / "home"
     home.mkdir()
     change = {
-        "owner.json": home / "owner.json",
+        "workspaces.json": home / "workspaces.json",
         "settings": checkout / ".lem" / "settings.local.toml",
         "demo": state / "demo",
         "artifact": state / "tasks" / "fix-the-login" / "report.md",

@@ -1,5 +1,5 @@
 """A workspace read once for a page (`board_model.Reader` on `main`): every task's record and what
-lies beside it, the owner's presence, the Inbox's record, and the mark of example tasks.
+lies beside it, the Inbox's record, and the mark of example tasks.
 
 This module reads the workspace through the store, the backlog (as the board server keeps it,
 `backlog/kept.py`), the Inbox and the git port. `previews.py` reads what the requested page uses
@@ -23,7 +23,7 @@ from lem.board.views import (
     world,
 )
 from lem.board.views.backlog import kept as shelves
-from lem.store import owner, places, survey
+from lem.store import places, survey
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,7 +40,6 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
     """The workspace of the main checkout `checkout` as the views read it."""
     state = checkout / places.STATE
     demo = (state / DEMO).is_file()
-    presence = owner.read(ask.home)
     records, unread = records_of(state, read)
     return world.World(
         viewer=ask.viewer,
@@ -48,16 +47,10 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         version=ask.version,
         place=ask.place,
         tasks=tuple(
-            looked.alone(
-                seen_of(
-                    checkout, record, ask, branch_of(checkout, record, ask), demo=demo
-                ),
-                presence,
-            )
+            seen_of(checkout, record, ask, branch_of(checkout, record, ask), demo=demo)
             for record in records
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
-        presence=presence,
         backlog=shelves.shelved(checkout, ask),
         inbox=inbox_read.read(state),
         forge=looked.forge_of(state, records),

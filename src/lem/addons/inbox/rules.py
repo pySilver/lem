@@ -1,9 +1,9 @@
 """What to send, keep, forget, retry or withdraw on one look.
 
-What waits for the owner goes to his Inbox whether his mark says away or not, once the Inbox
-runs and has a tailnet address. A wait goes one look after it began (its row's `since`), not in
-the look that first sees it: at the Mac he often answers in the session within seconds, and a
-wait that ended then never reaches the phone. A row whose `since` is older than its wait goes in
+What waits for the owner goes to his Inbox once the Inbox runs and has a tailnet address. A wait
+goes one look after it began (its row's `since`), not in the look that first sees it: at the Mac
+he often answers in the session within seconds, and a wait that ended then never reaches the
+phone. A row whose `since` is older than its wait goes in
 the first look that sees it: a merge, whose row carries the task's moment until a merge call
 (`model/owner/merges.py`), a task queued after a dropped one, and the note of a task with no
 session or a stopped one (`model/owner/need.py`). A `since` after the look's
