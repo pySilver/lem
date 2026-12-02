@@ -24,7 +24,9 @@ A pull request is not green when one of these is true:
 - the [dialectic](when-lem-needs-you.md#a-decision-in-doubt) made a decision. The dialectic is two
   agents that argue for and against;
 - the experts made a decision, and the experts of two model families did not choose the same
-  option. One expert alone is one model family;
+  option. One expert alone does not settle a decision. Two or more experts of one lab that chose
+  the same option settle it, and the pull request says "settled by one lab". When
+  `branch.one_lab` in [the settings](settings.md#branch) is `"owner"`, they do not settle it;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
 - Lem approved the criteria without you, in a night task;
