@@ -24,6 +24,7 @@ from lem.model.landing import (
     merge_approval,
     merge_front,
     merge_standing,
+    merge_texts,
     proposal_carry,
     propose,
 )
@@ -83,7 +84,7 @@ def approved(record: Record) -> Record:
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     proposed = landing.proposed
-    digest = merge_approval.digest_of(proposed.reasons, proposed.contract)
+    digest = merge_texts.digest_of(proposed.reasons, proposed.contract)
     standing = Standing(
         tip=proposed.tip, reasons_digest=digest, by_act="board", at=MOMENT
     )

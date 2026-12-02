@@ -14,6 +14,7 @@ from lem.model.landing import (
     merge,
     merge_approval,
     merge_standing,
+    merge_texts,
     proposal_carry,
 )
 from lem.model.landing.merge_asked import Asked
@@ -86,8 +87,8 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
 def test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge() -> None:
     story = refused_for_the_base()
     landing = story.landing
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(story.record), contract.mark(story.record.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(story.record), contract.mark(story.record.task)
     )
     assert merge_approval.judged(landing, digest, carried=True) == OwnerMerge(
         state="stands", why="the change and its reasons stay"

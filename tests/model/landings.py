@@ -14,9 +14,9 @@ from hypothesis import strategies as st
 from msgspec.structs import replace
 
 from lem.model.criteria import contract
-from lem.model.landing import checks, merge_standing
-from lem.model.landing.merge_approval import digest_of
+from lem.model.landing import checks, merge_texts
 from lem.model.landing.merge_asked import Asked
+from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Merger, PullSeen, Rules, World
 from lem.records.landing.merge import MergeAccepted, MergeIntent, Refused
 from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
@@ -338,7 +338,7 @@ def opened_landings(draw: st.DrawFn) -> Record:
     plain = draw(mostly(task("open", **{**OPENED, "reads": (READ,)}), alone()))
     kept = plain.landing
     assert kept is not None
-    seen = digest_of(merge_standing.reasons_now(plain), contract.mark(plain.task))
+    seen = digest_of(merge_texts.reasons_now(plain), contract.mark(plain.task))
     stands = Standing(tip=TIP, reasons_digest=seen, by_act="board", at=MOMENT)
     safe = replace(READ, base=MOVED, base_tree=MOVED_TREE, base_call="safe")
     picks = {

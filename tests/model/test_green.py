@@ -14,7 +14,7 @@ from lem.model.landing import (
     green_words,
     merge,
     merge_careful,
-    merge_standing,
+    merge_texts,
     propose,
     review,
 )
@@ -83,7 +83,7 @@ def test_each_cause_of_not_green_gives_its_reason(
 def test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines(
     record: Record,
 ) -> None:
-    now = merge_standing.reasons_now(record, PLAIN)
+    now = merge_texts.reasons_now(record, PLAIN)
     plain = green.reasons(record, (), PLAIN)
     assert now[len(now) - len(plain) :] == plain
     fast = now[: len(now) - len(plain)]

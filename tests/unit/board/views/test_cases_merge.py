@@ -21,7 +21,7 @@ from lem.board.views.waits import view as waits_view
 from lem.board.views.where import where
 from lem.board.views.world import Forge
 from lem.model.criteria import contract
-from lem.model.landing import merge_approval, merge_said, merge_standing
+from lem.model.landing import merge_said, merge_texts
 from lem.model.owner import merging
 from lem.model.owner.looks import MergeBasis
 from lem.model.task import release
@@ -126,8 +126,8 @@ def standing_merge(seen: Seen) -> Seen:
     """The task with the owner's merge standing for the proposed tip, with the reasons it is
     not green as they read now."""
     record = seen.record
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(record), contract.mark(record.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(record), contract.mark(record.task)
     )
     kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=at(3))
     landing = replace(record.landing or Landing(), standing=kept)

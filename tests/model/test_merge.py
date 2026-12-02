@@ -17,6 +17,7 @@ from lem.model.landing import (
     merge,
     merge_careful,
     merge_standing,
+    merge_texts,
     mergeread,
     phases,
 )
@@ -99,7 +100,7 @@ def test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word(
     assert proposed is not None
     if asked.by == "merger":
         assert merge.authority(record, world) is None
-        assert not merge_standing.reasons_now(record)
+        assert not merge_texts.reasons_now(record)
         assert record.task.owner_careful is None
         assert not merge_careful.careful(record) or world.rules.careful == "agent"
         assert world.rules.land == "agent"

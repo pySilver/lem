@@ -20,6 +20,7 @@ from lem.model.landing import (
     merge_asked,
     merge_front,
     merge_standing,
+    merge_texts,
     propose,
 )
 from lem.model.landing.merge_asked import Asked
@@ -244,7 +245,7 @@ def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> N
 def keyed(record: Record) -> tuple[tuple[ReasonKey, ...], str]:
     """The keys of the reasons the record is not green, and the digest of their words."""
     found = green.found(record, ())
-    digest = merge_approval.digest_of(green.reasons(record, ()), PROPOSED.contract)
+    digest = merge_texts.digest_of(green.reasons(record, ()), PROPOSED.contract)
     return tuple(reason.key for reason in found), digest
 
 

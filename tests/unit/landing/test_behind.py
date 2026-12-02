@@ -11,9 +11,9 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.landing import base, checks_next, merge, moved_base, phases
 from lem.model.landing.behind_kept import behind
-from lem.model.landing.merge_approval import digest_of
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.merge_standing import standing_of
+from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Due, Held
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing

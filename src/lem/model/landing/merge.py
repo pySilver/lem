@@ -28,6 +28,7 @@ from lem.model.landing import (
     mergeread,
 )
 from lem.model.landing.merge_front import refusal as front_refusal
+from lem.model.landing.merge_texts import reasons_now
 from lem.model.landing.review import newest
 from lem.model.landing.world import Due, Merger, World
 from lem.records.landing.record import Landing
@@ -87,7 +88,7 @@ def authority(
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
         (merge_careful.owner_merges(record, world, known.careful), CAREFUL),
         (
-            landing.proposed is None or bool(merge_standing.reasons_now(record, world)),
+            landing.proposed is None or bool(reasons_now(record, world)),
             NOT_GREEN,
         ),
         (merge_asked.contract_moved(record), MOVED),

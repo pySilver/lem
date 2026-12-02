@@ -15,7 +15,7 @@ from lem.app.tasks import shape
 from lem.board.duties import conflict, queue
 from lem.board.duties.memory import Kept
 from lem.model.criteria import contract
-from lem.model.landing import merge_approval, merge_standing
+from lem.model.landing import merge_texts
 from lem.model.task.read import Queue
 from lem.records.holds import ReleaseHold
 from lem.records.journal.task import StateNoted
@@ -219,8 +219,8 @@ def approved_on_a_moved_base(here: Here, slug: str, at: datetime) -> None:
     """An open task whose owner's merge Lem refused because the base moved, his approval
     standing since `at`."""
     found = opened(here, slug, proposed=proposed(), refused=refused("lem", "base"))
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(found), contract.mark(found.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
     )
     stands = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=at)
     landing = replace(landing_of(found), standing=stands)

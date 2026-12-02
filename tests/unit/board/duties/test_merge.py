@@ -24,7 +24,7 @@ from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import merge_approval, merge_standing
+from lem.model.landing import merge_texts
 from lem.model.owner.looks import MergeBasis
 from lem.records.holds import Parked
 from lem.records.landing.checks import Checked
@@ -79,8 +79,8 @@ def standing_task(here: Here, slug: str, at: datetime = MOMENT) -> Record:
     found = opened(
         here, slug, proposed=proposed(green=False, who="owner"), reads=(read("call"),)
     )
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(found), contract.mark(found.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
     )
     kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=at)
     landing = replace(landing_of(found), standing=kept)
@@ -684,8 +684,8 @@ def test_a_read_wake_for_a_base_leaves_the_wake_of_a_later_approval_for_that_bas
     assert refused_wakes(here, "pr-122") == [(TIP, ONE)]
 
     approved = HOUR + timedelta(minutes=5)
-    digest = merge_approval.digest_of(
-        merge_standing.reasons_now(found), contract.mark(found.task)
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
     )
     kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=approved)
     landing = replace(landing_of(found), standing=kept)

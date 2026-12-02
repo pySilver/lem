@@ -15,7 +15,7 @@ moved again for an approval that already stands.
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.criteria import contract
-from lem.model.landing import careful_words, green, green_reason, merge_approval
+from lem.model.landing import merge_approval, merge_texts
 from lem.records.landing.merge import Refused
 
 if TYPE_CHECKING:
@@ -39,21 +39,6 @@ KINDS: tuple[tuple[str, Kind], ...] = (
 )
 
 
-def reasons_now(record: Record, world: World | None = None) -> tuple[str, ...]:
-    """The reasons the proposal is not green, read again now (`green.reasons`). The careful
-    line of the fast track comes from the owner's word if he gave it, else from the proposal:
-    only `propose` reads the settings the change edits."""
-    proposed = record.landing.proposed if record.landing else None
-    seen = proposed.reasons if proposed else ()
-    # The template has one opening parenthesis, so split limits and direction agree.
-    head = green.FAST.split("(", 1)[0]  # pragma: no mutate
-    fast = green_reason.texts(green.fast(record, careful_words.owner_says(record)))
-    if not fast:
-        fast = tuple(reason for reason in seen if reason.startswith(head))
-    # None and an empty tuple both supply no new careful reason.
-    return fast + green.reasons(record, (), world)  # pragma: no mutate
-
-
 def standing_of(record: Record, world: World | None = None) -> Standing | None:
     """The owner's merge that stands for the proposed tip: his own word refused for the base,
     standing by `land-base`'s rule (`merge_approval.judged`) with the reasons it is not
@@ -70,8 +55,10 @@ def standing_of(record: Record, world: World | None = None) -> Standing | None:
     if landing.standing.tip != landing.proposed.tip and judged is None:
         return None
     running = landing.phase == "preparing" and landing.checked is None
-    reasons = landing.proposed.reasons if running else reasons_now(record, world)
-    now = merge_approval.digest_of(reasons, contract.mark(record.task))
+    reasons = (
+        landing.proposed.reasons if running else merge_texts.reasons_now(record, world)
+    )
+    now = merge_texts.digest_of(reasons, contract.mark(record.task))
     return landing.standing if now == landing.standing.reasons_digest else None
 
 

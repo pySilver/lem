@@ -11,9 +11,9 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
-    merge_approval,
     merge_recheck,
     merge_standing,
+    merge_texts,
     proposal_carry,
 )
 from lem.model.landing.merge_asked import Asked
@@ -51,7 +51,7 @@ def test_a_red_recheck_keeps_its_refusal_until_a_review_covers_the_repair() -> N
     found = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(found.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(found.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -97,7 +97,7 @@ def test_only_a_failed_criterion_check_marks_the_rebase_for_repair(
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -132,7 +132,7 @@ def test_the_approval_stands_during_rechecks_then_uses_the_current_review() -> N
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -154,7 +154,7 @@ def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
     proposed = record.landing.proposed
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act="board",
         at=MOMENT,
     )
@@ -188,14 +188,14 @@ def test_a_fast_tracks_careful_reason_stays_until_the_new_proposal() -> None:
         "no personas' read of its criterion and no plan, so a person reads it"
     )
     proposed = replace(record.landing.proposed, careful=True, reasons=(still,))
-    assert merge_standing.reasons_now(opened(proposed=proposed)) == (still,)
+    assert merge_texts.reasons_now(opened(proposed=proposed)) == (still,)
 
 
 def test_a_standing_call_checks_the_review_again_before_it_uses_the_approval() -> None:
     record = opened()
     approval = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )
@@ -217,7 +217,7 @@ def test_the_existing_owner_approval_requires_checks_on_the_new_base_for_any_cal
     record = opened()
     approved = Standing(
         tip=TIP,
-        reasons_digest=merge_approval.digest_of((), contract.mark(record.task)),
+        reasons_digest=merge_texts.digest_of((), contract.mark(record.task)),
         by_act="board",
         at=MOMENT,
     )

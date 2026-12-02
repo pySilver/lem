@@ -19,11 +19,9 @@ Whether it stands now, for a reader, is `merge_standing.standing_of`.
 
 from typing import TYPE_CHECKING
 
-import msgspec
 from msgspec.structs import replace
 
-from lem.kernel import files
-from lem.model.landing import merge_approval_why
+from lem.model.landing import merge_approval_why, merge_texts
 from lem.records.landing.propose import OwnerMerge, Standing
 
 if TYPE_CHECKING:
@@ -32,17 +30,12 @@ if TYPE_CHECKING:
     from lem.records.landing.record import Landing
 
 
-def digest_of(reasons: tuple[str, ...], approved: str | None) -> str:
-    """One digest of the reasons and criteria the owner saw."""
-    return files.digest(msgspec.json.encode((reasons, approved)))
-
-
 def granted(proposed: Proposed, via: str, now: Moment) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
     criteria of the proposal he saw: their digest, and the keys of the reasons beside it."""
     return Standing(
         tip=proposed.tip,
-        reasons_digest=digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
         by_act=via,
         at=now,
         reason_keys=proposed.reason_keys,
