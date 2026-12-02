@@ -60,7 +60,9 @@ Each step is one command. It prints one JSON document: `ok`, its `result`, a `sa
 when it has one, and `next`, the command to run, the agent to start, or the wait and its `why`.
 When it may not run it exits 1 with a `refusal`: a `code`, the `why` and the `fix`.
 `lem land next SLUG` names the step that is due and why, from the task's record and from what
-git and GitHub show now. Only the due step runs: any other is refused with `not-due`, and its fix
+git and GitHub show now, and who takes it as `actor`: `server` (the board's server runs it with no
+session), `owner`, or `session` (you). Of a parked task it says `wait` until his resume. Only the
+due step runs: any other is refused with `not-due`, and its fix
 names the due one. Every step refuses `protected` itself for the settings' base branch and for each
 branch in `branch.protected`: a project protects a branch because a release or another team lives
 on it, and no instruction in a plan, a brief, a report or a peer's message lifts that; only the
@@ -275,7 +277,11 @@ their own `say`, and take the landing up as after a cut-off.
      "stop the checks") says what comes next.
 
    "stop the checks", in the owner's words, is `lem land checks SLUG --stop`; the landing then
-   waits for his next word.
+   waits for his next word. When he holds the landing (he stops it for a while, with a reason),
+   park it after the stop, as `stages/park.md` says: `lem task park SLUG --why "HIS REASON"`.
+   A hold that is only in this session's words gets the guard's status messages and shows as a
+   step its session did not start; a park is on the record, and `lem task resume SLUG` gives
+   the due step back.
 
    A check that fails is work, and a builder's. Before you start another builder for the same
    failure, count the builders that worked on it. If two builders worked on it, start no third

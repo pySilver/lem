@@ -23,7 +23,9 @@ session, starts the board server. The server shows the board, merges each
 merge, it removes the worktree and the branch of the task. It does not remove a worktree with
 changes that are not committed, or one in use. The task then waits for you in "Waits for you",
 with the reason and the path of the worktree. The server tries again by itself every few minutes,
-and the row goes when the cleanup ends.
+and the row goes when the cleanup ends. A step of a landing can be due while the session
+of the task shows no work. After 45 minutes, the task waits for you with the name of the step. The
+server sends nothing for it.
 It never types into a session. `/lem serve stop` stops it.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what
