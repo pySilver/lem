@@ -86,6 +86,9 @@ def session_of(
         unanswered=live and entry.unanswered,
         working=entry.turn == "runs" and not log.same(entry.session, caller),
         id=entry.session,
+        signs=entry.signs,
+        sign=entry.sign,
+        shell=entry.shell,
     )
 
 

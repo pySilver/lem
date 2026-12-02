@@ -9,9 +9,10 @@ import re
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.sessions.guard_rule import ANSWER_SECONDS, QUIET_SECONDS
+from lem.app.sessions.guard_rule import ANSWER_SECONDS
 from lem.board.views import merge_state, words
 from lem.board.views.panel.answer import answer as answer_of
+from lem.model.owner.stalled import QUIET_SECONDS
 from lem.records.landing.merge import MergeIntent
 
 if TYPE_CHECKING:
@@ -77,7 +78,15 @@ def lacking(status: str, row: Row) -> str:
 
 
 def stopped(row: Row) -> str:
-    """Where he answers a session the guard stopped: a fresh one, opened here."""
+    """Where he answers a session the guard stopped: a fresh one, opened here; or a due step
+    of the session that did not start: the session itself."""
+    if row.stalled:
+        step = f"the step `{row.step}`" if row.step else "a step of its landing"
+        return (
+            f"The task’s session showed no sign of work for {QUIET} minutes while {step} "
+            "was due. Look at the session from this row or the task’s header, at the Mac: "
+            "tell it to go on, or park the task to hold its landing."
+        )
     if row.unread:
         return (
             "Lem cannot read whether the task’s session works. It sent the session "

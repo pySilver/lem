@@ -19,7 +19,7 @@ from lem.model.task import span_forms
 from lem.records.landing.propose import GapRound
 from lem.records.work import Span
 from unit.landing.merges import BY_OWNER
-from unit.owner.looked import BASE, TIP, TREE, gone, live, opened, proposed, read, seen
+from unit.owner.looked import BASE, TIP, TREE, gone, opened, proposed, read, seen
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -82,7 +82,9 @@ def test_an_open_task_that_waits_for_its_gone_session_shows_no_session(
     found = made()
     assert merging.merge_wait(found) == "relands"
     assert rows(seen(found, session=gone())) == NO_SESSION
-    assert rows(seen(found, session=live())) == []
+    # A live session that opened 10 minutes ago: within the guard's time, so no stalled row.
+    working = Session(live=True, since=NOW - timedelta(minutes=10))
+    assert rows(seen(found, session=working)) == []
     early = Session(live=False, since=NOW - timedelta(minutes=1))
     assert rows(seen(found, session=early)) == []
 

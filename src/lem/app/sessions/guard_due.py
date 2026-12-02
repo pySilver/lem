@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.sessions.guard_rule import (
     ANSWER_SECONDS,
-    QUIET_SECONDS,
     STOPPED,
     Due,
     Facts,
@@ -12,6 +11,7 @@ from lem.app.sessions.guard_rule import (
     restarted,
     run_start,
 )
+from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
     from datetime import datetime

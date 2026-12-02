@@ -19,9 +19,14 @@ PLACE = Place(repo="shop", base="main", path="/work/shop")
 
 
 def live(minutes: float = 0, *, working: bool = False) -> Session:
-    """A session that lives, opened `minutes` after the record's moment."""
+    """A session that lives, opened `minutes` after the record's moment, with a sign of work
+    five minutes before the page's minute, so that no due step of it shows as stalled."""
     return Session(
-        live=True, since=MOMENT + timedelta(minutes=minutes), working=working
+        live=True,
+        since=MOMENT + timedelta(minutes=minutes),
+        working=working,
+        signs=True,
+        sign=NOW - timedelta(minutes=5),
     )
 
 

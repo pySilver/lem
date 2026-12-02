@@ -4,19 +4,22 @@
 `gone`: the task's phase needs an agent and its newest session is gone from the terminal, two
 minutes after that session or the task opened. `deaf`: its session lives and left a wake-up
 unanswered. The list skips the row when it cannot tell if the session lives, and for a parked
-task. An open task needs its session only while its merge waits for that session: while the
-merge agent reads it, which the session starts, and while it waits for a new round, which the
-session runs (`relands` in `merging.py`: a read asked another round, the owner's merge stands on a
-moved base, his careful word came after the proposal, or a builder closes a gap the read names). A
-queued task needs one once all the tasks it waits for landed or were answered. A landed or dropped
-task needs one while its worktree is there, since its cleanup is the session's.
+task. An open task needs its session while its due step is the session's (`model/owner/due.py`):
+the merge agent's read, which the session starts, a new round, or the gap a read names. A queued
+task needs one once all the tasks it waits for landed or were answered. A landed or dropped task
+needs one while its worktree is there, since its cleanup is the session's, unless the board's
+server takes it.
+
+After the guard's stop and the session the task lacks comes the row of a due step that its live
+session did not start (`stalled.py`).
 """
 
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
+from lem.model.landing import taker
+from lem.model.owner import due, stalled
 from lem.model.owner.looks import Row
-from lem.model.owner.merging import RELANDS, merge_wait
 from lem.records.holds import Parked
 
 if TYPE_CHECKING:
@@ -35,8 +38,6 @@ GRACE = timedelta(minutes=2)
 ENDED = frozenset(("landed", "answered", "dropped"))
 CLEANED = frozenset(("landed", "dropped"))
 DONE = frozenset(("landed", "answered"))
-# The waits of an open task's merge that its own session answers (`merging.merge_wait`).
-SESSION_WAITS = frozenset(("reads", RELANDS))
 
 
 def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
@@ -63,9 +64,10 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
     """Whether the task's phase needs an agent in its session now."""
     task = look.record.task
     if task.status in ENDED:
-        return task.status in CLEANED and look.worktree
+        cleaned = task.status in CLEANED and look.worktree
+        return cleaned and due.actor_of(look, tasks.values()) != taker.SERVER
     if task.status == "open":
-        return merge_wait(look) in SESSION_WAITS
+        return due.actor_of(look) == taker.SESSION
     if task.status == "queued":
         return bool(task.after) and all(
             before is not None and before.status in DONE
@@ -75,15 +77,16 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
 
 
 def session_rows(look: Look, tasks: Mapping[str, Task], now: Moment) -> Rows:
-    """The guard's stop that stands, else the session the task lacks."""
+    """The guard's stop that stands, else the session the task lacks, else the due step of its
+    session that did not start."""
     task, session = look.record.task, look.session
     if look.stop is not None:
         return (stopped_row(task.slug, look.stop),)
     lacks = need(look, tasks, now)
-    if lacks is None or session is None:
-        return ()
-    since = max(began(task), session.since)
-    return (lacking_row(task.slug, since, lacks),)
+    if lacks is not None and session is not None:
+        since = max(began(task), session.since)
+        return (lacking_row(task.slug, since, lacks),)
+    return stalled.rows(look, tasks, now)
 
 
 def lacking_row(slug: str, since: Moment, lacks: Need) -> Row:
