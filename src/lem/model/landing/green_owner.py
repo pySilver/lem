@@ -11,7 +11,7 @@ the rule Lem 0.4.8 proposed under."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_words
+from lem.model.landing import green_reason, green_words
 from lem.model.owner import picked
 from lem.model.owner.pick import minutes
 from lem.records.decisions import Taken
@@ -25,11 +25,11 @@ UNSETTLED = "the lead's pick, which no level of the ladder settled"
 ONE_FAMILY = ", which no two model families settled"
 
 
-def approval(task: Task) -> tuple[str, ...]:
+def approval(task: Task) -> tuple[green_reason.Reason, ...]:
     """The reason of the approval: none, or the newest made without him."""
     approvals = task.criteria.approvals
     if not approvals:
-        return ("nobody approved the criteria",)
+        return (green_reason.made("unapproved", "nobody approved the criteria"),)
     newest = approvals[-1]
     if newest.by != "alone":
         return ()
@@ -40,7 +40,11 @@ def approval(task: Task) -> tuple[str, ...]:
         how = "without the owner, since someone else wrote the request"
     day = newest.at.date().isoformat()
     return (
-        f"the owner did not approve the criteria: they were approved on {day} {how}",
+        green_reason.made(
+            "approved-alone",
+            f"the owner did not approve the criteria: they were approved on {day} {how}",
+            str(newest.number),
+        ),
     )
 
 
@@ -60,11 +64,11 @@ def decided(decision: Taken) -> str:
     return f"decision {decision.id} was taken without the owner {what}, {who}"
 
 
-def decisions(task: Task, one_lab: OneLab) -> tuple[str, ...]:
+def decisions(task: Task, one_lab: OneLab) -> tuple[green_reason.Reason, ...]:
     """Each decision of his taken by the dialectic, by experts that did not settle it by
     `one_lab`, left unsettled, or taken by time."""
     return tuple(
-        decided(decision)
+        green_reason.made("decision", decided(decision), str(decision.id))
         for decision in task.decisions
         if isinstance(decision, Taken) and green_words.without_him(decision, one_lab)
     )

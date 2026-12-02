@@ -10,7 +10,12 @@ from lem.app.landing import checks_kept
 from lem.app.landing.checks_verdict import Verdict
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import merge, merge_standing, proposal_carry, standing
+from lem.model.landing import (
+    merge,
+    merge_approval,
+    merge_standing,
+    proposal_carry,
+)
 from lem.model.landing.merge_asked import Asked
 from lem.records.landing.propose import OwnerMerge
 from lem.records.landing.review import Counts
@@ -81,13 +86,13 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
 def test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge() -> None:
     story = refused_for_the_base()
     landing = story.landing
-    digest = merge_standing.digest_of(
+    digest = merge_approval.digest_of(
         merge_standing.reasons_now(story.record), contract.mark(story.record.task)
     )
-    assert standing.standing(landing, digest, carried=True) == OwnerMerge(
+    assert merge_approval.judged(landing, digest, carried=True) == OwnerMerge(
         state="stands", why="the change and its reasons stay"
     )
-    ended = standing.standing(landing, digest, carried=False)
+    ended = merge_approval.judged(landing, digest, carried=False)
     assert ended == OwnerMerge(
         state="ended",
         why="the previous approval does not cover the change on the new base",

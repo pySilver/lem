@@ -26,13 +26,13 @@ from lem.model.landing import (
     carry,
     items,
     merge,
+    merge_approval,
     propose,
     propose_careful,
     propose_filed,
     propose_jev,
     propose_lines,
     propose_notes,
-    standing,
 )
 from lem.model.landing.propose_facts import Facts, Filing
 from lem.model.landing.world import Due, Held, Rules
@@ -863,17 +863,17 @@ def test_a_rebase_from_an_unconfirmed_push_names_that_tip(*, conflict: bool) -> 
         },
     )
     assert record.landing is not None
-    ended = standing.standing(record.landing, "d", carried=False, tip=OTHER)
+    ended = merge_approval.judged(record.landing, "d", carried=False, tip=OTHER)
     assert ended is not None and ended.state == "ended"
     assert (
         ended.why
         == "the rebase started from `222222222`, a tip pushed after the proposal of `111111111`"
     )
     retried = replace(record.landing, pushed=OTHER, unconfirmed=(pushed, OTHER))
-    again = standing.standing(retried, "d", carried=False, tip=OTHER)
+    again = merge_approval.judged(retried, "d", carried=False, tip=OTHER)
     assert again == ended
     private = replace(record.landing, pushed=TIP)
-    other = standing.standing(private, "d", carried=False, tip=OTHER)
+    other = merge_approval.judged(private, "d", carried=False, tip=OTHER)
     assert other is not None and "a tip pushed" not in other.why
 
 

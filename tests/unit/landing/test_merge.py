@@ -14,7 +14,14 @@ from msgspec.structs import replace
 from lem.app.landing import merge as merge_app
 from lem.app.landing import merge_called, merge_world
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge, merge_asked, merge_call, merge_standing, propose
+from lem.model.landing import (
+    merge,
+    merge_approval,
+    merge_asked,
+    merge_call,
+    merge_standing,
+    propose,
+)
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.merge_careful import Known
 from lem.model.landing.queue_evidence import Event
@@ -345,7 +352,7 @@ def test_only_the_owners_own_word_refused_for_the_base_keeps_his_merge_standing(
     )
     assert standing == Standing(
         tip=TIP,
-        reasons_digest=merge_standing.digest_of((), OPENED["proposed"].contract),
+        reasons_digest=merge_approval.digest_of((), OPENED["proposed"].contract),
         by_act="board",
         at=MOMENT,
     )
@@ -440,7 +447,7 @@ def test_the_owners_standing_merge_goes_while_its_reasons_are_the_same() -> None
     assert proposed is not None
     standing = Standing(
         tip=TIP,
-        reasons_digest=merge_standing.digest_of(proposed.reasons, proposed.contract),
+        reasons_digest=merge_approval.digest_of(proposed.reasons, proposed.contract),
         by_act="board",
         at=MOMENT,
     )
@@ -451,7 +458,7 @@ def test_the_owners_standing_merge_goes_while_its_reasons_are_the_same() -> None
     assert made.intent.by == "owner"
     other = replace(
         standing,
-        reasons_digest=merge_standing.digest_of(("another",), proposed.contract),
+        reasons_digest=merge_approval.digest_of(("another",), proposed.contract),
     )
     ended = alone(standing=other)
     assert code_of(merge.decide(ended, facing(), server, TREE)) == "tip"

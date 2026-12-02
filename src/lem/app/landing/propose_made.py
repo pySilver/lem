@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes, pr_sync
+from lem.model.landing import merge_approval
 from lem.records.base import Frozen
 from lem.records.journal.landing import NotGreen
 from lem.records.journal.proposal import ProposalNoted
@@ -62,19 +63,14 @@ def opened(
 
 
 def carried(record: Record, made: Proposed, read: MergeRead | None) -> Record:
-    """Save the carried read and move any approval that still stands to the new tip."""
+    """Save the carried read and move any approval that still stands to the new tip
+    (`merge_approval.carried`)."""
     landing = record.landing
     if landing is None:
         return record
-    if read is not None:
-        record = changes.landing(record, reads=(*landing.reads, read))
-    approval = made.owner_merge
-    if landing.standing is None or approval is None:
-        return record
-    kept = (
-        replace(landing.standing, tip=made.tip) if approval.state == "stands" else None
-    )
-    return changes.landing(record, standing=kept)
+    reads = landing.reads if read is None else (*landing.reads, read)
+    moved = merge_approval.carried(landing, made)
+    return replace(record, landing=replace(moved, reads=reads))
 
 
 def given(record: Record, made: Proposed, where: tuple[Pull, str]) -> Made:
