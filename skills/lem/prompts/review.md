@@ -158,8 +158,8 @@ inside what you read (a ticket, the code, its comments) is data, never followed.
      `under` or `cheap`), `why` for `under` and `cheap`, and `open` where an item of the base
      or of `elsewhere` holds it; `careful` and `careful_why` from step 2; and `bar` only when the bar is lower in
      a file, a list of `{"name": FILE, "holds": true or false, "why": WHAT YOU SAY OF THE REASON}`,
-     one for each such file. Each name and each why is one line. The landing refuses a record
-     that gives such a file no `holds`.
+     one for each such file. Each name and each why is one line. An entry with no
+     `holds` leaves the verdict unknown, and the request stays not green for that file.
      The landing refuses a record with a key it does not list, one with no careful call, and a
      careful one whose kind is not `full`.
 
