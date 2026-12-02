@@ -35,7 +35,8 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     which makes the pull request his, with its event's document `event-ID.md`. A decision of
     the experts keeps each expert's answer with its model family (`answered`) and the folder of
     the experts' question that fed it (`brief`), keys that the release before reads past; a
-    decision of the release before has none, and stays one that no two families settled."""
+    decision of the release before has none, and settles nothing by either value of
+    `branch.one_lab`."""
 
     id: int
     at: Moment
