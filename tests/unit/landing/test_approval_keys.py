@@ -93,7 +93,9 @@ def test_a_proposal_and_an_approval_of_lem_0_4_8_read_with_no_keys() -> None:
     assert standing.reason_keys is None
 
 
-def held_by_0_4_8(new: Proposed | Standing, old_form: type[msgspec.Struct]) -> None:
+def held_by_0_4_8(
+    new: Proposed | Standing | ReasonKey, old_form: type[msgspec.Struct]
+) -> None:
     """`new`, as this code writes it, decodes with the struct of Lem 0.4.8, and holds each
     key of that struct with its value."""
     raw = msgspec.json.encode(new)
@@ -439,3 +441,24 @@ def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:
     assert first[0].key.kind == again[0].key.kind == "must-fix"
     assert first[0].key != again[0].key
     assert not first[0].key.unproven
+
+
+class FirstFormKey(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
+    """`ReasonKey` in its first form, as Lem 0.4.10 and 0.4.11 read and write it: no facts."""
+
+    kind: str
+    subject: str | None = None
+    unproven: bool = False
+
+
+def test_a_key_with_facts_holds_each_key_of_its_first_form_and_a_key_of_it_reads() -> (
+    None
+):
+    made = propose.made(alone(), world(), ())
+    keys = made.reason_keys
+    assert keys and all(key.facts is not None for key in keys)
+    for key in keys:
+        held_by_0_4_8(key, FirstFormKey)
+    # a key of the first form reads with no facts, which the rule does not compare
+    raw = msgspec.json.encode(FirstFormKey(kind="must-fix"))
+    assert msgspec.json.decode(raw, type=ReasonKey).facts is None

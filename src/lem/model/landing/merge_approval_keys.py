@@ -6,8 +6,9 @@ The reasons are compared by key (`green_reason.py`), never by their words: each 
 be one he approved, as many times as he approved it. A key holds every fact its reason's words
 hold beside their template (`ReasonKey.facts`), so a changed fact is a new key and a changed
 template is not. One that went away does not end his approval; a new one holds it for as long
-as it is there, and when it goes the approval stands again. Keys of the form of Lem 0.4.10, which
-hold no facts, are not compared: such an approval is judged by the digest of the words.
+as it is there, and when it goes the approval stands again. Keys of the first form, which
+hold no facts (Lem 0.4.10 and 0.4.11 write it), are not compared: such an approval is judged by
+the digest of the words. The test is of the keys' form, not of a release.
 
 A merge read of the proposed tip that came after his approval, that no rebase carried, and that
 calls him where the read he saw said merge holds the approval too: the merge agent saw
@@ -119,9 +120,9 @@ def against(record: Record, world: World | None) -> str | None:
     """Why the criteria or the reasons of now are not the ones he approved: the criteria's
     mark of now against the proposal's, which each carry of the approval kept the same, and
     the first key of now that he did not approve or that the record cannot prove. An approval
-    or a proposal with no keys, or with keys of the form of Lem 0.4.10
-    (`merge_texts.current`), is judged by the digest of the reasons' words, as those releases
-    judged it."""
+    or a proposal with no keys, or with keys of the first form, with no facts
+    (`merge_texts.current`), is judged by the digest of the reasons' words, as the releases
+    that wrote them judged it."""
     landing = record.landing or Landing()
     approval, proposed = landing.standing, landing.proposed
     approved = approval.reason_keys if approval else None

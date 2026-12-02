@@ -23,8 +23,9 @@ class ReasonKey(Frozen, frozen=True, kw_only=True):
     bars in one file, or the coverage to a reader with no look at the repository. A reworded
     reason keeps its key. `facts` is the digest of the facts its words hold beside their
     template (a count, a command, a silent source, how a bar is lower), so that a changed fact
-    is another key and a changed template is not (a key that Lem 0.4.10 reads past; None in a
-    key of that release, whose form the rule of the owner's approval does not compare)."""
+    is another key and a changed template is not (a key that the release before reads past;
+    None in a key of the first form, which Lem 0.4.10 and 0.4.11 write, and which the rule of
+    the owner's approval does not compare)."""
 
     kind: str
     subject: str | None = None

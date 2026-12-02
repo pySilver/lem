@@ -66,5 +66,6 @@ def seen(approval: Standing, made: Proposed) -> bool:
 def current(keys: tuple[ReasonKey, ...] | None) -> bool:
     """Whether `keys` are of the form the rule of keys compares, each with the facts of its
     words; else the approval is judged by the digest here. None (Lem 0.4.9 and before) and a
-    key with no facts (Lem 0.4.10) are not of that form."""
+    key with no facts (the first form of the keys, which Lem 0.4.10 and 0.4.11 write) are not
+    of that form: the test is of the keys' form, not of a release."""
     return keys is not None and all(key.facts is not None for key in keys)

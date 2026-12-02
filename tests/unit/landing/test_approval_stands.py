@@ -149,9 +149,9 @@ def seen_call() -> Record:
     return read_after(with_landing(found, reads=calls), CALL)
 
 
-def of_lem_0_4_10(record: Record) -> Record:
-    """`record` with the keys of its proposal and of his approval in the form of Lem 0.4.10:
-    no facts."""
+def of_the_first_form(record: Record) -> Record:
+    """`record` with the keys of its proposal and of his approval in their first form, with
+    no facts, as Lem 0.4.10 and 0.4.11 write them."""
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     assert landing.standing is not None
@@ -293,14 +293,14 @@ CASES: dict[str, tuple[Callable[[], Record], World | None, str | None]] = {
         None,
     ),
     "a call like the one he approved against": (seen_call, None, None),
-    "an approval in the form of Lem 0.4.10, as he saw it": (
-        lambda: of_lem_0_4_10(decided()),
+    "an approval with keys of the first form, as he saw it": (
+        lambda: of_the_first_form(decided()),
         None,
         None,
     ),
-    "an approval in the form of Lem 0.4.10, a reason reworded": (
+    "an approval with keys of the first form, a reason reworded": (
         lambda: task_with(
-            of_lem_0_4_10(decided()),
+            of_the_first_form(decided()),
             decisions=(replace(WHERE, what="Where the words go"),),
         ),
         None,
