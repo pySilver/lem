@@ -133,7 +133,7 @@ def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
         ),
         (
             "[branch]\none_lab = 'experts'\n",
-            '"agent" or "owner", who merges a change whose decision two experts',
+            '"agent" or "owner", who merges a change whose decision experts',
         ),
         ("[branch]\nhistory = 'rebase'\n", '"squash" or "keep"'),
         ("[branch]\nbase = ''\n", "branch.base"),

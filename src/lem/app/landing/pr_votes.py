@@ -43,6 +43,15 @@ def families(decision: Taken) -> str:
     return f"{kinds(len(named))} ({listed})"
 
 
+def agreed(decision: Taken) -> str:
+    """The experts' answers on record, all for the option taken: `1 answer of one model family
+    (claude), for it`, or `2 answers of ..., all for it`."""
+    count = len(decision.answered)
+    if count == 1:
+        return f"1 answer of {families(decision)}, for it"
+    return f"{count} answers of {families(decision)}, all for it"
+
+
 def answered(decision: Taken, one_lab: experts.OneLab) -> str:
     """How the experts answered a decision: their answers on record and the model families,
     each family with its pick when not all took the option taken, and whether one lab settled
@@ -50,7 +59,7 @@ def answered(decision: Taken, one_lab: experts.OneLab) -> str:
     picks = [answer.pick or NO_FIT for answer in decision.answered]
     if all(pick == decision.chose for pick in picks):
         lab = ONE_LAB if one_lab == "agent" and experts.by_one_lab(decision) else ""
-        return f": {len(picks)} answers of {families(decision)}, all for it{lab}"
+        return f": {agreed(decision)}{lab}"
     each = "; ".join(
         f"{answer.family}: {pick}"
         for answer, pick in zip(decision.answered, picks, strict=True)

@@ -43,10 +43,11 @@ land = "agent"
 # or a change that is not what the owner asked for. land = "owner" wins over it, and so does
 # the owner's own word that a task is careful.
 # careful = "owner"
-# Who merges when two experts or more of one model family, and no second family, settled a
-# decision in doubt (two seats of one lab in seats.experts). "agent": the pull request stays
+# Who merges when experts of one model family, and no second family, settled a decision in
+# doubt: one expert alone, as on a machine with no Codex, or two seats of one lab. "agent": the
+# agent that built the change and the expert are two pairs of eyes, so the pull request stays
 # green and says that one lab settled it. "owner": it is not green, and the owner merges it.
-# One expert alone never keeps it green.
+# land = "owner" makes each merge the owner's anyway.
 # one_lab = "agent"
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's commits.
 history = "squash"

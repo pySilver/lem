@@ -191,6 +191,13 @@ def test_a_decision_of_the_experts_of_the_release_before_stays_one_no_two_famili
     )
     settled = msgspec.structs.replace(old, answered=answers)
     assert not green_words.without_him(settled, "owner")
+    alone = msgspec.structs.replace(old, answered=answers[:1])
+    assert not green_words.without_him(alone, "agent")
+    assert green_words.without_him(alone, "owner")
+    unknown = msgspec.structs.replace(
+        old, answered=(Answered(family="unknown", pick="Redis"),)
+    )
+    assert green_words.without_him(unknown, "agent")
     written = msgspec.json.decode(msgspec.json.encode(settled))
     assert written.pop("answered") == [
         {"family": "claude", "pick": "Redis"},

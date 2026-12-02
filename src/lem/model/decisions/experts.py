@@ -2,11 +2,12 @@
 question, its options and its answers come from the experts' record of the question, in the
 task's own folder, never from the lead's words; each answer has the model family of the agent
 the harness started for it. Experts of two model families or more, each for the option taken,
-settle it and keep the pull request green. Two answers or more of one known family settle it
-too where `branch.one_lab` says `agent`, Lem's default; where it says `owner`, they leave it
-the owner's. One expert alone, an answer whose agent nobody named or was not its seat's (a seat
-another agent took, which never counts), or a decision of the release before with no answers on
-record leave it the owner's with either value.
+settle it and keep the pull request green. Where `branch.one_lab` says `agent`, Lem's default,
+one answer or more of a known family settle it too: the agent that built the change is the
+first pair of eyes, and one expert, also of its lab, is the second. Where it says `owner`, only
+two families do. An answer whose agent nobody named or was not its seat's (a seat another agent
+took) never counts, so answers of unknown family alone, or a decision of the release before with
+no answers on record, leave it the owner's with either value.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -24,8 +25,6 @@ type OneLab = Literal["agent", "owner"]
 LEVEL: Level = "experts"
 # The fewest model families whose experts, each for the option taken, settle a decision.
 FAMILIES = 2
-# The fewest answers of known family that settle a decision where experts of one lab may.
-ANSWERS = 2
 # The family of an answer whose agent the record cannot tell: never a second family.
 UNKNOWN = "unknown"
 
@@ -49,13 +48,11 @@ def family(seat: str, agent: str | None) -> str:
 
 def settled(decision: Taken, one_lab: OneLab) -> bool:
     """Whether the experts' answers on record each took the option the decision took, of two
-    model families or more, or, where `one_lab` says `agent`, two answers or more of one."""
-    families = [answer.family for answer in decision.answered]
-    known = [named for named in families if named != UNKNOWN]
+    model families or more, or, where `one_lab` says `agent`, of one known family or more."""
+    known = {answer.family for answer in decision.answered} - {UNKNOWN}
     held = all(answer.pick == decision.chose for answer in decision.answered)
-    lab = one_lab == "agent" and len(known) >= ANSWERS
-    two = len(set(known)) >= FAMILIES
-    return decision.by == LEVEL and held and (two or lab)
+    least = 1 if one_lab == "agent" else FAMILIES
+    return decision.by == LEVEL and held and len(known) >= least
 
 
 def by_one_lab(decision: Taken) -> bool:

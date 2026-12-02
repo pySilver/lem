@@ -1012,6 +1012,17 @@ def test_a_decision_one_lab_settled_says_so_in_a_green_request_and_is_his_by_the
         "two model families settled"
     )
     assert "settled by one lab" not in owners
+    one = taken(1, "Which", "a", "experts", answered=seats[:1], advisers=("fable",))
+    assert pr_decisions.lines(full(decisions=(one,)), "agent") == (
+        (
+            '- Which: "a", by one expert: 1 answer of one model family (claude), for it; '
+            "settled by one lab, with no second model family on record. it holds"
+        ),
+    )
+    assert text_of(full(decisions=(one,))).startswith("**Green.**")
+    assert text_of(
+        full(decisions=(one,)), rules=replace(RULES, one_lab="owner")
+    ).startswith("**Not green.**")
     told = full(decisions=(picked(1, "Which", "a", "experts", answered=seats),))
     assert "Decision 1, its story" not in text_of(told)
     assert "Decision 1, its story" in text_of(

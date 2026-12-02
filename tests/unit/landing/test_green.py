@@ -89,7 +89,7 @@ ROWS = {
     ),
     "one expert alone": (
         taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",)),
-        False,
+        True,
         False,
     ),
     "a split": (
@@ -103,7 +103,8 @@ ROWS = {
         False,
         False,
     ),
-    # a seat that another agent answered: its family is unknown and never counts
+    # a seat that another agent answered: its family is unknown and never counts, so the
+    # known one carries the decision alone
     "one known and one unknown family": (
         taken(
             1,
@@ -112,7 +113,7 @@ ROWS = {
             "experts",
             answered=(CLAUDE, Answered(family="unknown", pick="b")),
         ),
-        False,
+        True,
         False,
     ),
     "two unknown families": (

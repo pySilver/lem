@@ -78,9 +78,10 @@ class Branch(Table, frozen=True, kw_only=True):
         Land,
         msgspec.Meta(
             description=(
-                'branch.one_lab: "agent" or "owner", who merges a change whose decision two '
-                'experts or more of one model family settled; "agent" keeps it green, and '
-                '"owner" makes it the owner\'s'
+                'branch.one_lab: "agent" or "owner", who merges a change whose decision '
+                'experts of one model family settled, one alone too; "agent" keeps it green, '
+                '"owner" makes it the owner\'s, and land = "owner" makes each merge the '
+                "owner's"
             )
         ),
     ] = AGENT
