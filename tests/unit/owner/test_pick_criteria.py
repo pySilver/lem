@@ -131,14 +131,13 @@ def look(found: Record, rule: Rule, *, live: bool = True) -> Look:
 def test_the_criteria_row_says_the_rule_where_it_may_act() -> None:
     found = waiting()
     assert pick_criteria.line(look(found, ON)) == (
-        "With no answer, Lem approves the criteria without the owner after 30 minutes, "
-        "with no message and no input from the owner: the pull request is then not "
-        "green, and its merge is the owner's."
+        "With no answer, Lem approves the criteria without the owner after 30 minutes "
+        "with no message and no input from the owner."
     )
     test = Rule(minutes=1, while_active=True)
     said = pick_criteria.line(look(found, test))
     assert said is not None
-    assert "after 1 minute, also while the owner is active:" in said
+    assert said.endswith("after 1 minute, also while the owner is active.")
     assert pick_criteria.line(look(found, Rule())) is None
     assert pick_criteria.line(look(found, ON, live=False)) is None
     assert pick_criteria.line(look(read_with(flagged=1), ON)) is None

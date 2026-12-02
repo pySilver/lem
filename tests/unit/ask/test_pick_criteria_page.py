@@ -162,9 +162,8 @@ def test_the_waiter_approves_the_criteria_alone_after_the_minutes_and_ends_from_
     assert [one.kind for one in rows] == ["criteria", "card"]
     row = rows[0]
     assert row.takes == (
-        "With no answer, Lem approves the criteria without the owner after 30 minutes, "
-        "with no message and no input from the owner: the pull request is then not "
-        "green, and its merge is the owner's."
+        "With no answer, Lem approves the criteria without the owner after 30 minutes "
+        "with no message and no input from the owner."
     )
     watch = watch_of(board, clock)
     assert polled(watch, clock, timedelta()) is None

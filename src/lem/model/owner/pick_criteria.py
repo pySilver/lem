@@ -25,23 +25,19 @@ if TYPE_CHECKING:
 def line(look: Look) -> str | None:
     """The one line of the criteria's row while the rule is on and their page, the newest
     open card of the task's live session, may be taken: that Lem approves them without the
-    owner, after how long, and what that makes of the merge; None with the rule off and for a
-    page no pick takes."""
+    owner, and after how long; None with the rule off and for a page no pick takes."""
     rule, newest = look.pick, criteria_page.shown(look)
     if rule.minutes is None or newest is None:
         return None
     if not criteria_page.page(look.record, newest):
         return None
     who = (
-        "also while the owner is active"
+        ", also while the owner is active"
         if rule.while_active
-        else "with no message and no input from the owner"
+        else " with no message and no input from the owner"
     )
-    return (
-        "With no answer, Lem approves the criteria without the owner after "
-        f"{pick.minutes(rule.minutes)}, {who}: the pull request is then not green, and its "
-        "merge is the owner's."
-    )
+    after = pick.minutes(rule.minutes)
+    return f"With no answer, Lem approves the criteria without the owner after {after}{who}."
 
 
 def due(
