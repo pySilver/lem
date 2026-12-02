@@ -49,7 +49,7 @@ ruling:a-correction-hook-registered-twice-judges-ea-f309bf034a652b95	kept	hooks.
 ruling:a-session-that-lem-opens-never-takes-the-foc-c31c0697bb061b3d	kept	contract.test_terminal.TestAgtermTerminal.test_an_opened_session_is_listed_and_never_selected	
 ruling:a-task-runs-with-him-or-alone-and-he-can-let-0db6fd7a75dabf53	kept	unit.sessions.test_acts.test_the_first_line_comes_with_the_read_and_never_for_a_nights_task	
 ruling:each-task-lives-in-a-session-of-its-own-from-d3d0f7b4b5014b2c	kept	unit.sessions.test_use_cases.test_a_second_open_gives_the_session_that_runs	
-ruling:he-says-whether-he-is-there-and-lem-assumes-b492f0dfb4eb52ca	kept	unit.sessions.test_acts.test_a_wake_with_no_live_session_opens_one_but_for_the_inbox_and_a_parked_task	
+ruling:he-says-whether-he-is-there-and-lem-assumes-b492f0dfb4eb52ca	dropped	unit.ask.test_pick_criteria_page.test_the_waiter_approves_the_criteria_alone_after_the_minutes_and_ends_from_lem	for the owner: 2026-12-01: replaced by the ruling that Lem takes him as away only by his own settings, after his minutes with no message (docs/rulings/rulings.md); the hand mark went on 2026-12-02
 ruling:inside-a-phase-a-session-compacts-itself-at-474565d804651a88	kept	contract.test_harness.test_the_compaction_number_is_the_machines_and_zero_leaves_it_out	
 ruling:the-trials-of-2026-11-21-a-task-s-session-sa-b7fb034987197ddd	kept	contract.test_session_commands.test_a_session_opens_starts_shows_its_signs_and_closes	
 seam:hooks-on-mismatch	kept	hooks.test_versions.test_on_two_versions_only_session_start_says_the_line	
