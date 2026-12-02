@@ -22,15 +22,16 @@ def held_why(slug: str, step: str, holder: Holder) -> str:
     since = clock.minute(holder.since)
     when = f"since {since}, in process {holder.pid}"
     status = f"`lem land checks {slug} --status` says whether they still run"
+    ended = f"`lem land next {slug} --wait` returns when they end"
     if holder.step == "checks" and step == "checks":
         return (
-            f"the checks of {slug} already run ({when}): a second run is refused. The "
-            f"session that started them goes on when they end; {status}"
+            f"the checks of {slug} already run ({when}): a second run is refused. {ended}; "
+            f"{status}"
         )
     if holder.step == "checks":
         return (
-            f"the checks of {slug} run ({when}), and their end comes first: the session "
-            f"that started them goes on when they end, and this step waits for it; {status}"
+            f"the checks of {slug} run ({when}), and their end comes first: this step "
+            f"waits for it, and {ended}; {status}"
         )
     return f"another step of {slug} runs now, `{command(holder.step, slug)}` ({when})"
 

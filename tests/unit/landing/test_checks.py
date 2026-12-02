@@ -331,7 +331,7 @@ def test_another_step_waits_for_the_end_of_the_checks() -> None:
     said = step_refusals.refusal(SLUG, "read", HOLDER).why
     assert f"the checks of {SLUG} run" in said
     assert "their end comes first" in said
-    assert "the session that started them goes on when they end" in said
+    assert f"`lem land next {SLUG} --wait` returns when they end" in said
 
 
 def test_a_step_that_holds_the_lock_is_named() -> None:
