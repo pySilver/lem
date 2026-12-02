@@ -32,5 +32,5 @@ def skipping(word: skip.Word, record: Record) -> tuple[Change, Criteria]:
 
 def skipped(folder: Path, slug: str, word: skip.Word) -> Criteria:
     """`lem criteria skip SLUG yes|no`."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(skipping, word))
