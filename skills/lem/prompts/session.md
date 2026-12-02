@@ -289,7 +289,10 @@ the stage that waits takes:
   the row comes back under a new key, for his yes to the new text. On the standard track they
   are the change of `SKILL_DIR/stages/interview.md`, step 6, with his note as its note: his No is on
   record already, so its first part runs no `--typed`, and the change and the page that asks again
-  follow; a note that changes no criterion (a direction, a question) takes that step's
+  follow; a note that asks for the read ("No, read them") while a skip of the read stands
+  (`criteria.skip` is `yes` in the task's `task.json`) takes that step's "No, read them" path
+  of its third part first: `lem criteria skip SLUG no`, `--unchanged`, the read, and the page
+  again; a note that changes no criterion (a direction, a question) takes that step's
   `--unchanged` in place of the change. When a page of this session waits on the criteria as his
   answer comes, a yes or a no, close it first (`lem ask close`, as `ask-owner` closes a card),
   then act. A record with `source: session` is no answer of the board: it is his No typed in this
@@ -308,7 +311,9 @@ A `criterion` `no` of the standard track is the one answer a decision does not s
 done when the hold now is the change's, `the criteria wait for the owner: changed from the
 owner's note`, or the one of `--unchanged`, `the criteria wait for the owner: the owner's note
 changed no criterion` (`board_answer` is absent then). While the hold he answered is still the
-task's, the change stopped in the middle, whatever decision names its key: run `lem criteria change SLUG
+task's, the change stopped in the middle, whatever decision names its key. A No on record
+whose note asks for the read, while a skip stands, takes the "No, read them" path above first;
+otherwise run `lem criteria change SLUG
 --file TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends it, or first write that
 file as the interview's step 6 says when it is not there, or run `lem criteria change SLUG
 --unchanged` for a note that changes no criterion; then ask again as that step does.

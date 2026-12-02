@@ -96,7 +96,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
-   developer (a customer, a clerk, a reader of a file), the read starts as below. When every
+   developer (a customer, a clerk, a reader of a file), the read starts as below, and a task of
+   the night takes no skip: its read always runs ("Without him"). When every
    criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
    write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
    criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
@@ -140,7 +141,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    criteria, because each names only the developer", with his approval, and stays green. `lem
    criteria skip` refuses it once a lead started and in a task of the night: on the standard
    track from a complete request the read is the only approval (`stages/plan.md`, step 1), and a
-   task of the night always takes it ("Without him"). His No with the note "read them", and a
+   task of the night always takes it ("Without him"). His "No, read them", and a
    change of the text, take it back (step 6).
 
    A task that Lem 0.4.8 held on its question whether to skip the read (`skip-read` in `lem task
@@ -149,7 +150,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
 6. **His yes.**
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
-     before you freeze anything. When the read is in and nobody is confused and the families
+     before you freeze anything; after a skip there is no read to wait for, and his yes freezes
+     nothing until the page of the next bullet showed him the skip's line and he answered it. When the read is in and nobody is confused and the families
      agree, say so in one line, open no page, and freeze the criteria on that yes (step 7). When a
      criterion is flagged or the families split, open the page below for that: his answer there is
      his yes. An approval written before the read is in counts for nothing: the build starts
@@ -159,8 +161,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - the personas' result on top, for each persona and each model family, with a split
        between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
        answers do not"); after a skip, the line "The personas did not read these criteria,
-       because each names only the developer. To have them read first, answer No with the note
-       "read them"." in its place, which his Inbox's question of the criteria says too;
+       because each names only the developer. To have them read first, answer "No, read
+       them"." in its place, which his Inbox's question of the criteria says too;
      - each criterion, with the scout's facts that shaped it beside it, and its case and its chart
        as the file has them (a chart as the page's diagram block);
      - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
@@ -201,7 +203,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       of criteria whose read was skipped, judge the new text by the rule of step 5 before the
       page asks again: when each criterion still names only the
       developer, `lem criteria skip SLUG yes` again; else the read runs on the new text first, and
-      the page of the next part comes with its result. His No with the note "read them" changes
+      the page of the next part comes with its result. His "No, read them" changes
       no criterion and asks for the read: after the first part, run `lem criteria skip SLUG no`,
       then `--unchanged`, then the read of step 5, in this order, so that no row of his waits
       while the read runs; the page of the next part comes with the personas' result.
@@ -209,12 +211,16 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       change printed, a changed criterion's old text beside its new text with its number before and
       after, a removed one with its old text, an added one with its new text; the criteria it left
       as they were; when the load changed, `load_before` beside `load_after` as the change
-      printed them; and one line that the personas read the text before the change and not this
-      one (after a skip, the line of the skip of step 5). A session after you takes the pairs and the loads from `lem criteria change SLUG
-      --pairs`. The personas do not read it again, and the
-      pull request says that the criteria changed after their read.
+      printed them; and one line on the read. For criteria the personas read before the change,
+      that line says that they read the text before the change and not this one: they do not
+      read it again, and the pull request says that the criteria changed after their read. For
+      criteria whose read was skipped before the change, the third part judged this text: on
+      top of the page is the personas' result of the read it ran on this text, or the skip's
+      line of the bullets above when it wrote the skip again. A session after you takes the
+      pairs and the loads from `lem criteria change SLUG --pairs`.
       After `--unchanged` the page has no pair and no such line: the criteria as they were, with
-      what his note gave. His answer to this page is this step again: his yes, or another change.
+      what his note gave, and after his "No, read them" the personas' result of that read on
+      top. His answer to this page is this step again: his yes, or another change.
 
    Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
    and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
