@@ -31,6 +31,7 @@ TURNS = MappingProxyType(
     {
         rule.WRITES.label: "Lem writes the criteria; then they come to you.",
         rule.READING.label: "nothing waits for you until their read is in",
+        rule.CHECKS.label: "nothing waits for you until the check ends, 8 minutes at most",
         rule.WORKS.label: "it waits for you again when the session's turn ends",
     }
 )

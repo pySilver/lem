@@ -1147,7 +1147,8 @@
             "--seat": {
               "aliases": [],
               "value": true,
-              "required": false
+              "required": false,
+              "type": "int"
             },
             "--file": {
               "aliases": [],
@@ -1171,7 +1172,6 @@
               "choices": [
                 "start",
                 "done",
-                "failed",
                 "wait"
               ]
             }

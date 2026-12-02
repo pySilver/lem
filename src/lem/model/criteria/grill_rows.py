@@ -1,6 +1,6 @@
 """The lines of a grilling agent's answer (`grill_form.py`): each line that holds words as a row
 of the form, its key and what it says, and the rows of each obstacle; any other line is refused
-with its number.
+with its number. Apart from the form's own module only for the gate's limit of locals.
 """
 
 import re
@@ -12,12 +12,11 @@ from lem.records.base import Frozen
 CODE = "grill-form"
 FIX = (
     "an answer holds the form of skills/lem/prompts/grilling.md; when it does not, record "
-    'the agent as failed: lem criteria grill SLUG failed --seat NAME --why "WHY"'
+    'the agent as failed: lem criteria grill SLUG done --seat N --why "WHY"'
 )
 OBSTACLE = "obstacle"
 PLACE = "place"
 MEANS = "means"
-PARTS = frozenset((PLACE, MEANS))
 VIEW = "view"
 NONE = "none"
 KEYED = re.compile(r"(obstacle|place|means|view):\s*(\S.*)", re.IGNORECASE)
@@ -53,6 +52,12 @@ def row_of(number: int, line: str) -> Row | None:
     return Row(number=number, key=key.lower(), said=said.strip())
 
 
+def rows_of(text: str) -> tuple[Row, ...]:
+    """Each line of the answer `text` that holds words, as a row of the form."""
+    rows = map(row_of, count(1), text.splitlines())
+    return tuple(filter(None, rows))
+
+
 def blocks_of(rows: tuple[Row, ...]) -> list[tuple[Row, ...]]:
     """The rows before the first obstacle, then the rows of each obstacle: its `obstacle:`
     line and the rows up to the next one."""
@@ -61,22 +66,6 @@ def blocks_of(rows: tuple[Row, ...]) -> list[tuple[Row, ...]]:
     return [rows[slice(*pair)] for pair in pairwise(edges)]
 
 
-def rows_of(text: str) -> tuple[Row, ...]:
-    """Each line of the answer `text` that holds words, as a row of the form."""
-    rows = map(row_of, count(1), text.splitlines())
-    return tuple(filter(None, rows))
-
-
 def said_by(rows: tuple[Row, ...], key: str) -> list[str]:
     """What each row of `rows` with the key `key` says, in their order."""
     return [row.said for row in rows if row.key == key]
-
-
-def early(block: tuple[Row, ...]) -> Refusal | None:
-    """The refusal of a place or a means in the rows before the first obstacle, or None."""
-    found = next((row for row in block if row.key in PARTS), None)
-    if found is None:
-        return None
-    return Refusal(
-        CODE, f"line {found.number}: a {found.key} comes before any obstacle", FIX
-    )

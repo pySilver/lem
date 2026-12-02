@@ -6,16 +6,20 @@ of the Lem that wrote it, which an update replaces; then the files to read, and 
 wrong here (`flow.topics`), so that an agent in a read-only sandbox runs no command for them.
 """
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from msgspec.structs import asdict
 
 from lem.app.criteria import grill_seats
-from lem.kernel import files
+from lem.kernel import clock, files
+from lem.kernel.errors import Refusal
+from lem.model.criteria import grill_rows
+from lem.model.criteria.grilling import BOUND
 from lem.settings.load import settings_of
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from datetime import datetime
 
     from lem.app.criteria.where import Here
 
@@ -27,6 +31,9 @@ FOLLOW = (
     "and nothing else."
 )
 BODY = """{follow}
+
+You have {minutes} minutes, until {until} UTC. An answer that comes later is not taken: the
+owner's page goes out without it.
 
 request: {folder}/task.md
 criteria: {sheet}
@@ -50,14 +57,17 @@ class Assigned(grill_seats.Seated, frozen=True, kw_only=True, omit_defaults=Fals
     answer: str
 
 
-def text_of(here: Here) -> str:
-    """The brief every agent of the grilling reads: the standing text, then the facts."""
+def text_of(here: Here, until: datetime) -> str:
+    """The brief every agent of the grilling reads: the standing text, the time it has, then
+    the facts."""
     folder = here.folder
     reports = [folder / name for name in REPORTS if (folder / name).is_file()]
     topics = settings_of(here.workspace.checkout).settings.flow.topics
     listed = "\n".join(f"- {topic}" for topic in topics)
     return BODY.format(
         follow=FOLLOW,
+        minutes=int(BOUND.total_seconds() // 60),
+        until=clock.minute(until),
         folder=folder,
         sheet=here.sheet,
         report=reports[0] if reports else "none",
@@ -66,11 +76,11 @@ def text_of(here: Here) -> str:
     )
 
 
-def written_brief(here: Here) -> Path:
+def written_brief(here: Here, until: datetime) -> Path:
     """The brief, written into the grilling's folder of the task."""
     brief = here.folder / FOLDER / "brief.md"
     brief.parent.mkdir(exist_ok=True)
-    files.write_whole(brief, text_of(here).encode())
+    files.write_whole(brief, text_of(here, until).encode())
     return brief
 
 
@@ -79,8 +89,20 @@ def assigned(
 ) -> tuple[Assigned, ...]:
     """Each agent to start, with its answer file in the grilling's folder of the task."""
     place = here.folder / FOLDER
-    answers = (str(place / f"{one.name}.md") for one in seated)
+    answers = (str(place / f"{one.number}.md") for one in seated)
     return tuple(
         Assigned(**asdict(one), answer=answer)
         for one, answer in zip(seated, answers, strict=True)
     )
+
+
+def answer_of(path: str) -> str:
+    """An agent's answer file as text; refused when it does not read."""
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except OSError, UnicodeError:
+        raise Refusal(
+            grill_rows.CODE,
+            f"the answer {path} does not read as a UTF-8 file",
+            grill_rows.FIX,
+        ) from None

@@ -1,7 +1,8 @@
 """`lem criteria grill SLUG wait`: the wait of the owner's page for the grilling, which the
-session starts in the background (`stages/interview.md`, step 5). It ends when no agent is open,
-or at the bound with the cut written, and gives what `lem criteria grilled` gives
-(`grilled.py`).
+session starts in the background (`stages/interview.md`, step 5), and a fresh session first
+(`prompts/session.md`). It does two things: it ends when no agent is open, which wakes the
+session, and past the bound it writes the cut at once; then it prints what `lem criteria
+grilled` prints (`grilled.py`), which the page takes.
 """
 
 from typing import TYPE_CHECKING
@@ -36,7 +37,7 @@ def waited(folder: Path, slug: str, pause: Callable[[float], None]) -> Told:
     task = here.read().task
     while grilling.holds(task):
         found = task.criteria.grilling
-        if found is not None and clock.now() >= found.started + grilling.BOUND:
+        if found is not None and grilling.past(found, clock.now()):
             task = updated(here.workspace.state, slug, cut_of).task
         else:
             pause(EVERY)

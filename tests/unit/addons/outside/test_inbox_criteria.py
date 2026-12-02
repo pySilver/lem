@@ -182,12 +182,13 @@ MEANS = (
 )
 
 
-def test_the_grilling_stands_in_the_question_after_the_criteria_each_line_opened_by_lem(
+def test_the_grilling_stands_after_the_criteria_and_what_the_agents_wrote_is_fenced(
     tmp_path: Path,
 ) -> None:
     obstacle = Obstacle(criteria=(1,), place="templates/footer.html:4", means=MEANS)
     grills = (
         Grill(
+            number=1,
             name="fable",
             seat="claude/fable:high",
             agent="claude",
@@ -197,16 +198,18 @@ def test_the_grilling_stands_in_the_question_after_the_criteria_each_line_opened
             view=("- [ ] One footer template, included by the three pages.",),
         ),
         Grill(
-            name="astra", seat="codex/gpt-6.2-astra:high", agent="codex", started=NOW
+            number=2,
+            name="astra",
+            seat="codex/gpt-6.2-astra:high",
+            agent="codex",
+            started=NOW,
         ),
     )
     cut = Grilling(started=NOW, digest="x", criteria=1, grills=grills, cut=NOW)
     drafted = sent(here_of(tmp_path), FAST, grilling=cut)
     after = outside_the_fence(drafted.body)
-    block = after.split(":::question-text\n", 1)[1].split("\n:::", 1)[0]
-    assert block.split("\n\n") == [
-        "Approve the criteria of shop?",
-        "The criteria wait for your yes.",
+    grilling, question = after.split(":::question-text\n", 1)
+    assert grilling.split("\n\n")[:3] == [
         "Fable (claude/fable:high) read the criteria against the code: 1 obstacle.",
         (
             "Astra (codex/gpt-6.2-astra:high) did not end within 8 minutes, so its "
@@ -216,9 +219,12 @@ def test_the_grilling_stands_in_the_question_after_the_criteria_each_line_opened
             "These obstacles are of the criteria before the change: nobody grilled the "
             "new text."
         ),
-        f"Obstacle: Criterion 1 (Fable): {MEANS} (`templates/footer.html:4`)",
-        "Fable's guess: - [ ] One footer template, included by the three pages.",
-        "",
     ]
-    assert "\n- [ ]" not in after
-    assert "Obstacle:" not in sent(here_of(tmp_path / "none"), FAST).body
+    assert (
+        "```text\nFable (claude/fable:high)\n"
+        f"  Criterion 1, at templates/footer.html:4: {MEANS}\n"
+        "  Guess: - [ ] One footer template, included by the three pages.\n```"
+    ) in grilling
+    assert question.startswith("Approve the criteria of shop?\n\nThe criteria wait")
+    assert "- [ ]" not in question
+    assert "Fable" not in sent(here_of(tmp_path / "none"), FAST).body

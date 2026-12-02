@@ -87,8 +87,8 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     if not wait.session:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
-    words = body.question(found, plan, written.grilled)
-    parts = [written.above(), *written.named(), words]
+    words = body.question(found, plan)
+    parts = [written.above(), written.grilled, *written.named(), words]
     return "\n\n".join(part for part in parts if part)
 
 

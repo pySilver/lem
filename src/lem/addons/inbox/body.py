@@ -23,12 +23,11 @@ CHOICES = MappingProxyType(
 )
 
 
-def question(found: RowFacts, plan: str | None, grilled: str | None = None) -> str:
+def question(found: RowFacts, plan: str | None) -> str:
     """The prompt and choices the owner can answer in their thread: a card in its page's own
     words, with the line of what waits and the rule of a pick by time; a merge with why the
     merge agent calls him (its whole review is attached when its file is there; else one line
-    says that it is missing, `payload.Material`); the criteria with the lines of their
-    grilling (`grilled`)."""
+    says that it is missing, `payload.Material`)."""
     if found.card is not None:
         return cards.question(found.card, waits(found.row))
     choices = CHOICES.get(found.row.kind, ())
@@ -36,7 +35,7 @@ def question(found: RowFacts, plan: str | None, grilled: str | None = None) -> s
     if found.row.kind == "merge":
         label, context = merge(found)
     else:
-        label, context = words(found, plan, grilled)
+        label, context = words(found, plan)
     lines = "\n".join(f"- [ ] {choice}" for choice in choices)
     return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
 
@@ -48,11 +47,8 @@ def waits(row: Row) -> str | None:
     return said or None
 
 
-def words(
-    found: RowFacts, plan: str | None, grilled: str | None = None
-) -> tuple[str, str]:
-    """The question's subject and the state it asks about; for the criteria, the lines of
-    their grilling after it, each one line that Lem opens."""
+def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
+    """The question's subject and the state it asks about."""
     kind = found.row.kind
     task = found.look.record.task
     hold = task.hold
@@ -62,7 +58,7 @@ def words(
     if isinstance(hold, OwnerHold) and hold.on == "order":
         return f"Which task should {task.slug} wait for?", hold.line
     if kind == "criteria":
-        said = (common(found)[1], skip.told(task.criteria), grilled)
+        said = (common(found)[1], skip.told(task.criteria))
         return f"Approve the criteria of {task.slug}?", "\n\n".join(filter(None, said))
     return common(found)
 

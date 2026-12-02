@@ -39,7 +39,7 @@ means: {MEANS}
 
 view: One word of README.md changes, with a shell check that greps for it.
 """
-OBSTACLE = f"Criterion 1 (Fable): {MEANS} (`README.md:1`)"
+OBSTACLE = f"  Criterion 1, at README.md:1: {MEANS}"
 
 
 def codex_on_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -53,8 +53,9 @@ def codex_on_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def grilled_criteria(capsys: Capsys, world: World) -> dict[str, object]:
-    """The interview's criteria in the task's folder, the read skipped, the grilling of two
-    agents with one obstacle, and the end of its wait: what the owner's page shows."""
+    """The interview's criteria in the task's folder, the grilling started first, then the
+    read skipped; his yes refused while the agents read; one obstacle, and the end of the
+    wait: what the owner's page shows."""
     ok(capsys, world, "task", "open", SLUG, "--ask", "the README says recieve; fix it")
     ok(
         capsys,
@@ -75,31 +76,24 @@ def grilled_criteria(capsys: Capsys, world: World) -> dict[str, object]:
     )
     ok(capsys, world, "task", "span", SLUG, "interview", "start")
     ok(capsys, world, "task", "span", SLUG, "interview", "end")
-    (world.task_folder / "criteria.md").write_text(CRITERIA + NO_LOAD)
-    ok(capsys, world, "criteria", "skip", SLUG, "yes")
+    sheet = world.task_folder / "criteria.md"
+    sheet.write_text(CRITERIA + NO_LOAD)
     started = ok(capsys, world, "criteria", "grill", SLUG, "start")["result"]
-    seats = {one["name"]: one for one in started["seats"]}
-    assert sorted(seats) == ["astra", "fable"]
+    seats = [(one["number"], one["name"]) for one in started["seats"]]
+    assert seats == [(1, "fable"), (2, "astra")]
     assert started["minutes"] == 8
+    ok(capsys, world, "criteria", "skip", SLUG, "yes")
     waits = ok(capsys, world, "waiting")["result"]
     assert SLUG not in str(waits)
+    early = refused(capsys, world, "criteria", "approve", SLUG, "--file", str(sheet))
+    assert early["code"] == "grilling-open"
     refusal = refused(capsys, world, "criteria", "grill", SLUG, "start")
-    assert refusal["code"] == "grilling-open"
-    answers = {"fable": FABLE, "astra": "no obstacle\n"}
-    for name, answer in answers.items():
-        path = world.written(f"{name}.md", answer)
-        ok(
-            capsys,
-            world,
-            "criteria",
-            "grill",
-            SLUG,
-            "done",
-            "--seat",
-            name,
-            "--file",
-            path,
-        )
+    assert refusal["code"] == "grilling-begun"
+    answers = {"1": FABLE, "2": "no obstacle\n"}
+    for number, answer in answers.items():
+        path = world.written(f"{number}.md", answer)
+        done = ("done", "--seat", number, "--file", path)
+        ok(capsys, world, "criteria", "grill", SLUG, *done)
     page = ok(capsys, world, "criteria", "grill", SLUG, "wait")["result"]
     assert page["holds"] is False
     return page
@@ -111,22 +105,22 @@ def test_an_obstacle_of_the_grilling_reaches_his_page_the_lead_and_the_pull_requ
     world = made(tmp_path, monkeypatch)
     codex_on_path(tmp_path, monkeypatch)
     page = grilled_criteria(capsys, world)
-    assert page["obstacles"] == [OBSTACLE]
     assert page["checks"] == [
         "Fable (claude/fable:high) read the criteria against the code: 1 obstacle.",
         "Astra (codex/gpt-6.2-astra:high) read the criteria against the code: no obstacle.",
     ]
-    assert page["view"] == [
-        "Fable's guess: One word of README.md changes, with a shell check that greps for it."
-    ]
+    assert page["block"] == (
+        f"```text\nFable (claude/fable:high)\n{OBSTACLE}\n"
+        "  Guess: One word of README.md changes, with a shell check that greps for it.\n```"
+    )
     waits = ok(capsys, world, "waiting")["result"]
     assert SLUG in str(waits)
     sheet = str(world.task_folder / "criteria.md")
     ok(capsys, world, "criteria", "approve", SLUG, "--file", sheet)
     plan = planned(capsys, world)
     lead = ok(capsys, world, "criteria", "grilled", SLUG, inside=True)["result"]
-    assert lead["obstacles"] == [OBSTACLE]
-    assert lead["checks"][-1].endswith("no obstacle.")
+    assert lead["block"] == page["block"]
+    assert lead["checks"] == page["checks"]
     built(capsys, world, plan)
     prepared(capsys, world)
     proposed = step(capsys, world, "propose")
@@ -136,6 +130,7 @@ def test_an_obstacle_of_the_grilling_reaches_his_page_the_lead_and_the_pull_requ
     assert (
         "- the criteria were grilled against the code before the owner's yes:" in lines
     )
-    assert f"  - obstacle: {OBSTACLE}" in lines
+    assert f"  {OBSTACLE}" in lines
+    assert "  ```text" in lines
     merged(capsys, world)
     assert world.record()["task"]["status"] == "landed"

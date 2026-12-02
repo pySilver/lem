@@ -1,7 +1,7 @@
 """Attach the task's plan, or to a merge the merge agent's review and the document of each pick
 by time, each named in one line above the question; show the criteria or the breaker's document
-that waits for the owner above its question, and in the criteria's question the lines of their
-grilling; and add the task's board link: the Criteria tab for the criteria."""
+that waits for the owner above its question, the criteria with their grilling after them; and add
+the task's board link: the Criteria tab for the criteria."""
 
 from typing import TYPE_CHECKING
 
