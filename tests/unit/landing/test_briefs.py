@@ -12,11 +12,13 @@ from msgspec.structs import replace
 from fakes.git import ModelGit
 from lem.app.landing import frame, merge_facts, review_brief, review_facts
 from lem.model.landing import careful, merge
+from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import GapRound
 from lem.store import tasks
 from unit.landing.merges import facing, opened
 from unit.landing.worlds import (
     BASE,
+    CHECKED,
     MOMENT,
     OPENED,
     PREPARED,
@@ -102,6 +104,47 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
         True,
         None,
     )
+
+
+def test_a_proposal_made_before_a_reason_stopped_counting_is_read_with_the_reasons_now(
+    tmp_path: Path,
+) -> None:
+    # Lem 0.4.7 proposed it not green for a lowered bar that the review held, and named the
+    # owner; the reasons as they count now hold none, so the merge agent reads it green
+    line = (
+        "the bar is lower in `tests/t.py` (2 assertion(s) fewer). The builder: the "
+        "fixes do not touch it. The review: holds: the fixes do not touch it"
+    )
+    before = msgspec.json.encode(
+        replace(PROPOSED, green=False, reasons=(line,), who_acts="owner")
+    )
+    stale = msgspec.json.decode(before, type=type(PROPOSED))
+    context = context_of(tmp_path, {**OPENED, "proposed": stale, "reads": ()})
+    ports = context.ports
+    assert isinstance(ports, Mock)
+    ports.git.commits.return_value = ()
+    landing = context.record.landing
+    assert landing is not None
+    facts = merge_facts.facts_of(context, landing, (PULL, stale))
+    assert (facts.green, facts.not_green, facts.owner_merges) == (True, (), None)
+    # the same bar kept by Lem 0.4.7 has the review's sentence and no verdict: still a reason
+    kept = Lowered(
+        path="tests/t.py",
+        how="2 assertion(s) fewer",
+        reason="the fixes do not touch it.",
+        reviewer="holds: the fixes do not touch it",
+    )
+    checked = replace(CHECKED, lowered=(kept,))
+    old = context_of(
+        tmp_path / "old",
+        {**OPENED, "proposed": stale, "reads": (), "checked": checked},
+    )
+    assert isinstance(old.ports, Mock)
+    old.ports.git.commits.return_value = ()
+    assert old.record.landing is not None
+    said = merge_facts.facts_of(old, old.record.landing, (PULL, stale))
+    assert (said.green, said.owner_merges) == (False, merge.NOT_GREEN)
+    assert said.not_green[0].startswith("the bar is lower in `tests/t.py`")
 
 
 def test_the_merge_agent_gets_the_tasks_gap_round_or_null(tmp_path: Path) -> None:
