@@ -11,6 +11,7 @@ from lem.records.landing.merge import (
     Merged,
     MergeIntent,
     Refused,
+    Unclean,
 )
 from lem.records.landing.propose import (
     GapRound,
@@ -49,7 +50,8 @@ class Landing(Frozen, frozen=True, kw_only=True):
     whose `checks.setup` the worktree has, kept from before a move of `base` that brings commits
     of the base in (for a feature, also from before its sync or a part's merge moves its
     worktree) until a setup after it passes: while it is set, `base` is due and runs
-    the setup (Lem 0.4.5 ran it only when the base changed a dependency file since)."""
+    the setup (Lem 0.4.5 ran it only when the base changed a dependency file since); `unclean`
+    is the board server's cleanup that refused, the owner's or the session's to finish."""
 
     round: int = 1
     relands: int = 0
@@ -80,3 +82,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     gap_round: GapRound | None = None
     seen: Moment | None = None
     setup_due: Sha | None = None
+    unclean: Unclean | None = None

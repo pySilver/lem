@@ -236,9 +236,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-11-15, 2026-12-01)
 - **A page for the owner has the board's look.** Every page links `skills/lem/assets/lem.css`, and a
   stage builds its page from a pattern beside it. (2026-11-14)
-- **What reaches across tasks is the board server's.** It runs `lem land merged` and wakes a task's
-  session; it never types into a session, selects one without his click, closes one or decides.
-  (2026-11-21)
+- **What reaches across tasks is the board server's.** It runs `lem land merged` and a landed
+  task's cleanup (the plan's step 5 that he approved), and wakes a task's session; it never types
+  into a session, selects one without his click, closes one or decides. (2026-11-21, 2026-12-01)
 - **The board is a served app**, Hotwire, rendered on the server, with no database: "I agree that
   sqlite for now might be too much." (2026-11-20)
 - **The board's icons are a subset of Font Awesome Pro, in the repository, under his license.**

@@ -10,11 +10,17 @@ the cleanup due (`main:land.drop_forge_copy`).
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes, clean_items, merge_step, merge_world
+from lem.app.landing import (
+    changes,
+    clean_done,
+    clean_items,
+    merge_step,
+    merge_world,
+)
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
 from lem.model.landing.clean_items import Outcome, given
-from lem.records.landing.merge import Cleaned
+from lem.records.landing.merge import Cleaned, Cleaner
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -34,8 +40,8 @@ def failed(what: str, branch: str, slug: str) -> Refusal:
     )
 
 
-def swept(context: Context, sweep: clean.Sweep) -> Cleaned:
-    """Remove what `sweep` names, and say what went and what stayed."""
+def swept(context: Context, sweep: clean.Sweep, by: Cleaner) -> Cleaned:
+    """Remove what `sweep` names, and say what went and what stayed, and who took it."""
     git, world = context.ports.git, context.world
     checkout, slug = context.workspace.checkout, context.record.task.slug
     if sweep.worktree:
@@ -56,25 +62,45 @@ def swept(context: Context, sweep: clean.Sweep) -> Cleaned:
         branch_left=sweep.branch_left,
         rebased=sweep.rebased is not None,
         at=world.now,
+        by=by,
     )
 
 
 def ended(record: Record, *, cleaned: Cleaned) -> Record:
-    """The record with what the cleanup did, and the landing ended."""
-    return changes.landing(record, cleaned=cleaned, phase="ended")
+    """The record with what the cleanup did, and the landing ended; a refusal the server's
+    cleanup kept before is answered."""
+    return changes.landing(record, cleaned=cleaned, phase="ended", unclean=None)
 
 
 def facts_of(context: Context) -> clean.Facts:
-    """What git says of the task's branch, the rebase's proof only where it decides."""
+    """What git says of the task's branch, the rebase's proof only where it decides, and of
+    its worktree while it is there: whether its HEAD is the branch, and a cherry-pick."""
     landing = context.record.landing or Landing()
     merged = landing.merged
     asks = merged is not None and clean.asks_rebase(
         context.world, merged, landing.pushed
     )
-    return merge_world.branch_facts(context, merged, asks=asks)
+    found = merge_world.branch_facts(context, merged, asks=asks)
+    return place_facts(context, found)
 
 
-def act(context: Context) -> Outcome:
+def place_facts(context: Context, found: clean.Facts) -> clean.Facts:
+    """The facts `found` with the worktree's: while it is there, whether its HEAD is the
+    task's branch and whether a cherry-pick runs there; when its folder is not where Lem made
+    it, the worktree git still registers for the task."""
+    world, git, path = context.world, context.ports.git, context.worktree
+    if world.tip is not None:
+        on_branch = git.branch_of(path) == world.branch
+        return found.at(
+            on_branch=on_branch, picking=bool(git.tip(path, "CHERRY_PICK_HEAD"))
+        )
+    if not world.branch:
+        return found
+    entry = git.registered(context.workspace.checkout, path, world.branch)
+    return found if entry is None else found.away(entry.path, missing=entry.missing)
+
+
+def act(context: Context, by: Cleaner = "session") -> Outcome:
     """Name the backlog items an ended task's branch adds that never landed, while the branch
     is there; remove what may go, and end the landing."""
     sweep = clean.decide(context.record, context.world, facts_of(context))
@@ -84,11 +110,15 @@ def act(context: Context) -> Outcome:
     lost = clean_items.read(
         context.ports.git, checkout, context.record, context.world, sweep
     )
-    cleaned = swept(context, sweep)
+    cleaned = swept(context, sweep, by)
     context.write(context.record, partial(ended, cleaned=cleaned))
     return given(cleaned, lost)
 
 
 def run(folder: Path, slug: str) -> Envelope:
-    """`lem land clean SLUG`, with the line that names the items that never landed."""
+    """`lem land clean SLUG`, with the line that names the items that never landed; the
+    stored result when the cleanup ran already."""
+    done = clean_done.stored(folder, slug)
+    if done is not None:
+        return done
     return clean_items.told(merge_step.landed(folder, slug, "clean", act))

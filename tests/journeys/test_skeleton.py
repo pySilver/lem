@@ -518,11 +518,10 @@ def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
             assert envelope["result"]["green"] is True
             assert proposal(capsys, world)["refusal"]["code"] == "not-due"
     assert due(capsys, world) == "done"
-    after = command("land", "clean", "SLUG")(capsys, world)["refusal"]
-    assert (after["code"], after["fix"]) == (
-        "not-due",
-        "no step is due: the landing ended",
-    )
+    after = command("land", "clean", "SLUG")(capsys, world)
+    assert after["ok"] is True
+    assert after["result"]["by"] == "session"
+    assert after["next"]["do"] == "done"
     assert_landed(world)
     named = world.record()["landing"]["proposed"]["text"]
     text = (world.task_folder / named).read_text()
