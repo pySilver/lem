@@ -26,6 +26,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     careful,
     green,
+    green_checks,
     phases,
     propose,
     review,
@@ -768,17 +769,41 @@ def test_a_lowered_bar_the_record_says_nothing_of_is_refused_and_its_word_is_kep
         (
             "bar",
             "the change lowers the bar in t.py, u.py and the record says nothing of it",
-            '`bar` holds one {"name": FILE, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S REASON} for each such file',
+            '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S REASON} for each such file',
         )
     )
-    worded = said(lowered=(Named(name="t.py", why="the reason holds"),))
+    held = Named(name="t.py", why="the test is gone with its flag", holds=True)
+    worded = said(lowered=(held,))
     made = review.decide(record, world(), worded, facts)
     assert not isinstance(made, Refusal)
     kept = review_changes.recorded(record, review=made, said=worded)
     assert kept.landing is not None and kept.landing.checked is not None
-    assert kept.landing.checked.lowered[0].reviewer == "the reason holds"
+    word = kept.landing.checked.lowered[0]
+    assert (word.reviewer, word.holds) == ("the test is gone with its flag", True)
     # the review attempt keeps its own word, which a later run of the checks reads
     assert kept.landing.reviews[-1].lowered == review_said.kept(worded.lowered)
+
+
+def test_a_review_of_the_release_before_with_no_verdict_is_taken_with_it_unknown() -> (
+    None
+):
+    lowered = replace(
+        CHECKED,
+        lowered=(
+            Lowered(path="t.py", how="a test removed", reason="it tested nothing"),
+        ),
+    )
+    record = task(**{**PREPARED, "reviews": (), "filed": (), "checked": lowered})
+    facts = review_due.Facts(lowered=("t.py",))
+    entry = b'{"name":"t.py","why":"holds: it tested nothing"}'
+    unjudged = said(lowered=(msgspec.json.decode(entry, type=Named),))
+    made = review.decide(record, world(), unjudged, facts)
+    assert not isinstance(made, Refusal)
+    kept = review_changes.recorded(record, review=made, said=unjudged)
+    assert kept.landing is not None and kept.landing.checked is not None
+    word = kept.landing.checked.lowered[0]
+    assert (word.reviewer, word.holds) == ("holds: it tested nothing", None)
+    assert green_checks.checks(kept.landing)[0].startswith("the bar is lower in `t.py`")
 
 
 # The file `--record` names.

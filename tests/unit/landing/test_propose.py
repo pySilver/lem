@@ -10,6 +10,7 @@ from inline_snapshot import snapshot
 from msgspec.structs import replace
 
 from lem.app.landing import (
+    pr_checks,
     pr_decisions,
     pr_head,
     pr_outside,
@@ -37,8 +38,9 @@ from lem.model.landing.propose_facts import Facts, Filing
 from lem.model.landing.world import Due, Held, Rules
 from lem.model.task import span_forms, spans
 from lem.records.criteria import Waited
+from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
-from lem.records.landing.checks import CriterionCheck, Edited
+from lem.records.landing.checks import CriterionCheck, Edited, Lowered
 from lem.records.landing.propose import MergeRead, Standing
 from lem.records.landing.review import Counts, Filed, Finding, Named
 from lem.records.landing.start import Based, Polished, Resolution
@@ -746,6 +748,21 @@ def test_the_proposal_names_the_approval_that_ended_the_wait(
     )
 
 
+def test_a_green_request_whose_changed_criterion_he_approved_says_so_first() -> None:
+    record = full()
+    moved = changed(1, "changed", 1, "the word moved.", was="x", now="y", by="lead")
+    later = approval("owner", 2, LATER + timedelta(days=1))
+    criteria = replace(
+        record.task.criteria, approvals=(*record.task.criteria.approvals, later)
+    )
+    body = text_of(full(decisions=(moved,), criteria=criteria))
+    assert body.startswith(
+        "**Green.** The checks passed with the bar where it was or lowered with a reason "
+        "the review holds, the review left no must-fix, no criterion changed without the "
+        "owner's approval, and no decision past the personas was left to one model family."
+    )
+
+
 def test_an_earlier_approval_does_not_end_the_newest_wait() -> None:
     record = full()
     wait = Waited(since=LATER + timedelta(minutes=1))
@@ -955,6 +972,51 @@ def test_the_breaker_and_each_decision_with_who_and_why() -> None:
         "it. it holds"
     )
     assert personas == (voted,)
+    both = (Answered(family="claude", pick="a"), Answered(family="codex", pick="a"))
+    agreed = taken(1, "Which", "a", "experts", answered=both)
+    assert pr_decisions.lines(full(decisions=(agreed,))) == (
+        (
+            '- Which: "a", by the experts: 2 answers of two model families (claude, '
+            "codex), all for it. it holds"
+        ),
+    )
+    split = (both[0], Answered(family="codex"))
+    apart = taken(1, "Which", "a", "experts", answered=split)
+    assert pr_decisions.lines(full(decisions=(apart,))) == (
+        (
+            '- Which: "a", by the experts: answers of two model families (claude, '
+            "codex), claude: a; codex: no option fit. it holds"
+        ),
+    )
+
+
+def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> None:
+    lowered = Lowered(
+        path="tests/t.py",
+        how="a test removed",
+        reason="it tested a dead flag.",
+        reviewer="the flag is gone with 2.0",
+        holds=True,
+    )
+    unjudged = replace(lowered, path="tests/u.py", holds=None)
+    checked = replace(
+        CHECKED, lowered=(lowered, unjudged, replace(lowered, reviewer=None))
+    )
+    assert pr_checks.lowered_lines(checked, full=True) == (
+        "- the bar is lowered, with these reasons:",
+        (
+            "  - `tests/t.py` (a test removed): it tested a dead flag. The review: the "
+            "reason holds: the flag is gone with 2.0"
+        ),
+        (
+            "  - `tests/u.py` (a test removed): it tested a dead flag. The review: no "
+            "verdict: the flag is gone with 2.0"
+        ),
+        (
+            "  - `tests/t.py` (a test removed): it tested a dead flag. No review said "
+            "anything of it."
+        ),
+    )
 
 
 def test_a_change_of_a_criterion_is_one_line_with_what_it_was_and_who() -> None:

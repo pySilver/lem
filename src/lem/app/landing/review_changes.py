@@ -57,13 +57,19 @@ def ended(record: Record, *, attempt: int, now: Moment) -> Record:
 
 
 def lowered(record: Record, said: Said) -> Record:
-    """The record with the review's word on each file whose bar the change lowers."""
+    """The record with the review's word on each file whose bar the change lowers: its
+    sentence and whether the builder's reason holds."""
     checked = (record.landing or Landing()).checked
     if checked is None or not said.answered:
         return record
     words = {named.name: named.why for named in said.lowered}
+    verdicts = {named.name: named.holds for named in said.lowered}
     kept = tuple(
-        replace(one, reviewer=words.get(one.path, one.reviewer))
+        replace(
+            one,
+            reviewer=words.get(one.path, one.reviewer),
+            holds=verdicts.get(one.path, one.holds),
+        )
         for one in checked.lowered
     )
     return changes.landing(record, checked=replace(checked, lowered=kept))

@@ -138,8 +138,10 @@ def names_refused(said: Said) -> Refusal | None:
 
 
 def bar_refused(said: Said, lowered: tuple[str, ...]) -> Refusal | None:
-    """Why the record says nothing of a file in which the change lowers the bar: the owner
-    reads each such file himself, with the review's word on the builder's reason."""
+    """Why the record says nothing of a file in which the change lowers the bar: the review
+    judges the builder's reason for each such file. An entry with no verdict (`holds`), as a
+    review agent of the release before writes it, is taken with the verdict unknown, which
+    leaves that file a reason the request is not green."""
     told = {named.name for named in said.lowered}
     unsaid = [path for path in lowered if path not in told]
     if not said.answered or not unsaid:
@@ -148,6 +150,6 @@ def bar_refused(said: Said, lowered: tuple[str, ...]) -> Refusal | None:
     return Refusal(
         "bar",
         f"the change lowers the bar in {listed} and the record says nothing of it",
-        '`bar` holds one {"name": FILE, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S '
-        "REASON} for each such file",
+        '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW '
+        "SAYS OF THE BUILDER'S REASON} for each such file",
     )

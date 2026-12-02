@@ -2,9 +2,11 @@
 (`landing.md` H 5; `stages/land.md` step 6), each unmet one a reason the pull request names
 first (`main:land.not_green`).
 
-The seven: the checks passed with the bar where it was; a review with at least one source left
-no must-fix; no criterion changed during the build; nothing of the owner's went past the
-personas without him, and no criteria were approved without him; the checks were the main
+The seven: the checks passed with the bar where it was, or lowered only where the review holds
+the reason; a review with at least one source left
+no must-fix; no criterion changed during the build; nothing of the owner's was decided
+without him by the dialectic, by experts that no two model families settled or by no level, and
+no criteria were approved without him; the checks were the main
 checkout's own; no read of the criteria went unanswered twice; a task on the fast track is not
 careful.
 """
@@ -29,6 +31,14 @@ if TYPE_CHECKING:
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
+# What green means, in one sentence that the pull request's first line and the board's copies
+# share: true of every green request, also one whose criterion changed and the owner approved
+# the change.
+MEANS = (
+    "The checks passed with the bar where it was or lowered with a reason the review holds, "
+    "the review left no must-fix, no criterion changed without the owner's approval, and no "
+    "decision past the personas was left to one model family"
+)
 # The personas' reads of the criteria in a row that nobody answered after which the request
 # is proposed as not green (`stages/interview.md`, step 5).
 SILENT_READS = 2

@@ -7,6 +7,7 @@ from msgspec.structs import replace
 from lem.model.landing import careful, green, green_owner, propose_careful
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
+from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
@@ -58,9 +59,30 @@ def test_one_expert_alone_is_named_as_one_and_two_as_the_experts() -> None:
     one = taken(1, "The word's case", "upper case", "experts", advisers=("fable",))
     [line] = green.reasons(full(decisions=(one,)), ())
     assert line.startswith("decision 1 was taken without the owner (The word's case)")
-    assert line.endswith(", by one expert")
+    assert line.endswith(", by one expert, which no two model families settled")
     two = taken(1, "Where", "b", "experts", advisers=("fable", "astra"))
-    assert green.reasons(full(decisions=(two,)), ())[0].endswith(", by the experts")
+    assert green.reasons(full(decisions=(two,)), ())[0].endswith(
+        ", by the experts, which no two model families settled"
+    )
+
+
+def test_experts_of_two_families_for_the_option_taken_keep_it_green() -> None:
+    claude = Answered(family="claude", pick="b")
+    codex = Answered(family="codex", pick="b")
+    settled = taken(1, "Where", "b", "experts", answered=(claude, codex))
+    assert green.reasons(full(decisions=(settled,)), ()) == ()
+    one_family = (claude, Answered(family="claude", pick="b"))
+    split = (claude, Answered(family="codex", pick="a"))
+    # a codex seat that another agent answered: its family is unknown, never a second one
+    replaced = (claude, Answered(family="unknown", pick="b"))
+    for answers in (one_family, (claude,), split, replaced):
+        kept = taken(1, "Where", "b", "experts", answered=answers)
+        [line] = green.reasons(full(decisions=(kept,)), ())
+        assert line.endswith("which no two model families settled")
+    sides = taken(1, "Where", "b", "dialectic", answered=(claude, codex))
+    assert green.reasons(full(decisions=(sides,)), ())[0].endswith("by the dialectic")
+    unsettled = taken(1, "Where", "b", "lead", unsettled=True)
+    assert len(green.reasons(full(decisions=(unsettled,)), ())) == 1
 
 
 def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:
@@ -167,7 +189,7 @@ def test_two_reads_nobody_answered_are_not_green_with_that_reason_first() -> Non
     )[0].startswith("the criteria were not read")
 
 
-def test_checks_the_branch_brought_a_lowered_bar_and_a_red_run_are_not_green() -> None:
+def test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason() -> None:
     lowered = Lowered(
         path="tests/t.py", how="a test removed", reason="it tested a dead flag."
     )
@@ -184,11 +206,21 @@ def test_checks_the_branch_brought_a_lowered_bar_and_a_red_run_are_not_green() -
             "flag. No review said anything of it."
         ),
     )
+    # a review of the release before gave a sentence and no verdict: the owner still reads it
     answered = replace(lowered, reviewer="the flag is gone; fine.")
     said = green.reasons(
         with_landing(small(), checked=replace(CHECKED, lowered=(answered,))), ()
     )
     assert said[0].endswith("The review: the flag is gone; fine.")
+    held = replace(answered, holds=True)
+    assert not green.reasons(
+        with_landing(small(), checked=replace(CHECKED, lowered=(held,))), ()
+    )
+    wrong = replace(lowered, reviewer="the flag still ships in 2.1.", holds=False)
+    [kept] = green.reasons(
+        with_landing(small(), checked=replace(CHECKED, lowered=(held, wrong))), ()
+    )
+    assert kept.endswith("The review: the flag still ships in 2.1.")
     red = green.reasons(
         with_landing(small(), checked=replace(CHECKED, outcome="red")), ()
     )

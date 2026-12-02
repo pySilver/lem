@@ -44,7 +44,10 @@ task's worktree when it belongs to a task, else the one this session works in.
 3. **A decision in doubt of a task**: a lead's level 4 of the ladder (`stages/ladder.md` in the
    `lem` skill), the last one. It is a question in words, below, with the decision's options word
    for word and the facts the levels before found in `--context`; both picking one option settles
-   it, and the lead logs the pick (`--by experts`). Step 4 is then the lead's log, never a page:
+   it, and the lead logs the pick (`--by experts --experts FOLDER`, with the folder of step 1, so
+   that the decision takes the question, the options and each answer with its model family from
+   the record). The brief and each record then name the task, `--task SLUG`, which puts the
+   question's folder in the task's own folder. Step 4 is then the lead's log, never a page:
    nothing of a build waits for the owner.
 
 ## A question in words
@@ -52,13 +55,15 @@ task's worktree when it belongs to a task, else the one this session works in.
 1. **The brief.**
 
    ```bash
-   lem --repo CHECKOUT experts brief --question "TEXT" [--context "TEXT"] [--option "TEXT" ...] [--file PATH ...]
+   lem --repo CHECKOUT experts brief --question "TEXT" [--context "TEXT"] [--option "TEXT" ...] [--file PATH ...] [--task SLUG]
    ```
 
    `--context` is what is being decided and why it came up, in a few sentences; `--option` names an
    option word for word, once for each, two or more, or none for an open question; `--file` names a
-   file that matters, relative to the checkout. The script makes a folder for the question in Lem's
-   state folder, `experts/DATE-TIME-WORDS/`, and writes `brief.md` there. It prints the folder's
+   file that matters, relative to the checkout; `--task` names the task of a decision in doubt.
+   The script makes a folder for the question in Lem's state folder, `experts/DATE-TIME-WORDS/`,
+   or for a task's question in the task's own folder, `tasks/SLUG/experts/DATE-TIME-WORDS/`, and
+   writes `brief.md` there. It prints the folder's
    name (`folder`), the brief's path, each expert with its seat and its answer file, and the
    checkout the experts read, all in the JSON envelope's `result`. The workspace's prune duty
    removes old question folders according to `state.keep_days`.
@@ -73,8 +78,11 @@ task's worktree when it belongs to a task, else the one this session works in.
    says who writes it), and:
 
    ```bash
-   lem --repo CHECKOUT experts record --folder FOLDER --expert NAME
+   lem --repo CHECKOUT experts record --folder FOLDER --expert NAME --agent AGENT [--task SLUG]
    ```
+
+   `AGENT` is the agent you started for that expert (`claude` or `codex`), and `--task` the task of
+   step 1's brief. An answer whose agent is not its seat's counts for no model family.
 
    It writes the answer into the folder's `record.json` and prints the record in `result`: each answer, the
    pick all of them share (`agree`, for a question with options) and who is still to answer

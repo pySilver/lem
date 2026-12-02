@@ -7,9 +7,11 @@ import pytest
 
 from fakes.command import lem
 from fakes.repo import RealRepo, run_git, write
-from lem.addons.experts import ask, audience, record, seats
+from lem.addons.experts import answers, ask, audience, record, seats
 from lem.addons.experts.records import Asked, Brief
 from lem.kernel.errors import Refusal
+from lem.records.decisions import Answered
+from lem.store.places import state_of
 
 SELLER = ".lem/personas/seller.md"
 PROFILE = ".lem/profile.md"
@@ -68,6 +70,46 @@ def test_brief_and_shared_pick(tmp_path: Path) -> None:
     whole = record.record(repo.checkout, saved.folder, "astra")
     assert not whole.waiting and whole.agree == "Redis"
     assert first.read_text() == exact
+
+
+def test_a_tasks_question_lives_in_its_folder_and_gives_each_answer_its_agents_family(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {SELLER: PERSON, PROFILE: b"# Store\n"})
+    state = state_of(repo.checkout)
+    for slug in ("gift-note", "other-task"):
+        (state / "tasks" / slug).mkdir(parents=True)
+    asked = Asked(
+        question="Which store?",
+        options=("Redis", "Postgres"),
+        seats=EXPLICIT,
+        task="gift-note",
+    )
+    saved = ask.ask(repo.checkout, asked)
+    assert Path(saved.dir).parent == state / "tasks" / "gift-note" / "experts"
+    exact = "pick: Redis\nwhy: Existing.\n"
+    for name in ("fable", "astra"):
+        Path(saved.answers[name]).write_text(exact)
+    record.record(repo.checkout, saved.folder, "fable", ("gift-note", "claude"))
+    # the codex seat was answered by a claude agent: its family is unknown
+    record.record(repo.checkout, saved.folder, "astra", ("gift-note", "claude"))
+    found = answers.briefed(repo.checkout, saved.folder, "gift-note")
+    assert (found.question, found.options) == ("Which store?", ("Redis", "Postgres"))
+    assert found.answered == (
+        Answered(family="claude", pick="Redis"),
+        Answered(family="unknown", pick="Redis"),
+    )
+    for task in ("other-task", "no-such-task"):
+        with pytest.raises(Refusal):
+            answers.briefed(repo.checkout, saved.folder, task)
+    # the same folder reached through a link in the task's folder is refused
+    link = state / "tasks" / "other-task" / "experts"
+    link.symlink_to(Path(saved.dir).parent)
+    with pytest.raises(Refusal, match="expert folder"):
+        answers.briefed(repo.checkout, saved.folder, "other-task")
+    owners = ask.ask(repo.checkout, Asked(question="Which cache?", seats=EXPLICIT))
+    with pytest.raises(Refusal, match="expert folder"):
+        answers.briefed(repo.checkout, owners.folder, "gift-note")
 
 
 def test_open_question_persists_words_and_never_picks(tmp_path: Path) -> None:

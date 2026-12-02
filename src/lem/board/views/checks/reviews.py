@@ -10,6 +10,7 @@ from lem.board.inputs.parts import Row
 from lem.board.inputs.task.checks import Proposal
 from lem.board.views import rounds
 from lem.board.views.reasons import reasons
+from lem.model.landing import green
 
 if TYPE_CHECKING:
     from lem.board.views.world import World
@@ -17,10 +18,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # What green means, as the proposal says it.
-GREEN = (
-    "the checks passed with the bar where it was, the review left no must-fix, no "
-    "criterion changed, and no decision past the personas was taken without an answer"
-)
+GREEN = green.MEANS.replace("The checks", "the checks", 1)
 SHORT = 7
 
 

@@ -1,6 +1,7 @@
 """The reasons of green that the owner's absence gives (`main:land.not_green`): criteria
-nobody approved or approved without him, and each decision of his taken past the personas,
-left unsettled, or taken by time when he did not answer a card (`model/owner/pick.py`)."""
+nobody approved or approved without him, and each decision of his taken by the dialectic, by
+experts that no two model families settled, left unsettled, or taken by time when he did not
+answer a card (`model/owner/pick.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 UNSETTLED = "the lead's pick, which no level of the ladder settled"
+ONE_FAMILY = ", which no two model families settled"
 
 
 def approval(task: Task) -> tuple[str, ...]:
@@ -39,6 +41,8 @@ def decided(decision: Taken) -> str:
     card waited and its event's document."""
     taken = green_words.taken_by(decision)
     who = UNSETTLED if decision.unsettled else f"by {taken}"
+    if decision.by == "experts":
+        who += ONE_FAMILY
     if decision.waited is not None:
         who = (
             f"by Lem after its card waited {minutes(decision.waited)} with no answer; the "
@@ -49,7 +53,8 @@ def decided(decision: Taken) -> str:
 
 
 def decisions(task: Task) -> tuple[str, ...]:
-    """Each decision of his taken past the personas, left unsettled, or taken by time."""
+    """Each decision of his taken by the dialectic, by experts of one model family, left
+    unsettled, or taken by time."""
     return tuple(
         decided(decision)
         for decision in task.decisions

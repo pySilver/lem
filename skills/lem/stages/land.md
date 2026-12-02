@@ -239,7 +239,8 @@ their own `say`, and take the landing up as after a cut-off.
    - The change did not lower the bar, read again after the preflight's read: no new lint or type
      suppression, no skipped or deleted test, no fewer assertions in a test file. A lowered bar
      passes only with a reason for that file in the plan, under `## The bar`, as `- PATH: REASON`;
-     and then the request is not green (step 6), because the owner reads that line himself. The fast
+     the review judges that reason (`"holds"` in its record), and the request is not green
+     (step 6) only for a lowered bar whose reason the review does not hold. The fast
      track has no plan for the reason, and the step refuses its lowered bar (`bar`) and takes the
      task back to `shaping`, held for the owner's interview: tell the owner so in one line and go on
      with an interview, as `stages/new.md` says for "The fast track", step 3.
@@ -447,9 +448,11 @@ their own `say`, and take the landing up as after a cut-off.
    everything else; then the request in the owner's words, the criteria with their tests, each
    check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
    took it and why, and your notes. Green means seven things, the seven the step checks: the
-   checks passed with the bar where it was; a review with at least one source left no must-fix
-   and saw the change as it is; no criterion changed during the build; nothing of the owner's went
-   past the personas without him (`stages/ladder.md`), and no criteria were approved without him;
+   checks passed with the bar where it was, or lowered only where the review holds the reason;
+   a review with at least one source left no must-fix
+   and saw the change as it is; no criterion changed during the build; nothing of the owner's was
+   decided without him by the dialectic, by experts that no two model families settled, or by no
+   level (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
    task on the fast track is not careful. A green request that is not careful needs no read from
    the owner, nor a green careful one where `branch.careful` is `agent`: the merge agent reads it

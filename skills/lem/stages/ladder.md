@@ -38,18 +38,26 @@ record shows later which level changes picks and which never does.
    Open each cite yourself. No break you can confirm: settled, `--by dialectic`. A confirmed break
    is a fact, and it goes to the experts with the question.
 4. **The experts.** The `lem-ask-expert` skill with the question in words (`lem --repo WORKTREE
-   experts brief --question TEXT --context TEXT --option TEXT ...`, with each confirmed break in
-   the context), then `record --folder` for each answer, which prints whether they agree. Both
-   for one option: settled, `--by experts`. On a machine with one of their agents (no Codex), one
-   expert answers alone, and its pick settles: `--by experts`, which the record and the pull
-   request name as one expert.
+   experts brief --task SLUG --question TEXT --context TEXT --option TEXT ...`, with each confirmed
+   break in the context, so that the question's folder is in the task's own folder), then `record
+   --folder FOLDER --task SLUG --agent AGENT` for each answer, which prints whether they agree.
+   Both for one option: settled, `lem decisions log SLUG --by experts --experts FOLDER --chose
+   OPTION --why TEXT`, with no `--what` and no `--option`: the log takes the question and the
+   options from the experts' record, keeps each answer with the model family of the agent that
+   gave it, and refuses a `--chose` that is not the option every expert picked, exactly as the
+   brief gave it. One brief feeds one decision: a second decision briefs the experts again. On a machine with
+   one of their agents (no Codex), one expert answers alone, and its pick settles the same way,
+   which the record and the pull request name as one expert. Experts that split settle nothing:
+   the next level.
 5. **Else your pick stands**: `--by lead --unsettled`.
 
 ## The end
 
-- **The log is the end**, and the work goes on. The pull request is not green for a decision of the
-  dialectic, of the experts or one that no level settled, and stays green for one of the gate or
-  the personas; the owner reads each at the pull request and asks for a fix when it was wrong.
+- **The log is the end**, and the work goes on. The pull request stays green for a decision of the
+  gate, of the personas, or of the experts when two model families on record picked the option
+  taken. It is not green for a decision of the dialectic (your own family twice), of experts of
+  one family (one expert alone, or two seats of one agent), or one that no level settled: the
+  owner reads each at the pull request and asks for a fix when it was wrong.
 - **The story.** A decision that the dialectic, the experts or no level settled is important, and
   carries its story (`prompts/writing.md`) in `--case`, `--case-was` and `--cause`; the log refuses
   one without. Its chart, when it branches, is a file you write and name with `--chart FILE`. Each

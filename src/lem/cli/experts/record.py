@@ -1,9 +1,13 @@
 """`lem experts record`: record one expert's answer.
 
-lem experts record --folder DIR --expert NAME [--seat S]...
+lem experts record --folder DIR --expert NAME [--task SLUG] [--agent claude|codex] [--seat S]...
+
+`--task` names the task whose question it is (`lem experts brief --task`), and `--agent` the
+agent the harness started for the expert, which a decision of the experts counts as the
+answer's model family.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import click
 import msgspec
@@ -20,12 +24,15 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
     folder: str
     expert: str
+    task: str | None = None
+    agent: Literal["claude", "codex"] | None = None
     seats: tuple[str, ...] = ()
 
 
 def run(call: Call) -> Summary:
     """Run the experts command in the active checkout."""
-    return record.record(folder(), call.folder, call.expert)
+    where = (call.task, call.agent)
+    return record.record(folder(), call.folder, call.expert, where)
 
 
 COMMAND = click.Command(
@@ -37,6 +44,12 @@ COMMAND = click.Command(
             help="the folder of the question, as brief printed it",
         ),
         click.Option(["--expert"], required=True, help="the expert that answered"),
+        click.Option(["--task"], help="the task whose question it is"),
+        click.Option(
+            ["--agent"],
+            type=click.Choice(["claude", "codex"]),
+            help="the agent the harness started for the expert",
+        ),
         click.Option(
             ["--seat", "seats"],
             multiple=True,

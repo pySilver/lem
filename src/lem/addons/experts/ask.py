@@ -61,7 +61,7 @@ def ask(source: Path, asked: Asked) -> Brief:
     drafted = inputs(asked, refs.checkout(source).path, source)
     people = audience.describe(project.resolve(source))
     folder = folders.make(
-        state_of(checkout_of(source)), drafted.question, drafted.asked
+        state_of(checkout_of(source)), drafted.question, drafted.asked, asked.task
     )
     return publish(folder, drafted, people)
 

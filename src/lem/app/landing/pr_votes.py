@@ -1,0 +1,61 @@
+"""How a level of the ladder settled a decision, in its line of the pull request
+(`main:land.decided`): the personas by their votes, and the experts by their answers on record,
+each with the model families that gave them."""
+
+from types import MappingProxyType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from lem.records.decisions import Taken
+
+FAMILIES = MappingProxyType({1: "one model family", 2: "two model families"})
+NO_FIT = "no option fit"
+
+
+def kinds(count: int) -> str:
+    """`one model family`, `two model families`, or the count in words of its own."""
+    return FAMILIES.get(count, "{0} model families").format(count)
+
+
+def voters(decision: Taken, part: int) -> set[str]:
+    """The personas (part 0) or the model families (part 2) of a decision's votes, each
+    voter written `PERSONA, FAMILY`."""
+    parts = (name.partition(", ")[part] for name, _ in decision.votes)
+    return set(filter(None, parts))
+
+
+def voted(decision: Taken) -> str:
+    """How the personas settled a decision: their votes, the personas and the model
+    families, all for it."""
+    count = len(voters(decision, 2))
+    named = f", {kinds(count)}" if count else ""
+    personas = len(voters(decision, 0))
+    return f": {len(decision.votes)} votes of {personas} personas{named}, all for it"
+
+
+def families(decision: Taken) -> str:
+    """The model families of the experts' answers, counted and named."""
+    named = sorted({answer.family for answer in decision.answered})
+    listed = ", ".join(named)
+    return f"{kinds(len(named))} ({listed})"
+
+
+def answered(decision: Taken) -> str:
+    """How the experts answered a decision: their answers on record and the model families,
+    each family with its pick when not all took the option taken."""
+    picks = [answer.pick or NO_FIT for answer in decision.answered]
+    if all(pick == decision.chose for pick in picks):
+        return f": {len(picks)} answers of {families(decision)}, all for it"
+    each = "; ".join(
+        f"{answer.family}: {pick}"
+        for answer, pick in zip(decision.answered, picks, strict=True)
+    )
+    return f": answers of {families(decision)}, {each}"
+
+
+def said(decision: Taken) -> str:
+    """The votes of the personas, or the answers of the experts on record; nothing for a
+    decision of another level."""
+    if decision.by == "personas":
+        return voted(decision)
+    return answered(decision) if decision.answered else ""

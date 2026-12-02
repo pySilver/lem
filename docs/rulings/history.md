@@ -52,9 +52,9 @@ bullet.
   `tests/journeys/landing/test_checks.py::test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take`. (2026-11-16)
 - **A partial review is a review.**
   `tests/unit/landing/test_review.py::test_a_partial_review_is_a_review_and_keeps_who_did_not_answer`. (2026-11-16)
-- **A lowered bar (a new suppression, a skipped or deleted test, fewer assertions) makes a pull request not green also when the plan gives its reason.**
-  `tests/unit/landing/test_green.py::test_checks_the_branch_brought_a_lowered_bar_and_a_red_run_are_not_green`;
-  `tests/unit/landing/test_bar.py` (the kinds of reduction in the bar). (decided 2026-11-16)
+- **A lowered bar (a new suppression, a skipped or deleted test, fewer assertions) whose reason the review holds is the reviewers' judgment, and no reason for not green; one that the review does not hold, or on which it gave no verdict, is.**
+  `tests/unit/landing/test_green.py::test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason`;
+  `tests/unit/landing/test_bar.py` (the kinds of reduction in the bar). (2026-12-01)
 - **A small change never gets a polish pass.**
   `tests/journeys/landing/test_fast_track.py::test_the_fast_track_checks_its_criterion_once_and_lands`;
   `skills/lem/prompts/small.md` (the fast-track builder). (decided 2026-11-16, 2026-11-17)

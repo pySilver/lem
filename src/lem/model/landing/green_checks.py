@@ -1,6 +1,7 @@
 """The reasons of green that the checks give (`main:land.not_green`): commands the branch
-brought, a run that did not pass, a lowered bar with the builder's reason and the review's
-answer, and a criterion whose test nobody saw fail on the base and pass on the tip."""
+brought, a run that did not pass, a lowered bar whose reason the review does not hold, with the
+builder's reason and the review's answer, and a criterion whose test nobody saw fail on the base
+and pass on the tip."""
 
 from typing import TYPE_CHECKING
 
@@ -42,12 +43,15 @@ def lowered_line(lowered: Lowered) -> str:
 
 def checks(landing: Landing) -> tuple[str, ...]:
     """The reasons of the checks: the branch's own commands, a run that did not pass, and
-    each lowered bar."""
+    each lowered bar whose reason the review does not hold: one it held is the reviewers'
+    judgment, and one no review gave a verdict on stays the owner's to read."""
     checked = landing.checked
     if checked is None:
         return (NOT_PASSED,)
     passed = () if checked.outcome == "passed" else (NOT_PASSED,)
-    lowered = tuple(map(lowered_line, checked.lowered))
+    lowered = tuple(
+        lowered_line(one) for one in checked.lowered if one.holds is not True
+    )
     return own(checked) + passed + lowered
 
 

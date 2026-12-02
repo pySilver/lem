@@ -24,10 +24,14 @@ type Count = Annotated[int, msgspec.Meta(ge=0)]
 
 
 class Named(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """A profile of the round, or a source that did not answer, with why."""
+    """A profile of the round, or a source that did not answer, with why; or a file whose bar
+    the change lowers, with the review's sentence on the builder's reason and whether that
+    reason holds; an entry with no verdict leaves it unknown, which keeps the request not
+    green for that file."""
 
     name: Line
     why: Line
+    holds: bool | None = None
 
 
 class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -63,9 +67,10 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 def kept(entries: tuple[Named, ...]) -> tuple[records.Named, ...]:
-    """Names with their why, as the task's record keeps them."""
-    made = records.Named
-    return tuple(made(name=one.name, why=one.why) for one in entries)
+    """Names with their why, and a lowered bar's verdict, as the task's record keeps them."""
+    return tuple(
+        records.Named(name=one.name, why=one.why, holds=one.holds) for one in entries
+    )
 
 
 def defects(said: Said) -> tuple[Outside, ...]:

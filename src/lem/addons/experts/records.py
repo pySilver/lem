@@ -18,23 +18,26 @@ class Assigned(Named, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
-    """An expert's words, with either an answer, a pick or no fit."""
+    """An expert's words, with either an answer, a pick or no fit, and the agent that the
+    harness started for it (`agent`; None where nobody said)."""
 
     why: str
     at: Moment
     pick: str | None = None
     answer: str | None = None
     none: bool = False
+    agent: str | None = None
 
 
 class Asked(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """What the owner or the lead asks the experts."""
+    """What the owner or the lead asks the experts, and the task it belongs to, if any."""
 
     question: str
     context: str = ""
     options: tuple[str, ...] = ()
     files: tuple[str, ...] = ()
     seats: tuple[str, ...] = ()
+    task: str | None = None
 
 
 class Record(Frozen, frozen=True, kw_only=True):

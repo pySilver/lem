@@ -19,11 +19,23 @@ class Story(Frozen, frozen=True, kw_only=True):
     cause: str
 
 
+class Answered(Frozen, frozen=True, kw_only=True):
+    """One expert's answer to a decision of the experts, as the experts' record holds it: the
+    model family of its seat (its agent, `claude` or `codex`) and the option it picked, None
+    when no option fit."""
+
+    family: str
+    pick: str | None = None
+
+
 class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     """A decision: what was asked, what was chosen and why, by which level, and what each
     level and persona said. A pick by time is one by `lem`: the recommended option of a card
     that waited `waited` minutes with no answer of the owner (a key that Lem 0.4.7 reads past),
-    which makes the pull request his, with its event's document `event-ID.md`."""
+    which makes the pull request his, with its event's document `event-ID.md`. A decision of
+    the experts keeps each expert's answer with its model family (`answered`) and the folder of
+    the experts' question that fed it (`brief`), keys that the release before reads past; a
+    decision of the release before has none, and stays one that no two families settled."""
 
     id: int
     at: Moment
@@ -43,6 +55,8 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     advisers: tuple[str, ...] = ()
     story: Story | None = None
     waited: int | None = None
+    answered: tuple[Answered, ...] = ()
+    brief: str | None = None
 
 
 class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):

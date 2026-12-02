@@ -6,6 +6,7 @@ import dataclasses
 import threading
 from typing import TYPE_CHECKING
 
+import click
 import pytest
 from msgspec.structs import replace
 
@@ -15,12 +16,14 @@ from fakes.harness import FakeHarness
 from fakes.ports import fake_ports
 from lem.app.criteria import approve, show
 from lem.app.decisions import breaker, criterion, listing, log, stopping
+from lem.cli.decisions import log as command
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
-from lem.model.decisions import chart, document
+from lem.model.decisions import chart, document, experts
 from lem.model.decisions.criterion import Asked
 from lem.model.decisions.log import Logged
 from lem.ports.harness import Missing
+from lem.records.decisions import Answered
 from lem.records.holds import BreakerHold, Parked
 from lem.records.journal.task import DecisionNoted
 from lem.store import places, tasks
@@ -213,6 +216,68 @@ def test_the_experts_write_which_of_them_answer_here(
         ),
     )
     assert refused(logs, none, checkout, told).code == "no-expert"
+
+
+def test_the_experts_answers_go_with_their_level_and_the_one_option_they_all_picked(
+    checkout: Path, ports: Ports
+) -> None:
+    both = (
+        Answered(family="claude", pick="both"),
+        Answered(family="codex", pick="both"),
+    )
+    told = lead(by="experts", story=STORY, answered=both)
+    assert logs(ports, checkout, told).answered == both
+    other = refused(logs, ports, checkout, replace(told, chose="one"))
+    assert other.why == "the experts picked 'both', and --chose says 'one'"
+    split = (both[0], Answered(family="codex", pick="one"))
+    assert refused(logs, ports, checkout, replace(told, answered=split)).why == (
+        "the experts picked 'both', 'one', and --chose says 'both'"
+    )
+    assert refused(logs, ports, checkout, lead(answered=both)).why == (
+        "--experts is the record of the experts' answers"
+    )
+
+
+def test_one_brief_of_the_experts_feeds_one_decision_and_labels_stay_exact(
+    checkout: Path, ports: Ports
+) -> None:
+    both = (
+        Answered(family="claude", pick="Use  Redis"),
+        Answered(family="codex", pick="Use  Redis"),
+    )
+    told = lead(
+        by="experts", story=STORY, answered=both, brief="2026-12-02-100000-store"
+    )
+    assert refused(logs, ports, checkout, replace(told, chose="Use Redis")).code == (
+        "decision-form"
+    )
+    first = logs(ports, checkout, replace(told, chose="Use  Redis"))
+    assert first.brief == "2026-12-02-100000-store"
+    again = refused(logs, ports, checkout, replace(told, chose="Use  Redis"))
+    assert again.why == (
+        f"the experts' question 2026-12-02-100000-store fed decision {first.id} of this "
+        "task already"
+    )
+
+
+def test_the_question_and_options_of_a_decision_of_the_experts_are_their_records() -> (
+    None
+):
+    briefed = experts.Briefed(
+        question="Which store keeps the sessions?",
+        options=("Use Redis", "Use Postgres"),
+        answered=(Answered(family="claude", pick="Use Redis"),),
+    )
+    assert experts.taken_from(briefed, None, ()) == briefed
+    assert experts.taken_from(briefed, "Which store keeps the sessions?", ()) == briefed
+    # a label that differs only in white space is another label
+    with pytest.raises(Refusal, match="is not the experts' question"):
+        experts.taken_from(briefed, "Which store  keeps the sessions?", ())
+    # the same option text in another question settles nothing here
+    with pytest.raises(Refusal, match="is not the experts' question"):
+        experts.taken_from(briefed, "Which cache keeps the carts?", ())
+    with pytest.raises(Refusal, match="options word for word"):
+        experts.taken_from(briefed, None, ("Use Redis", "Use Memcached"))
 
 
 def test_a_chart_keeps_its_lines_without_its_fence(
@@ -542,3 +607,11 @@ def test_an_argument_that_is_not_utf_8_text_is_refused_before_it_is_written(
     bad = "\udcff"
     assert refused(logs, ports, checkout, lead(why=bad)).code == "not-text"
     assert world.read(checkout).task.decisions == ()
+
+
+def test_a_decision_with_no_question_of_its_own_and_no_experts_record_is_a_usage_error() -> (
+    None
+):
+    call = command.Call(slug=world.SLUG, chose="both", why="it holds", by="lead")
+    with pytest.raises(click.UsageError, match="--what is needed"):
+        command.logged_of(call)

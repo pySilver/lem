@@ -1163,7 +1163,7 @@
             "--what": {
               "aliases": [],
               "value": true,
-              "required": true
+              "required": false
             },
             "--chose": {
               "aliases": [],
@@ -1249,6 +1249,11 @@
               "type": "int"
             },
             "--words": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--experts": {
               "aliases": [],
               "value": true,
               "required": false
@@ -3650,6 +3655,11 @@
               "value": true,
               "required": false,
               "repeat": true
+            },
+            "--task": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": []
@@ -3672,6 +3682,20 @@
               "aliases": [],
               "value": true,
               "required": true
+            },
+            "--task": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--agent": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "choices": [
+                "claude",
+                "codex"
+              ]
             },
             "--seat": {
               "aliases": [],

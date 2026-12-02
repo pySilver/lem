@@ -182,7 +182,8 @@ def test_a_stop_between_the_rebase_and_its_record_keeps_the_review_the_mark_name
 # The review's word on the bar as the review attempt keeps it (`Reviewed.lowered`), and the bar
 # of the run before with no word on it: the word is the review's alone.
 WORDED = replace(
-    REVIEWED, lowered=(Named(name=LOWERED.path, why=LOWERED.reviewer or ""),)
+    REVIEWED,
+    lowered=(Named(name=LOWERED.path, why=LOWERED.reviewer or "", holds=True),),
 )
 UNWORDED = replace(LOWERED, reviewer=None)
 # The tip `file` made after the review, and a tip with a commit nobody reviewed.
@@ -228,6 +229,16 @@ def judgment_of(context: Here) -> checks_verdict.Judgment:
     )
 
 
+def held(context: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[bool | None, ...]:
+    """The review's verdict on each mark of the run's lowered bar."""
+    judgment = judgment_of(context)
+    cleared = checks_ready.began(context.record, at=LATER)
+    monkeypatch.setattr(checks_verdict.tasks, "read", lambda *_: cleared)
+    assert judgment.reread() is None
+    verdict = judgment.barred(context.world.tip or "")
+    return tuple(one.holds for one in verdict.run.lowered)
+
+
 def ran(context: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[str, ...]:
     """The lines of the run's lowered bar, in the order of a real run (`checks_step.act`): the
     judgment is built on the record the run started from, `began` clears its `checked` in the
@@ -251,6 +262,7 @@ def test_the_run_after_a_clean_rebase_keeps_the_reviews_word_on_the_lowered_bar(
     checked = replace(CHECKED, lowered=(UNWORDED,))
     context = landing_checks(tmp_path, monkeypatch, checked=checked)
     assert ran(context, monkeypatch) == SAID
+    assert held(context, monkeypatch) == (True,)
 
 
 def test_a_run_on_a_tip_the_review_does_not_cover_gives_the_bar_no_word(

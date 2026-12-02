@@ -2,9 +2,11 @@
 (`skills/lem/prompts/merge.md`; `main:land.cmd_merge_review`): the owner's words as he gave
 them (the record's `ask`), the task's folder and worktree,
 the pull request, the range and its diff, the track, the task's files, the reviews, whether it
-is green and careful, who lands, who lands a careful change, why the owner merges, the task's
-gap round, the pictures, the filed items, the stand-ins, the two ways the owner tries the branch,
-the base it reads, and what moved on it.
+is green (its reasons read again now, `merge_standing.reasons_now`, as `owner_merges` reads them,
+so that a proposal made before a reason stopped counting is judged by the reasons as they count
+now) and careful, who lands, who lands a careful change, why the owner merges, the task's gap round,
+the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
+it reads, and what moved on it.
 
 The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
 `landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
@@ -23,7 +25,7 @@ from lem.app.landing import (
     merge_world,
     stand_ins,
 )
-from lem.model.landing import merge
+from lem.model.landing import merge, merge_standing
 from lem.records.base import Frozen, Sha
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Pull
@@ -131,8 +133,8 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
             str(context.folder / one.review) for one in landing.reviews if one.review
         ),
         decisions=f"lem decisions list {task.slug}",
-        green=not proposed.reasons,
-        not_green=proposed.reasons,
+        green=not merge_standing.reasons_now(context.record, context.world),
+        not_green=merge_standing.reasons_now(context.record, context.world),
         careful=proposed.careful,
         land=context.world.rules.land,
         land_careful=context.world.rules.careful,

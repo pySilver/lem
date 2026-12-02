@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
+from lem.model.landing import green
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Row
@@ -15,10 +16,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # What green means, in the words of the first line of a green pull request.
-GREEN = (
-    "The checks passed with the bar where it was, the review left no must-fix, no "
-    "criterion changed, and no decision past the personas was taken without an answer"
-)
+GREEN = green.MEANS
 ALERT = "triangle-exclamation"
 BAD = "bad"
 # A session the task lacks, or that stopped, as its chip says it, and the chip's hover.

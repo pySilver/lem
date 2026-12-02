@@ -1,6 +1,10 @@
 """`lem experts brief`: the experts' brief of one question in words.
 
 lem experts brief --question Q [--context C] [--option O]... [--file F]... [--seat S]...
+    [--task SLUG]
+
+With `--task`, the question belongs to that task (a decision of its ladder), and its folder is in
+the task's own folder, where `lem decisions log --experts` reads it.
 """
 
 import click
@@ -44,6 +48,7 @@ COMMAND = click.Command(
             multiple=True,
             help="an expert, once for each, in the place of seats.experts",
         ),
+        click.Option(["--task"], help="the task whose decision the question is"),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help="The experts' brief of one question in words.",
