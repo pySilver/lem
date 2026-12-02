@@ -24,6 +24,7 @@ from lem.model.landing import (
     propose,
 )
 from lem.model.landing.merge_asked import Asked
+from lem.records.journal.landing import CheckEnd
 from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import OwnerMerge, Proposed, ReasonKey, Standing
 from lem.records.landing.review import Counts
@@ -131,9 +132,7 @@ def must_fix_case() -> tuple[Record, Standing]:
     return with_landing(record, proposed=made, standing=stands), stands
 
 
-def test_today_the_board_drops_an_uncovered_approval_that_the_approval_check_of_the_merge_keeps() -> (
-    None
-):
+def test_the_board_and_the_merge_step_agree_that_an_uncovered_approval_stands() -> None:
     record, stands = must_fix_case()
     now = facing(tip=OTHER)
     landing = record.landing
@@ -146,16 +145,14 @@ def test_today_the_board_drops_an_uncovered_approval_that_the_approval_check_of_
         ReasonKey(kind="uncovered", subject="floor"),
     )
     assert proposed.reasons[0].startswith("the review does not cover this change")
-    # with no world (the board, the front of the merge line, the owner's rows, the server's
-    # duty) the reason is the must-fix alone, so the digest differs and his approval does
-    # not stand
+    # with no world the words are the must-fix alone, so the digest of the words of 0.4.9
+    # differs; the one rule takes the coverage from the proposal, and the line keeps him
     assert green.reasons(record, ()) == ("the review left 1 must-fix",)
-    assert merge_standing.standing_of(record) is None
-    assert not merge_front.waits(record)
-    assert merge_front.front((record,)) is None
-    # with the world, the approval's check of the merge step (`standing_of`, and the check
-    # of `tip_why` for his standing merge) keeps it; the whole merge is not run here
-    assert merge_standing.standing_of(record, now) == stands
+    assert merge_approval.stands(record).standing == stands
+    assert merge_front.waits(record)
+    assert merge_front.front((record,)) == record.task.slug
+    # with the world, the merge step's check of his standing merge keeps it too
+    assert merge_approval.stands(record, now).standing == stands
     assert merge_asked.tip_why(record, SERVER, now) is None
     # the keys of the read with no world say that it cannot know the coverage
     alone_found = [reason.key for reason in green.found(record, ())]
@@ -190,39 +187,59 @@ def test_a_proposal_that_ends_his_approval_in_the_same_second_ends_it() -> None:
     assert merge_standing.standing_of(found) is None
 
 
-def recheck(checked: Checked | None) -> Record:
-    """`task-a` approved and in its run of the checks on the moved base, with `checked`."""
+def recheck(checked: Checked | None, *, keys: bool = True) -> Record:
+    """`task-a` approved and in its run of the checks on the moved base, with `checked`: his
+    approval of a proposal made with the keys of its reasons, or with `keys` False, of one of
+    Lem 0.4.9, with none."""
     found = opened(phase="preparing", based=replace(BASED, base=MOVED), checked=checked)
     found = replace(found, task=replace(found.task, slug="task-a", status="landing"))
     landing = found.landing
     assert landing is not None and landing.proposed is not None
+    proposed = landing.proposed
+    if keys:
+        proposed = propose.made(opened(), world(), ())
     return with_landing(
-        found, standing=merge_approval.granted(landing.proposed, "board", MOMENT)
+        found,
+        proposed=proposed,
+        standing=merge_approval.granted(proposed, "board", MOMENT),
     )
 
 
-# Each state of the run on the moved base: whether `standing_of` says his approval stands,
-# and whether the task holds the front of the merge line, today.
+# Each state of the run on the moved base: whether his approval stands by the one rule, and
+# whether the task holds the front of the merge line. A run that runs or passed keeps both; a
+# stopped one keeps the approval and its place by its moment, and gives the front to the next
+# until a run begins again; a red one cannot merge: the approval does not stand while the run
+# is red, the task leaves the line, and its builder's fix brings it back.
 RECHECKS = {
     "running": (None, True, True),
     "passed": (replace(CHECKED, base=MOVED), True, True),
-    "stopped": (replace(CHECKED, base=MOVED, outcome="stopped"), False, False),
+    "stopped": (replace(CHECKED, base=MOVED, outcome="stopped"), True, False),
     "red": (replace(CHECKED, base=MOVED, outcome="red"), False, False),
 }
 
 
 @pytest.mark.parametrize("state", RECHECKS)
-def test_today_a_stopped_or_red_recheck_drops_the_approval_that_a_direct_read_still_sees(
+def test_a_stopped_recheck_keeps_the_approval_and_a_red_one_holds_it(
     state: str,
 ) -> None:
     checked, stands, holds = RECHECKS[state]
     record = recheck(checked)
+    if checked is not None:
+        # the run's end on the journal, which says when the run stopped
+        end = CheckEnd(at=LATER, outcome=checked.outcome, say="the checks ended")
+        record = replace(record, journal=(*record.journal, end))
     landing = record.landing
     assert landing is not None
-    # `merge_recheck`, `moved_base`, `repair_limit` and `merge.decide` read the field itself
-    assert landing.standing is not None
-    assert (merge_standing.standing_of(record) is not None) == stands
+    # the approval on record, which the repair of a red run and the strict base read
+    assert merge_approval.given(landing) is not None
+    assert (merge_approval.stands(record).standing is not None) == stands
+    assert merge_front.waits(record) == stands
     assert (merge_front.front((record,)) == "task-a") == holds
+    # an approval of Lem 0.4.9 stays on its rule: the digest of the reasons of now, which a
+    # run that stopped or went red changes
+    old = replace(recheck(checked, keys=False), journal=record.journal)
+    held = merge_approval.stands(old).standing is not None
+    assert held == (state in {"running", "passed"})
 
 
 def test_a_carry_through_a_reviewed_resolution_keeps_the_keys_he_approved() -> None:

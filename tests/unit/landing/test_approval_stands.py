@@ -138,15 +138,7 @@ def recheck_in(state: str) -> Record:
         "stopped": replace(CHECKED, base="a" * 40, outcome="stopped"),
         "red": replace(CHECKED, base="a" * 40, outcome="red"),
     }
-    found = recheck(runs[state])
-    landing = found.landing
-    assert landing is not None and landing.proposed is not None
-    made = propose.made(with_landing(found, phase="open", checked=CHECKED), NOW, ())
-    return with_landing(
-        found,
-        proposed=made,
-        standing=merge_approval.granted(made, "board", MOMENT),
-    )
+    return recheck(runs[state])
 
 
 # Each case: the record, the look of the reader (None: no look at the repository), and the

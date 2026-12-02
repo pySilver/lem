@@ -4,11 +4,14 @@ from the task records at each look, with no record of its own.
 
 An approval waits in the line (`waits`, which the board's count of the line reads too) while
 the task is open or landing, no merge call of it is on record, no red run of its recheck keeps it
-out until its builder's fix is proposed (`merge_recheck.repair`), its newest run is not red, no
-refusal of its proposed tip but Lem's own for a moved base ends it, and the owner's merge
-stands. It holds the front (`holds`) while, beside that, no hold stops the task (a park, a
-block, a breaker, a release two back, a question to the owner), GitHub does not hold its merge
-in its queue, and the newest run of its round did not end stopped with no run begun after it.
+out until its builder's fix is proposed (`merge_recheck.repair`), its newest run is not red, and
+the owner's approval stands by the one rule (`merge_approval.stands`, which a refusal of its
+proposed tip but Lem's own for a moved base ends; while its recheck runs, stopped or not, the
+proposal's reasons stand in). It holds the front (`holds`) while, beside that, no hold stops
+the task (a park, a block, a breaker, a release two back, a question to the owner), GitHub does
+not hold its merge in its queue, and the newest run of its round did not end stopped with no
+run begun after it: a stopped run keeps the task's place in the line by the moment of the
+approval, and gives the front to the next approval until a run begins again.
 Of the tasks that hold it, one in its run on the moved base comes first
 (`merge_recheck.rechecks`): a task in its `landing`, or open after the round that its approval
 began on a moved base ended green, so that the run keeps the front until the task merges or
@@ -27,7 +30,7 @@ once.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_recheck, merge_standing
+from lem.model.landing import merge_approval, merge_recheck
 from lem.model.landing.world import Due
 from lem.records.journal.landing import CheckEnd
 
@@ -44,8 +47,9 @@ CODE = "front"
 
 
 def waits(record: Record) -> bool:
-    """A standing approval waits through the base work, unless the checks or the forge refuse
-    it."""
+    """A standing approval waits through the base work, unless the checks refuse it; whether
+    it stands, a refusal of its tip but Lem's own for a moved base too, is the one rule's
+    (`merge_approval.stands`)."""
     landing = record.landing
     if landing is None or record.task.status not in LINED:
         return False
@@ -54,15 +58,7 @@ def waits(record: Record) -> bool:
     checked = landing.checked
     if merge_recheck.repair(landing) or (checked and checked.outcome == "red"):
         return False
-    refused, proposed = landing.refused, landing.proposed
-    if (
-        refused is not None
-        and proposed is not None
-        and refused.tip == proposed.tip
-        and (refused.source != "lem" or refused.kind != "base")
-    ):
-        return False
-    return merge_standing.standing_of(record) is not None
+    return merge_approval.stands(record).standing is not None
 
 
 def stopped(record: Record) -> bool:
@@ -111,8 +107,7 @@ def front(records: Iterable[Record]) -> Slug | None:
 def approved(record: Record) -> Moment | None:
     """The moment of the owner's approval of a task that may hold the front; None for any
     other task."""
-    landing = record.landing
-    standing = landing.standing if landing else None
+    standing = merge_approval.stands(record).standing
     return standing.at if standing is not None and holds(record) else None
 
 
