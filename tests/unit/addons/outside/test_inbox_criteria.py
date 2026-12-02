@@ -160,7 +160,7 @@ def test_criteria_that_name_only_the_developer_say_that_nobody_read_them(
 ) -> None:
     line = (
         "The personas did not read these criteria, because each names only the "
-        'developer. Answer "read them" to have them read first.'
+        'developer. To have them read first, answer No with the note "read them".'
     )
     drafted = sent(here_of(tmp_path), FAST, skipped=True)
     after = outside_the_fence(drafted.body)

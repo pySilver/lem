@@ -2,7 +2,7 @@
 approval and each recorded change; kept in the record; their mark; the personas' read and its
 skip when each criterion names only the developer; and the commands that print them."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -269,14 +269,17 @@ def test_a_lead_that_starts_before_the_skip_and_its_approval_needs_a_read(
     )
     now += timedelta(minutes=1)
     if not skip_first:
-        skipping.skipped(checkout, world.SLUG, "yes")
+        late_word = refused(skipping.skipped, checkout, world.SLUG, "yes")
+        assert late_word.code == "skip-late"
+        assert skipping.skipped(checkout, world.SLUG, "no").skip == "no"
     now += timedelta(minutes=1)
     sheet = world.sheet(checkout, world.FULL)
     approve.approved(checkout, world.SLUG, approve.Asked(by="owner", path=sheet))
     late = world.read(checkout)
     assert late.task.criteria.skip_approval is None
     problem = propose_criteria.unread(late)
-    assert problem and problem.code == "skip-late"
+    assert problem
+    assert problem.code == ("skip-late" if skip_first else "no-read")
 
     persona.noted(checkout, world.SLUG, ("start", "lead"), None)
     mark = marks.marked(checkout, world.SLUG, path).digest
@@ -388,8 +391,10 @@ def test_a_task_held_on_the_question_of_lem_0_4_7_reads_shows_and_ends(
     tmp_path: Path,
 ) -> None:
     """A record that Lem 0.4.7's own code wrote (`lem criteria skip old-skip asked` of the tag
-    v0.4.7, after the interview's span ended): it reads, its row waits for the owner, the
-    new rule's skip gives the interview's wait back, and his approval ends it."""
+    v0.4.7, after the interview's span ended); Lem 0.4.8 writes the same form, as
+    `git diff v0.4.7 v0.4.8 -- src/lem/records/` changes no hold, criteria or journal event
+    of it. It reads, its row waits for the owner, the new rule's skip gives the interview's wait
+    back, and his approval ends it."""
     checkout = world.workspace(tmp_path / "old")
     slug = "old-skip"
     folder = places.task_folder(checkout / places.STATE, slug)
@@ -418,8 +423,26 @@ def test_a_task_held_on_the_question_of_lem_0_4_7_reads_shows_and_ends(
     assert propose_criteria.unread(ended) is None
 
 
+def test_a_repeat_of_the_skip_keeps_its_approval(checkout: Path) -> None:
+    skipping.skipped(checkout, world.SLUG, "yes")
+    approved(checkout)
+    record = world.read(checkout)
+    skipping.skipped(checkout, world.SLUG, "yes")
+    again = world.read(checkout)
+    assert again.task.criteria == record.task.criteria
+    assert again.journal == record.journal
+    assert propose_criteria.unread(again) is None
+
+
+def test_a_task_of_the_night_takes_no_skip(tmp_path: Path) -> None:
+    checkout = world.workspace(tmp_path / "night")
+    world.task(checkout, night=date(2026, 12, 2))
+    assert refused(skipping.skipped, checkout, world.SLUG, "yes").code == "skip-night"
+    assert skipping.skipped(checkout, world.SLUG, "no").skip == "no"
+
+
 @pytest.mark.parametrize("word", ["yes", "no"])
-def test_a_wait_on_the_question_of_lem_0_4_7_gives_the_interview_back(
+def test_a_wait_on_the_question_of_lem_0_4_8_gives_the_interview_back(
     tmp_path: Path, word: skip.Word
 ) -> None:
     checkout = world.workspace(tmp_path / "skip")

@@ -4,7 +4,9 @@
 His change is never his yes: his No comes first, typed in the task's session or on the board, and
 the first answer counts. The change keeps the text he answered and asks his yes again under a new
 question, also when it changes only the load part; a No whose note changes no criterion (a
-direction, a question) asks again of the same text. Once the standard track has an approval, a
+direction, a question) asks again of the same text. A new text takes back a skip of the
+personas' read (`skip.taken_back`), so its read runs unless the session skips it again; a No with
+no new text keeps it. Once the standard track has an approval, a
 criterion changes through its record instead (`lem decisions criterion`).
 """
 
@@ -13,7 +15,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import pairs, waits
+from lem.model.criteria import pairs, skip, waits
 from lem.model.decisions.words import spaced
 from lem.records.questions import Answer
 
@@ -127,7 +129,7 @@ def changed(
             "--unchanged",
         )
     kept = replace(
-        task.criteria,
+        skip.taken_back(task.criteria),
         change=replace(change, pairs=found),
         changed=(*task.criteria.changed, change.at),
     )

@@ -20,11 +20,12 @@ if TYPE_CHECKING:
 
 
 def skipping(word: skip.Word, record: Record) -> tuple[Change, Criteria]:
-    """The word on the skip, on the record as it is."""
+    """The word on the skip, on the record as it is; a new skip is a line of the journal, a
+    repeat of one that stands is none."""
     now = clock.now()
     task = skip.skipped(record.task, word, now)
     journal = record.journal
-    if word == "yes":
+    if word == "yes" and record.task.criteria.skip != "yes":
         journal = (*journal, CriteriaNoted(at=now, event="skip-yes"))
     return partial(replace, task=task, journal=journal), task.criteria
 

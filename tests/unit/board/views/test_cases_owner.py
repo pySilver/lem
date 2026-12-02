@@ -724,7 +724,7 @@ def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -
     starts_the_read, changed: the skip's row is his wait's (`held:SLUG`), where `main` named it
     by its held block; its verb is the skip question's. His no starts the read and nothing
     waits for him; with the read in, or with his yes, the criteria wait for his yes. Lem asks
-    the question no more since the owner's ruling of 2026-12-02: the hold is one that Lem 0.4.7
+    the question no more since the owner's ruling of 2026-12-02: the hold is one that Lem 0.4.8
     wrote, which the board still shows."""
     from lem.model.criteria import waits
     from lem.records.questions import Question

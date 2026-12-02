@@ -22,7 +22,7 @@ APPROVED = MappingProxyType(
 SIMPLE = MappingProxyType(
     {
         "read-start": (told.QUIET, "The personas’ read of the criteria started"),
-        # The question that Lem 0.4.7 asked; this release writes the event no more.
+        # The question that Lem 0.4.8 asked; this release writes the event no more.
         "skip-asked": (told.YOU, "Lem asked whether to skip the personas’ read"),
         "skip-yes": (
             told.LEM,

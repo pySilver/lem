@@ -1512,8 +1512,7 @@ def test_the_first_approval_of_his_answers_the_skip_of_the_read() -> None:
     both = owner_approval(lead_start(first), now=LATER)
     assert both.task.criteria.skip_approval == 1
     assert not isinstance(decided(both), Refusal)
-    skipped_again = skip_word(both, now=LATER)
-    assert code_of(decided(skipped_again)) == "skip-late"
+    assert skip_word(both, now=LATER) == both
 
 
 def test_an_item_head_keeps_its_worth_as_the_word_written() -> None:
@@ -2021,15 +2020,21 @@ def lead_start(record: Record) -> Record:
 def test_a_skip_cannot_move_past_prior_acts_at_the_same_moment(
     order: tuple[Callable[[Record], Record], ...],
 ) -> None:
+    """A skip after a lead is refused where it is written; one before the lead whose approval
+    came after the lead is refused at the landing; both say skip-late."""
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     record = replace(record, task=replace(record.task, criteria=criteria))
     for act in order:
-        record = act(record)
+        try:
+            record = act(record)
+        except Refusal as refusal:
+            assert refusal.code == "skip-late"
+            return
     assert code_of(decided(record)) == "skip-late"
 
 
-def test_criteria_that_name_only_the_developer_go_unread_and_stay_green() -> None:
+def test_a_skip_with_his_approval_before_the_lead_proposes_green_with_no_read() -> None:
     record = full()
     criteria = replace(record.task.criteria, reads=(), approvals=())
     record = replace(record, task=replace(record.task, criteria=criteria))

@@ -10,6 +10,7 @@ a read when it came at its end or after it.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.criteria import skip
 from lem.model.landing.propose_facts import small
 
 if TYPE_CHECKING:
@@ -79,20 +80,14 @@ def unread(record: Record) -> Refusal | None:
 
 
 def skipped(task: Task) -> Refusal | None:
-    """The skip of the read counts with his approval after it and no lead before it."""
+    """The skip of the read counts with his approval after it and no lead before it, and
+    never in a task of the night (`skip.refused`)."""
     if task.criteria.skip_approval is not None:
         return None
     slug = task.slug
-    if any(span.name == "lead" for span in task.spans):
-        return Refusal(
-            "skip-late",
-            f"a lead of {slug} started before the skip of the read and the owner's "
-            "approval after it: "
-            "on the standard track from a complete "
-            "request the read always runs, as the only approval there (stages/plan.md, "
-            "step 1)",
-            f"the lead runs the read and records it with lem criteria read {slug} done",
-        )
+    refusal = skip.refused(task)
+    if refusal is not None:
+        return refusal
     return Refusal(
         "skip-unapproved",
         f"the skip of the personas' read of {slug}'s criteria is on record, and no "
