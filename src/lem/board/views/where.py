@@ -85,7 +85,7 @@ def stopped(row: Row) -> str:
         return (
             f"The task’s session showed no sign of work for {QUIET} minutes while {step} "
             "was due. Look at the session from this row or the task’s header, at the Mac: "
-            "tell it to go on, or park the task to hold its landing."
+            "tell it to go on."
         )
     if row.unread:
         return (

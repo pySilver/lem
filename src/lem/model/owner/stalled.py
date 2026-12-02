@@ -1,15 +1,16 @@
 """The row of a due step that a task's session did not start (the plan's gate 4, 2026-12-01:
 "a step that is due and does not start shows as stalled").
 
-A task in its landing (ready, landing, open, or landed with its worktree there), with no hold,
-whose due step is its live session's by the rule of who takes it (`model/owner/due.py`), and whose
-session shows no sign of work for the guard's time, QUIET_SECONDS: no turn that runs, no shell
-command, no event of the task but the owner's acts, no open of a session, and no sign of the
-session when its signs read (the guard's clock, `app/sessions/guard_due.py`). Its row is the
-stop's kind with no stop logged, and names the step when the record names it; it goes when the
-step moves or a sign of work shows. Lem sends nothing for it and opens nothing: the row is all.
-The owner's number, 2026-11-22: "lets try 45min". A session that is gone, or deaf to a wake, has
-the row of the session it lacks instead (`need.py`); one the list cannot see has none.
+Only where the guard of a stopped session does not watch: a task `open`, or `landed` while its
+worktree is there. In `building`, `ready` and `landing` the guard's own status message, fresh
+session and stop are the signal. The task has no hold and no other row (`waiting.rows_of`: his
+own rows, a card of its session among them, win). Its due step is its live session's by the rule
+of who takes it (`model/owner/due.py`), and that session's signs read and show no work for the
+guard's time, QUIET_SECONDS: no turn that runs, no shell command, no sign of the session, no
+event of the task but the owner's acts, and no open of a session. Signs that do not read are
+unknown, and unknown gives no row. Its row is the stop's kind with no stop logged, and names the
+step; it goes when the step moves or a sign of work shows. Lem sends nothing for it and opens
+nothing: the row is all. The owner's number, 2026-11-22: "lets try 45min".
 """
 
 from datetime import timedelta
@@ -30,8 +31,8 @@ if TYPE_CHECKING:
 # The guard's time with no sign of work, which the guard of a stopped session reads too.
 QUIET_SECONDS = 2700
 QUIET = timedelta(seconds=QUIET_SECONDS)
-# The statuses of a task in its landing, whose due step may be its session's.
-LANDING = frozenset(("ready", "landing", "open", "landed"))
+# The statuses of a landing that the guard does not watch.
+UNGUARDED = frozenset(("open", "landed"))
 
 
 def rows(look: Look, tasks: Mapping[str, Task], now: Moment) -> Rows:
@@ -41,28 +42,39 @@ def rows(look: Look, tasks: Mapping[str, Task], now: Moment) -> Rows:
 
 
 def stalled(look: Look, tasks: Mapping[str, Task], now: Moment) -> Moment | None:
-    """The newest sign of work of a task in its landing whose due step is its live session's,
-    when that sign is QUIET old or older; else None, also when the list cannot tell."""
-    task, session = look.record.task, look.session
-    if task.hold is not None or task.status not in LANDING:
+    """The newest sign of work of an open or landed task whose due step is its live
+    session's, when that sign is QUIET old or older; else None, also when the list cannot
+    tell. The cheap facts first; the rule last, for a quiet task only."""
+    session = look.session
+    if session is None or session.sign is None or not watched(look, session):
         return None
-    if session is None or not session.live or session.working or session.shell:
+    since = signed(look, session, session.sign)
+    if now - since < QUIET:
         return None
+    return since if due.actor_of(look, tasks.values()) == taker.SESSION else None
+
+
+def watched(look: Look, session: Session) -> bool:
+    """Whether the row may show for the task: open, or landed with its worktree, with no hold,
+    and its session lives, its signs read, and no turn and no shell command of it runs."""
+    task = look.record.task
+    if task.hold is not None or task.status not in UNGUARDED:
+        return False
     if task.status == "landed" and not look.worktree:
-        return None
-    if due.actor_of(look, tasks.values()) != taker.SESSION:
-        return None
-    since = signed(look, session)
-    return since if now - since >= QUIET else None
+        return False
+    readable = session.live and session.signs
+    return readable and not session.working and not session.shell
 
 
-def signed(look: Look, session: Session) -> Moment:
-    """The newest sign of work: the task's newest event but the owner's acts, the open of its
-    session, and the session's own sign when its signs read."""
+def signed(look: Look, session: Session, sign: Moment) -> Moment:
+    """The newest sign of work: the session's own sign, its open, and the task's newest event
+    but the owner's acts, read from the end of the journal."""
     journal = look.record.journal
-    work = [entry.at for entry in journal if not isinstance(entry, OwnerAct)]
-    own = [session.sign] if session.signs and session.sign is not None else []
-    return max((*work, *own, session.since))
+    work = next(
+        (entry.at for entry in reversed(journal) if not isinstance(entry, OwnerAct)),
+        sign,
+    )
+    return max(sign, session.since, work)
 
 
 def stalled_row(look: Look, since: Moment) -> Row:

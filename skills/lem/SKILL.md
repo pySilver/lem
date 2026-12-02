@@ -103,11 +103,13 @@ nothing. It never types into a session, decides, or closes one.
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
 stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
-takes every other step, and the merge while a merge call is on record, which it reconciles. When the session's step is due in `ready`, `landing`, `open` or `landed`
-and its live session shows no sign of work for 45 minutes, "Waits for you" shows the step as one
-its session did not start; the server sends nothing for it, and the row goes when the step moves
-or a sign shows. A landing the owner holds on purpose is parked (`/lem park`): nobody takes its
-step, no wake goes to it, and `/lem resume` gives the step back.
+takes every other step, and the merge while a merge call is on record, which it reconciles; a
+parked task's step is nobody's. The server's forge look covers a `landing` task with a pull
+request on record too, so a merge on GitHub during a new round is recorded. In `open`, and in
+`landed` while the worktree is there, which the guard does not watch: when the session's step is
+due, nothing of the task waits for the owner, and its live session's signs read and show no work
+for 45 minutes, "Waits for you" shows the step as one its session did not start. The server
+sends nothing for it, and the row goes when the step moves or a sign shows.
 
 Every task on the standard track starts with an interview or a complete request, and then a lead,
 also one the owner calls careful in the ask: there is no talk before there is a plan. The plan says

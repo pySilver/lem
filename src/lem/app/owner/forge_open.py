@@ -45,6 +45,18 @@ def numbered(records: Iterable[Record]) -> dict[str, int]:
     return found
 
 
+def watched(records: Iterable[Record]) -> dict[str, int]:
+    """Each task whose pull request the server's forge duty looks at, and its number: an open
+    one, and one in `landing` with a pull request on record, whose new round a merge on
+    GitHub can end (the rule of who takes a due step gives that `merged` to the server)."""
+    found = numbered(records)
+    for record in records:
+        pull = record.landing.pull if record.landing else None
+        if record.task.status == "landing" and pull is not None:
+            found[record.task.slug] = pull.number
+    return found
+
+
 def looks_of(look: Look) -> dict[str, datetime]:
     """When the last look that saw each task's pull request ran, by the task's slug: its
     `Seen.looked`, or the file's `looked` for a `Seen` of Lem 0.4.4, which has none."""

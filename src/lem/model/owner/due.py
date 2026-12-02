@@ -6,16 +6,27 @@ What the record alone decides is `phases.settled`, the rule of `lem land next`. 
 pull request follows who its merge waits for (`merging.merge_wait`), which reads origin's base as
 it was last fetched and takes the proposed tip as the tip: `reads` is the merge agent's read,
 `relands` a new round or the gap a read names, `merges` the server's merge, `owner` his merge, and
-`front` a wait behind the front of the merge line. A landing that prepares has a step that only
-the world names (None here), and it is the session's.
+`front` a wait behind the front of the merge line. Three cases are kept as `lem land next` names
+them: the gap a read names is `gap` while it is due and a `wait` while its builder works; a merge
+call that GitHub's merge queue took is `merged`, the server's bookkeeping; a merge call on record
+with no answer (the reply was lost) stays his merge, whose row asks him to check GitHub. A landing
+that prepares has a step that only the world names (None here), and it is the session's.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_standing, phases, taker
+from lem.model.landing import (
+    merge_careful,
+    merge_gap,
+    merge_standing,
+    mergeread,
+    phases,
+    taker,
+)
 from lem.model.landing.world import Due
 from lem.model.owner import merging
 from lem.model.task import sync
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -31,7 +42,10 @@ WAITS = Due(
 OWNER = Due(step="merge", why="the merge waits for the owner", by="owner")
 READS = Due(step="merge-review", why="no read of the merge agent covers this tip")
 ROUND = Due(step="start", why="a new round is due")
-GAP = Due(step="gap", why="a builder closes the gap the merge agent's read names")
+QUEUED = Due(
+    step="merged",
+    why="GitHub's merge queue took the merge call: its bookkeeping is due",
+)
 
 
 def due_of(look: Look) -> Due | None:
@@ -47,6 +61,11 @@ def due_of(look: Look) -> Due | None:
 def opened(look: Look) -> Due:
     """The due step of an open pull request, by who its merge waits for."""
     wait = merging.merge_wait(look)
+    queued = (
+        look.record.landing is not None and look.record.landing.accepted is not None
+    )
+    if wait == merging.MERGES and queued:
+        return QUEUED
     if wait == merging.MERGES:
         standing = merge_standing.standing_of(look.record) is not None
         by = "owner" if standing else "merger"
@@ -60,16 +79,25 @@ def opened(look: Look) -> Due:
 
 
 def gap(look: Look) -> Due | None:
-    """The gap a read names while it is the task's session's: due for a builder, or while its
-    builder works; None when no gap is the session's."""
-    return GAP if merging.gap_of_session(look) else None
+    """The gap a read names while it is the task's session's: `gap` while it is due for a
+    builder, a `wait` while its builder works (`merge_gap.session_step`); None when no gap is
+    the session's."""
+    if not merging.gap_of_session(look):
+        return None
+    landing = look.record.landing or Landing()
+    read = mergeread.latest(landing, look.basis.tree)
+    setting = merge_careful.setting(landing, None, look.basis.careful)
+    return merge_gap.session_step(look.record, read, setting)
 
 
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:
     """What the rule reads beside the record: whether a part names the task, from the merge
-    basis and from the tasks `tasks` in hand."""
-    slug = look.record.task.slug
-    return taker.Facts(feature=look.basis.feature or sync.named(slug, tasks))
+    basis and, for a landed task's cleanup alone, from the tasks `tasks` in hand."""
+    task = look.record.task
+    landed = task.status == "landed"
+    return taker.Facts(
+        feature=look.basis.feature or (landed and sync.named(task.slug, tasks))
+    )
 
 
 def actor_of(look: Look, tasks: Iterable[Task] = ()) -> Actor | None:
@@ -78,8 +106,9 @@ def actor_of(look: Look, tasks: Iterable[Task] = ()) -> Actor | None:
 
 
 def server_merges(look: Look) -> bool:
-    """Whether the merge is the task's due step and the board's server takes it."""
+    """Whether the merge, or the bookkeeping of a merge GitHub's queue took, is the task's due
+    step and the board's server takes it."""
     found = due_of(look)
-    if found is None or found.step != "merge":
+    if found is None or found.step not in {"merge", "merged"}:
         return False
     return taker.actor(look.record, found, facts_of(look)) == taker.SERVER

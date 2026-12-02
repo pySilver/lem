@@ -18,10 +18,10 @@ The build asks you nothing. A task can also need you at other times:
 - When the session of a task does no work for 55 minutes, the board server opens a fresh session
   one time. When that session also stops, or the server cannot read its work, the task waits for
   you as "stopped". A click on its row on the board starts a fresh agent, and goes to it.
-- A step of a landing can be due while the session of the task shows no work. After 45 minutes,
-  the task waits for you with the name of the step. This also applies to an open pull request and to
-  the cleanup after a merge. Go to the session from the row, and tell it to go on. The row goes
-  when the step moves or the session works again.
+- A step of an open pull request, or of the cleanup after a merge, can be due. The session of
+  the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
+  Go to the session from the row, and tell it to go on. The row goes when the step moves or the
+  session works again.
 - A task is blocked when a tool or the computer fails, or when it comes from an
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is
@@ -172,12 +172,8 @@ Answer in the session of the task, or in its thread in the Inbox:
 
 - talk about it in the session, and decide. Your words go to the agent of the task, and the talk
   starts from them;
-- `/lem park <task>`: the worktree, the branch and the files stay, and nobody works on the task;
+- `/lem park <task>`: the worktree, the branch and the files stay;
 - `/lem drop <task>`: the worktree goes, and the files and the commits of the branch stay.
-
-You can also park a task in its landing, when you want to stop it for a time. The board shows it
-under "Parked" with your reason and the time. Lem sends nothing to its session, and the board
-server does no step of it. `/lem resume <task>` gives the landing back at its due step.
 
 `/lem resume <task>` opens the talk again after a park or a drop. After
 [`state.keep_days`](settings.md#state), Lem cannot resume a dropped task: type `/lem` and its
