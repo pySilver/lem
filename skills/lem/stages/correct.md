@@ -47,12 +47,15 @@ topic into the settings.
 ## i-review
 
 The owner merges this task himself, after the merge agent's read, at any time before its merge,
-whatever `branch.land` says. Log his words with `lem decisions log SLUG --by owner --what "who
-merges the task" --chose "the owner" --why "HIS WORDS, AS HE TYPED THEM"`, and say back: `SLUG:
-you merge it. Its review and its checks stay as they are.` This sets `owner_review`, which the
-merge rule reads when it decides, so the server never merges the task; a word after his approval
-of the merge holds that approval until he approves again. Unlike `be-careful` it starts nothing:
-no new landing, no other review, no careful. Nothing clears it.
+whatever `branch.land` says. "Careful with this one" is `be-careful`, the other mark. With no task
+named and no task of this session, ask for its name in one line. Log his words once with `lem
+decisions log SLUG --by owner --what "who merges the task" --chose "the owner" --why "HIS WORDS,
+AS HE TYPED THEM"`, and only when it succeeded say its `say` line, not your own: it says that the
+merge is his, or that a merge call is already on its way. When you cannot tell whether it was
+written, read `lem decisions list SLUG` before you run it again: each new log of the word holds
+an approval he gave since. The word sets `owner_review`, which the merge rule reads when it
+decides, so the server never merges the task. Unlike `be-careful` it starts nothing: no new
+landing, no other review, no careful. Nothing clears it.
 
 ## standard-track
 
