@@ -408,13 +408,15 @@ queued task").
      Inbox asks it too. On his
      yes, `lem criteria approve SLUG --file TASK_DIR/criteria.md`: his approval, and the pull
      request is green for it. A change of his goes into `criteria.md` in his words first, then the
-     same approval. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
+     same approval with his words, `--words "HIS WORDS"`: no second yes. His y or n replied in his Inbox is the same (`inbox-reply`). A yes that the
      board of Lem 0.4.6 took is on record already (`by: owner` in `lem criteria approved SLUG`).
      After his approval, `stages/start.md`: it starts the one builder. His No carries his words on
      what the criterion should say (one that the board of Lem 0.4.6 took: `note` of
-     `board_answer`, (`prompts/session.md`, "An answer the board took")): they are a change of his, written into
-     `criteria.md` in his words, and then the read with `--wait criteria` is given again, so that
-     he is asked his yes to the new text in a new row. His "standard", or a change that makes it more than one plain change, takes the standard
+     `board_answer`, (`prompts/session.md`, "An answer the board took")): they are a change of his,
+     written into `criteria.md` in his words and approved with them, `lem criteria approve SLUG
+     --file TASK_DIR/criteria.md --words "HIS WORDS"`. Only when the criterion must add something
+     he did not say is the read with `--wait criteria` given again, so that he is asked his yes to
+     the new text in a new row, with what was added named. His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
    - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
      its builder starts with no wait. Its pull request is then not green, since he did not approve

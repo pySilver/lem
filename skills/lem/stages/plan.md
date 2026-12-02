@@ -117,8 +117,9 @@ with each of its lines and that one. Your report says the same. A task he named 
      `criteria.md` in the task directory too, the plan's section with no test line, so that the
      board can show them with Yes and No. Move to `shaping`, then repeat the task's read with
      `--track full --then lead --wait criteria` to record the hold. Put them to him
-     here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes: it writes
-     the changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
+     here, by steps 6 and 7 of `stages/interview.md`. A change he words there approves criteria
+     that say exactly that and no more; one that must add something he did not say writes the
+     changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
      After his yes, move back to `building`. The plan's section takes the approved criteria word for word, as the first
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
      on. Leave a flagged criterion as you wrote it: what you would change goes

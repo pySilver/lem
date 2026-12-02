@@ -282,15 +282,16 @@ the stage that waits takes:
 - `criterion`: a `yes` the board approved already (`by: owner` in `lem criteria approved SLUG`), and
   the task goes on as "What comes next" says; a `no` carries his words on what the criteria should
   say. On the fast track they are a change of his ("The fast track" of `SKILL_DIR/stages/new.md`,
-  step 1): write them into `criteria.md` in his words, and take that step's hold again, so that
-  the row comes back under a new key, for his yes to the new text. On the standard track they
-  are the change of `SKILL_DIR/stages/interview.md`, step 6, with his note as its note: his No is on
-  record already, so its first part runs no `--typed`, and the change and the page that asks again
-  follow; a note that changes no criterion (a direction, a question) takes that step's
+  step 1): write them into `criteria.md` in his words and approve it with them (`--words`); only
+  when it must add something he did not say, take that step's hold again, so that the row comes
+  back under a new key, for his yes to the new text. On the standard track they are the change of
+  `SKILL_DIR/stages/interview.md`, step 6, with his note as its words: part 2 approves it with
+  `--words` when it adds nothing; otherwise his No is on record already, so part 3 runs no
+  `--typed`, and the change and the page that asks again follow; a note that changes no criterion (a direction, a question) takes that step's
   `--unchanged` in place of the change. When a page of this session waits on the criteria as his
   answer comes, a yes or a no, close it first (`lem ask close`, as `ask-owner` closes a card),
   then act. A record with `source: session` is no answer of the board: it is his No typed in this
-  session, which that step's first part recorded, and it takes the same change, with no decision
+  session, which that step's part 3 recorded, and it takes the same change, with no decision
   logged for it.
 
 Log it before the stage's act, as one record: `lem decisions log SLUG --by owner --what "QUESTION"

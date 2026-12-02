@@ -111,7 +111,8 @@ bullet.
   "Find the cause", the `lem-root-cause` method). (2026-11-18)
 - **A full change has one approval and no ceremony that nobody asked for.**
   `skills/lem/stages/interview.md` (step 2, the interview: its restate and its yes are the criteria
-  and his yes to them). (decided 2026-11-17)
+  and his yes to them; step 6, part 2: a change he words himself is his approval, with no second
+  yes). (decided 2026-11-17)
 - **A criterion a persona doubted stays as written until the owner sees it.**
   `skills/lem/stages/interview.md` (step 6, "His yes": "Never reword it before he sees it").
   (decided 2026-11-16)
