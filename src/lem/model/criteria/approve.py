@@ -28,14 +28,12 @@ ENDS_WAIT = frozenset(("owner", "alone"))
 
 
 class Asked(base.Frozen, frozen=True, kw_only=True):
-    """An approval asked for: by whom, of which criteria, whether the task runs without the
-    owner now, why its request is not his own sentence (None when it is), whether the
-    criteria may carry the lead's test lines (the plan's own), and for his yes the mark of the
-    bytes it approves."""
+    """An approval asked for: by whom, of which criteria, why its request is not his own
+    sentence (None when it is), whether the criteria may carry the lead's test lines (the
+    plan's own), and for his yes the mark of the bytes it approves."""
 
     by: approvals.ApprovedBy
     sheet: Sheet
-    alone: bool = False
     other: str | None = None
     plan: bool = False
     shown: str | None = None
@@ -64,9 +62,9 @@ def refusal_of(task: Task, asked: Asked) -> Refusal | None:
     if said or by == "owner":
         return said
     if by == "lem":
-        return approvers.by_lem(task, sheet, asked.other, alone=asked.alone)
+        return approvers.by_lem(task, sheet, asked.other)
     if by == "alone":
-        return approvers.by_alone(task, sheet, asked.other, alone=asked.alone)
+        return approvers.by_alone(task, sheet, asked.other)
     marked = digest.of_texts(sheet.size, sheet.criteria)
     return approvers.first_contract(task, by) or clear.clear(task, marked)
 

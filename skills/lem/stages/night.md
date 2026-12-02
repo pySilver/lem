@@ -4,8 +4,7 @@
 backlog, the smallest first, and opens them one after another, each in its own session, which runs
 it without the owner to its pull request: "night execution is just a fun thing to build something
 while nobody's looking and its actually got to be a PR to merge, not a plan" (2026-11-18).
-Nothing asks him. This session keeps no watch of the owner's mark and takes no step of
-`stages/away.md` on it: its tasks run without him whatever the mark says. It does no task's work.
+Nothing asks him, and its tasks run without him. It does no task's work.
 Where the project's own `AGENTS.md` says that its night proposes, the night also does what "A night
 that proposes" below says, and opens a task only where that file lets it.
 
@@ -29,9 +28,8 @@ that proposes" below says, and opens a task only where that file lets it.
 3. **One at a time, each without the owner.** In that order, open the next task as "Open the task"
    of `stages/new.md` does, with no talk and no focus: the item's path as the ask and as the item, `lem task
    open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the night's date, and `lem session open SLUG
-   --why night`. The mark makes it the night's: it runs without the owner until it ends, whatever
-   his status, and his `/lem im-back` does not change it. Its session takes the path "The request"
-   chooses, as any task that runs without the owner does; its brief carries `request by: someone
+   --why night`. The mark makes it the night's: it runs without the owner until it ends. Its
+   session takes the path "The request" chooses, as a task of the night does there; its brief carries `request by: someone
    else`, since nobody at the terminal read the item, so its criteria are approved with `--alone`
    on both tracks (the fast track's with `lem criteria approve SLUG --file TASK_DIR/criteria.md
    --alone`), and its pull request is not green for them: the merge agent calls the owner.

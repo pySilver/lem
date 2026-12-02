@@ -37,7 +37,7 @@ def saw(record: Record) -> Record:
 def test_a_careful_merge_waits_for_nothing_and_the_task_stays_done() -> None:
     seen = shown(landed())
     assert waits(world(seen, now=NOW)).stacks == ()
-    rows = waiting.rows((seen.merge_look(),), away=False, now=NOW)
+    rows = waiting.rows((seen.merge_look(),), now=NOW)
     assert rows == ()
     assert standing.standing(seen, rows).column == "done"
     assert panel_waiting.waits_for(seen, rows) is None

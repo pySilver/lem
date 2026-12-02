@@ -157,6 +157,15 @@ def test_the_first_line_comes_with_the_read_and_never_for_a_nights_task(
         here, ("order-task", 0.0, 600.0), lambda: MOMENT, never
     )
     assert "order" in (order.why or "")
+    asking = OwnerHold(
+        on="request", line="the request waits for the owner", since=MOMENT
+    )
+    made(here, "asked-task", status="shaping", shape=shape, hold=asking)
+    asked = first_line.first_line(
+        here, ("asked-task", 0.0, 600.0), lambda: MOMENT, never
+    )
+    assert asked.say is None
+    assert "one question of its read" in (asked.why or "")
 
 
 def test_the_first_line_wait_ends_at_its_bound_and_when_the_session_is_gone(

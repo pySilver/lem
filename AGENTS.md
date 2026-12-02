@@ -235,9 +235,9 @@ Each module's docstring says what it does and why; this list says where each thi
   task's record and files, the night's and the retro's proposals, the reviewer's items and the
   board server's look at GitHub; `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
   review tool's configuration.
-- Lem's home folder, `$XDG_CONFIG_HOME/lem` or `~/.config/lem`: the owner's presence, the machine's
-  settings, the developer's own settings for every repository, the repositories the board server
-  shows, and the server's files.
+- Lem's home folder, `$XDG_CONFIG_HOME/lem` or `~/.config/lem`: the machine's settings, the
+  developer's own settings for every repository, the stamp of the owner's last message (`heard`),
+  the repositories the board server shows, and the server's files.
 - `docs/`: the docs' pages, each a guide in STE (`index.md` is the first page), and
   `settings.md`, the reference, one to one with the settings' structs (`tests/unit/settings/`).
   Beside them, off the site: `free-hour.md`, `rulings/`, `backlog/` (Lem's own deferred work) and

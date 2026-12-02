@@ -1,8 +1,8 @@
 """What a task's page says of the owner's Inbox (`board_model.inbox_of` on `main`): only while
-the task has a row of what waits for him and the server's record says something of it, whether
-his mark says away or not. Then the address of the task's thread, whether a question went there
-(he answers in either place) or only a note no session can take a reply to, or why there is no
-link. The merge review and the merge of a task are its merge's one thing."""
+the task has a row of what waits for him and the server's record says something of it. Then
+the address of the task's thread, whether a question went there (he answers in either place) or
+only a note no session can take a reply to, or why there is no link. The merge review and the
+merge of a task are its merge's one thing."""
 
 import re
 from typing import TYPE_CHECKING, NamedTuple

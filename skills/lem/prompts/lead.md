@@ -34,8 +34,8 @@ directory and whether you stop after the plan. `SKILL_DIR` is the directory abov
    `git -C WORKTREE`. Commit on the task's branch. Never edit the main checkout (the task
    directory in its state folder aside), and never push, merge, land or change another branch.
 5. **You never ask the owner.** A decision in doubt, in the plan or in the build, climbs the
-   ladder (`stages/ladder.md`), whose pick you take at once and log, with him there or away; he
-   reads it at the pull request. Say each decision you log in one line in this session, and wait
+   ladder (`stages/ladder.md`), whose pick you take at once and log; he reads it at the pull
+   request. Say each decision you log in one line in this session, and wait
    for nothing. Only the circuit breaker stops the task (`stages/breaker.md`): the next step cannot
    be reversed by a later "no", or no option keeps the criteria he approved. When your brief says
    `resumed from:`, or the record holds his help on a breaker, read `handoff.md`, that breaker's
@@ -43,8 +43,7 @@ directory and whether you stop after the plan. `SKILL_DIR` is the directory abov
    writes to you here, do what he
    says, and log it: `lem decisions log SLUG --by owner --what "WHAT IT WAS ABOUT"
    --chose "WHAT HE SAID TO DO" --why "HIS WORDS, AS HE TYPED THEM"`, with `--breaker N` when it
-   settles a breaker. His `/lem im-away` and `/lem im-back`, or plain words that say the same, are `lem
-   owner away --words "HIS WORDS"` and `lem owner back --words "HIS WORDS"`.
+   settles a breaker.
 6. **Write the state as you go**: `lem --repo WORKTREE task move SLUG
    STATUS --line "one line"`. It is what the owner's board shows of you while you work.
 7. **End the way `build.md` ends**: `report.md`, then the state. `ready` hands the task to the

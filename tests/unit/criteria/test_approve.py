@@ -150,19 +150,6 @@ def test_a_request_someone_else_wrote_waits_for_his_yes_while_he_is_there(
     assert approve.approved(checkout, world.SLUG, owners(path)).by == "owner"
 
 
-def test_a_request_someone_else_wrote_is_approved_without_him_while_he_is_away(
-    checkout: Path,
-) -> None:
-    shape = Shape(type="docs", why="a word", track="small", someone_else=True)
-    world.task(checkout, shape=shape)
-    path = world.sheet(checkout, world.SMALL)
-    world.away()
-    assert refused(checkout, SMALL).code == "not-his"
-    assert approve.approved(
-        checkout, world.SLUG, approve.Asked(by="alone", path=path)
-    ).by == ("alone")
-
-
 def test_a_nights_task_is_approved_without_him_and_never_in_his_name(
     checkout: Path,
 ) -> None:
@@ -172,16 +159,6 @@ def test_a_nights_task_is_approved_without_him_and_never_in_his_name(
     assert approve.approved(
         checkout, world.SLUG, approve.Asked(by="alone", path=path)
     ).by == ("alone")
-
-
-def test_his_own_request_is_approved_in_his_name_even_while_he_is_away(
-    checkout: Path,
-) -> None:
-    world.task(checkout)
-    path = world.sheet(checkout, world.SMALL)
-    world.away()
-    assert refused(checkout, approve.Asked(by="alone", path=path)).code == "his-request"
-    assert approve.approved(checkout, world.SLUG, SMALL).by == "lem"
 
 
 def test_an_approval_without_him_needs_a_task_that_runs_without_him(
@@ -202,14 +179,6 @@ def test_the_full_approval_replaces_the_small_one_while_it_runs_alone(
     grown = approve.approved(checkout, world.SLUG, approve.Asked(by="alone", path=path))
     assert (grown.number, grown.size, grown.replaces) == (2, "full", 1)
     assert refused(checkout, approve.Asked(by="alone", path=path)).code == "approved"
-
-
-def test_with_the_owner_back_it_waits_for_his_yes(checkout: Path) -> None:
-    world.task(checkout)
-    path = world.sheet(checkout, world.FULL)
-    world.away()
-    world.away(gone=False)
-    assert refused(checkout, approve.Asked(by="alone", path=path)).code == "with-owner"
 
 
 def read_done(checkout: Path, answered: int, flagged: int = 0) -> None:

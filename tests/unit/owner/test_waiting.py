@@ -55,8 +55,8 @@ if TYPE_CHECKING:
 NOW = MOMENT + timedelta(hours=1)
 
 
-def rows(*looks: Look, away: bool = False) -> list[tuple[str, str]]:
-    return [(row.kind, row.key) for row in waiting.rows(looks, away=away, now=NOW)]
+def rows(*looks: Look) -> list[tuple[str, str]]:
+    return [(row.kind, row.key) for row in waiting.rows(looks, now=NOW)]
 
 
 def held(on: OwnerWait, line: str = "the criteria wait for the owner") -> OwnerHold:
@@ -64,24 +64,27 @@ def held(on: OwnerWait, line: str = "the criteria wait for the owner") -> OwnerH
 
 
 def test_nothing_waits_no_task_and_a_count_of_0() -> None:
-    found = waiting.rows((look(status="building"),), away=False, now=NOW)
+    found = waiting.rows((look(status="building"),), now=NOW)
     assert found == ()
     assert waiting.stacks(found) == ()
 
 
-def test_a_breaker_is_one_row_and_stays_his_while_he_is_away() -> None:
-    breaker = look(status="building", hold=BreakerHold(number=2, since=MOMENT))
+def test_a_breaker_is_one_row_and_stays_his_in_a_nights_task() -> None:
+    hold = BreakerHold(number=2, since=MOMENT)
+    breaker = look(status="building", hold=hold)
+    night = look(status="building", hold=hold, night=date(2026, 11, 25))
     assert rows(breaker) == [("breaker", "breaker:gift-note:2")]
-    assert rows(breaker, away=True) == [("breaker", "breaker:gift-note:2")]
+    assert rows(night) == [("breaker", "breaker:gift-note:2")]
 
 
-def test_criteria_that_wait_for_his_yes_go_on_without_him_while_he_is_away() -> None:
+def test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him() -> (
+    None
+):
     criteria = look(status="shaping", hold=held("criteria"))
     night = look(
         "night-task", status="shaping", hold=held("criteria"), night=date(2026, 11, 25)
     )
     assert rows(criteria) == [("criteria", "held:gift-note")]
-    assert rows(criteria, away=True) == []
     assert rows(night) == []
 
 
@@ -105,12 +108,17 @@ def test_an_interview_is_his_until_its_read_runs_and_his_again_when_it_is_in() -
     assert rows(Look(record=replace(asking.record, task=writing))) == []
 
 
-def test_an_order_that_names_no_task_stays_his_while_he_is_away() -> None:
-    order = look(status="queued", hold=held("order", "the order waits for the owner"))
-    assert rows(order, away=True) == [("held", "held:gift-note")]
-    skip = look(status="shaping", hold=held("skip-read", "skip the read?"))
-    assert rows(skip) == [("held", "held:gift-note")]
-    assert rows(skip, away=True) == []
+def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:
+    night = date(2026, 11, 25)
+    order = look(
+        status="queued",
+        hold=held("order", "the order waits for the owner"),
+        night=night,
+    )
+    assert rows(order) == [("held", "held:gift-note")]
+    skip = held("skip-read", "skip the read?")
+    assert rows(look(status="shaping", hold=skip)) == [("held", "held:gift-note")]
+    assert rows(look(status="shaping", hold=skip, night=night)) == []
 
 
 def test_a_plan_to_read_is_a_row_of_its_own() -> None:
@@ -151,11 +159,11 @@ def test_a_task_queued_after_a_dropped_task_waits_for_his_word() -> None:
     dropped = look("first", status="dropped", since=LATER)
     after = look("second", status="queued", after=("first",))
     assert rows(dropped, after) == [("after_dropped", "after_dropped:second")]
-    found = waiting.rows((dropped, after), away=False, now=NOW)
+    found = waiting.rows((dropped, after), now=NOW)
     assert found[0].after == ("first",)
     assert found[0].since == LATER
     queued_later = look("second", status="queued", after=("first",), since=NOW)
-    found = waiting.rows((dropped, queued_later), away=False, now=NOW)
+    found = waiting.rows((dropped, queued_later), now=NOW)
     assert found[0].since == NOW
     assert rows(look("first", status="building"), after) == []
     assert rows(look("first", status="landed"), after) == []
@@ -182,7 +190,7 @@ def test_all_drops_in_queue_order_give_the_owner_one_action() -> None:
     queue = look("last", status="queued", after=("missing", "next", "first", "next"))
     first = look("first", status="dropped")
     next_drop = look("next", status="dropped", since=LATER)
-    found = waiting.rows((first, next_drop, queue), away=False, now=NOW)
+    found = waiting.rows((first, next_drop, queue), now=NOW)
     assert [(row.key, row.after, row.since) for row in found] == [
         ("after_dropped:last", ("next", "first"), LATER)
     ]
@@ -207,7 +215,7 @@ def test_a_task_two_releases_back_has_the_stops_one_row_only() -> None:
     task = replace(
         task, record=replace(task.record, task=replace(task.record.task, hold=stopped))
     )
-    found = waiting.rows((task,), away=False, now=NOW)
+    found = waiting.rows((task,), now=NOW)
     assert [(row.kind, row.say) for row in found] == [("blocked", "drop, then resume")]
 
 
@@ -228,7 +236,7 @@ def test_an_open_task_with_no_proposal_waits_for_his_merge() -> None:
 
 def test_a_read_that_calls_him_is_a_review_before_its_merge_in_one_stack() -> None:
     calls = opened(proposed=proposed(green=False, who="owner"), reads=(read("call"),))
-    found = waiting.rows((calls,), away=False, now=NOW)
+    found = waiting.rows((calls,), now=NOW)
     assert [(row.kind, row.why) for row in found] == [
         ("review", "Verdict: call. It needs you."),
         ("merge", None),
@@ -248,7 +256,7 @@ def test_a_merge_the_agent_or_the_server_takes_is_not_his() -> None:
         proposed=replace(proposed(who="owner"), merge_review="carried"),
         reads=(carried,),
     )
-    found = waiting.rows((owner_merges,), away=False, now=NOW)
+    found = waiting.rows((owner_merges,), now=NOW)
     assert [(row.kind, row.why) for row in found] == [
         ("review", LAND_OWNER),
         ("merge", None),
@@ -271,7 +279,7 @@ def test_a_new_criteria_approval_gives_the_merge_to_the_owner() -> None:
     )
     changed = replace(ready, record=replace(ready.record, task=task))
     assert merging.merge_wait(changed) == "owner"
-    found = waiting.rows((changed,), away=False, now=NOW)
+    found = waiting.rows((changed,), now=NOW)
     assert [(row.kind, row.why) for row in found] == [
         ("review", MOVED),
         ("merge", None),
@@ -291,7 +299,7 @@ def test_an_unresolved_merge_intent_asks_for_a_check_on_github() -> None:
     proposal = proposed()
     intent = MergeIntent(tip=proposal.tip, by="merger", via="session", at=LATER)
     uncertain = opened(proposed=proposal, reads=(read("merge"),), intent=intent)
-    found = waiting.rows((uncertain,), away=False, now=NOW)
+    found = waiting.rows((uncertain,), now=NOW)
     assert merging.merge_wait(uncertain) == "owner"
     assert [(row.kind, row.since) for row in found] == [("merge", LATER)]
     task = uncertain.record.task
@@ -323,7 +331,7 @@ def test_a_review_after_a_base_refusal_offers_the_owner_the_merge_again() -> Non
     called = opened(
         proposed=proposed(), refused=old, reads=(replace(read(None), attempts=2),)
     )
-    found = waiting.rows((called,), away=False, now=NOW)
+    found = waiting.rows((called,), now=NOW)
     task, landing = called.record.task, called.record.landing
     assert [verbs.verb(row, task, landing) for row in found] == [
         "Read the merge review",
@@ -370,11 +378,11 @@ def test_a_read_and_base_refusal_in_the_same_second_follow_their_write_order(
 
 def test_the_forges_conflict_is_said_on_the_merge() -> None:
     conflicting = seen(opened(), conflict=True)
-    found = waiting.rows((conflicting,), away=False, now=NOW)
+    found = waiting.rows((conflicting,), now=NOW)
     assert found[0].conflict
     task = conflicting.record
     assert verbs.verb(found[0], task.task, task.landing) == "It conflicts with the base"
-    plain = waiting.rows((opened(),), away=False, now=NOW)[0]
+    plain = waiting.rows((opened(),), now=NOW)[0]
     assert verbs.verb(plain, task.task, task.landing) == "Merge the pull request #44"
 
 
@@ -385,7 +393,7 @@ def test_a_task_whose_session_is_gone_or_deaf_says_so() -> None:
         ("session", "deaf:gift-note")
     ]
     assert rows(seen(building, session=live())) == []
-    soon = waiting.rows((seen(building, session=gone()),), away=False, now=MOMENT)
+    soon = waiting.rows((seen(building, session=gone()),), now=MOMENT)
     assert soon == ()
 
 
@@ -402,7 +410,7 @@ def test_an_ended_task_needs_its_session_only_for_its_cleanup() -> None:
 
 def test_a_stop_of_the_guard_comes_first_and_is_no_session_row() -> None:
     stopped = seen(look(status="building"), session=gone(), stop=stop(unread=True))
-    found = waiting.rows((stopped,), away=False, now=NOW)
+    found = waiting.rows((stopped,), now=NOW)
     assert [(row.kind, row.unread) for row in found] == [("stopped", True)]
 
 
@@ -438,7 +446,7 @@ def test_a_cards_entry_says_what_waits_for_its_answer() -> None:
     session = replace(live(), cards=frozenset({card.id}))
     for asked, said in ((card, line), (replace(card, meanwhile=None), None)):
         found = seen(look(status="building", questions=(asked,)), session=session)
-        (row,) = waiting.rows((found,), away=False, now=NOW)
+        (row,) = waiting.rows((found,), now=NOW)
         entry = briefs.entry_of(row, found)
         assert (entry.prompt, entry.meanwhile) == ("which name?", said)
 
@@ -454,7 +462,7 @@ def test_the_list_orders_by_kind_then_by_moment_and_stacks_by_task() -> None:
     )
     looks = (merge, plan, criteria_later, criteria, breaker)
     records = {look.record.task.slug: look.record for look in looks}
-    found = waiting.rows(looks, away=False, now=NOW)
+    found = waiting.rows(looks, now=NOW)
     stacks = waiting.stacks(found)
     assert [row.task for row in found] == [
         "stopped-build",
@@ -485,7 +493,7 @@ def test_the_verbs_say_the_owners_act() -> None:
         look("first", status="dropped"),
         look("second", status="queued", after=("first",)),
     )
-    row = waiting.rows(pair, away=False, now=NOW)[0]
+    row = waiting.rows(pair, now=NOW)[0]
     assert (
         verbs.verb(row, task, None)
         == "first was dropped: your word starts or ends this task"

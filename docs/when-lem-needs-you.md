@@ -10,7 +10,7 @@ A task usually needs you at three points:
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
 You answer the first two in the session of the task, or in its thread in
-[your Inbox](away.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
+[your Inbox](phone.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
 The build asks you nothing. A task can also need you at other times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
@@ -107,6 +107,11 @@ never takes the option of these questions:
   Lem's approval of the one criterion of your own request on the fast track counts as yours.
 - A question of a task in its landing, or with a pull request.
 - The interview, your yes to the criteria, a breaker and a plan.
+- The question to skip the personas' read, and the one question about how Lem reads a request.
+- The criterion of a ticket that another person wrote.
+
+A [night task](night.md) does not wait for you at the interview or the criteria: it approves its
+own criteria without you.
 
 When Lem takes an option:
 
@@ -177,7 +182,7 @@ A task is on the list only while it waits for you: not while its session works o
 A careful change that the merge agent merged is not on the list. It is in **Done**, and its
 Overview shows the review of the merge agent.
 
-What the [night and the retro](away.md#the-night-and-the-retro) propose is not on the list. Each
+What the [night and the retro](night.md) propose is not on the list. Each
 proposal that passes a reviewer agent waits in the board's [**Backlog**](board.md#the-reviewers-items).
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each

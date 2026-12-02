@@ -265,7 +265,6 @@ Not in git:
 
 In `~/.config/lem/`, for all repositories:
 
-- `owner.json`: whether you are away.
 - `heard`: an empty file. Its time is the time of your last message to an agent on this
   computer, which [`[auto_pick]`](#configlemsettingstoml) reads.
 - `settings.toml` and `machine.toml`: the two files above.

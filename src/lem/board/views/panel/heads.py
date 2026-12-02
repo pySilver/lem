@@ -39,9 +39,9 @@ PROPOSED = MappingProxyType(
 GAP = "Proposed: a builder closes the gap the merge agent named, and Lem lands it again"
 
 
-def now_head(seen: Seen, after: tuple[str, ...] = (), *, alone: bool = False) -> str:
+def now_head(seen: Seen, after: tuple[str, ...] = ()) -> str:
     """What the task of `seen` does now; `after` names the dropped task it was queued
-    behind, and `alone` says it runs without the owner."""
+    behind."""
     task = seen.record.task
     hold = task.hold
     if task.status in rule.ENDED or hold is None:
@@ -52,7 +52,7 @@ def now_head(seen: Seen, after: tuple[str, ...] = (), *, alone: bool = False) ->
         return "Parked: nobody works on it until you bring it back"
     if isinstance(hold, Blocked):
         return blocked(hold)
-    return held_head.held(seen, alone=alone)
+    return held_head.held(seen)
 
 
 def blocked(hold: Blocked) -> str:

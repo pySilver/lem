@@ -62,7 +62,7 @@ Each row of "Waits for you" says where you answer it:
 - **At the Mac**, click the row, a card or the task's header. Lem goes to the task's session in
   agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there.
 - **On your phone**, the row links to the task's thread in
-  [your Inbox](away.md#answer-from-the-inbox). Answer there. A row of a task with no session has
+  [your Inbox](phone.md#answer-from-the-inbox). Answer there. A row of a task with no session has
   **Open a session at the Mac**.
 
 A card of a task's session shows on the board to read, with its question and its options. Its row
@@ -77,5 +77,5 @@ session. For a reviewer's item, `lem proposals drop <item>` drops it.
 
 A reviewer agent writes these items from the proposals of the night and the retro. **Backlog**
 shows the items that passed first, and the refuted items under "Decided against".
-[The night and the retro](away.md#the-night-and-the-retro) says how Lem counts these items, how a
+[The night and the retro](night.md#the-retro) says how Lem counts these items, how a
 task holds one and how you drop one.

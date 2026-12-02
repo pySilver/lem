@@ -353,6 +353,11 @@
                 "request"
               ]
             },
+            "--question": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
             "--fits": {
               "aliases": [],
               "value": false,
@@ -2313,80 +2318,6 @@
               "count": "1"
             }
           ]
-        }
-      },
-      "subcommand_required": true
-    },
-    "owner": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": [],
-      "subcommands": {
-        "away": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--words": {
-              "aliases": [],
-              "value": true,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "back": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--words": {
-              "aliases": [],
-              "value": true,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "watch": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--seen": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int"
-            },
-            "--every": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int",
-              "default": 5
-            }
-          },
-          "positionals": []
         }
       },
       "subcommand_required": true

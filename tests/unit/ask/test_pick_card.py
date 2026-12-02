@@ -125,7 +125,7 @@ def test_the_waiter_takes_the_card_after_the_minutes_and_its_wait_ends_from_lem(
     capsys.readouterr()
     here = context.bound(places.workspace(board.checkout), os.environ, board.home)
     seen = looking.looked(here, clock.at)
-    rows = owner_waiting.rows(seen.looks, away=False, now=clock.at)
+    rows = owner_waiting.rows(seen.looks, now=clock.at)
     (row,) = [one for one in rows if one.kind == "card"]
     assert row.takes == (
         "With no answer, Lem takes the recommended option after 30 minutes with no "

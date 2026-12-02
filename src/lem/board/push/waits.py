@@ -64,7 +64,7 @@ def shown(home: Path, host: str, name: str) -> Found | None:
 def rows_of(found: Looked) -> waiting.Rows:
     """The workspace's rows of what waits for the owner now."""
     moment = clock.now()
-    return waiting.rows(found.looks, away=found.presence.away, now=moment)
+    return waiting.rows(found.looks, now=moment)
 
 
 def news_in(seen: Seen, found: Found, now: float) -> list[New]:

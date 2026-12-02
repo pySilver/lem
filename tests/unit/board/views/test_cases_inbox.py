@@ -17,7 +17,6 @@ from lem.board.views.panel import inbox, inbox_words, phases
 from lem.model.owner.looks import Session
 from lem.records.holds import BreakerHold, OwnerHold
 from lem.records.journal.task import StateNoted
-from lem.records.owner import Presence
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.board.views.small import task, world
@@ -29,7 +28,6 @@ if TYPE_CHECKING:
 
 SLUG = "gift-note"
 TAILNET = "https://studio.tail4e2a.ts.net:8443/"
-AWAY = Presence(away=True, since=MOMENT, words="I'm away")
 
 
 def at(minutes: float) -> datetime:
@@ -90,10 +88,10 @@ def saved(*sent: Sent, **door: object) -> bytes:
     )
 
 
-def breaker_world(found: Inbox | None, presence: Presence = AWAY) -> World:
+def breaker_world(found: Inbox | None) -> World:
     """A building task whose breaker waits for the owner, with the Inbox's record `found`."""
     stopped = task(status="building", hold=BreakerHold(number=1, since=at(20)))
-    return dataclasses.replace(world(stopped), presence=presence, inbox=found)
+    return dataclasses.replace(world(stopped), inbox=found)
 
 
 def said(seen: World) -> inbox.Said | None:
@@ -105,14 +103,13 @@ def test_the_inbox_changes_nothing_while_nothing_of_the_task_went_or_for_an_old_
     None
 ):
     """`main`'s Inbox.test_nothing_changes_while_he_is_there_while_nothing_of_the_task_went_
-    and_for_an_old_row, changed on 2026-12-01: what went to the Inbox shows whether he is away
-    or not; the note of a session that came back is no row of the task's now; a thing the
+    and_for_an_old_row, changed on 2026-12-01 and 2026-12-02: what went to the Inbox shows; the
+    note of a session that came back is no row of the task's now; a thing the
     server could not send yet says so only while its last call failed."""
     local = "http://plannotator.localhost:50026/#thread=msg_01ABC"
-    for presence in (Presence(), AWAY):
-        shown = said(breaker_world(record(thing()), presence))
-        assert shown is not None
-        assert (shown.thread, shown.asks) == (local, True)
+    shown = said(breaker_world(record(thing())))
+    assert shown is not None
+    assert (shown.thread, shown.asks) == (local, True)
     assert said(breaker_world(None)) is None
     assert said(breaker_world(record())) is None
     note = thing(f"session:{SLUG}", kind="session", asks=False, session=None)

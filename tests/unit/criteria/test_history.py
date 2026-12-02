@@ -121,24 +121,6 @@ def test_his_yes_ends_the_wait_the_read_began(
     )
 
 
-def test_an_approval_without_him_ends_the_wait_and_his_later_one_is_named(
-    checkout: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    at(monkeypatch, BEGAN)
-    waits_for_him(checkout)
-    world.away()
-    at(monkeypatch, YES)
-    approved(checkout, "alone")
-    world.away(gone=False)
-    at(monkeypatch, YES + timedelta(days=1))
-    approved(checkout)
-    assert line(checkout).endswith(
-        "the criteria waited for the owner's yes from 2026-11-25 10:00 UTC, and the wait "
-        "ended without the owner: approved on 2026-11-25 11:00 UTC while the task ran "
-        "without the owner; the owner approved them on 2026-11-26"
-    )
-
-
 def test_a_new_wait_after_his_no_is_ended_by_the_approval_after_it(
     checkout: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

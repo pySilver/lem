@@ -1,15 +1,12 @@
-"""The framed lines of `sessions.jsonl`, read past a torn, damaged or newer line, and the
-owner's presence, written only when it changes."""
+"""The framed lines of `sessions.jsonl`, read past a torn, damaged or newer line."""
 
 import json
 import threading
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from fakes.records import MOMENT
-from lem.records.owner import Change, Presence
 from lem.records.sessions import SessionLine
-from lem.store import guard, owner, sessions
+from lem.store import guard, sessions
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -76,24 +73,6 @@ def test_writers_at_once_never_mix_their_lines(tmp_path: Path) -> None:
 
 def test_no_sessions_file_is_no_session(tmp_path: Path) -> None:
     assert sessions.read(task_dir(tmp_path)) == ()
-
-
-def test_the_owner_is_there_until_he_says_he_is_away(tmp_path: Path) -> None:
-    assert owner.read(tmp_path) == Presence()
-    later = MOMENT + timedelta(hours=1)
-    away = owner.change(tmp_path, "at the dentist", MOMENT, away=True)
-    went = Change(away=True, at=MOMENT, words="at the dentist")
-    assert away == Presence(
-        away=True, since=MOMENT, words="at the dentist", seen=1, changes=(went,)
-    )
-    assert owner.change(tmp_path, "at the dentist", later, away=True) == away
-    back = owner.change(tmp_path, None, later, away=False)
-    came = Change(away=False, at=later)
-    assert back == Presence(
-        away=False, since=later, words=None, seen=2, changes=(went, came)
-    )
-    assert owner.change(tmp_path, None, later, away=False) == back
-    assert owner.read(tmp_path) == back
 
 
 def test_a_line_with_a_separator_python_splits_at_reads_back_whole(

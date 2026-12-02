@@ -12,8 +12,8 @@ without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.
-`--alone`: Lem or the lead approves FILE while the task runs without the owner. Neither `--read`
-nor `--alone` is ever his yes.
+`--alone`: the session of a night's task approves FILE without the owner. Neither `--read` nor
+`--alone` is ever his yes.
 """
 
 from pathlib import Path
@@ -104,7 +104,7 @@ COMMAND = click.Command(
         click.Option(
             ["--alone"],
             is_flag=True,
-            help="the criteria of a task that runs without the owner",
+            help="the criteria of a night's task, without the owner",
         ),
         click.Option(
             ["--shown"],

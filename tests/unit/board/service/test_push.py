@@ -26,7 +26,6 @@ from lem.board.push import news, waits
 from lem.board.push.watch import Watcher
 from lem.model.owner.looks import Look, Session
 from lem.records.holds import BreakerHold, OwnerHold
-from lem.records.owner import Presence
 from lem.store import places, tasks
 from unit.board.service.given import workspace_at
 
@@ -262,7 +261,7 @@ def test_a_device_its_service_no_longer_knows_goes_and_the_token_is_used_again(
     assert [reply["status"] for reply in last["results"]] == [201]
 
 
-def test_a_row_gained_while_the_owner_is_away_is_sent_and_a_demo_sends_nothing(
+def test_a_row_gained_is_sent_and_a_demo_sends_nothing(
     board: Board,
 ) -> None:
     subscribed(board)
@@ -359,7 +358,7 @@ def test_no_push_goes_for_a_held_task_while_its_session_works_and_one_when_its_t
 
     def looked(session: Session) -> Looked:
         look = Look(record=held, session=session, worktree=True)
-        return Looked(looks=(look,), presence=Presence(), forge=ForgeLook())
+        return Looked(looks=(look,), forge=ForgeLook())
 
     working_look = waits.Found("shop", "/shop", looked(working))
     assert waits.news_in(seen, working_look, 0.0) == []

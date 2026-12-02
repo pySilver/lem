@@ -5,7 +5,7 @@ after a dropped task", "in the morning the list marks a task the night held";
 `tests/lem-serve.sh` "lem project waiting lists the rows of the board's Waits for you")."""
 
 from dataclasses import replace as replace_dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -288,13 +288,13 @@ def test_a_running_breaker_is_visible_to_its_own_session(
     tmp_path: Path, *, own: bool, expected: list[str]
 ) -> None:
     found = working_look(tmp_path, plan=False, own=own)
-    assert [row.kind for row in waiting.rows((found,), away=False, now=NOW)] == expected
+    assert [row.kind for row in waiting.rows((found,), now=NOW)] == expected
 
 
 def test_a_plan_still_waits_for_the_owner_during_a_live_turn(tmp_path: Path) -> None:
     found = working_look(tmp_path, plan=True, own=False)
     assert found.session is not None and found.session.working
-    assert [row.kind for row in waiting.rows((found,), away=False, now=NOW)] == ["plan"]
+    assert [row.kind for row in waiting.rows((found,), now=NOW)] == ["plan"]
 
 
 def test_waiting_groups_the_rows_once_to_build_and_count_the_stacks(
@@ -500,9 +500,11 @@ def test_the_forges_conflict_at_the_proposed_head(
     assert found["forge"] == {"looked": "2026-11-25T10:30:00Z"}
 
 
-def test_while_he_is_away_the_list_says_so_and_his_criteria_go_on(
+def test_the_list_has_no_mark_of_his_presence_and_his_criteria_wait_for_him(
     tmp_path: Path,
 ) -> None:
+    """No command marks the owner away, and the list says nothing of it: criteria that wait
+    for his yes stay his row, beside a breaker."""
     where = workspace(tmp_path)
     start = clock.now()
     line = "the criteria wait for the owner"
@@ -520,9 +522,10 @@ def test_while_he_is_away_the_list_says_so_and_his_criteria_go_on(
         opened=start,
         hold=BreakerHold(number=1, since=MOMENT),
     )
-    lem("owner", "away", "--words", "I'm away", cwd=tmp_path)
+    gone = lem("owner", "away", "--words", "I'm away", cwd=tmp_path)
+    assert gone.code == 2
+    assert "No such command 'owner'" in gone.stderr
     found = result(lem("waiting", cwd=tmp_path))
-    assert found["owner"]["away"] is True
-    assert found["criteria"] == []
-    assert [row["kind"] for row in found["rows"]] == ["breaker"]
-    assert datetime.fromisoformat(found["owner"]["since"]).tzinfo == UTC
+    assert "owner" not in found
+    assert [row["task"] for row in found["criteria"]] == ["approve-me"]
+    assert [row["kind"] for row in found["rows"]] == ["breaker", "criteria"]

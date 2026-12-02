@@ -62,8 +62,8 @@ you  yes
 ## What you can rely on
 
 - Nothing merges before your tests pass and an agent that did not build the change reviews it.
-- After an interview, nothing builds before your yes to the acceptance criteria, unless you are
-  away or the task runs at night.
+- After an interview, nothing builds before your yes to the acceptance criteria, unless the task
+  runs at night.
 - Every reviewer reads a change that can affect what you said must never go wrong. Such a change
   is **careful**, and you merge it, unless your settings give it to the merge agent.
 - A step that nobody can undo stops the task, and waits for you.
@@ -104,7 +104,6 @@ Lem merges a safe green change, and you merge the others.
 | `/lem land <task>` | you merge an open pull request yourself |
 | `/lem park [task]`, `/lem resume [task]` | you put a stopped task aside, or go back to it |
 | `/lem be-careful [task]`, `/lem standard-track [task]`, `/lem drop [task]` | you change a task: careful until the merge, the standard track until its pull request, or stopped |
-| `/lem im-away`, `/lem im-back` | an interview and its criteria go on without you, or wait for you again |
 | `/lem serve tailscale` | your phone gets the board |
 | `/lem learn` | Lem puts your correction into the file that owns the step |
 
@@ -117,6 +116,6 @@ skill. "Let's brainstorm this" starts `interview-me`. "Argue both sides" starts 
 | `/lem ask-expert` | you want expert models to answer a question |
 | `/lem panel docs/backlog/export-drops-custom-columns.md` | you want the personas to read a text |
 
-Lem needs your yes at setup to schedule [`/lem retro` or `/lem night`](away.md#the-night-and-the-retro).
+Lem needs your yes at setup to schedule [`/lem retro` or `/lem night`](night.md).
 
 Lem has the [MIT License](https://github.com/pySilver/lem/blob/main/LICENSE).

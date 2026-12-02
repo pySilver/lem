@@ -1,8 +1,7 @@
 """`lem task list` and `lem task show`: each task as its record says now (`project.read_tasks`
 on `main`), with what its ticket still owes and who holds it.
 
-A task's mode is the one its record keeps (a night task runs alone from its opening); whether the
-owner is away now is the owner's status, which `lem waiting` joins.
+A task's mode is the one its record keeps (a night task runs alone from its opening).
 """
 
 from typing import TYPE_CHECKING

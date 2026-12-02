@@ -44,7 +44,7 @@ def from_sessions(here: Here, record: Record, key: str) -> str | None:
             sessions.for_record(here, record, listed, demo=demo),
         ),
     )
-    if not has_card(waiting.rows((look,), away=False, now=now), key):
+    if not has_card(waiting.rows((look,), now=now), key):
         return hidden(look.session)
     return None
 

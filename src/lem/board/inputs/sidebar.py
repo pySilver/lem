@@ -10,12 +10,12 @@ from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
 
 
 class Notice(Input, frozen=True, kw_only=True):
-    """A notice at the top of the sidebar: its id and kind (demo data, the owner away, a
-    blocked task, a status no stage writes), its look and icon, its first words in bold, what
+    """A notice at the top of the sidebar: its id and kind (demo data, a blocked task, a status
+    no stage writes), its look and icon, its first words in bold, what
     it says, and the task it names."""
 
     id: Plain
-    kind: Literal["demo", "away", "blocked", "unknown"]
+    kind: Literal["demo", "blocked", "unknown"]
     look: Look | None = None
     icon: Icon | None = None
     head: Plain | None = None
@@ -63,15 +63,13 @@ class ViewButton(Input, frozen=True, kw_only=True):
 
 
 class Flag(Input, frozen=True, kw_only=True):
-    """A mark on the folded rail (demo data, the owner away, tasks stopped, another workspace
-    where something waits): its look, its hover, its count, and where it goes when it is a
-    link."""
+    """A mark on the folded rail (demo data, tasks stopped): its look, its hover, and its
+    count."""
 
     kind: Plain
     look: Look | None = None
     title: Plain
     count: int | None = None
-    href: Href | None = None
 
 
 class Sidebar(Input, frozen=True, kw_only=True):

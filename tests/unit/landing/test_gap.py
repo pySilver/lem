@@ -363,7 +363,7 @@ def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) 
     assert merging.gap_of_session(seen)
     assert merging.merge_wait(seen) == "relands"
     assert merging.calling(seen) is None
-    assert waiting.rows((seen,), away=False, now=looked.LATER) == ()
+    assert waiting.rows((seen,), now=looked.LATER) == ()
 
 
 @pytest.mark.parametrize(
@@ -394,7 +394,7 @@ def test_a_gap_that_is_not_the_sessions_shows_the_owner_his_review(
 ) -> None:
     assert not merging.gap_of_session(seen)
     assert merging.merge_wait(seen) == "owner"
-    rows = waiting.rows((seen,), away=False, now=looked.LATER)
+    rows = waiting.rows((seen,), now=looked.LATER)
     assert [(row.kind, row.why) for row in rows] == [
         ("review", f"Gap: {SENTENCE}"),
         ("merge", None),

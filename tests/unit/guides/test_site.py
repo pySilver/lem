@@ -470,15 +470,20 @@ def test_each_old_address_of_a_guide_leads_to_its_page_under_docs(
 def test_each_old_address_of_a_moved_guide_leads_to_its_part_of_the_page_that_holds_it(
     landing: Path,
 ) -> None:
-    # On 2026-11-27 the guides of Linear and of GitHub Issues went into one, Start from a ticket.
-    moved = {"linear": "linear", "github-issues": "github-issues"}
-    ids = built.read(landing / "docs/tickets/index.html").ids
-    for name, heading in moved.items():
+    # On 2026-11-27 the guides of Linear and of GitHub Issues went into one, Start from a ticket;
+    # on 2026-12-02 the guide While you are away went into When Lem needs you.
+    moved = {
+        "linear": ("tickets", "linear"),
+        "github-issues": ("tickets", "github-issues"),
+        "away": ("when-lem-needs-you", "when-you-do-not-answer"),
+    }
+    for name, (holder, heading) in moved.items():
+        ids = built.read(landing / f"docs/{holder}/index.html").ids
         assert f"{name}.md" not in NAV, name
         assert heading in ids, heading
         for page, target in (
-            (landing / name / "index.html", f"../docs/tickets/#{heading}"),
-            (landing / "docs" / name / "index.html", f"../tickets/#{heading}"),
+            (landing / name / "index.html", f"../docs/{holder}/#{heading}"),
+            (landing / "docs" / name / "index.html", f"../{holder}/#{heading}"),
         ):
             tags = built.read(page).tags
             meta = [tag.attributes for tag in tags if tag.name == "meta"]
@@ -490,8 +495,67 @@ def test_each_old_address_of_a_moved_guide_leads_to_its_part_of_the_page_that_ho
                 for tag in tags
                 if tag.name == "link" and tag.attributes.get("rel") == "canonical"
             ]
-            assert canonical == [f"{SITE_URL}tickets/#{heading}"], page
-            assert not any(tag.name == "script" for tag in tags), page
+            assert canonical == [f"{SITE_URL}{holder}/#{heading}"], page
+            scripts = any(tag.name == "script" for tag in tags)
+            assert scripts is (name == "away"), page
+
+
+def test_an_old_fragment_of_the_away_page_leads_to_the_part_that_took_it(
+    landing: Path,
+) -> None:
+    """On 2026-12-02 the parts of While you are away went to three pages: its Inbox part to the
+    phone's page and its night part to a page of its own. Its old address with the fragment of
+    a part leads there, as the page's own script runs it; any other fragment, an inherited name
+    of a table too, leads nowhere but where the refresh goes."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip(
+            "no node on PATH: brew install node, which the ESLint gate needs too"
+        )
+    cases = {
+        "#answer-from-the-inbox": ("docs/phone/index.html", "answer-from-the-inbox"),
+        "#the-night-and-the-retro": ("docs/night/index.html", ""),
+        "#constructor": None,
+        "#away": None,
+        "": None,
+    }
+    for page in (
+        landing / "away" / "index.html",
+        landing / "docs" / "away" / "index.html",
+    ):
+        found = re.search(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"))
+        assert found is not None, page
+        for fragment, expected in cases.items():
+            went = led(node, found[1], fragment)
+            if expected is None:
+                assert went is None, (page, fragment, went)
+                continue
+            target, heading = expected
+            assert went is not None, (page, fragment)
+            address, _, anchor = urljoin(page.as_uri(), went).partition("#")
+            assert (
+                unquote(address.removeprefix("file://"))
+                == str((landing / target).parent) + "/"
+            ), went
+            assert anchor == heading, went
+            assert not heading or heading in built.read(landing / target).ids
+
+
+def led(node: str, script: str, fragment: str) -> str | None:
+    """Where the page's script leads with the fragment `fragment`, or None."""
+    harness = (
+        f"var location={{hash:{json.dumps(fragment)},replace:function(u){{went=u;}}}};"
+        f"var went=null;{script};process.stdout.write(JSON.stringify(went));"
+    )
+    ran = subprocess.run(
+        [node, "-e", harness],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=NODE_SECONDS,
+    )
+    assert ran.returncode == 0, ran.stderr
+    return json.loads(ran.stdout)
 
 
 def test_llms_txt_lists_each_guide_and_each_markdown_copy_is_beside_its_page(

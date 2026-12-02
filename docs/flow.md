@@ -25,7 +25,7 @@ The fast track is for one rule in your words, with no open question and nothing 
 a rename, a version bump.
 
 1. Lem writes the rule as one acceptance criterion, and approves it for you. When another person
-   wrote the ticket, the criterion waits for your yes, except while you are away or in a night task.
+   wrote the ticket, the criterion waits for your yes, except in a night task.
 2. One builder makes the change, with a test when the behavior changes. Before its first edit and
    its report, it finds the other open tasks on the same files, and its report names them.
 3. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
@@ -40,7 +40,7 @@ When the request does not fit, the builder stops, and the standard track starts.
 3. **The personas read them**, as each person that the change affects.
 4. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
-   personas agree. A task that runs [without you](away.md) goes on without your yes.
+   personas agree. A [night task](night.md) goes on without your yes.
 5. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
    of each builder names each other open task on the same files, with its stage, the files and the
    lines. The builder keeps to its own part and tells where the two changes meet, and the pull

@@ -3,8 +3,7 @@
 The owner's own yes is always allowed and always makes a new number, but not while his No to
 the wait that stands is on record. Lem's approval in his name (the fast track) and the lead's
 after a clear read (the standard track from a complete request) are only a task's first
-contract. An approval without him (`alone`) is for a task that runs without him: a night's task,
-or any task while he is away; it is never his yes.
+contract. An approval without him (`alone`) is for a night's task; it is never his yes.
 """
 
 from typing import TYPE_CHECKING
@@ -55,22 +54,20 @@ def first_contract(task: Task, by: str) -> Refusal | None:
 
 
 def waits_for_him(task: Task, other: str) -> Refusal:
-    """A fast-track request that is not his own sentence waits for his yes while the task runs
-    with him."""
+    """A fast-track request that is not his own sentence waits for his yes in a task of the
+    day."""
     return Refusal(
         "not-his",
         f"{task.slug} is not the owner's own request ({other}), so its criterion waits for "
-        "the owner's yes while the task runs with him",
+        "the owner's yes in a task of the day",
         f"show it to him before its builder starts; on his yes, lem criteria approve "
         f"{task.slug} --file FILE keeps it as his",
     )
 
 
-def by_lem(
-    task: Task, sheet: Sheet, other: str | None, *, alone: bool
-) -> Refusal | None:
+def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
     """Lem approves the fast track's one criterion in his name only when the request is his
-    own sentence, in either mode."""
+    own sentence, in a night's task too."""
     if sheet.size != "small":
         return Refusal(
             "not-small",
@@ -80,14 +77,14 @@ def by_lem(
         )
     if other is None:
         return first_contract(task, "lem")
-    if not alone:
+    if task.night is None:
         return waits_for_him(task, other)
     return Refusal(
         "not-his",
         f"{task.slug} is not the owner's own request ({other}), so Lem does not approve its "
         "criterion in his name",
-        f"lem criteria approve {task.slug} --file FILE --alone approves it without him "
-        "while the task runs without him, and its pull request is not green for it",
+        f"lem criteria approve {task.slug} --file FILE --alone approves it without him in a "
+        "night's task, and its pull request is not green for it",
     )
 
 
@@ -97,26 +94,24 @@ def grew(kept: Approval, sheet: Sheet) -> bool:
     return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
 
 
-def by_alone(
-    task: Task, sheet: Sheet, other: str | None, *, alone: bool
-) -> Refusal | None:
-    """An approval without him: only while the task runs without him, never over his own
+def by_alone(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
+    """An approval without him: only in a night's task, never over his own
     approval or a read's, and for a fast track only of a request that is not his."""
     if sheet.size == "small" and other is None:
         return Refusal(
             "his-request",
             "the criteria say Size: small, and the request is the owner's own",
-            f"lem criteria approve {task.slug} --small approves it in his name, in either "
-            "mode",
+            f"lem criteria approve {task.slug} --small approves it in his name, in a night's "
+            "task too",
         )
-    if not alone:
+    if task.night is None:
         return (
             waits_for_him(task, other)
             if other
             else Refusal(
                 "with-owner",
-                f"{task.slug} runs with the owner: his yes approves its criteria",
-                "--alone is for a task that runs without the owner",
+                f"{task.slug} is a task of the day: his yes approves its criteria",
+                "--alone is for a night's task",
             )
         )
     approvals = task.criteria.approvals

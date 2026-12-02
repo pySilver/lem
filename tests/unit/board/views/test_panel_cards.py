@@ -132,8 +132,12 @@ def test_the_large_card_uses_the_state_that_replaced_the_read(
             then,
             "--wait",
             "request",
+            "--question",
+            "I read this as a typo fix. Fast track? (y/n)",
         )
-        assert now().opening
+        # the read's one question waits for his answer: no first line before it
+        assert now().opening is None
+        assert "I read this as a typo fix. Fast track? (y/n)" in (now().shown or "")
         task("park", "invoice", "--why", "after lunch")
         assert now().opening is None
         assert now().shown == "it starts after “Lunch” ends"

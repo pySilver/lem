@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import feature_parts, holds, read_again, table
+from lem.model.task import feature_parts, holds, read_again, read_question, table
 from lem.model.task.behind import STARTED, after_dropped, word
 from lem.model.task.read_parts import Parts
 from lem.records.base import Frozen
@@ -42,11 +42,13 @@ WAITS = MappingProxyType(
 
 class Queue(Frozen, frozen=True, kw_only=True):
     """What the read asks of the queue and of the owner: the tasks it waits for, his order in
-    his words, and what waits for his answer."""
+    his words, what waits for his answer, and for the read's one question its words, which the
+    hold's line keeps so that his row, his Inbox and a session that takes the task up show it."""
 
     after: tuple[str, ...] = ()
     order: str | None = None
     wait: Wait | None = None
+    question: str | None = None
 
 
 def parts_of(task: Task, named: Iterable[Task]) -> Parts:
@@ -73,7 +75,9 @@ def refusal(
     or no task, or it drops the queue of his order."""
     task = record.task
     slug = task.slug
-    held = table.held_refusal(task, task.status)
+    held = table.held_refusal(task, task.status) or read_question.refusal(
+        queue.wait, queue.question
+    )
     if held is not None:
         return held
     if task.status not in READABLE:
@@ -164,5 +168,6 @@ def read(
         return replace(record, task=replace(record.task, hold=marked))
     wait = queue.wait
     if wait is not None:
-        return holds.waiting(record, on=wait, line=WAITS[wait], now=now)
+        line = read_question.line_of(WAITS[wait], queue.question)
+        return holds.waiting(record, on=wait, line=line, now=now)
     return replace(record, task=replace(record.task, hold=None))

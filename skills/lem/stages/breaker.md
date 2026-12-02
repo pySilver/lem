@@ -62,7 +62,7 @@ The board puts the document first on the task, and its "Waits for you" and a pus
 tell him. He answers one of three ways: he helps, in a talk about the document in the task's
 session; he parks the task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume
 SLUG` goes back to the talk after either. The breaker also reaches his inbox with the same three
-answers, away or not, and help, park or drop may come from there as well (`inbox-reply`): the
+answers, and help, park or drop may come from there as well (`inbox-reply`): the
 first answer counts, and it is his as if typed here. A Help, Park or Drop that the board of Lem
 0.4.6 took is his typed word too (`prompts/session.md`, "An answer the board took"): Help brings his note as his
 first part of the talk, Drop is `/lem drop SLUG`, and that board ran Park itself.

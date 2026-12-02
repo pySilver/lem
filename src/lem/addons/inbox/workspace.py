@@ -31,7 +31,7 @@ def tick(
     saved = store.read(workspace.state)
     if seen.unknown is not None:
         return saved
-    rows = waiting.rows(seen.looks, away=seen.presence.away, now=now)
+    rows = waiting.rows(seen.looks, now=now)
     if not (source.eligible_rows(rows) or saved.entries):
         return saved
     seen.require_complete()

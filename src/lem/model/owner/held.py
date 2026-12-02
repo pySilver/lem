@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 PLAN: Kind = "plan"
 
 
-def hold_rows(look: Look, *, alone: bool) -> tuple[Row, ...]:
+def hold_rows(look: Look) -> tuple[Row, ...]:
     """The row of the task's breaker or of the owner's wait in his turn, or none."""
     session = look.session
     working = session is not None and session.live and session.working
@@ -32,7 +32,7 @@ def hold_rows(look: Look, *, alone: bool) -> tuple[Row, ...]:
     hold = task.hold
     if isinstance(hold, BreakerHold):
         return () if working else breaker_rows(task, hold)
-    if not isinstance(hold, OwnerHold) or not turns.his_turn(task, alone=alone):
+    if not isinstance(hold, OwnerHold) or not turns.his_turn(task):
         return ()
     kind = kind_of(task, hold)
     if (working and kind != PLAN) or answers.answered_hold(task, hold):

@@ -10,8 +10,6 @@ from msgspec.structs import replace
 from fakes.command import lem
 from fakes.records import MOMENT, record
 from lem.kernel import paths
-from lem.model.task.read import ORDER_WAIT
-from lem.records.holds import OwnerHold
 from lem.records.journal.task import StateNoted, Summary
 from lem.records.tickets import Ticket
 from lem.records.work import Investigation
@@ -40,8 +38,17 @@ def row(name: str, head: str) -> str:
     return found[0]
 
 
-def test_his_status_and_a_tasks_corrections_are_subcommands() -> None:
-    assert "`stages/away.md`" in row("SKILL.md", "`im-away`, `im-back`")
+def test_a_tasks_corrections_are_subcommands_and_no_text_marks_him_away() -> None:
+    """His presence has no command: the rule of his settings takes him as away
+    (`[auto_pick]`), and no text of the skills names a command of a mark."""
+    named = [
+        path.relative_to(SKILL.parent)
+        for path in SKILL.parent.rglob("*.md")
+        for word in ("/lem im-away", "/lem im-back", "lem owner ")
+        if word in path.read_text(encoding="utf-8")
+    ]
+    assert named == []
+    assert not (SKILL / "stages" / "away.md").exists()
     corrections = row("SKILL.md", "`be-careful`, `standard-track`, `drop`")
     assert "`stages/correct.md`" in corrections
 
@@ -64,17 +71,6 @@ def test_what_waits_is_one_list_and_the_status_only_reads() -> None:
     )
     assert "and the status only reads" in text("stages/status.md")
     assert "lem waiting" in text("stages/status.md")
-
-
-def test_the_away_stage_names_the_field_that_identifies_an_unresolved_order(
-    tmp_path: Path,
-) -> None:
-    where = workspace(tmp_path)
-    hold = OwnerHold(on="order", line=ORDER_WAIT, since=MOMENT)
-    made(where, "sort-the-dates", order="after the login change", hold=hold)
-    shown = result(lem("task", "show", "sort-the-dates", cwd=tmp_path))
-    assert shown["hold_line"] == ORDER_WAIT
-    assert f'`hold_line` is "{shown["hold_line"]}"' in text("stages/away.md")
 
 
 def test_status_names_the_field_and_step_for_an_unpaid_ticket(tmp_path: Path) -> None:
@@ -164,10 +160,3 @@ def test_the_size_of_a_change_decides_its_path() -> None:
     said = text("SKILL.md")
     assert "The fast track is for one plain change" in said
     assert "Every other request takes the standard track" in said
-
-
-def test_his_away_is_the_machines_and_a_night_runs_without_him() -> None:
-    away = text("stages/away.md")
-    assert "His status is the machine's" in away
-    assert "a night's, which runs without him until it ends" in away
-    assert "lem owner watch --seen N" in away

@@ -1,14 +1,14 @@
 # A decision in doubt: the ladder
 
 Read by a lead or a plan talk's defender at a decision in doubt, and by a task's session in the
-shape at a criterion the personas flagged while the task runs without the owner (`stages/away.md`). A decision is
+shape at a criterion the personas flagged in a task of the night ("A flagged criterion without
+him", below). A decision is
 in doubt when it changes a criterion or a direction, or when its options each cost a person
 something and nothing you read answers it. Every other decision is yours: decide it from the
 code, the settings and the rulings, log it with `--by lead` and `--undo`, and go on.
 
 A decision in doubt climbs, one level at a time, and a level runs only when the one before left
-it open. It always ends in a pick, which is taken at once, with the owner there or away: nothing of
-a build waits for him. A count decides each level, not a model, and you apply it, since you read the code: the
+it open. It always ends in a pick, which is taken at once: nothing of a build waits for him. A count decides each level, not a model, and you apply it, since you read the code: the
 owner's "Next level follows if no clear consensus reached" (2026-11-18). Each log below is
 
 ```bash
@@ -59,3 +59,15 @@ record shows later which level changes picks and which never does.
   (`stages/breaker.md`), with what each level said in its document.
 
 A question the plan talk left open, and a design choice of it, climb the same way.
+
+## A flagged criterion without him
+
+In a task of the night (`stages/interview.md`, "Without him"), a criterion a persona called
+unexpected, confusing or wrong, or one on which the two families split, is a decision in doubt
+whose personas answered and split. It goes on from the dialectic, level 3, and to the experts,
+level 4, when the dialectic finds a break. Write the criterion into FILE as the level that settled
+it picked, and log it with that level: `lem decisions log SLUG --what "criterion N" --option "AS
+YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialectic|experts --level
+"personas=WHAT THEY SAID" --why WHY`. When no level settles it, it stays as you wrote it, with
+`--by lead --unsettled`. Nothing waits for him: the pull request is not green in any case, since
+he did not approve the criteria.

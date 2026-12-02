@@ -2,7 +2,7 @@
 
     lem waiting [--task SLUG]
 
-Read only: the owner's presence, each group of what waits for him, the board's rows and stacks,
+Read only: each group of what waits for the owner, the board's rows and stacks,
 and the count of tasks that wait (`app/owner/listing.py`).
 """
 

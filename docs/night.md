@@ -1,0 +1,33 @@
+# The night and the retro
+
+## The night
+
+`/lem night` takes up to four items of `docs/backlog/`, or N with `/lem night N`, the smallest
+first. It builds each item without you, one after another, to its pull request. Lem approves the
+criteria for you, so each of these pull requests is not green. A night opens nothing while two or
+more pull requests of earlier nights wait for your merge. It leaves out an item that can affect
+what must never go wrong.
+
+## The retro
+
+`/lem retro` reads the tasks since the last retro, and your corrections. It changes no file. It
+writes each thing that it finds as a **proposal**: a change that it suggests, such as a lesson, a
+ruling or a topic. When your `AGENTS.md` asks for it, a night also writes proposals.
+
+After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
+proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
+These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git holds
+`docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these items.
+
+- The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
+  **Decided against** chip counts them.
+- While a task builds an item, the item shows the task's name, and leaves the backlog when the
+  task merges. When you drop the task, the item is "undecided" again.
+- To drop a reviewer's item, tell a session, or run `lem proposals drop <item>`, which the board
+  shows to copy. The item goes at once, and no later reviewer passes that proposal again. While a
+  task builds the item, Lem refuses the drop and names the task.
+
+## When they run
+
+Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:
+the night at night, and the retro each morning. `/lem init` adds such a job only on your yes.

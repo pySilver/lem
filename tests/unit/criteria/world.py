@@ -1,14 +1,12 @@
 """A workspace for the cases of a task's criteria and decisions: a checkout with Lem set up, a
 task in it, its `criteria.md`, its worktree and its plan, all in the case's own folder."""
 
-import os
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from fakes.records import record
-from lem.kernel import paths
 from lem.records.holds import OwnerHold
-from lem.store import owner, places, tasks
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -81,8 +79,3 @@ def plan(checkout: Path, text: str, slug: str = SLUG, day: str = "2026-11-25") -
     path = folders / f"{day}-{slug}.md"
     path.write_text(text, encoding="utf-8")
     return path
-
-
-def away(*, gone: bool = True) -> None:
-    """Mark the owner away, or back."""
-    owner.change(paths.home(os.environ), "a word", datetime.now(UTC), away=gone)

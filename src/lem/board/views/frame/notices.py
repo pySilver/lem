@@ -1,9 +1,8 @@
-"""The notices at the top of the sidebar (`board_pages.notices` on `main`): demo data, the owner
-away, and each blocked task with its line."""
+"""The notices at the top of the sidebar (`board_pages.notices` on `main`): demo data, and each
+blocked task with its line."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs import clock
 from lem.board.inputs.names import task_href, title_of
 from lem.board.inputs.sidebar import Notice
 from lem.board.views import telling, words
@@ -15,7 +14,6 @@ if TYPE_CHECKING:
 
 ALERT = "triangle-exclamation"
 DEMO = "These tasks are examples and not real work. Nothing on this page waits for you."
-BACK = "The tasks go on without you until you type /lem im-back."
 DEMO_NOTICE = Notice(
     id="notice-demo", kind="demo", icon=ALERT, head="Demo data.", said=DEMO
 )
@@ -25,24 +23,8 @@ def notices(world: World, counts: Counted) -> tuple[Notice, ...]:
     """Every notice of the page, in its order."""
     demo = DEMO_NOTICE if world.demo else None
     held = filter(stopped, (pair[0] for pair in counts.placed))
-    first = tuple(filter(None, (demo, away(world))))
+    first = (demo,) if demo else ()
     return first + tuple(blocked(world, seen) for seen in held)
-
-
-def away(world: World) -> Notice | None:
-    """The notice of the owner's away, while he is away."""
-    presence = world.presence
-    if not presence.away or presence.since is None:
-        return None
-    stamp = clock.stamp(presence.since, world.clock.now, world.clock.zone)
-    return Notice(
-        id="notice-away",
-        kind="away",
-        look="you",
-        icon="moon",
-        head=f"You are away since {stamp}.",
-        said=BACK,
-    )
 
 
 def stopped(seen: Seen) -> bool:

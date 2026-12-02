@@ -3,11 +3,11 @@
 The standard track with an interview, after "The request" wrote the task's brief and the state
 `held` with `the interview waits for the owner` (`stages/new.md`), and criteria that wait for his
 yes. It runs in the task's own session, with him, and ends with criteria he approved, which the
-lead may not change without the record saying so, and with the hand-over to the build. While he
-is away it goes on without him, as `stages/away.md` says. A session that ended before the end is
-opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new one goes on from the
-files these steps write as they go, so each step writes as it comes and never after the last
-question. While it waits for him, keep the watch of his mark (`stages/away.md`, "The watch").
+lead may not change without the record saying so, and with the hand-over to the build. In a task
+of the night it goes on without him ("Without him", at the end). A session that ended before the
+end is opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new
+one goes on from the files these steps write as they go, so each step writes as it comes and never
+after the last question.
 
 Criteria that wait for his yes with no interview (a lead's, of a complete request) start at step
 6, from the lead's `report.md`, which holds them on top with the personas' read: write them into
@@ -59,7 +59,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    `SKILL_DIR/prompts/writing.md` first: the `## Outcome` is its story of what he will see, Today
    and After, with a chart when the change is a flow or a rule with branches. Once it is written,
    log the end of the questions, `lem task span SLUG interview end`, also when they ended with
-   your guesses while he is away: from then on the board says that you write the criteria, and no
+   your guesses in a task of the night: from then on the board says that you write the criteria, and no
    longer lists the task as his while the scout still reads and you write.
    A defect outside the request, that he names or that the scout's report shows, is no part of
    the task and is not lost: write it to `outside.md` in the task directory, one line each, with
@@ -200,6 +200,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
    and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
    approved SLUG`).
+
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
    text the page showed: the record keeps the `shown` that `lem criteria change` or its
@@ -216,10 +217,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
    whose criteria nobody read and whose read he did not skip (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
-   approval of his, nor one with `--alone` while he was away: a clear read is no yes.
+   approval of his, nor one with `--alone` in a task of the night: a clear read is no yes.
 
-When he says that he is away during the interview, it goes on without him as step 3 of
-`stages/away.md` says: your guesses, logged, the read, each flagged criterion settled by the
-ladder, and the criteria approved with `--alone`, then the end of step 7.
-When he leaves with no such words, nothing is written: the question or the page waits in this
-session, and the interview's owner hold stays in place.
+**Without him.** A task of the night (`night` in `lem task show SLUG`) takes these steps with no
+question to him: your guess for each question left, each logged, `lem decisions log SLUG --by lem
+--what "THE QUESTION" --chose "YOUR GUESS" --why WHY`; the personas' read, since nobody can skip
+it then; each criterion it flagged settled as "A flagged criterion without him" in
+`stages/ladder.md` says; then `lem criteria approve SLUG --file FILE --alone` with the criteria as
+the ladder left them, and the end of step 7. The read's answers go into the pull request.
+When he leaves a task of the day, nothing is written: the question or the page waits in this
+session, and the interview's owner hold stays in place: the interview, the persona read's question
+and his yes to the criteria always wait for him.

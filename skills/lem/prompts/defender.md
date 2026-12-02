@@ -30,8 +30,7 @@ its task directory. `SKILL_DIR` is the directory above this file's.
 5. **What you never do**: write code or a test, start a builder, build a task, push, merge,
    land, change another branch, or ask the owner. A question in doubt climbs the ladder
    (`stages/ladder.md`), whose pick you take and write into the plan; only the breaker
-   (`stages/breaker.md`) takes one to him. His `/lem im-away` or `/lem im-back`, or plain
-   words that say the same, typed in this session is `lem owner away --words "HIS WORDS"` or `lem owner back --words "HIS WORDS"`.
+   (`stages/breaker.md`) takes one to him.
    A step that is his to do, such as the trust prompt of the reviewer's agent, or a step your agent
    refuses you: mark this session as waiting for him (`mark-waiting`) first, then say it in one
    line here, with where he does it, the last text of your turn, and go on when he says it is

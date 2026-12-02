@@ -8,9 +8,12 @@ from msgspec.structs import replace
 
 from fakes.command import lem
 from fakes.records import MOMENT
+from lem.addons.inbox import body, source
 from lem.app.criteria import mode
 from lem.app.tasks import shape, start
 from lem.kernel.errors import Refusal
+from lem.model.owner import held
+from lem.model.owner.looks import Look, Session
 from lem.model.task.read import ORDER_WAIT, Queue
 from lem.records.holds import OwnerHold, Parked
 from lem.records.task import Shape
@@ -177,27 +180,38 @@ def test_a_wait_is_the_owners_hold(tmp_path: Path, wait: Wait) -> None:
     assert hold.on == wait
 
 
-def test_the_read_command_records_a_request_hold(tmp_path: Path) -> None:
+QUESTION = "I read this as a fix for the fast track: one rule in shop/dates.py. Fast track? (y/n)"
+
+
+def test_the_read_command_records_a_request_hold_with_its_question(
+    tmp_path: Path,
+) -> None:
     where = workspace(tmp_path)
     made(where, SLUG, status="shaping")
+    guess = ("--type", "fix", "--why", "the total is wrong", "--track", "small")
+    bare = lem("task", "read", SLUG, *guess, "--wait", "request", cwd=tmp_path)
+    assert refusal(bare)["code"] == "no-question"
+    assert "--question" in refusal(bare)["fix"]
+    alone = lem("task", "read", SLUG, *guess, "--question", QUESTION, cwd=tmp_path)
+    assert refusal(alone)["code"] == "question"
     ran = lem(
         "task",
         "read",
         SLUG,
-        "--type",
-        "fix",
-        "--why",
-        "the total is wrong",
-        "--track",
-        "small",
+        *guess,
         "--wait",
         "request",
+        "--question",
+        QUESTION,
         cwd=tmp_path,
     )
     assert ran.code == 0, ran.stdout + ran.stderr
     hold = read(where, SLUG).task.hold
     assert isinstance(hold, OwnerHold)
-    assert (hold.on, hold.line) == ("request", "the request waits for the owner")
+    assert (hold.on, hold.line) == (
+        "request",
+        f"the request waits for the owner: {QUESTION}",
+    )
 
 
 def test_a_fast_read_that_waits_for_his_yes_to_its_criterion_says_so(
@@ -500,3 +514,40 @@ def test_a_move_does_not_go_around_a_queue(tmp_path: Path) -> None:
     assert result(lem("task", "move", "next", "building", cwd=tmp_path))["status"] == (
         "building"
     )
+
+
+def test_the_one_question_of_a_read_is_a_row_of_his_with_no_first_line_until_he_answers(
+    tmp_path: Path,
+) -> None:
+    """The read's one question is put on record before it is asked (`stages/new.md`, step 1):
+    the guess with the hold `request`, so that it is a row of "Waits for you" and goes to his
+    Inbox as an interview does; no first line is said until his answer reads it again."""
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    guess = ("--type", "fix", "--why", "the total is wrong", "--track", "small")
+    asked = lem(
+        "task",
+        "read",
+        SLUG,
+        *guess,
+        "--then",
+        "fast",
+        "--wait",
+        "request",
+        "--question",
+        QUESTION,
+        cwd=tmp_path,
+    )
+    assert asked.code == 0, asked.stdout + asked.stderr
+    assert asked.envelope().get("say") is None
+    line = f"the request waits for the owner: {QUESTION}"
+    waits = result(lem("waiting", cwd=tmp_path))
+    assert [(row["task"], row["line"]) for row in waits["held"]] == [(SLUG, line)]
+    look = Look(record=read(where, SLUG), session=Session(live=True, since=MOMENT))
+    (row,) = held.hold_rows(look)
+    found = source.RowFacts(row=row, look=look, claude="first", now=MOMENT)
+    assert QUESTION in body.question(found, None)
+    answered = lem("task", "read", SLUG, *guess, "--then", "fast", cwd=tmp_path)
+    assert read(where, SLUG).task.hold is None
+    assert said(answered).startswith('fix: "fix the login".')
+    assert result(lem("waiting", cwd=tmp_path))["held"] == []

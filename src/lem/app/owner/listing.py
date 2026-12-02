@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from lem.app import task_reads
 from lem.app.owner import looking, scope, stacks
-from lem.app.owner.listed import ForgeSeen, Known, NightReport, OwnerNow, Waiting
+from lem.app.owner.listed import ForgeSeen, Known, NightReport, Waiting
 from lem.app.sessions import here as session_here
 from lem.settings.load import settings_of
 from lem.store import tasks
@@ -19,8 +19,6 @@ from lem.store import tasks
 if TYPE_CHECKING:
     from datetime import date, datetime
     from pathlib import Path
-
-    from lem.records.owner import Presence
 
 NIGHTS = "night"
 
@@ -36,7 +34,6 @@ def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waitin
     mine = scope.scoped(seen, slug, now)
     stacked = stacks.stacked(mine)
     return Waiting(
-        owner=owner_now(seen.presence),
         breakers=scope.breakers(mine),
         rows=stacks.keyed(mine),
         tasks=stacked,
@@ -46,16 +43,6 @@ def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waitin
         parked=stacks.parked(mine),
         count=len(stacked),
         **scope.grouped(mine),
-    )
-
-
-def owner_now(presence: Presence) -> OwnerNow:
-    """Whether he is away, since when, in which words, and the count of his mark."""
-    return OwnerNow(
-        away=presence.away,
-        since=presence.since,
-        words=presence.words,
-        seen=presence.seen,
     )
 
 

@@ -19,7 +19,7 @@ from fakes.trips import tripped
 from lem.kernel import fence, files, folders, locks, logs
 from lem.kernel.errors import Fault, Refusal
 from lem.records.sessions import SessionLine
-from lem.store import guard, owner, places, sessions, steps, tasks, workspace
+from lem.store import guard, places, sessions, steps, tasks, workspace
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -281,10 +281,7 @@ def test_a_home_of_the_lem_before_takes_no_write(tmp_path: Path) -> None:
     home = old_home(tmp_path)
     environ = {"XDG_CONFIG_HOME": str(home.parent)}
     before = snapshot(home)
-    for name, act in (
-        ("home", lambda: folders.home_for_writing(environ)),
-        ("owner", lambda: owner.change(home, "away", MOMENT, away=True)),
-    ):
+    for name, act in (("home", lambda: folders.home_for_writing(environ)),):
         with pytest.raises(Refusal) as refused:
             act()
         assert refused.value.code == "old-state", name
@@ -311,5 +308,4 @@ def test_an_absent_home_gets_the_marker_with_the_first_write_and_then_works(
     assert (home / folders.MARKER).read_bytes() == b'{"form": 1}\n'
     (home / "serve.json").write_text("{}")
     assert folders.home_for_writing(environ) == home
-    assert owner.change(home, "away", MOMENT, away=True).away
     assert logs.logged(Fault("broke"), ["x"], environ).log == str(home / "lem.log")

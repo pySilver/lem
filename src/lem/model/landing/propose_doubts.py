@@ -54,8 +54,8 @@ def unapproved(record: Record) -> Refusal | None:
             f"{task.slug} had an interview, and its criteria carry no approval of "
             "the owner's: the interview ends with his yes",
             f"{APPROVE.format(task.slug)} (stages/interview.md, steps 6 and 7), or, "
-            f"while the task runs without him, lem criteria approve {task.slug} "
-            "--alone (stages/away.md)",
+            f"for a night's task, lem criteria approve {task.slug} --alone "
+            "(stages/night.md)",
         )
     return elsewhere(record)
 

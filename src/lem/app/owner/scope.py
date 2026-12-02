@@ -47,7 +47,7 @@ class Scope:
 
 def scoped(seen: Looked, slug: str | None, now: datetime) -> Scope:
     """The rows of every task, or of the task `slug`."""
-    every = waiting.rows(seen.looks, away=seen.presence.away, now=now)
+    every = waiting.rows(seen.looks, now=now)
     mine = tuple(row for row in every if slug in {None, row.task})
     looks = {look.record.task.slug: look for look in seen.looks}
     return Scope(rows=mine, slug=slug, looks=looks)

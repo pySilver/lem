@@ -3,10 +3,10 @@
 
 Under the interview's hold he answers its questions until the interview ends; then Lem writes
 the criteria, the personas read them, and his yes is what is missing once the read is in or he
-skipped it. Under the criteria's hold only a read that runs is not his. While the task runs
-without him (he is away, or the night opened it), the interview, the skip of the read and the
-criteria go on without him (`stages/away.md`); an order that names no task, one more fact, a
-step of his and a plan stay his.
+skipped it. Under the criteria's hold only a read that runs is not his. A night's task runs
+without him: its interview, the skip of the read and its criteria go on without him
+(`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
+his.
 """
 
 from typing import TYPE_CHECKING
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.task import Task
 
-# The waits that go on without him while the task runs without him.
+# The waits that go on without him in a night's task.
 GOES_ON = frozenset(("interview", "skip-read", "criteria"))
 
 
@@ -27,17 +27,22 @@ def held(task: Task) -> OwnerHold | None:
     return hold if isinstance(hold, OwnerHold) else None
 
 
-def his_turn(task: Task, *, alone: bool) -> bool:
+def his_turn(task: Task) -> bool:
     """Whether the task waits for the owner now: his hold, his turn under it, and a wait that
     does not go on without him."""
     hold = held(task)
-    if hold is None or (alone and hold.on in GOES_ON):
+    if hold is None or goes_on(task, hold):
         return False
     if hold.on == "interview":
         return interview_turn(task, hold.since)
     if hold.on == "criteria":
         return not reading(task, hold.since)
     return True
+
+
+def goes_on(task: Task, hold: OwnerHold) -> bool:
+    """Whether the wait `hold` goes on without him: a wait of the shape in a night's task."""
+    return task.night is not None and hold.on in GOES_ON
 
 
 def interview_turn(task: Task, since: Moment) -> bool:

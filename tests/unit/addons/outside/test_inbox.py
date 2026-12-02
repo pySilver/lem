@@ -420,7 +420,6 @@ def test_held_keys_match_breakers_and_plans_while_a_session_works() -> None:
     from lem.addons.inbox import held
     from lem.app.owner import forge, looking
     from lem.records.holds import BreakerHold
-    from lem.records.owner import Presence
 
     record = records.record(
         "shop", status="building", hold=BreakerHold(number=4, since=NOW)
@@ -436,7 +435,6 @@ def test_held_keys_match_breakers_and_plans_while_a_session_works() -> None:
             TaskLook(record=record, session=busy),
             TaskLook(record=plan, session=busy),
         ),
-        presence=Presence(away=True),
         forge=forge.Look(),
     )
     assert held.keys(looked) == {"breaker:shop:4", "plan:site"}
@@ -447,7 +445,6 @@ def test_poll_isolated_per_workspace_and_skips_unknown_sessions(
 ) -> None:
     from lem.addons.inbox import schedule, workspace
     from lem.app.owner import forge, looking
-    from lem.records.owner import Presence
     from lem.store.places import Workspace
 
     class Bound:
@@ -467,7 +464,6 @@ def test_poll_isolated_per_workspace_and_skips_unknown_sessions(
         "looked",
         lambda called, now: looking.Looked(
             looks=(),
-            presence=Presence(away=True),
             forge=forge.Look(),
             unknown="terminal unavailable",
         ),
@@ -507,7 +503,6 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
 ) -> None:
     from lem.addons.inbox import workspace
     from lem.app.owner import forge, looking
-    from lem.records.owner import Presence
     from lem.store.places import Workspace
 
     target = Workspace(
@@ -519,13 +514,8 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
 
     unread = ("Lem omitted tasks/broken/task.json: the record does not read.",)
 
-    def seen(*, away: bool) -> looking.Looked:
-        return looking.Looked(
-            looks=(),
-            presence=Presence(away=away),
-            forge=forge.Look(),
-            unread=unread,
-        )
+    def seen() -> looking.Looked:
+        return looking.Looked(looks=(), forge=forge.Look(), unread=unread)
 
     def waiting() -> looking.Looked:
         from lem.records.holds import BreakerHold
@@ -535,16 +525,12 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
         )
         return looking.Looked(
             looks=(TaskLook(record=held),),
-            presence=Presence(),
             forge=forge.Look(),
             unread=unread,
         )
 
-    for away in (False, True):
-        monkeypatch.setattr(
-            workspace.looking, "looked", lambda *_, away=away: seen(away=away)
-        )
-        assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
+    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen())
+    assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
     monkeypatch.setattr(workspace.looking, "looked", lambda *_: waiting())
     with pytest.raises(Refusal) as refused:
         workspace.tick(target, NOW, "https://board.test.invalid")

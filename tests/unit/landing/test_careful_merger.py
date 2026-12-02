@@ -145,8 +145,8 @@ def test_waits_for_you_shows_no_merge_review_for_a_careful_change_the_agent_merg
     basis = MergeBasis(tree=looked.TREE, base=looked.BASE, land="agent")
     agent = Look(record=found.record, basis=replace(basis, careful="agent"))
     owner = Look(record=found.record, basis=replace(basis, careful="owner"))
-    assert waiting.rows((agent,), away=False, now=looked.LATER) == ()
-    rows = waiting.rows((owner,), away=False, now=looked.LATER)
+    assert waiting.rows((agent,), now=looked.LATER) == ()
+    rows = waiting.rows((owner,), now=looked.LATER)
     assert [(row.kind, row.why) for row in rows] == [
         ("review", merge.CAREFUL),
         ("merge", None),

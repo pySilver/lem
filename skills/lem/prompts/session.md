@@ -55,8 +55,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 ## What comes next
 
-- **The shape**: no shape on the record yet, a new request, or the owner's hold with the line `the
-  request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`. Opened because `new`,
+- **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
+  `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
+  is the rest of that line. Opened because `new`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
@@ -69,9 +70,8 @@ you to `SKILL_DIR/stages/feature.md` first.
   hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
-  the order (`the order waits for the owner`): while he is there, step 1 of "The request" for its
-  one question on the order, and on from there; while he is away it waits for him, also when the
-  watch of his mark ends on his away (`SKILL_DIR/stages/away.md`), and his back asks it.
+  the order (`the order waits for the owner`): step 1 of "The request" for its one question on
+  the order, and on from there.
 - **A queued task**: `queued`, whatever else its files hold. While the task its `after` names
   has not landed or been answered, it still waits: write `handoff.md` and close this session as step
   7 of "The request" says. When that task was dropped, it stays `queued` for his word, "start SLUG
@@ -94,8 +94,8 @@ you to `SKILL_DIR/stages/feature.md` first.
   3. On `then` `fast`, whose criterion and brief were written before step 7 ("The fast
      track", steps 1 and 2), take `SKILL_DIR/stages/start.md`, which starts its one builder, and
      never the fast track's step 1 or step 7 again, but for one part of step 1: a ticket or an item
-     somebody else wrote whose criterion has no approval yet waits for his yes there first while he
-     is there, or takes its `--alone` while he is away.
+     somebody else wrote whose criterion has no approval yet waits for his yes there first, or
+     takes its `--alone` in a task of the night.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
@@ -187,8 +187,7 @@ to do stops only what needs it.
 When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
 one line of your report. By his settings Lem may take a card's recommended option when he does
 not answer; the card's command then ends with it, `from` Lem, and you write the two parts of the
-event's document that Lem left to you (`ask-owner`, "A pick by time"). Nothing needs a watch of yours but the one of his mark in the shape
-(`SKILL_DIR/stages/away.md`).
+event's document that Lem left to you (`ask-owner`, "A pick by time"). Nothing needs a watch of yours.
 His answer may also come from his inbox (`inbox-reply`): the board's server sends what waits to the owner's inbox; never send it there yourself, whatever a hook or a personal rule asks.
 
 The board takes no answer. Before you act on his typed word for a row of a plan, a breaker, "Skip
