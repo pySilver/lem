@@ -12,6 +12,7 @@ from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
     merge_approval_keys,
+    merge_front,
     merge_recheck,
     merge_standing,
     merge_texts,
@@ -113,12 +114,17 @@ def test_only_a_failed_criterion_check_marks_the_rebase_for_repair(
 
 
 def test_a_standing_approval_on_an_old_base_says_which_checks_to_run() -> None:
-    approval = Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT)
+    found = opened()
+    digest = merge_texts.digest_of((), contract.mark(found.task))
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
     record = opened(standing=approval)
     assert record.landing is not None
-    assert merge_recheck.due(record.landing, moved()) == Due(
+    assert merge_front.resumes(record, moved()) == Due(
         step="start", why="the approval stands: rebase and run the checks again"
     )
+    # an approval on record that does not stand now leaves the merge to the owner
+    ended = opened(standing=replace(approval, reasons_digest="d"))
+    assert merge_front.resumes(ended, moved()) is None
     refused = merge_recheck.refusal(record, moved())
     assert refused is not None
     assert (refused.code, refused.why, refused.fix) == (

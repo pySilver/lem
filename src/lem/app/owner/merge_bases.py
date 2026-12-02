@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING
 
 from lem.app.owner import releases
 from lem.app.tasks import parts
-from lem.model.landing import destination, merge_approval, merge_front
+from lem.model.landing import (
+    destination,
+    merge_approval_given,
+    merge_front,
+)
 from lem.model.owner.looks import MergeBasis
 
 if TYPE_CHECKING:
@@ -76,7 +80,7 @@ def needs_base(record: Record) -> bool:
     return bool(
         record.task.status == "open"
         and landing
-        and (landing.reads or merge_approval.given(landing))
+        and (landing.reads or merge_approval_given.given(landing))
     )
 
 

@@ -44,6 +44,7 @@ if TYPE_CHECKING:
 # The statuses in which an approval waits in the line: open, or landing in its recheck.
 LINED = frozenset(("open", "landing"))
 CODE = "front"
+RESUMES = Due(step="start", why="the approval stands: rebase and run the checks again")
 
 
 def waits(record: Record) -> bool:
@@ -112,14 +113,19 @@ def approved(record: Record) -> Moment | None:
 
 
 def resumes(record: Record, world: World) -> Due | None:
-    """A standing approval on a moved base resumes through its landing steps once it holds
-    the front of the merge line (`merge_recheck.due`); while another task holds it, the
-    approved task waits, and its run on the moved base starts when it holds the front."""
+    """An approval on a moved base resumes through its landing steps once it holds the front
+    of the merge line: one that stands by the one rule with the look of now
+    (`merge_approval.stands`); an approval on record that does not stand now leaves the merge
+    to the owner. While another task holds the front, the approved task waits, and its run on
+    the moved base starts when it holds the front."""
     landing = record.landing
-    found = merge_recheck.due(landing, world) if landing else None
+    if landing is None or not merge_recheck.moved(landing, world.base):
+        return None
+    if merge_approval.stands(record, world).standing is None:
+        return None
     holder = world.front
-    if found is None or holder is None or holder == record.task.slug:
-        return found
+    if holder is None or holder == record.task.slug:
+        return RESUMES
     why = (
         f"{holder} holds the front of the merge line: this task's run of the checks on the "
         f"moved base starts when {holder} has merged or left the front"

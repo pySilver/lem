@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 from lem.app.owner import forge, merge_look
 from lem.app.sessions import waking
 from lem.board.duties import wakes
-from lem.model.landing import merge_recheck, merge_standing, mergeread
+from lem.model.landing import merge_approval, merge_recheck, mergeread
 from lem.model.owner import merging
 
 if TYPE_CHECKING:
@@ -94,7 +94,7 @@ def stands(record: Record, aim: waking.Aim) -> waking.Aim | None:
     since its checks ran, so that its session rebases and runs the checks again, counted since
     his approval; None when no such approval stands."""
     landing = record.landing
-    standing = merge_standing.standing_of(record)
+    standing = merge_approval.stands(record).standing
     if landing is None or landing.phase != "open" or standing is None:
         return None
     if aim.base is None or not merge_recheck.moved(landing, aim.base):

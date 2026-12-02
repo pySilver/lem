@@ -6,6 +6,7 @@ fix or a rebased commit can fall in that range too (`propose_runs.py`)."""
 
 from typing import TYPE_CHECKING
 
+from lem.model.landing import merge_approval_given
 from lem.model.landing.propose_runs import SHORT, red_ends
 
 if TYPE_CHECKING:
@@ -35,7 +36,8 @@ def rebased(record: Record, runs: Runs) -> str | None:
     landing = record.landing
     if landing is None:
         return None
-    standing, based, checked = landing.standing, landing.based, landing.checked
+    standing = merge_approval_given.given(landing)
+    based, checked = landing.based, landing.checked
     if standing is None or based is None or checked is None:
         return None
     if based.at <= standing.at or checked.at < based.at:

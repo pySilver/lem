@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Literal
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval, propose
+from lem.model.landing import merge_approval, merge_approval_given, propose
 from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing
@@ -266,7 +266,7 @@ def test_the_approval_on_record_is_given_whether_or_not_it_stands() -> None:
     landing = record.landing
     assert landing is not None
     assert merge_approval.stands(record).standing is None
-    assert merge_approval.given(landing) == landing.standing is not None
+    assert merge_approval_given.given(landing) == landing.standing is not None
 
 
 def test_a_new_reason_holds_the_approval_only_while_it_is_there() -> None:

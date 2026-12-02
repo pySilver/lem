@@ -27,6 +27,7 @@ from lem.model.landing import (
     merge_gap,
     mergeread,
 )
+from lem.model.landing.merge_approval_given import given
 from lem.model.landing.merge_front import refusal as front_refusal
 from lem.model.landing.merge_standing import word
 from lem.model.landing.merge_texts import reasons_now
@@ -176,7 +177,7 @@ def decide(
         record, world
     )
     landing = record.landing or Landing()
-    approved = asked.by == OWNER or merge_approval.given(landing) is not None
+    approved = asked.by == OWNER or given(landing) is not None
     refused = asked_now or (
         merge_evidence.forge_side(record, world, proposed)
         or merge_evidence.changed_tip(record, proposed, world.tip)

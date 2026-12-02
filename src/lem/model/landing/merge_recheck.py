@@ -4,8 +4,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import plan
-from lem.model.landing import checks_red
-from lem.model.landing.world import Due
+from lem.model.landing import checks_red, merge_approval_given
 from lem.records.journal.landing import CheckEnd
 from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import Refused
@@ -50,18 +49,13 @@ def refusal(record: Record, world: World) -> Refusal | None:
     )
 
 
-def due(landing: Landing, world: World) -> Due | None:
-    """A standing approval on a moved base resumes through its landing steps."""
-    if landing.standing is None or not moved(landing, world.base):
-        return None
-    return Due(step="start", why="the approval stands: rebase and run the checks again")
-
-
 def repair(landing: Landing) -> bool:
-    """Whether a failed recheck keeps this approval out of the merge line."""
+    """Whether a failed recheck keeps this approval out of the merge line: the approval on
+    record (`merge_approval_given.given`), which a red run does not clear, and the red run's
+    refusal."""
     refused = landing.refused
     return (
-        landing.standing is not None
+        merge_approval_given.given(landing) is not None
         and refused is not None
         and (refused.source, refused.kind, refused.by) == ("lem", "rule", "owner")
     )
@@ -76,7 +70,7 @@ def red(
     failed = run.outcome == "red" or (
         run.outcome == "refused" and code in CRITERIA_CODES
     )
-    if landing.standing is None or proposed is None or not failed:
+    if merge_approval_given.given(landing) is None or proposed is None or not failed:
         return None
     if proposed.base == run.base and not repair(landing):
         return None
@@ -97,7 +91,7 @@ def rechecks(record: Record) -> bool:
     landing = record.landing
     if record.task.status == RECHECK:
         return True
-    standing = landing.standing if landing else None
+    standing = merge_approval_given.given(landing) if landing else None
     if landing is None or standing is None:
         return False
     began = next(

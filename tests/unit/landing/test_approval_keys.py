@@ -17,6 +17,7 @@ from lem.model.landing import (
     green_checks,
     green_review,
     merge_approval,
+    merge_approval_given,
     merge_asked,
     merge_front,
     merge_standing,
@@ -231,7 +232,7 @@ def test_a_stopped_recheck_keeps_the_approval_and_a_red_one_holds_it(
     landing = record.landing
     assert landing is not None
     # the approval on record, which the repair of a red run and the strict base read
-    assert merge_approval.given(landing) is not None
+    assert merge_approval_given.given(landing) is not None
     assert (merge_approval.stands(record).standing is not None) == stands
     assert merge_front.waits(record) == stands
     assert (merge_front.front((record,)) == "task-a") == holds
