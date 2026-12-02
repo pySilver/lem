@@ -299,7 +299,7 @@ def test_the_successor_keeps_activity_and_proposes_after_the_owners_help(
     copied = tuple(happenings.by_entry(successor))
     names = tuple(row.told.head for row in copied)
     first = (
-        "You said to skip the personas’ read"
+        "The personas did not read the criteria: each names only you"
         if skipped
         else "The personas read the criteria"
     )

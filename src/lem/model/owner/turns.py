@@ -2,8 +2,8 @@
 (`board_model.turn_of` and `goes_on_of` on `main`).
 
 Under the interview's hold he answers its questions until the interview ends; then Lem writes
-the criteria, the personas read them, and his yes is what is missing once the read is in or he
-skipped it. Under the criteria's hold only a read that runs is not his. A night's task runs
+the criteria, the personas read them, and his yes is what is missing once the read is in or
+skipped. Under the criteria's hold only a read that runs is not his. A night's task runs
 without him: its interview, the skip of the read and its criteria go on without him
 (`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
 his.
@@ -47,7 +47,7 @@ def goes_on(task: Task, hold: OwnerHold) -> bool:
 
 def interview_turn(task: Task, since: Moment) -> bool:
     """His turn under the interview's hold: its questions until it ended, then his yes once
-    the read is in or he skipped it."""
+    the read is in or skipped."""
     ended = asked(task)
     if ended is None:
         return True

@@ -1,8 +1,11 @@
-"""The skip of the personas' read of the criteria (`stages/interview.md`, step 5).
+"""The personas' read of the criteria that does not run, because each criterion names only the
+developer (`stages/interview.md`, step 5; the owner's ruling of 2026-12-02, "No read and no
+question").
 
-`yes` skips the read, `no` takes the skip back, and the read runs. A task that Lem 0.4.7 held on
-the question whether to skip the read (`skip-read`) gets the interview's wait back from either
-word.
+The interview writes the skip before his yes and asks him nothing: his criteria page, the
+criteria's message in his Inbox and the pull request say it in one line. His word that asks for
+the read takes the skip back (`no`), and the read runs. A task that Lem 0.4.7 held on the
+question whether to skip the read (`skip-read`) gets the interview's wait back from either word.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -15,11 +18,26 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.records.approvals import Approval
+    from lem.records.criteria import Criteria
     from lem.records.task import Task
 
 type Word = Literal["yes", "no"]
 
 INTERVIEW = "the interview waits for the owner"
+# Why nobody read the criteria, in the words of his Inbox and of the pull request; his page
+# says it in the same words (`stages/interview.md`, step 6), and his word that asks for the read.
+NOT_READ = (
+    "the personas did not read these criteria, because each names only the developer"
+)
+READ_THEM = 'Answer "read them" to have them read first.'
+
+
+def told(criteria: Criteria) -> str | None:
+    """The line of the criteria's question in his Inbox when their read was skipped, or
+    None."""
+    if criteria.skip != "yes":
+        return None
+    return f"{NOT_READ.capitalize()}. {READ_THEM}"
 
 
 def held(task: Task) -> Hold | None:

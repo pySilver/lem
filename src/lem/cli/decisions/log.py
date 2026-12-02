@@ -8,11 +8,11 @@ decision had, "LABEL: what the person sees after it", `--vote` each persona's an
 FAMILY=OPTION", one for each model family, and `--level` what each level that ran answered,
 "NAME=ANSWER". `--by personas` takes two votes or more, each for the option `--chose` names;
 `--unsettled` goes with `--by lead`. `owner` is a word of the owner's: his help on breaker N
-(`--breaker N`, which settles it, with his words in `--words`), a word nobody asked for, or his
-yes to skip the personas' read; `lem` one that Lem took before the task had a lead. An important
-decision, `--by dialectic`, `--by experts` or `--unsettled`, carries its story: `--case`,
-`--case-was` and `--cause`, which any other decision may carry too. `--chart FILE` is one
-mermaid chart, its flowchart texts in double quotes. `--experts FOLDER`, with `--by experts`, is
+(`--breaker N`, which settles it, with his words in `--words`), or a word nobody asked for;
+`lem` one that Lem took before the task had a lead. An important decision, `--by dialectic`,
+`--by experts` or `--unsettled`, carries its story: `--case`, `--case-was` and `--cause`, which
+any other decision may carry too. `--chart FILE` is one mermaid chart, its flowchart texts in
+double quotes. `--experts FOLDER`, with `--by experts`, is
 the folder of this task's question that `lem experts brief --task SLUG` printed: the decision
 takes its question and options from that record, and keeps each answer with the model family of
 the agent that gave it; `--what` and `--option` may be left out then, and given they must be the

@@ -4,10 +4,10 @@
 `--why` holds the gate's cite, `--said` what the personas answered; `--option` is each option the
 decision had, `--vote` each persona's answer, one for each model family, and `--level` what each
 level that ran answered. `owner` is a word of the owner's: his help on a breaker (`--breaker N`,
-which settles it, with his own words in `--words`), a word nobody asked for, or his yes to skip
-the personas' read; `lem` one that Lem took before the task had a lead. A decision of the experts
-keeps each expert's answer with its model family, as the experts' record of `--experts FOLDER`
-holds them: when every answer picked one option, it is the option taken.
+which settles it, with his own words in `--words`), or a word nobody asked for; `lem` one that
+Lem took before the task had a lead. A decision of the experts keeps each expert's answer with
+its model family, as the experts' record of `--experts FOLDER` holds them: when every answer
+picked one option, it is the option taken.
 """
 
 from typing import TYPE_CHECKING

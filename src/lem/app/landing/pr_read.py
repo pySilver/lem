@@ -5,6 +5,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing.pr_approval import approved
+from lem.model.criteria import skip
 from lem.model.landing import propose_criteria
 from lem.model.task import carried
 
@@ -80,7 +81,5 @@ def read_line(record: Record) -> str:
         said += changes(task, read)
         return f"- the criteria were {said}; {ending}"
     if task.criteria.skip == "yes":
-        return (
-            f"- the criteria: not read by the personas, on the owner's word; {ending}"
-        )
+        return f"- {skip.NOT_READ}; {ending}"
     return f"{WITHOUT_READ}; {approval}" if approval else WITHOUT_READ

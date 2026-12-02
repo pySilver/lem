@@ -17,6 +17,7 @@ from lem.addons.inbox.prepare import prepare
 from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner.looks import Look, Row, Session
+from lem.records.criteria import Criteria
 from lem.records.holds import OwnerHold
 from lem.store.places import Workspace
 
@@ -48,13 +49,15 @@ def here_of(tmp_path: Path) -> Here:
     return called
 
 
-def sent(called: Here, text: str | None) -> Payload:
-    """The question of the criteria of `shop`, with `text` as its `criteria.md`."""
+def sent(called: Here, text: str | None, *, skipped: bool = False) -> Payload:
+    """The question of the criteria of `shop`, with `text` as its `criteria.md`, and the
+    personas' read skipped when `skipped` says so."""
     if text is not None:
         (called.folder("shop") / "criteria.md").write_text(text, encoding="utf-8")
     record = records.record("shop")
     hold = OwnerHold(on="criteria", line="The criteria wait for your yes.", since=NOW)
-    task = msgspec.structs.replace(record.task, hold=hold)
+    criteria = Criteria(skip="yes", skip_at=NOW) if skipped else record.task.criteria
+    task = msgspec.structs.replace(record.task, hold=hold, criteria=criteria)
     row = Row(kind="criteria", key="held:shop", task="shop", since=NOW)
     found = source.RowFacts(
         row=row,
@@ -150,3 +153,17 @@ def test_criteria_not_yet_written_leave_the_question_as_it_was(tmp_path: Path) -
     assert drafted.body.startswith(":::question")
     assert "The criteria wait for your yes." in drafted.body
     assert f"]({BOARD}/tasks/shop/criteria)" in drafted.body
+
+
+def test_criteria_that_name_only_the_developer_say_that_nobody_read_them(
+    tmp_path: Path,
+) -> None:
+    line = (
+        "The personas did not read these criteria, because each names only the "
+        'developer. Answer "read them" to have them read first.'
+    )
+    drafted = sent(here_of(tmp_path), FAST, skipped=True)
+    after = outside_the_fence(drafted.body)
+    assert after.startswith(":::question-text\nApprove the criteria of shop?")
+    assert f"The criteria wait for your yes.\n\n{line}" in after
+    assert "did not read" not in sent(here_of(tmp_path / "read"), FAST).body
