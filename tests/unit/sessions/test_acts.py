@@ -10,6 +10,7 @@ import msgspec
 import pytest
 
 from fakes import sessions as on_record
+from fakes.command import lem
 from fakes.records import MOMENT
 from lem.app.sessions import (
     acts,
@@ -428,10 +429,17 @@ def test_wait_ends_at_a_hold_its_until_names_as_mains_states_did(
     asked = waits.Asked(slug=SLUG, until=("planned", "held", "blocked"), every=0.0)
     got = waits.wait_for(here, asked, lambda: LATER, never)
     assert (got.status, got.hold) == ("building", "blocked")
-    assert wait.statuses("planned,held,blocked") == ("planned", "held", "blocked")
-    with pytest.raises(Refusal) as refused:
-        wait.statuses("planned,waiting")
-    assert refused.value.code == "until"
+    named = wait.statuses(" planned, held,,blocked ")
+    assert named == ("planned", "held", "blocked")
+
+
+def test_wait_refuses_a_word_of_until_that_is_no_status_as_wrong_syntax(
+    tmp_path: Path,
+) -> None:
+    ran = lem("session", "wait", SLUG, "--until", "planned,waiting", cwd=tmp_path)
+    assert (ran.code, ran.stdout) == (2, "")
+    assert "waiting is no status or hold of a task" in ran.stderr
+    assert "planned is" not in ran.stderr
 
 
 def test_a_companion_whose_agent_ended_is_gone_once_the_wait_has_started(
