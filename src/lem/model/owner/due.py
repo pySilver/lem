@@ -16,9 +16,9 @@ that prepares has a step that only the world names (None here), and it is the se
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
+    merge_approval,
     merge_careful,
     merge_gap,
-    merge_standing,
     mergeread,
     phases,
     taker,
@@ -67,7 +67,7 @@ def opened(look: Look) -> Due:
     if wait == merging.MERGES and queued:
         return QUEUED
     if wait == merging.MERGES:
-        standing = merge_standing.standing_of(look.record) is not None
+        standing = merge_approval.stands(look.record).standing is not None
         by = "owner" if standing else "merger"
         why = "the board's server merges it"
         return Due(step="merge", why=why, by=by, standing=standing)

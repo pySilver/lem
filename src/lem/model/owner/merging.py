@@ -25,10 +25,10 @@ from msgspec.structs import replace
 from lem.model.landing import (
     careful_words,
     merge,
+    merge_approval,
     merge_careful,
     merge_gap,
     merge_recheck,
-    merge_standing,
     mergeread,
 )
 from lem.model.owner import merge_behind
@@ -79,17 +79,14 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
     the owner's merge that stands on a moved base), the owner's merge that stands, the newest
     read of the tip, or the gap it names."""
     base = look.basis.base
-    restands = bool(
-        base
-        and merge_recheck.moved(landing, base)
-        and merge_standing.standing_of(look.record) is not None
-    )
+    stands = merge_approval.stands(look.record).standing is not None
+    restands = bool(base and merge_recheck.moved(landing, base) and stands)
     if restands or mergeread.another_round(landing) is not None:
         return RELANDS
     read = mergeread.latest(landing, look.basis.tree)
     if read is None:
         return "reads"
-    if merge_standing.standing_of(look.record) is not None:
+    if stands:
         return MERGES
     if read.verdict == "merge" and owner_reason(look) is None:
         return MERGES
@@ -102,7 +99,7 @@ def refused_wait(look: Look, landing: Landing, refused: Refused) -> Wait:
     if refused.source != "lem" or refused.kind != "base":
         return OWNER
     base = look.basis.base
-    if landing.standing is not None and base:
+    if merge_approval.stands(look.record).standing is not None and base:
         return (
             RELANDS
             if merge_recheck.moved(landing, base)
