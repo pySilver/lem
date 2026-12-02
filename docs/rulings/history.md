@@ -58,8 +58,8 @@ bullet.
 - **A small change never gets a polish pass.**
   `tests/journeys/landing/test_fast_track.py::test_the_fast_track_checks_its_criterion_once_and_lands`;
   `skills/lem/prompts/small.md` (the fast-track builder). (decided 2026-11-16, 2026-11-17)
-- **His away status is one mark of the machine, and a night task always runs without him.**
-  `tests/unit/owner/test_presence.py::test_back_takes_back_every_task_but_a_nights`. (2026-11-19)
+- **A night task always runs without him.**
+  `tests/unit/owner/test_waiting.py::test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him`. (2026-11-19)
 - **Inside a phase a session compacts itself at his number, for all his repositories.**
   `tests/contract/test_harness.py::test_the_compaction_number_is_the_machines_and_zero_leaves_it_out`. (2026-11-21)
 - **The backlog is a part of Lem, and its view is a tab of the board.**
@@ -104,10 +104,9 @@ bullet.
   `skills/lem/stages/start.md` ("`/lem build`"). (decided 2026-11-14 and 2026-11-15)
 - **The size of a change decides its path.** `skills/lem/SKILL.md` (its opening, the fast track);
   `skills/lem/prompts/small.md`. (decided 2026-11-17)
-- **The commands of his status and of a task are `/lem im-away`, `/lem im-back`, `/lem be-careful
-  [task]`, `/lem standard-track [task]` and `/lem drop [task]`.** `skills/lem/SKILL.md`
-  ("Subcommands", the rows `im-away`, `im-back` and `be-careful`, `standard-track`, `drop`).
-  (2026-11-18)
+- **The commands of a task are `/lem be-careful [task]`, `/lem standard-track [task]` and `/lem
+  drop [task]`.** `skills/lem/SKILL.md` ("Subcommands", the row `be-careful`, `standard-track`,
+  `drop`). (2026-11-18)
 - **The investigation of a bug keeps its method.** `skills/lem/prompts/investigator.md` (step 2,
   "Find the cause", the `lem-root-cause` method). (2026-11-18)
 - **A full change has one approval and no ceremony that nobody asked for.**
