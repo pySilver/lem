@@ -90,7 +90,8 @@ refused or stopped, that run's end (`held`: its `outcome`, its `say` and each fa
 with the file of its output), which holds `base` as well as `checks` until a new commit of the
 task. Act on a refusal, or on `held` as on the refusal of its outcome, as the steps below say for
 its code, then start the command again; with neither, take the step its `next` names. A code
-this stage does not name: run `lem land next SLUG` and take the step it names by its own section.
+this stage does not name: act on its fix, then take the step `lem land next SLUG` names by its
+own section.
 It also waits for a run of the checks that a session before you started. Start it again in a
 fresh session too: a passed run on record gives the review at once, and a run that holds the
 task gives its end. Three paths start before it, by their own steps: a task the block `no
@@ -240,13 +241,15 @@ turns true, say its `say` once.
    - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change,
      "stop the checks") says what comes next;
    - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
-     repair: run `lem land checks SLUG` with `run-in-background`, on the criteria of now.
+     repair: take the step `lem land next SLUG` names with its own command, the checks with
+     `run-in-background`.
 
    "stop the checks", in the owner's words, is `lem land checks SLUG --stop`; the landing then
    waits for his next word. The stop holds on its tip: `lem land run` takes no `base` and no
    `checks` there again, and says so in `held`. His word to go on is one command, `lem land run
    SLUG --go-on` with `run-in-background`: it takes the base first when origin's base moved, then
-   the checks. A repair's new commit runs as usual.
+   the checks; for a feature or a part of one, take the steps `lem land next SLUG` names, one by
+   one. A repair's new commit runs as usual.
 
    A check that fails is work, and a builder's. Before you start another builder for the same
    failure, count the builders that worked on it. If two builders worked on it, start no third
@@ -270,8 +273,8 @@ turns true, say its `say` once.
    again once, `lem session open REPAIR --why dead`, and wait again. If the second session is
    gone, tell the owner in one line that the repair session is gone again. Keep the hold and
    wait for his word. When the repair lands, run `lem task move SLUG ready --line "the base is green again"`
-   to lift the hold. Then `lem land next SLUG` names the step that takes the landing on with what
-   it carried. If the repair is dropped or answered, tell the owner in one line and wait for his
+   to lift the hold, and start `lem land run SLUG` again: the block names the red run the base's,
+   so the command takes the landing on with what it carried. If the repair is dropped or answered, tell the owner in one line and wait for his
    word before you lift the hold. Skipping or changing a command of the checks is the owner's
    decision only.
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
