@@ -44,9 +44,11 @@ def taken_by(decision: Taken) -> str:
 
 
 def without_him(decision: Taken) -> bool:
-    """Whether a decision is the owner's and was taken without him: past the personas, or a
-    pick that no level of the ladder settled. He reads each one in the pull request."""
-    return decision.by in PAST_PERSONAS or decision.unsettled
+    """Whether a decision is the owner's and was taken without him: past the personas, a pick
+    that no level of the ladder settled, or a card's recommended option that Lem took by his
+    settings when he did not answer. He reads each one in the pull request."""
+    picked = decision.waited is not None
+    return decision.by in PAST_PERSONAS or decision.unsettled or picked
 
 
 def led(record: Record, change: CriterionChanged) -> Taken | None:

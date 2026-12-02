@@ -1,12 +1,14 @@
 """The refusals of `propose` that the build leaves (`main:land.cmd_propose`): the task's own
 backlog item still on its branch, a plan talk its plan called for and nobody held, a breaker
-that waits for the owner, a careful change that did not get the full set, and a title that is
-not one line."""
+that waits for the owner, a pick by time with no whole document of its event
+(`model/decisions/event.py`), a careful change that did not get the full set, and a title that
+is not one line."""
 
 import shlex
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.decisions import event
 from lem.model.landing import (
     propose_criteria,
     propose_doubts,
@@ -144,6 +146,7 @@ def gates(
         propose_filed.gone(record, facts),
         propose_filed.refuted(record, facts),
         waiting(record),
+        event.refused(record.task, dict(facts.events)),
         floor(record, careful=careful),
     )
     return next((refusal for refusal in found if refusal is not None), None)

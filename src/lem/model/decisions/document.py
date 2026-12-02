@@ -6,9 +6,14 @@ A line inside a code block is a line of its part, never a heading; a block that 
 refused before any part is named as missing.
 """
 
+from typing import TYPE_CHECKING
+
 from lem.kernel.errors import Refusal
 from lem.model.criteria import fences
 from lem.model.decisions.parts import PARTS, holds
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
 
 H1 = "# "
 H2 = "## "
@@ -16,20 +21,23 @@ H2 = "## "
 type Code = frozenset[int]
 
 
-def part_named(row: str) -> str | None:
-    """The part a `## ` heading opens, by the words it opens with, or None."""
+def part_named(row: str, parts: Collection[str] = PARTS) -> str | None:
+    """The part of `parts` a `## ` heading opens, by the words it opens with, or None."""
     words = row.removeprefix(H2).lower().split()
     head = " ".join(words)
-    return next((part for part in PARTS if head.startswith(part)), None)
+    return next((part for part in parts if head.startswith(part)), None)
 
 
-def parted(rows: list[str], code: Code) -> dict[str, list[str]]:
-    """The lines of each part the document has, by the part's words."""
+def parted(
+    rows: list[str], code: Code, parts: Collection[str] = PARTS
+) -> dict[str, list[str]]:
+    """The lines of each part of `parts` the document has, by the part's words; the breaker's
+    parts unless others are named (an event's, `event.py`)."""
     found: dict[str, list[str]] = {}
     current: str | None = None
     for index, row in enumerate(rows):
         if row.startswith(H2) and index not in code:
-            current = part_named(row)
+            current = part_named(row, parts)
             found.setdefault(current or "", [])
         elif current:
             found[current].append(row)
