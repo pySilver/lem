@@ -1,36 +1,39 @@
-"""The count of the questions of a repository's tasks: a tool run by hand, which asserts nothing.
+"""The count of the decisions taken without the owner: a tool run by hand, which asserts nothing.
 
-    .venv/bin/python -I tools/question_count.py [--state .lem/state] [--days 14]
+    .venv/bin/python -I tools/decision_count.py [--state .lem/state] [--days 14]
 
-It reads `questions.jsonl` of the state folder (`src/lem/records/counted.py`), the lines of the
-last `--days` days, and prints: how many questions reached the owner, for each kind, with how
-many ended, the median and the longest wait of those; how many a pick by time took; and how many
-decisions a level of the ladder settled without him, for each level. A question is its task and
-its id: the lines of one question (a wait that his park put aside and gave back, a card read
-again) count once, and its wait is that of its last end. A line that does not decode is
-skipped, and counted at the end. Which of the questions a coordinator could have answered is a
-reader's judgment, beside the owner's rulings: the lines hold the words for it.
+It reads `questions.jsonl` of the state folder (`src/lem/records/counted.py`), the lines whose
+moment is in the last `--days` days, and prints how many decisions each level took without the
+owner, how many of them were picks by time, and under the question gate what each of its
+decisions cited, equal citations counted together: a ruling or an earlier answer that settles
+many questions is the signal for the decision about a coordinator. A line that does not decode,
+or whose moment is after now, is skipped and counted. The questions that reached the owner are
+not in this file; the last line says where they are.
 """
 
 import argparse
-import statistics
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import msgspec
 
-from lem.records.counted import Asked, Ended, Line, Settled
+from lem.records.counted import Settled
 
 COUNT = "questions.jsonl"
-MINUTE = 60
-HOUR = 3600
+GATE = "gate"
+WHERE = (
+    "The questions that reached the owner are not counted here: each is in its task's record "
+    "until retention folds the task (after state.keep_days days with nothing new), and in the "
+    "task's Inbox thread when it waited longer than one look."
+)
 
 
-def lines_of(path: Path, since: datetime) -> tuple[list[Line], int]:
-    """The lines of the file from `since` on, and the number of lines that did not decode."""
-    decoder = msgspec.json.Decoder(Line)
-    found: list[Line] = []
+def lines_of(path: Path, since: datetime, now: datetime) -> tuple[list[Settled], int]:
+    """The lines from `since` to `now`, and the number of lines skipped: one that does not
+    decode, or one after `now`."""
+    decoder = msgspec.json.Decoder(Settled)
+    found: list[Settled] = []
     skipped = 0
     for raw in path.read_bytes().split(b"\n"):
         if not raw.strip():
@@ -40,51 +43,25 @@ def lines_of(path: Path, since: datetime) -> tuple[list[Line], int]:
         except msgspec.DecodeError:
             skipped += 1
             continue
-        if line.at >= since:
+        if line.at > now:
+            skipped += 1
+        elif line.at >= since:
             found.append(line)
     return found, skipped
 
 
-def waited(seconds: float) -> str:
-    """A wait in minutes, or in hours and minutes."""
-    whole = round(seconds)
-    if whole < HOUR:
-        return f"{whole // MINUTE} min"
-    return f"{whole // HOUR} h {whole % HOUR // MINUTE:02d} min"
-
-
-def waits_line(waits: list[int]) -> str:
-    """The median and the longest of `waits`, or a dash."""
-    if not waits:
-        return "-"
-    return f"median {waited(statistics.median(waits))}, longest {waited(max(waits))}"
-
-
-def report(found: list[Line]) -> list[str]:
+def report(found: list[Settled]) -> list[str]:
     """The printed lines of the count of `found`."""
-    kinds: dict[tuple[str, str], str] = {}
-    ends: dict[tuple[str, str], Ended] = {}
-    for line in found:
-        if isinstance(line, Asked | Ended):
-            kinds[line.task, line.id] = line.on
-        if isinstance(line, Ended):
-            ends[line.task, line.id] = line
-    by_kind: defaultdict[str, list[tuple[str, str]]] = defaultdict(list)
-    for key, kind in kinds.items():
-        by_kind[kind].append(key)
-    said = [f"Questions that reached the owner: {len(kinds)}"]
-    for kind, keys in sorted(by_kind.items()):
-        done = [ends[key].waited for key in keys if key in ends]
-        said.append(
-            f"  {kind:<10} {len(keys):>4} asked, {len(done):>4} ended, wait: "
-            f"{waits_line(done)}"
-        )
-    every = [one.waited for one in ends.values()]
-    taken = sum(one.how == "taken" for one in ends.values())
-    said.extend((f"All that ended: {waits_line(every)}", f"Taken by time: {taken}"))
-    levels = Counter(line.by for line in found if isinstance(line, Settled))
-    said.append(f"Decisions settled without the owner: {levels.total()}")
-    said.extend(f"  {level:<10} {count:>4}" for level, count in sorted(levels.items()))
+    levels = Counter(line.by for line in found)
+    cites = Counter(line.why for line in found if line.by == GATE)
+    said = [f"Decisions settled without the owner: {levels.total()}"]
+    for level, number in sorted(levels.items()):
+        said.append(f"  {level:<10} {number:>4}")
+        if level == GATE:
+            ordered = sorted(cites.items(), key=lambda pair: (-pair[1], pair[0]))
+            said.extend(f"    {times:>4}  {why}" for why, times in ordered)
+    picks = sum(line.waited is not None for line in found)
+    said.append(f"Picks by time: {picks}")
     return said
 
 
@@ -100,12 +77,13 @@ def main() -> None:
     print(
         f"{path}, {since:%Y-%m-%d %H:%M} to {now:%Y-%m-%d %H:%M} UTC ({given.days} days)"
     )
-    if not path.is_file():
-        print("No file: no question was counted in this state folder.")
-        return
-    found, skipped = lines_of(path, since)
-    print("\n".join(report(found)))
-    print(f"Lines skipped (not readable): {skipped}")
+    if path.is_file():
+        found, skipped = lines_of(path, since, now)
+        print("\n".join(report(found)))
+        print(f"Lines skipped (not readable, or after now): {skipped}")
+    else:
+        print("No file: no decision was counted in this state folder.")
+    print(WHERE)
 
 
 if __name__ == "__main__":
