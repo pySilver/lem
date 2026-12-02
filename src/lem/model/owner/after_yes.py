@@ -14,11 +14,16 @@ from typing import TYPE_CHECKING
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
+    from lem.records.record import Record
     from lem.records.task import Task
 
 # The waits of the shape: a task under one of them is not past his yes, whatever it approved
 # before (a change of the criteria waits for his yes again).
 SHAPE = frozenset(("interview", "criteria", "skip-read"))
+# The approvals that are his yes: his own, and Lem's in his name on the fast track.
+HIS = frozenset(("owner", "lem"))
+# The statuses of a task in its landing.
+LANDING = frozenset(("landing", "open"))
 
 
 def after_yes(task: Task) -> bool:
@@ -29,6 +34,24 @@ def after_yes(task: Task) -> bool:
         isinstance(hold, OwnerHold) and hold.on in SHAPE
     )
     return bool(task.criteria.approvals) and not shaping
+
+
+def his_yes(task: Task) -> bool:
+    """Whether the task is past the owner's own yes: past his yes, its newest approval his own
+    (`owner`) or Lem's in his name on the fast track for a request that is his own sentence
+    (`lem`, `lem criteria approve --small`, `model/criteria/approvers.by_lem`), and no task of
+    a night. An approval without him (`alone`) and the lead's after the personas' read (`read`)
+    are no yes of his."""
+    approvals = task.criteria.approvals
+    newest = approvals[-1].by if approvals else None
+    return after_yes(task) and newest in HIS and task.night is None
+
+
+def proposed(record: Record) -> bool:
+    """Whether the task is in its landing or has a proposal on record: a question of it waits
+    for him, so that no merge passes a pick by time."""
+    landing = record.landing
+    return record.task.status in LANDING or bool(landing and landing.proposed)
 
 
 def meanwhile(stopped: str | None, holds: tuple[str, ...]) -> str | None:

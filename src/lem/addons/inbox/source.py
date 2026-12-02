@@ -78,6 +78,7 @@ def wait_of(found: RowFacts) -> Wait | None:
         session=found.claude if asks else None,
         tip=merges.tip_of(found),
         review_digest=merges.identity(review),
+        takes=row.takes,
     )
 
 

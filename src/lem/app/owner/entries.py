@@ -2,7 +2,8 @@
 
 Every entry names its task, the owner's words of its ask, since when the task is in its status,
 the night that opened it, and its line (the wait's own line, else the newest state's); then the
-facts of its kind (a card's page, its prompt, and what waits for its answer). The
+facts of its kind (a card's page, its prompt, what waits for its answer, and the owner's rule of a
+pick by time, `takes`). The
 rows and the tasks are the board's own "Waits for you", in its order.
 """
 
@@ -26,6 +27,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     page: str | None = None
     prompt: str | None = None
     meanwhile: str | None = None
+    takes: str | None = None
     after: tuple[Slug, ...] | None = None
     start: str | None = None
     drop: str | None = None

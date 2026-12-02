@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import cards, merges
 from lem.addons.inbox.stops import block, breaker
+from lem.model.owner import picked
 from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
+    from lem.model.owner.looks import Row
     from lem.records.landing.record import Landing
 
 CHOICES = MappingProxyType(
@@ -20,19 +22,27 @@ CHOICES = MappingProxyType(
 )
 
 
-def question(found: RowFacts, plan: str | None, review: str | None = None) -> str:
+def question(found: RowFacts, plan: str | None) -> str:
     """The prompt and choices the owner can answer in their thread: a card in its page's own
-    words, a merge with the head of the merge agent's review."""
+    words, with the line of what waits and the rule of a pick by time; a merge with why the
+    merge agent calls him (its whole review stands above the question, `payload.Material`)."""
     if found.card is not None:
-        return cards.question(found.card, found.row.meanwhile)
+        return cards.question(found.card, waits(found.row))
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
     if found.row.kind == "merge":
-        label, context = merge(found, review)
+        label, context = merge(found)
     else:
         label, context = words(found, plan)
     lines = "\n".join(f"- [ ] {choice}" for choice in choices)
     return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
+
+
+def waits(row: Row) -> str | None:
+    """A card's line of what waits for its answer, then the rule of a pick by time; None
+    when the row has neither."""
+    said = " ".join(line for line in (row.meanwhile, row.takes) if line)
+    return said or None
 
 
 def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
@@ -66,25 +76,28 @@ def common(found: RowFacts) -> tuple[str, str]:
     return f"{task.slug} waits for the owner.", row.prompt or row.why or task.ask
 
 
-def merge(found: RowFacts, review: str | None) -> tuple[str, str]:
-    """Name the full tip, and what the merge agent says of the pull request."""
+def merge(found: RowFacts) -> tuple[str, str]:
+    """Name the full tip, and why the merge is the owner's."""
     record = found.look.record
     tip = merges.tip_of(found)
-    said = merge_said(found, review)
+    said = merge_said(found)
     slug = record.task.slug
     return f"Merge {slug} at commit {tip}?", merge_context(record.landing, said)
 
 
-def merge_said(found: RowFacts, review: str | None) -> str:
-    """The first lines of the merge agent's review, or its reason; for a review that would
-    merge, also why the merge is the owner's."""
+def merge_said(found: RowFacts) -> str:
+    """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its reason
+    folded into Lem's one line (its review is attached), or, for a review that would merge, the
+    rule of Lem's that gives the merge to him (`model/owner/merging.calling`); then each pick by
+    time of the task in one line. No text of a file stands in the block."""
     read = merges.review_of(found)
-    why = (read.why or "") if read else ""
-    if not review:
-        return f"The merge agent calls the owner. {why}"
+    why = " ".join((read.why or "").split()) if read else ""
+    said = f"The merge agent calls the owner. {why}"
     if read is not None and read.verdict == "merge":
-        return f"{review}\n\nThe merge is the owner's: {why}"
-    return review
+        said = f"The merge is the owner's: {why}"
+    task = found.look.record.task
+    picks = [picked.said(one) for one in picked.picks(task)]
+    return "\n\n".join([said, *picks])
 
 
 def merge_context(landing: Landing | None, said: str) -> str:

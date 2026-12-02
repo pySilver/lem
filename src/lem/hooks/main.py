@@ -1,6 +1,7 @@
 """The command `lem-hook SELECTOR`: the plugin's hooks, on the standard library only.
 
-    corrections      UserPromptSubmit: the owner's message, for the correction queue
+    corrections      UserPromptSubmit: the moment of the owner's message, and the message
+                     for the correction queue
     serve            SessionStart (startup, resume): the board server's start, detached
     session-start    SessionStart (every source): the task's session on record, the plugin's
                      folder for the session's commands, the version line, the other `lem`

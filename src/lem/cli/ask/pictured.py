@@ -1,14 +1,23 @@
 """The parts of a question's picture as its page shows them: what was agreed, the case as a
-numbered list, the chart, then one callout of what waits for the answer and what the choice
-affects (`model/owner/after_yes.py`), and after them the question's own free words. They go in
-its `body`, above its options; the runtime draws no key of its own for them."""
+numbered list, the chart, then one callout of what waits for the answer, what the choice
+affects (`model/owner/after_yes.py`) and what its next step destroys, and after them the
+question's own free words. They go in its `body`, above its options; the runtime draws no key
+of its own for them."""
 
 from lem.app.asking import words
 from lem.model.owner import after_yes
 
 type Spec = dict[str, object]
+# The parts of the callout after what waits, each with its name on the page.
+CALLED = (
+    ("stakes", "At stake"),
+    ("undo", "If the owner says no later"),
+    ("irreversible", "Only the owner answers it"),
+)
 # The keys of a question that are parts of its picture.
-PARTS = frozenset(("agreed", "case", "chart", "stopped", "holds", "stakes"))
+PARTS = frozenset(
+    ("agreed", "case", "chart", "stopped", "holds", "stakes", "undo", "irreversible")
+)
 
 
 def shown(spec: Spec) -> Spec:
@@ -54,15 +63,18 @@ def parts_of(question: Spec) -> list[object]:
 
 
 def callout_of(question: Spec) -> list[object]:
-    """The callout of what waits for the answer and what the choice affects, or none."""
-    holds = words.pieces(question.get("holds"))
-    line = after_yes.meanwhile(words.said(question.get("stopped")), holds)
+    """The callout of what waits for the answer, what the choice affects, and how a later "no"
+    undoes its next step or what that step destroys; or none."""
+    line = after_yes.meanwhile(
+        words.said(question.get("stopped")), words.pieces(question.get("holds"))
+    )
     if line is None:
         return []
     lines = [f"**What waits:** {line}"]
-    stakes = words.said(question.get("stakes"))
-    if stakes:
-        lines.append(f"**At stake:** {stakes}")
+    for key, label in CALLED:
+        said = words.said(question.get(key))
+        if said:
+            lines.append(f"**{label}:** {said}")
     return [{"callout": "\n\n".join(lines), "tone": "warn"}]
 
 

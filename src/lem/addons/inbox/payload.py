@@ -1,5 +1,6 @@
 """Prepare a message before saving it, and withdraw with its own stable key."""
 
+from pathlib import Path
 from secrets import token_hex
 from typing import TYPE_CHECKING
 
@@ -19,17 +20,42 @@ REPLACED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, the head of the
-    merge agent's review, and the criteria that wait for his yes."""
+    """The plan path to attach, the breaker text to show above the question, the criteria that
+    wait for his yes, and the documents of a merge to attach, each with what it is (the merge
+    agent's review, the event of each pick by time): a document's own Markdown never stands in
+    the message, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
-    review: str | None = None
     criteria: str | None = None
+    files: tuple[tuple[str, str], ...] = ()
 
     def above(self) -> str | None:
         """The text above the question: the criteria, or the breaker's document."""
         return self.criteria or self.breaker
+
+    def paths(self) -> tuple[str, ...]:
+        """The documents to attach: those that are files, as one refused file refuses the
+        whole send."""
+        paths = (path for _, path in self.files)
+        return tuple(path for path in paths if Path(path).is_absolute())
+
+    def named(self) -> tuple[str, ...]:
+        """The line above the question that names each document: attached, or missing, as the
+        question still goes out for the merge that waits for him."""
+        return tuple(map(named_line, self.files))
+
+
+def named_line(document: tuple[str, str]) -> str:
+    """One document of a merge in one line: attached, or missing from the task's folder."""
+    what, path = document
+    name = Path(path).name
+    if Path(path).is_absolute():
+        return f"Attached: {what}, `{name}`."
+    return (
+        f"Missing: {what}, `{name}`, is not in the task's folder; the question goes out "
+        "all the same, as the merge waits for the owner."
+    )
 
 
 def message(
@@ -49,7 +75,7 @@ def message(
         project_path=project,
         thread=wait.task,
         subject=f"{wait.task}: {wait.kind}",
-        attachments=(attachment,) if attachment else (),
+        attachments=(*filter(None, (attachment,)), *written.paths()),
     )
     return Entry(wait=wait, key=key, payload=payload)
 
@@ -59,16 +85,18 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     if not wait.session:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
-    words = body.question(found, plan, written.review)
-    above = written.above()
-    return f"{above}\n\n{words}" if above else words
+    words = body.question(found, plan)
+    parts = [written.above(), *written.named(), words]
+    return "\n\n".join(part for part in parts if part)
 
 
-def withdrawal(entry: Entry, *, replaced: bool) -> Payload:
-    """Withdraw the same question as the session that sent it."""
+def withdrawal(entry: Entry, *, replaced: bool, taken: str | None = None) -> Payload:
+    """Withdraw the same question as the session that sent it: with the line of what Lem
+    took when a pick by time answered it (`taken`)."""
     message_id = entry.sent.message_id if entry.sent else ""
+    said = REPLACED if replaced else WITHDRAWN
     return Payload(
-        body=REPLACED if replaced else WITHDRAWN,
+        body=taken or said,
         idempotency_key=f"{entry.key}-withdrawn",
         reply_to=message_id,
         supersedes=(message_id,),

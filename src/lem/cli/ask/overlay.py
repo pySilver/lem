@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.app.asking import keys, overlay_read, overlay_tree, page_close
+from lem.app.asking import by_time, keys, overlay_read, overlay_tree, page_close
+from lem.app.asking.watch import Claim
 from lem.cli.ask import temp_pages
 from lem.ports.faults import Unanswered
 
@@ -65,6 +66,26 @@ class Overlay:
     def close(self, page: str) -> bool:
         """Close this session's overlay while it still has this question."""
         return page_close.close(self.environ, self.session, page, shows=ours)
+
+    def claim(self, page: str) -> Claim:
+        """Answer the page with Lem's own value while this session shows it
+        (`session overlay submit`, read right after the slot), so that no act of the owner can
+        come after; whether the page's outcome is Lem's value. An answer, a chat or a dismiss
+        of his that came first leaves no page to answer, and its outcome stands. agterm submits
+        to the session's slot, not to a page: a page that took the slot between the read and
+        the submit gets Lem's value, and the claim names it (`foreign`)."""
+        if self.shown(page) != page:
+            return Claim(taken=False)
+        told = overlay_read.reply(
+            self.environ, "submit", "--value", by_time.CLAIM, TARGET, self.session
+        )
+        if not told.ok or told.error:
+            return Claim(taken=False)
+        found = self.outcome(page)
+        if found.kind == "submitted" and found.payload == by_time.CLAIM:
+            return Claim(taken=True)
+        named = told.answer.page or told.answer.id if told.answer else None
+        return Claim(taken=False, foreign=named or "of an unknown id")
 
     def outcome(self, page: str) -> overlay_read.PageOutcome:
         """Read what the owner did in the overlay."""

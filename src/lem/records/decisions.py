@@ -21,7 +21,9 @@ class Story(Frozen, frozen=True, kw_only=True):
 
 class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     """A decision: what was asked, what was chosen and why, by which level, and what each
-    level and persona said."""
+    level and persona said. A pick by time is one by `lem`: the recommended option of a card
+    that waited `waited` minutes with no answer of the owner (a key that Lem 0.4.7 reads past),
+    which makes the pull request his, with its event's document `event-ID.md`."""
 
     id: int
     at: Moment
@@ -40,6 +42,7 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     breaker: int | None = None
     advisers: tuple[str, ...] = ()
     story: Story | None = None
+    waited: int | None = None
 
 
 class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):

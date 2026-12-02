@@ -13,6 +13,7 @@ import msgspec
 
 from lem.settings import places
 from lem.settings.machine import Corrections, Handoff, Host, Load, Port, Serve
+from lem.settings.personal import AutoPick
 from lem.settings.shared import Ask, Naps, Seats, State
 from lem.settings.table import Table
 from lem.settings.team import Branch, Built, Checks, Flow, Jev, Paths, Tracker
@@ -38,6 +39,7 @@ class Effective(Table, frozen=True, kw_only=True):
     jev: Jev = Jev()
     built: Built = msgspec.field(default_factory=dict)
     ask: Ask = Ask()
+    auto_pick: AutoPick = AutoPick()
     load: Load = Load()
     serve: Serve = Serve()
     peers: dict[Host, Port] = msgspec.field(default_factory=dict)

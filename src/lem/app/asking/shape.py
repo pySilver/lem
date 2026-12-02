@@ -29,7 +29,10 @@ class Prompt(Frozen, frozen=True, kw_only=True):
     past, the parts of its picture after the owner's yes: what was agreed (`agreed`, one line),
     the case (`case`, one line for each step), its `mermaid` source (`chart`), and what waits
     for its answer: why the task cannot go on at all (`stopped`), the work that waits while the
-    rest goes on (`holds`), and what the choice affects (`stakes`)."""
+    rest goes on (`holds`), and what the choice affects (`stakes`); and exactly one of how a
+    later "no" of his undoes the step that follows the recommended option (`undo`) and what
+    that step destroys while the build runs (`irreversible`), keys that Lem 0.4.7 reads past:
+    only a card with `undo` may be taken by time."""
 
     id: str
     prompt: str
@@ -45,6 +48,8 @@ class Prompt(Frozen, frozen=True, kw_only=True):
     stopped: str | None = None
     holds: tuple[str, ...] = ()
     stakes: str | None = None
+    undo: str | None = None
+    irreversible: str | None = None
 
 
 class Card(Frozen, frozen=True, kw_only=True):

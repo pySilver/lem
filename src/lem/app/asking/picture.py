@@ -44,6 +44,11 @@ PARTS = MappingProxyType(
         "ends": "the end of each option's story in its `subtitle`",
         "recommended": "exactly one option whose `recommended` is its reason",
         "waits": "exactly one of `stopped` and `holds`, and `stakes`",
+        "next": (
+            "exactly one of `undo`, how a later no of the owner undoes what the task does "
+            "next on the recommended option, and `irreversible`, what that step destroys "
+            "while the build runs (what a merge would cause later is no such step)"
+        ),
         "lines": "each part on one line (all but `chart`)",
     }
 )
@@ -64,11 +69,14 @@ CONTROL = re.compile(
 FIX = (
     "put the card up from a spec file with `lem ask ask SPEC` (`lem ask q` cannot carry its "
     "parts); its question holds the parts as in this sample, where `chart` is optional and "
-    "`stopped` (a string) takes the place of `holds` when nothing can go on: "
+    "`stopped` (a string) takes the place of `holds` when nothing can go on, and "
+    "`irreversible` (a string) the place of `undo` when the next step destroys something "
+    "while the build runs: "
     '{"prompt": "Which one?", "agreed": "...", "case": ["...", "..."], "chart": '
     r'"flowchart LR\n  A --> B", "options": [{"label": "A", "subtitle": "how the story ends", '
     '"recommended": "why"}, {"label": "B", "subtitle": "how the story ends"}], "holds": '
-    '["..."], "stakes": "..."} (`skills/lem-ask/SKILL.md`, "A question after the owner\'s yes")'
+    '["..."], "stakes": "...", "undo": "..."} (`skills/lem-ask/SKILL.md`, "A question after '
+    "the owner's yes\")"
 )
 
 
@@ -109,6 +117,7 @@ def holds(part: str, prompt: Prompt) -> bool:
         "ends": all(option.subtitle for option in options),
         "recommended": len(recommended) == 1 and bool(recommended[0].why),
         "waits": waits(prompt),
+        "next": bool(prompt.undo) != bool(prompt.irreversible),
         "lines": all(map(words.one_line, words.parts(prompt))),
     }
     return rules[part]

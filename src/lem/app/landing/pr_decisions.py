@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_stories
 from lem.model.landing.green_words import taken_by
+from lem.model.owner import picked
+from lem.model.owner.pick import minutes
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
@@ -68,7 +70,7 @@ def voted(decision: Taken) -> str:
 
 def after(decision: Taken) -> str:
     """What follows the option a decision took: by whom, why, each level's word, and the
-    owner's own words."""
+    owner's own words; for a pick by time, how long its card waited and its event's document."""
     line = f", by {taken_by(decision)}"
     if decision.unsettled:
         line = ", the lead's pick, which no level of the ladder settled"
@@ -76,6 +78,12 @@ def after(decision: Taken) -> str:
         line = f"{line}, his help on breaker {decision.breaker}"
     elif decision.by == "personas":
         line += voted(decision)
+    elif decision.waited is not None:
+        waited = minutes(decision.waited)
+        line = (
+            f"{line}, the recommended option of a card that waited {waited} with no answer "
+            f"of the owner; its event is {picked.document(decision)}, below"
+        )
     line = f"{line}. {decision.why}"
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:

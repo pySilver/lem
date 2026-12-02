@@ -1,6 +1,7 @@
 """A card and a merge review in the owner's Inbox: the question each sends, the note of a card
 whose words would not stay one question, and the withdrawal after an answer at the Mac."""
 
+import dataclasses
 import json
 import math
 from typing import TYPE_CHECKING
@@ -193,7 +194,7 @@ def test_an_answer_at_the_mac_withdraws_the_cards_and_the_merges_question(
     assert all(one["agent_session"] == "first" for one in withdrawn)
 
 
-def test_a_merge_question_carries_the_head_of_the_merge_agents_review(
+def test_a_merge_question_attaches_the_merge_agents_review_and_names_it_above_the_block(
     tmp_path: Path,
 ) -> None:
     from lem.records.landing.propose import MergeRead, Proposed
@@ -240,9 +241,13 @@ def test_a_merge_question_carries_the_head_of_the_merge_agents_review(
     drafted = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
     assert drafted.payload is not None
     words = drafted.payload.body
-    assert head in words
+    assert words.startswith(
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n:::question\n"
+    )
+    assert head not in words
+    assert drafted.payload.attachments == (str(folder.resolve() / "merge-review-1.md"),)
     assert "https://forge.test.invalid/pull/3" in words
-    assert "The long part." not in words
+    assert "The merge agent calls the owner. This is your merge" in words
     assert "- [ ] Merge" in words and "- [ ] Not now" in words
     (folder / "merge-review-1.md").unlink()
     fallback = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
@@ -250,6 +255,97 @@ def test_a_merge_question_carries_the_head_of_the_merge_agents_review(
     assert (
         "The merge agent calls the owner. This is your merge" in fallback.payload.body
     )
+
+
+def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_document(
+    tmp_path: Path,
+) -> None:
+    from lem.records.decisions import Taken
+    from lem.records.landing.propose import MergeRead, Proposed
+    from lem.records.landing.record import Landing, Pull
+
+    here = here_of(tmp_path)
+    folder = here.folder(SLUG)
+    tip, base = "b" * 40, "a" * 40
+    document = "# Lem took “A dash”\n\n## What was asked\n\n1. A step.\n2. Another."
+    (folder / "event-1.md").write_text(document, encoding="utf-8")
+    review = "Verdict: call. The merge is the owner's: Lem took an option by time."
+    (folder / "merge-review-1.md").write_text(review, encoding="utf-8")
+    pick = Taken(
+        id=1,
+        at=NOW,
+        what="What should an empty cell show?",
+        chose="A dash",
+        why="the mean stays true",
+        by="lem",
+        waited=31,
+    )
+    read = MergeRead(
+        tip=tip,
+        base=base,
+        base_tree=base,
+        verdict="call",
+        why="the request is not green",
+        review="merge-review-1.md",
+        at=NOW,
+    )
+    landing: Landing = Landing(
+        phase="open",
+        proposed=Proposed(tip=tip, base=base, at=NOW, green=False, who_acts="owner"),
+        reads=(read,),
+        pull=Pull(number=3, title="Repair", url="https://forge.test.invalid/pull/3"),
+    )
+    record = records.record(SLUG, status="open", decisions=(pick,))
+    found = source.RowFacts(
+        row=Row(kind="merge", key=f"merge:{SLUG}", task=SLUG, since=NOW),
+        look=TaskLook(
+            record=msgspec.structs.replace(record, landing=landing),
+            session=Session(live=True, since=NOW),
+        ),
+        claude="first",
+        now=LATER,
+    )
+    wait = source.wait_of(found)
+    assert wait is not None
+    drafted = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
+    assert drafted.payload is not None
+    body = drafted.payload.body
+    assert body.startswith(
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n"
+        "Attached: the event of decision 1, `event-1.md`.\n\n:::question\n"
+    )
+    assert document not in body and review not in body
+    assert "Lem took the recommended option “A dash”" in body
+    root = folder.resolve()
+    assert drafted.payload.attachments == (
+        str(root / "merge-review-1.md"),
+        str(root / "event-1.md"),
+    )
+    # a document that is not there is named as missing, and the question still goes out
+    (folder / "event-1.md").unlink()
+    without = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
+    assert without.payload is not None
+    assert (
+        "Missing: the event of decision 1, `event-1.md`, is not in the task's folder"
+        in (without.payload.body)
+    )
+    assert without.payload.attachments == (str(root / "merge-review-1.md"),)
+
+
+def test_a_reply_that_wakes_the_next_session_counts_as_his_message(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lem.addons.inbox import replies
+    from lem.app.sessions.waking import Woken
+    from lem.hooks import heard
+
+    home = tmp_path / "home"
+    home.mkdir()
+    here = dataclasses.replace(here_of(tmp_path / "space"), home=home)
+    woken = Woken(task=SLUG, session="S2", why="inbox", woke=True, opened=False, say="")
+    monkeypatch.setattr(replies, "wake_task", lambda *_words: woken)
+    assert replies.wake(here, NOW, SLUG)
+    assert (home / heard.NAME).is_file()
 
 
 def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
@@ -321,3 +417,29 @@ def test_a_card_whose_words_would_not_stay_one_question_goes_as_a_note() -> None
         ),
     )
     assert "Recommended" not in cards.question(both)
+
+
+def test_a_card_whose_rule_of_a_pick_by_time_changed_is_sent_again_with_its_line() -> (
+    None
+):
+    """His settings turned on after the question went: the question is replaced by one that
+    says the rule, so the Inbox never keeps a line that is no longer true."""
+    old = Wait(
+        key=f"card:{SLUG}:card:{PAGE}",
+        task=SLUG,
+        kind="card",
+        since=NOW,
+        asks=True,
+        session="first",
+    )
+    line = (
+        "With no answer, Lem takes the recommended option after 30 minutes with no "
+        "message from the owner."
+    )
+    now = msgspec.structs.replace(old, takes=line)
+    sent = Entry(wait=old, key="k", sent=Sent(message_id="msg_card"))
+    steps = rules.decide(Look(now=LATER, door=OPEN, waits=(now,)), (sent,))
+    assert steps.withdraw == (sent,)
+    assert steps.send == (now,)
+    kept = Entry(wait=now, key="k", sent=Sent(message_id="msg_card"))
+    assert rules.decide(Look(now=LATER, door=OPEN, waits=(now,)), (kept,)).send == ()

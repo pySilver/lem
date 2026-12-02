@@ -11,8 +11,12 @@ from typing import Annotated, Literal
 
 import msgspec
 
+from lem.settings.checked import wrong
 from lem.settings.shared import Ask, Days, Seats
 from lem.settings.table import Table
+
+# A count of whole minutes, one at least.
+type Minutes = Annotated[int, msgspec.Meta(ge=1)]
 
 
 class LocalNaps(Table, frozen=True, kw_only=True):
@@ -43,8 +47,39 @@ class Local(Table, frozen=True, kw_only=True):
     state: LocalState = LocalState()
 
 
+class AutoPick(Table, frozen=True, kw_only=True):
+    """`[auto_pick]` of the home file: whether a task takes the recommended option of a card
+    that waits for the owner, after how many minutes with no answer and no message of his, and
+    the test switch that lets it take one while he writes elsewhere (his words of 2026-12-01:
+    "This also should be settings based as I want to test it"). Off at the start; `on` with no
+    `minutes` is refused (`check`): the minutes are his choice."""
+
+    on: Annotated[bool, msgspec.Meta(description="auto_pick.on: true or false")] = False
+    minutes: Annotated[
+        Minutes | None,
+        msgspec.Meta(
+            description="auto_pick.minutes: a whole number of minutes, 1 or more"
+        ),
+    ] = None
+    while_active: Annotated[
+        bool, msgspec.Meta(description="auto_pick.while_active: true or false")
+    ] = False
+
+    def check(self, name: str) -> None:
+        """Refuse `on` with no `minutes` in the file `name`: how long a card waits is the
+        owner's choice, and Lem has no default for it."""
+        if self.on and self.minutes is None:
+            raise wrong(
+                f"{name}: auto_pick.on = true",
+                "names no auto_pick.minutes, and how long a card waits is the owner's choice",
+                "write auto_pick.minutes: lem settings set auto_pick.minutes N --home, or "
+                "auto_pick.on = false",
+            )
+
+
 class Home(Table, frozen=True, kw_only=True):
     """`settings.toml` of Lem's home folder whole."""
 
     seats: Seats = Seats()
     ask: Ask = Ask()
+    auto_pick: AutoPick = AutoPick()

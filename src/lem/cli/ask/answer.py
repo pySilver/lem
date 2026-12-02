@@ -2,8 +2,10 @@
 
 from typing import TYPE_CHECKING
 
-from lem.app.asking import ends, keys, receipts
+from lem.app.asking import ends, keys, receipts, saved
 from lem.cli.ask import utf8
+from lem.model.owner import picked as owner_picked
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -11,6 +13,8 @@ if TYPE_CHECKING:
     from lem.records.questions import Answer
 
 type Words = dict[str, object]
+# The `from` of an answer that a pick by time of Lem's gave.
+LEM = "lem"
 
 
 def submitted(raw: str | None) -> Words:
@@ -68,13 +72,30 @@ def present(raw: Words, page: str, *, source: str = "session") -> Words:
 
 
 def on_record(folder: Path, page: str, picked: Answer) -> Words:
-    """The first answer, from the board or the session."""
+    """The first answer, from the board, the session, or a pick by time of Lem's."""
     raw = receipts.read(keys.copies(folder, page), picked.at)
+    if picked.decision is not None:
+        return by_time(folder, page, raw)
     printed = present(raw, page, source=picked.source)
     if picked.source == "board":
         printed.update(
             via=picked.via,
             device=picked.device,
             said=ends.description(picked),
+        )
+    return printed
+
+
+def by_time(folder: Path, page: str, raw: Words) -> Words:
+    """The recommended option Lem took by the owner's settings, `from` Lem, with the line that
+    says it and the name of the event's document that the session writes."""
+    printed = present(raw, page, source=LEM)
+    record = tasks.read(folder.parents[1], folder.name)
+    asked = saved.named(record, keys.question_id(page))
+    number = asked.answer.decision if asked and asked.answer else None
+    decision = owner_picked.of(record.task, number)
+    if decision is not None:
+        printed.update(
+            said=owner_picked.said(decision), event=owner_picked.document(decision)
         )
     return printed

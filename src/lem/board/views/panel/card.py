@@ -80,10 +80,14 @@ def ended(world: World, seen: Seen, page: str) -> NotNow:
 
 def took(world: World, asked: Question) -> str:
     """`B was taken in the session at 15:42`; an answer that Lem 0.4.6 took on the board says
-    so, from the phone or the computer."""
+    so, from the phone or the computer, and a pick by time says that Lem took it."""
     made = asked.answer
     if made is None:
         return "The card was closed"
+    if made.decision is not None:
+        return (
+            f"Lem took the recommended option {made.label} at {stamp(world, made.at)}"
+        )
     board = made.source == "board"
     where = "on the board" if board else "in the session"
     device = f", from the {made.device}" if board and made.device else ""

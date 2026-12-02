@@ -17,6 +17,7 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.app.landing import (
+    pr_events,
     pr_text,
     propose_made,
     propose_marks,
@@ -40,7 +41,11 @@ def written(
     """The proposal and the pull request's text, or the refusal of the first gate the
     request does not pass, before anything is written or pushed."""
     found = propose_seen.gathered(context, notes)
-    facts = replace(found, parts=feature_said.lines(context.world))
+    facts = replace(
+        found,
+        parts=feature_said.lines(context.world),
+        events=pr_events.texts(context.folder, context.record),
+    )
     proposal = propose.decide(context.record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal

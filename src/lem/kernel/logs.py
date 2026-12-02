@@ -59,3 +59,22 @@ def logged(error: BaseException, argv: list[str], environ: Mapping[str, str]) ->
         return Failed(
             line=line, log=f"standard error: the log could not be written ({unwritten})"
         )
+
+
+def noted(home: Path, line: str) -> None:
+    """One line of a notice in `lem.log` of Lem's home folder `home`, with its moment; a log
+    that cannot be written leaves the line on standard error."""
+    moment = clock.now().isoformat()
+    said = f"{moment} {line}\n"
+    try:
+        appended(home / LOG, said)
+    except OSError:
+        sys.stderr.write(said)
+
+
+def appended(log: Path, said: str) -> None:
+    """Append `said` to the log under its lock."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    lock = log.with_name(f"{log.name}.lock")
+    with locks.held(lock), log.open("a", encoding="utf-8") as stream:
+        stream.write(said)

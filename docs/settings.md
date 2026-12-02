@@ -11,7 +11,7 @@ stops Lem, and the message names the fix.
 | --- | --- | --- | --- |
 | `.lem/settings.toml` | the team's, for this repository | yes | the rules that guard a change, and the team's seats. `/lem init` writes it |
 | `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), and the days of the old files on this computer |
-| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, and the look of the question page |
+| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, the look of the question page, and whether Lem takes the recommended option when you do not answer |
 | `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers, the compaction and the correction queue |
 
 ## Which file wins
@@ -50,7 +50,7 @@ valid.
 | --- | --- | --- | --- | --- |
 | `[load]`, `[serve]`, `[peers]`, `[handoff]`, `[corrections]` | yes | no | no | no |
 | `[seats]` | no | yes | yes | yes |
-| `[ask]` | no | yes | no | no |
+| `[ask]`, `[auto_pick]` | no | yes | no | no |
 | `[flow]`, `[checks]`, `[built]`, `[branch]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
 | `[naps]` | no | no | yes | only `on = false` |
 | `[state]` | no | no | yes | yes |
@@ -224,6 +224,9 @@ Your settings for every repository on this computer.
 | `ask.review` | `"auto"` | the list of your answers before Lem gets them: `"auto"`, `"always"`, `"never"`, `true` or `false` |
 | `ask.browser` | `false` | `true` opens the question page in your browser when you work outside agterm |
 | `ask.status` | `{asking = ["blocked"], answered = ["active"]}` | the status of the session while a question waits, and after you answer it |
+| `auto_pick.on` | `false` | `true` lets a task take the recommended option of a question that waits for you, after your yes to its criteria. See [When you do not answer](when-lem-needs-you.md#when-you-do-not-answer) |
+| `auto_pick.minutes` | none | how many minutes a question waits, with no message and no input from you, before Lem takes its recommended option. `auto_pick.on = true` with no `auto_pick.minutes` stops Lem, and the message names the fix |
+| `auto_pick.while_active` | `false` | `true` lets Lem take the recommended option also while you are active. It is a switch to test the rule |
 
 ## `~/.config/lem/machine.toml`
 
@@ -263,6 +266,8 @@ Not in git:
 In `~/.config/lem/`, for all repositories:
 
 - `owner.json`: whether you are away.
+- `heard`: an empty file. Its time is the time of your last message to an agent on this
+  computer, which [`[auto_pick]`](#configlemsettingstoml) reads.
 - `settings.toml` and `machine.toml`: the two files above.
 - `workspaces.json`, `serve.json`, `serve.log`, `lem.log`: the repositories that the board server
   shows, the server, its output and the faults of Lem.

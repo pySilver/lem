@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.views.activity.told import ALERT, CHECK, DONE, USER, YOU, Told
 from lem.board.views.chips import BREAKS
+from lem.model.owner.pick import minutes
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 
 if TYPE_CHECKING:
@@ -52,7 +53,12 @@ def decision(entry: DecisionNoted, task: Task) -> Told:
 
 
 def taken(found: Taken) -> Told:
-    """A decision taken: the owner's help on a breaker, or what a level chose."""
+    """A decision taken: the owner's help on a breaker, a pick by time, or what a level
+    chose."""
+    if found.waited is not None:
+        head = f"Lem took the recommended option, decision {found.id}"
+        waited = f"the card waited {minutes(found.waited)} with no answer"
+        return Told(YOU, ALERT, head, f"{found.what} → {found.chose}", waited)
     if found.by == "owner" and found.breaker is not None:
         note = f"“{found.words}”" if found.words else ""
         head = f"You helped on breaker {found.breaker}"

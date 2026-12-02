@@ -4,9 +4,9 @@ import math
 import time
 from typing import TYPE_CHECKING
 
-from lem.app.asking import keys
+from lem.app.asking import keys, watch
 from lem.app.asking.overlay_read import PageRefused
-from lem.cli.ask import answer, card_wait, glyph, temp_pages
+from lem.cli.ask import answer, glyph, temp_pages, turn
 from lem.cli.ask.spec import invalid
 from lem.ports.faults import Unanswered
 
@@ -56,28 +56,36 @@ def marked_wait(here: Context, page: str, timeout: float, pref: Ask) -> answer.W
 
 
 def until(here: Context, page: str, timeout: float) -> answer.Words:
-    """Poll the two places, with the task's first answer as the record."""
+    """Poll the two places, with the task's first answer as the record; a card of a task
+    may meanwhile be taken by time (`app/asking/by_time.py`)."""
     deadline = time.monotonic() + timeout
+    looked = watch.watching(here.overlay.environ, here.overlay.session)
     try:
-        for found in polling(here, page):
+        for found in polling(here, page, looked):
             if found is not None:
-                return found
+                return turn.noticed(found, looked)
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                hint = f"run lem ask wait {page}"
-                return {"outcome": "pending", "pageID": page, "hint": hint}
+                return turn.noticed(pending(page), looked)
             time.sleep(min(POLL, remaining))
     except PageRefused as error:
         return unavailable(page, error)
     raise AssertionError("the overlay poll did not return an outcome")
 
 
-def polling(here: Context, page: str) -> Iterator[answer.Words | None]:
+def pending(page: str) -> answer.Words:
+    """The result of a wait that reached its limit, with the command that waits on."""
+    return {"outcome": "pending", "pageID": page, "hint": f"run lem ask wait {page}"}
+
+
+def polling(
+    here: Context, page: str, looked: watch.Watch
+) -> Iterator[answer.Words | None]:
     """Read the card, with a limit on consecutive failed reads."""
     unreadable = 0
     while True:
         try:
-            found = poll(here, page)
+            found = turn.poll(here, page, looked)
         except Unanswered as error:
             unreadable += 1
             if unreadable >= UNREADABLE_LIMIT:
@@ -87,23 +95,6 @@ def polling(here: Context, page: str) -> Iterator[answer.Words | None]:
         else:
             unreadable = 0
             yield found
-
-
-def poll(here: Context, page: str) -> answer.Words | None:
-    """Read one turn of a wait, taking an end from either surface."""
-    kept = card_wait.recorded(here, page)
-    if kept is not None:
-        if kept.get("from") == "board":
-            card_wait.after_board(here, page, kept)
-        return kept
-    told = here.overlay.outcome(page)
-    if told.kind == "submitted":
-        return card_wait.finished(
-            here, page, "answered", answer.submitted(told.payload)
-        )
-    if told.kind == "dismissed":
-        return card_wait.finished(here, page, "dismissed", {"status": "dismissed"})
-    return None
 
 
 def unavailable(page: str, error: Unanswered | PageRefused) -> answer.Words:

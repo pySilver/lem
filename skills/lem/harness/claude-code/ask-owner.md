@@ -22,8 +22,18 @@ file.
 **A question after his yes** to the criteria is a card, never a line in the session: one page
 with the whole picture, given as the parts that "A question after the owner's yes" in `lem-ask`'s
 `SKILL.md` names (`agreed`, `case`, `chart`, the options with their ends and one recommended with
-its reason, one of `holds` and `stopped`, `stakes`). Lem builds the page and the Inbox's text from
-them. `lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
+its reason, one of `holds` and `stopped`, `stakes`, one of `undo` and `irreversible`). Lem builds
+the page and the Inbox's text from them.
+
+**Say what the next step does, first.** Each card past his yes says, in one line, exactly one of
+two things about the step the task takes next on the recommended option: `undo`, how a later "no"
+of his undoes it, or `irreversible`, what it destroys while the build runs (it drops data,
+rewrites shared history, touches production, spends money, sends something to a person). What a
+merge would cause later is not "while the build runs" (his words of 2026-12-01: "destructive
+during the plan execution"). By his settings Lem may take the recommended option of a card with
+`undo` when he does not answer; a card with `irreversible` waits for him whatever they say.
+
+`lem ask` refuses a card of such a task that lacks a part (`ask-picture`); write the part in
 the spec file and put the card up again with `lem ask ask SPEC`. A line stays for a value he
 types and for his "go on" to a blocked task. The interview and the criteria page keep their form.
 
@@ -31,13 +41,15 @@ What waits for him reaches his inbox through the board's server, which is its on
 he is away or not (`inbox-reply`, below). A session sends no question there itself: one that is
 not a thing of "Waits for you" (`lem waiting --task SLUG`) waits for him in the session.
 
-**A card in a task's session** waits for his answer with no time limit, and the session goes on
-meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
+**A card in a task's session** waits for his answer, and the session goes on meanwhile: run `lem ask ask SPEC --timeout 86400` with the Bash tool's `run_in_background`, and
 without `--follow`, so that the card takes no focus. The session goes on with the work that the
 card's `holds` leaves out (`prompts/session.md`, "While the owner is needed"); when nothing is left
 that does not need the answer, its turn ends while the card is up, so a wake-up reaches it (the
 mailbox hook hands mail over between two turns, "A wake-up" in `task-session.md`), and the end of
-the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID` the same way.
+the command wakes it with the answer. For `result.outcome: "pending"`, run `lem ask wait PAGEID`
+with `--timeout 86400` the same way: the wait's own limit is 570 s, and only a waiting command
+takes a pick by time. A `notice` in the result is said in one line: a question it names must be asked
+again.
 The outcome `dismissed` means the owner closed the card. If the outcome is `chat`, or the
 answer has `text` and no selection on a choice question, answer the owner in the session's
 conversation and put up the same spec again. Each session can show one card. The outcome
@@ -52,6 +64,25 @@ was taken and from where. Then act on his pick as on his typed word, log his dec
 with the note (the answer's `text`) as `--words`, and the card's `pageID`, `from`, `via` and
 `device` in `--why` ("his pick on the board, card PAGEID, via door, from the phone"), and go on.
 The outcomes `closed` and `dismissed` end the card.
+
+**A pick by time.** With his `[auto_pick]` on, the card's own command (`lem ask ask` or `lem ask
+wait`, running) takes the recommended option of a card with `undo` past his yes, when the card
+waited his minutes and he was quiet as long: no message of his and no input in agterm. It then
+ends with it: `from` is `lem`, with a `said` line and `event`, the name of the event's document,
+which Lem wrote in the task's folder (`lem task dir SLUG`) with what was asked and what Lem took.
+Say the `said` line in the session, one line, and go on as on his pick: Lem logged the decision
+itself, so log none. Write the document's two parts, in place of each line that holds `<!-- lem:
+write this part -->`: what was built on the option, and what a change to each other option would
+cost now, in plain words for a reader who does not read code. Keep them true until `lem land
+propose`, which refuses the task while one still holds that mark, and writes the file again with
+Lem's facts when it is not there. The pull request is then not green and his to merge; its text
+holds the document, and his merge's message in his inbox attaches it. A word of his that names
+this question, before the pick or after it, at the Mac or in his inbox, is his answer, and it
+rules over the pick: log it `--by owner` as his answer, follow it, put right what the pick made
+wrong, and write that into the document's "What was built on it". The pick's decision stays on
+record, so the merge stays his. His ruling
+on the event is a talk in the session: his merge, changes he names, a drop and a new request for
+another option, or a drop.
 
 ## inbox-reply
 
@@ -92,9 +123,10 @@ options: the inbox may cut a label at a dash between spaces, and lets him pick m
 options than the card takes. When his words name no one option, or not as many as the card
 takes (two options of one label, his own words, a question back), answer him in the thread and
 leave the card up. Else close the card (`lem ask close PAGEID`); its result decides. With
-`answered` (his pick on the page here came first), that answer stands: act on it
-as "A card in a task's session" says, and say in one line in the thread that it was taken and his
-reply was not. With `closed`, his reply is the answer: say in one line which answer was taken and
+`answered` and `from` other than `lem` (his pick on the page here came first), that answer stands:
+act on it as "A card in a task's session" says, and say in one line in the thread that it was
+taken and his reply was not. With `from: lem`, a pick by time came first, and his reply is his
+answer all the same: follow it as "A pick by time" says. With `closed`, his reply is the answer: say in one line which answer was taken and
 that it came from the inbox, and act on his pick as on his typed word, logged `--by owner` with
 his words as `--words` and the reply's id in `--why`. With `dismissed` or `gone`, the card no
 longer waits: his reply is words to answer in the thread.

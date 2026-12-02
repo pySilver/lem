@@ -1,5 +1,6 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
-(`main:land.head_lines`): green, or not green with each reason; the time the task ran without
+(`main:land.head_lines`): green, or not green with each reason; the document of each pick by
+time, folded (`pr_events.py`); the time the task ran without
 him; why it is careful, and who merges it for that: the owner, or the merge agent where the
 settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); each built
 file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
@@ -7,7 +8,7 @@ not origin's base now or came after his approval (`model/landing/runs_said.py`).
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_rebuilt, pr_sync
+from lem.app.landing import pr_events, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
 from lem.model.landing import runs_said
 from lem.model.landing.green_words import reason
@@ -85,8 +86,9 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
     without = block(None, alone(record))
     synced = pr_sync.summary(record, proposal.proposed)
     account = (pr_sync.sentence(synced),) if synced else ()
+    head = (verdict(proposal), *pr_events.blocks(facts))
     return (
-        verdict(proposal),
+        *head,
         *without,
         *block(
             None,

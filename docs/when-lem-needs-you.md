@@ -54,6 +54,82 @@ line:
 
 When your answer makes a part of the work wrong, the task repairs it, and its report says so.
 
+## When you do not answer
+
+A question waits for your answer. Three settings let a task take the recommended option when you
+do not answer. They are off at the start. Write them in `~/.config/lem/settings.toml`:
+
+```toml
+[auto_pick]
+on = true
+minutes = 30
+while_active = false
+```
+
+With these settings, Lem takes the recommended option of a question after your yes when:
+
+1. The question waited 30 minutes, and 30 minutes passed since you last changed
+   `~/.config/lem/settings.toml`. A change of any setting in that file starts the 30 minutes
+   again.
+2. You were quiet for the same 30 minutes: Lem saw no message and no input from you.
+
+What Lem sees on this computer:
+
+- A prompt that you type in a Claude Code session that runs the current plugin of Lem.
+- A reply in the Inbox that comes into such a session, or that the board server passes to the
+  next session of the task.
+- Any input in a window of agterm.
+
+What Lem does not see:
+
+- A Codex session outside agterm.
+- The other computer.
+- GitHub.
+- The phone, while no session of the task runs.
+
+When Lem cannot tell, it takes nothing. `while_active = true` lets Lem take the option also
+while you are active. Use it to test the rule.
+
+Only the question page that waits in the live session of the task takes the option. When that
+session is gone, nothing takes it, and the question waits for you. The row of the question,
+`lem waiting` and the Inbox say the rule before it applies:
+
+> With no answer, Lem takes the recommended option after 30 minutes with no message and no input
+> from the owner.
+
+The question says how a later "no" undoes the next step, or what the next step destroys. Lem
+never takes the option of these questions:
+
+- A question whose next step destroys something while the task builds. Such a step deletes
+  data, changes shared history or production, spends money, or sends a message to a person. Its
+  row says that only you answer it. What a merge causes later is not such a step.
+- A question of a task whose criteria you did not approve yourself, and a task of the night.
+  Lem's approval of the one criterion of your own request on the fast track counts as yours.
+- A question of a task in its landing, or with a pull request.
+- The interview, your yes to the criteria, a breaker and a plan.
+
+When Lem takes an option:
+
+1. The session of the task says what Lem took, and the task goes on.
+2. The question in the Inbox closes with one line: what Lem took, and when.
+3. Lem writes `event-N.md` in the folder of the task (`lem task dir <task>`). It says what was
+   asked and what Lem took, with how a "no" undoes it.
+4. The session adds what the task built on the option, and the cost to change to each other
+   option now.
+5. The pull request is not green, so you merge it. Its text holds the document. The merge
+   question in the Inbox attaches it, with the review of the merge agent.
+
+Your answer after the pick still counts, at the Mac or in the Inbox. The session acts on it,
+puts right what the pick made wrong, and writes that into the document.
+
+Read the document, talk about it in the session of the task, and decide:
+
+- **Approve**: merge the pull request.
+- **Changes**: tell the session what to change. The task goes on.
+- **Start again another way**: `/lem drop <task>`, then `/lem` with the request and the other
+  option.
+- **Drop**: `/lem drop <task>`.
+
 ## A decision in doubt
 
 The build takes each decision in doubt up a ladder, until one level settles it:

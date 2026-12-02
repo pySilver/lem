@@ -1,5 +1,7 @@
-"""Attach the task's plan, show the criteria or the breaker's document that waits for the owner
-above its question, and add the task's board link: the Criteria tab for the criteria."""
+"""Attach the task's plan, or to a merge the merge agent's review and the document of each pick
+by time, each named in one line above the question; show the criteria or the breaker's document
+that waits for the owner above its question; and add the task's board link: the Criteria tab for
+the criteria."""
 
 from typing import TYPE_CHECKING
 
@@ -24,12 +26,13 @@ def prepare(
 ) -> Entry:
     """Find the task's row and any plan it attaches."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
+    merge = wait.kind == "merge" and bool(wait.session)
     written = payload.Material(
         plan=plan(called, found) if wait.kind == "plan" else None,
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
-        review=review(called, found) if wait.kind == "merge" and wait.session else None,
+        files=files_of(called, found) if merge else (),
         criteria=criteria_of(called, found)
         if wait.kind == CRITERIA and wait.session
         else None,
@@ -54,41 +57,42 @@ def document(called: Here, found: RowFacts) -> str | None:
     breaker = stops.current(found)
     if breaker is None:
         return None
-    try:
-        return read_document(called.folder(found.row.task), breaker.document)
-    except OSError, UnicodeError:
-        return None
+    return read_document(called.folder(found.row.task), breaker.document)
 
 
 def criteria_of(called: Here, found: RowFacts) -> str | None:
     """The criteria that wait for his yes, as `criteria.md` in the task's folder has them;
     None when it does not read."""
-    folder = called.folder(found.row.task)
-    try:
-        text = read_document(folder, criteria.NAME)
-    except OSError, UnicodeError:
-        return None
+    text = read_document(called.folder(found.row.task), criteria.NAME)
     return criteria.shown(text) if text else None
 
 
-def review(called: Here, found: RowFacts) -> str | None:
-    """The first lines of the merge agent's review that calls the owner, up to its first blank
-    line: its verdict and what it found; None when the read names no review file or it does
-    not read."""
-    read = merges.review_of(found)
-    if read is None or read.review is None:
-        return None
-    try:
-        text = read_document(called.folder(found.row.task), read.review)
-    except OSError, UnicodeError:
-        return None
-    return text.split("\n\n", 1)[0].strip() if text else None
+def files_of(called: Here, found: RowFacts) -> tuple[tuple[str, str], ...]:
+    """The documents of a merge (`merges.documents`), each with what it is: its path when it is
+    a file of the task's folder, else its name alone, which the message says is missing."""
+    folder = called.folder(found.row.task)
+    named = []
+    for what, name in merges.documents(found):
+        path = inside(folder, name)
+        named.append((what, name if path is None else str(path)))
+    return tuple(named)
+
+
+def inside(folder: Path, name: str) -> Path | None:
+    """The file `name` of the task's folder, when it is there and inside it."""
+    root = folder.resolve()
+    path = (root / name).resolve()
+    return path if path.is_relative_to(root) and path.is_file() else None
 
 
 def read_document(folder: Path, name: str) -> str | None:
-    """Use only a document in the task's folder."""
+    """A document in the task's folder, or None when it is outside it, empty, or does not
+    read."""
     root = folder.resolve()
     path = (root / name).resolve()
     if not path.is_relative_to(root):
         return None
-    return path.read_text(encoding="utf-8").strip() or None
+    try:
+        return path.read_text(encoding="utf-8").strip() or None
+    except OSError, UnicodeError:
+        return None

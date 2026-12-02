@@ -61,6 +61,8 @@ def check(tables: files.Tables, scope: places.Scope, name: str, where: Where) ->
     if isinstance(found, Team) and where.checkout is not None:
         checked.paths(where.checkout, found.paths, name)
         checked.branch(found.branch, name)
+    if isinstance(found, Home):
+        found.auto_pick.check(name)
     if isinstance(found, Machine):
         checked.handoff(found.handoff, name, HANDOFF_FLOOR)
         if found.serve.tailscale:
