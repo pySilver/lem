@@ -25,8 +25,8 @@ class ReasonKey(Frozen, frozen=True, kw_only=True):
     before reads past; None in a key of the first form, which Lem 0.4.10 to 0.4.12 write, and
     which the rule of the owner's approval does not compare). `unproven` is of the first form
     only: Lem 0.4.10 to 0.4.12 write it true for a must-fix and for two lowered bars in one
-    file, no reader takes it, and this code never writes it; the release after the first one
-    that ships this code may drop it."""
+    file, no reader takes it, and no record of Lem 0.4.13 or later holds it; Lem 0.4.14, which
+    reads no record of 0.4.12, may drop it."""
 
     kind: str
     subject: str | None = None
