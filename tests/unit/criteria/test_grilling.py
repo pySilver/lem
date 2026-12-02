@@ -274,10 +274,10 @@ def checkout_of(
     return checkout
 
 
-def answered(tmp_path: Path, number: int, text: str) -> tuple[str, None]:
+def answered(tmp_path: Path, number: int, text: str) -> tuple[str, None, bool]:
     path = tmp_path / f"answer-{number}.md"
     path.write_text(text, encoding="utf-8")
-    return str(path), None
+    return str(path), None, False
 
 
 def test_two_experts_of_two_families_grill_on_one_brief_with_its_time(
@@ -298,8 +298,8 @@ def test_two_experts_of_two_families_grill_on_one_brief_with_its_time(
     assert kept is not None
     due = (kept.started + rules.BOUND).strftime("%H:%M:%S")
     assert (
-        f"You have until {due} UTC, 8 minutes after the start of the grilling. An answer "
-        "that\ncomes later is not taken"
+        f"You have until {due} UTC, 8 minutes after the start of the grilling. At that "
+        "time the\nsession closes your seat, and an answer after that close is not taken."
     ) in brief
     assert "What must never go wrong here (`flow.topics`):\n\n- none is set" in brief
     assert kept.criteria == 2
@@ -387,7 +387,9 @@ def test_the_seat_is_found_before_the_answer_is_read_and_a_refused_one_writes_no
     grill_start.started(checkout, world.SLUG)
     before = world.read(checkout).revision
     with pytest.raises(Refusal) as unknown:
-        grill_done.ended(checkout, world.SLUG, 7, (str(tmp_path / "none.md"), None))
+        grill_done.ended(
+            checkout, world.SLUG, 7, (str(tmp_path / "none.md"), None, False)
+        )
     assert unknown.value.code == "grill-seat"
     bad = "obstacle: 7\nplace: a.py:1\nmeans: x\n"
     with pytest.raises(Refusal) as wrong:
@@ -396,24 +398,61 @@ def test_the_seat_is_found_before_the_answer_is_read_and_a_refused_one_writes_no
     assert world.read(checkout).revision == before
 
 
-def test_a_failed_agent_gets_the_fallback_once_and_its_reason_stays_in_the_block(
+def test_a_failure_opens_no_other_agent_and_the_pages_hold_ends(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = checkout_of(tmp_path, monkeypatch, codex=True)
     grill_start.started(checkout, world.SLUG)
-    gone = grill_done.ended(checkout, world.SLUG, 2, (None, "no tokens\nleft"))
-    assert gone.grill.failed == "no tokens left"
+    grill_done.ended(checkout, world.SLUG, 1, answered(tmp_path, 1, NONE))
+    gone = grill_done.ended(checkout, world.SLUG, 2, (None, "no tokens\nleft", False))
+    assert (gone.grill.failed, gone.stand_in) == ("no tokens left", None)
+    told = grilled.grilled(checkout, world.SLUG)
+    assert told.holds is False
+    assert told.checks[1:] == ("Astra (2) failed; why is in the block below.",)
+    assert "  Failed: no tokens left" in (told.block or "")
+
+
+def test_an_error_while_time_is_left_asks_for_one_stand_in_and_its_own_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout = checkout_of(tmp_path, monkeypatch, codex=True)
+    grill_start.started(checkout, world.SLUG)
+    gone = grill_done.ended(checkout, world.SLUG, 2, (None, "no tokens", True))
     assert gone.stand_in is not None
     assert (gone.stand_in.number, gone.stand_in.seat) == (3, "claude/opus:high")
     assert gone.stand_in.answer.endswith("grilling/3.md")
-    again = grill_done.ended(checkout, world.SLUG, 3, (None, "usage limit"))
-    assert again.stand_in is None
-    told = grilled.grilled(checkout, world.SLUG)
-    assert told.checks[1:] == (
-        "Astra (2) failed; why is in the block below.",
-        "Opus (3) failed; why is in the block below.",
+    before = world.read(checkout).revision
+    with pytest.raises(Refusal) as again:
+        grill_done.ended(checkout, world.SLUG, 3, (None, "usage limit", True))
+    assert again.value.code == "grill-stand-in"
+    assert world.read(checkout).revision == before
+    grill_done.ended(checkout, world.SLUG, 3, (None, "usage limit", False))
+    assert grilled.grilled(checkout, world.SLUG).checks[-1] == (
+        "Opus (3) failed; why is in the block below."
     )
-    assert "  Failed: no tokens left" in (told.block or "")
+
+
+def test_a_stand_in_is_refused_when_the_fallback_is_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seats = '[seats]\nexperts = ["claude/fable:high", "claude/opus:high"]\nfallback = false\n'
+    checkout = checkout_of(tmp_path, monkeypatch, codex=False, seats=seats)
+    grill_start.started(checkout, world.SLUG)
+    with pytest.raises(Refusal) as off:
+        grill_done.ended(checkout, world.SLUG, 1, (None, "no tokens", True))
+    assert off.value.code == "grill-stand-in"
+
+
+def test_the_close_of_two_agents_at_the_bound_ends_the_hold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout = checkout_of(tmp_path, monkeypatch, codex=True)
+    grill_start.started(checkout, world.SLUG)
+    late = "did not end within 8 minutes"
+    for number in (1, 2):
+        closed = grill_done.ended(checkout, world.SLUG, number, (None, late, False))
+        assert closed.stand_in is None
+    assert grilled.grilled(checkout, world.SLUG).holds is False
 
 
 def bound_passed(checkout: Path, monkeypatch: pytest.MonkeyPatch) -> Grilling:
@@ -460,7 +499,7 @@ def test_an_answer_in_time_recorded_after_the_bound_is_taken(
     kept = grill_done.ended(checkout, world.SLUG, 1, answered(tmp_path, 1, ANSWER))
     assert len(kept.grill.obstacles) == 2
     late = grill_done.ended(
-        checkout, world.SLUG, 2, (None, "did not end within 8 minutes")
+        checkout, world.SLUG, 2, (None, "did not end within 8 minutes", False)
     )
     assert late.grill.failed == "did not end within 8 minutes"
     with pytest.raises(Refusal) as after:
@@ -492,8 +531,10 @@ def test_his_yes_is_refused_while_an_agent_is_open_and_no_bound_lifts_it(
         approve.approved(checkout, world.SLUG, yes)
     assert early.value.code == "grilling-open"
     assert "done --seat N" in early.value.fix
-    for number in (1, 2, 3):
-        grill_done.ended(checkout, world.SLUG, number, (None, "did not end in time"))
+    for number in (1, 2):
+        grill_done.ended(
+            checkout, world.SLUG, number, (None, "did not end in time", False)
+        )
     approve.approved(checkout, world.SLUG, yes)
     assert [one.by for one in world.read(checkout).task.criteria.approvals] == ["owner"]
 

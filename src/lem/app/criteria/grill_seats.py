@@ -6,8 +6,9 @@ the seat already there, one agent grills alone, and the page says so; with no se
 here, nobody grills, and `start` says so.
 
 Each agent is known by its number among the agents of the grilling, 1, 2, ..., never by its
-agent and model, which two seats may share. The same fallback stands in once for an agent that
-failed, when it does not grill already.
+agent and model, which two seats may share. The same fallback stands in once, only when the
+session asks for it (`--stand-in`), for an agent that reported an error while time was left,
+when it does not grill already.
 """
 
 import os
@@ -15,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.kernel.errors import Refusal
 from lem.records.grilling import Grill
 from lem.settings import experts, seats
 from lem.settings.load import settings_of
@@ -101,13 +103,18 @@ def grill_on(seated: Seated, now: datetime) -> Grill:
     )
 
 
-def failed_with(
-    checkout: Path, found: Grilling, grill: Grill, why: str, now: datetime
-) -> tuple[tuple[Grill, ...], Seated | None]:
-    """The agent `grill` of `found` failed at `now` for the reason `why`, and the fallback
-    started in its place when one can."""
-    gone = replace(grill, ended=now, failed=why)
-    sub = stand_in(checkout, found, grill.number)
+def standing_for(
+    checkout: Path, found: Grilling, gone: Grill
+) -> tuple[tuple[Grill, Grill], Seated]:
+    """The agent `gone` of `found`, which failed, and the fallback started in its place, as
+    the session asked; refused when the fallback is off or not on this machine, when it sits
+    in the grilling already, or when `gone` stood in itself."""
+    sub = stand_in(checkout, found, gone.number)
     if sub is None:
-        return (gone,), None
-    return (gone, grill_on(sub, now)), sub
+        raise Refusal(
+            "grill-stand-in",
+            f"no fallback can stand in for agent {gone.number}: the fallback seat is off or "
+            "not on this machine, sits in this grilling already, or that agent stood in itself",
+            "close the agent with --why alone",
+        )
+    return (gone, grill_on(sub, gone.ended or gone.started)), sub

@@ -1,7 +1,9 @@
 """`lem criteria grill SLUG done`: the end of one agent of the grilling (`stages/interview.md`,
 step 5), with its answer file (`--file`), or with why it gave no answer (`--why`): an error of
-its agent, an exit that is not 0, no answer file, or an answer this command refused. A failure
-gives the fallback seat to start in its place when one can (`grill_seats.failed_with`).
+its agent, an exit that is not 0, no answer file, an answer this command refused, or the close
+at the bound. A failure opens no other agent; with `--stand-in`, for an error the agent
+reported while time was left, it gives the fallback seat to start in its place, or refuses
+(`grill_seats.standing_for`).
 
 The agent is found before its answer is read. No clock judges an answer: one that came in time
 and is recorded late is taken; an agent that is closed, ended or failed, takes no second answer,
@@ -26,8 +28,9 @@ if TYPE_CHECKING:
     from lem.app.decisions.writing import Change
     from lem.records.record import Record
 
-# What came of an agent: its answer file, or why it gave none.
-type Answer = tuple[str | None, str | None]
+# What came of an agent: its answer file, or why it gave none, and whether the session asks
+# for the fallback in its place.
+type Answer = tuple[str | None, str | None, bool]
 
 
 class Done(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -42,19 +45,23 @@ def closing_of(
     here: where.Here, found: Grilling, grill: Grill, answer: Answer
 ) -> tuple[tuple[Grill, ...], grill_seats.Seated | None]:
     """The agent `grill` of `found` ended with `answer`: its obstacles and view, read only
-    now that the agent is found, or its failure and the fallback started in its place when one
-    can."""
-    path, why = answer
-    if why is not None:
-        said = " ".join(why.split())
-        return grill_seats.failed_with(
-            here.workspace.checkout, found, grill, said, clock.now()
-        )
-    text = grill_brief.answer_of(path or "")
-    read = grill_form.found_of(text, found.criteria)
-    return (
-        replace(grill, ended=clock.now(), obstacles=read.obstacles, view=read.view),
-    ), None
+    now that the agent is found, or its failure, with the fallback in its place only when the
+    session asks for it."""
+    path, why, wanted = answer
+    if why is None:
+        return (read_of(found, grill, path or ""),), None
+    said = " ".join(why.split())
+    gone = replace(grill, ended=clock.now(), failed=said)
+    if not wanted:
+        return (gone,), None
+    return grill_seats.standing_for(here.workspace.checkout, found, gone)
+
+
+def read_of(found: Grilling, grill: Grill, path: str) -> Grill:
+    """The agent `grill` ended with the answer file `path`, read into its obstacles and
+    view."""
+    read = grill_form.found_of(grill_brief.answer_of(path), found.criteria)
+    return replace(grill, ended=clock.now(), obstacles=read.obstacles, view=read.view)
 
 
 def done_of(

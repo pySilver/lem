@@ -32,8 +32,8 @@ FOLLOW = (
 )
 BODY = """{follow}
 
-You have until {until} UTC, {minutes} minutes after the start of the grilling. An answer that
-comes later is not taken: the owner's page goes out without it.
+You have until {until} UTC, {minutes} minutes after the start of the grilling. At that time the
+session closes your seat, and an answer after that close is not taken.
 
 request: {folder}/task.md
 criteria: {sheet}

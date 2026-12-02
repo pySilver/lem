@@ -1,9 +1,10 @@
 """`lem criteria grill SLUG wait`: the wait of the owner's page for the grilling, which the
-session starts in the background (`stages/interview.md`, step 5), and a fresh session first
-(`prompts/session.md`). It only reads: it returns when no agent is open, or when BOUND after the
-grilling's start has passed, its last sleep cut to that moment; then it prints what `lem
-criteria grilled` prints, the agents still open and whether the bound passed. It writes nothing:
-the session closes each agent still open as failed (`lem criteria grill SLUG done --why`).
+session starts in the background (`stages/interview.md`, step 5); a fresh session closes the
+open agents instead (`prompts/session.md`). It only reads: it returns when no agent is open,
+or when BOUND after the grilling's start has passed, its last sleep cut to that moment; then it
+prints what `lem criteria grilled` prints, the agents still open and whether the bound passed.
+It writes nothing: the session records each answer file that is there, then closes each agent
+still open as failed (`lem criteria grill SLUG done --why`, with no stand-in).
 """
 
 from typing import TYPE_CHECKING

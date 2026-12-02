@@ -1159,6 +1159,11 @@
               "aliases": [],
               "value": true,
               "required": false
+            },
+            "--stand-in": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
