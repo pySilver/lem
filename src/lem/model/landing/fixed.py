@@ -6,43 +6,58 @@ the review: the session's one command takes them"), or why it needs a judgment o
 The command takes the three steps of a task `ready` or `landing` whose landing prepares, with no
 hold, that is no feature and no part of one. A step's own refusal (a worktree with changes, a
 conflict, a failed setup, a teammate's commit) stops the command with that refusal; this rule
-holds only what no step refuses by itself: checks again on a tip whose last run was red, refused
-or stopped, and the owner's stop of the checks on its tip, before `base` and `checks`. The
-newest end of the checks says `stopped` for the tip of now (`CheckEnd.tip`, which a stop at the
-gate writes too), and only a new tip, such as a repair's commit, lets the command go on.
+holds only what no step refuses by itself, and reads one fact for it: the newest end of the
+checks when it holds the task (`holding`), red, refused or stopped on the tip of now. It holds
+`base` as it holds `checks`, so that a move of origin's base does not take the task past its
+repair or the owner's stop; a new commit of the task (its repair) ends it, and the owner's word
+to go on after his stop (`go_on`) ends a stop. A stop at the gate that names no tip (an earlier
+Lem wrote it so) holds while it is the newest end and no run began after it: which tip it
+stopped is unknown, and unknown is the safe side. The command prints the end that holds.
 """
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
+from lem.model.landing import phases, taker
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
-    from lem.model.landing.world import World
+    from lem.model.landing.world import Due, World
     from lem.records.record import Record
 
 STEPS = frozenset(("start", "base", "checks"))
 # The statuses of a landing that prepares, in which the command takes the three steps.
 STATUSES = frozenset(("ready", "landing"))
 STOPPED = "the owner stopped the checks on this tip"
+# The ends of the checks that hold the task, and the span a run of the checks begins.
+STOP = "stopped"
+HOLDS = frozenset(("red", "refused", STOP))
+CHECKS = "checks"
 FEATURE = "a feature lands by the steps of `stages/feature.md`"
+TAKES = "the session takes it"
 PART = "a part of a feature lands by the steps of `stages/feature.md`"
 
 
-def judged(record: Record, world: World, step: str) -> str | None:
+def judged(
+    record: Record, world: World, step: str, *, go_on: bool = False
+) -> str | None:
     """Why the due `step`, one of STEPS, needs a judgment or the owner; None for the fixed kind,
-    which `lem land run` takes."""
+    which `lem land run` takes. `go_on` is the owner's word to go on after his stop."""
     feature = None if world.feature is None else FEATURE
-    return kept(record) or feature or stepped(record, world, step)
+    return kept(record) or feature or stepped(record, world, step, go_on=go_on)
 
 
-def stepped(record: Record, world: World, step: str) -> str | None:
-    """Why the step needs a judgment or the owner that its own refusal would not give."""
-    if step == "start":
+def stepped(record: Record, world: World, step: str, *, go_on: bool) -> str | None:
+    """Why the step needs a judgment or the owner that its own refusal would not give: the end
+    of the checks that holds the task, for `base` and `checks`."""
+    end = None if step == "start" else holding(record, world)
+    if end is None or (go_on and end.outcome == STOP):
         return None
-    if stopped(record, world):
+    if end.outcome == STOP:
         return STOPPED
-    return checked(record, world) if step == "checks" else None
+    return f"the last run of the checks on this tip is {end.outcome}"
 
 
 def kept(record: Record) -> str | None:
@@ -57,20 +72,35 @@ def kept(record: Record) -> str | None:
     return PART if task.part_of else None
 
 
-def checked(record: Record, world: World) -> str | None:
-    """Why the checks need the session: the last run on this tip did not pass."""
-    found = (record.landing or Landing()).checked
-    if found is None or found.outcome == "passed":
-        return None
-    if found.tip != world.tip and not world.items_from(found.tip):
-        return None
-    return f"the last run of the checks on this tip is {found.outcome}"
-
-
-def stopped(record: Record, world: World) -> bool:
-    """Whether the newest end of the checks is the owner's stop on the tip of now."""
+def holding(record: Record, world: World) -> CheckEnd | None:
+    """The newest end of the checks when it holds the task: red, refused or stopped on the tip
+    of now (or on the tip that only the items `file` committed lead from), or a stop that names
+    no tip while no run began after it; else None."""
     ends = [entry for entry in record.journal if isinstance(entry, CheckEnd)]
-    if not ends or ends[-1].outcome != "stopped":
-        return False
-    tip = ends[-1].tip
-    return tip is not None and tip == world.tip
+    end = ends[-1] if ends else None
+    if end is None or end.outcome not in HOLDS:
+        return None
+    if end.tip is None:
+        return end if end.outcome == STOP and not begun(record, end) else None
+    here = end.tip == world.tip or world.items_from(end.tip)
+    return end if here else None
+
+
+def begun(record: Record, end: CheckEnd) -> bool:
+    """Whether a run of the checks began after the end `end`."""
+    spans = (span for span in record.task.spans if span.name == CHECKS)
+    return any(span.start > end.at for span in spans)
+
+
+def taking(record: Record, world: World, *, go_on: bool = False) -> tuple[Due, bool]:
+    """The due step with who takes it, and whether the command may take it: a start, base or
+    checks of the fixed kind; one that needs a judgment says why after its own why."""
+    facts = taker.Facts(feature=world.feature is not None)
+    due = taker.taken(record, phases.due(record, world), facts)
+    if due.step not in STEPS:
+        return due, False
+    why = judged(record, world, due.step, go_on=go_on)
+    if why is None:
+        return due, True
+    said = f"{due.why}; {TAKES}: {why}"
+    return replace(due, why=said), False

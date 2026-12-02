@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from journeys.landing.test_base import conflict_on_main
+from journeys.landing.test_base import conflict_on_main, head
 from journeys.landing.test_checks import (
     REACH,
     RUNNER,
@@ -105,7 +105,8 @@ def test_a_conflict_with_the_base_stops_the_command_with_the_bases_own_refusal(
     upto(capsys, world, "start")
     conflict_on_main(world)
     result = ran(capsys, world)["result"]
-    assert result["ran"] == ["start", "base"]
+    assert result["ran"] == ["start"]
+    assert result["refused"]["step"] == "base"
     assert result["refused"]["code"] == "conflict"
     assert "README.md" in result["refused"]["why"]
     assert result["due"]["step"] == "base"
@@ -120,16 +121,45 @@ def test_red_checks_stop_the_command_with_the_runs_own_refusal_and_no_run_again(
     settings(world, '["false"]')
     said = ran(capsys, world)
     result = said["result"]
-    assert result["ran"] == ["start", "base", "checks"]
-    assert result["refused"]["code"] == "red"
+    assert result["ran"] == ["start", "base"]
+    assert (result["refused"]["step"], result["refused"]["code"]) == ("checks", "red")
     assert result["refused"]["why"]
+    assert said["say"] == world.record()["journal"][-1]["say"]
     assert result["due"]["step"] == "checks"
     assert result["due"]["why"].endswith(
         "; the session takes it: the last run of the checks on this tip is red"
     )
     assert "next" not in said
-    assert ran(capsys, world)["result"]["ran"] == []
+    again = ran(capsys, world)
+    assert again["result"]["ran"] == []
+    assert "next" not in again
+    held = again["result"]["held"]
+    assert (held["outcome"], held["tip"]) == ("red", head(world))
+    [failed] = held["commands"]
+    assert (failed["name"], failed["passed"]) == ("false", False)
+    assert (world.task_folder / failed["output"]).is_file()
     assert check_ends(world) == ["red"]
+
+
+def test_a_moved_base_does_not_take_a_red_task_past_its_repair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """The base moves after a red run and before the repair: a fresh command takes no base."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "start")
+    settings(world, '["test -f FIX.md"]')
+    ran(capsys, world)
+    tip = head(world)
+    world.repo.outside_commit("main", {"OTHER.md": b"another task's change\n"})
+    result = ran(capsys, world)["result"]
+    assert result["ran"] == []
+    assert result["due"]["step"] == "base"
+    assert result["held"]["outcome"] == "red"
+    assert head(world) == tip
+    commit(world, {"FIX.md": "the repair\n"}, "fix: the repair")
+    after = ran(capsys, world)["result"]
+    assert after["ran"] == ["base", "checks"]
+    assert check_ends(world) == ["red", "passed"]
 
 
 @pytest.fixture
@@ -195,10 +225,38 @@ def test_the_owners_stop_at_the_gate_holds_on_its_tip_and_a_new_tip_runs(
     assert result["ran"] == []
     assert result["due"]["step"] == "checks"
     assert result["due"]["why"].endswith(f"; the session takes it: {fixed.STOPPED}")
+    assert result["held"]["outcome"] == "stopped"
     assert check_ends(world) == ["stopped"]
     commit(world, {"FIX.md": "the repair\n"}, "fix: the repair")
     after = ran(capsys, world)["result"]
     assert after["ran"] == ["checks"]
+    assert check_ends(world) == ["stopped", "passed"]
+
+
+def test_the_owners_word_to_go_on_takes_a_moved_base_then_the_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys, children: Children
+) -> None:
+    """The owner stopped the checks, the base moved meanwhile, and his word to go on is one
+    command: `lem land run SLUG --go-on`."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "start")
+    machine("0.001")
+    proc = child_of(world, children, RUN)
+
+    def waits() -> bool:
+        found = lem(capsys, world.checkout, "land", "checks", SLUG, "--status")
+        return bool(found["result"]["running"] and found["result"].get("waits"))
+
+    reached(waits, "the gate")
+    lem(capsys, world.checkout, "land", "checks", SLUG, "--stop")
+    proc.communicate(timeout=REACH)
+    machine("0")
+    world.repo.outside_commit("main", {"OTHER.md": b"another task's change\n"})
+    held = ran(capsys, world)["result"]
+    assert (held["ran"], held["due"]["step"]) == ([], "base")
+    said = lem(capsys, world.checkout, "land", "run", SLUG, "--go-on")["result"]
+    assert said["ran"] == ["base", "checks"]
+    assert said["due"]["step"] == "read"
     assert check_ends(world) == ["stopped", "passed"]
 
 

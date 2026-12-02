@@ -2,18 +2,23 @@
 steps before the review, `start`, a clean `base` with its setup, and `checks`, one after the
 other (the plan's step 5, 2026-12-02: "the three steps before the review: the session's one
 command takes them"). Its end starts the session's next turn, so no wake goes through the
-mailbox.
+mailbox. With `--go-on`, the owner's word to go on after he stopped the checks, his stop holds
+the task no more, and the command takes the base when it is due, then the checks.
 
 Each step is its own command's act (`start.act`, `base.act`, `checks_step.act`) under its step
 lock, its task lock and its gate, and the right to take it is checked under that lock, from the
 record and the world of that moment (`model/landing/fixed.py`): a second `lem land run`, or a
 session's own `lem land start`, `base` or `checks` at the same moment, is refused `step-held` or
-finds the step done, and the command looks again (`fixed_look.py`). None runs twice.
+finds the step done, and the command looks again (`fixed_look.py`). None runs twice. When the
+same step stays refused for LOOKS looks, the command says so, with the last refusal, which names
+who holds the step.
 
 It stops at the first outcome that needs a judgment or the owner, and prints that outcome
-(`fixed_said.py`). A step that holds the lock it waits for. So a fresh session (each hand-over
-opens one) starts the same command: a valid pass on record gives the review at once, a live run
-is waited for, and else the steps run.
+(`fixed_said.py`): a step's own refusal survives a fault of the look after it, which goes beside
+it as the due step's why; a fault of a step itself is a fault of the command (exit 3). A step
+that holds the lock it waits for. So a fresh session (each hand-over opens one) starts the same
+command: a valid pass on record gives the review at once, a run that holds the task gives its
+recorded end, a live run is waited for, and else the steps run.
 """
 
 from functools import partial
@@ -23,7 +28,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import base, checks_step, fixed_look, fixed_said, start, step
 from lem.kernel.errors import Refusal
 from lem.model.landing import fixed, phases
-from lem.store import places
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -31,6 +36,7 @@ if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.kernel.envelope import Envelope
     from lem.model.landing.world import Verb
+    from lem.records.record import Record
 
 # The act of each step the command takes.
 ACTS: MappingProxyType[Verb, step.Act] = MappingProxyType(
@@ -48,64 +54,76 @@ AGAIN = frozenset(("step-held", "not-due", "judged"))
 LOOKS = 8
 
 
-def run(folder: Path, slug: str, pause: fixed_look.Pause | None = None) -> Envelope:
+def run(
+    folder: Path,
+    slug: str,
+    pause: fixed_look.Pause | None = None,
+    *,
+    go_on: bool = False,
+) -> Envelope:
     """`lem land run SLUG`: take the due start, base and checks while they are the fixed kind,
     and say where it stopped."""
     driver = fixed_look.Driver(
-        workspace=places.workspace(folder), slug=slug, pause=pause or fixed_look.Pause()
+        workspace=places.workspace(folder),
+        slug=slug,
+        pause=pause or fixed_look.Pause(),
+        go_on=go_on,
     )
+    last: tuple[fixed_look.Look, fixed_said.StepRefused] | None = None
     for _ in range(LOOKS):
-        said = taken(driver)
-        if said is not None:
-            return said
-    return stopped(driver)
+        look = driver.looked()
+        if not look.takes:
+            return fixed_said.said(driver, look)
+        found = took(driver, look)
+        if isinstance(found, tuple):
+            last = found
+        elif found is not None:
+            return found
+    return fixed_said.contended(driver, last)
 
 
-def taken(driver: fixed_look.Driver) -> Envelope | None:
-    """One look, and the step it takes; what the command prints when it stops here, else
-    None."""
-    record, due, takes = driver.looked()
-    if not takes:
-        outcome = fixed_said.Ran(ran=tuple(driver.ran), due=due)
-        return fixed_said.ended(record, outcome)
-    return took(driver, due.step)
-
-
-def took(driver: fixed_look.Driver, name: str) -> Envelope | None:
-    """Take the step `name` under its lock; None to look again, else where the command
-    stops."""
-    verb = next(one for one in ACTS if one == name)
+def took(
+    driver: fixed_look.Driver, look: fixed_look.Look
+) -> Envelope | tuple[fixed_look.Look, fixed_said.StepRefused] | None:
+    """Take the due step of `look` under its lock: None to look again after it, the look and
+    the refusal to look again after a race, else where the command stops."""
+    verb = verb_of(look.due.step)
+    check = partial(fixed_now, go_on=driver.go_on)
     try:
-        step.landed(driver.workspace.checkout, driver.slug, verb, ACTS[verb], fixed_now)
+        step.landed(driver.workspace.checkout, driver.slug, verb, ACTS[verb], check)
     except Refusal as refusal:
-        return refused(driver, verb, refusal)
+        heard(driver, look.record)
+        stopped = refused_of(verb, refusal)
+        if refusal.code in AGAIN:
+            return look, stopped
+        return fixed_said.after(driver, stopped)
+    heard(driver, look.record)
     driver.ran.append(verb)
     return None
 
 
-def refused(driver: fixed_look.Driver, verb: str, refusal: Refusal) -> Envelope | None:
-    """After a refusal of the step `verb`: a look again when another took it or it is not due
-    any more, else where the command stops, with the refusal as the step gave it."""
-    if refusal.code in AGAIN:
-        return None
-    driver.ran.append(verb)
-    return stopped(driver, fixed_said.refused_of(refusal))
+def heard(driver: fixed_look.Driver, before: Record) -> None:
+    """Keep the line of the end of the checks that the step just wrote, when it wrote one."""
+    now = tasks.read(driver.workspace.state, driver.slug)
+    driver.say = fixed_said.new_line(before, now) or driver.say
 
 
-def fixed_now(context: frame.Context) -> None:
+def fixed_now(context: frame.Context, *, go_on: bool) -> None:
     """Refuse the step under its lock when the record and the world of that moment say that
     it needs a judgment or the owner."""
     due = phases.due(context.record, context.world)
-    why = fixed.judged(context.record, context.world, due.step)
+    why = fixed.judged(context.record, context.world, due.step, go_on=go_on)
     if why is not None:
-        raise Refusal("judged", why, fixed_look.TAKES)
+        raise Refusal("judged", why, fixed.TAKES)
 
 
-def stopped(
-    driver: fixed_look.Driver, said: fixed_said.Refused | None = None
-) -> Envelope:
-    """What the command prints where it stops after a step: the due step now, from a look
-    again, and the refusal of the step that ended it."""
-    record, due, _ = driver.looked()
-    outcome = fixed_said.Ran(ran=tuple(driver.ran), due=due, refused=said)
-    return fixed_said.ended(record, outcome)
+def verb_of(name: str) -> Verb:
+    """The step `name` as the verb of the command that takes it."""
+    return next(one for one in ACTS if one == name)
+
+
+def refused_of(verb: Verb, refusal: Refusal) -> fixed_said.StepRefused:
+    """The refusal of the step `verb` that ended the command, as that step gave it."""
+    return fixed_said.StepRefused(
+        step=verb, code=refusal.code, why=refusal.why, fix=refusal.fix
+    )

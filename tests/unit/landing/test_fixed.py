@@ -5,16 +5,17 @@ pass, the owner's stop, and a task that is not free. A step that refuses by itse
 with changes, a conflict, a failed setup) is the fixed kind here: its own refusal stops the
 command (`journeys.test_land_run`)."""
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import fixed_look
 from lem.model.landing import fixed, phases
 from lem.model.landing.feature_seen import Feature
 from lem.records.holds import Blocked
 from lem.records.journal.landing import CheckEnd
+from lem.records.work import Span
 from unit.landing.worlds import (
     CHECKED,
     MOMENT,
@@ -26,6 +27,7 @@ from unit.landing.worlds import (
 )
 
 if TYPE_CHECKING:
+    from lem.model.landing.checks_said import Ending
     from lem.model.landing.world import World
     from lem.records.record import Record
 
@@ -78,25 +80,25 @@ def test_the_fixed_kind_of_each_step_is_the_commands(
     record: Record, found: World, step: str
 ) -> None:
     assert judged(record, found) == (step, None)
-    due, takes = fixed_look.taking(record, found)
+    due, takes = fixed.taking(record, found)
     assert takes is True
     assert due.actor == "session"
+
+
+def red_on(outcome: Ending) -> Record:
+    """A task whose last run of the checks on the tip of now ended `outcome`, in its record
+    and its journal."""
+    record = task(**{**PREPARED, "checked": replace(RED, outcome=outcome)})
+    end = CheckEnd(at=MOMENT, outcome=outcome, say=outcome, tip=TIP)
+    return replace(record, journal=(*record.journal, end))
 
 
 @pytest.mark.parametrize(
     ("record", "found", "expected"),
     [
-        (task(**{**PREPARED, "checked": RED}), world(), ("checks", "is red")),
-        (
-            task(**{**PREPARED, "checked": replace(RED, outcome="stopped")}),
-            world(),
-            ("checks", "is stopped"),
-        ),
-        (
-            task(**{**PREPARED, "checked": replace(RED, outcome="refused")}),
-            world(),
-            ("checks", "is refused"),
-        ),
+        (red_on("red"), world(), ("checks", "is red")),
+        (red_on("stopped"), world(), ("checks", "owner stopped")),
+        (red_on("refused"), world(), ("checks", "is refused")),
     ],
     ids=[
         "a red run on this tip",
@@ -112,7 +114,7 @@ def test_a_judgment_leaves_the_step_to_the_session(
     assert found_step == step
     assert why is not None
     assert part in why
-    due, takes = fixed_look.taking(record, found)
+    due, takes = fixed.taking(record, found)
     assert takes is False
     assert due.why.endswith(f"; the session takes it: {why}")
 
@@ -175,16 +177,46 @@ def test_the_owners_stop_holds_on_its_tip_and_a_new_tip_goes_on(
     assert judged(stopped, world(tip=OTHER))[1] is None
 
 
-def test_a_stop_of_a_record_of_the_release_before_names_no_tip_and_holds_nothing() -> (
-    None
-):
-    """An earlier Lem wrote a stop at the gate with no tip: nothing tells which tip it stopped."""
+def test_a_stop_that_names_no_tip_holds_until_a_run_begins_after_it() -> None:
+    """A stop at the gate that an earlier Lem wrote names no tip: unknown is the safe side."""
     record = stopped_on(task(**UNCHECKED), None)
-    assert judged(record, world()) == ("checks", None)
+    assert judged(record, world()) == ("checks", fixed.STOPPED)
+    assert judged(record, world(tip=OTHER))[1] == fixed.STOPPED
+    later = MOMENT + timedelta(minutes=1)
+    begun = with_task(record, spans=(Span(name="checks", start=later),))
+    assert judged(begun, world())[1] is None
 
 
 def test_a_newer_end_after_the_stop_lets_the_command_go_on() -> None:
     record = stopped_on(task(**UNCHECKED), TIP)
-    passed = CheckEnd(at=MOMENT, outcome="red", say="red", tip=OTHER)
+    passed = CheckEnd(at=MOMENT, outcome="passed", say="passed", tip=TIP)
     record = replace(record, journal=(*record.journal, passed))
-    assert fixed.stopped(record, world()) is False
+    assert fixed.holding(record, world()) is None
+
+
+def ended_on(record: Record, outcome: Ending, tip: str) -> Record:
+    """The record with an end of the checks of `outcome` on `tip` as its newest end."""
+    end = CheckEnd(at=MOMENT, outcome=outcome, say=outcome, tip=tip)
+    return replace(record, journal=(*record.journal, end))
+
+
+@pytest.mark.parametrize("outcome", ["red", "refused"])
+def test_a_red_or_refused_end_holds_the_base_too_until_a_repair_commits(
+    outcome: Ending,
+) -> None:
+    """A move of origin's base makes `base` due after a red run on the tip: the command does
+    not rebase past the repair."""
+    record = ended_on(task(**UNBASED), outcome, TIP)
+    moved = world(base_in_tip=False)
+    assert judged(record, moved) == (
+        "base",
+        f"the last run of the checks on this tip is {outcome}",
+    )
+    assert judged(record, world(base_in_tip=False, tip=OTHER))[1] is None
+
+
+def test_the_owners_word_to_go_on_ends_his_stop_and_not_a_red_end() -> None:
+    stopped = stopped_on(task(**UNBASED), TIP)
+    assert fixed.judged(stopped, world(), "base", go_on=True) is None
+    red = ended_on(task(**UNBASED), "red", TIP)
+    assert fixed.judged(red, world(), "base", go_on=True) is not None
