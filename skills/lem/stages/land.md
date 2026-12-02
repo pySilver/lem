@@ -83,8 +83,9 @@ next SLUG` gives them the `actor` `server`. Run none of them then. Start `lem la
 about. It only reads, and it ends when the due step is yours or the owner's, a wait, or the end
 of the task: act on what it prints as on `lem land next SLUG`, and after your step start it again.
 Start it only after the builder you started replied and you ended its span: while a builder's
-span is open, the steps stay yours. After a run of the checks, say the `resumed` line of `ended`
-in `lem land checks SLUG --status` once, with no question. When the wait's `say` says that no
+span is open, the steps stay yours. While the checks run, run `lem land checks SLUG --status` at
+each of your turns, and when its `overdue` turns true, say its `say` once; after the run, say the
+`resumed` line of its `ended` once, with no question. When the wait's `say` says that no
 board server runs, or that the server did not take the step, say it once, and run the command of
 its `next` yourself, the checks as a background command; the locks refuse a second run. A
 `start`, `base` or `checks` whose `actor` is `session` needs you, and its `why` says why after

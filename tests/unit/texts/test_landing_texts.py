@@ -284,7 +284,7 @@ def test_the_repair_builder_ends_the_job_that_it_started() -> None:
 
 def test_the_stage_reads_the_completion_line_of_its_checks_run() -> None:
     said = text("stages/land.md")
-    assert "say the `resumed` line of `ended`" in said
+    assert "say the `resumed` line of its `ended` once" in said
     assert "say its top-level `say` once when it ends" in said
 
 
