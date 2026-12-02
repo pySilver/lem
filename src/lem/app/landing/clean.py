@@ -10,7 +10,13 @@ the cleanup due (`main:land.drop_forge_copy`).
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes, clean_items, merge_step, merge_world
+from lem.app.landing import (
+    changes,
+    clean_done,
+    clean_items,
+    merge_step,
+    merge_world,
+)
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
 from lem.model.landing.clean_items import Outcome, given
@@ -67,13 +73,25 @@ def ended(record: Record, *, cleaned: Cleaned) -> Record:
 
 
 def facts_of(context: Context) -> clean.Facts:
-    """What git says of the task's branch, the rebase's proof only where it decides."""
+    """What git says of the task's branch, the rebase's proof only where it decides, and of
+    its worktree while it is there: whether its HEAD is the branch, and a cherry-pick."""
     landing = context.record.landing or Landing()
     merged = landing.merged
     asks = merged is not None and clean.asks_rebase(
         context.world, merged, landing.pushed
     )
-    return merge_world.branch_facts(context, merged, asks=asks)
+    found = merge_world.branch_facts(context, merged, asks=asks)
+    return found if context.world.tip is None else worktree_facts(context, found)
+
+
+def worktree_facts(context: Context, found: clean.Facts) -> clean.Facts:
+    """The facts `found` with the worktree's: whether its HEAD is the task's branch, and
+    whether a cherry-pick runs there."""
+    git, path = context.ports.git, context.worktree
+    on_branch = git.branch_of(path) == context.world.branch
+    return found.at(
+        on_branch=on_branch, picking=bool(git.tip(path, "CHERRY_PICK_HEAD"))
+    )
 
 
 def act(context: Context, by: Cleaner = "session") -> Outcome:
@@ -92,5 +110,9 @@ def act(context: Context, by: Cleaner = "session") -> Outcome:
 
 
 def run(folder: Path, slug: str) -> Envelope:
-    """`lem land clean SLUG`, with the line that names the items that never landed."""
+    """`lem land clean SLUG`, with the line that names the items that never landed; the
+    stored result when the cleanup ran already."""
+    done = clean_done.stored(folder, slug)
+    if done is not None:
+        return done
     return clean_items.told(merge_step.landed(folder, slug, "clean", act))

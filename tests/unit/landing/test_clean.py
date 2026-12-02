@@ -4,6 +4,7 @@ answered task's (`landing.md` E, the clean rows)."""
 
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
@@ -173,3 +174,27 @@ def test_a_divergent_branch_stays_when_the_forge_never_merged_its_tip() -> None:
         ": the forge did not merge its tip; the branch and the forge's copy stay, "
         "and nothing was removed"
     )
+
+
+@pytest.mark.parametrize(
+    ("seen", "facts", "said"),
+    [
+        ({}, clean.Facts(on_branch=False), "its HEAD is not the branch"),
+        ({"rebasing": True}, clean.Facts(), "a rebase, a merge or a cherry-pick"),
+        ({"merging": True}, clean.Facts(), "a rebase, a merge or a cherry-pick"),
+        ({}, clean.Facts(picking=True), "a rebase, a merge or a cherry-pick"),
+    ],
+)
+def test_a_worktree_off_its_branch_or_in_a_git_operation_is_not_removed(
+    seen: dict[str, bool], facts: clean.Facts, said: str
+) -> None:
+    for record in (LANDED, task("dropped")):
+        found = clean.decide(record, world(remote=TIP, **seen), facts)
+        assert isinstance(found, Refusal)
+        assert found.code == "in-use"
+        assert said in found.why
+        assert "nothing was removed" in found.why
+    gone = clean.decide(
+        LANDED, world(tip=None, local=None), clean.Facts(on_branch=False)
+    )
+    assert isinstance(gone, clean.Sweep)

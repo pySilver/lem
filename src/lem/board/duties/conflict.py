@@ -3,9 +3,9 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
 
 - `merged`: the merge ended the task (`landed`, or `dropped` because its pull request was closed
   on the forge), its worktree is still there, and no session of it was woken or opened since it
-  ended: one wake, so that its session cleans up; with no live session the wake opens one. Once
-  the server took the cleanup (`clean.py`), the wake goes only to a session that still lives, for
-  its own part of the cleanup.
+  ended: one wake, so that its session cleans up; with no live session the wake opens one. A
+  task whose cleanup the server takes (`clean_server.takes`) gets no wake while that cleanup is
+  due, and after it only a session that still lives gets one, for its own part.
 - `conflict`: the forge's last look calls the pull request conflicting at the head Lem proposed
   last, and no session was woken or opened for a conflict since that proposal: one wake for each
   head. After another task's merge, an open task with no conflict waits as it is (the owner's
@@ -26,7 +26,7 @@ watched, and its session waits for the owner's drop or resume.
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing.merged import CLOSED
+from lem.app.landing import clean_server, merged
 from lem.app.owner import forge, releases
 from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
@@ -71,17 +71,21 @@ def ended(record: Record) -> bool:
         return True
     last = last_state_of(past_of(record), record.journal)
     line = (last.line or "") if last else ""
-    return status == "dropped" and line.startswith(CLOSED)
+    return status == "dropped" and line.startswith(merged.CLOSED)
 
 
 def cleaned(duty: Duty, record: Record) -> None:
-    """Wake the ended task once while its worktree stays, so that its session cleans up; once
-    the server took the cleanup, wake only a session that still lives, for its own part."""
+    """Wake the ended task once while its worktree stays, so that its session cleans up; a
+    task whose cleanup the server takes, only after that cleanup and only in a session that
+    still lives, for its own part, and none while the cleanup is due."""
     slug = record.task.slug
-    took = record.landing.cleaned if record.landing else None
-    by_server = took is not None and took.by == "server"
-    there = duty.here.worktree(slug) is not None
-    if not (there or (by_server and waking.carried(duty.here, slug, duty.now))):
+    if clean_server.due(duty.state, record):
+        return
+    ended = record.landing is not None and record.landing.phase == "ended"
+    if ended and clean_server.takes(duty.state, record):
+        if not waking.carried(duty.here, slug, duty.now):
+            return
+    elif duty.here.worktree(slug) is None:
         return
     if not wakes.after_end(duty, slug):
         wakes.woken(duty, slug, "merged")

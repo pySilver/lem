@@ -87,7 +87,7 @@ def unclean_rows(look: Look) -> Rows:
     if unclean is None or landing is None or landing.phase == "ended":
         return ()
     slug = record.task.slug
-    why = f"the server did not clean it up: {unclean.why}"
+    why = f"its cleanup waits: {unclean.why}"
     return (
         Row(
             kind="blocked", key=f"blocked:{slug}", task=slug, since=unclean.at, why=why

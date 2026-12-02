@@ -99,13 +99,25 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     )
 
 
+def stays(here: Here, slug: str, why: WakeWhy) -> bool:
+    """Whether a wake with no live session opens none: the Inbox's, the owner's act on a task
+    that gets no session, and the `merged` wake of a task whose cleanup ran already."""
+    record = tasks.read(here.where.state, slug)
+    if why == "inbox":
+        return True
+    if why == "owner":
+        return here.phase_or_none(record.task) is None
+    landing = record.landing
+    return why == "merged" and landing is not None and landing.phase == "ended"
+
+
 def opened(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
-    """With no live session: nothing for the Inbox or a task that gets no session on the
-    owner's act, else a new session, and for a wake with a head its act beside the open."""
+    """With no live session: nothing for the Inbox, a task that gets no session on the
+    owner's act, or the `merged` wake of a task whose cleanup ran already (its own part is a
+    live session's alone), else a new session, and for a wake with a head its act beside the
+    open."""
     why = aim.why
-    task = tasks.read(here.where.state, slug).task
-    gets = here.phase_or_none(task) is not None
-    if why == "inbox" or (why == "owner" and not gets):
+    if stays(here, slug, why):
         said = f"no session of {slug} runs, and nothing opens one for this wake"
         return Woken(
             task=slug, session=None, why=why, woke=False, opened=False, say=said

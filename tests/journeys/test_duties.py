@@ -30,6 +30,7 @@ from journeys.test_skeleton import (
     World,
     command,
     due,
+    lem,
     made,
     upto,
 )
@@ -40,6 +41,7 @@ from lem.app.sessions import acts, log
 from lem.board import turns
 from lem.board.duties import runner
 from lem.board.duties.memory import MEMORY
+from lem.board.duties.memory import RETRY as MEMORY_RETRY
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing.merge_asked import Asked
@@ -209,6 +211,12 @@ def served(world: World, home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The world's checkout on the machine's list, its origin on GitHub."""
     listed(home, world.checkout)
     monkeypatch.setattr(GitCli, "origin_url", github)
+
+
+def cleaned(world: World) -> None:
+    """Wait for each cleanup the server started."""
+    for run in MEMORY.of(world.checkout).cleaning.values():
+        run.join()
 
 
 def ticked(world: World, home: Path, now: datetime) -> None:
@@ -771,12 +779,17 @@ def test_the_board_records_the_forge_merge_and_only_wakes_the_live_task_session(
 
     world.forge.outside_merge(1)
     runner.tick(own_home, now)
+    cleaned(world)
     runner.tick(own_home, now + LOOK)
+    runner.tick(own_home, now + 2 * LOOK)
 
     assert world.record()["task"]["status"] == "landed"
     assert world.record()["landing"]["merged"]["via"] == "github"
+    assert world.record()["landing"]["cleaned"]["by"] == "server"
     assert world.forge.merge_calls == []
     assert terminal.told == [(session, f"lem: {SLUG} merged")]
+    (wake,) = [act for act in log.read(world.task_folder) if isinstance(act, acts.Wake)]
+    assert wake.after_end
     assert terminal.sessions() == panes
     assert len(terminal.openings) == 2
     assert terminal.closed == []
@@ -810,6 +823,86 @@ def test_a_merge_on_github_while_no_session_runs_ends_cleaned_by_the_server(
     assert terminal.told == []
     assert terminal.openings == []
     assert due(capsys, world) == "done"
+
+
+def merged_on_github(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> tuple[World, FakeTerminal]:
+    """A task whose pull request merged on GitHub, on a served checkout, with no session."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    terminal = frame.bound(places.workspace(world.checkout)).terminal
+    assert isinstance(terminal, FakeTerminal)
+    world.forge.outside_merge(1)
+    return world, terminal
+
+
+def test_a_merge_with_no_session_opens_none_before_or_after_the_servers_cleanup(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, terminal = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    now = clock.now()
+    runner.tick(own_home, now)
+    assert terminal.openings == []
+    cleaned(world)
+    for times in (1, 2):
+        runner.tick(own_home, now + times * LOOK)
+    assert world.record()["landing"]["cleaned"]["by"] == "server"
+    assert (terminal.openings, terminal.told) == ([], [])
+
+
+def test_a_dirty_worktree_waits_as_a_row_and_is_cleaned_once_its_change_goes(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    stray = world.worktree / "notes.txt"
+    stray.write_text("a note of the developer\n")
+    now = clock.now()
+    runner.tick(own_home, now)
+    cleaned(world)
+    unclean = world.record()["landing"]["unclean"]
+    assert unclean["code"] == "dirty"
+    assert str(world.worktree) in unclean["fix"]
+    assert world.worktree.exists()
+    waiting = lem(capsys, world.checkout, "waiting", "--task", SLUG)
+    assert unclean["why"] in json.dumps(waiting)
+    stray.unlink()
+    runner.tick(own_home, clock.now() + MEMORY_RETRY)
+    cleaned(world)
+    record = world.record()
+    assert record["landing"]["phase"] == "ended"
+    assert "unclean" not in record["landing"]
+    assert not world.worktree.exists()
+
+
+def test_a_cleanup_cut_off_after_its_worktree_went_ends_at_the_next_tick(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    command("land", "merged", "SLUG")(capsys, world)
+    run_git(world.checkout, "worktree", "remove", str(world.worktree))
+    runner.tick(own_home, clock.now())
+    cleaned(world)
+    record = world.record()
+    assert record["landing"]["phase"] == "ended"
+    assert record["landing"]["cleaned"]["by"] == "server"
+    assert not run_git(world.checkout, "branch", "--list", BRANCH)
+
+
+def test_a_worktree_on_a_detached_head_is_not_removed(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world, _ = merged_on_github(tmp_path, own_home, monkeypatch, capsys)
+    command("land", "merged", "SLUG")(capsys, world)
+    run_git(world.worktree, "checkout", "--quiet", "--detach")
+    (world.worktree / "fix.txt").write_text("a fix on a detached head\n")
+    run_git(world.worktree, "add", "fix.txt")
+    run_git(world.worktree, "commit", "--quiet", "--message", "fix: on a detached head")
+    refused = command("land", "clean", "SLUG")(capsys, world)["refusal"]
+    assert refused["code"] == "in-use"
+    assert "its HEAD is not the branch" in refused["why"]
+    assert world.worktree.exists()
 
 
 def test_a_pull_request_closed_on_github_drops_the_task_and_its_branch_keeps_its_commits(

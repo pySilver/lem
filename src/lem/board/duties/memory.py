@@ -78,14 +78,18 @@ class Kept:
             return True
 
     def start_clean(self, slug: str, thread: threading.Thread) -> bool:
-        """Start one cleanup per task, none while a cleanup of it still runs."""
+        """Start one cleanup in the workspace, none while a cleanup still runs."""
         with self.merge_lock:
-            current = self.cleaning.get(slug)
-            if current is not None and current.is_alive():
+            if any(run.is_alive() for run in self.cleaning.values()):
                 return False
             thread.start()
             self.cleaning[slug] = thread
             return True
+
+    def cleans(self) -> bool:
+        """Whether a cleanup of this server runs now in the workspace."""
+        with self.merge_lock:
+            return any(run.is_alive() for run in self.cleaning.values())
 
     def due(self, key: Key, now: datetime) -> bool:
         """Whether the duty `key` may run now: it never failed, or RETRY has passed since."""
