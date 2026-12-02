@@ -3,7 +3,8 @@ plan's step 5, 2026-12-01: "one rule for the due step and who takes it").
 
 - `merged`: the server (its forge duty).
 - `merge`: the server for the merge agent's read or the owner's merge that stands, else the
-  owner, for his word.
+  owner, for his word; the session while a merge call of the merge agent is on record, which its
+  `lem land merge` reconciles first.
 - `clean`: the server for a landed task with no hold, no ticket, and no feature or part of one;
   else the session.
 - each other step: the session; a rest (`wait`, `done`, `none`): nobody.
@@ -62,9 +63,20 @@ def stepped(record: Record, due: Due, facts: Facts) -> Actor:
     if step == "merged":
         return SERVER
     if step == "merge":
-        return SERVER if due.by == "merger" or due.standing else OWNER
+        return merger(record, due)
     server = step == "clean" and cleans(record, feature=facts.feature)
     return SERVER if server else SESSION
+
+
+def merger(record: Record, due: Due) -> Actor:
+    """Who takes a due merge: the owner for his word; the server for the merge agent's read or
+    his merge that stands; the session while a merge call is on record, which its `lem land
+    merge` reconciles first (the server's merge waits for no call on record)."""
+    if due.by != "merger" and not due.standing:
+        return OWNER
+    landing = record.landing
+    called = landing is not None and landing.intent is not None
+    return SESSION if called else SERVER
 
 
 def taken(record: Record, due: Due, facts: Facts) -> Due:

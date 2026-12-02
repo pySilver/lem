@@ -21,7 +21,7 @@ from lem.records.landing.merge import Cleaned
 from lem.records.landing.propose import Standing
 from lem.records.tickets import Ticket
 from lem.store import tasks
-from unit.landing.merges import alone, facing, opened
+from unit.landing.merges import INTENT, alone, facing, opened
 from unit.landing.worlds import (
     MERGED,
     MOMENT,
@@ -80,6 +80,7 @@ def ticketed(record: Record) -> Record:
         (task("open", **OPENED), facing(), ("merge-review", "session")),
         (opened(), facing(), ("merge", "server")),
         (standing(), facing(), ("merge", "server")),
+        (opened(intent=INTENT), facing(), ("merge", "session")),
         (
             opened(),
             facing(rules=Rules(base="main", land="owner", commands=("true",))),
@@ -107,6 +108,7 @@ def ticketed(record: Record) -> Record:
         "merge-review",
         "merge by the merge agent's read",
         "merge that the owner's word stands for",
+        "merge whose call on record the session reconciles",
         "merge that waits for the owner",
         "merged while a round runs",
         "merged",
