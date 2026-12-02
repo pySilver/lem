@@ -1,5 +1,6 @@
 """Template behavior that depends on the typed inputs, including empty states and the one click."""
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -206,7 +207,7 @@ def test_artifacts_html_uses_a_sandbox_and_exposes_the_standalone_link() -> None
         path="view.html",
         title="View",
         kind="html",
-        icon="file-code",
+        icon="globe",
         meta="HTML",
         body=Body(where="view.html", frame=raw),
         alone=raw,
@@ -364,8 +365,8 @@ def test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy() -> None
         for code in reviewer.one(id_=f"item-{shelves.RECEIPT_ITEM.key}").all(tag="code")
     ]
     assert lines == [
-        f"/lem new {shelves.RECEIPT_ITEM.path}",
-        f"lem proposals drop {shelves.RECEIPT_ITEM.path}",
+        f"/lem new {shelves.RECEIPT_PATH}",
+        f"lem proposals drop {shelves.RECEIPT_PATH}",
     ]
     assert board.one(id_="group-no").has("recessive")
 
@@ -406,6 +407,31 @@ def test_the_committed_icon_catalog_matches_the_board_kit_selection() -> None:
     assert chosen
     assert set(icons) == chosen
     assert "Font Awesome Pro" in (kit / "README.md").read_text(encoding="utf-8")
+
+
+def test_each_icon_a_template_or_a_view_names_is_in_the_sprite() -> None:
+    """A template's `icon('NAME')` and a view's `icon="NAME"` name a symbol of the
+    catalog, so that no mark draws as nothing."""
+    root = Path(__file__).resolve().parents[4]
+    board = root / "src" / "lem" / "board"
+    catalog = root / "skills" / "lem" / "assets" / "vendor" / "board-icons.json"
+    symbols = set(json.loads(catalog.read_text(encoding="utf-8")))
+    named = {
+        (found, path.name)
+        for path in (board / "templates").rglob("*.html")
+        for found in re.findall(r"icon\('([a-z0-9-]+)'", path.read_text("utf-8"))
+    }
+    named |= {
+        (node.value.value, path.name)
+        for path in board.rglob("*.py")
+        for node in ast.walk(ast.parse(path.read_text("utf-8")))
+        if isinstance(node, ast.keyword)
+        and node.arg == "icon"
+        and isinstance(node.value, ast.Constant)
+        and isinstance(node.value.value, str)
+    }
+    assert named
+    assert sorted(pair for pair in named if pair[0] not in symbols) == []
 
 
 def test_index_and_failure_escape_words_and_link_to_the_board() -> None:

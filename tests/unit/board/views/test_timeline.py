@@ -43,12 +43,11 @@ def test_the_receipts_card_draws_who_held_its_work_over_its_stages(
     shown = view.timeline(afternoon(tmp_path), "refund-line-on-receipt")
     time = shown.time
     assert time is not None
-    assert (time.look, time.whole, time.over, time.day, time.dated) == (
+    assert (time.look, time.whole, time.over, time.day) == (
         "you",
         "10h 10m in all",
         None,
         "today",
-        False,
     )
     assert [(band.short, band.head, band.sub) for band in time.bands] == [
         ("Criteria", "Acceptance criteria", None),
@@ -331,7 +330,6 @@ def test_a_tick_past_midnight_names_its_date() -> None:
         opened=at("22:00"),
     )
     time = card(made, now="23:00")
-    assert time.dated
     # four hours from 22:00, in ticks of 40 minutes
     assert [(tick.date, tick.clock) for tick in time.ticks][2:4] == [
         (None, "23:20"),

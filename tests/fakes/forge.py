@@ -146,9 +146,6 @@ class LocalForge:
             del self.lagging[number]
         return self.fresh(self.pulls[number])
 
-    def open_pulls(self) -> tuple[Pull, ...]:
-        return tuple(self.fresh(p) for p in self.pulls.values() if p.state == "open")
-
     def merge(
         self,
         number: int,
@@ -182,7 +179,11 @@ class LocalForge:
         return self.merged(number, method, text)
 
     def pulls_into(self, branch: str) -> tuple[Pull, ...]:
-        return tuple(pull for pull in self.open_pulls() if pull.base == branch)
+        return tuple(
+            self.fresh(pull)
+            for pull in self.pulls.values()
+            if pull.state == "open" and pull.base == branch
+        )
 
     def delete_ref(self, name: str, expect: str) -> bool:
         if not name.startswith("refs/heads/"):

@@ -44,9 +44,6 @@ SHEBANG = MappingProxyType(
         **dict.fromkeys(("sh", "bash", "dash", "ksh"), ".sh"),
     }
 )
-# The bytes of a file's first line that are read for its `#!`: an interpreter's path
-# and name fit in it, and a built file of one long line is never read whole.
-SHEBANG_READ = 256
 # An option or a setting of `env` (`-S`, `PYTHONPATH=src`), which names no interpreter.
 OPTION = re.compile(r"^-|=")
 # A version after a Python's name (`python3.11`).

@@ -104,12 +104,6 @@ class Pulls(Gh):
         parent = forge_gh_history.parent(self, read, shown.merge_commit)
         return replace(shown, base_parent=parent)
 
-    def open_pulls(self) -> tuple[Pull, ...]:
-        said = self.said(PR, "list", "--state", "open", "--limit", "100", JSON, FIELDS)
-        return tuple(
-            self.pull_of(pull) for pull in msgspec.json.decode(said, type=list[GhPull])
-        )
-
     def merge(
         self,
         number: int,

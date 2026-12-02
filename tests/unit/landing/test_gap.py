@@ -531,7 +531,7 @@ def test_the_landing_after_a_gap_and_its_round_holds_every_key_lem_0_4_3_reads()
 
 def test_the_owners_own_word_merges_the_tip_he_saw_beside_a_due_gap() -> None:
     context = cast("Context", object())
-    due = Due(step="gap", why=merge.GAP)
+    due = Due(step="gap", why=merge_gap.NAMED)
     assert merge_word.admits(BY_OWNER, context, due)
     assert not merge_word.admits(BY_MERGER, context, due)
     assert not merge_word.admits(replace(BY_OWNER, tip=None), context, due)

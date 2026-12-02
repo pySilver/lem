@@ -137,11 +137,10 @@ def test_a_carried_read_is_the_real_verdict_on_the_tip_and_base_now(
 def test_a_review_covers_its_own_tip_or_the_tip_a_shown_rebase_made_of_it(
     landing: Landing, world: World
 ) -> None:
-    if not carry.covers(landing, world):
-        return
     last, based = carry.newest(landing), landing.based
-    assert last is not None
-    if last.tip == world.tip:
+    if last is None or world.tip is None or last.tip == world.tip:
+        return
+    if carry.source(landing, world) is None:
         return
     assert based is not None
     assert based.carried

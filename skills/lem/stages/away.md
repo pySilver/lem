@@ -65,7 +65,7 @@ of the night acts on none: it runs without him until it ends.
     `the criteria wait for the owner: the small change is a full change` has had no interview yet:
     it takes the interview without him, from its first question.
   - *His No to the criteria on record* (typed or replied in his Inbox before he left, or taken by
-    the board of Lem 0.4.5): `--alone` refuses
+    the board of Lem 0.4.6): `--alone` refuses
     the text he said No to. Make the change from his note first, with no page while he is away: as
     `stages/interview.md`, step 6 says, or on the fast track as "The fast track" of
     `stages/new.md`, step 1 says. Then approve the changed text with `--alone`.

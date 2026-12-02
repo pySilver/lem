@@ -43,7 +43,6 @@ NO_CALL = "no review that answered made the careful call for this change"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
 CALLS = "the merge agent's read of this tip and base calls the owner"
 MOVED = "the criteria changed since the pull request was proposed"
-GAP = merge_gap.NAMED
 OWNER: Merger = "owner"
 KNOWN_NONE = merge_careful.Known()
 

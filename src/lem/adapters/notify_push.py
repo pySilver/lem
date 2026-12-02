@@ -1,11 +1,12 @@
-"""The `Notifier` port on Web Push: a wait that began is one push to each device that wants its
-workspace (the design's part 4; `push.py` on `main`).
+"""The board's notifications on Web Push: one push to each device that wants the workspace
+(`push.py` on `main`). The board server's watch (`board/push/watch.py`) sends what starts to
+wait, and its page and `lem serve push-test` send a test.
 
 What the worker shows is written into `push.json` first, then each device gets a push with no
 body, under a token of its push service that is used again for a while
 (`notify_push_key.Tokens`); a device its service no longer knows (404, 410) leaves the list, and
-the last push's answers are kept for `GET /api/server` and `lem doctor`. A wait that ended sends
-nothing: a push that was sent is not called back, and the worker shows the newest.
+the last push's answers are kept for `GET /api/server` and `lem doctor`. A push that was sent is
+not called back, and the worker shows the newest.
 """
 
 import time
@@ -23,8 +24,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
 
-    from lem.ports.notifier import Wait
-    from lem.ports.place import Place
 
 type Replies = tuple[send.Reply, ...]
 
@@ -50,20 +49,6 @@ class PushNotifier:
         self.environ = environ
         self.now = now
         self.tokens: keys.Tokens | None = None
-
-    def started(self, wait: Wait) -> None:
-        """One push of the wait to each device that wants its workspace."""
-        title = wait.task.replace("-", " ").capitalize()
-        said = devices.Said(
-            title=wait.say,
-            body=f"{title} · {wait.workspace}",
-            url=wait.url,
-            tag=f"lem-{wait.id}",
-        )
-        self.told(said, (wait.workspace,))
-
-    def ended(self, wait_id: str) -> None:
-        """Nothing: a push that was sent is not called back."""
 
     def told(self, said: devices.Said, workspaces: tuple[str, ...]) -> Replies:
         """One push of `said` to each device that wants one of the workspaces."""
@@ -134,8 +119,3 @@ def wants(device: devices.Device, workspaces: tuple[str, ...]) -> bool:
     """Whether the device wants a push of one of the workspaces: all, when it names none."""
     chosen = device.workspaces
     return chosen is None or any(name in chosen for name in workspaces)
-
-
-def bind(place: Place) -> PushNotifier:
-    """The pushes of the place's home folder."""
-    return PushNotifier(place.home, place.environ)

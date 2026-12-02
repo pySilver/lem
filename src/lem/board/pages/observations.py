@@ -32,7 +32,6 @@ if TYPE_CHECKING:
 # How often the watch reads every workspace's files and branch tips, in seconds: the plan's
 # guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
 TICK_SECONDS = 1.0
-REFRESH_SECONDS = kept.REFRESH_SECONDS
 NAME = "the watch of the boards"
 
 

@@ -55,9 +55,10 @@ QUERY_TEXT = (
     "The investigation of the slow export found one query for each order. One query for "
     "the month would take the minute away."
 )
+# The path of the reviewer's item about the receipt, from the main checkout's root.
+RECEIPT_PATH = f"{STATE}/read-the-receipt-s-total-by-its-label.md"
 RECEIPT_ITEM = Entry(
     key="-read-the-receipt-s-total-by-its-label",
-    path=f"{STATE}/read-the-receipt-s-total-by-its-label.md",
     title="Read the receipt's total by its label",
     worth="later",
     tags=(
@@ -83,7 +84,6 @@ RECEIPT_ITEM = Entry(
 )
 CHECK_ITEM = Entry(
     key="-the-export-s-check-fails-by-chance",
-    path=f"{STATE}/the-export-s-check-fails-by-chance.md",
     title="The export's check fails by chance",
     worth="later",
     tags=(
@@ -111,7 +111,6 @@ CHECK_ITEM = Entry(
 )
 FOOTER_ITEM = Entry(
     key="invoice-footer-wraps",
-    path="docs/backlog/invoice-footer-wraps.md",
     title="The invoice footer wraps on A5",
     worth="yes",
     tags=(TODAY,),
@@ -122,7 +121,6 @@ FOOTER_ITEM = Entry(
 )
 QUERY_ITEM = Entry(
     key="export-in-one-query",
-    path="docs/backlog/export-in-one-query.md",
     title="Read the monthly export in one query",
     worth="later",
     tags=(TODAY,),
@@ -133,7 +131,6 @@ QUERY_ITEM = Entry(
 )
 LINT_ITEM = Entry(
     key="-run-make-lint-before-each-commit",
-    path=f"{STATE}/run-make-lint-before-each-commit.md",
     title="Run make lint before each commit",
     worth="no",
     tags=(TODAY,),

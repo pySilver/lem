@@ -79,7 +79,7 @@ def ended(world: World, seen: Seen, page: str) -> NotNow:
 
 
 def took(world: World, asked: Question) -> str:
-    """`B was taken in the session at 15:42`; an answer that Lem 0.4.5 took on the board says
+    """`B was taken in the session at 15:42`; an answer that Lem 0.4.6 took on the board says
     so, from the phone or the computer."""
     made = asked.answer
     if made is None:

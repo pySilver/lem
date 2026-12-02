@@ -82,6 +82,20 @@ def test_close_keeps_an_end_for_the_waiter(
     ]
 
 
+def test_an_answer_in_the_session_puts_the_card_asked_and_answered_in_the_journal(
+    board: Board, terminal: Agterm, capsys: pytest.CaptureFixture[str]
+) -> None:
+    result(capsys, ["q", "Keep the cell?", "*Keep|Keep the value", "--no-wait"])
+    terminal.outcome = "submitted"
+    terminal.payload = '"Keep"'
+    assert result(capsys, ["wait", PAGE, "--no-status"])["outcome"] == "answered"
+    record = tasks.read(board.state, SLUG)
+    assert [row.act for row in record.journal if hasattr(row, "act")] == [
+        "card.asked",
+        "card.answered",
+    ]
+
+
 @pytest.mark.parametrize("stopped", ["parked", "dropped"])
 @pytest.mark.parametrize("ended", ["closed", "dismissed"])
 def test_stopped_task_refuses_new_picks_but_can_retire_its_card(

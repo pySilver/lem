@@ -4,7 +4,7 @@ of every other port unless the test names its own."""
 from typing import TYPE_CHECKING
 
 from fakes.harness import FakeHarness
-from fakes.outside import FakeJudge, FakeTracker, RecordingNotifier
+from fakes.outside import FakeJudge, FakeTracker
 from fakes.terminal import FakeTerminal
 from lem.app.wiring import Ports
 
@@ -26,6 +26,5 @@ def fake_ports(
         terminal=terminal or FakeTerminal(),
         harness=harness or FakeHarness(),
         tracker=FakeTracker(),
-        notifier=RecordingNotifier(),
         judge=FakeJudge(),
     )

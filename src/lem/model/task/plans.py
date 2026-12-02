@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-PLAN_FILE = "YYYY-MM-DD-<slug>.md"
 SLUG = "<slug>"
 TOKENS = MappingProxyType(
     {

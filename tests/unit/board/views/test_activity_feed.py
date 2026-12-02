@@ -176,7 +176,7 @@ def test_the_timeline_says_an_unread_wake_and_stop_in_words_of_their_own() -> No
         "bad",
         (
             "no event of the task in the 10 minutes after the status message, and "
-            "Lem cannot read its session: “Open a session” on the board starts a fresh one"
+            "Lem cannot read its session: open a session from its page on the board to start a fresh one"
         ),
     )
     readable = guarded(*restarted(), *stopped())
@@ -187,7 +187,7 @@ def test_the_timeline_says_an_unread_wake_and_stop_in_words_of_their_own() -> No
     )
     assert readable[-1].text == (
         "no sign of work after the status message, nor in the fresh session: "
-        "“Open a session” on the board starts another"
+        "open a session from its page on the board to start another"
     )
 
 
@@ -222,7 +222,7 @@ def test_a_readable_stop_that_no_fresh_session_preceded_says_lem_opened_none() -
     )
     assert rows[-1].text == (
         "no sign of work after the status message, and Lem opened no fresh "
-        "session by itself: “Open a session” on the board starts one"
+        "session by itself: open a session from its page on the board to start one"
     )
 
 

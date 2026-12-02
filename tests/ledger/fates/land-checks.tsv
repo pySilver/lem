@@ -49,7 +49,7 @@ refusal:stale_bytecode:git-check-ignore-failed-words-8b4780b59c50dc8d	kept	unit.
 refusal:stale_bytecode:git-ls-files-ignored-failed-words-2e4dcd6df0e1c394	kept	unit.landing.test_checks.test_a_git_that_fails_is_refused_in_its_words	
 refusal:step_lock:the-checks-of-slug-already-run-when-a-second-e3890420b7002440	kept	unit.landing.test_checks.test_a_second_run_of_the_checks_is_refused_because_they_already_run	
 refusal:step_lock:the-checks-of-slug-run-when-and-their-end-co-02e83b578737b735	kept	unit.landing.test_checks.test_another_step_waits_for_the_end_of_the_checks	
-refusal:wait_for_load:str-error-177e167f5c0481a3	kept	unit.landing.test_checks.test_this_machines_number_is_read_and_a_wrong_one_refused	
+refusal:wait_for_load:str-error-177e167f5c0481a3	kept	unit.landing.test_checks.test_this_machines_numbers_are_read_and_a_wrong_one_refused	
 ruling:the-checks-remove-what-their-own-commands-le-5cb45dd6079a95db	kept	journeys.landing.test_checks.test_the_checks_remove_what_their_commands_leave	
 unit:tests/unit/test_land.py:AGoneRunLosesItsPlace.test_a_half_written_entry_with_no_holder_is_removed	kept	unit.landing.test_checks.test_a_half_written_entry_with_no_holder_is_removed	
 unit:tests/unit/test_land.py:AGoneRunLosesItsPlace.test_an_entry_whose_process_ended_is_removed_and_the_next_run_starts	kept	unit.landing.test_checks.test_an_entry_whose_process_ended_is_removed_and_the_next_run_starts	
@@ -137,7 +137,7 @@ unit:tests/unit/test_land.py:TakenFromPolish.test_the_fast_track_runs_the_tests	
 unit:tests/unit/test_land.py:TakenFromPolish.test_the_tip_the_pass_ended_on_takes_its_result_and_names_the_pass_and_its_commit	kept	journeys.landing.test_checks.test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take	
 unit:tests/unit/test_land.py:TheLoadStillDecides.test_alone_under_the_number_a_run_starts_at_its_first_look	kept	unit.landing.test_checks.test_alone_under_the_number_a_run_starts_at_its_first_look	
 unit:tests/unit/test_land.py:TheLoadStillDecides.test_the_first_in_the_line_does_not_start_while_the_load_is_above_the_number	kept	unit.landing.test_checks.test_the_first_in_the_line_does_not_start_while_the_load_is_above_the_number	
-unit:tests/unit/test_land.py:TheLoadStillDecides.test_the_next_start_comes_a_minute_after_the_one_before	kept	unit.landing.test_checks.test_the_next_start_comes_a_minute_after_the_one_before	
+unit:tests/unit/test_land.py:TheLoadStillDecides.test_the_next_start_comes_a_minute_after_the_one_before	changed	unit.landing.test_checks.test_the_first_in_the_line_waits_for_a_place_while_every_one_is_held	2026-12-01 (#141): a counted place of `[load] slots` decides when the next run starts, with the load as a second condition; no minute between two starts
 unit:tests/unit/test_land.py:TheLongestWaitStartsFirst.test_the_order_puts_the_wait_that_began_first_first	kept	unit.landing.test_checks.test_the_order_puts_the_wait_that_began_first_first	
 unit:tests/unit/test_land.py:TheLongestWaitStartsFirst.test_the_run_that_looks_first_waits_behind_the_longer_wait	kept	unit.landing.test_checks.test_the_run_that_looks_first_waits_behind_the_longer_wait	
 unit:tests/unit/test_land.py:TheWait.test_a_run_behind_another_logs_the_first_and_why_then_starts_when_it_left	changed	unit.landing.test_checks.test_a_run_behind_another_logs_the_first_and_why_then_starts_when_it_left	the wait is a CheckWait in the journal and checks-wait.json (notes/land-checks.md 1), not a `gate.wait` event
@@ -184,7 +184,7 @@ check:tests/lem-land-review.sh:polish-logs-polish-start-once-with-the-tip-t-5e98
 check:tests/lem-land-review.sh:the-checks-on-the-tip-the-polish-pass-ended-65ac0c082c825118	changed	journeys.landing.test_checks.test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take	a taken run is `CriterionCheck.taken_at`, not a field of gate.end
 check:tests/lem-land-review.sh:the-gate-finds-the-polish-pass-on-its-tip-wi-e2795df22f30cdfa	changed	journeys.landing.test_checks.test_checks_on_a_tip_that_lost_the_pass_give_the_pass_back	a branch rewritten under the pass gives the pass back (`no-polish`); base renames its last commit (base_polish.py)
 ruling:a-polish-pass-is-a-step-of-the-flow-529aff33ed530ce8	kept	journeys.landing.test_checks.test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take	
-unit:tests/unit/test_session.py:Load.test_a_new_machine_gates_at_forty	kept	unit.landing.test_checks.test_a_new_machine_gates_at_forty	
+unit:tests/unit/test_session.py:Load.test_a_new_machine_gates_at_forty	kept	unit.landing.test_checks.test_a_new_machine_gates_at_forty_with_two_places	
 check:tests/lem-settings.sh:a-criterion-is-not-held-by-a-test-that-passe-64bc73540e3702fc	kept	journeys.landing.test_checks_red.test_a_test_that_passes_on_the_base_too_does_not_hold	
 check:tests/lem-settings.sh:a-test-that-needs-what-a-fresh-worktree-lack-90229619d87444bd	kept	journeys.landing.test_checks_red.test_a_failed_checks_setup_is_refused_with_its_exit_and_leaves_no_worktree	
 check:tests/lem-settings.sh:each-run-of-the-check-has-a-worktree-and-a-s-28c3579a2b39098b	kept	journeys.landing.test_checks_red.test_a_stopped_run_ends_its_tests_removes_its_worktrees_and_frees_the_serial_lock	
