@@ -1,14 +1,12 @@
-"""The read of the backlog from a main checkout: each item with its head, its worth, whether
-its place in the code is still there and what git says of it, and an item that cannot be read
-listed as such; git's answers come in through a stand-in of the `Ledger` it reads."""
+"""The read of the backlog from a main checkout: each item with its head, its worth and
+whether its place in the code is still there, and an item that cannot be read listed as
+such."""
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from lem.board.views.backlog import head, ledger
-from lem.board.views.backlog.ledger import Adding
-from lem.board.views.backlog.read import read, where_problem
-from lem.board.views.backlog_read import AddedBy
+from lem.board.views.backlog import head
+from lem.board.views.backlog.read import REVIEWER, entry, read, where_problem
 from lem.board.views.world import Place
 
 if TYPE_CHECKING:
@@ -19,24 +17,6 @@ PLACE = Place(repo="shop", base="main", path="/work/shop")
 FOLDER = "docs/backlog"
 
 
-class Ledger:
-    """Git's answers: the commits that added files, and the paths it does not have."""
-
-    def __init__(
-        self,
-        adds: tuple[Adding, ...] | None = (),
-        unsaved: tuple[tuple[str, str], ...] = (),
-    ) -> None:
-        self.added = adds
-        self.left = unsaved
-
-    def adds(self, where: Path, folder: str) -> tuple[Adding, ...] | None:
-        return self.added
-
-    def unsaved(self, where: Path, folder: str) -> tuple[tuple[str, str], ...] | None:
-        return self.left
-
-
 def item(checkout: Path, stem: str, head_lines: tuple[str, ...], text: str) -> str:
     """Write the item `stem` of the backlog folder; give its path."""
     path = f"{FOLDER}/{stem}.md"
@@ -45,12 +25,12 @@ def item(checkout: Path, stem: str, head_lines: tuple[str, ...], text: str) -> s
     return path
 
 
-def test_the_board_s_backlog_has_each_item_with_its_worth_its_place_and_what_git_says(
+def test_the_board_s_backlog_has_each_item_with_its_worth_and_its_place(
     tmp_path: Path,
 ) -> None:
     """`main`'s `tests/lem-settings.sh` check "the board's backlog has each item with its
     worth, whether its place in the code is still there and whether git has it, and an item
-    that cannot be read is listed as such"."""
+    that cannot be read is listed as such", but for git, which the board does not ask."""
     checkout = tmp_path
     (checkout / FOLDER).mkdir(parents=True)
     (checkout / "app").mkdir()
@@ -74,7 +54,7 @@ def test_the_board_s_backlog_has_each_item_with_its_worth_its_place_and_what_git
         "# Which currency rounds half up",
     )
     item(checkout, "dark-theme", ("worth: no",), "# A dark theme\n\nDecided against.")
-    fresh = item(
+    item(
         checkout,
         "new-from-a-landing",
         ("worth: maybe", "where: app/export.py"),
@@ -84,13 +64,11 @@ def test_the_board_s_backlog_has_each_item_with_its_worth_its_place_and_what_git
     (checkout / FOLDER / "broken-link.md").symlink_to("moved-away.md")
     (checkout / FOLDER / "folder-item.md").mkdir()
     (checkout / FOLDER / ".md").write_text("# no item\n")
-    adding = Adding(author="t", day="2026-11-24", subject="start", paths=(export,))
-    shelved = read(checkout, PLACE, Ledger((adding,), (("??", fresh),)), NOW)
-    by = {entry.key: entry for entry in shelved.entries}
-    assert (shelved.folder, shelved.reviewer, shelved.told, shelved.read) == (
+    shelved = read(checkout, PLACE, NOW)
+    by = {one.key: one for one in shelved.entries}
+    assert (shelved.folder, shelved.reviewer, shelved.read) == (
         FOLDER,
         ".lem/state/backlog",
-        True,
         NOW,
     )
     assert sorted(by) == [
@@ -110,57 +88,53 @@ def test_the_board_s_backlog_has_each_item_with_its_worth_its_place_and_what_git
         None,
         export,
     )
-    assert (columns.added_on, columns.text, columns.tracked) == (
+    assert (columns.added_on, columns.text) == (
         "2026-11-02",
         "A merchant does not find the gift note.",
-        True,
     )
-    assert columns.added == AddedBy(author="t", day="2026-11-24")
     assert by["slow-report"].where_problem == "the file is not there"
     assert by["which-currency"].where_problem == "not in the file: no_such_name"
     assert (by["dark-theme"].worth, by["dark-theme"].where) == ("no", None)
-    new = by["new-from-a-landing"]
-    assert (new.worth, new.tracked, new.added) == ("maybe", False, None)
+    assert by["new-from-a-landing"].worth == "maybe"
     assert by["a b;c"].title == "a b;c"
     assert by["broken-link"].bad == "No such file or directory"
     assert by["folder-item"].bad == "Is a directory"
 
 
-def test_the_first_item_of_a_backlog_folder_that_git_does_not_know_yet_is_new(
+def test_the_first_item_of_a_backlog_folder_with_no_front_matter_reads_with_its_title(
     tmp_path: Path,
 ) -> None:
-    """`main`'s `tests/lem-settings.sh` check "the first item of a backlog folder that git
-    does not know yet is new": git lists it file by file (`Ledger.unsaved`), and the read
-    takes it as an item git has no commit of."""
     (tmp_path / FOLDER).mkdir(parents=True)
     (tmp_path / FOLDER / "first.md").write_text(
         "# The first item\n\nNo frontmatter at all.\n"
     )
-    git = Ledger((), (("??", f"{FOLDER}/first.md"),))
-    (first,) = read(tmp_path, PLACE, git, NOW).entries
-    assert (first.tracked, first.title, first.worth) == (False, "The first item", None)
+    (first,) = read(tmp_path, PLACE, NOW).entries
+    assert (first.key, first.title, first.worth) == ("first", "The first item", None)
 
 
-def test_the_reviewer_s_items_are_keyed_apart_and_git_is_never_asked_of_them(
+def test_the_reviewer_s_items_are_keyed_apart_by_where_their_files_lie(
     tmp_path: Path,
 ) -> None:
+    """An item of the state folder is the reviewer's, with the key `-STEM`; one of the
+    backlog folder has its stem, even when both have the same name."""
     reviewer = tmp_path / ".lem/state/backlog"
     reviewer.mkdir(parents=True)
     (tmp_path / FOLDER).mkdir(parents=True)
     for folder in (reviewer, tmp_path / FOLDER):
         (folder / "same.md").write_text("---\nworth: later\n---\n# Same\n")
-    shelved = read(tmp_path, PLACE, Ledger(None), NOW)
-    assert [(entry.key, entry.reviewer) for entry in shelved.entries] == [
-        ("same", False),
-        ("-same", True),
+    shelved = read(tmp_path, PLACE, NOW)
+    assert [(one.key, one.reviewer, one.path) for one in shelved.entries] == [
+        ("same", False, f"{FOLDER}/same.md"),
+        ("-same", True, f"{REVIEWER}/same.md"),
     ]
-    assert not shelved.told
+    alone = entry(tmp_path, f"{REVIEWER}/same.md", reviewer=True)
+    assert (alone.key, alone.reviewer) == ("-same", True)
 
 
 def test_a_head_that_is_not_yaml_is_an_item_that_says_why(tmp_path: Path) -> None:
     (tmp_path / FOLDER).mkdir(parents=True)
     (tmp_path / FOLDER / "odd.md").write_text("---\nworth: [later\n---\n# Odd\n")
-    (odd,) = read(tmp_path, PLACE, None, NOW).entries
+    (odd,) = read(tmp_path, PLACE, NOW).entries
     assert odd.title == "odd"
     assert odd.bad and odd.bad.startswith("its head is not YAML")
 
@@ -198,40 +172,3 @@ def test_a_place_outside_the_checkout_or_a_heading_missing_does_not_resolve(
         == "the heading is not in the file"
     )
     assert where_problem(tmp_path, "AGENTS.md") is None
-
-
-def test_the_commit_that_added_an_item_names_its_task_or_its_pull_request() -> None:
-    """`main`'s `board.added_by`: Lem's squash line, then the filing commit's subject, else the
-    pull request its subject ends with; the newest commit that added a file wins, and a file
-    under a folder of the backlog is no item."""
-    squash = Adding(
-        author="Ann",
-        day="2026-11-24",
-        subject="feat: the login (#41)",
-        body="Lem task: fix-the-login\n",
-        paths=(f"{FOLDER}/a.md",),
-    )
-    filing = Adding(
-        author="Lem",
-        day="2026-11-23",
-        subject="docs(backlog): what review round 2 saw outside coupon-has-a-slug",
-        paths=(f"{FOLDER}/b.md", f"{FOLDER}/a.md"),
-    )
-    merged = Adding(
-        author="Bo",
-        day="2026-11-22",
-        subject="docs: two notes (#38)",
-        paths=(f"{FOLDER}/c.md", f"{FOLDER}/old/d.md"),
-    )
-    assert ledger.added_by((squash, filing, merged), FOLDER) == {
-        f"{FOLDER}/a.md": AddedBy(author="Ann", day="2026-11-24", task="fix-the-login"),
-        f"{FOLDER}/b.md": AddedBy(
-            author="Lem", day="2026-11-23", task="coupon-has-a-slug"
-        ),
-        f"{FOLDER}/c.md": AddedBy(author="Bo", day="2026-11-22", pull="38"),
-    }
-
-
-def test_git_s_two_letters_tell_a_new_item_from_an_edited_one() -> None:
-    new, edited = ledger.changes((("??", "a.md"), ("A ", "b.md"), (" M", "c.md")))
-    assert (new, edited) == (frozenset(("a.md", "b.md")), frozenset(("c.md",)))

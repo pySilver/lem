@@ -3,7 +3,7 @@
 import { registerAdapter, renderStreamMessage, session } from '@hotwired/turbo'
 
 // A refresh the stream or its poll asked for: the next visit of the page's own address with action
-// `replace` is that refresh. A visit the owner started (the backlog's filter, `?only=new`, also a
+// `replace` is that refresh. A visit the owner started (the backlog's filter, `?only=stale`, also a
 // `replace`) is never marked, and fails as Turbo has it.
 const REFRESH = Symbol('lem refresh')
 let asked = false

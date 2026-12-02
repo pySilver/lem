@@ -37,8 +37,7 @@ def entry_of(
         tags=tags.tags(entry, held, clock.now, clock.zone),
         where=entry.where or NOWHERE,
         where_problem=entry.where_problem if entry.where else None,
-        new=tags.is_new(entry),
-        added=added_of(world, records, entry),
+        added=added_of(entry),
         body=body_of(entry),
         holds=holds.holds_of(world.viewer, entry, held),
     )

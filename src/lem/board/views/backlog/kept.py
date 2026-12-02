@@ -48,7 +48,7 @@ class Shelf:
         before = self.kept
         stamp = stamp_of(checkout, place.backlog, before[1] if before else ())
         if before is None or before[0] != stamp:
-            shelved = reading.read(checkout, place, None, now)
+            shelved = reading.read(checkout, place, now)
             self.kept = (stamp, shelved.entries)
             return shelved
         return Shelved(
@@ -57,10 +57,9 @@ class Shelf:
 
 
 def shelved(checkout: Path, ask: Ask) -> Shelved:
-    """The backlog of a page: as the board server keeps it, else read now, and always read now
-    when git is asked of it."""
-    if ask.shelf is None or ask.ledger is not None:
-        return reading.read(checkout, ask.place, ask.ledger, ask.clock.now)
+    """The backlog of a page: as the board server keeps it, else read now."""
+    if ask.shelf is None:
+        return reading.read(checkout, ask.place, ask.clock.now)
     return ask.shelf.read(checkout, ask.place, ask.clock.now)
 
 

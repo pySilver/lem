@@ -409,6 +409,16 @@ def test_the_committed_icon_catalog_matches_the_board_kit_selection() -> None:
     assert "Font Awesome Pro" in (kit / "README.md").read_text(encoding="utf-8")
 
 
+def test_the_built_bundle_filters_the_backlog_by_no_fact_but_stale() -> None:
+    """The committed `board-app.js` is built from today's controller: it reads `data-stale`
+    and no longer `data-new`, the fact of the chip Not committed."""
+    root = Path(__file__).resolve().parents[4]
+    bundle = root / "skills" / "lem" / "assets" / "vendor" / "board-app.js"
+    built = bundle.read_text(encoding="utf-8")
+    assert "data-stale" in built
+    assert "data-new" not in built
+
+
 def test_each_icon_a_template_or_a_view_names_is_in_the_sprite() -> None:
     """A template's `icon('NAME')` and a view's `icon="NAME"` name a symbol of the
     catalog, so that no mark draws as nothing."""
@@ -870,20 +880,16 @@ def test_no_new_task_link_and_sidebar_waits_keep_their_targets() -> None:
     assert link.attrs["data-turbo-frame"] == "task"
 
 
-def test_backlog_links_to_held_and_source_tasks_and_can_read_again() -> None:
+def test_backlog_links_to_held_tasks_and_can_read_again() -> None:
     reviewer = shelves.BACKLOG.shelves[0]
     entry = reviewer.entries[1]
     assert entry.added and entry.holds.held_by
-    attribution = msgspec.structs.replace(
-        entry.added, task=TASK_LINK, after=", in pull request #44"
-    )
-    shelf = msgspec.structs.replace(
-        reviewer, entries=(msgspec.structs.replace(entry, added=attribution),)
-    )
+    shelf = msgspec.structs.replace(reviewer, entries=(entry,))
     backlog = msgspec.structs.replace(shelves.BACKLOG, shelves=(shelf,))
     board = read(Page(frame=for_view("backlog", "Backlog"), backlog=backlog))
     row = board.one(id_=f"item-{entry.key}")
-    assert row.one(cls="bl-added").one(tag="a").attrs["href"] == REFUND
+    assert row.one(cls="bl-added").words() == entry.added.said
+    assert not row.one(cls="bl-added").all(tag="a")
     assert (
         row.one(cls="bl-actions").one(tag="a").attrs["href"] == entry.holds.held_by.href
     )

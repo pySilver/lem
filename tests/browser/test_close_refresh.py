@@ -321,9 +321,9 @@ def test_a_failed_backlog_filter_still_goes_where_the_owner_asked(
     page = window(PHONE if phone else DESKTOP, phone=phone).pages[0]
     visit(page, f"{board.url}/backlog", "#backlog")
     live(page)
-    page.route("**/backlog?only=new", empty_bad_gateway, times=1)
-    page.locator('#backlog .fchip[data-value="new"]').click()
-    page.wait_for_url("**/backlog?only=new")
-    expect(page.locator('#backlog .fchip[data-value="new"]')).to_have_attribute(
+    page.route("**/backlog?only=stale", empty_bad_gateway, times=1)
+    page.locator('#backlog .fchip[data-value="stale"]').click()
+    page.wait_for_url("**/backlog?only=stale")
+    expect(page.locator('#backlog .fchip[data-value="stale"]')).to_have_attribute(
         "aria-current", "true", timeout=WAIT
     )

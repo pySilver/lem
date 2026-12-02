@@ -268,7 +268,9 @@ def test_a_second_page_with_nothing_moved_reads_no_backlog_item(
     read: list[str] = []
     entry = backlog.entry
     monkeypatch.setattr(
-        backlog, "entry", lambda *each: read.append(each[1]) or entry(*each)
+        backlog,
+        "entry",
+        lambda *each, **named: read.append(each[1]) or entry(*each, **named),
     )
     # the first page reads the item, the second the file its `where` names (`backlog/kept.py`)
     for _ in range(2):
