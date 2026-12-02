@@ -49,9 +49,10 @@ you see.
 If the base moved, Lem reads the change, and rebases when necessary. Lem always rebases an
 approved task on a moved base, and runs the checks again before the merge.
 
-After a rebase or conflict, approval stands if a review covers the change and while the reasons
-for "not green" stay the same. The approved criteria must also stay the same. The pull request
-says why an approval ends. Approve the pull request again if your approval ends.
+After a rebase or conflict, approval stands if a review covers the change. The approved criteria
+must also stay the same. A reason for "not green" in other words is the same reason. If a reason
+is new, your approval waits until that reason goes. The pull request says when your approval does
+not stand, and why. Approve the pull request again if your approval ends.
 
 ## One merge at a time
 

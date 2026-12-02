@@ -48,7 +48,8 @@ def test_git_and_eslint_ignore_the_site_build() -> None:
 
 def test_the_merge_guide_states_what_keeps_approval() -> None:
     guide = flat(text_of("merge.md"))
-    assert 'while the reasons for "not green" stay the same' in guide
+    assert 'A reason for "not green" in other words is the same reason.' in guide
+    assert "If a reason is new, your approval waits until that reason goes." in guide
     assert "Approve the pull request again if your approval ends." in guide
 
 
