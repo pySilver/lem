@@ -384,29 +384,30 @@ def test_his_read_them_takes_the_skip_back_and_the_read_runs(checkout: Path) -> 
     )
 
 
-def test_a_task_held_on_the_question_of_an_older_lem_reads_shows_and_ends(
+def test_a_task_held_on_the_question_of_lem_0_4_7_reads_shows_and_ends(
     tmp_path: Path,
 ) -> None:
+    """A record that Lem 0.4.7's own code wrote (`lem criteria skip old-skip asked` of the tag
+    v0.4.7, after the interview's span ended): it reads, its row waits for the owner, the
+    new rule's skip gives the interview's wait back, and his approval ends it."""
     checkout = world.workspace(tmp_path / "old")
     slug = "old-skip"
     folder = places.task_folder(checkout / places.STATE, slug)
     folder.mkdir(parents=True)
-    old = Path(__file__).parent.parent / "owner" / "old" / "task-of-lem-0.4.6-skip.json"
+    old = Path(__file__).parent.parent / "owner" / "old" / "task-of-lem-0.4.7-skip.json"
     (folder / tasks.RECORD).write_bytes(old.read_bytes())
     held = world.read(checkout, slug)
-    unanswered = tuple(
-        msgspec.structs.replace(one, answer=None) for one in held.task.questions
-    )
-    asking = msgspec.structs.replace(
-        held, task=msgspec.structs.replace(held.task, questions=unanswered)
-    )
-    look = Look(record=asking, session=Session(live=True, since=world.EARLY, id="s"))
-    rows = waiting.rows((look,), now=world.EARLY + timedelta(days=400))
-    assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
-    assert lem("criteria", "skip", slug, "yes", cwd=checkout).code == 0
     began = held.task.hold
     assert isinstance(began, OwnerHold)
-    assert began.on == "skip-read"
+    assert (held.release, began.on, held.task.criteria.skip) == (
+        "0.4.7",
+        "skip-read",
+        "asked",
+    )
+    look = Look(record=held, session=Session(live=True, since=began.since, id="s"))
+    rows = waiting.rows((look,), now=began.since + timedelta(hours=1))
+    assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
+    assert lem("criteria", "skip", slug, "yes", cwd=checkout).code == 0
     assert world.read(checkout, slug).task.hold == OwnerHold(
         on="interview", line=skip.INTERVIEW, since=began.since
     )

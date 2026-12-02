@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "release": "0.4.7",
+  "revision": 5,
+  "task": {
+    "slug": "old-skip",
+    "ask": "fix the login",
+    "opened": "2026-12-02T09:21:38Z",
+    "status": "shaping",
+    "since": "2026-12-02T09:21:38Z",
+    "hold": {
+      "kind": "owner",
+      "on": "skip-read",
+      "line": "the owner decides whether the personas read the criteria",
+      "since": "2026-12-02T09:21:38Z"
+    },
+    "shape": {
+      "type": "fix",
+      "why": "the login page",
+      "track": "full",
+      "then": "interview",
+      "first_line": "fix: \"fix the login\". Standard track: an interview here now, then acceptance criteria for your yes. After that it runs to the pull request without you. Wrong read? /lem be-careful."
+    },
+    "spans": [
+      {
+        "name": "interview",
+        "start": "2026-12-02T09:21:38Z",
+        "end": "2026-12-02T09:21:38Z"
+      }
+    ],
+    "criteria": {
+      "skip": "asked"
+    }
+  },
+  "landing": null,
+  "journal": [
+    {
+      "kind": "state",
+      "at": "2026-12-02T09:21:38Z",
+      "status": "shaping",
+      "line": "the task is open",
+      "opening": "fix: \"fix the login\". Standard track: an interview here now, then acceptance criteria for your yes. After that it runs to the pull request without you. Wrong read? /lem be-careful."
+    },
+    {
+      "kind": "span",
+      "at": "2026-12-02T09:21:38Z",
+      "name": "interview",
+      "edge": "start"
+    },
+    {
+      "kind": "span",
+      "at": "2026-12-02T09:21:38Z",
+      "name": "interview",
+      "edge": "end"
+    },
+    {
+      "kind": "criteria",
+      "at": "2026-12-02T09:21:38Z",
+      "event": "skip-asked"
+    }
+  ]
+}
