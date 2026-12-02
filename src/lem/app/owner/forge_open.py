@@ -1,5 +1,6 @@
-"""The open pull requests of a workspace, by the one rule that the board server's forge duty asks
-GitHub about and the board's status bar counts: a task in `open` with a pull request on record.
+"""The open pull requests of a workspace, by the one rule that the board's status bar counts: a
+task in `open` with a pull request on record. The board server's forge duty asks GitHub about
+those and about each new round with a pull request on record (`watched`).
 
 Of those, a missed look starves each one whose clock reached two look intervals: the clock starts
 at the later of the last look that saw that pull request (`Seen.looked` of `forge.json`) and the
