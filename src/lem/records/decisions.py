@@ -33,9 +33,9 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     level and persona said. A pick by time is one by `lem`: the recommended option of a card
     that waited `waited` minutes with no answer of the owner (a key that Lem 0.4.7 reads past),
     which makes the pull request his, with its event's document `event-ID.md`. A decision of
-    the experts keeps each expert's answer with its model family (`answered`, a key that the
-    release before reads past); a decision of the release before has none, and stays one that
-    no two families settled."""
+    the experts keeps each expert's answer with its model family (`answered`) and the folder of
+    the experts' question that fed it (`brief`), keys that the release before reads past; a
+    decision of the release before has none, and stays one that no two families settled."""
 
     id: int
     at: Moment
@@ -56,6 +56,7 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     story: Story | None = None
     waited: int | None = None
     answered: tuple[Answered, ...] = ()
+    brief: str | None = None
 
 
 class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):

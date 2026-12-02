@@ -94,6 +94,7 @@ def logged_of(call: Call) -> Logged:
         breaker=call.breaker,
         words=call.words,
         answered=briefed.answered,
+        brief=briefed.folder,
     )
 
 

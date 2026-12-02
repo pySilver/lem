@@ -11,7 +11,6 @@ import msgspec
 from lem.addons.experts import folders
 from lem.addons.experts.records import Record
 from lem.model.decisions import experts
-from lem.model.decisions.words import spaced
 from lem.records.decisions import Answered
 
 if TYPE_CHECKING:
@@ -30,13 +29,15 @@ def briefed(start: Path, named: str, task: str) -> experts.Briefed:
         if seat.name in drafted.answers
     )
     return experts.Briefed(
-        question=drafted.question, options=drafted.options, answered=answered
+        question=drafted.question,
+        options=drafted.options,
+        answered=answered,
+        folder=named,
     )
 
 
 def family_of(seat: str, answer: Answer) -> Answered:
     """One answer as the decision keeps it: the family of the agent that answered, unknown
-    when the record does not say it was the seat's, and the pick with its spaces kept as
-    `lem decisions log` keeps `--chose`."""
-    pick = spaced(answer.pick) if answer.pick else None
-    return Answered(family=experts.family(seat, answer.agent), pick=pick)
+    when the record does not say it was the seat's, and the pick exactly as the brief gave
+    it."""
+    return Answered(family=experts.family(seat, answer.agent), pick=answer.pick)

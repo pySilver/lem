@@ -11,12 +11,11 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.decisions.ladder import CODE
-from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
-from lem.records.decisions import Answered
+from lem.records.decisions import Answered, Taken
 
 if TYPE_CHECKING:
-    from lem.records.decisions import Level, Taken
+    from lem.records.decisions import Decision, Level
 
 LEVEL: Level = "experts"
 # The fewest model families whose experts, each for the option taken, settle a decision.
@@ -27,11 +26,13 @@ UNKNOWN = "unknown"
 
 class Briefed(Frozen, frozen=True, kw_only=True):
     """A question of a task to the experts, as their record holds it: the question, its
-    options, and each answer with its family."""
+    options, each answer with its family, and the question's folder, which feeds one decision
+    of the task and no second."""
 
     question: str
     options: tuple[str, ...]
     answered: tuple[Answered, ...]
+    folder: str | None = None
 
 
 def family(seat: str, agent: str | None) -> str:
@@ -56,14 +57,13 @@ def one_family(decision: Taken) -> bool:
 def taken_from(briefed: Briefed, what: str | None, options: tuple[str, ...]) -> Briefed:
     """The decision's question and options, from the experts' record; what the lead typed
     must be those, or it is refused."""
-    if what is not None and spaced(what) != spaced(briefed.question):
+    if what is not None and what != briefed.question:
         raise Refusal(
             CODE,
-            f"--what {spaced(what)!r} is not the experts' question {briefed.question!r}",
+            f"--what {what!r} is not the experts' question {briefed.question!r}",
             "leave --what out with --experts: the decision takes it from their record",
         )
-    given = tuple(map(spaced, options))
-    if given and given != tuple(map(spaced, briefed.options)):
+    if options and options != briefed.options:
         raise Refusal(
             CODE,
             "--option is not the experts' options word for word",
@@ -84,15 +84,33 @@ def refused(by: Level, answered: tuple[Answered, ...], chose: str) -> Refusal | 
             "it goes with --by experts",
         )
     picks = {answer.pick for answer in answered}
-    taken = spaced(chose)
-    if picks == {taken}:
+    if picks == {chose}:
         return None
     listed = ", ".join(
         sorted(repr(pick) if pick else "no option fit" for pick in picks)
     )
     return Refusal(
         CODE,
-        f"the experts picked {listed}, and --chose says {taken!r}",
-        "--chose takes the one option every expert picked, word for word; experts that split "
+        f"the experts picked {listed}, and --chose says {chose!r}",
+        "--chose takes the one option every expert picked, exactly as the brief gave it; experts "
+        "that split "
         "settle nothing, and the lead's pick stands: --by lead --unsettled, with no --experts",
+    )
+
+
+def unused(decisions: tuple[Decision, ...], folder: str | None) -> None:
+    """Refuse the experts' question `folder` when a decision of the task took it already: one
+    brief, one decision."""
+    if folder is None:
+        return
+    taken = [
+        one.id for one in decisions if isinstance(one, Taken) and one.brief == folder
+    ]
+    if not taken:
+        return
+    raise Refusal(
+        CODE,
+        f"the experts' question {folder} fed decision {taken[0]} of this task already",
+        "one brief settles one decision: ask the experts again with a brief of its own, lem "
+        "experts brief --task SLUG ...",
     )

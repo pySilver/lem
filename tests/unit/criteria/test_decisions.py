@@ -238,6 +238,28 @@ def test_the_experts_answers_go_with_their_level_and_the_one_option_they_all_pic
     )
 
 
+def test_one_brief_of_the_experts_feeds_one_decision_and_labels_stay_exact(
+    checkout: Path, ports: Ports
+) -> None:
+    both = (
+        Answered(family="claude", pick="Use  Redis"),
+        Answered(family="codex", pick="Use  Redis"),
+    )
+    told = lead(
+        by="experts", story=STORY, answered=both, brief="2026-12-02-100000-store"
+    )
+    assert refused(logs, ports, checkout, replace(told, chose="Use Redis")).code == (
+        "decision-form"
+    )
+    first = logs(ports, checkout, replace(told, chose="Use  Redis"))
+    assert first.brief == "2026-12-02-100000-store"
+    again = refused(logs, ports, checkout, replace(told, chose="Use  Redis"))
+    assert again.why == (
+        f"the experts' question 2026-12-02-100000-store fed decision {first.id} of this "
+        "task already"
+    )
+
+
 def test_the_question_and_options_of_a_decision_of_the_experts_are_their_records() -> (
     None
 ):
@@ -247,9 +269,10 @@ def test_the_question_and_options_of_a_decision_of_the_experts_are_their_records
         answered=(Answered(family="claude", pick="Use Redis"),),
     )
     assert experts.taken_from(briefed, None, ()) == briefed
-    assert (
-        experts.taken_from(briefed, " Which store  keeps the sessions?", ()) == briefed
-    )
+    assert experts.taken_from(briefed, "Which store keeps the sessions?", ()) == briefed
+    # a label that differs only in white space is another label
+    with pytest.raises(Refusal, match="is not the experts' question"):
+        experts.taken_from(briefed, "Which store  keeps the sessions?", ())
     # the same option text in another question settles nothing here
     with pytest.raises(Refusal, match="is not the experts' question"):
         experts.taken_from(briefed, "Which cache keeps the carts?", ())

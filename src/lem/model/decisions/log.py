@@ -52,6 +52,7 @@ class Logged(Frozen, frozen=True, kw_only=True):
     words: str | None = None
     advisers: tuple[str, ...] = ()
     answered: tuple[Answered, ...] = ()
+    brief: str | None = None
 
 
 def text(words: str | None, flag: str) -> str | None:
@@ -118,6 +119,7 @@ def taken_of(asked: Logged, number: int, now: datetime) -> Taken:
         advisers=asked.advisers,
         story=story_of(asked),
         answered=asked.answered,
+        brief=asked.brief,
     )
 
 
@@ -147,6 +149,7 @@ def logged(record: Record, *, asked: Logged, now: datetime) -> Record:
     book.writable(task)
     if asked.breaker is not None:
         helpable(task, asked.breaker)
+    experts.unused(task.decisions, asked.brief)
     taken = taken_of(asked, len(task.decisions) + 1, now)
     hold = task.hold
     if isinstance(hold, BreakerHold) and hold.number == asked.breaker:

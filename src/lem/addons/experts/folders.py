@@ -60,6 +60,15 @@ def reserve(first: Path) -> Path:
             return folder
 
 
+def linked(folder: Path, task: str | None) -> bool:
+    """Whether the question's record, its folder, or a folder between it and the state (the
+    `experts/` folder, and the task's own folder for a task's question) is a link."""
+    chain = [folder / "record.json", folder, folder.parent]
+    if task:
+        chain.append(folder.parent.parent)
+    return any(path.is_symlink() for path in chain)
+
+
 def existing(start: Path, named: str, task: str | None = None) -> Path:
     """Read the saved question by its name, in the task's own folder when `task` names one,
     without following a path outside state."""
@@ -68,7 +77,7 @@ def existing(start: Path, named: str, task: str | None = None) -> Path:
     folder = top_of(state, task) / named
     if (
         NAME.fullmatch(named)
-        and not folder.is_symlink()
+        and not linked(folder, task)
         and (folder / "record.json").is_file()
     ):
         return folder

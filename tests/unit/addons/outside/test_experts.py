@@ -102,6 +102,11 @@ def test_a_tasks_question_lives_in_its_folder_and_gives_each_answer_its_agents_f
     for task in ("other-task", "no-such-task"):
         with pytest.raises(Refusal):
             answers.briefed(repo.checkout, saved.folder, task)
+    # the same folder reached through a link in the task's folder is refused
+    link = state / "tasks" / "other-task" / "experts"
+    link.symlink_to(Path(saved.dir).parent)
+    with pytest.raises(Refusal, match="expert folder"):
+        answers.briefed(repo.checkout, saved.folder, "other-task")
     owners = ask.ask(repo.checkout, Asked(question="Which cache?", seats=EXPLICIT))
     with pytest.raises(Refusal, match="expert folder"):
         answers.briefed(repo.checkout, owners.folder, "gift-note")
