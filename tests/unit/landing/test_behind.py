@@ -9,10 +9,16 @@ from datetime import UTC, datetime
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import base, checks_next, merge, moved_base, phases
+from lem.model.landing import (
+    base,
+    checks_next,
+    merge,
+    merge_approval,
+    moved_base,
+    phases,
+)
 from lem.model.landing.behind_kept import behind
 from lem.model.landing.merge_asked import Asked
-from lem.model.landing.merge_standing import standing_of
 from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Due, Held
 from lem.records.landing.merge import Refused
@@ -124,7 +130,7 @@ def test_githubs_refusal_of_his_own_word_as_behind_keeps_his_approval_and_no_ref
         tip=TIP, reasons_digest=EARLIER.reasons_digest, by_act="board", at=LATER
     )
     stood = replace(record, landing=landing)
-    assert standing_of(stood) == landing.standing
+    assert merge_approval.stands(stood).standing == landing.standing
     assert phases.due(stood, moved(pull=BEHIND, base_in_tip=False)).step == "start"
 
 

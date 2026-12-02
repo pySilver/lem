@@ -76,7 +76,7 @@ def test_his_merge_ends_when_the_reasons_it_is_not_green_change() -> None:
     )
     task = story.record.task
     story.record = replace(story.record, task=replace(task, decisions=(change,)))
-    assert merge_standing.standing_of(story.record) is None
+    assert merge_approval.stands(story.record).standing is None
     # the story's approval holds no keys of the reasons: the digest of their words ends it
     why = merge_approval.stands(story.record, story.world).why
     assert why == merge_approval_keys.WORDS

@@ -13,7 +13,7 @@ from lem.model.landing import (
     careful,
     green,
     green_owner,
-    merge_standing,
+    merge_approval,
     merge_texts,
     propose,
     propose_careful,
@@ -244,7 +244,7 @@ def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest
     for now in (None, world(), OWNER):
         assert merge_texts.reasons_now(kept, now) == (line,)
         assert merge_texts.digest_of((line,), contract.mark(record.task)) == digest
-        assert merge_standing.standing_of(kept, now) == stands
+        assert merge_approval.stands(kept, now).standing == stands
 
 
 def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:

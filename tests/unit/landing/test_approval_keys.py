@@ -174,7 +174,7 @@ def test_his_word_after_a_proposal_that_ended_his_approval_in_the_same_second_st
     standing = (after.landing or landing).standing
     assert standing is not None and standing.at == ended.at
     # the order of the writes says his word came last; no moment is compared
-    assert merge_standing.standing_of(after) == standing
+    assert merge_approval.stands(after).standing == standing
     assert merge_front.front((after,)) == after.task.slug
 
 
@@ -185,7 +185,7 @@ def test_a_proposal_that_ends_his_approval_in_the_same_second_ends_it() -> None:
     # the approval it ended was given at the moment of the proposal
     assert landing.proposed.at == MOMENT
     assert landing.standing is None
-    assert merge_standing.standing_of(found) is None
+    assert merge_approval.stands(found).standing is None
 
 
 def recheck(checked: Checked | None, *, keys: bool = True) -> Record:

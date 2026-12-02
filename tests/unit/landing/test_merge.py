@@ -16,6 +16,7 @@ from lem.app.landing import merge_called, merge_world
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     merge,
+    merge_approval,
     merge_asked,
     merge_call,
     merge_standing,
@@ -462,7 +463,7 @@ def test_the_owners_standing_merge_goes_while_its_reasons_are_the_same() -> None
     )
     ended = alone(standing=other)
     assert code_of(merge.decide(ended, facing(), server, TREE)) == "tip"
-    assert merge_standing.standing_of(ended) is None
+    assert merge_approval.stands(ended).standing is None
 
 
 def test_the_owners_word_merges_a_request_that_is_not_green() -> None:

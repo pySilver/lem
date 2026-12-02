@@ -18,6 +18,7 @@ from lem.model.landing import (
     checks_next,
     front_kept,
     merge,
+    merge_approval,
     merge_call,
     merge_front,
     merge_standing,
@@ -337,7 +338,7 @@ def test_the_owners_word_behind_the_front_stands_and_merges_after_it_with_no_sec
         by_act="board",
         at=LATER,
     )
-    assert merge_standing.standing_of(kept) == landing.standing
+    assert merge_approval.stands(kept).standing == landing.standing
     assert merge_front.front((kept, rechecking())) == "task-a"
     assert phases.due(kept, moved(front="task-a")).step == "merge"
     assert code_of(merge.decide(kept, moved(front="task-a"), SERVER, MOVED_TREE)) == (
@@ -457,7 +458,7 @@ def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_f
     ended = replace(landing.proposed, owner_merge=ENDED, at=LATER)
     judged = propose_made.opened(first, made=ended, pull=PULL, approval=None)
     assert judged.landing is not None and judged.landing.standing is None
-    assert merge_standing.standing_of(judged) is None
+    assert merge_approval.stands(judged).standing is None
     refused = merge.decide(judged, moved(), BY_OWNER, MOVED_TREE)
     assert code_of(refused) == "base"
     assert isinstance(refused, Refusal)
@@ -466,7 +467,7 @@ def test_his_word_in_the_second_of_the_proposal_that_ended_the_older_holds_the_f
     held, stands = kept
     assert stands is not None and stands.at == ended.at
     again = replace_landing(judged, refused=held, standing=stands)
-    assert merge_standing.standing_of(again) == stands
+    assert merge_approval.stands(again).standing == stands
     running = replace_landing(
         named(again, "task-a", "landing"),
         phase="preparing",

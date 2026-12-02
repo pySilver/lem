@@ -11,10 +11,10 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
     merge,
+    merge_approval,
     merge_approval_keys,
     merge_front,
     merge_recheck,
-    merge_standing,
     merge_texts,
     proposal_carry,
 )
@@ -144,15 +144,15 @@ def test_the_approval_stands_during_rechecks_then_uses_the_current_review() -> N
         at=MOMENT,
     )
     open_without_checks = opened(standing=approval, checked=None)
-    assert merge_standing.standing_of(open_without_checks) is None
+    assert merge_approval.stands(open_without_checks).standing is None
     assert open_without_checks.landing is not None
     preparing = replace(
         open_without_checks,
         landing=replace(open_without_checks.landing, phase="preparing"),
     )
-    assert merge_standing.standing_of(preparing) == approval
+    assert merge_approval.stands(preparing).standing == approval
     moved_tip = moved(tip=OTHER)
-    assert merge_standing.standing_of(opened(standing=approval), moved_tip) is None
+    assert merge_approval.stands(opened(standing=approval), moved_tip).standing is None
 
 
 def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
@@ -166,18 +166,20 @@ def test_an_approval_ended_by_the_proposal_cannot_resume() -> None:
         at=MOMENT,
     )
     approved = opened(standing=approval)
-    assert merge_standing.standing_of(approved) == approval
+    assert merge_approval.stands(approved).standing == approval
     ended = replace(
         proposed, owner_merge=OwnerMerge(state="ended", why="the criteria changed")
     )
     judged = propose_made.carried(approved, None, None)
     assert judged.landing is not None and judged.landing.standing is None
-    assert merge_standing.standing_of(replace_landing(judged, proposed=ended)) is None
+    assert (
+        merge_approval.stands(replace_landing(judged, proposed=ended)).standing is None
+    )
     over = ending.started_over(approved, "the owner asked for it")
     assert over.landing is not None and over.landing.proposed is not None
     assert over.landing.proposed.owner_merge is not None
     assert over.landing.proposed.owner_merge.state == "ended"
-    assert merge_standing.standing_of(over) is None
+    assert merge_approval.stands(over).standing is None
 
 
 def replace_landing(record: Record, **fields: object) -> Record:

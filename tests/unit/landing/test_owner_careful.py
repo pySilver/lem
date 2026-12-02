@@ -12,7 +12,7 @@ from lem.model.landing import (
     careful_words,
     green,
     merge,
-    merge_standing,
+    merge_approval,
     merge_texts,
     propose,
     propose_careful,
@@ -109,9 +109,9 @@ def test_a_late_careful_decision_changes_the_reasons_of_a_fast_track_standing_me
         at=MOMENT,
     )
     record = opened(standing=standing, reviews=(replace(REVIEWED, kind="full"),))
-    assert merge_standing.standing_of(record) == standing
+    assert merge_approval.stands(record).standing == standing
     changed = log.logged(record, asked=CAREFUL, now=MOMENT)
-    assert merge_standing.standing_of(changed) is None
+    assert merge_approval.stands(changed).standing is None
 
 
 def test_an_agent_decision_does_not_set_the_owners_careful_word() -> None:
