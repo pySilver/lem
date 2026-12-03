@@ -1,9 +1,11 @@
 """The `Plannotator` port's adapter: Plannotator's own program, `plannotator`, in the main checkout,
 with the command's environment (`docs/plans/2026-12-03-plannotator-port.md`).
 
-The parts are in their modules: a page and its end (`plannotator_pages`, `plannotator_page`), the
-Inbox (`plannotator_inbox`), the Board's cards (`plannotator_cards`), and how a call runs and its
-output is read (`plannotator_run`). This module adds the version and `bind`.
+The parts are in their modules: a page's open and its files (`plannotator_pages`,
+`plannotator_page`), its run and its ready line (`plannotator_process`), its end
+(`plannotator_ends`) and its stop (`plannotator_stop`), the Inbox (`plannotator_inbox`), the
+Board's cards (`plannotator_cards`), and how a call runs and its output is read
+(`plannotator_run`). This module adds the version and `bind`.
 """
 
 import re
