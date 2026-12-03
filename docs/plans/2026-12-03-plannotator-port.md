@@ -82,7 +82,7 @@ flowchart LR
 A page is one run of the `plannotator` program:
 
 1. The port writes the document or the question bundle to a file of its own in the task's
-   directory, checks its first heading, and starts `plannotator annotate FILE --gate --json` (or
+   directory, checks its first heading (the document's first line, or the bundle's `title`), and starts `plannotator annotate FILE --gate --json` (or
    `plannotator setup-goal interview|facts FILE --json`) with its own environment: no
    `PLANNOTATOR_` variable of the shell but `PLANNOTATOR_DATA_DIR`, then
    `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_TAILSCALE=0`,
@@ -157,9 +157,12 @@ sequenceDiagram
      `PLANNOTATOR_BROWSER=none` nothing else would ever end that page. The 10 seconds are an
      unmeasured estimate, the same wait as `RUN_WAIT` of `src/lem/cli/doctor/look.py`. Unit
      cases with a stand-in program: one that exits 1 at once, one that sleeps with no line.
-   - The first heading: the first line of the file that is not empty is a `# ` heading, or the open
-     is refused with the file's path, before the program starts. Each page gets a file of its own,
-     because Plannotator keys an annotate page's history by its path (decision 4).
+   - The first heading: the first line of an annotate page's file is a `# ` heading, or the open
+     is a fault of Lem that names the file's path, before the program starts; a blank first line
+     is refused too, as criterion 6 says "first line". An interview or facts bundle is JSON, so its
+     heading is its `title`: Lem's bundle record makes `title` a required string that is not
+     empty, and an open with an empty one is the same fault (decision 4). Each page gets a file of
+     its own, because Plannotator keys an annotate page's history by its path (decision 4).
    - `tests/fakes/plannotator.py`: a fake that keeps the pages, messages and cards it was given,
      and answers as the test says.
    - Unit cases in `tests/unit/addons/` or a new `tests/unit/plannotator/` folder: each record
@@ -265,7 +268,9 @@ sequenceDiagram
    said Plannotator groups a document's versions by its first heading; the source shows that only
    the plan-review flow does so, and that an annotate page is keyed by its file's path. The rule
    costs one check, so it stays as the owner approved it, and the file of its own holds the history
-   apart.
+   apart. A `setup-goal` bundle is a JSON object (`packages/core/goal-setup.ts`) and cannot open
+   with `# `; the heading of its page is its `title`, which Plannotator takes as optional and Lem
+   makes required.
 5. **A missing `plannotator` fails a case on the Mac and skips it on CI.** The ruling makes
    Plannotator required, and a silent skip on the owner's Mac would hide the night's check of a
    Plannotator update. GitHub's runners have no Plannotator, and `CI` is set there.
