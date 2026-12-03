@@ -8,7 +8,8 @@ test of a suite in `checks.serial` runs under the repository's serial lock, thro
 What a test printed is kept in a file of the task's folder (`checks_red_words.py`): on the branch
 when it fails there, and the refusal names that file, since with only its exit nobody could read
 why it failed; on the base its end, always, which the review reads to judge whether the failure
-there shows that the change is absent.
+there shows that the change is absent. What a command of `checks.setup` printed is kept there
+too when it fails, and its refusal names that file.
 """
 
 import os
@@ -57,6 +58,16 @@ def exit_of(
         proc = procs.start_group(argv, where, env, sink)
         stack.callback(procs.stop_group, proc, grace, GRACE, whole_group=False)
         return proc.wait()
+
+
+def set_up(command: str, place: Path, kept: Path) -> int:
+    """Run one command of `checks.setup` in a fresh worktree, and give its exit; what it printed
+    is kept whole in `kept` when it fails, and nowhere when it succeeds."""
+    with checks_red_words.printed() as output:
+        code = exit_of([SHELL, "-c", command], place, output, os.environ, GRACE)
+        if code:
+            checks_red_words.whole(kept, output)
+    return code
 
 
 def outcome(
@@ -162,9 +173,10 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
 
     def setup(self, side: str, place: Path, setups: list[SetupRun]) -> None:
         """Run each command of `checks.setup` in a fresh worktree; one that fails is refused, as
-        no test could run there."""
+        no test could run there, and the refusal names the file that keeps what it printed."""
+        kept = checks_red_words.setup_file(self.folder, side)
         for command in self.found.setup:
-            code = exit_of([SHELL, "-c", command], place, None, os.environ, GRACE)
+            code = set_up(command, place, kept)
             setups.append(SetupRun(on=side, command=command, exit=code))
             if code:
                 fresh = (
@@ -174,8 +186,8 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
                 )
                 raise errors.Refusal(
                     CODE,
-                    f"`{command}` of checks.setup failed in {fresh} (exit {code}), so no test "
-                    "could run there",
+                    f"`{command}` of checks.setup failed in {fresh} (exit {code}; what it "
+                    f"printed is in {kept}), so no test could run there",
                     "correct that command in .lem/settings.toml",
                 )
 

@@ -9,9 +9,10 @@ from pathlib import Path
 import pytest
 
 from lem.app.landing import checks_red_run
+from lem.kernel import errors
 from lem.model.landing import checks_red
 from lem.records.criterion import Criterion, CriterionTest
-from lem.records.red import Inputs, Red, RedTest, WithoutTest
+from lem.records.red import Inputs, Red, RedTest, SetupRun, WithoutTest
 
 TIP = "a" * 40
 BASE = "b" * 40
@@ -275,3 +276,48 @@ def test_a_run_that_did_not_hold_is_refused_in_the_words_of_its_first_problem() 
     )
     good = Red(ok=True, at=MOMENT, digest="d", inputs=FOUND, tests=(held,))
     assert checks_red.failed(good) is None
+
+
+@pytest.mark.parametrize(
+    ("side", "fresh"),
+    [
+        (checks_red_run.BRANCH, "a fresh worktree of the branch"),
+        (
+            checks_red_run.BASE,
+            "a fresh worktree of the base commit, with the test files laid over it",
+        ),
+    ],
+)
+def test_a_failed_checks_setup_keeps_what_it_printed_in_a_file_its_refusal_names(
+    tmp_path: Path, side: str, fresh: str
+) -> None:
+    failing = "echo the lock file is stale; echo the trace >&2; exit 3"
+    found = Inputs(tip=TIP, base=BASE, setup=("true", failing, "echo never"))
+    folder = tmp_path / "task"
+    place = tmp_path / "place"
+    place.mkdir()
+    run = checks_red_run.Run(
+        checkout=tmp_path,
+        folder=folder,
+        found=found,
+        tests=(),
+        without=(),
+        digest="d",
+        laid=(),
+        changed=(),
+        kept=(),
+    )
+    setups: list[SetupRun] = []
+    with pytest.raises(errors.Refusal) as refused:
+        run.setup(side, place, setups)
+    kept = folder / "red" / f"setup-{side}.log"
+    assert refused.value.code == "criteria"
+    assert refused.value.why == (
+        f"`{failing}` of checks.setup failed in {fresh} (exit 3; what it printed is in "
+        f"{kept}), so no test could run there"
+    )
+    assert refused.value.fix == "correct that command in .lem/settings.toml"
+    assert kept.read_text() == "the lock file is stale\nthe trace\n"
+    # the command that succeeded keeps nothing, and the one after the failure never ran
+    assert [(one.command, one.exit) for one in setups] == [("true", 0), (failing, 3)]
+    assert [one.name for one in (folder / "red").iterdir()] == [kept.name]
