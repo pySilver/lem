@@ -356,7 +356,7 @@ def test_a_merge_the_moved_base_refused_waits_for_a_read_until_the_next_proposal
     assert wait_of(his) == "reads"
     merger = opened(proposed=CAREFUL, reads=(read("call"),), refused=refused())
     assert wait_of(merger) == "reads"
-    round_read = read("call", minutes=4, base_call=merge_said.ROUND)
+    round_read = read("call", minutes=4, base=MOVED, base_call=merge_said.ROUND)
     landing = his.record.landing
     assert landing is not None
     another = replace(
@@ -414,7 +414,7 @@ def test_another_round_relands_until_the_next_proposal() -> None:
     """`main`'s MovedBase.test_another_round_relands_until_the_next_proposal: a later safe read
     answers nothing; another round with no refusal before it is the session's too; the next
     proposal forgets it."""
-    round_read = read("call", minutes=3, base_call=merge_said.ROUND)
+    round_read = read("call", minutes=3, base=MOVED, base_call=merge_said.ROUND)
     again = opened(proposed=PROPOSED, reads=(round_read,), refused=refused(minutes=4))
     assert (wait_of(again), waits(again), placed(again)[1]) == (
         "relands",

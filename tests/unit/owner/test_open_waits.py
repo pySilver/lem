@@ -53,7 +53,9 @@ def rows(found: Look) -> list[tuple[str, str]]:
 
 def another_round() -> Look:
     """An open task whose merge agent said `Base: another round.` for the moved base."""
-    round_read = replace(read("merge"), base_call="another round", why="it renamed f.")
+    round_read = replace(
+        read("merge"), base=MOVED, base_call="another round", why="it renamed f."
+    )
     return opened(proposed=proposed(), reads=(round_read,))
 
 

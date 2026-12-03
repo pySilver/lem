@@ -27,6 +27,7 @@ from unit.board.views.afternoon import world as afternoon
 from unit.board.views.small import gone, task, world
 from unit.board.views.test_artifacts_tab import opened as artifacts_opened
 from unit.board.views.test_cases_merge import (
+    MOVED,
     PROPOSED,
     PULL,
     SLUG,
@@ -132,7 +133,8 @@ def test_merge_intent_ends_an_earlier_lock_wait(minutes: int) -> None:
 
 
 def test_merge_review_card_says_another_round() -> None:
-    seen = opened(proposed=PROPOSED, reads=(read("call", base_call=ROUND),))
+    round_read = read("call", base=MOVED, base_call=ROUND)
+    seen = opened(proposed=PROPOSED, reads=(round_read,))
     seen = replace(seen, prose=(("merge-review.md", "The base needs more checks."),))
     overview = panel(world(seen), SLUG, "overview").overview
     assert overview and overview.review and "another round" in overview.review.head

@@ -77,10 +77,12 @@ class Checked(Frozen, frozen=True, kw_only=True):
     make a passed run hold no more (the commands and the serial ones, `land.same_checks` on
     `main`), the criteria's contract mark it ran under, each command's outcome, the criteria,
     the size, whether the change brought its own checks, what was removed, and the backlog items
-    `file` committed after. `lowered`, `bar_base`, `edited` and `not_covered` are the bar of the
-    checks of Lem 0.4.17: this release writes them empty and reads none of them, which a record
-    of that release keeps for its round trip, and the release after this one may drop all
-    four."""
+    `file` committed after, and the landing's round the run was of (`round`, None in a run of
+    Lem 0.4.18 or before, which reads past it), by which a passed run answers a read of its tip
+    that asked another round (`read_round.answered`). `lowered`, `bar_base`, `edited` and
+    `not_covered` are the bar of the checks of Lem 0.4.17: this release writes them empty and
+    reads none of them, which a record of that release keeps for its round trip, and the
+    release after this one may drop all four."""
 
     tip: Sha
     tree: Sha
@@ -100,4 +102,5 @@ class Checked(Frozen, frozen=True, kw_only=True):
     removed: Removed | None = None
     items_after: tuple[str, ...] = ()
     criteria_digest: str | None = None
+    round: int | None = None
     at: Moment
