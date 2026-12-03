@@ -116,8 +116,11 @@ is not null still gets `Verdict: call.`, and its base line says whether his merg
 on this base. On `Base: another round.` nothing merges: the task lands again and its checks run on
 the new base, and your verdict goes on to the new tip when the rebase meets no conflict, or when a
 builder resolves one, or Lem rebuilds its built files, and the one read of the resolution finds
-nothing, on a request that is not careful. While `gap_round` is null, a gap you name beside
-`Base: another round.` goes on to the new tip with your verdict, and a builder closes it there.
+nothing, on a request that is not careful. When the tip already holds the new base, no new tip
+comes and your verdict goes on to nothing: the checks run on that base, and once they pass, a fresh
+agent reads the same tip on it as on a base that did not move, with no call on the base. While
+`gap_round` is null, a gap you name beside `Base: another round.` goes on to the new tip with your
+verdict, and a builder closes it there.
 
 ## Decide
 
