@@ -1,8 +1,8 @@
-"""The `Git` port's facts of paths (the design's part 4): the files of a folder at a commit, the
-paths a range changed, those it deleted or moved, and the lines it changed in one of them, the
-commits of a branch that a base holds already by their patch, what a merge commit changed beside
-git's own merge of its parents, and the commits of a tip after an earlier one; and the tip of
-every local branch, which the board server's watch reads in one call each tick.
+"""The `Git` port's facts of paths (the design's part 4): the paths a range changed, those it
+deleted or moved, and the lines it changed in one of them, the commits of a branch that a base
+holds already by their patch, what a merge commit changed beside git's own merge of its
+parents, and the commits of a tip after an earlier one; and the tip of every local branch,
+which the board server's watch reads in one call each tick.
 
 The names are filesystem paths, ready for another call that names a file.
 """
@@ -40,19 +40,17 @@ class GitPatches(Protocol):
 
 
 class GitChanges(GitPatches, Protocol):
-    """The files under `folder` at `rev` (`git ls-tree`), the paths that differ between two
-    commits with no rename folded (`git diff --name-only --no-renames -z`), the paths of the
-    older commit that the newer one deleted or moved, in their order, each move with where it
-    went (`git diff --name-status -M --diff-filter=DR -z`), the lines of the
-    older commit that each hunk of one path's diff with no context changes (`git diff -U0`);
-    the diff of a merge commit against git's own merge of its parents (`git show
-    --remerge-diff`), empty for a merge git made alone, whose form "is subject to change"
-    (git-show, 2026-11-27); the commit a merge in progress takes in (`MERGE_HEAD`), None while
-    no merge is in progress; and the tip of every branch under `refs/heads`, by its name after
-    that prefix (`git for-each-ref refs/heads`). The commits of a tip by their patch are
-    `GitPatches`."""
+    """The paths that differ between two commits with no rename folded (`git diff --name-only
+    --no-renames -z`), the paths of the older commit that the newer one deleted or moved, in
+    their order, each move with where it went (`git diff --name-status -M --diff-filter=DR
+    -z`), the lines of the older commit that each hunk of one path's diff with no context
+    changes (`git diff -U0`); the diff of a merge commit against git's own merge of its
+    parents (`git show --remerge-diff`), empty for a merge git made alone, whose form "is
+    subject to change" (git-show, 2026-11-27); the commit a merge in progress takes in
+    (`MERGE_HEAD`), None while no merge is in progress; and the tip of every branch under
+    `refs/heads`, by its name after that prefix (`git for-each-ref refs/heads`). The commits of
+    a tip by their patch are `GitPatches`."""
 
-    def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]: ...
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]: ...
     def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]: ...
     def changed_lines(

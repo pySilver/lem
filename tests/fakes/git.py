@@ -485,11 +485,6 @@ class ModelGit:
 
     # ---- GitChanges ----
 
-    def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]:
-        tree = self.objects[self.must(where, rev)].tree
-        inside = f"{folder.strip('/')}/"
-        return tuple(sorted(path for path in tree if path.startswith(inside)))
-
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         return self.diff_stat(where, since, until).paths
 
@@ -588,11 +583,6 @@ class ModelGit:
         return f"diff --git a/{path} b/{path}\n{added}"
 
     # ---- GitPlaces ----
-
-    def main_checkout(self, start: Path) -> Path:
-        if start != self.checkout and start not in self.worktrees:
-            raise Unanswered("git", f"{start} is not in a repository")
-        return self.checkout
 
     def branch_of(self, where: Path) -> str | None:
         return self.worktree(where).branch
