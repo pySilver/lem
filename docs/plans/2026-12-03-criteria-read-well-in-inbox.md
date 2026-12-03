@@ -230,3 +230,71 @@ Tasks 1, 2 and 3 touch no common file and run at one time, in the one worktree.
   Plannotator may read otherwise.
 - Criterion 6 is held by the texts of task 3 and the session that reads them; no code sees his
   reply.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.2 Sol at high effort, as its pane's status line showed (seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`); another model family than the defender;
+- the defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **Which wait owns a note on the attached file** (task 3, criterion 6.5; decision 1). A design
+   choice. The repair (c8e7ec595) put the copy at `inbox/MARK/criteria.md`, MARK the digest of
+   `lem criteria digest --file`. The reviewer held it: `digest.of_texts` takes the size and the
+   criteria only (`src/lem/model/criteria/digest.py`), so a change of the load or of the layout
+   keeps MARK and moves the lines, and `lem criteria change --unchanged` gives the same text a
+   new wait (`src/lem/app/criteria/typed.py:asking`). The defender confirmed it and gave no
+   refutation. Step 5 of `stages/plan.md` decides it (below).
+2. **Which reply rule comes first, the note or the answers** (task 3, criteria 6.1 to 6.3). A
+   design choice. The repair (c8e7ec595) put the note rule before step 1 of "His reply". The
+   reviewer held it: the repair's text takes every answer of a reply with a note away from step
+   2, while one reply can answer several messages (`plannotator inbox --help`). The defender
+   confirmed it and gave no refutation. Step 5 of `stages/plan.md` decides it (below).
+3. **A `:::NAME` after a display-math close** (decision 2, criterion 2). Settled, with a repair
+   (c8e7ec595): task 2's walk refuses it as `open-block`, since the line change cannot take that
+   line (criterion 2: "every other line reaches it as it is"); Plannotator reads the text after
+   the close again (`walkTopLevelLines`). Settled by the two, not checked by the review.
+4. **A fence after a display-math close** (decision 3, criterion 3). Settled, with a repair
+   (c8e7ec595): task 2's walk follows `walkTopLevelLines` and `scanDisplayMath`, so `$$x$$
+   ```python` with no close is `open-fence` at its line. Settled by the two, not checked by the
+   review.
+5. **When the page at the Mac closes** (task 3, the standard track asks again). A design
+   choice. The repair (c8e7ec595) closed the page before the act on the note. The reviewer held
+   it: `lem ask close` returns the first result (`src/lem/cli/ask/close.py:close`), and a Yes at
+   the Mac that came first can lose to the note when the text does not read that result. The
+   defender confirmed it and gave no refutation. Step 5 of `stages/plan.md` decides it (below).
+6. **The strip of the read** (task 1, criteria 1 and 5). Settled, with a repair (c8e7ec595): one
+   read with no strip feeds the message and the copy. Settled by the two, not checked by the
+   review.
+7. **The place's code span** (task 1, criterion 4). Settled, with a repair (c8e7ec595): Lem writes
+   the place in a code span; `grill_form.AT` lets no backtick into a place. Settled by the two,
+   not checked by the review.
+
+Each mechanism a repair added:
+
+- `open-block` in task 2's walk (question 3): a layer over decision 2, which rests on criterion
+  2's words "every other line reaches it as it is"; the reviewer: "closed, layer over decision 2".
+- the display-math walk of task 2 (question 4): the reviewer: "closed, at the cause".
+
+Raised, not argued:
+
+- Task 2's walk can refuse a backtick line inside a closed `<section>` in a `~~~` example under
+  `## How it works`: Lem's criteria reader skips the tilde block, and Plannotator 0.29.17 skips
+  the closed section (`htmlBlockEndAt`), but the walk reads the backticks as an open fence
+  (task 2, the walk of `inbox_fences.py`).
+
+Refused as unpriced: none in the talk.
+
+What changed in the plan, by question and by task:
+
+- Task 1: one read with no strip (6); the place in a code span (7); the copy at
+  `inbox/MARK/criteria.md` (1, open); the tests for each.
+- Task 2: the walk of display math, `open-fence` after a math close (4), `open-block` (3); the
+  tests for each.
+- Task 3: "His reply" takes a rule for a note on the attached copy before step 1 (2, open), and
+  closes the page at the Mac before the act (5, open).
+- "How Plannotator reads the message": display math, and how a note on a file comes back.
+- Decisions 1 and 3: the copy's path and the walk.
