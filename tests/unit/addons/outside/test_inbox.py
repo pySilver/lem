@@ -468,7 +468,7 @@ def test_poll_isolated_per_workspace_and_skips_unknown_sessions(
     monkeypatch.setattr(workspace.here, "bound", lambda folder: Bound())
     monkeypatch.setattr(
         workspace.looking,
-        "looked",
+        "current",
         lambda called, now: looking.Looked(
             looks=(),
             forge=forge.Look(),
@@ -536,9 +536,9 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
             unread=unread,
         )
 
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: seen())
+    monkeypatch.setattr(workspace.looking, "current", lambda *_: seen())
     assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
-    monkeypatch.setattr(workspace.looking, "looked", lambda *_: waiting())
+    monkeypatch.setattr(workspace.looking, "current", lambda *_: waiting())
     with pytest.raises(Refusal) as refused:
         workspace.tick(target, NOW, "https://board.test.invalid")
     assert refused.value.code == "unread-task-record"
@@ -1020,3 +1020,34 @@ def test_a_send_goes_only_to_a_port_whose_tools_are_the_inboxs(tmp_path: Path) -
             service.send(pending, WAIT.session)
     assert "not the Inbox" in refused.value.why
     assert posted == ["tools/list"]
+
+
+def test_a_late_home_value_reaches_the_inbox_merge_question_with_its_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A task proposed while the agent merged, its read says merge; then the developer's home
+    file says `land = "owner"`: the Inbox's look names the merge as his, with the words of his
+    own settings, as the board does."""
+    from lem.app.owner import looking
+    from lem.app.sessions import here
+    from lem.model.landing import merge
+    from lem.model.owner import waiting
+    from lem.store import tasks
+    from unit.landing.merges import opened
+    from unit.task.spaces import SETTINGS, workspace
+
+    where = workspace(tmp_path / "repo", SETTINGS + 'land = "agent"\n')
+    record = tasks.create(where.state, opened())
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    before = looking.current(here.bound(where.checkout), NOW)
+    assert waiting.rows(before.looks, now=NOW) == ()
+    (tmp_path / "config" / "lem").mkdir(parents=True)
+    (tmp_path / "config" / "lem" / "settings.toml").write_text(
+        '[branch]\nland = "owner"\n'
+    )
+    seen = looking.current(here.bound(where.checkout), NOW)
+    rows = waiting.rows(seen.looks, now=NOW)
+    [row] = [one for one in source.eligible_rows(rows) if one.kind == "merge"]
+    found = source.RowFacts(row=row, look=seen.looks[0], claude=None, now=NOW)
+    assert found.look.record.task.slug == record.task.slug
+    assert merge.LAND_OWN in body.merge(found)[1]

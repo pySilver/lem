@@ -15,6 +15,7 @@ from lem.app.owner import (
     cards,
     forge,
     merge_bases,
+    merge_look,
     read_order,
     releases,
     sessions,
@@ -61,6 +62,13 @@ def looked(
     bases = merge_bases.gathered(here, branch, read.readable, own_land=own_land)
     said = (shown if unknown is None else None, unknown)
     return looked_from(here, read, said, bases, demo=demo)
+
+
+def current(here: Here, now: datetime) -> Looked:
+    """The look at the workspace of `here` now, with who merges read once from its settings as
+    the board reads them (`merge_look.loaded_of`), for a reader that has not read them."""
+    found = merge_look.loaded_of(here)
+    return looked(here, now, found.settings.branch, own_land=found.own_land)
 
 
 def looked_from(

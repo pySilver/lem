@@ -27,7 +27,7 @@ def tick(
     an idle Inbox (nothing waits for the owner, and the record holds nothing) needs no
     complete look and no call of the Inbox's status, a reconciliation does."""
     called = here.bound(workspace.checkout)
-    seen = looking.looked(called, now)
+    seen = looking.current(called, now)
     saved = store.read(workspace.state)
     if seen.unknown is not None:
         return saved
