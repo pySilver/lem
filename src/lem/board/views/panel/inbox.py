@@ -72,7 +72,8 @@ def opened(record: Inbox, origin: str, sent: list[Sent]) -> Said | None:
 
 def closed(record: Inbox, *, there: bool) -> Said | None:
     """Why the phone cannot reach the Inbox, or None when the record says no why, or that
-    the Inbox is not installed and nothing of the task went there: it is optional."""
+    the Inbox is not installed and nothing of the task went there: the required rows of
+    `lem doctor` name a missing Plannotator and its Inbox."""
     why = record.why
     if not why or (why == NOT_INSTALLED and not there):
         return None
