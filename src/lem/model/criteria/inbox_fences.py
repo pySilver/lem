@@ -7,6 +7,7 @@ It walks the lines as Plannotator 0.29.17 reads a message (`walkTopLevelLines` o
 CommonMark and not Lem's own reader (`fences.py`, which the landing and the readers of the plan
 keep):
 
+- the spaces of a line are those JavaScript's `trim()` takes, a byte order mark too;
 - a line whose text after any spaces starts with three backticks opens a fence, at any indent and
   with any text after them, and the first later line of spaces then at least as many backticks
   closes it, with any text after them; a `~~~` line is no fence;
@@ -18,6 +19,10 @@ keep):
   changes it so that it opens no block (`addons/inbox/criteria.py`); but a block named in the text
   after a math close is no such line, and it would run over Lem's own closing `:::`.
 
+It does not model an HTML block, which Plannotator passes over (`htmlBlockEndAt`) before it looks
+for a fence: next to a `<section>` or a `<details>` block, this walk and the Inbox can read a fence
+differently, in both directions.
+
 The text ends where the criteria end: the message puts a blank line after them, which closes no
 fence and ends any math.
 """
@@ -27,11 +32,13 @@ from types import MappingProxyType
 
 from lem.kernel.errors import Refusal
 
-FENCE = "```"
+TICK = "`"
+FENCE = TICK * 3
 # The opener of display math, and its close.
 MATH = MappingProxyType({"$$": "$$", r"\[": r"\]"})
 SIDE = 2
-TICKS = re.compile(r"\s*(`*)")
+# The spaces at the two ends of a line that JavaScript's `trim()` takes: a byte order mark too.
+ENDS = re.compile(r"^[\s\ufeff]+|[\s\ufeff]+$")
 OPEN_FENCE = "open-fence"
 OPEN_BLOCK = "open-block"
 BLOCK = re.compile(r":::\s*[a-zA-Z][a-zA-Z0-9-]*\s*")
@@ -75,7 +82,7 @@ def checked(text: str, where: str) -> None:
 def read_on(lines: list[str], index: int, line: str, where: str) -> int:
     """Read `line`, line `index` of `lines` or the text after a math close on it, and give the
     number of the next line to read."""
-    trimmed = line.strip()
+    trimmed = trim(line)
     if trimmed.startswith(FENCE):
         return fence_close(lines, index, trimmed, where) + 1
     closed = math_close(lines, index, trimmed)
@@ -92,18 +99,17 @@ def read_on(lines: list[str], index: int, line: str, where: str) -> int:
 def fence_close(lines: list[str], index: int, trimmed: str, where: str) -> int:
     """The number of the line that closes the fence `trimmed` opens at line `index`; a fence
     that never closes is refused."""
-    length = ticks(trimmed)
+    ticks = TICK * (len(trimmed) - len(trimmed.lstrip(TICK)))
     start = index + 1
     for later, line in enumerate(lines[start:], start=start):
-        if ticks(line) >= length:
+        if trim(line).startswith(ticks):
             return later
     raise refusal(OPEN_FENCE, index, lines[index], where)
 
 
-def ticks(line: str) -> int:
-    """How many backticks `line` starts with, after any spaces."""
-    found = TICKS.match(line)
-    return len(found[1]) if found else 0
+def trim(line: str) -> str:
+    """`line` with no spaces at its two ends, as Plannotator trims it."""
+    return ENDS.sub("", line)
 
 
 def math_close(lines: list[str], index: int, trimmed: str) -> Closed | None:
@@ -116,7 +122,7 @@ def math_close(lines: list[str], index: int, trimmed: str) -> Closed | None:
     after = trimmed[SIDE:]
     inline = after.find(close)
     if inline >= 0:
-        return index, after[inline + SIDE :].strip()
+        return index, trim(after[inline + SIDE :])
     return later_close(lines, index, close)
 
 
@@ -125,11 +131,11 @@ def later_close(lines: list[str], index: int, close: str) -> Closed | None:
     a blank line or the end of the text comes first."""
     start = index + 1
     for later, line in enumerate(lines[start:], start=start):
-        if not line.strip():
+        if not trim(line):
             return None
         at = line.find(close)
         if at >= 0:
-            return later, line[at + SIDE :].strip()
+            return later, trim(line[at + SIDE :])
     return None
 
 
@@ -137,5 +143,5 @@ def refusal(code: str, index: int, line: str, where: str) -> Refusal:
     """The refusal `code` of line `index`, `line`, of the file `where`."""
     why, fix = SAYS[code]
     number = index + 1
-    shown = line.strip()
+    shown = trim(line)
     return Refusal(code, f"{where}: line {number} ({shown}) {why}", fix)

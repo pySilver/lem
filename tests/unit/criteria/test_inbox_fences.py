@@ -65,6 +65,13 @@ def test_a_fence_indented_under_a_list_item_counts() -> None:
     inbox_fences.checked(f"{text}   ```\n", "a")
 
 
+def test_a_byte_order_mark_before_a_fence_is_a_space_as_the_inbox_trims_it() -> None:
+    found = refusal("\ufeff```python\nx\n")
+    assert (found.code, "line 1 (```python)" in found.why) == ("open-fence", True)
+    inbox_fences.checked("\ufeff```python\nx\n\ufeff```\n", "a")
+    assert "line 1 (" in refusal("\ufeff$$x$$ ```python\nx\n").why
+
+
 def test_a_fence_after_a_math_close_on_its_line_opens() -> None:
     found = refusal(f"{HEAD}\n$$x$$ ```python\nprint(1)\n")
     assert (found.code, f"line {LINE} (" in found.why) == ("open-fence", True)
