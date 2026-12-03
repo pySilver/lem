@@ -1,0 +1,234 @@
+# The Plannotator port
+
+careful: yes, because of the owner's topic "A developer's typed messages leave the machine without
+his yes": the port is the one place that starts every Plannotator page of Lem, and Plannotator
+shares a page through its paste service unless `PLANNOTATOR_SHARE=disabled` is set, so a defect in
+task 1 sends the owner's typed answers off the machine once steps 3 to 5 of
+`docs/plans/2026-12-03-lem-on-plannotator.md` use it.
+
+Step 2 of `docs/plans/2026-12-03-lem-on-plannotator.md`. The facts of Plannotator 0.29.17 that this
+plan rests on (its commands, its output, its page endpoints, its environment) are in the task
+directory's `plannotator-surface.md`, read from the tag `v0.29.17` of its source and from runs of
+the installed program on 2026-12-03.
+
+## Acceptance criteria
+
+Size: full, because the port adds an adapter with its records, a contract suite, a browser case and doctor rows.
+
+1. `lem doctor` says Plannotator is required, and the row fails when the program is missing or
+   older than the release Lem was tested with.
+   1. On a Mac with no `plannotator`, the row fails and names the command that installs it.
+   2. With `plannotator 0.29.3`, the row fails and names 0.29.17 and the command that updates it.
+   3. With `plannotator 0.29.17` or a newer release, such as 0.30.0, the row passes.
+2. `lem doctor` says whether the Plannotator Inbox runs and whether its Board is on, each in its own
+   row that says in one line what the Inbox or the Board is, with the fix when it fails.
+   1. The owner's Inbox runs, and its Board is on: both rows pass.
+   2. He turns the Board off in Plannotator's settings: the Board row fails and says how to turn it
+      on.
+   3. He stops the Inbox: the Inbox row fails and names the command that starts it.
+   4. With the Inbox stopped, the Board row says that the Inbox does not run and points to the
+      Inbox row, and names no fix of its own.
+3. `lem doctor` finds the skill `plannotator-visual-explainer` only where Claude Code reads it, and
+   says in one line why Lem uses it; `lem doctor` itself writes no file.
+   1. On a Mac where the skill is only in `~/.agents/skills/`, the row says that Claude Code does
+      not read it there, and its fix is a link in `~/.claude/skills/` to that folder, with the
+      command that removes the link.
+   2. On a Mac where the skill is in no folder, the row names the command that installs it.
+4. Every Plannotator page Lem opens runs with sharing off and in local mode: with
+   `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on` in the owner's shell, a question page starts
+   with `PLANNOTATOR_SHARE=disabled` and with no `PLANNOTATOR_REMOTE=1`.
+5. A page for a second Mac starts with `--tailscale`; a page for this Mac starts without it.
+   1. A task runs on the Mac mini, and the owner answers at the MacBook.
+   2. The page starts on the Mac mini with `--tailscale`, and opens at its address on the owner's
+      tailnet.
+   3. A task that runs on the MacBook, where he answers, starts its page without `--tailscale`.
+6. Every document Lem writes for a page has a first heading of its own: a document whose first
+   line is not a `# ` heading is refused before any page starts, as a fault of Lem that names the
+   file; it is never a question to the owner and never a change to a file of his repository.
+7. What Plannotator prints is read strictly, so a renamed or missing key fails loudly: when a
+   release of Plannotator prints `"outcome":"approved"` in place of `"decision":"approved"`, the
+   port fails with an error that names `decision`, and Lem never takes it as an empty answer.
+8. An answer the owner sends on a page comes back to Lem as a typed record.
+   1. Lem opens a question page for `criteria.md`.
+   2. The owner presses Approve: Lem reads "approved".
+   3. On another page he writes a note and sends it: Lem reads "annotated" with his note.
+   4. On another page he closes it: Lem reads "dismissed", which is neither his yes nor his no.
+   5. On an interview page he picks option A and submits: Lem reads option A for that question.
+   6. On a facts page he accepts one fact and edits another: Lem reads both, with the new text.
+9. A real Plannotator page works in a browser: the page shows a question with options A and B, a
+   person picks B and sends, and Lem reads B in the answer.
+10. The Inbox and the Board's cards go through the same port: a message to a task's thread gives
+    Lem its message id and thread id, a card made for a task gives its id and column, and a call
+    when no Inbox runs is a refusal that names the Inbox, never an empty receipt.
+11. No question, card or page of Lem moves onto the port in this task: the owner's questions, Inbox
+    messages and board pages work as they did before, and the rows of `lem doctor` are the one
+    change he sees.
+
+```mermaid
+flowchart LR
+  A["A step of Lem needs the owner"] --> B["The Plannotator port"]
+  B --> C["A page: annotate, interview or facts"]
+  B --> D["A message in the task's Inbox thread"]
+  B --> E["The task's card on the Board"]
+  C --> F["The answer, read as a strict record"]
+  D --> F
+  E --> F
+  F -->|"a key is renamed or missing"| G["A loud failure that names the key"]
+  F -->|"every key is there"| H["A typed record for Lem"]
+```
+
+## How it works
+
+A page is one run of the `plannotator` program:
+
+1. The port writes the document or the question bundle to a file of its own in the task's
+   directory, checks its first heading, and starts `plannotator annotate FILE --gate --json` (or
+   `plannotator setup-goal interview|facts FILE --json`) with its own environment:
+   `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none`, and a
+   `PLANNOTATOR_READY_FILE` of its own.
+2. Plannotator writes one JSON line to the ready file with the page's address. The port reads it as
+   a strict record and gives the caller the address. Showing that address in an agterm overlay is
+   the caller's work, in step 3 of the plan.
+3. The owner answers. Plannotator prints one JSON line and exits. The port reads it as a strict
+   record: `approved`, `annotated` or `dismissed` for a page, `submitted` or `dismissed` for an
+   interview or the facts.
+
+```mermaid
+sequenceDiagram
+  participant Lem
+  participant Port
+  participant Plannotator
+  participant Owner
+  Lem->>Port: open a page for this file
+  Port->>Plannotator: annotate FILE --gate --json, sharing off, local mode
+  Plannotator-->>Port: the ready line with the address
+  Port-->>Lem: the address
+  Owner->>Plannotator: Approve, a note, or Close
+  Plannotator-->>Port: one decision line, then exit
+  Port-->>Lem: the decision as a typed record
+```
+
+## Tasks
+
+1. **The port and its adapter.** Serves criteria 4, 5, 6, 7, 8, 10 and 11.
+   - `src/lem/ports/plannotator.py`: the `Plannotator` protocol and its records (msgspec, frozen,
+     `kw_only`, the `Frozen` base of `lem.records.base`): the version; the Inbox's status and
+     capabilities; a page's opening (its address) and its end (the decisions of `annotate` and of
+     `setup-goal`, a tagged union on `decision`); the receipts of `send_message`, `read_thread` and
+     the card operations `create`, `move`, `say` and `list`. Each record holds only the keys Lem
+     reads, each one required where Plannotator always prints it, so a renamed key is a
+     `msgspec.ValidationError` that names it. Keys Lem does not read are ignored, so that a key
+     Plannotator adds in a release does not fail every page (decision 2).
+   - `src/lem/adapters/plannotator_*.py`, with `bind(place)` as every adapter: one module for the
+     program's runs and the page environment, one for pages, one for the Inbox and cards through
+     `plannotator inbox call` and `plannotator card ... --json`, as small as the gates need. A
+     decode error becomes a fault with the key's name and the command that printed it.
+   - The page environment is one function of the environment the command started with: it removes
+     `PLANNOTATOR_REMOTE` and `PLANNOTATOR_SHARE`, then sets `PLANNOTATOR_SHARE=disabled`,
+     `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none` and the ready file. `--tailscale` is a
+     parameter of the open, for a page of a second Mac.
+   - The first heading: the first line of the file that is not empty is a `# ` heading, or the open
+     is refused with the file's path, before the program starts. Each page gets a file of its own,
+     because Plannotator keys an annotate page's history by its path (decision 4).
+   - `tests/fakes/plannotator.py`: a fake that keeps the pages, messages and cards it was given,
+     and answers as the test says.
+   - Unit cases in `tests/unit/addons/` or a new `tests/unit/plannotator/` folder: each record
+     reads the outputs of `plannotator-surface.md`; each fails with the key's name when `decision`,
+     `message_id` or `column` is renamed; the environment of criterion 4 from a shell with
+     `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on`; `--tailscale` only for a second Mac; the
+     heading refusal.
+   - `Ports` in `src/lem/app/wiring.py` does not change: no use case takes the port yet (decision
+     3).
+2. **The contract suite.** Serves criteria 7, 8 and 10.
+   - `tests/contract/suites/plannotator.py`: what every `Plannotator` does, run on the fake and on
+     the adapter with the installed program.
+   - On the adapter: open an annotate page, then post to its own endpoints with `httpx` and no
+     `Origin` header: `/api/approve` gives `approved`, `/api/feedback` with a note gives `annotated`
+     with that note, `/api/exit` gives `dismissed`. Open an interview and a facts page and post to
+     `/api/goal-setup/submit`: the port reads the answer and the facts.
+   - Each run of the program in a test has `PLANNOTATOR_DATA_DIR` in the test's temporary folder,
+     `DO_NOT_TRACK=1`, `NO_ANON_PING=1`, and no `PLANNOTATOR_SESSION_TAG`, so that no case reads
+     or writes the owner's Plannotator. Every page a case opens ends through its own endpoint or
+     its process is stopped in the case's teardown.
+   - The Inbox and the cards: a stand-in `plannotator` program on the case's `PATH` prints the
+     receipts of `plannotator-surface.md`, and the real program with an empty data folder gives
+     the refusal of criterion 10. No case sends to the owner's Inbox (decision 6).
+   - When `plannotator` is not on the `PATH`, a case of the adapter fails on the Mac and is skipped
+     only where the `CI` variable is set, with that reason (decision 5).
+3. **The browser case.** Serves criterion 9.
+   - `tests/browser/test_plannotator_page.py`: the adapter opens a real annotate page for a document
+     with one `:::question` block of options A and B; Playwright opens the address, picks B and
+     sends; the port reads `annotated`, and the feedback's "Answers to your questions" part says
+     B. Plannotator shows a first-visit quiz in a fresh browser; the case closes it as a person
+     would, and says so in a comment.
+   - It uses the browser level's fixtures (`tests/browser/conftest.py`); it adds no Chromium of its
+     own. Its part of the browser level is the board's, by the rule of `tests/levels.py` for a case
+     file that is not the site's.
+4. **The rows of `lem doctor`.** Serves criteria 1, 2 and 3.
+   - `src/lem/cli/doctor/`: the `plannotator` tool becomes required (the ruling "agterm, the
+     mailbox chat, revmux and Plannotator, with its Inbox and its Board, are required",
+     2026-12-03). Its row fails with the install command when the program is missing, and with
+     the update command when `plannotator --version` is older than 0.29.17; 0.29.17 and every
+     newer release pass (a compare of the numbers, never of the text).
+   - A row for the Inbox from `plannotator inbox status --json`, and a row for the Board from
+     `plannotator inbox capability`, each with one line of what the Inbox or the Board is (the
+     Board is Plannotator's, not Lem's board). With the Inbox stopped, the Board row says that
+     the Inbox does not run, points to the Inbox row and names no fix of its own. The builder reads
+     `plannotator inbox --help` for the command that starts the Inbox and the setting that turns
+     the Board on, and writes each into its row's fix.
+   - A row for `plannotator-visual-explainer` that looks only where Claude Code reads a skill
+     (`~/.claude/skills`, the repository's `.claude/skills`, a plugin of Claude Code that carries
+     it), with one line of why Lem uses it (the page for a merge that comes to the owner, step 5
+     of the plan). Found only in `~/.agents/skills`: its fix is the `ln -s` line that links it
+     into `~/.claude/skills/`, and the `rm` line that removes that link. Found nowhere: its fix
+     is `npx skills add backnotprop/plannotator/apps/skills/extra --global` (Plannotator's install
+     script names it), then the link when that command puts the skill in `~/.agents/skills`; the
+     builder checks where it puts it from that tool's own help, without running the install. The
+     row writes no file.
+   - Each row reads through the adapter of task 1, bound to the `Look`'s environment and home, so
+     that doctor and Lem read Plannotator's output with the same records.
+   - The fix of each row names its commands. The skill row is recommended, not required, since only
+     step 5 of the plan uses it (decision 7).
+   - Unit cases with stand-in programs on the `Look`'s `PATH`, as the cases of
+     `tests/unit/settings/doctor/test_tools.py` do.
+5. **The documents.** `docs/install.md` names Plannotator as recommended for plans and code reviews
+   and its Inbox as optional; the change makes Plannotator, its Inbox and its Board required, and
+   adds the visual explainer and its install for Claude Code. `docs/phone.md` stays as it is
+   until step 3 of the plan, since the Inbox's role there does not change in this task. The
+   minimum version goes into `docs/install.md` with its date.
+
+## Decisions
+
+1. **Plannotator's own program, not its HTTP endpoints, is the port's way in for pages, the Inbox
+   and cards.** Its CLI checks the session and the project, and its output is the documented one.
+   The Inbox calls of `src/lem/addons/inbox` stay on their HTTP path and are not touched (criterion
+   11); step 3 moves them.
+2. **A record ignores keys it does not read.** A record that forbids unknown keys fails on every
+   release of Plannotator that adds a key; a required key that is renamed or missing still fails
+   loudly, which is what criterion 7 asks.
+3. **No field in `Ports` yet.** Six places build `Ports`, four of them journeys. The field comes
+   with the first use case that takes the port, in step 3.
+4. **The first heading is kept, and each page also gets a file of its own.** The plan of 2026-12-03
+   said Plannotator groups a document's versions by its first heading; the source shows that only
+   the plan-review flow does so, and that an annotate page is keyed by its file's path. The rule
+   costs one check, so it stays as the owner approved it, and the file of its own holds the history
+   apart.
+5. **A missing `plannotator` fails a case on the Mac and skips it on CI.** The ruling makes
+   Plannotator required, and a silent skip on the owner's Mac would hide the night's check of a
+   Plannotator update. GitHub's runners have no Plannotator, and `CI` is set there.
+6. **No test sends to the owner's live Inbox or Board.** The Inbox and the Board hold his real
+   threads and cards. The Inbox and card calls are checked against a stand-in program with the
+   receipts read from the source, and against the real program's refusal with no Inbox.
+7. **The visual explainer's row is recommended.** Only step 5 of the plan uses the skill; a
+   required row would fail `lem doctor` on the owner's Mac today, where the skill is in
+   `~/.agents/skills` only.
+8. **`PLANNOTATOR_REMOTE=0` is set, not only removed.** With no value, Plannotator takes remote
+   mode from `SSH_TTY` or `SSH_CONNECTION`, so a page started over ssh would be remote.
+
+## What this task does not verify
+
+- A page started with `--tailscale` on the Mac mini, and `PLANNOTATOR_REMOTE=0` together with
+  `--tailscale`: the source allows both, and no case runs a second Mac.
+- A live send to the Inbox and a live card through the port: decision 6.
+- A goal-setup page whose tab closes without Close: the source says it waits for ever, and step 3
+  owns how Lem ends a page.
