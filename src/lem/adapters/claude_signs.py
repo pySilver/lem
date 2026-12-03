@@ -3,9 +3,10 @@
 
 Its newest sign is the newest of its main thread and of each of its subagents
 (`ID/subagents/agent-*.jsonl` beside it, each with an `agent-*.meta.json` that is no
-transcript); its turn is its main thread's alone, since an interview's scout runs in the
-background while the session's turn has ended on its question to the owner. A shell command of
-the session runs when a direct child of its Claude Code process sources the shell's snapshot.
+transcript); its turn, and the moment that turn ended, are its main thread's alone, since an
+interview's scout runs in the background while the session's turn has ended on its question to
+the owner. A shell command of the session runs when a direct child of its Claude Code process
+sources the shell's snapshot.
 
 When no process file of the transcript's folder names the session, when its pid is gone, or
 when the process table does not read, the transcript still gives its newest sign. With no
@@ -39,8 +40,13 @@ def signs_of(transcript: Transcript, table: claude_processes.Table) -> Signs:
     sign = newest_sign(path)
     if commands is None:
         return Signs(sign=sign, read=False)
-    shell = any(SNAPSHOT in command for command in commands)
-    return Signs(sign=sign, shell=shell, turn=claude_tail.file_turn(path))
+    newest = claude_tail.file_turn(path)
+    return Signs(
+        sign=sign,
+        shell=any(SNAPSHOT in command for command in commands),
+        turn=newest.turn,
+        ended=newest.ended,
+    )
 
 
 def newest_sign(path: Path) -> datetime | None:

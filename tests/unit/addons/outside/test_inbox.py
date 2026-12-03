@@ -1104,3 +1104,41 @@ def test_an_idle_inbox_reads_no_merge_settings_so_a_damaged_local_file_stops_not
     (where.checkout / ".lem" / "settings.local.toml").write_text("[branch\n")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     assert inbox_workspace.tick(where, NOW, "https://board.test.invalid") == Record()
+
+
+def test_criterion_4_a_newer_question_of_the_interview_adds_no_message() -> None:
+    """The Inbox sent one message for the interview of report-dates, which began at 10:00. Its
+    fourth question ended the session's turn at 10:34: at 10:36 the row counts from 10:34, its
+    wait is the one sent, and the look keeps that message and sends no other."""
+    from datetime import timedelta
+
+    from lem.app.owner import forge, looking
+
+    began = records.MOMENT
+    hold = OwnerHold(
+        on="interview", line="the interview waits for the owner", since=began
+    )
+    record = records.record("report-dates", status="shaping", hold=hold)
+    live = {"report-dates": "first"}
+
+    def waits(ended: Moment | None, now: Moment) -> tuple[Row, Wait]:
+        session = Session(live=True, since=began, ended=ended)
+        looked = looking.Looked(
+            looks=(TaskLook(record=record, session=session),), forge=forge.Look()
+        )
+        (found,) = source.facts(looked, live, now)
+        wait = source.wait_of(found)
+        assert wait is not None
+        return found.row, wait
+
+    first_row, first = waits(None, began + timedelta(seconds=20))
+    later_row, later = waits(
+        began + timedelta(minutes=34), began + timedelta(minutes=36)
+    )
+    assert (first_row.asked, later_row.asked) == (None, began + timedelta(minutes=34))
+    assert later == first
+    entry = Entry(
+        wait=first, key="sent-key", sent=Sent(message_id="m1", thread_id="t1")
+    )
+    look = seen(later, now=began + timedelta(minutes=36))
+    assert rules.decide(look, (entry,)) == rules.Actions()

@@ -32,8 +32,8 @@ type Kind = Literal[
 class Session(Frozen, frozen=True, kw_only=True):
     """The task's newest session: whether its pane has its agent, when it opened, whether
     it left the newest wake-up unanswered, whether its newest turn runs, and its signs of work
-    as `lem session list` reads them (whether they read, its newest sign, and a shell command
-    that runs).
+    as `lem session list` reads them (whether they read, its newest sign, a shell command that
+    runs, and the moment its newest turn ended, None while it runs or when not known).
 
     The terminal names its id. The saved cards name the questions that belong to it.
     """
@@ -47,6 +47,7 @@ class Session(Frozen, frozen=True, kw_only=True):
     signs: bool = False
     sign: Moment | None = None
     shell: bool = False
+    ended: Moment | None = None
 
 
 class Stop(Frozen, frozen=True, kw_only=True):
@@ -88,7 +89,9 @@ class Look(Frozen, frozen=True, kw_only=True):
 
 class Row(Frozen, frozen=True, kw_only=True):
     """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
-    Inbox's), its task, and since when; then the facts of its kind (a card's `meanwhile` is the
+    Inbox's), its task, and since when (the moment its wait began, which the Inbox takes); the
+    moment the newest question of its wait reached him, `asked`, when it is later (`waited`);
+    then the facts of its kind (a card's `meanwhile` is the
     line of what waits for its answer, and its `takes` the line of the rule of a pick by time,
     `pick.line`; a stop's `stalled` that no stop was logged, but a due step of the session's did
     not start, with that step, `step`, when the record names it; a merge's `approval` why the
@@ -115,6 +118,13 @@ class Row(Frozen, frozen=True, kw_only=True):
     stalled: bool = False
     step: str | None = None
     approval: str | None = None
+    asked: Moment | None = None
+
+
+def waited(row: Row) -> Moment:
+    """The moment `row` has waited for the owner since, as the list shows and orders it: when
+    the newest question of its wait reached him, else when its wait began."""
+    return row.since if row.asked is None else row.asked
 
 
 type Rows = tuple[Row, ...]

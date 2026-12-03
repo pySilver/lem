@@ -19,6 +19,7 @@ from unit.sessions.terminal import with_caller
 from unit.sessions.test_use_cases import here_of
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -92,16 +93,50 @@ def test_a_held_row_returns_when_the_reply_turn_ends(
     assert [row.key for row in scope.scoped(seen, None, NOW).rows] == [key]
 
 
-def opened(here: Here) -> str:
-    terminal = here.ports.terminal
-    opening = Opening(
-        name="gift-note", cwd=str(here.where.checkout), command=("claude",)
+def test_the_look_at_a_session_has_the_moment_its_newest_turn_ended(
+    tmp_path: Path,
+) -> None:
+    terminal, harness = with_caller(), SigningHarness()
+    here = here_of(tmp_path, terminal, harness)
+    hold = OwnerHold(on="interview", line="the interview", since=MOMENT)
+    tasks.create(here.where.state, record("report-dates", status="shaping", hold=hold))
+    session = opened(here, "report-dates")
+    on_record.append(
+        here.folder("report-dates"),
+        SessionLine(
+            at=MOMENT,
+            source="startup",
+            claude="claude-1",
+            transcript="/t/claude-1",
+            pane=session,
+            task="report-dates",
+        ),
     )
+    harness.by_task["report-dates"] = (
+        Transcript(path="/t/claude-1", claude="claude-1"),
+    )
+    asked = MOMENT + timedelta(minutes=34)
+    harness.signs_of["/t/claude-1"] = Signs(sign=asked, turn="ended", ended=asked)
+    assert ended_of(here) == asked
+    harness.signs_of["/t/claude-1"] = Signs(sign=asked, turn="runs")
+    assert ended_of(here) is None
+    # A process that does not read gives no turn, and so no moment it ended.
+    harness.signs_of["/t/claude-1"] = Signs(sign=asked, ended=asked, read=False)
+    assert ended_of(here) is None
+
+
+def ended_of(here: Here) -> datetime | None:
+    (look,) = looking.looked(here, NOW).looks
+    assert look.session is not None and look.session.live
+    return look.session.ended
+
+
+def opened(here: Here, slug: str = "gift-note") -> str:
+    terminal = here.ports.terminal
+    opening = Opening(name=slug, cwd=str(here.where.checkout), command=("claude",))
     session = terminal.open(opening)
     log.append(
-        here.folder("gift-note"),
-        acts.Open(
-            session=session, name="gift-note", phase="fast", why="new", at=MOMENT
-        ),
+        here.folder(slug),
+        acts.Open(session=session, name=slug, phase="fast", why="new", at=MOMENT),
     )
     return session

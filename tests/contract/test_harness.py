@@ -652,7 +652,9 @@ ENDED_AT = datetime(2026, 11, 22, 10, 15, 42, tzinfo=UTC)
 def test_a_transcript_alone_gives_its_newest_turn(claude: Folder) -> None:
     # A message that reaches a parked pane writes a record and runs no turn.
     queued = {"type": "queue-operation", "timestamp": "2026-11-22T15:53:31Z"}
-    assert signs(own(claude, queued)) == Signs(sign=ENDED_AT, turn="ended")
+    assert signs(own(claude, queued)) == Signs(
+        sign=ENDED_AT, turn="ended", ended=ENDED_AT
+    )
 
 
 def test_a_newer_subagent_gives_the_sign_and_never_the_turn(claude: Folder) -> None:
@@ -669,7 +671,8 @@ def test_a_newer_subagent_gives_the_sign_and_never_the_turn(claude: Folder) -> N
     )
     write(meta, prompt("x", "2026-11-22T12:00:00Z"))
     newer = datetime(2026, 11, 22, 10, 51, tzinfo=UTC)
-    assert signs(transcript) == Signs(sign=newer, turn="ended")
+    # The subagent's newer record never gives the moment the session's turn ended.
+    assert signs(transcript) == Signs(sign=newer, turn="ended", ended=ENDED_AT)
     # beside the port: the main thread's own newest sign, which picks a session's turn
     looks = harness_claude.bind(place(Path(transcript.path).parent))
     assert looks.main_sign(transcript) == ENDED_AT
@@ -686,7 +689,7 @@ def test_a_bash_command_of_the_session_is_a_shell(claude: Folder) -> None:
 def test_a_hooks_process_and_caffeinate_are_no_shell(claude: Folder) -> None:
     hook = "/usr/bin/python3 /Users/someone/.local/bin/mailbox-chat.py claude-hook"
     found = signs(own(claude), hook, "caffeinate -i -t 300")
-    assert found == Signs(sign=ENDED_AT, shell=False, turn="ended")
+    assert found == Signs(sign=ENDED_AT, shell=False, turn="ended", ended=ENDED_AT)
 
 
 def test_a_shell_of_another_claude_is_not_this_sessions(claude: Folder) -> None:
@@ -715,7 +718,12 @@ def test_a_process_file_whose_pid_is_gone_gives_no_signs(claude: Folder) -> None
 
 def test_a_process_table_that_could_not_be_read_gives_no_signs(claude: Folder) -> None:
     found = signs(own(claude), table=UnreadTable())
-    assert (found.read, found.shell, found.turn) == (False, False, None)
+    assert (found.read, found.shell, found.turn, found.ended) == (
+        False,
+        False,
+        None,
+        None,
+    )
     assert found.sign == ENDED_AT
 
 
@@ -723,7 +731,7 @@ def test_no_turn_when_the_signs_do_not_read_or_no_record_decides(
     claude: Folder,
 ) -> None:
     running = own(claude, reply("tool_use", "Bash", at="2026-11-22T10:16:00Z"))
-    assert signs(running).turn == "runs"
+    assert (signs(running).turn, signs(running).ended) == ("runs", None)
     assert signs(running, table=FakeTable()).turn is None
     undecided = claude.transcript(
         "f0410fb9", {"type": "permission-mode"}, reply(None), {"type": "attachment"}
@@ -742,7 +750,7 @@ def test_the_transcript_its_subagents_and_its_process_file(claude: Folder) -> No
         claude, {"type": "queue-operation", "timestamp": "2026-11-22T15:53Z"}
     )
     assert signs(transcript, SNAPSHOT_LINE) == Signs(
-        sign=ENDED_AT, shell=True, turn="ended"
+        sign=ENDED_AT, shell=True, turn="ended", ended=ENDED_AT
     )
     claude.subagent(
         transcript,
@@ -750,7 +758,9 @@ def test_the_transcript_its_subagents_and_its_process_file(claude: Folder) -> No
         prompt("x", "2026-11-22T10:50:00Z", isSidechain=True),
     )
     later = datetime(2026, 11, 22, 10, 50, tzinfo=UTC)
-    assert signs(transcript) == Signs(sign=later, shell=False, turn="ended")
+    assert signs(transcript) == Signs(
+        sign=later, shell=False, turn="ended", ended=ENDED_AT
+    )
 
 
 def test_a_fork_of_another_task_logged_under_the_task_gives_no_sign_of_the_task(
@@ -801,7 +811,6 @@ def test_the_machines_process_table_gives_the_children_of_a_live_process(
         child.terminate()
         child.wait()
     assert any(mark in line for line in found or ())
-    assert read == Signs(
-        sign=datetime(2026, 11, 25, 10, 5, tzinfo=UTC), shell=True, turn="ended"
-    )
+    ended = datetime(2026, 11, 25, 10, 5, tzinfo=UTC)
+    assert read == Signs(sign=ended, shell=True, turn="ended", ended=ended)
     assert claude_processes.Machine().children(child.pid) is None

@@ -18,7 +18,7 @@ from lem.model.criteria import change, waits
 from lem.model.landing.merge import LAND_OWNER, MOVED
 from lem.model.landing.merge_standing import kept
 from lem.model.owner import merges, merging, verbs, waiting
-from lem.model.owner.looks import Look
+from lem.model.owner.looks import Look, Session, waited
 from lem.records.approvals import PersonaRead
 from lem.records.criteria import Criteria
 from lem.records.holds import (
@@ -51,6 +51,8 @@ from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.records.base import Moment
 
 NOW = MOMENT + timedelta(hours=1)
 
@@ -106,6 +108,94 @@ def test_an_interview_is_his_until_its_read_runs_and_his_again_when_it_is_in() -
     ]
     writing = replace(during, criteria=Criteria())
     assert rows(Look(record=replace(asking.record, task=writing))) == []
+
+
+def at(minutes: float) -> Moment:
+    """A moment `minutes` after 10:00, the records' moment."""
+    return MOMENT + timedelta(minutes=minutes)
+
+
+def asking(slug: str = "report-dates", *, ended: Moment | None, **task: object) -> Look:
+    """Task `slug` in its interview since 10:00, whose live session does not work and whose
+    newest turn ended at `ended`."""
+    hold = held("interview", "the interview waits for the owner")
+    session = Session(live=True, since=MOMENT, ended=ended)
+    return seen(look(slug, status="shaping", hold=hold, **task), session=session)
+
+
+def test_criterion_1_the_interviews_row_counts_from_the_sessions_newest_question() -> (
+    None
+):
+    """The interview of report-dates began at 10:00; its fourth question ended the session's
+    turn at 10:34. At 10:36 the row counts from 10:34, and its wait from 10:00."""
+    (row,) = waiting.rows((asking(ended=at(34)),), now=at(36))
+    assert (row.kind, row.key, row.since, row.asked) == (
+        "held",
+        "held:report-dates",
+        MOMENT,
+        at(34),
+    )
+    assert waited(row) == at(34)
+
+
+def test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him() -> (
+    None
+):
+    """The questions of report-dates ended at 10:45, the personas' read was in at 10:49 and
+    the session's turn that showed the criteria ended at 10:50: the criteria's row counts from
+    10:50, under the interview's hold and under the criteria's own."""
+    ended = Span(name="interview", start=MOMENT, end=at(45))
+    read_in = PersonaRead(by="lem", started=at(46), ended=at(49))
+    shown = asking(ended=at(50), spans=(ended,), criteria=Criteria(reads=(read_in,)))
+    (row,) = waiting.rows((shown,), now=at(52))
+    assert (row.kind, row.since, waited(row)) == ("criteria", MOMENT, at(50))
+    own = replace(held("criteria"), since=at(48))
+    criteria = seen(
+        look("report-dates", status="shaping", hold=own),
+        session=Session(live=True, since=MOMENT, ended=at(50)),
+    )
+    (again,) = waiting.rows((criteria,), now=at(52))
+    assert (again.kind, again.since, waited(again)) == ("criteria", at(48), at(50))
+
+
+def test_the_row_keeps_its_holds_moment_without_a_turn_that_ended_after_it() -> None:
+    """A turn that ended before the wait began, a turn whose end is not known, a session that
+    does not live, and a wait that is not the shape's leave the row at the hold's moment."""
+    before = replace(held("interview"), since=at(10))
+    earlier = seen(
+        look(status="shaping", hold=before),
+        session=Session(live=True, since=MOMENT, ended=at(5)),
+    )
+    unknown = asking(ended=None)
+    dead = seen(
+        asking(ended=at(34)), session=Session(live=False, since=MOMENT, ended=at(34))
+    )
+    order = seen(
+        look(status="queued", hold=held("order", "the order waits for the owner")),
+        session=Session(live=True, since=MOMENT, ended=at(34)),
+    )
+    for each, began in (
+        (earlier, at(10)),
+        (unknown, MOMENT),
+        (dead, MOMENT),
+        (order, MOMENT),
+    ):
+        found = [row for row in waiting.rows((each,), now=at(36)) if row.kind == "held"]
+        assert [(row.asked, waited(row)) for row in found] == [(None, began)]
+
+
+def test_rows_of_one_kind_keep_the_order_of_the_moments_they_show() -> None:
+    """report-dates waits since 10:00 and its newest question since 10:34; gift-note waits
+    since 10:10 with no newer question: gift-note has waited longer, so it comes first."""
+    newer = replace(
+        held("interview", "the interview waits for the owner"), since=at(10)
+    )
+    other = seen(
+        look("gift-note", status="shaping", hold=newer),
+        session=Session(live=True, since=MOMENT),
+    )
+    found = waiting.rows((asking(ended=at(34)), other), now=at(36))
+    assert [row.task for row in found] == ["gift-note", "report-dates"]
 
 
 def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:

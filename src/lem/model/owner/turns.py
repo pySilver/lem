@@ -19,14 +19,23 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.task import Task
 
-# The waits that go on without him in a night's task.
-GOES_ON = frozenset(("interview", "criteria"))
+# The owner's waits of the shape: the interview's questions, and the criteria's yes.
+SHAPE = frozenset(("interview", "criteria"))
+# The waits that go on without him in a night's task: the shape's.
+GOES_ON = SHAPE
 
 
 def held(task: Task) -> OwnerHold | None:
     """The owner's hold of the task, or None."""
     hold = task.hold
     return hold if isinstance(hold, OwnerHold) else None
+
+
+def shaped(task: Task) -> bool:
+    """Whether the task is held for the owner's wait in the shape: its interview or its
+    criteria."""
+    hold = held(task)
+    return hold is not None and hold.on in SHAPE
 
 
 def his_turn(task: Task) -> bool:

@@ -9,6 +9,7 @@ from lem.board.inputs.names import pull_link
 from lem.board.inputs.task.head import Fact
 from lem.board.views import sessions
 from lem.board.views.panel.common import closed, pull_of, stamp
+from lem.model.owner import turns
 
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
@@ -81,8 +82,8 @@ def live_fact(seen: Seen) -> Fact:
 
 
 def time_fact(world: World, seen: Seen, standing: Standing) -> Fact:
-    """How long the task is in its state, or how long ago it ended and how long it was
-    open."""
+    """How long the task is in its state (in the shape, for its wait there), or how long ago
+    it ended and how long it was open."""
     task, now = seen.record.task, world.clock.now
     if closed(task):
         return ended_fact(world, seen, standing)
@@ -90,7 +91,7 @@ def time_fact(world: World, seen: Seen, standing: Standing) -> Fact:
     opened = stamp(world, task.opened)
     return Fact(
         key=TIME,
-        term="In this state",
+        term="In the shape" if turns.shaped(task) else "In this state",
         when=clock.since(standing.since, now),
         sub=f"since {since} · opened {opened}",
     )

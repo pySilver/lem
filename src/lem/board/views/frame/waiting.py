@@ -9,6 +9,7 @@ from lem.board.inputs.sidebar import Waiting
 from lem.board.views import owed, where
 from lem.board.views.panel import inbox
 from lem.board.views.waits import facts, kinds, rows
+from lem.model.owner.looks import waited
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -33,7 +34,7 @@ def row_of(world: World, group: Rows) -> Waiting:
         look=said.look,
         icon=said.icon,
         verb=verb,
-        since=clock.since(row.since, world.clock.now, said.note),
+        since=clock.since(waited(row), world.clock.now, said.note),
         task=names.title_of(row.task),
         things=len(group),
         href=rows.href_of(world, seen, row, world.viewer.view),

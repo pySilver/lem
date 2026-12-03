@@ -38,12 +38,14 @@ class Transcript(Frozen, frozen=True, kw_only=True):
 
 class Signs(Frozen, frozen=True, kw_only=True):
     """The signs of work of a session: its newest sign, a shell command that runs, whether a
-    turn runs or ended, and whether its process could be read. The newest sign comes from the
-    transcript and can be known with `read=False`."""
+    turn runs or ended, the moment that turn ended (None while it runs or no record decides),
+    and whether its process could be read. The newest sign comes from the transcript and can
+    be known with `read=False`; the turn and its end only when the process reads."""
 
     sign: Moment | None = None
     shell: bool = False
     turn: Literal["runs", "ended"] | None = None
+    ended: Moment | None = None
     read: bool = True
 
 

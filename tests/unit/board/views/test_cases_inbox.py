@@ -11,14 +11,19 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.addons.inbox import messages, records
-from lem.board.views import inbox_read, owed, standing
+from lem.board.inputs.parts import When
+from lem.board.views import cards, inbox_read, owed, standing
+from lem.board.views.frame import waiting as frame_waiting
 from lem.board.views.inbox_read import Inbox, Sent
-from lem.board.views.panel import inbox, inbox_words, phases
-from lem.model.owner.looks import Session
+from lem.board.views.panel import head, inbox, inbox_words, now_parts, phases, places
+from lem.board.views.waits import view
+from lem.model.owner.looks import Session, waited
+from lem.records.approvals import PersonaRead
+from lem.records.criteria import Criteria
 from lem.records.holds import BreakerHold, OwnerHold
 from lem.records.journal.task import StateNoted
 from lem.records.task import Shape
-from lem.records.work import Plan
+from lem.records.work import Plan, Span
 from unit.board.views.small import task, world
 
 if TYPE_CHECKING:
@@ -174,7 +179,7 @@ def clocks(seen: World) -> tuple[datetime | None, datetime]:
     and as its pill and its time in this state do (`Standing.since`)."""
     found = owed.seen(seen, SLUG)
     rows = owed.of_task(seen, SLUG)
-    row = rows[0].since if rows else None
+    row = waited(rows[0]) if rows else None
     return row, standing.standing(found, rows).since
 
 
@@ -209,6 +214,117 @@ def test_a_new_session_of_a_held_task_leaves_the_clock_of_its_wait() -> None:
     resumed = Session(live=True, since=at(150))
     seen = replace(task(status="shaping", since=at(2), hold=criteria), session=resumed)
     assert clocks(world(seen, now=at(155))) == (at(104), at(104))
+
+
+INTERVIEW = OwnerHold(
+    on="interview", line="the interview waits for the owner", since=MOMENT
+)
+QUESTION = "waits for you since the session's newest question"
+SHAPE = "in the shape since 10:00"
+
+
+def interview(
+    ended: datetime | None,
+    now: datetime,
+    spans: tuple[Span, ...] = (),
+    criteria: Criteria | None = None,
+) -> World:
+    """gift-note in its interview since 10:00 at `now`, whose live session's newest turn ended
+    at `ended`, with the interview's `spans` and its `criteria`."""
+    asked = task(
+        status="shaping",
+        since=MOMENT,
+        hold=INTERVIEW,
+        spans=spans,
+        criteria=criteria or Criteria(),
+    )
+    session = Session(live=True, since=MOMENT, ended=ended)
+    return world(replace(asked, session=session), now=now)
+
+
+class Times(msgspec.Struct, frozen=True, kw_only=True):
+    """The times of a task as the board shows them: its row of Waits for you, its row of the
+    sidebar, its pill, its card, its panel's time fact (with its term) and its panel's foot
+    (with its note)."""
+
+    row: When
+    sidebar: When
+    pill: When
+    card: When
+    fact: tuple[str, When | None]
+    foot: tuple[str, When]
+
+
+def times(seen: World) -> Times:
+    """The times of the task of `seen`, which has one row of Waits for you."""
+    found = owed.seen(seen, SLUG)
+    rows = owed.of_task(seen, SLUG)
+    where = standing.standing(found, rows)
+    (stack,) = view.waits(seen).stacks
+    (sidebar,) = frame_waiting.waiting(seen, owed.stacks(seen))
+    fact = places.time_fact(seen, found, where)
+    foot = now_parts.foot(seen, found, where)
+    return Times(
+        row=stack.waits[0].since,
+        sidebar=sidebar.since,
+        pill=head.pill(seen, found, where).since,
+        card=cards.time_of(seen, found, where),
+        fact=(fact.term, fact.when),
+        foot=(foot.note, foot.timer),
+    )
+
+
+def test_criterion_1_and_3_the_row_counts_from_the_newest_question_and_the_pill_the_shape() -> (
+    None
+):
+    """The interview of gift-note began at 10:00, and the session's turn that asked its fourth
+    question ended at 10:34. At 10:36 its row and its sidebar row say 2m and the wait for the
+    owner; its pill, its card, its time fact and its foot say 36m in the shape."""
+    shown = times(interview(at(34), at(36)))
+    asked = When(at=at(34), shown="2m 00s", title=QUESTION, ticks="since")
+    shape = When(at=MOMENT, shown="36m", ticks="since")
+    titled = replace(shape, title=SHAPE)
+    assert shown == Times(
+        row=asked,
+        sidebar=asked,
+        pill=titled,
+        card=titled,
+        fact=("In the shape", shape),
+        foot=("in the shape", shape),
+    )
+    assert clocks(interview(at(34), at(36))) == (at(34), MOMENT)
+
+
+def test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him() -> (
+    None
+):
+    """The questions of gift-note ended at 10:45 and the personas' read was in at 10:49; the
+    session's turn that showed the criteria ended at 10:50. At 10:52 the criteria's row says
+    2m and that they reached him then; the pill still counts from 10:00."""
+    spans = (Span(name="interview", start=MOMENT, end=at(45)),)
+    read_in = PersonaRead(by="lem", started=at(46), ended=at(49))
+    criteria = Criteria(reads=(read_in,))
+    shown = times(interview(at(50), at(52), spans, criteria))
+    assert shown.row == When(
+        at=at(50),
+        shown="2m 00s",
+        title="waits for you since the criteria reached you",
+        ticks="since",
+    )
+    assert (shown.pill.at, shown.pill.shown, shown.pill.title) == (MOMENT, "52m", SHAPE)
+
+
+def test_a_row_of_the_shape_with_no_newer_turn_end_counts_from_its_hold_in_this_state() -> (
+    None
+):
+    """A session whose newest turn's end is not known, or ended before the interview began,
+    leaves the row at the hold's moment with the hover it had: "in this state"."""
+    for ended in (None, at(-5)):
+        shown = times(interview(ended, at(36)))
+        assert shown.row == When(
+            at=MOMENT, shown="36m", title="in this state", ticks="since"
+        )
+        assert shown.pill.title == SHAPE
 
 
 def test_the_phases_of_the_fast_track_and_of_the_standard_track() -> None:

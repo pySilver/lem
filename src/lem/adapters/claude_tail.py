@@ -3,21 +3,32 @@
 
 The newest records are at a transcript's end, and a long session's transcript runs to many
 megabytes, so the signs read it from its end, a block at a time, and stop at the first record
-that answers (`claude_turns`). A file that does not read gives no sign and no turn.
+that answers (`claude_turns`). The newest turn and the moment it ended come from the one record
+that decides the turn, in one read. A file that does not read gives no sign, no turn and no
+moment.
 """
 
 from contextlib import closing, contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from lem.adapters import claude_transcript, claude_turns
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterator
+    from collections.abc import Generator, Iterable, Iterator
     from datetime import datetime
     from pathlib import Path
 
 # How much of a file is read at a time from its end, in bytes (`signs.BLOCK` on `main`, a guess).
 BLOCK = 65536
+
+
+class Newest(NamedTuple):
+    """The session's newest turn: whether it runs or ended, None when no record decides; and
+    the moment it ended, None while it runs, when no record decides, or when the time of the
+    record that ended it does not read."""
+
+    turn: claude_turns.Turn | None = None
+    ended: datetime | None = None
 
 
 def tail_lines(path: Path, block: int = BLOCK) -> Generator[bytes]:
@@ -53,10 +64,21 @@ def file_sign(path: Path) -> datetime | None:
         return None
 
 
-def file_turn(path: Path) -> claude_turns.Turn | None:
-    """Whether the newest turn of the transcript at `path` runs; None when it does not read."""
+def file_turn(path: Path) -> Newest:
+    """Whether the newest turn of the transcript at `path` runs, and the moment it ended; neither
+    when the file does not read."""
     try:
         with newest_first(path) as records:
-            return claude_turns.turn_of(records)
+            return newest_turn(records)
     except OSError:
-        return None
+        return Newest()
+
+
+def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
+    """The newest turn of `records`, newest first, and the moment of the record that decides it
+    when that record says the turn ended."""
+    found = claude_turns.turn_of(records)
+    if found is None:
+        return Newest()
+    turn, at = found
+    return Newest(turn=turn, ended=at if turn == "ended" else None)

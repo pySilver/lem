@@ -15,13 +15,13 @@ from lem.board.views import standing, where, words
 from lem.board.views.panel import go, inbox, ways
 from lem.board.views.waits import facts, kinds
 from lem.model.owner import verbs
+from lem.model.owner.looks import Row, waited
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import View
     from lem.board.inputs.ways import Go
     from lem.board.views.world import Seen, World
-    from lem.model.owner.looks import Row
 
 UNDER: View = "waits"
 # The rows whose click opens a session through the tailnet door.
@@ -42,7 +42,7 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         verb=verb,
         href=href_of(world, seen, row, UNDER),
         go=go_of(world, seen, row),
-        since=clock.since(row.since, world.clock.now, said.note),
+        since=clock.since(waited(row), world.clock.now, said.note),
         task=names.title_of(task.slug),
         state=standing.standing(seen, rows).label,
         what=told.what,

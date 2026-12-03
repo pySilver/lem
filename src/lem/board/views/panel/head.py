@@ -8,6 +8,7 @@ from lem.board.inputs import clock
 from lem.board.inputs.names import title_of
 from lem.board.inputs.task.head import Pill, TaskHead
 from lem.board.views.panel import acts, common, facts, keyline, shown, tags
+from lem.model.owner import turns
 
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
@@ -39,13 +40,21 @@ def flat(text: str) -> str:
 
 
 def pill(world: World, seen: Seen, standing: Standing) -> Pill:
-    """The status, and how long it is in it; for a task that ended, how long ago."""
+    """The status, and how long it is in it; for a task that ended, how long ago. In the
+    shape, its hover says that the time is the shape's, which the row of the owner's wait does
+    not count (`kinds.asked_said`)."""
     now = world.clock.now
-    ended = common.closed(seen.record.task)
-    when = clock.gone if ended else clock.since
+    task = seen.record.task
+    if common.closed(task):
+        when = clock.gone(standing.since, now)
+    else:
+        title = None
+        if turns.shaped(task):
+            title = f"in the shape since {common.stamp(world, standing.since)}"
+        when = clock.since(standing.since, now, title)
     return Pill(
         look=standing.look,
         label=standing.label,
         live=standing.live,
-        since=when(standing.since, now),
+        since=when,
     )

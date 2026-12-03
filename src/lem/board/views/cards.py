@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.tasks import Progress, TaskCard
 from lem.board.views import chips, hovers, newest, owed, telling, words
+from lem.model.owner import turns
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import When
@@ -35,7 +36,7 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         line=line_of(seen, where, title),
         line_title=hovers.hover(task, not_green(seen)),
         live=where.live and where.column != DONE,
-        since=time_of(world, where),
+        since=time_of(world, seen, where),
         progress=progress_of(seen, where),
         chips=(
             *chips.chips(seen, owed.mine(rows, task.slug)),
@@ -60,13 +61,15 @@ def ask_of(ask: str, title: str) -> str | None:
     return None if not flat or flat.lower() == title.lower() else flat
 
 
-def time_of(world: World, where: Standing) -> When:
-    """How long the task is in its place, or how long ago it ended."""
+def time_of(world: World, seen: Seen, where: Standing) -> When:
+    """How long the task is in its place (in the shape, for its wait there), or how long ago
+    it ended."""
     now, zone = world.clock.now, world.clock.zone
     stamp = clock.stamp(where.since, now, zone)
     if where.column == DONE:
         return clock.gone(where.since, now, f"ended {stamp}")
-    return clock.since(where.since, now, f"in this state since {stamp}")
+    place = "the shape" if turns.shaped(seen.record.task) else "this state"
+    return clock.since(where.since, now, f"in {place} since {stamp}")
 
 
 def progress_of(seen: Seen, where: Standing) -> Progress | None:
