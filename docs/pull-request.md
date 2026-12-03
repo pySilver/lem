@@ -16,7 +16,8 @@ names each failed run, with the commands that failed and the commits after it.
 
 A pull request is not green when one of these is true:
 
-- your tests got less strict, and the review did not agree with the reason in the plan. When the
+- your tests got less strict, and the review did not agree with the reason that the builder gave.
+  For example, a test that is skipped, or a comment that tells a checker to skip a line. When the
   review agrees with the reason, the pull request lists the file with the reason and the review's
   word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;

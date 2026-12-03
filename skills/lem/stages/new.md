@@ -449,7 +449,7 @@ queued task").
    - `shaping` with the line `the criteria wait for the owner: the small change is a full change`
      (a line the record keeps in these words, and the board says as "the task takes the standard
      track"): its builder found a topic in reach, a second rule, a decision the criterion does not
-     settle, a lowered bar, or more than one plain change. Tell him in one line that it takes the
+     settle, or more than one plain change. Tell him in one line that it takes the
      standard track and why, from the report. Read the request again for the standard track, with
      the type, its reason and the careful topics of the read before (`lem task show SLUG`) and a
      topic the builder found; the read keeps who wrote the request:

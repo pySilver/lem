@@ -40,8 +40,9 @@ from lem.model.task import span_forms, spans
 from lem.records.criteria import Waited
 from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
-from lem.records.landing.checks import CriterionCheck, Edited, Lowered
+from lem.records.landing.checks import CriterionCheck
 from lem.records.landing.propose import MergeRead, Standing
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Filed, Finding, Named
 from lem.records.landing.start import Based, Polished, Resolution
 from lem.records.task import Shape
@@ -658,7 +659,7 @@ def test_the_polish_pass_the_size_and_the_bar() -> None:
     )
     out = text_of(record).splitlines()
     assert "- the polish pass: 1 commit, 0 items filed in the backlog" in out
-    assert "- the bar: no mark of a lowered bar found" in out
+    assert "- the bar: the review found no lowered bar" in out
     assert "- size: ? files, ? changed lines" in out
 
 
@@ -1057,32 +1058,38 @@ def test_a_decision_one_lab_settled_says_so_in_a_green_request_and_is_his_by_the
 
 
 def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> None:
-    lowered = Lowered(
-        path="tests/t.py",
-        how="a test removed",
+    held = Named(
+        name="tests/t.py",
+        line=7,
+        what="a test removed",
         reason="it tested a dead flag.",
-        reviewer="the flag is gone with 2.0",
         holds=True,
+        why="the flag is gone with 2.0",
     )
-    unjudged = replace(lowered, path="tests/u.py", holds=None)
-    checked = replace(
-        CHECKED, lowered=(lowered, unjudged, replace(lowered, reviewer=None))
-    )
-    assert pr_checks.lowered_lines(checked, full=True) == (
+    moved = replace(held, name="tests/u.py", line=None, reason=None, holds=False)
+    review = replace(REVIEWED, lowered=(held, moved))
+    assert pr_checks.lowered_lines(Landing(reviews=(review,))) == (
         "- the bar is lowered, with these reasons:",
         (
-            "  - `tests/t.py` (a test removed): it tested a dead flag. The review: the "
+            "  - `tests/t.py:7` (a test removed): it tested a dead flag. The review: the "
             "reason holds: the flag is gone with 2.0"
         ),
         (
-            "  - `tests/u.py` (a test removed): it tested a dead flag. The review: no "
-            "verdict: the flag is gone with 2.0"
-        ),
-        (
-            "  - `tests/t.py` (a test removed): it tested a dead flag. No review said "
-            "anything of it."
+            "  - `tests/u.py` (a test removed): no reason given. The review: the reason "
+            "does not hold: the flag is gone with 2.0"
         ),
     )
+    # a review of Lem 0.4.17 did not judge the bar, whatever its list held
+    old = replace(
+        REVIEWED, lowered=(Named(name="tests/v.py", why="fine"),), bar_listed=False
+    )
+    assert pr_checks.lowered_lines(Landing(reviews=(old,))) == (
+        "- the bar: no review of this release judged it",
+    )
+    assert pr_checks.lowered_lines(Landing(reviews=(REVIEWED,))) == (
+        "- the bar: the review found no lowered bar",
+    )
+    assert pr_checks.lowered_lines(Landing()) == ("- the bar: no review judged it",)
 
 
 def test_a_change_of_a_criterion_is_one_line_with_what_it_was_and_who() -> None:
@@ -1346,15 +1353,9 @@ def test_an_item_reason_does_not_change_its_jev_identity() -> None:
 
 def test_the_careful_line_and_the_review_lines_on_the_standard_track() -> None:
     called = replace(REVIEWED, careful=False, careful_why="it reaches no topic.")
-    bar_read = replace(
-        CHECKED,
-        edited=(Edited(path="tests/test_login.py", kind="test"),),
-        not_covered=(".custom",),
-    )
-    facts = Facts(notes=FULL_NOTES, bar_read=bar_read)
+    facts = Facts(notes=FULL_NOTES)
     out = text_of(with_landing(full(), reviews=(called,)), facts).splitlines()
-    assert "- the change edits 1 existing test (`tests/test_login.py`)" in out
-    assert "- the bar has no marks of its own for files of these kinds: .custom" in out
+    assert "- the bar: the review found no lowered bar" in out
     assert "- careful: no; the review says no: it reaches no topic" in out
     assert (
         "- the review, round 1 (one read; answered: claude): clean, 0 must-fix, 0 should, "

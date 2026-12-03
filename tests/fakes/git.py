@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.ports.faults import Unanswered
+from lem.ports.git_changes import Gone
 from lem.ports.git_facts import (
     LEASE,
     Commit,
@@ -491,6 +492,21 @@ class ModelGit:
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         return self.diff_stat(where, since, until).paths
+
+    def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]:
+        # A move is paired by equal content only: git's `-M` pairs a moved file whose content
+        # changed too (`contract/test_git.py`), and this model calls it a deletion.
+        before = self.objects[self.must(where, since)].tree
+        after = self.objects[self.must(where, until)].tree
+        came = sorted(path for path in after if path not in before)
+        return tuple(
+            Gone(
+                path=path,
+                to=next((new for new in came if after[new] == before[path]), None),
+            )
+            for path in sorted(before)
+            if path not in after
+        )
 
     def changed_lines(
         self, where: Path, since: str, until: str, path: str

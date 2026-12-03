@@ -75,9 +75,8 @@ def kept(
     at: Moment,
     unread: bool = False,
 ) -> Record:
-    """The record with the run and its end; on the fast track, a lowered bar takes the task to
-    the standard track. A passed run of a contract that moved since it began is refused, not
-    written: it is no evidence of the contract of now."""
+    """The record with the run and its end. A passed run of a contract that moved since it
+    began is refused, not written: it is no evidence of the contract of now."""
     if verdict.run.outcome == "passed":
         refused = contract.moved(record.task, verdict.contract)
         if refused is not None:
@@ -91,12 +90,5 @@ def kept(
         code=None if verdict.refusal is None else verdict.refusal.code,
     )
     if refused is not None:
-        changed = changes.landing(changed, refused=refused)
-    if not verdict.reshape:
-        return changed
-    slug = record.task.slug
-    line = (
-        f"{slug} lowers the bar, which a task on the fast track never does: it takes the "
-        "standard track, and the interview comes first"
-    )
-    return checks_record.reshaped(changed, line=line, at=at)
+        return changes.landing(changed, refused=refused)
+    return changed

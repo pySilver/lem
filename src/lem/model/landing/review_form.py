@@ -1,7 +1,8 @@
 """What `read --record` refuses in a review's record that its decoder takes: an attempt that
 is not the one due, a tip that is not the branch's, no careful call, a careful change under the
 full set, a round with no profile named, a full set that leaves one out, findings nobody
-answered for, and a lowered bar the record says nothing of (`land.cmd_read` on `main`).
+answered for (`land.cmd_read` on `main`), and an answer that gives no list of the lowered bars
+it found (`model/landing/bar.py`).
 
 A record that no source answered (`answered` empty, each source in `silent` with why, nothing
 found) is a silent attempt: it makes no careful call and counts as an attempt.
@@ -19,6 +20,33 @@ if TYPE_CHECKING:
 SHA = re.compile(r"[0-9a-f]{40}")
 # The characters of a commit wherever a refusal of `read` names one in short.
 SHORT = 12
+NO_LIST = (
+    "the record gives no `bar`: an answered review lists each lowered bar it found in the "
+    "diff, and `[]` says that it found none"
+)
+BAR_FIX = (
+    "read step 7 of the review's prompt again (lem land read {0} prints the brief of now) and "
+    'write "bar": one {{"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE '
+    'REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE}} for each lowered bar, '
+    'or "bar": []; give "proof" in the same answer, one verdict for each entry of `proof` in '
+    "the brief, [] when it has none"
+)
+# A reason held with no reason found, and lowered bars not held that the must-fix leave out.
+HELD_BARE = (
+    "the record holds a reason that the builder did not give: {0} has `holds` true and no "
+    "`reason`; with no reason found, a lowered bar does not hold"
+)
+HELD_FIX = (
+    'write the reason the builder gave in `reason`, or "holds": false, a must-fix'
+)
+UNCOUNTED = (
+    "the record does not hold the reason of {0} lowered bar(s) and counts {1} must-fix: each "
+    "reason that does not hold is a must-fix"
+)
+UNCOUNTED_FIX = (
+    "count each lowered bar whose reason does not hold in `must_fix`, and name it in "
+    "review-N.md as a must-fix with its file and line"
+)
 KIND_SAYS = (
     ("read", "one read"),
     ("round", "a review round with the profiles that fit"),
@@ -137,19 +165,21 @@ def names_refused(said: Said) -> Refusal | None:
     return None
 
 
-def bar_refused(said: Said, lowered: tuple[str, ...]) -> Refusal | None:
-    """Why the record says nothing of a file in which the change lowers the bar: the review
-    judges the builder's reason for each such file. An entry with no verdict (`holds`), as a
-    review agent of the release before writes it, is taken with the verdict unknown, which
-    leaves that file a reason the request is not green."""
-    told = {named.name for named in said.lowered}
-    unsaid = [path for path in lowered if path not in told]
-    if not said.answered or not unsaid:
+def bar_refused(said: Said, slug: str) -> Refusal | None:
+    """Why an answered review's list of the lowered bars is not one to take: none given, a
+    reason held that nobody gave, or fewer must-fix than the reasons it does not hold, so that
+    no later read of a resolution alone can drop a bar it did not hold
+    (`review_due.resolution_due` waits for a review with no must-fix). None for a silent
+    attempt, which judges nothing."""
+    if not said.answered:
         return None
-    listed = ", ".join(unsaid)
-    return Refusal(
-        "bar",
-        f"the change lowers the bar in {listed} and the record says nothing of it",
-        '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW '
-        "SAYS OF THE BUILDER'S REASON} for each such file",
-    )
+    if said.lowered is None:
+        return Refusal("bar", NO_LIST, BAR_FIX.format(slug))
+    held = [one for one in said.lowered if one.holds]
+    bare = [one.name for one in held if one.reason is None]
+    if bare:
+        return Refusal("bar", HELD_BARE.format(", ".join(bare)), HELD_FIX)
+    rejected = sum(not one.holds for one in said.lowered)
+    if said.must_fix >= rejected:
+        return None
+    return Refusal("bar", UNCOUNTED.format(rejected, said.must_fix), UNCOUNTED_FIX)

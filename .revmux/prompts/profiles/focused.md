@@ -62,7 +62,8 @@ Silence beats a finding the reader has to disprove. Do not report:
 
 - a defect on a line this change did not touch, unless the change is what makes it reachable
 - anything a linter, compiler or type checker catches. All of them ran before the review and passed
-- a lint or vet rule the code silences deliberately, with the directive visible
+- a lint or vet rule the code silences deliberately, with the directive visible; but a
+  directive or skip that the change adds lowers the bar, and is always reported to the lead
 - a missing test, missing doc or general-quality observation the project's own rules do not ask for
 - a nitpick a senior engineer reading this diff would not raise
 - a behaviour change that is plainly the point of the change

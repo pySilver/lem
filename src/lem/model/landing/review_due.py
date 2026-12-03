@@ -39,13 +39,12 @@ class Floor(Frozen, frozen=True, kw_only=True):
 class Facts(Frozen, frozen=True, kw_only=True):
     """What `read --record` reads besides the record and the world: each reason the request
     is careful, the backlog folder, its files at the base, the items other open tasks'
-    branches add, each keyed `SLUG:PATH`, and the files whose bar the change lowers."""
+    branches add, each keyed `SLUG:PATH`."""
 
     careful: tuple[str, ...] = ()
     folder: str = "docs/backlog"
     at_base: frozenset[str] = frozenset()
     elsewhere: frozenset[str] = frozenset()
-    lowered: tuple[str, ...] = ()
 
 
 def rounds(landing: Landing) -> tuple[Reviewed, ...]:
@@ -80,16 +79,18 @@ def silent_run(landing: Landing) -> int:
 def resolution_due(landing: Landing, world: World) -> Resolution | None:
     """A builder's resolution of a conflict, or Lem's rebuild of its built files, whose one
     read is due: made on this very tip, not read yet, after the newest answered review read
-    the tip before the rebase and left no must-fix (`land.cmd_base` and `land.due_of` on
-    `main`). A commit after it, or a must-fix the review left, makes the change one the rules
-    of a change review whole."""
+    the tip before the rebase, left no must-fix and judged the bar (`land.cmd_base` and
+    `land.due_of` on `main`). A commit after it, a must-fix the review left, or a review of the
+    release before, which did not judge the bar (`model/landing/bar.py`), makes the change one
+    the rules of a change review whole: a read of the resolution alone carries the list of the
+    lowered bars of a review that made one."""
     found = landing.resolution
     if found is None or found.read is not None or found.after != world.tip:
         return None
     answered = [review for review in landing.reviews if review.answered]
     if not answered or answered[-1].tip != found.before:
         return None
-    if answered[-1].counts.must_fix:
+    if answered[-1].counts.must_fix or not answered[-1].bar_listed:
         return None
     return found
 

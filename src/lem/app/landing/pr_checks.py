@@ -1,18 +1,23 @@
 """The checks in the pull request's text (`main:land.pr_text`, `criteria_check_line`,
 `polished`): each command with what it returned, the check of the criteria, the polish pass,
-the cause a bug's investigation found, the bar, and the size of the change."""
+the cause a bug's investigation found, the bar as the review judged it (`model/landing/bar.py`),
+and the size of the change."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_words
+from lem.model.landing import bar, green_words
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
-    from lem.records.landing.checks import Checked, Lowered, Outcome
+    from lem.records.landing.checks import Checked, Outcome
+    from lem.records.landing.record import Landing
+    from lem.records.landing.review import Named
     from lem.records.record import Record
 
-NO_BAR = "- the bar: no mark of a lowered bar found"
+NO_REVIEW = "- the bar: no review judged it"
+NO_BAR = "- the bar: the review found no lowered bar"
+UNJUDGED = "- the bar: no review of this release judged it"
 VERDICTS = MappingProxyType(
     {True: "the reason holds", False: "the reason does not hold", None: "no verdict"}
 )
@@ -40,32 +45,30 @@ def cause(record: Record, *, before: bool) -> Lines:
     return (f"- the cause, as the investigation{when} found it: {found.line}{where}",)
 
 
-def lowered_lines(checked: Checked | None, *, full: bool) -> Lines:
-    """The bar: each file whose bar the change lowered, with its reason on the standard
-    track, or that no mark of a lowered bar was found."""
-    lowered = checked.lowered if checked else ()
-    if not lowered:
+def lowered_lines(landing: Landing) -> Lines:
+    """The bar: each lowered bar the newest answered review found, with the builder's reason
+    and the review's verdict and sentence; or that it found none, that no review of this
+    release judged it, or that no review judged it."""
+    found = bar.listed(landing)
+    if found is None:
+        return (NO_REVIEW if bar.newest(landing) is None else UNJUDGED,)
+    if not found:
         return (NO_BAR,)
-    if not full:
-        listed = "; ".join(map(named, lowered))
-        return (f"- the bar is lowered: {listed}",)
-    return ("- the bar is lowered, with these reasons:", *map(reasoned, lowered))
+    return ("- the bar is lowered, with these reasons:", *map(reasoned, found))
 
 
-def named(lowered: Lowered) -> str:
-    """A lowered bar's file and how."""
-    return f"`{lowered.path}` ({lowered.how})"
+def reasoned(one: Named) -> str:
+    """One lowered bar, at its line where the review named one, with the builder's reason
+    and the review's verdict and sentence."""
+    why = green_words.reason(one.reason or bar.NO_REASON)
+    verdict = VERDICTS[one.holds]
+    return f"  - {located(one)}: {why}. The review: {verdict}: {one.why}"
 
 
-def reasoned(lowered: Lowered) -> str:
-    """One lowered bar with the builder's reason and the review's word on it: whether the
-    reason holds, with its sentence."""
-    why = green_words.reason(lowered.reason or "no reason given")
-    said = "No review said anything of it."
-    if lowered.reviewer is not None:
-        verdict = VERDICTS[lowered.holds]
-        said = f"The review: {verdict}: {lowered.reviewer}"
-    return f"  - `{lowered.path}` ({lowered.how}): {why}. {said}"
+def located(one: Named) -> str:
+    """A lowered bar's file, at its line where the review named one, and what it is."""
+    where = f"{one.name}:{one.line}" if one.line else one.name
+    return f"`{where}` ({one.what})"
 
 
 def size(checked: Checked | None) -> str:

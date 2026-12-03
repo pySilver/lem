@@ -26,14 +26,19 @@ class Finding(Frozen, frozen=True, kw_only=True):
 
 
 class Named(Frozen, frozen=True, kw_only=True):
-    """A reviewer by its name, and why it ran, was left out or was silent; or a file whose bar
-    the change lowers, the review's sentence on the builder's reason, and whether that reason
-    holds (`holds`, a key the release before reads past; None in a word of that release, which
-    leaves the reason the owner's to read)."""
+    """A reviewer by its name, and why it ran, was left out or was silent; or a lowered bar
+    the review found: its file (`name`), the review's sentence on the builder's reason (`why`),
+    whether that reason holds (`holds`; None in a word that gave none, which leaves the reason
+    the owner's to read), and, beside them, its line, what it is and the reason the review
+    found (`line`, `what`, `reason`: keys Lem 0.4.17 reads past, and none in a review of that
+    release, whose list held only the files its checks found)."""
 
     name: str
     why: str
     holds: bool | None = None
+    line: int | None = None
+    what: str | None = None
+    reason: str | None = None
 
 
 class Counts(Frozen, frozen=True, kw_only=True):
@@ -50,12 +55,14 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     """One review attempt, as `read --record` took it: the tip, what it read (the change or a
     conflict's resolution, its scope), the floor and kind, the careful call and why (None for a
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
-    who was silent, the findings, the counts the agent wrote, which go to `file`, and its word
-    on each file whose bar the change lowers (`lowered`, a key the release before ignores; a
-    run of the checks gives it to its bar while this review covers the run's tip), each with
-    whether the builder's reason holds (`holds`, a key the release before reads past); and its
-    verdict on each test's failure on the base (`proof`, a key the release before reads past;
-    none in a review of that release, which leaves each test's verdict unknown)."""
+    who was silent, the findings, the counts the agent wrote, which go to `file`, each lowered
+    bar the review found, with whether the builder's reason holds (`lowered`, which
+    `model/landing/bar.py` reads; empty when it found none), and whether it judged the bar
+    (`bar_listed`: true in an answered review of this release, a key Lem 0.4.17 reads past; none
+    in a review of that release, whose list held only the files its checks found, so that its
+    empty list says nothing); and its verdict on each test's failure on the base (`proof`, a key
+    the release before reads past; none in a review of that release, which leaves each test's
+    verdict unknown)."""
 
     attempt: int
     tip: Sha
@@ -74,6 +81,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     to_file: tuple[str, ...] = ()
     review: TaskPath | None = None
     lowered: tuple[Named, ...] = ()
+    bar_listed: bool = False
     proof: tuple[Proved, ...] = ()
     at: Moment
 

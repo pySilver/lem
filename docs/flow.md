@@ -91,7 +91,8 @@ change. The merge agent merges it when it finds it right, as any green change
 
 The checks run your test commands. The test of each criterion must pass on the branch and fail
 on the old code. The reviewer reads what the test printed on the old code, and says if it failed
-because the change is absent. The review is as large as the change: one read on the fast track,
+because the change is absent. The reviewer also finds each place where your tests got less
+strict, in any language, and says if the builder's reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes each must-fix, in two rounds at most. Then Lem opens
 [the pull request](pull-request.md).

@@ -29,9 +29,9 @@ from lem.model.landing import (
 )
 from lem.model.owner import due, merging
 from lem.model.owner.looks import Look, MergeBasis
-from lem.records.landing.checks import Lowered, Outcome
+from lem.records.landing.checks import Outcome
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Counts
+from lem.records.landing.review import Counts, Named
 from model.landings import LANDING, any_records, any_worlds, opened_landings
 from model.test_green import reworded
 from unit.landing.proposals import picked
@@ -46,7 +46,14 @@ if TYPE_CHECKING:
 
 # A decision of his taken without him that no drawn record holds.
 NEW = picked(9, "Which file", "the short one")
-NOQA = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
+# A lowered bar the review found and did not hold.
+SKIP = Named(
+    name="calc.py",
+    line=1,
+    what="a comment that tells the linter to skip an unused import",
+    holds=False,
+    why="the import is used nowhere",
+)
 LATER = MOMENT + timedelta(days=1)
 # The first words of the why where the rule holds an approval that main's rule let stand:
 # a refusal of the proposed tip on record, which the line read by itself on main.
@@ -120,15 +127,18 @@ def test_other_criteria_hold_it_with_the_same_reasons(
 
 
 def bar_lower(record: Record) -> Record:
-    """One more lowered bar, or the first one lowered further: how much lower is a fact."""
+    """One more lowered bar in the newest answered review's list, or the first one another:
+    what it is is a fact. A record with no answered review has no list, and stays."""
     landing = record.landing or Landing()
-    checked = landing.checked or CHECKED
-    bars = checked.lowered
-    first = (replace(bars[0], how=f"{bars[0].how}, and 1 more"),) if bars else ()
-    lowered = first + bars[1:] if bars else (NOQA,)
-    return replace(
-        record, landing=replace(landing, checked=replace(checked, lowered=lowered))
-    )
+    answered = [at for at, one in enumerate(landing.reviews) if one.answered]
+    if not answered:
+        return record
+    at = answered[-1]
+    bars = landing.reviews[at].lowered
+    first = replace(bars[0], what=f"{bars[0].what}, and 1 more") if bars else SKIP
+    review = replace(landing.reviews[at], lowered=(first, *bars[1:]))
+    reviews = (*landing.reviews[:at], review, *landing.reviews[at + 1 :])
+    return replace(record, landing=replace(landing, reviews=reviews))
 
 
 def run_red(record: Record) -> Record:

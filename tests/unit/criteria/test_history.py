@@ -10,7 +10,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.criteria import approve, change, typed
-from lem.app.landing import checks_record, pr_read
+from lem.app.landing import pr_read
 from lem.app.tasks import shape
 from lem.kernel import clock
 from lem.model.criteria import reads
@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.approvals import ApprovedBy
-    from lem.records.record import Record
 
 SHAPE = Shape(type="feat", why="the export gets a new column", track="full")
 NOTE = "criterion 2 must also cover empty rows"
@@ -135,18 +134,6 @@ def test_a_new_wait_after_his_no_is_ended_by_the_approval_after_it(
         "the criteria waited for the owner's yes from 2026-11-25 10:20 UTC, and the owner "
         "gave it on 2026-11-25 11:00 UTC"
     )
-
-
-def test_the_fast_track_that_grew_is_held_for_the_interview_with_no_wait(
-    checkout: Path,
-) -> None:
-    record: Record = world.read(checkout)
-    grown = checks_record.reshaped(
-        record,
-        line="the criteria wait for the owner: the small change is a full change",
-        at=BEGAN,
-    )
-    assert grown.task.criteria.waited is None
 
 
 def test_a_change_and_its_way_back_both_count_after_the_read(

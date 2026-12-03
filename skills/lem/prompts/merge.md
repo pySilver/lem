@@ -51,6 +51,9 @@ is that file.
    the owner that neither attempt got an answer. Look for what a
    person would want to know before this lands: a criterion the change does not do, a change it
    does that nobody asked for, a decision taken without him that looks wrong once you see the code.
+   A lowered bar that you see in the diff (a comment that tells a checker to skip a line, a test
+   that no longer runs, a weaker assertion) and that the review's `bar` list does not name is a
+   reason to call.
 3. Each criterion's evidence. For each approved criterion, open the test the pull request's text
    cites for it and check that the test holds the assertion the criterion requires: the outcome
    its sentence names, with its values, asserted where the change makes it. A test that runs the

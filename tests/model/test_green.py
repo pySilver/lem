@@ -19,8 +19,8 @@ from lem.model.landing import (
 )
 from lem.model.landing.propose_facts import small
 from lem.records.decisions import CriterionChanged, Decision, Taken
-from lem.records.landing.checks import Lowered
 from lem.records.landing.record import Landing
+from lem.records.landing.review import Named, Reviewed
 from model.landings import LANDING, any_records, any_worlds
 from unit.landing.proposals import changed, picked, taken
 from unit.landing.worlds import PREPARED, task, world
@@ -123,21 +123,23 @@ def test_a_change_the_owner_s_help_on_a_breaker_made_is_his_and_no_reason(
 
 
 # Decisions and lowered bars that give a reason, each with words to change: a pick of the
-# dialectic, a pick no level settled, a criterion changed during the build, and the bar of the
-# guides lowered with the review's word on it or none.
+# dialectic, a pick no level settled, a criterion changed during the build, and two bars the
+# review found and did not hold, one with the builder's reason and one with none.
 DECISIONS = (
     picked(1, "Where the word goes", "the first line"),
     taken(2, "Which word", "the short one", "lead", unsettled=True),
     changed(3, "changed", 1, "the login takes a code."),
 )
 LOWERED = (
-    Lowered(
-        path="tests/unit/guides/test_guides.py",
-        how="1 assertion(s) fewer",
+    Named(
+        name="tests/unit/guides/test_guides.py",
+        line=3,
+        what="an assertion of the guide's size is removed",
         reason="the case is removed on the owner's word.",
-        reviewer="the reason holds: the owner's word says the 800 is no hard limit",
+        holds=False,
+        why="the guide still names 800 as its limit",
     ),
-    Lowered(path="tests/unit/test_login.py", how="a test removed"),
+    Named(name="tests/unit/test_login.py", what="a test removed", why="none is given"),
 )
 OTHER_WORDS = "in other words"
 # The kinds whose words `reworded` changes. The careful topic of the fast track's line is a
@@ -154,22 +156,41 @@ def reworded_decision(decision: Decision) -> Decision:
     return decision
 
 
+def reworded_review(review: Reviewed) -> Reviewed:
+    """`review` with other words for each lowered bar's reason and its sentence on it."""
+    lowered = tuple(
+        replace(one, reason=OTHER_WORDS if one.reason else None, why=OTHER_WORDS)
+        for one in review.lowered
+    )
+    return replace(review, lowered=lowered)
+
+
 def reworded(record: Record) -> Record:
     """`record` with other words in every reason it gives: each decision's, each lowered
     bar's reason and the review's word on it."""
     decisions = tuple(map(reworded_decision, record.task.decisions))
     made = replace(record, task=replace(record.task, decisions=decisions))
     landing = made.landing
-    checked = landing.checked if landing else None
-    if landing is None or checked is None:
+    if landing is None:
         return made
-    lowered = tuple(
-        replace(one, reason=OTHER_WORDS, reviewer=OTHER_WORDS if one.reviewer else None)
-        for one in checked.lowered
+    reviews = tuple(map(reworded_review, landing.reviews))
+    return replace(made, landing=replace(landing, reviews=reviews))
+
+
+def with_bars(record: Record, lowered: tuple[Named, ...]) -> Record:
+    """`record` whose newest answered review lists `lowered`; as it was with none."""
+    landing = record.landing
+    answered = (
+        [at for at, one in enumerate(landing.reviews) if one.answered]
+        if landing
+        else []
     )
-    return replace(
-        made, landing=replace(landing, checked=replace(checked, lowered=lowered))
-    )
+    if landing is None or not answered:
+        return record
+    at = answered[-1]
+    review = replace(landing.reviews[at], lowered=lowered)
+    reviews = (*landing.reviews[:at], review, *landing.reviews[at + 1 :])
+    return replace(record, landing=replace(landing, reviews=reviews))
 
 
 @LANDING
@@ -185,14 +206,10 @@ def test_a_changed_wording_of_any_reason_changes_no_key(
     world: World | None,
     careful: tuple[str, ...],
     decisions: list[Taken | CriterionChanged],
-    lowered: list[Lowered],
+    lowered: list[Named],
 ) -> None:
     task_now = replace(record.task, decisions=(*record.task.decisions, *decisions))
-    made = replace(record, task=task_now)
-    landing = made.landing
-    if landing is not None and landing.checked is not None:
-        checked = replace(landing.checked, lowered=tuple(lowered))
-        made = replace(made, landing=replace(landing, checked=checked))
+    made = with_bars(replace(record, task=task_now), tuple(lowered))
     found = green.found(made, careful, world)
     again = green.found(reworded(made), careful, world)
     assert [reason.key for reason in again] == [reason.key for reason in found]

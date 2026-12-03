@@ -85,9 +85,7 @@ def taken(context: frame.Context, *, path: str) -> Reviewed:
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    context.write(
-        context.record, partial(review_changes.recorded, review=attempt, said=read)
-    )
+    context.write(context.record, partial(review_changes.recorded, review=attempt))
     return attempt
 
 

@@ -64,6 +64,12 @@ def without_new_keys(found: dict[str, object]) -> dict[str, object]:
         if isinstance(part, dict):
             for key in NEW_KEYS:
                 part.pop(key, None)
+    # a review says that it judged the bar, a key of the release after Lem 0.4.17
+    for name in ("reviews", "archived"):
+        reviews = found.get(name)
+        for review in reviews if isinstance(reviews, list) else ():
+            if isinstance(review, dict):
+                review.pop("bar_listed", None)
     return found
 
 

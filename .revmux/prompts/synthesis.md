@@ -48,7 +48,8 @@ count from the findings themselves.
    When the source list above shows the run was degraded, drop nothing: keep every would-be-drop and
    route it to the verifier instead. Corroboration is rarer with a source missing, so the drop rule
    starts eating findings the missing source would have confirmed, and the verifier is the authority
-   anyway.
+   anyway. Never drop a reduction of the bar the change makes (a new suppression, a skipped or
+   deleted test, a weaker assertion): it always reaches the lead, whatever its confidence.
 
 Every output finding carries the ids of the input findings it came from — one id when nothing was
 merged. Attribution is derived from those ids, so an output with none is unusable.

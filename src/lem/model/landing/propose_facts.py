@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from lem.model.landing.items import BacklogItem
 from lem.model.landing.propose_runs import Runs
 from lem.records.base import Frozen
-from lem.records.landing.checks import Checked
 
 if TYPE_CHECKING:
     from lem.records.record import Record
@@ -57,7 +56,6 @@ class Facts(Frozen, frozen=True, kw_only=True):
     heads: tuple[Filing, ...] = ()
     heads_elsewhere: tuple[Filing, ...] = ()
     notes: str = ""
-    bar_read: Checked | None = None
     parts: tuple[str, ...] = ()
     runs: Runs = Runs()
     events: tuple[tuple[int, str], ...] = ()

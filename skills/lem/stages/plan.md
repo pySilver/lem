@@ -152,11 +152,12 @@ with each of its lines and that one. Your report says the same. A task he named 
      written;
    - the decisions the plan takes, each with the answer it assumes and what the answer rests on;
    - what it will not verify, and why;
-   - `## The bar`, only when the change has to lower it (a lint or type suppression, a skipped
-     or deleted test, fewer assertions in a test): one line for each such file, `- PATH: REASON`.
-     The landing refuses a lowered bar with no reason. The review judges the reason: when it
-     holds, the pull request stays green; when it does not, the pull request is not green and
-     the owner reads that line himself. So lower it only where the mark is right.
+   - `## The bar`, only when the change has to lower it (a comment that tells a checker to skip
+     a line, a skipped or deleted test, a weaker assertion): one line for each such file,
+     `- PATH: REASON`. The review finds each lowered bar in the diff and judges its reason: when
+     it holds, the pull request stays green; when it does not, or no reason is given, the pull
+     request is not green and the owner reads that line himself. So lower it only where the
+     mark is right.
    Before writing, read the rule files that cover the files the plan touches and the
    project's lessons (`lem path lessons`). `lem rules
    FILE ...` prints those rule files, the ones with no scope of their own too: do not

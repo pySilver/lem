@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import pytest
 
+from lem.ports.git_changes import Gone
 from lem.ports.git_facts import LEASE, Conflict, GitRefused, Lines
 
 if TYPE_CHECKING:
@@ -368,6 +369,27 @@ class GitContract:
             "docs/backlog/a.md",
             "docs/backlog/c.md",
         )
+
+    def test_the_paths_a_range_deleted_or_moved_each_move_with_where_it_went(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        where = task_worktree(world)
+        commit_file(world, where, "tests/test_old.py", b"assert old()\n")
+        commit_file(world, where, "tests/test_gone.py", b"assert gone()\n")
+        base = commit_file(world, where, "calc.py", b"total = 1\n")
+        (where / "attic").mkdir()
+        (where / "tests/test_old.py").rename(where / "attic/old.py")
+        (where / "tests/test_gone.py").unlink()
+        (where / "calc.py").write_bytes(b"total = 2\n")
+        paths = ("tests/test_old.py", "attic/old.py", "tests/test_gone.py", "calc.py")
+        tip = world.git.commit(where, "move, delete and change", paths)
+        assert isinstance(tip, str)
+        assert world.git.gone(where, base, tip) == (
+            Gone(path="tests/test_gone.py"),
+            Gone(path="tests/test_old.py", to="attic/old.py"),
+        )
+        assert world.git.gone(where, tip, tip) == ()
 
     def test_the_lines_of_a_path_are_the_older_sides_with_the_line_git_names(
         self, tmp_path: Path

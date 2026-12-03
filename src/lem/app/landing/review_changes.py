@@ -1,7 +1,7 @@
 """The pure changes `read` writes through `store.tasks.update` (`land.cmd_read` on `main`): the
 review's span starts with its brief; its record ends the span, adds the attempt with its round
-in the journal, writes the review's word on each lowered bar, marks a resolution read, and notes
-once that a review called careful a request whose plan did not.
+in the journal, marks a resolution read, and notes once that a review called careful a request
+whose plan did not.
 """
 
 from typing import TYPE_CHECKING
@@ -16,7 +16,6 @@ from lem.records.landing.record import Landing
 from lem.records.work import Span
 
 if TYPE_CHECKING:
-    from lem.model.landing.review_said import Said
     from lem.records.base import Moment
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
@@ -56,25 +55,6 @@ def ended(record: Record, *, attempt: int, now: Moment) -> Record:
     return changes.noted(replace(record, task=task), mark)
 
 
-def lowered(record: Record, said: Said) -> Record:
-    """The record with the review's word on each file whose bar the change lowers: its
-    sentence and whether the builder's reason holds."""
-    checked = (record.landing or Landing()).checked
-    if checked is None or not said.answered:
-        return record
-    words = {named.name: named.why for named in said.lowered}
-    verdicts = {named.name: named.holds for named in said.lowered}
-    kept = tuple(
-        replace(
-            one,
-            reviewer=words.get(one.path, one.reviewer),
-            holds=verdicts.get(one.path, one.holds),
-        )
-        for one in checked.lowered
-    )
-    return changes.landing(record, checked=replace(checked, lowered=kept))
-
-
 def missed(record: Record, review: Reviewed) -> Record:
     """The record with one note, the first time, that the review called careful a request
     whose plan did not: a lesson for the retro about the plan's call."""
@@ -88,7 +68,7 @@ def missed(record: Record, review: Reviewed) -> Record:
     return changes.noted(record, entry)
 
 
-def recorded(record: Record, *, review: Reviewed, said: Said) -> Record:
+def recorded(record: Record, *, review: Reviewed) -> Record:
     """The record with the review attempt and everything it says."""
     landing = record.landing or Landing()
     resolution = landing.resolution
@@ -98,5 +78,5 @@ def recorded(record: Record, *, review: Reviewed, said: Said) -> Record:
         record, reviews=(*landing.reviews, review), resolution=resolution
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
-    added = ended(lowered(added, said), attempt=review.attempt, now=review.at)
+    added = ended(added, attempt=review.attempt, now=review.at)
     return missed(added, review)

@@ -19,8 +19,8 @@ from lem.app.landing import (
 )
 from lem.kernel import files
 from lem.model.landing import review_due
+from lem.ports.git_changes import Gone
 from lem.records.base import Frozen
-from lem.records.landing.checks import Edited, Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
 from lem.records.landing.start import Resolution
@@ -45,11 +45,13 @@ RECORD = "reviews/review-{0}.json"
 
 class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
-    request, the plan or the criterion's file, the range and the worktree, the lowered bar, the
-    topics, the items the branch adds, the base's items, the items other open tasks' branches
-    add, each with its task and its `open`, the review tool's folder, the load the owner
-    approved (`load_part.py`), read as a criterion, and each test of the proof on record with
-    the files laid over the base that the branch changed (`review_proof.py`)."""
+    request, the plan or the criterion's file, the range and the worktree, the topics, the
+    items the branch adds, the base's items, the items other open tasks' branches add, each
+    with its task and its `open`, each path the change deleted or moved (`gone`), the review
+    tool's folder, the load the owner approved (`load_part.py`), read as a criterion, and each
+    test of the proof on record with the files laid over the base that the branch changed
+    (`review_proof.py`). No list of the lowered bar: the reviewer finds each one in the diff
+    (`prompts/review.md`, step 7)."""
 
     ask: str
     request: str | None = None
@@ -57,12 +59,11 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     range: str
     rules: str
     worktree: str
-    lowered: tuple[Lowered, ...] = msgspec.field(default=(), name="bar")
     topics: tuple[str, ...] = ()
     filed: tuple[review_facts.Seen, ...] = ()
     backlog: tuple[review_facts.Seen, ...] = ()
     elsewhere: tuple[review_facts.Seen, ...] = ()
-    edited: tuple[Edited, ...] = ()
+    gone: tuple[Gone, ...] = ()
     review: str = REVIEW_TOOL
     load: str | None = None
     proof: tuple[review_proof.Proven, ...] = ()
@@ -106,7 +107,6 @@ def inputs(
     fast track's criterion file."""
     folder, task = context.folder, context.record.task
     approvals = task.criteria.approvals
-    checked = (context.record.landing or Landing()).checked
     span = "..".join(propose_seen.span(context))
     return Inputs(
         ask=task.ask,
@@ -115,12 +115,11 @@ def inputs(
         range=span,
         rules=review_facts.rules_of(context.worktree, span),
         worktree=str(context.worktree),
-        lowered=checked.lowered if checked else (),
         topics=topics,
         filed=found.filed,
         backlog=found.backlog,
         elsewhere=found.elsewhere,
-        edited=found.edited,
+        gone=found.gone,
         load=approvals[-1].load if approvals else None,
         proof=found.proof.tests,
         overlaid=found.proof.overlaid,

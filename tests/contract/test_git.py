@@ -93,6 +93,31 @@ class TestGitCli(GitContract):
         return real_world(folder)
 
 
+def test_a_move_with_an_edit_and_names_with_a_space_or_an_accent_are_moves(
+    tmp_path: Path,
+) -> None:
+    # git pairs a move whose content changed too (`-M`, half alike by default), which the
+    # model git does not: it pairs equal content only
+    world = real_world(tmp_path)
+    where = task_worktree(world)
+    body = "".join(f"assert case_{number}()\n" for number in range(8)).encode()
+    spaced, accented = "tests/test old.py", "tests/test_\u00e9t\u00e9.py"
+    commit_file(world, where, spaced, body)
+    base = commit_file(world, where, accented, body + b"# two\n")
+    (where / "attic").mkdir()
+    (where / spaced).rename(where / "attic/old one.py")
+    (where / "attic/old one.py").write_bytes(body + b"assert one_more()\n")
+    (where / accented).rename(where / "attic/\u00e9t\u00e9.py")
+    named = (spaced, "attic/old one.py", accented, "attic/\u00e9t\u00e9.py")
+    tip = world.git.commit(where, "move two tests out", named)
+    assert isinstance(tip, str), tip
+    found = world.git.gone(where, base, tip)
+    assert [(one.path, one.to) for one in found] == [
+        (spaced, "attic/old one.py"),
+        (accented, "attic/\u00e9t\u00e9.py"),
+    ]
+
+
 def test_reset_refuses_an_ignored_file_at_an_alias_of_the_target(
     tmp_path: Path,
 ) -> None:

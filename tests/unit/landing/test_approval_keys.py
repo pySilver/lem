@@ -13,8 +13,8 @@ from msgspec.structs import replace
 
 from lem.app.landing import reconcile
 from lem.model.landing import (
+    bar,
     green,
-    green_checks,
     green_review,
     merge_approval,
     merge_approval_given,
@@ -26,9 +26,8 @@ from lem.model.landing import (
 )
 from lem.model.landing.merge_asked import Asked
 from lem.records.journal.landing import CheckEnd
-from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import OwnerMerge, Proposed, ReasonKey, Standing
-from lem.records.landing.review import Counts
+from lem.records.landing.review import Counts, Named
 from unit.landing.merges import BY_OWNER, MOVED, SUBJECT, alone, facing, opened
 from unit.landing.proposals import full, picked, with_landing
 from unit.landing.releases import ProposedOf048, StandingOf048
@@ -280,14 +279,23 @@ def keyed(record: Record) -> tuple[tuple[ReasonKey, ...], str]:
 
 WHERE = picked(1, "Where the word goes", "the first line")
 WHICH = picked(2, "Which word", "the short one")
-# The bar the change lowered, with the review's word on it and with none: the words of
-# pull request 119.
-LOWERED = Lowered(
-    path="tests/unit/guides/test_guides.py",
-    how="1 assertion(s) fewer",
+# A bar the change lowered, as the review found it and did not hold it: the file of pull
+# request 119.
+LOWERED = Named(
+    name="tests/unit/guides/test_guides.py",
+    line=3,
+    what="an assertion of the guide's size is removed",
     reason="the case is removed on the owner's word.",
-    reviewer="the reason holds: the owner's word says the 800 is no hard limit",
+    holds=False,
+    why="the guide still names 800 as its limit",
 )
+
+
+def barred(*lowered: Named) -> Record:
+    """A task on the standard track whose review lists `lowered`."""
+    return with_landing(full(), reviews=(replace(REVIEWED, lowered=lowered),))
+
+
 CHANGES = {
     "a new reason": (full(decisions=(WHERE,)), full(decisions=(WHERE, WHICH)), False),
     "a replaced reason": (full(decisions=(WHERE,)), full(decisions=(WHICH,)), False),
@@ -297,21 +305,14 @@ CHANGES = {
         True,
     ),
     "a reworded bar": (
-        with_landing(full(), checked=replace(CHECKED, lowered=(LOWERED,))),
-        with_landing(
-            full(), checked=replace(CHECKED, lowered=(replace(LOWERED, reviewer=None),))
-        ),
+        barred(LOWERED),
+        barred(replace(LOWERED, line=9, reason=None, why="the limit stays")),
         True,
     ),
     # pull request 119's bar, and a repair that removed one more assertion in that file
     "a bar lowered further": (
-        with_landing(full(), checked=replace(CHECKED, lowered=(LOWERED,))),
-        with_landing(
-            full(),
-            checked=replace(
-                CHECKED, lowered=(replace(LOWERED, how="2 assertion(s) fewer"),)
-            ),
-        ),
+        barred(LOWERED),
+        barred(replace(LOWERED, what="two assertions of the guide's size are removed")),
         False,
     ),
 }
@@ -402,32 +403,26 @@ def test_each_review_key_is_the_same_with_a_world_and_with_none_but_the_coverage
     assert keys_of(world_now=False) == (with_world if alone is None else alone)
 
 
-def test_a_lowered_bars_key_holds_its_file_and_how_much_lower_it_is() -> None:
-    noqa = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
-    ignored = replace(noqa, how="type: ignore", line="import os  # type: ignore")
-    other = Lowered(path="other.py", how="noqa")
-    checked = replace(CHECKED, lowered=(noqa, ignored, other))
-    landing = with_landing(opened(), checked=checked).landing
+def test_a_lowered_bars_key_holds_its_file_and_what_it_is() -> None:
+    noqa = Named(
+        name="calc.py",
+        line=1,
+        what="a comment that tells the linter to skip an unused import",
+        holds=False,
+        why="the import is used nowhere",
+    )
+    ignored = replace(noqa, what="a comment that tells the type checker to skip a line")
+    other = replace(noqa, name="other.py")
+    landing = barred(noqa, ignored, other).landing
     assert landing is not None
-    keys = [one.key for one in green_checks.checks(landing)]
+    keys = [one.key for one in bar.reasons(landing)]
     assert named(tuple(keys)) == [
         ("lowered", "calc.py"),
         ("lowered", "calc.py"),
         ("lowered", "other.py"),
     ]
-    # two marks of other kinds in one file hold other facts; the words of each name how
+    # two bars of other kinds in one file hold other facts; the words of each name what
     assert keys[0].facts != keys[1].facts
-    # pull request 119: one more assertion removed in the same file is another fact
-    fewer = Lowered(path=LOWERED.path, how="1 assertion(s) fewer")
-    more = replace(fewer, how="2 assertion(s) fewer")
-    [one] = green_checks.checks(
-        replace(landing, checked=replace(CHECKED, lowered=(fewer,)))
-    )
-    [two] = green_checks.checks(
-        replace(landing, checked=replace(CHECKED, lowered=(more,)))
-    )
-    assert (one.key.kind, one.key.subject) == (two.key.kind, two.key.subject)
-    assert one.key != two.key
 
 
 def test_a_later_review_that_leaves_a_must_fix_leaves_another_key() -> None:

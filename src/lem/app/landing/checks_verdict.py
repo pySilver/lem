@@ -1,21 +1,17 @@
 """A run of the checks from its place to its verdict (`land.checks_body` on `main`): the
 preflight, then the stale bytecode removed, the commands and then the serial ones, what they
 left removed, and the judgment in its order: red commands, a changed tree, the criteria's check,
-the bar. A stop and a refusal of the run itself end it as stopped or refused, with what it found
-so far.
+and the change's size for the review. A stop and a refusal of the run itself end it as stopped
+or refused, with what it found so far. No code reads the bar: the review finds each lowered bar
+and judges it (`model/landing/bar.py`).
 
-The preflight is the criteria's check and the bar before the first command, only to refuse: a
-refusal there ends the run before the suite, with the record of that refusal after it, and a
-pass keeps nothing, so that the run after it is the run of `main`. Its check of the criteria
-is on the task's record, and the judgment after the commands takes it by its inputs
+The preflight is the criteria's check before the first command, only to refuse: a refusal there
+ends the run before the suite, with the record of that refusal after it, and a pass keeps
+nothing, so that the run after it is the run of `main`. Its check of the criteria is on the
+task's record, and the judgment after the commands takes it by its inputs
 (`checks_judge.criteria_run`): with the same inputs as fresh as it was, with another base,
 setup, serial list or plan by a run of its own. A refusal raised in the preflight, such as
 another check of the task's criteria that holds their lock, means no preflight.
-
-The judgment keeps the context the run started from: `checks_ready.began` clears the record's
-`checked` in the store before the first command, and `Evidence.reread` takes that cleared
-record, so the review's word on the bar (`checks_bar.words_of`) and the bar a stopped run keeps
-for its retry are read on the record and the world the judgment was built with.
 """
 
 import contextlib
@@ -25,7 +21,6 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import (
-    checks_bar,
     checks_git,
     checks_judge,
     checks_output,
@@ -35,7 +30,7 @@ from lem.app.landing import (
 )
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import bar, checks, checks_ended, checks_said
+from lem.model.landing import checks, checks_ended, checks_said
 from lem.records.landing.checks import Checked, Outcome, Removed
 from lem.store import tasks
 
@@ -51,14 +46,13 @@ STOPPED: checks_said.Ending = "stopped"
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Verdict:
     """How a run ended: the run as the record keeps it, the refusal the step exits with, what
-    the checks refused in the owner's words, whether the fast track takes the standard one,
-    the mark of the contract the run was of (`model/criteria/contract.py`), and how long it
-    ran by a clock no change of the wall clock moves (`land.checks_run` on `main`)."""
+    the checks refused in the owner's words, the mark of the contract the run was of
+    (`model/criteria/contract.py`), and how long it ran by a clock no change of the wall clock
+    moves (`land.checks_run` on `main`)."""
 
     run: Checked
     refusal: Refusal | None = None
     refused: str | None = None
-    reshape: bool = False
     contract: str | None = None
     seconds: int | None = None
 
@@ -142,17 +136,15 @@ class Evidence:
 
 @dataclasses.dataclass(kw_only=True, slots=True)
 class Judgment(Evidence):
-    """The run and its judgment, in their order, with the context the run started from
-    (`started`), whose record no reread replaces, and what its preflight's check of the
+    """The run and its judgment, in their order, and what its preflight's check of the
     criteria gave (`early`)."""
 
-    started: frame.Context
     early: checks_judge.Found | None = None
 
     def ran(self) -> Verdict:
         """The preflight, the commands, and the judgment."""
         tip = self.context.world.tip or ""
-        refused = self.preflight(tip)
+        refused = self.preflight()
         if refused is not None:
             return refused
         outcomes = self.commanded()
@@ -162,25 +154,26 @@ class Judgment(Evidence):
             return Verdict(run=self.evidence("red"), refusal=refusal)
         return self.judged(tip)
 
-    def preflight(self, tip: str) -> Verdict | None:
-        """The criteria's check and the bar before the first command, only to refuse: the
-        verdict of a check of the criteria that did not pass or of a bar lowered with no reason,
-        else None with nothing kept. A refusal raised in it (another check holds the criteria's
-        lock, a precondition, criteria changed during the gate) leaves the run to its commands
-        and to the judgment after them, which meets it where `main` did; a stop ends the run."""
+    def preflight(self) -> Verdict | None:
+        """The criteria's check before the first command, only to refuse: the verdict of a
+        check of the criteria that did not pass, else None with nothing kept. A refusal raised
+        in it (another check holds the criteria's lock, a precondition, criteria changed during
+        the gate) leaves the run to its commands and to the judgment after them, which meets it
+        where `main` did; a stop ends the run."""
         with contextlib.ExitStack() as leaving:
             leaving.callback(setattr, self, "found", None)
             try:
-                verdict = self.criteria(
-                    checks_judge.criteria_run(self.context, self.began), tip
+                refused = self.criteria(
+                    checks_judge.criteria_run(self.context, self.began)
                 )
             except Refusal:
                 self.early = None
                 return None
-        return None if verdict.refusal is None else verdict
+        return refused
 
     def judged(self, tip: str) -> Verdict:
-        """What no command of the project checks: the tree, the criteria, the bar."""
+        """What no command of the project checks: the tree and the criteria; then the
+        change's size for the review."""
         refusal = checks_judge.tree_refusal(self.context, tip)
         if refusal is not None:
             return self.refused(
@@ -190,62 +183,33 @@ class Judgment(Evidence):
         if moved is not None:
             return self.refused(moved, "the criteria changed while the checks ran")
         found = checks_judge.criteria_run(self.context, self.began, self.early)
-        return self.criteria(found, tip)
+        refused = self.criteria(found)
+        if refused is not None:
+            return refused
+        size = checks_judge.size_of(self.context, merge_base(self.context, tip), tip)
+        return Verdict(run=self.evidence(PASSED, size=size))
 
-    def criteria(self, found: checks_judge.Found, tip: str) -> Verdict:
-        """The criteria's check that `found` gives, kept as the run's (`early`), and the bar
-        when it holds."""
+    def criteria(self, found: checks_judge.Found) -> Verdict | None:
+        """The criteria's check that `found` gives, kept as the run's (`early`): its refusal,
+        or None when it holds."""
         self.early = found
         red, taken = found
         self.evidence(PASSED, criteria=checks_judge.criteria_of(red, taken))
         refusal = checks_judge.criteria_refusal(red)
-        if refusal is not None:
-            return self.refused(refusal, "the check of the criteria did not pass")
-        return self.barred(tip)
-
-    def barred(self, tip: str) -> Verdict:
-        """The bar and the size; a lowered bar with no reason is refused, and on the fast
-        track the task takes the standard one."""
-        context = self.context
-        base = merge_base(context, tip)
-        found = checks_bar.lowered_of(context, base, tip)
-        size = checks_bar.size_of(context, base, tip)
-        words = checks_bar.words_of(self.started)
-        self.evidence(
-            PASSED,
-            bar_base=base,
-            lowered=checks_bar.kept_marks(found, words),
-            edited=found.edited,
-            not_covered=found.not_covered,
-            size=size,
-        )
-        return self.lowered(found)
-
-    def lowered(self, found: bar.BarRead) -> Verdict:
-        """Passed, or refused for a bar lowered with no reason."""
-        small = checks_judge.small(self.context.record)
-        refusal = bar.refusal(found.lowered, small=small)
         if refusal is None:
-            return Verdict(run=self.evidence(PASSED))
-        said = "the change lowers the bar with no reason given"
-        return dataclasses.replace(self.refused(refusal, said), reshape=small)
+            return None
+        return self.refused(refusal, "the check of the criteria did not pass")
 
     def stopped(self) -> Verdict:
         """A stop: what ran is ended with what it started, and the run is kept as stopped,
-        with the lowered bar and its words of the run before when it read no bar of its own,
-        so that the retry still has the review's word: a stopped run is not red."""
+        which is not red."""
         slug = self.context.record.task.slug
         refusal = Refusal(
             "stopped",
             "the checks were stopped, and the command that ran is ended with what it started",
             f"`lem land checks {slug}` runs them again",
         )
-        run = self.evidence(STOPPED)
-        landing = self.started.record.landing
-        before = None if landing is None else landing.checked
-        if before is not None and not run.lowered:
-            run = self.evidence(STOPPED, lowered=before.lowered)
-        return Verdict(run=run, refusal=refusal)
+        return Verdict(run=self.evidence(STOPPED), refusal=refusal)
 
 
 def merge_base(context: frame.Context, tip: str) -> str:
@@ -258,7 +222,7 @@ def judged(context: frame.Context, began: Moment) -> Verdict:
     """The run and its verdict, with the mark of the contract it was of; a stop ends it as
     stopped, a refusal of the run as refused."""
     mark = contract.mark(context.record.task)
-    judgment = Judgment(context=context, began=began, contract=mark, started=context)
+    judgment = Judgment(context=context, began=began, contract=mark)
     try:
         verdict = judgment.ran()
     except checks_output.Cut as cut:

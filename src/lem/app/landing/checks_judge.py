@@ -5,7 +5,8 @@ of them on record that passed is taken in place of a new one when the criteria's
 five inputs are the same now (`checks_plan.can_take`), whoever ran it: the polish pass, a
 builder's `lem criteria red`, an earlier run of the checks, or this run's preflight, whose
 check stands as it was, fresh or taken. Only a changed input makes the two fresh worktrees of a
-new run (`checks_red_run.py`). The bar and the size are `checks_bar.py`.
+new run (`checks_red_run.py`). The size of the change is kept for the review; no code reads the
+bar, which the review judges (`model/landing/bar.py`).
 """
 
 from functools import partial
@@ -21,13 +22,12 @@ from lem.app.landing import (
 from lem.kernel import clock
 from lem.model.landing import checks_ended, checks_red
 from lem.records.journal.criteria import CriteriaRun
-from lem.records.landing.checks import CriterionCheck
+from lem.records.landing.checks import ChangeSize, CriterionCheck
 
 if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.kernel.errors import Refusal
     from lem.records.base import Moment
-    from lem.records.record import Record
     from lem.records.red import Red
 
 # A check of the criteria: its run, and the commit of the run on record it took, or None.
@@ -59,10 +59,11 @@ def taken(context: frame.Context) -> str | None:
     return red.inputs.tip
 
 
-def small(record: Record) -> bool:
-    """Whether the task takes the fast track."""
-    shape = record.task.shape
-    return shape is None or shape.track == "small"
+def size_of(context: frame.Context, base: str, tip: str) -> ChangeSize:
+    """The change's size, in files and changed lines, for the pull request's line; whether the
+    review reads it in parts is the brief's own rule (`review_brief.READ_AT`)."""
+    stat = context.ports.git.diff_stat(context.worktree, base, tip)
+    return ChangeSize(files=len(stat.paths), lines=stat.added + stat.removed)
 
 
 def begun(context: frame.Context, at: str | None) -> None:

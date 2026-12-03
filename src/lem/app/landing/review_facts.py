@@ -4,8 +4,9 @@ the branch adds that `file` did not write (`land.due`, `land.careful`, `land.bas
 `land.branch_items` on `main`), the items each other open task's branch adds, each with its
 task, which a review names as a defect's `open` item by `SLUG:PATH`, so that no second item is
 filed for a defect another task filed, with Jev asked or not
-(`app/landing/backlog_elsewhere.py`), and the proof of the criteria on record
-(`app/landing/review_proof.py`)."""
+(`app/landing/backlog_elsewhere.py`), each path the change deleted or moved, a move with where
+it went, with no pattern of paths, so that the reviewer sees a test that left what runs, and the
+proof of the criteria on record (`app/landing/review_proof.py`)."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -15,14 +16,13 @@ import msgspec
 from lem.app.landing import (
     backlog,
     backlog_elsewhere,
-    bar_range,
     propose_seen,
     review_edits,
     review_proof,
 )
 from lem.model.landing import careful, review_due
+from lem.ports.git_changes import Gone
 from lem.records.base import Frozen
-from lem.records.landing.checks import Edited
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -66,15 +66,15 @@ type Told = tuple[Seen, ...]
 class Gathered(Frozen, frozen=True, kw_only=True):
     """The change's facts: its lines, the edits of the settings files, the base's backlog
     files and items, the items the branch adds that no review's filing wrote, the items other
-    open tasks' branches add, and each test of the proof on record with the files of its
-    overlay the branch changed."""
+    open tasks' branches add, each path the change deleted or moved, and each test of the
+    proof on record with the files of its overlay the branch changed."""
 
     lines: int
     edits: careful.Edits
     at_base: frozenset[str]
     backlog: Told = ()
     filed: Told = ()
-    edited: tuple[Edited, ...] = ()
+    gone: tuple[Gone, ...] = ()
     elsewhere: Told = ()
     proof: review_proof.Proof = review_proof.Proof()
 
@@ -96,8 +96,8 @@ def filed_by_others(context: Context, there: frozenset[str]) -> Told:
 def gathered(context: Context) -> Gathered:
     """The facts of the change from the base the branch is on (git's merge base of origin's
     base and the tip, which a passed run on a base that moved since keeps) to the worktree's
-    tip: one diff, and one look at that base's backlog files; and the proof on record, with
-    one diff of its own base and tip."""
+    tip: one diff, one list of what it deleted or moved, and one look at that base's backlog
+    files; and the proof on record, with one diff of its own base and tip."""
     git, worktree = context.ports.git, context.worktree
     span = propose_seen.span(context)
     stat = git.diff_stat(worktree, *span)
@@ -108,7 +108,7 @@ def gathered(context: Context) -> Gathered:
         at_base=there,
         backlog=told(backlog.at_base(git, worktree, span[0], there)),
         filed=filed_by_others(context, there),
-        edited=bar_range.for_review(context, span, stat.paths),
+        gone=git.gone(worktree, *span),
         elsewhere=tuple(
             map(
                 Seen.elsewhere,
@@ -123,14 +123,11 @@ def gathered(context: Context) -> Gathered:
 
 def facts(context: Context, found: Gathered) -> review_due.Facts:
     """What `read --record` checks a review against."""
-    checked = (context.record.landing or Landing()).checked
-    paths = {one.path for one in checked.lowered} if checked else set()
     return review_due.Facts(
         careful=careful.reasons(context.record, found.edits, context.world.feature),
         folder=backlog.FOLDER,
         at_base=found.at_base,
         elsewhere=frozenset(filter(None, (one.open for one in found.elsewhere))),
-        lowered=tuple(sorted(paths)),
     )
 
 

@@ -1,7 +1,7 @@
 """The checks judge what no command can change before their first command (the repair plan of
-2026-12-01, R1): a check of the criteria that does not hold and a bar lowered with no reason end
-the run before the project's commands start, with the refusal and the record of a run refused
-after them. What judges the commands themselves, a changed tree and criteria that changed while
+2026-12-01, R1): a check of the criteria that does not hold ends the run before the project's
+commands start, with the refusal and the record of a run refused after them. No code reads the
+bar: the review finds each lowered bar (`model/landing/bar.py`). What judges the commands themselves, a changed tree and criteria that changed while
 they ran, still comes after them, and a passed run keeps the evidence it kept before.
 
 The task is the skeleton's fast-track task taken to the step `checks`
@@ -29,7 +29,6 @@ from journeys.landing.test_checks import (
 )
 from journeys.test_skeleton import SLUG, World, made, upto
 from lem.app.landing import (
-    checks_bar,
     checks_criteria,
     checks_gate,
     checks_judge,
@@ -55,8 +54,8 @@ LINE = "   - test: `sh tests/check.sh` in `tests/check.sh`\n"
 # A mark that lowers the bar, written in two parts so that this file holds none.
 LOWERS = "import os  # " + "noqa\n"
 SHA = re.compile("^[0-9a-f]{40}$")
-# The fields of a run of the checks that the check of the criteria and the bar write.
-EARLY = ("criteria", "lowered", "bar_base", "edited", "not_covered", "size")
+# The fields of a run of the checks that the check of the criteria and the size write.
+EARLY = ("criteria", "size")
 
 
 @pytest.fixture
@@ -81,33 +80,6 @@ def check_end(world: World) -> dict[str, Any]:
     """The newest end of a run of the checks in the task's journal."""
     journal = record_of(world)["journal"]
     return next(entry for entry in reversed(journal) if entry["kind"] == "check-end")
-
-
-def test_a_bar_lowered_with_no_reason_is_refused_before_the_first_command(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    marker = marker_of(world)
-    committed(world, "calc.py", LOWERS)
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "bar"
-    assert refused["why"].startswith(
-        "a task on the fast track does not lower the bar: "
-    )
-    assert "calc.py" in refused["why"]
-    assert not marker.exists()
-    found = record_of(world)
-    checked = found["landing"]["checked"]
-    assert checked["outcome"] == "refused"
-    assert "outcomes" not in checked
-    assert checked["lowered"][0]["path"] == "calc.py"
-    assert (found["task"]["status"], found["task"]["shape"]["track"]) == (
-        "shaping",
-        "full",
-    )
-    assert found["journal"][-1]["line"].startswith(f"{SLUG} lowers the bar")
-    end = check_end(world)
-    assert (end["outcome"], end.get("commands")) == ("refused", None)
-    assert "the change lowers the bar with no reason given" in end["say"]
 
 
 def test_a_criterion_whose_test_passes_on_the_base_is_refused_before_the_first_command(
@@ -162,7 +134,7 @@ def logged(
     monkeypatch.setattr(owner, name, called)
 
 
-def test_the_criteria_and_the_bar_run_in_the_place_before_the_commands_and_the_tree_after(
+def test_the_criteria_run_in_the_place_before_the_commands_and_the_tree_after(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     home = folders.home_for_writing(os.environ)
@@ -173,19 +145,16 @@ def test_the_criteria_and_the_bar_run_in_the_place_before_the_commands_and_the_t
     logged(monkeypatch, checks_gate.Gate, "passed", events, "place")
     logged(monkeypatch, checks_gate.Gate, "freed", events, "freed")
     logged(monkeypatch, checks_criteria, "red", events, "criteria")
-    logged(monkeypatch, checks_bar, "lowered_of", events, "bar")
     logged(monkeypatch, checks_run, "every", events, "commands")
     logged(monkeypatch, checks_judge, "tree_refusal", events, "tree")
     assert checks(capsys, world)["ok"] is True
     # the judgment after the commands takes the preflight's run of the criteria by its
-    # inputs, and reads the bar again
+    # inputs
     assert events == [
         ("place", False),
         ("criteria", True),
-        ("bar", True),
         ("commands", True),
         ("tree", True),
-        ("bar", True),
         ("freed", True),
     ]
     assert "taken" not in check_end(world)
@@ -211,8 +180,8 @@ def test_a_command_that_changes_the_tree_is_still_refused_after_the_commands(
     checked = record_of(world)["landing"]["checked"]
     assert checked["outcome"] == "refused"
     assert [one["command"] for one in checked["outcomes"]] == [command]
-    # the criteria and the bar were judged before the command ran, and a run that does not
-    # pass after it keeps none of them, as when they were judged after it
+    # the criteria were judged before the command ran, and a run that does not pass after it
+    # keeps no result of them, as when they were judged after it
     for name in EARLY:
         assert name not in checked
 
@@ -272,12 +241,11 @@ def test_a_refusal_raised_in_the_preflight_leaves_the_run_to_its_commands(
     assert [one["name"] for one in check_end(world)["commands"]] == ["false"]
 
 
-def test_a_red_command_keeps_no_result_of_the_criteria_and_no_bar(
+def test_a_red_command_keeps_no_result_of_the_criteria(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
     committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    committed(world, "calc.py", LOWERS)
-    standard(world, LINE + "\n## The bar\n\n- calc.py: the example needs the import\n")
+    standard(world, LINE)
     assert polish(capsys, world)["ok"]
     done: Envelope = polish(capsys, world, "--done")
     assert done["ok"], done
@@ -354,11 +322,10 @@ def test_a_check_of_the_criteria_that_holds_their_lock_moves_theirs_after_the_co
     ]
 
 
-def test_a_held_lock_leaves_a_bad_criterion_and_a_lowered_bar_to_after_the_commands(
+def test_a_held_lock_leaves_a_bad_criterion_to_after_the_commands(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     committed(world, "tests/check.sh", "true\n", "test: one that passes anywhere")
-    committed(world, "calc.py", LOWERS)
     criteria_tests(world, TEST)
     marker = marker_of(world)
     lock = (world.task_folder / checks_red_places.LOCK).open("a+", encoding="utf-8")
@@ -375,14 +342,11 @@ def test_a_held_lock_leaves_a_bad_criterion_and_a_lowered_bar_to_after_the_comma
         refused = checks(capsys, world)["refusal"]
     finally:
         lock.close()
-    # the run of `main`: the suite, then the criteria refuse before the bar is read
+    # the run of `main`: the suite, then the criteria refuse
     assert marker.exists()
     assert refused["code"] == "criteria", refused
-    found = record_of(world)
-    assert found["task"]["status"] != "shaping"
-    checked = found["landing"]["checked"]
+    checked = record_of(world)["landing"]["checked"]
     assert "outcomes" in checked
-    assert "lowered" not in checked
 
 
 def normal(found: object, names: dict[str, str]) -> object:
@@ -399,18 +363,14 @@ def normal(found: object, names: dict[str, str]) -> object:
     return found
 
 
-# The `checked` of a passed run on the standard track, with a criterion's fresh run and a bar
-# lowered with its reason, as the code before the repair (`origin/main` at d4f50fe1) wrote it,
-# by `normal`.
+# The `checked` of a passed run on the standard track, with a criterion's fresh run, as the code
+# before the repair (`origin/main` at d4f50fe1) wrote it, by `normal`, but the bar lowered with
+# its reason (`bar_base`, `lowered`), which no run of the checks reads since the review finds it.
 BEFORE: dict[str, Any] = {
-    "bar_base": "BASE",
     "base": "BASE",
     "criteria": [{"criterion": 1, "green_on_tip": True, "red_on_base": True}],
     "criteria_digest": "2a58f294635f",
     "inputs": "18f30d232d48da84687f58b4d1400464bc646beadb36cb6cffd0f0e32861f04e",
-    "lowered": [
-        {"how": "# noqa", "path": "calc.py", "reason": "the example needs the import"}
-    ],
     "outcome": "passed",
     "outcomes": [
         {

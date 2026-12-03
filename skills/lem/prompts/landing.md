@@ -125,7 +125,7 @@ HEAD`); the output of `git status --short`.
 
 The brief gives what the machine checks printed: the commands of the checks that failed with the files
 that hold their output, or the criterion whose test does not hold it, or the criterion whose words
-differ from the approved ones, or the files in which the change lowers the bar. No check is ever edited to pass, and no expectation of an existing test,
+differ from the approved ones. No check is ever edited to pass, and no expectation of an existing test,
 no snapshot and no threshold is changed to make one pass: what the test expects is what the
 change must do. When you find that an existing test itself is wrong, change nothing of it: stop,
 and say in your reply which test, what it expects and why that is wrong.
@@ -152,10 +152,6 @@ and say in your reply which test, what it expects and why that is wrong.
   word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
   `criteria.md`, and change no other line. A criterion that must say something else is the
   owner's: change nothing of it, and say in your reply which criterion and why.
-- *A lowered bar* (a new suppression, a skipped or deleted test, fewer assertions). Take the
-  mark out and fix what it hid. Only when the mark is right do you keep it, with the reason for
-  that file in the plan under `## The bar`, as `- PATH: REASON`; the review then judges that
-  reason, and the request is not green for it only when the review does not hold it.
 
 Your reply: for each check, whose failure it was and what you did; the tip
 (`git rev-parse HEAD`); the output of `git status --short`.
@@ -168,6 +164,11 @@ fails or the criterion it breaks.
 
 1. For each must-fix: write the test that fails on that input, then the fix. A must-fix you
    find to be wrong, you do not fix and do not drop: say why, with the lines that show it.
+   A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
+   or deleted test, a weaker assertion) has no failing input: take the mark out and fix what it
+   hid. Only when the mark is right do you keep it, with the reason for that file in the plan
+   under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
+   for a deleted file, in the commit's message; the next review judges that reason.
 2. A should that is cheap you fix too; the others you leave, and say which.
 3. Of what the file lists under "Outside this change", the brief names the entries the review
    marked cheap, each by its number (`r1.3`), its place and its title. You fix each of them, each

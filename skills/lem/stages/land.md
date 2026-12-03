@@ -201,9 +201,9 @@ turns true, say its `say` once.
      test runs (`load.slots`, Lem's 2) while its load average is under `load.start` (Lem's 40),
      in one line of every repository on the machine. The board shows each wait in the task's
      card, and `--status` gives it as `waits`: say nothing of it.
-   - In its place and before the suite, the preflight checks each criterion's tests and reads
-     the bar, as the two bullets after the next say, only to refuse; its refusal ends the run
-     before the suite.
+   - In its place and before the suite, the preflight checks each criterion's tests, as the
+     second bullet after this one says, only to refuse; its refusal ends the run before the
+     suite.
    - Every command of `checks.commands` runs at the root of the task's worktree, and when all
      passed each of `checks.serial`, under the repository's one lock for them. The record keeps
      the last line of each, and its output is a file of the task directory: do not read it. This
@@ -217,21 +217,19 @@ turns true, say its `say` once.
      request then names. A criterion whose tests do not hold is refused (`criteria`); for a
      test that passes on the base too, the refusal names the files of the test lines that the
      branch changed and laid over the base.
-   - The change did not lower the bar, read again after the preflight's read: no new lint or type
-     suppression, no skipped or deleted test, no fewer assertions in a test file. A lowered bar
-     passes only with a reason for that file in the plan, under `## The bar`, as `- PATH: REASON`;
-     the review judges that reason (`"holds"` in its record), and the request is not green
-     (step 6) only for a lowered bar whose reason the review does not hold. The fast
-     track has no plan for the reason, and the step refuses its lowered bar (`bar`) and takes the
-     task back to `shaping`, held for the owner's interview: tell the owner so in one line and go on
-     with an interview, as `stages/new.md` says for "The fast track", step 3.
+
+   No step of the checks reads the bar. The review finds each place where the change lowers it,
+   in any file and any language, with the reason the builder gave (the plan's `## The bar`, or on
+   the fast track a comment at the line or the commit's message), and its verdict decides: the
+   request is not green (step 6) only for a lowered bar whose reason the review does not hold,
+   on either track.
 
    `lem land run` runs them, one run of a task at a time: every other step of the task waits for
    their end (`step-held`). Act by how the run ended, as `refused` of its result gives it:
    - none, with `read`, `file` or `propose` due: that step, step 5, or, for a task brought onto
      the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
      passed run counts when origin's base moved during it or after it with no conflict (step 2);
-   - a refusal `red`, `criteria`, `tracked-change` or `bar` on the standard track, a refusal
+   - a refusal `red`, `criteria` or `tracked-change` on the standard track, a refusal
      `criteria-differ` on either track, and a red run of the recheck of an approved task on
      either track (step 8): the repair builder below. For `criteria-differ` the builder puts each
      criterion's words back to the approved ones with each recorded change (`lem decisions
@@ -261,7 +259,7 @@ turns true, say its `say` once.
    With fewer than two builders on that failure, `spawn-builder` with the brief below, the job
    "the repair of a failed check", and as its paths what the refusal names (the commands that
    failed with their output files, or the criterion and its test, or the criterion whose words
-   differ, or the files where the bar is lower) and the task's plan. For a red command of the checks the builder runs the same command
+   differ) and the task's plan. For a red command of the checks the builder runs the same command
    on the base. A failure the change caused, it fixes and commits, and `lem land next SLUG` names
    the checks again. A failure the base already has is not this task's to carry and not these
    checks' to hide: open a task for the failing command ("Open the task" of `stages/new.md`, with
