@@ -117,7 +117,8 @@ turns true, say its `say` once.
    `landing` is written when the checks will run and never before a stop.
    An `open` task lands again when a later step says so (a read of the moved base says another
    round, the owner's approval stands on a moved base, GitHub shows the pull request behind its
-   base, a commit hook changed the one commit): its reviews and its pull request stay its own,
+   base, GitHub refused the merge agent's merge for a conflict, a commit hook changed the one
+   commit): its reviews and its pull request stay its own,
    and each new landing counts in the record's `relands`. That is the one way back for it:
    `lem task may-start` refuses a lead for a task in `landing` or `open`, and a change the owner
    asks for after the build is a new ask.
@@ -670,8 +671,9 @@ turns true, say its `say` once.
    (below); and last the line `Lem task: SLUG`. With `"keep"` the branch's own commits land, with
    no subject and no body of Lem's. The step's refusals:
    - *GitHub refused the merge* (a required review, a check it waits for, a rule of the base
-     branch): the step keeps GitHub's line, and "Waits for you" shows it. Tell the owner that line
-     once, as it is; the task waits as `open` for him, and only his word merges that tip.
+     branch, and a conflict with the base when the merge was the owner's): the step keeps
+     GitHub's line, and "Waits for you" shows it. Tell the owner that line once, as it is; the
+     task waits as `open` for him, and only his word merges that tip.
    - *GitHub refused the merge because the head is behind its base* (`behind`), under a rule of
      the base branch that wants the branch up to date with it: the step keeps no refusal and no
      intent, so nothing waits for the owner, and `lem land next SLUG` names a new round, as it does
@@ -681,6 +683,15 @@ turns true, say its `say` once.
      round's green run merges with no second approval, at the front of the merge line; tell him
      in one line that his approval stands and the task is checked again on the new base. For the
      merge agent's merge, tell him nothing.
+   - *GitHub refused the merge agent's merge for a conflict with the base* (GitHub's line names a
+     conflict): the step keeps GitHub's line for the tip, its fix names `lem land start SLUG`, and
+     nothing waits for the owner. Nobody merges that tip: `lem land next SLUG` names `start`, a
+     new round onto the base with GitHub's line in its why, and the round is the one
+     `stages/conflict.md` takes when GitHub calls the pull request conflicting. Read that file now
+     and follow it; `lem land start SLUG` starts the same round with `--conflicting` or without
+     it. `base` puts a tip that does not hold origin's base onto it, whatever passed run covers
+     the tip, and a builder resolves a conflict the rebase meets (step 2). The new proposal clears
+     the refusal of the old tip.
    - *another task holds the front of the merge line* (`front`): nothing merged and nothing is
      kept for the merge agent's merge or the server's; the server merges the task once the front
      clears. The owner's own word is kept as his approval that stands, as his bullet above says.
