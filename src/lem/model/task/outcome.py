@@ -4,14 +4,15 @@
 A numbered story, a list, a chart, a table or a bold label (a few words, or any that ends in a
 colon: "Today:") is no sentence to quote. A bold sentence, on one line or wrapped over more, is
 quoted whole and without its `**`, and so is a sentence that a few bold words open ("**Done**
-shows ..."); the `**` inside a code span stays.
+shows ..."); the `**` inside a code span stays. An outcome with no sentence of prose, such as a
+Today and After story alone, gives the last step of its After run (`story.last_step`).
 """
 
 import re
 
 from msgspec.structs import replace
 
-from lem.model.task import markdown, quotes
+from lem.model.task import markdown, quotes, story
 from lem.records.base import Frozen
 
 SECTION = re.compile(r"(?m)^##[ \t]+Outcome[ \t]*$")
@@ -34,16 +35,18 @@ class Reading(Frozen, frozen=True, kw_only=True):
 
 
 def outcome_of(text: str) -> str | None:
-    """The first sentence of prose under `## Outcome` in `text`, or None."""
+    """The first sentence of prose under `## Outcome` in `text`, else the last step of its
+    After run, or None."""
     found = SECTION.search(text)
     if found is None:
         return None
+    rows = markdown.unfenced(text[found.end() :].splitlines())
     reading = Reading()
-    for row in markdown.unfenced(text[found.end() :].splitlines()):
+    for row in rows:
         reading = read_row(reading, row)
         if reading.done:
             break
-    return quotes.quoted(reading.paragraph)
+    return quotes.quoted(reading.paragraph) or story.last_step(rows)
 
 
 def read_row(reading: Reading, row: str) -> Reading:
