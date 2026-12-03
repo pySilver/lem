@@ -42,6 +42,8 @@ LINES = (
 )
 TIP = "c" * 40
 BASE = "d" * 40
+# The owner's amber, `--you` of lem.css, the same in light and in dark.
+AMBER = "rgb(180, 144, 46)"
 # Whether the element's text is wider than the element shows, that is, cut.
 CUT = "part => part.scrollWidth > part.clientWidth + 1"
 
@@ -208,3 +210,31 @@ def test_a_column_folded_on_a_computer_shows_its_line_and_its_cards_whole_on_a_p
         first = column.locator("article.tc").first
         assert box(first)[1] >= box(body)[1] - 1
         assert box(first)[1] + box(first)[3] <= box(body)[1] + box(body)[3] + 1
+
+
+def test_a_folded_column_signs_its_amber_with_a_dot_on_its_head(
+    board: Board, window: OpenWindow
+) -> None:
+    """The task folded-column-keeps-amber-sign: on a computer, a folded Checks and review whose
+    line says its pull request is not green, and a folded Waits for you whose card carries the
+    chip "not green", each show the amber dot on the head; a folded Building, with nothing in
+    amber, shows none; and once unfolded, a column shows no dot, its amber in view again."""
+    queued(board)
+    not_green(board)
+    context = window(DESKTOP)
+    folded = json.dumps({"folded": ["you", "build", "checks"]})
+    context.add_cookies([{"name": COOKIE, "value": quote(folded), "url": board.url}])
+    page = context.pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, f"{board.url}/", "#kanban")
+    for key in ("you", "checks"):
+        dot = page.locator(f"#col-head-{key} .col-amber")
+        expect(dot).to_be_visible()
+        assert dot.evaluate("dot => getComputedStyle(dot).backgroundColor") == AMBER
+        name = page.locator(f"#col-{key} .col-name")
+        assert box(dot)[1] >= box(name)[1] + box(name)[3] - 1
+    expect(page.locator("#col-head-build .col-amber")).to_have_count(0)
+    page.locator("#col-checks button").click()
+    expect(page.locator("#col-checks")).not_to_have_class(re.compile(r"\bfolded\b"))
+    expect(page.locator("#col-head-checks .col-amber")).to_be_hidden()
+    expect(page.locator("#col-line-checks span.a-you")).to_be_visible()

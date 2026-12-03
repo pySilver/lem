@@ -1,5 +1,5 @@
 """The afternoon's view Tasks, as today's board draws its four columns: each task a card, with
-its line, its time and its chips."""
+its line, its time and its chips, and Waits for you amber for the receipt's chip "not green"."""
 
 from fixtures.board.moments import pull
 from fixtures.board.receipt import REASONS
@@ -46,6 +46,7 @@ YOU = Column(
     title="Waits for you",
     total=3,
     empty="Nothing waits for you",
+    amber=True,
     cards=(
         TaskCard(
             slug="gift-note-in-export",
