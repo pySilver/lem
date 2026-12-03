@@ -32,9 +32,6 @@ if TYPE_CHECKING:
 
 # A check of the criteria: its run, and the commit of the run on record it took, or None.
 type Found = tuple[Red | None, str | None]
-# How many changed lines one reader takes as one piece; a larger change is read task by task,
-# in the plan's own cuts. A guess (2026-11-15), not a measurement (`READ_AT` on `main`).
-READ_AT = 800
 
 
 def tree_refusal(context: frame.Context, tip: str) -> Refusal | None:
@@ -63,10 +60,10 @@ def taken(context: frame.Context) -> str | None:
 
 
 def size_of(context: frame.Context, base: str, tip: str) -> ChangeSize:
-    """The change's size, in files and changed lines, for the review."""
+    """The change's size, in files and changed lines, for the pull request's line; whether the
+    review reads it in parts is the brief's own rule (`review_brief.READ_AT`)."""
     stat = context.ports.git.diff_stat(context.worktree, base, tip)
-    lines = stat.added + stat.removed
-    return ChangeSize(files=len(stat.paths), lines=lines, in_parts=lines > READ_AT)
+    return ChangeSize(files=len(stat.paths), lines=stat.added + stat.removed)
 
 
 def begun(context: frame.Context, at: str | None) -> None:

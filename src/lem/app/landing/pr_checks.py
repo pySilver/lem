@@ -12,10 +12,12 @@ if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
     from lem.records.landing.checks import Checked, Outcome
     from lem.records.landing.record import Landing
+    from lem.records.landing.review import Named
     from lem.records.record import Record
 
 NO_REVIEW = "- the bar: no review judged it"
 NO_BAR = "- the bar: the review found no lowered bar"
+UNJUDGED = "- the bar: no review of this release judged it"
 VERDICTS = MappingProxyType(
     {True: "the reason holds", False: "the reason does not hold", None: "no verdict"}
 )
@@ -45,29 +47,28 @@ def cause(record: Record, *, before: bool) -> Lines:
 
 def lowered_lines(landing: Landing) -> Lines:
     """The bar: each lowered bar the newest answered review found, with the builder's reason
-    and the review's verdict and sentence; or that it found none, or that no review judged
-    it."""
+    and the review's verdict and sentence; or that it found none, that no review of this
+    release judged it, or that no review judged it."""
     found = bar.listed(landing)
     if found is None:
-        return (NO_REVIEW,)
+        return (NO_REVIEW if bar.newest(landing) is None else UNJUDGED,)
     if not found:
         return (NO_BAR,)
     return ("- the bar is lowered, with these reasons:", *map(reasoned, found))
 
 
-def reasoned(one: bar.LoweredBar) -> str:
+def reasoned(one: Named) -> str:
     """One lowered bar, at its line where the review named one, with the builder's reason
     and the review's verdict and sentence."""
     why = green_words.reason(one.reason or bar.NO_REASON)
     verdict = VERDICTS[one.holds]
-    return f"  - {located(one)}: {why}. The review: {verdict}: {one.said}"
+    return f"  - {located(one)}: {why}. The review: {verdict}: {one.why}"
 
 
-def located(one: bar.LoweredBar) -> str:
+def located(one: Named) -> str:
     """A lowered bar's file, at its line where the review named one, and what it is."""
-    where = f"{one.path}:{one.line}" if one.line else one.path
-    what = f" ({one.what})" if one.what else ""
-    return f"`{where}`{what}"
+    where = f"{one.name}:{one.line}" if one.line else one.name
+    return f"`{where}` ({one.what})"
 
 
 def size(checked: Checked | None) -> str:

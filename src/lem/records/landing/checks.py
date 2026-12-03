@@ -46,7 +46,9 @@ class Lowered(Frozen, frozen=True, kw_only=True):
 
 
 class ChangeSize(Frozen, frozen=True, kw_only=True):
-    """The change's size: files, lines, and whether it came in parts."""
+    """The change's size: files and lines; and whether it came in parts, which Lem 0.4.16 wrote
+    and no reader of this release reads (the review's brief has its own rule), so that the
+    release after this one may drop it."""
 
     files: int
     lines: int

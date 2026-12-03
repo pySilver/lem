@@ -167,8 +167,8 @@ fails or the criterion it breaks.
    A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
    or deleted test, a weaker assertion) has no failing input: take the mark out and fix what it
    hid. Only when the mark is right do you keep it, with the reason for that file in the plan
-   under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line; the
-   next review judges that reason.
+   under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
+   for a deleted file, in the commit's message; the next review judges that reason.
 2. A should that is cheap you fix too; the others you leave, and say which.
 3. Of what the file lists under "Outside this change", the brief names the entries the review
    marked cheap, each by its number (`r1.3`), its place and its title. You fix each of them, each

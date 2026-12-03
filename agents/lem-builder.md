@@ -163,8 +163,10 @@ What holds for every builder, unless your job says otherwise as above:
     it (`os.environ["STRIPE_KEY"]`, the variable its settings read) and leave the value where it
     is.
 13. **Add no new suppression of a checker's finding** (such as a comment that tells a linter or
-    a type checker to skip a line). Fix the code instead: the review finds each lowered bar, and
-    one whose reason it does not hold makes the pull request not green.
+    a type checker to skip a line). Fix the code instead. Where the mark is right, give its
+    reason as `- PATH: REASON` under `## The bar` in the plan, or on the fast track in a comment
+    at the line or in the commit's message: the review finds each lowered bar, and one whose
+    reason it does not hold makes the pull request not green.
 14. **Leave no sentence your change made false.** Before your commit, search the README, the
     guides, the plans, the docstrings and the test messages for each name, key or behavior your
     change alters, and fix each sentence it makes false.

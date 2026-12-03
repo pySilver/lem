@@ -1,14 +1,14 @@
 """The bar as the review judges it (`model/landing/bar.py`): each lowered bar of the newest
 answered review's list, with its verdict, as the reasons of green and their keys read it on
-both tracks; the words of a review of Lem 0.4.16, whose list named the file alone; and the
-records of that release, read and written."""
+both tracks; a review of Lem 0.4.16, which did not judge the bar; and the records of that
+release, read and written."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 from msgspec.structs import replace
 
-from lem.model.landing import bar, green, green_reason
+from lem.model.landing import bar, green
 from lem.records.landing.checks import Checked, Edited, Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
@@ -81,44 +81,29 @@ def test_the_key_of_a_lowered_bar_is_its_file_and_what_it_is() -> None:
     assert new != key
 
 
-# A review of Lem 0.4.16: its list named each file its checks found, with no `what`, and the
-# checks of that release kept how the bar is lower and the builder's reason.
-OLD_WORD = Named(name="tests/t.py", why="the flag still ships in 2.1.", holds=False)
+# A review of Lem 0.4.16: its list named only the files its checks found, and it says nothing
+# of judging the bar (`bar_listed`); the checks of that release kept their marks.
 OLD_MARK = Lowered(
-    path="tests/t.py",
-    how="a test removed",
-    reason="it tested a dead flag.",
-    reviewer="the flag still ships in 2.1.",
-    holds=False,
+    path="tests/unit/guides/test_guides.py",
+    how="1 assertion(s) fewer",
+    reason="the case is removed on the owner's word.",
 )
-OLD_WORDS = (
-    "the bar is lower in `tests/t.py` (a test removed). The builder: it tested a dead flag. "
-    "The review: the flag still ships in 2.1."
-)
+OLD_REVIEW = replace(REVIEWED, lowered=(), bar_listed=False)
 
 
-def test_a_review_of_lem_0_4_16_reads_as_before() -> None:
+def test_a_review_of_lem_0_4_16_judged_no_bar_and_keeps_the_request_not_green() -> None:
+    # the record of guide-word-aim-is-no-gate: marks on record, an answered review, no verdict
     checked = replace(CHECKED, lowered=(OLD_MARK,))
-    record = with_landing(reviewed(small(), OLD_WORD), checked=checked)
+    record = with_landing(small(), checked=checked, reviews=(OLD_REVIEW,))
     [found] = green.found(record, ())
-    assert found.text == OLD_WORDS
-    # the key Lem 0.4.16 gave it, so that the owner's approval of it stands
-    facts = ("tests/t.py", "a test removed")
-    made = green_reason.made("lowered", OLD_WORDS, "tests/t.py", facts=facts)
-    assert found.key == made.key
-    # a word with no verdict leaves the reason the owner's to read; one that holds is none
-    unjudged = replace(OLD_WORD, holds=None)
-    assert green.reasons(
-        with_landing(reviewed(small(), unjudged), checked=checked), ()
-    ) == (OLD_WORDS,)
-    held = replace(OLD_WORD, holds=True)
-    assert not green.reasons(with_landing(reviewed(small(), held), checked=checked), ())
-    # a run of the checks of this release keeps no mark: the review's word still counts
-    [alone] = green.reasons(reviewed(small(), OLD_WORD), ())
-    assert alone == (
-        "the bar is lower in `tests/t.py`. The builder: no reason given. The review: the "
-        "flag still ships in 2.1."
-    )
+    assert found.text == bar.UNJUDGED
+    assert (found.key.kind, found.key.subject) == ("lowered", None)
+    # the marks of that release are read nowhere: the same reason with none on record
+    plain = with_landing(small(), reviews=(OLD_REVIEW,))
+    assert [one.key for one in green.found(plain, ())] == [found.key]
+    # the next review of this release judges the bar: an empty list is green
+    judged = replace(REVIEWED, attempt=2)
+    assert green.reasons(with_landing(record, reviews=(OLD_REVIEW, judged)), ()) == ()
 
 
 # A run of the checks and a review as Lem 0.4.16 wrote them, with the keys of its bar.
@@ -184,6 +169,8 @@ class OldNamed(msgspec.Struct, kw_only=True):
 def test_lem_0_4_16_reads_a_word_this_release_writes() -> None:
     written = msgspec.json.encode(replace(REVIEWED, lowered=(SKIPPED,)))
     old = msgspec.json.decode(written, type=dict[str, object])
+    # a key beside the old ones, which that release reads past
+    assert old["bar_listed"] is True
     entry = msgspec.convert(old["lowered"], type=tuple[OldNamed, ...])
     assert [(one.name, one.why, one.holds) for one in entry] == [
         (SKIPPED.name, SKIPPED.why, False)

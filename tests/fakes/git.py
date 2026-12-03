@@ -494,6 +494,8 @@ class ModelGit:
         return self.diff_stat(where, since, until).paths
 
     def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]:
+        # A move is paired by equal content only: git's `-M` pairs a moved file whose content
+        # changed too (`contract/test_git.py`), and this model calls it a deletion.
         before = self.objects[self.must(where, since)].tree
         after = self.objects[self.must(where, until)].tree
         came = sorted(path for path in after if path not in before)

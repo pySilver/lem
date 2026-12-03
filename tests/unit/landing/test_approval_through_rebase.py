@@ -187,14 +187,15 @@ WORDED = replace(
         ),
     ),
 )
-# The same word as a review of Lem 0.4.16 gave it, and what the checks of that release kept.
-OLD_WORD = Named(name=GUIDES, why="the guide still names 800 as its limit", holds=False)
+# A word of a review of Lem 0.4.16, which did not judge the bar, and the mark the checks of
+# that release kept.
+OLD_WORD = Named(name=GUIDES, why="the guide still names 800 as its limit", holds=True)
 OLD_MARK = Lowered(
     path=GUIDES,
     how="1 assertion(s) fewer",
     reason="the case is removed on the owner's word.",
     reviewer=OLD_WORD.why,
-    holds=False,
+    holds=True,
 )
 
 
@@ -284,18 +285,15 @@ def test_the_run_after_a_clean_rebase_leaves_the_lowered_bar_as_the_review_judge
 def test_a_task_the_release_before_reviewed_stays_not_green_after_a_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    old = replace(REVIEWED, lowered=(OLD_WORD,))
+    # its review judged no bar of this release, a held word too: one reason, the same key
+    # before and after a run of the checks, until the next review
+    old = replace(REVIEWED, lowered=(OLD_WORD,), bar_listed=False)
     checked = replace(CHECKED, lowered=(OLD_MARK,))
     context = landing_checks(tmp_path, monkeypatch, checked=checked, reviews=(old,))
     [before] = bar.reasons(landing_of_record(context.record))
     [now] = bar.reasons(after(context, run_of(context, monkeypatch)))
-    # the run keeps no mark of that release: the file stays a reason, under a new key, which
-    # holds his approval of it until the next review, the safe side
-    assert (before.key.subject, now.key.subject) == (GUIDES, GUIDES)
-    assert now.key != before.key
-    held = replace(old, lowered=(replace(OLD_WORD, holds=True),))
-    kept = landing_checks(tmp_path, monkeypatch, checked=checked, reviews=(held,))
-    assert bar.reasons(after(kept, run_of(kept, monkeypatch))) == ()
+    assert before == now
+    assert now.text == bar.UNJUDGED
 
 
 def landing_of_record(record: Record) -> Landing:

@@ -24,6 +24,7 @@ from lem.app.landing import (
 from lem.app.tasks import planned
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
+    bar,
     careful,
     green,
     green_proof,
@@ -864,9 +865,11 @@ def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
         "holds": True,
         "why": "attic/old.py tests a module the change deletes",
     }
-    worded = decoded({**form, "bar": [WEAKER, moved]})
+    # the reason that does not hold is the review's one must-fix
+    worded = decoded({**form, "bar": [WEAKER, moved], "must_fix": 1})
     made = review.decide(fresh(), world(), worded, FACTS)
     assert not isinstance(made, Refusal)
+    assert made.bar_listed
     assert [msgspec.to_builtins(one) for one in made.lowered] == [
         {key: value for key, value in WEAKER.items() if value is not None},
         moved,
@@ -893,13 +896,13 @@ def test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says
         (
             "bar",
             "the record gives no `bar`: an answered review lists each lowered bar it found in the diff, and `[]` says that it found none",
-            'read step 7 of the review\'s prompt again (lem land read fix-the-login prints the brief of now) and write "bar": one {"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE} for each lowered bar, or "bar": []',
+            'read step 7 of the review\'s prompt again (lem land read fix-the-login prints the brief of now) and write "bar": one {"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE} for each lowered bar, or "bar": []; give "proof" in the same answer, one verdict for each entry of `proof` in the brief, [] when it has none',
         )
     )
-    # `[]` says that the review found none
+    # `[]` says that the review found none, and that it judged the bar
     made = review.decide(fresh(), world(), said(lowered=()), FACTS)
     assert not isinstance(made, Refusal)
-    assert made.lowered == ()
+    assert (made.lowered, made.bar_listed) == ((), True)
     # a silent attempt judges nothing, and gives no list
     quiet = said(
         answered=(),
@@ -908,7 +911,68 @@ def test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says
         careful=None,
         careful_why=None,
     )
-    assert not isinstance(review.decide(fresh(), world(), quiet, FACTS), Refusal)
+    silent = review.decide(fresh(), world(), quiet, FACTS)
+    assert isinstance(silent, Reviewed)
+    assert not silent.bar_listed
+
+
+def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused() -> (
+    None
+):
+    found = msgspec.convert(WEAKER, Found)
+    bare = said(lowered=(replace(found, holds=True),))
+    refused = refused_of(review.decide(fresh(), world(), bare, FACTS))
+    assert (refused.code, refused.why, refused.fix) == snapshot(
+        (
+            "bar",
+            "the record holds a reason that the builder did not give: tests/test_login.py has `holds` true and no `reason`; with no reason found, a lowered bar does not hold",
+            'write the reason the builder gave in `reason`, or "holds": false, a must-fix',
+        )
+    )
+    uncounted = refused_of(
+        review.decide(fresh(), world(), said(lowered=(found,)), FACTS)
+    )
+    assert (uncounted.code, uncounted.why, uncounted.fix) == snapshot(
+        (
+            "bar",
+            "the record does not hold the reason of 1 lowered bar(s) and counts 0 must-fix: each reason that does not hold is a must-fix",
+            "count each lowered bar whose reason does not hold in `must_fix`, and name it in review-N.md as a must-fix with its file and line",
+        )
+    )
+    counted = review.decide(fresh(), world(), said(lowered=(found,), must_fix=1), FACTS)
+    assert isinstance(counted, Reviewed)
+    reasoned = said(
+        lowered=(replace(found, holds=True, reason="the gateway tests it"),)
+    )
+    assert isinstance(review.decide(fresh(), world(), reasoned, FACTS), Reviewed)
+
+
+def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides() -> (
+    None
+):
+    # the review does not hold a skip and counts it a must-fix; then the base conflicts in
+    # another file and a builder resolves it
+    found = msgspec.convert(WEAKER, Found)
+    first = review.decide(fresh(), world(), said(lowered=(found,), must_fix=1), FACTS)
+    assert isinstance(first, Reviewed)
+    resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
+    record = task(**{**PREPARED, "reviews": (first,), "resolution": resolution})
+    now = world(tip=OTHER)
+    assert review_due.resolution_due(record.landing or Landing(), now) is None
+    due = review.holds(record, now)
+    assert isinstance(due, Due)
+    assert due.why == "the last one left 1 must-fix"
+    # the next read is of the whole change, and its list, empty, decides
+    ran = (Named(name="focused", why="a round after a must-fix"),)
+    round_two = said(attempt=2, tip=OTHER, kind="round", ran=ran)
+    again = review.decide(record, now, round_two, FACTS)
+    assert isinstance(again, Reviewed)
+    assert (again.of, again.scope) == ("change", "whole")
+    after = replace(
+        record, landing=replace(record.landing or Landing(), reviews=(first, again))
+    )
+    assert bar.reasons(after.landing or Landing()) == ()
+    assert bar.reasons(record.landing or Landing()) != ()
 
 
 # The file `--record` names.

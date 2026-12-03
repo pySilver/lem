@@ -138,6 +138,7 @@ def decide(
         counts=review_said.counts(said),
         to_file=tuple(finding.id for finding in outside),
         lowered=review_said.kept(said.lowered),
+        bar_listed=said.lowered is not None,
         proof=tuple(
             Proved(evidence=one.evidence, shows=one.shows, why=one.why)
             for one in said.proof

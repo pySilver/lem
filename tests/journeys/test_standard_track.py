@@ -365,7 +365,15 @@ def test_a_lowered_bar_whose_reason_the_review_holds_is_merged_by_the_merge_agen
     }
     said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"], "bar": [found]}
     said["proof"] = proven(told["brief"])
+    # a reason that does not hold is a must-fix: the builder keeps the deletion, and the
+    # second round does not hold it either, after which the request goes on not green
+    said["must_fix"] = 0 if holds else 1
     ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
+    if not holds:
+        again = step(capsys, world, "read")["result"]
+        said = {**said, "attempt": again["attempt"], "tip": again["tip"]}
+        written = world.written("r2.json", said)
+        ok(capsys, world, "land", "read", SLUG, "--record", written)
     onward(capsys, world)
     proposed = step(capsys, world, "propose")
     body = world.forge.bodies[proposed["result"]["pull"]["number"]]

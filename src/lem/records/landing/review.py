@@ -57,9 +57,12 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
     who was silent, the findings, the counts the agent wrote, which go to `file`, each lowered
     bar the review found, with whether the builder's reason holds (`lowered`, which
-    `model/landing/bar.py` reads; empty when it found none); and its verdict on each test's
-    failure on the base (`proof`, a key the release before reads past; none in a review of that
-    release, which leaves each test's verdict unknown)."""
+    `model/landing/bar.py` reads; empty when it found none), and whether it judged the bar
+    (`bar_listed`: true in an answered review of this release, a key Lem 0.4.16 reads past; none
+    in a review of that release, whose list held only the files its checks found, so that its
+    empty list says nothing); and its verdict on each test's failure on the base (`proof`, a key
+    the release before reads past; none in a review of that release, which leaves each test's
+    verdict unknown)."""
 
     attempt: int
     tip: Sha
@@ -78,6 +81,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     to_file: tuple[str, ...] = ()
     review: TaskPath | None = None
     lowered: tuple[Named, ...] = ()
+    bar_listed: bool = False
     proof: tuple[Proved, ...] = ()
     at: Moment
 

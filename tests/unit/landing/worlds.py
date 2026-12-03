@@ -102,6 +102,7 @@ REVIEWED = Reviewed(
     findings=(NIT,),
     counts=Counts(outside=1),
     to_file=("r1.1",),
+    bar_listed=True,
     at=MOMENT,
 )
 FILED = Filed(finding="r1.1", disposition="seen", line="under: small")

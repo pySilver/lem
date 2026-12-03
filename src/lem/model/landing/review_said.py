@@ -12,14 +12,13 @@ from typing import Annotated, Literal
 
 import msgspec
 
-from lem.model.landing.bar import Found
+from lem.model.landing.bar import Found, Line
 from lem.records.base import Frozen
 from lem.records.landing import review as records
 from lem.records.landing.review import BarPlace
 
 type Kind = Literal["read", "round", "full"]
-# A text of one line with a word in it; a run (`what`) may hold several lines.
-type Line = Annotated[str, msgspec.Meta(pattern=r"^[^\n]*\S[^\n]*$")]
+# A text with a word in it: a run (`what`) may hold several lines, and one line is `bar.Line`.
 type Text = Annotated[str, msgspec.Meta(pattern=r"\S")]
 type Count = Annotated[int, msgspec.Meta(ge=0)]
 

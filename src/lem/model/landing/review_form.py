@@ -28,7 +28,24 @@ BAR_FIX = (
     "read step 7 of the review's prompt again (lem land read {0} prints the brief of now) and "
     'write "bar": one {{"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE '
     'REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE}} for each lowered bar, '
-    'or "bar": []'
+    'or "bar": []; give "proof" in the same answer, one verdict for each entry of `proof` in '
+    "the brief, [] when it has none"
+)
+# A reason held with no reason found, and lowered bars not held that the must-fix leave out.
+HELD_BARE = (
+    "the record holds a reason that the builder did not give: {0} has `holds` true and no "
+    "`reason`; with no reason found, a lowered bar does not hold"
+)
+HELD_FIX = (
+    'write the reason the builder gave in `reason`, or "holds": false, a must-fix'
+)
+UNCOUNTED = (
+    "the record does not hold the reason of {0} lowered bar(s) and counts {1} must-fix: each "
+    "reason that does not hold is a must-fix"
+)
+UNCOUNTED_FIX = (
+    "count each lowered bar whose reason does not hold in `must_fix`, and name it in "
+    "review-N.md as a must-fix with its file and line"
 )
 KIND_SAYS = (
     ("read", "one read"),
@@ -149,8 +166,20 @@ def names_refused(said: Said) -> Refusal | None:
 
 
 def bar_refused(said: Said, slug: str) -> Refusal | None:
-    """Why an answered review gives no list of the lowered bars it found; None for a silent
-    attempt, which judges nothing, and for a list, an empty one too."""
-    if not said.answered or said.lowered is not None:
+    """Why an answered review's list of the lowered bars is not one to take: none given, a
+    reason held that nobody gave, or fewer must-fix than the reasons it does not hold, so that
+    no later read of a resolution alone can drop a bar it did not hold
+    (`review_due.resolution_due` waits for a review with no must-fix). None for a silent
+    attempt, which judges nothing."""
+    if not said.answered:
         return None
-    return Refusal("bar", NO_LIST, BAR_FIX.format(slug))
+    if said.lowered is None:
+        return Refusal("bar", NO_LIST, BAR_FIX.format(slug))
+    held = [one for one in said.lowered if one.holds]
+    bare = [one.name for one in held if one.reason is None]
+    if bare:
+        return Refusal("bar", HELD_BARE.format(", ".join(bare)), HELD_FIX)
+    rejected = sum(not one.holds for one in said.lowered)
+    if said.must_fix >= rejected:
+        return None
+    return Refusal("bar", UNCOUNTED.format(rejected, said.must_fix), UNCOUNTED_FIX)
