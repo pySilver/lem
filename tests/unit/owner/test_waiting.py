@@ -428,6 +428,68 @@ def test_a_card_of_the_live_session_waits_until_it_is_answered() -> None:
     assert rows(seen(done, session=session)) == []
 
 
+def test_criteria_asked_on_a_card_give_one_row_and_another_card_keeps_its_own() -> None:
+    """The criteria wait for the owner's yes, and the idle session asks it on a card: one row,
+    the criteria's, and a card that asks another thing keeps its row; while the session works,
+    the criteria's row goes and the card's row stands for the question."""
+    slug = "probe-folder-stays-off-workspaces"
+    other = Question(
+        id="page-1",
+        topic="card",
+        question="Which folder?",
+        options=("answered", "closed", "dismissed"),
+        asked=MOMENT - timedelta(minutes=5),
+    )
+    criteria = Question(
+        id="page-2",
+        topic="card",
+        question="Approve these acceptance criteria?",
+        options=("answered", "closed", "dismissed"),
+        asked=MOMENT + timedelta(minutes=1),
+    )
+    task = look(
+        slug, status="shaping", hold=held("criteria"), questions=(other, criteria)
+    )
+    idle = replace(live(), cards=frozenset({other.id, criteria.id}))
+    assert rows(seen(task, session=idle)) == [
+        ("card", f"card:{slug}:page-1"),
+        ("criteria", f"held:{slug}"),
+    ]
+    working = replace(idle, working=True)
+    assert rows(seen(task, session=working)) == [
+        ("card", f"card:{slug}:page-1"),
+        ("card", f"card:{slug}:page-2"),
+    ]
+
+
+def test_the_criteria_card_after_an_interview_is_the_criteria_row() -> None:
+    """Under the interview's hold, once its questions ended, the card asked since then is the
+    criteria's question; a card of the interview still open keeps its row."""
+    ended = Span(name="interview", start=MOMENT, end=MOMENT + timedelta(minutes=5))
+    asked = (
+        Question(
+            id=page,
+            topic="card",
+            question=page,
+            options=("answered", "closed", "dismissed"),
+            asked=MOMENT + timedelta(minutes=minutes),
+        )
+        for page, minutes in (("page-1", 2), ("page-2", 6))
+    )
+    task = look(
+        status="shaping",
+        hold=held("interview", "the interview waits for the owner"),
+        questions=tuple(asked),
+        spans=(ended,),
+        criteria=Criteria(skip="yes"),
+    )
+    idle = replace(live(), cards=frozenset({"page-1", "page-2"}))
+    assert rows(seen(task, session=idle)) == [
+        ("criteria", "held:gift-note"),
+        ("card", "card:gift-note:page-1"),
+    ]
+
+
 def test_a_cards_entry_says_what_waits_for_its_answer() -> None:
     """`lem waiting` gives a card's line of what waits beside its prompt: the task's question
     keeps it from the card past the owner's yes; a card that said nothing has none."""

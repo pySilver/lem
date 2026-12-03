@@ -15,7 +15,7 @@ from lem.app.asking import form, picture, saved
 from lem.app.owner import cards
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
-from lem.model.owner import after_yes, held
+from lem.model.owner import after_yes, open_cards
 from lem.model.owner.looks import Look, Session
 from lem.records.approvals import Approval
 from lem.records.holds import OwnerHold
@@ -159,7 +159,7 @@ def test_a_card_past_the_owners_yes_needs_its_whole_picture(
     record = tasks.read(board.state, SLUG)
     session = Session(live=True, since=records.MOMENT, id=SESSION.lower())
     eyes = Look(record=record, session=cards.in_session(folder, record, session))
-    assert [row.meanwhile for row in held.card_rows(eyes)] == [WAITS]
+    assert [row.meanwhile for row in open_cards.card_rows(eyes)] == [WAITS]
 
 
 def test_a_demo_in_a_tasks_session_is_no_card_of_the_task(

@@ -471,7 +471,8 @@ answers: at the Mac a click on the row, a card or the task's header goes to the 
 agterm, and opens one first when none carries it; on the phone the row links to the task's thread
 in his Inbox, and a row of a task with no session has "Open a session at the Mac". A card of a
 task's live session is a row of "Waits for you" and a card of its Overview, which opens the card's
-own page to read. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
+own page to read; while the criteria's row shows, the card that asks his yes to them has no row
+of its own. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
 decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session" in its
 header. With the tailnet door on (`/lem
 serve tailscale`, docs/board.md), the owner opens the same board on his phone at the address `lem

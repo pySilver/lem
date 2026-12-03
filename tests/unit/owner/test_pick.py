@@ -19,7 +19,7 @@ from lem.board.views.activity import tell_decisions
 from lem.kernel.errors import Refusal
 from lem.model.decisions import event
 from lem.model.landing import green, merge, propose
-from lem.model.owner import held, pick, picked
+from lem.model.owner import open_cards, pick, picked
 from lem.model.owner.looks import Look, Session
 from lem.model.owner.pick import Rule
 from lem.records.approvals import Approval
@@ -227,9 +227,9 @@ def test_the_row_of_a_card_says_the_rule() -> None:
     asked = card()
     session = Session(live=True, since=MOMENT, cards=frozenset({asked.id}))
     look = Look(record=record_of(past_yes(asked)), session=session, pick=ON)
-    (row,) = held.card_rows(look)
+    (row,) = open_cards.card_rows(look)
     assert (row.meanwhile, row.takes) == (WAITS, pick.line(ON, look.record, asked))
-    (off,) = held.card_rows(replace(look, pick=Rule()))
+    (off,) = open_cards.card_rows(replace(look, pick=Rule()))
     assert off.takes is None
 
 

@@ -20,7 +20,7 @@ from lem.cli import lazy
 from lem.cli.ask import turn
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
-from lem.model.owner import held
+from lem.model.owner import open_cards
 from lem.model.owner.looks import Look, Session
 from lem.store import tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
@@ -57,11 +57,11 @@ def test_page_routes_return_the_exact_overlay_and_only_trusted_scripts(
     folder = board.state / "tasks" / SLUG
     asked = saved.question(folder, PAGE)
     assert asked and asked.digest and asked.id == f"card:{PAGE}"
-    assert held.card_rows(Look(record=tasks.read(board.state, SLUG))) == ()
+    assert open_cards.card_rows(Look(record=tasks.read(board.state, SLUG))) == ()
     record = tasks.read(board.state, SLUG)
     session = Session(live=True, since=records.MOMENT, id=SESSION.lower())
     eyes = Look(record=record, session=cards.in_session(folder, record, session))
-    assert [(row.card, row.prompt) for row in held.card_rows(eyes)] == [
+    assert [(row.card, row.prompt) for row in open_cards.card_rows(eyes)] == [
         (asked.id, "Keep the empty cell?")
     ]
     card = saved.metadata(folder, PAGE)
@@ -252,7 +252,7 @@ def test_the_live_session_lists_its_card_and_leaves_out_the_ended_sessions_card(
     ):
         session = Session(live=True, since=records.MOMENT, id=session_id)
         found = Look(record=record, session=cards.in_session(folder, record, session))
-        assert [row.card for row in held.card_rows(found)] == [
+        assert [row.card for row in open_cards.card_rows(found)] == [
             keys.question_id(expected)
         ]
 
