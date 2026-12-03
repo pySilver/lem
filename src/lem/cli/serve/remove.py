@@ -2,8 +2,9 @@
 
     lem serve remove DIR
 
-The main checkout of the repository DIR is in leaves the machine's list; a repository that is
-gone is taken out by the path it had, and one not on the list is refused.
+The main checkout of the repository DIR is in leaves the machine's list; a DIR that is gone is
+taken out by the path it had, never by the repository around it, and a path not on the list is
+refused.
 """
 
 import os
