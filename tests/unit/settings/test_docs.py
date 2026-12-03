@@ -73,10 +73,12 @@ def test_each_file_has_a_row_for_each_key_of_its_struct(
     if shape is Local:
         named = {
             f"{table}.{key}"
-            for table in ("seats", "naps", "state")
+            for table in ("seats", "naps", "state", "branch")
             for key in described.keys_of(Local, table)
         }
-        assert all(f"`[{table}]`" in tables for table in ("seats", "naps", "state"))
+        assert all(
+            f"`[{table}]`" in tables for table in ("seats", "naps", "state", "branch")
+        )
     assert named == keys_of(shape)
 
 

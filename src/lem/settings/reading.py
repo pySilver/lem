@@ -49,6 +49,10 @@ class Where:
         """The name of one of the four files, as a refusal and `from` give it."""
         return places.named(scope, self.home, self.environ)
 
+    def mine(self) -> frozenset[str]:
+        """The names of the developer's own two files, the local and the home file."""
+        return frozenset(self.named(scope) for scope in places.OWN)
+
 
 def check(tables: files.Tables, scope: places.Scope, name: str, where: Where) -> None:
     """Refuse a table, a key or a value of one file that Lem cannot use."""
