@@ -39,11 +39,13 @@ def known(duty: Duty) -> bool:
 
 
 def since(duty: Duty, slug: str, moment: datetime, whys: Collection[str] = ()) -> bool:
-    """Whether a session of the task was woken or opened after `moment`, for one of `whys`
-    when they are named."""
+    """Whether a session of the task was woken or opened at `moment` or after, for one of
+    `whys` when they are named. A wake for a record written after the tick began is on record
+    at the record's moment (an aim with `since`, `waking.Aim.at`), so it counts here at the
+    next tick."""
     acts = log.read(duty.here.folder(slug))
     reached = [act for act in acts if isinstance(act, Open | Wake)]
-    later = [act for act in reached if act.at > moment]
+    later = [act for act in reached if act.at >= moment]
     return any(not whys or act.why in whys for act in later)
 
 
@@ -89,7 +91,9 @@ def woken(
 
 
 def aimed(duty: Duty, slug: str, aim: waking.Aim) -> bool:
-    """Wake the task's session for `aim`, whole with its `since`, as `woken` says."""
+    """Wake the task's session for `aim`, whole with its `since`, as `woken` says: the wake
+    of a record (a refusal, a proposal, a wait in the queue) names the record's moment as its
+    `since`, so that its acts are never before the record."""
     why = aim.why
     key = ("wake", slug, why)
     if not duty.kept.due(key, duty.now):

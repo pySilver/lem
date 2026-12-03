@@ -43,21 +43,29 @@ class Woken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 class Aim(Frozen, frozen=True, kw_only=True):
     """What a wake is for: why, the pull request's head (or for `sync` the base commit to take
     in), the commit of origin's base a wake of the merge line names, and the moment since which
-    a wake on record counts as one for this aim (`since`), which no act keeps: a wake before
-    the owner's approval was not for it."""
+    a wake on record counts as one for this aim (`since`: the record it answers, a refusal, a
+    proposal, a wait in the queue or the owner's approval), which no act keeps: a wake before
+    that record was not for it."""
 
     why: WakeWhy
     head: str | None = None
     base: str | None = None
     since: Moment | None = None
 
+    def at(self, now: datetime) -> datetime:
+        """The moment of this wake's acts on record: `now`, or the aim's `since` when that is
+        later (a record written by the real clock after the moment the server's tick began),
+        so that the wake counts for the aim at the next look."""
+        return now if self.since is None else max(now, self.since)
+
     def act(self, session: str, now: datetime) -> Wake:
-        """The act on record of this wake of the session `session` at `now`, or at the aim's
-        `since` when that is later (an approval written after the moment of the server's
-        look), so that the wake counts for the aim at the next look."""
-        at = now if self.since is None else max(now, self.since)
+        """The act on record of this wake of the session `session`, at `self.at(now)`."""
         return Wake(
-            at=at, session=session, why=self.why, head=self.head, base=self.base
+            at=self.at(now),
+            session=session,
+            why=self.why,
+            head=self.head,
+            base=self.base,
         )
 
     def counted_from(self, moment: Moment) -> Aim:
@@ -118,14 +126,14 @@ def opened(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """With no live session: nothing for the Inbox, a task that gets no session on the
     owner's act, or the `merged` wake of a task whose cleanup ran already (its own part is a
     live session's alone), else a new session, and for a wake with a head its act beside the
-    open."""
+    open; both acts are at the aim's moment (`Aim.at`)."""
     why = aim.why
     if stays(here, slug, why):
         said = f"no session of {slug} runs, and nothing opens one for this wake"
         return Woken(
             task=slug, session=None, why=why, woke=False, opened=False, say=said
         )
-    made = opening.open_session(here, slug, why, None, now)
+    made = opening.open_session(here, slug, why, None, aim.at(now))
     if aim.head:
         log.reached(here.folder(slug), aim.act(made.session, now))
     return Woken(

@@ -29,10 +29,12 @@ from unit.sessions.terminal import with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import datetime
     from pathlib import Path
 
     from lem.app.sessions.here import Here
+    from lem.board.duties.context import Duty
 
 LATER = MOMENT + timedelta(minutes=5)
 HOUR = MOMENT + timedelta(hours=1)
@@ -213,6 +215,63 @@ def test_a_refused_merge_wakes_the_session_once_and_githubs_own_refusal_never(
     assert [why for why, _ in wakes(here, "by-merger")] == ["refused"]
     assert [why for why, _ in wakes(here, "moved-base")] == ["refused"]
     assert wakes(here, "by-github") == []
+
+
+def three_ticks(here: Here, tick: Callable[[Duty], None]) -> None:
+    """The duty `tick` at HOUR, HOUR+20s and HOUR+40s, as the server runs it."""
+    kept = Kept()
+    for seconds in (0, 20, 40):
+        tick(duty_of(here, HOUR + timedelta(seconds=seconds), kept))
+
+
+@pytest.mark.parametrize("seconds", [0, 5])
+def test_a_refusal_written_after_the_tick_began_is_woken_once(
+    tmp_path: Path, seconds: int
+) -> None:
+    here = here_of(tmp_path, with_caller())
+    late = replace(refused("lem", "base"), at=HOUR + timedelta(seconds=seconds))
+    opened(here, SLUG, proposed=proposed(), refused=late)
+    three_ticks(here, conflict.tick)
+    assert [why for why, _ in wakes(here)] == ["refused"]
+
+
+def test_a_conflict_proposed_after_the_tick_began_is_woken_once(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path, with_caller())
+    late = replace(proposed(), at=HOUR + timedelta(seconds=5))
+    opened(here, SLUG, proposed=late)
+    looked(here, SLUG, "CONFLICTING")
+    three_ticks(here, conflict.tick)
+    woken = [act for act in log.read(here.folder(SLUG)) if isinstance(act, acts.Wake)]
+    assert [(one.why, one.head) for one in woken] == [("conflict", TIP)]
+
+
+def test_a_task_queued_after_the_tick_began_gets_its_turn_once(tmp_path: Path) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="landed", since=LATER)
+    late = HOUR + timedelta(seconds=5)
+    made(here, status="queued", after=("first",), lead="builder", since=late)
+    three_ticks(here, queue.tick)
+    assert wakes(here) == [("queue", None)]
+    assert len(terminal.openings) == 1
+
+
+def test_a_refusal_before_the_tick_is_woken_once_and_a_new_one_after_that_wake_again(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path, with_caller())
+    found = opened(here, SLUG, proposed=proposed(), refused=refused("lem", "base"))
+    kept = Kept()
+    conflict.tick(duty_of(here, HOUR, kept))
+    conflict.tick(duty_of(here, HOUR + timedelta(seconds=20), kept))
+    newer = replace(refused("lem", "base"), at=HOUR + timedelta(seconds=30))
+    landing = replace(landing_of(found), refused=newer)
+    tasks.update(here.where.state, SLUG, lambda one: replace(one, landing=landing), 1)
+    conflict.tick(duty_of(here, HOUR + timedelta(seconds=40), kept))
+    conflict.tick(duty_of(here, HOUR + timedelta(seconds=60), kept))
+    assert [why for why, _ in wakes(here)] == ["refused", "refused"]
 
 
 def approved_on_a_moved_base(here: Here, slug: str, at: datetime) -> None:

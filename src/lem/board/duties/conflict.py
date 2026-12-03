@@ -101,7 +101,8 @@ def conflicted(duty: Duty, record: Record, look: forge.Look) -> bool:
         return False
     slug = record.task.slug
     if not wakes.since(duty, slug, proposed.at, ("conflict",)):
-        wakes.woken(duty, slug, "conflict", proposed.tip)
+        aim = waking.Aim(why="conflict", head=proposed.tip, since=proposed.at)
+        wakes.aimed(duty, slug, aim)
     return True
 
 
@@ -116,7 +117,7 @@ def refused(duty: Duty, record: Record) -> None:
     if merge_approval.stands(record).standing is not None:
         return
     if not wakes.since(duty, slug, refusal.at):
-        wakes.woken(duty, slug, "refused")
+        wakes.aimed(duty, slug, waking.Aim(why="refused", since=refusal.at))
 
 
 def answered_by_session(record: Record) -> bool:
