@@ -19,9 +19,9 @@ Size: full, because the rule of who a proposed task waits for changes in two pla
    4. `lem waiting` still holds the same row and his Inbox question stays, as in criterion 1.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_owners_word.py` in `tests/unit/landing/test_moved_base_owners_word.py`, `tests/unit/landing/moved_owner.py`
 3. The owner's merge of such a tip on the moved base rebases the task onto the new base and runs the checks before it merges: his "merge" for pull request 192 on tree T2 merges only after the checks pass on the task rebased onto T2.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_call.py` in `tests/unit/landing/test_moved_base_call.py`, `tests/unit/landing/moved_owner.py`
+   - no test: the change keeps behavior the base has: the owner's merge on a moved base already takes the rebase and the checks of `merge_recheck` before it merges (`merge_evidence.base_side` with his approval), so no test fails on the base for it; the suite holds it, with `tests/unit/landing/test_moved_base_call.py` `test_his_merge_of_a_kept_call_on_the_moved_base_rechecks_before_it_merges`
 4. A merge that was the merge agent's still takes a fresh read when origin's base moves, as today: pull request 194 is green, its read on T1 says `merge`, nothing makes the merge the owner's, and after the move to T2 the task's session is woken once for a read on T2.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py` in `tests/unit/board/duties/test_merge.py`
+   - no test: the change keeps behavior the base has, as the criterion's "as today" says: the read wake of a merge that is the merge agent's passes on the base too; the suite holds it, with `tests/unit/board/duties/test_merge.py` `test_a_merge_of_the_merge_agents_takes_one_read_wake_when_the_base_moves`
 5. A merge that two unusable replies of the merge agent gave to the owner stays his when origin's base moves, as a read that says `call` does.
    1. The merge agent answers twice for tip `ghi` of pull request 195 on base tree T1, and Lem cannot record either answer.
    2. `lem waiting` holds the row of the owner's merge.
@@ -79,13 +79,16 @@ or to show the owner the review he answers, takes the read that counts instead.
 `CALLS`. Its text says that an earlier read of the merge agent of this tip called the owner.
 `mergeread.called(landing, *, careful)` finds that read: a settled read of the proposed tip
 before the last settled read of that tip, not one that says another round, whose verdict is not
-`merge`, and not a call that names a gap in a careful change while the task has no gap round
-(`careful` is `merge_careful.careful(record)`; `landing.gap_round` is None), since only that call
+`merge`, and not a call that names a gap in a change that was careful when the read was made
+while the task has no gap round (`careful` is `merge_careful.without_word(record)`, careful for a
+reason other than the owner's word, or the read's `owner_careful`; `landing.gap_round` is None),
+since only that call
 is the session's (`merge_gap.due`, `merge_gap.session_step`). A gap call after the round counts:
 the round's tip held by `merge_gap.HELD` and a second gap on the builder's new tip both keep the
 merge the owner's (decision 1 of the task, by the gate).
 It counts a read made before the owner's careful word too: his careful word asks a fresh read
-before a `merge` counts, and it never makes an earlier call count less. A gap call that went to
+before a `merge` counts, and it never makes an earlier call count less, so a gap call made before
+his word, in a change that was not careful then, counts as his call (review 1, finding 3). A gap call that went to
 its gap round is held by `merge_gap.HELD` as today.
 
 Since the reason needs no verdict, `owner_reason` (`authority` with `verdict=False`) gives it, and
@@ -141,7 +144,7 @@ session.
      the same tip after it (the record of `test_careful_merger.py` `late_word`): the merge stays
      his. And a gap call on T1 in a careful change with no gap round, then a `merge` on T2: no
      earlier call counts, as today. Decision 1 (a gap call after the round counts): the record
-     of `test_gap.py` `test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_held_by_the_round`
+     of `test_gap.py` `test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_his_by_the_earlier_call`
      with the base moved once more to T3 keeps the owner's row and question and asks no read;
      the record of `test_a_second_gap_on_a_moved_base_stands_when_the_base_goes_back` with a
      later `merge` read of the new tip refuses `--by merger`. For criterion 5 after a base refusal: the record of
