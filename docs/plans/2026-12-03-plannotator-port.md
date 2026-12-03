@@ -21,7 +21,7 @@ Size: full, because the port adds an adapter with its records, a contract suite,
    2. With `plannotator 0.29.3`, the row fails and names 0.29.17 and the command that updates it.
    3. With `plannotator 0.29.17` or a newer release, such as 0.30.0, the row passes.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_install.py` in `tests/unit/guides/test_install.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_install.py` in `tests/unit/guides/test_install.py`
 2. `lem doctor` says whether the Plannotator Inbox runs and whether its Board is on, each in its own
    row that says in one line what the Inbox or the Board is, with the fix when it fails.
    1. The owner's Inbox runs, and its Board is on: both rows pass.
@@ -37,7 +37,7 @@ Size: full, because the port adds an adapter with its records, a contract suite,
       not read it there, and its fix is a link in `~/.claude/skills/` to that folder, with the
       command that removes the link.
    2. On a Mac where the skill is in no folder, the row names the command that installs it.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_explainer.py` in `tests/unit/settings/doctor/test_explainer.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
 4. Every Plannotator page Lem opens runs with sharing off and in local mode: with
    `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on` in the owner's shell, a question page starts
    with `PLANNOTATOR_SHARE=disabled` and with no `PLANNOTATOR_REMOTE=1`.
@@ -281,9 +281,10 @@ sequenceDiagram
      `tests/unit/settings/doctor/test_tools.py` do.
 5. **The documents.** `docs/install.md` names Plannotator as recommended for plans and code reviews
    and its Inbox as optional; the change makes Plannotator, its Inbox and its Board required, and
-   adds the visual explainer and its install for Claude Code. `docs/phone.md` stays as it is
-   until step 3 of the plan, since the Inbox's role there does not change in this task. The
-   minimum version goes into `docs/install.md` with its date.
+   adds the visual explainer and its install for Claude Code. In `docs/phone.md` only the word
+   that called the Inbox optional changes, to required; the rest stays until step 3 of the plan,
+   since the Inbox's role there does not change in this task. The minimum version goes into
+   `docs/install.md` with its date.
 
 ## Decisions
 
@@ -340,6 +341,17 @@ sequenceDiagram
     sets each value it needs, and `PLANNOTATOR_TAILSCALE=0` outranks the settings' key.
     `PLANNOTATOR_DATA_DIR` stays, so a page reads the same Plannotator settings as the owner's
     own pages.
+
+## The bar
+
+- tests/unit/settings/doctor/test_tools.py: `test_plannotator_is_optional_with_its_guide_and_the_version_found`
+  and `test_without_plannotator_the_row_says_that_nothing_goes_to_the_inbox` are removed with
+  what they tested, the optional tool row `tool_words.PLANNOTATOR`, which task 4 replaces by the
+  required rows of `src/lem/cli/doctor/plannotator_rows.py` (the ruling of 2026-12-03). The new
+  rows are held in `tests/unit/settings/doctor/test_plannotator.py`:
+  `test_without_plannotator_its_row_fails_and_names_the_install` for the row of a Mac with no
+  program (its need, its install line and its guide), and
+  `test_the_tested_release_and_every_newer_one_pass` for the version found.
 
 ## What this task does not verify
 
