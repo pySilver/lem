@@ -20,7 +20,9 @@ from typing import TYPE_CHECKING, Any
 
 from fakes.records import record
 from fakes.repo import RealRepo, run_git, write
+from lem.app.landing import checks_red_words
 from lem.cli import lazy
+from lem.kernel.files import digest
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion, CriterionTest
 from lem.store import tasks
@@ -120,6 +122,7 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
     assert envelope["code"] == 0, envelope
     run = envelope["result"]
     assert run["ok"] is True
+    words = run["tests"][0]["base_output"]
     assert run["tests"] == [
         {
             "criterion": 1,
@@ -127,8 +130,12 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
             "files": ["tests/check.sh"],
             "on_branch": 0,
             "on_base": 1,
+            "base_output": words,
         }
     ]
+    # the base's words are kept, in a file named by their digest
+    assert words == f"red/criterion-1.1-base-{digest(b'')[:12]}.log"
+    assert (task.state / "tasks" / SLUG / words).read_bytes() == b""
     assert run["run_without"] == ["feature.txt"]
     assert run["inputs"]["tip"] == run_git(task.worktree, "rev-parse", "HEAD")
     kept = tasks.read(task.state, SLUG).task.criteria.red
@@ -159,16 +166,30 @@ def test_a_test_that_fails_on_the_branch_keeps_what_it_printed_in_the_file_its_r
     assert task.red_worktrees() == []
 
 
-def test_a_test_that_holds_keeps_no_output(
+def test_a_test_that_holds_keeps_only_the_end_of_what_it_printed_on_the_base(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    files = {**FEATURE, "tests/check.sh": b"echo checked\n" + NEEDS_FEATURE}
-    task = made(
-        tmp_path, monkeypatch, held_by("sh tests/check.sh", "tests/check.sh"), files
+    script = (
+        b"echo checked\necho the start of a long trace\necho the end\n" + NEEDS_FEATURE
     )
+    branch_files = {**FEATURE, "tests/check.sh": script}
+    task = made(
+        tmp_path,
+        monkeypatch,
+        held_by("sh tests/check.sh", "tests/check.sh"),
+        branch_files,
+    )
+    monkeypatch.setattr(checks_red_words, "TAIL", len(b"the end\n"))
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 0, envelope
-    assert not (task.state / "tasks" / SLUG / "red").exists()
+    folder = task.state / "tasks" / SLUG
+    # nothing of the branch, where it passed; the end of the base's words
+    [kept] = (folder / "red").iterdir()
+    assert kept.read_bytes() == b"the end\n"
+    red = tasks.read(task.state, SLUG).task.criteria.red
+    assert red is not None
+    assert red.tests[0].base_output == f"red/{kept.name}"
+    assert kept.name == f"criterion-1.1-base-{digest(b'the end\n')[:12]}.log"
 
 
 def test_a_test_that_passes_on_the_base_too_does_not_hold(

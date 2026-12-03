@@ -4,6 +4,7 @@ test line that names a source file the branch changed, refused at its record."""
 import shlex
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.repo import run_git, write
@@ -21,6 +22,8 @@ from journeys.test_skeleton import (
     brief as merge_brief,
 )
 from lem.app.landing import checks_run
+from lem.model.landing import green_proof
+from lem.records.red import Red
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -143,6 +146,26 @@ def assert_landed_tree(origin: Path, *, with_item: bool) -> None:
         assert run_git(origin, "show", f"main:{ITEM}") == ITEM_BODY.decode().rstrip()
 
 
+def assert_told_the_proof(world: World, inputs: dict) -> None:
+    """The review is told of the criterion's test as it ran on the base: its command, its
+    files, which of them the branch changed, its exit, the file of what it printed there, and
+    the digest of that evidence, which its verdict gives back."""
+    red = msgspec.convert(world.record()["task"]["criteria"]["red"], Red)
+    [ran] = red.tests
+    assert ran.base_output is not None
+    assert inputs["proof"] == [
+        {
+            "criterion": 1,
+            "command": f"sh {TEST}",
+            "files": [TEST],
+            "on_base": 2,
+            "printed": str(world.task_folder / ran.base_output),
+            "evidence": green_proof.evidence(ran),
+        }
+    ]
+    assert inputs["overlaid"] == [TEST]
+
+
 @pytest.mark.parametrize("with_item", [False, True], ids=["clean", "with-item"])
 def test_the_fast_track_checks_its_criterion_once_and_lands(
     tmp_path: Path,
@@ -185,6 +208,7 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
             "read",
             checked["tip"],
         )
+        assert_told_the_proof(world, read["brief"]["inputs"])
         assert [
             mark["job"]
             for mark in world.record()["journal"]

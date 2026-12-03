@@ -35,6 +35,7 @@ from journeys.test_skeleton import (
     World,
     lem,
     observed,
+    proven,
 )
 from lem.adapters import git_cli
 from lem.app import wiring
@@ -154,6 +155,7 @@ def proposed(capsys: Capsys, world: World, slug: str) -> Envelope:
         ok(capsys, world, "land", verb, slug)
     told = ok(capsys, world, "land", "read", slug)["result"]
     said = {**REVIEW, "attempt": told["attempt"], "tip": told["tip"]}
+    said["proof"] = proven(told["brief"])
     ok(
         capsys,
         world,

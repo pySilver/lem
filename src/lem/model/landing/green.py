@@ -3,9 +3,10 @@
 first (`main:land.not_green`).
 
 The seven: the checks passed with the bar where it was, or lowered only where the review holds
-the reason; a review with at least one source left no must-fix; no criterion changed during the
-build; nothing of the owner's was decided without him by the dialectic, by experts that did not
-settle it by `branch.one_lab` or by no level, and no criteria were approved without him; the
+the reason, and the review said of each test of the criteria that its failure on the base shows
+the change's absence; a review with at least one source left no must-fix; no criterion changed
+during the build; nothing of the owner's was decided without him by the dialectic, by experts that
+did not settle it by `branch.one_lab` or by no level, and no criteria were approved without him; the
 checks were the main checkout's own; no read of the criteria went unanswered twice; a task on
 the fast track is not careful.
 """
@@ -16,6 +17,7 @@ from typing import TYPE_CHECKING
 from lem.model.landing import (
     green_checks,
     green_owner,
+    green_proof,
     green_reason,
     green_review,
     green_words,
@@ -132,7 +134,8 @@ def found(
     task = record.task
     made = fast(record, careful) + unread(record)
     made += green_checks.checks(landing) + green_review.review(record, world)
-    made += green_checks.shown(record) + changed(record)
+    made += green_checks.shown(record) + green_proof.reasons(record)
+    made += changed(record)
     lab = one_lab or green_owner.one_lab(landing.proposed)
     return made + green_owner.approval(task) + green_owner.decisions(task, lab)
 

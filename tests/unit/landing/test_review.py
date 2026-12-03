@@ -34,7 +34,7 @@ from lem.model.landing import (
     review_form,
     review_said,
 )
-from lem.model.landing.review_said import Named, Outside, Said
+from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
 from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
@@ -42,6 +42,7 @@ from lem.records.landing.checks import Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
 from lem.records.landing.start import Based, Resolution
+from lem.records.red import Proved
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.worlds import (
@@ -146,9 +147,33 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
         "careful",
         "careful_why",
         "bar",
+        "proof",
     } == keys
     assert outside == {"where", "title", "what", "bar", "why", "open"}
     assert outside - {"bar"} <= told | {"where", "title", "what"}
+    judged = {field.encode_name for field in msgspec.structs.fields(Judged)}
+    assert judged == {"evidence", "shows", "why"} <= told
+
+
+def test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept() -> None:
+    line = {
+        "evidence": "e" * 64,
+        "shows": False,
+        "why": "a helper file is not on the base",
+    }
+    form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": ["claude"]}
+    worded = decoded({**form, "proof": [line]})
+    assert worded.proof == (Judged(**line),)
+    for wrong in ({**line, "holds": True}, {"evidence": "e", "why": "w"}):
+        with pytest.raises(msgspec.ValidationError):
+            decoded({**form, "proof": [wrong]})
+    made = review.decide(fresh(), world(), said(proof=worded.proof), FACTS)
+    assert not isinstance(made, Refusal)
+    assert made.proof == (Proved(**line),)
+    # a record with no verdict is taken: the missing verdict is a reason against green
+    taken = review.decide(fresh(), world(), said(), FACTS)
+    assert not isinstance(taken, Refusal)
+    assert taken.proof == ()
 
 
 def test_a_record_with_a_key_the_prompt_does_not_name_is_refused() -> None:

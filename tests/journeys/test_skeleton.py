@@ -96,6 +96,8 @@ REVIEW = {
     "careful_why": "one word of the README reaches nothing that must never go wrong",
 }
 SUBJECT = "docs: the README says receive"
+# The review agent's sentence on a test whose failure on the base shows the change is absent.
+SHOWN = "its assertion fails on the base, where the change is absent"
 # The acts of the ports, after each of which a process may be killed before its record.
 ACTS = frozenset(
     (
@@ -353,6 +355,13 @@ def due_read(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     world.told.update(tip=envelope["result"]["tip"])
     world.told.update(attempt=str(envelope["result"]["attempt"]))
     return envelope
+
+
+def proven(brief: dict[str, Any]) -> list[dict[str, Any]]:
+    """The review agent's verdict on each test of the proof that a review's `brief` gives: its
+    failure on the base shows the change is absent (`prompts/review.md`, step 7)."""
+    tests = brief["inputs"].get("proof", [])
+    return [{"evidence": one["evidence"], "shows": True, "why": SHOWN} for one in tests]
 
 
 def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:

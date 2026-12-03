@@ -1,0 +1,145 @@
+"""The reviewer's verdict on the proof of the criteria as a reason of green
+(`model/landing/green_proof.py`): a "yes" is green, a "no" and a test with no verdict are not,
+the verdict is bound to the evidence the reviewer read, and the records of the release before
+are read."""
+
+import msgspec
+from msgspec.structs import replace
+
+from lem.model.landing import green, green_proof, propose
+from lem.records.landing.review import Reviewed
+from lem.records.red import Inputs, Proved, Red, RedTest, WithoutTest
+from unit.landing.proposals import full, with_landing
+from unit.landing.worlds import BASE, MOMENT, REVIEWED, TIP, world
+
+# The test of criterion 1 as its run kept it: its words on the base, in a file named by their
+# digest.
+RAN = RedTest(
+    criterion=1,
+    command="sh tests/check.sh",
+    files=("tests/check.sh",),
+    on_branch=0,
+    on_base=1,
+    base_output="red/criterion-1.1-base-0a1b2c3d4e5f.log",
+)
+RED = Red(
+    ok=True,
+    at=MOMENT,
+    digest="d1",
+    inputs=Inputs(tip=TIP, base=BASE),
+    tests=(RAN,),
+    without_a_test=(WithoutTest(criterion=2, why="the suite holds it"),),
+)
+YES = Proved(
+    evidence=green_proof.evidence(RAN),
+    shows=True,
+    why="its assertion that the date stays on one line fails",
+)
+HELPER = "the run stopped before the test: tests/helpers.sh is not on the base"
+NO = replace(YES, shows=False, why=HELPER)
+UNJUDGED = (
+    "criterion 1: no review said whether its test `sh tests/check.sh` failed on the base "
+    "because the change is absent"
+)
+
+
+def proved(red: Red | None, *reviews: Reviewed) -> tuple[str, ...]:
+    """The reasons the standard track's green task is not green with the run `red` on record
+    and the review attempts `reviews`."""
+    made = full()
+    criteria = replace(made.task.criteria, red=red)
+    record = replace(made, task=replace(made.task, criteria=criteria))
+    return green.reasons(with_landing(record, reviews=reviews), ())
+
+
+def said(*verdicts: Proved) -> Reviewed:
+    """An answered review with the verdicts `verdicts` on the proof."""
+    return replace(REVIEWED, proof=verdicts)
+
+
+def test_a_test_the_review_says_failed_for_the_change_s_absence_is_green() -> None:
+    # criterion 2 has no test, so nothing is asked of it
+    assert proved(RED, said(YES)) == ()
+    assert proved(None, said()) == ()
+
+
+def test_a_no_is_a_reason_against_green_in_the_review_s_words() -> None:
+    told = "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
+    assert proved(RED, said(NO)) == (f"{told}: {HELPER}",)
+    made = full()
+    criteria = replace(made.task.criteria, red=RED)
+    record = with_landing(
+        replace(made, task=replace(made.task, criteria=criteria)), reviews=(said(NO),)
+    )
+    [reason] = green.found(record, ())
+    assert (reason.key.kind, reason.key.subject) == ("base-failure", "1")
+    # the pull request and the board read it from the proposal, as each other reason
+    made = propose.made(record, world(), ())
+    assert not made.green
+    assert reason.text in made.reasons
+    assert reason.key in (made.reason_keys or ())
+
+
+def test_a_test_with_no_verdict_and_a_review_of_the_release_before_are_not_green() -> (
+    None
+):
+    # a review of Lem 0.4.16 gave no verdict on the proof: unknown, not green
+    assert proved(RED, said()) == (UNJUDGED,)
+    other = RedTest(criterion=1, command="sh tests/other.sh", on_base=1)
+    assert proved(RED, said(replace(YES, evidence=green_proof.evidence(other)))) == (
+        UNJUDGED,
+    )
+    # no review answered yet
+    assert proved(RED) == ("no review read the change", UNJUDGED)
+
+
+def test_a_proof_that_ran_again_with_other_words_drops_the_verdict() -> None:
+    again = replace(RAN, base_output="red/criterion-1.1-base-ffffffffffff.log")
+    assert proved(replace(RED, tests=(again,)), said(YES)) == (UNJUDGED,)
+    for moved in (
+        replace(RAN, on_base=2),
+        replace(RAN, command="sh tests/check.sh -v"),
+        replace(RAN, files=("tests/check.sh", "tests/helpers.sh")),
+    ):
+        [reason] = proved(replace(RED, tests=(moved,)), said(YES))
+        assert reason.startswith("criterion 1: no review said whether its test")
+
+
+def test_a_run_with_the_same_evidence_keeps_the_verdict_of_the_newest_answered_review() -> (
+    None
+):
+    # another run at another moment, with the same command, files, exit and words
+    assert proved(replace(RED, at=MOMENT.replace(hour=1)), said(YES)) == ()
+    # a silent attempt after it does not drop it; a newer answered review decides
+    silent = replace(REVIEWED, attempt=2, answered=(), proof=())
+    reasons = proved(RED, said(YES), silent)
+    assert UNJUDGED not in reasons
+    assert proved(RED, said(YES), replace(said(NO), attempt=2))[0].startswith(
+        "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
+    )
+
+
+def test_the_records_of_the_release_before_are_read_and_the_new_keep_each_old_key() -> (
+    None
+):
+    old_test = {
+        "criterion": 1,
+        "command": "sh tests/check.sh",
+        "files": ["tests/check.sh"],
+        "on_branch": 0,
+        "on_base": 1,
+    }
+    assert msgspec.json.decode(msgspec.json.encode(old_test), type=RedTest) == replace(
+        RAN, base_output=None
+    )
+    written = msgspec.json.decode(msgspec.json.encode(RAN))
+    assert {**old_test, "base_output": RAN.base_output} == written
+    old_review = msgspec.json.decode(msgspec.json.encode(REVIEWED))
+    assert "proof" not in old_review
+    read = msgspec.json.decode(msgspec.json.encode(old_review), type=Reviewed)
+    assert read.proof == ()
+    new_review = msgspec.json.decode(msgspec.json.encode(said(YES)))
+    assert {key: new_review[key] for key in old_review} == old_review
+    assert new_review["proof"] == [
+        {"evidence": YES.evidence, "shows": True, "why": YES.why}
+    ]

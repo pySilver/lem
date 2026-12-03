@@ -18,7 +18,7 @@ import pytest
 from fakes.repo import run_git
 from fakes.terminal import FakeTerminal
 from journeys.agent import LOADED, NO_LOAD, ok
-from journeys.test_skeleton import REVIEW, SLUG, lem, made, parses
+from journeys.test_skeleton import REVIEW, SLUG, lem, made, parses, proven
 from lem.app import wiring
 from lem.ports.place import Place
 from lem.ports.terminal import Pane
@@ -159,6 +159,7 @@ def prepared(capsys: Capsys, world: World) -> dict[str, Any]:
     step(capsys, world, "checks")
     told = step(capsys, world, "read")["result"]
     said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"]}
+    said["proof"] = proven(told["brief"])
     ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
     return told
 
@@ -352,6 +353,7 @@ def test_a_lowered_bar_whose_reason_the_review_holds_is_merged_by_the_merge_agen
     told = step(capsys, world, "read")["result"]
     bar = [{"name": OLD_TEST, "why": "the misspelling is gone", "holds": True}]
     said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"], "bar": bar}
+    said["proof"] = proven(told["brief"])
     ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
     onward(capsys, world)
     proposed = step(capsys, world, "propose")

@@ -23,6 +23,7 @@ from lem.model.landing import (
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
+from lem.records.red import Proved
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
@@ -135,5 +136,9 @@ def decide(
         counts=review_said.counts(said),
         to_file=tuple(finding.id for finding in outside),
         lowered=review_said.kept(said.lowered),
+        proof=tuple(
+            Proved(evidence=one.evidence, shows=one.shows, why=one.why)
+            for one in said.proof
+        ),
         at=world.now,
     )

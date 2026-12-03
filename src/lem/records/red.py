@@ -1,11 +1,13 @@
 """The check that each criterion's tests pass on the branch and fail on the base
-(`criteria.cmd_red` on `main`)."""
+(`criteria.cmd_red` on `main`), and a review's verdict on each test's failure on the base."""
 
-from lem.records.base import Frozen, Moment, Sha
+from lem.records.base import Frozen, Moment, Sha, TaskPath
 
 
 class RedTest(Frozen, frozen=True, kw_only=True):
-    """One test of one criterion, run on both sides: the exit codes, and what went wrong."""
+    """One test of one criterion, run on both sides: the exit codes, what went wrong, and the
+    file of the task's folder that keeps the end of what it printed on the base (`base_output`,
+    a key the release before reads past; None in a run of that release)."""
 
     criterion: int
     command: str
@@ -13,6 +15,17 @@ class RedTest(Frozen, frozen=True, kw_only=True):
     on_branch: int | None = None
     on_base: int | None = None
     problem: str | None = None
+    base_output: TaskPath | None = None
+
+
+class Proved(Frozen, frozen=True, kw_only=True):
+    """The review's verdict on one test of a criterion, by the digest of the evidence it read
+    of that test's run on the base (`evidence`, `green_proof.evidence`): whether the failure
+    there shows that the behavior the change adds is absent (`shows`), and why."""
+
+    evidence: str
+    shows: bool
+    why: str
 
 
 class WithoutTest(Frozen, frozen=True, kw_only=True):

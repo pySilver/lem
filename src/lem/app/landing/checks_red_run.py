@@ -5,13 +5,14 @@ Each command, and each git that may run a hook of the repository (`worktree add`
 starts in a process group of its own, which is stopped when it ends and when the run is cut off,
 with its output in a file or nowhere: a process a command left behind would hold a pipe open. A
 test of a suite in `checks.serial` runs under the repository's serial lock, through `lem serial`.
-What a test printed on the branch is kept in a file of the task's folder when it fails there,
-and the refusal names that file: with only its exit, nobody could read why it failed.
+What a test printed is kept in a file of the task's folder (`checks_red_words.py`): on the branch
+when it fails there, and the refusal names that file, since with only its exit nobody could read
+why it failed; on the base its end, always, which the review reads to judge whether the failure
+there shows that the change is absent.
 """
 
 import os
 import sys
-import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -19,6 +20,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters.git_cli_shell import GIT, own
+from lem.app.landing import checks_red_words
 from lem.kernel import errors, procs
 from lem.model.landing import checks_red
 from lem.records.red import Inputs, Red, RedTest, SetupRun, WithoutTest
@@ -36,14 +38,11 @@ SHELL = "/bin/sh"
 BRANCH = "branch"
 BASE = "base"
 CODE = "criteria"
-# The tests and the setup runs of a run; the script file each test starts that a worktree
-# lacked; and one side's exits of the tests, with what its worktree lacked.
+# The tests and the setup runs of a run; and the script file each test starts that a worktree
+# lacked.
 type Tests = tuple[RedTest, ...]
 type Setups = tuple[SetupRun, ...]
 type Lacked = tuple[str | None, ...]
-type Side = tuple[tuple[int, ...], Lacked]
-# How many characters of the tip name the file that keeps a failed test's output.
-SHORT = 12
 
 
 def exit_of(
@@ -60,16 +59,6 @@ def exit_of(
         proc = procs.start_group(argv, where, env, sink)
         stack.callback(procs.stop_group, proc, grace, GRACE, whole_group=False)
         return proc.wait()
-
-
-def kept_files(folder: Path, tip: str, tests: Tests) -> tuple[Path, ...]:
-    """For each test, the file of the task's `folder` that keeps what it printed when it fails
-    on the branch, named by its criterion, its place among the tests and the tip it ran on."""
-    short = tip[:SHORT]
-    return tuple(
-        folder / f"criterion-{test.criterion}.{index}-{short}.log"
-        for index, test in enumerate(tests, start=1)
-    )
 
 
 def lacking(tests: Tests, place: Path) -> Lacked:
@@ -98,13 +87,35 @@ def outcome(
     )
 
 
+class Side(msgspec.Struct, frozen=True, kw_only=True):
+    """One side's run of the tests: for each its exit and the file of the task's folder that
+    keeps what it printed there, which only the base names; and the script file each starts
+    that its worktree lacked."""
+
+    ran: tuple[tuple[int, str | None], ...]
+    lacked: Lacked
+
+    @property
+    def codes(self) -> tuple[int, ...]:
+        """The tests' exits, in their order."""
+        return tuple(code for code, _ in self.ran)
+
+    def heard(self, tests: Tests) -> Tests:
+        """Each test with the file that keeps what it printed on this side, or none."""
+        return tuple(
+            msgspec.structs.replace(test, base_output=ran[1])
+            for test, ran in zip(tests, self.ran, strict=True)
+        )
+
+
 class Run(msgspec.Struct, frozen=True, kw_only=True):
-    """What one run needs: the main checkout, its five inputs, each test as its outcome will
-    name it, the criteria without one, their digest, the files laid over the base, the files
-    the branch changed, and for each test the file that keeps what it printed when it fails on
-    the branch (`kept_files`)."""
+    """What one run needs: the main checkout, the task's folder, its five inputs, each test as
+    its outcome will name it, the criteria without one, their digest, the files laid over the
+    base, the files the branch changed, and for each test the file that keeps what it printed
+    when it fails on the branch (`checks_red_words.kept_files`)."""
 
     checkout: Path
+    folder: Path
     found: Inputs
     tests: Tests
     without: tuple[WithoutTest, ...]
@@ -116,7 +127,7 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
     def git(self, where: Path, *args: str) -> None:
         """A git that may run a hook, in a group of its own; what it says goes to a file, never
         a pipe, and a failure is refused in its words."""
-        with tempfile.TemporaryFile() as output:
+        with checks_red_words.printed() as output:
             argv = [GIT, "-C", str(where), *args]
             code = exit_of(argv, where, output, own(os.environ), GRACE)
             output.seek(0)
@@ -130,10 +141,10 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
                 "again",
             )
 
-    def test(self, command: str, where: Path, output: procs.Output = None) -> int:
-        """Run one test through a shell, as the checks run, its output to `output` or nowhere;
-        a test of a suite that needs the machine to itself runs under the serial lock, through
-        `lem serial`."""
+    def test(self, command: str, where: Path, output: procs.Output) -> int:
+        """Run one test through a shell, as the checks run, its output to `output`; a test of a
+        suite that needs the machine to itself runs under the serial lock, through `lem
+        serial`."""
         if not checks_red.Command(command).needs_serial(self.found.serial):
             return exit_of([SHELL, "-c", command], where, output, os.environ, GRACE)
         repo = str(self.checkout)
@@ -150,16 +161,18 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         ]
         return exit_of(argv, where, output, os.environ, SERIAL_GRACE)
 
-    def tried(self, place: Path, test: RedTest, kept: Path) -> int:
-        """Run one test on the branch; what it printed is kept in `kept` when it fails, and
-        nowhere when it passes."""
-        with tempfile.TemporaryFile() as output:
+    def tried(self, side: str, place: Path, index: int) -> tuple[int, str | None]:
+        """Run the test at `index` on one side, and give its exit. What it printed on the
+        branch is kept whole in its file when it fails, and nowhere when it passes; on the base
+        its end is kept, and the file's path in the task's folder is given too."""
+        test = self.tests[index]
+        with checks_red_words.printed() as output:
             code = self.test(test.command, place, output)
+            if side == BASE:
+                return code, checks_red_words.tail(self.folder, test, index + 1, output)
             if code:
-                output.seek(0)
-                kept.parent.mkdir(parents=True, exist_ok=True)
-                kept.write_bytes(output.read())
-        return code
+                checks_red_words.whole(self.kept[index], output)
+        return code, None
 
     def setup(self, side: str, place: Path, setups: list[SetupRun]) -> None:
         """Run each command of `checks.setup` in a fresh worktree; one that fails is refused, as
@@ -181,28 +194,29 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
                 )
 
     def side(self, side: str, place: Path, setups: list[SetupRun]) -> Side:
-        """Make one side's worktree, set it up, and run each test there: their exits, and the
-        script file each starts that the worktree lacked before any test ran there."""
+        """Make one side's worktree, set it up, and run each test there: their exits, the
+        script file each starts that the worktree lacked before any test ran there, and the
+        file that keeps what each printed on the base."""
         rev = self.found.tip if side == BRANCH else self.found.base
         self.git(self.checkout, "worktree", "add", "-q", "--detach", str(place), rev)
         if side == BASE and self.laid:
             self.git(place, "checkout", self.found.tip, "--", *self.laid)
         self.setup(side, place, setups)
         absent = lacking(self.tests, place)
-        if side == BRANCH:
-            both = zip(self.tests, self.kept, strict=True)
-            codes = tuple(self.tried(place, *each) for each in both)
-        else:
-            codes = tuple(self.test(test.command, place) for test in self.tests)
-        return codes, absent
+        count = len(self.tests)
+        ran = [self.tried(side, place, at) for at in range(count)]
+        return Side(ran=tuple(ran), lacked=absent)
 
     def outcomes(self, places: tuple[Path, Path]) -> tuple[Tests, Setups]:
-        """Run both sides, the branch first: each test's outcome, and each setup command's
-        exit."""
+        """Run both sides, the branch first: each test's outcome, with the file that keeps
+        what it printed on the base, and each setup command's exit."""
         setups: list[SetupRun] = []
-        green, _ = self.side(BRANCH, places[0], setups)
-        red, absent = self.side(BASE, places[1], setups)
-        found = map(outcome, self.tests, green, red, absent, self.kept, strict=True)
+        green = self.side(BRANCH, places[0], setups)
+        red = self.side(BASE, places[1], setups)
+        tests = red.heard(self.tests)
+        found = map(
+            outcome, tests, green.codes, red.codes, red.lacked, self.kept, strict=True
+        )
         return tuple(found), tuple(setups)
 
     def red(self, now: Moment, tests: Tests, setups: Setups) -> Red:

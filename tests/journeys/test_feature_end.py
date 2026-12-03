@@ -39,7 +39,15 @@ from journeys.test_feature_parts import (
     worktree,
 )
 from journeys.test_feature_sync import duty_of, in_agterm
-from journeys.test_skeleton import REVIEW, Acts, Counted, World, lem, observed
+from journeys.test_skeleton import (
+    REVIEW,
+    Acts,
+    Counted,
+    World,
+    lem,
+    observed,
+    proven,
+)
 from lem.adapters import git_cli
 from lem.app import wiring
 from lem.app.sessions import acts, log
@@ -248,6 +256,7 @@ def landed_to_its_proposal(capsys: Capsys, world: World, main: str) -> Envelope:
     assert "prompts/feature-review.md" in told_now["next"]["why"]
     brief = told_now["result"]["brief"]
     said = {**ROUND, "attempt": brief["attempt"], "tip": brief["tip"]}
+    said["proof"] = proven(brief)
     record = world.written("review.json", said)
     ok(capsys, world, "land", "read", FEATURE, "--record", record)
     assert due(capsys, world) == "propose"
