@@ -105,6 +105,16 @@ def test_the_inbox_turn_runs_in_the_servers_life_and_uses_the_door_for_each_real
     assert target.url == f"{opened.app.state.facts.tailnet.rstrip('/')}/studio/shop/"
 
 
+def test_with_the_door_closed_the_inbox_gets_no_address_of_the_board(
+    board: Board,
+) -> None:
+    facts = board.app.state.facts
+    assert facts.tailnet is None
+    found = inbox.targets(board.home, facts)
+    assert [target.where.checkout for target in found] == [board.checkout]
+    assert [target.url for target in found] == [None]
+
+
 def test_the_task_page_and_waits_link_the_inbox_thread(
     board: Board,
 ) -> None:

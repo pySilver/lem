@@ -21,7 +21,7 @@ def looked(
     called: Here,
     seen: Looked,
     now: Moment,
-    link: str,
+    link: str | None,
     http: httpx.Client,
 ) -> Record:
     """Translate the board's current waits into the Inbox's rules and effects, within the

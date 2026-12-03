@@ -20,10 +20,11 @@ INTERVAL = 10
 
 
 class Target(Frozen, frozen=True, kw_only=True):
-    """A real workspace and its board address."""
+    """A real workspace and its address on the board's tailnet door, None while the door is
+    closed: the board's own address is the Mac's, which the owner's phone cannot open."""
 
     where: Workspace
-    url: str
+    url: str | None
     name: str | None = None
 
 

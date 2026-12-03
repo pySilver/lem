@@ -56,9 +56,11 @@ def sent(
     *,
     skipped: bool = False,
     grilling: Grilling | None = None,
+    link: str | None = BOARD,
 ) -> Payload:
     """The question of the criteria of `shop`, with `text` as its `criteria.md`, the
-    personas' read skipped when `skipped` says so, and the grilling `grilling`."""
+    personas' read skipped when `skipped` says so, the grilling `grilling`, and the board at
+    `link` (None while its door is closed)."""
     if text is not None:
         (called.folder("shop") / "criteria.md").write_text(text, encoding="utf-8")
     record = records.record("shop")
@@ -78,7 +80,7 @@ def sent(
     )
     wait = source.wait_of(found)
     assert wait is not None and wait.session == "first"
-    drafted = prepare(called, BOARD, (found,), wait).payload
+    drafted = prepare(called, link, (found,), wait).payload
     assert drafted is not None
     return drafted
 
@@ -102,6 +104,25 @@ def test_the_fast_tracks_criterion_stands_above_its_question_with_the_tab_link(
     assert after.startswith(":::question-text\nApprove the criteria of shop?")
     assert f"]({BOARD}/tasks/shop/criteria)" in drafted.body
     assert drafted.attachments == ()
+
+
+def test_with_the_door_closed_the_criteria_link_no_board_and_say_how_to_open_its_door(
+    tmp_path: Path,
+) -> None:
+    called = here_of(tmp_path)
+    closed = sent(called, FAST, link=None)
+    assert "127.0.0.1" not in closed.body
+    assert "localhost" not in closed.body
+    assert "](" not in outside_the_fence(closed.body)
+    last = closed.body.rsplit("\n\n", 1)[-1]
+    assert last.startswith("The board's door to the tailnet is closed")
+    assert "\n" not in last
+    assert "`/lem serve tailscale`" in last
+    opened = sent(called, FAST)
+    assert opened.body.endswith(
+        f"[Open the task on the board]({BOARD}/tasks/shop/criteria)"
+    )
+    assert "tailnet is closed" not in opened.body
 
 
 def test_long_criteria_show_their_first_lines_with_the_count_and_attach_nothing(

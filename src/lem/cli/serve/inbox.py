@@ -16,11 +16,13 @@ if TYPE_CHECKING:
 
 
 def targets(home: Path, facts: Facts) -> tuple[schedule.Target, ...]:
-    """The local workspaces, each at the board's tailnet address when the door is open."""
-    base = (facts.tailnet or facts.url).rstrip("/")
+    """The local workspaces, each at the board's tailnet address when the door is open, and
+    with no address while it is closed: the board's own address is the Mac's, a dead link on
+    the owner's phone."""
+    base = facts.tailnet.rstrip("/") if facts.tailnet else None
     found = []
     for name, space in runner.spaces(home, facts.host):
-        url = f"{base}/{facts.host}/{name}/"
+        url = f"{base}/{facts.host}/{name}/" if base else None
         found.append(schedule.Target(where=space, name=name, url=url))
     return tuple(found)
 

@@ -17,6 +17,10 @@ WITHDRAWN = "This question no longer waits for the owner."
 REPLACED = (
     "This question no longer applies. A newer question will follow in this thread."
 )
+DOOR_CLOSED = (
+    "The board's door to the tailnet is closed, so this message has no link to the board: "
+    "the owner opens the door with `/lem serve tailscale`."
+)
 
 
 class Material(Frozen, frozen=True, kw_only=True):
@@ -64,15 +68,18 @@ def message(
     wait: Wait,
     found: RowFacts,
     project: str,
-    link: str,
+    link: str | None,
     written: Material,
 ) -> Entry:
-    """Build the note or question and include the task's own board link."""
+    """Build the note or question and include the task's own board link, or, while the
+    board's door to the tailnet is closed (`link` None), the line that says how to open it: the
+    board's own address is the Mac's, which the owner's phone cannot open."""
     attachment = written.plan if wait.session and wait.kind == "plan" else None
     words = words_of(wait, found, written)
     key = f"lem-{wait.key}-{token_hex(6)}"
+    board = DOOR_CLOSED if link is None else f"[Open the task on the board]({link})"
     payload = Payload(
-        body=f"{words}\n\n[Open the task on the board]({link})",
+        body=f"{words}\n\n{board}",
         idempotency_key=key,
         project_path=project,
         thread=wait.task,
