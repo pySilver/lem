@@ -28,7 +28,9 @@ flowchart TD
 
 Lem merges a **safe** change itself: it is green, the verdict is merge, and the
 [settings](settings.md#branch) let the merge agent merge it. With `branch.land = "owner"`, you
-merge every pull request after its merge review. Until the verdict, the task stays in
+merge every pull request after its merge review. Your own `~/.config/lem/settings.toml` or
+`.lem/settings.local.toml` can also say it, for the tasks on your computer
+([Which file wins](settings.md#which-file-wins)). Until the verdict, the task stays in
 "Checks and review": no row in "Waits for you", no notification.
 
 A [careful](flow.md#careful) change gets the full review, and you merge it. With

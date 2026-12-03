@@ -21,7 +21,8 @@ text the owner reads on GitHub; `request`; `criteria`, the fast track's
 criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,
 the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
-`careful`, `land` (the settings' `branch.land`), `land_careful` (the settings' `branch.careful`,
+`careful`, `land` (the settings' `branch.land`: `owner` when the project's file or the
+developer's own file says it), `land_careful` (the settings' `branch.careful`,
 who merges a careful change), `owner_merges`, `relands`, how many times this
 proposal landed again (another round on a moved base, a conflict), `gap_round`, the task's gap
 round (its `tip`, the tip the gap was named on, its `gap`, the gap's sentence, and its `at`), or
