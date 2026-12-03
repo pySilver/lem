@@ -1008,44 +1008,14 @@ def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_comm
     assert not marker.exists()
 
 
-def test_a_source_file_put_on_a_test_line_after_its_record_is_refused_before_the_gate(
+def test_a_test_line_that_names_a_file_the_branch_deleted_is_refused_before_the_gate(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    source = "src/lem/model/task/first_steps.py"
-    committed(world, source, "WAITS = 'the queue waits'\n", "fix: the wait line")
-    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    line = "   - test: `sh tests/check.sh` in `tests/check.sh`"
-    standard(world, f"{line}\n")
-    assert polish(capsys, world)["ok"]
-    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
-    done = polish(capsys, world, "--done")
-    assert done["ok"], done
-    plan = (world.worktree / PLAN).read_text()
-    committed(world, PLAN, plan.replace(line, f"{line} `{source}`"), "docs: the line")
-    marker = world.folder / "ran"
-    settings(world, f'["touch {marker}"]')
-
-    def gate_reached(gate: object) -> bool:
-        pytest.fail("the checks reached the load gate before they refused the line")
-
-    monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
-    red = lem(capsys, world.checkout, "criteria", "red", SLUG)["refusal"]
-    [kept] = record_of(world)["task"]["criteria"]["criteria"][0]["tests"]
-    assert kept["files"] == ["tests/check.sh"]
-    assert red["code"] == "criteria", red
-    assert red["why"].startswith(f"criterion 1: its test line names {source}, ")
-    refused = checks(capsys, world)["refusal"]
-    assert (refused["code"], refused["why"]) == ("criteria", red["why"])
-    assert refused["fix"].startswith(f"remove {source} from the test line")
-    assert not marker.exists()
-
-
-def test_a_changed_file_outside_the_tests_on_the_fast_tracks_line_is_refused_at_once(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    named = ("tests/check.sh", "README.md")
-    criteria_tests(world, CriterionTest(command="sh tests/check.sh", files=named))
+    committed(world, "tests/old.sh", "grep -q receive README.md\n", "test: the word")
+    run_git(world.worktree, "rm", "--quiet", "tests/old.sh")
+    run_git(world.worktree, "commit", "--quiet", "--message", "test: it goes")
+    named = ("tests/old.sh",)
+    criteria_tests(world, CriterionTest(command="sh tests/old.sh", files=named))
     marker = world.folder / "ran"
     settings(world, f'["touch {marker}"]')
 
@@ -1055,7 +1025,7 @@ def test_a_changed_file_outside_the_tests_on_the_fast_tracks_line_is_refused_at_
     monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
     refused = checks(capsys, world)["refusal"]
     assert refused["code"] == "criteria", refused
-    assert refused["why"].startswith("criterion 1: its test line names README.md, ")
+    assert refused["why"] == "criterion 1: 'tests/old.sh' is not a file on the branch"
     assert not marker.exists()
 
 

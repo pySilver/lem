@@ -10,7 +10,7 @@ import msgspec
 import pytest
 
 from fakes.command import lem
-from lem.app.criteria import approve, branch, marks, persona, show, skipping, where
+from lem.app.criteria import approve, marks, persona, show, skipping, where
 from lem.app.landing import pr_read
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -143,18 +143,11 @@ def recorded_lines(checkout: Path) -> int:
     )
 
 
-def nothing_changed(*_: object) -> frozenset[str]:
-    """The branch's change of a worktree that is no repository: no file, so that `record`
-    keeps the criteria as it reads them."""
-    return frozenset()
-
-
 def test_the_take_writes_a_new_test_line_only_and_refuses_new_words(
-    checkout: Path, monkeypatch: pytest.MonkeyPatch
+    checkout: Path,
 ) -> None:
     approved(checkout)
     world.plan(checkout, PLANNED)
-    monkeypatch.setattr(branch, "changed", nothing_changed)
     show.recorded(checkout, world.SLUG)
     here = where.Here(workspace=places.workspace(checkout), slug=world.SLUG)
     before = world.read(checkout)

@@ -1,6 +1,5 @@
-"""The committed criteria the checks and polish may use, and the test lines as the plan at the
-run's tip writes them, which the checks hold to the rule of a test line before their first
-command (`checks_red.only_tests`)."""
+"""The committed criteria the checks and polish may use: the record's, only when they agree
+with the plan at the run's tip."""
 
 from typing import TYPE_CHECKING
 
@@ -13,7 +12,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.criteria import Criteria
-    from lem.records.criterion import Criterion
     from lem.records.record import Record
     from lem.records.red import Inputs
 
@@ -44,18 +42,6 @@ def verified(worktree: Path, record: Record, found: Inputs) -> Criteria:
         f"the criteria on record do not match the plan {found.plan} at {found.tip}",
         f"the lead puts the plan right and runs lem criteria record {slug}, then retries",
     )
-
-
-def at_tip(worktree: Path, record: Record, found: Inputs) -> tuple[Criterion, ...]:
-    """The criteria as the plan at the run's tip writes them, a test line edited after its
-    record too; the record's when the task has no plan or the plan at the tip does not read,
-    which `verified` refuses later."""
-    recorded = record.task.criteria.criteria
-    try:
-        sheet = sheet_at(worktree, found)
-    except Refusal:
-        return recorded
-    return recorded if sheet is None else sheet.criteria
 
 
 def can_take(worktree: Path, record: Record, found: Inputs) -> bool:

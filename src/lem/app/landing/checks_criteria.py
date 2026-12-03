@@ -84,16 +84,16 @@ def checked(
     workspace: places.Workspace, record: Record, found: Inputs
 ) -> tuple[str, ...]:
     """Refuse a run that may not start (`checks_red.precondition`), and one whose test lines
-    at the tip name a file the branch changed that is no test (`checks_red.only_tests`): the
-    plan's lines when it reads at the tip, a line edited after its record too, else the
-    record's. The branch's change is `BASE..TIP`, since a worktree with changes nobody
-    committed is already refused. Gives those files, as git names them, to a run that may
-    start."""
+    name a file that is not a file at the tip, one the branch renamed or deleted too
+    (`checks_red_places.laid`): the landing calls it before the load gate, so that neither
+    refusal waits for a place of the machine, nor is hidden by a red suite. Gives the files
+    the run lays over the base."""
     worktree = worktree_of(workspace, record)
     base = bases.bound(workspace, record)
     onto = checks_red_places.onto_of(workspace.checkout, base)
+    criteria = record.task.criteria.criteria
     refusal = checks_red.precondition(
-        record.task.criteria.criteria,
+        criteria,
         checks_git.changed(worktree),
         found,
         onto,
@@ -101,22 +101,16 @@ def checked(
     )
     if refusal:
         raise refusal
-    changed = checks_git.listed(
-        worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
-    )
-    refusal = checks_red.only_tests(
-        checks_plan.at_tip(worktree, record, found), changed
-    )
-    if refusal:
-        raise refusal
-    return changed
+    return checks_red_places.laid(worktree, found.tip, checks_red.tests_of(criteria))
 
 
 def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
     """What the run needs, once it may start: its inputs, its tests, and the files the branch
-    changed, read before any test runs."""
+    changed, read before any test runs. The branch's change is `BASE..TIP`, as git names its
+    files, since a worktree with changes nobody committed is already refused. The files laid
+    over the base are those of the record's criteria (`checked`), which `verified` gives."""
     found = inputs(workspace, record)
-    changed = checked(workspace, record, found)
+    laid = checked(workspace, record, found)
     worktree = worktree_of(workspace, record)
     criteria = checks_plan.verified(worktree, record, found)
     tests = checks_red.tests_of(criteria.criteria)
@@ -127,11 +121,13 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
         tests=tests,
         without=checks_red.without_of(criteria.criteria),
         digest=criteria.digest or "",
-        laid=checks_red_places.laid(worktree, found.tip, tests),
+        laid=laid,
         kept=checks_red_words.kept_files(
             places.task_folder(workspace.state, record.task.slug), found.tip, tests
         ),
-        changed=changed,
+        changed=checks_git.listed(
+            worktree, "diff", "--name-only", "--no-renames", "-z", found.base, found.tip
+        ),
     )
 
 

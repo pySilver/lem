@@ -1,5 +1,10 @@
 # A criterion's test line holds only tests
 
+> **Status: built** in `9b0f55c07`. Its rule went in step 7b of the repair round of 2026-12-01
+> (`refactor(criteria): the proof of a criterion needs no file pattern and knows no
+> interpreter`): no pattern of a test's path refuses a test line, and the refusal of a test that
+> passes on the base names the files of the lines that the branch changed.
+
 careful: yes, because the topic "A criterion's test is taken as its proof when it is not: it passes on the base commit too" is in reach: tasks 1 and 2 change what a test line may name, which the red check lays over the base commit.
 
 ## Acceptance criteria

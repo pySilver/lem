@@ -38,11 +38,9 @@ SHELL = "/bin/sh"
 BRANCH = "branch"
 BASE = "base"
 CODE = "criteria"
-# The tests and the setup runs of a run; and the script file each test starts that a worktree
-# lacked.
+# The tests and the setup runs of a run.
 type Tests = tuple[RedTest, ...]
 type Setups = tuple[SetupRun, ...]
-type Lacked = tuple[str | None, ...]
 
 
 def exit_of(
@@ -61,27 +59,17 @@ def exit_of(
         return proc.wait()
 
 
-def lacking(tests: Tests, place: Path) -> Lacked:
-    """The script file each test starts that the worktree lacks, or None."""
-    commands = [checks_red.Command(test.command) for test in tests]
-    return tuple(
-        None if script_there(command, place) else command.script()
-        for command in commands
-    )
-
-
-def script_there(command: checks_red.Command, place: Path) -> bool:
-    """Whether the worktree holds one of the files of the command's script
-    (`Command.script_files`); False for a command that starts none."""
-    return any((place / name).is_file() for name in command.script_files())
-
-
 def outcome(
-    test: RedTest, passed: int, failed: int, lacked: str | None, output: Path
+    test: RedTest,
+    passed: int,
+    failed: int,
+    output: Path,
+    carried: tuple[str, ...],
 ) -> RedTest:
     """One test's outcome on both sides, and what went wrong with it; `output` keeps what it
-    printed when it failed on the branch."""
-    problem = checks_red.problem_of(passed, failed, lacked, str(output))
+    printed when it failed on the branch, and `carried` names the files laid over the base
+    that the branch changed."""
+    problem = checks_red.problem_of(passed, failed, carried, str(output))
     return msgspec.structs.replace(
         test, on_branch=passed, on_base=failed, problem=problem
     )
@@ -89,11 +77,9 @@ def outcome(
 
 class Side(msgspec.Struct, frozen=True, kw_only=True):
     """One side's run of the tests: for each its exit and the file of the task's folder that
-    keeps what it printed there, which only the base names; and the script file each starts
-    that its worktree lacked."""
+    keeps what it printed there, which only the base names."""
 
     ran: tuple[tuple[int, str | None], ...]
-    lacked: Lacked
 
     @property
     def codes(self) -> tuple[int, ...]:
@@ -194,35 +180,44 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
                 )
 
     def side(self, side: str, place: Path, setups: list[SetupRun]) -> Side:
-        """Make one side's worktree, set it up, and run each test there: their exits, the
-        script file each starts that the worktree lacked before any test ran there, and the
-        file that keeps what each printed on the base."""
+        """Make one side's worktree, set it up, and run each test there: their exits, and
+        the file that keeps what each printed on the base."""
         rev = self.found.tip if side == BRANCH else self.found.base
         self.git(self.checkout, "worktree", "add", "-q", "--detach", str(place), rev)
         if side == BASE and self.laid:
             self.git(place, "checkout", self.found.tip, "--", *self.laid)
         self.setup(side, place, setups)
-        absent = lacking(self.tests, place)
         count = len(self.tests)
         ran = [self.tried(side, place, at) for at in range(count)]
-        return Side(ran=tuple(ran), lacked=absent)
+        return Side(ran=tuple(ran))
 
     def outcomes(self, places: tuple[Path, Path]) -> tuple[Tests, Setups]:
         """Run both sides, the branch first: each test's outcome, with the file that keeps
-        what it printed on the base, and each setup command's exit."""
+        what it printed on the base, and each setup command's exit. A test that passes on the
+        base too is told the files of the overlay that the branch changed
+        (`checks_red.overlaid`, which the review is told too)."""
         setups: list[SetupRun] = []
         green = self.side(BRANCH, places[0], setups)
         red = self.side(BASE, places[1], setups)
-        tests = red.heard(self.tests)
-        found = map(
-            outcome, tests, green.codes, red.codes, red.lacked, self.kept, strict=True
+        carried = checks_red.overlaid(self.laid, self.changed)
+        ran = zip(
+            red.heard(self.tests),
+            green.codes,
+            red.codes,
+            self.kept,
+            strict=True,
         )
-        return tuple(found), tuple(setups)
+        return (
+            tuple(outcome(*each, carried) for each in ran),
+            tuple(setups),
+        )
 
     def red(self, now: Moment, tests: Tests, setups: Setups) -> Red:
         """The run as its record keeps it: it holds when no test has a problem. What the base
-        run lacked is every file the branch changed that is not a named test file."""
-        lacked = sorted(set(self.changed) - set(self.laid))
+        run lacked is every file the branch changed that no test line names, by the normal
+        form of each name (`checks_red.overlaid`)."""
+        laid = checks_red.overlaid(self.laid, self.changed)
+        lacked = sorted(set(self.changed).difference(laid))
         return Red(
             ok=not any(test.problem for test in tests),
             at=now,

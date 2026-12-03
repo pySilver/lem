@@ -113,10 +113,12 @@ def made(
 def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    files = {**FEATURE, "tests/check.sh": NEEDS_FEATURE}
-    task = made(
-        tmp_path, monkeypatch, held_by("sh tests/check.sh", "tests/check.sh"), files
-    )
+    # the line names a fixture the branch changed outside any folder of tests: no pattern of a
+    # test's path refuses it, and the test still fails on the base for want of the change
+    script = b"grep -q login fixtures/orders.txt\n" + NEEDS_FEATURE
+    files = {**FEATURE, "tests/check.sh": script, "fixtures/orders.txt": b"login\n"}
+    line = ("tests/check.sh", "fixtures/orders.txt")
+    task = made(tmp_path, monkeypatch, held_by("sh tests/check.sh", *line), files)
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 0, envelope
     run = envelope["result"]
@@ -126,7 +128,7 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
         {
             "criterion": 1,
             "command": "sh tests/check.sh",
-            "files": ["tests/check.sh"],
+            "files": list(line),
             "on_branch": 0,
             "on_base": 1,
             "base_output": words,
@@ -199,48 +201,78 @@ def test_a_test_that_holds_keeps_only_the_end_of_what_it_printed_on_the_base(
 def test_a_test_that_passes_on_the_base_too_does_not_hold(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    files = {**FEATURE, "tests/check.sh": b"test -f README.md\n"}
-    task = made(
-        tmp_path, monkeypatch, held_by("sh tests/check.sh", "tests/check.sh"), files
-    )
+    # the line names the changed source file beside its test (criteria-wait-line-says-it-waits,
+    # 2026-11-30), so the change is on the base too; README.md is named and unchanged
+    files = {**FEATURE, "tests/check.sh": NEEDS_FEATURE}
+    line = ("tests/check.sh", "./feature.txt", "README.md")
+    task = made(tmp_path, monkeypatch, held_by("sh tests/check.sh", *line), files)
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 1, envelope
     assert envelope["refusal"]["code"] == "criteria"
     assert envelope["refusal"]["why"] == (
         "criterion 1: `sh tests/check.sh` passes on the base commit too, so it does not "
-        "test the change. Name only the test files and the test helpers on its line, never "
-        "a source file the branch changed: laid over the base commit, that file carries the "
-        "change there"
+        "test the change. The branch changed these files of the test lines, and they were "
+        "laid over the base commit: feature.txt, tests/check.sh. A file among them that "
+        "carries the change and not the test comes off its line; a test that lives in a "
+        "file with the change goes into a file of its own, or the criterion says `- no "
+        "test: REASON`"
     )
     kept = tasks.read(task.state, SLUG).task.criteria.red
     assert kept is not None
     assert not kept.ok
     assert kept.tests[0].problem is not None
+    # laid as ./feature.txt, it is not among the files the base run lacked; the record keeps
+    # the line as it is written
+    assert kept.run_without == ()
+    assert kept.tests[0].files == line
     assert task.red_worktrees() == []
 
 
-def test_a_test_whose_script_the_base_lacks_does_not_start_there_and_does_not_hold(
+def test_a_script_the_base_lacks_fails_there_with_its_words_kept_whatever_starts_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    # each line names a valid file, its data, and not its script, which the branch adds:
+    # Python and awk fail on the base with their own exit and words, which the review judges;
+    # bash's 127 is a shell's "not found"
+    python = f'"{sys.executable}" -I tests/run.py'
+    commands = (python, "awk -f tests/run.awk", "bash tests/run.sh")
     files = {
         **FEATURE,
-        "tests/check.sh": NEEDS_FEATURE,
-        "tests/run.sh": b"sh tests/check.sh\n",
+        "tests/data.txt": b"the login\n",
+        "tests/run.py": b"import pathlib\nassert pathlib.Path('feature.txt').is_file()\n",
+        "tests/run.awk": b'BEGIN { if ((getline line < "feature.txt") <= 0) exit 1 }\n',
+        "tests/run.sh": NEEDS_FEATURE,
     }
-    task = made(
-        tmp_path, monkeypatch, held_by("sh tests/run.sh", "tests/check.sh"), files
+    tests = tuple(
+        CriterionTest(command=command, files=("tests/data.txt",))
+        for command in commands
     )
+    criteria = Criteria(
+        criteria=(Criterion(number=1, text="the login works", tests=tests),),
+        digest="d",
+    )
+    task = made(tmp_path, monkeypatch, criteria, files)
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 1, envelope
-    why = envelope["refusal"]["why"]
-    assert why.startswith(
-        "criterion 1: `sh tests/run.sh` does not start on the base commit"
+    assert envelope["refusal"]["why"].startswith(
+        "criterion 1: `bash tests/run.sh` does not start on the base commit (exit 127)"
     )
-    assert "its script file tests/run.sh is not on the base commit" in why
-    assert "never a source file the branch changed" in why
-    kept = tasks.read(task.state, SLUG).task.criteria.red
-    assert kept is not None
-    assert kept.run_without == ("feature.txt", "tests/run.sh")
+    red = tasks.read(task.state, SLUG).task.criteria.red
+    assert red is not None
+    folder = task.state / "tasks" / SLUG
+    ran = [(one.on_branch, one.on_base, one.problem is None) for one in red.tests]
+    assert ran[2] == (0, 127, False)
+    for test, script in zip(red.tests, ("tests/run.py", "tests/run.awk"), strict=False):
+        assert (test.on_branch, test.problem) == (0, None), test
+        assert test.on_base not in {0, 126, 127}, test
+        assert test.base_output is not None
+        assert script in (folder / test.base_output).read_text(), test
+    assert red.run_without == (
+        "feature.txt",
+        "tests/run.awk",
+        "tests/run.py",
+        "tests/run.sh",
+    )
 
 
 def test_a_failed_checks_setup_is_refused_with_its_exit_and_leaves_no_worktree(

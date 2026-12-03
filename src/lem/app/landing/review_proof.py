@@ -4,10 +4,9 @@ test's failure on the base shows that the behavior the change adds is absent
 that the branch changed, from git's diff of the run's own base and tip and the files of every
 test line, the overlay the run made (`checks_red_places.laid`); no pattern of paths."""
 
-import posixpath
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_proof
+from lem.model.landing import checks_red, green_proof
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -51,14 +50,14 @@ def told(context: Context, test: RedTest) -> Proven:
 
 
 def overlaid(context: Context, red: Red) -> tuple[str, ...]:
-    """The files laid over the base that the branch changed: those files carried the change
-    onto the base, for every test of the run."""
-    laid = sorted({name for test in red.tests for name in test.files})
+    """The files laid over the base that the branch changed (`checks_red.overlaid`, the rule
+    the run's refusal of a test that passes on the base names them by): those files carried the
+    change onto the base, for every test of the run."""
+    laid = (name for test in red.tests for name in test.files)
     stat = context.ports.git.diff_stat(
         context.worktree, red.inputs.base, red.inputs.tip
     )
-    changed = set(stat.paths)
-    return tuple(name for name in laid if posixpath.normpath(name) in changed)
+    return checks_red.overlaid(laid, frozenset(stat.paths))
 
 
 def proven(context: Context) -> Proof:
