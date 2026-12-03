@@ -14,11 +14,13 @@ from lem.app.sessions.phase import phase_or_none
 from lem.board.inputs.ways import Go
 from lem.board.views import owed
 from lem.board.views.panel import go, heads, opening, ways
+from lem.board.views.panel.facts import careful_fact
 from lem.board.views.panel.panel import panel
 from lem.board.views.rule import ENDED
 from lem.board.views.world import Clock, Place, Seen, World
 from lem.kernel import release
 from lem.model.owner.looks import Session
+from lem.records.journal.landing import CarefulMissed
 from lem.records.record import Record
 from lem.records.task import Status, Task
 from unit.board.views.afternoon import world
@@ -179,3 +181,18 @@ def test_a_task_dropped_by_a_close_on_github_gets_the_button_only_while_its_work
     assert not opening.opens(alone(gone), gone)
     unknown = msgspec.structs.replace(stays, session=None)
     assert not opening.opens(alone(unknown), unknown)
+
+
+def test_careful_yes_is_not_drawn_in_the_owners_color() -> None:
+    """A careful change gets the full review and no merge of the owner's by itself, so the
+    fact "Careful yes" is no wait of his."""
+    plain = seen_of("open")
+    called = CarefulMissed(at=ago(30), round=1, why="it reaches the payment")
+    record = msgspec.structs.replace(plain.record, journal=(called,))
+    fact = careful_fact(msgspec.structs.replace(plain, record=record))
+    assert fact is not None
+    assert (fact.bold, fact.note, fact.yours) == (
+        "yes",
+        "it reaches the payment",
+        False,
+    )
