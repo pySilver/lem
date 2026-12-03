@@ -17,7 +17,7 @@ from lem.model.owner.looks import Look, Session
 from lem.model.task.read import ORDER_WAIT, Queue
 from lem.records.holds import OwnerHold, Parked
 from lem.records.task import Shape
-from lem.store import tasks
+from lem.store import places, tasks
 from unit.task.spaces import last_line, made, read, refusal, result, said, workspace
 
 if TYPE_CHECKING:
@@ -231,6 +231,27 @@ def test_a_fast_read_that_waits_for_his_yes_to_its_criterion_says_so(
     assert "Nothing waits for you." in said(
         lem("task", "read", "plain", *fast, cwd=tmp_path)
     )
+
+
+def test_someone_elses_fast_criterion_he_approved_leaves_him_nothing(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    fast = ("--type", "fix", "--why", "w", "--track", "small", "--then", "fast")
+    others = ("task", "read", SLUG, *fast, "--wait", "criteria", "--someone-else")
+    assert "its criterion waits for your yes" in said(lem(*others, cwd=tmp_path))
+    sheet = places.task_folder(where.state, SLUG) / "criteria.md"
+    sheet.write_text(
+        "## Acceptance criteria\n\nSize: small, because one word.\n\n"
+        "1. The README says receive, not recieve.\n",
+        encoding="utf-8",
+    )
+    result(lem("criteria", "approve", SLUG, "--file", str(sheet), cwd=tmp_path))
+    assert read(where, SLUG).task.criteria.approvals[-1].by == "owner"
+    first = result(lem("task", "show", SLUG, cwd=tmp_path))["first_line"]
+    assert "Nothing waits for you." in first
+    assert "you did not approve its criterion" not in first
 
 
 def test_after_names_another_task_of_the_workspace(tmp_path: Path) -> None:

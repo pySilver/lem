@@ -49,13 +49,18 @@ def after_that(line: Line) -> str:
 def fast(line: Line, named: str | None) -> Words:
     """The fast track's steps; a criterion that waits for his yes says so, someone else's
     request waits for it before the builder, and a builder that started without it leaves
-    him the pull request."""
+    him the pull request. Someone else's request whose criterion he approved is as his own."""
     task = line.task
     nothing = NOTHING if not task.after or task.order is None else None
     if isinstance(task.hold, OwnerHold) and task.hold.on == "criteria":
         nothing = CRITERION_FIRST
-    if line.shape.someone_else:
-        nothing = YES_FIRST if task.status in BEFORE_BUILDER else NOT_APPROVED
+    approvals = task.criteria.approvals
+    his = bool(approvals) and approvals[-1].by == "owner"
+    if line.shape.someone_else and not his:
+        # an approval without him (`--alone`) lets a builder start in any status
+        nothing = NOT_APPROVED
+        if not approvals and task.status in BEFORE_BUILDER:
+            nothing = YES_FIRST
     steps = FAST_STEPS.replace("Fast", "Then the fast", 1) if task.after else FAST_STEPS
     return (steps, nothing, correction(named, fast=True))
 
