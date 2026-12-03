@@ -27,8 +27,11 @@ Careful at any time before the merge, whatever its lead called it. Log his words
 `lem decisions log SLUG --by owner --what "whether the task is careful" --chose
 "careful until its merge" --why "HIS WORDS, AS HE TYPED THEM"`. This sets `owner_careful`
 on the task's record, which the lead reads with `lem task show SLUG`. The change gets the
-project's full review set, its notes say whether it holds a migration, and a person merges it
-whatever the settings say (`stages/land.md`). What follows depends on where the task is:
+project's full review set, and its notes say whether it holds a migration (`stages/land.md`).
+The word does not make the merge his: whoever merges in the project merges it, as any task,
+except that a careful task on the fast track is not green, and so his. Tell him so in one line:
+the task gets the full review, and "I review this one" makes its merge his (`i-review`, below).
+What follows depends on where the task is:
 
 - it still builds, or it is `ready`: it finishes and goes to the landing like any other; nothing
   is built again for the word;
@@ -37,7 +40,7 @@ whatever the settings say (`stages/land.md`). What follows depends on where the 
   rounds ran already;
 - it is `open`: `lem land start SLUG` takes it into the landing again, and steps 2 to 6 of
   `stages/land.md` run on it: the checks, the review with the full set, and `lem land propose`,
-  which updates its pull request. It then says careful, and a person merges it.
+  which updates its pull request. It then says careful.
 
 Then ask what his word was about, when it is not plain. A topic the settings already name, which
 the lead read wrong, is a lesson about that judgment (`stages/learn.md`). Something no topic names
@@ -47,7 +50,8 @@ topic into the settings.
 ## i-review
 
 The owner merges this task himself, after the merge agent's read, at any time before its merge,
-whatever `branch.land` says. "Careful with this one" is `be-careful`, the other mark. With no task
+whatever `branch.land` says. "Careful with this one" is `be-careful`, the other mark: the full
+review, not his merge. With no task
 named and no task of this session, ask for its name in one line. Log his words once with `lem
 decisions log SLUG --by owner --what "who merges the task" --chose "the owner" --why "HIS WORDS,
 AS HE TYPED THEM"`, and only when it succeeded say its `say` line, not your own: it says that the

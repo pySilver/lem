@@ -195,11 +195,9 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   that can run again and again, and costs little when it has nothing to do (in Lem's own
   repository, `uv sync --locked` and `npm ci` took under two seconds together, 2026-12-01);
 - the sentences of what must never go wrong (`flow.topics`) the owner confirmed;
-- `branch.land = "agent"`: the merge agent reads each proposed task and merges a green one that is
-  not careful, and calls the owner for every other one, until he says that he merges each one;
-  `branch.careful` stays Lem's default, `"owner"`, the template's commented line, so that a careful
-  change calls him too, until he says that the merge agent merges a careful change it finds right
-  (`careful = "agent"`);
+- `branch.land = "agent"`: the merge agent reads each proposed task and merges a green one that it
+  finds right, a careful one too after the full review, and calls the owner for every other one,
+  until he says that he merges each one;
 - `branch.history`: `squash`, Lem's default, unless the last fifty merges in `examined.md` kept the
   commits of each branch: then `keep`;
 - `branch.protected`: the branches nothing lands on that `examined.md` found, or none;
@@ -350,10 +348,10 @@ no part of Lem itself: the question page comes with Lem. Say there that the proj
 builder of its own, and how (the harness file, `spawn-builder`).
 
 **The assumptions**, each one line with its value, where it came from, and the words that change
-it: who merges (`agent`, the merge agent, which calls the owner for a careful change or one that is not
-green; "change land owner", and then the owner merges each one after its review; "change careful
-agent", and then the merge agent also merges a careful change it finds right after the full review,
-and the owner reads what merged afterwards), what lands, the closed
+it: who merges (`agent`, the merge agent, which merges a green change it finds right, a careful one
+after the full review, calls the owner for one that is not green, and the owner reads what merged
+afterwards; "change land owner", and then the owner merges each one after its review), what lands,
+the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
 checks. Three more lines are always there. How Lem asks: "Lem asks with its own page, `lem-ask`, and
 opens a text for you to mark up with webrev", with no word that changes it, since a personal

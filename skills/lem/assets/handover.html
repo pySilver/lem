@@ -296,7 +296,7 @@
       <li>the file installs nothing by itself; each person who clones this repository installs Lem once in their own clone, unless they have it for every repository already <span class="dim">(<code>.claude/settings.json</code>, in the commit)</span>: <code>change plugin mine</code></li>
       <li><code>.claude/settings.json</code> holds KEYS beside the plugin's, so it stays out of the commit: commit it yourself to put it in each clone of this repository</li>
       <!-- one of the two, as branch.land says: who merges here -->
-      <li>a fresh merge agent reads each proposed task and merges a green one that is not careful; a careful one, or one that is not green, waits for your merge with its review <span class="dim">(<code>branch.land = "agent"</code>, <code>branch.careful = "owner"</code>)</span>: <code>change land owner</code>, or <code>change careful agent</code>, and then it also merges a green careful change that it finds right, after the full review, and you read what merged afterwards</li>
+      <li>a fresh merge agent reads each proposed task and merges a green one that it finds right, a careful one after the full review, and you read what merged afterwards; one that is not green waits for your merge with its review <span class="dim">(<code>branch.land = "agent"</code>)</span>: <code>change land owner</code></li>
       <li>a fresh merge agent reads each proposed task and writes its review, and you merge each one <span class="dim">(<code>branch.land = "owner"</code>)</span>: <code>change land agent</code></li>
       <!-- always: how a merge goes -->
       <li>a merge, yours or the merge agent's, goes through the task's pull request on GitHub, so GitHub's own rules for the base branch hold it</li>

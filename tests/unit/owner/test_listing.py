@@ -54,7 +54,11 @@ NOW = MOMENT + timedelta(hours=1)
 NIGHT = date(2026, 11, 25)
 
 
-def test_waiting_shows_the_review_of_the_base_that_returned(tmp_path: Path) -> None:
+def test_waiting_and_the_landing_agree_that_no_read_covers_a_base_that_returned(
+    tmp_path: Path,
+) -> None:
+    # Only the newest read of the tip covers a base: the call of base A, older than the read
+    # of base B, is not selected again when the base goes back to A's tree.
     repo = RealRepo.init(tmp_path, {"README.md": b"base A\n"})
     where = workspace(repo.checkout)
     base_a = run_git(repo.checkout, "rev-parse", "origin/main")
@@ -73,12 +77,12 @@ def test_waiting_shows_the_review_of_the_base_that_returned(tmp_path: Path) -> N
     assert base_again != base_a
     assert run_git(repo.checkout, "rev-parse", "origin/main^{tree}") == tree_a
     world = facing(tip=call.tip, base=base_again, base_tree=tree_a)
-    assert phases.opened(task, world).by == "owner"
+    assert phases.opened(task, world).step == "merge-review"
 
     found = result(lem("waiting", cwd=repo.checkout))
-    assert [row["kind"] for row in found["rows"]] == ["review", "merge"]
-    assert found["reviews"][0]["why"] == call.why
-    assert found["pull_requests"][0]["merge_review"]["base_tree"] == tree_a
+    # no review and no merge waits for him: the merge agent reads the base of now first
+    assert {"review", "merge"}.isdisjoint(row["kind"] for row in found["rows"])
+    assert found["pull_requests"] == []
 
 
 def test_waiting_does_not_ask_for_a_merge_after_the_forge_merged_it(

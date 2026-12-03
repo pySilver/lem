@@ -4,7 +4,7 @@ them (the record's `ask`), the task's folder and worktree,
 the pull request, the range and its diff, the track, the task's files, the reviews, whether it
 is green (its reasons read again now, `merge_texts.reasons_now`, as `owner_merges` reads them,
 so that a proposal made before a reason stopped counting is judged by the reasons as they count
-now) and careful, who lands, who lands a careful change, why the owner merges, the task's gap round,
+now) and careful, who lands, why the owner merges, the task's gap round,
 the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
 it reads, what moved on it, and the load the owner approved (`load_part.py`).
 
@@ -79,7 +79,6 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     not_green: tuple[str, ...]
     careful: bool
     land: str
-    land_careful: str
     owner_merges: str | None
     relands: int
     gap_round: GapRound | None
@@ -133,7 +132,6 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         not_green=merge_texts.reasons_now(context.record, context.world),
         careful=proposed.careful,
         land=context.world.rules.land,
-        land_careful=context.world.rules.careful,
         owner_merges=merge.authority(context.record, context.world, verdict=False),
         relands=landing.relands,
         gap_round=landing.gap_round,

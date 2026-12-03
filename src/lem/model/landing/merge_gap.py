@@ -8,14 +8,16 @@ line is the owner's, and a `Gap:` line below it is only text of the review. Lem 
 reads no gap, takes the `Gap:` line as the call's why on a base that did not move, as this
 release does too: the gap is a key beside the verdict, which keeps its two values.
 
-A gap reaches a builder only in a careful change of a repository whose `branch.careful` says
-`agent` (`reaches`); everywhere else a call with a gap is the owner's, as any call. There, a gap
-is due while the task used no gap round and nothing but the call makes the owner merge
-(`merge.authority` with no verdict): the task's session runs `lem land gap`, which writes the
-round and starts the span of its builder, before the builder starts. The gap stays the
-session's while that span is open and the read is still the one the round was made of: the
-builder works on that tip. When its span ends with no commit, or a second gap of the task comes,
-it is the owner's wait. No new round and no start over clears the round.
+A gap reaches a builder only in a careful change (`merge_careful.careful`); in any other a call
+with a gap is the owner's, as any call. There, a gap is due while the task used no gap round
+and nothing but the call makes the owner merge (`merge.authority` with no verdict): the task's
+session runs `lem land gap`, which writes the round and starts the span of its builder, before
+the builder starts. The gap stays the session's while that span is open and the read is still
+the one the round was made of: the builder works on that tip. When its span ends with no
+commit, or a second gap of the task comes, it is the owner's wait. No new round and no start
+over clears the round. While the round is on the proposed tip, no read of that tip that says merge
+lets the merge agent merge it (`held`): only a read of the builder's fix, on a new tip, or the
+owner's own merge ends the hold.
 """
 
 import re
@@ -39,6 +41,7 @@ STEP: Verb = "gap"
 # The job of the gap round's builder, whose span `lem land gap` starts.
 BUILDER = span_forms.GAP_JOB
 GAP = re.compile(r"Gap:\**\s*(.*)", re.IGNORECASE)
+HELD = "the merge agent named a gap on this tip, and no read of the builder's fix is on record"
 NAMED = (
     "the merge agent names a gap a builder can close: the builder closes it once, and a "
     "fresh merge agent reads the new tip"
@@ -83,22 +86,22 @@ def closing(landing: Landing, read: MergeRead | None, task: Task) -> bool:
     return read.tip == made.tip and builder is not None
 
 
-def reaches(record: Record, setting: merge_careful.Careful) -> bool:
-    """Whether a gap a read names may go to a builder: only for a careful request
-    (`merge_careful.careful`) where `branch.careful` says `agent` (`setting`, as
-    `merge_careful.setting` reads it)."""
-    return setting == "agent" and merge_careful.careful(record)
+def held(landing: Landing, read: MergeRead | None) -> bool:
+    """Whether the task's gap round holds the merge that `read` says: the round was made on
+    the proposed tip, and `read` of that tip says merge. Such a read is no read of the
+    builder's fix: it was made after the round, on a moved base, with no new tip."""
+    made, proposed = landing.gap_round, landing.proposed
+    if made is None or proposed is None or read is None:
+        return False
+    return made.tip == proposed.tip and read.verdict == "merge"
 
 
-def session_step(
-    record: Record, read: MergeRead | None, setting: merge_careful.Careful
-) -> Due | None:
+def session_step(record: Record, read: MergeRead | None) -> Due | None:
     """The step of the task's session while the gap that `read` names is its own: `lem land
     gap` while the gap is due, and the wait while its builder works (`closing`); None when the
-    gap is not the session's, and always outside a careful change that `setting` lets the merge
-    agent merge (`reaches`). Its caller adds that nothing but the call makes the owner
-    merge."""
-    if not reaches(record, setting):
+    gap is not the session's, and always outside a careful change (`merge_careful.careful`).
+    Its caller adds that nothing but the call makes the owner merge."""
+    if not merge_careful.careful(record):
         return None
     landing = record.landing or Landing()
     gap = due(landing, read)
