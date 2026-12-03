@@ -40,7 +40,7 @@ to `push.json` in the same folder.
 
 ## Answer from the Inbox
 
-The [Plannotator Inbox](https://plannotator.ai/inbox/) is optional. If it runs on this computer
+The [Plannotator Inbox](https://plannotator.ai/inbox/) is [required](install.md#required). If it runs on this computer
 and has a Tailscale address, Lem sends what waits for you to it. Each task has a thread there
 with its name. A question there has the same answers as in
 the task's session.
