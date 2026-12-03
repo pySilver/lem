@@ -174,6 +174,23 @@ def test_a_status_that_does_not_decode_is_the_inbox_rows_failure_and_every_row_c
         named(rows, name)
 
 
+def test_with_a_status_it_could_not_read_the_board_row_says_so_and_not_that_the_inbox_stopped(
+    stage: Stage,
+) -> None:
+    stand_in = stage.plannotator()
+    plays = json.loads((stand_in.bin / "plays.json").read_text())
+    plays["inbox status"] = {"out": '{"status": "running"}\n'}
+    stand_in.play(plays)
+    board = rows_of(stage)["Plannotator Board"]
+    assert board.found is False
+    assert board.detail == (
+        "the check could not read the Plannotator Inbox's status, so it did not ask it "
+        "about the Board (that question could start it): see the Plannotator Inbox row"
+    )
+    assert (board.without_it, board.line) == (None, None)
+    assert "inbox capability" not in asked(stand_in.calls())
+
+
 def test_a_board_question_that_fails_is_the_board_rows_failure(stage: Stage) -> None:
     stand_in = stage.plannotator()
     plays = json.loads((stand_in.bin / "plays.json").read_text())
@@ -184,4 +201,3 @@ def test_a_board_question_that_fails_is_the_board_rows_failure(stage: Stage) -> 
     assert board.detail == (
         "plannotator inbox capability was refused: the Inbox is off here"
     )
-

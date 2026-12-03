@@ -30,6 +30,10 @@ NOT_RUNNING = (
     "the Plannotator Inbox does not run, so the check did not ask it about the Board (that "
     "question would start it): see the Plannotator Inbox row"
 )
+NOT_READ = (
+    "the check could not read the Plannotator Inbox's status, so it did not ask it about the "
+    "Board (that question could start it): see the Plannotator Inbox row"
+)
 
 
 def failed(row: Row, error: Refusal | Fault) -> Row:
@@ -76,8 +80,11 @@ def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
 
 
 def board_row(cli: PlannotatorCli, status: InboxStatus | None) -> Row:
-    """Whether the Board is on; asked only of an Inbox that runs."""
-    if status is None or not status.running:
+    """Whether the Board is on, asked only of an Inbox that runs: with no status read, or an
+    Inbox that does not run, the row says which and points to the Inbox row."""
+    if status is None:
+        return msgspec.structs.replace(words.BOARD, detail=NOT_READ, without_it=None)
+    if not status.running:
         return msgspec.structs.replace(words.BOARD, detail=NOT_RUNNING, without_it=None)
     try:
         board = cli.capabilities().capabilities.board
