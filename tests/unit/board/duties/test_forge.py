@@ -252,6 +252,22 @@ def test_a_failed_bookkeeping_is_the_boards_problem_and_is_tried_again_after_fiv
     assert ("merged", "gift-note", "44") in kept.done
 
 
+def test_a_bookkeeping_refused_again_with_the_same_words_is_one_line_in_the_servers_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    here = here_of(tmp_path)
+    opened(here, "gift-note", proposed=proposed())
+    pulled(here, state="closed")
+    ran = booking(monkeypatch, Refusal("step-held", "the step lock is held", "wait"))
+    kept = Kept()
+    capsys.readouterr()
+    for minutes in (0, 6, 12):
+        duty.tick(duty_of(here, HOUR + timedelta(minutes=minutes), kept))
+    assert ran == ["gift-note"] * 3
+    [line] = kept.problems.values()
+    assert capsys.readouterr().err == f"lem serve: shop: {line}\n"
+
+
 def test_a_task_whose_merge_this_server_runs_gets_no_bookkeeping(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

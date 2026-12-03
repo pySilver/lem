@@ -44,10 +44,27 @@ class Duty:
         """One line in the server's log, with the workspace's name."""
         said(self.name, line)
 
+    def show(self, key: str, problem: str) -> None:
+        """Show `problem` as the board's problem `key`, with its line in the server's log as
+        `shown` says."""
+        shown(self.kept, self.name, key, problem)
+
 
 def said(name: str, line: str) -> None:
     """One line in the server's log, with the name of its workspace `name`."""
     sys.stderr.write(f"lem serve: {name}: {line}\n")
+
+
+def shown(kept: Kept, name: str, key: str, problem: str) -> None:
+    """Show `problem` as the problem `key` on the board of the workspace `name`, and write its
+    line in the server's log only when the board did not show these words under `key` before.
+
+    One line at each tick filled the log to its cap within one day (the server's log,
+    2026-11-30). A new problem, other words, or the same problem after the board forgot it
+    writes its line again."""
+    if kept.problems.get(key) != problem:
+        said(name, problem)
+    kept.problems[key] = problem
 
 
 def bound(space: Workspace, environ: Mapping[str, str], home: Path) -> Here:

@@ -55,9 +55,7 @@ def looked(duty: Duty, numbers: dict[str, int]) -> Pulls | None:
             slug: duty.here.ports.forge.pull(number) for slug, number in numbers.items()
         }
     except (Fault, Refusal) as error:
-        problem = problem_of(error)
-        duty.kept.problems[PROBLEM] = problem
-        duty.say(problem)
+        duty.show(PROBLEM, problem_of(error))
         failed(duty, error)
         return None
     duty.kept.problems.pop(PROBLEM, None)

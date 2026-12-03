@@ -65,14 +65,13 @@ def said_of(error: Exception) -> str:
 def noted(
     kept: Kept, space: str, name: str, problem: str | None, failed: Failure | None
 ) -> None:
-    """Show the problem `name` on the board of the workspace `space` and in the server's log,
-    or forget it."""
+    """Show the problem `name` on the board of the workspace `space` at each tick, and in the
+    server's log once while it holds with the same words (`context.shown`), or forget it."""
     traced(kept, space, name, failed)
     if problem is None:
         kept.problems.pop(name, None)
         return
-    kept.problems[name] = problem
-    context.said(space, problem)
+    context.shown(kept, space, name, problem)
 
 
 def traced(kept: Kept, space: str, name: str, failed: Failure | None) -> None:
