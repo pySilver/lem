@@ -412,7 +412,11 @@ queued task").
      After his approval, `stages/start.md`: it starts the one builder. His No carries his words on
      what the criterion should say: they are a change of his, written into
      `criteria.md` in his words, and then the read with `--wait criteria` is given again, so that
-     he is asked his yes to the new text in a new row. His "standard", or a change that makes it more than one plain change, takes the standard
+     he is asked his yes to the new text in a new row. His Inbox's question attaches a copy of
+     `criteria.md`, and his note on a line of it is such a change of the one criterion: it goes
+     into `criteria.md` in his words, and the read with `--wait criteria` is given again. The note
+     is never his yes, also when the same reply says "Yes" (`inbox-reply` says which note that is).
+     His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
    - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
      its builder starts with no wait. Its pull request is then not green, since he did not approve

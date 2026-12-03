@@ -56,5 +56,8 @@ Your reply is your answer in this form, and nothing else, with no line before it
 - With no obstacle, the one line `no obstacle` stands where the obstacles would be.
 
 Lem reads this form and refuses an answer that does not hold it: a part missing, a `means:` that
-runs onto a second line, or words outside the form. Lem shows your words as plain text, never
-as Markdown, and the lead checks each place before its plan relies on it.
+runs onto a second line, or words outside the form. The owner's Inbox draws your words as
+Markdown: a `**bold**`, a code span or a link in a `means:` or a `view:` shows as such there, and
+Lem writes each `place:` in a code span itself. The pull request and the page at the Mac show the
+same words as plain text, so write a line that reads well both ways. The lead checks each place
+before its plan relies on it.

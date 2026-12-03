@@ -201,18 +201,28 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      - the grilling, when one ran, as `lem criteria grilled SLUG` prints it: its `checks`, Lem's
        lines, as they are, then its `block` as it is, one code block of what the agents wrote,
        each agent's obstacles and its guess of how the work can be built, which the page shows
-       as plain text and never as Markdown; a heading says that the guesses are no plan. When
-       `start` printed no agent, its line `said` in their place. An obstacle is no question,
-       and the page asks one yes as before; his Inbox's question of the criteria carries the
-       same parts.
+       as plain text; a heading says that the guesses are no plan. When `start` printed no
+       agent, its line `said` in their place. An obstacle is no question, and the page asks one
+       yes as before. His Inbox's question of the criteria carries the same parts, drawn as
+       Markdown there: the whole text of `criteria.md` with its charts, then Lem's lines and the
+       agents' words. It attaches a copy of `criteria.md`, so that he can put a note on one of
+       its lines.
    He approves, or changes a criterion, the load, a direction or the set. A direction he changes
    goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
    still to come when his answer did not give it. A change of a criterion or of the set is never
-   his yes, here or in his Inbox; it changes the criteria and asks again:
-   1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
-      and it counts from the moment you take it: record it as the answer of the criteria's question
-      before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
-      NOTE"`.
+   his yes, here or in his Inbox; it changes the criteria and asks again.
+   **His note on the attached file.** A note he puts on a line of the `criteria.md` that his
+   Inbox's question attaches is his note on the criteria, taken as if he typed it here, and never
+   his yes, also when the same reply says "Yes" (`inbox-reply` says which note that is); its
+   words, with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty
+   rows" on criterion 2 is his change of criterion 2: the parts below, from the first. His "why
+   60?", which changes no criterion, is his No too: record it as the first part says, answer it
+   in the thread, and run `--unchanged` (the third part), so that the same criteria go to him
+   again for his yes.
+   1. **His No first.** His change, typed, given on the page or put as a note on the attached
+      file, is his No to the criteria he read, and it counts from the moment you take it: record
+      it as the answer of the criteria's question before you write a word of the new text, `lem
+      criteria change SLUG --typed --words "HIS NOTE"`.
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
