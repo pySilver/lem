@@ -1,0 +1,164 @@
+# A merge that is the owner's stays his when origin's base moves
+
+careful: yes, because it changes who merges an open pull request after a move of the base, which is in reach of the topic "The landing lets through a change that should not land: ... one a person should merge" and of "A decision that is the owner's is taken without him": task 1 changes `merge.authority` and the wait of the owner list.
+
+## Acceptance criteria
+
+Size: full, because the rule of who a proposed task waits for changes in two places that must agree (the list of what waits and `lem land next`), and the change is careful: it decides when a merge stays the owner's.
+
+1. A merge read that called the owner stands when origin's base moves: his row in "Waits for you" and his Inbox question stay, `lem land next` names his merge, and no fresh read of the merge agent starts.
+   1. Pull request 192 of serve-log-notes-problem-once is not green. The merge agent reads tip `abc` on base tree T1 and says `call`.
+   2. `lem waiting` holds the row of his merge, and his Inbox asks "Merge serve-log-notes-problem-once at commit abc?".
+   3. Another task merges, and origin's base moves to tree T2.
+   4. `lem waiting` still holds the same row, the Inbox thread gets no "This question no longer waits for the owner" and no second question, and `lem land next serve-log-notes-problem-once` names the owner's merge, not `merge-review`.
+2. A merge that is the owner's by his word or his settings stays his when origin's base moves, also when the merge agent's read said `merge`.
+   1. The owner said "I review this one" for pull request 193 of gift-note-in-export, or `branch.land = "owner"` is set.
+   2. The merge agent reads tip `def` on base tree T1 and says `merge`. `lem waiting` holds the row of his merge.
+   3. Another task merges, and origin's base moves to tree T2.
+   4. `lem waiting` still holds the same row and his Inbox question stays, as in criterion 1.
+3. The owner's merge of such a tip on the moved base rebases the task onto the new base and runs the checks before it merges: his "merge" for pull request 192 on tree T2 merges only after the checks pass on the task rebased onto T2.
+4. A merge that was the merge agent's still takes a fresh read when origin's base moves, as today: pull request 194 is green, its read on T1 says `merge`, nothing makes the merge the owner's, and after the move to T2 the task's session is woken once for a read on T2.
+5. A merge that two unusable replies of the merge agent gave to the owner stays his when origin's base moves, as a read that says `call` does.
+   1. The merge agent answers twice for tip `ghi` of pull request 195 on base tree T1, and Lem cannot record either answer.
+   2. `lem waiting` holds the row of the owner's merge.
+   3. Origin's base moves to tree T2.
+   4. `lem waiting` still holds the same row and his Inbox question stays, and `lem land next` names his merge.
+6. A call for a gap that a builder closes in a careful change does not wait for nobody when origin's base moves: the task's session is woken once for that tip and that base.
+   1. Pull request 196 is a careful change. The merge agent reads tip `jkl` on base tree T1 and calls for a missing test that a builder can add.
+   2. That step is the session's, so `lem waiting` holds no row of the owner's merge.
+   3. Origin's base moves to tree T2.
+   4. The board's server wakes the task's session once for tip `jkl` on T2, and the wake is on the record.
+7. An earlier read that called the owner keeps the merge his: for a green pull request whose read on T1 said `call`, no later read of the merge agent, on T2 or any other base, gives the merge of that tip to the merge agent.
+8. A move of origin's base that makes the pull request conflicting takes the conflict's own path: the task's session is woken for the conflict, and the owner's Inbox gets the conflict's note in place of the merge question. Criteria 1, 2 and 5 hold for a move that brings no conflict.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["Origin's base moves under an open pull request"] --> X{"Is the pull request now conflicting?"}
+  X -->|"yes"| Y["The session is woken for the conflict, and the Inbox gets its note"]
+  X -->|"no"| B{"Was its merge the owner's on the old base?"}
+  B -->|"yes: a call, two unusable replies, his I review this one, or branch.land owner"| C["His row and his Inbox question stay"]
+  C --> D["His merge rebases and runs the checks, then merges"]
+  B -->|"no: a call for a gap that a builder closes"| G["The session is woken once for that tip and base"]
+  B -->|"no: the read said merge and the merge was the agent's"| E["The session is woken once for a fresh read"]
+```
+
+Today one test decides every case after a move: "no settled read of this tip covers the base tree
+as it is now" gives `reads` in the owner list (`merging.proposed_wait`) and `merge-review` in
+`lem land next` (`phases.opened`), whatever the newest read said. The plan puts one rule in front of
+that test, in one place, and every reader of "the read that counts" asks that place.
+
+**The kept read.** The newest settled read of the proposed tip (`mergeread.latest(landing)`, of
+any base) is *kept* on a base tree it does not cover when no read of the tip says another round and
+either:
+
+- its verdict is not `merge`: a `call` (with or without a gap), or the second answer that could not
+  be recorded on a base that did not move (`verdict` None, `attempts >= TRIES`); or
+- the landing rules make the merge the owner's with no verdict (`merge.authority(..., verdict=False)`
+  is not None: not green, "I review this one", `branch.land = "owner"`, a feature, criteria moved,
+  no careful call).
+
+A read the merge agent made on a moved base with two unusable answers says another round
+(`base_call == ROUND`), so it is never kept: the new round answers it, as today.
+
+**The read that counts** on a base tree is the read that covers it (`latest(landing, tree)`), else
+the kept read. Each place below that today takes `latest(landing, tree)` to decide whose step it is,
+or to show the owner the review he answers, takes the read that counts instead.
+
+**An earlier call.** `merge.authority` gets one more reason, after `merge_gap.HELD`: a settled read
+of the proposed tip before the newest one, not one that says another round, whose verdict is not
+`merge` (the same filter `latest` uses for the owner's careful word). Its text says that an earlier
+read of the merge agent of this tip called the owner. So a later read that says `merge`, on any
+base, gives the merge of that tip to nobody but him (criterion 7), and the owner list, the merge
+under its lock and the merge agent's brief agree, since all three ask `authority`.
+
+## How it holds the load
+
+Up to four tasks at a time, and another task merges about each 20 minutes. A kept read starts no
+agent run: the owner's row and his Inbox question stay, and only his merge starts work (the rebase
+and the checks of `merge_recheck`, as today). The one new wake (criterion 6) goes once for each tip
+and base, through the same `wakes.for_base` record as the read wake, so a base that moves three
+times while the gap waits gives at most three wakes, each one `lem land next` and one line in the
+session.
+
+## Tasks
+
+1. **The kept read, in the model, and every reader of whose step it is** (criteria 1, 2, 3, 5, 7).
+   - `src/lem/model/landing/mergeread.py`: `kept(landing, tree, *, owners: bool)` and
+     `called(landing)` as "How it works" says, and the module docstring's rule of what covers a
+     moved base says the kept read beside it.
+   - `src/lem/model/landing/merge.py`: the new reason in `authority`, after `merge_gap.HELD`; in
+     `due`, the read of the `CALLS` branch is the read that counts.
+   - `src/lem/model/landing/phases.py` `opened`: `merge-review` only when no read counts.
+   - `src/lem/model/owner/merging.py`: one function for the read that counts on a look (owners from
+     `owner_reason`), used by `proposed_wait`, `calling` and `gap_of_session`; the module docstring.
+   - `src/lem/model/owner/due.py` `gap`, `src/lem/app/landing/gap.py` `opened`,
+     `src/lem/app/landing/merge_word.py` `building`: the read that counts, so a gap kept through a
+     move can still be opened and waited on.
+   - `src/lem/board/views/panel/review.py` and `src/lem/app/owner/briefs.py` (the `merge_review`
+     entry): the read that counts, so the panel and the owner's brief show the review that his row
+     asks about.
+   - Tests: unit cases in `tests/unit/landing/` and `tests/unit/owner/` (or where the existing cases
+     of `merging` and `phases` live) for each case of criteria 1, 2, 5 and 7, each with a record of
+     today's form (no new key). For criterion 1, also the Inbox: `addons/inbox` gives the same
+     `review_digest` for the row before and after the move, so it sends no withdrawal and no second
+     question. For criterion 3: `merge.decide` on the moved base with `asked.by == "owner"` refuses
+     with `merge_recheck`'s refusal (kind `base`) and the approval stands, so `proposed_wait` gives
+     `relands`. The pinned cases whose reading changes: `test_gap.py`
+     `test_a_base_that_goes_back_while_the_gaps_builder_works_selects_no_older_read` (the gap read
+     is kept: `lem land next` names the gap's wait, the owner list gives `relands`; the merge agent
+     still may not merge), and every other case the run shows red, each changed only where this
+     rule decides it, with the reason in the commit.
+2. **The wake of a gap kept through a move** (criteria 4, 6, 8).
+   - `src/lem/board/duties/merge_wakes.py`: in `owed`, beside `reads`, a wake for an open task with
+     no hold and no refusal of the tip, whose merge wait is `relands` because the read that counts
+     names the session's gap (`merging.gap_of_session`), and whose read that counts was made on
+     another base tree than the base as it is now. It needs no rest of the base: the gap's builder
+     reads no base. Once for each tip and base (`wakes.for_base`). The module docstring.
+   - Tests in `tests/unit/board/duties/test_merge.py`: criterion 6 (one wake for `jkl` on T2, on the
+     record, and none on a second pass); criterion 4 (a green task whose read said `merge`, with the
+     merge the agent's, still gets the read wake once after the move, as today); criterion 8 (a
+     move that makes the request conflicting: the conflict duty's wake, no merge wake, and the
+     Inbox gives the conflict's note: `review_of` is None for a conflicting row). The case `pr-125`
+     keeps its assert (no wake): its newest read is a call on an older base, which is now kept for
+     the owner; its name and comment say so.
+3. **The documents the change makes false.**
+   - `docs/merge.md`: the moved base: a merge that is the owner's stays his, with his row and his
+     Inbox question; a fresh read only for a merge that was the merge agent's.
+   - `skills/lem/stages/land.md`: step 7 and the wake of a moved base (around the lines that say
+     `merge-review` is due again on the new base), and the gap of step 7 kept through a move.
+   - `docs/rulings/rulings.md`: one bullet under "The review, the pull request and the merge", beside
+     the bullet of the approval that stands through a moved base: **A merge that is the owner's
+     stays his when origin's base moves: his row and his Inbox question stay, and no fresh read of
+     the merge agent runs for it.** (2026-12-03)
+   - `docs/backlog/`: one item in the backlog recipe's format for the case of "Decisions of the
+     plan" that this task leaves: a pull request that GitHub shows behind its base, whose merge is
+     the owner's, gets the new round in `lem land next` and his merge row in the owner list.
+
+## Decisions of the plan
+
+- **One rule, in `mergeread`, that every reader asks.** The scout found the same test in
+  `phases.opened` and `merging.proposed_wait`, and the grilling a third copy in the Inbox
+  (`merging.calling`) and two more in the panel and the brief. A fix in one leaves the others
+  disagreeing. `kept` takes `owners` as an argument, since the look and the world compute
+  `authority` with no verdict each their own way (`known` against `world`), and `mergeread` may not
+  import `merge`.
+- **The earlier call is a reason of `authority`, not a filter of `latest`.** `latest` decides what
+  covers a base, which the merge evidence, the moved-base line of a squash and the read order use;
+  the call is about who merges, which is `authority`'s one job (its docstring says so). The newest
+  read is left out of `called`, so a gap call that is the session's stays the session's.
+- **A pull request that GitHub shows behind its base under a rule that requires the catch-up keeps
+  today's new round in `lem land next`** (`moved_base.behind`, in `phases.pending`, before the
+  read test). The owner list shows his merge row for it, and his merge rebases first
+  (`merge_recheck`), which is the same catch-up. Today that case shows no row and wakes nobody, so it
+  is no worse; the disagreement of the two places for it is filed as an item, not fixed here.
+- **The record keeps its form.** No new key on `MergeRead`, `Landing` or a wake act: the rule reads
+  what the record holds today, so the two-release rule does not apply.
+
+## What it will not verify
+
+- The Inbox on a live phone: the unit case checks the digest that decides a withdrawal; the
+  `addons/inbox` send path is not run against Plannotator.
+- A real merge of another task on GitHub: the move of the base is a world with another tree, as in
+  the existing landing cases.
