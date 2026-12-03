@@ -89,7 +89,10 @@ A page is one run of the `plannotator` program:
    `PLANNOTATOR_BROWSER=none`, and a `PLANNOTATOR_READY_FILE` of its own.
 2. Plannotator writes one JSON line to the ready file with the page's address. The port reads it as
    a strict record and gives the caller the address. Showing that address in an agterm overlay is
-   the caller's work, in step 3 of the plan.
+   the caller's work, in step 3 of the plan. When the program exits before that line, the open is
+   a fault with its exit status and its standard error. When no line comes in 10 seconds while the
+   program runs, the port stops the program (SIGTERM, then a wait for its exit) and the open is a
+   fault that says so. An open never returns with a live program and no address.
 3. The owner answers. Plannotator prints one JSON line and exits. The port reads it as a strict
    record: `approved`, `annotated` or `dismissed` for a page, `submitted` or `dismissed` for an
    interview or the facts.
@@ -138,6 +141,15 @@ sequenceDiagram
      only for `review` and `annotate` (its `apps/hook/server/index.ts`, `TAILSCALE_COMMANDS`;
      `setup-goal` exits 1 on it): the open of an interview or facts page for a second Mac is
      refused before the program starts, with a refusal that names that limit (decision 9).
+   - The open's end when no address comes ("How it works", step 2): the program's exit before the
+     ready line is a fault with its exit status and standard error (a start error such as "File
+     not found" exits 1); a program that runs with no ready line after 10 seconds is stopped and
+     the open is a fault. Plannotator swallows an error of the ready file's write when the file
+     comes from `PLANNOTATOR_READY_FILE` and keeps the page open
+     (`packages/server/shared-handlers.ts`, `handleServerReady`), and with
+     `PLANNOTATOR_BROWSER=none` nothing else would ever end that page. The 10 seconds are an
+     unmeasured estimate, the same wait as `RUN_WAIT` of `src/lem/cli/doctor/look.py`. Unit
+     cases with a stand-in program: one that exits 1 at once, one that sleeps with no line.
    - The first heading: the first line of the file that is not empty is a `# ` heading, or the open
      is refused with the file's path, before the program starts. Each page gets a file of its own,
      because Plannotator keys an annotate page's history by its path (decision 4).
