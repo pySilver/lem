@@ -1,7 +1,8 @@
 """Attach the task's plan, or to a merge the merge agent's review and the document of each pick
 by time, each named in one line above the question; show the criteria or the breaker's document
 that waits for the owner above its question, the criteria with their grilling after them; and add
-the task's board link: the Criteria tab for the criteria."""
+the task's board link: the Criteria tab for the criteria, and no link while the board's door is
+closed."""
 
 from typing import TYPE_CHECKING
 
@@ -20,11 +21,12 @@ CRITERIA = "criteria"
 
 def prepare(
     called: Here,
-    link: str,
+    link: str | None,
     facts: tuple[RowFacts, ...],
     wait: Wait,
 ) -> Entry:
-    """Find the task's row and any plan it attaches."""
+    """Find the task's row and any plan it attaches; `link` is the workspace on the board's
+    tailnet address, None while the door is closed."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
     merge = wait.kind == "merge" and bool(wait.session)
     written = payload.Material(
@@ -40,8 +42,8 @@ def prepare(
         if wait.kind == CRITERIA and wait.session
         else None,
     )
-    target = f"{link.rstrip('/')}/tasks/{wait.task}"
-    if wait.kind == CRITERIA:
+    target = link and f"{link.rstrip('/')}/tasks/{wait.task}"
+    if target and wait.kind == CRITERIA:
         target = f"{target}/{CRITERIA}"
     return payload.message(wait, found, str(called.where.checkout), target, written)
 

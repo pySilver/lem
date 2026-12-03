@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 def tick(
     workspace: Workspace,
     now: Moment,
-    link: str,
+    link: str | None,
     transport: httpx.BaseTransport | None = None,
 ) -> Record:
     """Look at a real workspace, with an independent client and a lock for the Inbox effects;

@@ -64,6 +64,9 @@ the task's session.
   other place.
 - A task with no session gets a note with a link to its page on the board, and no question.
   There, **Open a session at the Mac** opens one.
+- The links to the board use its Tailscale address. While the door of the board is closed, a
+  message has no link to the board. In its place, one line says that `/lem serve tailscale` opens
+  the door.
 
 On the board, the page of the task and its row in "Waits for you" link to its thread. When the
 Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
