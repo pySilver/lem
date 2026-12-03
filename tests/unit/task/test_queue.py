@@ -180,6 +180,30 @@ def test_a_wait_is_the_owners_hold(tmp_path: Path, wait: Wait) -> None:
     assert hold.on == wait
 
 
+def test_a_criteria_wait_refuses_criteria_the_inbox_reads_with_an_open_fence(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping")
+    sheet = places.task_folder(where.state, SLUG) / "criteria.md"
+    criterion = (
+        "## Acceptance criteria\n\nSize: small, because one rule.\n\n1. A rule:\n"
+    )
+    sheet.write_text(f"{criterion}   ```python\n   x = 1\n", encoding="utf-8")
+    with pytest.raises(Refusal) as refused:
+        shaped(where, Queue(wait="criteria"))
+    assert (refused.value.code, "line 6 (" in refused.value.why) == (
+        "open-fence",
+        True,
+    )
+    assert read(where, SLUG).task.hold is None
+    sheet.write_text(f"{criterion}   ```python\n   x = 1\n   ```\n", encoding="utf-8")
+    shaped(where, Queue(wait="criteria"))
+    hold = read(where, SLUG).task.hold
+    assert isinstance(hold, OwnerHold)
+    assert hold.on == "criteria"
+
+
 QUESTION = "I read this as a fix for the fast track: one rule in shop/dates.py. Fast track? (y/n)"
 
 

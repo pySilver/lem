@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.tasks import first_line, read_facts, release
+from lem.app.tasks import first_line, read_checks, read_facts, release
 from lem.kernel import clock
 from lem.model.task import first_line as opening
 from lem.model.task import read as reading
-from lem.store import places, task_file, tasks
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,7 +33,7 @@ def shaped(
     (`read_facts.shape_of`), and give its record as written."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
-    parts = checked(where, record, queue)
+    parts = read_checks.checked(where, record, queue)
     words = first_line.gathered(where, record.task)
     whole = read_facts.shape_of(where, record, shape, queue, owner_wrote=owner_wrote)
     return tasks.update(
@@ -42,20 +42,6 @@ def shaped(
         partial(read_with_line, shape=whole, ask=(queue, parts, clock.now(), words)),
         record.revision,
     )
-
-
-def checked(
-    where: places.Workspace, record: Record, queue: reading.Queue
-) -> reading.Parts:
-    """Refuse the read that may not be written, from the tasks its queue and the task's
-    `after` name; the feature's parts among them, which the read keeps."""
-    named = task_file.named(where.state, queue.after + record.task.after)
-    parts = reading.parts_of(record.task, (one.task for one in named))
-    statuses = {one.task.slug: one.task.status for one in named}
-    refused = reading.refusal(record, queue, statuses, parts)
-    if refused is not None:
-        raise refused
-    return parts
 
 
 def read_with_line(
