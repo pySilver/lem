@@ -54,7 +54,8 @@ bullet.
   `tests/unit/landing/test_review.py::test_a_partial_review_is_a_review_and_keeps_who_did_not_answer`. (2026-11-16)
 - **A lowered bar (a new suppression, a skipped or deleted test, fewer assertions) whose reason the review holds is the reviewers' judgment, and no reason for not green; one that the review does not hold, or on which it gave no verdict, is.**
   `tests/unit/landing/test_green.py::test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason`;
-  `tests/unit/landing/test_bar.py` (the kinds of reduction in the bar). (2026-12-01)
+  `tests/unit/landing/test_bar.py::test_a_lowered_bar_the_review_does_not_hold_is_a_reason_on_both_tracks`;
+  `skills/lem/prompts/review.md` (step 7, the kinds of reduction in the bar, which the reviewer finds). (2026-12-01)
 - **A small change never gets a polish pass.**
   `tests/journeys/landing/test_fast_track.py::test_the_fast_track_checks_its_criterion_once_and_lands`;
   `skills/lem/prompts/small.md` (the fast-track builder). (decided 2026-11-16, 2026-11-17)
