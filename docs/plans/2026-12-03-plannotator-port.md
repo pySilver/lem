@@ -126,7 +126,10 @@ sequenceDiagram
    - The page environment is one function of the environment the command started with: it removes
      `PLANNOTATOR_REMOTE` and `PLANNOTATOR_SHARE`, then sets `PLANNOTATOR_SHARE=disabled`,
      `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none` and the ready file. `--tailscale` is a
-     parameter of the open, for a page of a second Mac.
+     parameter of the open, for a page of a second Mac. Plannotator 0.29.17 takes `--tailscale`
+     only for `review` and `annotate` (its `apps/hook/server/index.ts`, `TAILSCALE_COMMANDS`;
+     `setup-goal` exits 1 on it): the open of an interview or facts page for a second Mac is
+     refused before the program starts, with a refusal that names that limit (decision 9).
    - The first heading: the first line of the file that is not empty is a `# ` heading, or the open
      is refused with the file's path, before the program starts. Each page gets a file of its own,
      because Plannotator keys an annotate page's history by its path (decision 4).
@@ -136,7 +139,7 @@ sequenceDiagram
      reads the outputs of `plannotator-surface.md`; each fails with the key's name when `decision`,
      `message_id` or `column` is renamed; the environment of criterion 4 from a shell with
      `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on`; `--tailscale` only for a second Mac; the
-     heading refusal.
+     refusal of an interview or facts page for a second Mac; the heading refusal.
    - `Ports` in `src/lem/app/wiring.py` does not change: no use case takes the port yet (decision
      3).
 2. **The contract suite.** Serves criteria 7, 8 and 10.
@@ -224,6 +227,13 @@ sequenceDiagram
    `~/.agents/skills` only.
 8. **`PLANNOTATOR_REMOTE=0` is set, not only removed.** With no value, Plannotator takes remote
    mode from `SSH_TTY` or `SSH_CONNECTION`, so a page started over ssh would be remote.
+
+9. **An interview or facts page for a second Mac is refused, not opened local.** Plannotator
+   0.29.17 publishes only `review` and `annotate` sessions over the tailnet. A local `setup-goal`
+   page on the Mac mini is out of the owner's reach at the MacBook, so it would wait for ever; a
+   loud refusal keeps criterion 5 (every page that starts for a second Mac starts with
+   `--tailscale`). Step 3 of the plan chooses what an interview on a second Mac uses (an annotate
+   page with `:::question` blocks, or the Inbox).
 
 ## What this task does not verify
 
