@@ -15,6 +15,7 @@ from msgspec.structs import replace
 from lem.model.landing import (
     carry,
     feature,
+    kept_read,
     merge,
     merge_call,
     merge_careful,
@@ -252,6 +253,22 @@ def test_a_read_made_after_his_careful_word_counts_as_before() -> None:
     )
     assert mergeread.latest(record.landing or Landing(), TREE) == read
     assert merge.authority(record, facing()) is None
+
+
+def test_a_call_made_before_his_careful_word_keeps_the_merge_his() -> None:
+    # His careful word asks a fresh read before a merge counts; it never makes an earlier
+    # call count less: the call before it keeps the merge his after a fresh read's merge.
+    call = replace(READ, verdict="call", why="The phone layout needs the owner's eye.")
+    fresh = replace(READ, owner_careful=True)
+    record = standard(
+        careful_open(proposed=MARKED, reviews=FULL_SET, reads=(call, fresh)),
+        owner_careful=MOMENT,
+    )
+    landing = record.landing or Landing()
+    assert mergeread.latest(landing, TREE) == fresh
+    assert kept_read.called(landing, careful=True) == call
+    assert merge.authority(record, facing()) == merge.CALLED
+    assert code_of(merge.decide(record, facing(), BY_MERGER, TREE)) == "merger-rule"
 
 
 BRIEFED = mergeread.Briefed(

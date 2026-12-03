@@ -19,14 +19,12 @@ from lem.model.landing import (
     careful_words,
     merge_approval,
     merge_gap,
-    mergeread,
     phases,
     taker,
 )
 from lem.model.landing.world import Due
 from lem.model.owner import merging
 from lem.model.task import sync
-from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -85,9 +83,7 @@ def gap(look: Look) -> Due | None:
     first, as the landing's rule does (`phases`)."""
     if careful_words.after_proposal(look.record) or not merging.gap_of_session(look):
         return None
-    landing = look.record.landing or Landing()
-    read = mergeread.latest(landing, look.basis.tree)
-    return merge_gap.session_step(look.record, read)
+    return merge_gap.session_step(look.record, merging.counted(look))
 
 
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:

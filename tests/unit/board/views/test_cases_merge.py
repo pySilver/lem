@@ -334,8 +334,10 @@ def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() 
     assert heads.now_head(front) == "Proposed: Lem lands it again on the moved base"
     assert wait_of(replace(stands, basis=replace(moved_on, front=None))) == "relands"
     assert wait_of(opened(proposed=CAREFUL, reads=(read("merge"),))) != "front"
-    unread = replace(behind, basis=replace(behind.basis, tree=MOVED))
-    assert wait_of(unread) == "reads"
+    # his settings make the merge his (`who_acts` is the owner), so the read of the base
+    # before is kept on the moved tree: no read is due, and the approval waits behind
+    kept = replace(behind, basis=replace(behind.basis, tree=MOVED))
+    assert wait_of(kept) == "front"
 
 
 def test_a_parked_merge_waits_for_nobody_and_shows_the_way_to_resume() -> None:

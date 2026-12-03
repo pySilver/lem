@@ -20,7 +20,7 @@ from lem.app.landing import merge_step
 from lem.app.landing.mergeread import REVIEW
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_gap, mergeread
+from lem.model.landing import counted_read, merge_gap
 from lem.records.base import Frozen
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing
@@ -47,7 +47,7 @@ def opened(context: Context) -> Gapped:
     """Write the gap round of the read that names the gap; refused when no read names one
     that is due."""
     landing = context.record.landing or Landing()
-    read = merge_gap.due(landing, mergeread.latest(landing, context.world.base_tree))
+    read = merge_gap.due(landing, counted_read.counted(context.record, context.world))
     if read is None:
         slug = context.record.task.slug
         raise Refusal(

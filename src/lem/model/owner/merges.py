@@ -6,7 +6,7 @@ calls the request conflicting."""
 from typing import TYPE_CHECKING
 
 from lem.model.landing import merge_approval, taker
-from lem.model.owner import due, merging
+from lem.model.owner import due, merge_calls, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
 
@@ -21,7 +21,7 @@ def merge_rows(look: Look) -> Rows:
     if due.actor_of(look) != taker.OWNER:
         return ()
     merge = merge_row(look)
-    read = merging.calling(look)
+    read = merge_calls.calling(look)
     if read is None:
         return (merge,)
     return (review_row(record.task.slug, read), merge)

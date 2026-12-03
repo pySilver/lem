@@ -14,6 +14,7 @@ from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.model.landing.world import World
     from lem.records.record import Record
 
 
@@ -25,6 +26,13 @@ class Known(Frozen, frozen=True, kw_only=True):
     land: Literal["agent", "owner"] | None = None
     own_land: bool = False
     feature: bool = False
+
+
+def own_land(world: World | None, known: Known) -> bool:
+    """Whether only the developer's own settings make every merge the owner's, which the
+    project's file does not join: the words of `merge.authority` say whose file it is. With
+    no world, what the owner list read (`known`)."""
+    return world.rules.own_land if world else known.own_land
 
 
 def careful(record: Record) -> bool:

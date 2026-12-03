@@ -10,7 +10,7 @@ from lem.board.inputs.task.cards import Review
 from lem.board.views.artifacts import addresses, documents
 from lem.board.views.panel.common import stamp
 from lem.model.landing import mergeread
-from lem.model.owner import merging
+from lem.model.owner import merge_calls, merging
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import Document, Link, When
@@ -29,7 +29,7 @@ def review(world: World, seen: Seen) -> Review | None:
     if record.task.status != "open" or text is None or record.landing is None:
         return None
     again = mergeread.another_round(record.landing)
-    read = again or mergeread.latest(record.landing, seen.basis.tree)
+    read = again or merging.counted(seen.merge_look())
     if read is None:
         return None
     asks = asked(seen.merge_look(), again=again is not None)
@@ -50,7 +50,7 @@ def asked(look: Look, *, again: bool) -> tuple[bool, str]:
         return False, "The merge review · it needs another round"
     if merging.gap_of_session(look):
         return False, GAP
-    calls = merging.calling(look) is not None
+    calls = merge_calls.calling(look) is not None
     return calls, (
         "The merge review · it calls you" if calls else "The merge review · it merges"
     )

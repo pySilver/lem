@@ -4,19 +4,21 @@
 
 A read covers the base its brief named, by that base's tree: a later move of origin's base
 covers nothing, and an empty commit or a revert to the same tree moves nothing. Only the newest
-settled read of the tip covers a base: a base that goes back to the tree of an older read takes
-a new read. A read settles the question of its tip and base when it gave a verdict, or when it
-is the second answer that could not be recorded: on a base that did not move it calls the
-owner with no verdict, on a moved base it is another round (`main:land.unread_next`); the
-answers that could not be recorded count in one round, so a fresh merge agent of a new round has
-two tries. A read of the tip that says another round is answered by a passed run of that tip in
-a later round than the read's (`read_round.py`): a round that rebases makes a new tip, which the
-read does not name, and a round on a tip that holds the base runs the checks there and keeps the
-tip. An answered read stays the newest settled read of its tip and covers no base, so a fresh merge
-agent reads the tip on the base as it is now. A call keeps the gap a builder can close that it
-names (`merge_gap.py`). A read keeps whether the owner's careful word was on the task when it was
-made: a read made before the word counts for no proposal that holds it, so a fresh merge agent
-reads the change as careful, also when the full review leaves the tip as it was.
+settled read of the tip covers a base: an older read of a tree is never selected again. On a
+base it does not cover, the newest read is kept when its merge is not the merge agent's
+(`kept_read.py`): a moved base takes a new read only when no read is kept there. A read settles
+the question of its tip and base when it gave a verdict, or when it is the second answer that
+could not be recorded: on a base that did not move it calls the owner with no verdict, on a
+moved base it is another round (`main:land.unread_next`); the answers that could not be
+recorded count in one round, so a fresh merge agent of a new round has two tries. A read of the
+tip that says another round is answered by a passed run of that tip in a later round than the
+read's (`read_round.py`): a round that rebases makes a new tip, which the read does not name,
+and a round on a tip that holds the base runs the checks there and keeps the tip. An answered
+read stays the newest settled read of its tip, covers no base and is kept on none, so a fresh
+merge agent reads the tip on the base as it is now. A call keeps the gap a builder can close
+that it names (`merge_gap.py`). A read keeps whether the owner's careful word was on the task
+when it was made: a read made before the word counts for no proposal that holds it, so a fresh
+merge agent reads the change as careful, also when the full review leaves the tip as it was.
 """
 
 from typing import TYPE_CHECKING
@@ -77,10 +79,11 @@ def latest(landing: Landing, tree: str | None = None) -> MergeRead | None:
     """The newest settled read of the proposed tip (the merge agent's word for the tip, of any
     base), or with `tree` that read when its base has that tree (the read that covers origin's
     base as it is now), else None: an older read of the tree is never selected again, so a base
-    that went back to an earlier tree takes a new read, as any moved base. A read that asked
-    another round, which a passed run answered, covers no tree: its verdict is of a base the
-    tip was not checked on, and a fresh merge agent reads the tip on the base as it is now. A
-    proposal that holds the owner's careful word counts no read made before it."""
+    that went back to an earlier tree is a moved base, which takes a new read unless the newest
+    read is kept there (`kept_read.counts`). A read that asked another round, which a passed run
+    answered, covers no tree and is kept on none: its verdict is of a base the tip was not
+    checked on, and a fresh merge agent reads the tip on the base as it is now. A proposal that
+    holds the owner's careful word counts no read made before it."""
     proposed = landing.proposed
     tip = proposed.tip if proposed else None
     word = bool(proposed and proposed.owner_careful)

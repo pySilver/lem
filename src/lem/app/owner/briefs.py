@@ -14,9 +14,8 @@ from lem.model.landing import (
     merge,
     merge_asked,
     merge_texts,
-    mergeread,
 )
-from lem.model.owner import verbs
+from lem.model.owner import merging, verbs
 from lem.records.holds import Blocked, OwnerHold, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing
@@ -134,6 +133,6 @@ def pull_entry(row: Row, look: Look, found: Entry) -> Entry:
         green=not reasons if proposed else None,
         not_green=reasons,
         conflict=row.conflict,
-        merge_review=mergeread.latest(landing, look.basis.tree),
+        merge_review=merging.counted(look),
         merge_refused=refused,
     )
