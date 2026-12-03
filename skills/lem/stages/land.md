@@ -24,7 +24,8 @@ A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`)
 
 Take the task where it stands: `lem land next SLUG` names the step that is due. For a `ready` task
 that is step 1; for a task in `landing`, the step a cut-off left due (below); for an `open` one,
-the merge agent's read (step 7) when no read covers its tip on the base as it is now, a new landing
+the merge agent's read (step 7) when no read counts for its tip on the base as it is now (one that
+covers that base, or one a moved base keeps, step 7), a new landing
 when a read said another round, when the owner's approval stands on a moved base and the task
 holds the front of the merge line, or when GitHub shows the pull request behind its base (step 8,
 "the base moved"), the gap a read names (step 7), the merge, or a wait, for the owner or for the
@@ -500,8 +501,9 @@ turns true, say its `say` once.
    `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and
    N being the `tip`, the `base` and the `dispatch` of that brief, writes the reply down as
    `merge-review.md`, word for word, and prints the read (`verdict`, `base_call`, `why` and `gap`)
-   and `next`. The read covers BASE and no later base. The answer of a brief of an earlier tip is
-   refused: a new proposal is read again, as below. Act on the `next` it prints:
+   and `next`. The read covers BASE and no later base; a later base keeps it only for a merge that
+   is the owner's or for a gap, as the last two bullets below say. The answer of a brief of an
+   earlier tip is refused: a new proposal is read again, as below. Act on the `next` it prints:
    - It names `start`: the read said `Base: another round.` Nothing merges, and the owner is not
      asked. Lem keeps a refusal of the tip for the base, as step 8 does, which only a new landing
      answers: run the steps `lem land next SLUG` names (`start`, `base`, `checks`, the review that
@@ -536,12 +538,15 @@ turns true, say its `say` once.
      the new round as for a moved tip (`base`, `checks`, the review that is due, `propose`), and
      the new tip gets its review whatever rounds came before the gap, and a fresh merge agent's
      read. When the builder replies with no commit, end its span first, and then do what `lem
-     land next SLUG` names: the owner's wait on the base the read covers, or a new read or a new
-     round when origin's base moved meanwhile. A builder that ends with no commit and a second
-     gap of the same task are the owner's, as for any call: never a second builder. A session
-     that finds the gap's span open with no builder of its own at work runs `lem land start
-     SLUG` first when `lem land next SLUG` names `start`, and then ends the span; otherwise it
-     ends the span and does what `lem land next SLUG` names.
+     land next SLUG` names: the owner's wait, which a move of origin's base meanwhile keeps, as
+     the next bullet says, or a new round when it names one. A builder that ends with no commit
+     and a second gap of the same task are the owner's, as for any call: never a second builder.
+     A session that finds the gap's span open with no builder of its own at work runs `lem land
+     start SLUG` first when `lem land next SLUG` names `start`, and then ends the span; otherwise
+     it ends the span and does what `lem land next SLUG` names. When origin's base moves with no
+     conflict before the gap round starts, the read that names the gap stays in force on the new
+     base: no merge agent reads the tip again, and the board's server wakes you once for that
+     tip and that base. Run `lem land next SLUG`: it names `lem land gap SLUG` again.
    - It is a wait, with a why that the owner merges it: the merge waits for him. A task he said
      he reviews (`stages/correct.md`, "i-review"), a request that is not
      green, and every task where `branch.land` is `owner` (in the project's file or in the
@@ -551,7 +556,18 @@ turns true, say its `say` once.
      (below). "Waits for you" shows "Read the
      merge review", and the review is the first card of the task on the board. Tell him in one line
      with its `why`, and wait: his merge wakes this session (step 8). A fresh session for the wait
-     would cost a fresh start and buy nothing.
+     would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
+     stays his: the newest read of the tip stays in force on the new base when its verdict is not
+     `merge` (a call, or that second answer), or when the rules above make the merge his whatever
+     the verdict. His rows in "Waits for you" and his Inbox question stay, `lem land next SLUG`
+     names his merge, and you start no merge agent; his merge rebases the task onto the new base
+     and runs the checks before it merges, as step 8 says of Lem's refusal of his merge for a
+     moved base. While GitHub shows the pull request behind its base under a rule that wants it up
+     to date, `lem land next SLUG` names a new round instead (step 8). A read of a tip that called
+     him, but for a gap that `lem land gap` takes, keeps the merge of that tip his: a later read of
+     that tip that says `merge`, on any base, gives it to the merge agent no more. A move that
+     makes the pull request conflict takes `stages/conflict.md` instead, and his Inbox gets the
+     conflict's note in place of his merge question.
 
    A first line with no verdict is refused: start the agent once more on the same brief. On a moved
    base, so is a second line with no call on the move, or a call with no sentence of why. There a
@@ -617,8 +633,9 @@ turns true, say its `say` once.
    and `lem land merged SLUG` takes its end, a merge or GitHub's words.
    - `--by merger` is the merge agent's, and the board's server runs it after step 7, never this
      session. The step refuses it (`merger-rule`) where `branch.land` is `owner`, for a task he
-     said he reviews, for one that is not green, for one whose newest review made no careful call, and
-     with no read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
+     said he reviews, for one that is not green, for one whose newest review made no careful call,
+     for a tip that an earlier read called the owner on (step 7, the owner's wait), and with no
+     read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
      Lem's rules is kept for its tip (`refused` of the task's landing, and `merge_refused` in
      `lem waiting`, with its `source`, `github` or `lem`, and its `kind`. For GitHub's: `base`,
      its line names a conflict; `tip`, the head was modified; `rule`, any other line. For Lem's:

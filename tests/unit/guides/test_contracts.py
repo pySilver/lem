@@ -56,12 +56,17 @@ def test_the_board_only_shows_and_its_server_merges_only_a_safe_change() -> None
     assert "merges each [safe change](merge.md#the-merge-review)" in board
 
 
-def test_a_moved_base_is_read_and_an_approved_task_is_rebased_and_checked_again() -> (
+def test_a_moved_base_keeps_the_owners_merge_and_an_approved_task_is_checked_again() -> (
     None
 ):
     merge = guide("merge.md")
     assert (
-        "If the base moved, Lem reads the change, and rebases when necessary." in merge
+        "If the base moves and the merge is yours, your rows and your Inbox question stay, "
+        "and no merge agent reads the change again." in merge
+    )
+    assert (
+        "If the merge was the merge agent's, a fresh merge agent reads the change on the "
+        "new base." in merge
     )
     assert (
         "Lem always rebases an approved task on a moved base, and runs the checks again "

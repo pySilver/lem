@@ -46,8 +46,12 @@ Use **Merge** on GitHub, or `/lem land <task>` in the task's session, or answer 
 question in [your Inbox](phone.md#answer-from-the-inbox). Lem records your approval for the commit
 you see.
 
-If the base moved, Lem reads the change, and rebases when necessary. Lem always rebases an
-approved task on a moved base, and runs the checks again before the merge.
+If the base moves and the merge is yours, your rows and your Inbox question stay, and no merge
+agent reads the change again. Lem always rebases an approved task on a moved base, and runs the
+checks again before the merge. If the merge was the merge agent's, a fresh merge agent reads the
+change on the new base. If the read names a gap that a builder closes, the board server wakes the
+task's session one time. If the merge agent called you for a commit, the merge of that commit
+stays yours.
 
 After a rebase or conflict, approval stands if a review covers the change. The approved criteria
 must also stay the same. A reason for "not green" in other words is the same reason. If a reason
@@ -78,6 +82,7 @@ The board reads its last line, `Lem task: <task>`, to show which task added a ba
 ## A conflict
 
 The board server wakes each task whose pull request now conflicts, to rebase its branch.
+In your Inbox, a note about the conflict replaces the merge question.
 If only [built files](settings.md#built) conflict and each commit of the task applies, Lem
 builds them again. Otherwise, a builder resolves the conflict. The checks run again and
 one review reads the resolution. Lem changes no other open pull request. The pull
