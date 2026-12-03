@@ -11,14 +11,22 @@ Size: full, because the Inbox message of the criteria, its attachment, a check o
    2. Lem sends the criteria question to the owner's Inbox.
    3. The message holds all 65 lines, headings and lists draw as such, and the chart comes as a `mermaid` block that Plannotator draws as a diagram.
    4. The load shows once, where `criteria.md` has it, and no line says that the rest is on a tab.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_criteria.py` in `tests/unit/addons/outside/test_inbox_criteria.py`
 2. A line of the criteria or of the grilling whose first text after any spaces is `:::` reaches the message changed so that it opens no Plannotator block, and every other line reaches it as it is: in criteria with the indented example line `:::question` in criterion 3's case, the message shows that line as text, holds one question card only, Lem's "Approve the criteria of SLUG?", and the line `Recommended: yes` stays as `criteria.md` has it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_criteria.py` in `tests/unit/addons/outside/test_inbox_criteria.py`
 3. Lem refuses criteria with a code fence that Plannotator would read as open, when the session's command takes `criteria.md` and before they reach the owner, and a task approved before is not stopped by it: `criteria.md` with a line ```` ```python ```` at line 14 and no closing fence gets the refusal `open-fence`, which names line 14; so does a ```` ``` ```` line inside a closed `~~~` fence when Plannotator reads it as open; the same file with the fence closed goes on.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_inbox_fences.py` in `tests/unit/criteria/test_inbox_fences.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_change.py` in `tests/unit/criteria/test_change.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_queue.py` in `tests/unit/task/test_queue.py`
 4. The grilling's findings reach the Inbox as Markdown under Lem's own lines, and the pull request keeps them as plain text.
    1. Fable (1) writes the one-line obstacle "Criterion 1, at `src/lem/addons/inbox/payload.py`: the **open fence** eats the question, see [the help](https://plannotator.ai)".
    2. The Inbox message shows "Fable (1) read the criteria against the code: 1 obstacle." and below it Fable's line drawn as Markdown: `payload.py` as code, "open fence" in bold, the link as a link.
    3. The agents' brief tells them that the Inbox draws their words as Markdown.
    4. The pull request of the task shows the same findings in a plain text block, as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_grilling.py` in `tests/unit/criteria/test_grilling.py`
+   - no test: case 3 is a sentence of `skills/lem/prompts/grilling.md`, the paragraph after the form ("The owner's Inbox draws your words as Markdown ...")
 5. The criteria message attaches `criteria.md` of the task's folder, and the attachment adds no question card: with the indented line `:::question` in `criteria.md`, the owner's reply answers only Lem's one question, and a note on line 14 of the attachment names line 14 of `criteria.md`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_criteria.py` in `tests/unit/addons/outside/test_inbox_criteria.py`
 6. A note the owner puts on a line of the attached `criteria.md` is his note on the criteria, as if he typed it in the task's session, and never his yes, also when the same reply writes "Yes".
    1. The owner opens a task's criteria on his phone, writes "Yes" and puts the note "also cover empty rows" on criterion 2 of the attached file.
    2. The task's session records his No with that note, writes criterion 2 again, and asks him again.
@@ -32,6 +40,7 @@ Size: full, because the Inbox message of the criteria, its attachment, a check o
      B -->|"yes, and the note changes a criterion"| D["His No is recorded, the criteria change, he is asked again"]
      B -->|"yes, and the note changes no criterion"| E["The note gets its answer, the same criteria go to him again"]
    ```
+   - no test: the rule is sentences of the stage and harness files the session reads, and no code sees his reply: `skills/lem/stages/interview.md` step 6, "His note on the attached file" (cases 1 to 3); `skills/lem/stages/new.md`, "The fast track", step 1 (case 4); `skills/lem/harness/claude-code/ask-owner.md`, "His note on the attached criteria" (cases 1 and 5)
 
 ## How Plannotator reads the message
 
