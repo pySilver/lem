@@ -116,9 +116,6 @@ def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:
         night=night,
     )
     assert rows(order) == [("held", "held:gift-note")]
-    skip = held("skip-read", "skip the read?")
-    assert rows(look(status="shaping", hold=skip)) == [("held", "held:gift-note")]
-    assert rows(look(status="shaping", hold=skip, night=night)) == []
 
 
 def test_a_plan_to_read_is_a_row_of_its_own() -> None:

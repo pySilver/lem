@@ -105,10 +105,7 @@ def test_a_task_after_a_dropped_one_a_block_and_a_wait_say_where_each_is_answere
     block = Blocked(why="the seat failed", fix="lem doctor", since=MOMENT)
     blocked = Seen(record=record(status="building", hold=block))
     assert "“the seat failed”" in where(blocked, row("blocked"))
-    hold = OwnerHold(on="skip-read", line="skip?", since=MOMENT)
-    skip = Seen(record=record(status="shaping", hold=hold))
-    assert where(skip, row("held")).startswith("Lem asks whether to skip")
-    asking = msgspec.structs.replace(hold, on="interview")
+    asking = OwnerHold(on="interview", line="the interview waits", since=MOMENT)
     interview = Seen(record=record(status="shaping", hold=asking))
     assert answer(interview.record.task).startswith("The interview runs")
 

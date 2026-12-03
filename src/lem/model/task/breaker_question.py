@@ -28,12 +28,6 @@ def asked(task: Task, hold: BreakerHold) -> Question:
     )
 
 
-def current(task: Task, hold: BreakerHold) -> Question:
-    """The question for this breaker number and start, including a resumed question."""
-    first = asked(task, hold)
-    return question_keys.recorded(task, first.id) or first
-
-
 def renewed(task: Task, hold: BreakerHold, now: Moment) -> Task:
     """A resumed breaker gets a distinct question even in the same second."""
     resumed = replace(hold, since=now)

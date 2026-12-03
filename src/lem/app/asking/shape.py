@@ -9,9 +9,8 @@ type End = Literal["answered", "dismissed", "closed"]
 
 
 class Option(Frozen, frozen=True, kw_only=True):
-    """An option as the card showed it, with its gray line, whether it is the one the session
-    recommends, and why (`subtitle` and `recommended`, keys that Lem 0.4.6 reads past, and
-    `why`, one that Lem 0.4.7 reads past).
+    """An option as the card showed it, with its gray line (`subtitle`), whether it is the one
+    the session recommends (`recommended`), and why (`why`).
 
     Past the owner's yes the gray line is the end of the option's story, and exactly one
     option is recommended, with its reason (`app/asking/picture.py`)."""
@@ -24,15 +23,13 @@ class Option(Frozen, frozen=True, kw_only=True):
 
 
 class Prompt(Frozen, frozen=True, kw_only=True):
-    """One question on the page, with its options and mode, the page's words around it in
-    Markdown (`context`, a key that Lem 0.4.6 reads past), and, keys that Lem 0.4.7 reads
-    past, the parts of its picture after the owner's yes: what was agreed (`agreed`, one line),
-    the case (`case`, one line for each step), its `mermaid` source (`chart`), and what waits
-    for its answer: why the task cannot go on at all (`stopped`), the work that waits while the
-    rest goes on (`holds`), and what the choice affects (`stakes`); and exactly one of how a
-    later "no" of his undoes the step that follows the recommended option (`undo`) and what
-    that step destroys while the build runs (`irreversible`), keys that Lem 0.4.7 reads past:
-    only a card with `undo` may be taken by time."""
+    """One question on the page, with its options and mode, the page's words around it in Markdown
+    (`context`), and the parts of its picture after the owner's yes: what was agreed (`agreed`, one
+    line), the case (`case`, one line for each step), its `mermaid` source (`chart`), and what waits
+    for its answer: why the task cannot go on at all (`stopped`), the work that waits while the rest
+    goes on (`holds`), and what the choice affects (`stakes`); and exactly one of how a later "no"
+    of his undoes the step that follows the recommended option (`undo`) and what that step destroys
+    while the build runs (`irreversible`): only a card with `undo` may be taken by time."""
 
     id: str
     prompt: str

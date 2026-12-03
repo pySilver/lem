@@ -16,8 +16,10 @@ type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 class Answer(Frozen, frozen=True, kw_only=True):
     """His answer: the option and its label, his note, from where and on what, and when; or
     the recommended option of a card that Lem took by his settings when he did not answer, with
-    the number of that pick's decision (`decision`, a key that Lem 0.4.7 reads past; its
-    `source` is `session`, a value that Lem 0.4.7 knows)."""
+    the number of that pick's decision (`decision`; its `source` is `session`). `board`, with
+    `via`, `device` and `agent`, is an answer that the board of Lem 0.4.6 took: no release after
+    it writes one, and the value stays so that an ended or stopped task of that release still
+    reads (`store.tasks.every` refuses a step when one record does not)."""
 
     option: str
     label: str
@@ -31,12 +33,11 @@ class Answer(Frozen, frozen=True, kw_only=True):
 
 
 class Question(Frozen, frozen=True, kw_only=True):
-    """A question: its id, topic and words, the options, the note shown with it, the digest of
-    what it shows, when it was asked, and his answer once he gave one; a card asked past his yes
-    also keeps the line of what waits for its answer (`meanwhile`, a key that Lem 0.4.7 reads
-    past), and a card asked before it has none; and, keys that Lem 0.4.7 reads past, how a
-    later "no" of his undoes the step that follows its recommended option (`undo`), which lets a
-    pick by time take it, or what that step destroys while the build runs (`irreversible`),
+    """A question: its id, topic and words, the options, the note shown with it, the digest of what
+    it shows, when it was asked, and his answer once he gave one; a card asked past his yes also
+    keeps the line of what waits for its answer (`meanwhile`), and a card asked before it has none;
+    and how a later "no" of his undoes the step that follows its recommended option (`undo`), which
+    lets a pick by time take it, or what that step destroys while the build runs (`irreversible`),
     which never does."""
 
     id: str

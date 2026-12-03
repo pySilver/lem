@@ -5,7 +5,7 @@ Under the interview's hold he answers its questions until the interview ends; th
 the criteria, the personas read them and agents grill them against the code, and his yes is
 what is missing once the read is in or skipped and each agent of the grilling is closed.
 Under the criteria's hold only a read or a grilling that runs is not his. A night's task runs
-without him: its interview, the skip of the read and its criteria go on without him
+without him: its interview and its criteria go on without him
 (`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
 his.
 """
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 # The waits that go on without him in a night's task.
-GOES_ON = frozenset(("interview", "skip-read", "criteria"))
+GOES_ON = frozenset(("interview", "criteria"))
 
 
 def held(task: Task) -> OwnerHold | None:

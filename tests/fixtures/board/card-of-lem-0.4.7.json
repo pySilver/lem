@@ -1,1 +1,0 @@
-{"page":"p-store","session":"agterm-1","prompts":[{"id":"answer","prompt":"Where should sessions live?","mode":"single","options":[{"id":"redis","label":"Redis","subtitle":"already runs the job queue","recommended":true},{"id":"pg","label":"Postgres"}],"context":"Sessions live in memory, so a deploy logs everyone out."}]}

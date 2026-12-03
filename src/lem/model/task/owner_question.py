@@ -18,26 +18,22 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 CRITERIA = "Approve the criteria?"
-SKIP = "Skip the persona read?"
 PLAN: Final = "plan"
 TOPICS: Mapping[OwnerWait, Topic] = MappingProxyType(
     {
         "interview": "criterion",
         "criteria": "criterion",
-        "skip-read": "skip",
         PLAN: PLAN,
     }
 )
-OPTIONS = MappingProxyType(
-    {PLAN: ("build", "drop"), "skip": ("yes", "no"), "criterion": ("yes", "no")}
-)
+OPTIONS = MappingProxyType({PLAN: ("build", "drop"), "criterion": ("yes", "no")})
 
 
 def words_of(topic: Topic, slug: str) -> str:
     """The words of a board question for the owner's wait."""
     if topic == PLAN:
         return f"Build the plan of {slug}, or drop the task?"
-    return SKIP if topic == "skip" else CRITERIA
+    return CRITERIA
 
 
 def key_of(topic: Topic, slug: str, since: Moment) -> str:

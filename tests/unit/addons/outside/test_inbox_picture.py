@@ -1,19 +1,15 @@
 """A card past the owner's yes in his Inbox: the text Lem builds from the parts of its picture,
-none of the page's free words, a note when a part would break the block, and the card.json of
-Lem 0.4.6 and 0.4.7 read beside the new keys."""
+none of the page's free words, and a note when a part would break the block."""
 
-import json
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
 from lem.addons.inbox import cards, payload, source
-from lem.app.asking import form, keys, saved, words
+from lem.app.asking import saved, words
 from lem.app.asking.shape import Card, Option, Prompt
 from unit.addons.outside.test_inbox_cards import (
-    PAGE,
     SLUG,
     card_facts,
     card_row,
@@ -21,6 +17,8 @@ from unit.addons.outside.test_inbox_cards import (
 )
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.sessions.here import Here
 
 WAITS = "Only this waits for the answer: the export of the report. The rest of the task does not wait."
@@ -192,55 +190,3 @@ def test_a_chart_whose_source_holds_a_fence_gets_a_longer_fence(tmp_path: Path) 
     )
     assert rest.count("\n:::\n") == 1
     assert rest.endswith(":::\n\n[Open the task on the board](https://board)")
-
-
-# The card.json of the spec below as the released form code of Lem 0.4.6 and of Lem 0.4.7 wrote
-# it (`v0.4.6` and `v0.4.7`, `src/lem/app/asking/form.py` and `shape.py`).
-OLD_CARDS = Path(__file__).parents[3] / "fixtures" / "board"
-OLD_SPEC = {
-    "title": "Session storage",
-    "prompt": "Where should sessions live?",
-    "context": "Sessions live in memory, so a deploy logs everyone out.",
-    "options": [
-        {
-            "id": "redis",
-            "label": "Redis",
-            "subtitle": "already runs the job queue",
-            "recommended": "no new service",
-        },
-        {"id": "pg", "label": "Postgres"},
-    ],
-}
-
-
-def kept(old: object, new: object) -> bool:
-    """Whether each key of `old`, at any depth, is in `new` with the same value."""
-    if isinstance(old, dict) and isinstance(new, dict):
-        return all(key in new and kept(value, new[key]) for key, value in old.items())
-    if isinstance(old, list) and isinstance(new, list):
-        return len(old) == len(new) and all(map(kept, old, new, strict=True))
-    return old == new
-
-
-def test_a_card_lem_0_4_6_or_0_4_7_saved_reads_and_a_new_card_keeps_its_keys(
-    tmp_path: Path,
-) -> None:
-    folder = here_of(tmp_path).folder(SLUG)
-    spec: dict[str, object] = dict(OLD_SPEC)
-    written = json.loads(msgspec.json.encode(form.metadata(spec, PAGE, "agterm-1")))
-    for release in ("0.4.6", "0.4.7"):
-        raw = (OLD_CARDS / f"card-of-lem-{release}.json").read_bytes()
-        path = keys.copies(folder, PAGE)
-        path.mkdir(parents=True, exist_ok=True)
-        (path / saved.FORM).write_bytes(raw)
-        (prompt,) = saved.metadata(folder, PAGE).prompts
-        picture = (
-            prompt.agreed,
-            prompt.case,
-            prompt.chart,
-            prompt.stopped,
-            prompt.holds,
-        )
-        assert picture == (None, (), None, None, ())
-        assert [one.why for one in prompt.options] == [None, None]
-        assert kept(json.loads(raw), written)

@@ -19,11 +19,11 @@ from lem.model.owner import after_yes, held
 from lem.model.owner.looks import Look, Session
 from lem.records.approvals import Approval
 from lem.records.holds import OwnerHold
-from lem.records.record import Record
 from lem.store import tasks
 from unit.ask.conftest import PAGE, SESSION, SLUG
 
 if TYPE_CHECKING:
+    from lem.records.record import Record
     from unit.ask.conftest import Agterm
     from unit.board.service.given import Board
 
@@ -282,29 +282,12 @@ def test_a_task_is_past_the_yes_only_with_an_approval_and_out_of_its_shape() -> 
     assert after_yes.meanwhile(None, ()) is None
 
 
-# A task with an open card, as the store and the card code of Lem 0.4.7 wrote it (`v0.4.7`).
-OLD_TASK = Path(__file__).parents[1] / "owner" / "old" / "task-of-lem-0.4.7-card.json"
-
-
-def test_a_card_question_lem_0_4_7_wrote_reads_and_a_new_one_keeps_its_keys(
+def test_a_card_keeps_the_line_of_what_waits_only_when_asked_past_the_owners_yes(
     board: Board,
 ) -> None:
-    """A card question of Lem 0.4.7 reads with no line; a new one keeps each old key, and the
-    line of what waits only when it is asked past the owner's yes."""
-    raw = OLD_TASK.read_bytes()
-    (old,) = msgspec.json.decode(raw, type=Record).task.questions
-    assert (old.topic, old.meanwhile, old.note) == ("card", None, None)
-    found = Look(
-        record=msgspec.json.decode(raw, type=Record),
-        session=Session(live=True, since=records.MOMENT, cards=frozenset({old.id})),
-    )
-    assert [row.meanwhile for row in held.card_rows(found)] == [None]
     folder = board.state / "tasks" / SLUG
     saved.keep(folder, form.metadata(WHOLE, "p-shape", SESSION), b"<html></html>")
     past_yes(board)
     saved.keep(folder, form.metadata(WHOLE, "p-new", SESSION), b"<html></html>")
     before, new = tasks.read(board.state, SLUG).task.questions
     assert (before.meanwhile, new.meanwhile) == (None, WAITS)
-    written = msgspec.to_builtins(new)
-    (kept,) = json.loads(raw)["task"]["questions"]
-    assert kept.keys() <= written.keys()
