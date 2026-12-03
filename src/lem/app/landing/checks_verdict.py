@@ -76,8 +76,16 @@ class Evidence:
     found: Checked | None = None
     bytecode: tuple[str, ...] = ()
 
+    @property
+    def ran_in(self) -> int | None:
+        """The round of the landing the run is of, which answers a read that asked another
+        round in a round before (`model/landing/read_round.py`)."""
+        landing = self.context.record.landing
+        return landing.round if landing else None
+
     def evidence(self, outcome: checks_said.Ending, **fields: object) -> Checked:
-        """The run with `outcome` and `fields` over what was found so far."""
+        """The run with `outcome` and `fields` over what was found so far, of the landing's
+        round."""
         world = self.context.world
         task = self.context.record.task
         plan = task.plan.path if task.plan else None
@@ -89,6 +97,7 @@ class Evidence:
             criteria_digest=task.criteria.digest,
             own_checks=world.rules.own_checks,
             outcome=outcome,
+            round=self.ran_in,
             at=self.began,
         )
         self.found = replace(found, outcome=outcome, **fields)

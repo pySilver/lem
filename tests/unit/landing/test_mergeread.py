@@ -1,7 +1,8 @@
 """The merge agent's read (`model/landing/mergeread.py`, `merge_said.py`): the verdict and the
 call on a moved base from its reply, the read that covers its brief's base by its tree, an answer
 that cannot be recorded asked again once and settled the second time (`landing.md` E, "Two
-unusable answers", "No answer"), and a tip whose read says another round."""
+unusable answers", "No answer"), a tip whose read says another round, and the fresh read of
+that tip once a passed run of a later round answered it, with two tries in its round."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -12,12 +13,22 @@ from msgspec.structs import replace
 
 from lem.app.landing import merge_compared, merge_time
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_said, mergeread
+from lem.model.landing import merge_said, mergeread, phases
 from lem.records.journal.proposal import ProposalNoted
-from lem.records.landing.propose import MergeRead
+from lem.records.landing.propose import MergeDispatch, MergeRead
 from lem.records.landing.record import Landing
 from unit.landing.merges import MOVED, MOVED_TREE, code_of, facing, moved, opened
-from unit.landing.worlds import BASE, MOMENT, OPENED, OTHER, TIP, TREE, task
+from unit.landing.worlds import (
+    BASE,
+    CHECKED,
+    MOMENT,
+    OPENED,
+    OTHER,
+    PROPOSED,
+    TIP,
+    TREE,
+    task,
+)
 
 if TYPE_CHECKING:
     from lem.records.approvals import Size
@@ -280,7 +291,7 @@ def test_a_reply_of_another_tip_or_with_no_proposal_or_after_another_round_is_re
     assert (round_due.code, round_due.why, round_due.fix) == snapshot(
         (
             "another-round",
-            "the merge agent's read of 1111111111111111111111111111111111111111 said that the moved base needs another round of the checks, and no later read answers that",
+            "the merge agent's read of 1111111111111111111111111111111111111111 said that the moved base needs another round of the checks, and no passed run of a later round answers that yet",
             "lem land next fix-the-login names the new round",
         )
     )
@@ -350,3 +361,117 @@ def test_a_base_call_keeps_an_explanations_last_word() -> None:
 
 def test_a_task_that_proposed_nothing_has_no_request_for_another_round() -> None:
     assert mergeread.another_round(Landing()) is None
+
+
+SEAT = "claude/opus:high"
+
+
+def dispatched(number: int, round_of: int) -> MergeDispatch:
+    """The start `number` of the merge agent on the tip and `MOVED`, in round `round_of`."""
+    return MergeDispatch(
+        number=number,
+        tip=TIP,
+        base=MOVED,
+        round=round_of,
+        seat=SEAT,
+        brief=f"merge-brief-{number}.md",
+        at=MOMENT,
+    )
+
+
+# The read of the tip on `MOVED` in round 1 that says another round, answered by the passed run
+# of the tip on `MOVED` in round 2, which holds the base: the tip proposed on `MOVED` again.
+ROUND_READ = MergeRead(
+    tip=TIP,
+    base=MOVED,
+    base_tree=MOVED_TREE,
+    verdict="merge",
+    base_call="another round",
+    why="a function it calls was renamed",
+    dispatch=1,
+    at=MOMENT,
+)
+ANSWERED = opened(
+    round=2,
+    checked=replace(CHECKED, base=MOVED, base_tree=MOVED_TREE, round=2, at=MOMENT),
+    proposed=replace(PROPOSED, base=MOVED),
+    reads=(ROUND_READ,),
+    dispatches=(dispatched(1, 1), dispatched(2, 2)),
+)
+# The fresh merge agent's brief of the tip on `MOVED`: the checks ran there, so it did not move.
+FRESH = mergeread.Briefed(
+    tip=TIP,
+    base=MOVED,
+    base_tree=MOVED_TREE,
+    moved=False,
+    by=SEAT,
+    brief="merge-brief-2.md",
+    dispatch=2,
+)
+
+
+def fresh_read(record: Record, reply: str | None) -> tuple[MergeRead, Record]:
+    """The fresh merge agent's read of `reply`, and the record with it."""
+    read = mergeread.decide(record, FRESH, reply, MOMENT)
+    assert isinstance(read, MergeRead), read
+    landing = record.landing or Landing()
+    return read, replace(record, landing=replace(landing, reads=(*landing.reads, read)))
+
+
+@pytest.mark.parametrize(
+    ("reply", "verdict", "by"),
+    [
+        ("Verdict: merge.\nBase: another round. It renamed f.", "merge", "merger"),
+        ("Verdict: call. The criterion is not met.", "call", "owner"),
+    ],
+    ids=["merge with a call on the base", "call"],
+)
+def test_a_fresh_read_of_the_tip_on_the_base_its_round_ran_on_decides_as_any_read(
+    reply: str, verdict: str, by: str
+) -> None:
+    assert ANSWERED.landing is not None
+    assert mergeread.another_round(ANSWERED.landing) is None
+    assert mergeread.latest(ANSWERED.landing, MOVED_TREE) is None
+    assert mergeread.latest(ANSWERED.landing) == ROUND_READ
+    seen = moved()
+    assert phases.due(ANSWERED, seen).step == "merge-review"
+    read, record = fresh_read(ANSWERED, reply)
+    assert (read.verdict, read.base_call, read.base, read.dispatch) == (
+        verdict,
+        None,
+        MOVED,
+        2,
+    )
+    assert record.landing is not None
+    assert mergeread.latest(record.landing, MOVED_TREE) == read
+    due = phases.due(record, seen)
+    assert (due.step, due.by) == ("merge", by), due
+
+
+def test_after_one_unusable_answer_and_the_owners_careful_word_a_fresh_agent_has_two_tries() -> (
+    None
+):
+    unusable = MergeRead(
+        tip=TIP,
+        base=MOVED,
+        base_tree=MOVED_TREE,
+        why="its first line gave no verdict",
+        dispatch=1,
+        at=MOMENT,
+    )
+    careful = opened(
+        round=2,
+        proposed=replace(PROPOSED, owner_careful=True),
+        reads=(unusable,),
+        dispatches=(dispatched(1, 1), dispatched(2, 2)),
+    )
+    word = replace(careful, task=replace(careful.task, owner_careful=MOMENT))
+    first, record = fresh_read(word, "It looks fine to me.")
+    assert (first.attempts, mergeread.settled(first)) == (1, False)
+    assert code_of(mergeread.again(first)) == "no-verdict"
+    second, _ = fresh_read(record, "It still looks fine.")
+    assert (second.verdict, second.attempts, mergeread.settled(second)) == (
+        None,
+        2,
+        True,
+    )

@@ -710,7 +710,9 @@ turns true, say its `say` once.
      rebase that met no conflict keeps the review, since the task's own diff is the same, then
      `propose`. Then `lem land next SLUG` says what follows: the merge, by the server, for the
      merge agent's `merge` or for his merge that stands, with no merge agent again; or
-     `merge-review`, step 7 again. Tell him in one line that the task is checked again on the new
+     `merge-review`, step 7 again. A tip that already held the new base takes no rebase and stays
+     the tip: once its checks pass on that base, `merge-review` is due, and a fresh merge agent
+     reads it there as on a base that did not move. Tell him in one line that the task is checked again on the new
      base, and nothing more. Each new landing of an open task is counted (`relands` of the record,
      and a `land-again` entry), and the merge agent reads the count; nothing bounds it. Only a
      merge call of Lem's meets this: a pull request he merges on GitHub himself is checked by
