@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from lem.model.landing import (
     careful,
     careful_words,
+    green_proof,
     review_cover,
     review_due,
     review_form,
@@ -104,6 +105,7 @@ def refused(
             review_outside.refused, said, facts.folder, facts.at_base | facts.elsewhere
         ),
         partial(review_form.bar_refused, said, facts.lowered),
+        partial(green_proof.refused, said, record),
     )
     return next(filter(None, (check() for check in checks)), None)
 

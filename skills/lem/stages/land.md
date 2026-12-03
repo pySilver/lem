@@ -306,7 +306,8 @@ turns true, say its `say` once.
      task directory), which writes the review down. The step refuses a record under the floor
      (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
      the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
-     (`attempt`; a record that is sent twice counts once), and one whose `tip` is not the
+     (`attempt`; a record that is sent twice counts once), an answered one that does not give
+     one verdict for each test of the proof (`proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
      task's record, for the retro.

@@ -97,9 +97,20 @@ def test_a_proof_that_ran_again_with_another_line_or_exit_drops_the_verdict() ->
         replace(RAN, on_base=2),
         replace(RAN, command="sh tests/check.sh -v"),
         replace(RAN, files=("tests/check.sh", "tests/helpers.sh")),
+        replace(RAN, criterion=3),
     ):
         [reason] = proved(replace(RED, tests=(moved,)), said(YES))
-        assert reason.startswith("criterion 1: no review said whether its test")
+        assert "no review said whether its test" in reason
+
+
+def test_the_same_line_under_two_criteria_has_two_verdicts() -> None:
+    # full-run-takes-each-level-workers (2026-12-02): one command under criteria 1 and 2
+    shared = replace(RAN, criterion=2)
+    assert green_proof.evidence(shared) != green_proof.evidence(RAN)
+    both = replace(RED, tests=(RAN, shared))
+    assert proved(both, said(YES)) == (UNJUDGED.replace("criterion 1", "criterion 2"),)
+    two = replace(YES, evidence=green_proof.evidence(shared))
+    assert proved(both, said(YES, two)) == ()
 
 
 def test_a_run_with_the_same_evidence_keeps_the_verdict_of_the_newest_answered_review() -> (
