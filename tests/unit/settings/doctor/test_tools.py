@@ -22,7 +22,6 @@ TOOLS = (
     "agtermctl",
     "gh",
     "plannotator-tui",
-    "plannotator",
     "codex",
     "claude",
     "mailbox-chat.py",
@@ -38,9 +37,11 @@ def stage(tmp_path: Path) -> Stage:
 
 
 def furnished(stage: Stage) -> Stage:
-    """Every tool, every skill in the home, and Lem's builder from a plugin for the user."""
+    """Every tool, Plannotator with its Inbox and its Board, every skill in the home, and
+    Lem's builder from a plugin for the user."""
     for name in TOOLS:
         stage.tool(name)
+    stage.plannotator()
     for name in SKILLS:
         stage.write(f"home/.claude/skills/{name}/SKILL.md", "x")
     stage.mailbox_settings()
@@ -239,31 +240,6 @@ def test_a_row_that_a_recipe_installs_names_the_recipe_and_a_recommended_one_doe
     assert all(named(rows, name).need == "required" for name in recipes)
     revmux = named(rows, "revmux skill").without_it or ""
     assert "`claude plugin install revmux@revmux`" in revmux
-
-
-def test_plannotator_is_optional_with_its_guide_and_the_version_found(
-    stage: Stage,
-) -> None:
-    stage.tool("plannotator", "plannotator 0.29.0")
-    row = tool_row(stage.look(), tool_words.PLANNOTATOR)
-    assert (row.name, row.need, row.found, row.detail) == (
-        "plannotator",
-        "optional",
-        True,
-        "plannotator 0.29.0",
-    )
-    assert row.guide == "https://plannotator.ai/inbox/"
-    assert "Plannotator Inbox" in row.used_for
-    assert "to his phone too" in row.used_for
-    assert "away" not in row.used_for
-
-
-def test_without_plannotator_the_row_says_that_nothing_goes_to_the_inbox(
-    stage: Stage,
-) -> None:
-    row = tool_row(stage.look(), tool_words.PLANNOTATOR)
-    assert (row.need, row.found, row.detail) == ("optional", False, None)
-    assert (row.without_it or "").startswith("nothing goes to the Plannotator Inbox")
 
 
 def test_plannotator_tui_is_recommended_with_its_guide(stage: Stage) -> None:

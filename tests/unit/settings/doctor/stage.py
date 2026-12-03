@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor.look import Look
+from unit.plannotator.stand_in import StandIn, status_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -84,6 +85,30 @@ class Stage:
     def peer_live(self, name: str, port: int) -> tuple[bool | None, str]:
         """The stand-in of a joined machine's board: whether its agterm runs Live sessions."""
         return self.boards.get(name, (None, f"no board answers at {name}:{port}"))
+
+    def plannotator(
+        self, version: str = "0.29.17", state: str = "running", *, board: bool = True
+    ) -> StandIn:
+        """A stand-in `plannotator` on the PATH: its version, its Inbox's status as
+        `inbox status --json` prints it (exit 0 when it runs, else 1), and the Board on or
+        off. It writes each call it got beside it."""
+        stand_in = StandIn(self.root)
+        switches = {"board": {"on": board}, "checklist": {"on": False}}
+        stand_in.play(
+            {
+                "--version": {"out": f"plannotator {version}\n"},
+                "inbox status": {
+                    "out": status_of(state),
+                    "code": 0 if state == "running" else 1,
+                },
+                "inbox capability": {
+                    "out": json.dumps(
+                        {"text": "Capabilities", "capabilities": switches}
+                    )
+                },
+            }
+        )
+        return stand_in
 
     def look(self, folder: Path | None = None, **environ: str) -> Look:
         """The look of a call from `folder` (the work folder when None)."""

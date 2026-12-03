@@ -5,8 +5,11 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor import agents, skill_words, tool_words
+from lem.cli.doctor.explainer import explainer_row
 from lem.cli.doctor.jev_row import jev_row
 from lem.cli.doctor.mailbox import mailbox_row
+from lem.cli.doctor.plannotator_rows import plannotator_rows
+from lem.cli.doctor.plannotator_words import EXPLAINER
 from lem.cli.doctor.row import OPTIONAL, REQUIRED
 from lem.cli.doctor.skills import skill_row
 from lem.cli.doctor.tools import cronn_row, gh_row, python_row, tool_row
@@ -36,7 +39,8 @@ TOOL_PARTS: tuple[Part, ...] = (
     skilled(skill_words.AGDOC),
     skilled(skill_words.BACKLOG),
     tooled(tool_words.PLANNOTATOR_TUI),
-    tooled(tool_words.PLANNOTATOR),
+    ("plannotator", REQUIRED, plannotator_rows),
+    (EXPLAINER.name, EXPLAINER.need, explainer_row),
     ("Jev key", OPTIONAL, jev_row),
     tooled(tool_words.CODEX),
     ("claude", REQUIRED, agents.claude_rows),

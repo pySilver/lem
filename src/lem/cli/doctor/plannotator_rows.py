@@ -1,0 +1,104 @@
+"""The rows of Plannotator: its program at the release Lem was tested with or newer, whether its
+Inbox runs, and whether the Inbox's Board is on.
+
+Each row reads through the port's adapter (`lem.adapters.plannotator`), bound to the look's
+environment, so that the check and Lem read Plannotator's output with the same records. The
+Board is asked (`plannotator inbox capability`) only when the Inbox's status says it runs: that
+command starts an Inbox the owner stopped, and `inbox status` starts nothing (the plan's
+decision 1). A refusal or a fault of the adapter (an output that does not decode, a program that
+does not answer in time) is the failure of its row, with the adapter's words, and every other
+row still comes.
+"""
+
+from typing import TYPE_CHECKING
+
+import msgspec
+
+from lem.adapters.plannotator import PlannotatorCli, bind
+from lem.cli.doctor import plannotator_words as words
+from lem.cli.doctor.checkouts import main_checkout
+from lem.kernel.errors import Fault, Refusal
+from lem.ports.place import Place
+
+if TYPE_CHECKING:
+    from lem.cli.doctor.look import Look
+    from lem.cli.doctor.row import Row
+    from lem.ports.plannotator_inbox import InboxStatus
+
+NOT_INSTALLED = "plannotator is not on PATH: see the plannotator row"
+NOT_RUNNING = (
+    "the Plannotator Inbox does not run, so the check did not ask it about the Board (that "
+    "question would start it): see the Plannotator Inbox row"
+)
+
+
+def failed(row: Row, error: Refusal | Fault) -> Row:
+    """`row` failed with the adapter's words: a refusal's why and fix, or a fault's words with
+    no fix of its own."""
+    if isinstance(error, Refusal):
+        return msgspec.structs.replace(
+            row, detail=error.why, without_it=error.fix, line=None
+        )
+    return msgspec.structs.replace(row, detail=str(error), without_it=None, line=None)
+
+
+def program_row(cli: PlannotatorCli) -> Row:
+    """The program, and whether its version is the one Lem was tested with or newer."""
+    try:
+        version = cli.version()
+    except (Refusal, Fault) as error:
+        return failed(words.PROGRAM, error)
+    said = f"plannotator {version.text}"
+    if version.parts >= words.TESTED:
+        return msgspec.structs.replace(
+            words.PROGRAM, found=True, detail=said, line=None
+        )
+    return msgspec.structs.replace(
+        words.PROGRAM,
+        detail=f"{said}, older than {words.TESTED_TEXT}, the release Lem was tested with",
+        without_it=words.TOO_OLD,
+        line=words.UPDATE,
+    )
+
+
+def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
+    """Whether the Inbox runs, and its status when the adapter read one."""
+    try:
+        status = cli.status()
+    except (Refusal, Fault) as error:
+        return failed(words.INBOX, error), None
+    if not status.running:
+        detail = f"the Inbox does not run (its state is {status.state})"
+        return msgspec.structs.replace(words.INBOX, detail=detail), status
+    detail = f"runs at {status.url}, version {status.version}"
+    row = msgspec.structs.replace(words.INBOX, found=True, detail=detail, line=None)
+    return row, status
+
+
+def board_row(cli: PlannotatorCli, status: InboxStatus | None) -> Row:
+    """Whether the Board is on; asked only of an Inbox that runs."""
+    if status is None or not status.running:
+        return msgspec.structs.replace(words.BOARD, detail=NOT_RUNNING, without_it=None)
+    try:
+        board = cli.capabilities().capabilities.board
+    except (Refusal, Fault) as error:
+        return failed(words.BOARD, error)
+    if board.on:
+        return msgspec.structs.replace(words.BOARD, found=True, detail="on")
+    return msgspec.structs.replace(words.BOARD, detail="off in the Inbox's Settings")
+
+
+def plannotator_rows(look: Look) -> tuple[Row, ...]:
+    """The program, its Inbox and the Board. With no program, the Inbox and the Board rows
+    point to its row and name no fix of their own."""
+    if look.which(words.PROGRAM.name) is None:
+        gone = {"detail": NOT_INSTALLED, "without_it": None, "line": None}
+        return (
+            words.PROGRAM,
+            msgspec.structs.replace(words.INBOX, **gone),
+            msgspec.structs.replace(words.BOARD, **gone),
+        )
+    checkout = main_checkout(look.folder) or look.folder
+    cli = bind(Place(checkout=checkout, home=look.home, environ=look.environ))
+    inbox, status = inbox_row(cli)
+    return (program_row(cli), inbox, board_row(cli, status))
