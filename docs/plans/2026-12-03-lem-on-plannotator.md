@@ -158,15 +158,19 @@ is on `main` with a green full run.
    and options, never as the note "SLUG waits for the owner." with an empty answer box (today
    `src/lem/addons/inbox/body.py`, `common`, sends that note for the interview's hold); and the
    criteria read as Markdown there, as the task `criteria-read-well-in-inbox` makes them.
+   It also removes the whole pick by time, since its waiter lives in the `lem-ask` page: its code
+   and tests, the `undo` or `irreversible` line each card past his yes carried, and the `heard`
+   stamp in Lem's home folder, whose one reader it was (`hooks/heard.py` and the touches of the
+   prompt hook and the Inbox's replies). An old `[auto_pick]` table still loads for one release,
+   and `lem doctor` says the pick by time is parked when it sets `on = true`. **[his word]** (his
+   criteria of `questions-on-plannotator`, criterion 13, approved 2026-12-03 23:49 UTC)
 4. **The Board.** Part 4. Removes the board's task views.
 5. **The merge and the messages.** Parts 5 and 6. Removes the board's views of what merged and
    of the night, and Web Push (an open Plannotator is a requirement: **[his word]** "If one decide
    to use opionated approach then Plannotator beign open become a requirement").
-6. **The pick by time, parked.** Its code and its tests go. A backlog item keeps its design. Lem
+6. **The pick by time, parked.** Step 3 removes its code. A backlog item keeps its design. Lem
    counts the tasks that waited on a question past his yes, and how long; the count says when to
-   build it again. The `undo` or `irreversible` line that each card past his yes must carry goes
-   with it, and so does the `heard` stamp in Lem's home folder, whose one reader is the pick by
-   time: `hooks/heard.py` and the touches of the prompt hook and the Inbox's replies. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
+   build it again. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
    In its place come his two words of round 3 of the rulings page: `go alone` (the task runs to a
    pull request that he reviews) and `go alone, plan only` (it stops after the plan), said at any
    point of a task. Both take the night's path (`lem criteria approve --alone`), whose refusal for
