@@ -45,8 +45,9 @@ class Landing(Frozen, frozen=True, kw_only=True):
     over; `rebuilt` adds up each built file Lem rebuilt in the landing's rebases, with the
     latest command for each path; `gap_round` is the task's one gap round, which no new round
     and no start over clears; `seen` is the moment of the owner's Seen of a careful change the
-    merge agent merged, which `lem task seen` writes and nothing waits on (Lem 0.4.6 ended a row of
-    what waits for him with it); `setup_due` is the commit
+    merge agent merged, which nothing waits on and this release no longer writes (`lem task seen`
+    of Lem 0.4.16 writes it, so the key stays for that release's records; the release after this
+    one may drop it); `setup_due` is the commit
     whose `checks.setup` the worktree has, kept from before a move of `base` that brings commits
     of the base in (for a feature, also from before its sync or a part's merge moves its
     worktree) until a setup after it passes: while it is set, `base` is due and runs

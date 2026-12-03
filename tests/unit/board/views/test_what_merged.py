@@ -1,6 +1,6 @@
 """A careful change the merge agent merged, on the board (criterion 6): no row of Waits for you,
 the task in Done as any landed task, and the merge review on the task's Overview from the
-read's own file, before and after the owner's Seen of `lem task seen`."""
+read's own file, before and after the owner's Seen (`Landing.seen`, which Lem 0.4.16 writes)."""
 
 from typing import TYPE_CHECKING
 
