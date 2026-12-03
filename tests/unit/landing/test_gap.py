@@ -269,7 +269,9 @@ def held_by_the_round() -> Record:
     return replace(working, task=replace(working.task, spans=WORKS))
 
 
-def test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_held_by_the_round() -> None:
+def test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_his_by_the_earlier_call() -> (
+    None
+):
     # The gap call before the round's merge read is an earlier call: the merge is the
     # owner's for that reason first, and the round would hold it too.
     working = held_by_the_round()
