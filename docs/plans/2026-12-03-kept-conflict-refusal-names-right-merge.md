@@ -46,3 +46,29 @@ flowchart TD
 ## What it will not verify
 
 - A real refusal by GitHub for a conflict: the unit cases write the refusal the adapter makes from GitHub's words (`denied` gives kind `base` for "conflict"), and no test reaches GitHub.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; the defender, Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high"). Two model families. Seven turns, within the bound of 22.
+
+The list, as the reviewer gave it:
+
+1. **Can the new round finish on the refused tip?** A design choice. The reviewer: a tip that holds origin's base through a merge commit of it (a teammate's merge commit that `git pull --rebase` of `stages/land.md` step 2 fast-forwards to, or a conflict resolved on GitHub and pushed; `model/landing/base_said.blocked` accepts it, `base.decide` gives `onto`), in a project whose `branch.history` is `keep` (`merge_call.merging` gives a rebase merge), can still conflict in GitHub's replay; the proposal clears the refusal of that tip (`app/landing/propose_made.opened`), the old read can cover it, and a later proposal of the same tip gets another `conflict` wake (`board/duties/conflict.conflicted`), so the round can come back. The defender: Lem's own steps make no such tip (`base.decide` merges the base only into a feature, which squashes, `feature.squashes`; a builder only rebases, `agents/lem-builder.md` rule 5), so the strict rule of the repair covers every branch Lem puts on the base. The repair (12c4b13f3) stays: a conflict round goes onto origin's base strictly, and the owner's-word fallback is gone. The decision that step 5 of `stages/plan.md` logs is below, under "Decisions of the ladder".
+2. **Who takes the step after GitHub refuses?** Settled: `model/owner/merging.refused_wait` gives `relands` for that refusal, so the board, "Waits for you", `lem waiting` and the server name the same new round as `lem land next`, and `app/landing/reconcile.refused` names `lem land start SLUG` in its fix (f9df1bc4d). Settled by the two, not checked by the review.
+3. **Which refusal keeps its place if a server merge arrives late?** Settled by refutation: the merge by the merge agent is the server's alone (`skills/lem/SKILL.md`, "One merge"), and `board/duties/merge.py: merger_of` starts none while a merge of the task runs, while an intent is on record, or while `due.server_merges` is false, which it is after the repair of 2. Settled by the two, not checked by the review.
+4. **Does task 1 include GitHub's refusal of the owner's merge?** Repaired in the rule (d2f65c3e8: `Refused.by == "merger"` only); it held once more because "How it works" and task 2 still send each GitHub conflict to the new round, the owner's merge too. The defender agreed; the talk gives a question one repair, so it stayed open and step 5 takes it, below.
+5. **Do both entries record the same conflict round?** Settled: `start.decide` gives `Started.conflicting=True` for an open task's start while that refusal is kept, with `--conflicting` or without it, so `begin.line_of`, `LandAgain.conflicting` and `pr_sync.summary` follow from one flag (afe88a7de). Settled by the two, not checked by the review.
+
+Each mechanism a repair added:
+
+- the strict reason of `moved_base.strict` for a round whose `Started.conflicting` is true (question 1): a layer over the decision "The new round", whose cite is criterion 1 ("a new round that brings the branch onto the base") and the owner's note; the reviewer's word: "holds, layer over 'The new round'", then a design choice.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: a check in `app/landing/merge_kept.server_kept` against a kept GitHub refusal (question 3): its input, a `--via server` merge typed by hand, is not realistic here.
+
+What changed in the plan, by question and by task:
+
+- Task 1, question 4: the rule takes the merge agent's merge only, and a test keeps the owner's merge refused for a conflict at the step of the base commit.
+- Task 1, question 5: `start.decide` sets `Started.conflicting` from the kept refusal; `begin.py` leaves the files, `start.py` comes in.
+- Task 1, question 1: `moved_base.strict` gives a conflict round its strict reason, with tests of `base.holds`; the decision of a tip that holds the base became "A conflict round goes onto origin's base strictly" and "No owner's word for the refused tip".
+- Task 1, question 2: `merging.refused_wait` and `reconcile.refused` change too, with tests in `tests/unit/owner/test_open_waits.py` and `tests/unit/landing/test_reconcile.py`.
+- Task 2: no change in the talk; step 5 takes question 4.
