@@ -71,8 +71,11 @@ or to show the owner the review he answers, takes the read that counts instead.
 `CALLS`. Its text says that an earlier read of the merge agent of this tip called the owner.
 `mergeread.called(landing, *, careful)` finds that read: a settled read of the proposed tip
 before the last settled read of that tip, not one that says another round, whose verdict is not
-`merge`, and not a call that names a gap in a careful change (`careful` is
-`merge_careful.careful(record)`), since that call is the session's (`merge_gap.session_step`).
+`merge`, and not a call that names a gap in a careful change while the task has no gap round
+(`careful` is `merge_careful.careful(record)`; `landing.gap_round` is None), since only that call
+is the session's (`merge_gap.due`, `merge_gap.session_step`). A gap call after the round counts:
+the round's tip held by `merge_gap.HELD` and a second gap on the builder's new tip both keep the
+merge the owner's (decision 1 of the task, by the gate).
 It counts a read made before the owner's careful word too: his careful word asks a fresh read
 before a `merge` counts, and it never makes an earlier call count less. A gap call that went to
 its gap round is held by `merge_gap.HELD` as today.
@@ -129,7 +132,11 @@ session.
      `review_digest`. Also a `call` on T1 made before the owner's careful word, then a `merge` on
      the same tip after it (the record of `test_careful_merger.py` `late_word`): the merge stays
      his. And a gap call on T1 in a careful change with no gap round, then a `merge` on T2: no
-     earlier call counts, as today. For criterion 5 after a base refusal: the record of
+     earlier call counts, as today. Decision 1 (a gap call after the round counts): the record
+     of `test_gap.py` `test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_held_by_the_round`
+     with the base moved once more to T3 keeps the owner's row and question and asks no read;
+     the record of `test_a_second_gap_on_a_moved_base_stands_when_the_base_goes_back` with a
+     later `merge` read of the new tip refuses `--by merger`. For criterion 5 after a base refusal: the record of
      `tests/unit/owner/test_waiting.py`
      `test_a_refused_merge_is_his_unless_the_merge_agent_reads_the_moved_base` (`called`), with
      the base moved once more, keeps the review row and the merge row, and `lem land next` names
@@ -205,7 +212,9 @@ The list, as the reviewer numbered it:
    - B: `called` leaves out a careful gap call only while the task has no gap round, when
      `merge_gap.due` gives it to the session (cite: the two cases of `test_gap.py` above, and
      criterion 7).
-   The decision the ladder logs is under "Decisions of the plan".
+   The ladder's gate settled it: **B**, decision 1 of the task (`lem decisions list`), "checkable"
+   by approved criterion 7 and the two cases above. B is in "An earlier call" and in Task 1's
+   tests.
 2. **Which earlier calls count** (a session's gap call, and a call before the owner's careful
    word; `mergeread.latest` 75-85, `test_careful_merger.py` `late_word`). Repaired in 15e7253d0:
    `called` leaves out a careful gap call and does not filter by the careful word. Settled
@@ -255,7 +264,8 @@ What changed in the plan:
   the call is about who merges, which is `authority`'s one job (its docstring says so). It needs
   no verdict, so every reader that asks `authority` with `verdict=False` sees it (question 1 of
   the talk). The last settled read is left out of `called`, and so is a gap call in a careful
-  change, so a gap call that is the session's stays the session's; the owner's careful word does
+  change while the task has no gap round, so a gap call that is the session's stays the
+  session's, and one after the round keeps the merge his (decision 1); the owner's careful word does
   not filter `called`, since it asks more of a `merge` and never less of a call (question 2).
 - **A pull request that GitHub shows behind its base under a rule that requires the catch-up keeps
   today's new round in `lem land next`** (`moved_base.behind`, in `phases.pending`, before the
