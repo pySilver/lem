@@ -3,9 +3,14 @@
 each reader (`merge.authority`, the proposal, the merge under its lock, the owner's list, the
 server's merge), and the words say that it is his own settings, not the project's."""
 
+from typing import TYPE_CHECKING
+from unittest.mock import Mock, patch
+
+import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import pr_head, pr_text
+from lem.app.landing import merge as merge_app
+from lem.app.landing import merge_called, merge_world, pr_head, pr_text
 from lem.app.owner import forge
 from lem.board.duties import merge as merge_duty
 from lem.kernel.errors import Refusal
@@ -19,6 +24,9 @@ from unit.landing.proposals import full, with_landing
 from unit.landing.test_propose import FACTS, SMALL_NOTES, decided
 from unit.landing.worlds import PREPARED, REVIEWED, TREE, task, world
 from unit.owner import looked
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 AGENT = Rules(base="main", commands=("true",))
 PROJECT = Rules(base="main", land="owner", commands=("true",))
@@ -124,3 +132,41 @@ def test_the_proposal_carries_whose_word_it_is_from_the_world() -> None:
     project = decided(record, SMALL_NOTES, rules=PROJECT)
     assert not isinstance(project, Refusal)
     assert (project.own_land, project.proposed.who_acts) == (False, "owner")
+
+
+def test_a_home_line_written_after_the_world_was_gathered_counts_for_the_merge_under_its_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The order of the merge under its lock: the world is gathered with `land = "agent"`,
+    then, during the reads of git and the forge, the owner writes `land = "owner"` in his home
+    file, then the merge is decided: the merge agent is refused, and no call goes."""
+    checkout = tmp_path / "checkout"
+    (checkout / ".git").mkdir(parents=True)
+    (checkout / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    (checkout / ".lem").mkdir()
+    (checkout / ".lem" / "settings.toml").write_text(
+        "[branch]\nbase = 'main'\nland = 'agent'\n"
+    )
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    record = opened()
+    gathered = facing(rules=AGENT)
+    assert isinstance(
+        merge.decide(record, gathered, BY_MERGER, TREE), merge_call.Merging
+    )
+    (tmp_path / "config" / "lem").mkdir(parents=True)
+    (tmp_path / "config" / "lem" / "settings.toml").write_text(
+        "[branch]\nland = 'owner'\n"
+    )
+    context = Mock(record=record, world=gathered)
+    context.workspace.checkout = checkout
+    context.write.return_value = record
+    with (
+        patch.object(merge_world, "checks_tree", return_value=TREE),
+        patch.object(merge_called, "called") as called,
+        pytest.raises(Refusal) as stopped,
+    ):
+        merge_app.locked(context, BY_MERGER)
+    assert stopped.value.code == "merger-rule"
+    assert stopped.value.why == f"the merge agent may not merge: {merge.LAND_OWN}"
+    called.assert_not_called()
+    context.ports.forge.merge.assert_not_called()
