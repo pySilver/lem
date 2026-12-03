@@ -122,7 +122,9 @@ sequenceDiagram
      the card operations `create`, `move`, `say` and `list`. Each record holds only the keys Lem
      reads, each one required where Plannotator always prints it, so a renamed key is a
      `msgspec.ValidationError` that names it. Keys Lem does not read are ignored, so that a key
-     Plannotator adds in a release does not fail every page (decision 2).
+     Plannotator adds in a release does not fail every page (decision 2). The port's message to a
+     task's thread takes the thread's name as a required field, so no call of it can leave the
+     thread out.
    - `src/lem/adapters/plannotator_*.py`, with `bind(place)` as every adapter: one module for the
      program's runs and the page environment, one for pages, one for the Inbox and cards through
      `plannotator inbox call` and `plannotator card ... --json`, as small as the gates need. A
@@ -193,7 +195,13 @@ sequenceDiagram
      its process is stopped in the case's teardown.
    - The Inbox and the cards: a stand-in `plannotator` program on the case's `PATH` prints the
      receipts of `plannotator-surface.md`, and the real program with an empty data folder gives
-     the refusal of criterion 10. A stand-in whose status says `stopped` gives the same refusal,
+     the refusal of criterion 10. The stand-in also writes each call it got (its arguments and
+     the JSON body it read) to a file of the case, and the case reads that file: a message to a
+     task's thread carries the thread's name in `thread` and never a message id there, and a
+     reply carries `reply_to`. A fixed receipt alone would pass an adapter that drops the thread,
+     while the real Inbox starts a new thread for it and refuses an id in `thread`
+     (Plannotator's `packages/server/inbox-mcp.ts`, `SEND_ROUTING_FIELDS` and
+     `refuseIdShapedThread`). A stand-in whose status says `stopped` gives the same refusal,
      and the case finds that no `inbox call` or `card` ran. No case sends to the owner's Inbox
      (decision 6).
    - When `plannotator` is not on the `PATH`, a case of the adapter fails, on every machine, with a
