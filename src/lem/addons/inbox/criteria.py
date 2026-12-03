@@ -3,11 +3,11 @@ the text of `criteria.md` in the task's folder as the task's session wrote it, s
 to what he reads (the fast track's one criterion with its case, or the standard track's set).
 
 The text stands in the message as its own Markdown, whole, which the Inbox draws: its headings,
-its lists and its `mermaid` charts. Only a line whose text after any spaces is `:::` changes, by a
-backslash before its first colon (`unblocked`), since the Inbox opens a block on such a line at
-any indent, for any name, and the block would run to Lem's own closing `:::` and swallow Lem's
-question; every other line stays as it is, a `- [ ]` line too, which is a choice only inside a
-block. Lem's check of open fences, where the session's command takes `criteria.md`
+its lists and its `mermaid` charts. Only a line whose text after any spaces starts with `:::`
+changes, by a backslash before its first colon (`unblocked`), since the Inbox opens a block on
+such a line at any indent, for any name, and the block would run to Lem's own closing `:::` and
+swallow Lem's question; every other line stays as it is, a `- [ ]` line too, which is a choice
+only inside a block. Lem's check of open fences, where the session's command takes `criteria.md`
 (`model/criteria/inbox_fences.py`), keeps a fence of the criteria from covering the question.
 
 The message attaches a copy of the same text, with the same lines changed, at
@@ -49,7 +49,7 @@ LINE = "\n"
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """The criteria as the message shows them, the path of the copy it attaches, and their
-    grilling; the copy None when no criteria's question waits, the text and the copy None
+    grilling; the copy None when the criteria wait for nothing, the text and the copy None
     when `criteria.md` does not read."""
 
     text: str | None = None
@@ -66,7 +66,7 @@ def unblocked(text: str) -> str:
 def shown(text: str | None, folder: Path, task: Task) -> Shown:
     """The criteria of `text`, the whole of `criteria.md` of the task's folder `folder` from one
     read with no strip, as the question of `task` shows them, with their grilling; the copy
-    written when a criteria's question waits. A text of blank lines only shows nothing."""
+    written when the criteria wait for his yes. A text of blank lines only shows nothing."""
     said = grilled_of(folder, task)
     if text is None or not text.strip():
         return Shown(grilled=said)

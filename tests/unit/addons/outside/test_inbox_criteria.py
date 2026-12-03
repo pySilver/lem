@@ -21,9 +21,9 @@ from lem.addons.inbox.prepare import prepare
 from lem.app.criteria import approve, typed
 from lem.app.sessions.here import Here
 from lem.kernel import clock
-from lem.model.criteria import change, waits
-from lem.model.owner import hold_question
+from lem.model.criteria import change, waits, yes
 from lem.model.owner.looks import Look, Row, Session
+from lem.model.task import holds
 from lem.records.criteria import Criteria
 from lem.records.grilling import Grill, Grilling, Obstacle
 from lem.store.places import Workspace
@@ -31,7 +31,6 @@ from unit.criteria import world
 from unit.task.spaces import result
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from pathlib import Path
 
     from lem.addons.inbox.messages import Payload
@@ -136,11 +135,14 @@ def openers(body: str) -> list[str]:
     return [line for line in trimmed if OPENS.fullmatch(line)]
 
 
-def copy_of(called: Here, task: Task) -> Path:
-    """Where the copy of the criteria of the question that waits in `task` stands."""
-    asked = hold_question.asked_id(task)
-    assert asked is not None
-    return called.folder("shop") / "inbox" / asked / "criteria.md"
+def qid_of(task: Task) -> str:
+    """The last part, after its last colon, of the id of the newest question of `task`."""
+    return task.questions[-1].id.rpartition(":")[2]
+
+
+def copy_of(called: Here, qid: str) -> Path:
+    """Where the copy of the criteria of the question `qid` of `shop` stands."""
+    return called.folder("shop") / "inbox" / qid / "criteria.md"
 
 
 def test_the_fast_tracks_criterion_stands_above_its_question_with_the_tab_link(
@@ -232,7 +234,7 @@ def test_criterion_5_the_copy_of_the_criteria_is_attached_line_for_line(
     called = here_of(tmp_path)
     task = waiting()
     drafted = sent(called, text, task=task)
-    path = copy_of(called, task)
+    path = copy_of(called, qid_of(task))
     assert drafted.attachments == (str(path),)
     copied = path.read_text(encoding="utf-8").split("\n")
     sheet = text.split("\n")
@@ -258,23 +260,29 @@ def test_each_new_question_of_the_criteria_gets_a_copy_of_its_own(
     load = f"{FAST}\n## The load\n\nOne page a day.\n"
     grown = waits.asked(again, later, waits.CHANGED, "mark")
     sent(called, load, task=grown)
-    paths = [copy_of(called, task) for task in (first, again, grown)]
+    paths = [copy_of(called, qid_of(task)) for task in (first, again, grown)]
     assert len(set(paths)) == len(paths)
     assert [path.read_text(encoding="utf-8") for path in paths] == [FAST, FAST, load]
 
 
-NO_COPY: dict[str, Callable[[Task], Task]] = {
-    "no question waits": lambda task: msgspec.structs.replace(task, questions=()),
-    "no criteria wait": lambda task: msgspec.structs.replace(task, hold=None),
-}
-
-
-@pytest.mark.parametrize("unasked", NO_COPY.values(), ids=NO_COPY.keys())
-def test_with_no_criteria_question_the_text_goes_and_no_copy(
-    tmp_path: Path, unasked: Callable[[Task], Task]
+def test_the_first_wait_attaches_the_copy_of_the_question_its_answer_records(
+    tmp_path: Path,
 ) -> None:
     called = here_of(tmp_path)
-    drafted = sent(called, FAST, task=unasked(waiting()))
+    record = records.record("shop")
+    first = holds.waiting(record, on="criteria", line="Approve.", now=NOW).task
+    assert not first.questions
+    drafted = sent(called, FAST, task=first)
+    path = copy_of(called, clock.compact(NOW))
+    assert drafted.attachments == (str(path),)
+    assert path.read_text(encoding="utf-8") == FAST
+    said = yes.answered_yes(first, None, NOW + timedelta(seconds=1))
+    assert qid_of(said) == clock.compact(NOW)
+
+
+def test_with_no_criteria_wait_the_text_goes_and_no_copy(tmp_path: Path) -> None:
+    called = here_of(tmp_path)
+    drafted = sent(called, FAST, task=msgspec.structs.replace(waiting(), hold=None))
     assert drafted.body.startswith(FAST)
     assert drafted.attachments == ()
     assert not (called.folder("shop") / "inbox").exists()
@@ -366,14 +374,13 @@ def test_lem_task_show_names_the_criteria_question_while_it_waits(
     world.task(checkout, hold=world.WAITS)
     sheet = world.sheet(checkout, world.FULL)
     before = result(lem("task", "show", world.SLUG, cwd=checkout))
-    assert before["criteria_question"] is None
+    assert before["criteria_question"] == clock.compact(world.EARLY)
     typed.typed(checkout, world.SLUG, "why two columns?")
     asked = result(lem("task", "show", world.SLUG, cwd=checkout))
     assert asked["criteria_question"] == clock.compact(world.EARLY)
     again = typed.unchanged(checkout, world.SLUG)
     renewed = result(lem("task", "show", world.SLUG, cwd=checkout))
-    record = world.read(checkout)
-    assert renewed["criteria_question"] == hold_question.asked_id(record.task)
+    assert renewed["criteria_question"] == qid_of(world.read(checkout).task)
     assert renewed["criteria_question"] != asked["criteria_question"]
     approve.approved(
         checkout, world.SLUG, approve.Asked(by="owner", path=sheet, shown=again.shown)
