@@ -1,5 +1,9 @@
 """How each row of what waits for the owner looks (`board_model.wait_say` on `main`): its look,
-its icon, and what its time counts from; and its id, which names the question it asks."""
+its icon, and what its time counts from; and its id, which names the question it asks.
+
+A row of his wait in the shape that counts from his newest question (`Row.asked`) says that its
+time is his wait for that question or for the criteria; while it counts from the hold, it keeps
+"in this state"."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
@@ -38,6 +42,13 @@ YOURS = MappingProxyType(
         "review": Said(YOU, PAGE, "since the merge agent wrote it"),
     }
 )
+# The hover of a row of the shape whose time counts from his newest question (`Row.asked`).
+ASKED = MappingProxyType(
+    {
+        "held": "waits for you since the session's newest question",
+        "criteria": "waits for you since the criteria reached you",
+    }
+)
 # The topic of the question each row asks, whose id names the row.
 TOPICS = MappingProxyType(
     {"breaker": "breaker", "criteria": "criterion", "plan": "plan"}
@@ -48,7 +59,7 @@ def said(seen: Seen, row: Row) -> Said:
     """The look, icon and time's hover of `row` of the task of `seen`."""
     found = YOURS.get(row.kind)
     if found is not None:
-        return found
+        return asked_said(found, row)
     if row.kind in {"session", "stopped"}:
         return Said(BAD, ALERT, session_note(seen, row))
     if row.kind == "blocked":
@@ -59,6 +70,13 @@ def said(seen: Seen, row: Row) -> Said:
         verb = "were" if len(row.after) > 1 else "was"
         return Said(YOU, "user", f"since {after} {verb} dropped")
     return merge_said(seen, row)
+
+
+def asked_said(found: Said, row: Row) -> Said:
+    """The said of a row of his own, with the hover of his wait for the newest question when
+    its time counts from it."""
+    note = None if row.asked is None else ASKED.get(row.kind)
+    return found if note is None else Said(found.look, found.icon, note)
 
 
 def session_note(seen: Seen, row: Row) -> str:

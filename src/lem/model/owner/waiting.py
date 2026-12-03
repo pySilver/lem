@@ -9,8 +9,8 @@ server took and that refused), each open card; a plan to read; a merge review th
 last a pull request whose merge waits for him. A landed task has only its session's row and the
 row of its cleanup that refused. Only a task with no other row may have the row of a due
 step that its session did not start (`stalled.py`): his own rows, a card of its session among
-them, win. Rows of one kind keep the order of their moments. A task counts once, however many of
-its things wait.
+them, win. Rows of one kind keep the order of the moments they show (`looks.waited`). A task
+counts once, however many of its things wait.
 """
 
 from itertools import chain
@@ -18,7 +18,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.model.owner import held, merges, need, open_cards, stalled
-from lem.model.owner.looks import Row
+from lem.model.owner.looks import Row, waited
 from lem.records.holds import Parked, ReleaseHold
 
 if TYPE_CHECKING:
@@ -55,8 +55,8 @@ def rows(looks: Looks, *, now: Moment) -> Rows:
 
 
 def order_of(row: Row) -> tuple[int, Moment]:
-    """The place of a row: its kind's, then its moment."""
-    return ORDER[row.kind], row.since
+    """The place of a row: its kind's, then the moment it shows."""
+    return ORDER[row.kind], waited(row)
 
 
 def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:

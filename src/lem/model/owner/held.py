@@ -6,6 +6,12 @@ session is a row of `open_cards.py`.
 A breaker is one row, and the hold it set is not a second. His wait is a row while it is his turn
 and no answer of his is on record for the session to take. A block that waits for
 the task repairing the base is that task's, not his.
+
+The row of his wait in the shape (the interview's or the criteria's hold) also has the moment
+its newest question reached him: the end of the live session's newest turn, when that turn
+ended after the wait began. The session asks each question of the interview, and shows the
+criteria, in a turn of its own, so that the row counts from his newest question and not from the
+interview's start; the wait's own moment stays the hold's.
 """
 
 from typing import TYPE_CHECKING
@@ -18,7 +24,8 @@ from lem.records.holds import Blocked, BreakerHold, OwnerHold
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from lem.model.owner.looks import Kind, Look
+    from lem.model.owner.looks import Kind, Look, Session
+    from lem.records.base import Moment
     from lem.records.task import Task
 
 PLAN: Kind = "plan"
@@ -43,8 +50,21 @@ def hold_rows(look: Look) -> tuple[Row, ...]:
             key=key_of(kind, task.slug),
             task=task.slug,
             since=hold.since,
+            asked=asked_of(session, hold),
         ),
     )
+
+
+def asked_of(session: Session | None, hold: OwnerHold) -> Moment | None:
+    """When the newest question of the shape's wait `hold` reached the owner: the end of the
+    live session's newest turn, when it ended after the wait began; None for another wait, or
+    when the session does not live or its newest turn's end is not known."""
+    if hold.on not in turns.SHAPE or session is None or not session.live:
+        return None
+    ended = session.ended
+    if ended is None or ended <= hold.since:
+        return None
+    return ended
 
 
 def breaker_rows(task: Task, hold: BreakerHold) -> tuple[Row, ...]:

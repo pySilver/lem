@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock
 from lem.board.inputs.task.now import Foot
 from lem.board.views.panel.common import closed
+from lem.model.owner import turns
 from lem.records.journal.task import StateNoted, Summary
 
 if TYPE_CHECKING:
@@ -63,7 +64,8 @@ def foot(world: World, seen: Seen, standing: Standing) -> Foot:
         timer = clock.fixed(since, now, world.clock.zone)
         return Foot(updated=updated, timer=timer, note=f"after {open_for(seen, since)}")
     timer = clock.since(since, now)
-    return Foot(updated=updated, timer=timer, note="in this state")
+    place = "the shape" if turns.shaped(seen.record.task) else "this state"
+    return Foot(updated=updated, timer=timer, note=f"in {place}")
 
 
 def open_for(seen: Seen, end: datetime) -> str:

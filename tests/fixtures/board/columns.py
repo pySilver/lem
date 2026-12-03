@@ -87,7 +87,7 @@ YOU = Column(
             look="you",
             line="The criteria changed from your note, and wait for your yes again",
             live=True,
-            since=since(8, "8m 00s", "in this state since 15:52"),
+            since=since(8, "8m 00s", "in the shape since 15:52"),
             chips=(kind("feat", "the product page gets a new line"),),
         ),
         TaskCard(
