@@ -13,6 +13,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.model.landing import (
+    carry,
     feature,
     merge,
     merge_call,
@@ -282,3 +283,13 @@ def test_a_read_of_lem_0_4_16_reads_with_no_word_and_keeps_its_keys_beside_the_n
     )
     assert set(msgspec.json.decode(old)) <= set(written)
     assert written["owner_careful"] is True
+
+
+def test_a_read_carried_onto_a_new_tip_keeps_whether_his_careful_word_was_there() -> (
+    None
+):
+    later = facing(tip="9" * 40)
+    said = carry.moved(replace(READ, owner_careful=True), later)
+    plain = carry.moved(READ, later)
+    assert (said.tip, said.carried_from, said.owner_careful) == ("9" * 40, TIP, True)
+    assert plain.owner_careful is False

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import phases
+from lem.model.landing import merge, phases
 from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Due, Rules
 from lem.records.landing.merge import MergeAccepted, Refused
@@ -137,11 +137,11 @@ def test_a_read_covers_one_base_by_its_tree_and_a_moved_base_is_read_first() -> 
     )
     again = moved(base="d" * 40, base_tree="0" * 40)
     assert phases.due(opened(reads=(READ, safe)), again).step == "merge-review"
+    # A base that went back to the tree of the older read: only the newest read covers a
+    # base, so no read covers it, and a new read is due.
     reverted = facing(base="d" * 40)
-    assert step_of(phases.due(opened(reads=(READ, safe)), reverted)) == (
-        "merge",
-        "merger",
-    )
+    assert phases.due(opened(reads=(READ, safe)), reverted).step == "merge-review"
+    assert merge.authority(opened(reads=(READ, safe)), reverted) == merge.CALLS
 
 
 def test_a_verdict_of_another_base_gives_no_authority_on_this_one() -> None:
@@ -164,7 +164,9 @@ def test_a_verdict_of_another_base_gives_no_authority_on_this_one() -> None:
         at=MOMENT,
     )
     back = opened(reads=(READ, called, later))
-    assert step_of(phases.due(back, moved())) == ("merge", "owner")
+    # The newest read is of another base: no read covers this one, and a new read is due.
+    assert phases.due(back, moved()).step == "merge-review"
+    assert merge.authority(back, moved()) == merge.CALLS
 
 
 def test_a_refusal_lem_kept_of_the_merge_agents_merge_waits_for_the_owner() -> None:

@@ -89,8 +89,7 @@ def closing(landing: Landing, read: MergeRead | None, task: Task) -> bool:
 def held(landing: Landing, read: MergeRead | None) -> bool:
     """Whether the task's gap round holds the merge that `read` says: the round was made on
     the proposed tip, and `read` of that tip says merge. Such a read is no read of the
-    builder's fix: one of an earlier base, which a base that went back to its tree selects
-    again (`mergeread.latest`), or one made after the round with no new tip."""
+    builder's fix: it was made after the round, on a moved base, with no new tip."""
     made, proposed = landing.gap_round, landing.proposed
     if made is None or proposed is None or read is None:
         return False
