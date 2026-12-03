@@ -50,9 +50,9 @@ def test_the_overlay_s_changed_files_are_named_over_every_test_line() -> None:
         SimpleNamespace(ports=SimpleNamespace(git=Diffs(changed)), worktree=Path("/w")),
     )
     assert review_proof.overlaid(context, red) == (
-        "./tests/helpers.sh",
         "tests/a.sh",
         "tests/b.sh",
+        "tests/helpers.sh",
     )
 
 

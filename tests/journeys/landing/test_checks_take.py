@@ -18,7 +18,6 @@ from journeys.landing.test_checks import (
     committed,
     criteria_tests,
     polish,
-    recorded_tests,
     settings,
     standard,
 )
@@ -99,12 +98,11 @@ def watched(
 def test_a_test_line_the_repair_changed_in_criteria_md_is_the_one_the_run_uses(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # `lem criteria record` refuses WRONG, a file the branch changed that is no test, so the
-    # case puts the line straight into the record, as a record written before that rule holds it.
+    # `lem criteria record` takes WRONG, which names README.md, the file the branch changed:
+    # no pattern of a test's path refuses a line before its run
     criteria_tests(world, WRONG)
     took = lem(capsys, world.worktree, "criteria", "record", SLUG)
-    assert (took["ok"], took["refusal"]["code"]) == (False, "criteria"), took
-    recorded_tests(world, WRONG)
+    assert took["ok"] is True, took
     assert recorded(world)[0].tests == (WRONG,)
     lines = recorded_lines(world)
     criteria_tests(world, RIGHT)
@@ -112,7 +110,8 @@ def test_a_test_line_the_repair_changed_in_criteria_md_is_the_one_the_run_uses(
     checked = checks(capsys, world)
     assert checked["ok"] is True, checked
     assert at_first == [("tests/receive.sh",)]
-    assert laid_files == [("tests/receive.sh",)]
+    # laid is read before the load gate and again in the run, each time with the new line
+    assert set(laid_files) == {("tests/receive.sh",)}
     assert recorded(world)[0].tests == (RIGHT,)
     assert recorded_lines(world) == lines + 1
     record = world.record()

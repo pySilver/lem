@@ -1,7 +1,8 @@
 """The list of what merged on a real repository and `LocalForge` (criterion 6): each reply of the
 merge agent goes into a review file of its own before its read goes on record, and a careful
-change the merge agent merged waits for nothing in `lem waiting` or on the board, and shows the
-review its merge followed on its Overview. The world is
+change, in a project whose settings say only `land = "agent"`, is merged by the board's server
+after the merge agent's read said merge, waits for nothing in `lem waiting` or on the board, and
+shows the review its merge followed on its Overview. The world is
 `tests/journeys/test_skeleton.py`'s.
 
 The skeleton's task is not careful, and a careful task of the fast track is not green: the
@@ -14,7 +15,8 @@ from zoneinfo import ZoneInfo
 from msgspec.structs import replace
 
 from journeys.landing.test_merge import answered, due, landed, landing, read
-from journeys.test_skeleton import MERGE, SLUG, brief, made, upto
+from journeys.test_duties import served, ticked
+from journeys.test_skeleton import SLUG, brief, made, upto
 from lem.app.owner import listing
 from lem.board.inputs.layout import Viewer
 from lem.board.views.ask import Ask
@@ -80,16 +82,13 @@ def test_the_reply_goes_into_its_own_file_before_its_read_goes_on_record(
     assert (world.task_folder / "merge-review.md").read_text() == RIGHT
 
 
-def test_a_careful_merge_of_the_merge_agent_waits_for_nothing_and_shows_its_review(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+def test_the_server_merges_a_careful_change_on_the_reads_merge_and_it_waits_for_nothing(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     world = made(tmp_path, monkeypatch)
-    settings = world.checkout / ".lem" / "settings.toml"
-    settings.write_text(
-        settings.read_text().replace(
-            'land = "agent"', 'land = "agent"\ncareful = "agent"'
-        )
-    )
+    settings = (world.checkout / ".lem" / "settings.toml").read_text()
+    assert 'land = "agent"' in settings
+    assert "careful" not in settings
     upto(capsys, world, "merge-review")
     state = places.state_of(world.checkout)
     record = tasks.read(state, SLUG)
@@ -105,7 +104,10 @@ def test_a_careful_merge_of_the_merge_agent_waits_for_nothing_and_shows_its_revi
     tasks.update(state, SLUG, careful, record.revision)
     said = read(capsys, world, RIGHT)
     assert said["ok"], said
-    assert MERGE(capsys, world)["ok"]
+    served(world, own_home, monkeypatch)
+    ticked(world, own_home, clock.now())
+    merged = landing(world)["merged"]
+    assert (merged["by"], merged["via"]) == ("merger", "server")
     landed(capsys, world)
     review = landing(world)["reads"][-1]["review"]
 

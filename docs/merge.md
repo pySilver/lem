@@ -15,11 +15,7 @@ flowchart TD
     D -->|"no"| Y["You read the review and merge"]
     D -->|"yes"| L{"branch.land"}
     L -->|"owner"| Y
-    L -->|"agent"| K{"Is it careful?"}
-    K -->|"no"| V{"The verdict"}
-    K -->|"yes"| S{"branch.careful"}
-    S -->|"owner"| Y
-    S -->|"agent"| V
+    L -->|"agent"| V{"The verdict"}
     V -->|"merge"| M["Lem merges"]
     V -->|"call, or a gap"| Y
     V -->|"careful: a first gap"| G["A builder closes the gap"]
@@ -33,13 +29,13 @@ merge every pull request after its merge review. Your own `~/.config/lem/setting
 ([Which file wins](settings.md#which-file-wins)). Until the verdict, the task stays in
 "Checks and review": no row in "Waits for you", no notification.
 
-A [careful](flow.md#careful) change gets the full review, and you merge it. With
-`branch.careful = "agent"`, the merge agent merges a careful change that it finds right. It calls
-you only for your eye, a criterion to change, or a change you did not ask for. A builder closes
-its first gap, such as a missing test, and a fresh merge agent reads the checked commit. A
-second gap calls you. After `/lem be-careful <task>`, you always merge that task. After "I
-review this one" or `/lem i-review <task>`, you merge that task too, but its review and its
-checks do not change. Nothing removes this word. A careful
+A [careful](flow.md#careful) change gets the full review. The merge agent merges it when it
+finds it right, as any green change. It calls you for the same reasons as for any change. Some
+of these reasons are a defect that the review missed, your eye, a criterion to change, and a
+change you did not ask for. A builder closes its first gap, such as a missing test, and a fresh
+merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
+that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
+that task, but its review and its checks do not change. Nothing removes this word. A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 
 A call shows two rows in "Waits for you": "Read the merge review" and the merge.

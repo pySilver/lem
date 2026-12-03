@@ -161,7 +161,7 @@ def test_said_after_the_proposal_the_merge_agent_may_not_merge_and_the_owner_may
     assert (due.by, due.why) == ("owner", f"the owner merges it: {merge.REVIEWS}")
 
 
-def test_said_after_a_careful_change_the_settings_let_the_agent_merge_no_gap_is_his() -> (
+def test_said_after_a_gap_of_a_careful_change_the_merge_is_his_and_no_builder_comes() -> (
     None
 ):
     gap = replace(READ, verdict="call", gap="the test of criterion 2 is missing")
@@ -173,10 +173,8 @@ def test_said_after_a_careful_change_the_settings_let_the_agent_merge_no_gap_is_
 
 
 def look_of(record: Record) -> Look:
-    """The board's look at the task, with the settings `land = "agent"` and careful agent."""
-    basis = MergeBasis(
-        tree=looked.TREE, base=looked.BASE, land="agent", careful="agent"
-    )
+    """The board's look at the task, with the settings `land = "agent"`."""
+    basis = MergeBasis(tree=looked.TREE, base=looked.BASE, land="agent")
     return Look(record=record, basis=basis)
 
 
@@ -299,8 +297,10 @@ def test_the_command_says_the_merge_is_his_or_that_a_merge_call_is_on_its_way() 
     assert marks.said(other, other_taken) is None
 
 
-AGENT_LINE = f"**Careful**: the review says so: it charges. {pr_head.AGENT_MERGES}"
-BODY = f"**Green.** It is green.\n\n{AGENT_LINE}\n\n## Checks\n\n- the checks passed\n"
+CAREFUL_LINE = "**Careful**: the review says so: it charges."
+BODY = (
+    f"**Green.** It is green.\n\n{CAREFUL_LINE}\n\n## Checks\n\n- the checks passed\n"
+)
 
 
 def test_a_late_word_reaches_the_pull_request_at_the_merge_review() -> None:
@@ -310,8 +310,7 @@ def test_a_late_word_reaches_the_pull_request_at_the_merge_review() -> None:
     body = merge_notes.body_of(BODY, said, None)
     assert body is not None
     lines = body.splitlines()
-    assert AGENT_LINE not in lines
-    assert "**Careful**: the review says so: it charges." in lines
+    assert CAREFUL_LINE in lines
     assert pr_head.REVIEWS in lines
     assert merge_notes.body_of(body, said, None) == body
     assert pr_head.REVIEWS in merge_notes.wanted(said, None)

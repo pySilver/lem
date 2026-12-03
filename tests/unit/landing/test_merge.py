@@ -103,13 +103,7 @@ def test_the_merge_agent_merges_a_green_request_on_its_reads_merge() -> None:
             None,
             "not green",
         ),
-        (
-            {"proposed": replace(OPENED["proposed"], careful=True)},
-            None,
-            None,
-            "careful",
-        ),
-        ({}, ("money",), None, "careful"),
+        ({}, ("money",), None, "not green"),
         ({"reviews": (replace(REVIEWED, careful=None),)}, None, None, "careful call"),
         ({}, None, Rules(base="main", land="owner", commands=("true",)), "branch.land"),
         ({"reads": (replace(READ, verdict="call"),)}, None, None, "calls the owner"),
@@ -117,8 +111,7 @@ def test_the_merge_agent_merges_a_green_request_on_its_reads_merge() -> None:
     ],
     ids=[
         "not green",
-        "careful proposal",
-        "careful shape",
+        "careful on the fast track",
         "no careful call",
         "the owner lands",
         "the read calls him",
@@ -263,11 +256,12 @@ def test_a_revert_of_the_base_or_an_empty_commit_moves_nothing() -> None:
     assert code_of(merge.decide(opened(), empty, BY_OWNER, TREE)) == "base"
 
 
-def test_a_careful_request_with_a_safe_read_still_calls_the_owner() -> None:
+def test_a_careful_request_with_a_safe_read_is_the_merge_agents_to_merge() -> None:
     careful = opened(
         reads=(READ, SAFE), proposed=replace(OPENED["proposed"], careful=True)
     )
-    assert code_of(merge.decide(careful, moved(), BY_MERGER, TREE)) == "merger-rule"
+    found = merge.decide(careful, moved(), BY_MERGER, TREE)
+    assert isinstance(found, merge_call.Merging)
 
 
 @pytest.mark.parametrize(

@@ -4,10 +4,9 @@
 A merge is an intent written before the forge's call; under the merge lock an intent on record
 is reconciled before any new call (`reconcile.py`), and the evidence is read again
 (`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
-careful call on, where the settings let it, on its read's `merge` for the tip and base: a careful
-one only where `branch.careful` says `agent`, never one the owner called careful himself, and
-never one he said he reviews before the merge (`Task.owner_review`), which the rule reads from
-the record under the merge lock, before an intent goes on record.
+careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
+or not, and never one the owner said he reviews before the merge (`Task.owner_review`), which
+the rule reads from the record under the merge lock, before an intent goes on record.
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
 of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
@@ -43,7 +42,6 @@ if TYPE_CHECKING:
 
 STEP = "merge"
 NOT_GREEN = "the request is not green, so the owner merges it"
-CAREFUL = "the request is careful: the owner merges it"
 NO_CALL = "no review that answered made the careful call for this change"
 REVIEWS = "the owner said he reviews this one before the merge"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
@@ -57,22 +55,11 @@ OWNER: Merger = "owner"
 KNOWN_NONE = merge_careful.Known()
 
 
-def who(
-    world: World,
-    reasons: tuple[str, ...],
-    *,
-    marked: bool = False,
-    owner_said: bool = False,
-    reviews: bool = False,
-) -> Merger:
+def who(world: World, reasons: tuple[str, ...], *, reviews: bool = False) -> Merger:
     """Who merges a proposal: the merge agent for a green request the settings let it merge
-    that is no feature, that is not careful in a way that makes the owner merge it
-    (`merge_careful.holds`), and that the owner did not say he reviews (`reviews`), else the
-    owner."""
-    held = reviews or merge_careful.holds(
-        marked=marked, owner_said=owner_said, setting=world.rules.careful
-    )
-    if held or reasons or world.rules.land == OWNER or world.feature is not None:
+    that is no feature and that the owner did not say he reviews (`reviews`), careful or not,
+    else the owner."""
+    if reviews or reasons or world.rules.land == OWNER or world.feature is not None:
         return OWNER
     return "merger"
 
@@ -85,16 +72,16 @@ def authority(
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
     """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`):
-    a feature, the owner's word that he reviews this one (`Task.owner_review`), a careful
-    request the owner merges (`merge_careful.holds`), the reasons it is not green read again
-    now, no careful call, the settings, and, with `verdict`, the read that covers origin's base
-    now, one read for the tip and that base. Without `verdict` it is what the merge agent's
-    brief says before it reads. With no world, the owner list passes what it read of the
-    settings (`known`): who lands, who lands a careful change, and whether a part names the
-    task. Who lands is `branch.land` as the team's, the local and the developer's home file
-    join, and its words say whose file it is (`land_said`). This is the one place that decides
-    whether the merge agent may merge: the server's merge, the merge under its lock, the
-    owner's wait and the merge agent's brief all ask it."""
+    a feature, the owner's word that he reviews this one (`Task.owner_review`), the reasons it
+    is not green read again now, no careful call, the settings, and, with `verdict`, the read
+    that covers origin's base now, one read for the tip and that base, which an open gap round
+    on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
+    `verdict` it is what the merge agent's brief says before it reads. With no world, the
+    owner list passes what it read of the settings (`known`): who lands, and whether a part
+    names the task. Who lands is `branch.land` as the team's, the local and the developer's
+    home file join, and its words say whose file it is (`land_said`). This is the one place
+    that decides whether the merge agent may merge: the server's merge, the merge under its
+    lock, the owner's wait and the merge agent's brief all ask it."""
     landing = record.landing or Landing()
     last = newest(landing)
     read = mergeread.latest(landing, world.base_tree if world else None)
@@ -102,7 +89,6 @@ def authority(
     found = (
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
         (record.task.owner_review is not None, REVIEWS),
-        (merge_careful.owner_merges(record, world, known.careful), CAREFUL),
         (
             landing.proposed is None or bool(reasons_now(record, world)),
             NOT_GREEN,
@@ -116,6 +102,7 @@ def authority(
             land_said(world, known),
         ),
         (verdict and (read is None or read.verdict != "merge"), CALLS),
+        (verdict and merge_gap.held(landing, read), merge_gap.HELD),
     )
     return next((pair[1] for pair in found if pair[0]), None)
 
@@ -129,10 +116,9 @@ def land_said(world: World | None, known: merge_careful.Known) -> str:
 
 def due(record: Record, world: World) -> Due:
     """The merge, and who merges it: the merge agent, the owner's standing merge, which the
-    board's server carries out, or the owner's word; in place of his word, in a careful change
-    that `branch.careful` lets the merge agent merge, the gap a builder closes that a read names
-    when nothing but its call makes him merge (`merge_gap.py`), and the wait while its builder
-    works."""
+    board's server carries out, or the owner's word; in place of his word, in a careful change,
+    the gap a builder closes that a read names when nothing but its call makes him merge
+    (`merge_gap.py`), and the wait while its builder works."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
@@ -149,7 +135,7 @@ def due(record: Record, world: World) -> Due:
         )
     if why == CALLS:
         latest = mergeread.latest(record.landing or Landing(), world.base_tree)
-        step = merge_gap.session_step(record, latest, world.rules.careful)
+        step = merge_gap.session_step(record, latest)
         if step is not None:
             return step
     return Due(step=STEP, why=f"the owner merges it: {why}", by=OWNER)

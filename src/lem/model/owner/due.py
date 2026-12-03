@@ -16,8 +16,8 @@ that prepares has a step that only the world names (None here), and it is the se
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
+    careful_words,
     merge_approval,
-    merge_careful,
     merge_gap,
     mergeread,
     phases,
@@ -81,13 +81,13 @@ def opened(look: Look) -> Due:
 def gap(look: Look) -> Due | None:
     """The gap a read names while it is the task's session's: `gap` while it is due for a
     builder, a `wait` while its builder works (`merge_gap.session_step`); None when no gap is
-    the session's."""
-    if not merging.gap_of_session(look):
+    the session's, and while the owner's careful word after the proposal asks a new round
+    first, as the landing's rule does (`phases`)."""
+    if careful_words.after_proposal(look.record) or not merging.gap_of_session(look):
         return None
     landing = look.record.landing or Landing()
     read = mergeread.latest(landing, look.basis.tree)
-    setting = merge_careful.setting(landing, None, look.basis.careful)
-    return merge_gap.session_step(look.record, read, setting)
+    return merge_gap.session_step(look.record, read)
 
 
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:

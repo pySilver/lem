@@ -13,7 +13,6 @@ from lem.model.landing import (
     green,
     green_words,
     merge,
-    merge_careful,
     merge_texts,
     propose,
     review,
@@ -45,17 +44,14 @@ def test_a_proposal_is_green_exactly_when_green_gives_no_reason(
     assert made.reasons == green.reasons(record, careful, world)
     assert made.green == (not made.reasons)
     assert made.careful == bool(careful)
-    held = merge_careful.holds(
-        marked=bool(careful),
-        owner_said=record.task.owner_careful is not None,
-        setting=world.rules.careful,
+    # A careful request is no input of who merges: only these are.
+    his = (
+        bool(made.reasons)
+        or world.rules.land == "owner"
+        or record.task.owner_review is not None
+        or world.feature is not None
     )
-    if made.who_acts == "merger":
-        assert made.green
-        assert not held
-        assert world.rules.land == "agent"
-    else:
-        assert held or made.reasons or world.rules.land == "owner"
+    assert (made.who_acts == "owner") == his
 
 
 @LANDING
@@ -90,9 +86,7 @@ def test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines
     assert all(reason.startswith("careful on the fast track") for reason in fast)
     proposed = (record.landing or Landing()).proposed
     reason = merge.authority(record, PLAIN)
-    if merge_careful.careful(record):
-        assert reason == merge.CAREFUL
-    else:
+    if record.task.owner_review is None:
         assert (reason == merge.NOT_GREEN) == (proposed is None or bool(now))
 
 

@@ -1,7 +1,7 @@
 """`lem land gap`: the task's one gap round (`model/landing/merge_gap.py`).
 
 The step is due when the merge agent's read of the proposed tip calls the owner only to name a
-gap a builder can close, in a careful change whose `branch.careful` says `agent`. It writes the
+gap a builder can close, in a careful change. It writes the
 gap round on the task's record before the builder starts, with the start of the span of the
 builder of the close of a gap in the same write, and names next the builder, with the gap as its
 job and the merge agent's review that names it. While that span is open, the gap stays the

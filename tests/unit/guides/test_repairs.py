@@ -58,7 +58,8 @@ def test_the_merge_rule_is_in_the_merge_guide_and_the_settings_and_one_line_else
 ):
     chart = text_of("merge.md").split("```mermaid\n", 1)[1].split("```", 1)[0]
     assert '{"branch.land"}' in chart
-    assert '-->|"agent"| V' in chart.split('{"branch.careful"}', 1)[1]
+    assert '-->|"agent"| V' in chart.split('{"branch.land"}', 1)[1]
+    assert "branch.careful" not in chart
     assert '-->|"merge"| M["Lem merges"]' in chart
     merge = flat(text_of("merge.md"))
     assert (
@@ -66,9 +67,10 @@ def test_the_merge_rule_is_in_the_merge_guide_and_the_settings_and_one_line_else
         "[settings](settings.md#branch) let the merge agent merge it." in merge
     )
     assert (
-        'With `branch.careful = "agent"`, the merge agent merges a careful change'
-        in merge
+        "A [careful](flow.md#careful) change gets the full review. The merge agent merges it "
+        "when it finds it right, as any green change." in merge
     )
+    assert "branch.careful" not in merge
     assert "[safe change](merge.md#the-merge-review)" in flat(text_of("settings.md"))
     home = text_of("index.md")
     assert "verdict is merge" not in home.split("```mermaid\n", 1)[1].split("```", 1)[0]

@@ -83,7 +83,9 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     dispatch it answers, the gap a builder can close that a call names (`gap`, a key that
     Lem 0.4.3 reads past, so that it reads the read as the call it is), and the read's own
     review file (`review`, a key that Lem 0.4.3 reads past too), which the list of what merged
-    shows for the read a merge followed."""
+    shows for the read a merge followed. `owner_careful` says that the owner's careful word was
+    on the task when the read was made, a key that Lem 0.4.16 reads past; a read with none reads
+    as made before the word (`mergeread.latest`)."""
 
     tip: Sha
     base: Sha
@@ -99,6 +101,7 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     dispatch: int | None = None
     gap: str | None = None
     review: TaskPath | None = None
+    owner_careful: bool = False
     at: Moment
 
 

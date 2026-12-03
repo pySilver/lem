@@ -5,10 +5,10 @@ builder's span and names the builder with the read's own review file, the sessio
 session runs the new round's start before it ends the builder's span, with nothing in "Waits for
 you" on either side of it, the new round runs its checks and its review, and a fresh merge agent,
 whose brief gives the gap round, reads the new tip and merges it, with no wait for the owner on
-the way. The world is `tests/journeys/test_skeleton.py`'s, with `careful = "agent"` in its
-settings: a gap goes to a builder only in a careful change there. The skeleton's task is not
-careful, so the journey marks the proposal careful on the record before the merge agent's read,
-as `tests/journeys/landing/test_what_merged.py` does."""
+the way. The world is `tests/journeys/test_skeleton.py`'s, whose settings say `land = "agent"`
+and nothing of a careful change: a gap goes to a builder in any careful change. The skeleton's
+task is not careful, so the journey marks the proposal careful on the record before the merge
+agent's read, as `tests/journeys/landing/test_what_merged.py` does."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -45,16 +45,6 @@ GAP_REPLY = f"Verdict: call.\nGap: {GAP}\n\nThe change does what its criterion s
 GAP_STEP = command("land", "gap", "SLUG")
 BUILDER_END = command("task", "span", "SLUG", "builder", "end", "--job", GAP_JOB)
 WAITING = command("waiting")
-
-
-def careful_agent(world: World) -> None:
-    """The settings' `careful = "agent"`, in the main checkout."""
-    settings = world.checkout / ".lem" / "settings.toml"
-    settings.write_text(
-        settings.read_text().replace(
-            'land = "agent"', 'land = "agent"\ncareful = "agent"'
-        )
-    )
 
 
 def marked_careful(world: World) -> None:
@@ -118,7 +108,6 @@ def test_a_gap_goes_to_one_builder_and_a_fresh_merge_agent_merges_the_new_tip(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     world = made(tmp_path, monkeypatch)
-    careful_agent(world)
     upto(capsys, world, "merge-review")
     marked_careful(world)
     first = read(capsys, world, GAP_REPLY)

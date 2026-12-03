@@ -196,10 +196,7 @@ turns true, say its `say` once.
      ones with each recorded change is refused (`criteria-differ`), on either track, before the
      load gate and any command, and the record keeps what it had; so are the other refusals of
      that read (`track`, a criteria file that is not there). The refusal is the run's end, and
-     the recheck of an approved task counts a `criteria-differ` as a red run (step 8). Right
-     after the take, a test line at the tip that names a file the branch changed whose path is
-     not a test's is refused (`criteria`), with that file named, still before the load gate and
-     any command.
+     the recheck of an approved task counts a `criteria-differ` as a red run (step 8).
    - Before the first command, the gate: the run waits for a place of the machine's count of
      test runs (`load.slots`, Lem's 2) while its load average is under `load.start` (Lem's 40),
      in one line of every repository on the machine. The board shows each wait in the task's
@@ -217,7 +214,9 @@ turns true, say its `say` once.
      commit refuses them (`tracked-change`).
    - Each criterion's tests pass on the branch and fail on the base commit: `lem criteria red
      SLUG` runs them, unless a passed run on record has the same five inputs, which the pull
-     request then names. A criterion whose tests do not hold is refused (`criteria`).
+     request then names. A criterion whose tests do not hold is refused (`criteria`); for a
+     test that passes on the base too, the refusal names the files of the test lines that the
+     branch changed and laid over the base.
 
    No step of the checks reads the bar. The review finds each place where the change lowers it,
    in any file and any language, with the reason the builder gave (the plan's `## The bar`, or on
@@ -430,9 +429,8 @@ turns true, say its `say` once.
    (two families, or one lab, one expert alone too, where it says `agent`), or by no level
    (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
-   task on the fast track is not careful. A green request that is not careful needs no read from
-   the owner, nor a green careful one where `branch.careful` is `agent`: the merge agent reads it
-   for him (step 7). The step refuses while a breaker of the
+   task on the fast track is not careful. A green request, careful or not, needs no read from
+   the owner: the merge agent reads it for him (step 7). The step refuses while a breaker of the
    task waits for the owner (`breaker`): a `ready` was written over it, and the task goes back to
    its breaker, in the build (`prompts/session.md`, "A change of phase"). It refuses a task whose
    card Lem took by time while a line of its event's document `event-N.md` still holds `<!--
@@ -445,8 +443,7 @@ turns true, say its `say` once.
    session: large, N tasks"`) and hand the task back to the build, whose lead holds the talk
    (`stages/plan.md`, step 3). A request that became careful after its plan, by the owner's word,
    by the review's call or by its edit of `.lem/settings.toml`, had no talk due; it gets the full
-   set, the owner merges it unless `branch.careful` is `agent` (step 7), and its text says that it
-   had no talk and why. A careful request says
+   set, and its text says that it had no talk and why. A careful request says
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    It refuses a request whose newest read of its criteria had no answer and was the first such
@@ -524,9 +521,8 @@ turns true, say its `say` once.
      `lem land next SLUG`: `merge-review` is this step again on the new base, and a merge it names
      is the server's, as above.
    - It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
-     (a missing test, a test that asserts less than its criterion), in a careful change of a
-     project whose `branch.careful` is `agent`, nothing else makes him merge, and the task had no
-     gap round yet; in any other change a call with a gap is his, as any call. Run it: it writes
+     (a missing test, a test that asserts less than its criterion), in a careful change,
+     nothing else makes him merge, and the task had no gap round yet; in any other change a call with a gap is his, as any call. Run it: it writes
      the task's one gap round on its record, and the start of its builder's span, and its `next`
      starts a builder with the job "the close of a gap": the `paths` line of its brief (below) gives the review's path from `paths` and the
      gap's sentence from `why`. Tell the owner in one line that a builder closes the
@@ -545,9 +541,8 @@ turns true, say its `say` once.
      that finds the gap's span open with no builder of its own at work runs `lem land start
      SLUG` first when `lem land next SLUG` names `start`, and then ends the span; otherwise it
      ends the span and does what `lem land next SLUG` names.
-   - It is a wait, with a why that the owner merges it: the merge waits for him. A careful change
-     that the owner merges (where `branch.careful` is `owner`, Lem's default, or on his own careful
-     word), a task he said he reviews (`stages/correct.md`, "i-review"), a request that is not
+   - It is a wait, with a why that the owner merges it: the merge waits for him. A task he said
+     he reviews (`stages/correct.md`, "i-review"), a request that is not
      green, and every task where `branch.land` is `owner` (in the project's file or in the
      developer's own) always call him, whatever
      the agent found; so does a review whose verdict is `call` with no
@@ -575,8 +570,7 @@ turns true, say its `say` once.
    call makes careful, neither a reason of `careful` now nor the newest round's call. Then the
    proposal on the task's record says `merge_review: carried`, a read of the new tip that names
    the one it `carried_from` is on the record, who merges is worked out again from the rules as
-   they are now (a request that became not green calls the owner, and so does one that became
-   careful unless `branch.careful` is `agent`), and `lem land
+   they are now (a request that became not green calls the owner), and `lem land
    next SLUG` names the merge as after step 7. Start no merge agent then. Any other new proposal
    gets a fresh read (a builder's commit, a read of the resolution that found something, did not
    answer or did not run, a careful request, a review that does not cover the change, no read of
@@ -622,8 +616,7 @@ turns true, say its `say` once.
    and `lem land merged SLUG` takes its end, a merge or GitHub's words.
    - `--by merger` is the merge agent's, and the board's server runs it after step 7, never this
      session. The step refuses it (`merger-rule`) where `branch.land` is `owner`, for a task he
-     said he reviews, for a careful request that the owner merges (`branch.careful` is `owner`, or
-     his own careful word), for one that is not green, for one whose newest review made no careful call, and
+     said he reviews, for one that is not green, for one whose newest review made no careful call, and
      with no read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
      Lem's rules is kept for its tip (`refused` of the task's landing, and `merge_refused` in
      `lem waiting`, with its `source`, `github` or `lem`, and for Lem's a `kind`: `rule`, one of

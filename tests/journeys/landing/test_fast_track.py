@@ -1,5 +1,7 @@
 """A fast-track repair with a criterion's test, with or without a builder's backlog item, and a
-test line that names a source file the branch changed, refused at its record."""
+test line that names a source file the branch changed, kept at its record: no pattern of a
+test's path refuses it there, and the proof's run names the file when the test passes on the base
+(`tests/journeys/landing/test_checks_red.py`)."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -270,23 +272,7 @@ def line_of(*files: str) -> str:
     return f"   - test: `uv run pytest {QUEUE_TEST}` in {named}\n"
 
 
-def record_refused(
-    capsys: pytest.CaptureFixture[str], world: World, *files: str
-) -> str:
-    """`lem criteria record` of a test line naming `files`: why it is refused, with the record
-    as it was."""
-    (world.task_folder / "criteria.md").write_text(WAIT_LINE + line_of(*files))
-    before = world.record()["task"]["criteria"]
-    refused = lem(capsys, world.checkout, "criteria", "record", SLUG)
-    assert (refused["code"], refused["refusal"]["code"]) == (1, "criteria"), refused
-    assert world.record()["task"]["criteria"] == before
-    assert refused["refusal"]["fix"].startswith(
-        f"remove {files[-1]} from the test line"
-    )
-    return refused["refusal"]["why"]
-
-
-def test_a_test_line_that_names_a_changed_source_file_is_refused_at_its_record(
+def test_a_test_line_that_names_a_changed_source_file_is_kept_at_its_record(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     world = made(tmp_path, monkeypatch)
@@ -302,21 +288,9 @@ def test_a_test_line_that_names_a_changed_source_file_is_refused_at_its_record(
         QUEUE_TEST: b"def test_it(): pass\n",
     }
     commit(world, "fix(task): the wait line says it waits", files)
-    why = record_refused(capsys, world, QUEUE_TEST, FIRST_STEPS)
-    assert f"its test line names {FIRST_STEPS}, a file the branch changed" in why
-    readme = world.worktree / "README.md"
-    readme.write_text("The README says receive.\n")
-    assert "names README.md, a file" in record_refused(
-        capsys, world, QUEUE_TEST, "README.md"
+    (world.task_folder / "criteria.md").write_text(
+        WAIT_LINE + line_of(QUEUE_TEST, FIRST_STEPS)
     )
-    run_git(world.worktree, "checkout", "--", "README.md")
-    new = world.worktree / "src" / "wait.py"
-    new.write_text("WAIT = 1\n")
-    assert "names src/wait.py, a file" in record_refused(
-        capsys, world, QUEUE_TEST, "src/wait.py"
-    )
-    new.unlink()
-    (world.task_folder / "criteria.md").write_text(WAIT_LINE + line_of(QUEUE_TEST))
     call(capsys, world, "criteria", "record")
     kept = world.record()["task"]["criteria"]["criteria"][0]["tests"]
-    assert kept[0]["files"] == [QUEUE_TEST]
+    assert kept[0]["files"] == [QUEUE_TEST, FIRST_STEPS]

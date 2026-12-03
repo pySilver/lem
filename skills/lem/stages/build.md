@@ -157,16 +157,14 @@ owner reads.
   that, and run
   `lem criteria record SLUG` and then `lem
   criteria red SLUG`. The second one runs each criterion's tests in a worktree
-  of its own, on the branch and on the base commit with only the named test files laid over it; the
-  task's worktree has to be clean and is not touched. A test that fails there on the branch, that
-  passes on the base commit too, or that does not start on the base commit does not hold its
-  criterion. A test line names the test files and the test helpers only, one by one, never a source
-  file the branch changed: laid over the base commit, that file carries the change there, and the
-  test passes on the base too. `lem criteria record` refuses a line that names a file the branch
-  changed whose path is not a test's. The `run_without` of `lem criteria red` lists the files of the
-  branch that the base run lacked, which the check takes for the change: a helper of a test in that
-  list means the test's failure proved nothing, and the helper belongs among the criterion's files,
-  at a test's path.
+  of its own, on the branch and on the base commit with the files of every test line laid over it;
+  the task's worktree has to be clean and is not touched. A test that fails there on the branch,
+  that passes on the base commit too, or that does not start on the base commit does not hold its
+  criterion. A test line names the files of the test only, one by one, never a file that carries
+  the change: laid over the base commit, it carries the change there, and the test can pass on
+  the base too; the refusal names each file of the lines that the branch changed. The `run_without` of
+  `lem criteria red` lists the files of the branch that the base run lacked: a file of the test in
+  that list belongs on its line, or the test fails on the base without it.
   Repair what the check names before the task is `ready`, and give its last line here. A project
   whose tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
   `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase,

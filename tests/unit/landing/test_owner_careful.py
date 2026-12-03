@@ -13,6 +13,7 @@ from lem.model.landing import (
     green,
     merge,
     merge_approval,
+    merge_careful,
     merge_texts,
     propose,
     propose_careful,
@@ -35,7 +36,6 @@ from unit.landing.worlds import (
     PULL,
     READ,
     REVIEWED,
-    RULES,
     STARTED,
     TIP,
     TREE,
@@ -177,16 +177,15 @@ def test_a_round_s_careful_call_stands_at_propose_after_a_resolution_read_says_n
     None
 ):
     record = resolved()
-    rules = replace(RULES, careful="owner")
     facts = replace(FACTS, notes=f"{FACTS.notes}\n## Migration\n\nnone\n")
-    proposal = propose.decide(record, world(rules=rules), facts, "feat: the word")
+    proposal = propose.decide(record, world(), facts, "feat: the word")
     assert isinstance(proposal, propose.Proposal), proposal
     assert proposal.careful == ("the review says so: it charges a card",)
     assert careful.reasons(record, careful.Edits()) == (
         "the review says so: it charges a card.",
     )
     made = proposal.proposed
-    assert (made.green, made.careful, made.who_acts) == (True, True, "owner")
+    assert (made.green, made.careful, made.who_acts) == (True, True, "merger")
     opened_now = with_landing(
         replace(record, task=replace(record.task, status="open")),
         phase="open",
@@ -195,17 +194,17 @@ def test_a_round_s_careful_call_stands_at_propose_after_a_resolution_read_says_n
         pull=PULL,
         reads=(READ,),
     )
-    found = merge.authority(opened_now, facing(rules=rules))
-    assert found == merge.CAREFUL
+    assert merge_careful.careful(opened_now)
+    assert merge.authority(opened_now, facing()) is None
 
 
-def test_a_proposal_saved_as_not_careful_before_the_update_is_still_the_owner_s() -> (
+def test_a_proposal_saved_as_not_careful_before_the_update_is_careful_by_its_round() -> (
     None
 ):
     saved = replace(PROPOSED, careful=False, who_acts="merger")
     record = opened(reviews=(ROUND_SAID, RESOLUTION_SAID), proposed=saved)
-    rules = replace(RULES, careful="owner")
-    assert merge.authority(record, facing(rules=rules)) == merge.CAREFUL
+    assert merge_careful.careful(record)
+    assert merge.authority(record, facing()) is None
 
 
 def test_the_reasons_of_a_proposal_keep_the_words_of_the_release_before() -> None:
