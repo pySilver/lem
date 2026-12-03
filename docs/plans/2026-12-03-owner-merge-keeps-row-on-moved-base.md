@@ -105,7 +105,15 @@ session.
      the read that counts.
    - `src/lem/model/landing/phases.py` `opened`: `merge-review` only when no read counts.
    - `src/lem/model/owner/merging.py`: one function for the read that counts on a look (owners from
-     `owner_reason`), used by `proposed_wait`, `calling` and `gap_of_session`; the module docstring.
+     `owner_reason`), used by `proposed_wait`, `calling`, `gap_of_session` and
+     `calls_after_base_refusal` (the route of `refused_wait` after Lem's refusal for the base);
+     the module docstring. `gap_of_session` is False while the owner's approval stands
+     (`merge_approval.stands`), as `merge.due` asks the approval before the gap: his word beside
+     a kept gap on a moved base is his merge, whose recheck `lem land next` names (`start`, by
+     `merge_front.resumes`), so `owner/due.gap` and the panel's head (`heads.moving`) say that
+     recheck too.
+   - `src/lem/app/owner/read_order.py` `after_refusal`: the read that counts, so a call with no
+     verdict after a base refusal keeps the owner's row when the base moves once more.
    - `src/lem/model/owner/due.py` `gap`, `src/lem/app/landing/gap.py` `opened`,
      `src/lem/app/landing/merge_word.py` `building`: the read that counts, so a gap kept through a
      move can still be opened and waited on.
@@ -121,7 +129,13 @@ session.
      `review_digest`. Also a `call` on T1 made before the owner's careful word, then a `merge` on
      the same tip after it (the record of `test_careful_merger.py` `late_word`): the merge stays
      his. And a gap call on T1 in a careful change with no gap round, then a `merge` on T2: no
-     earlier call counts, as today. For criterion 1, also the Inbox: `addons/inbox` gives the same
+     earlier call counts, as today. For criterion 5 after a base refusal: the record of
+     `tests/unit/owner/test_waiting.py`
+     `test_a_refused_merge_is_his_unless_the_merge_agent_reads_the_moved_base` (`called`), with
+     the base moved once more, keeps the review row and the merge row, and `lem land next` names
+     his merge. The owner's word beside a kept gap on T2: `phases.due` names `start`,
+     `owner/due.opened` gives the new round, not the gap, and `heads.moving` shows no gap line.
+     For criterion 1, also the Inbox: `addons/inbox` gives the same
      `review_digest` for the row before and after the move, so it sends no withdrawal and no second
      question. For criterion 3: `merge.decide` on the moved base with `asked.by == "owner"` refuses
      with `merge_recheck`'s refusal (kind `base`) and the approval stands, so `proposed_wait` gives
