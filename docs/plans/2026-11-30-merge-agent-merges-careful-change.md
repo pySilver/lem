@@ -1,5 +1,10 @@
 # The merge agent merges a careful change it finds right
 
+> **Status: built** in `5b93b2425`. Its setting `branch.careful` went in step 6c of the repair round
+> of 2026-12-01 (`feat(landing): a careful topic no longer makes the merge the owner's, and
+> branch.careful goes`): a careful topic alone makes no merge the owner's in any project, and the
+> merge agent merges a green careful change it finds right wherever `branch.land` lets it.
+
 careful: yes, because the task changes who merges a careful change ("The landing lets through a change that should not land: … one a person should merge"), adds a setting that says who merges ("Lem reads a project's settings wrong: … who lands"), and changes the owner's ruling of 2026-11-20 ("A change bends a ruling of the owner"), on his answer C1 of 2026-11-30.
 
 ## Acceptance criteria

@@ -1,5 +1,10 @@
 # Lem's own settings let the merge agent merge a careful change, and name board-app.js as built
 
+> **Status: built** in `b4fd71d3d`. Its line `careful = "agent"` went with the key `branch.careful`
+> in step 6c of the repair round of 2026-12-01 (`feat(landing): a careful topic no longer makes
+> the merge the owner's, and branch.careful goes`); the line that names `board-app.js` as built
+> stays.
+
 careful: yes, because the plan edits `.lem/settings.toml` so that the merge agent, not the owner, merges a careful change here: "Lem reads a project's settings wrong: what must never go wrong, the checks or who lands taken from a file the branch changed", and "The landing lets through a change that should not land: ... one a person should merge".
 
 ## Acceptance criteria
