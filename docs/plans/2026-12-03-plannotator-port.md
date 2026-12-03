@@ -122,7 +122,10 @@ sequenceDiagram
    - `src/lem/adapters/plannotator_*.py`, with `bind(place)` as every adapter: one module for the
      program's runs and the page environment, one for pages, one for the Inbox and cards through
      `plannotator inbox call` and `plannotator card ... --json`, as small as the gates need. A
-     decode error becomes a fault with the key's name and the command that printed it.
+     decode error becomes a fault with the key's name and the command that printed it. Each Inbox
+     or card call reads `plannotator inbox status --json` first, and refuses with a refusal that
+     names the Inbox when it does not run, so that no call of Lem starts an Inbox the owner
+     stopped (decision 1).
    - The page environment is one function of the environment the command started with: it removes
      `PLANNOTATOR_REMOTE` and `PLANNOTATOR_SHARE`, then sets `PLANNOTATOR_SHARE=disabled`,
      `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none` and the ready file. `--tailscale` is a
@@ -155,7 +158,9 @@ sequenceDiagram
      its process is stopped in the case's teardown.
    - The Inbox and the cards: a stand-in `plannotator` program on the case's `PATH` prints the
      receipts of `plannotator-surface.md`, and the real program with an empty data folder gives
-     the refusal of criterion 10. No case sends to the owner's Inbox (decision 6).
+     the refusal of criterion 10. A stand-in whose status says `stopped` gives the same refusal,
+     and the case finds that no `inbox call` or `card` ran. No case sends to the owner's Inbox
+     (decision 6).
    - When `plannotator` is not on the `PATH`, a case of the adapter fails on the Mac and is skipped
      only where the `CI` variable is set, with that reason (decision 5).
 3. **The browser case.** Serves criterion 9.
@@ -175,8 +180,10 @@ sequenceDiagram
      newer release pass (a compare of the numbers, never of the text).
    - A row for the Inbox from `plannotator inbox status --json`, and a row for the Board from
      `plannotator inbox capability`, each with one line of what the Inbox or the Board is (the
-     Board is Plannotator's, not Lem's board). With the Inbox stopped, the Board row says that
-     the Inbox does not run, points to the Inbox row and names no fix of its own. The builder reads
+     Board is Plannotator's, not Lem's board). The Board row runs `inbox capability` only when
+     the status says the Inbox runs, since that command starts a stopped Inbox (decision 1).
+     With the Inbox stopped, the Board row says that the Inbox does not run, points to the Inbox
+     row and names no fix of its own. The builder reads
      `plannotator inbox --help` for the command that starts the Inbox and the setting that turns
      the Board on, and writes each into its row's fix.
    - A row for `plannotator-visual-explainer` that looks only where Claude Code reads a skill
@@ -203,9 +210,16 @@ sequenceDiagram
 ## Decisions
 
 1. **Plannotator's own program, not its HTTP endpoints, is the port's way in for pages, the Inbox
-   and cards.** Its CLI checks the session and the project, and its output is the documented one.
-   The Inbox calls of `src/lem/addons/inbox` stay on their HTTP path and are not touched (criterion
-   11); step 3 moves them.
+   and cards, and an Inbox or card call runs only after `plannotator inbox status --json` says the
+   Inbox runs.** Its CLI checks the session and the project, and its output is the documented one.
+   But `inbox call`, `card` and `inbox capability` start an Inbox that is turned on and stopped
+   (Plannotator's `apps/hook/server/index.ts`, each branch's `ensureRunning`, and
+   `inbox-command.ts`, `ensureInboxRunning`), and `inbox status` is the one of them that starts
+   nothing (`statusCommand`). So the port reads the status first and refuses, naming the Inbox,
+   when it does not run (criterion 10), as `src/lem/addons/inbox/door.py`, `status`, already does
+   for Lem's HTTP path ("with no command that can start the Inbox"). The Inbox calls of
+   `src/lem/addons/inbox` stay on their HTTP path and are not touched (criterion 11); step 3
+   moves them.
 2. **A record ignores keys it does not read.** A record that forbids unknown keys fails on every
    release of Plannotator that adds a key; a required key that is renamed or missing still fails
    loudly, which is what criterion 7 asks.
