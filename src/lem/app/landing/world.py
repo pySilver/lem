@@ -46,7 +46,6 @@ def rules(workspace: Workspace) -> facts.Rules:
         base=found.base,
         land=found.land,
         own_land=found.own_land,
-        careful=team.branch.careful,
         one_lab=team.branch.one_lab,
         history=team.branch.history,
         protected=team.branch.protected,

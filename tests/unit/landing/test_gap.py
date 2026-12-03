@@ -2,12 +2,12 @@
 step that sends it to a builder once for each task, the owner list that gives it to the task's
 session meanwhile and while that builder's span is open, the round no new round and no start over clears, the reviews counted after it,
 the call and its gap carried over a clean rebase, and the two releases' forms of the records. A
-gap reaches a builder only in a careful change where `branch.careful` says `agent`: in any other
-change its call is the owner's."""
+gap reaches a builder only in a careful change, with no setting: in any other change its call is
+the owner's."""
 
 from datetime import timedelta
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, cast
 from unittest.mock import Mock
 
 import msgspec
@@ -62,9 +62,8 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
 
-AGENT = Rules(base="main", careful="agent", commands=("true",))
-OWNER = Rules(base="main", commands=("true",))
-LAND_OWNER = Rules(base="main", land="owner", careful="agent", commands=("true",))
+AGENT = Rules(base="main", commands=("true",))
+LAND_OWNER = Rules(base="main", land="owner", commands=("true",))
 CAREFUL_PROPOSAL = replace(OPENED["proposed"], careful=True)
 SENTENCE = "No test runs the new verb restart; add one that asserts the new pid."
 GAP_REPLY = f"Verdict: call.\nGap: {SENTENCE}\n\nThe change is right.\n"
@@ -238,7 +237,7 @@ def test_the_wait_of_the_gaps_builder_starts_the_new_round_before_the_span_ends(
 ):
     working = careful_open(gap_round=ROUND)
     working = replace(working, task=replace(working.task, spans=WORKS))
-    waits = merge_gap.session_step(working, GAPPED, "agent")
+    waits = merge_gap.session_step(working, GAPPED)
     assert waits is not None
     assert waits.step == "wait"
     ordered(waits.why)
@@ -293,7 +292,6 @@ def test_the_gap_step_writes_the_round_and_starts_its_builders_span() -> None:
 @pytest.mark.parametrize(
     ("record", "rules", "why"),
     [
-        (careful_open(), OWNER, merge.CAREFUL),
         (careful_open(), LAND_OWNER, merge.LAND_OWNER),
         (
             careful_open(reads=(replace(GAPPED, gap=None, why="Confirm the layout."),)),
@@ -301,7 +299,7 @@ def test_the_gap_step_writes_the_round_and_starts_its_builders_span() -> None:
             merge.CALLS,
         ),
     ],
-    ids=["no careful line", "the owner lands", "a call with no gap"],
+    ids=["the owner lands", "a call with no gap"],
 )
 def test_a_gap_goes_to_the_owner_where_more_than_the_call_makes_him_merge(
     record: Record, rules: Rules, why: str
@@ -314,22 +312,18 @@ def test_a_gap_goes_to_the_owner_where_more_than_the_call_makes_him_merge(
     )
 
 
-@pytest.mark.parametrize(
-    "rules", [OWNER, AGENT], ids=["no careful line", "careful is agent"]
-)
-def test_a_gap_in_a_change_that_is_not_careful_goes_to_the_owner(rules: Rules) -> None:
+def test_a_gap_in_a_change_that_is_not_careful_goes_to_the_owner() -> None:
     record = opened(reads=(GAPPED,))
-    due = merge.due(record, facing(rules=rules))
+    due = merge.due(record, facing(rules=AGENT))
     assert (due.step, due.by, due.why) == (
         "merge",
         "owner",
         f"the owner merges it: {merge.CALLS}",
     )
-    assert merge_gap.session_step(record, GAPPED, rules.careful) is None
+    assert merge_gap.session_step(record, GAPPED) is None
 
 
 def owner_look(
-    careful: Literal["owner", "agent"] | None,
     gap_round: GapRound | None = None,
     builder: tuple[Span, ...] = (),
     *,
@@ -341,9 +335,7 @@ def owner_look(
     named = replace(looked.read("call", why=f"Gap: {SENTENCE}"), gap=SENTENCE)
     found = looked.opened(proposed=proposal, reads=(named,), gap_round=gap_round).record
     found = replace(found, task=replace(found.task, spans=builder))
-    basis = MergeBasis(
-        tree=looked.TREE, base=looked.BASE, land="agent", careful=careful
-    )
+    basis = MergeBasis(tree=looked.TREE, base=looked.BASE, land="agent")
     return Look(record=found, basis=basis)
 
 
@@ -356,7 +348,7 @@ LOOKED_ROUND = replace(ROUND, tip=looked.TIP)
 
 @pytest.mark.parametrize(
     "seen",
-    [owner_look("agent"), owner_look("agent", LOOKED_ROUND, WORKS)],
+    [owner_look(), owner_look(LOOKED_ROUND, WORKS)],
     ids=["the gap is due", "its builder works"],
 )
 def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) -> None:
@@ -369,24 +361,16 @@ def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) 
 @pytest.mark.parametrize(
     "seen",
     [
-        owner_look("agent", gap_round=ROUND),
-        owner_look("agent", LOOKED_ROUND),
-        owner_look("agent", LOOKED_ROUND, ENDED),
-        owner_look("owner"),
-        owner_look("owner", LOOKED_ROUND, WORKS),
-        owner_look(None, marked=False),
-        owner_look("owner", marked=False),
-        owner_look("agent", marked=False),
+        owner_look(gap_round=ROUND),
+        owner_look(LOOKED_ROUND),
+        owner_look(LOOKED_ROUND, ENDED),
+        owner_look(marked=False),
     ],
     ids=[
         "the second gap, a read of a new tip after the round",
         "a gap round with no builder at work",
         "a builder that ended with no commit",
-        "no careful line",
-        "no careful line while a builder works",
-        "a change that is not careful, settings not read",
-        "a change that is not careful, no careful line",
-        "a change that is not careful, careful is agent",
+        "a change that is not careful",
     ],
 )
 def test_a_gap_that_is_not_the_sessions_shows_the_owner_his_review(
@@ -566,14 +550,15 @@ def test_the_owners_own_word_merges_the_tip_he_saw_while_the_gaps_builder_works(
 
 
 def test_the_boards_review_card_says_a_builder_closes_the_gap() -> None:
-    assert panel_review.asked(owner_look("agent"), again=False) == (
+    assert panel_review.asked(owner_look(), again=False) == (
         False,
         panel_review.GAP,
     )
-    assert panel_review.asked(
-        owner_look("agent", LOOKED_ROUND, WORKS), again=False
-    ) == (False, panel_review.GAP)
-    second = owner_look("agent", gap_round=ROUND)
+    assert panel_review.asked(owner_look(LOOKED_ROUND, WORKS), again=False) == (
+        False,
+        panel_review.GAP,
+    )
+    second = owner_look(gap_round=ROUND)
     assert panel_review.asked(second, again=False) == (
         True,
         "The merge review · it calls you",

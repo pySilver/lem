@@ -40,8 +40,7 @@ A pull request is not green when one of these is true:
 
 Smaller choices of an agent do not change green. The pull request lists the ones that matter.
 Green usually lets you merge without your own read. A call from the merge agent still needs
-your read. So does a careful change, unless [your settings](merge.md#the-merge-review) let the
-merge agent merge it.
+your read.
 
 ## What Lem saw outside the task
 

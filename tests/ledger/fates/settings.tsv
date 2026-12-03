@@ -34,7 +34,7 @@ check:tests/lem-settings.sh:the-merge-agent-is-the-nearest-file-s-that-n-5f8fb07
 check:tests/lem-settings.sh:the-rulings-file-is-a-setting-path-rulings-a-5c8edc02348c4c73	kept	unit.settings.test_init.test_path_gives_one_absolute_path_from_any_folder_of_the_checkout[rulings-notes-rulings-md]	the folder form and ruling_file: test_the_rulings_file_may_not_be_a_folder and the unknown-key cases
 check:tests/lem-settings.sh:the-settings-init-writes-name-every-key-show-cbed495c4826dce0	kept	unit.settings.test_init.test_the_file_init_writes_holds_every_key_of_the_teams_file	
 check:tests/lem-settings.sh:the-tables-of-lem-settings-local-toml-are-th-02671051bacd0e78	kept	unit.settings.test_docs.test_each_file_has_a_row_for_each_key_of_its_struct[local]	
-check:tests/lem-settings.sh:the-team-s-file-holds-21-keys-the-same-in-sh-26b993f89f47b660	kept	unit.settings.test_load.test_the_teams_file_holds_24_keys	init and the page: test_the_file_init_writes_holds_every_key_of_the_teams_file, test_each_file_has_a_row_for_each_key_of_its_struct[team]
+check:tests/lem-settings.sh:the-team-s-file-holds-21-keys-the-same-in-sh-26b993f89f47b660	kept	unit.settings.test_load.test_the_teams_file_holds_23_keys	init and the page: test_the_file_init_writes_holds_every_key_of_the_teams_file, test_each_file_has_a_row_for_each_key_of_its_struct[team]
 check:tests/lem-settings.sh:while-the-main-checkout-is-on-the-base-branc-29cf765016263695	kept	unit.settings.test_load.test_the_main_checkout_on_another_branch_reads_the_bases_commit	the notice that the base's commit is read, and none on the base
 check:tests/lem-settings.sh:with-no-settings-file-show-answers-from-lem-8aee1e9c6568d963	kept	unit.settings.test_load.test_with_no_file_every_value_is_lems_default	
 command:lem corrections collect	changed	unit.settings.test_set.test_set_machine_writes_the_machines_numbers_and_switches[corrections-collect-yes-true]	`lem settings set corrections.collect yes|no --machine` (surfaces A)
@@ -56,7 +56,7 @@ ruling:checks-keeps-three-keys-and-alone-is-serial-8a60ebdb4c074d50	kept	unit.se
 ruling:lem-s-code-has-a-modern-style-that-tools-hol-30d73ae191208583	kept	gates.test_wemake_holds_src_lem_to_its_limits	
 ruling:lem-uses-the-well-known-open-source-library-bcc857ce4609d7af	kept	unit.settings.test_show.test_the_edit_of_a_file_is_tomlkits_the_well_known_library	the rules picker keeps its own glob and frontmatter reader: only tomlkit came in for this step; wcmatch and python-frontmatter would take that job, the owner's call
 ruling:linear-and-github-issues-and-the-local-backl-868e14282994d78a	kept	unit.settings.test_load.test_a_wrong_value_is_refused_with_what_its_key_takes[tracker-kind-jira-tracker-kind]	
-ruling:no-setting-counts-the-tasks-that-run-a-night-793769dd829903f6	kept	unit.settings.test_load.test_the_teams_file_holds_24_keys	no key beyond the 21
+ruling:no-setting-counts-the-tasks-that-run-a-night-793769dd829903f6	kept	unit.settings.test_load.test_the_teams_file_holds_23_keys	no key beyond the 21
 ruling:not-every-section-of-the-settings-stays-d05c3f27a989c9c9	kept	unit.settings.test_load.test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest[team-tools-nwebrev-true-n-settings-key-tools-is-no-table]	
 ruling:onboarding-asks-three-questions-22d050e50fd7ca98	kept	unit.settings.test_texts.test_the_onboarding_asks_three_questions_in_seven_steps	
 ruling:one-machine-may-name-its-own-reviewer-for-a-d676badcb26a4a1f	kept	unit.settings.test_set.test_set_local_writes_a_whole_seat_and_says_where_it_comes_from	

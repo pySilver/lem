@@ -1,5 +1,6 @@
-"""The settings a landing reads (`app/landing/world.py`): who merges a careful change comes from
-`branch.careful` of the team's file, and the owner merges it where the file says nothing."""
+"""The settings a landing reads (`app/landing/world.py`): who merges comes from `branch.land` of
+the team's file, and the merge agent merges where the file says nothing. No other key of
+`[branch]` says who merges a careful change."""
 
 from typing import TYPE_CHECKING
 
@@ -13,20 +14,15 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.parametrize(
-    ("team", "careful", "land"),
+    ("team", "land"),
     [
-        ('[branch]\nbase = "main"\n', "owner", "agent"),
-        ('[branch]\nbase = "main"\ncareful = "agent"\n', "agent", "agent"),
-        (
-            '[branch]\nbase = "main"\nland = "owner"\ncareful = "agent"\n',
-            "agent",
-            "owner",
-        ),
+        ('[branch]\nbase = "main"\n', "agent"),
+        ('[branch]\nbase = "main"\nland = "owner"\n', "owner"),
     ],
-    ids=("no-line", "agent", "land-owner"),
+    ids=("no-line", "land-owner"),
 )
-def test_the_landings_rules_carry_who_merges_a_careful_change(
-    tmp_path: Path, team: str, careful: str, land: str
+def test_the_landings_rules_carry_who_merges(
+    tmp_path: Path, team: str, land: str
 ) -> None:
     found = landing_world.rules(workspace(tmp_path, team))
-    assert (found.careful, found.land) == (careful, land)
+    assert found.land == land

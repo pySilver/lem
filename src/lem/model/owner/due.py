@@ -17,7 +17,6 @@ from typing import TYPE_CHECKING
 
 from lem.model.landing import (
     merge_approval,
-    merge_careful,
     merge_gap,
     mergeread,
     phases,
@@ -86,8 +85,7 @@ def gap(look: Look) -> Due | None:
         return None
     landing = look.record.landing or Landing()
     read = mergeread.latest(landing, look.basis.tree)
-    setting = merge_careful.setting(landing, None, look.basis.careful)
-    return merge_gap.session_step(look.record, read, setting)
+    return merge_gap.session_step(look.record, read)
 
 
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:

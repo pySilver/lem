@@ -80,7 +80,7 @@ def test_the_merge_agent_gets_the_owners_words_from_the_record(
     assert shown["files"] == {"request": str(context.folder / "task.md")}
 
 
-def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
+def test_the_merge_agent_gets_a_careful_change_that_it_may_merge(
     tmp_path: Path,
 ) -> None:
     proposed = replace(PROPOSED, careful=True)
@@ -90,20 +90,9 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
     ports.git.commits.return_value = ()
     landing = context.record.landing
     assert landing is not None
-    owner = merge_facts.facts_of(context, landing, (PULL, proposed))
-    assert (owner.land, owner.land_careful, owner.owner_merges) == (
-        "agent",
-        "owner",
-        merge.CAREFUL,
-    )
-    rules = replace(context.world.rules, careful="agent")
-    agent = dataclasses.replace(context, world=replace(context.world, rules=rules))
-    found = merge_facts.facts_of(agent, landing, (PULL, proposed))
-    assert (found.land_careful, found.careful, found.owner_merges) == (
-        "agent",
-        True,
-        None,
-    )
+    found = merge_facts.facts_of(context, landing, (PULL, proposed))
+    assert (found.land, found.careful, found.owner_merges) == ("agent", True, None)
+    assert "land_careful" not in msgspec.json.decode(msgspec.json.encode(found))
 
 
 def test_the_merge_agent_reads_that_the_developers_own_settings_make_the_merge_his(

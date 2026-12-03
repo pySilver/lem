@@ -23,10 +23,10 @@ three touches: the shape, an interview while a scout reads the code around his a
 with the criteria that the personas read and agents grill against the code before he does and
 that he approves, so that they are the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
-reads every proposed task, calls him with its review: for a careful change unless the settings say
-`branch.careful = "agent"`, for a request that is not green, for what it found, or in every task
-where the settings say `branch.land = "owner"`. A careful change it merged he reads afterwards, on
-its panel of the board, which shows the merge agent's review.
+reads every proposed task, calls him with its review: for a request that is not green, for what
+it found, for a task he said he reviews ("I review this one"), or in every task where the settings
+say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
+reads afterwards, on its panel of the board, which shows the merge agent's review.
 He answers the shape and a breaker in the task's own session, or in its thread in his Inbox; the
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
@@ -161,7 +161,7 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `plan <what>` | as `new`, and the lead stops at the committed plan for the owner to read. A plan is the standard track's, so the ask takes the standard track, and the task's first line says so | `stages/new.md` |
 | `build [<task> or <plan file>]` | the build of a task whose plan the owner read. With no name it lists those tasks and asks which. His "start SLUG now" for a task queued by his order removes the order, and the task starts | `stages/start.md`, "`/lem build`" |
-| `be-careful`, `standard-track`, `drop`, `i-review` `[<task>]` | the owner corrects a task: careful until its merge, the standard track until its pull request exists, not wanted, or his merge after the merge agent's read ("I review this one"); plain words say each too | `stages/correct.md` |
+| `be-careful`, `standard-track`, `drop`, `i-review` `[<task>]` | the owner corrects a task: careful until its merge (the full review), the standard track until its pull request exists, not wanted, or his merge after the merge agent's read ("I review this one"); plain words say each too | `stages/correct.md` |
 | `park`, `resume` `[<task>]` | the owner puts a task aside, a breaker's answer with his help and `drop`, or goes back to it: a parked task goes on in its own worktree, a dropped one in a new task from its handoff and its branch, and a dropped one the release stop blocked in a new request from its notes and its branch | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
@@ -236,12 +236,12 @@ background and a wake-up from the board's server.
   standing word for exactly this. A question here stops every task one step before its end.
 - **One merge, and the merge agent's read before it.** Every proposed task, the fast track's too,
   gets one fresh merge agent (`ask-merger`, `stages/land.md` step 7), which changes nothing and
-  writes `merge-review.md`: it merges a green request that is not careful, and a green careful one
-  it finds right where `branch.careful` is `agent`, or calls the owner. With `agent`, a careful
-  change still gets the project's full review, and the agent calls him for it only for a look that
-  is his, a criterion that must change, or a change he did not ask for; `land = "owner"` wins over
-  `careful`, and his own careful word (`/lem be-careful`) or his word that he reviews a task
-  (`/lem i-review`) wins over both. There, a gap a builder can
+  writes `merge-review.md`: it merges a green request that it finds right, careful or not, or
+  calls the owner. A careful change still gets the project's full review, and the agent calls him
+  for it only for a look that is his, a criterion that must change, or a change he did not ask
+  for. `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his,
+  and his word that he reviews a task (`/lem i-review`) makes that task's merge his; his careful
+  word (`/lem be-careful`) gives the full review, not his merge. A gap a builder can
   close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
   change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;
   its panel shows the agent's review.
@@ -262,8 +262,8 @@ background and a wake-up from the board's server.
   request reads the change itself against them and writes its call into the review's record
   (`prompts/review.md`). A careful task's plan is talked through with the reviewer before any
   code, in a pair of its own (`stages/talk.md`); its tasks are built like
-  any others; the landing gives it the project's full review set, and the owner merges it, or the
-  merge agent where the settings say `branch.careful = "agent"` ("One merge" above). A large
+  any others; the landing gives it the project's full review set, and whoever merges in the
+  project merges it ("One merge" above). A large
   task, a plan of more than three tasks, gets the pair and the talk too, and a review round
   at the least. The lead writes its call and the one sentence of why into the plan, its state and
   its report, and the owner may overrule a "no" at any time before the landing. The `[flow]`

@@ -44,15 +44,14 @@ def another_round() -> Look:
 
 
 def gap_at_work() -> Look:
-    """An open careful task whose read names a gap, while the builder of that gap works, in a
-    change whose settings say `careful = "agent"`."""
+    """An open careful task whose read names a gap, while the builder of that gap works."""
     proposal = replace(proposed(), careful=True)
     named = replace(read("call", why=f"Gap: {GAP}"), gap=GAP)
     gap_round = GapRound(tip=TIP, gap=GAP, at=MOMENT)
     found = opened(proposed=proposal, reads=(named,), gap_round=gap_round).record
     works = (Span(name="builder", job=span_forms.GAP_JOB, start=MOMENT),)
     found = replace(found, task=replace(found.task, spans=works))
-    basis = MergeBasis(tree=TREE, base=BASE, land="agent", careful="agent")
+    basis = MergeBasis(tree=TREE, base=BASE, land="agent")
     return Look(record=found, basis=basis)
 
 

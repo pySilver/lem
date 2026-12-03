@@ -8,14 +8,14 @@ line is the owner's, and a `Gap:` line below it is only text of the review. Lem 
 reads no gap, takes the `Gap:` line as the call's why on a base that did not move, as this
 release does too: the gap is a key beside the verdict, which keeps its two values.
 
-A gap reaches a builder only in a careful change of a repository whose `branch.careful` says
-`agent` (`reaches`); everywhere else a call with a gap is the owner's, as any call. There, a gap
-is due while the task used no gap round and nothing but the call makes the owner merge
-(`merge.authority` with no verdict): the task's session runs `lem land gap`, which writes the
-round and starts the span of its builder, before the builder starts. The gap stays the
-session's while that span is open and the read is still the one the round was made of: the
-builder works on that tip. When its span ends with no commit, or a second gap of the task comes,
-it is the owner's wait. No new round and no start over clears the round.
+A gap reaches a builder only in a careful change (`merge_careful.careful`); in any other a call
+with a gap is the owner's, as any call. There, a gap is due while the task used no gap round
+and nothing but the call makes the owner merge (`merge.authority` with no verdict): the task's
+session runs `lem land gap`, which writes the round and starts the span of its builder, before
+the builder starts. The gap stays the session's while that span is open and the read is still
+the one the round was made of: the builder works on that tip. When its span ends with no
+commit, or a second gap of the task comes, it is the owner's wait. No new round and no start
+over clears the round.
 """
 
 import re
@@ -83,22 +83,12 @@ def closing(landing: Landing, read: MergeRead | None, task: Task) -> bool:
     return read.tip == made.tip and builder is not None
 
 
-def reaches(record: Record, setting: merge_careful.Careful) -> bool:
-    """Whether a gap a read names may go to a builder: only for a careful request
-    (`merge_careful.careful`) where `branch.careful` says `agent` (`setting`, as
-    `merge_careful.setting` reads it)."""
-    return setting == "agent" and merge_careful.careful(record)
-
-
-def session_step(
-    record: Record, read: MergeRead | None, setting: merge_careful.Careful
-) -> Due | None:
+def session_step(record: Record, read: MergeRead | None) -> Due | None:
     """The step of the task's session while the gap that `read` names is its own: `lem land
     gap` while the gap is due, and the wait while its builder works (`closing`); None when the
-    gap is not the session's, and always outside a careful change that `setting` lets the merge
-    agent merge (`reaches`). Its caller adds that nothing but the call makes the owner
-    merge."""
-    if not reaches(record, setting):
+    gap is not the session's, and always outside a careful change (`merge_careful.careful`).
+    Its caller adds that nothing but the call makes the owner merge."""
+    if not merge_careful.careful(record):
         return None
     landing = record.landing or Landing()
     gap = due(landing, read)

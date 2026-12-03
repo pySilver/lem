@@ -31,18 +31,12 @@ rulings = "docs/rulings.md"
 # The branch a task starts from and lands on.
 $base
 # Who merges a task's pull request. A fresh merge agent reads each proposed task and writes its
-# review either way. "agent": it merges a green request that is not careful, and calls the owner
-# for every other one, except as `careful` below says. "owner": it never merges, and the owner
-# merges each one after its review.
+# review either way. "agent": it merges a green request that it finds right, a careful one too
+# after the project's full review, and calls the owner for every other one. "owner": it never
+# merges, and the owner merges each one after its review.
 # Lem pushes each task's branch and opens its pull request on GitHub without asking: these
 # settings are the owner's word for exactly that.
 land = "agent"
-# Who merges a careful change, one in reach of what must never go wrong. "owner": the merge
-# agent calls the owner for each one. "agent": it merges a green one that it finds right, and
-# calls the owner only for a look that only the owner can give, a criterion that must change,
-# or a change that is not what the owner asked for. land = "owner" wins over it, and so does
-# the owner's own word that a task is careful.
-# careful = "owner"
 # Who merges when experts of one model family, and no second family, settled a decision in
 # doubt: one expert alone, as on a machine with no Codex, or two seats of one lab. "agent": the
 # agent that built the change and the expert are two pairs of eyes, so the pull request stays
