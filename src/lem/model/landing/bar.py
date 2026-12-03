@@ -15,7 +15,7 @@ it asks it for each test of the proof (`green_proof.py`); a read of a resolution
 after a review that left no must-fix (`review_due.resolution_due`), and a reason the review
 does not hold is a must-fix (`review_form.bar_refused`).
 
-A review says that it judged the bar (`Reviewed.bar_listed`). A review of Lem 0.4.16 does not:
+A review says that it judged the bar (`Reviewed.bar_listed`). A review of Lem 0.4.17 does not:
 its list held only the files its checks found, and an empty list there says nothing. While the
 newest answered review is one of those, the bar is not judged, and the request is not green for
 one reason of its own (`UNJUDGED`) until the next review. No code reads the marks those checks

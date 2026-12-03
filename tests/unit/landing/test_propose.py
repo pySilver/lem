@@ -1079,7 +1079,7 @@ def test_each_lowered_bar_is_listed_with_its_reason_and_the_reviews_word() -> No
             "does not hold: the flag is gone with 2.0"
         ),
     )
-    # a review of Lem 0.4.16 did not judge the bar, whatever its list held
+    # a review of Lem 0.4.17 did not judge the bar, whatever its list held
     old = replace(
         REVIEWED, lowered=(Named(name="tests/v.py", why="fine"),), bar_listed=False
     )

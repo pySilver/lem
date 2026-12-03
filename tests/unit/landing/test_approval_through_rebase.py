@@ -187,7 +187,7 @@ WORDED = replace(
         ),
     ),
 )
-# A word of a review of Lem 0.4.16, which did not judge the bar, and the mark the checks of
+# A word of a review of Lem 0.4.17, which did not judge the bar, and the mark the checks of
 # that release kept.
 OLD_WORD = Named(name=GUIDES, why="the guide still names 800 as its limit", holds=True)
 OLD_MARK = Lowered(
