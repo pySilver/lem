@@ -7,7 +7,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import grilling
-from lem.model.owner import answers, hold_question, turns
+from lem.model.owner import answers, turns
 from lem.records.holds import BreakerHold
 
 if TYPE_CHECKING:
@@ -52,10 +52,7 @@ def owner_held(task: Task) -> str:
 
 
 def breaker(task: Task, *, working: bool) -> str:
-    """A breaker: his help on record, the session that works on it, or the breaker that
-    waits."""
-    if hold_question.pending_answer(task) is not None:
-        return "Helped: its lead has not started yet"
+    """A breaker: the session that works on it, or the breaker that waits."""
     if working:
         return "Its session works on your answer"
     return "The build stopped: its breaker waits for you"

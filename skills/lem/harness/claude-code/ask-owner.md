@@ -145,11 +145,7 @@ answer on record.
 1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac
    came first, the task is `parked`, a newer state block, another proposal than
    TIP), act on nothing. Answer in the thread, as yourself, that the question no longer applies and
-   what took effect. Read the task's `task.json` in the directory from `lem task dir SLUG`. If the matching
-   question there holds an answer that the board of Lem 0.4.6 took, that answer came first and
-   counts: take it as `prompts/session.md`, "A wake-up", says, and
-   say in one line in the session and in one line in the thread which answer was taken, from where,
-   and that his reply came after it.
+   what took effect.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
    `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his note
    as his part of the talk. His "Merge" is `lem land merge SLUG --by owner --tip TIP`, TIP the commit

@@ -34,6 +34,7 @@ if TYPE_CHECKING:
 
 GIFT = "gift-note-in-export"
 FEE = "fee-notice-to-merchants"
+STOCK = "stock-on-product-page"
 
 
 def overview_of(afternoon: World, slug: str) -> Overview:
@@ -324,30 +325,28 @@ def test_the_owners_answer_on_record_shows_until_the_session_takes_it(
     tmp_path: Path,
 ) -> None:
     afternoon = world(tmp_path)
-    seen = owed.seen(afternoon, GIFT)
+    seen = owed.seen(afternoon, STOCK)
     task = seen.record.task
-    asked = task.questions[0]
+    before, asked = task.questions
     picked = Answer(
-        option="drop",
-        label="Drop",
-        note="the export changes next week",
-        source="board",
-        device="phone",
+        option="no",
+        label="No",
+        note="show the count only below ten",
+        source="session",
         at=ago(5),
     )
-    questions = (msgspec.structs.replace(asked, answer=picked),)
+    questions = (before, msgspec.structs.replace(asked, answer=picked))
     record = msgspec.structs.replace(
         seen.record, task=msgspec.structs.replace(task, questions=questions)
     )
     changed = msgspec.structs.replace(seen, record=record)
     tasks = tuple(changed if one is seen else one for one in afternoon.tasks)
-    found = overview_of(dataclasses.replace(afternoon, tasks=tasks), GIFT)
+    found = overview_of(dataclasses.replace(afternoon, tasks=tasks), STOCK)
     assert found.answered is not None
-    assert (
-        found.answered.took == "You picked Drop for breaker 1 at 15:55, from the phone."
+    assert found.answered.took == (
+        "You picked No on “Approve the criteria?” at 15:55, in the task’s session."
     )
-    assert found.answered.note == "the export changes next week"
-    assert found.now.head == "Helped: its lead has not started yet"
+    assert found.answered.note == "show the count only below ten"
 
 
 def test_each_card_of_the_tasks_session_waits_with_its_way_to_answer(
