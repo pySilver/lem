@@ -620,8 +620,9 @@ turns true, say its `say` once.
      said he reviews, for one that is not green, for one whose newest review made no careful call, and
      with no read of the proposed tip whose verdict is `merge`. A refusal by GitHub or by one of
      Lem's rules is kept for its tip (`refused` of the task's landing, and `merge_refused` in
-     `lem waiting`, with its `source`, `github` or `lem`, and for Lem's a `kind`: `rule`, one of
-     the rules above; `tip`, the tip or the pull request's head is not the one proposed and
+     `lem waiting`, with its `source`, `github` or `lem`, and its `kind`. For GitHub's: `base`,
+     its line names a conflict; `tip`, the head was modified; `rule`, any other line. For Lem's:
+     `rule`, one of the rules above; `tip`, the tip or the pull request's head is not the one proposed and
      checked; `target`, its base on GitHub is not the task's base (someone changed it there);
      `base`, the base moved after the checks ran and no read with `Base: safe.` covers the base it
      is now). The server tries that tip no more and wakes you with `lem: SLUG refused`: act on the
