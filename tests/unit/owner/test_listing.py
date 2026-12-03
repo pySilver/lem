@@ -4,6 +4,7 @@ stacks, the count, one task's, the forge's conflict and last night's report (`ma
 after a dropped task", "in the morning the list marks a task the night held";
 `tests/lem-serve.sh` "lem project waiting lists the rows of the board's Waits for you")."""
 
+import os
 from dataclasses import replace as replace_dataclass
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
@@ -123,6 +124,22 @@ def test_waiting_uses_the_current_setting_for_who_merges(tmp_path: Path) -> None
     found = result(lem("waiting", cwd=tmp_path))
     assert [row["kind"] for row in found["rows"]] == ["review", "merge"]
     assert found["reviews"][0]["why"] == merge.LAND_OWNER
+
+
+def test_waiting_says_the_developers_own_settings_make_the_merge_his(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo", SETTINGS + 'land = "agent"\n')
+    tasks.create(where.state, proposed_landing())
+    config = tmp_path / "config"
+    environ = {**os.environ, "XDG_CONFIG_HOME": str(config)}
+    assert result(lem("waiting", cwd=where.checkout, env=environ))["rows"] == []
+    (config / "lem").mkdir(parents=True, exist_ok=True)
+    (config / "lem" / "settings.toml").write_text('[branch]\nland = "owner"\n')
+
+    found = result(lem("waiting", cwd=where.checkout, env=environ))
+    assert [row["kind"] for row in found["rows"]] == ["review", "merge"]
+    assert found["reviews"][0]["why"] == merge.LAND_OWN
 
 
 def test_waiting_shows_the_criterion_change_that_bars_the_merge_agent(

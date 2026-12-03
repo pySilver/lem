@@ -13,20 +13,27 @@ if TYPE_CHECKING:
 
     from lem.app.sessions.here import Here
     from lem.settings.effective import Effective
+    from lem.settings.load import Loaded
     from lem.store.survey import Survey
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Snapshot:
-    """The records and the live facts shared by a page and its version."""
+    """The records and the live facts shared by a page and its version, and the settings they
+    were read with (`loaded`)."""
 
     here: Here
-    settings: Effective
+    loaded: Loaded
     at: datetime
     read: Survey
     listed: sessions.Listed | None
     unknown: str | None
     bases: merge_bases.Bases
+
+    @property
+    def settings(self) -> Effective:
+        """The settings in force."""
+        return self.loaded.settings
 
     def revision(self) -> str:
         """The session facts the views use, the reason they are unknown, and the base tree."""
@@ -41,29 +48,34 @@ class Snapshot:
         return ""
 
 
-def capture(here: Here, settings: Effective, read: Survey, *, demo: bool) -> Snapshot:
+def capture(here: Here, loaded: Loaded, read: Survey, *, demo: bool) -> Snapshot:
     """Ask the terminal and git only for facts that a workspace page can display."""
     at = clock.now()
     listed, unknown = sessions.sessions_of(here, at, read.readable, demo=demo)
+    branch = loaded.settings.branch
     return Snapshot(
         here=here,
-        settings=settings,
+        loaded=loaded,
         at=at,
         read=read,
         listed=None if unknown else listed,
         unknown=unknown,
-        bases=merge_bases.gathered(here, settings.branch, read.readable),
+        bases=merge_bases.gathered(
+            here, branch, read.readable, own_land=loaded.own_land
+        ),
     )
 
 
-def with_files(found: Snapshot, settings: Effective, read: Survey) -> Snapshot:
+def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
     """Read a page with fresh files and the shared terminal and base facts."""
     return replace(
         found,
-        settings=settings,
+        loaded=loaded,
         read=read,
         at=clock.now(),
-        bases=replace(found.bases, settings=settings.branch),
+        bases=replace(
+            found.bases, settings=loaded.settings.branch, own_land=loaded.own_land
+        ),
     )
 
 

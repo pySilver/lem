@@ -4,14 +4,15 @@ with the name of that file as the key's `from`.
 The four files are read nearest first (`places.NEAREST`), so a key of the local file wins over
 the team's, the team's over the developer's home file, and a table only one file may hold comes
 from that file. A list (`seats.experts`) is one value and is replaced whole. A table with no
-fixed keys (`[peers]`, `[built]`) has no key with a value when no file names one.
+fixed keys (`[peers]`, `[built]`) has no key with a value when no file names one. `branch.land`
+is the one key that joins by another rule (`land.owner_said`).
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.settings import places
+from lem.settings import land, places
 from lem.settings.machine import Corrections, Handoff, Host, Load, Port, Serve
 from lem.settings.personal import AutoPick
 from lem.settings.shared import Ask, Naps, Seats, State
@@ -48,12 +49,15 @@ class Effective(Table, frozen=True, kw_only=True):
 
 
 def merged(files: Sequence[Named]) -> Tables:
-    """The tables of `files`, nearest first, each key from the first file that holds it."""
+    """The tables of `files`, nearest first, each key from the first file that holds it, and
+    `branch.land` "owner" when any file says it (`land.owner_said`)."""
     found: dict[str, dict[str, object]] = {}
     for tables, _ in reversed(files):
         for table, body in tables.items():
             if isinstance(body, dict):
                 found.setdefault(table, {}).update(body)
+    if land.owner_said(files) is not None:
+        found["branch"]["land"] = land.OWNER
     return dict(found)
 
 
@@ -80,8 +84,12 @@ def held(tables: Tables, name: str) -> dict[str, str]:
 
 
 def sources(files: Sequence[Named]) -> dict[str, str]:
-    """Each `table.key` in force and the name of the file it comes from, or Lem's default."""
+    """Each `table.key` in force and the name of the file it comes from, or Lem's default;
+    `branch.land` from the nearest file that says "owner", when one does (`land.owner_said`)."""
     found = dict.fromkeys(keys(), places.DEFAULT)
     for tables, name in reversed(files):
         found.update(held(tables, name))
+    said = land.owner_said(files)
+    if said is not None:
+        found["branch.land"] = said
     return found

@@ -40,12 +40,15 @@ type Actor = Literal["server", "session", "owner"]
 
 
 class Rules(Frozen, frozen=True, kw_only=True):
-    """The settings a landing reads, from the main checkout: the base, who lands, who lands a
-    careful change, whether experts of one lab settle a decision, what lands, the protected
-    branches, the checks, and each built file with the command that writes it."""
+    """The settings a landing reads, from the main checkout: the base, who lands (`land`, as the
+    team's, the local and the developer's home file join, and `own_land` where only the
+    developer's own files make it the owner), who lands a careful change, whether experts of one
+    lab settle a decision, what lands, the protected branches, the checks, and each built file
+    with the command that writes it."""
 
     base: str
     land: Literal["agent", "owner"] = "agent"
+    own_land: bool = False
     careful: Literal["owner", "agent"] = "owner"
     one_lab: OneLab = "agent"
     history: Literal["squash", "keep"] = "squash"

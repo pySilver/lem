@@ -97,7 +97,8 @@ def placed(raw: Tables, own: places.Scope, named: Namer) -> None:
 
 
 def keyed(raw: Tables, shape: type, name: str) -> None:
-    """Refuse a key a table does not know, with the nearest one it knows."""
+    """Refuse a key a table does not know, with what the table says of itself where it says it
+    (the developer's own `[branch]`, `personal.OwnBranch`), else the nearest key it knows."""
     for table, body in raw.items():
         known = described.keys_of(shape, table)
         given = body if isinstance(body, dict) and known else {}
@@ -106,7 +107,7 @@ def keyed(raw: Tables, shape: type, name: str) -> None:
             raise Refusal(
                 "settings-key",
                 f"{name}: {table}.{unknown[0]} is no key of [{table}]",
-                nearest(unknown[0], known),
+                described.fix_of(shape, table) or nearest(unknown[0], known),
             )
 
 

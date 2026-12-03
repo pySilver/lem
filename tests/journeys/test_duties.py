@@ -25,6 +25,7 @@ from journeys.landing.test_merge import ROUND, SAFE, moved, owner, read
 from journeys.test_skeleton import (
     BRANCH,
     JOURNEY,
+    MERGE,
     SLUG,
     SUBJECT,
     World,
@@ -44,6 +45,7 @@ from lem.board.duties.memory import MEMORY
 from lem.board.duties.memory import RETRY as MEMORY_RETRY
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.landing import merge as merge_rule
 from lem.model.landing import merge_approval, merge_front
 from lem.model.landing.merge_asked import Asked
 from lem.model.owner import merging
@@ -1093,6 +1095,39 @@ def test_his_word_after_a_read_that_said_merge_stops_the_server_and_his_merge_la
     named = command("land", "next", "SLUG")(capsys, world)["result"]
     assert (named["step"], named["by"]) == ("merge", "owner")
     assert "the owner said he reviews this one before the merge" in named["why"]
+    assert owner(capsys, world)["ok"] is True
+    assert len(world.forge.merge_calls) == 1
+    runner.tick(own_home, now + LOOK)
+    record = world.record()
+    assert record["task"]["status"] == "landed"
+    assert record["landing"]["merged"]["by"] == "owner"
+
+
+def test_his_own_home_file_makes_the_merge_his_at_the_server_and_under_the_merge_lock(
+    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    """A green task in a project whose `branch.land` is "agent", whose merge agent's read said
+    merge, and the developer's home file that says `land = "owner"`. The server makes no merge
+    call, a direct `lem land merge --by merger` is refused under the merge lock, the next step
+    and the row say that his own settings make the merge his, and his own merge lands it."""
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    served(world, own_home, monkeypatch)
+    state = world.task_folder.parents[1]
+    assert merging.merge_wait(merging_look(tasks.read(state, SLUG))) == merging.MERGES
+    (own_home / "settings.toml").write_text('[branch]\nland = "owner"\n')
+    now = clock.now()
+    ticked(world, own_home, now)
+    assert world.forge.merge_calls == []
+    refused = MERGE(capsys, world)["refusal"]
+    assert refused["code"] == "merger-rule"
+    assert refused["why"] == f"the merge agent may not merge: {merge_rule.LAND_OWN}"
+    assert world.forge.merge_calls == []
+    named = command("land", "next", "SLUG")(capsys, world)["result"]
+    assert (named["step"], named["by"]) == ("merge", "owner")
+    assert merge_rule.LAND_OWN in named["why"]
+    waiting = command("waiting")(capsys, world)["result"]
+    assert [row["why"] for row in waiting["reviews"]] == [merge_rule.LAND_OWN]
     assert owner(capsys, world)["ok"] is True
     assert len(world.forge.merge_calls) == 1
     runner.tick(own_home, now + LOOK)

@@ -4,7 +4,8 @@ time, folded (`pr_events.py`); the time the task ran without
 him; why it is careful, and who merges it for that: the owner, or the merge agent where the
 settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); that the owner
 reviews it before the merge, by his word (`Task.owner_review`; a word said after the text
-was written reaches it at the merge review, `merge_notes.reviewed`); each built
+was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his
+own settings, which the project's file does not say (`Proposal.own_land`); each built
 file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
 not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
 
@@ -27,6 +28,10 @@ AGENT_MERGES = (
     "merges a careful change it finds right and calls the owner for one it does not."
 )
 REVIEWS = "The owner reviews this one before the merge, by his word."
+OWN_MERGES = (
+    'The owner merges it, by his own settings: branch.land is "owner" in his home or local '
+    "file, not in .lem/settings.toml."
+)
 
 
 def verdict(proposal: Proposal) -> Block:
@@ -50,14 +55,17 @@ def alone(record: Record) -> tuple[str, ...]:
 
 def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
     """Why the request is careful, read first, and who merges it: the owner by his word that
-    he reviews this one, else the owner, or the merge agent where `branch.careful` gave it a
-    careful change and nothing else calls the owner."""
-    reviews = () if record.task.owner_review is None else (REVIEWS,)
+    he reviews this one or by his own settings, else the owner, or the merge agent where
+    `branch.careful` gave it a careful change and nothing else calls the owner."""
+    his = (
+        *(() if record.task.owner_review is None else (REVIEWS,)),
+        *((OWN_MERGES,) if proposal.own_land else ()),
+    )
     if not proposal.careful:
-        return reviews
+        return his
     listed = "; ".join(map(reason, proposal.careful))
-    if reviews:
-        return (f"**Careful**: {listed}.", *reviews)
+    if his:
+        return (f"**Careful**: {listed}.", *his)
     if proposal.proposed.who_acts == "merger":
         return (f"**Careful**: {listed}. {AGENT_MERGES}",)
     return (f"**Careful**, so the owner merges it: {listed}.",)

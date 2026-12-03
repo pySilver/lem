@@ -12,6 +12,7 @@ from lem.settings.board import for_views
 if TYPE_CHECKING:
     from lem.app.sessions.here import Here
     from lem.records.record import Record
+    from lem.settings.load import Loaded
     from lem.settings.team import Branch
 
 
@@ -22,13 +23,21 @@ def bases_of(here: Here, records: tuple[Record, ...]) -> merge_bases.Bases:
     """Read the settings and the current base for this look at the approved tasks."""
     if not any(record.task.status == "open" for record in records):
         return merge_bases.Bases()
-    return merge_bases.gathered(here, branch_of(here), records)
+    found = loaded_of(here)
+    return merge_bases.gathered(
+        here, found.settings.branch, records, own_land=found.own_land
+    )
 
 
 def branch_of(here: Here) -> Branch:
     """The board's branch settings, with peer settings left to their reader."""
+    return loaded_of(here).settings.branch
+
+
+def loaded_of(here: Here) -> Loaded:
+    """The board's settings, with peer settings left to their reader."""
     home = here.home or paths.home(os.environ)
-    return for_views(here.where.checkout, home, os.environ).branch
+    return for_views(here.where.checkout, home, os.environ)
 
 
 def look(record: Record, basis: MergeBasis) -> Look:
