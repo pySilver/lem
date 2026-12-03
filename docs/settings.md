@@ -29,7 +29,8 @@ file of each value, or "Lem's default".
 
 `branch.land` does not come from the nearest file. When one of the three files says `"owner"`,
 you merge every task, and `from` names the nearest file that says it. Your own two files can only
-say `"owner"`. A line that you write while Lem decides a merge counts from the next merge.
+say `"owner"`. Before each merge, Lem reads `branch.land` one more time, as the last read before it
+decides. A line that you write after that read counts from the next merge.
 
 For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main
 checkout, and `branch.land` of `~/.config/lem/settings.toml`.

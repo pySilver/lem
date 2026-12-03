@@ -138,8 +138,9 @@ def test_a_home_line_written_after_the_world_was_gathered_counts_for_the_merge_u
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The order of the merge under its lock: the world is gathered with `land = "agent"`,
-    then, during the reads of git and the forge, the owner writes `land = "owner"` in his home
-    file, then the merge is decided: the merge agent is refused, and no call goes."""
+    then the decision reads git for the tree of the checks' base, and during that read the
+    owner writes `land = "owner"` in his home file; the settings are read last, so the merge
+    agent is refused, and no call goes."""
     checkout = tmp_path / "checkout"
     (checkout / ".git").mkdir(parents=True)
     (checkout / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
@@ -153,15 +154,20 @@ def test_a_home_line_written_after_the_world_was_gathered_counts_for_the_merge_u
     assert isinstance(
         merge.decide(record, gathered, BY_MERGER, TREE), merge_call.Merging
     )
-    (tmp_path / "config" / "lem").mkdir(parents=True)
-    (tmp_path / "config" / "lem" / "settings.toml").write_text(
-        "[branch]\nland = 'owner'\n"
-    )
     context = Mock(record=record, world=gathered)
     context.workspace.checkout = checkout
     context.write.return_value = record
+
+    def tree_while_he_writes(_: object) -> str:
+        """The read of git for the checks' base, during which the owner saves his line."""
+        (tmp_path / "config" / "lem").mkdir(parents=True)
+        (tmp_path / "config" / "lem" / "settings.toml").write_text(
+            "[branch]\nland = 'owner'\n"
+        )
+        return TREE
+
     with (
-        patch.object(merge_world, "checks_tree", return_value=TREE),
+        patch.object(merge_world, "checks_tree", side_effect=tree_while_he_writes),
         patch.object(merge_called, "called") as called,
         pytest.raises(Refusal) as stopped,
     ):

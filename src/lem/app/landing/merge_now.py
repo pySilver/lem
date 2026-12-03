@@ -1,7 +1,8 @@
 """What the merge under its lock (`merge.py`) decides on: what the forge shows of an intent on
-record, and the decision of a new call, with who merges read again from the settings right before
-it. The world was gathered before the reads of git and the forge, and a line the owner wrote in
-the meantime counts for this merge; a line written after this read counts from the next merge."""
+record, and the decision of a new call. The gathering of the world includes the reads of git and
+the forge, and the decision reads git once more (`merge_world.checks_tree`); who merges is read
+from the settings last, right before the decision, so a line the owner wrote during those reads
+counts for this merge, and a line written after that last read counts from the next merge."""
 
 from typing import TYPE_CHECKING
 
@@ -20,10 +21,11 @@ if TYPE_CHECKING:
 
 
 def decided(context: Context, record: Record, asked: Asked) -> Refusal | Merging:
-    """The merge to call for `asked`, or why not (`merge.decide`), on the world gathered and
-    who merges now (`world.land_now`)."""
+    """The merge to call for `asked`, or why not (`merge.decide`), on the world gathered, the
+    tree of the checks' base, and who merges now (`world.land_now`), read after that tree."""
+    tree = merge_world.checks_tree(context)
     now = land_now(context.workspace, context.world)
-    return merge.decide(record, now, asked, merge_world.checks_tree(context))
+    return merge.decide(record, now, asked, tree)
 
 
 def shown(context: Context, intent: MergeIntent) -> Refusal | Found:

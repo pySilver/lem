@@ -32,6 +32,7 @@ from lem.store import guard
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.app.owner import looking
     from lem.model.owner.looks import Kind
     from lem.records.base import Moment
     from lem.records.landing.merge import Refused
@@ -1026,10 +1027,9 @@ def test_a_late_home_value_reaches_the_inbox_merge_question_with_its_words(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A task proposed while the agent merged, its read says merge; then the developer's home
-    file says `land = "owner"`: the Inbox's look names the merge as his, with the words of his
-    own settings, as the board does."""
-    from lem.app.owner import looking
-    from lem.app.sessions import here
+    file says `land = "owner"`: the Inbox's tick passes on a merge that is his, and its
+    question says so in the words of his own settings, as the board does."""
+    from lem.addons.inbox import workspace as inbox_workspace
     from lem.model.landing import merge
     from lem.model.owner import waiting
     from lem.store import tasks
@@ -1037,17 +1037,41 @@ def test_a_late_home_value_reaches_the_inbox_merge_question_with_its_words(
     from unit.task.spaces import SETTINGS, workspace
 
     where = workspace(tmp_path / "repo", SETTINGS + 'land = "agent"\n')
-    record = tasks.create(where.state, opened())
+    tasks.create(where.state, opened())
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    before = looking.current(here.bound(where.checkout), NOW)
-    assert waiting.rows(before.looks, now=NOW) == ()
+    handed: list[looking.Looked] = []
+
+    def reconciled(_called: object, seen: looking.Looked, *_: object) -> Record:
+        handed.append(seen)
+        return Record()
+
+    monkeypatch.setattr(inbox_workspace.reconcile, "looked", reconciled)
+    link = "https://board.test.invalid"
+    assert inbox_workspace.tick(where, NOW, link) == Record()
+    assert handed == []
     (tmp_path / "config" / "lem").mkdir(parents=True)
     (tmp_path / "config" / "lem" / "settings.toml").write_text(
         '[branch]\nland = "owner"\n'
     )
-    seen = looking.current(here.bound(where.checkout), NOW)
+    inbox_workspace.tick(where, NOW, link)
+    [seen] = handed
     rows = waiting.rows(seen.looks, now=NOW)
     [row] = [one for one in source.eligible_rows(rows) if one.kind == "merge"]
     found = source.RowFacts(row=row, look=seen.looks[0], claude=None, now=NOW)
-    assert found.look.record.task.slug == record.task.slug
-    assert merge.LAND_OWN in body.merge(found)[1]
+    question, said = body.merge(found)
+    assert question.startswith(f"Merge {found.look.record.task.slug} at commit ")
+    assert merge.LAND_OWN in said
+
+
+def test_an_idle_inbox_reads_no_merge_settings_so_a_damaged_local_file_stops_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With no open task, the Inbox's look reads no merge settings (`merge_look.bases_of`), so a
+    damaged `.lem/settings.local.toml` stops neither the look nor the tick."""
+    from lem.addons.inbox import workspace as inbox_workspace
+    from unit.task.spaces import workspace
+
+    where = workspace(tmp_path / "repo")
+    (where.checkout / ".lem" / "settings.local.toml").write_text("[branch\n")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    assert inbox_workspace.tick(where, NOW, "https://board.test.invalid") == Record()

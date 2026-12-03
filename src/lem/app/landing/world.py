@@ -59,9 +59,8 @@ def rules(workspace: Workspace) -> facts.Rules:
 
 def land_now(workspace: Workspace, world: facts.World) -> facts.World:
     """`world` with who merges read again from the settings, and every other fact as it was
-    gathered: the merge under its lock decides on the value of now, after its reads of git and
-    the forge (`app/landing/merge.py`). A line written after this read counts from the next
-    merge."""
+    gathered: the merge under its lock reads it last, after its reads of git and the forge
+    (`merge_now.decided`). A line written after this read counts from the next merge."""
     found = landing_of(workspace.checkout)
     rules = replace(world.rules, land=found.land, own_land=found.own_land)
     return replace(world, rules=rules)
