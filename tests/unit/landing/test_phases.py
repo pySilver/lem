@@ -164,9 +164,11 @@ def test_a_verdict_of_another_base_gives_no_authority_on_this_one() -> None:
         at=MOMENT,
     )
     back = opened(reads=(READ, called, later))
-    # The newest read is of another base: no read covers this one, and a new read is due.
-    assert phases.due(back, moved()).step == "merge-review"
-    assert merge.authority(back, moved()) == merge.CALLS
+    # The newest read is of another base, and the read before it called the owner: the
+    # merge stays his on this base too, with no new read.
+    due = phases.due(back, moved())
+    assert (due.step, due.by) == ("merge", "owner")
+    assert merge.authority(back, moved()) == merge.CALLED
 
 
 def test_a_refusal_lem_kept_of_the_merge_agents_merge_waits_for_the_owner() -> None:

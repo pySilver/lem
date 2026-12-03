@@ -13,8 +13,10 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
+from lem.addons.inbox import merges as inbox_merges
+from lem.addons.inbox import payload, source
 from lem.app.landing import merge, merge_count
-from lem.app.owner import forge
+from lem.app.owner import forge, looking
 from lem.app.sessions import acts, log, waking
 from lem.app.tasks import resume
 from lem.board.duties import conflict
@@ -25,6 +27,7 @@ from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import merge_texts
+from lem.model.owner import waiting
 from lem.model.owner.looks import MergeBasis
 from lem.records.holds import Parked
 from lem.records.landing.checks import Checked
@@ -34,7 +37,7 @@ from lem.records.landing.start import Started
 from lem.store import steps, tasks
 from unit.board.duties.world import duty_of, landing_of, looked, opened
 from unit.landing.worlds import CHECKED
-from unit.owner.looked import BASE, TIP, proposed, read, refused
+from unit.owner.looked import BASE, TIP, TREE, proposed, read, refused
 from unit.sessions.world import here_of, made
 
 if TYPE_CHECKING:
@@ -749,7 +752,7 @@ def test_a_read_that_said_merge_on_an_older_base_wakes_its_session_once_the_base
     assert [(one.by, one.tip) for one in asked] == [("merger", TIP)]
 
 
-def test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wake(
+def test_a_task_behind_the_front_or_whose_kept_read_calls_the_owner_gets_no_wake(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     here = here_of(tmp_path)
@@ -763,6 +766,8 @@ def test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wa
 
     changed(here, "task-a", status="landed")
     changed(here, "pr-124", status="landed")
+    # pr-125's newest read calls the owner on an older base: it is kept on the base as it is
+    # now, so the merge stays his, and no read of the merge agent is woken for.
     called = replace(
         read("call"), base="5" * 40, base_tree="6" * 40, at=HOUR - timedelta(minutes=1)
     )
@@ -777,6 +782,126 @@ def test_a_task_behind_the_front_or_whose_newest_read_calls_the_owner_gets_no_wa
     assert refused_wakes(here, "pr-122") == [(TIP, TWO)]
     for slug in ("pr-125", "parked", "the-feature"):
         assert refused_wakes(here, slug) == []
+
+
+def test_a_merge_of_the_merge_agents_takes_one_read_wake_when_the_base_moves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Criterion 4: pull request 194 is green, its read on T1 says merge, and nothing makes the
+    # merge the owner's. Origin's base is at ONE, whose tree the read does not cover.
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asked = asking(monkeypatch)
+    opened(here, "pr-194", proposed=proposed(), reads=(read("merge"),))
+    kept = looks(here, HOUR)
+    looks(here, HOUR + timedelta(seconds=1), kept)
+    looks(here, HOUR + timedelta(seconds=2))
+    assert refused_wakes(here, "pr-194") == [(TIP, ONE)]
+    assert asked == []
+    assert merge_rows(here, "pr-194") == []
+
+
+def merge_rows(here: Here, slug: str) -> list[str]:
+    """The kinds of the task's rows of the owner's merge review and merge in what waits for
+    him now."""
+    rows = waiting.rows(looking.current(here, HOUR).looks, now=HOUR)
+    return [
+        row.kind for row in rows if row.task == slug and row.kind in {"review", "merge"}
+    ]
+
+
+def gap_called(here: Here, slug: str) -> None:
+    """A careful task whose read on the base tree of `read` names a gap a builder closes, with
+    no gap round yet, on record."""
+    careful = replace(proposed(), careful=True)
+    named = replace(read("call", why="Gap: add a test"), gap="add a test")
+    opened(here, slug, proposed=careful, reads=(named,))
+
+
+def test_a_gap_kept_through_a_move_wakes_its_session_once_for_each_tip_and_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Criterion 6: pull request 196 is careful, and its read on T1 calls for a gap a builder
+    # closes, which is the session's step. Origin's base is at ONE, whose tree the read does
+    # not cover. task-a holds the front of the merge line, so the base is not at rest: the
+    # gap's builder reads no base, so the wake does not wait for it.
+    here = here_of(tmp_path)
+    origin = origin_of(monkeypatch, here)
+    asked = asking(monkeypatch)
+    standing_task(here, "task-a")
+    gap_called(here, "pr-196")
+    assert merge_rows(here, "pr-196") == []
+
+    kept = looks(here, HOUR)
+    looks(here, HOUR + timedelta(seconds=1), kept)
+    looks(here, HOUR + timedelta(seconds=2))
+    assert refused_wakes(here, "pr-196") == [(TIP, ONE)]
+    assert asked == []
+
+    origin.update(head=TWO, tree="f" * 40)
+    looks(here, HOUR + timedelta(seconds=3))
+    looks(here, HOUR + timedelta(seconds=4))
+    assert refused_wakes(here, "pr-196") == [(TIP, ONE), (TIP, TWO)]
+
+
+def test_a_gap_on_the_base_as_it_is_or_with_a_hold_gets_no_gap_wake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The session acts on the gap when it records the read on the base as it is: no wake. A
+    # hold shows its own row.
+    here = here_of(tmp_path)
+    origin = origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    gap_called(here, "covered")
+    gap_called(here, "parked")
+    changed(here, "parked", hold=Parked(since=MOMENT))
+    origin.update(head=BASE, tree=TREE)
+    looks(here, HOUR)
+    assert refused_wakes(here, "covered") == []
+    origin.update(head=TWO, tree="f" * 40)
+    looks(here, HOUR + timedelta(seconds=1))
+    assert refused_wakes(here, "covered") == [(TIP, TWO)]
+    assert refused_wakes(here, "parked") == []
+
+
+def test_a_move_that_makes_the_request_conflicting_takes_the_conflicts_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Criterion 8: pull request 192 is not green and its read on T1 calls the owner;
+    # pull request 196's read names a gap. Origin's base moved to ONE, and GitHub shows each
+    # conflicting at its proposed tip.
+    here = here_of(tmp_path)
+    origin_of(monkeypatch, here)
+    asking(monkeypatch)
+    opened(here, "pr-192", proposed=proposed(green=False), reads=(read("call"),))
+    gap_called(here, "pr-196")
+    seen = {
+        slug: forge.Seen(head=TIP, mergeable=forge.CONFLICTING)
+        for slug in ("pr-192", "pr-196")
+    }
+    (here.where.state / forge.LOOK).write_bytes(
+        msgspec.json.encode(forge.Look(seen=seen))
+    )
+    kept = looks(here, HOUR)
+    looks(here, HOUR + timedelta(seconds=1), kept)
+    for slug in ("pr-192", "pr-196"):
+        reached = log.read(here.folder(slug))
+        woke = [act.why for act in reached if isinstance(act, acts.Wake)]
+        assert woke == ["conflict"]
+        assert refused_wakes(here, slug) == []
+    assert merge_rows(here, "pr-192") == ["review", "merge"]
+
+    found = source.facts(looking.current(here, HOUR), {}, HOUR)
+    (merge_row,) = [one for one in found if one.row.kind == "merge"]
+    assert (merge_row.row.task, merge_row.row.conflict) == ("pr-192", True)
+    assert inbox_merges.review_of(merge_row) is None
+    wait = source.wait_of(merge_row)
+    assert wait is not None
+    assert not wait.asks
+    assert wait.review_digest is None
+    words = payload.words_of(wait, merge_row, payload.Material())
+    assert "conflicts with its base" in words
+    assert "session resolves the conflict" in words
 
 
 def test_no_read_wake_goes_while_a_merge_call_is_on_its_way_to_github(

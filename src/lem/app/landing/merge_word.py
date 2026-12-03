@@ -15,11 +15,11 @@ from lem.app.landing import changes
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
+    counted_read,
     merge_front,
     merge_gap,
     merge_recheck,
     merge_standing,
-    mergeread,
 )
 from lem.model.landing.merge_evidence import new_call_refusal
 from lem.records.journal.task import OwnerAct
@@ -104,8 +104,10 @@ def building(context: Context, due: world.Due) -> bool:
     landing = record.landing
     if due.step != "wait" or landing is None:
         return False
-    read = mergeread.latest(landing, context.world.base_tree)
-    return merge_gap.session_step(record, read) == due
+    return (
+        merge_gap.session_step(record, counted_read.counted(record, context.world))
+        == due
+    )
 
 
 def behind(asked: Asked, context: Context, due: world.Due) -> None:

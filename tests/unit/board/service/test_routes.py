@@ -153,8 +153,10 @@ def test_api_workspace_counts_use_the_current_base_for_a_merge_review(
         board.checkout, {".lem/settings.toml": b'[branch]\nbase = "main"\n'}
     )
     monkeypatch.setattr(wiring, "bound", lambda _: fake_ports(git, LocalForge(git)))
+    # a read that says merge, of another base, for a merge that is the merge agent's: the
+    # merge agent reads the base of now first, and nothing waits for the owner
     task = looked.opened(
-        proposed=looked.proposed(), reads=(looked.read("call"),)
+        proposed=looked.proposed(), reads=(looked.read("merge"),)
     ).record
     tasks.create(board.state, task)
     assert wait_counts(board) == (0, 0, 0)

@@ -21,7 +21,9 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     begin,
     carry,
+    counted_read,
     green_review,
+    kept_read,
     merge,
     merge_gap,
     mergeread,
@@ -31,7 +33,7 @@ from lem.model.landing import (
 )
 from lem.model.landing.world import Due, Rules
 from lem.model.owner import due as owner_due
-from lem.model.owner import merging, waiting
+from lem.model.owner import merge_calls, merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import ending, span_forms
 from lem.records.journal.task import SpanMark
@@ -53,11 +55,13 @@ from unit.landing.merges import (
 from unit.landing.releases import LandingOf043, MergeReadOf043
 from unit.landing.worlds import (
     BASE,
+    CHECKED,
     MOMENT,
     OPENED,
     OTHER,
     READ,
     REVIEWED,
+    SEEN,
     TIP,
     TREE,
     world,
@@ -217,58 +221,135 @@ GAPPED_MOVED = replace(GAPPED, base=MOVED, base_tree=MOVED_TREE)
 # Origin's base went back to the tree of the first base (a revert on the base).
 REVERTED = facing(rules=AGENT, base="d" * 40)
 REVERTED_BASIS = MergeBasis(tree=TREE, base="d" * 40, land="agent")
+# Origin's base after one more move, to a third tree.
+THIRD = "3" * 40
+THIRD_TREE = "4" * 40
+THIRD_BASIS = MergeBasis(tree=THIRD_TREE, base=THIRD, land="agent")
 
 
-def no_merge_but_a_new_read(record: Record) -> None:
-    """No read covers the base that went back: the merge agent merges nothing, `lem land next`
-    names `merge-review`, and the owner list waits for the merge agent's read."""
+def owners_merge_with_no_read(record: Record, basis: MergeBasis) -> None:
+    """No read covers the base of `basis`, and none is due: the merge agent merges nothing,
+    "Waits for you" holds the owner's review and his merge, and no read wake is owed."""
     landing = record.landing or Landing()
-    assert mergeread.latest(landing, TREE) is None
-    seen = Look(record=record, basis=REVERTED_BASIS)
-    assert merging.merge_wait(seen) == "reads"
+    assert mergeread.latest(landing, basis.tree) is None
+    seen = Look(record=record, basis=basis)
+    assert merging.merge_wait(seen) == merging.OWNER
     assert not owner_due.server_merges(seen)
+    rows = waiting.rows((seen,), now=looked.LATER)
+    assert [row.kind for row in rows] == ["review", "merge"]
 
 
 def test_a_base_that_goes_back_while_the_gaps_builder_works_selects_no_older_read() -> (
     None
 ):
+    # The gap read on the moved base is kept when the base goes back: the older read of
+    # that tree, which said merge, is not selected again, and the builder's wait stays.
     working = careful_open(reads=(READ, GAPPED_MOVED), gap_round=ROUND)
     working = replace(working, task=replace(working.task, spans=WORKS))
     assert merge.authority(working, REVERTED) == merge.CALLS
-    assert phases.due(working, REVERTED).step == "merge-review"
+    assert mergeread.latest(working.landing or Landing(), TREE) is None
+    assert counted_read.counted(working, REVERTED) == GAPPED_MOVED
+    assert phases.due(working, REVERTED) == merge_gap.session_step(
+        working, GAPPED_MOVED
+    )
+    assert phases.due(working, REVERTED).step == "wait"
     assert code_of(merge.decide(working, REVERTED, BY_MERGER, TREE)) == "merger-rule"
-    no_merge_but_a_new_read(working)
+    seen = Look(record=working, basis=REVERTED_BASIS)
+    assert merging.merge_wait(seen) == merging.RELANDS
+    assert not owner_due.server_merges(seen)
 
 
-def test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_held_by_the_round() -> None:
+def held_by_the_round() -> Record:
+    """A careful task whose gap round is on its tip, whose builder works, and whose read of
+    that tip on a moved base said merge after the gap read."""
     later = replace(
         READ, base=MOVED, base_tree=MOVED_TREE, base_call="safe", why="fine"
     )
     working = careful_open(reads=(GAPPED, later), gap_round=ROUND)
-    working = replace(working, task=replace(working.task, spans=WORKS))
+    return replace(working, task=replace(working.task, spans=WORKS))
+
+
+def test_a_merge_read_of_the_gaps_tip_on_a_moved_base_is_his_by_the_earlier_call() -> (
+    None
+):
+    # The gap call before the round's merge read is an earlier call: the merge is the
+    # owner's for that reason first, and the round would hold it too.
+    working = held_by_the_round()
+    landing = working.landing or Landing()
     world = facing(rules=AGENT, base=MOVED, base_tree=MOVED_TREE)
-    assert mergeread.latest(working.landing or Landing(), MOVED_TREE) == later
-    assert merge.authority(working, world) == merge_gap.HELD
+    later = mergeread.latest(landing, MOVED_TREE)
+    assert later is not None
+    assert later.verdict == "merge"
+    assert merge_gap.held(landing, later)
+    assert merge.authority(working, world) == merge.CALLED
     assert code_of(merge.decide(working, world, BY_MERGER, TREE)) == "merger-rule"
     seen = Look(
         record=working, basis=MergeBasis(tree=MOVED_TREE, base=MOVED, land="agent")
     )
-    assert merging.owner_reason(seen) == merge_gap.HELD
+    assert merging.owner_reason(seen) == merge.CALLED
     assert merging.merge_wait(seen) == merging.OWNER
 
 
-def test_a_second_gap_on_a_moved_base_stands_when_the_base_goes_back() -> None:
-    # The builder fixed the first gap; the merge agent approved the new tip, then a moved
-    # base brought a second gap, which calls the owner; then the base went back.
-    approved = replace(READ, tip=OTHER)
-    second = replace(GAPPED_MOVED, tip=OTHER, gap="the second gap")
-    record = careful_open(
-        proposed=replace(CAREFUL_PROPOSAL, tip=OTHER),
-        reads=(GAPPED, approved, second),
-        gap_round=ROUND,
+def test_a_merge_held_by_the_round_stays_the_owners_when_the_base_moves_again() -> None:
+    working = held_by_the_round()
+    on_moved = Look(
+        record=working, basis=MergeBasis(tree=MOVED_TREE, base=MOVED, land="agent")
     )
-    no_merge_but_a_new_read(record)
-    assert merge.authority(record, REVERTED) is not None
+    owners_merge_with_no_read(working, THIRD_BASIS)
+    on_third = Look(record=working, basis=THIRD_BASIS)
+    assert merge_calls.calling(on_third) == merge_calls.calling(on_moved)
+    world = facing(rules=AGENT, base=THIRD, base_tree=THIRD_TREE)
+    assert phases.due(working, world) == Due(
+        step="merge", why=f"the owner merges it: {merge.CALLED}", by="owner"
+    )
+
+
+SECOND_GAP = replace(GAPPED_MOVED, tip=OTHER, gap="the second gap")
+# Origin's base gone back to the tree of the first base, with the builder's new tip.
+BACK_ON_OTHER = facing(
+    rules=AGENT,
+    base="d" * 40,
+    tip=OTHER,
+    remote=OTHER,
+    local=OTHER,
+    pull=replace(SEEN, head=OTHER),
+)
+
+
+def second_gap(*reads: MergeRead) -> Record:
+    """The builder fixed the first gap on the new tip, which the checks and the review
+    covered; the merge agent approved it, then a moved base brought a second gap, which calls
+    the owner; `reads` come after it."""
+    approved = replace(READ, tip=OTHER)
+    return careful_open(
+        proposed=replace(CAREFUL_PROPOSAL, tip=OTHER),
+        reads=(GAPPED, approved, SECOND_GAP, *reads),
+        gap_round=ROUND,
+        pushed=OTHER,
+        checked=replace(CHECKED, tip=OTHER),
+        reviews=(replace(REVIEWED, tip=OTHER),),
+    )
+
+
+def test_a_second_gap_on_a_moved_base_stands_when_the_base_goes_back() -> None:
+    # The second gap is the owner's: it is kept when the base goes back, and no read of the
+    # tree it went back to is due.
+    record = second_gap()
+    owners_merge_with_no_read(record, REVERTED_BASIS)
+    assert merge.authority(record, BACK_ON_OTHER) == merge.CALLS
+    due = phases.due(record, BACK_ON_OTHER)
+    assert (due.step, due.by) == ("merge", "owner")
+
+
+def test_a_merge_read_after_a_second_gap_gives_the_merge_agent_nothing() -> None:
+    # A gap call after the task's gap round is an earlier call: a later read that says
+    # merge, on any base, leaves the merge the owner's.
+    later = replace(READ, tip=OTHER, base="d" * 40, base_call="safe", why="fine")
+    record = second_gap(later)
+    assert kept_read.called(record.landing or Landing(), careful=True) == SECOND_GAP
+    assert merge.authority(record, BACK_ON_OTHER) == merge.CALLED
+    found = merge.decide(record, BACK_ON_OTHER, BY_MERGER, TREE)
+    assert code_of(found) == "merger-rule"
 
 
 def test_a_moved_base_with_its_new_read_still_merges() -> None:
@@ -464,7 +545,7 @@ LOOKED_ROUND = replace(ROUND, tip=looked.TIP)
 def test_waits_for_you_shows_no_merge_while_the_gap_is_the_sessions(seen: Look) -> None:
     assert merging.gap_of_session(seen)
     assert merging.merge_wait(seen) == "relands"
-    assert merging.calling(seen) is None
+    assert merge_calls.calling(seen) is None
     assert waiting.rows((seen,), now=looked.LATER) == ()
 
 

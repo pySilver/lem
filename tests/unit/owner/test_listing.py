@@ -58,7 +58,8 @@ def test_waiting_and_the_landing_agree_that_no_read_covers_a_base_that_returned(
     tmp_path: Path,
 ) -> None:
     # Only the newest read of the tip covers a base: the call of base A, older than the read
-    # of base B, is not selected again when the base goes back to A's tree.
+    # of base B, is not selected again when the base goes back to A's tree. It keeps the
+    # merge the owner's, as an earlier call, on every base.
     repo = RealRepo.init(tmp_path, {"README.md": b"base A\n"})
     where = workspace(repo.checkout)
     base_a = run_git(repo.checkout, "rev-parse", "origin/main")
@@ -77,12 +78,14 @@ def test_waiting_and_the_landing_agree_that_no_read_covers_a_base_that_returned(
     assert base_again != base_a
     assert run_git(repo.checkout, "rev-parse", "origin/main^{tree}") == tree_a
     world = facing(tip=call.tip, base=base_again, base_tree=tree_a)
-    assert phases.opened(task, world).step == "merge-review"
+    due = phases.opened(task, world)
+    assert (due.step, due.by) == ("merge", "owner")
 
     found = result(lem("waiting", cwd=repo.checkout))
-    # no review and no merge waits for him: the merge agent reads the base of now first
-    assert {"review", "merge"}.isdisjoint(row["kind"] for row in found["rows"])
-    assert found["pull_requests"] == []
+    # his review and his merge wait for him, with the read of base B: no read of the base
+    # of now is due
+    kinds = [row["kind"] for row in found["rows"] if row["task"] == task.task.slug]
+    assert kinds == ["review", "merge"]
 
 
 def test_waiting_does_not_ask_for_a_merge_after_the_forge_merged_it(

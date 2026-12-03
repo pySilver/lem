@@ -86,7 +86,8 @@ has checked this change on top of them. `moved.checks_ran_on` is the base the ch
 `moved.base_now` and `base` the base your read covers, `moved.commits` each commit between them
 with its subject, `moved.files` the files they changed, and `moved.overlap` those of them this
 change touches too. Your read covers `base` and no later one:
-when the base moves again before the merge, a fresh agent reads it again.
+when the base moves again before the merge, a fresh agent reads it again, unless the merge is the
+owner's or your read names a gap; then your read stays in force for him or for that gap.
 
 Your call is whether this change merges on that base as it is, or needs another round of the
 checks on it. No rule of files makes it for you. Read:

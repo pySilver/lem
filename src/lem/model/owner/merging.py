@@ -1,27 +1,27 @@
 """Who the merge of an open pull request waits for
 (`board_model.merge_wait` on `main`): only the owner's is a row of what waits for him.
 
-`reads`: the merge agent, while no settled read covers the proposed tip, and after Lem refused a
-merge because the base moved and no read of that tip answered it. `merges`: the board's server,
-on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
-merge stands, or while a merge call is queued on the forge. `relands`: the task's
-session, once the owner's careful word came after a proposal made without it and no merge call is
-queued on the forge, after GitHub refused the merge agent's merge of the tip for a conflict
-(`model/landing/conflict_kept.py`), once a read of the tip said that the moved base needs another
-round, while the owner's merge stands on a moved base and the task holds the front of the merge
-line, or while a read names a gap a builder closes, or that builder works, in a careful change,
-when nothing but its call makes the owner merge (`merge_gap.py`).
+`reads`: the merge agent, while no settled read counts for the proposed tip on origin's base as
+last fetched (`counted`: none covers it, and none is kept there because the merge is the owner's
+or its gap the session's, `kept_read.kept`), and after Lem refused a merge because the base
+moved and no read of that tip answered it. `merges`: the board's server, on a read whose verdict
+is `merge` for a request the merge agent may merge, while the owner's merge stands, or while a
+merge call is queued on the forge. `relands`: the task's session, once the owner's careful word
+came after a proposal made without it and no merge call is queued on the forge, after GitHub
+refused the merge agent's merge of the tip for a conflict (`model/landing/conflict_kept.py`),
+once a read of the tip said that the moved base needs another round, while the owner's merge
+stands on a moved base and the task holds the front of the merge line, or while a read names a
+gap a builder closes, or that builder works, in a careful change, when nothing but its call
+makes the owner merge (`merge_gap.py`).
 `front`: the task at the front of the merge line, while the owner's approval of this task
-stands and waits behind it, with its base moved or a read that covers its tip
-(`model/landing/merge_front.py`). `owner`: an open task with no proposal, any other refusal by
-GitHub, a refusal by Lem's rules, a read that calls him, and a read that came after Lem's refusal
-for the base and gave no verdict. A merge intent with no outcome on record asks the owner to check
-GitHub. A parked task waits for no new merge.
+stands and waits behind it, with its base moved or a read that counts for its tip
+(`model/landing/merge_front.py`, `merge_behind.py`). `owner`: an open task with no proposal,
+any other refusal by GitHub, a refusal by Lem's rules, a read that calls him, and a read that
+came after Lem's refusal for the base and gave no verdict. A merge intent with no outcome on
+record asks the owner to check GitHub. A parked task waits for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal
-
-from msgspec.structs import replace
 
 from lem.model.landing import (
     careful_words,
@@ -33,6 +33,7 @@ from lem.model.landing import (
     merge_recheck,
     mergeread,
 )
+from lem.model.landing.kept_read import counts
 from lem.model.owner import merge_behind
 from lem.records.holds import Parked
 from lem.records.landing.record import Landing
@@ -67,7 +68,7 @@ def merge_wait(look: Look) -> Wait | None:
     if landing.accepted is not None or careful_words.after_proposal(record):
         return RELANDS if landing.accepted is None else MERGES
     refused = landing.refused
-    if merge_behind.behind(look):
+    if merge_behind.behind(look, counted):
         return FRONT
     return (
         refused_wait(look, landing, refused)
@@ -85,7 +86,7 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
     restands = bool(base and merge_recheck.moved(landing, base) and stands)
     if restands or mergeread.another_round(landing) is not None:
         return RELANDS
-    read = mergeread.latest(landing, look.basis.tree)
+    read = counted(look)
     if read is None:
         return "reads"
     if stands:
@@ -127,28 +128,17 @@ def calls_after_base_refusal(
     base_tree: str | None = None,
     read_after_refusal: bool | None,
 ) -> bool:
-    """Whether a read calls the owner with no verdict after a refusal for a moved base."""
+    """Whether a read calls the owner with no verdict after a refusal for a moved base: the
+    read that counts on `base_tree`. A read with no verdict is kept whatever the owner's
+    reasons, so none are asked."""
     if refused.source != "lem" or refused.kind != "base":
         return False
-    read = mergeread.latest(landing, base_tree)
+    read = counts(landing, base_tree, owners=False)
     if read is None or read.verdict is not None:
         return False
     if read_after_refusal is not None:
         return read_after_refusal
     return read.at > refused.at
-
-
-def calling(look: Look) -> MergeRead | None:
-    """The settled review, if any, of a merge that waits for the owner; none while the gap it
-    names is the task's session's: due for a builder, or while its builder works."""
-    landing = look.record.landing or Landing()
-    read = mergeread.latest(landing, look.basis.tree)
-    if landing.intent is not None or read is None:
-        return None
-    if read.verdict != "merge":
-        return None if gap_of_session(look) else read
-    why = owner_reason(look)
-    return None if why is None else replace(read, why=why)
 
 
 def owner_reason(look: Look) -> str | None:
@@ -168,10 +158,21 @@ def owner_reason(look: Look) -> str | None:
 
 
 def gap_of_session(look: Look) -> bool:
-    """Whether the newest read names a gap a builder closes, which is the task's session's and
-    not the owner's: in a careful change, no gap round yet, or the round's builder still works
-    on the read's tip, and nothing but the call makes him merge."""
-    landing = look.record.landing or Landing()
-    read = mergeread.latest(landing, look.basis.tree)
-    owned = merge_gap.session_step(look.record, read) is not None
+    """Whether the read that counts names a gap a builder closes, which is the task's
+    session's and not the owner's: in a careful change, no gap round yet, or the round's
+    builder still works on the read's tip, and nothing but the call makes him merge. Never
+    while his approval stands: `merge.due` asks it before the gap, so his word beside a gap is
+    his merge, or its recheck on a moved base."""
+    if merge_approval.stands(look.record).standing is not None:
+        return False
+    owned = merge_gap.session_step(look.record, counted(look)) is not None
     return owned and owner_reason(look) is None
+
+
+def counted(look: Look) -> MergeRead | None:
+    """The read that counts for the proposed tip on origin's base as last fetched
+    (`kept_read.counts`): the read that covers it, else the read kept there, with the reasons
+    the landing rules give the merge to the owner (`owner_reason`)."""
+    landing = look.record.landing or Landing()
+    owners = owner_reason(look) is not None
+    return counts(landing, look.basis.tree, owners=owners)

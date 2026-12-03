@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.kernel.files import digest
-from lem.model.owner import merging, picked
+from lem.model.owner import merge_calls, picked
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
@@ -32,7 +32,7 @@ def review_of(found: RowFacts) -> MergeRead | None:
     """The Inbox asks only for a reviewed proposal that the owner can merge."""
     if not tip_of(found) or found.row.conflict or refusal_of(found):
         return None
-    return merging.calling(found.look)
+    return merge_calls.calling(found.look)
 
 
 def identity(review: MergeRead | None) -> str | None:

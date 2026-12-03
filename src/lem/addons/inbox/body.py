@@ -92,7 +92,7 @@ def merge(found: RowFacts) -> tuple[str, str]:
 def merge_said(found: RowFacts) -> str:
     """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its reason
     folded into Lem's one line (its review is attached), or, for a review that would merge, the
-    rule of Lem's that gives the merge to him (`model/owner/merging.calling`), and his word that
+    rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and his word that
     he reviews the task beside a call; then each pick by time of the task in one line. No text
     of a file stands in the block."""
     read = merges.review_of(found)

@@ -114,7 +114,8 @@ def opened(record: Record, world: World) -> Due:
             "the merge agent's read of this tip says the moved base needs another round"
         )
         return Due(step="start", why=f"{why}: a new round")
-    if latest(landing, world.base_tree) is None:
+    covered = latest(landing, world.base_tree)
+    if covered is None and merge.kept(record, world) is None:
         why = "no read of the merge agent covers this tip on origin's base as it is now"
         return Due(step="merge-review", why=why)
     return merge.due(record, world)
