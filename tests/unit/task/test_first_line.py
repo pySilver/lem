@@ -5,12 +5,16 @@ correct the read (`FirstLine` of `main`'s `tests/unit/test_task.py`)."""
 from datetime import date
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
 from lem.app.tasks import first_line as saying
 from lem.model.task import first_line, quotes
 from lem.model.task.outcome import outcome_of
+from lem.records.approvals import Approval
+from lem.records.criteria import Criteria
+from lem.records.criterion import Criterion
 from lem.records.holds import OwnerHold
 from lem.records.task import Shape, Task
 from lem.records.tickets import Ticket
@@ -20,7 +24,8 @@ from unit.task import spaces
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.task import TaskType, Then
+    from lem.records.approvals import ApprovedBy
+    from lem.records.task import Status, TaskType, Then
 
 FAST = "Fast track: one builder, the checks, one read, then the pull request."
 WRONG_FAST = "Wrong read? /lem standard-track, /lem be-careful."
@@ -101,6 +106,44 @@ def test_the_fast_track_of_someone_elses_ticket_waits_for_his_yes() -> None:
         "the fast track: one builder, the checks, one read, then the pull request. "
         f"{yes}"
     ) in present(say(queued, read))
+
+
+def approved_by(by: ApprovedBy) -> Criteria:
+    """The criteria of the footer, approved once by `by`."""
+    approval = Approval(
+        number=1,
+        at=MOMENT,
+        by=by,
+        size="small",
+        why="one word",
+        digest="d",
+        criteria=(Criterion(number=1, text="The footer says Terms."),),
+    )
+    return Criteria(approvals=(approval,))
+
+
+@pytest.mark.parametrize("status", ["shaping", "building"])
+def test_someone_elses_fast_criterion_he_approved_leaves_him_nothing(
+    status: Status,
+) -> None:
+    read = first_line.Read(criteria=CRITERIA.format("The footer says Terms."))
+    footer = task(
+        "shop-14-footer-terms",
+        "SHOP-14",
+        shaped("fix", "fast", someone_else=True),
+        status=status,
+        branch="fix/shop-14-footer-terms",
+    )
+    fast = f'fix: "the footer says Terms". Branch fix/shop-14-footer-terms. {FAST} '
+    # his own yes on record makes it as his own request
+    his = replace(footer, criteria=approved_by("owner"))
+    assert say(his, read) == f"{fast}Nothing waits for you. {WRONG_FAST}"
+    # an approval without him lets the builder start, and leaves him the pull request
+    alone = replace(footer, criteria=approved_by("alone"))
+    assert say(alone, read) == (
+        f"{fast}Nothing waits for you but the pull request, which calls you: you did not "
+        f"approve its criterion. {WRONG_FAST}"
+    )
 
 
 def test_the_standard_track_with_an_interview_quotes_the_outcome() -> None:
