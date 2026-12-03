@@ -52,8 +52,16 @@ The facts the plan rests on, read in the strings of the installed Plannotator 0.
   any text after them; one that never closes runs to the end of the text, Lem's question too. A
   `~~~` line is no fence at all (`codeFenceCloseIndex`). The server's reader and the client's
   renderer agree on this.
+- Display math (`walkTopLevelLines` with `scanDisplayMath`): a trimmed line that starts with `$$`
+  or `\[` opens math, which closes on the same line or on a later one before a blank line. When
+  text follows the close on its line, the walk reads that text again as a line of its own: after
+  `$$x$$ ```python` a fence opens, and after `$$x$$ :::note` a block opens. Math with no close
+  before a blank line is no math, and its line is read as any other.
 - Outside a block, `- [ ]`, `Recommended:`, `Stopped:` and `Holds up:` lines make no card: they
   are read only inside a question block.
+- A note on an attached file comes back in the reply under the file's path alone, "one section
+  per file and version" (`qyt`, and the reply's text "The following feedback is on the files you
+  attached"): the reply does not say which message the file was attached to.
 - A `mermaid` fence draws as a diagram, an `html` fence as a live page in a sandbox, local
   pictures show, and raw HTML is cleaned and drawn.
 
@@ -72,16 +80,25 @@ one file write of the same size at each send.
      indent, and leaves every other line as it is (decision 2). `shown` gives the whole text of
      `criteria.md` through that function: no fence, no cut, no `MAX_LINES`, no load part before
      it (the load stands once, where the file has it), no line about the Criteria tab.
+     The text comes from one read of the file with no strip (question 6): `read_document`
+     strips both ends, so `criteria_of` reads the file itself, and the message and the copy take
+     the same lines, a blank first line too. A file of blank lines only gives no text, as today.
      `grilled_of` gives Lem's lines (`told.checks`) as today, then the agents' words as
      Markdown built from the grilling record (`told.grilling`), through the same line change:
      for each agent with words, a line with its name, number and seat, then one list item for
-     each obstacle (`Criterion 1, at PLACE: MEANS`, as `grill_block.touched` names it), each
+     each obstacle (``Criterion 1, at `PLACE`: MEANS``, as `grill_block.touched` names it, the
+     place in a code span that Lem writes: the record keeps the place with no backticks,
+     `grill_form.place_of`, and `grill_form.AT` lets no backtick into it, question 7), each
      guess (`Guess: ...`) and its failure (`Failed: ...`). `grill_block.block_of` stays as it is
      for the pull request and the page at the Mac.
-   - The attached copy: at each send of a criteria question, write `criteria.md` through the
-     same line change into `inbox/criteria.md` of the task's folder, the same number of lines in
-     the same order, and attach that path (decision 1). A `criteria.md` that does not read gives
-     no copy and no attachment, as today it gives no text.
+   - The attached copy: at each send of a criteria question, write that same text through the
+     same line change into `inbox/MARK/criteria.md` of the task's folder, the same number of
+     lines in the same order, and attach that path (decision 1). MARK is the digest of that
+     `criteria.md`, the one `lem criteria digest SLUG --file TASK_DIR/criteria.md` prints
+     (`app/criteria/marks.marked` with the path: `texts.sheet_at`, then `digest.of_texts`), so
+     that a note names the text it was put on (question 1). A `criteria.md` that does not read
+     gives no copy and no attachment, as today it gives no text; one whose digest is refused
+     gives the text and no copy.
    - `src/lem/addons/inbox/prepare.py` and `src/lem/addons/inbox/payload.py`: the copy in
      `Material` and in the message's attachments for a criteria wait with a session; the module
      docstrings and the `Material` docstring say what is true now (the criteria's own Markdown
@@ -97,21 +114,30 @@ one file write of the same size at each send.
      `## The load` give every line in order with no fence around them; an indented `:::question`
      line and a `:::note` line reach the message as `\:::...` at the same indent, `- [ ] Drop the
      column` and `Recommended: yes` stay as they are, and the body has exactly one line that
-     opens a block, Lem's `:::question-text`; the attachment is `inbox/criteria.md`, its lines
-     equal the file's line for line but the changed ones, and line 14 is line 14).
+     opens a block, Lem's `:::question-text`; the attachment is `inbox/MARK/criteria.md`, MARK
+     the file's digest, its lines equal the file's line for line but the changed ones, and line 14
+     is line 14, also in a file whose first line is blank; criteria changed after the first send
+     give a second path beside the first).
      `tests/unit/criteria/test_grilling.py`: the shared assert at about lines 219-227 splits in
      two: the pull request keeps the `text` block as today, and the Inbox gets criterion 4's
      obstacle as Markdown under "Fable (1) read the criteria against the code: 1 obstacle." with
-     its backticks, bold and link as written.
+     the place `src/lem/addons/inbox/payload.py:98`, kept with no backticks, in a code span, and
+     the bold and the link of its `means` as written.
 2. **Lem refuses criteria that Plannotator would read with an open fence, where the session's
    command takes `criteria.md`** (criterion 3).
-   - A new module in `src/lem/model/criteria/` (for example `inbox_fences.py`) with the scan of
-     "How Plannotator reads the message": backtick fences only, a trimmed line that starts with
-     three backticks opens, a line of `^\s*` and at least as many backticks closes, `~~~` is no
-     fence. It refuses an open one with the code `open-fence`, a `why` that names the line number
-     and the line, and a `fix` (close it, or put a sample that holds fences in a longer fence).
-     `src/lem/model/criteria/fences.py` stays as it is: the landing and the readers of the plan
-     keep their own rule.
+   - A new module in `src/lem/model/criteria/` (for example `inbox_fences.py`) with the walk of
+     "How Plannotator reads the message", line by line as `walkTopLevelLines` reads them:
+     backtick fences only, a trimmed line that starts with three backticks opens, a line of `^\s*`
+     and at least as many backticks closes, `~~~` is no fence; display math that starts with `$$`
+     or `\[` and closes before a blank line is passed over, and the text after its close is read
+     again as a line (question 4); a line whose trimmed text starts with `:::` is passed over, as
+     task 1 changes it. It refuses a fence that never closes with the code `open-fence`, a `why`
+     that names the line number and the line, and a `fix` (close it, or put a sample that holds
+     fences in a longer fence). It refuses a block that opens in the text after a math close with
+     the code `open-block`, a `why` that names the line, and a `fix` (put the `:::` text on a line
+     of its own), since task 1 leaves that line as it is and the block would run over Lem's
+     closing `:::` (question 3). `src/lem/model/criteria/fences.py` stays as it is: the landing
+     and the readers of the plan keep their own rule.
    - The commands that take `criteria.md` before it reaches the owner run it: `lem criteria grill
      SLUG start` (`src/lem/app/criteria/grill_start.py`, before anything is written, and also when
      no seat starts), `lem criteria change SLUG --file FILE` (`src/lem/app/criteria/change.py`, on
@@ -124,7 +150,9 @@ one file write of the same size at each send.
    - Tests in `tests/unit/criteria/`: the scan on its own (```` ```python ```` at line 14 with no
      close names line 14; `~~~` / ```` ``` ```` / `~~~` is open; the same with a closing ```` ``` ````
      goes on; a ```` ```` ```` fence that holds ```` ``` ```` lines and closes goes on; a fence
-     indented under a list item counts), then one case for each of the three commands that
+     indented under a list item counts; `$$x$$ ```python` at line 14 with no close names line 14;
+     `$$` / `x` / `$$ ```python` with no close is open; `$$x$$ :::note` is refused as
+     `open-block`; an indented `:::question` line and `$$x$$` alone go on), then one case for each of the three commands that
      refuses such a file and writes nothing, and one that `lem criteria approve` of an approved
      task's file with such a fence is not refused by it.
 3. **The texts: the agents' brief, the interview, the fast track, the reading of his reply, the
@@ -141,11 +169,18 @@ one file write of the same size at each send.
    - `skills/lem/stages/new.md`, the fast track's wait for his yes: his note on the attached file
      is his change of the one criterion, written into `criteria.md` in his words, and the read
      with `--wait criteria` is given again.
-   - `skills/lem/harness/claude-code/ask-owner.md`, "His reply": his annotations on an attached
-     file come after his answers in the reply, under the file's name and the message it was
-     attached to; a note on the attached `criteria.md` of the message whose criteria question
-     still waits is his note on the criteria (the stage's rule above), never his yes; a note on
-     the file of a question that no longer waits is only his words.
+   - `skills/lem/harness/claude-code/ask-owner.md`, "His reply": his notes on an attached file
+     come in the reply under the file's path, one section for each file and version, and the
+     path names no message. A rule of its own goes before step 1 and before the paragraph of a
+     reply that answers no question (questions 1 and 2): a reply that carries a note on
+     `inbox/MARK/criteria.md` while the task's criteria question still waits (`lem task show
+     SLUG`) and MARK is the digest that `lem criteria digest SLUG --file TASK_DIR/criteria.md`
+     prints is his note on the criteria, taken by the stage's rule above, whatever his answers
+     say ("Yes" too) and also when it answers no question; step 2 and that paragraph take only a
+     reply with no such note. A note on a copy of another MARK, or one that comes when no
+     criteria question waits, is only his words, answered in the thread. When the criteria's
+     page is up at the Mac, the session closes it (`lem ask close PAGEID`) before it acts on the
+     note, since a session shows one page and the stage asks again with a new one (question 5).
    - `docs/phone.md`, the criteria bullet near line 55: the whole text as Markdown with its
      charts, `criteria.md` attached for notes on its lines, the agents' words drawn as Markdown;
      no 60-line cut.
@@ -157,11 +192,14 @@ Tasks 1, 2 and 3 touch no common file and run at one time, in the one worktree.
 ## Decisions of the plan
 
 1. **The attachment is a copy of `criteria.md` with the `:::` lines changed, at
-   `inbox/criteria.md` of the task's folder.** It assumes that Plannotator reads question blocks
-   out of an attached Markdown file, which the binary shows (above); the owner's direction says
-   "if it does, Lem attaches a copy of `criteria.md` with the `:::` lines changed as in the
-   message, line for line". The copy has the name `criteria.md`, so his note names that file,
-   and the same lines, so line 14 is line 14. Undo: attach `criteria.md` itself.
+   `inbox/MARK/criteria.md` of the task's folder, MARK the digest of the text it copies.** It
+   assumes that Plannotator reads question blocks out of an attached Markdown file, which the
+   binary shows (above); the owner's direction says "if it does, Lem attaches a copy of
+   `criteria.md` with the `:::` lines changed as in the message, line for line". The copy has the
+   name `criteria.md`, so his note names that file, and the same lines, so line 14 is line 14.
+   A note comes back under the file's path alone, so the path names the text: a note on the copy
+   of criteria that changed since has another MARK, and criterion 6's last case reads it as words
+   only (question 1). Undo: attach `criteria.md` itself.
 2. **A `:::` line changes by one backslash before its first colon.** CommonMark reads `\:` as a
    colon, so the line draws as written, and Plannotator's opener tests the trimmed line against
    `^:::`, which `\:::` does not match. Every such line changes, a bare `:::` and one inside a
@@ -172,7 +210,11 @@ Tasks 1, 2 and 3 touch no common file and run at one time, in the one worktree.
    command after `criteria.md` is the grilling's start, a change of his note goes through `lem
    criteria change --file`, and a lead's doubt and the fast track's criterion for someone else's
    request wait through `lem task read --wait criteria` (`stages/interview.md`, steps 4-6;
-   `stages/plan.md`, step 1; `stages/new.md`, "The fast track"). Undo: the three calls.
+   `stages/plan.md`, step 1; `stages/new.md`, "The fast track"). Its walk follows Plannotator's,
+   display math too (questions 3 and 4); it refuses a block in the text after a math close,
+   which the line change of decision 2 leaves as it is: none of the 65 `criteria.md` files of
+   this repository's state folder has `$$` (`grep -l`, 2026-12-03), so the refusal costs a task
+   nothing today. Undo: the three calls.
 4. **Not added: a closing fence that the message adds after criteria still open.** It would guard
    a task whose criteria were written before this release and wait now; today none waits (the
    open tasks are this one and plannotator-port, past its criteria, `lem task list`,
