@@ -175,14 +175,14 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   2026-11-17). With no hooks, propose the linter and the type check the repository has as well;
 - `checks.tests`, from the test commands of `checks.commands` and `checks.serial`: for each, the
   start that every test run of its suite shares, with the words that pick a part of the suite
-  left out (a level, a marker, a path). `.venv/bin/python -I -B tests --level landing` gives
-  `.venv/bin/python -I -B tests`, so that a builder's
-  `.venv/bin/python -I -B tests --level unit tests/unit/test_x.py` starts with it. When the test
-  configuration in `examined.md` shows that the suite's runner is also called alone (`uv run
-  pytest` beside `make test`), propose that start too. A linter, a type check or a command of
-  `checks.setup` is no entry. Lem never runs these: a Bash command of a task's agent that starts
-  with one runs as `lem fence -- COMMAND`, which takes a place of the machine (`load.slots`, the
-  load fence), and with no entry the fence holds nothing. With no test command in the checks the list stays empty;
+  left out (a level, a marker, a path). `uv run pytest tests` gives `uv run pytest`, so that a
+  builder's `uv run pytest tests/test_cart.py` starts with it; `go test ./...` gives `go test`.
+  When the test configuration in `examined.md` shows that the suite's runner is also called alone
+  (`uv run pytest` beside `make test`, `npx vitest` beside `npm test`), propose that start too.
+  A linter, a type check or a command of `checks.setup` is no entry. Lem never runs these: a
+  Bash command of a task's agent that starts with one runs as `lem fence -- COMMAND`, which
+  takes a place of the machine (`load.slots`, the load fence), and with no entry the fence holds
+  nothing. With no test command in the checks the list stays empty;
 - `checks.serial`, only when `examined.md` shows a sign of a suite that two tasks cannot run at
   the same time: the test command of that suite, your guess from the file the sign is in, out of
   `checks.commands`. The checks run it after `checks.commands` pass, under one lock for the
@@ -253,7 +253,7 @@ rules.
 Run each command of the checks once, at the root, for the last line the hand-over page shows, and each
 `checks.serial` command through `lem serial -- COMMAND`. Then look at
 what they left that git neither tracks nor ignores (`git status --porcelain --untracked-files=all`):
-a cache of Python's bytecode, a coverage file, a build folder. Propose an ignore line for each kind
+a cache of a compiler or a test runner, a coverage file, a build folder. Propose an ignore line for each kind
 in the repository's ignore file, `.gitignore` when it has none, in the onboarding's commit, and
 list them on the hand-over page among the assumptions ("change ignore none" leaves them out). The
 checks remove such files after every run anyway (`stages/land.md`, step 4), so the lines keep the

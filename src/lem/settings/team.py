@@ -112,7 +112,7 @@ class Checks(Table, frozen=True, kw_only=True):
         msgspec.Meta(
             description=(
                 "checks.tests: the start of each command that runs the project's tests, a "
-                'list, as tests = [".venv/bin/python -I -B tests"]'
+                'list, as tests = ["uv run pytest", "go test"]'
             )
         ),
     ] = ()
