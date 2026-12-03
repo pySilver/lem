@@ -328,3 +328,89 @@ sequenceDiagram
 - A live send to the Inbox and a live card through the port: decision 6.
 - A goal-setup page whose tab closes without Close: the source says it waits for ever, and step 3
   owns how Lem ends a page.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the
+  seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. One reviewer sat. Another family than
+  the defender's.
+- Defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+Seven turns, ten questions in the reviewer's first list, none raised after it. Each fact the
+reviewer named was checked against the source of Plannotator's tag `v0.29.17` (commit 8c3193a7)
+and Lem's code before the answer.
+
+The list, as the reviewer numbered it:
+
+1. **How does an interview or facts page open on the second Mac?** Settled: Plannotator 0.29.17
+   takes `--tailscale` only for `review` and `annotate` (`apps/hook/server/index.ts`,
+   `TAILSCALE_COMMANDS`), so the port refuses an interview or facts page for a second Mac before
+   the program starts (decision 9), and a question from a second Mac can use an annotate page in
+   step 3. Settled by the two, not checked by the review.
+2. **What stops a call from starting an Inbox that the owner stopped?** A design choice. The
+   plan: an Inbox or card call runs only after `plannotator inbox status --json` says the Inbox
+   runs (decision 1, citing criterion 10 and `src/lem/addons/inbox/door.py`, `status`); a stop in
+   the moment between that status and the call lets `ensureInboxRunning` start the Inbox again.
+   The reviewer: a call that cannot start the Inbox, as `src/lem/addons/inbox/client.py` sends
+   over HTTP after its status read. The ladder takes it (`stages/plan.md`, step 5).
+3. **What keeps a same-Mac page off the tailnet when the shell sets `PLANNOTATOR_TAILSCALE=1`?**
+   Settled: the page starts from no `PLANNOTATOR_` variable but the data folder and sets
+   `PLANNOTATOR_TAILSCALE=0`; the flag outranks it and it outranks the settings' key
+   (`packages/shared/config.ts`, `resolveSessionTailscale`; decision 10). Settled by the two, not
+   checked by the review.
+4. **What keeps the real refusal case away from the owner's Inbox if the shell has
+   `PLANNOTATOR_PAIRING`?** Settled: `CLEARED_PREFIXES` of `tests/conftest.py` takes
+   `PLANNOTATOR_` (task 2). Settled by the two, not checked by the review.
+5. **How does an open fail and release the program before it returns an address?** Settled: an
+   exit before the ready line is a fault, no line in 10 seconds stops the program and faults, and
+   "An open never returns with a live program and no address" covers a ready line that does not
+   decode ("How it works", step 2; task 1). Settled by the two, not checked by the review.
+6. **How does the reader tell a valid nonzero status from a failed command?** Settled: the whole
+   output is one JSON document; `inbox status --json` exits 0, 1 and 2 with its report, each a
+   status; for `inbox call` and `card` exit 1 or 2 is a refusal that keeps all of standard error;
+   a doctor row turns a fault of the adapter into its own failure (tasks 1 and 4). Settled by the
+   two, not checked by the review.
+7. **Which input does the heading check read?** A design choice. The plan: an annotate file's
+   first line is a `# ` heading, and a bundle's `title` is a required string that is not empty
+   (task 1, decision 4). The reviewer: a title of spaces passes that check, and Plannotator trims
+   it away (`packages/core/goal-setup.ts:204` and `:219`). The defender had no refutation. The
+   ladder takes it.
+8. **How does a case know the GitHub runner of the landing level?** Settled: no skip anywhere,
+   and Shadow CI installs Plannotator 0.29.17 before the landing level (decision 5, task 2).
+   Settled by the two, not checked by the review.
+9. **How does the visual-explainer row tell that Claude Code loads the skill?** A design choice.
+   The plan: loose skills from `claude_home` (`CLAUDE_CONFIG_DIR` or `~/.claude`), plugins through
+   `plugins.reaching` and `plugins.enabled`, which read `HOME/.claude` for every plugin row of
+   `lem doctor` today; `CLAUDE_CONFIG_DIR` is not set on the owner's Mac. The reviewer: the new row
+   checks the active configuration for both sources (`src/lem/adapters/claude_plugin.py`,
+   `selected`). The ladder takes it.
+10. **What makes the stand-in fail if the adapter sends to the wrong thread?** Settled: the
+    stand-in writes each call it got, the case checks `thread` and `reply_to`, and the send record
+    requires the thread's name (tasks 1 and 2). Settled by the two, not checked by the review.
+
+The mechanisms the repairs added, with the reviewer's word:
+
+- The status read before each Inbox or card call (question 2): a layer over decision 1, which
+  cites criterion 10 and `door.py`, `status`. Open as a design choice.
+- The 10-second limit and the stop of an open with no address (question 5): a layer over "How it
+  works", step 2, which rests on Plannotator's ready file (`handleServerReady`). Closed.
+- The Plannotator install step of Shadow CI (question 8): at the cause, decision 5 changed.
+- The other repairs (questions 1, 3, 4, 6, 7, 9 and 10): at the cause.
+
+No addition was refused as unpriced.
+
+What changed in the plan:
+
+- "How it works": step 1 (the page environment, the heading of a bundle), step 2 (an open with
+  no address).
+- Task 1: the refusal of a goal-setup page for a second Mac, the environment from no
+  `PLANNOTATOR_` variable, the status read first, the whole-output reader and the exit codes, the
+  end of an open with no address, the first line and the bundle's `title`, the required thread
+  name; its unit cases.
+- Task 2: `tests/conftest.py` clears `PLANNOTATOR_`; no CI skip and the Shadow CI install; the
+  stand-in records each call; the stopped-Inbox case.
+- Task 4: the Board probe only when the Inbox runs; a fault of the adapter is its row's failure;
+  the skill row reads `claude_home` and the plugins that are on, with two more unit cases.
+- Decisions 1, 4 and 5 changed; decisions 9 and 10 are new.
