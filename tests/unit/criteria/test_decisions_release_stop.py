@@ -49,6 +49,18 @@ WRITES = {
         "lead",
     ),
     "breaker": ("breaker", world.SLUG, "--cause", "criteria"),
+    "log --experts": (
+        "log",
+        world.SLUG,
+        "--by",
+        "experts",
+        "--experts",
+        "no-such-question",
+        "--chose",
+        "a dash",
+        "--why",
+        "the experts chose it",
+    ),
 }
 READS = {
     "list": ("list", world.SLUG),
