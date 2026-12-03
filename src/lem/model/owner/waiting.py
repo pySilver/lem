@@ -17,7 +17,7 @@ from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.owner import held, merges, need, stalled
+from lem.model.owner import held, merges, need, open_cards, stalled
 from lem.model.owner.looks import Row
 from lem.records.holds import Parked, ReleaseHold
 
@@ -78,7 +78,7 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
 def going_rows(look: Look, tasks: Mapping[str, Task]) -> Rows:
     """The rows of a task that did not end and is not parked, beside its session's."""
     asked = held.hold_rows(look) + held.after_rows(look, tasks)
-    shown = held.blocked_rows(look) + held.card_rows(look)
+    shown = held.blocked_rows(look) + open_cards.card_rows(look)
     return asked + shown + merges.merge_rows(look)
 
 
