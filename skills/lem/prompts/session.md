@@ -272,9 +272,9 @@ No, with `source: session`, which a session before you recorded and did not fini
 his words on what the criteria should say, and it takes that step's change with his note as its
 note: his No is on record already, so its first part runs no `--typed`, and the change and the
 page that asks again follow, with no decision logged for it. A note that asks for the read ("No,
-read them") while a skip of the read stands (`criteria.skip` is `yes` in the task's `task.json`)
-takes that step's "No, read them" path of its third part first: `lem criteria skip SLUG no`,
-`--unchanged`, the read, and the page again; a note that changes no criterion (a direction, a
+read them") takes that step's "No, read them" path of its third part: `lem criteria skip SLUG no`
+only while a skip of the read still stands (`criteria.skip` is `yes` in the task's `task.json`),
+then `--unchanged`, the read, and the page again; a note that changes no criterion (a direction, a
 question) takes that step's `--unchanged` in place of the change. When a page of this session
 waits on the criteria as you start, close it first (`lem ask close`, as `ask-owner` closes a
 card), then act.
@@ -285,7 +285,8 @@ changed no criterion` (`board_answer` is absent then). While the hold he answere
 task's, the change stopped in the middle: run `lem criteria change SLUG --file
 TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends it, or first write that file as
 the interview's step 6 says when it is not there, or run `lem criteria change SLUG --unchanged`
-for a note that changes no criterion; then ask again as that step does.
+for a note that changes no criterion, or the read path above for "No, read them"; then ask again
+as that step does.
 
 ## The end
 
