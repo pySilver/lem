@@ -20,7 +20,6 @@ CRITERIA_YES = "The criteria wait for your yes"
 # The head of each wait of his own that its kind says alone.
 OWN = MappingProxyType(
     {
-        "skip-read": "Lem asks you whether to skip the personas’ read",
         "criteria": CRITERIA_YES,
         "plan": "The plan waits for you",
     }

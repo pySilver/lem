@@ -1,6 +1,6 @@
-"""An answer the board of Lem 0.4.6 took to the question of a hold (a breaker, a plan, the skip of
-a read), which no session took yet, on a record that 0.4.6 wrote (`old/`, the bytes of its own
-encoder from the sources of v0.4.6): `lem task show` gives it to the task's live session as
+"""An answer the board of Lem 0.4.6 took to the question of a hold (a breaker, a plan), which no
+session took yet, on a record that 0.4.6 wrote (`old/`, the bytes of its own encoder from the
+sources of v0.4.6): `lem task show` gives it to the task's live session as
 `board_answer`, and the list of what waits shows no row for that hold, since his answer is on
 record already."""
 
@@ -26,7 +26,6 @@ OLD = Path(__file__).with_name("old")
 CASES = {
     "breaker": ("breaker:old-breaker:2:20261125T100000Z", "help", "Keep the column."),
     "plan": ("plan:old-plan:20261125T100000Z", "build", None),
-    "skip": ("skip:old-skip:20261125T100000Z", "yes", None),
 }
 
 

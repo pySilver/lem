@@ -37,21 +37,18 @@ def test_each_wait_the_board_answers_asks_its_question_with_an_id_of_the_wait() 
     found = {
         "breaker": held(BreakerHold(number=2, since=MOMENT), status="building"),
         "plan": held(owner("plan"), status="planned"),
-        "skip": held(owner("skip-read"), status="shaping"),
         "criterion": held(owner("criteria"), status="shaping"),
     }
     asked = {topic: hold_question.standing(task) for topic, task in found.items()}
     assert {topic: one.id for topic, one in asked.items() if one} == {
         "breaker": f"breaker:gift-note:2:{STAMP}",
         "plan": f"plan:gift-note:{STAMP}",
-        "skip": f"skip:gift-note:{STAMP}",
         "criterion": f"criterion:gift-note:{STAMP}",
     }
     options = {topic: one.options for topic, one in asked.items() if one}
     assert options == {
         "breaker": ("help", "park", "drop"),
         "plan": ("build", "drop"),
-        "skip": ("yes", "no"),
         "criterion": ("yes", "no"),
     }
     breaker = asked["breaker"]

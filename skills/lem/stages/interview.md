@@ -147,11 +147,6 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    task of the night always takes it ("Without him"). His "No, read them", and a
    change of the text, take it back (step 6).
 
-   A task that Lem 0.4.8 held on its question whether to skip the read (`skip-read` in `lem task
-   show SLUG`) goes on by this rule, and either word of `lem criteria skip` gives the
-   interview's wait back. His saved answer to that question, when one came, decides first: on
-   his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
-
    **The grilling.** One agent, or two each alone, reads the criteria against the code for
    obstacles: what would stop the work or come back to him after his yes. It writes no plan.
    `lem criteria grill SLUG start` reads `criteria.md` of the task directory and prints the brief,

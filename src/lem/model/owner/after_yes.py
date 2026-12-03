@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 # The waits of the shape: a task under one of them is not past his yes, whatever it approved
 # before (a change of the criteria waits for his yes again).
-SHAPE = frozenset(("interview", "criteria", "skip-read"))
+SHAPE = frozenset(("interview", "criteria"))
 # The approvals that are his yes: his own, and Lem's in his name on the fast track.
 HIS = frozenset(("owner", "lem"))
 # The statuses of a task in its landing.

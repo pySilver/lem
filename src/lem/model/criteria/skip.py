@@ -5,9 +5,7 @@ question").
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
 lead of the task started, and in a task of the night. His "No, read them", or a
-change of the criteria's text, takes the skip back, and the read runs. A task that Lem 0.4.8 held
-on the question whether to skip the read (`skip-read`) gets the interview's wait back from
-either word.
+change of the criteria's text, takes the skip back, and the read runs.
 """
 
 from typing import TYPE_CHECKING, Final, Literal
@@ -15,7 +13,6 @@ from typing import TYPE_CHECKING, Final, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.records.holds import Hold, OwnerHold
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -28,7 +25,6 @@ type Word = Literal["yes", "no"]
 
 SKIPPED: Final = "yes"
 
-INTERVIEW = "the interview waits for the owner"
 # Why nobody read the criteria, in the words of his Inbox and of the pull request; his page
 # says it in the same words (`stages/interview.md`, step 6), and what he answers for the read.
 NOT_READ = (
@@ -69,15 +65,6 @@ def refused(task: Task) -> Refusal | None:
     return None
 
 
-def held(task: Task) -> Hold | None:
-    """The hold after a word on the skip: the interview's in place of the question that Lem
-    0.4.8 asked, from the moment it began; any other hold stays."""
-    hold = task.hold
-    if isinstance(hold, OwnerHold) and hold.on == "skip-read":
-        return OwnerHold(on="interview", line=INTERVIEW, since=hold.since)
-    return hold
-
-
 def skipped(task: Task, word: Word, now: datetime) -> Task:
     """The task with the read skipped (`yes`), or with the skip taken back (`no`). A skip that
     stands stays as it is; a new one is refused where `refused` says."""
@@ -92,7 +79,7 @@ def skipped(task: Task, word: Word, now: datetime) -> Task:
         skip_at=now if word == SKIPPED else None,
         skip_approval=None,
     )
-    return replace(task, criteria=criteria, hold=held(task))
+    return replace(task, criteria=criteria)
 
 
 def taken_back(criteria: Criteria) -> Criteria:
