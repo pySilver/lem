@@ -42,34 +42,30 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The command keeps the name `lem`.** Where another program named `lem` is first on the path,
   Lem says so in one line with the fix. The name is fixed for good on the day the Homebrew formula
   is published. (2026-11-24)
-- **Lem is his one desk for work in a repository, and its core is the path from a request to a
-  merged pull request.** A helper stays in the core when a step of the path uses it, and he can then
-  call that step by hand. (2026-11-17 and 2026-11-18)
+- **Lem is his way of work in a repository, and its core is the path from a request to a merged
+  pull request; Plannotator is the desk that shows it.** A helper stays in the core when a step of
+  the path uses it, and he can then call that step by hand. (2026-11-17 and 2026-11-18,
+  2026-12-03)
 - **Release, last-tag and the review of another person's pull request leave the core.** They leave
   the repository, and `docs/backlog/add-ons-after-the-core.md` lists what may come back as an
   add-on. (2026-11-17 and 2026-11-18)
 - **No word of a Lem before is kept; a release reads the records of the release just before it,
   and no older ones.** No older command word and no refusal of a settings key that went; a task
   begun two releases back stops, and its message names the way on. (2026-11-18, 2026-11-23)
-- **The release of the reshape reads no record of the Lem before it: his repositories start
-  over.** "nobody uses Lem except me, so we don't need any 'clean upgrade' - we can wipe current
-  usage of lem and start over in those repos". (2026-11-24)
 - **The shipped skills are for the times he steps in.** (2026-11-16)
 
 ## What Lem needs on the machine
 
-- **agterm, the mailbox chat and revmux stay required.** agterm is a hard dependency: Lem does not
-  run outside it. agdoc and plannotator-tui are recommended, and Lem installs one only on a
-  developer's yes. (2026-11-14, 2026-11-15, 2026-11-17 and 2026-11-18)
+- **agterm, the mailbox chat, revmux and Plannotator, with its Inbox and its Board, are
+  required.** agterm is a hard dependency: Lem does not run outside it. "If one decide to use
+  opionated approach then Plannotator beign open become a requirement". agdoc and plannotator-tui
+  are recommended, and Lem installs one only on a developer's yes. (2026-11-14, 2026-11-15,
+  2026-11-17 and 2026-11-18, 2026-12-03)
 - **cronn is optional, and Codex is highly recommended.** "optional, and /lem init asks only for the
   night or the retro": the machine check does not fail without cronn, `/lem init` checks it only
   after he wants one of them, and a scheduled job is still added only on his yes. (2026-11-18,
   2026-11-27)
 - **Lem assumes auto mode**, in Claude Code and in Codex. (2026-11-18)
-- **Python 3.11 stays, in the modern form, until Lem brings its own Python; from that release
-  Lem's code is written for 3.14.** No script has `from __future__ import annotations`, and until
-  that release `src/lem/python.py` finds a newer Python for the command `lem` and the hooks.
-  (2026-11-20, 2026-11-24)
 - **Lem uses the well-known open-source library for a job, and writes no copy of its own.** "I
   don't want to have our own implementation of things that are well known and available in
   opensource for ages". (2026-11-23)
@@ -133,7 +129,6 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## The plan, the build and the tests
 
-- **The first run is in a scratch repository**, then in a real project. (2026-11-14)
 - **Each task of a plan gets a fresh builder.** No threshold decides it. (2026-11-14)
 - **The plan talk is a pair in a companion that closes after it, and it can stop a task.** One plan,
   one reviewer and a closed list, "Not task by task", in a companion of the task's session; the
@@ -192,10 +187,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01)
 - **`branch.land` stays the switch: `"owner"` in the project's file or in a developer's own makes
   each merge his, and his word "I review this one" makes one task's merge his.** (2026-12-01)
-- **A task that took an option by his settings is never merged by an agent: he reads one document
-  of the event, and rules in a talk.** "it cannot be automatically merged - I need to review a
-  document that describes whole context of the event and what it caused": approve, changes, start
-  again another way, or drop. (2026-12-01)
+- **A task he sent alone is never merged by an agent: he reviews its pull request.**
+  (2026-12-01, 2026-12-03)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
@@ -206,7 +199,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   the owner only when the fix needs a criterion to change or a breaker applies. A task whose checks
   ran on the current base merges first only while no such run holds the front. The board server
   records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30, 2026-12-01)
-- **A merge that is the owner's stays his when origin's base moves: his row and his Inbox question
+- **A merge that is the owner's stays his when origin's base moves: his card and his Inbox question
   stay, and no fresh read of the merge agent runs for it.** (2026-12-03)
 - **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
@@ -215,72 +208,65 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## A task's session, and whether he is there
 
-- **A task runs with him or alone, and he can let go at any stage.** At the end he reads what was
-  decided and why, and what was built and why. (2026-11-17 and 2026-11-18)
-- **Lem takes him as away only by his own settings: after his minutes with no message from him, a
-  task takes the recommended option of a question that waits for him.** "no messages from me during
-  some period of time"; "This also should be settings based", off at the start, with a switch "to
-  test what will happen" while he writes elsewhere. (2026-12-01)
+- **A task runs with him or alone, and he can let go at any stage, with two ends: "go alone" runs
+  it to a pull request that he reviews, and "go alone, plan only" stops after the plan for his read
+  of the criteria, the decisions and the plan.** Said in the middle of a talk, the talk's other
+  questions take their recommended options, each logged. (2026-11-17 and 2026-11-18, 2026-12-03)
+- **The pick by time is parked: a question that waits for him waits for his answer, and Lem
+  counts the tasks that waited on a question past his yes, and how long.** The count says when to
+  build it again; a backlog item keeps its design. (2026-12-01, 2026-12-03)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
   2026-12-01)
-- **A step that destroys something while the build runs is never taken by his settings.**
-  "destructive during the plan execution", not what a merge would cause later; such a question
-  waits for him. (2026-12-01)
+- **A step that destroys something while the build runs waits for him, also in a task he sent
+  alone.** "destructive during the plan execution", not what a merge would cause later.
+  (2026-12-01, 2026-12-03)
 - **A question that waits for him stops only the work that needs its answer.** "my lack of
   response should not stop the plan": the agent that asks names the work that waits and goes on
   with the rest; a breaker still stops its task, and a hold keeps its task. (2026-12-01)
-- **A session that Lem opens never takes the focus, also when it asks him a question.** Only his
-  own act selects a session (his pick in the picker, his click on the board, `lem board --follow`);
-  one that waits for him shows it by its mark in the sidebar, "Waits for you" and his Inbox.
-  (2026-11-23)
+- **A session that Lem opens never takes the focus, also when it asks him a question.** Only his own
+  act selects a session (his pick in the picker, his click in agterm); one that waits for him shows
+  it by its mark in the sidebar and his Inbox. (2026-11-23, 2026-12-03)
 
 ## The board and the pages for him
 
-- **The monitor is required**: a board of all tasks, and the board of one task on request, "as
-  beautiful as it is now or better". (2026-11-14)
-- **Lem asks through its question page, and after his yes one page holds all he needs to
-  decide or to start a talk.** "every question goes via huddle, unless its something fixed choice,
-  trivial, without additional context"; the page is `lem-ask`, and Lem calls it by itself; it has
-  "step by step user stories and flow charts", "If we choose this, then story ends that way".
-  (2026-11-15, 2026-12-01)
-- **A page for the owner has the board's look.** Every page links `skills/lem/assets/lem.css`, and a
-  stage builds its page from a pattern beside it. (2026-11-14)
-- **What reaches across tasks is the board server's.** It runs `lem land merged` and a landed
-  task's cleanup (the plan's step 5 that he approved), and wakes a task's session; it never types
-  into a session, selects one without his click, closes one or decides. (2026-11-21, 2026-12-01)
-- **The board is a served app**, Hotwire, rendered on the server, with no database: "I agree that
-  sqlite for now might be too much." (2026-11-20)
-- **The board's icons are a subset of Font Awesome Pro, in the repository, under his license.**
-  `board-icons.json` stays as `tools/board-kit` builds it from his Pro download, and no agent
-  reopens this. (2026-11-21)
-- **Tailscale is the way from his phone, and nothing supervises the server.** Only his tailscale
-  login gets in, never through Funnel, and Tailscale is not required: "if one does not need it -
-  then fine, DIY". The SessionStart hook and `lem board` start the server, no login item.
-  (2026-11-20)
+- **The Plannotator Board is the monitor: one card for each task, which Lem makes, keeps and
+  moves, and the agents of a task make none.** The card's line says what the task waits for, and
+  its column follows the task's phase; Lem's code, not a card, answers or merges. His cancel of a
+  running task's card makes Lem ask in the task's Inbox thread whether to drop it. (2026-11-14,
+  2026-12-01, 2026-12-03)
+- **Lem writes each question once, as markdown with question blocks, in the task's thread in the
+  Inbox; at the Mac it also opens as a Plannotator page over the task's session, or as a line in the
+  terminal with the thread's link, and his answer in either place closes it.** "ideally I should
+  be able to answer anywhere"; a page he closes sends the agent back to the chat. After his yes one
+  page holds all he needs to decide, with "step by step user stories and flow charts". (2026-11-15,
+  2026-12-01, 2026-12-03)
+- **What reaches across tasks is Lem's server, which has no pages; a task's session closes itself
+  after its landing.** The server runs `lem land merged` and a landed task's cleanup, wakes a task's
+  session and brings it his Inbox reply; it never types into a session, selects one without his
+  click, closes one or decides. (2026-11-21, 2026-12-01, 2026-12-03)
+- **The Plannotator Inbox is the way from his phone, over his tailnet or Cloudflare Access, and
+  nothing supervises Lem's server.** Lem's server has no door of its own; the SessionStart hook
+  starts it, no login item. (2026-11-20, 2026-12-03)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
-- **The board is a view: a row that waits links to the task's session at the Mac and to the
-  question's thread in the Inbox on the phone, and he answers in either place.** The board is
-  "only the presentation layer": no form and no button answers, starts or merges, and a task
-  starts in a session at the Mac, as "a closing step of the discussion about the task".
-  (2026-12-01)
-- **A newer install replaces the board server at once, and the board says once that Lem was
-  updated, and to which version.** The note names the release it replaced too, on the computer
-  and the phone, and he can close it (the form is the session's). (2026-11-27)
+- **A newer install replaces Lem's server at once, with no note of its own:** the report of the
+  session that made the release tells him. (2026-11-27, 2026-12-03)
 
 ## The settings, the seats and the tracker
 
-- **Linear and GitHub Issues, and the local backlog stays local.** `[tracker] kind` is `linear`
-  or `github`. A backlog item is never mirrored to a tracker, and Lem makes no ticket from one
-  unless he asks. (2026-11-17)
+- **Linear and GitHub Issues (`[tracker] kind`); the backlog stays files in the repository, and Lem
+  shows its live items on the Plannotator Board.** An item with `worth: later` or `worth: yes` is a
+  Backlog card, one way from its file; his move of it out of Backlog opens its task, and his cancel
+  sets `worth: no` with his reason. Lem makes no ticket from an item unless he asks. (2026-11-17,
+  2026-12-03)
 - **No setting counts the tasks that run. A night works its items one after another.** No key limits
   the tasks that run, and nothing stops a start; a night takes four items at most, or the N of `/lem
   night N`. (2026-11-18)
-- **The Done column shows the newest ended tasks, and one setting says how long an ended task's
-  files stay.** "keep `last N` done items"; one machine may set its own number in its
-  `.lem/settings.local.toml`, not in `machine.toml`. (2026-11-21)
+- **The Plannotator Board shows the ended tasks in Done for 7 days, and one setting says how long
+  an ended task's files stay.** "keep `last N` done items"; one machine may set its own number in
+  its `.lem/settings.local.toml`, not in `machine.toml`. (2026-11-21, 2026-12-03)
 - **`[tracker]` has one key**, `kind`: the team comes from the ticket's id, the agent reads the
   team's statuses by their type, and a connection that fails points to Linear's MCP help page.
   (2026-11-18, 2026-11-19)
@@ -317,7 +303,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   landing page." (2026-11-27)
 - **The docs and the landing page have one switch of light, dark and system, with system the
   default, and one pick holds on both.** "site should have the same switch (light | dark | system)
-  with `system` as default". The board is out of it: it "stays dark only". (2026-11-27)
+  with `system` as default". (2026-11-27)
 - **A release publishes the site.** After the tag, the session that makes the release starts
   `.github/workflows/pages.yml` and looks at the published site. (2026-11-29)
 
@@ -370,6 +356,3 @@ him.
   (decided 2026-11-19)
 - **Lem lands Lem by a rule, not by machinery.** No copy of the scripts runs a landing, and no step
   is added for it. (decided 2026-11-16)
-- **Two reviews of the release, and what the session took.** Not taken: a second load number, a
-  `dnd` command word, the parity tool, a guard on who wrote the merge verdict, and one on an agent's
-  item that he starts with `/lem new` (his start is his word). (decided 2026-11-21, 2026-12-01)

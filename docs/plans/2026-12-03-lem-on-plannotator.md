@@ -1,0 +1,221 @@
+# Lem on Plannotator: the process behind, Plannotator in front
+
+> **Status: approved by the owner on 2026-12-03**, with one note (Mermaid in place of Pele, now in
+> part 2 and step 9). Written that day by the maintaining session, from one discussion with the
+> owner. Every cite of today's code is at `main` `97d0faf4c`. Nothing of this plan is built.
+
+Marks: **[his word]** a choice the owner made in the discussion, with his words where they are the
+rule; **[decided]** a choice of the maintaining session, open to him; **[test]** a fact a test of
+2026-12-03 showed on his machines; **[untested]** a claim that rests on reading alone; **[ruling]**
+a change of a ruling in force, which step 1 puts to him. Sizes come from `wc -l` on `97d0faf4c`.
+
+## 1. The goal
+
+The owner: "I see Plannotator as a good presentation layer, which is more powerful than we build
+here in lem, but Lem strong approach would be what happens behind the scene." **[his word]**
+
+Lem keeps the process: the shape of a task, the criteria he approves, the grilling, the plan, the
+build, the review, the merge line, the lessons and each task's files. Plannotator becomes what he
+sees and where he answers: question pages at the Mac, the Inbox on the Mac and the phone, and the
+Board for all tasks. The board of Lem goes, with its pages and its code.
+
+The pain it removes: "constant context switches". He wants "rich context when I answer questions",
+and to answer several at once, at the Mac or on the phone: "ideally I should be able to answer
+anywhere". **[his word]**
+
+Plannotator's own docs draw the same line: "Plannotator is **not** an end-to-end software
+factory. It does not provide autonomous execution, model routing, CI/CD, deployment, monitoring,
+scenario validation, or a complete control plane" (docs.plannotator.ai, "What is an AI software
+factory?", reviewed 2026-07-27).
+
+## 2. What goes, what stays
+
+| Part | Size | Fate |
+|---|---|---|
+| The board's pages: `src/lem/board/views`, `pages`, `push`, `ask`, `templates` | 17,922 lines | Goes |
+| The rest of `src/lem/board/` outside `duties` (`acts`, `inputs`, the server, door, tailnet, join, look) | 6,313 lines | Each module goes or stays by what the server with no pages needs; step 8 counts it |
+| `src/lem/board/duties` (merge line, forge look, wakes, guard, queue, sync, cleanup, prune) | 1,760 lines | Stays, in a server with no pages |
+| `skills/lem/assets` of the board (`board.css`, `board-app.js`, `board-icons.json`, `push.css`, `sw.js`) | about 351 KB | Goes |
+| `pele.js`, the charts' renderer of the board and the site | 733 KB | Goes: the site draws its charts with Mermaid (step 9). **[his word]** "I'd rather use mermaid (on our site too)" |
+| The `lem-ask` skill and its page | 2,467 lines | Goes. The rule that refuses a question with a missing part stays in `lem ask` |
+| The pick by time (`auto_pick`) | about 1,000 lines of source and 970 of tests (the dialectic of 2026-12-03) | Parked: its code goes, a backlog item keeps the design |
+| `src/lem/addons/inbox` | 2,048 lines | Stays and changes: it carries questions, cards, the digest |
+
+The server with no pages keeps what reaches across tasks: the merge line, the look at GitHub, the
+wakes of a task's session, the cleanup of a landed task, and the relay of an Inbox reply to the
+task's current session. **[test]** A reply in the Inbox stays in its thread when the session that
+asked is gone: on 2026-12-03 no reply reached a live session of the same task in 7 minutes.
+
+## 3. How a question reaches him
+
+```mermaid
+flowchart LR
+  A["A task has a question"] --> B["Lem checks its parts"]
+  B --> C{"Where is he?"}
+  C -- "a live talk at the Mac" --> D["A Plannotator page over the task's session"]
+  C -- "away, or the task works alone" --> E["The task's thread in the Inbox"]
+  D --> F["His answer comes back as the command's output"]
+  D --> G["He closes the page: the agent goes on in the chat"]
+  E --> H["His reply wakes the task's session"]
+```
+
+- A question is written once, as markdown with `:::question` blocks. The page and the Inbox read
+  the same blocks. **[his word]** ("This is what I want", on a test page of 2026-12-03.)
+- The page opens over the task's session with no focus, and closes when he sends or closes it.
+  A closed page tells the agent, which goes on in the chat and does not open the page again by
+  itself. **[his word]**
+- The page is `plannotator annotate FILE --gate --json`, shown in an agterm overlay at
+  `http://127.0.0.1:PORT/`. **[test]** It needs no proxy and no Tailscale on the same Mac; only
+  the Inbox sends a browser to `plannotator.localhost`, which agterm refuses over plain http.
+- On a second Mac the page starts with `--tailscale` and the overlay opens its https address.
+  **[test]** Pictures of the Mac mini showed on the MacBook's page and in its Inbox.
+- An answer on a page is his message: it touches what Lem reads as "he is here", as a typed
+  prompt does. **[decided]**
+- The task's session sends its own question to the Inbox, so that his reply comes back to it, and
+  Plannotator's prompt hook and Lem agree. The server sends only what has no live session.
+  **[decided]**
+- Each page Lem opens runs with `PLANNOTATOR_SHARE=disabled`, never with `PLANNOTATOR_REMOTE=1`,
+  and each document has a first heading of its own (Plannotator groups the versions of a document
+  by its first heading and day). **[decided]**, from Plannotator's remote access guide and its
+  Plan Diff guide.
+
+The interview uses `plannotator setup-goal interview`, which he said fits ("Yes, it fits"). It
+draws a question's text as plain text, so a question that needs a picture or a chart goes on an
+`annotate` page. **[test]**
+
+The criteria are where he pays close attention: "the criteria, 'my yes' - it the place where I
+need to pay close attention, not the plan." **[his word]** Their page keeps Lem's content rule (one
+case, numbered steps, the outcome Today and After, a chart) and may take the look and the HTML
+mock screens of the skill `plannotator-visual-explainer`. That is a trial (step 9), not a default.
+
+The plan stays the agents' work. The lead's plan keeps a chart of each flow it builds, under
+`## How it works`, as `skills/lem/stages/plan.md` already says; "Both textual description with
+structural flow diagrams helps Agents review the work after the implementation." **[his word]**
+
+## 4. The Board
+
+- Each task has one card on the Plannotator Board. Lem makes it, keeps its id in the task's record,
+  and moves it with the task: `todo`, `in_progress`, `in_review` with what he owes in `you`,
+  `done` on the merge, `dropped` with the reason. The agents of a task make no card. **[decided]**
+  **[test]** A second session moved a card that a first session made.
+- The card's line says what the task waits for. **[decided]**
+- Backlog: the item file in `docs/backlog/` stays the one true copy. Lem shows only the items with
+  `worth: later` or `worth: yes` as Backlog cards, one way from the file. His cancel of a card sets
+  the item to `worth: no` with his reason. Items with `worth: no` stay files only. **[his word]**
+  ("Looks good") **[ruling]** His move of a card to `todo` opens a task for the item, with no
+  focus, which starts with the interview. **[decided]** **[ruling]** (a new way to start a task,
+  beside the ruling of 2026-12-01 that a task starts "as a closing step of the discussion") **[test]** The Board filters by project once its cards
+  are in two projects, and shows the cards of the Mac mini.
+- Start on a card goes to "the first live session" of the project, so Lem does not rely on it. A
+  Start message that names a card of Lem gets one line from the session that receives it: the task
+  Lem opened for it. **[test]** **[decided]**
+
+## 5. The merge that comes to him
+
+- The Inbox message of a merge holds the merge agent's review and the pictures of the task's
+  `media/` folder, with Before and After pairs. **[his word]**
+- When the merge is his (a careful change, a task that is not green, or his `branch.land`), the
+  message also attaches a page from the pull request path of `plannotator-visual-explainer`: a
+  short summary, the reason, a tour of the files, a map of the risk and where to look. On by
+  default; a setting turns it off. It never runs for a merge the merge agent makes alone.
+  **[his word]** ("I would like to try that (make it enabled by default with lem)")
+- The docs name `plannotator review PR_URL` for his read of the diff. The candidate "Review" leaves
+  `docs/backlog/add-ons-after-the-core.md`: Plannotator does it. **[his word]**
+
+## 6. The messages that are not questions
+
+- **The digest.** One Inbox message a week: what merged and why, from the tasks' merge reviews.
+  Lem's server sends it, so cronn is not needed. It takes the place of the board's view of what
+  merged. **[his word]**
+- **The night's proposals and the retro.** Each goes as one Inbox message with its file attached;
+  his notes on the file come back. **[his word]** ("Looks good")
+- **An update of Lem.** One Inbox message says it once, with the version it replaced. **[ruling]**
+
+## 7. The steps
+
+Each step is one or more Lem tasks, landed as any task of this repository. Each step removes what
+it replaces, and its report gives the lines it removed. **[his word]** (2026-12-01, "remove dead
+code with the plan"). The owner's standing word S1 holds: a release each time a part of this plan
+is on `main` with a green full run.
+
+1. **The rulings page.** One Plannotator page with each ruling that changes (part 8), today's
+   words, the proposed words, and keep, change or remove. His answers go into
+   `docs/rulings/rulings.md` in one commit. No builder starts before.
+2. **The Plannotator port.** An adapter for `plannotator` (pages, the Inbox, cards) behind one
+   port, with strict msgspec types for what it reads, so that a renamed key fails loudly. `lem
+   doctor` checks Plannotator, its minimum version, the Inbox on, the Board on, and the
+   visual-explainer skill where Claude Code reads it. Tests: a stand-in for the port at the unit
+   level; a contract case that sends an answer to the page's own endpoint (`/api/feedback`,
+   `/api/approve`, `/api/goal-setup/submit` in Plannotator's source); one browser case in which
+   Playwright opens a real page, picks and sends; the night's full run runs them against the
+   installed Plannotator.
+3. **Questions on Plannotator.** Part 3. Removes the `lem-ask` page, the board's card pages, and
+   huddle in a task.
+4. **The Board.** Part 4. Removes the board's task views.
+5. **The merge and the messages.** Parts 5 and 6. Removes the board's views of what merged and
+   of the night, and Web Push (an open Plannotator is a requirement: **[his word]** "If one decide
+   to use opionated approach then Plannotator beign open become a requirement").
+6. **The pick by time, parked.** Its code and its tests go. A backlog item keeps its design. Lem
+   counts the tasks that waited on a question past his yes, and how long; the count says when to
+   build it again. The `undo` or `irreversible` line that each card past his yes must carry goes
+   with it. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
+7. **Size.** The parts both experts agreed on (`.lem/state/experts/2026-12-03-170115-should-lem-
+   shrink-the-instruction-files/`): the stage-only parts of `skills/lem/SKILL.md` ("Where a task
+   keeps its state", "The board") move to their stage files; `AGENTS.md` loses facts that code or
+   tests hold; the rulings that record finished events go to him in one table. The rulings stay
+   one list file. **[his word]**
+8. **The sweep.** What is left of `src/lem/board/`, its tests and its assets, counted and removed;
+   one report with the numbers before and after.
+9. **Docs, the site and trials.** `docs/board.md`, `docs/phone.md`, `docs/when-lem-needs-you.md`,
+   `docs/install.md` (Plannotator required, and one line on its daily ping and usage totals, which
+   `DO_NOT_TRACK=1` turns off), the README and the landing page, checked at phone widths before
+   they are published. The site's charts move from Pele to Mermaid: Zensical draws a `mermaid`
+   fence with one `custom_fences` line in `zensical.toml` (Zensical's docs, "Diagrams", read
+   2026-12-03); the guide tests that check "every chart drawn by Pele" check Mermaid instead, and
+   the browser level checks the charts at the phone widths, where Pele had scaling issues.
+   **[untested]** Whether Zensical loads Mermaid from another host: the site's tests allow no
+   request to another host, so the step vendors Mermaid or says why not. The trial of the criteria page with the visual explainer's look, on the next
+   real task that changes a screen. A backlog item for an HTML report of what Lem learns.
+
+## 8. The rulings that change (step 1)
+
+| Ruling, by its first words | Proposed |
+|---|---|
+| "Lem is his one desk for work in a repository" | Lem is the way of work; Plannotator is the desk that shows it |
+| "agterm, the mailbox chat and revmux stay required" | Plannotator, with its Inbox and Board, is required too |
+| "Lem takes him as away only by his own settings" | The pick by time is parked; a count says when to build it again |
+| "A session that Lem opens never takes the focus" | Keep; "Waits for you" leaves its words |
+| "The monitor is required" | The Plannotator Board is the monitor: one card for each task |
+| "Lem asks through its question page" | One markdown question; a Plannotator page at the Mac, the task's Inbox thread when away |
+| "A page for the owner has the board's look" | Remove |
+| "What reaches across tasks is the board server's" | Lem's server, which has no pages |
+| "The board is a served app" | Remove |
+| "The board's icons are a subset of Font Awesome Pro" | Remove: the icons leave with the board |
+| "Tailscale is the way from his phone" | The Inbox, over his tailnet or Cloudflare Access; Lem's server has no door |
+| "Stories, flowcharts and pictures, early" | Keep |
+| "The board is a view" | Joins "The monitor is required" |
+| "A newer install replaces the board server at once" | One Inbox message says it once |
+| "Linear and GitHub Issues, and the local backlog stays local" | The live items show as Backlog cards, one way; his cancel sets `worth: no` |
+| "The Done column shows the newest ended tasks" | The Plannotator Board shows Done for 7 days; the setting for how long a task's files stay remains |
+
+Before the page goes out, the session searches the whole list for other bullets that name a part
+of the board in other words.
+
+## 9. Outside Lem, on his machines
+
+- **Done on 2026-12-03.** `skillOverrides` on both Macs: `plannotator-review`,
+  `plannotator-annotate` and `plannotator-last` are `user-invocable-only`, `plannotator` stays
+  `off`. The Mac mini runs Lem 0.4.18 and Plannotator's Inbox 0.29.17. The agrev fix is on `main`
+  of `pySilver/cc-tools` (`baa61b4`).
+- **His file.** `~/.claude/rules/huddle.md` says that every question in agterm is a huddle page.
+  It needs a line that keeps huddle out of a Lem task; the session changes it only on his word.
+- **Kept out of Claude Code.** `plannotator-setup-goal` as a skill: it is a second process for
+  the job of Lem's shape. Only its two pages are used. **[his word]**
+- **Needs an install for Claude Code.** `plannotator-visual-explainer` is in `~/.agents/skills/`,
+  which Claude Code does not read.
+
+## 10. Not tested
+
+- agterm's `--persistent` against Plannotator's first-visit quiz on an `annotate` page.
+- A small HTML sample in an `annotate` page.
+- What Lem's prompt hook sees of a Start message in a busy task session.

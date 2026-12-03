@@ -416,8 +416,6 @@ def test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30() -> 
     assert day is not None
     assert "2026-11-30" in day[0]
     assert "`[checks] tests`" in landings
-    choices = bullet_of("- **Two reviews of the release")
-    assert "a load gate for a builder's tests" not in choices
     assert "load gate for a builder's tests" not in flat(
         LIST.read_text(encoding="utf-8")
     )
