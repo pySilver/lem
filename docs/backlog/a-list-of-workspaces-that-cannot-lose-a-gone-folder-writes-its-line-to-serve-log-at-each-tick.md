@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/board/duties/runner.py:cleared
 added: 2026-12-03
 ---
@@ -15,4 +15,3 @@ holds (`noted` in `src/lem/board/duties/seams.py`).
 
 Seen outside the change by the builder of task serve-log-notes-problem-once (2026-12-03); the base
 commit has it.
-Decided against: no run of today has a list of workspaces that Lem cannot write.
