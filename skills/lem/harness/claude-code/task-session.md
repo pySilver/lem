@@ -63,8 +63,9 @@ agent and is selected, the phase its task is in now (`phase`) and the one it ope
 (`opened_in`), `unanswered`, a wake-up still in its mailbox after 10 minutes, or one that no turn
 followed when its signs read (never the guard's status message), and for a live session its signs of work from Claude Code's own files
 (the harness's reader, `adapters/claude_signs.py`): `sign`, the time of the newest turn of its main thread or a subagent, `shell`,
-whether a shell command of it runs, `signs`, whether the two could be read, and `turn`, whether
-the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null).
+whether a shell command of it runs, `signs`, whether the two could be read, `turn`, whether
+the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null), and
+`ended`, the time that turn ended (null while it runs or when it cannot be told).
 
 `lem session close-job [--session ID]` closes the session of a scheduled night or retro, which no
 task owns, with the same wait and the same `--undoable`. It refuses the id of a task's session,
