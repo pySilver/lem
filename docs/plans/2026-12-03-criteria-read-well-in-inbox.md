@@ -92,13 +92,17 @@ one file write of the same size at each send.
      guess (`Guess: ...`) and its failure (`Failed: ...`). `grill_block.block_of` stays as it is
      for the pull request and the page at the Mac.
    - The attached copy: at each send of a criteria question, write that same text through the
-     same line change into `inbox/MARK/criteria.md` of the task's folder, the same number of
-     lines in the same order, and attach that path (decision 1). MARK is the digest of that
-     `criteria.md`, the one `lem criteria digest SLUG --file TASK_DIR/criteria.md` prints
-     (`app/criteria/marks.marked` with the path: `texts.sheet_at`, then `digest.of_texts`), so
-     that a note names the text it was put on (question 1). A `criteria.md` that does not read
-     gives no copy and no attachment, as today it gives no text; one whose digest is refused
-     gives the text and no copy.
+     same line change into `inbox/QID/criteria.md` of the task's folder, the same number of
+     lines in the same order, and attach that path (decision 1). QID is the last part, after its
+     last colon, of the id of the criteria question that the message asks
+     (`model/owner/hold_question.active`, topic `criterion`: `model/criteria/waits.py` gives each
+     ask a new id, `criterion:SLUG:20261203T222726Z-3` gives `20261203T222726Z-3`), so that a
+     note names the question it was put on (question 1, decision 5 of the log). A `criteria.md`
+     that does not read gives no copy and no attachment, as today it gives no text; a wait with
+     no open criteria question gives the text and no copy.
+   - `lem task show SLUG` prints the same QID as a new key, `criteria_question`, beside its other
+     keys (`src/lem/app/tasks/listing.py`, `Row` and `shown`), null when no criteria question
+     waits, so that the session compares a note's path with it (task 3).
    - `src/lem/addons/inbox/prepare.py` and `src/lem/addons/inbox/payload.py`: the copy in
      `Material` and in the message's attachments for a criteria wait with a session; the module
      docstrings and the `Material` docstring say what is true now (the criteria's own Markdown
@@ -114,10 +118,12 @@ one file write of the same size at each send.
      `## The load` give every line in order with no fence around them; an indented `:::question`
      line and a `:::note` line reach the message as `\:::...` at the same indent, `- [ ] Drop the
      column` and `Recommended: yes` stay as they are, and the body has exactly one line that
-     opens a block, Lem's `:::question-text`; the attachment is `inbox/MARK/criteria.md`, MARK
-     the file's digest, its lines equal the file's line for line but the changed ones, and line 14
-     is line 14, also in a file whose first line is blank; criteria changed after the first send
-     give a second path beside the first).
+     opens a block, Lem's `:::question-text`; the attachment is `inbox/QID/criteria.md`, QID
+     the open criteria question's, its lines equal the file's line for line but the changed ones,
+     and line 14 is line 14, also in a file whose first line is blank; the same text asked again
+     after `--unchanged`, and criteria whose load alone changed, give a second path beside the
+     first). A case of `lem task show` gives `criteria_question` while the criteria wait and null
+     after the approval.
      `tests/unit/criteria/test_grilling.py`: the shared assert at about lines 219-227 splits in
      two: the pull request keeps the `text` block as today, and the Inbox gets criterion 4's
      obstacle as Markdown under "Fable (1) read the criteria against the code: 1 obstacle." with
@@ -171,16 +177,20 @@ one file write of the same size at each send.
      with `--wait criteria` is given again.
    - `skills/lem/harness/claude-code/ask-owner.md`, "His reply": his notes on an attached file
      come in the reply under the file's path, one section for each file and version, and the
-     path names no message. A rule of its own goes before step 1 and before the paragraph of a
-     reply that answers no question (questions 1 and 2): a reply that carries a note on
-     `inbox/MARK/criteria.md` while the task's criteria question still waits (`lem task show
-     SLUG`) and MARK is the digest that `lem criteria digest SLUG --file TASK_DIR/criteria.md`
-     prints is his note on the criteria, taken by the stage's rule above, whatever his answers
-     say ("Yes" too) and also when it answers no question; step 2 and that paragraph take only a
-     reply with no such note. A note on a copy of another MARK, or one that comes when no
-     criteria question waits, is only his words, answered in the thread. When the criteria's
-     page is up at the Mac, the session closes it (`lem ask close PAGEID`) before it acts on the
-     note, since a session shows one page and the stage asks again with a new one (question 5).
+     path names no message. A note on `inbox/QID/criteria.md` whose QID is the
+     `criteria_question` that `lem task show SLUG` prints is his note on the criteria, taken by
+     the stage's rule above; a note on a copy of another QID, or one that comes when
+     `criteria_question` is null, is only his words, answered in the thread (question 1,
+     decision 5 of the log). Such a note takes the place of his answer to the criteria question
+     only: whatever that answer says ("Yes" too), and also when the reply has none, the note is
+     his note on the criteria and never his yes; step 2 still takes each other answer of the
+     same reply by the question it names, and the paragraph of a reply that answers no question
+     takes it only when it has no such note either (question 2, decision 6 of the log). When the
+     criteria's page is up at the Mac, the session closes it first (`lem ask close PAGEID`), and
+     the close's result decides, as for a card: `answered` with `from` other than `lem` is his
+     answer at the Mac, which came first and stands, and the note is then only his words;
+     `closed` lets the note act, and the stage asks again with a new page, since a session shows
+     one page (question 5, decision 4 of the log).
    - `docs/phone.md`, the criteria bullet near line 55: the whole text as Markdown with its
      charts, `criteria.md` attached for notes on its lines, the agents' words drawn as Markdown;
      no 60-line cut.
@@ -192,14 +202,17 @@ Tasks 1, 2 and 3 touch no common file and run at one time, in the one worktree.
 ## Decisions of the plan
 
 1. **The attachment is a copy of `criteria.md` with the `:::` lines changed, at
-   `inbox/MARK/criteria.md` of the task's folder, MARK the digest of the text it copies.** It
-   assumes that Plannotator reads question blocks out of an attached Markdown file, which the
+   `inbox/QID/criteria.md` of the task's folder, QID the criteria question the message asks.**
+   It assumes that Plannotator reads question blocks out of an attached Markdown file, which the
    binary shows (above); the owner's direction says "if it does, Lem attaches a copy of
    `criteria.md` with the `:::` lines changed as in the message, line for line". The copy has the
    name `criteria.md`, so his note names that file, and the same lines, so line 14 is line 14.
-   A note comes back under the file's path alone, so the path names the text: a note on the copy
-   of criteria that changed since has another MARK, and criterion 6's last case reads it as words
-   only (question 1). Undo: attach `criteria.md` itself.
+   A note comes back under the file's path alone, so the path names the question: each ask of
+   the criteria is a new question with a new id (`model/criteria/waits.py`), and a note on the
+   copy of a question that no longer waits has another QID, which criterion 6's last case reads
+   as words only. The plan talk's repair named the copy by the criteria's digest, which held
+   (question 1); the ladder's gate took the question's id instead (decision 5 of the log).
+   Undo: attach `criteria.md` itself.
 2. **A `:::` line changes by one backslash before its first colon.** CommonMark reads `\:` as a
    colon, so the line draws as written, and Plannotator's opener tests the trimmed line against
    `^:::`, which `\:::` does not match. Every such line changes, a bare `:::` and one inside a
@@ -247,12 +260,12 @@ The list, as the reviewer gave it, and how each question ended:
    criteria only (`src/lem/model/criteria/digest.py`), so a change of the load or of the layout
    keeps MARK and moves the lines, and `lem criteria change --unchanged` gives the same text a
    new wait (`src/lem/app/criteria/typed.py:asking`). The defender confirmed it and gave no
-   refutation. Step 5 of `stages/plan.md` decides it (below).
+   refutation. Step 5 of `stages/plan.md`: the gate, `checkable` by criterion 6, case 5, took a third option its judge named, the copy at `inbox/QID/criteria.md`, QID the id of the criteria question of that send (decision 5 of the log).
 2. **Which reply rule comes first, the note or the answers** (task 3, criteria 6.1 to 6.3). A
    design choice. The repair (c8e7ec595) put the note rule before step 1 of "His reply". The
    reviewer held it: the repair's text takes every answer of a reply with a note away from step
    2, while one reply can answer several messages (`plannotator inbox --help`). The defender
-   confirmed it and gave no refutation. Step 5 of `stages/plan.md` decides it (below).
+   confirmed it and gave no refutation. Step 5 of `stages/plan.md`: the gate, `checkable` by criterion 6, case 1, and the Inbox ruling of "The board and the pages for him", took a third option its judge named: the note takes the place of the criteria question's answer only, and step 2 takes the reply's other answers (decision 6 of the log).
 3. **A `:::NAME` after a display-math close** (decision 2, criterion 2). Settled, with a repair
    (c8e7ec595): task 2's walk refuses it as `open-block`, since the line change cannot take that
    line (criterion 2: "every other line reaches it as it is"); Plannotator reads the text after
@@ -265,7 +278,7 @@ The list, as the reviewer gave it, and how each question ended:
    choice. The repair (c8e7ec595) closed the page before the act on the note. The reviewer held
    it: `lem ask close` returns the first result (`src/lem/cli/ask/close.py:close`), and a Yes at
    the Mac that came first can lose to the note when the text does not read that result. The
-   defender confirmed it and gave no refutation. Step 5 of `stages/plan.md` decides it (below).
+   defender confirmed it and gave no refutation. Step 5 of `stages/plan.md`: the gate, `checkable` (`lem ask` gives `busy` while a page is up, and "His reply" already says that the close's result decides), kept the close before the act, with its result read (decision 4 of the log).
 6. **The strip of the read** (task 1, criteria 1 and 5). Settled, with a repair (c8e7ec595): one
    read with no strip feeds the message and the copy. Settled by the two, not checked by the
    review.
@@ -291,10 +304,10 @@ Refused as unpriced: none in the talk.
 What changed in the plan, by question and by task:
 
 - Task 1: one read with no strip (6); the place in a code span (7); the copy at
-  `inbox/MARK/criteria.md` (1, open); the tests for each.
+  `inbox/QID/criteria.md` and the key `criteria_question` of `lem task show` (1, decision 5); the tests for each.
 - Task 2: the walk of display math, `open-fence` after a math close (4), `open-block` (3); the
   tests for each.
-- Task 3: "His reply" takes a rule for a note on the attached copy before step 1 (2, open), and
-  closes the page at the Mac before the act (5, open).
+- Task 3: "His reply" takes a rule for a note on the attached copy that takes the place of the criteria question's answer only (2, decision 6), and
+  closes the page at the Mac before the act, its result read (5, decision 4).
 - "How Plannotator reads the message": display math, and how a note on a file comes back.
 - Decisions 1 and 3: the copy's path and the walk.
