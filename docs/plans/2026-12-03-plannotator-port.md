@@ -158,9 +158,15 @@ sequenceDiagram
      `Origin` header: `/api/approve` gives `approved`, `/api/feedback` with a note gives `annotated`
      with that note, `/api/exit` gives `dismissed`. Open an interview and a facts page and post to
      `/api/goal-setup/submit`: the port reads the answer and the facts.
-   - Each run of the program in a test has `PLANNOTATOR_DATA_DIR` in the test's temporary folder,
-     `DO_NOT_TRACK=1`, `NO_ANON_PING=1`, and no `PLANNOTATOR_SESSION_TAG`, so that no case reads
-     or writes the owner's Plannotator. Every page a case opens ends through its own endpoint or
+   - `tests/conftest.py`: `CLEARED_PREFIXES` takes `PLANNOTATOR_`, so that no variable of the
+     owner's Plannotator reaches a test: `PLANNOTATOR_PAIRING` routes `inbox call` and `card` to
+     his paired Inbox before the data folder is read (Plannotator's
+     `apps/hook/server/inbox-call-command.ts`, `runInboxCallCommand`, and `card-command.ts`,
+     `runCardCommand`), and `PLANNOTATOR_SESSION_TAG` names his session. The isolation list is
+     where the test entry keeps what a test must never inherit. Each run of the program in a test
+     then has `PLANNOTATOR_DATA_DIR` in the test's temporary folder, `DO_NOT_TRACK=1` and
+     `NO_ANON_PING=1`, so that no case reads or writes the owner's Plannotator. A change of
+     `tests/conftest.py` runs every level at the landing, by the rule of `tests/levels.py`. Every page a case opens ends through its own endpoint or
      its process is stopped in the case's teardown.
    - The Inbox and the cards: a stand-in `plannotator` program on the case's `PATH` prints the
      receipts of `plannotator-surface.md`, and the real program with an empty data folder gives
