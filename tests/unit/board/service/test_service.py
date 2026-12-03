@@ -261,6 +261,38 @@ def test_the_list_by_hand_refuses_a_checkout_with_no_lem_and_one_not_listed(
     assert gone.workspaces == ()
 
 
+def test_a_gone_folder_leaves_the_list_by_its_own_path_and_the_repository_around_it_stays(
+    tmp_path: Path,
+) -> None:
+    home = tmp_path / "home"
+    shop = workspace_at(tmp_path / "shop")
+    probe = workspace_at(shop / "probes" / "probe")
+    editing.added(home, shop)
+    editing.added(home, probe)
+    outer = str(shop.resolve())
+    inner = str(probe.resolve())
+    shutil.rmtree(probe)
+    gone = editing.removed(home, probe)
+    assert gone.checkout == inner
+    assert gone.workspaces == (outer,)
+    with pytest.raises(Refusal) as refused:
+        editing.removed(home, probe)
+    assert refused.value.code == "not-listed"
+    assert inner in refused.value.why
+    assert workspaces.listed(home) == (outer,)
+
+
+def test_a_folder_that_is_there_still_takes_its_repository_off_the_list(
+    tmp_path: Path,
+) -> None:
+    home = tmp_path / "home"
+    shop = workspace_at(tmp_path / "shop")
+    inside = shop / "src"
+    inside.mkdir()
+    editing.added(home, shop)
+    assert editing.removed(home, inside).workspaces == ()
+
+
 @pytest.mark.parametrize(
     "call",
     [

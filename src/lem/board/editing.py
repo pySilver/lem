@@ -2,8 +2,9 @@
 DIR` (`serve --add` and `serve --remove` on `main`).
 
 Each takes the main checkout of the repository DIR is in, from a task's worktree too. A checkout
-with no `.lem/` is refused, since Lem is not set up there; a repository that is gone is still
-taken out by the path it had, and one not on the list is refused with the way to see the list.
+with no `.lem/` is refused, since Lem is not set up there. A DIR that is gone is taken out by the
+path it had, never by the repository around it, so a gone clone inside a checkout leaves that
+checkout on the list; a path not on the list is refused with the way to see the list.
 """
 
 from typing import TYPE_CHECKING
@@ -36,7 +37,13 @@ def added(home: Path, folder: Path) -> Changed:
 
 
 def checkout_of(folder: Path) -> str:
-    """The main checkout of `folder`, or its own path when its repository is gone."""
+    """The main checkout of `folder`, or its own path when it is gone or in no repository.
+
+    A gone folder never walks up to the repository around it: that walk would find the checkout
+    a gone clone stood in, and take that checkout off the list in the clone's place.
+    """
+    if not folder.exists():
+        return str(folder.resolve())
     try:
         return str(places.workspace(folder).checkout.resolve())
     except Refusal:
