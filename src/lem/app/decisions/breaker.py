@@ -44,7 +44,7 @@ def made_of(record: Record, asked: stopping.Asked, path: Path) -> tuple[Breaker,
 
 def tripped(ports: Ports, folder: Path, slug: str, asked: stopping.Asked) -> Breaker:
     """Trip the breaker `asked` of the task `slug`: its document kept, then the record."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     record = here.read()
     path = stopping.checked(ports, here, record, asked)
     made, raw = made_of(record, asked, path)

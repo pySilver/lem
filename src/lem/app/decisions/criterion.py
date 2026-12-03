@@ -36,5 +36,5 @@ def changing(asked: criterion.Asked, record: Record) -> tuple[Change, Criteria]:
 
 def recorded(folder: Path, slug: str, asked: criterion.Asked) -> Criteria:
     """`lem decisions criterion SLUG ...`: the change, and the criteria it gives."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(changing, asked))

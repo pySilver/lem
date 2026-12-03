@@ -47,7 +47,7 @@ def saved(
     ports: Ports, folder: Path, slug: str, asked: log.Logged, chart_file: str | None
 ) -> tuple[Taken, Record]:
     """The decision as `logged` writes it, with the record as it was saved."""
-    here = where.here_of(folder, slug)
+    here = where.acting_of(folder, slug)
     asked = replace(asked, chart=charted(chart_file))
     if asked.by == "experts":
         found = experts.here(ports.harness, here.workspace.checkout)
