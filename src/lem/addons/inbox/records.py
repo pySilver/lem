@@ -9,8 +9,8 @@ from lem.records.base import Frozen, Moment
 
 class Wait(Frozen, frozen=True, kw_only=True):
     """The identity of what waits and the facts that make it a new message: a card's line of
-    the owner's rule of a pick by time too (`takes`, a key that Lem 0.4.7 reads past), so that
-    a change of his settings sends the question again with the line that is true now."""
+    the owner's rule of a pick by time too (`takes`), so that a change of his settings sends
+    the question again with the line that is true now."""
 
     key: str
     task: str
@@ -25,8 +25,7 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 class Entry(Frozen, frozen=True, kw_only=True):
     """A sent or pending note, with its stable idempotency key, and the replies of his that
-    a wake gave to a live session, with that session (`woke_to`, a key that Lem 0.4.6 reads
-    past)."""
+    a wake gave to a live session, with that session (`woke_to`)."""
 
     wait: Wait
     key: str
@@ -38,7 +37,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
 
 class Record(Frozen, frozen=True, kw_only=True):
     """The board's last state of the Inbox, with the keys of the effects the last look had no
-    time for, which the next look makes first (`unreached`, a key that Lem 0.4.6 reads past)."""
+    time for, which the next look makes first (`unreached`)."""
 
     door: Door = Door()
     entries: tuple[Entry, ...] = ()
