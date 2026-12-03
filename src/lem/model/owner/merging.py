@@ -6,16 +6,17 @@ merge because the base moved and no read of that tip answered it. `merges`: the 
 on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
 merge stands, or while a merge call is queued on the forge. `relands`: the task's
 session, once the owner's careful word came after a proposal made without it and no merge call is
-queued on the forge, once a read of the tip said that the moved base needs another round, while the
-owner's merge stands on a moved base and the task holds the front of the merge line, or while
-a read names a gap a builder closes, or that builder works, in a careful change, when nothing
-but its call makes the owner merge (`merge_gap.py`).
+queued on the forge, after GitHub refused the merge agent's merge of the tip for a conflict
+(`model/landing/conflict_kept.py`), once a read of the tip said that the moved base needs another
+round, while the owner's merge stands on a moved base and the task holds the front of the merge
+line, or while a read names a gap a builder closes, or that builder works, in a careful change,
+when nothing but its call makes the owner merge (`merge_gap.py`).
 `front`: the task at the front of the merge line, while the owner's approval of this task
 stands and waits behind it, with its base moved or a read that covers its tip
-(`model/landing/merge_front.py`). `owner`: an open task with no proposal, a refusal by GitHub
-or by Lem's rules, a read that calls him, and a read that came after Lem's refusal for the base
-and gave no verdict. A merge intent with no outcome on record asks the owner to check GitHub. A
-parked task waits for no new merge.
+(`model/landing/merge_front.py`). `owner`: an open task with no proposal, any other refusal by
+GitHub, a refusal by Lem's rules, a read that calls him, and a read that came after Lem's refusal
+for the base and gave no verdict. A merge intent with no outcome on record asks the owner to check
+GitHub. A parked task waits for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -24,6 +25,7 @@ from msgspec.structs import replace
 
 from lem.model.landing import (
     careful_words,
+    conflict_kept,
     merge,
     merge_approval,
     merge_careful,
@@ -94,10 +96,11 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
 
 
 def refused_wait(look: Look, landing: Landing, refused: Refused) -> Wait:
-    """Who waits after a refused merge of the proposed tip: Lem's refusal for a moved base is
-    the merge agent's to read, or a new round's; any other refusal is the owner's."""
+    """Who waits after a refused merge of the proposed tip: GitHub's refusal of the merge
+    agent's merge for a conflict is a new round's onto the base; Lem's refusal for a moved base
+    is the merge agent's to read, or a new round's; any other refusal is the owner's."""
     if refused.source != "lem" or refused.kind != "base":
-        return OWNER
+        return RELANDS if conflict_kept.conflicting(refused) else OWNER
     base = look.basis.base
     if merge_approval.stands(look.record).standing is not None and base:
         return (

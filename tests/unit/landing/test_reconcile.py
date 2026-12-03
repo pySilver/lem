@@ -1,15 +1,23 @@
 """What a merge call left and what the forge shows after it (`model/landing/reconcile.py`): an
 intent replaced by the merge, the queue, the queue's end or the end of a closed request, and kept
 while only an open pull request is visible; a merge into another base; the parent of a merge
-by its method; the line of a merge on a moved base, covered or not (`landing.md` E)."""
+by its method; the line of a merge on a moved base, covered or not (`landing.md` E); and the
+fix of GitHub's refusal, which names a new round onto the base for a conflict that refused the
+merge agent's merge."""
 
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
 import pytest
 from inline_snapshot import snapshot
 from msgspec.structs import replace
 
+from fakes.forge import LocalForge
+from fakes.git import ModelGit
+from fakes.ports import fake_ports
+from lem.app.landing import reconcile as reconcile_step
 from lem.app.landing.checks_ready import began
+from lem.app.landing.frame import Context
 from lem.kernel.errors import Refusal
 from lem.model.landing import merge_lines, queue_evidence, reconcile, reconcile_queue
 from lem.model.landing.queue_evidence import Event
@@ -17,6 +25,7 @@ from lem.model.landing.reconcile import Trees
 from lem.model.landing.world import Due, Rules
 from lem.records.landing.merge import MergeAccepted, Merged, Refused
 from lem.records.landing.propose import MergeRead
+from lem.store import tasks
 from unit.landing.merges import (
     DONE,
     INTENT,
@@ -38,6 +47,10 @@ from unit.landing.worlds import (
     TIP,
     TREE,
 )
+from unit.task.spaces import workspace
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SAFE = MergeRead(
     tip=TIP,
@@ -490,4 +503,62 @@ def test_the_head_warning_uses_the_recorded_call_and_only_its_answered_read() ->
     assert (
         found.uncovered
         == f"Lem expected tip {OTHER}. GitHub merged a different head, {TIP}."
+    )
+
+
+def githubs_refusal(checkout: Path, found: Refused) -> Refusal:
+    """The refusal the merge step gives after GitHub refused `found`, with the record kept."""
+    where = workspace(checkout)
+    record = tasks.create(where.state, opened())
+    git = ModelGit(checkout=checkout)
+    context = Context(
+        ports=fake_ports(git, LocalForge(remote=git)),
+        workspace=where,
+        record=record,
+        world=facing(),
+    )
+    said = reconcile_step.refused(context, record, found)
+    kept = tasks.read(where.state, record.task.slug).landing
+    assert kept is not None
+    assert kept.refused == found
+    return said
+
+
+def test_githubs_conflict_refusal_of_the_merge_agents_merge_names_a_new_round(
+    tmp_path: Path,
+) -> None:
+    conflict = Refused(
+        tip=TIP,
+        source="github",
+        kind="base",
+        line="Pull Request has merge conflicts",
+        by="merger",
+        at=MOMENT,
+    )
+    said = githubs_refusal(tmp_path, conflict)
+    slug = opened().task.slug
+    assert (said.code, said.why, said.fix) == (
+        "github",
+        f"GitHub refused the merge of {TIP}: Pull Request has merge conflicts",
+        (
+            "nothing waits for the owner: a new round brings the branch onto the base, "
+            f"lem land start {slug}"
+        ),
+    )
+
+
+def test_githubs_refusal_by_a_rule_still_names_the_owners_word(tmp_path: Path) -> None:
+    rule = Refused(
+        tip=TIP,
+        source="github",
+        kind="rule",
+        line="Required status check is expected",
+        by="merger",
+        at=MOMENT,
+    )
+    said = githubs_refusal(tmp_path, rule)
+    slug = opened().task.slug
+    assert said.fix == (
+        f"it waits for the owner as open: he acts on GitHub, then lem land merge {slug} "
+        f"--by owner --tip {TIP}"
     )

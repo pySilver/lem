@@ -2,18 +2,21 @@
 `checks.holds` in `preparing`).
 
 A passed run counts on a base that moved with no conflict, so a merge of another task during a
-run starts no rebase and no run by itself. Two rounds keep the strict rule: one the owner's
+run starts no rebase and no run by itself. Three rounds keep the strict rule: one the owner's
 approval that stands started, whose run is on the new base before his merge, while no red
-recheck's refusal waits for its fix (`merge_recheck.repair`); and one the merge agent's read of
-the proposed tip asked for, which only a run on the new base answers. A pull request that
-GitHub shows behind its base, which a rule of the base branch does not let merge, goes onto the
-new base too, whatever run covers its tip (`behind`). A tip that `base` put on the new base and
+recheck's refusal waits for its fix (`merge_recheck.repair`); one the merge agent's read of
+the proposed tip asked for, which only a run on the new base answers; and one GitHub's call of
+a conflict started (`Started.conflicting`), whose tip goes onto the base GitHub merges onto, so
+that GitHub's merge cannot conflict with it again. A pull request that GitHub shows behind its
+base, which a rule of the base branch does not let merge, goes onto the new base too, whatever
+run covers its tip (`behind`). A tip that `base` put on the new base and
 that holds it is the same change as the proposal of that tip on the base its checks ran on.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
+    conflict_kept,
     merge_approval_given,
     merge_recheck,
     mergeread,
@@ -24,6 +27,10 @@ if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.landing.record import Landing
 
+CONFLICTING = (
+    "GitHub called the pull request conflicting, and its run is on origin's base as it is "
+    "now"
+)
 BEHIND = (
     "GitHub shows the pull request behind origin's base, which a rule of the base branch "
     "does not let merge"
@@ -42,6 +49,9 @@ def strict(landing: Landing) -> str | None:
         return (
             "the merge agent's read asked another round on origin's base as it is now"
         )
+    started = landing.started
+    if started is not None and started.conflicting:
+        return CONFLICTING
     return None
 
 
@@ -74,3 +84,14 @@ def round_due(world: World) -> Due | None:
     merge is tried (`phases.pending`); None otherwise."""
     why = behind(world)
     return None if why is None else Due(step="start", why=f"{why}: a new round")
+
+
+def conflict_due(landing: Landing) -> Due | None:
+    """The new round onto the base of an open pull request after GitHub refused the merge
+    agent's merge of its proposed tip for a conflict, with GitHub's line in its why, before any
+    merge is tried (`phases.pending`, `conflict_kept.py`); None otherwise."""
+    refused = conflict_kept.kept(landing)
+    if refused is None:
+        return None
+    why = f"GitHub refused the merge of this tip: {refused.line}"
+    return Due(step="start", why=f"{why}: a new round onto the base")

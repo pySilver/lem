@@ -2,27 +2,34 @@
 let merge (`moved_base.behind`, `phases.pending`, `base.moved`, `behind_kept.behind`): the open
 phase takes a new round before any merge is tried, the round goes onto the newest base whatever
 run covers the tip, and GitHub's refusal of a merge for it keeps no refusal and keeps the owner's
-own word as his approval (ladder decision 6, the ruling of 2026-11-25)."""
+own word as his approval (ladder decision 6, the ruling of 2026-11-25). GitHub's refusal of the
+merge agent's merge for a conflict, kept for the tip, takes a conflict round onto the newest base
+the same way (`conflict_kept.py`, `moved_base.strict`)."""
 
 from datetime import UTC, datetime
 
 from msgspec.structs import replace
 
-from lem.kernel.errors import Refusal
 from lem.model.landing import (
     base,
+    begin,
+    checks,
     checks_next,
     merge,
     merge_approval,
     moved_base,
     phases,
+    start,
 )
 from lem.model.landing.behind_kept import behind
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.merge_texts import digest_of
 from lem.model.landing.world import Due, Held
+from lem.records.journal.merge import LandAgain
+from lem.records.journal.task import StateNoted
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing
+from lem.records.landing.start import Started
 from unit.landing.merges import INTENT, code_of, facing, moved, opened
 from unit.landing.worlds import (
     MOMENT,
@@ -42,6 +49,15 @@ LATER = datetime(2026, 11, 30, 19, 9, tzinfo=UTC)
 OWNERS = Asked(by="owner", via="board", tip=TIP)
 MERGERS = Asked(by="merger", via="server")
 SERVERS = Asked(by="owner", via="server", standing=True)
+# GitHub's refusal of the merge agent's merge of the proposed tip for a conflict.
+CONFLICT = Refused(
+    tip=TIP,
+    source="github",
+    kind="base",
+    line="Pull Request has merge conflicts",
+    by="merger",
+    at=MOMENT,
+)
 EARLIER = Standing(
     tip=TIP,
     reasons_digest=digest_of(PROPOSED.reasons, PROPOSED.contract),
@@ -65,22 +81,83 @@ def test_a_tip_that_holds_the_base_waits_for_its_push_and_takes_no_round() -> No
     assert phases.due(opened(), facing(pull=BEHIND)).step == "merge"
 
 
-def test_githubs_conflict_kept_for_the_tip_still_waits_for_the_owner() -> None:
-    conflict = Refused(
+def test_githubs_conflict_kept_for_the_tip_takes_a_new_round_onto_the_base() -> None:
+    record = opened(refused=CONFLICT)
+    seen = facing(pull=replace(SEEN, behind=False))
+    assert phases.due(record, seen) == Due(
+        step="start",
+        why="GitHub refused the merge of this tip: Pull Request has merge conflicts: a new "
+        "round onto the base",
+    )
+    assert code_of(merge.decide(record, seen, MERGERS, TREE)) == "github"
+    started = start.decide(record, seen, start.Facts(), conflicting=False)
+    assert isinstance(started, Started)
+    assert started.conflicting
+    journal = begin.begun(record, started).journal
+    assert journal[-2:] == (
+        LandAgain(at=MOMENT, round=2, relands=1, conflicting=True),
+        StateNoted(
+            at=MOMENT,
+            status="landing",
+            line="the forge calls the pull request conflicting: the branch goes onto the "
+            "base",
+        ),
+    )
+
+
+def test_the_conflict_round_goes_onto_the_newest_base_whatever_run_covers_the_tip() -> (
+    None
+):
+    record = opened(refused=CONFLICT)
+    started = start.decide(record, facing(), start.Facts(), conflicting=False)
+    assert isinstance(started, Started)
+    preparing = begin.begun(record, started)
+    lagging = moved(pull=replace(SEEN, behind=False), base_in_tip=False)
+    assert not lagging.base_conflict
+    assert isinstance(checks.holds(task(**PREPARED), lagging), Held)
+    why = (
+        "the branch is not on origin's base as it is now: GitHub called the pull request "
+        "conflicting, and its run is on origin's base as it is now"
+    )
+    assert base.holds(preparing, lagging) == Due(step="base", why=why)
+    assert phases.due(preparing, lagging) == Due(step="base", why=why)
+    assert base.holds(preparing, facing()) == Held(why="the branch is on origin's base")
+
+
+def test_lems_own_refusal_for_a_moved_base_still_takes_a_fresh_read() -> None:
+    own = Refused(
         tip=TIP,
-        source="github",
+        source="lem",
         kind="base",
-        line="Pull Request has merge conflicts",
+        line="the base moved after the checks ran",
         by="merger",
         at=MOMENT,
     )
-    record = opened(refused=conflict)
+    assert phases.due(opened(refused=own), moved()) == Due(
+        step="merge-review",
+        why="no read of the merge agent covers this tip on origin's base as it is now",
+    )
+
+
+def test_githubs_other_refusals_and_its_refusal_of_the_owners_merge_keep_their_step() -> (
+    None
+):
     seen = facing(pull=replace(SEEN, behind=False))
-    assert phases.due(record, seen).step == "merge"
-    refused = merge.decide(record, seen, MERGERS, TREE)
-    assert code_of(refused) == "github"
-    assert isinstance(refused, Refusal)
-    assert "the owner acts on GitHub" in refused.fix
+    rule = replace(CONFLICT, kind="rule", line="Required status check is expected")
+    assert phases.due(opened(refused=rule), seen) == Due(
+        step="merge",
+        why="GitHub refused the merge of this tip: Required status check is expected; the "
+        "owner's word merges it",
+        by="owner",
+    )
+    owners = opened(refused=replace(CONFLICT, by="owner"))
+    assert phases.due(owners, seen) == Due(
+        step="merge", why="the merge agent's read says merge", by="merger"
+    )
+    assert phases.due(owners, moved()) == Due(
+        step="merge-review",
+        why="no read of the merge agent covers this tip on origin's base as it is now",
+    )
 
 
 def test_the_new_round_goes_onto_the_newest_base_whatever_run_covers_the_tip() -> None:
