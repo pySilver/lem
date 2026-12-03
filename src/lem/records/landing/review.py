@@ -4,6 +4,7 @@
 from typing import Literal
 
 from lem.records.base import Frozen, Moment, Sha, TaskPath
+from lem.records.red import Proved
 
 # A finding's place against the bar: over it is filed `worth: later`, under it `worth: no`,
 # and a cheap one is fixed or a line of the pull request.
@@ -52,7 +53,9 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     who was silent, the findings, the counts the agent wrote, which go to `file`, and its word
     on each file whose bar the change lowers (`lowered`, a key the release before ignores; a
     run of the checks gives it to its bar while this review covers the run's tip), each with
-    whether the builder's reason holds (`holds`, a key the release before reads past)."""
+    whether the builder's reason holds (`holds`, a key the release before reads past); and its
+    verdict on each test's failure on the base (`proof`, a key the release before reads past;
+    none in a review of that release, which leaves each test's verdict unknown)."""
 
     attempt: int
     tip: Sha
@@ -71,6 +74,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     to_file: tuple[str, ...] = ()
     review: TaskPath | None = None
     lowered: tuple[Named, ...] = ()
+    proof: tuple[Proved, ...] = ()
     at: Moment
 
 

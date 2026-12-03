@@ -11,7 +11,13 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import checks_git, checks_plan, checks_red_places, checks_red_run
+from lem.app.landing import (
+    checks_git,
+    checks_plan,
+    checks_red_places,
+    checks_red_run,
+    checks_red_words,
+)
 from lem.app.tasks import bases, where
 from lem.kernel import errors, files
 from lem.model.landing import checks, checks_red
@@ -26,8 +32,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 CODE = "criteria"
-# The folder of the task where a run keeps the output of each test that fails on the branch.
-KEPT = "red"
 
 
 def worktree_of(workspace: places.Workspace, record: Record) -> Path:
@@ -118,15 +122,14 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
     tests = checks_red.tests_of(criteria.criteria)
     return checks_red_run.Run(
         checkout=workspace.checkout,
+        folder=places.task_folder(workspace.state, record.task.slug),
         found=found,
         tests=tests,
         without=checks_red.without_of(criteria.criteria),
         digest=criteria.digest or "",
         laid=checks_red_places.laid(worktree, found.tip, tests),
-        kept=checks_red_run.kept_files(
-            places.task_folder(workspace.state, record.task.slug) / KEPT,
-            found.tip,
-            tests,
+        kept=checks_red_words.kept_files(
+            places.task_folder(workspace.state, record.task.slug), found.tip, tests
         ),
         changed=changed,
     )

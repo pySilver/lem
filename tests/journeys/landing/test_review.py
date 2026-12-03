@@ -26,6 +26,7 @@ from journeys.test_skeleton import (
     next_step,
     parses,
     proposal,
+    proven,
     upto,
 )
 from journeys.test_skeleton import brief as merge_brief
@@ -104,7 +105,9 @@ def brief(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     envelope = lem(capsys, world.checkout, "land", "read", SLUG)
     assert envelope["ok"] is True, envelope
     world.told.update(
-        tip=envelope["result"]["tip"], attempt=str(envelope["result"]["attempt"])
+        tip=envelope["result"]["tip"],
+        attempt=str(envelope["result"]["attempt"]),
+        proof=json.dumps(proven(envelope["result"]["brief"])),
     )
     return envelope
 
@@ -120,6 +123,7 @@ def recorded(
         "outside": [],
         "attempt": int(world.told["attempt"]),
         "tip": world.told["tip"],
+        "proof": json.loads(world.told.get("proof", "[]")),
         **fields,
     }
     name = f"reviews/review-{world.told['attempt']}.json"

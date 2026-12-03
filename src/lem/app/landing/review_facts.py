@@ -1,10 +1,11 @@
 """What the review step reads from git besides the world: the change's size, its edits of Lem's
 own settings files (`app/landing/review_edits.py`), the backlog folder at the base, the items
 the branch adds that `file` did not write (`land.due`, `land.careful`, `land.base_items` and
-`land.branch_items` on `main`), and the items each other open task's branch adds, each with its
+`land.branch_items` on `main`), the items each other open task's branch adds, each with its
 task, which a review names as a defect's `open` item by `SLUG:PATH`, so that no second item is
 filed for a defect another task filed, with Jev asked or not
-(`app/landing/backlog_elsewhere.py`)."""
+(`app/landing/backlog_elsewhere.py`), and the proof of the criteria on record
+(`app/landing/review_proof.py`)."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -17,6 +18,7 @@ from lem.app.landing import (
     bar_range,
     propose_seen,
     review_edits,
+    review_proof,
 )
 from lem.model.landing import careful, review_due
 from lem.records.base import Frozen
@@ -63,8 +65,9 @@ type Told = tuple[Seen, ...]
 
 class Gathered(Frozen, frozen=True, kw_only=True):
     """The change's facts: its lines, the edits of the settings files, the base's backlog
-    files and items, the items the branch adds that no review's filing wrote, and the items
-    other open tasks' branches add."""
+    files and items, the items the branch adds that no review's filing wrote, the items other
+    open tasks' branches add, and each test of the proof on record with the files of its
+    overlay the branch changed."""
 
     lines: int
     edits: careful.Edits
@@ -73,6 +76,7 @@ class Gathered(Frozen, frozen=True, kw_only=True):
     filed: Told = ()
     edited: tuple[Edited, ...] = ()
     elsewhere: Told = ()
+    proof: review_proof.Proof = review_proof.Proof()
 
 
 def told(found: Iterable[BacklogItem]) -> Told:
@@ -92,7 +96,8 @@ def filed_by_others(context: Context, there: frozenset[str]) -> Told:
 def gathered(context: Context) -> Gathered:
     """The facts of the change from the base the branch is on (git's merge base of origin's
     base and the tip, which a passed run on a base that moved since keeps) to the worktree's
-    tip: one diff, and one look at that base's backlog files."""
+    tip: one diff, and one look at that base's backlog files; and the proof on record, with
+    one diff of its own base and tip."""
     git, worktree = context.ports.git, context.worktree
     span = propose_seen.span(context)
     stat = git.diff_stat(worktree, *span)
@@ -112,6 +117,7 @@ def gathered(context: Context) -> Gathered:
                 ),
             )
         ),
+        proof=review_proof.proven(context),
     )
 
 

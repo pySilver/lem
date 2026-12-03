@@ -50,6 +50,7 @@ ROUND = frozenset(
         "own-checks",
         "lowered",
         "untested",
+        "base-failure",
         "unreviewed",
         "must-fix",
         COVERAGE,

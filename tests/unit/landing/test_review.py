@@ -27,6 +27,7 @@ from lem.model.landing import (
     careful,
     green,
     green_checks,
+    green_proof,
     phases,
     propose,
     review,
@@ -34,7 +35,7 @@ from lem.model.landing import (
     review_form,
     review_said,
 )
-from lem.model.landing.review_said import Named, Outside, Said
+from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
 from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
@@ -42,6 +43,7 @@ from lem.records.landing.checks import Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
 from lem.records.landing.start import Based, Resolution
+from lem.records.red import Inputs, Proved, Red, RedTest
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.worlds import (
@@ -146,9 +148,96 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
         "careful",
         "careful_why",
         "bar",
+        "proof",
     } == keys
     assert outside == {"where", "title", "what", "bar", "why", "open"}
     assert outside - {"bar"} <= told | {"where", "title", "what"}
+    judged = {field.encode_name for field in msgspec.structs.fields(Judged)}
+    assert judged == {"evidence", "shows", "why"} <= told
+
+
+# The proof on record: one command under criteria 1 and 2, and one more test of criterion 2.
+SHARED = RedTest(criterion=1, command="sh t/a.sh", files=("t/a.sh",), on_base=1)
+PROOF = Red(
+    ok=True,
+    at=MOMENT,
+    digest="d",
+    inputs=Inputs(tip=TIP, base=BASE),
+    tests=(
+        SHARED,
+        replace(SHARED, criterion=2),
+        replace(SHARED, criterion=2, command="sh t/b.sh"),
+    ),
+)
+
+
+def proven_task() -> Record:
+    """A fast-track task whose checks passed on `TIP`, with the proof `PROOF` on record."""
+    made = fresh()
+    criteria = replace(made.task.criteria, red=PROOF)
+    return replace(made, task=replace(made.task, criteria=criteria))
+
+
+def verdict(test: RedTest, *, shows: bool = True) -> Judged:
+    """The review's verdict on `test`, by its evidence."""
+    return Judged(
+        evidence=green_proof.evidence(test), shows=shows, why="it fails on it"
+    )
+
+
+def test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept() -> None:
+    line = {
+        "evidence": green_proof.evidence(SHARED),
+        "shows": False,
+        "why": "a helper file is not on the base",
+    }
+    form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": ["claude"]}
+    worded = decoded({**form, "proof": [line]})
+    assert worded.proof == (Judged(**line),)
+    for wrong in ({**line, "holds": True}, {"evidence": "e", "why": "w"}):
+        with pytest.raises(msgspec.ValidationError):
+            decoded({**form, "proof": [wrong]})
+    every = (Judged(**line), *map(verdict, PROOF.tests[1:]))
+    made = review.decide(proven_task(), world(), said(proof=every), FACTS)
+    assert not isinstance(made, Refusal)
+    assert made.proof == tuple(
+        Proved(evidence=one.evidence, shows=one.shows, why=one.why) for one in every
+    )
+    # with no proof on record, an answer with no verdict is taken
+    taken = review.decide(fresh(), world(), said(), FACTS)
+    assert not isinstance(taken, Refusal)
+    assert taken.proof == ()
+
+
+def test_an_answer_that_lacks_a_verdict_or_gives_one_too_many_is_refused() -> None:
+    fix = (
+        "read `proof` in the inputs of the brief again (lem land read SLUG prints the brief "
+        'of now) and give one {"evidence": EVIDENCE, "shows": true or false, "why": ONE '
+        "SENTENCE} for each entry, with its `evidence` as the brief gives it"
+    ).replace("SLUG", fresh().task.slug)
+    # the verdict on criterion 1's run of the shared command does not answer criterion 2's
+    lacking = said(proof=(verdict(SHARED), verdict(PROOF.tests[2])))
+    refused = refused_of(review.decide(proven_task(), world(), lacking, FACTS))
+    assert (refused.code, refused.why, refused.fix) == (
+        "proof",
+        "the record gives no single verdict on the test of criterion 2, `sh t/a.sh`",
+        fix,
+    )
+    twice = said(proof=(*map(verdict, PROOF.tests), verdict(SHARED, shows=False)))
+    assert refused_of(review.decide(proven_task(), world(), twice, FACTS)).why == (
+        "the record gives no single verdict on the test of criterion 1, `sh t/a.sh`"
+    )
+    stray = replace(SHARED, on_base=2)
+    extra = said(proof=(*map(verdict, PROOF.tests), verdict(stray)))
+    assert refused_of(review.decide(proven_task(), world(), extra, FACTS)).why == (
+        "the record gives a verdict on evidence that the proof on record does not hold: "
+        f"{green_proof.evidence(stray)[:12]}"
+    )
+    # an answer of the release before, with no proof, is refused when it is recorded now
+    assert code_of(review.decide(proven_task(), world(), said(), FACTS)) == "proof"
+    # a silent attempt holds no verdict
+    quiet = said(answered=(), silent=(Named(name="codex", why="usage limit"),))
+    assert not isinstance(review.decide(proven_task(), world(), quiet, FACTS), Refusal)
 
 
 def test_a_record_with_a_key_the_prompt_does_not_name_is_refused() -> None:

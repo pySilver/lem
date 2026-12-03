@@ -46,9 +46,20 @@ class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     open: str | None = None
 
 
+class Judged(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """The review's verdict on one test's failure on the base: the digest of the evidence the
+    brief gave it (`evidence`), whether the failure shows that the behavior the change adds is
+    absent (`shows`), and why."""
+
+    evidence: Line
+    shows: bool
+    why: Line
+
+
 class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """`review-N.json` as the review agent writes it. `outside` is a list; 0 says none, as
-    `main` took it."""
+        `main` took it. `proof` holds one verdict for each test of the proof the brief gave; a test
+    with none is a reason the request is not green, and no refusal."""
 
     attempt: int
     tip: str
@@ -58,6 +69,7 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     left_out: tuple[Named, ...] = ()
     silent: tuple[Named, ...] = ()
     lowered: tuple[Named, ...] = msgspec.field(default=(), name="bar")
+    proof: tuple[Judged, ...] = ()
     must_fix: Count = 0
     should: Count = 0
     nit: Count = 0

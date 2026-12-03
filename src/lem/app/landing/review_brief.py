@@ -10,7 +10,13 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import feature_brief, propose_seen, review_facts, review_feature
+from lem.app.landing import (
+    feature_brief,
+    propose_seen,
+    review_facts,
+    review_feature,
+    review_proof,
+)
 from lem.kernel import files
 from lem.model.landing import review_due
 from lem.records.base import Frozen
@@ -41,8 +47,9 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
     request, the plan or the criterion's file, the range and the worktree, the lowered bar, the
     topics, the items the branch adds, the base's items, the items other open tasks' branches
-    add, each with its task and its `open`, the review tool's folder, and the load the owner
-    approved (`load_part.py`), read as a criterion."""
+    add, each with its task and its `open`, the review tool's folder, the load the owner
+    approved (`load_part.py`), read as a criterion, and each test of the proof on record with
+    the files laid over the base that the branch changed (`review_proof.py`)."""
 
     ask: str
     request: str | None = None
@@ -58,6 +65,8 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     edited: tuple[Edited, ...] = ()
     review: str = REVIEW_TOOL
     load: str | None = None
+    proof: tuple[review_proof.Proven, ...] = ()
+    overlaid: tuple[str, ...] = ()
 
 
 class Brief(Frozen, frozen=True, kw_only=True):
@@ -113,6 +122,8 @@ def inputs(
         elsewhere=found.elsewhere,
         edited=found.edited,
         load=approvals[-1].load if approvals else None,
+        proof=found.proof.tests,
+        overlaid=found.proof.overlaid,
     )
 
 

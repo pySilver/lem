@@ -496,4 +496,9 @@ def test_a_passed_run_keeps_the_evidence_it_kept_before_the_repair(
     end = check_end(world)
     end.pop("seconds")
     assert normal(end, names) == BEFORE_END
-    assert normal(record_of(world)["task"]["criteria"]["red"], names) == BEFORE_RED
+    red = normal(record_of(world)["task"]["criteria"]["red"], names)
+    assert isinstance(red, dict)
+    # one key beside the old ones: the file of what the test printed on the base
+    words = red["tests"][0].pop("base_output")
+    assert words == "red/criterion-1.1-base.log"
+    assert red == BEFORE_RED
