@@ -12,12 +12,12 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.board.inputs.task.steps import Card
-from lem.board.views import owed, standing, tasks, telling
+from lem.board.views import cards, owed, standing, tasks, telling
 from lem.board.views.frame import counted
 from lem.board.views.frame import waiting as frame_waiting
 from lem.board.views.inbox_read import Inbox, Sent
 from lem.board.views.panel import card as panel_card
-from lem.board.views.panel import heads, now, opening
+from lem.board.views.panel import head, heads, now, opening, places
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.panel.answer import answer
 from lem.board.views.waits import view as waits_view
@@ -786,4 +786,35 @@ def test_criterion_3_a_nights_interview_goes_on_without_him_on_the_board() -> No
     assert (keys(back.rows), back.now.head) == (
         [("held", "held:gift-note")],
         "The interview waits for you",
+    )
+
+
+def hovers_of(seen: World, slug: str) -> tuple[str | None, str | None, str]:
+    """The hover of the pill and of the card of the task `slug`, and the term of its panel's
+    time fact."""
+    found = owed.seen(seen, slug)
+    rows = owed.of_task(seen, slug)
+    where_it_stands = standing.standing(found, rows)
+    title = tasks.TITLES[where_it_stands.column]
+    pill = head.pill(seen, found, where_it_stands)
+    shown = cards.card(seen, found, where_it_stands, title, rows)
+    fact = places.time_fact(seen, found, where_it_stands)
+    return pill.since.title, shown.since.title, fact.term
+
+
+def test_the_pill_the_card_and_the_time_fact_of_a_task_in_its_interview_count_the_shape() -> (
+    None
+):
+    """Criterion 3 of the plan of interview-row-counts-its-own-wait: gift-note waits in its
+    interview since 10:00, and its pill, its card and its panel's time fact say that their
+    time is the time in the shape; a task held for an order keeps "in this state"."""
+    shape = "in the shape since 10:00"
+    asking = task("gift-note", status="shaping", since=MOMENT, hold=ASKING)
+    assert hovers_of(world(asking), "gift-note") == (shape, shape, "In the shape")
+    order = OwnerHold(on="order", line="the order waits for the owner", since=MOMENT)
+    queued = task(ORDER, status="queued", since=MOMENT, hold=order)
+    assert hovers_of(world(queued), ORDER) == (
+        None,
+        "in this state since 10:00",
+        "In this state",
     )
