@@ -1,10 +1,11 @@
 """The rules of the check that each criterion's tests pass on the branch and fail on the base
-(`criteria.needs_serial`, `unstarted`, `shell_script`, `python_script` and `cmd_red` on `main`).
+(`criteria.needs_serial`, `unstarted` and `cmd_red` on `main`).
 
-Which test runs under the serial lock and which script file it starts (`Command`, with the
-grammar of `checks_red_args.py`), the tests and the criteria without one, what went wrong with a
-test from its two exits, the refusals of a run that may not start or did not hold, and the
-refusal of a test line that names a file of the change which is no test (`only_tests`). The
+Which test runs under the serial lock (`Command`), the tests and the criteria without one, the
+files laid over the base that carry the branch's change there (`overlaid`), what went wrong with
+a test from its two exits, and the refusals of a run that may not start or did not hold. No
+rule here knows a language, a test runner or where a project keeps its tests: whether a failure
+on the base shows that the change is absent is the review's judgment (`green_proof.py`). The
 facts come in as arguments: the app runs git and the tests.
 """
 
@@ -12,22 +13,29 @@ import contextlib
 import posixpath
 import shlex
 from dataclasses import dataclass
-from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks_red_args
-from lem.model.landing.bar_lines import INLINE_TESTS, TEST_FILE
 from lem.records.red import Inputs, Red, RedTest, WithoutTest
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Sequence
+    from collections.abc import Collection, Iterable, Sequence
 
     from lem.records.criterion import Criterion
 
-# The exits of a shell whose command could not start: found and not run, and not found.
+# The exits of a shell whose command could not start: found and not run, and not found. They
+# are the shell's own, whatever the command starts.
 NOT_STARTED = frozenset((126, 127))
 CODE = "criteria"
+# The problem of a test that passes on the base too, and what it says of the files of the test
+# lines that the branch changed, which carried the change onto the base (`overlaid`).
+PASSED = "passes on the base commit too, so it does not test the change"
+CARRIED = (
+    "{0}. The branch changed these files of the test lines, and they were laid over the base "
+    "commit: {1}. A file among them that carries the change and not the test comes off its "
+    "line; a test that lives in a file with the change goes into a file of its own, or the "
+    "criterion says `- no test: REASON`"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,32 +71,6 @@ class Command:
         inside = word == own[-1] or word.startswith(folder)
         return inside and words[:size] == own[:size]
 
-    def script(self) -> str | None:
-        """The script file the command starts a shell or Python on; None when it starts none.
-        Its exit does not say whether the file was there: bash ends `sh FILE` with no FILE
-        with 127, dash with 2, and Python with 2, which an assertion's exit may be too."""
-        words = self.words()
-        if not words:
-            return None
-        program = PurePosixPath(words[0]).name
-        if program in checks_red_args.SHELLS:
-            return checks_red_args.SHELL_ARGS.script(words[1:])
-        if checks_red_args.PYTHON.fullmatch(program):
-            return checks_red_args.PYTHON_ARGS.script(words[1:])
-        return None
-
-    def script_files(self) -> tuple[str, ...]:
-        """The files of which one is enough for the script to be there; none when the command
-        starts no script. A shell runs only a file. Python also runs a folder that holds a
-        `__main__.py`, as the command line's docs say of `<script>` (a zip is a file already):
-        `python3 -I -B tests` runs `tests/__main__.py`, checked on 2026-11-28."""
-        name = self.script()
-        if name is None:
-            return ()
-        if checks_red_args.PYTHON.fullmatch(PurePosixPath(self.words()[0]).name):
-            return (name, str(PurePosixPath(name, checks_red_args.MAIN)))
-        return (name,)
-
 
 def tests_of(criteria: Sequence[Criterion]) -> tuple[RedTest, ...]:
     """Each test of the criteria, in order, as its outcome will name it, before it ran."""
@@ -108,12 +90,24 @@ def without_of(criteria: Sequence[Criterion]) -> tuple[WithoutTest, ...]:
     )
 
 
+def overlaid(laid: Iterable[str], changed: Collection[str]) -> tuple[str, ...]:
+    """The files of the test lines laid over the base that the branch changed (`changed`, as
+    git names them), each once, as a line writes it: they carry the change onto the base, for
+    every test of the run. A name is read in its normal form, as git reads it (`./a` and
+    `t/../a` are `a`)."""
+    carried = {name for name in laid if posixpath.normpath(name) in changed}
+    return tuple(sorted(carried))
+
+
 def problem_of(
-    green: int, red: int, lacked: str | None, output: str | None = None
+    green: int,
+    red: int,
+    carried: Sequence[str] = (),
+    output: str | None = None,
 ) -> str | None:
     """What went wrong with one test from its exit on the branch (`green`) and on the base
-    (`red`), the script file it starts that the base lacked, and the file that keeps what it
-    printed on the branch; None when it holds."""
+    (`red`), the files that carried the change onto the base (`overlaid`), and the file that
+    keeps what it printed on the branch; None when it holds."""
     if green:
         kept = f"; what it printed is in {output}" if output else ""
         return (
@@ -122,18 +116,13 @@ def problem_of(
             "make it into checks.setup of .lem/settings.toml"
         )
     if not red:
-        return (
-            "passes on the base commit too, so it does not test the change. Name only the "
-            "test files and the test helpers on its line, never a source file the branch "
-            "changed: laid over the base commit, that file carries the change there"
-        )
-    if red not in NOT_STARTED and lacked is None:
+        named = ", ".join(carried)
+        return CARRIED.format(PASSED, named) if carried else PASSED
+    if red not in NOT_STARTED:
         return None
-    missing = f": its script file {lacked} is not on the base commit" if lacked else ""
     return (
-        f"does not start on the base commit (exit {red}{missing}), so its failure there "
-        "proves nothing. If what the base lacks is a helper of the test, name it among the "
-        "criterion's files, at a test's path, and never a source file the branch changed; "
+        f"does not start on the base commit (exit {red}), so its failure there proves "
+        "nothing. If what the base lacks is a file of the test, name it on the test line; "
         "if what is absent is the change itself, make the test fail on it and not stop "
         "before it"
     )
@@ -184,45 +173,4 @@ def failed(red: Red) -> Refusal | None:
         f"criterion {bad.criterion}: `{bad.command}` {bad.problem}",
         "a builder repairs the test or the plan, and runs the check again; the check is "
         "never edited to pass",
-    )
-
-
-def only_tests(
-    criteria: Sequence[Criterion], changed: Collection[str]
-) -> Refusal | None:
-    """Why the criteria's test lines may not stand: one names a file the branch changed whose
-    path is not a test's (`TEST_FILE`), which the check lays over the base commit with the
-    change in it, so that the test passes there too; None when each named file is a test's or
-    one the branch did not change. `changed` holds the paths as git names them. A named file
-    is read in its normal form first, as git reads it (`./a` and `t/../a` are `a`), and the
-    refusal names it as the line writes it. A file whose language may keep a unit test in its
-    source (`INLINE_TESTS`) is refused too, and its fix says where such a test goes; the fix
-    for any other file says to move it to a test's path when it is the test itself, a new
-    script, which removed from the line would be absent on the base commit."""
-    found = next(
-        (
-            (test.criterion, written)
-            for test in tests_of(criteria)
-            for written in test.files
-            if posixpath.normpath(written) in changed
-            and not TEST_FILE.search(posixpath.normpath(written))
-        ),
-        None,
-    )
-    if found is None:
-        return None
-    number, name = found
-    tail = (
-        f"; when the test is in {name}, move it into a test file, since the file laid over "
-        "the base commit carries the change"
-        if PurePosixPath(name).suffix in INLINE_TESTS
-        else f"; when {name} is the test itself, move it to a test's path and name it there"
-    )
-    return Refusal(
-        CODE,
-        f"criterion {number}: its test line names {name}, a file the branch changed whose "
-        "path is not a test's: laid over the base commit, it carries the change there, and "
-        "the test passes on the base too",
-        f"remove {name} from the test line of criterion {number}, and name only test files "
-        f"and test helpers there{tail}",
     )
