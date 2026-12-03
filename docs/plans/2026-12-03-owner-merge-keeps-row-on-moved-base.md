@@ -66,12 +66,24 @@ A read the merge agent made on a moved base with two unusable answers says anoth
 the kept read. Each place below that today takes `latest(landing, tree)` to decide whose step it is,
 or to show the owner the review he answers, takes the read that counts instead.
 
-**An earlier call.** `merge.authority` gets one more reason, after `merge_gap.HELD`: a settled read
-of the proposed tip before the newest one, not one that says another round, whose verdict is not
-`merge` (the same filter `latest` uses for the owner's careful word). Its text says that an earlier
-read of the merge agent of this tip called the owner. So a later read that says `merge`, on any
-base, gives the merge of that tip to nobody but him (criterion 7), and the owner list, the merge
-under its lock and the merge agent's brief agree, since all three ask `authority`.
+**An earlier call.** `merge.authority` gets one more reason, which holds with or without
+`verdict`: it goes among the reasons that need no verdict, after the settings' reason and before
+`CALLS`. Its text says that an earlier read of the merge agent of this tip called the owner.
+`mergeread.called(landing, *, careful)` finds that read: a settled read of the proposed tip
+before the last settled read of that tip, not one that says another round, whose verdict is not
+`merge`, and not a call that names a gap in a careful change (`careful` is
+`merge_careful.careful(record)`), since that call is the session's (`merge_gap.session_step`).
+It counts a read made before the owner's careful word too: his careful word asks a fresh read
+before a `merge` counts, and it never makes an earlier call count less. A gap call that went to
+its gap round is held by `merge_gap.HELD` as today.
+
+Since the reason needs no verdict, `owner_reason` (`authority` with `verdict=False`) gives it, and
+so do the owner list, the Inbox (`merging.calling`), the merge agent's brief
+(`app/landing/merge_facts.py`, `owner_merges`), the read wake (`merge_wakes.reads`) and the merge
+under its lock: a later read that says `merge`, on any base, gives the merge of that tip to nobody
+but him (criterion 7). That later read is then kept too, as a read whose merge the rules make the
+owner's: when the base moves once more, from T2 to T3, his row and his Inbox question stay with no
+new read.
 
 ## How it holds the load
 
@@ -86,10 +98,11 @@ session.
 
 1. **The kept read, in the model, and every reader of whose step it is** (criteria 1, 2, 3, 5, 7).
    - `src/lem/model/landing/mergeread.py`: `kept(landing, tree, *, owners: bool)` and
-     `called(landing)` as "How it works" says, and the module docstring's rule of what covers a
+     `called(landing, *, careful: bool)` as "How it works" says, and the module docstring's rule of what covers a
      moved base says the kept read beside it.
-   - `src/lem/model/landing/merge.py`: the new reason in `authority`, after `merge_gap.HELD`; in
-     `due`, the read of the `CALLS` branch is the read that counts.
+   - `src/lem/model/landing/merge.py`: the new reason in `authority`, among the reasons that need
+     no verdict, before `CALLS` ("An earlier call"); in `due`, the read of the `CALLS` branch is
+     the read that counts.
    - `src/lem/model/landing/phases.py` `opened`: `merge-review` only when no read counts.
    - `src/lem/model/owner/merging.py`: one function for the read that counts on a look (owners from
      `owner_reason`), used by `proposed_wait`, `calling` and `gap_of_session`; the module docstring.
@@ -101,7 +114,14 @@ session.
      asks about.
    - Tests: unit cases in `tests/unit/landing/` and `tests/unit/owner/` (or where the existing cases
      of `merging` and `phases` live) for each case of criteria 1, 2, 5 and 7, each with a record of
-     today's form (no new key). For criterion 1, also the Inbox: `addons/inbox` gives the same
+     today's form (no new key). For criterion 7: a plain `call` on T1 and a `merge` on T2 for
+     the same green tip give the owner's row in `merging.proposed_wait`, his question in
+     `merging.calling`, `owner_merges` in the brief's facts, no read wake, and a refusal of
+     `--by merger` under the lock; after a move to T3 with no new read, the same row and the same
+     `review_digest`. Also a `call` on T1 made before the owner's careful word, then a `merge` on
+     the same tip after it (the record of `test_careful_merger.py` `late_word`): the merge stays
+     his. And a gap call on T1 in a careful change with no gap round, then a `merge` on T2: no
+     earlier call counts, as today. For criterion 1, also the Inbox: `addons/inbox` gives the same
      `review_digest` for the row before and after the move, so it sends no withdrawal and no second
      question. For criterion 3: `merge.decide` on the moved base with `asked.by == "owner"` refuses
      with `merge_recheck`'s refusal (kind `base`) and the approval stands, so `proposed_wait` gives
@@ -146,8 +166,11 @@ session.
   import `merge`.
 - **The earlier call is a reason of `authority`, not a filter of `latest`.** `latest` decides what
   covers a base, which the merge evidence, the moved-base line of a squash and the read order use;
-  the call is about who merges, which is `authority`'s one job (its docstring says so). The newest
-  read is left out of `called`, so a gap call that is the session's stays the session's.
+  the call is about who merges, which is `authority`'s one job (its docstring says so). It needs
+  no verdict, so every reader that asks `authority` with `verdict=False` sees it (question 1 of
+  the talk). The last settled read is left out of `called`, and so is a gap call in a careful
+  change, so a gap call that is the session's stays the session's; the owner's careful word does
+  not filter `called`, since it asks more of a `merge` and never less of a call (question 2).
 - **A pull request that GitHub shows behind its base under a rule that requires the catch-up keeps
   today's new round in `lem land next`** (`moved_base.behind`, in `phases.pending`, before the
   read test). The owner list shows his merge row for it, and his merge rebases first
