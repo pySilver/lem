@@ -17,9 +17,9 @@ Size: full, because the row of "Waits for you", the Inbox's wait and a new momen
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_waiting.py::test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him` in `tests/unit/owner/test_waiting.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_inbox.py::test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him` in `tests/unit/board/views/test_cases_inbox.py`
 3. The task's pill keeps the time since the shape's wait began, and each of the two times says what it counts: the row's says that it is the wait for the developer, and the pill's says that it is the time in the shape. In the case of criterion 1, at 10:36 the pill of `report-dates` shows 36m as its time in the shape, while its row shows 2m as its wait for him.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_inbox.py::test_criterion_1_and_3_the_row_counts_from_the_newest_question_and_the_pill_the_shape tests/unit/board/views/test_cases_inbox.py::test_a_row_of_the_shape_with_no_newer_turn_end_counts_from_its_hold_in_this_state` in `tests/unit/board/views/test_cases_inbox.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_owner.py::test_the_pill_the_card_and_the_time_fact_of_a_task_in_its_interview_count_the_shape` in `tests/unit/board/views/test_cases_owner.py`
 4. The developer's Inbox keeps one message for the wait: a row whose time alone moves sends no new message. The thread of `report-dates` holds the one message it got at 10:00, and its fourth question at 10:34 adds none.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox.py::test_criterion_4_a_newer_question_of_the_interview_adds_no_message` in `tests/unit/addons/outside/test_inbox.py`
+   - no test: the change keeps behavior; the suite holds it. The base's row never moves for a newer question, so its Inbox already sends the one message, and no case can fail there by its own assertion; `tests/unit/addons/outside/test_inbox.py::test_criterion_4_a_newer_question_of_the_interview_adds_no_message` stays in the suite and holds it on the branch
 
 ## How it works
 
