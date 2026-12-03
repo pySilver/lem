@@ -104,7 +104,6 @@ class GitContract:
         assert world.git.show(where, made, "gone.txt") is None
         assert before is not None
         assert world.git.tree(where, made) != world.git.tree(where, before)
-        assert world.git.main_checkout(where) == world.checkout
 
     def test_history_facts_name_the_range_the_ancestry_and_the_size(
         self, tmp_path: Path
@@ -339,7 +338,7 @@ class GitContract:
         (where / "README.md").write_bytes(b"changed\n")
         assert not world.git.clean(where, untracked=False)
 
-    def test_the_files_of_a_folder_at_a_commit_and_the_paths_a_range_changed(
+    def test_the_paths_a_range_changed_with_no_rename_folded(
         self, tmp_path: Path
     ) -> None:
         world = self.world(tmp_path)
@@ -349,12 +348,6 @@ class GitContract:
         commit_file(world, where, "docs/backlog/b.md", b"b\n")
         commit_file(world, where, "docs/backlog/a.md", b"a\n")
         tip = commit_file(world, where, "other.txt", b"o\n")
-        folder = "docs/backlog"
-        assert world.git.files(where, tip, folder) == (
-            "docs/backlog/a.md",
-            "docs/backlog/b.md",
-        )
-        assert world.git.files(where, base, folder) == ()
         assert world.git.changed_paths(where, base, tip) == (
             "docs/backlog/a.md",
             "docs/backlog/b.md",
@@ -448,10 +441,9 @@ class GitContract:
         assert base is not None
         path = "docs/backlog/less<than\na.md"
         tip = commit_file(world, where, path, b"the item\n")
-        listed = world.git.files(where, tip, "docs/backlog")
         changed = world.git.changed_paths(where, base, tip)
-        assert listed == changed == (path,)
-        assert world.git.show(where, tip, listed[0]) == b"the item\n"
+        assert changed == (path,)
+        assert world.git.show(where, tip, changed[0]) == b"the item\n"
 
     def test_the_commits_a_base_holds_already_by_their_patch_are_left_out(
         self, tmp_path: Path

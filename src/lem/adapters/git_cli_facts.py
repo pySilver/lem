@@ -4,12 +4,11 @@ repository."""
 
 from itertools import chain
 from os import fsdecode
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_names import listed
 from lem.adapters.git_cli_shell import GIT, Shell, last_words
-from lem.adapters.git_cli_stops import ABSOLUTE, conflicted, rebase_folder, too_old
+from lem.adapters.git_cli_stops import conflicted, rebase_folder, too_old
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
 
@@ -18,6 +17,7 @@ from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
 LOG_FIELDS = "%H%x00%P%x00%an%x00%ct%x00%s"
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from pathlib import Path
 
 type StatRow = tuple[int, int, tuple[str, ...]]
 
@@ -76,12 +76,8 @@ class History(Shell):
 
 
 class Places(Shell):
-    """The main checkout, the branch a checkout is on, a worktree's cleanness and rebase, a file
-    at a commit, the remote's branch as last fetched, and origin's address."""
-
-    def main_checkout(self, start: Path) -> Path:
-        common = self.said(start, "rev-parse", ABSOLUTE, "--git-common-dir")
-        return Path(common).parent
+    """The branch a checkout is on, a worktree's cleanness and rebase, a file at a commit, the
+    remote's branch as last fetched, and origin's address."""
 
     def branch_of(self, where: Path) -> str | None:
         return self.said(where, "branch", "--show-current") or None

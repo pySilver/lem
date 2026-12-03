@@ -35,12 +35,10 @@ class GitHistory(GitChanges, Protocol):
 
 
 class GitPlaces(Protocol):
-    """Facts of the checkouts: the main one, the branch one is on, its cleanness (with its
-    untracked files, or of what git tracks only) and its rebase, a file at a commit, the
-    remote's branch as last fetched, and origin's address as the checkout's own configuration
-    names it."""
+    """Facts of the checkouts: the branch one is on, its cleanness (with its untracked files,
+    or of what git tracks only) and its rebase, a file at a commit, the remote's branch as last
+    fetched, and origin's address as the checkout's own configuration names it."""
 
-    def main_checkout(self, start: Path) -> Path: ...
     def branch_of(self, where: Path) -> str | None: ...
     def clean(self, where: Path, *, untracked: bool = True) -> bool: ...
     def show(self, where: Path, rev: str, path: str) -> bytes | None: ...

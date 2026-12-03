@@ -44,7 +44,9 @@ def type_fact(seen: Seen) -> Fact | None:
 
 def careful_fact(seen: Seen) -> Fact | None:
     """The careful call, with its reason as the fact's note under the facts, where a long one
-    grows no row of them; before a call, that the review calls it."""
+    grows no row of them; before a call, that the review calls it. It is not in the owner's
+    color: a careful change gets the full review, and its merge is his only for the reasons
+    of any change, which the fact Waits for says."""
     record = seen.record
     careful = careful_of(record)
     if careful is not None:
@@ -53,7 +55,6 @@ def careful_fact(seen: Seen) -> Fact | None:
             key=CAREFUL,
             term="Careful",
             bold="yes" if careful.careful else "no",
-            yours=careful.careful,
             note=careful.why or None,
             title=title,
         )

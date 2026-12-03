@@ -1,8 +1,7 @@
-"""The facts of paths of the `Git` port through real git (`GitChanges`): the files of a folder at a
-commit, the paths a range changed, those it deleted or moved, and the lines of its hunks in one
-path, the commits a base holds already by their patch and the commits of a tip after an earlier
-one (`GitPatches`), a merge commit's diff against git's own merge of its parents, and the tip of
-every local branch.
+"""The facts of paths of the `Git` port through real git (`GitChanges`): the paths a range
+changed, those it deleted or moved, and the lines of its hunks in one path, the commits a base
+holds already by their patch and the commits of a tip after an earlier one (`GitPatches`), a
+merge commit's diff against git's own merge of its parents, and the tip of every local branch.
 Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
@@ -69,13 +68,9 @@ class Patches(Shell):
 
 
 class Changes(Patches):
-    """The files under a folder at a commit, the paths of a range and the lines of one path's
-    hunks, a merge's own changes, a merge in progress and the tip of every local branch; and the
-    commits of a tip by their patch (`Patches`)."""
-
-    def files(self, where: Path, rev: str, folder: str) -> tuple[str, ...]:
-        named = ("ls-tree", "-r", "--name-only", "-z", "--full-tree", rev, "--", folder)
-        return tuple(sorted(listed_paths(self, where, *named)))
+    """The paths of a range and the lines of one path's hunks, a merge's own changes, a merge in
+    progress and the tip of every local branch; and the commits of a tip by their patch
+    (`Patches`)."""
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
         named = ("diff", "--name-only", "--no-renames", "-z", since, until)

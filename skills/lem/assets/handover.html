@@ -302,7 +302,7 @@
       <li>a merge, yours or the merge agent's, goes through the task's pull request on GitHub, so GitHub's own rules for the base branch hold it</li>
       <!-- with git hooks that run at a commit: the checks have only the test commands -->
       <li>the checks run the tests only: the git hooks run the rest at each commit of a builder <span class="dim">(<code>HOOK FILE</code>)</span>: <code>change checks add COMMAND</code></li>
-      <li>ignore what the checks leave: <code>__pycache__/</code> in <code>.gitignore</code> <span class="dim">(the checks' run of <code>COMMAND</code> left it)</span>: <code>change ignore none</code></li>
+      <li>ignore what the checks leave: <code>LINE</code> in <code>IGNORE FILE</code> <span class="dim">(the checks' run of <code>COMMAND</code> left it)</span>: <code>change ignore none</code></li>
     </ul>
   </section>
 

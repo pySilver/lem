@@ -52,7 +52,8 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    README, the agent document, the rules in `.claude/rules`), and correct every sentence the
    change made false in the same commit. A change whose list is empty has nothing to search for.
    Never push, merge or land. Then
-   `git status --short` is empty: remove what your runs left untracked, such as a `__pycache__`.
+   `git status --short` is empty: remove what your runs left untracked, such as a cache that a
+   compiler or a test runner wrote (a `__pycache__`, a `coverage/` folder).
    When the brief gives `item: PATH`, the task was started from that item of the backlog folder
    and your change did its work: remove the item with `git rm` in a commit of its own after the
    change's, `docs(backlog): the item of SLUG is done`, so that the merge takes it off the board.

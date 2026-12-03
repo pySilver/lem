@@ -32,7 +32,7 @@ def held(seen: Seen) -> str:
     """What a held task does now."""
     task, session = seen.record.task, seen.session
     if isinstance(task.hold, BreakerHold):
-        return breaker(task, working=bool(session and session.working))
+        return breaker(working=bool(session and session.working))
     if session is not None and session.live and session.working:
         return "Its session works on your answer"
     return owner_held(task)
@@ -51,7 +51,7 @@ def owner_held(task: Task) -> str:
     return waiting(task, hold)
 
 
-def breaker(task: Task, *, working: bool) -> str:
+def breaker(*, working: bool) -> str:
     """A breaker: the session that works on it, or the breaker that waits."""
     if working:
         return "Its session works on your answer"

@@ -9,7 +9,7 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.model.landing import bar, green
-from lem.records.landing.checks import Checked, Edited, Lowered
+from lem.records.landing.checks import ChangeSize, Checked, Edited, Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
 from unit.landing.proposals import full, small, with_landing
@@ -127,6 +127,7 @@ OLD_CHECKED = msgspec.json.encode(
         "bar_base": "c" * 40,
         "edited": [{"path": "tests/t.py", "kind": "test"}],
         "not_covered": [".swift"],
+        "size": {"files": 2, "lines": 900, "in_parts": True},
     }
 )
 OLD_REVIEWED = msgspec.json.encode(
@@ -154,6 +155,9 @@ def test_the_records_of_lem_0_4_17_are_read_and_keep_each_key_of_the_bar() -> No
     assert (checked.bar_base, checked.not_covered) == ("c" * 40, (".swift",))
     written = msgspec.json.decode(msgspec.json.encode(checked), type=dict[str, object])
     assert set(written) >= BAR_KEYS
+    # the size's word that the review came in parts, which no reader of this release reads
+    assert checked.size == ChangeSize(files=2, lines=900, in_parts=True)
+    assert msgspec.convert(written["size"], type=dict[str, object])["in_parts"] is True
     review = msgspec.json.decode(OLD_REVIEWED, type=Reviewed)
     assert review.lowered == (Named(name="tests/t.py", why="w", holds=True),)
 
