@@ -196,8 +196,13 @@ sequenceDiagram
      the refusal of criterion 10. A stand-in whose status says `stopped` gives the same refusal,
      and the case finds that no `inbox call` or `card` ran. No case sends to the owner's Inbox
      (decision 6).
-   - When `plannotator` is not on the `PATH`, a case of the adapter fails on the Mac and is skipped
-     only where the `CI` variable is set, with that reason (decision 5).
+   - When `plannotator` is not on the `PATH`, a case of the adapter fails, on every machine, with a
+     line that names the install (decision 5). `.github/workflows/shadow-ci.yml` gets a step
+     before "The landing level" that installs Plannotator 0.29.17 with its own install script
+     (`curl -fsSL https://plannotator.ai/install.sh | bash -s -- --version v0.29.17`, the form
+     its `scripts/install.sh` gives) and puts its folder on the job's `PATH`, so that the runner
+     runs the cases the Mac runs. `ci.yml` runs `gates` and `unit` only, which use the fake and
+     stand-in programs, and needs no step.
 3. **The browser case.** Serves criterion 9.
    - `tests/browser/test_plannotator_page.py`: the adapter opens a real annotate page for a document
      with one `:::question` block of options A and B; Playwright opens the address, picks B and
@@ -271,9 +276,12 @@ sequenceDiagram
    apart. A `setup-goal` bundle is a JSON object (`packages/core/goal-setup.ts`) and cannot open
    with `# `; the heading of its page is its `title`, which Plannotator takes as optional and Lem
    makes required.
-5. **A missing `plannotator` fails a case on the Mac and skips it on CI.** The ruling makes
-   Plannotator required, and a silent skip on the owner's Mac would hide the night's check of a
-   Plannotator update. GitHub's runners have no Plannotator, and `CI` is set there.
+5. **A missing `plannotator` fails a case everywhere, and Shadow CI installs it.** The ruling
+   makes Plannotator required, and a skip on the owner's Mac would hide the night's check of a
+   Plannotator update. A skip keyed on `CI` cannot work: Shadow CI runs the landing level with
+   `env -u CI -u GITHUB_ACTIONS` (`.github/workflows/shadow-ci.yml`, "The landing level"), so
+   the cases would fail on every pull request there. Shadow CI is a measure to read beside the
+   Mac's run, so its runner gets Plannotator at the minimum version and runs the same cases.
 6. **No test sends to the owner's live Inbox or Board.** The Inbox and the Board hold his real
    threads and cards. The Inbox and card calls are checked against a stand-in program with the
    receipts read from the source, and against the real program's refusal with no Inbox.
