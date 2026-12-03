@@ -84,8 +84,7 @@ def failed(duty: Duty, key: Key, state: str, error: Refusal | Fault) -> None:
         f"{number} {state}: {why}; the board tries it again in a few minutes"
     )
     duty.kept.ended(key, duty.now, ran=False)
-    duty.kept.problems[problem_key(key)] = line
-    duty.say(line)
+    duty.show(problem_key(key), line)
 
 
 def problem_key(key: Key) -> str:
