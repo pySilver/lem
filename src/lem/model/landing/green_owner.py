@@ -6,8 +6,8 @@ did not answer a card (`model/owner/pick.py`).
 `branch.one_lab` has one writer: `propose` takes it from the world and keeps it in the
 proposal (`Proposed.one_lab`). Every later read of that proposal, with a world or with none,
 takes the proposal's value, so the board, the owner list, the merge agent's facts and a
-standing merge's digest agree until the next proposal; one that names none reads as `owner`,
-the rule Lem 0.4.8 proposed under."""
+standing merge's digest agree until the next proposal; with no proposal, and for one of Lem
+0.4.8 or before, which names none, it reads as `owner`."""
 
 from typing import TYPE_CHECKING
 
@@ -75,7 +75,7 @@ def decisions(task: Task, one_lab: OneLab) -> tuple[green_reason.Reason, ...]:
 
 
 def one_lab(proposed: Proposed | None) -> OneLab:
-    """The `branch.one_lab` a proposal took; `owner` for one of Lem 0.4.8, which names none,
-    and with no proposal."""
+    """The `branch.one_lab` a proposal took; `owner` with no proposal, and for one of Lem 0.4.8
+    or before, which names none."""
     taken = proposed.one_lab if proposed else None
     return taken or "owner"

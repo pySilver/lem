@@ -1,6 +1,6 @@
 """`lem land clean` on a task whose cleanup ran already, by its session or by the board server:
 the stored result, with `done` as what comes next, so that a session that runs it after the
-server's cleanup (the stage text of Lem 0.4.8 asks it) learns what went and who took it."""
+server's cleanup (`stages/land.md`, step 9, asks it) learns what went and who took it."""
 
 from typing import TYPE_CHECKING
 

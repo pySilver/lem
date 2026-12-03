@@ -1,10 +1,8 @@
 """The grilling of the criteria against the code before the owner's yes: the form of an agent's
 answer and what it refuses, the seats by their numbers and the fallback of the same lab, an
 agent's end and its failure, each agent's own list as literal text, the wait that only reads
-and ends at the bound, the approval that waits for each agent to close, and a record of Lem
-0.4.8 with no grilling."""
+and ends at the bound, and the approval that waits for each agent to close."""
 
-import json
 import stat
 from datetime import timedelta
 from pathlib import Path
@@ -573,32 +571,6 @@ def test_the_pull_request_shows_lems_lines_then_the_agents_block() -> None:
     assert lines[3:5] == ("  ```text", "  Fable (1), claude/fable:high")
     assert lines[-1] == "  ```"
     assert pr_tests.grilled(Record(release="0.4.9", task=task_with(None))) == ()
-
-
-OLD = Path(__file__).parents[1] / "owner" / "old" / "task-of-lem-0.4.7-skip.json"
-
-
-def test_a_record_of_the_release_before_reads_with_no_grilling_and_keeps_its_keys() -> (
-    None
-):
-    old = json.loads(OLD.read_text(encoding="utf-8"))
-    old["release"] = "0.4.8"
-    read = msgspec.json.decode(json.dumps(old).encode(), type=Record)
-    assert read.task.criteria.grilling is None
-    assert grill_lines.told(read.task, None) == grill_lines.Told(task="old-skip")
-    assert pr_tests.grilled(read) == ()
-    assert turns.interview_turn(read.task, read.task.since) is False
-    task = msgspec.structs.replace(
-        read.task,
-        criteria=msgspec.structs.replace(
-            read.task.criteria, grilling=a_grilling(grill(1, "fable"))
-        ),
-    )
-    written = json.loads(msgspec.json.encode(msgspec.structs.replace(read, task=task)))
-    assert written["task"]["criteria"]["skip"] == "asked"
-    assert set(old["task"]) <= set(written["task"])
-    assert set(old["task"]["criteria"]) <= set(written["task"]["criteria"])
-    assert "grilling" in written["task"]["criteria"]
 
 
 PROMPT = Path(__file__).parents[3] / "skills" / "lem" / "prompts" / "grilling.md"

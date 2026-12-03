@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from lem.app.tasks import seen
 from lem.model.landing import carry, merged_read, mergeread, reconcile_coverage
 from lem.model.landing.reconcile import Trees
 from lem.records.journal.task import OwnerAct
@@ -30,6 +29,8 @@ from unit.landing.worlds import (
 )
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from lem.records.record import Record
 
 RIGHT = "The change is right; one note: the help line of restart is terse."
@@ -66,6 +67,14 @@ def careful_landed(**landing: object) -> Record:
         **landing,
     }
     return task("landed", **fields)
+
+
+def marked(record: Record, *, now: datetime) -> Record:
+    """`record` with the owner's Seen as `lem task seen` of Lem 0.4.16 wrote it: its moment
+    on the landing, and his act in the journal."""
+    landing = replace(record.landing or Landing(), seen=now)
+    entry = OwnerAct(at=now, act="seen", via="session")
+    return replace(record, landing=landing, journal=(*record.journal, entry))
 
 
 def test_each_read_names_a_review_file_of_its_own() -> None:
@@ -121,7 +130,7 @@ def test_retention_counts_a_careful_merges_days_as_any_tasks() -> None:
     assert careful_merge.merged_careful(record)
     assert rules.call_of(record, later) == "old"
     said = record.task.since + KEEP
-    saw = seen.marked(record, now=said)
+    saw = marked(record, now=said)
     assert rules.call_of(saw, said - timedelta(days=1)) == "young"
     assert rules.call_of(saw, said + timedelta(days=1)) == "old"
     assert rules.call_of(task("landed", **{**OPENED, "merged": MERGED}), later) == "old"
@@ -162,7 +171,7 @@ def test_the_landing_after_the_seen_holds_every_key_lem_0_4_3_reads() -> None:
     record = careful_landed(
         reads=(MERGE_READ,), merged=replace(MERGED, base_read=BASE_A)
     )
-    saw = seen.marked(record, now=MOMENT + timedelta(hours=5))
+    saw = marked(record, now=MOMENT + timedelta(hours=5))
     landing = saw.landing or Landing()
     written = msgspec.json.encode(landing)
     old = msgspec.json.decode(written, type=LandingOf043)

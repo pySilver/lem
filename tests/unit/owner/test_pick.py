@@ -4,7 +4,6 @@ transaction, its event's document as Lem writes it and as the session finishes i
 line, the reason of not green and the merge it gives the owner, the refusal of a proposal whose
 document is not whole, and the pull request's text."""
 
-import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -70,8 +69,6 @@ OLD_FOLDER = Path(__file__).parent / "old"
 # A task record that this code writes with a pick (`Answer.decision`, `Taken.waited`) on a card
 # with `undo`; `test_this_code_writes_the_record_of_a_pick` holds it to this code.
 PICK_TASK = OLD_FOLDER / "task-with-a-pick.json"
-# A task with an open card, as the store and the card code of Lem 0.4.7 wrote it (`v0.4.7`).
-CARD_TASK = OLD_FOLDER / "task-of-lem-0.4.7-card.json"
 
 
 def card(page: str = "p1", **fields: object) -> Question:
@@ -277,26 +274,6 @@ def test_the_pick_is_the_cards_first_answer_and_a_decision_by_lem_with_the_minut
 def test_this_code_writes_the_record_of_a_pick() -> None:
     written = msgspec.json.decode(PICK_TASK.read_bytes(), type=Record)
     assert written == replace(taken_now(card()), release=written.release)
-
-
-def test_the_record_of_a_pick_keeps_each_key_of_lem_0_4_7_with_values_it_knows() -> (
-    None
-):
-    """The keys and values that Lem 0.4.7 reads stay in a record this code writes; that Lem
-    0.4.7's own `Record` decodes the file was run by hand with the sources of the tag
-    `v0.4.7` (the report of step 2b)."""
-    written = json.loads(PICK_TASK.read_text())
-    old = json.loads(CARD_TASK.read_text())
-    (question,) = written["task"]["questions"]
-    (kept,) = old["task"]["questions"]
-    assert kept.keys() <= question.keys()
-    assert question["answer"]["source"] == "session"
-    (decision,) = written["task"]["decisions"]
-    assert (decision["kind"], decision["by"], decision["waited"]) == (
-        "taken",
-        "lem",
-        31,
-    )
 
 
 def prompt_of() -> Prompt:

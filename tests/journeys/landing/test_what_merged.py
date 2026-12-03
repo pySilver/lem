@@ -1,7 +1,7 @@
 """The list of what merged on a real repository and `LocalForge` (criterion 6): each reply of the
 merge agent goes into a review file of its own before its read goes on record, and a careful
 change the merge agent merged waits for nothing in `lem waiting` or on the board, and shows the
-review its merge followed on its Overview, before and after the owner's Seen. The world is
+review its merge followed on its Overview. The world is
 `tests/journeys/test_skeleton.py`'s.
 
 The skeleton's task is not careful, and a careful task of the fast track is not green: the
@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from msgspec.structs import replace
 
 from journeys.landing.test_merge import answered, due, landed, landing, read
-from journeys.test_skeleton import MERGE, SLUG, brief, command, made, upto
+from journeys.test_skeleton import MERGE, SLUG, brief, made, upto
 from lem.app.owner import listing
 from lem.board.inputs.layout import Viewer
 from lem.board.views.ask import Ask
@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 RIGHT = (
     "Verdict: merge.\n\nThe change is right. One note: the README has no other typo.\n"
 )
-SEEN = command("task", "seen", "SLUG")
 
 
 def test_the_reply_goes_into_its_own_file_before_its_read_goes_on_record(
@@ -118,12 +117,6 @@ def test_a_careful_merge_of_the_merge_agent_waits_for_nothing_and_shows_its_revi
     card = review_of(board)
     assert card.text.text == RIGHT
     assert card.artifact.label == review
-
-    assert SEEN(capsys, world)["ok"]
-    assert (tasks.read(state, SLUG).landing or Landing()).seen is not None
-    after = board_of(world, now)
-    assert waits(after).stacks == ()
-    assert review_of(after) == card
 
 
 def board_of(world: World, now: datetime) -> Board:

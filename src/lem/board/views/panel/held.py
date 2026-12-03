@@ -1,5 +1,5 @@
 """Where the owner answers his own wait (`board_model.answer_of` on `main`, its branches of the
-interview, the skip of the read and the criteria): in the task's session at the Mac, or in its
+interview and the criteria): in the task's session at the Mac, or in its
 thread in his Inbox."""
 
 from typing import TYPE_CHECKING
@@ -13,10 +13,6 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 ELSEWHERE = "or in its thread in your Inbox"
-SKIP = (
-    "Lem asks whether to skip the personas’ read of the criteria, since each "
-    f"names only you. Answer y or n in the task’s session, {ELSEWHERE}."
-)
 INTERVIEW = (
     "The interview runs in the task’s session. Answer its questions there, and "
     "approve the criteria at its end."
@@ -30,8 +26,6 @@ FAST = (
 
 def answer(task: Task, hold: OwnerHold) -> str:
     """Where he answers the wait `hold` of the task."""
-    if hold.on == "skip-read":
-        return SKIP
     if hold.on == "interview" and turns.asked(task) is None:
         return INTERVIEW
     if hold.on == "interview":

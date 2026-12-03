@@ -31,12 +31,10 @@ class Answered(Frozen, frozen=True, kw_only=True):
 class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     """A decision: what was asked, what was chosen and why, by which level, and what each
     level and persona said. A pick by time is one by `lem`: the recommended option of a card
-    that waited `waited` minutes with no answer of the owner (a key that Lem 0.4.7 reads past),
-    which makes the pull request his, with its event's document `event-ID.md`. A decision of
-    the experts keeps each expert's answer with its model family (`answered`) and the folder of
-    the experts' question that fed it (`brief`), keys that the release before reads past; a
-    decision of the release before has none, and settles nothing by either value of
-    `branch.one_lab`."""
+    that waited `waited` minutes with no answer of the owner, which makes the pull request his,
+    with its event's document `event-ID.md`. A decision of the experts keeps each expert's
+    answer with its model family (`answered`) and the folder of the experts' question that fed
+    it (`brief`); one with no answers settles nothing by either value of `branch.one_lab`."""
 
     id: int
     at: Moment

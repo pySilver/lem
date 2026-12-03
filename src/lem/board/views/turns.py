@@ -1,5 +1,5 @@
 """What a held task's card says while the step is not the owner's, or is a step of its own
-(`board_model.settle`'s `WRITES_SAYS`, `SKIP_SAYS`, `GOES_ON`, `WORKS_SAYS` and the release stop
+(`board_model.settle`'s `WRITES_SAYS`, `GOES_ON`, `WORKS_SAYS` and the release stop
 on `main`): the stage's line would say that it waits for him, which it does not now."""
 
 from types import MappingProxyType
@@ -11,9 +11,8 @@ from lem.records.holds import OwnerHold, ReleaseHold
 if TYPE_CHECKING:
     from lem.records.record import Record
 
-SKIP = "Lem asks whether to skip the personas' read of the criteria"
 # What Lem does for a held task's step while a night's task runs without the owner: the waits of
-# `model/owner/turns.GOES_ON`, the skip of the read in the interview's words.
+# `model/owner/turns.GOES_ON`.
 GOES_ON = MappingProxyType(
     {
         "interview": (
@@ -45,8 +44,6 @@ def said(record: Record, label: str) -> str | None:
     turn = TURNS.get(label)
     if turn is not None:
         return turn
-    if not isinstance(hold, OwnerHold):
-        return None
-    if label == rule.GOES_ON.label:
+    if isinstance(hold, OwnerHold) and label == rule.GOES_ON.label:
         return GOES_ON.get(hold.on, GOES_ON["interview"])
-    return SKIP if hold.on == "skip-read" else None
+    return None
