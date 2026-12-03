@@ -41,10 +41,13 @@ CRASHED = "???"
 # (a version check against it stops every `lem`), his terminal's session, which a test that
 # reaches the real agtermctl would change, his keys of Jev and OpenRouter, which a run of the real
 # wiring would send, and git's variables, which aim every git a test starts at his configuration
-# or at another repository (`tests/fakes/repo.git_env` sets the test's own). Beside these two
+# or at another repository (`tests/fakes/repo.git_env` sets the test's own), and his
+# Plannotator's, of which `PLANNOTATOR_PAIRING` sends `inbox call` and `card` to his paired Inbox
+# whatever the data folder says and `PLANNOTATOR_SESSION_TAG` names his session (Plannotator's
+# `apps/hook/server/inbox-call-command.ts` and `card-command.ts`). Beside these two
 # lists, every variable whose name says it holds a secret goes too (`levels.secret_name`): a case
 # that fails and prints its environment would put its value into a check's output.
-CLEARED_PREFIXES = ("LEM_", "AGTERM_", "JEV_", "OPENROUTER_", "GIT_")
+CLEARED_PREFIXES = ("LEM_", "AGTERM_", "JEV_", "OPENROUTER_", "GIT_", "PLANNOTATOR_")
 CLEARED_NAMES = ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE")
 
 
