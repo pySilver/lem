@@ -4,8 +4,10 @@ address, and each end read as a typed record."""
 
 import json
 import os
+import subprocess
 from pathlib import Path
 
+import msgspec
 import pytest
 
 from lem.adapters.plannotator import PlannotatorCli
@@ -306,6 +308,26 @@ def test_a_page_that_still_runs_has_no_end_and_its_stop_ends_it(
     with pytest.raises(Unanswered) as raised:
         port.annotated(page, 1)
     assert "ended with no decision" in str(raised.value)
+
+
+def test_a_decided_page_of_an_earlier_command_is_read_and_left_whose_pid_runs_again(
+    stand_in: StandIn,
+) -> None:
+    ending(stand_in, "annotate", APPROVED)
+    opener = stand_in.adapter()
+    page = opener.annotate(where(stand_in), CRITERIA, tailscale=False)
+    assert opener.annotated(page, 10) == Approved()
+    # Another process now has the page's id, in a group of its own as a page's program is.
+    other = subprocess.Popen(["sleep", "60"], start_new_session=True)
+    try:
+        reused = msgspec.structs.replace(page, pid=other.pid)
+        later = stand_in.adapter()
+        assert later.annotated(reused, 0) == Approved()
+        later.stop(reused)
+        assert other.poll() is None
+    finally:
+        other.kill()
+        other.wait()
 
 
 def test_a_decision_renamed_by_a_release_fails_and_names_decision(

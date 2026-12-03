@@ -88,6 +88,17 @@ def awaited(
         raise
 
 
+def decided(page: Page) -> bool:
+    """Whether the page's output holds a whole line: the one line a page prints is its
+    decision, just before it exits."""
+    files = PageFiles(document=Path(page.document))
+    try:
+        said = files.answer.read_text(errors="replace")
+    except FileNotFoundError:
+        return False
+    return said.endswith("\n") and bool(said.strip())
+
+
 def decision[End](page: Page, shape: msgspec.json.Decoder[End]) -> End:
     """The last line of an ended page's output as `shape`; an end with no line is a fault
     with the program's errors."""

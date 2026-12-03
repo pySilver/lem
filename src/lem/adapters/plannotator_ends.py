@@ -2,7 +2,10 @@
 answers, read as the record of its kind, and the stop of a page.
 
 An end is read from the page's files once its program ended, so a later command of Lem reads
-the end of a page an earlier one opened (`plannotator_process`).
+the end of a page an earlier one opened (`plannotator_process`). Such a page is known by its
+process id alone, and the system may give that id to another process once the page's program
+ended: so for it the decision in its output is read first, and a page that holds one gets no
+signal.
 """
 
 from typing import TYPE_CHECKING
@@ -10,7 +13,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters.plannotator_pages import PageOpens
-from lem.adapters.plannotator_process import decision
+from lem.adapters.plannotator_process import decided, decision
 from lem.adapters.plannotator_stop import gone, stop
 from lem.kernel.errors import Fault
 from lem.ports.plannotator_facts import FactsEnd
@@ -42,8 +45,12 @@ class PageEnds(PageOpens):
         return self.ended(page, seconds, "facts", FACTS)
 
     def stop(self, page: Page) -> None:
-        """End the page's program, whatever the owner did on it."""
-        stop(page.pid, self.held.get(page.pid))
+        """End the page's program, whatever the owner did on it; a page of an earlier command
+        that holds its decision ends on its own, and its id may be another process's."""
+        held = self.held.get(page.pid)
+        if held is None and decided(page):
+            return
+        stop(page.pid, held)
 
     def ended[End](
         self,
@@ -52,9 +59,13 @@ class PageEnds(PageOpens):
         kind: PageKind,
         shape: msgspec.json.Decoder[End],
     ) -> End | None:
-        """The page's decision as `shape`, or None while it runs after `seconds`."""
+        """The page's decision as `shape`, or None while it runs after `seconds`; a page of
+        an earlier command that holds its decision is read at once."""
         if page.kind != kind:
             raise Fault(f"{page.document} is a {page.kind} page, not an {kind} page")
-        if not gone(page.pid, self.held.get(page.pid), seconds):
+        held = self.held.get(page.pid)
+        if held is None and decided(page):
+            return decision(page, shape)
+        if not gone(page.pid, held, seconds):
             return None
         return decision(page, shape)
