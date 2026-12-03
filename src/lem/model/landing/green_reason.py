@@ -14,6 +14,9 @@ The kinds, each the rule that gives it, and its subject:
 - `lowered`: a lowered bar whose reason the review does not hold; the file's path, with how
   much lower it is among its facts (`green_checks.checks`).
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
+- `base-failure`: a test of the proof whose failure on the base the review did not say shows the
+  change's absence (`green_proof.reasons`); its criterion's number, with its command among its
+  facts.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
   the review keeps a count of them only, so a must-fix is told by its review.
@@ -41,6 +44,7 @@ type Kind = Literal[
     "not-passed",
     "lowered",
     "untested",
+    "base-failure",
     "unreviewed",
     "uncovered",
     "must-fix",

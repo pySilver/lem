@@ -15,7 +15,7 @@ from fakes.command import lem
 from fakes.repo import RealRepo, git_env, run_git
 from journeys.agent import BUILDING, NO_LOAD, ok, refused, through
 from journeys.test_park_drop import drop, tripped
-from journeys.test_skeleton import BRANCH, SLUG, made
+from journeys.test_skeleton import BRANCH, SLUG, made, proven
 from journeys.test_standard_track import (
     CRITERIA,
     NOTES,
@@ -258,6 +258,7 @@ def propose_built(capsys: Capsys, world: World, slug: str) -> Envelope:
     ok(capsys, world, "land", "checks", slug)
     brief = ok(capsys, world, "land", "read", slug)["result"]
     review = {**ROUND, "attempt": brief["attempt"], "tip": brief["tip"]}
+    review["proof"] = proven(brief["brief"])
     ok(
         capsys,
         world,
