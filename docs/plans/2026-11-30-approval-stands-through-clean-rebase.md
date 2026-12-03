@@ -3,7 +3,9 @@
 > **Status: built** in `5d729f212`. Its task 2, the review's word on a lowered bar carried to a new
 > run of the checks, went in step 7c of the repair round of 2026-12-01 (`feat(review): the reviewer
 > finds each lowered bar, and the lists leave the code`): the bar is the list of the newest
-> answered review, which no run of the checks clears.
+> answered review, which no run of the checks clears. Its task 3 changed again in `ee7d7981b`
+> (pull request #175): `merge_standing.standing_of` went, and every reader asks the one rule
+> `merge_approval.stands` whether his approval stands.
 
 careful: yes, because it changes when the board server merges with the owner's standing approval and no second word of his ("A change bends a ruling of the owner", "The landing lets through a change that should not land") and which words of the review a pull request shows on a lowered bar ("A pull request says green when it should not"): task 1 lets a review and a merge read carry over the items Lem filed, task 2 carries the review's word to a new run, task 3 changes when the front of the merge line reads his approval as standing.
 
