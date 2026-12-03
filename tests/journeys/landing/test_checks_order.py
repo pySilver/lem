@@ -365,7 +365,9 @@ def normal(found: object, names: dict[str, str]) -> object:
 
 # The `checked` of a passed run on the standard track, with a criterion's fresh run, as the code
 # before the repair (`origin/main` at d4f50fe1) wrote it, by `normal`, but the bar lowered with
-# its reason (`bar_base`, `lowered`), which no run of the checks reads since the review finds it.
+# its reason (`bar_base`, `lowered`), which no run of the checks reads since the review finds it,
+# and with one key beside the old ones: `round`, the landing's round the run was of
+# (`Checked.round`, eedf981e5).
 BEFORE: dict[str, Any] = {
     "base": "BASE",
     "criteria": [{"criterion": 1, "green_on_tip": True, "red_on_base": True}],
@@ -389,6 +391,7 @@ BEFORE: dict[str, Any] = {
         },
     ],
     "removed": {},
+    "round": 1,
     "size": {"files": 4, "lines": 18},
     "tip": "TIP",
     "tree": "TREE",
