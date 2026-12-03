@@ -4,21 +4,21 @@
 `reads`: the merge agent, while no settled read counts for the proposed tip on origin's base as
 last fetched (`counted`: none covers it, and none is kept there because the merge is the owner's
 or its gap the session's, `kept_read.kept`), and after Lem refused a merge because the base
-moved and no read of that tip answered it. `merges`: the board's server,
-on a read whose verdict is `merge` for a request the merge agent may merge, while the owner's
-merge stands, or while a merge call is queued on the forge. `relands`: the task's
-session, once the owner's careful word came after a proposal made without it and no merge call is
-queued on the forge, after GitHub refused the merge agent's merge of the tip for a conflict
-(`model/landing/conflict_kept.py`), once a read of the tip said that the moved base needs another
-round, while the owner's merge stands on a moved base and the task holds the front of the merge
-line, or while a read names a gap a builder closes, or that builder works, in a careful change,
-when nothing but its call makes the owner merge (`merge_gap.py`).
+moved and no read of that tip answered it. `merges`: the board's server, on a read whose verdict
+is `merge` for a request the merge agent may merge, while the owner's merge stands, or while a
+merge call is queued on the forge. `relands`: the task's session, once the owner's careful word
+came after a proposal made without it and no merge call is queued on the forge, after GitHub
+refused the merge agent's merge of the tip for a conflict (`model/landing/conflict_kept.py`),
+once a read of the tip said that the moved base needs another round, while the owner's merge
+stands on a moved base and the task holds the front of the merge line, or while a read names a
+gap a builder closes, or that builder works, in a careful change, when nothing but its call
+makes the owner merge (`merge_gap.py`).
 `front`: the task at the front of the merge line, while the owner's approval of this task
-stands and waits behind it, with its base moved or a read that covers its tip
-(`model/landing/merge_front.py`). `owner`: an open task with no proposal, any other refusal by
-GitHub, a refusal by Lem's rules, a read that calls him, and a read that came after Lem's refusal
-for the base and gave no verdict. A merge intent with no outcome on record asks the owner to check
-GitHub. A parked task waits for no new merge.
+stands and waits behind it, with its base moved or a read that counts for its tip
+(`model/landing/merge_front.py`, `merge_behind.py`). `owner`: an open task with no proposal,
+any other refusal by GitHub, a refusal by Lem's rules, a read that calls him, and a read that
+came after Lem's refusal for the base and gave no verdict. A merge intent with no outcome on
+record asks the owner to check GitHub. A parked task waits for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal

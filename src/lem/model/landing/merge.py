@@ -6,7 +6,8 @@ is reconciled before any new call (`reconcile.py`), and the evidence is read aga
 (`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
 careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
 or not, and never one the owner said he reviews before the merge (`Task.owner_review`), which
-the rule reads from the record under the merge lock, before an intent goes on record.
+the rule reads from the record under the merge lock, before an intent goes on record, nor a tip
+that an earlier read called the owner on (`kept_read.called`).
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
 of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
@@ -79,9 +80,9 @@ def authority(
     a feature, the owner's word that he reviews this one (`Task.owner_review`), the reasons it
     is not green read again now, no careful call, the settings, an earlier read of the tip
     that called him (`kept_read.called`), which no later read of any base undoes, and, with
-    `verdict`, the read
-    that covers origin's base now, one read for the tip and that base, which an open gap round
-    on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
+    `verdict`, the read that counts on origin's base now (`kept_read.counts`: the read that
+    covers it, else the read kept there), one read for the tip and that base, which an open gap
+    round on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
     `verdict` it is what the merge agent's brief says before it reads. With no world, the
     owner list passes what it read of the settings (`known`): who lands, and whether a part
     names the task. Who lands is `branch.land` as the team's, the local and the developer's

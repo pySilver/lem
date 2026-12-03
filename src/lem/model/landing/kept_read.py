@@ -8,10 +8,10 @@ landing rules make the merge the owner's with no verdict. The reasons that make 
 owner's do not come from the base, so a move of origin's base takes no fresh read for it, and a
 gap a call names stays the task's session's. The read that counts on a base is the read that
 covers it, else the kept read: every reader of whose step it is asks it (`counted_read.py` with
-the world, `model/owner/merge_reads.py` with the owner list's look). A read that says another
-round is never kept, also once a passed run answered it (`read_round.py`): a fresh merge agent
-reads the tip on the base as it is now. A read the merge agent made on a moved base with two
-unusable answers says another round.
+the world, `model/owner/merging.py` `counted` with the owner list's look). A read that says
+another round is never kept, also once a passed run answered it (`read_round.py`): a fresh merge
+agent reads the tip on the base as it is now. A read the merge agent made on a moved base with
+two unusable answers says another round.
 
 An earlier read of the tip that called the owner keeps the merge his whatever a later read of
 any base says (`called`, a reason of `merge.authority`).
@@ -31,9 +31,9 @@ if TYPE_CHECKING:
 def kept(landing: Landing, tree: str | None, *, owners: bool) -> MergeRead | None:
     """The newest settled read of the proposed tip (`mergeread.latest`, of any base) on the
     base tree `tree`, which it does not cover, when it stands there: it says no other round,
-    answered or not (`read_round.answered`), no read of the tip says another round, and its verdict
-    is not `merge`, or the landing rules make the merge the owner's with no verdict (`owners`,
-    `merge.authority` with no verdict, as each reader computes it); else None."""
+    answered or not (`read_round.answered`), no read of the tip says another round, and its
+    verdict is not `merge`, or the landing rules make the merge the owner's with no verdict
+    (`owners`, `merge.authority` with no verdict, as each reader computes it); else None."""
     newest = latest(landing)
     if newest is None or newest.base_tree == tree or newest.base_call == ROUND:
         return None
