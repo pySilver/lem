@@ -1,7 +1,8 @@
 # A pull request that became conflicting
 
-A part of `stages/land.md`, read only when GitHub calls this task's open pull request conflicting.
-Each step it names is a step of `stages/land.md`.
+A part of `stages/land.md`, read only when GitHub calls this task's open pull request conflicting,
+or refuses the merge agent's merge of its proposed tip for a conflict (step 8 of
+`stages/land.md`). Each step it names is a step of `stages/land.md`.
 
 After another task's merge, GitHub may call this task's pull request conflicting: `conflict` names
 it in `lem waiting --task SLUG`, and the board's server wakes this session (`lem: SLUG conflict`),

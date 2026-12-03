@@ -30,7 +30,8 @@ The build asks you nothing. A task can also need you at other times:
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is
   dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`.
-- GitHub or Lem refuses a merge.
+- GitHub or Lem refuses a merge. When GitHub refuses a merge of the merge agent because of a
+  conflict, the task does not wait for you: it puts its branch on the base again.
 
 To change the acceptance criteria, tell the session of the task what to change, or answer No with
 a note in the Inbox. Lem asks for your yes to the changed criteria, each beside its old text. The
