@@ -120,7 +120,8 @@ nothing, on a request that is not careful. When the tip already holds the new ba
 comes and your verdict goes on to nothing: the checks run on that base, and once they pass, a fresh
 agent reads the same tip on it as on a base that did not move, with no call on the base. While
 `gap_round` is null, a gap you name beside `Base: another round.` goes on to the new tip with your
-verdict, and a builder closes it there.
+verdict, and a builder closes it there; on a tip that already holds the new base, it goes on to
+nothing, as your verdict does.
 
 ## Decide
 
