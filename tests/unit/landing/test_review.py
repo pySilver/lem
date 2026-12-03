@@ -42,6 +42,7 @@ from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
+from lem.records.landing.review import Named as RecordNamed
 from lem.records.landing.start import Based, Resolution
 from lem.records.red import Inputs, Proved, Red, RedTest
 from lem.records.task import Shape
@@ -914,6 +915,10 @@ def test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says
     silent = review.decide(fresh(), world(), quiet, FACTS)
     assert isinstance(silent, Reviewed)
     assert not silent.bar_listed
+    # a silent reply with an empty list judged nothing either
+    emptied = review.decide(fresh(), world(), replace(quiet, lowered=()), FACTS)
+    assert isinstance(emptied, Reviewed)
+    assert not emptied.bar_listed
 
 
 def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused() -> (
@@ -973,6 +978,44 @@ def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decid
     )
     assert bar.reasons(after.landing or Landing()) == ()
     assert bar.reasons(record.landing or Landing()) != ()
+
+
+def test_after_a_review_of_the_release_before_a_conflict_gets_a_read_of_the_whole_change() -> (
+    None
+):
+    # Lem 0.4.17 recorded a review that does not hold a deletion and counts no must-fix; after
+    # the update a conflict in another file is resolved
+    old_word = RecordNamed(name="tests/old.sh", why="it still has work", holds=False)
+    old = replace(REVIEWED, lowered=(old_word,), bar_listed=False)
+    resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
+    record = task(**{**PREPARED, "reviews": (old,), "resolution": resolution})
+    now = world(tip=OTHER)
+    assert review_due.resolution_due(record.landing or Landing(), now) is None
+    due = review.holds(record, now)
+    assert isinstance(due, Due)
+    assert not due.why.startswith("a builder resolved a conflict")
+    made = review.decide(record, now, said(attempt=2, tip=OTHER), FACTS)
+    assert isinstance(made, Reviewed)
+    assert (made.of, made.scope) == ("change", "whole")
+    # a review of this release in its place: the read of the resolution alone is due
+    judged = replace(REVIEWED, lowered=())
+    held = task(**{**PREPARED, "reviews": (judged,), "resolution": resolution})
+    assert review_due.resolution_due(held.landing or Landing(), now) == resolution
+
+
+def test_a_read_of_a_resolution_after_a_silent_attempt_is_recorded_as_of_the_resolution() -> (
+    None
+):
+    resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
+    quiet = replace(REVIEWED, attempt=2, tip=OTHER, answered=(), bar_listed=False)
+    record = task(
+        **{**PREPARED, "reviews": (REVIEWED, quiet), "resolution": resolution}
+    )
+    now = world(tip=OTHER)
+    assert review_due.resolution_due(record.landing or Landing(), now) == resolution
+    made = review.decide(record, now, said(attempt=3, tip=OTHER), FACTS)
+    assert isinstance(made, Reviewed)
+    assert (made.of, made.scope) == ("resolution", "resolution")
 
 
 # The file `--record` names.

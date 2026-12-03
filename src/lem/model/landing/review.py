@@ -120,12 +120,11 @@ def decide(
     landing = record.landing or Landing()
     resolution = review_due.resolution_due(landing, world) is not None
     outside = review_outside.findings(said)
-    last = newest(landing)
     return Reviewed(
         attempt=said.attempt,
         tip=said.tip,
         of="resolution" if resolution else "change",
-        scope="resolution" if resolution and last and not must_fix(last) else "whole",
+        scope="resolution" if resolution else "whole",
         floor=floor_of(record, world, facts).kind,
         kind=said.kind,
         careful=said.careful,
@@ -138,7 +137,7 @@ def decide(
         counts=review_said.counts(said),
         to_file=tuple(finding.id for finding in outside),
         lowered=review_said.kept(said.lowered),
-        bar_listed=said.lowered is not None,
+        bar_listed=bool(said.answered) and said.lowered is not None,
         proof=tuple(
             Proved(evidence=one.evidence, shows=one.shows, why=one.why)
             for one in said.proof
