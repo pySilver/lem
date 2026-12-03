@@ -176,6 +176,72 @@ session.
      plan" that this task leaves: a pull request that GitHub shows behind its base, whose merge is
      the owner's, gets the new round in `lem land next` and his merge row in the owner list.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`); the one reviewer that sat;
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Five turns: the defender's request, the reviewer's list of six questions, the defender's answers,
+the reviewer's answers, the defender's close. The turns are in `talk-turns.md` of the task
+directory.
+
+The list, as the reviewer numbered it:
+
+1. **The earlier call reaches every reader of who merges** (`merge.authority` with
+   `verdict=False`, `merging.owner_reason`, `merging.calling`, `merge_facts.py` `owner_merges`).
+   Repaired in 15e7253d0: the reason needs no verdict. The reviewer then held it on the repair's
+   own text (the part of 15e7253d0 that question 2 asked for): `called` leaves out every gap call
+   in a careful change, also one after the task used its gap round. Case A,
+   `tests/unit/landing/test_gap.py` 243-257: a round on the tip and a `merge` on T2 are held for
+   the owner (`merge_gap.HELD`), and on T3 the row goes and a read is asked. Case B, 260-269: the
+   second gap on the builder's new tip calls the owner, and a later `merge` on that tip goes to
+   the merge agent, against criterion 7. The defender had no refutation. **Open: a design
+   choice**, which step 5 of the plan stage takes to the ladder with two positions:
+   - A, the plan as the talk left it: `called` leaves out every gap call in a careful change
+     (cite: `merge_gap.session_step`, the gap call is the session's);
+   - B: `called` leaves out a careful gap call only while the task has no gap round, when
+     `merge_gap.due` gives it to the session (cite: the two cases of `test_gap.py` above, and
+     criterion 7).
+   The decision the ladder logs is under "Decisions of the plan".
+2. **Which earlier calls count** (a session's gap call, and a call before the owner's careful
+   word; `mergeread.latest` 75-85, `test_careful_merger.py` `late_word`). Repaired in 15e7253d0:
+   `called` leaves out a careful gap call and does not filter by the careful word. Settled
+   ("closed, same decision as 1"), settled by the two, not checked by the review; its gap part is
+   the design choice of question 1.
+3. **The base refusal's route keeps the row** (`merging.refused_wait`, `calls_after_base_refusal`,
+   `read_order.after_refusal`, `test_waiting.py` 326-337). Repaired in ecaa12bb2: both read the
+   read that counts. Settled, settled by the two, not checked by the review.
+4. **A read wake for T2 sent before a gap is on record hides the gap wake** (`merge_wakes.owed`,
+   `wakes.for_base`). Refuted: the session that records the reply acts on the `next` it prints
+   (`skills/lem/stages/land.md` step 7, "Act on the `next` it prints"; `merge_step.ran`), which
+   names the gap. Settled, settled by the two, not checked by the review.
+5. **The owner's approval beside a kept gap** (`owner/due.opened`, `heads.moving`,
+   `merge_front.resumes`). Repaired in ecaa12bb2: `gap_of_session` is False while his approval
+   stands. Settled, settled by the two, not checked by the review.
+6. **The Inbox note of a conflict** (`addons/inbox/note.py` `merge_note`, `payload.words_of`).
+   Repaired in fdfb9a315: the note names the conflict, and the test asserts the sent words.
+   Settled, settled by the two, not checked by the review.
+
+Mechanisms a repair added: `merging.gap_of_session` False while the owner's approval stands
+(question 5), a layer over the decision "the kept read" (a gap call kept on a moved base, which
+criterion 6 asks for), with the cite `merge.due`, which asks the approval before the gap; the
+reviewer's word: "closed, layer over the kept read".
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan:
+
+- "How it works", "An earlier call": the reason needs no verdict; `called(landing, *, careful)`
+  and its filter (questions 1, 2); the readers that see the reason, and the T2 to T3 case.
+- Task 1: the reason's place in `authority` (1); `calls_after_base_refusal` and
+  `read_order.after_refusal` read the read that counts (3); `gap_of_session` and the owner's
+  approval (5); the tests of criteria 5 and 7 and of the approval beside a gap (1, 2, 3, 5).
+- Task 2: `note.merge_note` names the conflict, and its test (6).
+- "Decisions of the plan": the earlier call's second bullet (1, 2).
+
 ## Decisions of the plan
 
 - **One rule, in `mergeread`, that every reader asks.** The scout found the same test in
