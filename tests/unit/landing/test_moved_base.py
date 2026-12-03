@@ -2,23 +2,35 @@
 the run counts with no conflict, and the branch goes onto the newest base only before a run that
 comes anyway, on a conflict, or in a round that counts a run only there."""
 
+from typing import TYPE_CHECKING
+
 from msgspec.structs import replace
 
-from lem.model.landing import base, checks, phases
+from lem.model.landing import base, begin, checks, phases, start
 from lem.model.landing.world import Due, Held
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import Standing
+from lem.records.landing.start import Started
 from unit.landing.worlds import (
     BASED,
     CHECKED,
     MOMENT,
+    OPENED,
     PREPARED,
     PROPOSED,
     READ,
+    SEEN,
     TIP,
+    TREE,
     task,
     world,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from lem.model.landing.world import World
+    from lem.records.record import Record
 
 # The commit origin's base moved to while the checks ran on `BASE`, and its tree.
 MOVED = "4" * 40
@@ -30,6 +42,49 @@ OFF = "the branch is not on origin's base as it is now"
 MOVED_ON = world(base=MOVED, base_tree=MOVED_TREE, base_in_tip=False)
 APPROVAL = Standing(tip=TIP, reasons_digest="d", by_act="board", at=MOMENT)
 ROUND = replace(READ, base=MOVED, base_tree=MOVED_TREE, base_call="another round")
+# The steps a case of a whole round takes, more than one round of them.
+STEPS = 12
+
+
+def started(record: Record, seen: World) -> Record:
+    """The record after `start` began the new round of an open task."""
+    made = start.decide(record, seen, start.Facts(), conflicting=False)
+    assert isinstance(made, Started), made
+    return begin.begun(record, made)
+
+
+def put_on(record: Record, seen: World) -> Record:
+    """The record after `base` put the tip, which holds origin's base, on it."""
+    assert base.decide(record, seen, base.Facts(ahead=1), "/w") == "onto"
+    after = base.After(tip=TIP, tree=TREE, ahead=1)
+    return landed(record, based=base.judged(seen, after))
+
+
+def ran(record: Record, seen: World) -> Record:
+    """The record after a passed run of the checks on the tip and origin's base now."""
+    run = replace(CHECKED, base=seen.base, base_tree=seen.base_tree)
+    return landed(record, checked=run)
+
+
+def proposed(record: Record, seen: World) -> Record:
+    """The record after `propose` proposed the tip again on origin's base now: open, the
+    reads kept."""
+    made = replace(PROPOSED, base=seen.base)
+    return replace(landed(record, phase="open", proposed=made), task=record.task)
+
+
+def landed(record: Record, **fields: object) -> Record:
+    """The record with `fields` over its landing."""
+    assert record.landing is not None
+    return replace(record, landing=replace(record.landing, **fields))
+
+
+ROUND_STEPS: dict[str, Callable[[Record, World], Record]] = {
+    "start": started,
+    "base": put_on,
+    "checks": ran,
+    "propose": proposed,
+}
 
 
 def test_a_passed_run_on_a_base_that_moved_with_no_conflict_goes_on_to_the_proposal() -> (
@@ -95,3 +150,18 @@ def test_an_approval_that_stands_counts_a_run_only_on_the_newest_base_until_a_re
     repairing = task(**{**PREPARED, "standing": APPROVAL, "refused": red})
     assert base.holds(repairing, MOVED_ON) == Held(why=base.STAYS)
     assert phases.due(repairing, MOVED_ON).step == "propose"
+
+
+def test_another_round_on_a_tip_that_holds_the_new_base_is_named_once() -> None:
+    # The tip holds origin's base at `MOVED`, its checks ran on `BASE`, and the merge
+    # agent's read of the tip on `MOVED` says another round.
+    holding = replace(MOVED_ON, base_in_tip=True, pull=SEEN, remote=TIP)
+    record = task("open", **{**OPENED, "reads": (READ, ROUND)})
+    named: list[str] = []
+    for _ in range(STEPS):
+        due = phases.due(record, holding)
+        named.append(due.step)
+        if due.step not in ROUND_STEPS:
+            break
+        record = ROUND_STEPS[due.step](record, holding)
+    assert named.count("start") == 1, named
