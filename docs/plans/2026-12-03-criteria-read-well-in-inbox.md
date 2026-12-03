@@ -24,7 +24,6 @@ Size: full, because the Inbox message of the criteria, its attachment, a check o
    3. The agents' brief tells them that the Inbox draws their words as Markdown.
    4. The pull request of the task shows the same findings in a plain text block, as today.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_grilling.py` in `tests/unit/criteria/test_grilling.py`
-   - no test: case 3 is a sentence of `skills/lem/prompts/grilling.md`, the paragraph after the form ("The owner's Inbox draws your words as Markdown ...")
 5. The criteria message attaches `criteria.md` of the task's folder, and the attachment adds no question card: with the indented line `:::question` in `criteria.md`, the owner's reply answers only Lem's one question, and a note on line 14 of the attachment names line 14 of `criteria.md`.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_criteria.py` in `tests/unit/addons/outside/test_inbox_criteria.py`
 6. A note the owner puts on a line of the attached `criteria.md` is his note on the criteria, as if he typed it in the task's session, and never his yes, also when the same reply writes "Yes".
