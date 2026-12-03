@@ -4,9 +4,11 @@ base that carry the branch's change there, what went wrong with a test from its 
 the refusals of a run that may not start or did not hold."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
+from lem.app.landing import checks_red_run
 from lem.model.landing import checks_red
 from lem.records.criterion import Criterion, CriterionTest
 from lem.records.red import Inputs, Red, RedTest, WithoutTest
@@ -142,9 +144,8 @@ def test_a_test_that_passes_on_the_base_too_names_the_files_that_carried_the_cha
     )
 
 
-def test_the_overlay_s_changed_files_are_each_named_once_as_the_lines_write_them() -> (
-    None
-):
+def test_the_overlay_s_changed_files_are_each_named_once_in_git_s_form() -> None:
+    # two lines write one file in two ways: the refusal names it once, as git does
     changed = frozenset((QUEUE_TEST, FIRST_STEPS, "src/lib.rs"))
     laid = (
         QUEUE_TEST,
@@ -155,12 +156,32 @@ def test_the_overlay_s_changed_files_are_each_named_once_as_the_lines_write_them
         QUEUE_TEST,
     )
     assert checks_red.overlaid(laid, changed) == (
-        f"./{FIRST_STEPS}",
+        FIRST_STEPS,
         "src/lib.rs",
-        f"tests/../{FIRST_STEPS}",
         QUEUE_TEST,
     )
     assert checks_red.overlaid(("fixtures/orders.json",), changed) == ()
+
+
+def test_a_file_the_run_laid_in_another_spelling_is_not_among_those_the_base_lacked() -> (
+    None
+):
+    tests = (RedTest(criterion=1, command="sh t.sh", files=(f"./{FIRST_STEPS}",)),)
+    run = checks_red_run.Run(
+        checkout=Path("/c"),
+        folder=Path("/f"),
+        found=FOUND,
+        tests=tests,
+        without=(),
+        digest="d",
+        laid=(f"./{FIRST_STEPS}",),
+        changed=(FIRST_STEPS, QUEUE_TEST, "src/other.py"),
+        kept=(Path("/f/red/k.log"),),
+    )
+    red = run.red(MOMENT, tests, ())
+    assert red.run_without == ("src/other.py", QUEUE_TEST)
+    # the record keeps the line as it is written
+    assert red.tests[0].files == (f"./{FIRST_STEPS}",)
 
 
 def test_the_tests_and_the_criteria_without_one_come_in_the_criteria_s_order() -> None:

@@ -212,7 +212,7 @@ def test_a_test_that_passes_on_the_base_too_does_not_hold(
     assert envelope["refusal"]["why"] == (
         "criterion 1: `sh tests/check.sh` passes on the base commit too, so it does not "
         "test the change. The branch changed these files of the test lines, and they were "
-        "laid over the base commit: ./feature.txt, tests/check.sh. A file among them that "
+        "laid over the base commit: feature.txt, tests/check.sh. A file among them that "
         "carries the change and not the test comes off its line; a test that lives in a "
         "file with the change goes into a file of its own, or the criterion says `- no "
         "test: REASON`"
@@ -221,23 +221,32 @@ def test_a_test_that_passes_on_the_base_too_does_not_hold(
     assert kept is not None
     assert not kept.ok
     assert kept.tests[0].problem is not None
+    # laid as ./feature.txt, it is not among the files the base run lacked; the record keeps
+    # the line as it is written
+    assert kept.run_without == ()
+    assert kept.tests[0].files == line
     assert task.red_worktrees() == []
 
 
 def test_a_script_the_base_lacks_fails_there_with_its_words_kept_whatever_starts_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # no line names the scripts, which the branch adds: Python and awk fail on the base with
-    # their own exit and words, which the review judges; bash's 127 is a shell's "not found"
+    # each line names a valid file, its data, and not its script, which the branch adds:
+    # Python and awk fail on the base with their own exit and words, which the review judges;
+    # bash's 127 is a shell's "not found"
     python = f'"{sys.executable}" -I tests/run.py'
     commands = (python, "awk -f tests/run.awk", "bash tests/run.sh")
     files = {
         **FEATURE,
+        "tests/data.txt": b"the login\n",
         "tests/run.py": b"import pathlib\nassert pathlib.Path('feature.txt').is_file()\n",
         "tests/run.awk": b'BEGIN { if ((getline line < "feature.txt") <= 0) exit 1 }\n',
         "tests/run.sh": NEEDS_FEATURE,
     }
-    tests = tuple(CriterionTest(command=command) for command in commands)
+    tests = tuple(
+        CriterionTest(command=command, files=("tests/data.txt",))
+        for command in commands
+    )
     criteria = Criteria(
         criteria=(Criterion(number=1, text="the login works", tests=tests),),
         digest="d",

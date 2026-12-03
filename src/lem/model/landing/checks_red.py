@@ -92,11 +92,13 @@ def without_of(criteria: Sequence[Criterion]) -> tuple[WithoutTest, ...]:
 
 def overlaid(laid: Iterable[str], changed: Collection[str]) -> tuple[str, ...]:
     """The files of the test lines laid over the base that the branch changed (`changed`, as
-    git names them), each once, as a line writes it: they carry the change onto the base, for
-    every test of the run. A name is read in its normal form, as git reads it (`./a` and
-    `t/../a` are `a`)."""
-    carried = {name for name in laid if posixpath.normpath(name) in changed}
-    return tuple(sorted(carried))
+    git names them): they carry the change onto the base, for every test of the run. Each is
+    given once, in its normal form, as git reads and names it (`./a` and `t/../a` are `a`), so
+    that two lines that write one file in two ways name it once, and a file the run laid is
+    never among those it lacked (`Red.run_without`). The records keep each line as it is
+    written."""
+    normal = {posixpath.normpath(name) for name in laid}
+    return tuple(sorted(normal.intersection(changed)))
 
 
 def problem_of(

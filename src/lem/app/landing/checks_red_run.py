@@ -214,8 +214,10 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
 
     def red(self, now: Moment, tests: Tests, setups: Setups) -> Red:
         """The run as its record keeps it: it holds when no test has a problem. What the base
-        run lacked is every file the branch changed that no test line names."""
-        lacked = sorted(set(self.changed) - set(self.laid))
+        run lacked is every file the branch changed that no test line names, by the normal
+        form of each name (`checks_red.overlaid`)."""
+        laid = checks_red.overlaid(self.laid, self.changed)
+        lacked = sorted(set(self.changed).difference(laid))
         return Red(
             ok=not any(test.problem for test in tests),
             at=now,
