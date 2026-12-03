@@ -20,6 +20,8 @@ Size: full, because the port adds an adapter with its records, a contract suite,
    1. On a Mac with no `plannotator`, the row fails and names the command that installs it.
    2. With `plannotator 0.29.3`, the row fails and names 0.29.17 and the command that updates it.
    3. With `plannotator 0.29.17` or a newer release, such as 0.30.0, the row passes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_install.py` in `tests/unit/guides/test_install.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
 2. `lem doctor` says whether the Plannotator Inbox runs and whether its Board is on, each in its own
    row that says in one line what the Inbox or the Board is, with the fix when it fails.
    1. The owner's Inbox runs, and its Board is on: both rows pass.
@@ -28,26 +30,34 @@ Size: full, because the port adds an adapter with its records, a contract suite,
    3. He stops the Inbox: the Inbox row fails and names the command that starts it.
    4. With the Inbox stopped, the Board row says that the Inbox does not run and points to the
       Inbox row, and names no fix of its own.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
 3. `lem doctor` finds the skill `plannotator-visual-explainer` only where Claude Code reads it, and
    says in one line why Lem uses it; `lem doctor` itself writes no file.
    1. On a Mac where the skill is only in `~/.agents/skills/`, the row says that Claude Code does
       not read it there, and its fix is a link in `~/.claude/skills/` to that folder, with the
       command that removes the link.
    2. On a Mac where the skill is in no folder, the row names the command that installs it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`, `tests/unit/settings/doctor/stage.py`, `tests/unit/plannotator/stand_in.py`
 4. Every Plannotator page Lem opens runs with sharing off and in local mode: with
    `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on` in the owner's shell, a question page starts
    with `PLANNOTATOR_SHARE=disabled` and with no `PLANNOTATOR_REMOTE=1`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_pages.py` in `tests/unit/plannotator/test_pages.py`, `tests/unit/plannotator/stand_in.py`
 5. A page for a second Mac starts with `--tailscale`; a page for this Mac starts without it.
    1. A task runs on the Mac mini, and the owner answers at the MacBook.
    2. The page starts on the Mac mini with `--tailscale`, and opens at its address on the owner's
       tailnet.
    3. A task that runs on the MacBook, where he answers, starts its page without `--tailscale`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_pages.py` in `tests/unit/plannotator/test_pages.py`, `tests/unit/plannotator/stand_in.py`
 6. Every document Lem writes for a page has a first heading of its own: a document whose first
    line is not a `# ` heading is refused before any page starts, as a fault of Lem that names the
    file; it is never a question to the owner and never a change to a file of his repository.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_pages.py` in `tests/unit/plannotator/test_pages.py`, `tests/unit/plannotator/stand_in.py`
 7. What Plannotator prints is read strictly, so a renamed or missing key fails loudly: when a
    release of Plannotator prints `"outcome":"approved"` in place of `"decision":"approved"`, the
    port fails with an error that names `decision`, and Lem never takes it as an empty answer.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_records.py` in `tests/unit/plannotator/test_records.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_pages.py` in `tests/unit/plannotator/test_pages.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_plannotator.py tests/contract/test_fakes.py` in `tests/contract/test_plannotator.py`, `tests/contract/test_fakes.py`, `tests/contract/suites/plannotator.py`, `tests/contract/plannotator_program.py`, `tests/unit/plannotator/stand_in.py`, `tests/unit/plannotator/test_records.py`
 8. An answer the owner sends on a page comes back to Lem as a typed record.
    1. Lem opens a question page for `criteria.md`.
    2. The owner presses Approve: Lem reads "approved".
@@ -55,14 +65,20 @@ Size: full, because the port adds an adapter with its records, a contract suite,
    4. On another page he closes it: Lem reads "dismissed", which is neither his yes nor his no.
    5. On an interview page he picks option A and submits: Lem reads option A for that question.
    6. On a facts page he accepts one fact and edits another: Lem reads both, with the new text.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_pages.py` in `tests/unit/plannotator/test_pages.py`, `tests/unit/plannotator/stand_in.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_plannotator.py tests/contract/test_fakes.py` in `tests/contract/test_plannotator.py`, `tests/contract/test_fakes.py`, `tests/contract/suites/plannotator.py`, `tests/contract/plannotator_program.py`, `tests/unit/plannotator/stand_in.py`, `tests/unit/plannotator/test_records.py`
 9. A real Plannotator page works in a browser: the page shows a question with options A and B, a
    person picks B and sends, and Lem reads B in the answer.
+   - test: `lem serial -- .venv/bin/python -I -B tests --level browser tests/browser/test_plannotator_page.py` in `tests/browser/test_plannotator_page.py`
 10. The Inbox and the Board's cards go through the same port: a message to a task's thread gives
     Lem its message id and thread id, a card made for a task gives its id and column, and a call
     when no Inbox runs is a refusal that names the Inbox, never an empty receipt.
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_inbox.py` in `tests/unit/plannotator/test_inbox.py`, `tests/unit/plannotator/test_records.py`, `tests/unit/plannotator/stand_in.py`
+    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_plannotator.py tests/contract/test_fakes.py` in `tests/contract/test_plannotator.py`, `tests/contract/test_fakes.py`, `tests/contract/suites/plannotator.py`, `tests/contract/plannotator_program.py`, `tests/unit/plannotator/stand_in.py`, `tests/unit/plannotator/test_records.py`
 11. No question, card or page of Lem moves onto the port in this task: the owner's questions, Inbox
     messages and board pages work as they did before, and the rows of `lem doctor` are the one
     change he sees.
+    - no test: the change keeps the behavior of Lem's questions, Inbox messages and board pages; the suite holds it
 
 ```mermaid
 flowchart LR
