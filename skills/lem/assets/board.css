@@ -880,6 +880,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .card-images .pair { margin: 0; }
 .app .shots { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .app .shots figure { margin: 0; }
+/* a before-and-after pair in "What we are building": side by side, each picture at the width of its half */
+.app .shots .pair { margin: 0; }
+.app .shots small { display: block; margin-top: 4px; font-size: var(--text-sm); color: var(--dim); }
 .app .shots figcaption { font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); margin-top: 4px; }
 /* a chart: drawn in the board's palette at the width of its box (the chart controller), sideways in its
    box with a fade at the edge it cuts when that would make its words too small, large on a click */
