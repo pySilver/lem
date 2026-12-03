@@ -18,8 +18,9 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 # The waits of the shape: a task under one of them is not past his yes, whatever it approved
-# before (a change of the criteria waits for his yes again).
-SHAPE = frozenset(("interview", "criteria"))
+# before (a change of the criteria waits for his yes again). `skip-read` is a hold of Lem 0.4.8
+# that `lem ask`, which reads a record with no release stop, still meets.
+SHAPE = frozenset(("interview", "criteria", "skip-read"))
 # The approvals that are his yes: his own, and Lem's in his name on the fast track.
 HIS = frozenset(("owner", "lem"))
 # The statuses of a task in its landing.
