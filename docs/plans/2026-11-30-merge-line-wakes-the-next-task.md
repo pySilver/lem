@@ -1,5 +1,11 @@
 # After a merge, the board server wakes the next task of the merge line
 
+> **Changed later.** `wakes.since` now counts a wake at the moment it is given too, and a wake
+> for a record (a refusal, a proposal, a wait in the queue) is on record at that record's moment
+> or later (`waking.Aim.at`), so a refusal and its wake in the same second, or a refusal written
+> after the tick began, bring no second wake (task `late-wake-is-sent-once`, 2026-12-03). The
+> sentences below that say `wakes.since` needs a later moment are of this plan's day.
+
 careful: yes, because the wake starts the rebase, the checks and the merge on a standing approval of the owner with nobody watching, which reaches "Lem changes a developer's repository without his word: a merge" and "The landing lets through a change that should not land".
 
 ## Acceptance criteria

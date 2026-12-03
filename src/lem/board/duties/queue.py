@@ -14,6 +14,7 @@ queued after it; the workspace page names it (decision 30).
 from typing import TYPE_CHECKING
 
 from lem.app.owner import releases
+from lem.app.sessions import waking
 from lem.board.duties import wakes
 from lem.model.task.behind import STARTED
 from lem.store import survey
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 
     from lem.board.duties.context import Duty
     from lem.records.record import Record
+    from lem.records.task import Task
 
 # The wakes and opens that give a queued task its turn.
 TURN = ("queue",)
@@ -36,9 +38,16 @@ def tick(duty: Duty) -> None:
     if not owed or not wakes.known(duty):
         return
     for record in owed:
-        task = record.task
-        if not wakes.since(duty, task.slug, task.since, TURN):
-            wakes.woken(duty, task.slug, "queue")
+        given(duty, record.task)
+
+
+def given(duty: Duty, task: Task) -> None:
+    """Wake the queued task's session for its turn, once for its wait: the wake is on record
+    at the moment the wait began when that is later than the tick's, so the next tick finds
+    it."""
+    if not wakes.since(duty, task.slug, task.since, TURN):
+        aim = waking.Aim(why="queue", since=task.since)
+        wakes.aimed(duty, task.slug, aim)
 
 
 def turn(record: Record, statuses: Mapping[str, str]) -> bool:
