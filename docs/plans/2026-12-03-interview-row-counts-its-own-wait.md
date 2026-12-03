@@ -11,9 +11,15 @@ Size: full, because the row of "Waits for you", the Inbox's wait and a new momen
    2. At 10:33 the developer answers its third question, and the row goes away while the session works.
    3. At 10:34 the session asks its fourth question, and its turn ends.
    4. At 10:36 the row says 2m, not 36m.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_waiting.py::test_criterion_1_the_interviews_row_counts_from_the_sessions_newest_question tests/unit/owner/test_waiting.py::test_rows_of_one_kind_keep_the_order_of_the_moments_they_show tests/unit/owner/test_waiting.py::test_the_row_keeps_its_holds_moment_without_a_turn_that_ended_after_it` in `tests/unit/owner/test_waiting.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_inbox.py::test_criterion_1_and_3_the_row_counts_from_the_newest_question_and_the_pill_the_shape` in `tests/unit/board/views/test_cases_inbox.py`
 2. When the questions end and the criteria wait for the developer's yes, the row counts from the moment the criteria reached him: the end of the session's turn that showed them. The interview of `report-dates` started at 10:00 and its criteria reached him at 10:50, so at 10:52 the row says 2m, not 52m.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_waiting.py::test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him` in `tests/unit/owner/test_waiting.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_inbox.py::test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him` in `tests/unit/board/views/test_cases_inbox.py`
 3. The task's pill keeps the time since the shape's wait began, and each of the two times says what it counts: the row's says that it is the wait for the developer, and the pill's says that it is the time in the shape. In the case of criterion 1, at 10:36 the pill of `report-dates` shows 36m as its time in the shape, while its row shows 2m as its wait for him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_cases_inbox.py::test_criterion_1_and_3_the_row_counts_from_the_newest_question_and_the_pill_the_shape tests/unit/board/views/test_cases_inbox.py::test_a_row_of_the_shape_with_no_newer_turn_end_counts_from_its_hold_in_this_state` in `tests/unit/board/views/test_cases_inbox.py`
 4. The developer's Inbox keeps one message for the wait: a row whose time alone moves sends no new message. The thread of `report-dates` holds the one message it got at 10:00, and its fourth question at 10:34 adds none.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox.py::test_criterion_4_a_newer_question_of_the_interview_adds_no_message` in `tests/unit/addons/outside/test_inbox.py`
 
 ## How it works
 
