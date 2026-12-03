@@ -69,8 +69,6 @@ flowchart LR
   the Inbox sends a browser to `plannotator.localhost`, which agterm refuses over plain http.
 - On a second Mac the page starts with `--tailscale` and the overlay opens its https address.
   **[test]** Pictures of the Mac mini showed on the MacBook's page and in its Inbox.
-- An answer on a page is his message: it touches what Lem reads as "he is here", as a typed
-  prompt does. **[decided]**
 - The task's session sends its own question to the Inbox, so that his reply comes back to it, and
   Plannotator's prompt hook and Lem agree. The server sends only what has no live session.
   **[decided]**
@@ -162,7 +160,8 @@ is on `main` with a green full run.
 6. **The pick by time, parked.** Its code and its tests go. A backlog item keeps its design. Lem
    counts the tasks that waited on a question past his yes, and how long; the count says when to
    build it again. The `undo` or `irreversible` line that each card past his yes must carry goes
-   with it. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
+   with it, and so does the `heard` stamp in Lem's home folder, whose one reader is the pick by
+   time: `hooks/heard.py` and the touches of the prompt hook and the Inbox's replies. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
    In its place come his two words of round 3 of the rulings page: `go alone` (the task runs to a
    pull request that he reviews) and `go alone, plan only` (it stops after the plan), said at any
    point of a task. Both take the night's path (`lem criteria approve --alone`), whose refusal for
