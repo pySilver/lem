@@ -25,14 +25,18 @@ DOOR_CLOSED = (
 
 class Material(Frozen, frozen=True, kw_only=True):
     """The plan path to attach, the breaker text to show above the question, the criteria that
-    wait for his yes with the lines of their grilling, and the documents of a merge to attach,
-    each with what it is (the merge agent's review, the event of each pick by time): a
-    document's own Markdown never stands in the message, where an open fence or a block of its
-    own could eat or add a question."""
+    wait for his yes with the lines of their grilling and the path of their copy to attach, and
+    the documents of a merge to attach, each with what it is (the merge agent's review, the
+    event of each pick by time). The criteria and the agents' words of their grilling stand in
+    the message as their own Markdown, each line that would open a block of the Inbox changed
+    (`criteria.unblocked`), and Lem's check of open fences, where the session's command takes
+    `criteria.md`, keeps Lem's question a card; any other document's own Markdown never stands
+    in the message, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
     criteria: str | None = None
+    copy: str | None = None
     grilled: str | None = None
     files: tuple[tuple[str, str], ...] = ()
 
@@ -84,7 +88,7 @@ def message(
         project_path=project,
         thread=wait.task,
         subject=f"{wait.task}: {wait.kind}",
-        attachments=(*filter(None, (attachment,)), *written.paths()),
+        attachments=(*filter(None, (attachment, written.copy)), *written.paths()),
     )
     return Entry(wait=wait, key=key, payload=payload)
 

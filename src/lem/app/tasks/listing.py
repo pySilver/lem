@@ -68,6 +68,9 @@ class Row(Frozen, frozen=True, kw_only=True):
     investigation: work.Investigation | None = None
     talk: work.Talk | None = None
     board_answer: shown_answer.BoardAnswer | None = None
+    # Printed null too: the session compares the folder of a note on the attached copy of
+    # `criteria.md` with it (`shown_answer.asked`).
+    criteria_question: str | None
 
 
 def hold_line(hold: Hold | None) -> str | None:
@@ -126,6 +129,7 @@ def row(record: Record, read: task_reads.Shown) -> Row:
         resumed_from=task.resumed_from,
         owner_careful=task.owner_careful,
         owner_review=task.owner_review,
+        criteria_question=shown_answer.asked(record),
     )
 
 

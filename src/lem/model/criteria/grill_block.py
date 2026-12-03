@@ -1,9 +1,11 @@
-"""What the agents of a grilling wrote, as every reader shows it: each agent's own list under
-that agent's name, number and seat, its obstacles, then its short view as its guess, then why
-it failed, in one block of literal text (`literal.fenced`), so that no word of an agent or of a
-setting is read as Markdown, a link, a picture, HTML or a line of Lem's (`stages/interview.md`,
-step 6). Lem's own lines about the agents stand outside the block (`grill_lines.py`) and hold
-no word of theirs.
+"""What the agents of a grilling wrote, as the owner's page at the Mac, the lead and the pull
+request show it: each agent's own list under that agent's name, number and seat, its obstacles,
+then its short view as its guess, then why it failed, in one block of literal text
+(`literal.fenced`), so that no word of an agent or of a setting is read as Markdown, a link, a
+picture, HTML or a line of Lem's (`stages/interview.md`, step 6). His Inbox draws the same words
+as Markdown, each line that would open a block of the Inbox changed (`addons/inbox/criteria.py`).
+Lem's own lines about the agents stand outside the block (`grill_lines.py`) and hold no word of
+theirs.
 """
 
 from typing import TYPE_CHECKING

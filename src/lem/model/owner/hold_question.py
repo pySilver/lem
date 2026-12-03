@@ -25,3 +25,12 @@ def pending_answer(task: Task) -> Question | None:
     if asked is None or asked.answer is None or asked.took_effect is not None:
         return None
     return asked
+
+
+def asked_id(task: Task) -> str | None:
+    """The last part, after its last colon, of the id of the criteria's question that waits
+    (`criterion:SLUG:20261203T222726Z-3` gives `20261203T222726Z-3`): the folder of the copy of
+    `criteria.md` that the question's Inbox message attaches, so that a note on the copy names
+    the question it was put on; None when no criteria's question waits."""
+    asked = active(task)
+    return None if asked is None else asked.id.rpartition(":")[2]

@@ -16,7 +16,9 @@ has one `place:` (a path, which may hold spaces, and its line) and one `means:`,
 line. An answer with no obstacle says so in one line, `no obstacle`, so that an empty or a cut
 answer is never read as "no obstacle found". `view:` lines are five at most. Any other line is
 refused: a `means` that runs onto a second line is one. What the form keeps is the agent's text,
-which every reader shows as literal text, never as Markdown (`grill_block.py`).
+which the page at the Mac and the pull request show as literal text (`grill_block.py`), and the
+owner's Inbox as Markdown, a place in a code span that Lem writes, so that a place keeps no
+backtick of its own.
 """
 
 import re
