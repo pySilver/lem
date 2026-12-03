@@ -100,6 +100,7 @@ def moved(read: MergeRead, world: World) -> MergeRead:
         dispatch=read.dispatch,
         gap=read.gap,
         review=read.review,
+        owner_careful=read.owner_careful,
         carried_from=read.tip,
         at=world.now,
     )

@@ -36,7 +36,7 @@ PROBES = (
     ".lem/state/tasks/settings-careful-agent-and-built-file/settings-probe",
     ".lem/worktrees/settings-probe",
 )
-WRONG = f'{SETTINGS}careful = "agnet"\n'
+WRONG = f'{SETTINGS}history = "sqaush"\n'
 
 
 @pytest.fixture
@@ -123,7 +123,7 @@ def test_a_clone_inside_a_lem_folder_leaves_the_list_as_it_was(
     clone = workspace(mine.checkout / probe, WRONG)
     refused = lem(capsys, clone.checkout, "settings", "show")
     assert refused["code"] == 1
-    assert "$.branch.careful" in json.dumps(refused["refusal"])
+    assert "$.branch.history" in json.dumps(refused["refusal"])
     assert workspaces.listed(home) == (str(mine.checkout.resolve()),)
     # the owner's own word still lists it
     assert editing.added(home, clone.checkout).changed

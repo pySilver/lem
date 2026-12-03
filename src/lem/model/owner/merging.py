@@ -8,8 +8,8 @@ merge stands, or while a merge call is queued on the forge. `relands`: the task'
 session, once the owner's careful word came after a proposal made without it and no merge call is
 queued on the forge, once a read of the tip said that the moved base needs another round, while the
 owner's merge stands on a moved base and the task holds the front of the merge line, or while
-a read names a gap a builder closes, or that builder works, in a careful change the settings
-let the merge agent merge, when nothing but its call makes the owner merge (`merge_gap.py`).
+a read names a gap a builder closes, or that builder works, in a careful change, when nothing
+but its call makes the owner merge (`merge_gap.py`).
 `front`: the task at the front of the merge line, while the owner's approval of this task
 stands and waits behind it, with its base moved or a read that covers its tip
 (`model/landing/merge_front.py`). `owner`: an open task with no proposal, a refusal by GitHub
@@ -149,24 +149,26 @@ def calling(look: Look) -> MergeRead | None:
 
 
 def owner_reason(look: Look) -> str | None:
-    """Why the landing rules assign the merge to the owner."""
+    """Why the landing rules assign the merge to the owner: the rule with no verdict, else the
+    gap round that holds the read of origin's base as last fetched (`merge_gap.held`)."""
     basis = look.basis
     known = merge_careful.Known(
-        land=basis.land,
-        own_land=basis.own_land,
-        careful=basis.careful,
-        feature=basis.feature,
+        land=basis.land, own_land=basis.own_land, feature=basis.feature
     )
-    return merge.authority(look.record, verdict=False, known=known)
+    why = merge.authority(look.record, verdict=False, known=known)
+    if why is not None:
+        return why
+    landing = look.record.landing or Landing()
+    if merge_gap.held(landing, mergeread.latest(landing, basis.tree)):
+        return merge_gap.HELD
+    return None
 
 
 def gap_of_session(look: Look) -> bool:
     """Whether the newest read names a gap a builder closes, which is the task's session's and
-    not the owner's: in a careful change the settings let the merge agent merge, no gap round
-    yet, or the round's builder still works on the read's tip, and nothing but the call makes
-    him merge."""
+    not the owner's: in a careful change, no gap round yet, or the round's builder still works
+    on the read's tip, and nothing but the call makes him merge."""
     landing = look.record.landing or Landing()
     read = mergeread.latest(landing, look.basis.tree)
-    setting = merge_careful.setting(landing, None, look.basis.careful)
-    owned = merge_gap.session_step(look.record, read, setting) is not None
+    owned = merge_gap.session_step(look.record, read) is not None
     return owned and owner_reason(look) is None

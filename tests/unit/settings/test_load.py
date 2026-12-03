@@ -32,7 +32,6 @@ def refused(root: Path, **files: str) -> Refusal:
 def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     found = given(tmp_path).loaded()
     assert found.settings.branch.land == "agent"
-    assert found.settings.branch.careful == "owner"
     assert found.settings.branch.one_lab == "agent"
     assert found.settings.branch.history == "squash"
     assert found.settings.state.keep_days == 30
@@ -55,9 +54,9 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert set(found.sources.values()) == {DEFAULT}
 
 
-def test_the_teams_file_holds_24_keys() -> None:
+def test_the_teams_file_holds_23_keys() -> None:
     tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert sum(len(described.keys_of(Team, table)) for table in tables) == 24
+    assert sum(len(described.keys_of(Team, table)) for table in tables) == 23
 
 
 def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
@@ -114,6 +113,17 @@ def test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest(
     assert said in f"{found.why} {found.fix}"
 
 
+def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
+    tmp_path: Path,
+) -> None:
+    found = refused(tmp_path, team="[branch]\nland = 'agent'\ncareful = 'agent'\n")
+    assert (found.code, found.why, found.fix) == (
+        "settings-key",
+        f"{TEAM}: branch.careful is no key of [branch]",
+        "valid: base, land, one_lab, history, protected",
+    )
+
+
 def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
     setup = given(tmp_path)
     (setup.checkout / LOCAL).write_bytes(b"[naps]\non = false # \xff\n")
@@ -127,10 +137,6 @@ def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
     ("team", "fix"),
     [
         ("[branch]\nland = 'robot'\n", '"agent" or "owner"'),
-        (
-            "[branch]\ncareful = 'robot'\n",
-            '"owner" or "agent", who merges a careful change',
-        ),
         (
             "[branch]\none_lab = 'experts'\n",
             '"agent" or "owner", who merges a change whose decision experts',

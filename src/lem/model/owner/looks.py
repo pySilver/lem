@@ -59,15 +59,14 @@ class Stop(Frozen, frozen=True, kw_only=True):
 
 
 class MergeBasis(Frozen, frozen=True, kw_only=True):
-    """The workspace's last fetched base commit and tree, its landing settings (who lands,
-    whether only the developer's own files make him the owner, and who lands a careful change),
-    whether a part names the task (a feature, which the owner merges), and the task that holds
-    the front of the merge line (`model/landing/merge_front.py`)."""
+    """The workspace's last fetched base commit and tree, its landing settings (who lands, and
+    whether only the developer's own files make him the owner), whether a part names the task
+    (a feature, which the owner merges), and the task that holds the front of the merge line
+    (`model/landing/merge_front.py`)."""
 
     tree: Sha | None = None
     land: Literal["agent", "owner"] | None = None
     own_land: bool = False
-    careful: Literal["owner", "agent"] | None = None
     base: Sha | None = None
     feature: bool = False
     front: Slug | None = None

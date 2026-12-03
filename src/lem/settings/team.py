@@ -14,7 +14,6 @@ from lem.settings.shared import Naps, Seats, State
 from lem.settings.table import Lines, Table, Words
 
 type Land = Literal["agent", "owner"]
-type Careful = Literal["owner", "agent"]
 AGENT: Land = "agent"
 type History = Literal["squash", "keep"]
 type Kind = Literal["linear", "github"]
@@ -52,9 +51,9 @@ class Paths(Table, frozen=True, kw_only=True):
 
 
 class Branch(Table, frozen=True, kw_only=True):
-    """`[branch]`: the base a task starts from and lands on, who merges, who merges a careful
-    change, who merges a change whose decision experts of one lab settled, what lands, and the
-    branches Lem never touches."""
+    """`[branch]`: the base a task starts from and lands on, who merges, who merges a change
+    whose decision experts of one lab settled, what lands, and the branches Lem never
+    touches."""
 
     base: Annotated[
         Words | None,
@@ -65,15 +64,6 @@ class Branch(Table, frozen=True, kw_only=True):
     land: Annotated[
         Land, msgspec.Meta(description='branch.land: "agent" or "owner", who merges')
     ] = AGENT
-    careful: Annotated[
-        Careful,
-        msgspec.Meta(
-            description=(
-                'branch.careful: "owner" or "agent", who merges a careful change; "agent" '
-                'lets the merge agent merge one it finds right, and land = "owner" wins over it'
-            )
-        ),
-    ] = "owner"
     one_lab: Annotated[
         Land,
         msgspec.Meta(

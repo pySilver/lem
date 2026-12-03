@@ -3,7 +3,7 @@ asks a bar call of, and the pull request's text the owner reads, in the words of
 (`main:tests/unit/test_land_text.py`, `test_land.py`)."""
 
 from datetime import timedelta
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 import pytest
 from inline_snapshot import snapshot
@@ -1394,50 +1394,35 @@ def test_the_careful_line_and_the_review_lines_on_the_standard_track() -> None:
         "- no plan talk: the request became careful after its plan, by its review"
         in later
     )
-    assert (
-        "**Careful**, so the owner merges it: the review says so: it charges." in later
-    )
+    assert "**Careful**: the review says so: it charges." in later.splitlines()
+
+
+CHARGES = "the review says so: it charges."
 
 
 @pytest.mark.parametrize(
-    ("careful", "line"),
+    ("task", "rules", "line"),
     [
+        ({}, RULES, f"**Careful**: {CHARGES}"),
         (
-            "owner",
-            "**Careful**, so the owner merges it: the review says so: it charges.",
+            {"owner_careful": MOMENT},
+            RULES,
+            f"**Careful**: the owner says so; {CHARGES}",
         ),
-        (
-            "agent",
-            (
-                "**Careful**: the review says so: it charges. The merge agent may merge "
-                'it: branch.careful is "agent" in .lem/settings.toml, so it merges a '
-                "careful change it finds right and calls the owner for one it does not."
-            ),
-        ),
+        ({}, replace(RULES, land="owner"), f"**Careful**: {CHARGES}"),
     ],
+    ids=["careful alone", "his careful word", "the owner lands"],
 )
-def test_the_careful_line_names_who_merges_as_the_merge_rule_does(
-    careful: Literal["owner", "agent"], line: str
+def test_the_careful_line_says_why_it_is_careful_and_names_no_merger(
+    task: dict[str, object], rules: Rules, line: str
 ) -> None:
     called = replace(REVIEWED, careful=True, careful_why="it charges.", kind="full")
-    record = with_landing(full(), reviews=(called,))
+    record = with_landing(full(**task), reviews=(called,))
     facts = Facts(notes=FULL_NOTES + "\n## Migration\n\nnone\n")
-    out = text_of(record, facts, replace(RULES, careful=careful)).splitlines()
+    out = text_of(record, facts, rules).splitlines()
     assert out[0] == pr_head.GREEN
-    assert line in out
     assert [one for one in out if one.startswith("**Careful**")] == [line]
-
-
-def test_the_careful_line_says_the_owner_merges_a_careful_change_he_marked_himself() -> (
-    None
-):
-    called = replace(REVIEWED, careful=True, careful_why="it charges.", kind="full")
-    record = with_landing(full(owner_careful=MOMENT), reviews=(called,))
-    facts = Facts(notes=FULL_NOTES + "\n## Migration\n\nnone\n")
-    out = text_of(record, facts, replace(RULES, careful="agent"))
-    assert out.startswith(pr_head.GREEN)
-    assert "**Careful**, so the owner merges it: " in out
-    assert "The merge agent may merge it" not in out
+    assert not any("merges it" in one or "may merge" in one for one in out[:4])
 
 
 def test_propose_is_not_due_while_its_checks_review_or_filing_do_not_hold() -> None:
@@ -1509,7 +1494,9 @@ def test_a_finding_whose_open_item_is_gone_or_now_says_no_is_refused() -> None:
     assert not isinstance(decided(record, later), Refusal)
 
 
-def test_a_careful_request_needs_the_full_set_and_the_owner_merges_it_green() -> None:
+def test_a_careful_request_needs_the_full_set_and_the_merge_agent_merges_it_green() -> (
+    None
+):
     plan_free = full(
         shape=Shape(type="feat", why="w", track="full", careful=("money",))
     )
@@ -1524,7 +1511,7 @@ def test_a_careful_request_needs_the_full_set_and_the_owner_merges_it_green() ->
     whole = with_landing(plan_free, reviews=(replace(REVIEWED, kind="full"),))
     made = decided(whole, careful)
     assert not isinstance(made, Refusal)
-    assert (made.proposed.green, made.proposed.who_acts) == (True, "owner")
+    assert (made.proposed.green, made.proposed.who_acts) == (True, "merger")
 
 
 def test_the_owners_careful_call_after_the_plan_needs_migration_notes_and_no_plan_talk() -> (
@@ -1551,7 +1538,7 @@ def test_the_owners_careful_call_after_the_plan_needs_migration_notes_and_no_pla
     facts = Facts(notes=FULL_NOTES + "\n## Migration\n\nnone\n")
     made = decided(record, facts)
     assert not isinstance(made, Refusal)
-    assert (made.proposed.green, made.proposed.who_acts) == (True, "owner")
+    assert (made.proposed.green, made.proposed.who_acts) == (True, "merger")
     said = pr_text.body(record, made, facts)
     assert said.startswith("**Green.**")
     assert [line for line in said.splitlines() if "plan talk" in line] == [
@@ -1567,7 +1554,7 @@ def test_the_owners_careful_call_after_the_plan_needs_migration_notes_and_no_pla
         in said
     )
     opened = with_landing(record, proposed=made.proposed)
-    assert merge.authority(opened, world(), verdict=False) == merge.CAREFUL
+    assert merge.authority(opened, world(), verdict=False) is None
 
 
 def test_the_first_approval_of_his_answers_the_skip_of_the_read() -> None:

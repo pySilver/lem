@@ -54,16 +54,7 @@ def body_of(body: str, record: Record, moved: str | None) -> str | None:
 
 
 def reviewed(body: str) -> str:
-    """The body with the owner's word that he reviews the task: its line once, and a careful
-    line that said the merge agent may merge it without that sentence."""
-    told = f" {pr_head.AGENT_MERGES}"
-    lines = body.splitlines()
-    agent = next((one for one in lines if one.endswith(told)), None)
-    if agent is not None:
-        body = (
-            merge_lines.noted_body(body, agent.removesuffix(told), replaces=agent)
-            or body
-        )
+    """The body with the owner's word that he reviews the task: its line once."""
     return merge_lines.noted_body(body, pr_head.REVIEWS) or body
 
 

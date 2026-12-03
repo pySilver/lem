@@ -187,7 +187,7 @@ def test_a_gap_whose_builder_works_is_a_wait_that_nobody_takes() -> None:
     record = opened(proposed=proposal, reads=(named,), gap_round=gap_round).record
     works = (Span(name="builder", job=span_forms.GAP_JOB, start=MOMENT),)
     record = replace(record, task=replace(record.task, spans=works))
-    basis = MergeBasis(tree=TREE, base=BASE, land="agent", careful="agent")
+    basis = MergeBasis(tree=TREE, base=BASE, land="agent")
     building = Look(record=record, basis=basis, session=LIVE)
     found = due.due_of(building)
     assert found is not None

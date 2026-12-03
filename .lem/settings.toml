@@ -20,16 +20,10 @@ rulings = "docs/rulings/rulings.md"
 # The branch a task starts from and lands on.
 base = "main"
 # Who merges a task's pull request: "agent", the merge agent, which reads each one and merges a green
-# one that is not careful, except as `careful` below says, or "owner", who merges each one after the
-# merge agent's review.
+# one that it finds right, a careful one too after the full review, or "owner", who merges each one
+# after the merge agent's review. The owner reads each careful one the agent merged afterwards in
+# "Read what merged".
 land = "agent"
-# Who merges a careful change, one in reach of what must never go wrong. "owner": the merge agent
-# calls the owner for each one. "agent": it merges a green one that it finds right, and calls the
-# owner only for a look that only the owner can give, a criterion that must change, or a change
-# that is not what the owner asked for. land = "owner" wins over it, and so does the owner's own
-# word that a task is careful. "agent" here, on the owner's word (2026-11-30): he reads each one
-# afterwards in "Read what merged".
-careful = "agent"
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's own commits.
 history = "squash"
 # Branches nothing lands on and nothing is pushed to through this skill, whoever asks.
@@ -88,8 +82,8 @@ tests = [".venv/bin/python -I -B tests"]
 # matches these and no list of paths stands in for them: Lem reads the ask against each, the lead
 # its plan, and the agent that reviews the diff the change itself, and a change in reach of one
 # takes the careful flow: its plan is talked through with the reviewer before any code, the
-# landing gives it the project's full review set, and the owner merges it unless `branch.careful`
-# says "agent". This table is read from the main checkout, so a branch cannot lift what guards it.
+# landing gives it the project's full review set. This table is read from the main checkout, so a
+# branch cannot lift what guards it.
 # The sentences from "The landing lets through" on are the maintaining session's, each for what
 # some files guard: land.py, criteria.py, decisions.py, project.py, the correction hook with
 # corrections.py and jev.py, the plugin's manifest, and the builder's agent file.

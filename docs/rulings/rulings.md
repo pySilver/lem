@@ -186,11 +186,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   `[load] start`, a landing first; merges go one at a time (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
-  one that is not green calls him, and a careful one unless `branch.careful` says `"agent"`.**
-  A careful change there keeps the full review and calls him only for his eye, a criterion to change
-  or a change he never asked for; a builder closes a gap; he reads what merged. `seats.merger`
-  comes from the repository, else `~/.config/lem/settings.toml`; `branch.land` stays the switch.
-  (2026-11-20, 2026-11-30)
+  one that is not green calls him, and a careful topic alone does not.**
+  A careful change keeps the full review and calls him only for his eye, a criterion to change or a
+  change he never asked for; a builder closes a gap; he reads what merged. `seats.merger` comes from
+  the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01)
+- **`branch.land` stays the switch: `"owner"` in the project's file or in a developer's own makes
+  each merge his, and his word "I review this one" makes one task's merge his.** (2026-12-01)
 - **A task that took an option by his settings is never merged by an agent: he reads one document
   of the event, and rules in a talk.** "it cannot be automatically merged - I need to review a
   document that describes whole context of the event and what it caused": approve, changes, start

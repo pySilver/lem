@@ -84,8 +84,8 @@ writes a test that fails, and finds the cause. Then:
 
 Your settings list what must never go wrong as topics, such as "a customer is charged the wrong
 amount". A change that can affect one is careful, also in doubt. Every reviewer reads a careful
-change, and you merge it, unless [your settings](merge.md#the-merge-review) let the merge agent
-merge it. Then you read it after the merge.
+change. The merge agent merges it when it finds it right, as any green change
+([The merge review](merge.md#the-merge-review)). Then you read it after the merge.
 
 ## The checks and the review
 

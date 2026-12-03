@@ -48,7 +48,6 @@ class Bases:
             tree=tree,
             land=self.settings.land,
             own_land=self.own_land,
-            careful=self.settings.careful,
             feature=feature,
             front=self.front,
         )

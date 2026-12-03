@@ -125,7 +125,6 @@ def test_the_refusals_line_says_why() -> None:
     ("place", "line", "key"),
     [
         ("home", "base = 'main'", "branch.base"),
-        ("local", "careful = 'agent'", "branch.careful"),
         ("home", "one_lab = 'agent'", "branch.one_lab"),
         ("local", "history = 'keep'", "branch.history"),
         ("home", "protected = ['main']", "branch.protected"),

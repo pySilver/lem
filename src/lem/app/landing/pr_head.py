@@ -1,8 +1,7 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
 (`main:land.head_lines`): green, or not green with each reason; the document of each pick by
 time, folded (`pr_events.py`); the time the task ran without
-him; why it is careful, and who merges it for that: the owner, or the merge agent where the
-settings let it merge a careful change (the proposal's `who_acts`, `merge.who`); that the owner
+him; why it is careful, which makes no one merge it by itself; that the owner
 reviews it before the merge, by his word (`Task.owner_review`; a word said after the text
 was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his
 own settings, which the project's file does not say (`Proposal.own_land`); each built
@@ -23,10 +22,6 @@ if TYPE_CHECKING:
 
 GREEN = f"**Green.** {green.MEANS}."
 
-AGENT_MERGES = (
-    'The merge agent may merge it: branch.careful is "agent" in .lem/settings.toml, so it '
-    "merges a careful change it finds right and calls the owner for one it does not."
-)
 REVIEWS = "The owner reviews this one before the merge, by his word."
 OWN_MERGES = (
     'The owner merges it, by his own settings: branch.land is "owner" in his home or local '
@@ -54,9 +49,9 @@ def alone(record: Record) -> tuple[str, ...]:
 
 
 def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
-    """Why the request is careful, read first, and who merges it: the owner by his word that
-    he reviews this one or by his own settings, else the owner, or the merge agent where
-    `branch.careful` gave it a careful change and nothing else calls the owner."""
+    """Why the request is careful, read first, then the owner's merge by his word that he
+    reviews this one or by his own settings. A careful request names no one who merges it: the
+    merge is his for those, for not green, or for `branch.land` alone, as for any request."""
     his = (
         *(() if record.task.owner_review is None else (REVIEWS,)),
         *((OWN_MERGES,) if proposal.own_land else ()),
@@ -64,11 +59,7 @@ def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
     if not proposal.careful:
         return his
     listed = "; ".join(map(reason, proposal.careful))
-    if his:
-        return (f"**Careful**: {listed}.", *his)
-    if proposal.proposed.who_acts == "merger":
-        return (f"**Careful**: {listed}. {AGENT_MERGES}",)
-    return (f"**Careful**, so the owner merges it: {listed}.",)
+    return (f"**Careful**: {listed}.", *his)
 
 
 def code_review(record: Record, proposal: Proposal) -> tuple[str, ...]:

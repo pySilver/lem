@@ -1,11 +1,12 @@
 """The marks that a word of the owner's sets on a task, as `lem decisions log --by owner` writes
-it: careful until its merge (`/lem be-careful`, `Task.owner_careful`), and that he reviews the
-task before its merge (`/lem i-review`, `Task.owner_review`).
+it: careful until its merge (`/lem be-careful`, `Task.owner_careful`), which gives the change
+the project's full review, and that he reviews the task before its merge (`/lem i-review`,
+`Task.owner_review`), which makes the merge his.
 
 An agent writes a mark on his word, and the record keeps no proof of that word: a typed prompt
-is not kept. That is acceptable in one direction only, and each mark is in it: it makes the merge
-his, the safe side. So nothing clears a mark: no command, no flag, no decision; his own merge ends
-the task.
+is not kept. That is acceptable in one direction only, and each mark is in it: more review, or
+his merge, the safe side. So nothing clears a mark: no command, no flag, no decision; the merge
+ends the task.
 """
 
 from typing import TYPE_CHECKING
