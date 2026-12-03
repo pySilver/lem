@@ -48,7 +48,11 @@ def pending(landing: Landing, world: World) -> Due | None:
     """What a merge call left, which comes before anything else of an open request: an
     intent to reconcile, a merge into another base that waits for the owner, the forge's
     merge, queue or end to write down, or a refusal kept for this tip, GitHub's or Lem's of
-    the merge agent's merge, after which only the owner's word merges it."""
+    the merge agent's merge, after which only the owner's word merges it. A refusal of kind
+    `base` names nothing here: Lem's for a moved base goes to a fresh read of the merge agent,
+    and GitHub's of the merge agent's merge for a conflict to a new round onto the base
+    (`conflict_kept.py`, `phases.pending`), which `lem land start SLUG --conflicting` starts
+    only while this names nothing."""
     pull = world.pull
     refused = refusal_for_tip(landing)
     intent = reconcile_queue.intent_pending(landing, pull)

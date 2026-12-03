@@ -5,12 +5,14 @@ It holds while the round has started, the worktree is there and clean, and the s
 command of the checks. A `ready` task starts round 1, or goes on with the round on record when a
 stop, a red base or a builder's way back cut it (the record is kept whole); an `open` task starts
 a new round, counted in `relands`, and with `--conflicting` the forge's call of a conflict
-brought it. A feature starts once each of its parts ended (`feature.py`).
+brought it; so did GitHub's refusal of the merge agent's merge of the proposed tip for a conflict,
+kept for that tip (`conflict_kept.py`), with `--conflicting` or without it. A feature
+starts once each of its parts ended (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import destination, feature, start_said
+from lem.model.landing import conflict_kept, destination, feature, start_said
 from lem.model.landing.invariants import protected
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen
@@ -89,7 +91,9 @@ def ready(record: Record, world: World, facts: Facts) -> Refusal | None:
 def decide(
     record: Record, world: World, facts: Facts, *, conflicting: bool
 ) -> Refusal | Started:
-    """The start of this round, or why it may not start."""
+    """The start of this round, or why it may not start. An open task's round is the round of a
+    conflict while GitHub's refusal of the merge agent's merge for one is kept for the proposed
+    tip, whatever the caller said."""
     refused = (
         entry(record, conflicting=conflicting)
         or ready(record, world, facts)
@@ -108,7 +112,9 @@ def decide(
         round=round_of(record),
         branch=world.branch,
         base_ref=destination.recorded(landing) or world.rules.base,
-        conflicting=conflicting or (again and kept is not None and kept.conflicting),
+        conflicting=conflicting
+        or conflict_kept.asks_round(landing)
+        or (again and kept is not None and kept.conflicting),
         start_over=kept.start_over if again and kept is not None else None,
         at=world.now,
     )

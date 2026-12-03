@@ -1,10 +1,11 @@
 """The "no session" row of an open task whose merge waits for its own session (`need.needs_agent`):
 while the merge agent reads it, after a read asked another round for the moved base, and while
 the builder of a gap works; never while the board's server merges it or it waits behind the task
-at the front of the merge line."""
+at the front of the merge line. After GitHub refused the merge agent's merge for a conflict, the
+new round is the session's, and no merge waits for the owner."""
 
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from msgspec.structs import replace
@@ -12,14 +13,27 @@ from msgspec.structs import replace
 from fakes.records import MOMENT
 from lem.app.landing import reconcile
 from lem.kernel.errors import Refusal
+from lem.model.landing import taker
 from lem.model.landing.merge_standing import kept
-from lem.model.owner import merging, waiting
+from lem.model.landing.world import Due
+from lem.model.owner import due, merges, merging, waiting
 from lem.model.owner.looks import Look, MergeBasis, Session
 from lem.model.task import span_forms
 from lem.records.landing.propose import GapRound
 from lem.records.work import Span
 from unit.landing.merges import BY_OWNER
-from unit.owner.looked import BASE, TIP, TREE, gone, live, opened, proposed, read, seen
+from unit.owner.looked import (
+    BASE,
+    TIP,
+    TREE,
+    gone,
+    live,
+    opened,
+    proposed,
+    read,
+    refused,
+    seen,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -97,3 +111,29 @@ def test_an_open_task_that_waits_for_no_session_of_its_own_gets_no_row(
     found = made()
     assert merging.merge_wait(found) == wait
     assert rows(seen(found, session=gone())) == []
+
+
+def githubs_refusal(kind: Literal["base", "rule"]) -> Look:
+    """An open task whose read says merge, after GitHub refused the merge agent's merge of its
+    tip: for a conflict (`base`) or by a rule of the base branch (`rule`)."""
+    line = "Pull Request has merge conflicts" if kind == "base" else "Required checks"
+    kept = replace(refused("github", kind), line=line, by="merger")
+    return opened(proposed=proposed(), reads=(read("merge"),), refused=kept)
+
+
+def test_githubs_conflict_refusal_of_the_merge_agents_merge_is_the_sessions_new_round() -> (
+    None
+):
+    found = githubs_refusal("base")
+    assert merging.merge_wait(found) == "relands"
+    assert due.due_of(found) == Due(step="start", why="a new round is due")
+    assert due.actor_of(found) == taker.SESSION
+    assert not due.server_merges(found)
+    assert merges.merge_rows(found) == ()
+
+
+def test_githubs_refusal_by_a_rule_still_waits_for_the_owners_merge() -> None:
+    found = githubs_refusal("rule")
+    assert due.due_of(found) == due.OWNER
+    assert due.actor_of(found) == taker.OWNER
+    assert [row.key for row in merges.merge_rows(found)] == ["merge:gift-note"]

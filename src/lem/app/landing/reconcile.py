@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import changes, merge_world
 from lem.kernel.errors import Refusal
-from lem.model.landing import front_kept, merge_standing, reconcile
+from lem.model.landing import conflict_kept, front_kept, merge_standing, reconcile
 from lem.records.journal.merge import MergeNoted, RefusalNoted
 from lem.records.landing.merge import MergeAccepted, Merged, Refused
 
@@ -49,14 +49,20 @@ def taken(record: Record, *, found: Merged | MergeAccepted | Refused) -> Record:
 
 def refused(context: Context, record: Record, found: Refused) -> Refusal:
     """Write GitHub's refusal in its words, kept for its tip, and give the step's: no
-    automatic retry of that tip, and the owner's word merges it after he acted on GitHub."""
+    automatic retry of that tip; a new round onto the base after a refusal of the merge
+    agent's merge for a conflict (`conflict_kept.py`), else the owner's word merges it
+    after he acted on GitHub."""
     context.write(record, partial(taken, found=found))
     slug = record.task.slug
+    fix = (
+        "nothing waits for the owner: a new round brings the branch onto the base, "
+        f"lem land start {slug}"
+        if conflict_kept.conflicting(found)
+        else f"it waits for the owner as open: he acts on GitHub, then lem land merge {slug} "
+        f"--by owner --tip {found.tip}"
+    )
     return Refusal(
-        "github",
-        f"GitHub refused the merge of {found.tip}: {found.line}",
-        f"it waits for the owner as open: he acts on GitHub, then lem land merge {slug} "
-        f"--by owner --tip {found.tip}",
+        "github", f"GitHub refused the merge of {found.tip}: {found.line}", fix
     )
 
 
