@@ -149,10 +149,10 @@ What holds for every builder, unless your job says otherwise as above:
    report (the fast track's) names no file, and you write none.
 10. **Leave no file of your own runs.** Before you report and write the state that ends your
     work, `git status --short` in your worktree is empty, in every job. What your own commands
-    left untracked (a
-    `__pycache__`, a test's output, a scratch file) you remove; what you meant to add you commit.
-    The landing refuses a worktree with a file nobody committed, and in a repository with no
-    ignore rule for bytecode one test run is enough to leave one. When your brief says that
+    left untracked (a cache that a compiler or a test runner wrote, such as a `__pycache__` or a
+    `coverage/` folder, a test's output, a scratch file) you remove; what you meant to add you
+    commit. The landing refuses a worktree with a file nobody committed, and in a repository with
+    no ignore rule for what its tools write one test run is enough to leave one. When your brief says that
     another builder runs, the check is about your own paths, `git -C WORKTREE status --short --
     PATHS`: a change or a new file of its task is its work, which you neither commit nor remove,
     and a test that fails in its files fails on its work in progress, which your report says.
