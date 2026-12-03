@@ -126,7 +126,14 @@ sequenceDiagram
    - `src/lem/adapters/plannotator_*.py`, with `bind(place)` as every adapter: one module for the
      program's runs and the page environment, one for pages, one for the Inbox and cards through
      `plannotator inbox call` and `plannotator card ... --json`, as small as the gates need. A
-     decode error becomes a fault with the key's name and the command that printed it. Each Inbox
+     decode error becomes a fault with the key's name and the command that printed it. The
+     reader decodes the whole standard output as one JSON document, since `inbox status --json`
+     and `card ... --json` print indented JSON over several lines; only a page's decision is the
+     last line of its output. The exit status is read per command: `inbox status --json` prints
+     its report with exit 0 (running), 1 (stopped or never started) and 2 (not answering), and each
+     is a status, not a failure (Plannotator's `apps/hook/server/inbox-command.ts`,
+     `statusCommand`); for `inbox call` and `card`, exit 1 or 2 is a refusal with the `CODE:
+     message` of standard error. Each Inbox
      or card call reads `plannotator inbox status --json` first, and refuses with a refusal that
      names the Inbox when it does not run, so that no call of Lem starts an Inbox the owner
      stopped (decision 1).
@@ -156,7 +163,8 @@ sequenceDiagram
    - `tests/fakes/plannotator.py`: a fake that keeps the pages, messages and cards it was given,
      and answers as the test says.
    - Unit cases in `tests/unit/addons/` or a new `tests/unit/plannotator/` folder: each record
-     reads the outputs of `plannotator-surface.md`; each fails with the key's name when `decision`,
+     reads the outputs of `plannotator-surface.md`, `inbox status --json` in its indented form with
+     exit 0, 1 and 2; each fails with the key's name when `decision`,
      `message_id` or `column` is renamed; the environment of criterion 4 from a shell with
      `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on`; a page for this Mac from a shell with
      `PLANNOTATOR_TAILSCALE=1` runs with `PLANNOTATOR_TAILSCALE=0`; `--tailscale` only for a second Mac; the
@@ -220,7 +228,11 @@ sequenceDiagram
      builder checks where it puts it from that tool's own help, without running the install. The
      row writes no file.
    - Each row reads through the adapter of task 1, bound to the `Look`'s environment and home, so
-     that doctor and Lem read Plannotator's output with the same records.
+     that doctor and Lem read Plannotator's output with the same records. A refusal or a fault of
+     the adapter (an output that does not decode, a program that does not answer in time) becomes
+     that row's failure with the adapter's words in its detail, never an error that stops
+     `lem doctor` before its other rows (`src/lem/cli/doctor/rows.py`, `guarded`, catches only a
+     `Refusal`, so the row's own code turns a fault into its row).
    - The fix of each row names its commands. The skill row is recommended, not required, since only
      step 5 of the plan uses it (decision 7).
    - Unit cases with stand-in programs on the `Look`'s `PATH`, as the cases of
