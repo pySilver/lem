@@ -196,10 +196,7 @@ turns true, say its `say` once.
      ones with each recorded change is refused (`criteria-differ`), on either track, before the
      load gate and any command, and the record keeps what it had; so are the other refusals of
      that read (`track`, a criteria file that is not there). The refusal is the run's end, and
-     the recheck of an approved task counts a `criteria-differ` as a red run (step 8). Right
-     after the take, a test line at the tip that names a file the branch changed whose path is
-     not a test's is refused (`criteria`), with that file named, still before the load gate and
-     any command.
+     the recheck of an approved task counts a `criteria-differ` as a red run (step 8).
    - Before the first command, the gate: the run waits for a place of the machine's count of
      test runs (`load.slots`, Lem's 2) while its load average is under `load.start` (Lem's 40),
      in one line of every repository on the machine. The board shows each wait in the task's
@@ -217,7 +214,9 @@ turns true, say its `say` once.
      commit refuses them (`tracked-change`).
    - Each criterion's tests pass on the branch and fail on the base commit: `lem criteria red
      SLUG` runs them, unless a passed run on record has the same five inputs, which the pull
-     request then names. A criterion whose tests do not hold is refused (`criteria`).
+     request then names. A criterion whose tests do not hold is refused (`criteria`); for a
+     test that passes on the base too, the refusal names the files of the test lines that the
+     branch changed and laid over the base.
    - The change did not lower the bar, read again after the preflight's read: no new lint or type
      suppression, no skipped or deleted test, no fewer assertions in a test file. A lowered bar
      passes only with a reason for that file in the plan, under `## The bar`, as `- PATH: REASON`;
