@@ -150,7 +150,11 @@ is on `main` with a green full run.
    Playwright opens a real page, picks and sends; the night's full run runs them against the
    installed Plannotator.
 3. **Questions on Plannotator.** Part 3. Removes the `lem-ask` page, the board's card pages, and
-   huddle in a task.
+   huddle in a task. Two cases the owner met on 2026-12-03 become criteria of this step, so that
+   its tests hold them: an interview's question reaches the task's Inbox thread with its own words
+   and options, never as the note "SLUG waits for the owner." with an empty answer box (today
+   `src/lem/addons/inbox/body.py`, `common`, sends that note for the interview's hold); and the
+   criteria read as Markdown there, as the task `criteria-read-well-in-inbox` makes them.
 4. **The Board.** Part 4. Removes the board's task views.
 5. **The merge and the messages.** Parts 5 and 6. Removes the board's views of what merged and
    of the night, and Web Push (an open Plannotator is a requirement: **[his word]** "If one decide
