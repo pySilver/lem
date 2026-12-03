@@ -18,7 +18,8 @@ the line), the server starts no merge of another task, and it wakes the session 
 alone for its run of the checks on the moved base; when it merges or leaves the front, the next
 approval holds it, and the next tick wakes its session. While the base is at rest, it wakes the
 session of each task whose merge waits for the merge agent's read of the base as it is now
-after a read that said merge (`merge_wakes.py`).
+after a read that said merge; at any time, the session of each task whose gap a builder closes
+was kept through a move of the base (`merge_wakes.py`).
 """
 
 from typing import TYPE_CHECKING

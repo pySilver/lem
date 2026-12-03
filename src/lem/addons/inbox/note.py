@@ -51,10 +51,17 @@ def stopped(found: RowFacts) -> str:
 
 
 def merge_note(found: RowFacts) -> str:
-    """A refused or unreviewed merge provides a board link only."""
+    """A refused merge says why; a merge of a pull request that GitHub shows conflicting says
+    that its session resolves the conflict (`board/duties/conflict.py` wakes it); any other
+    unreviewed merge provides a board link only."""
     refused = merges.refusal_of(found)
     if refused:
         return f"The merge did not go through: {refused.line}"
+    if found.row.conflict:
+        return (
+            "The pull request conflicts with its base. The task's session resolves the "
+            "conflict, and the owner can check the pull request on the board."
+        )
     return "The owner can check the pull request and its merge review on the board."
 
 

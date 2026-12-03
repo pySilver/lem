@@ -816,6 +816,25 @@ def test_merge_polls_replace_the_tip_then_send_the_refusal_as_a_note() -> None:
     assert ":::question" not in drafted.payload.body
 
 
+def test_a_conflict_replaces_the_merge_question_with_the_conflicts_note() -> None:
+    # Criterion 8: GitHub shows the pull request conflicting, so the merge question goes and
+    # the note says that the task's session resolves the conflict.
+    found = merge_case()
+    original, _ = merge_poll(found)
+    old = sent_wait(original)
+    conflicting = msgspec.structs.replace(
+        found, row=msgspec.structs.replace(found.row, conflict=True)
+    )
+    note_wait, actions = merge_poll(conflicting, (old,))
+    assert actions.withdraw == (old,) and actions.send == (note_wait,)
+    assert note_wait.session is None and not note_wait.asks
+    assert note_wait.review_digest is None
+    words = payload.words_of(note_wait, conflicting, payload.Material())
+    assert "conflicts with its base" in words
+    assert "session resolves the conflict" in words
+    assert ":::question" not in words
+
+
 def test_poll_resumes_after_the_workspace_list_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

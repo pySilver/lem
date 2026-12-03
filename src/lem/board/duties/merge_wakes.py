@@ -15,9 +15,16 @@ keep (`wakes.for_base`), so that a server that starts again sends no second wake
   says merge, whose merge the landing rules give to the merge agent, and that has no hold: its
   session starts the read. A read made while the base is about to move goes stale. A refusal of
   the tip on record is the conflict duty's to wake, once after the refusal.
+- An open task with no hold and no refusal of its tip on record, whose merge waits for its
+  session (`merging.merge_wait` gives `relands`) because the read that counts names a gap a
+  builder closes in a careful change (`merging.gap_of_session`), and whose read that counts was
+  made on another base tree than origin's base as it is now: the gap was kept through the move
+  (`kept_read.py`), and its session runs `lem land gap`, or waits for the gap's builder. It
+  needs no rest of the base: the gap's builder reads no base.
 
-Both wakes give the reason `refused`, whose answer with no refusal on record is `lem land next
-SLUG`. A task whose next step is the owner's, or that waits behind the front, gets no wake.
+The three wakes give the reason `refused`, whose answer with no refusal on record is `lem land
+next SLUG`. A task whose next step is the owner's (a read kept on a moved base for his merge
+among them), or that waits behind the front, gets no wake.
 """
 
 from dataclasses import dataclass
@@ -48,25 +55,24 @@ class Line:
     look: forge.Look
     bases: Bases
 
+    def calls(self) -> bool:
+        """Whether an open task has a merge call on its way to the forge, which moves the base
+        when it merges: an intent on record, or a call the forge's queue took."""
+        landings = (one.landing for one in self.opened if one.landing is not None)
+        return any(
+            landing.intent is not None or landing.accepted is not None
+            for landing in landings
+        )
+
 
 def woken(duty: Duty, line: Line) -> None:
     """Wake each session whose step the merge line waits for, once for its tip and base."""
     running = duty.kept.running()
-    rest = line.holder is None and not running and not calls(line.opened)
+    rest = line.holder is None and not running and not line.calls()
     for record in line.opened:
         aim = owed(record, line, running, rest=rest)
         if aim is not None and not wakes.for_base(duty, record.task.slug, aim):
             wakes.aimed(duty, record.task.slug, aim)
-
-
-def calls(opened: tuple[Record, ...]) -> bool:
-    """Whether an open task has a merge call on its way to the forge, which moves the base when
-    it merges: an intent on record, or a call the forge's queue took."""
-    landings = (record.landing for record in opened if record.landing is not None)
-    return any(
-        landing.intent is not None or landing.accepted is not None
-        for landing in landings
-    )
 
 
 def owed(
@@ -86,6 +92,8 @@ def owed(
     restood = stands(record, aim) if slug == line.holder else None
     if restood is not None:
         return restood
+    if gaps(record, basis):
+        return aim
     return aim if rest and reads(record, basis) else None
 
 
@@ -116,6 +124,23 @@ def reads(record: Record, basis: MergeBasis) -> bool:
         and newest is not None
         and newest.verdict == "merge"
         and merging.owner_reason(look) is None
+    )
+
+
+def gaps(record: Record, basis: MergeBasis) -> bool:
+    """Whether the task's merge waits for its session's gap, kept through a move of origin's
+    base: the read that counts names a gap a builder closes (`merging.gap_of_session`, which
+    makes the merge wait `relands`), and it was made on another base tree than the base as it
+    is now, with no hold and no refusal of the tip on record."""
+    if refused(record) or record.task.hold is not None:
+        return False
+    look = merge_look.look(record, basis)
+    counted = merging.counted(look)
+    return (
+        counted is not None
+        and counted.base_tree != basis.tree
+        and merging.merge_wait(look) == merging.RELANDS
+        and merging.gap_of_session(look)
     )
 
 
