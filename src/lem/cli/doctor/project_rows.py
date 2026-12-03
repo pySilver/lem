@@ -139,8 +139,9 @@ def fence_rows(look: Look) -> tuple[Row, ...]:
                 "a test run of a task's agent takes no place, and starts beside the landings' "
                 "checks at any load. "
                 f"The owner adds `tests` under [checks] in {TEAM}: the start of each command "
-                'that runs the tests, as tests = [".venv/bin/python -I -B tests"] for the check '
-                "`.venv/bin/python -I -B tests --level landing`"
+                "that runs the tests, without the words that pick a part of the suite, as "
+                '"uv run pytest" for the check `uv run pytest tests` or "go test" for '
+                "`go test ./...`"
             ),
         ),
     )
