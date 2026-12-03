@@ -1008,6 +1008,27 @@ def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_comm
     assert not marker.exists()
 
 
+def test_a_test_line_that_names_a_file_the_branch_deleted_is_refused_before_the_gate(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    committed(world, "tests/old.sh", "grep -q receive README.md\n", "test: the word")
+    run_git(world.worktree, "rm", "--quiet", "tests/old.sh")
+    run_git(world.worktree, "commit", "--quiet", "--message", "test: it goes")
+    named = ("tests/old.sh",)
+    criteria_tests(world, CriterionTest(command="sh tests/old.sh", files=named))
+    marker = world.folder / "ran"
+    settings(world, f'["touch {marker}"]')
+
+    def gate_reached(gate: object) -> bool:
+        pytest.fail("the checks reached the load gate before they refused the line")
+
+    monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
+    refused = checks(capsys, world)["refusal"]
+    assert refused["code"] == "criteria", refused
+    assert refused["why"] == "criterion 1: 'tests/old.sh' is not a file on the branch"
+    assert not marker.exists()
+
+
 def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:

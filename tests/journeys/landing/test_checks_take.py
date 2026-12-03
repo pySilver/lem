@@ -110,7 +110,8 @@ def test_a_test_line_the_repair_changed_in_criteria_md_is_the_one_the_run_uses(
     checked = checks(capsys, world)
     assert checked["ok"] is True, checked
     assert at_first == [("tests/receive.sh",)]
-    assert laid_files == [("tests/receive.sh",)]
+    # laid is read before the load gate and again in the run, each time with the new line
+    assert set(laid_files) == {("tests/receive.sh",)}
     assert recorded(world)[0].tests == (RIGHT,)
     assert recorded_lines(world) == lines + 1
     record = world.record()
