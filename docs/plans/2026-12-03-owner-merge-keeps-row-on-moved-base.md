@@ -150,11 +150,17 @@ session.
      names the session's gap (`merging.gap_of_session`), and whose read that counts was made on
      another base tree than the base as it is now. It needs no rest of the base: the gap's builder
      reads no base. Once for each tip and base (`wakes.for_base`). The module docstring.
+   - `src/lem/addons/inbox/note.py` `merge_note`: for a row whose pull request GitHub shows
+     conflicting (`row.conflict`) and no refusal on record, the note says that the pull request
+     conflicts with its base and that the task's session resolves the conflict, in place of the
+     board link alone (criterion 8: "the conflict's note").
    - Tests in `tests/unit/board/duties/test_merge.py`: criterion 6 (one wake for `jkl` on T2, on the
      record, and none on a second pass); criterion 4 (a green task whose read said `merge`, with the
      merge the agent's, still gets the read wake once after the move, as today); criterion 8 (a
      move that makes the request conflicting: the conflict duty's wake, no merge wake, and the
-     Inbox gives the conflict's note: `review_of` is None for a conflicting row). The case `pr-125`
+     Inbox replaces the owner's merge question with the conflict's note: `review_of` is None for
+     the conflicting row, and the words that `payload.words_of` sends name the conflict; a unit
+     case in `tests/unit/addons/inbox/` or where `merge_note` is tested). The case `pr-125`
      keeps its assert (no wake): its newest read is a call on an older base, which is now kept for
      the owner; its name and comment say so.
 3. **The documents the change makes false.**
