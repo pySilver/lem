@@ -418,6 +418,7 @@ def test_a_review_may_name_another_task_s_item_as_open_by_its_task_and_path() ->
         tip=TIP,
         kind="read",
         answered=("claude",),
+        lowered=(),
         careful=False,
         careful_why="it reaches no topic",
         outside=(out,),

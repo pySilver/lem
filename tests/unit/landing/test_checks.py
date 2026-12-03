@@ -1202,10 +1202,9 @@ def test_a_run_that_does_not_end_after_its_stop_is_refused_with_the_way_on(
 def test_a_git_that_cannot_give_the_diff_is_refused_never_read_as_no_change(
     tmp_path: Path,
 ) -> None:
-    for read in (checks_diff.diff, checks_diff.rows):
-        with pytest.raises(Refusal) as refused:
-            read(tmp_path, "a" * 40, "b" * 40)
-        assert refused.value.code == "git"
+    with pytest.raises(Refusal) as refused:
+        checks_diff.touched(tmp_path, "a" * 40)
+    assert refused.value.code == "git"
     with pytest.raises(Refusal):
         checks_git.changed(tmp_path)
 

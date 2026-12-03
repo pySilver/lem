@@ -6,7 +6,8 @@ run goes. Three cases of 2026-11-30 broke it, each held here by the rule that br
   the review (the backlog items of its defects) made the merge differ from the rebased tip, and
   the proposal ended his approval (pull requests 118 and 123);
 - the checks on the rebased tip wrote the lowered bar again without the review's word on it,
-  so the reasons he saw changed in their words alone (pull request 119);
+  so the reasons he saw changed in their words alone (pull request 119); the checks write no
+  bar now, and the review's list, which the rebase carries, stands through the run;
 - the front read the ended judgment of the proposal before his newer word as the end of that
   word, so another task merged during the run (pull request 125 merged while 123 ran).
 """
@@ -21,17 +22,14 @@ from msgspec.structs import replace
 
 from lem.app.landing import (
     base,
-    checks_bar,
     checks_judge,
     checks_output,
     checks_ready,
     checks_verdict,
 )
-from lem.model.criteria import contract
 from lem.model.landing import (
     bar,
     carry,
-    green_checks,
     merge_front,
     review_cover,
 )
@@ -45,7 +43,7 @@ from unit.landing.merges import opened
 from unit.landing.test_base_rebuild import Here
 from unit.landing.test_carry import CARRIED, NEW
 from unit.landing.test_merge_front import rechecking, task_c
-from unit.landing.worlds import BASED, CHECKED, MOMENT, REVIEWED, RULES, world
+from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -61,12 +59,7 @@ ENDED = OwnerMerge(
     state="ended",
     why="the previous approval does not cover the change on the new base",
 )
-LOWERED = Lowered(
-    path="tests/unit/guides/test_guides.py",
-    how="1 assertion(s) fewer",
-    reason="the case is removed on the owner's word.",
-    reviewer="the reason holds: the owner's word says the 800 is no hard limit",
-)
+GUIDES = "tests/unit/guides/test_guides.py"
 
 
 def landing_of(found: filed_story.Proposal) -> Landing:
@@ -179,16 +172,30 @@ def test_a_stop_between_the_rebase_and_its_record_keeps_the_review_the_mark_name
     )
 
 
-# The review's word on the bar as the review attempt keeps it (`Reviewed.lowered`), and the bar
-# of the run before with no word on it: the word is the review's alone.
+# The review's word on a lowered bar as the review attempt keeps it (`Reviewed.lowered`), one
+# whose reason it does not hold, so that the bar is a reason he saw.
 WORDED = replace(
     REVIEWED,
-    lowered=(Named(name=LOWERED.path, why=LOWERED.reviewer or "", holds=True),),
+    lowered=(
+        Named(
+            name=GUIDES,
+            line=3,
+            what="an assertion of the guide's size is removed",
+            reason="the case is removed on the owner's word.",
+            holds=False,
+            why="the guide still names 800 as its limit",
+        ),
+    ),
 )
-UNWORDED = replace(LOWERED, reviewer=None)
-# The tip `file` made after the review, and a tip with a commit nobody reviewed.
-FILED_TIP = "5" * 40
-UNREVIEWED = "7" * 40
+# The same word as a review of Lem 0.4.16 gave it, and what the checks of that release kept.
+OLD_WORD = Named(name=GUIDES, why="the guide still names 800 as its limit", holds=False)
+OLD_MARK = Lowered(
+    path=GUIDES,
+    how="1 assertion(s) fewer",
+    reason="the case is removed on the owner's word.",
+    reviewer=OLD_WORD.why,
+    holds=False,
+)
 
 
 def landing_checks(
@@ -197,169 +204,98 @@ def landing_checks(
     *,
     checked: Checked | None,
     reviews: tuple[Reviewed, ...] = (WORDED,),
-    **seen: object,
 ) -> Here:
-    """The extra run of the checks, by default on the tip a clean rebase made of the reviewed
-    tip, the review carried over it, from the record with `checked` and `reviews`, in the world
-    with `seen` over it; the change's bar is lowered in the same file as before, with the
-    builder's same reason, and git's readers of the bar and the size give that."""
-    found = bar.BarRead(
-        lowered=(bar.Mark(path=LOWERED.path, what=LOWERED.how, reason=LOWERED.reason),)
+    """The extra run of the checks on the tip a clean rebase made of the reviewed tip, the
+    review carried over it, from the record with `checked` and `reviews`; git's reader of the
+    size gives the change's."""
+    monkeypatch.setattr(
+        checks_judge, "size_of", lambda *_: ChangeSize(files=1, lines=4)
     )
-    monkeypatch.setattr(checks_bar, "lowered_of", lambda *_: found)
-    monkeypatch.setattr(checks_bar, "size_of", lambda *_: ChangeSize(files=1, lines=4))
     git = SimpleNamespace(merge_base=lambda _where, _tip, onto: onto)
-    based = seen.pop("based", CARRIED)
-    record = opened(based=based, checked=checked, reviews=reviews, phase="preparing")
+    record = opened(based=CARRIED, checked=checked, reviews=reviews, phase="preparing")
     return Here(
         ports=cast("wiring.Ports", SimpleNamespace(git=git)),
         workspace=cast("Workspace", SimpleNamespace(state=folder)),
         record=record,
-        world=world(**{"base": CARRIED.base, "tip": NEW, "rules": RULES, **seen}),
+        world=world(base=CARRIED.base, tip=NEW, rules=RULES),
         place=folder,
     )
 
 
-def judgment_of(context: Here) -> checks_verdict.Judgment:
-    """The judgment of a run, built on the record the run started from (`checks_verdict.
-    judged`)."""
-    mark = contract.mark(context.record.task)
-    return checks_verdict.Judgment(
-        context=context, began=LATER, contract=mark, started=context
+def passed(_: checks_verdict.Judgment) -> tuple[Outcome, ...]:
+    """Each command passes."""
+    return (
+        Outcome(command="true", exit=0, last="", output="checks/1.log", passed=True),
     )
-
-
-def held(context: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[bool | None, ...]:
-    """The review's verdict on each mark of the run's lowered bar."""
-    judgment = judgment_of(context)
-    cleared = checks_ready.began(context.record, at=LATER)
-    monkeypatch.setattr(checks_verdict.tasks, "read", lambda *_: cleared)
-    assert judgment.reread() is None
-    verdict = judgment.barred(context.world.tip or "")
-    return tuple(one.holds for one in verdict.run.lowered)
-
-
-def ran(context: Here, monkeypatch: pytest.MonkeyPatch) -> tuple[str, ...]:
-    """The lines of the run's lowered bar, in the order of a real run (`checks_step.act`): the
-    judgment is built on the record the run started from, `began` clears its `checked` in the
-    store, and `reread` takes that cleared record before `barred`."""
-    judgment = judgment_of(context)
-    cleared = checks_ready.began(context.record, at=LATER)
-    monkeypatch.setattr(checks_verdict.tasks, "read", lambda *_: cleared)
-    assert judgment.reread() is None
-    assert (judgment.context.record.landing or Landing()).checked is None
-    verdict = judgment.barred(context.world.tip or "")
-    return tuple(map(green_checks.lowered_line, verdict.run.lowered))
-
-
-SAID = (green_checks.lowered_line(LOWERED),)
-UNSAID = (green_checks.lowered_line(UNWORDED),)
-
-
-def test_the_run_after_a_clean_rebase_keeps_the_reviews_word_on_the_lowered_bar(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    checked = replace(CHECKED, lowered=(UNWORDED,))
-    context = landing_checks(tmp_path, monkeypatch, checked=checked)
-    assert ran(context, monkeypatch) == SAID
-    assert held(context, monkeypatch) == (True,)
-
-
-def test_a_run_on_a_tip_the_review_does_not_cover_gives_the_bar_no_word(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    checked = replace(CHECKED, lowered=(LOWERED,))
-    context = landing_checks(tmp_path, monkeypatch, checked=checked, tip=UNREVIEWED)
-    assert ran(context, monkeypatch) == UNSAID
-
-
-def test_a_run_on_the_tip_file_made_after_the_review_keeps_its_word_with_no_rebase(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    checked = replace(CHECKED, lowered=(UNWORDED,), items_after=(filed_story.ITEM,))
-    context = landing_checks(
-        tmp_path,
-        monkeypatch,
-        checked=checked,
-        based=BASED,
-        tip=FILED_TIP,
-        base=BASED.base,
-        item_chain=(CHECKED.tip, FILED_TIP),
-    )
-    assert ran(context, monkeypatch) == SAID
-    unproven = landing_checks(
-        tmp_path, monkeypatch, checked=checked, based=BASED, tip=FILED_TIP
-    )
-    assert ran(unproven, monkeypatch) == UNSAID
-
-
-def test_a_task_the_release_before_reviewed_keeps_the_word_its_checks_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    checked = replace(CHECKED, lowered=(LOWERED,))
-    context = landing_checks(
-        tmp_path, monkeypatch, checked=checked, reviews=(REVIEWED,)
-    )
-    assert ran(context, monkeypatch) == SAID
 
 
 def cut(_: checks_verdict.Judgment) -> None:
-    """A stop in the first command, after the criteria's check and the bar."""
+    """A stop in the first command, after the criteria's check."""
     raise checks_output.Cut(15, b"", ())
 
 
-def stopped_in_the_commands(
-    context: Here, monkeypatch: pytest.MonkeyPatch, judgment: object = cut
-) -> Checked:
-    """The run stopped where `judgment` stands in for a step of the judgment: by default in its
-    first command, with the criteria's check passed and no test in it."""
-    with monkeypatch.context() as during:
-        during.setattr(checks_judge, "criteria_run", lambda *_: (None, None))
-        during.setattr(checks_verdict.Judgment, "commanded", judgment)
-        return checks_verdict.judged(context, LATER).run
-
-
-def test_a_run_stopped_after_it_began_keeps_the_word_for_the_retry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    checked = replace(CHECKED, lowered=(LOWERED,))
-    context = landing_checks(
-        tmp_path, monkeypatch, checked=checked, reviews=(REVIEWED,)
-    )
-    stopped = stopped_in_the_commands(context, monkeypatch)
-    assert stopped.outcome == "stopped"
-    assert stopped.lowered == (LOWERED,)
-    record = context.record
-    retried = replace(
-        record, landing=replace(landing_of_record(record), checked=stopped)
-    )
-    again = dataclasses.replace(context, record=retried)
-    assert ran(again, monkeypatch) == SAID
-
-
 def red_command(_: checks_verdict.Judgment) -> tuple[Outcome, ...]:
-    """The first command fails, after the criteria's check and the bar."""
+    """The first command fails, after the criteria's check."""
     return (
         Outcome(command="false", exit=1, last="", output="checks/1.log", passed=False),
     )
 
 
-def test_a_red_run_keeps_no_word_on_the_bar_for_the_retry(
+def run_of(
+    context: Here, monkeypatch: pytest.MonkeyPatch, commands: object = passed
+) -> Checked:
+    """The run of the checks, in the order of a real run (`checks_step.act`): `began` clears
+    the record's `checked` in the store, and `reread` takes that cleared record; the commands
+    end as `commands` says, the criteria's check passes with no test in it."""
+    cleared = checks_ready.began(context.record, at=LATER)
+    with monkeypatch.context() as during:
+        during.setattr(checks_judge, "criteria_run", lambda *_: (None, None))
+        during.setattr(checks_judge, "tree_refusal", lambda *_: None)
+        during.setattr(checks_verdict.tasks, "read", lambda *_: cleared)
+        during.setattr(checks_verdict.Judgment, "commanded", commands)
+        return checks_verdict.judged(context, LATER).run
+
+
+def after(context: Here, run: Checked) -> Landing:
+    """The landing with the run of the checks on record."""
+    return replace(landing_of_record(context.record), checked=run)
+
+
+def test_the_run_after_a_clean_rebase_leaves_the_lowered_bar_as_the_review_judged_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    checked = replace(CHECKED, lowered=(LOWERED,))
-    context = landing_checks(
-        tmp_path, monkeypatch, checked=checked, reviews=(REVIEWED,)
+    context = landing_checks(tmp_path, monkeypatch, checked=CHECKED)
+    before = bar.reasons(landing_of_record(context.record))
+    assert [one.key.subject for one in before] == [GUIDES]
+    run = run_of(context, monkeypatch)
+    assert (run.outcome, run.lowered, run.size) == (
+        "passed",
+        (),
+        ChangeSize(files=1, lines=4),
     )
-    red = stopped_in_the_commands(context, monkeypatch, red_command)
-    assert red.outcome == "red"
-    assert (red.lowered, red.bar_base, red.size) == ((), None, None)
-    record = context.record
-    retried = replace(record, landing=replace(landing_of_record(record), checked=red))
-    again = dataclasses.replace(context, record=retried)
-    # the review of the release before kept its word in its run of the checks alone, and a
-    # red run keeps none, as when the bar was read after the commands
-    assert ran(again, monkeypatch) == UNSAID
+    assert bar.reasons(after(context, run)) == before
+    # a stopped run and a red one leave it as it was too
+    for commands in (cut, red_command):
+        ended = run_of(context, monkeypatch, commands)
+        assert ended.outcome in {"stopped", "red"}
+        assert bar.reasons(after(context, ended)) == before
+
+
+def test_a_task_the_release_before_reviewed_stays_not_green_after_a_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    old = replace(REVIEWED, lowered=(OLD_WORD,))
+    checked = replace(CHECKED, lowered=(OLD_MARK,))
+    context = landing_checks(tmp_path, monkeypatch, checked=checked, reviews=(old,))
+    [before] = bar.reasons(landing_of_record(context.record))
+    [now] = bar.reasons(after(context, run_of(context, monkeypatch)))
+    # the run keeps no mark of that release: the file stays a reason, under a new key, which
+    # holds his approval of it until the next review, the safe side
+    assert (before.key.subject, now.key.subject) == (GUIDES, GUIDES)
+    assert now.key != before.key
+    held = replace(old, lowered=(replace(OLD_WORD, holds=True),))
+    kept = landing_checks(tmp_path, monkeypatch, checked=checked, reviews=(held,))
+    assert bar.reasons(after(kept, run_of(kept, monkeypatch))) == ()
 
 
 def landing_of_record(record: Record) -> Landing:

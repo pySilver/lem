@@ -299,23 +299,20 @@ def test_a_command_that_changes_the_tree_it_judges_is_refused(
     assert record_of(world)["landing"]["checked"]["outcome"] == "refused"
 
 
-def test_a_fast_track_change_that_lowers_the_bar_takes_the_standard_track(
+def test_a_fast_track_change_that_lowers_the_bar_passes_the_checks_on_its_track(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
     committed(world, "calc.py", "import os  # " + "noqa\n")
     assert due(capsys, world) == "checks"
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "bar"
-    assert "calc.py" in refused["why"]
+    assert checks(capsys, world)["ok"] is True
     found = record_of(world)
-    assert found["task"]["status"] == "shaping"
-    assert found["task"]["shape"]["track"] == "full"
-    assert (found["task"]["hold"]["kind"], found["task"]["hold"]["on"]) == (
-        "owner",
-        "interview",
+    assert (found["task"]["status"], found["task"]["shape"]["track"]) == (
+        "landing",
+        "small",
     )
-    assert found["landing"]["checked"]["lowered"][0]["path"] == "calc.py"
-    assert found["journal"][-1]["line"].startswith(f"{SLUG} lowers the bar")
+    # no code reads the bar: the review finds the lowered bar in the diff and judges it
+    assert "lowered" not in found["landing"]["checked"]
+    assert due(capsys, world) == "read"
 
 
 # A run that waits at the gate, and one whose command runs, each stopped by `--stop` from

@@ -104,7 +104,7 @@ def refused(
         partial(
             review_outside.refused, said, facts.folder, facts.at_base | facts.elsewhere
         ),
-        partial(review_form.bar_refused, said, facts.lowered),
+        partial(review_form.bar_refused, said, slug),
         partial(green_proof.refused, said, record),
     )
     return next(filter(None, (check() for check in checks)), None)

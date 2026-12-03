@@ -1,13 +1,12 @@
 """The pure changes the checks and the polish pass write into a task's record: a span begun and
 ended (the board's time card and `--status` read it), a run of the checks on record with its
-end in the journal, the fast track turned to the standard one, and a pass given back."""
+end in the journal, and a pass given back."""
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
 from lem.app.landing import changes
-from lem.records.holds import OwnerHold
 from lem.records.journal.task import SpanMark
 from lem.records.work import Span
 
@@ -58,16 +57,6 @@ def checked(record: Record, *, run: Checked, end: CheckEnd) -> Record:
     """The record with the run of the checks, its span ended, and its end in the journal."""
     landed = changes.landing(record, checked=run)
     return changes.noted(closed(landed, name="checks", at=end.at), end)
-
-
-def reshaped(record: Record, *, line: str, at: Moment) -> Record:
-    """The fast-track task whose change lowers the bar takes the standard track: back to
-    `shaping`, held for the owner's interview (`landing.md` E, "Fast track lowers the bar")."""
-    task = record.task
-    shape = task.shape and replace(task.shape, track="full")
-    hold = OwnerHold(on="interview", line=line, since=at)
-    held = replace(record, task=replace(task, shape=shape, hold=hold))
-    return changes.moved(held, "shaping", line, at)
 
 
 def unpolished(record: Record) -> Record:

@@ -28,10 +28,9 @@ from lem.model.landing import (
 from lem.model.owner import merges, verbs
 from lem.model.owner.looks import Look, MergeBasis
 from lem.records.approvals import Silent
-from lem.records.landing.checks import Lowered
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import ReasonKey, Standing
-from lem.records.landing.review import Counts
+from lem.records.landing.review import Counts, Named
 from lem.store import tasks
 from unit.landing import filed_story
 from unit.landing.merges import BY_OWNER, alone, facing, opened
@@ -57,7 +56,14 @@ LATER = MOMENT + timedelta(minutes=3)
 NOW = facing()
 WHERE = picked(1, "Where the word goes", "the first line")
 WHICH = picked(2, "Which word", "the short one")
-NOQA = Lowered(path="calc.py", how="noqa", line="import os  # noqa: F401")
+# A lowered bar the review found and did not hold.
+NOQA = Named(
+    name="calc.py",
+    line=1,
+    what="a comment that tells the linter to skip an unused import",
+    holds=False,
+    why="the import is used nowhere",
+)
 
 
 def approved(record: Record, careful: tuple[str, ...] = ()) -> Record:
@@ -107,21 +113,26 @@ def must_fix_fixed() -> Record:
     return with_landing(found, reviews=(LEFT, later))
 
 
-def lowered(*bars: Lowered) -> Record:
-    """His approval of a proposal whose run lowered `bars`, none of which a review holds."""
-    return approved(with_landing(opened(), checked=replace(CHECKED, lowered=bars)))
+def lowered(*bars: Named) -> Record:
+    """His approval of a proposal whose review found `bars` and holds none of them."""
+    return approved(with_landing(opened(), reviews=(replace(REVIEWED, lowered=bars),)))
 
 
-def lowered_now(record: Record, *bars: Lowered) -> Record:
-    """`record` with its run's lowered bars now `bars`."""
+def lowered_now(record: Record, *bars: Named) -> Record:
+    """`record` whose review lists `bars` now."""
     landing = record.landing
-    assert landing is not None and landing.checked is not None
-    return with_landing(record, checked=replace(landing.checked, lowered=bars))
+    assert landing is not None and landing.reviews
+    return with_landing(record, reviews=(replace(landing.reviews[-1], lowered=bars),))
 
 
 # The bar of pull request 119, and the same file with one more assertion removed.
-FEWER = Lowered(path="tests/unit/guides/test_guides.py", how="1 assertion(s) fewer")
-MORE = replace(FEWER, how="2 assertion(s) fewer")
+FEWER = replace(
+    NOQA,
+    name="tests/unit/guides/test_guides.py",
+    what="an assertion of the guide's size is removed",
+    why="the guide still names 800 as its limit",
+)
+MORE = replace(FEWER, what="two assertions of the guide's size are removed")
 
 
 MERCHANT = Silent(name="merchant", why="no answer")

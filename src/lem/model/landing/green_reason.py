@@ -11,8 +11,8 @@ The kinds, each the rule that gives it, and its subject:
 - `unread`: the personas' read of the criteria went unanswered twice (`green.unread`); none.
 - `own-checks`: the branch brought the checks (`green_checks.own`); none.
 - `not-passed`: the checks did not pass, or did not run (`green_checks.checks`); none.
-- `lowered`: a lowered bar whose reason the review does not hold; the file's path, with how
-  much lower it is among its facts (`green_checks.checks`).
+- `lowered`: a lowered bar whose reason the newest answered review does not hold
+  (`bar.reasons`); the file's path, with what the review says it is among its facts.
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
 - `base-failure`: a test of the proof whose failure on the base the review did not say shows the
   change's absence (`green_proof.reasons`); its criterion's number, with its command among its

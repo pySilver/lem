@@ -31,14 +31,12 @@ from journeys.test_skeleton import (
 )
 from journeys.test_skeleton import brief as merge_brief
 from lem.app import wiring
-from lem.app.landing import bar_range, changes, filing_commits
-from lem.app.landing import step as landing_step
-from lem.kernel import clock
+from lem.app.landing import changes, filing_commits
 from lem.ports.judge import Score
 from lem.ports.place import Place
 from lem.records.landing.record import Landing
 from lem.records.landing.start import Resolution
-from lem.store import places, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -273,46 +271,40 @@ def test_defects_over_and_under_the_bar_are_items_in_one_commit_and_the_request_
     assert world.acts.counted()["commit"] == 1
 
 
-def test_the_brief_and_proposal_use_the_bar_of_the_checked_range(
+def test_the_review_is_told_of_each_file_the_change_deleted_or_moved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     world = made(tmp_path, monkeypatch)
     test = "tests/test_login.py"
-    previous = "tests/test_sign_in.py"
-    unknown = "layout.custom"
-    other_base = world.repo.head_of("main")
-    assert other_base is not None
+    moved = "attic/login.py"
+    gone = "tests/test_sign_in.py"
     unchanged = "# The sign-in form accepts a valid account.\n" * 4
     world.repo.outside_commit(
-        "main", {previous: f"{unchanged}assert 1 == 1\n".encode()}
+        "main",
+        {test: f"{unchanged}assert 1 == 1\n".encode(), gone: b"assert True\n"},
     )
     upto(capsys, world, "checks")
-    (world.worktree / previous).rename(world.worktree / test)
-    (world.worktree / test).write_text(f"{unchanged}assert 2 == 2\n")
-    (world.worktree / unknown).write_text("layout\n")
+    (world.worktree / "attic").mkdir()
+    (world.worktree / test).rename(world.worktree / moved)
+    (world.worktree / moved).write_text(f"{unchanged}assert 2 == 2\n")
+    (world.worktree / gone).unlink()
     run_git(world.worktree, "add", "--all")
     run_git(
-        world.worktree, "commit", "--quiet", "--message", "test: edit the login test"
+        world.worktree, "commit", "--quiet", "--message", "test: the login test goes"
     )
 
     assert command("land", "checks", "SLUG")(capsys, world)["ok"]
     checked = world.record()["landing"]["checked"]
-    edited = [{"path": test, "kind": "test"}]
-    assert checked["edited"] == edited
-    assert checked["not_covered"] == [".custom"]
+    # the checks find no lowered bar: the review does
+    assert {"lowered", "bar_base", "edited", "not_covered"}.isdisjoint(checked)
     told = brief(capsys, world)["result"]["brief"]["inputs"]
-    assert told["range"] == f"{checked['bar_base']}..{checked['tip']}"
-    assert told["edited"] == edited
-    context = landing_step.opened(
-        places.workspace(world.checkout), SLUG, clock.now(), verb="read"
-    )
-    assert bar_range.for_review(context, (other_base, checked["tip"]), (test,)) == ()
+    assert told["gone"] == [{"path": test, "to": moved}, {"path": gone}]
+    assert {"bar", "edited"}.isdisjoint(told)
 
     reviewed(capsys, world, outside=[OVER])
     assert file_step()(capsys, world)["ok"]
-    assert world.record()["landing"]["checked"]["tip"] == checked["tip"]
     assert proposal(capsys, world)["ok"]
-    assert f"- the change edits 1 existing test (`{test}`)" in world.forge.bodies[1]
+    assert "- the bar: the review found no lowered bar" in world.forge.bodies[1]
 
 
 def test_a_cut_after_the_items_commit_finds_them_again_and_commits_nothing_twice(
@@ -930,16 +922,6 @@ def test_jev_and_the_topics_are_the_base_branch_s_when_the_main_checkout_is_on_a
     assert judge.asked == []
     topics = brief(capsys, world)["result"]["brief"]["inputs"]["topics"]
     assert topics == ["a customer is charged"]
-
-
-def test_the_review_is_told_of_each_existing_test_the_change_edits(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto_review(capsys, world, base={"tests/test_readme.py": "assert True\n"})
-    changed(capsys, world, {"tests/test_readme.py": "assert 1\n"}, "test: one")
-    told = brief(capsys, world)["result"]["brief"]["inputs"]
-    assert told["edited"] == [{"path": "tests/test_readme.py", "kind": "test"}]
 
 
 def test_again_runs_when_propose_names_it_for_an_open_item_the_owner_set_to_worth_no(

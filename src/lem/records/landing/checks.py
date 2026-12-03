@@ -1,5 +1,7 @@
-"""`checks`: the project's commands on a tip, the criteria's check, the bar and the size
-(`landing.md` A, `Checked`)."""
+"""`checks`: the project's commands on a tip, the criteria's check and the size (`landing.md` A,
+`Checked`). The keys of the bar that the checks of Lem 0.4.16 read stay for the record of that
+release; this release writes none of them, since the review finds each lowered bar
+(`model/landing/bar.py`)."""
 
 from typing import Literal
 
@@ -29,11 +31,11 @@ class CriterionCheck(Frozen, frozen=True, kw_only=True):
 
 
 class Lowered(Frozen, frozen=True, kw_only=True):
-    """A file whose bar the change lowered (a removed test, an assertion loosened): the marked
-    line (160 characters at most, `land.bar_of` on `main`), the builder's reason, the
-    reviewer's sentence on it, and whether the review holds the reason (`holds`, a key the
-    release before reads past; None where no review gave a verdict, which leaves the lowered bar
-    a reason the request is not green)."""
+    """A file whose bar the change lowered, as the checks of Lem 0.4.16 found it: how, the
+    marked line, the builder's reason, the reviewer's sentence on it, and whether the review
+    holds the reason. This release writes none; `model/landing/bar.py` reads how and the reason
+    for a review of that release, whose list names the file alone. The release after this one
+    may drop it."""
 
     path: str
     how: str
@@ -62,7 +64,8 @@ type EditedKind = Literal["snapshot", "test configuration", "test"]
 
 
 class Edited(Frozen, frozen=True, kw_only=True):
-    """An existing file of the tests that the change edits, and its kind."""
+    """An existing file of the tests that the change edits, and its kind, as the checks of Lem
+    0.4.16 found it; no reader of this release, and the release after it may drop it."""
 
     path: str
     kind: EditedKind
@@ -72,9 +75,11 @@ class Checked(Frozen, frozen=True, kw_only=True):
     """`checks` on a tip: its tree, its base and the base's tree, one digest of the inputs that
     make a passed run hold no more (the commands and the serial ones, `land.same_checks` on
     `main`), the criteria's contract mark it ran under, each command's outcome, the criteria,
-    the bar with the existing tests the change edits and the kinds of file it has no marks
-    for, the size, whether the change brought its own checks, what was removed, and the backlog
-    items `file` committed after. `bar_base` is the start of the diff that the bar read."""
+    the size, whether the change brought its own checks, what was removed, and the backlog items
+    `file` committed after. `lowered`, `bar_base`, `edited` and `not_covered` are the bar of the
+    checks of Lem 0.4.16: this release writes them empty, only `lowered` has a reader
+    (`model/landing/bar.py`, for a review of that release), and the release after this one may
+    drop all four."""
 
     tip: Sha
     tree: Sha

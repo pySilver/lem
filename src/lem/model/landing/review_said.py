@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 
 import msgspec
 
+from lem.model.landing.bar import Found
 from lem.records.base import Frozen
 from lem.records.landing import review as records
 from lem.records.landing.review import BarPlace
@@ -24,14 +25,10 @@ type Count = Annotated[int, msgspec.Meta(ge=0)]
 
 
 class Named(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """A profile of the round, or a source that did not answer, with why; or a file whose bar
-    the change lowers, with the review's sentence on the builder's reason and whether that
-    reason holds; an entry with no verdict leaves it unknown, which keeps the request not
-    green for that file."""
+    """A profile of the round, or a source that did not answer, with why."""
 
     name: Line
     why: Line
-    holds: bool | None = None
 
 
 class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -58,8 +55,10 @@ class Judged(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """`review-N.json` as the review agent writes it. `outside` is a list; 0 says none, as
-        `main` took it. `proof` holds one verdict for each test of the proof the brief gave; a test
-    with none is a reason the request is not green, and no refusal."""
+    `main` took it. `bar` lists each lowered bar the review found (`bar.Found`), `[]` for none;
+    an answered record with no `bar` (None) is refused when it is recorded
+    (`review_form.bar_refused`).
+    `proof` holds one verdict for each test of the proof the brief gave."""
 
     attempt: int
     tip: str
@@ -68,7 +67,7 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     ran: tuple[Named, ...] = ()
     left_out: tuple[Named, ...] = ()
     silent: tuple[Named, ...] = ()
-    lowered: tuple[Named, ...] = msgspec.field(default=(), name="bar")
+    lowered: tuple[Found, ...] | None = msgspec.field(default=None, name="bar")
     proof: tuple[Judged, ...] = ()
     must_fix: Count = 0
     should: Count = 0
@@ -78,10 +77,13 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     careful_why: Line | None = None
 
 
-def kept(entries: tuple[Named, ...]) -> tuple[records.Named, ...]:
-    """Names with their why, and a lowered bar's verdict, as the task's record keeps them."""
-    return tuple(
-        records.Named(name=one.name, why=one.why, holds=one.holds) for one in entries
+def kept(
+    entries: tuple[Named, ...] | tuple[Found, ...] | None,
+) -> tuple[records.Named, ...]:
+    """Names with their why, or each lowered bar with its verdict, as the task's record keeps
+    them; none for a record that gives no list."""
+    return msgspec.convert(
+        entries or (), tuple[records.Named, ...], from_attributes=True
     )
 
 

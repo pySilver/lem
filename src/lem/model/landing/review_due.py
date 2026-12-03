@@ -39,13 +39,12 @@ class Floor(Frozen, frozen=True, kw_only=True):
 class Facts(Frozen, frozen=True, kw_only=True):
     """What `read --record` reads besides the record and the world: each reason the request
     is careful, the backlog folder, its files at the base, the items other open tasks'
-    branches add, each keyed `SLUG:PATH`, and the files whose bar the change lowers."""
+    branches add, each keyed `SLUG:PATH`."""
 
     careful: tuple[str, ...] = ()
     folder: str = "docs/backlog"
     at_base: frozenset[str] = frozenset()
     elsewhere: frozenset[str] = frozenset()
-    lowered: tuple[str, ...] = ()
 
 
 def rounds(landing: Landing) -> tuple[Reviewed, ...]:

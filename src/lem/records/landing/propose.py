@@ -20,7 +20,7 @@ class ReasonKey(Frozen, frozen=True, kw_only=True):
     word of the rule that gave it (`model/landing/green_reason.py`), and its subject where the
     kind can give more than one (a path, a criterion's number, a decision's id, the review that
     left a must-fix). A reworded reason keeps its key. `facts` is the digest of the facts its
-    words hold beside their template (a count, a command, a silent source, how a bar is lower),
+    words hold beside their template (a count, a command, a silent source, what a lowered bar is),
     so that a changed fact is another key and a changed template is not (a key that the release
     before reads past; None in a key of the first form, which Lem 0.4.10 to 0.4.12 write, and
     which the rule of the owner's approval does not compare). `unproven` is of the first form

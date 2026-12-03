@@ -323,8 +323,9 @@ BAR = (
 )
 
 
+@pytest.mark.parametrize("holds", [True, False], ids=["held", "not-held"])
 def test_a_lowered_bar_whose_reason_the_review_holds_is_merged_by_the_merge_agent(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys, *, holds: bool
 ) -> None:
     world = made(tmp_path, monkeypatch)
     world.repo.outside_commit("main", {OLD_TEST: b"grep -q recieve README.md\n"})
@@ -351,19 +352,38 @@ def test_a_lowered_bar_whose_reason_the_review_holds_is_merged_by_the_merge_agen
     ok(capsys, world, "land", "polish", SLUG, "--done")
     step(capsys, world, "checks")
     told = step(capsys, world, "read")["result"]
-    bar = [{"name": OLD_TEST, "why": "the misspelling is gone", "holds": True}]
-    said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"], "bar": bar}
+    # the checks found no bar: the review is told of the deleted test, and finds it
+    assert told["brief"]["inputs"]["gone"] == [{"path": OLD_TEST}]
+    why = "the misspelling is gone" if holds else "the README still says recieve"
+    found = {
+        "name": OLD_TEST,
+        "line": None,
+        "what": "a test file is deleted",
+        "reason": "it asserts the misspelling recieve, which this change removes",
+        "holds": holds,
+        "why": why,
+    }
+    said = {**ROUND, "attempt": told["attempt"], "tip": told["tip"], "bar": [found]}
     said["proof"] = proven(told["brief"])
     ok(capsys, world, "land", "read", SLUG, "--record", world.written("r.json", said))
     onward(capsys, world)
     proposed = step(capsys, world, "propose")
-    assert proposed["result"]["green"] is True, proposed
     body = world.forge.bodies[proposed["result"]["pull"]["number"]]
-    assert body.startswith("**Green.**")
+    verdict = "the reason holds" if holds else "the reason does not hold"
     assert (
         f"  - `{OLD_TEST}` (a test file is deleted): it asserts the misspelling recieve, "
-        "which this change removes. The review: the reason holds: the misspelling is gone"
+        f"which this change removes. The review: {verdict}: {why}"
     ) in body.splitlines()
+    assert proposed["result"]["green"] is holds, proposed
+    if not holds:
+        # the reason the owner reads, with the file, what it is and the review's sentence
+        assert (
+            f"- the bar is lower in `{OLD_TEST}` (a test file is deleted). The builder: it "
+            "asserts the misspelling recieve, which this change removes. The review: the "
+            "README still says recieve"
+        ) in body.splitlines()
+        return
+    assert body.startswith("**Green.**")
     merged(capsys, world)
     record = world.record()
     assert record["landing"]["merged"]["by"] == "merger"

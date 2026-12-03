@@ -1,7 +1,6 @@
 """The reasons of green that the checks give (`main:land.not_green`): commands the branch
-brought, a run that did not pass, a lowered bar whose reason the review does not hold, with the
-builder's reason and the review's answer, and a criterion whose test nobody saw fail on the base
-and pass on the tip."""
+brought, a run that did not pass, and a criterion whose test nobody saw fail on the base and
+pass on the tip. A lowered bar is the review's (`bar.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +8,7 @@ from lem.model.landing import green_reason
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
-    from lem.records.landing.checks import Checked, Lowered
+    from lem.records.landing.checks import Checked
     from lem.records.record import Record
 
 NOT_PASSED = "the checks did not pass"
@@ -31,33 +30,14 @@ def own(checked: Checked) -> tuple[green_reason.Reason, ...]:
     return (green_reason.made("own-checks", text, facts=(named,)),)
 
 
-def lowered_line(lowered: Lowered) -> str:
-    """A lowered bar as a reason: the file and how, the builder's reason, the review's
-    answer or that no review said anything of it."""
-    builder = lowered.reason or "no reason given."
-    said = lowered.reviewer
-    answer = f"The review: {said}" if said else "No review said anything of it."
-    where = f"`{lowered.path}` ({lowered.how})"
-    return f"the bar is lower in {where}. The builder: {builder} {answer}"
-
-
 def checks(landing: Landing) -> tuple[green_reason.Reason, ...]:
-    """The reasons of the checks: the branch's own commands, a run that did not pass, and
-    each lowered bar whose reason the review does not hold: one it held is the reviewers'
-    judgment, and one no review gave a verdict on stays the owner's to read."""
+    """The reasons of the checks: the branch's own commands, and a run that did not pass."""
     checked = landing.checked
     failed = (green_reason.made("not-passed", NOT_PASSED),)
     if checked is None:
         return failed
     passed = () if checked.outcome == "passed" else failed
-    lowered = tuple(
-        green_reason.made(
-            "lowered", lowered_line(one), one.path, facts=(one.path, one.how)
-        )
-        for one in checked.lowered
-        if one.holds is not True
-    )
-    return own(checked) + passed + lowered
+    return own(checked) + passed
 
 
 def shown(record: Record) -> tuple[green_reason.Reason, ...]:

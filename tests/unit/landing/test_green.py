@@ -21,9 +21,9 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
-from lem.records.landing.checks import CriterionCheck, Lowered, Outcome
+from lem.records.landing.checks import CriterionCheck, Outcome
 from lem.records.landing.propose import Proposed, Standing
-from lem.records.landing.review import Counts
+from lem.records.landing.review import Counts, Named
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.proposals import (
@@ -352,11 +352,17 @@ def test_two_reads_nobody_answered_are_not_green_with_that_reason_first() -> Non
 
 
 def test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason() -> None:
-    lowered = Lowered(
-        path="tests/t.py", how="a test removed", reason="it tested a dead flag."
+    lowered = Named(
+        name="tests/t.py",
+        line=4,
+        what="a test removed",
+        reason="it tested a dead flag.",
+        holds=False,
+        why="the flag still ships in 2.1.",
     )
-    checked = replace(CHECKED, own_checks=True, lowered=(lowered,))
-    found = green.reasons(with_landing(small(), checked=checked), ())
+    checked = replace(CHECKED, own_checks=True)
+    review = replace(REVIEWED, lowered=(lowered,))
+    found = green.reasons(with_landing(small(), checked=checked, reviews=(review,)), ())
     assert found == (
         (
             "the checks came with this change: the main checkout's settings name no command "
@@ -365,24 +371,20 @@ def test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason() -> None
         ),
         (
             "the bar is lower in `tests/t.py` (a test removed). The builder: it tested a dead "
-            "flag. No review said anything of it."
+            "flag. The review: the flag still ships in 2.1."
         ),
     )
-    # a review of the release before gave a sentence and no verdict: the owner still reads it
-    answered = replace(lowered, reviewer="the flag is gone; fine.")
-    said = green.reasons(
-        with_landing(small(), checked=replace(CHECKED, lowered=(answered,))), ()
-    )
-    assert said[0].endswith("The review: the flag is gone; fine.")
-    held = replace(answered, holds=True)
-    assert not green.reasons(
-        with_landing(small(), checked=replace(CHECKED, lowered=(held,))), ()
-    )
-    wrong = replace(lowered, reviewer="the flag still ships in 2.1.", holds=False)
-    [kept] = green.reasons(
-        with_landing(small(), checked=replace(CHECKED, lowered=(held, wrong))), ()
-    )
-    assert kept.endswith("The review: the flag still ships in 2.1.")
+    # a word with no verdict leaves the reason the owner's to read
+    unjudged = replace(review, lowered=(replace(lowered, holds=None),))
+    [said] = green.reasons(with_landing(small(), reviews=(unjudged,)), ())
+    assert said.endswith("The review: the flag still ships in 2.1.")
+    held = replace(lowered, holds=True, why="the flag is gone; fine.")
+    for track in (small(), full()):
+        kept = replace(review, lowered=(held,))
+        assert not green.reasons(with_landing(track, reviews=(kept,)), ())
+        both = replace(review, lowered=(held, lowered))
+        [one] = green.reasons(with_landing(track, reviews=(both,)), ())
+        assert one.endswith("The review: the flag still ships in 2.1.")
     red = green.reasons(
         with_landing(small(), checked=replace(CHECKED, outcome="red")), ()
     )
@@ -469,17 +471,6 @@ def test_two_silent_attempts_after_a_review_of_another_tip_are_not_green() -> No
     record = with_landing(small(), reviews=(older, silent, replace(silent, attempt=3)))
     assert green.reasons(record, ()) == (
         "not reviewed: the review was started twice and no source answered",
-    )
-
-
-def test_a_lowered_bar_with_no_reason_names_that_gap() -> None:
-    lowered = Lowered(path="tests/t.py", how="a test removed")
-    record = with_landing(small(), checked=replace(CHECKED, lowered=(lowered,)))
-    assert green.reasons(record, ()) == (
-        (
-            "the bar is lower in `tests/t.py` (a test removed). The builder: no reason given. "
-            "No review said anything of it."
-        ),
     )
 
 

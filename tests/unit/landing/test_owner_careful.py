@@ -65,6 +65,7 @@ def test_an_owner_careful_decision_survives_the_reviewers_negative_call() -> Non
             tip=TIP,
             kind="full",
             answered=("claude",),
+            lowered=(),
             careful=False,
             careful_why="the change reaches no configured topic",
             ran=(review_said.Named(name="full set", why=OWNER_SAYS),),

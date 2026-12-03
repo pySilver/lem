@@ -50,9 +50,7 @@ def refused_before(
     """The write of a run refused before its first command, as a refusal of the run itself is
     written: the run with what it found so far, and its end."""
     mark = contract.mark(context.record.task)
-    judgment = checks_verdict.Judgment(
-        context=context, began=at, contract=mark, started=context
-    )
+    judgment = checks_verdict.Judgment(context=context, began=at, contract=mark)
     verdict = dataclasses.replace(judgment.refused(refusal, refusal.why), contract=mark)
     return partial(checks_kept.kept, world=context.world, verdict=verdict, at=at)
 

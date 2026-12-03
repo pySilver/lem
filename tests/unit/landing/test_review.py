@@ -26,7 +26,6 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     careful,
     green,
-    green_checks,
     green_proof,
     phases,
     propose,
@@ -35,11 +34,11 @@ from lem.model.landing import (
     review_form,
     review_said,
 )
+from lem.model.landing.bar import Found
 from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
 from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
-from lem.records.landing.checks import Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
 from lem.records.landing.start import Based, Resolution
@@ -79,13 +78,14 @@ DEFECT = {"where": "a.py:f", "title": "f drops a line", "what": "f(2) gives 1"}
 
 
 def said(**fields: object) -> Said:
-    """A record of attempt 1 for `TIP`, a read that answered and calls the change not careful,
-    with `fields` over it."""
+    """A record of attempt 1 for `TIP`, a read that answered, found no lowered bar and calls
+    the change not careful, with `fields` over it."""
     made = Said(
         attempt=1,
         tip=TIP,
         kind="read",
         answered=("claude",),
+        lowered=(),
         careful=False,
         careful_why="it reaches no topic",
     )
@@ -154,6 +154,8 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
     assert outside - {"bar"} <= told | {"where", "title", "what"}
     judged = {field.encode_name for field in msgspec.structs.fields(Judged)}
     assert judged == {"evidence", "shows", "why"} <= told
+    bar = {field.encode_name for field in msgspec.structs.fields(Found)}
+    assert bar == {"name", "line", "what", "reason", "holds", "why"} <= told
 
 
 # The proof on record: one command under criteria 1 and 2, and one more test of criterion 2.
@@ -790,7 +792,7 @@ def test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed() -> None:
     made = review.decide(record, world(), said(attempt=3), FACTS)
     assert not isinstance(made, Refusal)
     assert (made.of, made.scope, made.floor) == ("resolution", "resolution", "read")
-    changed = review_changes.recorded(record, review=made, said=said(attempt=3))
+    changed = review_changes.recorded(record, review=made)
     assert changed.landing is not None and changed.landing.resolution is not None
     assert changed.landing.resolution.read == 3
     assert review.holds(changed, world()).why.startswith("the newest review covers")
@@ -808,7 +810,7 @@ def test_the_brief_starts_the_review_s_span_once_and_the_record_ends_it() -> Non
     ]
     made = review.decide(started, world(), said(), FACTS)
     assert not isinstance(made, Refusal)
-    done = review_changes.recorded(started, review=made, said=said())
+    done = review_changes.recorded(started, review=made)
     assert done.task.spans[0].end == made.at
     kinds = [type(entry) for entry in done.journal]
     assert kinds == [SpanMark, ReviewRound, SpanMark]
@@ -824,7 +826,7 @@ def test_a_careful_call_the_plan_did_not_make_is_noted_once() -> None:
     )
     made = review.decide(record, world(), full, FACTS)
     assert not isinstance(made, Refusal)
-    once = review_changes.recorded(record, review=made, said=full)
+    once = review_changes.recorded(record, review=made)
     missed = [entry for entry in once.journal if isinstance(entry, CarefulMissed)]
     assert [(entry.round, entry.why) for entry in missed] == [
         (1, "billing/total sets the price")
@@ -836,65 +838,77 @@ def test_a_careful_call_the_plan_did_not_make_is_noted_once() -> None:
     )
     assert not [
         entry
-        for entry in review_changes.recorded(planned, review=made, said=full).journal
+        for entry in review_changes.recorded(planned, review=made).journal
         if isinstance(entry, CarefulMissed)
     ]
 
 
-def test_a_lowered_bar_the_record_says_nothing_of_is_refused_and_its_word_is_kept() -> (
+# The lowered bar: the review finds each one in the diff and gives its verdict.
+WEAKER = {
+    "name": "tests/test_login.py",
+    "line": 12,
+    "what": "a test of the expired token is marked to skip",
+    "reason": None,
+    "holds": False,
+    "why": "the expired token still reaches the login, so the test has work to do",
+}
+
+
+def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
+    form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": ["claude"]}
+    form = {**form, "careful": False, "careful_why": "it reaches no topic"}
+    moved = {
+        "name": "tests/test_old.py",
+        "what": "a test file moved to attic/old.py, out of what runs",
+        "reason": "the code it tested is gone",
+        "holds": True,
+        "why": "attic/old.py tests a module the change deletes",
+    }
+    worded = decoded({**form, "bar": [WEAKER, moved]})
+    made = review.decide(fresh(), world(), worded, FACTS)
+    assert not isinstance(made, Refusal)
+    assert [msgspec.to_builtins(one) for one in made.lowered] == [
+        {key: value for key, value in WEAKER.items() if value is not None},
+        moved,
+    ]
+    # an entry with no verdict, no word of what it is, or a line before the first is refused
+    for wrong in (
+        {key: value for key, value in WEAKER.items() if key != "holds"},
+        {key: value for key, value in WEAKER.items() if key != "what"},
+        {**WEAKER, "line": 0},
+    ):
+        with pytest.raises(msgspec.ValidationError):
+            decoded({**form, "bar": [wrong]})
+    # the review attempt keeps the list, which green reads; the checks keep no word of it
+    kept = review_changes.recorded(fresh(), review=made)
+    assert kept.landing is not None
+    assert kept.landing.reviews[-1].lowered == made.lowered
+
+
+def test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says_none() -> (
     None
 ):
-    lowered = replace(
-        CHECKED,
-        lowered=(
-            Lowered(path="t.py", how="a test removed", reason="it tested nothing"),
-        ),
-    )
-    record = task(**{**PREPARED, "reviews": (), "filed": (), "checked": lowered})
-    facts = review_due.Facts(lowered=("t.py",))
-    many = replace(facts, lowered=("t.py", "u.py"))
-    refused = refused_of(review.decide(record, world(), said(), many))
+    refused = refused_of(review.decide(fresh(), world(), said(lowered=None), FACTS))
     assert (refused.code, refused.why, refused.fix) == snapshot(
         (
             "bar",
-            "the change lowers the bar in t.py, u.py and the record says nothing of it",
-            '`bar` holds one {"name": FILE, "holds": true or false, "why": WHAT THE REVIEW SAYS OF THE BUILDER\'S REASON} for each such file',
+            "the record gives no `bar`: an answered review lists each lowered bar it found in the diff, and `[]` says that it found none",
+            'read step 7 of the review\'s prompt again (lem land read fix-the-login prints the brief of now) and write "bar": one {"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE} for each lowered bar, or "bar": []',
         )
     )
-    held = Named(name="t.py", why="the test is gone with its flag", holds=True)
-    worded = said(lowered=(held,))
-    made = review.decide(record, world(), worded, facts)
+    # `[]` says that the review found none
+    made = review.decide(fresh(), world(), said(lowered=()), FACTS)
     assert not isinstance(made, Refusal)
-    kept = review_changes.recorded(record, review=made, said=worded)
-    assert kept.landing is not None and kept.landing.checked is not None
-    word = kept.landing.checked.lowered[0]
-    assert (word.reviewer, word.holds) == ("the test is gone with its flag", True)
-    # the review attempt keeps its own word, which a later run of the checks reads
-    assert kept.landing.reviews[-1].lowered == review_said.kept(worded.lowered)
-
-
-def test_a_review_of_the_release_before_with_no_verdict_is_taken_with_it_unknown() -> (
-    None
-):
-    lowered = replace(
-        CHECKED,
-        lowered=(
-            Lowered(path="t.py", how="a test removed", reason="it tested nothing"),
-        ),
+    assert made.lowered == ()
+    # a silent attempt judges nothing, and gives no list
+    quiet = said(
+        answered=(),
+        lowered=None,
+        silent=(Named(name="codex", why="usage limit"),),
+        careful=None,
+        careful_why=None,
     )
-    record = task(**{**PREPARED, "reviews": (), "filed": (), "checked": lowered})
-    facts = review_due.Facts(lowered=("t.py",))
-    entry = b'{"name":"t.py","why":"holds: it tested nothing"}'
-    unjudged = said(lowered=(msgspec.json.decode(entry, type=Named),))
-    made = review.decide(record, world(), unjudged, facts)
-    assert not isinstance(made, Refusal)
-    kept = review_changes.recorded(record, review=made, said=unjudged)
-    assert kept.landing is not None and kept.landing.checked is not None
-    word = kept.landing.checked.lowered[0]
-    assert (word.reviewer, word.holds) == ("holds: it tested nothing", None)
-    [lowered] = green_checks.checks(kept.landing)
-    assert (lowered.text or "").startswith("the bar is lower in `t.py`")
-    assert (lowered.key.kind, lowered.key.subject) == ("lowered", "t.py")
+    assert not isinstance(review.decide(fresh(), world(), quiet, FACTS), Refusal)
 
 
 # The file `--record` names.

@@ -79,6 +79,7 @@ def answered(tip: str, *, attempt: int = 1, careful: bool = False) -> Said:
         tip=tip,
         kind="read",
         answered=("claude",),
+        lowered=(),
         outside=(CHEAP,),
         careful=careful,
         careful_why="it reaches no topic of the project's",

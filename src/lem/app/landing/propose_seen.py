@@ -14,7 +14,6 @@ from msgspec.structs import replace
 from lem.app.landing import (
     backlog,
     backlog_elsewhere,
-    bar_range,
     propose_items,
     runs_seen,
 )
@@ -82,7 +81,6 @@ def gathered(context: Context, notes: str) -> Facts:
         branch(context, commits),
         heads=heads,
         notes=written,
-        bar_read=bar_range.saved(context, commits),
         in_tip=frozenset(map(PATH, heads)),
         elsewhere=frozenset(one.key for one in found),
         heads_elsewhere=tuple(one.head() for one in found),

@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
+    bar,
     green_checks,
     green_owner,
     green_proof,
@@ -133,7 +134,8 @@ def found(
     landing = record.landing or Landing()
     task = record.task
     made = fast(record, careful) + unread(record)
-    made += green_checks.checks(landing) + green_review.review(record, world)
+    made += green_checks.checks(landing) + bar.reasons(landing)
+    made += green_review.review(record, world)
     made += green_checks.shown(record) + green_proof.reasons(record)
     made += changed(record)
     lab = one_lab or green_owner.one_lab(landing.proposed)

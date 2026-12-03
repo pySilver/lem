@@ -36,8 +36,11 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    itself, never bare.
 5. **Does the fast track still fit?** Read `flow.topics` in `lem --repo WORKTREE settings show`, the sentences of
    what must never go wrong here. Stop when the change could reach one (in doubt, it could), needs
-   a second rule or a decision the criterion does not settle, would lower the bar (a new
-   suppression, a skipped or deleted test, fewer assertions), or grew beyond one plain change.
+   a second rule or a decision the criterion does not settle, or grew beyond one plain change.
+   A change that lowers the bar (a comment that tells a checker to skip a line, a skipped or
+   deleted test, a weaker assertion) keeps the fast track: lower it only where the mark is
+   right, and give the reason in a comment at that line or in the commit's message. The review
+   judges the reason, and a reason it does not hold makes the pull request not green.
    Commit nothing more: keep the text of your uncommitted diff, leave the worktree clean, move the
    task back with `lem --repo WORKTREE task move SLUG shaping --line "the criteria wait for the owner: the small change is a full change" --line "WHY"`
    (the first line's words are the record's, the second says why), and reply with what you found on top and

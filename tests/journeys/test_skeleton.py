@@ -80,6 +80,7 @@ REVIEW = {
     "left_out": [],
     "answered": ["claude"],
     "silent": [],
+    "bar": [],
     "must_fix": 0,
     "should": 0,
     "nit": 0,

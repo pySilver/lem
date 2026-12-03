@@ -14,6 +14,7 @@ from lem.app.landing import frame, merge_facts, review_brief, review_facts
 from lem.model.landing import careful, merge
 from lem.records.landing.checks import Lowered
 from lem.records.landing.propose import GapRound
+from lem.records.landing.review import Named
 from lem.store import tasks
 from unit.landing.merges import facing, opened
 from unit.landing.worlds import (
@@ -24,6 +25,7 @@ from unit.landing.worlds import (
     PREPARED,
     PROPOSED,
     PULL,
+    REVIEWED,
     TIP,
     task,
     world,
@@ -143,9 +145,11 @@ def test_a_proposal_of_the_release_before_is_read_with_the_reasons_as_they_count
     stale = msgspec.json.decode(before, type=type(PROPOSED))
     bar = msgspec.json.decode(BAR_OF_0_4_7, type=tuple[Lowered, ...])
     checked = replace(CHECKED, lowered=bar)
-    old = context_of(
-        tmp_path / "old", {**OPENED, "proposed": stale, "reads": (), "checked": checked}
-    )
+    # its review named the file alone, with the sentence and no verdict
+    word = Named(name="tests/t.py", why="holds: the fixes do not touch it")
+    review = replace(REVIEWED, lowered=(word,))
+    fields = {**OPENED, "proposed": stale, "reads": (), "checked": checked}
+    old = context_of(tmp_path / "old", {**fields, "reviews": (review,)})
     assert isinstance(old.ports, Mock)
     old.ports.git.commits.return_value = ()
     assert old.record.landing is not None
@@ -155,10 +159,8 @@ def test_a_proposal_of_the_release_before_is_read_with_the_reasons_as_they_count
     assert said.not_green[0].startswith("the bar is lower in `tests/t.py`")
     # a review after the update holds the reason of the same bar: the same proposal is now
     # read green, and the merge agent may merge it
-    held = replace(checked, lowered=(replace(bar[0], holds=True),))
-    now = context_of(
-        tmp_path / "now", {**OPENED, "proposed": stale, "reads": (), "checked": held}
-    )
+    held = replace(review, lowered=(replace(word, holds=True),))
+    now = context_of(tmp_path / "now", {**fields, "reviews": (held,)})
     assert isinstance(now.ports, Mock)
     now.ports.git.commits.return_value = ()
     assert now.record.landing is not None
