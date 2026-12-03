@@ -60,7 +60,8 @@ flowchart LR
 ```
 
 - A question is written once, as markdown with `:::question` blocks. The page and the Inbox read
-  the same blocks. **[his word]** ("This is what I want", on a test page of 2026-12-03.)
+  the same blocks. **[his word]** ("This is what I want", on a test `annotate` page in the agterm
+  overlay, 2026-12-03; the same text in the Inbox was not checked then.)
 - The page opens over the task's session with no focus, and closes when he sends or closes it.
   A closed page tells the agent, which goes on in the chat and does not open the page again by
   itself. **[his word]**
@@ -77,9 +78,12 @@ flowchart LR
   by its first heading and day). **[decided]**, from Plannotator's remote access guide and its
   Plan Diff guide.
 
-The interview uses `plannotator setup-goal interview`, which he said fits ("Yes, it fits"). It
-draws a question's text as plain text, so a question that needs a picture or a chart goes on an
-`annotate` page. **[test]**
+Every page Lem opens is `plannotator annotate FILE --gate --json`, the interview's and the
+criteria's too; Lem opens no `setup-goal` page. **[his word]** ("obvious choice A1", 2026-12-04,
+in the interview of `questions-on-plannotator`.) An `annotate` page draws pictures and charts, takes
+his notes on single lines, and runs on a second Mac with `--tailscale`. It gives his picks back
+only as the part "Answers to your questions" of its feedback Markdown, so Lem reads that part with
+a parser that fails loudly when its form changes. **[test]**
 
 The criteria are where he pays close attention: "the criteria, 'my yes' - it the place where I
 need to pay close attention, not the plan." **[his word]** Their page keeps Lem's content rule (one
@@ -148,7 +152,8 @@ is on `main` with a green full run.
    Playwright opens a real page, picks and sends; the night's full run runs them against the
    installed Plannotator.
 3. **Questions on Plannotator.** Part 3. Removes the `lem-ask` page, the board's card pages, and
-   huddle in a task. Two cases the owner met on 2026-12-03 become criteria of this step, so that
+   huddle in a task, and the port's `setup-goal` pages (its interview and facts methods and their
+   tests). Two cases the owner met on 2026-12-03 become criteria of this step, so that
    its tests hold them: an interview's question reaches the task's Inbox thread with its own words
    and options, never as the note "SLUG waits for the owner." with an empty answer box (today
    `src/lem/addons/inbox/body.py`, `common`, sends that note for the interview's hold); and the
@@ -219,7 +224,7 @@ of the board in other words.
 - **His file.** `~/.claude/rules/huddle.md` says that every question in agterm is a huddle page.
   It needs a line that keeps huddle out of a Lem task; the session changes it only on his word.
 - **Kept out of Claude Code.** `plannotator-setup-goal` as a skill: it is a second process for
-  the job of Lem's shape. Only its two pages are used. **[his word]**
+  the job of Lem's shape. Its pages are not used either (part 3). **[his word]**
 - **Needs an install for Claude Code.** `plannotator-visual-explainer` is in `~/.agents/skills/`,
   which Claude Code does not read.
 
