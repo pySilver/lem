@@ -48,8 +48,9 @@ class Said(Input, frozen=True, kw_only=True):
 class Column(Input, frozen=True, kw_only=True):
     """A column: its key and look, its title, its total before any limit on its cards, the
     parts of the line under its name (none when no part counts a task), its words when empty,
-    whether the owner folded it, its cards, and Done's link to the tasks it has no card
-    for."""
+    whether the owner folded it, whether its line or a card holds a part in the owner's amber
+    (which its head signs while it is folded), its cards, and Done's link to the tasks it has
+    no card for."""
 
     key: Plain
     look: Look
@@ -58,6 +59,7 @@ class Column(Input, frozen=True, kw_only=True):
     line: tuple[Said, ...] = ()
     empty: Plain
     folded: bool = False
+    amber: bool = False
     cards: tuple[TaskCard, ...] = ()
     older: Link | None = None
 

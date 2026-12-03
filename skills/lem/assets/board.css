@@ -168,6 +168,13 @@ html, body { height: 100%; overflow: hidden; }
 .col.folded .col-name { writing-mode: vertical-rl; transform: rotate(180deg); }
 .col.folded .col-line { display: none; }
 .col.folded .col-body { display: none; }
+/* what the fold hides in amber (a line's part, a card's chip): a folded column signs it under its
+   count, an amber dot in a ring of 1 px, apart from the column's own dot; an open column shows its amber
+   itself, and a phone shows no strip */
+.col-amber { display: none; }
+@media (min-width: 701px) {
+  .col.folded .col-amber { display: block; flex: none; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--you); outline: 1px solid var(--you); outline-offset: 2px; }
+}
 .ibtn { appearance: none; border: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--dim); flex: none; }
 .ibtn:hover { background: var(--card-hi); color: var(--fg); }
 .ibtn .ic { font-size: var(--text-body); }

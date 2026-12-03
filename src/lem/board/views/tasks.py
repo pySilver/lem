@@ -1,10 +1,13 @@
 """The view Tasks (`board_pages.kanban` and `task_card` on `main`): the tasks in four columns by
-who acts, each with the line under its name of what its tasks do now (`column_line`) and a card
-for each task with its line, its time and its chips, and Done's way to the older ended tasks it
-has no card for. A parked task has no card: Waits for you lists it apart."""
+who acts, each with the line under its name of what its tasks do now (`column_line`), whether a
+part of that line or of its cards is in the owner's amber, which a folded column's head signs,
+and a card for each task with its line, its time and its chips, and Done's way to the older ended
+tasks it has no card for. A parked task has no card: Waits for you lists it apart."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
+
+from msgspec.structs import replace
 
 from lem.board.inputs import names
 from lem.board.inputs.parts import Link
@@ -60,20 +63,31 @@ def column(world: World, spec: Spec, placed: list[Placed], rows: Rows) -> Column
     mine = [pair for pair in placed if pair[1].column == spec.key]
     order = kanban_order.ordered(spec.key, mine)
     shown = order[: kanban_order.SHOWN] if spec.key == DONE else order
-    return Column(
-        key=spec.key,
-        look=spec.look,
-        title=spec.title,
-        empty=spec.empty,
-        total=len(order),
-        line=column_line.line(world, spec.key, [seen for seen, _ in mine]),
-        folded=spec.key in world.viewer.folded,
-        cards=tuple(
-            cards.card(world, seen, where, TITLES[spec.key], rows)
-            for seen, where in shown
-        ),
-        older=older_link(world, len(order) - len(shown)),
+    return signed(
+        Column(
+            key=spec.key,
+            look=spec.look,
+            title=spec.title,
+            empty=spec.empty,
+            total=len(order),
+            line=column_line.line(world, spec.key, [seen for seen, _ in mine]),
+            folded=spec.key in world.viewer.folded,
+            cards=tuple(
+                cards.card(world, seen, where, TITLES[spec.key], rows)
+                for seen, where in shown
+            ),
+            older=older_link(world, len(order) - len(shown)),
+        )
     )
+
+
+def signed(made: Column) -> Column:
+    """The column, amber when a part of its line or a chip of one of its cards is in the
+    owner's amber (`1 not green`, the chip `not green`), so that a fold does not hide it
+    unsaid."""
+    said = (part.look for part in made.line)
+    chips = (chip.look for card in made.cards for chip in card.chips)
+    return replace(made, amber=column_line.AMBER in (*said, *chips))
 
 
 def older_link(world: World, count: int) -> Link | None:
