@@ -338,6 +338,12 @@ def test_an_approval_behind_the_front_says_it_waits_for_the_task_at_the_front() 
     # before is kept on the moved tree: no read is due, and the approval waits behind
     kept = replace(behind, basis=replace(behind.basis, tree=MOVED))
     assert wait_of(kept) == "front"
+    # a merge that is the merge agent's takes its read on the moved tree first: no read
+    # counts there, so the approval waits for that read and not behind the front
+    agents = standing_merge(opened(proposed=PROPOSED, reads=(read("merge"),)))
+    assert wait_of(replace(agents, basis=behind.basis)) == "front"
+    unread = replace(agents, basis=kept.basis)
+    assert wait_of(unread) == "reads"
 
 
 def test_a_parked_merge_waits_for_nobody_and_shows_the_way_to_resume() -> None:
