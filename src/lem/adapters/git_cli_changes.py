@@ -1,18 +1,22 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the files of a folder at a
-commit, the paths a range changed and the lines of its hunks in one path, the commits a base
-holds already by their patch and the commits of a tip after an earlier one (`GitPatches`), a
-merge commit's diff against git's own merge of its parents, and the tip of every local branch.
+commit, the paths a range changed, those it deleted or moved, and the lines of its hunks in one
+path, the commits a base holds already by their patch and the commits of a tip after an earlier
+one (`GitPatches`), a merge commit's diff against git's own merge of its parents, and the tip of
+every local branch.
 Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
 import re
+from operator import attrgetter
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_facts import LOG_FIELDS, commit_of
 from lem.adapters.git_cli_shell import Shell
+from lem.ports.git_changes import Gone
 from lem.ports.git_facts import Lines
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
     from lem.ports.git_facts import Commit
@@ -30,6 +34,11 @@ BARE_DIFF = (
     "--no-ext-diff",
     "--no-textconv",
 )
+
+# The rows of a range's deleted and moved paths, a move paired by git's rename detection.
+GONE = ("diff", "--name-status", "-M", "--diff-filter=DR", "-z")
+# The status of a moved path in such a row (`R100`, `R087`): two paths follow it, not one.
+MOVED = b"R"
 
 # `git log --cherry-mark`'s mark of a commit whose patch the other side holds, before the fields
 # of `git_cli_facts.LOG_FIELDS`.
@@ -72,6 +81,12 @@ class Changes(Patches):
         named = ("diff", "--name-only", "--no-renames", "-z", since, until)
         return listed_paths(self, where, *named)
 
+    def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]:
+        listed = self.output(where, *GONE, since, until)
+        fields = iter(listed.split(b"\0"))
+        found = [row_of(status, fields) for status in fields if status]
+        return tuple(sorted(found, key=attrgetter("path")))
+
     def changed_lines(
         self, where: Path, since: str, until: str, path: str
     ) -> tuple[Lines, ...]:
@@ -96,6 +111,15 @@ def listed_paths(shell: Shell, where: Path, *args: str) -> tuple[str, ...]:
     """The names of a `-z` list git gives for `args`, as filesystem paths."""
     paths = shell.output(where, *args).split(b"\0")
     return tuple(os.fsdecode(path) for path in paths if path)
+
+
+def row_of(status: bytes, fields: Iterator[bytes]) -> Gone:
+    """One row of a `GONE` list after its STATUS: its path, and for a move the path it went
+    to, each the next of FIELDS."""
+    path = os.fsdecode(next(fields, b""))
+    if not status.startswith(MOVED):
+        return Gone(path=path)
+    return Gone(path=path, to=os.fsdecode(next(fields, b"")))
 
 
 def same_patch(found: str) -> tuple[Commit, ...]:
