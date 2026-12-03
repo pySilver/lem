@@ -12,15 +12,14 @@ from lem.records.red import Inputs, Proved, Red, RedTest, WithoutTest
 from unit.landing.proposals import full, with_landing
 from unit.landing.worlds import BASE, MOMENT, REVIEWED, TIP, world
 
-# The test of criterion 1 as its run kept it: its words on the base, in a file named by their
-# digest.
+# The test of criterion 1 as its run kept it, with the file of its words on the base.
 RAN = RedTest(
     criterion=1,
     command="sh tests/check.sh",
     files=("tests/check.sh",),
     on_branch=0,
     on_base=1,
-    base_output="red/criterion-1.1-base-0a1b2c3d4e5f.log",
+    base_output="red/criterion-1.1-base.log",
 )
 RED = Red(
     ok=True,
@@ -93,9 +92,7 @@ def test_a_test_with_no_verdict_and_a_review_of_the_release_before_are_not_green
     assert proved(RED) == ("no review read the change", UNJUDGED)
 
 
-def test_a_proof_that_ran_again_with_other_words_drops_the_verdict() -> None:
-    again = replace(RAN, base_output="red/criterion-1.1-base-ffffffffffff.log")
-    assert proved(replace(RED, tests=(again,)), said(YES)) == (UNJUDGED,)
+def test_a_proof_that_ran_again_with_another_line_or_exit_drops_the_verdict() -> None:
     for moved in (
         replace(RAN, on_base=2),
         replace(RAN, command="sh tests/check.sh -v"),
@@ -108,8 +105,14 @@ def test_a_proof_that_ran_again_with_other_words_drops_the_verdict() -> None:
 def test_a_run_with_the_same_evidence_keeps_the_verdict_of_the_newest_answered_review() -> (
     None
 ):
-    # another run at another moment, with the same command, files, exit and words
-    assert proved(replace(RED, at=MOMENT.replace(hour=1)), said(YES)) == ()
+    # another run at another moment, with the same command, files and exit: a clean rebase,
+    # or a run on the same tip that replaced the proof; its words differ, and the file that
+    # keeps them is no part of the evidence, from a run of the release before too
+    again = replace(RED, at=MOMENT.replace(hour=1), inputs=Inputs(tip=TIP, base=TIP))
+    assert proved(again, said(YES)) == ()
+    for kept in ("red/criterion-1.1-base.log", None):
+        words = replace(RED, tests=(replace(RAN, base_output=kept),))
+        assert proved(words, said(YES)) == ()
     # a silent attempt after it does not drop it; a newer answered review decides
     silent = replace(REVIEWED, attempt=2, answered=(), proof=())
     reasons = proved(RED, said(YES), silent)

@@ -22,7 +22,6 @@ from fakes.records import record
 from fakes.repo import RealRepo, run_git, write
 from lem.app.landing import checks_red_words
 from lem.cli import lazy
-from lem.kernel.files import digest
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion, CriterionTest
 from lem.store import tasks
@@ -133,8 +132,8 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
             "base_output": words,
         }
     ]
-    # the base's words are kept, in a file named by their digest
-    assert words == f"red/criterion-1.1-base-{digest(b'')[:12]}.log"
+    # the base's words are kept, in one file for the test
+    assert words == "red/criterion-1.1-base.log"
     assert (task.state / "tasks" / SLUG / words).read_bytes() == b""
     assert run["run_without"] == ["feature.txt"]
     assert run["inputs"]["tip"] == run_git(task.worktree, "rev-parse", "HEAD")
@@ -189,7 +188,12 @@ def test_a_test_that_holds_keeps_only_the_end_of_what_it_printed_on_the_base(
     red = tasks.read(task.state, SLUG).task.criteria.red
     assert red is not None
     assert red.tests[0].base_output == f"red/{kept.name}"
-    assert kept.name == f"criterion-1.1-base-{digest(b'the end\n')[:12]}.log"
+    assert kept.name == "criterion-1.1-base.log"
+    # a run again writes the same file, with its own words
+    monkeypatch.setattr(checks_red_words, "TAIL", len(b"trace\nthe end\n"))
+    assert task.lem(capsys, "criteria", "red", SLUG)["code"] == 0
+    assert [one.name for one in (folder / "red").iterdir()] == [kept.name]
+    assert kept.read_bytes() == b"trace\nthe end\n"
 
 
 def test_a_test_that_passes_on_the_base_too_does_not_hold(

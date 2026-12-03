@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 class Proven(Frozen, frozen=True, kw_only=True):
     """One test of a criterion as the review is told of it: the criterion, its command, the
     files of its line, its exit on the base, the file that keeps the end of what it printed
-    there (`printed`, None for a run of the release before), and the digest of that evidence,
-    which the review's verdict gives back (`green_proof.evidence`)."""
+    there (`printed`, None for a run of the release before), and the digest of its command,
+    files and exit, which the review's verdict gives back (`green_proof.evidence`)."""
 
     criterion: int
     command: str

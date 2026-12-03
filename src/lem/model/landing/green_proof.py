@@ -3,13 +3,21 @@ test of the run on record whose failure on the base the newest answered review d
 that the behavior the change adds is absent.
 
 Code holds the exact gate of the proof (the test ran on both sides, its exits, `checks_red.py`);
-whether its failure on the base is the expected one is the reviewer's judgment. The verdict is
-bound to the evidence the reviewer read, by its digest (`evidence`): the command, the files of
-its line, its exit on the base and the file that keeps what it printed there, whose name holds
-the digest of those words (`app/landing/checks_red_words.py`). A run that replaced the proof
-after the brief, with other words, has no verdict; a run with the same evidence keeps it, and
-so does a run that the checks take again. A review of the release before gave no verdict: each
-test is then unknown, and not green until the next review.
+whether its failure on the base is the expected one is the reviewer's judgment. The base with
+the test files laid over it differs from the tip only by the branch's change, so a failure there
+that the tip does not have comes from the change's absence; what the reviewer judges is whether
+it is the behavior under test or a missing support of the test (a helper the line does not name,
+a selector that ran nothing). That depends on the test and its line, not on the words of one
+run. So the verdict is bound by its digest (`evidence`) to the command, the files of its line
+and its exit on the base: a run with the same three keeps it, after a clean rebase too, and
+when a run on the same tip replaces the proof on record; a changed line or another exit drops
+it. The words are kept and given to the reviewer (`app/landing/checks_red_words.py`), and are
+no part of the digest. A review of the release before gave no verdict: each test is then
+unknown, and not green until the next review.
+
+The known limit: when a test's exit on the base changes between two runs and no new review
+comes (a clean rebase carries the review), the request is not green with the reason that no
+review judged the test, which is the safe side.
 """
 
 from typing import TYPE_CHECKING
@@ -36,9 +44,9 @@ UNJUDGED = (
 
 
 def evidence(test: RedTest) -> str:
-    """The digest of what a reviewer reads of one test's run on the base: its command, the
-    files of its line, its exit there, and the file that keeps what it printed there."""
-    read = (test.command, test.files, test.on_base, test.base_output)
+    """The digest of what binds the reviewer's verdict on one test's run on the base: its
+    command, the files of its line, and its exit there."""
+    read = (test.command, test.files, test.on_base)
     return files.digest(msgspec.json.encode(read))
 
 
