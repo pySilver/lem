@@ -83,9 +83,10 @@ A page is one run of the `plannotator` program:
 
 1. The port writes the document or the question bundle to a file of its own in the task's
    directory, checks its first heading, and starts `plannotator annotate FILE --gate --json` (or
-   `plannotator setup-goal interview|facts FILE --json`) with its own environment:
-   `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none`, and a
-   `PLANNOTATOR_READY_FILE` of its own.
+   `plannotator setup-goal interview|facts FILE --json`) with its own environment: no
+   `PLANNOTATOR_` variable of the shell but `PLANNOTATOR_DATA_DIR`, then
+   `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_TAILSCALE=0`,
+   `PLANNOTATOR_BROWSER=none`, and a `PLANNOTATOR_READY_FILE` of its own.
 2. Plannotator writes one JSON line to the ready file with the page's address. The port reads it as
    a strict record and gives the caller the address. Showing that address in an agterm overlay is
    the caller's work, in step 3 of the plan.
@@ -127,9 +128,13 @@ sequenceDiagram
      names the Inbox when it does not run, so that no call of Lem starts an Inbox the owner
      stopped (decision 1).
    - The page environment is one function of the environment the command started with: it removes
-     `PLANNOTATOR_REMOTE` and `PLANNOTATOR_SHARE`, then sets `PLANNOTATOR_SHARE=disabled`,
-     `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_BROWSER=none` and the ready file. `--tailscale` is a
-     parameter of the open, for a page of a second Mac. Plannotator 0.29.17 takes `--tailscale`
+     every `PLANNOTATOR_` variable but `PLANNOTATOR_DATA_DIR`, then sets
+     `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_TAILSCALE=0`,
+     `PLANNOTATOR_BROWSER=none` and the ready file (decision 10). `--tailscale` is a
+     parameter of the open, for a page of a second Mac; the flag wins over
+     `PLANNOTATOR_TAILSCALE=0` (Plannotator's `packages/shared/config.ts`,
+     `resolveSessionTailscale`), and with no flag the `0` wins over the `tailscale` key of the
+     owner's Plannotator settings. Plannotator 0.29.17 takes `--tailscale`
      only for `review` and `annotate` (its `apps/hook/server/index.ts`, `TAILSCALE_COMMANDS`;
      `setup-goal` exits 1 on it): the open of an interview or facts page for a second Mac is
      refused before the program starts, with a refusal that names that limit (decision 9).
@@ -141,7 +146,8 @@ sequenceDiagram
    - Unit cases in `tests/unit/addons/` or a new `tests/unit/plannotator/` folder: each record
      reads the outputs of `plannotator-surface.md`; each fails with the key's name when `decision`,
      `message_id` or `column` is renamed; the environment of criterion 4 from a shell with
-     `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on`; `--tailscale` only for a second Mac; the
+     `PLANNOTATOR_REMOTE=1` and `PLANNOTATOR_SHARE=on`; a page for this Mac from a shell with
+     `PLANNOTATOR_TAILSCALE=1` runs with `PLANNOTATOR_TAILSCALE=0`; `--tailscale` only for a second Mac; the
      refusal of an interview or facts page for a second Mac; the heading refusal.
    - `Ports` in `src/lem/app/wiring.py` does not change: no use case takes the port yet (decision
      3).
@@ -248,6 +254,15 @@ sequenceDiagram
    loud refusal keeps criterion 5 (every page that starts for a second Mac starts with
    `--tailscale`). Step 3 of the plan chooses what an interview on a second Mac uses (an annotate
    page with `:::question` blocks, or the Inbox).
+
+10. **A page starts from no `PLANNOTATOR_` variable of the shell but the data folder.**
+    Plannotator 0.29.17 reads about forty of them, and several move a page off this Mac or off
+    its loopback port: `PLANNOTATOR_TAILSCALE` and the settings' `tailscale` key publish an
+    annotate page on the tailnet with no flag, and `PLANNOTATOR_PORT`, `PLANNOTATOR_URL_HOST`,
+    `PLANNOTATOR_PUBLIC_URL` and `PLANNOTATOR_ALLOWED_HOSTS` change where it answers. The page
+    sets each value it needs, and `PLANNOTATOR_TAILSCALE=0` outranks the settings' key.
+    `PLANNOTATOR_DATA_DIR` stays, so a page reads the same Plannotator settings as the owner's
+    own pages.
 
 ## What this task does not verify
 
