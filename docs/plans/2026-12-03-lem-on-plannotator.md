@@ -159,6 +159,12 @@ is on `main` with a green full run.
    counts the tasks that waited on a question past his yes, and how long; the count says when to
    build it again. The `undo` or `irreversible` line that each card past his yes must carry goes
    with it. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
+   In its place come his two words of round 3 of the rulings page: `go alone` (the task runs to a
+   pull request that he reviews) and `go alone, plan only` (it stops after the plan), said at any
+   point of a task. Both take the night's path (`lem criteria approve --alone`), whose refusal for
+   his own request they lift; in the middle of a talk, each question left takes its recommended
+   option and is logged with `lem decisions log --by lem`. The message of "plan only" opens with
+   those guesses, then the criteria, the decisions and the plan. **[his word]** (2026-12-03)
 7. **Size.** The parts both experts agreed on (`.lem/state/experts/2026-12-03-170115-should-lem-
    shrink-the-instruction-files/`): the stage-only parts of `skills/lem/SKILL.md` ("Where a task
    keeps its state", "The board") move to their stage files; `AGENTS.md` loses facts that code or
