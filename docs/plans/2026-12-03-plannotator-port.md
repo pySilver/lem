@@ -226,11 +226,17 @@ sequenceDiagram
      row and names no fix of its own. The builder reads
      `plannotator inbox --help` for the command that starts the Inbox and the setting that turns
      the Board on, and writes each into its row's fix.
-   - A row for `plannotator-visual-explainer` that looks only where Claude Code reads a skill
-     (`~/.claude/skills`, the repository's `.claude/skills`, a plugin of Claude Code that carries
-     it), with one line of why Lem uses it (the page for a merge that comes to the owner, step 5
+   - A row for `plannotator-visual-explainer` that looks only where Claude Code reads a skill:
+     the `skills` folder of Claude Code's own folder as `claude_home` of
+     `src/lem/adapters/claude_plugin.py` gives it (`CLAUDE_CONFIG_DIR` when set, else
+     `~/.claude`), the repository's `.claude/skills`, and a plugin that carries it and that
+     `plugins.reaching` and `plugins.enabled` of `src/lem/cli/doctor/` say this repository gets
+     and turns on. It does not use `skill_row` of `src/lem/cli/doctor/skills.py`, whose `HOMES`
+     read `~/.agents/skills` and whose `in_cache` finds a plugin that is off. With one line of why Lem uses it (the page for a merge that comes to the owner, step 5
      of the plan). Found only in `~/.agents/skills`: its fix is the `ln -s` line that links it
-     into `~/.claude/skills/`, and the `rm` line that removes that link. Found nowhere: its fix
+     into that `skills` folder of Claude Code's own folder, and the `rm` line that removes that
+     link. A unit case for each place: `CLAUDE_CONFIG_DIR` set to another folder that holds the
+     skill passes; a plugin that carries it and is off in `enabledPlugins` fails. Found nowhere: its fix
      is `npx skills add backnotprop/plannotator/apps/skills/extra --global` (Plannotator's install
      script names it), then the link when that command puts the skill in `~/.agents/skills`; the
      builder checks where it puts it from that tool's own help, without running the install. The
