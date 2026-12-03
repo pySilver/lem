@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
@@ -19,7 +20,7 @@ from lem.board.views.panel import heads, now, review
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.waits import view as waits_view
 from lem.board.views.where import where
-from lem.board.views.world import Forge
+from lem.board.views.world import Forge, Seen
 from lem.model.criteria import contract
 from lem.model.landing import merge_said, merge_texts
 from lem.model.owner import merging
@@ -34,13 +35,20 @@ from lem.records.landing.record import Landing, Pull
 from unit.board.pages.markup import Parsed
 from unit.board.views.small import gone, task, world
 from unit.owner import looked
+from unit.owner.test_open_waits import (
+    FRESH_CALL,
+    FRESH_MERGE,
+    ON_IT,
+    read_again,
+    round_ran,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.board.inputs.waits import Wait
-    from lem.board.views.world import Seen
     from lem.records.landing.merge import Merger
+    from lem.records.record import Record
 
 type Verdict = Literal["merge", "call"]
 
@@ -751,3 +759,50 @@ def test_his_word_that_he_reviews_it_is_the_reason_on_the_merge_row_he_acts_on()
         assert shown[1].what == "The owner said he reviews this one before the merge"
         plain = waits(seen)
         assert all(one.what is None for one in plain if one.kind == "merge")
+
+
+def after_the_round(record: Record, text: str) -> Seen:
+    """The task of criterion 1 with `record` and the merge review `text`, on origin's base its
+    round ran on."""
+    made = replace(record, task=replace(record.task, slug=SLUG))
+    return Seen(record=made, prose=((review.NAME, text),), basis=ON_IT)
+
+
+def test_after_the_rounds_run_the_panel_shows_no_review_and_the_merge_agent_reads_it() -> (
+    None
+):
+    """No case of `main` stands behind it: after the round's passed run on the base, the panel
+    shows no read that asked another round, and the merge agent reads the tip again."""
+    seen = after_the_round(round_ran(), "Verdict: merge.\nBase: another round.")
+    assert review.review(world(seen), seen) is None
+    assert wait_of(seen) == "reads"
+    assert placed(seen)[1] == "The merge agent reads it"
+    assert heads.now_head(seen) == "Proposed: the merge agent reads it"
+
+
+@pytest.mark.parametrize(
+    ("reply", "calls", "head"),
+    [
+        (FRESH_MERGE, False, "The merge review · it merges"),
+        (FRESH_CALL, True, "The merge review · it calls you"),
+    ],
+    ids=["merge", "call"],
+)
+def test_the_panel_shows_the_fresh_read_of_the_tip_on_its_rounds_base(
+    reply: str, *, calls: bool, head: str
+) -> None:
+    """No case of `main` stands behind it: the panel and the review row show the fresh read of
+    the tip on its round's base, its why and its time, as any read."""
+    record = read_again(reply)
+    seen = after_the_round(record, reply)
+    assert record.landing is not None
+    fresh = record.landing.reads[-1]
+    shown = world(seen)
+    card = review.review(shown, seen)
+    assert card is not None
+    assert (card.calls, card.head, card.why) == (calls, head, fresh.why)
+    assert card.at == review.written(shown, fresh)
+    assert fresh.why is not None
+    rows = [one.where for one in waits(seen) if one.kind == "review"]
+    assert len(rows) == int(calls)
+    assert all(fresh.why in where_said for where_said in rows)

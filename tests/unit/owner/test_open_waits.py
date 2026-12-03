@@ -19,8 +19,11 @@ from lem.model.landing.world import Due
 from lem.model.owner import due, merges, merging, waiting
 from lem.model.owner.looks import Look, MergeBasis, Session
 from lem.model.task import span_forms
+from lem.records.landing.merge import Refused
 from lem.records.landing.propose import GapRound
 from lem.records.work import Span
+from unit.landing import test_moved_base as rounds
+from unit.landing import worlds
 from unit.landing.merges import BY_OWNER
 from unit.owner.looked import (
     BASE,
@@ -39,6 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.model.owner.merging import Wait
+    from lem.records.record import Record
 
 # Two minutes and more after the session and the task opened.
 NOW = MOMENT + timedelta(hours=1)
@@ -139,3 +143,84 @@ def test_githubs_refusal_by_a_rule_still_waits_for_the_owners_merge() -> None:
     assert due.due_of(found) == due.OWNER
     assert due.actor_of(found) == taker.OWNER
     assert [row.key for row in merges.merge_rows(found)] == ["merge:gift-note"]
+
+
+# The fresh merge agent's replies on the tip and the base its round ran on (criterion 5).
+FRESH_MERGE = "Verdict: merge.\nBase: another round. It renamed f."
+FRESH_CALL = "Verdict: call. The criterion is not met."
+# The base of the look: origin's base at `rounds.HOLDING.base`, which the tip holds.
+ON_IT = MergeBasis(
+    tree=rounds.HOLDING.base_tree, base=rounds.HOLDING.base, land="agent"
+)
+# origin's base after the fresh read, which a merge of the tip on it found moved.
+MOVED_ON = MergeBasis(tree="7" * 40, base="6" * 40, land="agent")
+
+
+def round_ran() -> Record:
+    """The task of criterion 1 after its round: its tip holds origin's base, the merge agent's
+    read of the tip on that base said another round, one round put the tip on it, ran the
+    checks there and passed, and Lem proposed the tip again, which puts the task back in `open`
+    as `app/landing/propose_made.py` does."""
+    landing = {**worlds.OPENED, "reads": (worlds.READ,)}
+    record = rounds.asked(worlds.task("open", **landing))
+    for step in rounds.ROUND_STEPS.values():
+        record = step(record, rounds.HOLDING)
+    return replace(record, task=replace(record.task, status="open"))
+
+
+def read_again(reply: str) -> Record:
+    """The record of `round_ran` with the fresh merge agent's read of `reply` on the tip and
+    the base its round ran on, half an hour after the read that asked another round."""
+    record = rounds.replied(round_ran(), moved=False, reply=reply)
+    landing = record.landing
+    assert landing is not None
+    fresh = replace(landing.reads[-1], at=MOMENT + timedelta(minutes=30))
+    return replace(record, landing=replace(landing, reads=(*landing.reads[:-1], fresh)))
+
+
+def base_refused(record: Record) -> Record:
+    """The record with Lem's refusal of the tip's merge for a moved base, after the fresh read."""
+    landing = record.landing
+    assert landing is not None
+    refusal = Refused(
+        tip=landing.reads[-1].tip,
+        source="lem",
+        kind="base",
+        line="origin/main moved after the checks ran",
+        by="merger",
+        at=MOMENT + timedelta(minutes=31),
+    )
+    return replace(record, landing=replace(landing, refused=refusal))
+
+
+def test_after_the_rounds_run_the_merge_agent_reads_the_tip_again() -> None:
+    found = Look(record=round_ran(), basis=ON_IT)
+    assert merging.merge_wait(found) == "reads"
+    session = f"session:{found.record.task.slug}"
+    assert rows(seen(found, session=gone())) == [("session", session)]
+    assert rows(seen(found, session=live())) == []
+
+
+@pytest.mark.parametrize(
+    ("reply", "wait", "kinds"),
+    [(FRESH_MERGE, "merges", []), (FRESH_CALL, "owner", ["review", "merge"])],
+    ids=["merge", "call"],
+)
+def test_the_fresh_read_of_the_tip_on_its_rounds_base_waits_as_any_read(
+    reply: str, wait: Wait, kinds: list[str]
+) -> None:
+    record = read_again(reply)
+    found = Look(record=record, basis=ON_IT)
+    assert merging.merge_wait(found) == wait
+    assert record.landing is not None
+    fresh = record.landing.reads[-1]
+    shown = waiting.rows((seen(found, session=gone()),), now=NOW)
+    assert [row.kind for row in shown] == kinds
+    assert all(
+        (row.why, row.since) == (fresh.why, fresh.at)
+        for row in shown
+        if row.kind == "review"
+    )
+    assert merging.merge_wait(Look(record=base_refused(record), basis=MOVED_ON)) == (
+        "reads"
+    )
