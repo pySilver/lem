@@ -1,6 +1,6 @@
-"""A thread of the Inbox as `plannotator inbox call read_thread` gives it with a `thread_id`: its id
-and the messages it shows in full, oldest first (Plannotator's
-`packages/server/inbox-mcp-read.ts`, `ThreadWindowResult`)."""
+"""A thread of the Inbox as `plannotator inbox call read_thread` gives it with a `thread_id` and
+`format: "full"`: its id and every message, oldest first (Plannotator's
+`packages/server/inbox-mcp.ts`, read_thread's `format: "full"`)."""
 
 from typing import Literal
 
@@ -23,7 +23,7 @@ class ThreadMessage(Frozen, frozen=True, kw_only=True):
 
 
 class Thread(Frozen, frozen=True, kw_only=True):
-    """A thread: its id, and its messages shown in full."""
+    """A thread: its id, and every message."""
 
     thread_id: str
     messages: tuple[ThreadMessage, ...]

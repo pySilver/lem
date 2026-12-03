@@ -93,11 +93,14 @@ def test_a_reply_names_its_thread_and_the_message_it_answers(
     assert (given["thread"], given["reply_to"]) == ("lem plannotator-port", "msg_1")
 
 
-def test_a_thread_is_read_with_its_messages(stand_in: StandIn) -> None:
+def test_a_thread_is_read_whole_with_its_messages(stand_in: StandIn) -> None:
     inbox(stand_in, "running", 0, **{"inbox call": THREAD})
     thread = stand_in.adapter().thread("msg_0")
     assert [one.body for one in thread.messages] == ["Which one?", "B"]
-    assert given_of(stand_in, 1) == {"thread_id": "msg_0"}
+    # `format: "full"` gives every message as its record; with no format, the Inbox gives the
+    # newest six in `messages` and the older ones as lines in `earlier`, which Lem does not read
+    # (`plannotator inbox --help`, read_thread, 0.29.17).
+    assert given_of(stand_in, 1) == {"thread_id": "msg_0", "format": "full"}
 
 
 def test_a_card_made_for_a_task_gives_its_id_and_column(stand_in: StandIn) -> None:

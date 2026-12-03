@@ -60,8 +60,9 @@ class InboxCalls(PlannotatorRun):
         return decoded(self.called("send_message", given), Sent, f"{CALL} send_message")
 
     def thread(self, thread_id: str) -> Thread:
-        """The thread `thread_id`, its messages shown in full."""
-        said = self.called("read_thread", {"thread_id": thread_id})
+        """The thread `thread_id` with every message: `format: "full"`, since with no format
+        the Inbox gives only the newest messages in full and the older ones as lines."""
+        said = self.called("read_thread", {"thread_id": thread_id, "format": "full"})
         return decoded(said, ThreadRead, f"{CALL} read_thread").thread
 
     def called(self, action: str, given: dict[str, object]) -> str:
