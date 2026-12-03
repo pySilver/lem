@@ -7,6 +7,7 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.model.landing import green, green_proof, propose
+from lem.model.landing.review_said import Judged, Said
 from lem.records.landing.review import Reviewed
 from lem.records.red import Inputs, Proved, Red, RedTest, WithoutTest
 from unit.landing.proposals import full, with_landing
@@ -111,6 +112,33 @@ def test_the_same_line_under_two_criteria_has_two_verdicts() -> None:
     assert proved(both, said(YES)) == (UNJUDGED.replace("criterion 1", "criterion 2"),)
     two = replace(YES, evidence=green_proof.evidence(shared))
     assert proved(both, said(YES, two)) == ()
+
+
+def test_the_same_line_two_times_under_one_criterion_takes_one_verdict() -> None:
+    twice = replace(
+        RED, tests=(RAN, replace(RAN, base_output="red/criterion-1.2-base.log"))
+    )
+    assert proved(twice, said(YES)) == ()
+    told = "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
+    assert proved(twice, said(NO)) == (f"{told}: {HELPER}",)
+    assert proved(twice, said()) == (UNJUDGED,)
+    made = full()
+    criteria = replace(made.task.criteria, red=twice)
+    record = replace(made, task=replace(made.task, criteria=criteria))
+    answer = Said(
+        attempt=1,
+        tip=TIP,
+        kind="read",
+        answered=("claude",),
+        proof=(Judged(evidence=YES.evidence, shows=True, why=YES.why),),
+    )
+    assert green_proof.refused(answer, record) is None
+    two = replace(answer, proof=answer.proof * 2)
+    refusal = green_proof.refused(two, record)
+    assert refusal is not None
+    assert refusal.why == (
+        "the record gives no single verdict on the test of criterion 1, `sh tests/check.sh`"
+    )
 
 
 def test_a_run_with_the_same_evidence_keeps_the_verdict_of_the_newest_answered_review() -> (

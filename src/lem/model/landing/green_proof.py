@@ -105,10 +105,12 @@ def tests_of(record: Record) -> tuple[RedTest, ...]:
 
 def reasons(record: Record) -> tuple[green_reason.Reason, ...]:
     """The reason of each test of the run on record whose failure on the base the newest
-    answered review did not say shows the change's absence. A criterion with no test has no
-    test in the run."""
+    answered review did not say shows the change's absence, one time for each evidence: the
+    same line two times under one criterion is one question, with one verdict. A criterion
+    with no test has no test in the run."""
     said = verdicts(record.landing or Landing())
-    found = (reason(test, said) for test in tests_of(record))
+    asked = {evidence(one): one for one in tests_of(record)}
+    found = (reason(test, said) for test in asked.values())
     return tuple(one for one in found if one is not None)
 
 

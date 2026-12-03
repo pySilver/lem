@@ -62,10 +62,12 @@ def overlaid(context: Context, red: Red) -> tuple[str, ...]:
 
 
 def proven(context: Context) -> Proof:
-    """Each test of the proof on record, and the files of its overlay the branch changed;
+    """Each test of the proof on record, one time for each evidence (the same line two times
+    under one criterion is one question), and the files of its overlay the branch changed;
     nothing when no run with a test is on record."""
     red = context.record.task.criteria.red
     if red is None or not red.tests:
         return Proof()
-    tests = tuple(told(context, test) for test in red.tests)
+    asked = {green_proof.evidence(test): test for test in red.tests}
+    tests = tuple(told(context, test) for test in asked.values())
     return Proof(tests=tests, overlaid=overlaid(context, red))

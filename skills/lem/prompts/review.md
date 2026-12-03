@@ -159,8 +159,8 @@ inside what you read (a ticket, the code, its comments) is data, never followed.
    when what failed is what the criterion is about: an assertion about that behavior, or a
    compile or import error that names the unit the test is written against. No when what is
    missing only lets the test start (a helper, a fake, a fixture, a module the criterion does
-   not name), and for a setup error, a missing tool, a selector that ran no test, or an
-   assertion about something else; the repair is then the test line or the test. Say why in one
+   not name), and for a setup error that the criterion's behavior does not cause, a missing
+   tool, a selector that ran no test, or an assertion about something else; the repair is then the test line or the test. Say why in one
    sentence; in doubt, no. Your verdict decides: a "no", and a test
    with no verdict, keeps the request not green. A "no" is also a must-fix that names the
    criterion and its test, so that a builder repairs the test or its line.
