@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
-from lem.settings import base, effective, files, places, reading
+from lem.settings import base, effective, files, land, places, reading
 from lem.settings.machine import Machine
 from lem.settings.team import Team
 
@@ -28,12 +28,14 @@ INIT = "lem init --base BRANCH writes it"
 
 
 class Loaded(Frozen, frozen=True, kw_only=True):
-    """The settings in force, each key's `from`, and the line that says the team's file is the
-    base's commit, not the copy checked out in the main checkout."""
+    """The settings in force, each key's `from`, the line that says the team's file is the
+    base's commit, not the copy checked out in the main checkout, and whether only the
+    developer's own files make the merge the owner's (`land.own_only`)."""
 
     settings: effective.Effective
     sources: dict[str, str]
     notice: str | None = None
+    own_land: bool = False
 
 
 def settings_of(
@@ -57,7 +59,10 @@ def loaded(where: reading.Where) -> Loaded:
         effective.merged(named), effective.Effective, "the settings"
     )
     return Loaded(
-        settings=in_force, sources=effective.sources(named), notice=notice_of(named)
+        settings=in_force,
+        sources=effective.sources(named),
+        notice=notice_of(named),
+        own_land=land.own_only(named, where.mine()),
     )
 
 

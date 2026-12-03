@@ -29,7 +29,7 @@ def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waitin
     loaded = settings_of(here.where.checkout, git=here.ports.git, home=here.home)
     if slug is not None:
         tasks.read(here.where.state, slug)
-    seen = looking.looked(here, now, loaded.settings.branch)
+    seen = looking.looked(here, now, loaded.settings.branch, own_land=loaded.own_land)
     task_reads.warned(seen.unread)
     mine = scope.scoped(seen, slug, now)
     stacked = stacks.stacked(mine)

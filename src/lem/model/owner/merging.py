@@ -152,7 +152,10 @@ def owner_reason(look: Look) -> str | None:
     """Why the landing rules assign the merge to the owner."""
     basis = look.basis
     known = merge_careful.Known(
-        land=basis.land, careful=basis.careful, feature=basis.feature
+        land=basis.land,
+        own_land=basis.own_land,
+        careful=basis.careful,
+        feature=basis.feature,
     )
     return merge.authority(look.record, verdict=False, known=known)
 

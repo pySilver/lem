@@ -24,7 +24,7 @@ from lem.app.landing import (
 from lem.app.tasks import bases, parts, where
 from lem.model.landing import destination
 from lem.model.landing import world as facts
-from lem.settings import load as settings_load
+from lem.settings.landing import landing_of
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -37,11 +37,15 @@ if TYPE_CHECKING:
 
 def rules(workspace: Workspace) -> facts.Rules:
     """The settings a landing reads, from the main checkout: its team's file as the base has it
-    (`settings/base.py`), so a task's branch cannot add a built file or change a command."""
-    team = settings_load.team_of(workspace.checkout)
+    (`settings/base.py`), so a task's branch cannot add a built file or change a command, and
+    who merges as that file, the local and the developer's home file join
+    (`settings.landing`)."""
+    found = landing_of(workspace.checkout)
+    team = found.team
     return facts.Rules(
-        base=settings_load.base_of(team),
-        land=team.branch.land,
+        base=found.base,
+        land=found.land,
+        own_land=found.own_land,
         careful=team.branch.careful,
         one_lab=team.branch.one_lab,
         history=team.branch.history,
@@ -51,6 +55,15 @@ def rules(workspace: Workspace) -> facts.Rules:
         setup=team.checks.setup,
         built=dict(team.built),
     )
+
+
+def land_now(workspace: Workspace, world: facts.World) -> facts.World:
+    """`world` with who merges read again from the settings, and every other fact as it was
+    gathered: the merge under its lock reads it last, after its reads of git and the forge
+    (`merge_now.decided`). A line written after this read counts from the next merge."""
+    found = landing_of(workspace.checkout)
+    rules = replace(world.rules, land=found.land, own_land=found.own_land)
+    return replace(world, rules=rules)
 
 
 def based(ports: Ports, workspace: Workspace, record: Record) -> facts.Rules:

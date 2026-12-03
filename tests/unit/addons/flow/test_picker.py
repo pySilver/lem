@@ -36,7 +36,7 @@ from lem.records.holds import BreakerHold, OwnerHold, Parked
 from lem.records.landing.record import Landing, Pull
 from lem.records.task import Shape
 from unit.owner.looked import look, proposed
-from unit.task.spaces import made, refusal, workspace
+from unit.task.spaces import SETTINGS, made, refusal, workspace
 from unit.task.spaces import rows as printed
 
 if TYPE_CHECKING:
@@ -500,3 +500,31 @@ def test_brackets_in_the_first_label_reach_agterm_as_a_json_row(
         for slug in ("fix-checkout", "other")
     )
     assert picking.chosen_row(here, found) == "other"
+
+
+def test_a_late_home_value_puts_the_task_among_the_owners_waits_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two open tasks: the older one proposed while the agent merged, its read says merge; the
+    newer one not green, which waits for the owner. Then the developer's home file says `land =
+    "owner"`: the older task waits for him too, and the picker lists it first, as the board
+    does."""
+    from lem.store import tasks
+    from unit.landing.merges import alone, opened
+
+    where = workspace(tmp_path / "repo", SETTINGS + 'land = "agent"\n')
+    older = opened()
+    tasks.create(where.state, older)
+    newer = alone()
+    later = older.task.since + dt.timedelta(minutes=5)
+    newer = replace(newer, task=replace(newer.task, slug="not-green", since=later))
+    tasks.create(where.state, newer)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    _, before = looks.listed(where.checkout, NOW)
+    assert [one.row_id for one in before[:2]] == ["not-green", older.task.slug]
+    (tmp_path / "config" / "lem").mkdir(parents=True)
+    (tmp_path / "config" / "lem" / "settings.toml").write_text(
+        '[branch]\nland = "owner"\n'
+    )
+    _, after = looks.listed(where.checkout, NOW)
+    assert [one.row_id for one in after[:2]] == [older.task.slug, "not-green"]

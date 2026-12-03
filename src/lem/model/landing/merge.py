@@ -47,6 +47,10 @@ CAREFUL = "the request is careful: the owner merges it"
 NO_CALL = "no review that answered made the careful call for this change"
 REVIEWS = "the owner said he reviews this one before the merge"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
+LAND_OWN = (
+    'the owner\'s own settings make each merge his: branch.land is "owner" in his home or '
+    "local file, not in .lem/settings.toml"
+)
 CALLS = "the merge agent's read of this tip and base calls the owner"
 MOVED = "the criteria changed since the pull request was proposed"
 OWNER: Merger = "owner"
@@ -87,8 +91,10 @@ def authority(
     now, one read for the tip and that base. Without `verdict` it is what the merge agent's
     brief says before it reads. With no world, the owner list passes what it read of the
     settings (`known`): who lands, who lands a careful change, and whether a part names the
-    task. This is the one place that decides whether the merge agent may merge: the server's
-    merge, the owner's wait and the merge agent's brief all ask it."""
+    task. Who lands is `branch.land` as the team's, the local and the developer's home file
+    join, and its words say whose file it is (`land_said`). This is the one place that decides
+    whether the merge agent may merge: the server's merge, the merge under its lock, the
+    owner's wait and the merge agent's brief all ask it."""
     landing = record.landing or Landing()
     last = newest(landing)
     read = mergeread.latest(landing, world.base_tree if world else None)
@@ -107,11 +113,18 @@ def authority(
             bool(landing.proposed and landing.proposed.who_acts == OWNER)
             if current_land is None
             else current_land == OWNER,
-            LAND_OWNER,
+            land_said(world, known),
         ),
         (verdict and (read is None or read.verdict != "merge"), CALLS),
     )
     return next((pair[1] for pair in found if pair[0]), None)
+
+
+def land_said(world: World | None, known: merge_careful.Known) -> str:
+    """The words of the settings that make every merge the owner's: the project's file, or the
+    developer's own files alone, which the project's file does not join."""
+    own = world.rules.own_land if world else known.own_land
+    return LAND_OWN if own else LAND_OWNER
 
 
 def due(record: Record, world: World) -> Due:

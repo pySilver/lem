@@ -5,6 +5,11 @@ The local file may say no to the naps and nothing else about them: a nap spends 
 tokens, and only the team's file, which everybody reads in git, turns them on. It may set its own
 days for the state folder, lower or higher than the team's: one developer's disk is not
 another's (the owner, 2026-11-21).
+
+Both files may say that the developer merges, `branch.land = "owner"`, and nothing else of
+`[branch]`: the owner's words of 2026-12-01, "My colleagues might want to avoid bad merges more
+than me - and so they might want to merge themselves by default". The value joins the team's by
+its own rule (`land.owner_said`).
 """
 
 from typing import Annotated, Literal
@@ -12,11 +17,24 @@ from typing import Annotated, Literal
 import msgspec
 
 from lem.settings.checked import wrong
+from lem.settings.places import TEAM
 from lem.settings.shared import Ask, Days, Seats
 from lem.settings.table import Table
 
 # A count of whole minutes, one at least.
 type Minutes = Annotated[int, msgspec.Meta(ge=1)]
+# What the developer's own `[branch]` takes, and why: the fix of each refusal of it.
+OWN_LAND = (
+    'only branch.land = "owner" here: the owner\'s own file can make the merge his, and '
+    f"cannot give the project's merge to the agent; {TEAM.as_posix()} holds the rest of "
+    "[branch]"
+)
+
+
+class OwnBranch(Table, frozen=True, kw_only=True):
+    """`[branch]` of the developer's local or home file: only `land = "owner"`."""
+
+    land: Annotated[Literal["owner"] | None, msgspec.Meta(description=OWN_LAND)] = None
 
 
 class LocalNaps(Table, frozen=True, kw_only=True):
@@ -45,6 +63,8 @@ class Local(Table, frozen=True, kw_only=True):
     seats: Seats = Seats()
     naps: LocalNaps = LocalNaps()
     state: LocalState = LocalState()
+    # Its description is the fix of a key `[branch]` does not hold here (`files.keyed`).
+    branch: Annotated[OwnBranch, msgspec.Meta(description=OWN_LAND)] = OwnBranch()
 
 
 class AutoPick(Table, frozen=True, kw_only=True):
@@ -83,3 +103,5 @@ class Home(Table, frozen=True, kw_only=True):
     seats: Seats = Seats()
     ask: Ask = Ask()
     auto_pick: AutoPick = AutoPick()
+    # Its description is the fix of a key `[branch]` does not hold here (`files.keyed`).
+    branch: Annotated[OwnBranch, msgspec.Meta(description=OWN_LAND)] = OwnBranch()

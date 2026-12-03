@@ -15,6 +15,7 @@ from lem.app.owner import (
     cards,
     forge,
     merge_bases,
+    merge_look,
     read_order,
     releases,
     sessions,
@@ -47,12 +48,40 @@ class Looked(Frozen, frozen=True, kw_only=True):
 
 
 def looked(
-    here: Here, now: datetime, branch: Branch | None = None, *, demo: bool = False
+    here: Here,
+    now: datetime,
+    branch: Branch | None = None,
+    *,
+    own_land: bool = False,
+    demo: bool = False,
 ) -> Looked:
-    """The look at the workspace of `here` now."""
+    """The look at the workspace of `here` now, with the branch settings and `own_land` of
+    `settings.load.Loaded`."""
     read = survey.records(here.where.state)
+    bases = merge_bases.gathered(here, branch, read.readable, own_land=own_land)
+    return looked_with(here, now, read, bases, demo=demo)
+
+
+def current(here: Here, now: datetime) -> Looked:
+    """The look at the workspace of `here` now, for a reader that has not read the settings:
+    who merges is read once, as the board's server reads it, and only when a task is open
+    (`merge_look.bases_of`)."""
+    read = survey.records(here.where.state)
+    bases = merge_look.bases_of(here, read.readable)
+    return looked_with(here, now, read, bases)
+
+
+def looked_with(
+    here: Here,
+    now: datetime,
+    read: survey.Survey,
+    bases: merge_bases.Bases,
+    *,
+    demo: bool = False,
+) -> Looked:
+    """The look at the workspace of `here` now, from the records the survey `read` and their
+    merge `bases`, with the terminal's sessions."""
     shown, unknown = sessions.sessions_of(here, now, read.readable, demo=demo)
-    bases = merge_bases.gathered(here, branch, read.readable)
     said = (shown if unknown is None else None, unknown)
     return looked_from(here, read, said, bases, demo=demo)
 

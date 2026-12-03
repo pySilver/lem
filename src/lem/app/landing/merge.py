@@ -16,22 +16,20 @@ from lem.app.landing import (
     merge_count,
     merge_kept,
     merge_lock,
+    merge_now,
     merge_word,
-    merge_world,
     reconcile,
     step_release,
 )
 from lem.app.tasks import parts
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge, merge_asked
-from lem.model.landing.reconcile import Found, reconciled
+from lem.model.landing import merge_asked
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing.frame import Context
     from lem.kernel.envelope import Envelope
-    from lem.records.landing.merge import MergeIntent
     from lem.records.task import Task
 
 
@@ -41,20 +39,14 @@ def squashes(state: Path, task: Task, history: str) -> bool:
     return history == "squash" or parts.named(state, task)
 
 
-def shown(context: Context, intent: MergeIntent) -> Refusal | Found:
-    """What the forge shows of the intent on record: the merge, the queue, the queue's end,
-    the end of a closed request, or the refusal that keeps the intent."""
-    trees = merge_world.trees_of(context, context.world.pull)
-    return reconciled(context.record, context.world, intent, trees)
-
-
 def locked(
     context: Context,
     asked: merge_asked.Asked,
     say: merge_count.Say = merge_count.on_stderr,
 ) -> object:
     """Under the merge lock, on the record and the world read again: reconcile an intent on
-    record, else merge on the evidence as it is now."""
+    record, else merge on the evidence as it is now, with who merges read once more right
+    before the decision (`merge_now.decided`)."""
     record = context.record
     stale = merge_asked.tip_refusal(record, asked, context.world)
     if stale is not None:
@@ -63,13 +55,11 @@ def locked(
     if intent is None:
         merge_word.unchecked(asked)
     else:
-        found = shown(context, intent)
+        found = merge_now.shown(context, intent)
         if not merge_word.explicit(asked, intent, found):
             return reconcile.written(context, record, found, intent.by)
         record = merge_word.heard(context, record, intent)
-    decided = merge.decide(
-        record, context.world, asked, merge_world.checks_tree(context)
-    )
+    decided = merge_now.decided(context, record, asked)
     if isinstance(decided, Refusal):
         raise reconcile.kept(context, record, decided, asked)
     return merge_called.called(context, record, decided, say, asked=asked)

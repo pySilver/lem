@@ -106,6 +106,21 @@ def test_the_merge_agent_gets_who_merges_a_careful_change_beside_who_lands(
     )
 
 
+def test_the_merge_agent_reads_that_the_developers_own_settings_make_the_merge_his(
+    tmp_path: Path,
+) -> None:
+    context = context_of(tmp_path, {**OPENED})
+    ports = context.ports
+    assert isinstance(ports, Mock)
+    ports.git.commits.return_value = ()
+    landing = context.record.landing
+    assert landing is not None
+    rules = replace(context.world.rules, land="owner", own_land=True)
+    own = dataclasses.replace(context, world=replace(context.world, rules=rules))
+    found = merge_facts.facts_of(own, landing, (PULL, PROPOSED))
+    assert (found.land, found.owner_merges) == ("owner", merge.LAND_OWN)
+
+
 # The bar of a task's landing as Lem 0.4.7 wrote it: the lowered file with the builder's reason
 # and the review's sentence, and no verdict (`holds` came after it).
 BAR_OF_0_4_7 = (

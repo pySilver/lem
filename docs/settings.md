@@ -10,8 +10,8 @@ stops Lem, and the message names the fix.
 | File | Whose | In git | What it holds |
 | --- | --- | --- | --- |
 | `.lem/settings.toml` | the team's, for this repository | yes | the rules that guard a change, and the team's seats. `/lem init` writes it |
-| `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), and the days of the old files on this computer |
-| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, the look of the question page, and whether Lem takes the recommended option when you do not answer |
+| `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), the days of the old files on this computer, and whether you merge every task |
+| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, the look of the question page, whether Lem takes the recommended option when you do not answer, and whether you merge every task |
 | `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers, the compaction and the correction queue |
 
 ## Which file wins
@@ -27,7 +27,13 @@ This order holds for each seat, for `seats.fallback` and for `state.keep_days`. 
 overrides `~/.config/lem/machine.toml`. `lem settings show` gives every value and, in `from`, the
 file of each value, or "Lem's default".
 
-For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main checkout.
+`branch.land` does not come from the nearest file. When one of the three files says `"owner"`,
+you merge every task, and `from` names the nearest file that says it. Your own two files can only
+say `"owner"`. Before each merge, Lem reads `branch.land` one more time, as the last read before it
+decides. A line that you write after that read counts from the next merge.
+
+For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main
+checkout, and `branch.land` of `~/.config/lem/settings.toml`.
 A task branch cannot change the topics, the checks, the built files or who merges.
 When your main checkout is on another branch than the base, Lem reads
 `.lem/settings.toml` as the newest commit of your base branch has it.
@@ -51,7 +57,8 @@ valid.
 | `[load]`, `[serve]`, `[peers]`, `[handoff]`, `[corrections]` | yes | no | no | no |
 | `[seats]` | no | yes | yes | yes |
 | `[ask]`, `[auto_pick]` | no | yes | no | no |
-| `[flow]`, `[checks]`, `[built]`, `[branch]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
+| `[flow]`, `[checks]`, `[built]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
+| `[branch]` | no | only `land = "owner"` | yes | only `land = "owner"` |
 | `[naps]` | no | no | yes | only `on = false` |
 | `[state]` | no | no | yes | yes |
 
@@ -74,7 +81,7 @@ Paths are relative to the root of the repository.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
-| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. For one task, `/lem i-review` gives the merge to you |
+| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. Your own file can also say `"owner"` ([Which file wins](#which-file-wins)). For one task, `/lem i-review` gives the merge to you |
 | `branch.careful` | `"owner"` | who merges a [careful change](flow.md#careful). With `"owner"`, you merge it. With `"agent"`, the merge agent merges a green careful change that it finds right, after the full review. It calls you only for a look that only you can give, a criterion that must change, or a change you did not ask for. `branch.land = "owner"` wins over it, and `/lem be-careful` on a task wins over both |
 | `branch.one_lab` | `"agent"` | who merges when experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). This is one expert alone, as on a computer with no Codex, or two seats of one lab. With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. `branch.land = "owner"` still makes each merge yours. A change of the value counts from the next proposal of a pull request. Lem does not check that the experts use other models than the builder |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
@@ -211,7 +218,9 @@ Leave this table out with no tracker. [Start from a ticket](tickets.md) tells yo
 
 Git does not track this file. It holds your settings for this repository on this computer:
 `[seats]`, `[naps]` with only `on = false`, and `[state]` with only `keep_days`. Each has the form
-of its table above.
+of its table above. It can also hold `[branch]` with only `land = "owner"`.
+`lem settings set branch.land owner --local` makes you merge every task of this repository on
+this computer.
 
 ## `~/.config/lem/settings.toml`
 
@@ -228,6 +237,7 @@ Your settings for every repository on this computer.
 | `auto_pick.on` | `false` | `true` lets a task take the recommended option of a question that waits for you, after your yes to its criteria. See [When you do not answer](when-lem-needs-you.md#when-you-do-not-answer) |
 | `auto_pick.minutes` | none | how many minutes a question waits, with no message and no input from you, before Lem takes its recommended option. `auto_pick.on = true` with no `auto_pick.minutes` stops Lem, and the message names the fix |
 | `auto_pick.while_active` | `false` | `true` lets Lem take the recommended option also while you are active. It is a switch to test the rule |
+| `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
 
 ## `~/.config/lem/machine.toml`
 

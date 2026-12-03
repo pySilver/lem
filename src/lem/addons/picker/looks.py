@@ -1,6 +1,7 @@
 """What the picker reads of the workspace: every task's record and the one list of what waits,
-as `lem waiting` reads them. A record that does not read is named on standard error and counted
-in the last row; with no record that reads, the picker refuses with their paths."""
+as `lem waiting` reads them, with who merges (`looking.current`). A record that does not read is
+named on standard error and counted in the last row; with no record that reads, the picker
+refuses with their paths."""
 
 from typing import TYPE_CHECKING
 
@@ -28,7 +29,7 @@ def listed(
     here = session_here.bound(folder)
     checkout = here.where.checkout
     team_of(checkout)
-    seen = looking.looked(here, now)
+    seen = looking.current(here, now)
     task_reads.warned(seen.unread)
     waits = waiting.rows(seen.looks, now=now)
     found = rows.rows_of(records_of(seen.looks), waits, now, seen.unread)
