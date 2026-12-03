@@ -33,6 +33,7 @@ from lem.records.landing.propose import Standing
 from lem.records.landing.start import Started
 from lem.store import steps, tasks
 from unit.board.duties.world import duty_of, landing_of, looked, opened
+from unit.landing.worlds import CHECKED
 from unit.owner.looked import BASE, TIP, proposed, read, refused
 from unit.sessions.world import here_of, made
 
@@ -45,6 +46,11 @@ if TYPE_CHECKING:
 
 HOUR = MOMENT + timedelta(hours=1)
 LOOK = forge.Look()
+# A read of the proposed tip on a moved base, after the run on the base before it, that asks
+# another round: Lem reads a base call only on a moved base (`merge_said.answered`).
+MOVED = replace(
+    read("merge"), base="d" * 40, base_tree="e" * 40, base_call="another round"
+)
 
 
 def asking(
@@ -511,13 +517,23 @@ def test_after_lems_base_refusal_the_server_merges_only_once_a_read_answers_it(
     assert duty.merger_of(found, LOOK, frozenset()) is None
     answered = replace(found, landing=replace(landing_of(found), refused=None))
     assert duty.merger_of(answered, LOOK, frozenset()) == "merger"
-    another = replace(read("merge"), base_call="another round")
-    again = replace(answered, landing=replace(landing_of(answered), reads=(another,)))
+    again = replace(answered, landing=replace(landing_of(answered), reads=(MOVED,)))
     assert duty.merger_of(again, LOOK, frozenset()) is None
     github = replace(
         found, landing=replace(landing_of(found), refused=refused("github", "rule"))
     )
     assert duty.merger_of(github, LOOK, frozenset()) is None
+
+
+def test_a_passed_run_on_the_base_of_a_read_that_asked_another_round_lets_the_server_merge(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    found = opened(here, "x", proposed=proposed(), reads=(MOVED,))
+    assert duty.merger_of(found, LOOK, frozenset()) is None
+    run = replace(CHECKED, tip=TIP, base=MOVED.base)
+    ran = replace(found, landing=replace(landing_of(found), checked=run))
+    assert duty.merger_of(ran, LOOK, frozenset()) == "merger"
 
 
 def test_a_failed_merge_waits_under_its_own_tip_and_read_and_a_wake_under_its_own_why(
