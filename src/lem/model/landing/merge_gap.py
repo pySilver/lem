@@ -15,7 +15,9 @@ session runs `lem land gap`, which writes the round and starts the span of its b
 the builder starts. The gap stays the session's while that span is open and the read is still
 the one the round was made of: the builder works on that tip. When its span ends with no
 commit, or a second gap of the task comes, it is the owner's wait. No new round and no start
-over clears the round.
+over clears the round. While the round is on the proposed tip, no read of that tip that says merge
+lets the merge agent merge it (`held`): only a read of the builder's fix, on a new tip, or the
+owner's own merge ends the hold.
 """
 
 import re
@@ -39,6 +41,7 @@ STEP: Verb = "gap"
 # The job of the gap round's builder, whose span `lem land gap` starts.
 BUILDER = span_forms.GAP_JOB
 GAP = re.compile(r"Gap:\**\s*(.*)", re.IGNORECASE)
+HELD = "the merge agent named a gap on this tip, and no read of the builder's fix is on record"
 NAMED = (
     "the merge agent names a gap a builder can close: the builder closes it once, and a "
     "fresh merge agent reads the new tip"
@@ -81,6 +84,17 @@ def closing(landing: Landing, read: MergeRead | None, task: Task) -> bool:
         return False
     builder = spans.open_at(task.spans, "builder", BUILDER)
     return read.tip == made.tip and builder is not None
+
+
+def held(landing: Landing, read: MergeRead | None) -> bool:
+    """Whether the task's gap round holds the merge that `read` says: the round was made on
+    the proposed tip, and `read` of that tip says merge. Such a read is no read of the
+    builder's fix: one of an earlier base, which a base that went back to its tree selects
+    again (`mergeread.latest`), or one made after the round with no new tip."""
+    made, proposed = landing.gap_round, landing.proposed
+    if made is None or proposed is None or read is None:
+        return False
+    return made.tip == proposed.tip and read.verdict == "merge"
 
 
 def session_step(record: Record, read: MergeRead | None) -> Due | None:

@@ -8,20 +8,40 @@ for a careful task, with its saved `who_acts = "owner"`, is decided by the rule 
 
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import feature, merge, merge_call, merge_careful, propose
+from lem.model.landing import (
+    feature,
+    merge,
+    merge_call,
+    merge_careful,
+    mergeread,
+    phases,
+    propose,
+)
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.merge_careful import Known
 from lem.model.landing.world import Rules
 from lem.model.owner import merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
+from lem.records.landing.propose import MergeRead as MergeReadRecord
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts
 from lem.records.task import Shape
 from unit.landing.merges import BY_MERGER, alone, code_of, facing, opened
 from unit.landing.proposals import full, with_landing
-from unit.landing.worlds import MOMENT, OPENED, READ, REVIEWED, TREE, world
+from unit.landing.worlds import (
+    BASE,
+    MOMENT,
+    OPENED,
+    READ,
+    REVIEWED,
+    TIP,
+    TREE,
+    world,
+)
 from unit.owner import looked
 
 if TYPE_CHECKING:
@@ -143,11 +163,16 @@ def test_the_proposal_names_who_merges_a_careful_change_as_the_merge_rule_does(
     assert (made.green, made.careful, made.who_acts) == (True, True, acts)
 
 
-def release_before() -> Record:
+# A read of this release, made while the owner's careful word was on the task.
+FRESH = replace(looked.read("merge"), owner_careful=True)
+
+
+def release_before(*fresh: MergeReadRecord) -> Record:
     """A task of Lem 0.4.16 that the owner called careful: its proposal saved his careful word
-    and `who_acts = "owner"`, the merge that release gave him for it."""
+    and `who_acts = "owner"`, the merge that release gave him for it, and its read has no
+    `owner_careful` key; `fresh` are the reads after the update."""
     proposed = replace(looked.proposed(who="owner"), careful=True, owner_careful=True)
-    found = looked.opened(proposed=proposed, reads=(looked.read("merge"),))
+    found = looked.opened(proposed=proposed, reads=(looked.read("merge"), *fresh))
     return standard(found.record, owner_careful=MOMENT)
 
 
@@ -159,12 +184,15 @@ def test_a_careful_proposal_of_the_release_before_is_decided_by_the_rule_now() -
     basis = MergeBasis(tree=looked.TREE, base=looked.BASE, land="agent")
     seen = Look(record=record, basis=basis)
     assert merging.owner_reason(seen) is None
-    assert merging.merge_wait(seen) == "merges"
+    # its read of 0.4.16 reads as made before his word: a fresh merge agent reads it
+    assert merging.merge_wait(seen) == "reads"
     assert waiting.rows((seen,), now=looked.LATER) == ()
+    read_again = Look(record=release_before(FRESH), basis=basis)
+    assert merging.merge_wait(read_again) == "merges"
 
 
 def test_the_owner_list_with_no_settings_still_reads_the_saved_actor() -> None:
-    record = release_before()
+    record = release_before(FRESH)
     seen = Look(record=record, basis=MergeBasis(tree=looked.TREE, base=looked.BASE))
     assert merging.owner_reason(seen) == merge.LAND_OWNER
     assert merging.merge_wait(seen) == "owner"
@@ -185,3 +213,72 @@ def test_waits_for_you_shows_no_merge_review_for_a_careful_change_the_agent_merg
         ("review", merge.LAND_OWNER),
         ("merge", None),
     ]
+
+
+MARKED = replace(CAREFUL_PROPOSAL, owner_careful=True)
+FULL_SET = (replace(REVIEWED, kind="full"),)
+
+
+def late_word(*reads: MergeReadRecord) -> Record:
+    """A green careful task on the standard track that the owner called careful after the
+    merge agent's read said merge: the full review left the tip as it was, and the proposal
+    made again holds his word, beside `reads` after it."""
+    record = careful_open(proposed=MARKED, reviews=FULL_SET, reads=(READ, *reads))
+    return standard(record, owner_careful=MOMENT)
+
+
+def test_a_late_careful_word_on_the_same_tip_merges_nothing_until_a_fresh_read() -> (
+    None
+):
+    record = late_word()
+    landing = record.landing
+    assert landing is not None
+    assert mergeread.latest(landing, TREE) is None
+    assert merge.authority(record, facing()) == merge.CALLS
+    assert phases.due(record, facing()).step == "merge-review"
+    assert code_of(merge.decide(record, facing(), BY_MERGER, TREE)) == "merger-rule"
+    fresh = replace(READ, owner_careful=True)
+    again = late_word(fresh)
+    assert mergeread.latest(again.landing or Landing(), TREE) == fresh
+    assert merge.authority(again, facing()) is None
+
+
+def test_a_read_made_after_his_careful_word_counts_as_before() -> None:
+    read = replace(READ, owner_careful=True)
+    record = standard(
+        careful_open(proposed=MARKED, reviews=FULL_SET, reads=(read,)),
+        owner_careful=MOMENT,
+    )
+    assert mergeread.latest(record.landing or Landing(), TREE) == read
+    assert merge.authority(record, facing()) is None
+
+
+BRIEFED = mergeread.Briefed(
+    tip=TIP, base=BASE, base_tree=TREE, moved=False, by="claude"
+)
+
+
+def test_the_read_keeps_whether_his_careful_word_was_on_the_task() -> None:
+    said = mergeread.decide(
+        worded(careful_open(), owner_careful=MOMENT),
+        BRIEFED,
+        "Verdict: merge. Right.",
+        MOMENT,
+    )
+    plain = mergeread.decide(careful_open(), BRIEFED, "Verdict: merge. Right.", MOMENT)
+    assert isinstance(said, MergeReadRecord) and isinstance(plain, MergeReadRecord)
+    assert (said.owner_careful, plain.owner_careful) == (True, False)
+
+
+def test_a_read_of_lem_0_4_16_reads_with_no_word_and_keeps_its_keys_beside_the_new_one() -> (
+    None
+):
+    old = msgspec.json.encode(READ)
+    assert b"owner_careful" not in old
+    found = msgspec.json.decode(old, type=MergeReadRecord)
+    assert found.owner_careful is False
+    written = msgspec.json.decode(
+        msgspec.json.encode(replace(found, owner_careful=True))
+    )
+    assert set(msgspec.json.decode(old)) <= set(written)
+    assert written["owner_careful"] is True

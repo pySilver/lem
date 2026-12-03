@@ -8,7 +8,9 @@ the question of its tip and base when it gave a verdict, or when it is the secon
 could not be recorded: on a base that did not move it calls the owner with no verdict, on a
 moved base it is another round (`main:land.unread_next`). A read of the tip that says another
 round is answered by a new round alone. A call keeps the gap a builder can close that it names
-(`merge_gap.py`).
+(`merge_gap.py`). A read keeps whether the owner's careful word was on the task when it was
+made: a read made before the word counts for no proposal that holds it, so a fresh merge agent
+reads the change as careful, also when the full review leaves the tip as it was.
 """
 
 from typing import TYPE_CHECKING
@@ -65,12 +67,18 @@ def another_round(landing: Landing) -> MergeRead | None:
 def latest(landing: Landing, tree: str | None = None) -> MergeRead | None:
     """The newest settled read of the proposed tip: of a base with the tree `tree` (the read
     that covers origin's base as it is now), or of any base (the merge agent's word for the
-    tip, beside which a merge on a moved base needs a safe read of that base)."""
-    tip = landing.proposed.tip if landing.proposed else None
+    tip, beside which a merge on a moved base needs a safe read of that base). A proposal that
+    holds the owner's careful word counts no read made before it."""
+    proposed = landing.proposed
+    tip = proposed.tip if proposed else None
+    word = bool(proposed and proposed.owner_careful)
     found = [
         read
         for read in landing.reads
-        if read.tip == tip and settled(read) and tree in {None, read.base_tree}
+        if read.tip == tip
+        and settled(read)
+        and tree in {None, read.base_tree}
+        and (read.owner_careful or not word)
     ]
     return found[-1] if found else None
 
@@ -142,7 +150,8 @@ def decide(
             "of the checks, and no later read answers that",
             f"lem land next {slug} names the new round",
         )
-    return made(landing, briefed, reply, now)
+    read = made(landing, briefed, reply, now)
+    return replace(read, owner_careful=record.task.owner_careful is not None)
 
 
 def again(read: MergeRead) -> Refusal | None:

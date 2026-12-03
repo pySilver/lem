@@ -238,8 +238,8 @@ background and a wake-up from the board's server.
   gets one fresh merge agent (`ask-merger`, `stages/land.md` step 7), which changes nothing and
   writes `merge-review.md`: it merges a green request that it finds right, careful or not, or
   calls the owner. A careful change still gets the project's full review, and the agent calls him
-  for it only for a look that is his, a criterion that must change, or a change he did not ask
-  for. `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his,
+  for it for the reasons of any change (`prompts/merge.md`, "Decide"): a look that is his, a
+  criterion that must change, a change he did not ask for, and the rest of its Call list. `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his,
   and his word that he reviews a task (`/lem i-review`) makes that task's merge his; his careful
   word (`/lem be-careful`) gives the full review, not his merge. A gap a builder can
   close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other

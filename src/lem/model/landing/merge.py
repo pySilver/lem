@@ -74,14 +74,14 @@ def authority(
     """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`):
     a feature, the owner's word that he reviews this one (`Task.owner_review`), the reasons it
     is not green read again now, no careful call, the settings, and, with `verdict`, the read
-    that covers origin's base now, one read for the tip and that base. A careful request is no
-    reason by itself. Without `verdict` it is what the merge agent's brief says before it
-    reads. With no world, the owner list passes what it read of the settings (`known`): who
-    lands, and whether a part names the task. Who lands is `branch.land` as the team's, the
-    local and the developer's home file join, and its words say whose file it is
-    (`land_said`). This is the one place that decides whether the merge agent may merge: the
-    server's merge, the merge under its lock, the owner's wait and the merge agent's brief all
-    ask it."""
+    that covers origin's base now, one read for the tip and that base, which an open gap round
+    on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
+    `verdict` it is what the merge agent's brief says before it reads. With no world, the
+    owner list passes what it read of the settings (`known`): who lands, and whether a part
+    names the task. Who lands is `branch.land` as the team's, the local and the developer's
+    home file join, and its words say whose file it is (`land_said`). This is the one place
+    that decides whether the merge agent may merge: the server's merge, the merge under its
+    lock, the owner's wait and the merge agent's brief all ask it."""
     landing = record.landing or Landing()
     last = newest(landing)
     read = mergeread.latest(landing, world.base_tree if world else None)
@@ -102,6 +102,7 @@ def authority(
             land_said(world, known),
         ),
         (verdict and (read is None or read.verdict != "merge"), CALLS),
+        (verdict and merge_gap.held(landing, read), merge_gap.HELD),
     )
     return next((pair[1] for pair in found if pair[0]), None)
 

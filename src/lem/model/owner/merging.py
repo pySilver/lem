@@ -149,12 +149,19 @@ def calling(look: Look) -> MergeRead | None:
 
 
 def owner_reason(look: Look) -> str | None:
-    """Why the landing rules assign the merge to the owner."""
+    """Why the landing rules assign the merge to the owner: the rule with no verdict, else the
+    gap round that holds the read of origin's base as last fetched (`merge_gap.held`)."""
     basis = look.basis
     known = merge_careful.Known(
         land=basis.land, own_land=basis.own_land, feature=basis.feature
     )
-    return merge.authority(look.record, verdict=False, known=known)
+    why = merge.authority(look.record, verdict=False, known=known)
+    if why is not None:
+        return why
+    landing = look.record.landing or Landing()
+    if merge_gap.held(landing, mergeread.latest(landing, basis.tree)):
+        return merge_gap.HELD
+    return None
 
 
 def gap_of_session(look: Look) -> bool:

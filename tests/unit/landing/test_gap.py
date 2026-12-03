@@ -29,6 +29,7 @@ from lem.model.landing import (
     review_due,
 )
 from lem.model.landing.world import Due, Rules
+from lem.model.owner import due as owner_due
 from lem.model.owner import merging, waiting
 from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import ending, span_forms
@@ -39,7 +40,15 @@ from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Started
 from lem.records.work import Span
 from lem.store import tasks
-from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
+from unit.landing.merges import (
+    BY_MERGER,
+    BY_OWNER,
+    MOVED,
+    MOVED_TREE,
+    code_of,
+    facing,
+    opened,
+)
 from unit.landing.releases import LandingOf043, MergeReadOf043
 from unit.landing.worlds import (
     BASE,
@@ -200,6 +209,59 @@ def test_the_session_waits_while_the_gaps_builder_works_and_the_owner_after_it()
         ),
     )
     assert phases.due(other_tip, world).by == "owner"
+
+
+# The gap read of the tip on a moved base, after the read of the base before it said merge.
+GAPPED_MOVED = replace(GAPPED, base=MOVED, base_tree=MOVED_TREE)
+# Origin's base went back to the tree of the first base (a revert on the base).
+REVERTED = facing(rules=AGENT, base="d" * 40)
+
+
+def test_a_base_that_goes_back_while_the_gaps_builder_works_lets_no_earlier_read_merge() -> (
+    None
+):
+    working = careful_open(reads=(READ, GAPPED_MOVED), gap_round=ROUND)
+    working = replace(working, task=replace(working.task, spans=WORKS))
+    landing = working.landing or Landing()
+    assert mergeread.latest(landing, REVERTED.base_tree) == READ
+    assert merge.authority(working, REVERTED) == merge_gap.HELD
+    assert merge.due(working, REVERTED).by == "owner"
+    assert code_of(merge.decide(working, REVERTED, BY_MERGER, TREE)) == "merger-rule"
+    basis = MergeBasis(tree=TREE, base="d" * 40, land="agent")
+    seen = Look(record=working, basis=basis)
+    assert merging.owner_reason(seen) == merge_gap.HELD
+    assert merging.merge_wait(seen) == merging.OWNER
+    assert not owner_due.server_merges(seen)
+
+
+def test_a_read_of_the_builders_fix_on_a_new_tip_merges_with_no_hold() -> None:
+    fixed = replace(CAREFUL_PROPOSAL, tip=OTHER)
+    record = careful_open(
+        proposed=fixed,
+        reads=(GAPPED, replace(READ, tip=OTHER)),
+        gap_round=ROUND,
+    )
+    landing = record.landing or Landing()
+    assert not merge_gap.held(landing, mergeread.latest(landing, TREE))
+    assert merge.authority(record, facing(rules=AGENT, tip=OTHER)) != merge_gap.HELD
+
+
+def test_a_late_careful_word_beside_a_due_gap_names_the_new_round_on_the_board_too() -> (
+    None
+):
+    # on the standard track with the full set, so that his word leaves it green
+    standard = careful_open(reviews=(replace(REVIEWED, kind="full"),))
+    criteria = replace(standard.task.criteria, size="full")
+    standard = replace(standard, task=replace(standard.task, criteria=criteria))
+    late = replace(standard, task=replace(standard.task, owner_careful=MOMENT))
+    assert phases.due(late, facing(rules=AGENT)).step == "start"
+    basis = MergeBasis(tree=TREE, base=BASE, land="agent")
+    assert merging.owner_reason(Look(record=late, basis=basis)) is None
+    assert owner_due.due_of(Look(record=late, basis=basis)) == owner_due.ROUND
+    plain = Look(record=standard, basis=basis)
+    found = owner_due.due_of(plain)
+    assert found is not None
+    assert found.step == "gap"
 
 
 def test_the_builders_commit_names_the_new_round_while_its_span_is_still_open() -> None:

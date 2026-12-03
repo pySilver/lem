@@ -30,7 +30,8 @@ merge every pull request after its merge review. Your own `~/.config/lem/setting
 "Checks and review": no row in "Waits for you", no notification.
 
 A [careful](flow.md#careful) change gets the full review. The merge agent merges it when it
-finds it right, as any green change. It calls you only for your eye, a criterion to change, or a
+finds it right, as any green change. It calls you for the same reasons as for any change. Some
+of these reasons are a defect that the review missed, your eye, a criterion to change, and a
 change you did not ask for. A builder closes its first gap, such as a missing test, and a fresh
 merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
 that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
