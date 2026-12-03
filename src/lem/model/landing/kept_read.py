@@ -52,8 +52,9 @@ def counts(landing: Landing, tree: str | None, *, owners: bool) -> MergeRead | N
 def called(landing: Landing, *, careful: bool) -> MergeRead | None:
     """The newest earlier read of the proposed tip that called the owner: a settled read
     before the last settled read of the tip, whatever the owner's careful word (it asks more
-    of a `merge`, never less of a call), that calls him (`calls`). None when no earlier read
-    called him."""
+    of a `merge`, never less of a call), that calls him (`calls`). `careful` says that the
+    request is careful for a reason other than his word (`merge_careful.without_word`). None
+    when no earlier read called him."""
     tip = landing.proposed.tip if landing.proposed else None
     ours = [read for read in landing.reads if read.tip == tip]
     found = list(filter(settled, ours))
@@ -64,9 +65,12 @@ def called(landing: Landing, *, careful: bool) -> MergeRead | None:
 
 def calls(landing: Landing, read: MergeRead, *, careful: bool) -> bool:
     """Whether the settled read `read` called the owner: it says no other round and its
-    verdict is not `merge`. A call that names a gap in a `careful` change while the task has
-    no gap round does not: that gap is the task's session's (`merge_gap.due`,
-    `merge_gap.session_step`). A gap call after the round does."""
+    verdict is not `merge`. A call that names a gap in a change that was careful when the
+    read was made (`careful` for a reason other than the owner's word, or his word on the
+    task then, `read.owner_careful`) while the task has no gap round does not: that gap is the
+    task's session's (`merge_gap.due`, `merge_gap.session_step`). A gap call after the round
+    does, and so does one made before the change was careful."""
     if read.base_call == ROUND or read.verdict == "merge":
         return False
-    return not careful or merge_gap.due(landing, read) is None
+    then = careful or read.owner_careful
+    return not then or merge_gap.due(landing, read) is None

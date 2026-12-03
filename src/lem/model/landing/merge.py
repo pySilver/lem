@@ -110,7 +110,7 @@ def authority(
             LAND_SAID[merge_careful.own_land(world, known)],
         ),
         (
-            kept_read.called(landing, careful=merge_careful.careful(record))
+            kept_read.called(landing, careful=merge_careful.without_word(record))
             is not None,
             CALLED,
         ),

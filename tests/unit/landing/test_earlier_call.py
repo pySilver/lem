@@ -5,6 +5,8 @@ for. A gap call that is the session's, a read that says another round, a read of
 and the last read alone are no earlier call. The records are of today's form, and the cases
 name only what the app had before the kept read."""
 
+from typing import TYPE_CHECKING
+
 from msgspec.structs import replace
 
 from lem.board.duties import merge_wakes
@@ -32,7 +34,11 @@ from unit.landing.moved_owner import (
     review,
     stays,
 )
-from unit.landing.worlds import OPENED, READ, TREE
+from unit.landing.worlds import MOMENT, OPENED, READ, REVIEWED, TREE
+
+if TYPE_CHECKING:
+    from lem.records.landing.propose import MergeRead
+    from lem.records.record import Record
 
 
 def test_a_merge_read_on_a_moved_base_after_a_call_leaves_the_merge_his() -> None:
@@ -75,6 +81,34 @@ def test_a_gap_call_the_session_owns_is_no_earlier_call() -> None:
     record = opened(proposed=careful, reads=(gapped, MERGE_ON_MOVED))
     assert merge.authority(record, moved()) is None
     assert merge.due(record, moved()).by == "merger"
+
+
+# The full review of the standard track, which his careful word asks.
+FULL_SET = (replace(REVIEWED, kind="full"),)
+
+
+def worded(*reads: MergeRead) -> Record:
+    """A green task on the standard track that the owner called careful after its first read,
+    whose proposal made again holds his word and nothing else careful, with `reads`."""
+    proposed = replace(OPENED["proposed"], careful=True, owner_careful=True)
+    record = opened(proposed=proposed, reviews=FULL_SET, reads=reads)
+    criteria = replace(record.task.criteria, size="full")
+    return replace(
+        record, task=replace(record.task, criteria=criteria, owner_careful=MOMENT)
+    )
+
+
+def test_a_gap_call_before_the_owners_careful_word_is_an_earlier_call() -> None:
+    # The change was not careful when the read named its gap, so that call was the owner's;
+    # his careful word never makes it count less.
+    gapped = replace(CALL, why="Gap: add a test", gap="add a test")
+    fresh = replace(READ, owner_careful=True)
+    record = worded(gapped, fresh)
+    assert merge.authority(record, facing()) == EARLIER
+    assert code_of(merge.decide(record, facing(), BY_MERGER, TREE)) == "merger-rule"
+    # The same gap named after his word was the session's, as in any careful change.
+    session = worded(replace(gapped, owner_careful=True), fresh)
+    assert merge.authority(session, facing()) is None
 
 
 def test_a_read_that_says_another_round_is_no_earlier_call() -> None:
