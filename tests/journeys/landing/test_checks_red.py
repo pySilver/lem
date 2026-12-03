@@ -284,10 +284,12 @@ def test_a_failed_checks_setup_is_refused_with_its_exit_and_leaves_no_worktree(
     task = made(tmp_path, monkeypatch, criteria, files, settings)
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 1, envelope
+    kept = task.state / "tasks" / SLUG / "red" / "setup-branch.log"
     assert envelope["refusal"]["why"] == (
-        "`exit 3` of checks.setup failed in a fresh worktree of the branch (exit 3), so no "
-        "test could run there; its worktrees are removed"
+        "`exit 3` of checks.setup failed in a fresh worktree of the branch (exit 3; what it "
+        f"printed is in {kept}), so no test could run there; its worktrees are removed"
     )
+    assert kept.is_file()
     assert envelope["refusal"]["fix"] == "correct that command in .lem/settings.toml"
     assert task.red_worktrees() == []
     assert tasks.read(task.state, SLUG).task.criteria.red is None
