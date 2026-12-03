@@ -585,6 +585,29 @@ def test_rail_and_panel_properties_show_the_values_from_the_viewer() -> None:
     assert board.one(id_="p-more")
 
 
+def test_a_careful_reason_shows_its_underscores_as_written() -> None:
+    """A review's careful reason is plain prose, so a path's double underscores and a word
+    between single ones show as written, while the other facts keep their inline Markdown."""
+    reason = (
+        "tests/__main__.py:run_in_child and tests/conftest.py:isolate decide where a "
+        "test writes, and a _plain_ word stays"
+    )
+    head = msgspec.structs.replace(
+        panel.HEAD,
+        facts=(
+            Fact(key="careful", term="Careful", bold="yes", note=reason),
+            Fact(key="parked", term="Parked", text="Wait", sub="type `/lem resume`"),
+        ),
+    )
+    board = task(head=head)
+    note = board.one(id_="fact-careful-note")
+    assert note.words() == f"Careful {reason}"
+    assert not note.all(tag="strong")
+    assert not note.all(tag="em")
+    parked = board.one(id_="fact-parked")
+    assert parked.one(tag="small").one(tag="code").words() == "/lem resume"
+
+
 def test_panel_can_show_a_ticket_or_a_copyable_branch() -> None:
     ticket = Link(
         href="https://github.com/acme/shop/issues/3", label="Issue #3", out=True
