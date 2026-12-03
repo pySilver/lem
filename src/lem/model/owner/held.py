@@ -4,7 +4,7 @@ turn, a task queued after a dropped one, a block that is his, and each open card
 session.
 
 A breaker is one row, and the hold it set is not a second. His wait is a row while it is his turn
-and his answer on the board is not on record for the session to take. A block that waits for
+and no answer of his is on record for the session to take. A block that waits for
 the task repairing the base is that task's, not his.
 """
 
@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from lem.model.owner import answers, pick, turns
 from lem.model.owner.looks import Row
-from lem.model.task import breaker_question, feature_parts
+from lem.model.task import feature_parts
 from lem.records.holds import Blocked, BreakerHold, OwnerHold
 
 if TYPE_CHECKING:
@@ -48,9 +48,7 @@ def hold_rows(look: Look) -> tuple[Row, ...]:
 
 
 def breaker_rows(task: Task, hold: BreakerHold) -> tuple[Row, ...]:
-    """The breaker's row, while his answer on the board waits for no session."""
-    if answers.taken_by_session(breaker_question.current(task, hold)):
-        return ()
+    """The breaker's row."""
     key = f"breaker:{task.slug}:{hold.number}"
     return (Row(kind="breaker", key=key, task=task.slug, since=hold.since),)
 

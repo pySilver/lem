@@ -2,10 +2,10 @@
 on `main`): the one question a command answers on the record, for `lem ask` (`app/asking/ends.py`).
 
 The first answer counts: a card answered once takes no second answer. An answer carries the
-digest of the page he was shown, so an answer to a page that changed meanwhile is refused. An
-answer that the board of Lem 0.4.6 took to a question of a hold waits for the task's session
-until the session took it into effect, and the list of what waits does not show its row
-(`taken_by_session`, a reader of the records of the release before).
+digest of the page he was shown, so an answer to a page that changed meanwhile is refused. His
+No to the criteria's wait, typed in the task's session, waits for that session (or the one after
+it) to take it into effect, and the list of what waits does not show its row
+(`taken_by_session`).
 """
 
 from typing import TYPE_CHECKING

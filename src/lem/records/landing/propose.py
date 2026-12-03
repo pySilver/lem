@@ -39,12 +39,11 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     proposed under, green or the reasons it is not, the careful call and whether it includes
     the owner's word, the notes, the pull request's text the forge confirmed and the body that
     waits, whether a merge read carried, the owner's standing merge, who acts on the merge, and
-    the `branch.one_lab` it took (`one_lab`, a key that Lem 0.4.8 reads past; a proposal with
-    none was made under the rule of that release, which reads as `owner`), and the key of each
-    cause it is not green (`reason_keys`, a key that Lem 0.4.8 reads past; None in a proposal
-    of that release), which are not one for each reason: a cause that another reason's words
-    say has a key of its own. The rule of the owner's approval reads the keys
-    (`merge_approval.stands`)."""
+    the `branch.one_lab` it took (`one_lab`; a proposal of Lem 0.4.8 or before has none, and
+    reads as `owner`, the rule of those releases), and the key of each cause it is not green
+    (`reason_keys`; None in a proposal of Lem 0.4.9 or before), which are not one for each
+    reason: a cause that another reason's words say has a key of its own. The rule of the
+    owner's approval reads the keys (`merge_approval.stands`)."""
 
     tip: Sha
     base: Sha
@@ -114,13 +113,13 @@ class GapRound(Frozen, frozen=True, kw_only=True):
 
 
 class Standing(Frozen, frozen=True, kw_only=True):
-    """The owner's merge, refused for the base, that the server carries out when the read is
-    safe: the tip, the digest of the reasons it was not green, his act, and the keys of the
-    reasons he saw (`reason_keys`, a key that Lem 0.4.8 reads past; None where the proposal he
-    saw had none). The rule of his approval compares the keys (`merge_approval.stands`); the
-    digest judges an approval whose keys are none or of the first form (`merge_texts.holds`).
-    `review_seen` is his word that he reviews the task (`Task.owner_review`) as the approval saw
-    it when he gave it: None where he had said none, or where a Lem before 0.4.15 wrote it."""
+    """The owner's merge, refused for the base, that the server carries out when the read is safe:
+    the tip, the digest of the reasons it was not green, his act, and the keys of the reasons he saw
+    (`reason_keys`; None where the proposal he saw had none). The rule of his approval compares the
+    keys (`merge_approval.stands`); the digest judges an approval whose keys are none or of the
+    first form (`merge_texts.holds`). `review_seen` is his word that he reviews the task
+    (`Task.owner_review`) as the approval saw it when he gave it: None where he had said none, or
+    where a Lem before 0.4.15 wrote it."""
 
     tip: Sha
     reasons_digest: str

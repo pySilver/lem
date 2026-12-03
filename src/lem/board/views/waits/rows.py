@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
 from lem.board.inputs.waits import Wait
-from lem.board.views import standing, turns, where, words
+from lem.board.views import standing, where, words
 from lem.board.views.panel import go, inbox, ways
 from lem.board.views.waits import facts, kinds
 from lem.model.owner import verbs
@@ -61,8 +61,7 @@ def verb_of(seen: Seen, row: Row) -> str:
     task = seen.record.task
     hold = task.hold
     if row.kind == "held" and isinstance(hold, OwnerHold) and row.say is None:
-        skip = hold.on == "skip-read"
-        return turns.SKIP if skip else words.capital(words.said(hold.line))
+        return words.capital(words.said(hold.line))
     return verbs.verb(row, task, seen.record.landing)
 
 

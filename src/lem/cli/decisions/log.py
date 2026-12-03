@@ -98,8 +98,10 @@ def logged_of(call: Call) -> Logged:
 
 def run(call: Call) -> Envelope:
     """Write the decision, with the number the record gives it, and the line for the owner
-    that a word of his asks for (`marks.said`)."""
+    that a word of his asks for (`marks.said`). A task begun two releases back stops before
+    the experts' record is read (`logging.acting`)."""
     folder = place.folder()
+    logging.acting(folder, call.slug)
     ports = bound(places.workspace(folder))
     asked = logged_of(call)
     taken, saved = logging.saved(ports, folder, call.slug, asked, call.chart)

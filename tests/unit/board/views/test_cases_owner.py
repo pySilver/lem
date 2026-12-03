@@ -719,45 +719,17 @@ def test_criterion_1_after_the_last_answer_lem_writes_the_criteria_and_nothing_w
         assert shown.waits is None
 
 
-def test_criterion_2_the_skip_question_is_his_row_and_his_no_starts_the_read() -> None:
+def test_criterion_2_his_no_starts_the_read_and_then_the_criteria_wait_for_his_yes() -> (
+    None
+):
     """`main`'s InterviewTurns.test_criterion_2_the_skip_question_is_his_row_and_his_no_
-    starts_the_read, changed: the skip's row is his wait's (`held:SLUG`), where `main` named it
-    by its held block; its verb is the skip question's. His no starts the read and nothing
-    waits for him; with the read in, or with his yes, the criteria wait for his yes. Lem asks
-    the question no more since the owner's ruling of 2026-12-02: the hold is one that Lem 0.4.8
-    wrote, which the board still shows."""
+    starts_the_read, changed: Lem asks the question no more since the owner's ruling of
+    2026-12-02, and a task that Lem 0.4.8 held on it shows the release stop. His no starts the
+    read and nothing waits for him; with the read in, or with his yes, the criteria wait for his
+    yes."""
     from lem.model.criteria import waits
-    from lem.records.questions import Question
 
-    asking = "the owner decides whether the personas read the criteria"
     ended = Span(name="interview", start=at(1), end=at(5))
-    asked = Question(
-        id="skip:gift-note:1",
-        topic="skip",
-        question="Skip the personas' read?",
-        options=("yes", "no"),
-        asked=at(12),
-    )
-    hold = OwnerHold(on="skip-read", line=asking, since=MOMENT)
-    seen = world(
-        task(
-            "gift-note",
-            asking,
-            status="shaping",
-            hold=hold,
-            spans=(ended,),
-            questions=(asked,),
-        )
-    )
-    (stack,) = waits_view.waits(seen).stacks
-    (row,) = stack.waits
-    assert (row.id, row.kind, row.verb) == (
-        "wait-held-gift-note",
-        "held",
-        "Lem asks whether to skip the personas' read of the criteria",
-    )
-    assert row.where.startswith("Lem asks whether to skip")
-    assert "y or n" in (told(seen, "gift-note").now.where or "")
     said_no = reading(PersonaRead(by="lem", started=at(13)))
     assert owed.rows(world(said_no)) == ()
     read_in = PersonaRead(by="lem", started=at(13), ended=at(18), asked=3, answered=3)

@@ -14,7 +14,7 @@ from lem.app.criteria import approve, branch, marks, persona, show, skipping, wh
 from lem.app.landing import pr_read
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.criteria import reads, skip
+from lem.model.criteria import reads
 from lem.model.landing import propose_criteria
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look, Session
@@ -28,7 +28,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.records.record import Record
-    from lem.records.task import Task
 
 PLANNED = world.FULL.replace("row.\n", "row.\n" + world.TESTED) + (
     "   - no test: an empty cell is the CSV's own.\n"
@@ -439,18 +438,6 @@ def test_a_task_of_the_night_takes_no_skip(tmp_path: Path) -> None:
     world.task(checkout, night=date(2026, 12, 2))
     assert refused(skipping.skipped, checkout, world.SLUG, "yes").code == "skip-night"
     assert skipping.skipped(checkout, world.SLUG, "no").skip == "no"
-
-
-@pytest.mark.parametrize("word", ["yes", "no"])
-def test_a_wait_on_the_question_of_lem_0_4_8_gives_the_interview_back(
-    tmp_path: Path, word: skip.Word
-) -> None:
-    checkout = world.workspace(tmp_path / "skip")
-    asked = "the owner decides whether the personas read the criteria"
-    world.task(checkout, hold=OwnerHold(on="skip-read", line=asked, since=world.EARLY))
-    kept = skipping.skipped(checkout, world.SLUG, word)
-    task: Task = world.read(checkout).task
-    assert (kept.skip, task.hold) == (word, world.INTERVIEW)
 
 
 def test_the_commands_print_their_outcome_and_refuse_with_exit_1(

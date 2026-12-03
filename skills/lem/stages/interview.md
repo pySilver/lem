@@ -147,11 +147,6 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    task of the night always takes it ("Without him"). His "No, read them", and a
    change of the text, take it back (step 6).
 
-   A task that Lem 0.4.8 held on its question whether to skip the read (`skip-read` in `lem task
-   show SLUG`) goes on by this rule, and either word of `lem criteria skip` gives the
-   interview's wait back. His saved answer to that question, when one came, decides first: on
-   his no, `lem criteria skip SLUG no` and the read; on his yes, `lem criteria skip SLUG yes`.
-
    **The grilling.** One agent, or two each alone, reads the criteria against the code for
    obstacles: what would stop the work or come back to him after his yes. It writes no plan.
    `lem criteria grill SLUG start` reads `criteria.md` of the task directory and prints the brief,
@@ -213,15 +208,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    He approves, or changes a criterion, the load, a direction or the set. A direction he changes
    goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
    still to come when his answer did not give it. A change of a criterion or of the set is never
-   his yes, here, in his Inbox, or as a No with a note that the board of Lem 0.4.6 took
-   (`prompts/session.md`, "An answer the board took"); it changes the criteria and asks again:
+   his yes, here or in his Inbox; it changes the criteria and asks again:
    1. **His No first.** His change, typed or given on the page, is his No to the criteria he read,
       and it counts from the moment you take it: record it as the answer of the criteria's question
       before you write a word of the new text, `lem criteria change SLUG --typed --words "HIS
-      NOTE"`. It refuses when an answer the board of Lem 0.4.6 took came first, and says which: a
-      Yes there approved the criteria already, and the task goes on from that approval as step 7
-      ends; a No there is the change, from the note he wrote there, and his typed words are not
-      taken. Say in one line which answer you took and from where.
+      NOTE"`.
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
@@ -266,9 +257,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       what his note gave, and after his "No, read them" the personas' result of that read on
       top. His answer to this page is this step again: his yes, or another change.
 
-   Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7,
-   and a Yes the board of Lem 0.4.6 took approved them already (`by: owner` in `lem criteria
-   approved SLUG`).
+   Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7.
 
 7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
    (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the

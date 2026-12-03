@@ -1,5 +1,4 @@
-"""The card's saved HTML, with this Lem's question runtime (`runtime.py`) and the board's content
-policy."""
+"""The card's saved HTML, as its session saved it, with the board's content policy."""
 
 from http import HTTPStatus
 from typing import TYPE_CHECKING
@@ -7,7 +6,7 @@ from typing import TYPE_CHECKING
 from starlette.responses import RedirectResponse, Response
 
 from lem.app.asking import saved
-from lem.board.ask import csp, runtime, where
+from lem.board.ask import csp, where
 from lem.kernel import files
 
 if TYPE_CHECKING:
@@ -20,7 +19,7 @@ def endpoint(request: Request) -> Response:
     if not request.url.path.endswith("/"):
         return redirected(request)
     try:
-        body = runtime.served(saved.html(folder, page, asked.digest))
+        body = saved.html(folder, page, asked.digest)
     except FileNotFoundError:
         return Response(status_code=HTTPStatus.NOT_FOUND)
     return Response(
@@ -31,8 +30,7 @@ def endpoint(request: Request) -> Response:
 
 
 def headers_for(body: bytes) -> dict[str, str]:
-    """Bind the browser's cache and script policy to the page served: the verified page, with
-    this Lem's runtime (`runtime.py`)."""
+    """Bind the browser's cache and script policy to the page served: the verified page."""
     etag = f'"{files.digest(body)}"'
     return {
         "Content-Security-Policy": csp.policy(body),

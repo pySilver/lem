@@ -3,7 +3,6 @@ session to read, takes no choice and no words, sends nothing, and says where the
 it."""
 
 import re
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -22,6 +21,8 @@ from lem.records.questions import Answer
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from playwright.sync_api import Page
 
     from browser.conftest import OpenWindow
@@ -44,8 +45,6 @@ READY = ".hd-foot"
 WHERE = (
     "Answer this card in the task’s session at the Mac, or in its thread in your Inbox."
 )
-# The page of a card as Lem 0.4.6 saved it, built by the sources of the tag v0.4.6.
-OLD_CARD = Path(__file__).parents[1] / "fixtures" / "board" / "card-of-lem-0.4.6.html"
 # The card's own line on the board, under which the panel says where he answers.
 TO_READ = "The board shows this card to read: the line under it says where you answer."
 TAKEN = "Only the total was taken in the session"
@@ -188,34 +187,6 @@ FRAME_LOADS = """() => {
     if (event.target.localName === 'iframe') window.cardLoads++
   }, true)
 }"""
-
-
-def test_a_card_that_lem_0_4_6_saved_shows_no_submit_and_sends_nothing(
-    board: Board, window: OpenWindow
-) -> None:
-    """The page of a card as Lem 0.4.6 saved it, with its own runtime whose Submit posts to the
-    board: the board serves it with this Lem's runtime, which shows no Submit and posts
-    nothing."""
-    task = folder(board)
-    session = log.newest_open(log.read(task))
-    assert session is not None
-    asked: Spec = {
-        "prompt": "Keep the empty cell?",
-        "options": ["Keep", "Write a dash"],
-    }
-    saved.keep(
-        task, form.metadata(asked, "p-046", session.session), OLD_CARD.read_bytes()
-    )
-    page = window(PHONE, phone=True).pages[0]
-    sent = posts(page)
-    open_card(page, board, "p-046")
-    expect(page.get_by_text("Keep", exact=True)).to_be_visible()
-    expect(page.locator(".hd-foot button:visible")).to_have_count(0)
-    expect(page.locator(".hd-foot")).to_contain_text(TO_READ)
-    page.get_by_text("Keep", exact=True).tap()
-    page.get_by_text("Keep", exact=True).dblclick()
-    expect(page.locator(".hd-q.cur .hd-opt.on")).to_have_count(0)
-    assert not sent
 
 
 @pytest.mark.parametrize("phone", (True, False), ids=("phone", "desktop"))

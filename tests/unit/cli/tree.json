@@ -526,23 +526,6 @@
             }
           ]
         },
-        "seen": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
         "ticket": {
           "options": {
             "--help": {
@@ -1449,33 +1432,6 @@
               "aliases": [],
               "value": true,
               "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
-        "reask": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--question": {
-              "aliases": [],
-              "value": true,
-              "required": true
-            },
-            "--line": {
-              "aliases": [],
-              "value": true,
-              "required": true
             }
           },
           "positionals": [
