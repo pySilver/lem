@@ -696,3 +696,85 @@ def test_a_block_after_a_step_ends_it_as_markdown_reads_it() -> None:
         )
         is None
     )
+
+
+# The outcome of `probe-folder-stays-off-workspaces` on 2026-11-30: only a Today and After story.
+PROBE_STORY = """## Outcome
+
+Today:
+
+1. A plan talk's defender makes a probe clone in
+   `.lem/state/tasks/settings-careful-agent-and-built-file/settings-probe`, with
+   `careful = "agnet"` in its settings.
+2. It runs `lem --repo CLONE settings show`, and Lem refuses the value, as the defender wanted.
+3. That same command adds the clone to `~/.config/lem/workspaces.json`.
+4. Each watch of the boards then fails on the clone's settings, with a traceback in
+   `~/.config/lem/serve.log`.
+5. The task deletes the clone. The list keeps it, and the board server goes on with a workspace
+   whose folder is gone.
+
+After:
+
+1. The same probe clone, the same `careful = "agnet"`, the same `lem --repo CLONE settings show`.
+2. Lem refuses the value, as before.
+3. `~/.config/lem/workspaces.json` does not change: the clone is not on the owner's list.
+4. The board server shows and watches only the owner's own repositories, and `serve.log` gets no
+   traceback from the clone.
+5. A workspace already on the list whose folder is gone (the two probe folders of today) leaves the
+   list when the server next reads it, and the board no longer shows it.
+
+## Done when
+
+- A `lem` command run in a probe folder leaves `~/.config/lem/workspaces.json` as it was.
+"""
+LAST_STEP = (
+    "A workspace already on the list whose folder is gone (the two probe folders of today) "
+    "leaves the list when the server next reads it, and the board no longer shows it"
+)
+
+
+def test_an_outcome_that_is_only_a_story_quotes_the_last_step_after(
+    tmp_path: Path,
+) -> None:
+    where = spaces.workspace(tmp_path / "repo")
+    made = spaces.made(
+        where,
+        "probe-folder-stays-off-workspaces",
+        ask="From the maintaining session, on the owner's yes of 2026-11-30. Defect: a probe.",
+        status="shaping",
+        shape=shaped("fix", "lead"),
+    )
+    folder = where.state / "tasks" / "probe-folder-stays-off-workspaces"
+    (folder / "task.md").write_text(
+        "# A task's probe folder stays off the owner's list of workspaces\n\n"
+        + PROBE_STORY,
+        encoding="utf-8",
+    )
+    assert present(saying.said(where, made, named=False)).startswith(
+        f'fix: "{quotes.in_his_words(LAST_STEP)}". Standard track'
+    )
+
+
+def test_the_last_step_after_is_the_quote_only_when_no_sentence_comes_first() -> None:
+    assert outcome_of(PROBE_STORY) == LAST_STEP
+    for label in ("After", "**After**", "**After:**", "**After**:"):
+        story = PROBE_STORY.replace("\nAfter:\n", f"\n{label}\n")
+        assert outcome_of(story) == LAST_STEP, label
+    assert (
+        outcome_of(PROBE_STORY.replace("Today:", "Today:\n\n" + NEXT.strip())) == PICKER
+    )
+    assert outcome_of(PROBE_STORY.replace("After:", "Then:")) is None
+    assert (
+        outcome_of(
+            "## Outcome\n\nAfter:\n\n1. The owner opens the board.\n\n```sh\n# a note\n"
+            "1. a line of the sample\n```\n\nIt shows.\n"
+        )
+        == "The owner opens the board"
+    )
+    assert (
+        outcome_of(
+            "## Outcome\n\n**After**\n\n1. The owner opens the board.\n2. He sees it.\n"
+            "\n## Done when\n\nAfter:\n\n1. The picker keeps twenty tasks.\n"
+        )
+        is None
+    )
