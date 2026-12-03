@@ -350,10 +350,12 @@ def teammate(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
 
 
 def due_read(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
-    """What review is due; its attempt and tip go to the review's record."""
+    """What review is due; its attempt, its tip and the verdict on each test of its proof go
+    to the review's record."""
     envelope = lem(capsys, world.checkout, "land", "read", SLUG)
     world.told.update(tip=envelope["result"]["tip"])
     world.told.update(attempt=str(envelope["result"]["attempt"]))
+    world.told.update(proof=json.dumps(proven(envelope["result"]["brief"])))
     return envelope
 
 
@@ -367,6 +369,7 @@ def proven(brief: dict[str, Any]) -> list[dict[str, Any]]:
 def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The review agent's record of its read, for the attempt and tip that are due."""
     said = {**REVIEW, "attempt": int(world.told["attempt"]), "tip": world.told["tip"]}
+    said["proof"] = json.loads(world.told.get("proof", "[]"))
     record = world.written("review.json", said)
     return lem(capsys, world.checkout, "land", "read", SLUG, "--record", record)
 
