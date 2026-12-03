@@ -11,25 +11,33 @@ Size: full, because the rule of who a proposed task waits for changes in two pla
    2. `lem waiting` holds the row of his merge, and his Inbox asks "Merge serve-log-notes-problem-once at commit abc?".
    3. Another task merges, and origin's base moves to tree T2.
    4. `lem waiting` still holds the same row, the Inbox thread gets no "This question no longer waits for the owner" and no second question, and `lem land next serve-log-notes-problem-once` names the owner's merge, not `merge-review`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_call.py` in `tests/unit/landing/test_moved_base_call.py`, `tests/unit/landing/moved_owner.py`
 2. A merge that is the owner's by his word or his settings stays his when origin's base moves, also when the merge agent's read said `merge`.
    1. The owner said "I review this one" for pull request 193 of gift-note-in-export, or `branch.land = "owner"` is set.
    2. The merge agent reads tip `def` on base tree T1 and says `merge`. `lem waiting` holds the row of his merge.
    3. Another task merges, and origin's base moves to tree T2.
    4. `lem waiting` still holds the same row and his Inbox question stays, as in criterion 1.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_owners_word.py` in `tests/unit/landing/test_moved_base_owners_word.py`, `tests/unit/landing/moved_owner.py`
 3. The owner's merge of such a tip on the moved base rebases the task onto the new base and runs the checks before it merges: his "merge" for pull request 192 on tree T2 merges only after the checks pass on the task rebased onto T2.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_call.py` in `tests/unit/landing/test_moved_base_call.py`, `tests/unit/landing/moved_owner.py`
 4. A merge that was the merge agent's still takes a fresh read when origin's base moves, as today: pull request 194 is green, its read on T1 says `merge`, nothing makes the merge the owner's, and after the move to T2 the task's session is woken once for a read on T2.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py` in `tests/unit/board/duties/test_merge.py`
 5. A merge that two unusable replies of the merge agent gave to the owner stays his when origin's base moves, as a read that says `call` does.
    1. The merge agent answers twice for tip `ghi` of pull request 195 on base tree T1, and Lem cannot record either answer.
    2. `lem waiting` holds the row of the owner's merge.
    3. Origin's base moves to tree T2.
    4. `lem waiting` still holds the same row and his Inbox question stays, and `lem land next` names his merge.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base_unusable.py` in `tests/unit/landing/test_moved_base_unusable.py`, `tests/unit/landing/moved_owner.py`
 6. A call for a gap that a builder closes in a careful change does not wait for nobody when origin's base moves: the task's session is woken once for that tip and that base.
    1. Pull request 196 is a careful change. The merge agent reads tip `jkl` on base tree T1 and calls for a missing test that a builder can add.
    2. That step is the session's, so `lem waiting` holds no row of the owner's merge.
    3. Origin's base moves to tree T2.
    4. The board's server wakes the task's session once for tip `jkl` on T2, and the wake is on the record.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py` in `tests/unit/board/duties/test_merge.py`
 7. An earlier read that called the owner keeps the merge his: for a green pull request whose read on T1 said `call`, no later read of the merge agent, on T2 or any other base, gives the merge of that tip to the merge agent.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_earlier_call.py` in `tests/unit/landing/test_earlier_call.py`, `tests/unit/landing/moved_owner.py`
 8. A move of origin's base that makes the pull request conflicting takes the conflict's own path: the task's session is woken for the conflict, and the owner's Inbox gets the conflict's note in place of the merge question. Criteria 1, 2 and 5 hold for a move that brings no conflict.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge.py tests/unit/addons/outside/test_inbox.py` in `tests/unit/board/duties/test_merge.py`, `tests/unit/addons/outside/test_inbox.py`
 
 ## How it works
 
