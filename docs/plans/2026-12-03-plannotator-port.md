@@ -115,7 +115,7 @@ sequenceDiagram
 ## Tasks
 
 1. **The port and its adapter.** Serves criteria 4, 5, 6, 7, 8, 10 and 11.
-   - `src/lem/ports/plannotator.py`: the `Plannotator` protocol and its records (msgspec, frozen,
+   - `src/lem/ports/plannotator.py`, and its records in the `plannotator_*.py` modules beside it: the `Plannotator` protocol and its records (msgspec, frozen,
      `kw_only`, the `Frozen` base of `lem.records.base`): the version; the Inbox's status and
      capabilities; a page's opening (its address) and its end (the decisions of `annotate` and of
      `setup-goal`, a tagged union on `decision`); the receipts of `send_message`, `read_thread` and
