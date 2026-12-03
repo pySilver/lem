@@ -163,7 +163,10 @@ sequenceDiagram
      is a fault of Lem that names the file's path, before the program starts; a blank first line
      is refused too, as criterion 6 says "first line". An interview or facts bundle is JSON, so its
      heading is its `title`: Lem's bundle record makes `title` a required string that is not
-     empty, and an open with an empty one is the same fault (decision 4). Each page gets a file of
+     empty after its spaces are trimmed, and an open with an empty one or one of spaces is the
+     same fault (decision 4), since Plannotator trims the title and drops it when empty
+     (`packages/core/goal-setup.ts:204` and `:219`). A unit case: a title of spaces gives the
+     fault that names the file. Each page gets a file of
      its own, because Plannotator keys an annotate page's history by its path (decision 4).
    - `tests/fakes/plannotator.py`: a fake that keeps the pages, messages and cards it was given,
      and answers as the test says.
@@ -289,7 +292,7 @@ sequenceDiagram
    costs one check, so it stays as the owner approved it, and the file of its own holds the history
    apart. A `setup-goal` bundle is a JSON object (`packages/core/goal-setup.ts`) and cannot open
    with `# `; the heading of its page is its `title`, which Plannotator takes as optional and Lem
-   makes required.
+   makes required, not empty after a trim (the gate's decision of question 7 of the plan talk).
 5. **A missing `plannotator` fails a case everywhere, and Shadow CI installs it.** The ruling
    makes Plannotator required, and a skip on the owner's Mac would hide the night's check of a
    Plannotator update. A skip keyed on `CI` cannot work: Shadow CI runs the landing level with
@@ -354,7 +357,9 @@ The list, as the reviewer numbered it:
    runs (decision 1, citing criterion 10 and `src/lem/addons/inbox/door.py`, `status`); a stop in
    the moment between that status and the call lets `ensureInboxRunning` start the Inbox again.
    The reviewer: a call that cannot start the Inbox, as `src/lem/addons/inbox/client.py` sends
-   over HTTP after its status read. The ladder takes it (`stages/plan.md`, step 5).
+   over HTTP after its status read. The ladder took it: the gate judged it cheap (no call moves
+   onto the port before step 3, which reopens this path), and the plan's position stands, the
+   CLI after a status read. Decision 3 of the task's record, `--by gate`.
 3. **What keeps a same-Mac page off the tailnet when the shell sets `PLANNOTATOR_TAILSCALE=1`?**
    Settled: the page starts from no `PLANNOTATOR_` variable but the data folder and sets
    `PLANNOTATOR_TAILSCALE=0`; the flag outranks it and it outranks the settings' key
@@ -376,7 +381,9 @@ The list, as the reviewer numbered it:
    first line is a `# ` heading, and a bundle's `title` is a required string that is not empty
    (task 1, decision 4). The reviewer: a title of spaces passes that check, and Plannotator trims
    it away (`packages/core/goal-setup.ts:204` and `:219`). The defender had no refutation. The
-   ladder takes it.
+   ladder took it: the gate judged it checkable by criterion 6, and the reviewer's position is
+   taken, a `title` that is not empty after a trim (task 1, decision 4). Decision 1 of the
+   task's record, `--by gate`.
 8. **How does a case know the GitHub runner of the landing level?** Settled: no skip anywhere,
    and Shadow CI installs Plannotator 0.29.17 before the landing level (decision 5, task 2).
    Settled by the two, not checked by the review.
@@ -385,7 +392,10 @@ The list, as the reviewer numbered it:
    `plugins.reaching` and `plugins.enabled`, which read `HOME/.claude` for every plugin row of
    `lem doctor` today; `CLAUDE_CONFIG_DIR` is not set on the owner's Mac. The reviewer: the new row
    checks the active configuration for both sources (`src/lem/adapters/claude_plugin.py`,
-   `selected`). The ladder takes it.
+   `selected`). The ladder took it: the gate judged it cheap (a later fix changes the shared
+   helpers and adds one unit case; nobody sees the gap meanwhile), and the plan's position
+   stands. The judge noted that criterion 3's words lean to the reviewer's position for this row.
+   Decision 2 of the task's record, `--by gate`.
 10. **What makes the stand-in fail if the adapter sends to the wrong thread?** Settled: the
     stand-in writes each call it got, the case checks `thread` and `reply_to`, and the send record
     requires the thread's name (tasks 1 and 2). Settled by the two, not checked by the review.
@@ -414,3 +424,4 @@ What changed in the plan:
 - Task 4: the Board probe only when the Inbox runs; a fault of the adapter is its row's failure;
   the skill row reads `claude_home` and the plugins that are on, with two more unit cases.
 - Decisions 1, 4 and 5 changed; decisions 9 and 10 are new.
+- After the talk, the ladder: question 7 changed task 1 and decision 4 (a bundle's `title` not empty after a trim); questions 2 and 9 left the plan as it was.
