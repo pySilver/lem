@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
     from lem.app.sessions.here import Here
     from lem.records.record import Record
-    from lem.settings.effective import Effective
+    from lem.settings.load import Loaded
 
 # How often the terminal's sessions and the merge bases are read again, in seconds: the plan's
 # guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
@@ -108,14 +108,14 @@ class Tick:
         """When the live facts kept were read."""
         return self.before.live_at if self.before else self.now
 
-    def settings(self, inputs: str) -> Effective:
+    def settings(self, inputs: str) -> Loaded:
         """The settings kept, or read again when one of their inputs moved."""
         if self.before is not None and self.before.inputs == inputs:
-            return self.before.found.settings
+            return self.before.found.loaded
         checkout, git = self.here.where.checkout, self.here.ports.git
         return for_views(checkout, self.home, self.environ, git)
 
-    def found(self, settings: Effective, files: str) -> snapshot.Snapshot:
+    def found(self, settings: Loaded, files: str) -> snapshot.Snapshot:
         """The records, read again when a stamp moved, with the live facts of their interval."""
         before = self.before
         state = self.here.where.state

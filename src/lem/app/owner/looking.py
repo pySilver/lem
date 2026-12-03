@@ -47,12 +47,18 @@ class Looked(Frozen, frozen=True, kw_only=True):
 
 
 def looked(
-    here: Here, now: datetime, branch: Branch | None = None, *, demo: bool = False
+    here: Here,
+    now: datetime,
+    branch: Branch | None = None,
+    *,
+    own_land: bool = False,
+    demo: bool = False,
 ) -> Looked:
-    """The look at the workspace of `here` now."""
+    """The look at the workspace of `here` now, with the branch settings and `own_land` of
+    `settings.load.Loaded`."""
     read = survey.records(here.where.state)
     shown, unknown = sessions.sessions_of(here, now, read.readable, demo=demo)
-    bases = merge_bases.gathered(here, branch, read.readable)
+    bases = merge_bases.gathered(here, branch, read.readable, own_land=own_land)
     said = (shown if unknown is None else None, unknown)
     return looked_from(here, read, said, bases, demo=demo)
 

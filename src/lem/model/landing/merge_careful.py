@@ -24,10 +24,11 @@ OWNER: Careful = "owner"
 
 class Known(Frozen, frozen=True, kw_only=True):
     """What the owner list read of the settings, for a merge rule with no world: who lands,
-    who lands a careful change, and whether a part names the task (a feature). None where it
-    did not read the settings."""
+    whether only the developer's own files make him the owner, who lands a careful change, and
+    whether a part names the task (a feature). None where it did not read the settings."""
 
     land: Literal["agent", "owner"] | None = None
+    own_land: bool = False
     careful: Careful | None = None
     feature: bool = False
 

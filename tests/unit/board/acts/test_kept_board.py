@@ -4,6 +4,7 @@ branch at the tip read at the request; and the kept settings follow a commit on 
 at the watch's next tick, with the main checkout on another branch. A task a terminal opened
 draws before the next tick, and a task with no record is not found."""
 
+import os
 from collections import Counter
 from typing import TYPE_CHECKING, cast
 from unittest.mock import Mock
@@ -258,6 +259,22 @@ def test_a_commit_on_the_base_changes_the_kept_settings_at_the_next_tick_on_anot
     assert after.found.settings.branch.land == "owner"
     assert after.version != before.version
     assert count["settings"] == 1
+
+
+def test_the_developers_own_home_file_reaches_the_kept_merge_bases_at_the_next_tick(
+    board: Board,
+) -> None:
+    a_workspace(board)
+    boards = boards_of(board)
+    boards.tick()
+    before = workspace_of(board).found
+    assert (before.settings.branch.land, before.bases.own_land) == ("agent", False)
+    (board.home / "settings.toml").write_text('[branch]\nland = "owner"\n')
+    boards.tick()
+    after = workspace_of(board).found
+    assert (after.settings.branch.land, after.bases.own_land) == ("owner", True)
+    home = places.shown(board.home / "settings.toml", os.environ)
+    assert after.loaded.sources["branch.land"] == home
 
 
 def test_a_workspace_taken_off_the_list_is_forgotten_and_read_again_at_its_next_request(

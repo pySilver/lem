@@ -1,5 +1,6 @@
-"""Settings for local board views. The peer registry reads its own table and reports its
-refusal on each page that asks it for peer rows."""
+"""Settings for local board views, with whether only the developer's own files make the merge the
+owner's. The peer registry reads its own table and reports its refusal on each page that asks it
+for peer rows."""
 
 from typing import TYPE_CHECKING
 
@@ -11,7 +12,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.git import GitFacts
-    from lem.settings.effective import Effective
+    from lem.settings.load import Loaded
 
 
 def for_views(
@@ -19,10 +20,10 @@ def for_views(
     home: Path,
     environ: Mapping[str, str],
     git: GitFacts | None = None,
-) -> Effective:
+) -> Loaded:
     """The local views' settings, with the peer table left to its reader; `git` reads the base's
     committed file, the real git when none is named."""
     where = Where(
         checkout=checkout, home=home, environ=environ, git=git, read_peers=False
     )
-    return loaded(where).settings
+    return loaded(where)

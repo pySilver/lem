@@ -20,9 +20,15 @@ if TYPE_CHECKING:
 def looked(space: Workspace, home: Path) -> looking.Looked:
     """Read the merge basis and the sessions the workspace's pages count."""
     here = context.bound(space, os.environ, home)
-    branch = for_views(space.checkout, home, os.environ).branch
+    found = for_views(space.checkout, home, os.environ)
     demo = (space.state / DEMO).is_file()
-    return looking.looked(here, clock.now(), branch, demo=demo)
+    return looking.looked(
+        here,
+        clock.now(),
+        found.settings.branch,
+        own_land=found.own_land,
+        demo=demo,
+    )
 
 
 def from_kept(found: Snapshot) -> looking.Looked:

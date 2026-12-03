@@ -26,10 +26,12 @@ type Head = tuple[str | None, str | None]
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Bases:
-    """The last fetched commit and tree of each destination that open tasks need, and the
-    tasks a part names."""
+    """The branch settings in force, whether only the developer's own files make the merge the
+    owner's (`own_land`), the last fetched commit and tree of each destination that open tasks
+    need, and the tasks a part names."""
 
     settings: Branch | None = None
+    own_land: bool = False
     refs: dict[str, Head] = field(default_factory=dict)
     features: frozenset[str] = frozenset()
     front: str | None = None
@@ -45,14 +47,22 @@ class Bases:
             base=head,
             tree=tree,
             land=self.settings.land,
+            own_land=self.own_land,
             careful=self.settings.careful,
             feature=feature,
             front=self.front,
         )
 
 
-def gathered(here: Here, branch: Branch | None, records: tuple[Record, ...]) -> Bases:
-    """Read each needed destination once for merge reviews and standing approvals."""
+def gathered(
+    here: Here,
+    branch: Branch | None,
+    records: tuple[Record, ...],
+    *,
+    own_land: bool = False,
+) -> Bases:
+    """Read each needed destination once for merge reviews and standing approvals, with the
+    branch settings and `own_land` of `settings.load.Loaded`."""
     if branch is None:
         return Bases()
     refs = {
@@ -68,6 +78,7 @@ def gathered(here: Here, branch: Branch | None, records: tuple[Record, ...]) -> 
     )
     return Bases(
         settings=branch,
+        own_land=own_land,
         refs={ref: read_base(here, ref) for ref in refs if ref},
         features=frozenset(features),
         front=merge_front.front(releases.with_stops(records)),
