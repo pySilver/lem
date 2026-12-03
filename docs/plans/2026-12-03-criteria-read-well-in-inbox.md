@@ -105,12 +105,14 @@ one file write of the same size at each send.
      last colon, of the id of the criteria question that the message asks
      (`model/owner/hold_question.active`, topic `criterion`: `model/criteria/waits.py` gives each
      ask a new id, `criterion:SLUG:20261203T222726Z-3` gives `20261203T222726Z-3`), so that a
-     note names the question it was put on (question 1, decision 5 of the log). A `criteria.md`
-     that does not read gives no copy and no attachment, as today it gives no text; a wait with
-     no open criteria question gives the text and no copy.
+     note names the question it was put on (question 1, decision 5 of the log). A first wait
+     (`lem task read SLUG --wait criteria` or `--wait interview`) records no question: its QID is
+     that of the question its answer records, `waits.question` at the hold's start (review 1,
+     finding 1). A `criteria.md` that does not read gives no copy and no attachment, as today it
+     gives no text; a task whose criteria wait for nothing gives the text and no copy.
    - `lem task show SLUG` prints the same QID as a new key, `criteria_question`, beside its other
-     keys (`src/lem/app/tasks/listing.py`, `Row` and `shown`), null when no criteria question
-     waits, so that the session compares a note's path with it (task 3).
+     keys (`src/lem/app/tasks/listing.py`, `Row` and `shown`), null when the criteria wait for
+     nothing, so that the session compares a note's path with it (task 3).
    - `src/lem/addons/inbox/prepare.py` and `src/lem/addons/inbox/payload.py`: the copy in
      `Material` and in the message's attachments for a criteria wait with a session; the module
      docstrings and the `Material` docstring say what is true now (the criteria's own Markdown
@@ -161,6 +163,9 @@ one file write of the same size at each send.
      lead's doubt reach the owner this way). No other reader runs it: not `texts.sheet_at`, not
      `lem criteria approve`, `record`, `red`, `show`, `grilled`, the landing or the Inbox, so a
      task approved before is not stopped (decision 3).
+   - The spaces of a line are those of JavaScript's `trim()`, a byte order mark too (review 1,
+     finding 3). The walk does not model an HTML block, which Plannotator passes over
+     (`htmlBlockEndAt`) before it looks for a fence; see "What it will not verify".
    - Tests in `tests/unit/criteria/`: the scan on its own (```` ```python ```` at line 14 with no
      close names line 14; `~~~` / ```` ``` ```` / `~~~` is open; the same with a closing ```` ``` ````
      goes on; a ```` ```` ```` fence that holds ```` ``` ```` lines and closes goes on; a fence
@@ -251,6 +256,10 @@ Tasks 1, 2 and 3 touch no common file and run at one time, in the one worktree.
   Plannotator may read otherwise.
 - Criterion 6 is held by the texts of task 3 and the session that reads them; no code sees his
   reply.
+- The walk of task 2 does not model an HTML block. Next to a `<section>` or a `<details>` block,
+  it can refuse a fence that the Inbox reads closed, or pass one that the Inbox reads open
+  (review 1, finding 4: none of the 96 `criteria.md` files of this repository's state folder held
+  an HTML block line, 2026-12-04).
 
 ## Plan talk
 
