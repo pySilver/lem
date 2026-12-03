@@ -13,11 +13,15 @@ Size: full, because the change reaches a careful topic: who merges an open pull 
    4. `lem land next gift-note` names `start`: a new round onto the base, with GitHub's line in its why.
    5. The round brings the branch onto `main` (a builder resolves the conflict), runs the checks, and proposes tip `2222222`. The refusal of `1111111` no longer counts.
    6. Today step 4 names the merge by the merge agent, which GitHub's refusal on record stops each time.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_behind.py::test_githubs_conflict_kept_for_the_tip_takes_a_new_round_onto_the_base tests/unit/landing/test_behind.py::test_the_conflict_round_goes_onto_the_newest_base_whatever_run_covers_the_tip` in `tests/unit/landing/test_behind.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_open_waits.py::test_githubs_conflict_refusal_of_the_merge_agents_merge_is_the_sessions_new_round` in `tests/unit/owner/test_open_waits.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_reconcile.py::test_githubs_conflict_refusal_of_the_merge_agents_merge_names_a_new_round` in `tests/unit/landing/test_reconcile.py`
 2. Lem's own refusal of the merge agent's merge because the base moved still sends the task to a fresh read of the merge agent, and never to the owner's word.
    1. Task `gift-note` is `open`, with tip `1111111` and a read of the merge agent that says merge.
    2. Another task merges, and `main` moves.
    3. Lem refuses the server's merge of `1111111`: the base moved after the checks ran. The record keeps that refusal for `1111111`, from `lem`, of kind `base`.
    4. `lem land next gift-note` names `merge-review`: "no read of the merge agent covers this tip on origin's base as it is now", as on the base commit.
+   - no test: the change keeps behavior; the suite holds it
 
 ## How it works
 
