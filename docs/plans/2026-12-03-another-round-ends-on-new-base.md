@@ -12,10 +12,15 @@ Size: full, because the change touches the merge agent's read, the landing's nex
    3. The merge agent reads T and answers "Base: another round."
    4. Lem starts one round: no rebase comes, and the checks run on T with base Y and pass.
    5. Lem proposes T, and `lem land next` names the fresh merge read of T on Y, not `start`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base.py` in `tests/unit/landing/test_moved_base.py`
 2. The fresh read of that tip on the new base is recorded and decides as any read does: Lem does not refuse it as "another round". In the case of criterion 1, a read of T on Y that says merge is followed by the merge, and one that calls the owner calls him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_mergeread.py` in `tests/unit/landing/test_mergeread.py`
 3. The fresh read of the tip on the new base gives merge or a call of the owner, as any read on a base that did not move: Lem asks it for no base call, so the landing ends in a merge or a call. In the case of criterion 1, a reply on T and Y with "Verdict: merge." and "Base: another round." counts as the merge, and one with "Verdict: call." calls the owner.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_mergeread.py` in `tests/unit/landing/test_mergeread.py`
 4. The second way in ends the same way: when two unusable answers of the merge agent on a moved base write "another round" for a tip that holds the new base, the landing takes criteria 1 to 3 and does not loop.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_moved_base.py tests/unit/landing/test_mergeread.py` in `tests/unit/landing/test_moved_base.py`, `tests/unit/landing/test_mergeread.py`
 5. Once the fresh read is in, the owner's views stop showing T as "another round": the task's review panel shows the fresh read, in the case of criterion 1 the read of T on Y, and no row of "Waits for you" shows T as "another round".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_open_waits.py tests/unit/board/views/test_cases_merge.py` in `tests/unit/owner/test_open_waits.py`, `tests/unit/board/views/test_cases_merge.py`, `tests/unit/landing/test_moved_base.py`
 
 ## How it works
 
