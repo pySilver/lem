@@ -75,7 +75,7 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
 8. **The criterion's line.** Under the criterion in `criteria.md`, three spaces in: `- test:
    `COMMAND` in `FILE``, each file of the test in its own backticks, or the `- no test:` line of
    step 3. Never name a file that carries your change: the landing lays each named file over the
-   base commit, so that file carries the change there, and the test passes on the base too. Then
+   base commit, so that file carries the change there, and the test can pass on the base too. Then
    `lem --repo WORKTREE criteria record SLUG`, which refuses a line of another form. The landing
    runs the test on the branch and on the base, once.
 9. **Your reply is the report**, in seven lines at most, one for each of these. Before it, run

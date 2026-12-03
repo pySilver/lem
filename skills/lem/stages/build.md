@@ -161,8 +161,8 @@ owner reads.
   the task's worktree has to be clean and is not touched. A test that fails there on the branch,
   that passes on the base commit too, or that does not start on the base commit does not hold its
   criterion. A test line names the files of the test only, one by one, never a file that carries
-  the change: laid over the base commit, it carries the change there, and the test passes on the
-  base too; the refusal names each file of the lines that the branch changed. The `run_without` of
+  the change: laid over the base commit, it carries the change there, and the test can pass on
+  the base too; the refusal names each file of the lines that the branch changed. The `run_without` of
   `lem criteria red` lists the files of the branch that the base run lacked: a file of the test in
   that list belongs on its line, or the test fails on the base without it.
   Repair what the check names before the task is `ready`, and give its last line here. A project
