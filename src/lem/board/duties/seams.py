@@ -65,14 +65,19 @@ def said_of(error: Exception) -> str:
 def noted(
     kept: Kept, space: str, name: str, problem: str | None, failed: Failure | None
 ) -> None:
-    """Show the problem `name` on the board of the workspace `space` and in the server's log,
-    or forget it."""
+    """Show the problem `name` on the board of the workspace `space` at each tick, and in the
+    server's log once while it holds with the same words, or forget it.
+
+    One line at each tick filled the log to its cap within one day (the server's log,
+    2026-11-30). A new problem, other words, or the same problem after a tick without it writes
+    its line again."""
     traced(kept, space, name, failed)
     if problem is None:
         kept.problems.pop(name, None)
         return
+    if kept.problems.get(name) != problem:
+        context.said(space, problem)
     kept.problems[name] = problem
-    context.said(space, problem)
 
 
 def traced(kept: Kept, space: str, name: str, failed: Failure | None) -> None:

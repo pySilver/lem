@@ -16,7 +16,7 @@ import anyio
 from fakes.records import MOMENT
 from lem.app.sessions import seen
 from lem.board import turns, workspaces
-from lem.board.duties import context, guard, memory, prune, runner
+from lem.board.duties import context, forge, guard, memory, prune, runner
 from lem.board.duties.memory import MEMORY, Kept, Traces
 from lem.cli import lazy
 from lem.kernel.errors import Fault, Refusal
@@ -27,6 +27,7 @@ from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from datetime import datetime
     from pathlib import Path
 
     import pytest
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from lem.app.sessions.here import Here
     from lem.store.places import Workspace
 
+FORGE = "lem.board.duties.forge"
 GUARD = "lem.board.duties.guard"
 PRUNE = "lem.board.duties.prune"
 FAULT = "Lem's files are neither in /gone/lem/data, as in an installed Lem"
@@ -75,13 +77,60 @@ def test_a_duty_fault_is_its_boards_problem_and_the_next_tick_runs_it_again(
     err = capsys.readouterr().err
     assert (
         err.count(f"lem serve: shop: the board's duty guard failed: Fault: {FAULT}")
-        == 2
+        == 1
     )
 
     runner.ticked(duty_of(here, MOMENT + timedelta(seconds=40), kept))
 
     assert calls == [0, 1, 2]
     assert kept.problems == {}
+
+
+def test_a_problem_that_holds_is_one_line_in_the_servers_log_and_on_the_board_each_tick(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The input of the backlog item, 2026-11-30: a problem that held filled `serve.log` to
+    its cap within one day with one line written again at each tick. Here the forge does not
+    answer from 09:00 to 12:00, 540 ticks of 20 s, and again at 14:00."""
+    words = ["gh: the forge does not answer"]
+
+    def tick(_duty: object) -> None:
+        if words[0]:
+            raise Refusal("forge", words[0], "the owner checks the network")
+
+    monkeypatch.setattr(runner, "DUTIES", (FORGE,))
+    monkeypatch.setattr(forge, "tick", tick)
+    here = here_of(tmp_path)
+    kept = Kept()
+    nine = MOMENT.replace(hour=9)
+    capsys.readouterr()
+
+    def at(moment: datetime) -> str | None:
+        runner.ticked(duty_of(here, moment, kept))
+        return kept.problems.get(runner.LOOK_FAILURE)
+
+    problem = (
+        "the board's look at GitHub failed: Refusal: gh: the forge does not answer. "
+        "the owner checks the network"
+    )
+    shown = [at(nine + timedelta(seconds=20 * step)) for step in range(541)]
+    assert shown == [problem] * 541
+    assert capsys.readouterr().err == f"lem serve: shop: {problem}\n"
+
+    words[0] = ""
+    assert at(nine.replace(hour=12)) is None
+    words[0] = "gh: the forge does not answer"
+    assert at(nine.replace(hour=14)) == problem
+    assert at(nine.replace(hour=14, second=20)) == problem
+    words[0] = "gh: the forge refused the token"
+    other = problem.replace("does not answer", "refused the token")
+    assert at(nine.replace(hour=14, second=40)) == other
+    assert capsys.readouterr().err.splitlines() == [
+        f"lem serve: shop: {problem}",
+        f"lem serve: shop: {other}",
+    ]
 
 
 def test_a_duty_fault_whose_words_change_writes_one_traceback_an_hour(
