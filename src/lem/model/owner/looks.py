@@ -32,8 +32,8 @@ type Kind = Literal[
 class Session(Frozen, frozen=True, kw_only=True):
     """The task's newest session: whether its pane has its agent, when it opened, whether
     it left the newest wake-up unanswered, whether its newest turn runs, and its signs of work
-    as `lem session list` reads them (whether they read, its newest sign, and a shell command
-    that runs).
+    as `lem session list` reads them (whether they read, its newest sign, a shell command that
+    runs, and the moment its newest turn ended, None while it runs or when not known).
 
     The terminal names its id. The saved cards name the questions that belong to it.
     """
@@ -47,6 +47,7 @@ class Session(Frozen, frozen=True, kw_only=True):
     signs: bool = False
     sign: Moment | None = None
     shell: bool = False
+    ended: Moment | None = None
 
 
 class Stop(Frozen, frozen=True, kw_only=True):

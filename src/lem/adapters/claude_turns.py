@@ -11,7 +11,9 @@ The turn is read from the newest decisive record that is not a subagent's (a sid
 and so ended; one that stopped on anything else (`end_turn`, `stop_sequence`, `refusal`,
 `max_tokens`) ended, and one with no stop decides nothing. A `user` record that is an interrupt
 ended; a local command's text and a compaction's summary decide nothing, since none runs a turn;
-any other (a prompt, a tool's result, a task notification, a skill's text) runs.
+any other (a prompt, a tool's result, a task notification, a skill's text) runs. The turn comes
+with the moment of the record that decides it, so that the one read of the transcript's end gives
+the moment an ended turn ended (`claude_tail.newest_turn`); a subagent's record never gives it.
 
 Three probes of 2026-11-23 over the 300 newest transcripts on the owner's Mac, Claude Code
 2.1.294 to 2.1.330 (`signs.py` on `main`): the main thread's assistant records stopped 53,528
@@ -66,12 +68,16 @@ def moment(stamp: str | None) -> datetime | None:
     return zoned.astimezone(UTC).replace(microsecond=0)
 
 
-def turn_of(records: Iterable[Entry]) -> Turn | None:
+def turn_of(records: Iterable[Entry]) -> tuple[Turn, datetime | None] | None:
     """Whether the session's newest turn runs or ended, by its newest decisive record of
-    `records`, newest first; None when no record decides."""
+    `records`, newest first, with the moment of that record (None when its time does not read);
+    None when no record decides."""
     own = (each for each in records if not each.sidechain)
-    decided = (assistant_turn(each) or user_turn(each) for each in own)
-    return next((turn for turn in decided if turn), None)
+    for entry in own:
+        turn = assistant_turn(entry) or user_turn(entry)
+        if turn:
+            return turn, moment(entry.timestamp)
+    return None
 
 
 def assistant_turn(entry: Entry) -> Turn | None:

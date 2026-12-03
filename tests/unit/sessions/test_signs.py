@@ -1,5 +1,5 @@
 """The rules of a Claude Code transcript's signs (`claude_turns`, `claude_tail`): whether the main
-thread's newest turn runs, its newest sign, and the read of a file from its end, over records of
+thread's newest turn runs and the moment it ended, its newest sign, and the read of a file from its end, over records of
 the forms the probes of 2026-11-23 read on the owner's Mac (`signs.py` on `main`)."""
 
 import json
@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from lem.adapters import claude_tail, claude_transcript, claude_turns
+from lem.adapters.claude_tail import Newest
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,7 +21,7 @@ def newest_first(*records: object) -> list[claude_transcript.Entry]:
 
 
 def turn(*records: object) -> str | None:
-    return claude_turns.turn_of(newest_first(*records))
+    return claude_tail.newest_turn(newest_first(*records)).turn
 
 
 def user(content: object, **flags: object) -> dict[str, object]:
@@ -169,6 +170,7 @@ def test_no_decisive_record_is_none() -> None:
     assert turn(*others) is None
     lines = (b"half a line", b"", b"[]")
     assert claude_turns.turn_of(claude_transcript.entries(lines)) is None
+    assert claude_tail.newest_turn(claude_transcript.entries(lines)) == Newest()
 
 
 def test_the_turn_reads_its_records_newest_first() -> None:
@@ -179,7 +181,7 @@ def test_the_turn_reads_its_records_newest_first() -> None:
 def test_a_record_whose_time_does_not_read_still_decides_the_turn() -> None:
     bad = {**assistant("end_turn"), "timestamp": "2026-02-31T10:00:00Z"}
     records = newest_first(PROMPT, assistant("tool_use", tool("Bash")), bad)
-    assert claude_turns.turn_of(records) == "ended"
+    assert claude_turns.turn_of(records) == ("ended", None)
     assert claude_turns.newest_sign(records) == ENDED_AT
 
 
@@ -224,7 +226,7 @@ def test_a_local_commands_output_after_the_newest_turn_moves_no_sign() -> None:
         {**stdout, "timestamp": later},
         {**SUMMARY, "timestamp": later},
     )
-    assert claude_turns.turn_of(records) == "ended"
+    assert claude_turns.turn_of(records) == ("ended", ENDED_AT)
     assert claude_turns.newest_sign(records) == ENDED_AT
 
 
@@ -238,4 +240,69 @@ def test_the_file_is_read_from_its_end_in_blocks(tmp_path: Path) -> None:
         assert read == expected, block
     assert claude_tail.file_sign(path) == REPLIED_AT
     assert claude_tail.file_sign(tmp_path / "gone.jsonl") is None
-    assert claude_tail.file_turn(tmp_path / "gone.jsonl") is None
+    assert claude_tail.file_turn(tmp_path / "gone.jsonl") == Newest()
+
+
+def newest(*records: object) -> Newest:
+    return claude_tail.newest_turn(newest_first(*records))
+
+
+def at(record: dict[str, object], stamp: str) -> dict[str, object]:
+    return {**record, "timestamp": stamp}
+
+
+ASKED_AT = datetime(2026, 11, 23, 11, 50, tzinfo=UTC)
+STOPPED_AT = datetime(2026, 11, 23, 11, 51, tzinfo=UTC)
+
+
+def test_a_turn_that_ended_on_end_turn_gives_the_moment_of_that_record() -> None:
+    assert newest(PROMPT, ENDED) == Newest(turn="ended", ended=ENDED_AT)
+    # A local command after the end runs no turn, so the moment stays at the end.
+    later = "2026-11-23T12:30:00Z"
+    assert newest(PROMPT, ENDED, at(CAVEAT, later), at(STDOUT, later)).ended == ENDED_AT
+
+
+def test_a_turn_that_ended_on_the_question_widget_gives_its_moment() -> None:
+    asks = at(
+        assistant("tool_use", tool("AskUserQuestion")), "2026-11-23T11:50:00.400Z"
+    )
+    assert newest(PROMPT, ENDED, at(PROMPT, "2026-11-23T11:49:00Z"), asks) == (
+        Newest(turn="ended", ended=ASKED_AT)
+    )
+
+
+def test_an_interrupt_gives_the_moment_of_the_interrupt() -> None:
+    running = assistant("tool_use", tool("Bash"))
+    stopped = user(
+        [{"type": "text", "text": "[Request interrupted by user]"}],
+        timestamp="2026-11-23T11:51:00Z",
+    )
+    assert newest(PROMPT, running, stopped) == Newest(turn="ended", ended=STOPPED_AT)
+
+
+def test_a_turn_that_runs_or_that_no_record_decides_gives_no_moment() -> None:
+    assert newest(ENDED, PROMPT) == Newest(turn="runs")
+    assert newest(PROMPT, ENDED, RESULT).ended is None
+    assert newest() == Newest()
+    assert newest(CAVEAT, RELOAD, assistant(None)) == Newest()
+
+
+def test_a_subagents_newer_record_leaves_the_moment_alone() -> None:
+    looked = at(user("Look at the code", isSidechain=True), "2026-11-23T12:00:00Z")
+    done = at(assistant("end_turn", isSidechain=True), "2026-11-23T12:05:00Z")
+    assert newest(PROMPT, ENDED, looked, done).ended == ENDED_AT
+    # While the main thread runs, a subagent's end gives no moment either.
+    running = assistant("tool_use", tool("Agent"))
+    assert newest(PROMPT, running, looked, done) == Newest(turn="runs")
+
+
+def test_an_end_whose_time_does_not_read_gives_no_moment() -> None:
+    bad = at(ENDED, "2026-02-31T10:00:00Z")
+    assert newest(PROMPT, bad) == Newest(turn="ended")
+
+
+def test_the_file_gives_the_turn_and_its_moment_in_one_read(tmp_path: Path) -> None:
+    path = tmp_path / "t.jsonl"
+    records = (PROMPT, ENDED, at(CAVEAT, "2026-11-23T12:30:00Z"))
+    path.write_text("".join(f"{json.dumps(each)}\n" for each in records))
+    assert claude_tail.file_turn(path) == Newest(turn="ended", ended=ENDED_AT)

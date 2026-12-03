@@ -3,9 +3,9 @@ it opened in, whether the terminal still has it, whether an agent runs in it, wh
 looks at it, whether its newest wake went unanswered, and its signs of work (`session.cmd_list`
 on `main`).
 
-A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`
-and `turn` null, `shell` and `signs` false. The terminal is asked only when a task has a session
-on record.
+A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
+`turn` and `ended` (the moment its newest turn ended) null, `shell` and `signs` false. The
+terminal is asked only when a task has a session on record.
 """
 
 from typing import TYPE_CHECKING
@@ -50,6 +50,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     shell: bool
     signs: bool
     turn: str | None
+    ended: Moment | None
 
 
 def list_sessions(

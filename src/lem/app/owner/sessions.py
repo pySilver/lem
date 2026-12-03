@@ -89,6 +89,7 @@ def session_of(
         signs=entry.signs,
         sign=entry.sign,
         shell=entry.shell,
+        ended=entry.ended,
     )
 
 

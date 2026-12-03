@@ -572,6 +572,13 @@ def test_the_turn_is_the_one_of_the_transcript_whose_main_thread_wrote_the_newes
     harness.signs_of["c2"] = Signs(sign=LATER, turn="runs")
     read = signs.read_signs(here, SLUG, "S-1")
     assert (read.sign, read.turn) == (HOUR, "runs")
+    # the moment the turn ended is the same transcript's as the turn
+    harness.signs_of["c1"] = Signs(sign=HOUR, turn="ended", ended=MOMENT)
+    harness.signs_of["c2"] = Signs(sign=LATER, turn="ended", ended=LATER)
+    read = signs.read_signs(here, SLUG, "S-1")
+    assert (read.sign, read.turn, read.ended) == (HOUR, "ended", LATER)
+    harness.signs_of["c2"] = Signs(sign=LATER, turn="runs")
+    assert signs.read_signs(here, SLUG, "S-1").ended is None
 
 
 def test_the_inbox_wakes_a_live_session_and_opens_none(tmp_path: Path) -> None:

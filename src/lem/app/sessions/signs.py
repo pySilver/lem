@@ -1,13 +1,13 @@
 """The signs of work of a task's session, over its Claude Code sessions: the newest sign, whether a
-shell command of it runs, whether they could be read, and whether its newest turn runs
-(`signs.read_signs` on `main`).
+shell command of it runs, whether they could be read, whether its newest turn runs, and the
+moment that turn ended (`signs.read_signs` on `main`).
 
 A session's transcripts are the ones of the task (the harness's rule of the design's part 3)
 whose Claude Code session the `session-start` hook put on record in that agterm session, its pane
 matched in no regard to case: an old pane's `/clear`, or a line with no pane, counts for none.
 The newest sign is the newest of all transcripts. The turn and shell come from transcripts
-whose process the harness could read. With no process that reads, the guard reads the task's
-record alone.
+whose process the harness could read, and the turn's end from the same transcript as the turn.
+With no process that reads, the guard reads the task's record alone.
 """
 
 from functools import partial
@@ -29,12 +29,13 @@ type Pairs = tuple[tuple[Transcript, Signs], ...]
 
 class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """A session's signs of work: its newest sign, a shell command that runs, whether they
-    read, and whether its newest turn runs or ended."""
+    read, whether its newest turn runs or ended, and the moment it ended."""
 
     sign: Moment | None = None
     shell: bool = False
     signs: bool = False
     turn: str | None = None
+    ended: Moment | None = None
 
 
 def own_transcripts(here: Here, slug: str, session: str) -> tuple[Transcript, ...]:
@@ -56,7 +57,8 @@ def read_signs(here: Here, slug: str, session: str) -> Read:
 
 
 def combined(pairs: Pairs, harness: Harness) -> Read:
-    """The newest transcript sign, and the turn and shell of processes that read."""
+    """The newest transcript sign, the shell of processes that read, and the turn and its end
+    of the main one among them."""
     stamps = (one.sign for _, one in pairs if one.sign is not None)
     newest = max(stamps, default=None)
     live = tuple(pair for pair in pairs if pair[1].read)
@@ -68,6 +70,7 @@ def combined(pairs: Pairs, harness: Harness) -> Read:
         shell=any(one.shell for _, one in live),
         signs=True,
         turn=main[1].turn,
+        ended=main[1].ended,
     )
 
 
