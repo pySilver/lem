@@ -182,12 +182,12 @@ def test_enter_escape_arrows_and_clicks_in_the_task_panel(
     page.keyboard.press("Enter")
     panel(page, CART)
     page.keyboard.press("Escape")
-    page.locator(f".wi[data-task='{ROUNDING}']").click()
-    panel(page, ROUNDING)
+    page.locator(f".wi[data-task='{STOCK}']").click()
+    panel(page, STOCK)
     page.keyboard.press("Escape")
-    marked(page, ROUNDING)
+    marked(page, STOCK)
     page.keyboard.press("Enter")
-    panel(page, ROUNDING)
+    panel(page, STOCK)
 
 
 def test_text_fields_modifiers_and_an_empty_kanban_let_the_keys_pass(
