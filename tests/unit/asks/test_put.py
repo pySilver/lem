@@ -245,20 +245,22 @@ INDENTED = world.LINE_ASK + "\n  :::question-text\n  Anything else?\n  :::\n"
 
 
 @pytest.mark.parametrize(
-    ("text", "lines"),
+    ("text", "line"),
     [
-        pytest.param(TILDES, "lines 6, 11", id="a-sample-in-a-tilde-fence"),
-        pytest.param(INDENTED, "lines 3, 12", id="an-indented-block"),
+        pytest.param(TILDES, "line 6 (:::question)", id="a-sample-in-a-tilde-fence"),
+        pytest.param(INDENTED, "line 12 (:::question-text)", id="an-indented-block"),
     ],
 )
 def test_an_ask_whose_blocks_the_inbox_counts_otherwise_is_refused_before_its_send(
-    checkout: Path, fake: FakePlannotator, tmp_path: Path, text: str, lines: str
+    checkout: Path, fake: FakePlannotator, tmp_path: Path, text: str, line: str
 ) -> None:
     path = world.ask_file(tmp_path / "session", text)
     with pytest.raises(Refusal) as refused:
         world.put_ask(checkout, fake, path)
     assert refused.value.code == "ask-markdown"
-    assert f"it opens 2 ({lines}) where Lem reads 1" in refused.value.why
+    assert f"the Inbox opens a question block at {line}, where Lem opens none" in (
+        refused.value.why
+    )
     assert world.read(checkout).task.asks == ()
     assert fake.messages == []
 

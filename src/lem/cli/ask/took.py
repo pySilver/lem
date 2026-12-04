@@ -5,12 +5,15 @@
     lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID]
 
 `--page`: the end of the page N the ask ID opened, FILE the page's decision line as Plannotator
-printed it, read against that page's own list of questions; an answer Lem cannot read leaves
-every question of the page waiting, and the command is refused with what it could not read.
-`--inbox`: after the owner's reply REPLY_ID, each answer the Inbox holds for the task's asks, by
-their keys in their messages, with his own words in each reply no `took` handled, for the
-session's read. `--typed`: his words as the answer to the question ASK/N, typed in the terminal
-or written in a reply with no pick (`--reply` names that reply).
+printed it, read against that page's own list of questions; his words that name no option keep
+their question waiting and come back in `unread`, with the line of `--typed` that takes them, and
+any other answer Lem cannot read leaves every question of the page waiting, and the command is
+refused with what it could not read. `--inbox`: after the owner's reply REPLY_ID, each answer the
+Inbox holds for the task's asks, by their keys in their messages, with his own words in each
+reply no `took` handled, for the session's read; an answer Lem cannot read, his words with no
+pick too, comes back in `unread`, and its reply stays unhandled. `--typed`: his words as the
+answer to the question ASK/N, typed in the terminal or written in a reply with no pick (`--reply`
+names that reply, handled once no other question it carried words for waits).
 
 The first answer of each question is recorded with the withdrawal of the questions it answered
 in the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the

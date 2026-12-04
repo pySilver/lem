@@ -5,9 +5,13 @@ comes from"; decision 4 of the plan's ladder).
 
 The reply names the thread the session was woken for. The command gives the owner's own words in
 every reply of his in the thread after an ask's message that no `took` handled, in their order,
-for the session's read; a reply is handled for an ask once an answer of it is recorded. The
-criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with a
-Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
+for the session's read; a reply is handled for an ask once an answer of it is recorded, but for a
+reply that carried an answer Lem could not read (`unread`: his words with the line of `lem ask
+took --typed` that takes them, any other fault with its why alone): it stays unhandled while a
+read of the thread gives that fault, so `lem ask show` lists it until the session took his words
+(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4).
+The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
+a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 """
 
 from dataclasses import dataclass
@@ -36,9 +40,12 @@ class Taking:
     where: criteria_took.Where
     unhandled: inbox_thread.Replies
 
-    def handled(self, ask: Ask) -> tuple[str, ...]:
-        """The replies that come after the ask's message, which an answer of it handles."""
-        return tuple(one.id for one in self.unhandled if ask.id in one.asks)
+    def handled(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
+        """The replies that come after the ask's message, which an answer of it handles, but
+        each that carried an answer `read` could not read."""
+        faulted = {one.reply for one in read.faults}
+        after = (one.id for one in self.unhandled if ask.id in one.asks)
+        return tuple(one for one in after if one not in faulted)
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -55,7 +62,7 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
         return criteria_of(now, ask, message)
     read = inbox_read.read_ask(ask, message)
     came = ("inbox", clock.now(), None)
-    step = taking.answered(read.picks, came, now.handled(ask))
+    step = taking.answered(read.picks, came, now.handled(ask, read))
     state = places.workspace(now.where.folder).state
     done = taking.wrote(state, now.where.slug, ask.id, step)
     return Took(
@@ -63,7 +70,7 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
         recorded=done.recorded,
         before=done.before,
         waiting=page_end.waiting(done.ask),
-        unread=read.faults,
+        unread=read.told(now.where.slug, ask.id),
     )
 
 

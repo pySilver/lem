@@ -1,10 +1,12 @@
 """The end of a page of questions read and written
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from";
 criterion 9): the strict reader reads the feedback against
-that page's own list of keys (`model/asks/page_read.py`); an answer it cannot read leaves the
-whole page unread, its end is written as `unread`, and the command is refused with what Lem
-could not read; else the page's end and its answers are written in one write, with what they
-owe.
+that page's own list of keys (`model/asks/page_read.py`). A page records what it could read
+(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 6): when each fault is a fault of
+his words, the page's end and its answers are written in one write, with what they owe, each
+question with his words stays open, and its fault comes back as `unread` with the line of
+`lem ask took --typed` that takes them. Any other fault leaves the whole page unread: its end is
+written as `unread`, and the command is refused with what Lem could not read.
 """
 
 from functools import partial
@@ -60,23 +62,27 @@ def answered(read: page_read.PageRead, page: int) -> taking.Step:
 
 
 def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> Took:
-    """What the command says of the answers the page recorded."""
+    """What the command says of the answers the page recorded, and of his words it left for
+    the session."""
+    ask = done.ask.id
     return Took(
         task=slug,
         recorded=done.recorded,
         before=done.before,
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=page),
+        unread=tuple(one.told(slug, ask) for one in read.worded),
     )
 
 
 def questions(where: Where, asked: PageEnd, text: str) -> Took:
-    """Read the feedback `text` of a page of questions, and record its end and its answers;
-    refused, with its end written as `unread`, when an answer does not read."""
+    """Read the feedback `text` of a page of questions, and record its end and the answers it
+    could read; refused, with its end written as `unread`, when a fault other than his words
+    leaves the whole page unread."""
     state, slug = where
     ask = taking.found(release.checked(state, slug), asked.ask)
     read = page_read.read_page(text, page_end.keys_of(ask, asked.page), ask)
-    if read.faults:
+    if read.unread_whole():
         raise refused(where, asked, read)
     done = taking.wrote(state, slug, ask.id, answered(read, asked.page))
     return took_of(slug, done, read, asked.page)

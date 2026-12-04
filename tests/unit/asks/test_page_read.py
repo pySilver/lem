@@ -1,13 +1,15 @@
 """The strict read of a page's feedback against that page's own list of keys (criterion 9 of
 `docs/plans/2026-12-04-questions-on-plannotator.md`): each answer names a question of the page by
-its number and its prompt, and an option it has, or the whole page is unread."""
+its number and its prompt, and an option it has, or the whole page is unread; his words that name
+no option are a fault of words, which keeps only their question open (criterion 2 and decision 6
+of `docs/plans/2026-12-04-ask-answers-never-lost.md`)."""
 
 from typing import TYPE_CHECKING
 
 import pytest
 
 from fakes.records import MOMENT
-from lem.model.asks import feedback, made, page_read, reading
+from lem.model.asks import answer_lines, feedback, made, page_read, reading, unread
 from unit.asks import world
 
 if TYPE_CHECKING:
@@ -169,11 +171,6 @@ def test_a_prompt_that_is_not_that_pages_question_for_its_key_is_unread(
     ("lines", "found"),
     [
         pytest.param(
-            ("Answer: Other: a file per week",),
-            "his own words, which name no option",
-            id="other",
-        ),
-        pytest.param(
             ("Answer:", "- A", "- B"),
             "2 picks of a question that takes one",
             id="two-picks",
@@ -191,6 +188,92 @@ def test_an_answer_lem_cannot_read_as_one_leaves_the_page_unread(
     said = read(world.feedback(world.answer(1, FORM, *lines)))
     (fault,) = said.faults
     assert found in fault
+    assert (said.worded, said.unread_whole()) == ((), True)
+
+
+@pytest.mark.parametrize(
+    ("lines", "found", "typed"),
+    [
+        pytest.param(
+            ("Answer:", "> the second one"),
+            "his words 'the second one' name no option of it, and he picked none",
+            unread.LABEL,
+            id="words-with-no-pick",
+        ),
+        pytest.param(
+            ("Answer: Other: a file per week",),
+            "his own words, which name no option: 'a file per week'",
+            unread.WORDS,
+            id="other",
+        ),
+    ],
+)
+def test_his_words_that_name_no_option_are_a_fault_of_words_that_keeps_the_page_read(
+    lines: tuple[str, ...], found: str, typed: str
+) -> None:
+    said = read(
+        world.feedback(
+            world.answer(1, FORM, *lines), world.answer(2, CELL, "Answer: Yes")
+        )
+    )
+    assert [pick.number for pick in said.picks] == [2]
+    (worded,) = said.worded
+    assert (worded.number, worded.typed, worded.reply) == (1, typed, None)
+    assert worded.why == f"the question {FORM!r}: {found}"
+    assert said.faults == (worded.told(),)
+    assert not said.unread_whole()
+
+
+def test_his_words_and_a_prompt_that_does_not_match_leave_the_whole_page_unread() -> (
+    None
+):
+    said = read(
+        world.feedback(
+            world.answer(1, FORM, "Answer:", "> the second one"),
+            world.answer(2, FORM, "Answer: A"),
+        )
+    )
+    assert len(said.worded) == 1
+    assert said.unread_whole()
+
+
+@pytest.mark.parametrize(
+    ("said", "block"),
+    [
+        pytest.param(answer_lines.Said(skipped=True), "question", id="a-skip"),
+        pytest.param(
+            answer_lines.Said(note="only for the CSV"), "question", id="a-note"
+        ),
+        pytest.param(
+            answer_lines.Said(text="notes-2026-12"), "question-text", id="words"
+        ),
+        pytest.param(
+            answer_lines.Said(skipped=True, text="later"),
+            "question",
+            id="a-skip-with-words",
+        ),
+    ],
+)
+def test_a_skip_a_note_alone_and_a_question_in_words_read_as_before(
+    said: answer_lines.Said, block: str
+) -> None:
+    ask = ask_of(COLUMNS if block == "question-text" else world.TWO_ASK)
+    (question,) = [one for one in ask.questions if one.block == block][:1]
+    assert unread.unread_of(question, said, "msg_2") is None
+
+
+def test_the_line_of_a_fault_of_words_names_the_task_the_question_and_the_reply() -> (
+    None
+):
+    (question, _) = ask_of().questions
+    said = answer_lines.Said(text="the second one")
+    found = unread.unread_of(question, said, "msg_2")
+    assert found is not None
+    assert found.told("export", "q1-x").endswith(
+        '; the session reads them and takes them with lem ask took export --typed "LABEL" '
+        "--question q1-x/1 --reply msg_2"
+    )
+    assert found.told().endswith("takes them with lem ask took --typed")
 
 
 def test_his_own_words_outside_the_answers_are_the_rest_and_plannotators_lines_are_not() -> (

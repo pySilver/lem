@@ -7,10 +7,17 @@ server, returns the first message (`plannotator inbox --help`, `idempotency_key`
 when the two senders differ, `tests/contract/test_plannotator.py`); the receipt is written after
 it, with the sender and each question's key in the message, onto the ask as the record holds it
 then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
-record as it is: that one names the sender of the message. When the Inbox gives another number of
-question keys than the ask holds, the receipt is kept with no key bound and the send is refused:
-his answers there would bind to the wrong questions (`model/asks/inbox_blocks.py` keeps such an
-ask from its send).
+record as it is: that one names the sender of the message.
+
+Before the send, the stored text is read as the Inbox reads it (`model/asks/inbox_blocks.py`):
+an ask whose question block the Inbox would open or end on another line than Lem is not sent,
+and stays on record with no receipt. Each send passes here: `lem ask put`, whose check refused
+such a text before it was recorded; the send again of `lem ask show` and of the board's server
+of an ask on record with no receipt; and the criteria's ask, whose drafted text was checked before
+it was recorded (`criteria_draft.py`). When the Inbox gives another number of question keys
+than the ask holds (a block whose lines agree but whose body the Inbox does not read as a
+question), the receipt is kept with no key bound and the send is refused: his answers there
+would bind to the wrong questions.
 """
 
 from functools import partial
@@ -19,7 +26,7 @@ from typing import TYPE_CHECKING
 from lem.app.asks import stored
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept
+from lem.model.asks import inbox_blocks, kept, reading
 from lem.ports.plannotator_inbox import Message, Sent
 from lem.records.asks import Ask, Receipt, Sender
 from lem.store import places
@@ -54,6 +61,32 @@ def unsent(ask: Ask, slug: str, refusal: Refusal) -> Refusal:
     )
 
 
+def checked(message: Message, ask: Ask, slug: str) -> None:
+    """Refuse the send of `message`, the ask `ask` of the task `slug`, when the Inbox would read
+    a question block of it from another first line or to another last line than Lem does."""
+    parsed = reading.read(message.body, ask.path)
+    fault = inbox_blocks.fault(parsed.inbox, parsed.blocks)
+    if fault is None:
+        return
+    raise Refusal(
+        "ask-blocks",
+        f"the ask {ask.id} of {slug} lacks {fault}; it is on record with no receipt, and Lem "
+        "does not send it",
+        f'run lem ask close {slug} {ask.id} --why "asked again", then put the ask again with '
+        "each `:::` line kept out of its question blocks",
+    )
+
+
+def delivered(inbox: Messages, message: Message, ask: Ask, slug: str) -> Sent:
+    """The Inbox's receipt of `message`, the ask `ask` of the task `slug`, after the check of
+    its blocks; a send the Inbox did not take is refused with the ask on record."""
+    checked(message, ask, slug)
+    try:
+        return inbox.send(message)
+    except Refusal as refusal:
+        raise unsent(ask, slug, refusal) from refusal
+
+
 def keys_differ(ask: Ask, slug: str, keys: int) -> Refusal:
     """The refusal of a message whose question keys the Inbox counted otherwise than the ask."""
     return Refusal(
@@ -62,8 +95,9 @@ def keys_differ(ask: Ask, slug: str, keys: int) -> Refusal:
         f"which holds {len(ask.questions)}, so Lem cannot bind his answers there to its "
         "questions",
         f'run lem ask close {slug} {ask.id} --why "asked again", which withdraws the whole '
-        "message, then put the ask again with each block's `:::` line at its first column "
-        "and no sample of a block outside a fence of backticks",
+        "message, then put the ask again with the question of each block on a line of its "
+        "own that is no option and no `Recommended:` line, and starts with no arrow (`→`, "
+        "`->` or `=>`), which the Inbox reads as the recommendation",
     )
 
 
@@ -82,12 +116,11 @@ def sent(
     inbox: Messages, where: tuple[Path, str], ask: Ask, sender: Sender, now: Moment
 ) -> Ask:
     """Send the ask of the task `where` names (its state folder and its slug) as `sender`, and
-    write its receipt; the ask as it is on record after it."""
+    write its receipt; the ask as it is on record after it. Refused before the send, with the
+    ask on record and no receipt, when the Inbox would read a question block of its stored text
+    on other lines than Lem."""
     state, slug = where
-    try:
-        receipt = inbox.send(message_of(where, ask))
-    except Refusal as refusal:
-        raise unsent(ask, slug, refusal) from refusal
+    receipt = delivered(inbox, message_of(where, ask), ask, slug)
     change = partial(
         kept.received,
         ask_id=ask.id,

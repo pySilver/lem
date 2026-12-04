@@ -4,9 +4,10 @@
 - Approve, or Yes, with no note is his yes;
 - No with no note is his No, with the words "No, with no note";
 - a note of his, with any pick or with none, is for the session's read: a note that names a
-  criterion or the set's scope is his No, also in doubt; one that only gives a direction is his
-  yes with Approve or Yes and goes into `directions.md`, and with an explicit No or with no pick
-  it goes into `directions.md` and the criteria still wait for his own Yes;
+  criterion or the set's scope is his No, also in doubt; one that only gives a direction goes
+  into `directions.md` and is his yes with Approve or Yes; with an explicit No it is his No with
+  that note, and the session asks again on the same criteria (`lem criteria change
+  --unchanged`); with no pick and no Approve the criteria still wait for his own Yes;
 - a closed page, or no pick and no note, is neither.
 
 Whether a note names a criterion or only gives a direction is the session's judgment, not

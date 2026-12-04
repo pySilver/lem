@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_read, inbox_thread
 from lem.app.asks.took_out import Note, notes_of
-from lem.model.asks import page_end, page_read, picked
+from lem.model.asks import page_end, page_read, unread
 from lem.ports.plannotator_pages import Approved, Dismissed
 
 if TYPE_CHECKING:
@@ -57,7 +57,7 @@ def answer_of(ask: Ask, message: ThreadMessage) -> Noted:
     if found is None or found.answer is None:
         return None, ()
     said = inbox_read.said_of(found.answer)
-    fault = picked.fault_of(ask.questions[0], said)
+    fault = unread.fault_of(ask.questions[0], said)
     notes = notes_of((fault, said.note), reply=found.sent_reply_id)
     return (None if fault or not said.picks else said.picks[0]), notes
 

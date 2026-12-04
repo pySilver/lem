@@ -18,7 +18,9 @@ session.
 - one question block or more, each opened by `:::question` (one pick), `:::question-multi`
   (several picks) or `:::question-text` (his words) at the start of its line, with its question as
   its first line, and closed by a `:::` line; a sample of a block goes in a fence of backticks,
-  since the Inbox reads one in a `~~~` fence as a block;
+  since the Inbox reads one in a `~~~` fence as a block, and no line that is `:::` alone stands
+  inside a question block, also inside a fence: the Inbox ends the block at that line and shows
+  a text box in place of the options;
 - in a choice block, two options or more, each `- [ ] LABEL` or `- [ ] LABEL — WHAT HE WOULD SEE`,
   and one line `Recommended: LABEL`, your guess, whose option stands first among them; its reason
   goes on a line `Why: ...`;
@@ -27,15 +29,22 @@ session.
 
 Keep the file in the task directory (`lem task dir SLUG`). A picture, `![ALT](PATH)` with a path
 relative to the file or absolute, is copied with it, so the Inbox and every page show it later.
-`lem ask put` checks the file and refuses it with each part it lacks, writing nothing; else it
-copies it to `ask/ID/question.md` of the task's folder, records it, and sends it to the task's
-thread in his Inbox as this session. Its `result` gives `ask` (the ask's id), `kind`, `thread` (the
-thread's link) and `say`. With no Inbox that runs it refuses (`plannotator-no-inbox`) and nothing
-goes anywhere: say its `why` and its fix, `lem doctor`, in one line, mark the session as waiting,
-and put the ask again once he says the Inbox runs. No question falls back to a page or a line
-alone. When the Inbox reads another number of questions in the message than the ask holds, `put`
-refuses with `ask-keys`, since his answers there cannot be bound: run the `lem ask close` its fix
-gives, which withdraws the whole message, and put the ask again.
+`lem ask put` checks the file and refuses it with each part it lacks, writing nothing
+(`ask-markdown`); a block the Inbox would read from another line or to another line than Lem is
+such a part, named by its line. Write what it names again (a sample with no `:::` line in the
+block, a `:::note` closed by a `:::` of its own) and put the ask again: nothing went out, so he
+sees only the fixed question. Else it copies it to `ask/ID/question.md` of the task's folder,
+records it, and sends it to the task's thread in his Inbox as this session. Its `result` gives
+`ask` (the ask's id), `kind`, `thread` (the thread's link) and `say`. With no Inbox that runs it
+refuses (`plannotator-no-inbox`) and nothing goes anywhere: say its `why` and its fix, `lem
+doctor`, in one line, mark the session as waiting, and put the ask again once he says the Inbox
+runs. No question falls back to a page or a line alone. When the Inbox reads another number of
+questions in the message than the ask holds, `put` refuses with `ask-keys`, since his answers there
+cannot be bound: run the `lem ask close` its fix gives, which withdraws the whole message, and put
+the ask again. Every send checks the blocks again, the send by `lem ask show` and by the board's
+server of an ask on record with no receipt too: one the Inbox would read on other lines is refused
+with `ask-blocks` and stays on record unsent. Run its fix, `lem ask close SLUG ASK --why "asked
+again"`, and put a fixed ask.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 
@@ -69,9 +78,12 @@ tailnet. A task shows one page at a time (`page-open`). Its `result.ended`:
   the questions still wait in the Inbox, and no page of that ask opens again by itself. Run `lem
   ask page SLUG ID --again` only on his word.
 
-A page whose answer Lem cannot read gives no `result`: the command exits 1 with `ask-unread`, whose
-`why` says what Lem could not read. It recorded no answer, and every question of the page still
-waits. Say in one line what Lem could not read.
+A page where Lem could not read only his words (with no pick on a choice question, or under
+"Other") ends `answered`: its picks are recorded, each question with his words still waits, and
+`took.unread` holds each one with the line that takes it (below). A page with any other answer Lem
+cannot read gives no `result`: the command exits 1 with `ask-unread`, whose `why` says what Lem
+could not read. It recorded no answer, and every question of the page still waits. Say in one line
+what Lem could not read.
 
 `unseen`, when present, says that agterm's tree could not be read while the page ran, so a close
 of its overlay was not seen: say it in one line.
@@ -84,8 +96,28 @@ closes a page of the ask that still runs:
 - typed here: `lem ask took SLUG --typed "HIS WORDS" --question ASK/N`, with the key `ASK/N` that
   `lem ask show` lists for each question that waits;
 - in the Inbox: `lem ask took SLUG --inbox REPLY_ID`. Lem reads each pick from the Inbox's own
-  record of the question; his words with no pick are yours to read, and you take them with
-  `--typed "HIS WORDS" --question ASK/N --reply REPLY_ID`.
+  record of the question, and takes no pick from his words by itself.
+
+**His words that Lem could not read.** His words for a `:::question` or a `:::question-multi`,
+with no pick or under "Other", record nothing: `took` names each in `unread`, his words and the
+line that takes them, `lem ask took SLUG --typed "LABEL" --question ASK/N --reply REPLY_ID`
+(`"WORDS"` under "Other"; with no `--reply` from a page). Read his words:
+
+- They name one option plainly ("the second one" of A, B and C is B): run the line with that
+  option's label, and say in the thread, in one line, that you took B from his words. Under
+  "Other", his words that name no option are his answer: run the line with them.
+- They name no option: ask him once which option he means. The Inbox shows his question as sent
+  once he sent his words, so put a new ask (`lem ask put`) that holds the same choice block, his
+  words quoted above it. His pick there is `lem ask took SLUG --inbox REPLY_ID` on the new ask;
+  then take the same label for the first question with the line of `unread`, the reply of his
+  words. From a page the first question still waits open in the Inbox: ask in one line in the
+  thread and here, and put no new ask. Until he answers, `lem ask show` lists each question as
+  waiting.
+
+The reply that carried his words stays unhandled, and `lem ask show` lists it, until each question
+it carried words for has an answer. A take with `--reply` while another question of the ask waits
+reads the Inbox: with no Inbox that runs it is refused (`plannotator-no-inbox`), so take it again
+once the Inbox runs.
 
 Act on his pick as on his typed word, by the stage that waits for it. A question answered before
 records nothing: `took` prints the answer on record and where it came from (`before`); act on that
@@ -93,6 +125,7 @@ one, and say in the thread, in one line, which answer was taken and where. The q
 still wait (`waiting`) stay in the Inbox; when you need them at the Mac, `lem ask page` opens a page
 of those alone. When the withdrawal fails (the Inbox stopped), the answer stays on record and the
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
+Its `why` also names each answer Lem could not read, with its line: read it as `unread` above.
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
 itself, the same text in the Inbox and on the page. Above the criteria it puts what it reads in the
@@ -106,7 +139,9 @@ split between the families first, then each criterion a persona flagged as you w
 answers that flagged it quoted beside it, and the grilling's line `said` when no agent of it
 started. While the newest read of this text flagged a criterion or
 split, `put` refuses the ask without it (`personas-part`); a `:::` line or a picture that is not
-there refuses it too (`above-markdown`). Its kind comes from the `Size:` line: a line for the fast
+there refuses it too (`above-markdown`). A line of the whole text that the Inbox would still read
+as a block (`$$x$$ :::note` after display math) refuses it with `ask-blocks`, before anything is on
+record: change that line where it stands and put the criteria's ask again. Its kind comes from the `Size:` line: a line for the fast
 track's one criterion, a page for the standard track's set, which `lem ask page` opens. Putting it
 again withdraws the older one. Its answer is the wait's own question's:
 `lem ask show` gives that question's id and the mark of the text the ask shows under the ask's

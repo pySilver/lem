@@ -18,12 +18,16 @@ OWN = re.compile(
     re.IGNORECASE,
 )
 RECOMMENDED = "recommended"
+# The first and last line of a block in the text as written.
+type Span = tuple[int, int]
 
 
 class Read(Frozen, frozen=True, kw_only=True):
     """One block as read: its number in the file, its kind, its question, its choices, the text
     of each `Recommended:` line, the names of its other lines of its own (`holds up`,
-    `stopped`), and whether a `:::` line closed it."""
+    `stopped`), whether a `:::` line closed it, and its first and last line in the text as
+    written, numbered from 1 among the lines split at each line feed, as the owner's Inbox
+    numbers them (`inbox_walk.py`): its opener, and its `:::` line or the text's last line."""
 
     number: int
     block: Block
@@ -32,6 +36,8 @@ class Read(Frozen, frozen=True, kw_only=True):
     recommended: tuple[str, ...]
     own: tuple[str, ...]
     closed: bool
+    first: int
+    last: int
 
 
 def words(line: str) -> bool:
@@ -43,9 +49,10 @@ def words(line: str) -> bool:
 
 
 def read_block(
-    number: int, block: Block, lines: tuple[str, ...], *, closed: bool
+    number: int, block: Block, lines: tuple[str, ...], *, closed: bool, span: Span
 ) -> Read:
-    """The block of kind `block`, of `lines` between its opener and its end."""
+    """The block of kind `block`, of `lines` between its opener and its end, whose first and
+    last line in the text as written are `span`."""
     own = [found for found in map(OWN.match, lines) if found is not None]
     names = tuple(found["name"].lower() for found in own)
     return Read(
@@ -60,4 +67,12 @@ def read_block(
         ),
         own=names,
         closed=closed,
+        first=span[0],
+        last=span[1],
     )
+
+
+def named(block: Read) -> str:
+    """How a fault names the block: its number and its question."""
+    prompt = block.prompt or "no question"
+    return f"block {block.number} ({prompt})"

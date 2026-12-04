@@ -6,7 +6,8 @@ The first answer of each question is recorded with the effects it owes in the sa
 withdrawal of the questions it answered in the Inbox (not for an answer from the Inbox, where he
 already sent it), the stop of each other page of the ask that still runs, and the replies Lem
 handled. Then each effect runs; one that fails stays due, and the command is refused with the
-answers on record. A second answer records nothing and says the first, with where it came from.
+answers on record and each answer Lem could not read, so his words still reach the session. A
+second answer records nothing and says the first, with where it came from.
 """
 
 from functools import partial
@@ -69,8 +70,18 @@ def wrote(state: Path, slug: str, ask_id: str, step: Step) -> answering.Applied:
     return written(state, slug, partial(made, ask_id=ask_id, step=step))
 
 
+def unread_of(took: Took) -> str:
+    """The answers `took` could not read, each with its line, as a refusal adds them; empty
+    when it read each."""
+    if not took.unread:
+        return ""
+    listed = "; ".join(took.unread)
+    return f"; Lem could not read these answers, which wait: {listed}"
+
+
 def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Took:
-    """Run what the task's asks owe; refused, with the answers on record, when one fails."""
+    """Run what the task's asks owe; refused, with the answers on record and the answers Lem
+    could not read, when one fails."""
     failed = due.ran(state, slug, plannotator)
     if not failed:
         return took
@@ -83,6 +94,7 @@ def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Too
     why = "; ".join(failed)
     raise Refusal(
         "ask-effect-due",
-        f"{on_record}, and an effect they owe did not run and stays due: {why}",
+        f"{on_record}, and an effect they owe did not run and stays due: {why}"
+        f"{unread_of(took)}",
         f"once the Inbox runs (lem doctor), lem ask show {slug} or lem ask took runs it again",
     )

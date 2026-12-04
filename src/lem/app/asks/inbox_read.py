@@ -5,16 +5,22 @@ that answers two messages, each with a Q1, binds each answer to its own message'
 
 Only a `sent` answer is his: a pick he has not sent yet (`picked`) answers nothing. A question
 the Inbox holds with no pick still waits. A pick that names no option of the question, or his
-own words for a choice (`Other`), is a fault for that question alone, which the session reads.
+own words for a choice question, under `Other` or with no pick, is a fault for that question
+alone, which the session reads; each fault keeps the reply that carried it. A question whose
+answer on record came from the same reply gives no fault, so a later read of the thread does not
+report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision
+4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
+are still a fault, so they are never dropped with no word.
 """
 
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, feedback, picked
+from lem.model.asks import answer_lines, feedback, picked, unread
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
+    from lem.ports.plannotator import Inbox
     from lem.ports.plannotator_threads import (
         ThreadAnswer,
         ThreadMessage,
@@ -26,15 +32,21 @@ SENT = "sent"
 
 
 class InboxRead(Frozen, frozen=True, kw_only=True):
-    """What the Inbox holds of an ask's answers: each answer Lem read, and each it could not."""
+    """What the Inbox holds of an ask's answers: each answer Lem read, and each it could not,
+    with the reply that carried it."""
 
     picks: tuple[picked.Pick, ...] = ()
-    faults: tuple[str, ...] = ()
+    faults: tuple[unread.Unread, ...] = ()
 
     def plus(self, other: InboxRead) -> InboxRead:
         """This read, then `other`."""
         picks = (*self.picks, *other.picks)
         return InboxRead(picks=picks, faults=(*self.faults, *other.faults))
+
+    def told(self, slug: str, ask: str) -> tuple[str, ...]:
+        """Each fault as the session reads it, the line that takes his words naming the task
+        `slug` and the ask `ask`."""
+        return tuple(one.told(slug, ask) for one in self.faults)
 
 
 def said_of(answer: ThreadAnswer) -> answer_lines.Said:
@@ -63,9 +75,9 @@ def read_one(question: Question, message: ThreadMessage) -> InboxRead:
     if found is None or found.answer is None:
         return InboxRead()
     said = said_of(found.answer)
-    fault = picked.fault_of(question, said)
+    fault = unread.unread_of(question, said, found.sent_reply_id)
     if fault is not None:
-        return InboxRead(faults=(fault,))
+        return InboxRead(faults=() if fault.taken(question) else (fault,))
     pick = picked.pick_of(question, said, found.sent_reply_id)
     return InboxRead(picks=(pick,) if pick else ())
 
@@ -74,6 +86,21 @@ def read_ask(ask: Ask, message: ThreadMessage) -> InboxRead:
     """The answers the Inbox holds for the questions of `ask`, whose message is `message`."""
     read = (read_one(question, message) for question in ask.questions)
     return reduce(InboxRead.plus, read, InboxRead())
+
+
+def carried(ask: Ask, reply: str, inbox: Inbox) -> tuple[int, ...]:
+    """The number of each question of `ask` whose answer in the reply `reply` Lem could not
+    read, his words, which the session takes one by one, but one whose answer on record came
+    from that reply: read from the ask's message as its thread holds it now; none when the
+    thread no longer holds it."""
+    if ask.receipt is None:
+        return ()
+    shown = {one.id: one for one in inbox.thread(ask.receipt.thread_id).messages}
+    message = shown.get(ask.receipt.message_id)
+    if message is None:
+        return ()
+    faults = read_ask(ask, message).faults
+    return tuple(one.number for one in faults if one.reply == reply)
 
 
 def own_words(body: str) -> str:

@@ -32,12 +32,15 @@ from lem.app.decisions.writing import updated
 from lem.app.owner import forge, looking
 from lem.app.sessions.here import Here
 from lem.kernel import clock
+from lem.model.asks import inbox_walk
 from lem.model.criteria import digest
 from lem.model.criteria.unblocked import unblocked
 from lem.model.owner import hold_question, waiting
 from lem.model.owner.looks import Look as TaskLook
 from lem.model.owner.looks import Session
 from lem.ports.plannotator_inbox import Message
+from lem.records.criteria import Criteria
+from lem.records.grilling import Grill, Grilling, Obstacle
 from lem.records.holds import OwnerHold
 from lem.store import places
 from unit.asks import world
@@ -198,6 +201,77 @@ def test_criterion_2_the_criteria_reach_the_inbox_as_the_ask_and_not_as_the_serv
     for line in FULL.strip().split("\n"):
         assert line in only.body
     assert only.body.count(":::question") == 1
+
+
+# What an agent of the grilling wrote, with a line that would open a block of the Inbox.
+MEANS = "An order with no note writes the word None today."
+AGENTS_LINE = ":::note"
+
+
+def grilled_task(checkout: Path) -> None:
+    """The task whose criteria `FULL` wait for his yes, grilled by two agents: one named an
+    obstacle and a guess, the other failed with the line `AGENTS_LINE` in why."""
+    obstacle = Obstacle(criteria=(2,), place="src/export/rows.py:88", means=MEANS)
+    grills = (
+        Grill(
+            number=1,
+            name="fable",
+            seat="claude/fable:high",
+            agent="claude",
+            started=world.EARLY,
+            ended=world.EARLY,
+            obstacles=(obstacle,),
+            view=("A writer beside write_row.",),
+        ),
+        Grill(
+            number=2,
+            name="astra",
+            seat="codex/gpt-6.2-astra:high",
+            agent="codex",
+            started=world.EARLY,
+            ended=world.EARLY,
+            failed=f"did not end within 8 minutes\n{AGENTS_LINE}",
+        ),
+    )
+    grilling = Grilling(started=world.EARLY, digest="x", criteria=2, grills=grills)
+    world.task(checkout, hold=world.CRITERIA, criteria=Criteria(grilling=grilling))
+    (world.folder_of(checkout) / "criteria.md").write_text(FULL, encoding="utf-8")
+
+
+def test_the_grilling_stands_after_the_criteria_as_markdown_under_lems_lines(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    """The body the criteria's ask sends: the criteria, then their grilling as Markdown in no
+    fence, Lem's lines first, and the agent's line `:::note` as `\\:::note`, which opens no block
+    of the Inbox; the question is the one block, last."""
+    grilled_task(checkout)
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    ((_, message),) = fake.messages
+    body = message.body
+    criteria = unblocked(FULL).rstrip("\n")
+    assert f"{criteria}\n\n" in body
+    _, _, after = body.partition(criteria + "\n\n")
+    grilling, _, question = after.partition("\n\n:::question\n")
+    assert question.startswith(f"Approve the criteria of {world.SLUG}?")
+    assert grilling.split("\n\n") == [
+        "Fable (1) read the criteria against the code: 1 obstacle.",
+        "Astra (2) failed; why is in the block below.",
+        (
+            "These obstacles are of the criteria before the change: nobody grilled the "
+            "new text."
+        ),
+        "Fable (1), claude/fable:high",
+        (
+            f"- Criterion 2, at `src/export/rows.py:88`: {MEANS}\n"
+            "- Guess: A writer beside write_row."
+        ),
+        "Astra (2), codex/gpt-6.2-astra:high",
+        f"- Failed: did not end within 8 minutes\n\\{AGENTS_LINE}",
+    ]
+    assert "```" not in body
+    assert AGENTS_LINE not in body.replace(f"\\{AGENTS_LINE}", "")
+    opened = [part.head for part in inbox_walk.parts(body) if part.kind != "fence"]
+    assert opened == [":::question"]
 
 
 def test_an_old_criteria_note_is_kept_until_a_session_read_it_and_its_typed_yes_is_taken(

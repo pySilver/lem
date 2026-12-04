@@ -2,7 +2,8 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3).
 
 Every ask has a first heading of its own and one question block or more, each closed, each with
-its question, and the owner's Inbox reads the same blocks (`inbox_blocks.py`); a choice question
+its question, and the owner's Inbox reads each block from the same first line to the same last
+line as Lem does (`inbox_blocks.py`); a choice question
 (`:::question`, `:::question-multi`) has two options or more, each label its own, and one
 `Recommended:` line that names the session's guess among them, which stands first among its
 options (criterion 1: "the session's guess first"; the lead's decision 17 of the task:
@@ -17,10 +18,9 @@ Code checks that each part is there, not how it reads.
 import re
 from typing import TYPE_CHECKING
 
-from lem.model.asks import inbox_blocks
+from lem.model.asks import blocks, inbox_blocks
 
 if TYPE_CHECKING:
-    from lem.model.asks.blocks import Read
     from lem.model.asks.reading import Parsed
 
 HEADING = "a first heading of its own: `# TITLE` as its first line"
@@ -41,7 +41,7 @@ def faults(parsed: Parsed) -> tuple[str, ...]:
     found = [] if parsed.heading else [HEADING]
     if not parsed.blocks:
         found.append(NO_BLOCK)
-    differ = inbox_blocks.fault(parsed.inbox, len(parsed.blocks))
+    differ = inbox_blocks.fault(parsed.inbox, parsed.blocks)
     if differ:
         found.append(differ)
     for block in parsed.blocks:
@@ -49,15 +49,9 @@ def faults(parsed: Parsed) -> tuple[str, ...]:
     return tuple(found)
 
 
-def named(block: Read) -> str:
-    """How a fault names the block: its number and its question."""
-    prompt = block.prompt or "no question"
-    return f"block {block.number} ({prompt})"
-
-
-def block_faults(block: Read) -> list[str]:
+def block_faults(block: blocks.Read) -> list[str]:
     """What one block lacks."""
-    name = named(block)
+    name = blocks.named(block)
     found = [] if block.closed else [f"{name} has no `:::` line that ends it"]
     if block.prompt is None:
         found.append(f"block {block.number} has no question: its first line of words")
@@ -66,7 +60,7 @@ def block_faults(block: Read) -> list[str]:
     return found
 
 
-def choice_faults(name: str, block: Read) -> list[str]:
+def choice_faults(name: str, block: blocks.Read) -> list[str]:
     """What a choice question lacks: its options, and the one guess among them."""
     labels = [choice.label for choice in block.choices]
     found = []
@@ -94,7 +88,7 @@ def choice_faults(name: str, block: Read) -> list[str]:
     return found
 
 
-def recommends(block: Read, labels: list[str]) -> bool:
+def recommends(block: blocks.Read, labels: list[str]) -> bool:
     """Whether the block's `Recommended:` line names its options: one of them, or for a
     `:::question-multi` each of a list."""
     said = block.recommended[0]
@@ -104,7 +98,7 @@ def recommends(block: Read, labels: list[str]) -> bool:
     return block.block == "question-multi" and all(one in labels for one in named)
 
 
-def guess_first(block: Read, labels: list[str]) -> bool:
+def guess_first(block: blocks.Read, labels: list[str]) -> bool:
     """Whether the options the block's `Recommended:` line names come first, before the
     others."""
     said = block.recommended[0]
@@ -120,7 +114,7 @@ def picture_faults(parsed: Parsed) -> tuple[str, ...]:
     if parsed.numbered < FEWEST:
         found.append(CASE)
     for block in parsed.blocks:
-        name = named(block)
+        name = blocks.named(block)
         if not all(choice.described for choice in block.choices):
             found.append(
                 f"{name}: what the owner would see with each option "
