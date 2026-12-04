@@ -366,8 +366,8 @@ open` makes it. It holds:
 - `criteria-change.md`: the changed criteria a session writes from his note on the standard track,
   before `lem criteria change` moves them into `criteria.md`, so that a session after a stop runs
   the change again with the same file (`stages/interview.md`, step 6). The record keeps the text
-  he answered before it; the board and `lem criteria change SLUG --pairs` show each changed
-  criterion's text before beside its new text.
+  he answered before it; the board, the criteria's ask and `lem criteria change SLUG --pairs`
+  show each changed criterion's text before beside its new text.
 - `brief.md`: the lead's brief, or the fast track's builder's; `talk-brief.md`, the defender's.
 - `report.md`: what the lead did, rewritten whole at each stop. `stages/build.md` gives its form.
 - `breaker-N.md`: the document a lead that tripped breaker N leaves for the owner, which the lead

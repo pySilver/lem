@@ -67,9 +67,17 @@ to the next session of the task. When the Inbox does not run, a task cannot ask 
 ### Your yes to the criteria
 
 The criteria come to you as one page at the Mac, and as one question in the Inbox. Both show the
-full text of `criteria.md`, the result of the [check against the code](flow.md#the-standard-track),
-and one question with Yes and No. Before the page opens, the session tells you the result of the
-personas' read. Lem reads your answer by one rule:
+same text. At the top, the text has these parts:
+
+- The result of the personas' read in one line, or why the personas did not read the criteria.
+- Each criterion that a persona flagged, with the answers that flagged it.
+- After a change: your note, each changed criterion before and after, and the load before and
+  after.
+- Your directions.
+
+Under these parts are the full text of `criteria.md`, the result of the
+[check against the code](flow.md#the-standard-track), and one question with Yes and No. Lem reads
+your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
 - A note that names a criterion or the scope: this is your No. The session changes the criteria

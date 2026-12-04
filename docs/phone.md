@@ -49,8 +49,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   words and its options, and the guess of the task first. More questions of one moment are one
   message. When no session runs the task, the board server sends the question.
 - Criteria that wait for your yes go as one question with Yes and No, under the full text of
-  `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts. The
-  question also shows the result of the [check against the code](flow.md#the-standard-track):
+  `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts.
+  Above the criteria, the question shows the result of the personas' read. After a change, it
+  also shows your note and each changed criterion before and after. The question also shows the result of the [check against the code](flow.md#the-standard-track):
   one line for each agent, then the agents' own words, also as Markdown. The message attaches
   `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.

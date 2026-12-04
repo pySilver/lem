@@ -90,12 +90,20 @@ of those alone. When the withdrawal fails (the Inbox stopped), the answer stays 
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
-itself: `criteria.md` whole as the Inbox draws it, its grilling, and one question, "Approve the
-criteria of SLUG?", with Yes and No; it attaches a copy of `criteria.md`, so that a note on a line
-of the copy comes back with that line. Its kind comes from the `Size:` line: a line for the fast
-track's one criterion, a page for the standard track's set, which `lem ask page` opens. It carries
-nothing else: what the stage shows him beside the criteria, you say in the conversation before
-the page. Putting it again withdraws the older one. Its answer is the wait's own question's:
+itself, the same text in the Inbox and on the page. Above the criteria it puts what it reads in the
+task's record and folder: his note when they are asked again after his No; the one line of the
+personas' read, or the skip's line; after a change, each pair of `lem criteria change SLUG --pairs`
+and `load_before` beside `load_after`; and `directions.md`. Then `criteria.md` whole as the Inbox
+draws it, its grilling, and one question, "Approve the criteria of SLUG?", with Yes and No, always
+last; it attaches a copy of `criteria.md`, so that a note on a line of the copy comes back with that
+line. Your part is `--above FILE`, Markdown with no `:::` line: the personas' result in one line, a
+split between the families first, then each criterion a persona flagged as you wrote it, with the
+answers that flagged it quoted beside it, and the grilling's line `said` when no agent of it
+started. While the newest read of this text flagged a criterion or
+split, `put` refuses the ask without it (`personas-part`); a `:::` line or a picture that is not
+there refuses it too (`above-markdown`). Its kind comes from the `Size:` line: a line for the fast
+track's one criterion, a page for the standard track's set, which `lem ask page` opens. Putting it
+again withdraws the older one. Its answer is the wait's own question's:
 `lem ask show` gives that question's id and the mark of the text the ask shows under the ask's
 `criteria` (`question`, `shown`). One rule reads his answer, on the page and in the Inbox:
 

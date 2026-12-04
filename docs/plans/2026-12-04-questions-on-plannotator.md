@@ -218,7 +218,11 @@ flowchart TD
 
 The criteria ask is built by Lem, not from a session's file: `lem ask put SLUG --criteria` makes
 the criteria Markdown that `criteria-read-well-in-inbox` makes for the Inbox, with one
-`:::question` under it (Yes, No, and the box for his note). It is bound to the wait's own
+`:::question` under it (Yes, No, and the box for his note). Above the criteria it carries what his
+page carried before (decision 26 of the task's record): his note when they are asked again, the
+one line of the personas' read or its skip, the session's part (`--above FILE`: the personas'
+result and the answers that flagged a criterion, required while a read of this text doubts one),
+a change's pairs and loads, and `directions.md`. It is bound to the wait's own
 question, the `criterion` question of `model/criteria/waits.py` (`waits.question_of`), by that
 question's id, and the ask keeps the id and the mark of the bytes it shows (`digest.shown`, the
 mark that `--shown` checks). The wait's question stays the one record of his answer to the
