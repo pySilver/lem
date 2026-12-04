@@ -6,19 +6,22 @@ reply with no pick, which the session read as that answer
 Words that are an option's label, its spaces and its case aside, record that pick. The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
 each page of the ask that runs; `--reply` names the reply his words came from, which is then
-handled. A question answered before records nothing and its answer on record is said, with where
-it came from, which the session says in the thread. The criteria's question is answered by `lem
-criteria approve` or `change --typed` with `--question`.
+handled, but while another question of the ask waits whose words that reply carried too, as the
+Inbox's record of the ask's message gives them: the reply stays unhandled, and `lem ask show`
+lists it, until the session took each (`docs/plans/2026-12-04-ask-answers-never-lost.md`,
+decision 4). A question answered before records nothing and its answer on record is said, with
+where it came from, which the session says in the thread. The criteria's question is answered by
+`lem criteria approve` or `change --typed` with `--question`.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import taking
+from lem.app.asks import inbox_read, taking
 from lem.app.asks.took_out import Took, Typed
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end
+from lem.model.asks import page_end, typed_reply
 from lem.model.asks.picked import Pick, spaced
 from lem.store import places
 
@@ -64,11 +67,23 @@ def pick_of(question: Question, words: str) -> Pick:
     return Pick(number=question.number, picked=(label,), words=label)
 
 
-def step_of(ask: Ask, typed: Typed, slug: str) -> taking.Step:
-    """The step that records his words on their question of the task `slug`."""
+def step_of(
+    ask: Ask, typed: Typed, slug: str, carried: tuple[int, ...] = ()
+) -> taking.Step:
+    """The step that records his words on their question of the task `slug`; `carried`, the
+    questions whose words his reply carried, which keep it unhandled while one waits."""
     pick = pick_of(question_of(ask, typed.number, slug), typed.words)
-    handled = (typed.reply,) if typed.reply else ()
-    return taking.answered((pick,), ("typed", clock.now(), None), handled)
+    came = ("typed", clock.now(), None)
+    return typed_reply.step(pick, came, (typed.reply, carried))
+
+
+def carried_of(ask: Ask, typed: Typed, plannotator: Plannotator) -> tuple[int, ...]:
+    """The questions of `ask` whose words the reply `typed` names carried, as the Inbox's
+    record of the ask's message gives them; none with no reply, or when no other question of
+    the ask waits, which needs no read of the Inbox."""
+    if typed.reply is None or not typed_reply.others_wait(ask, typed.number):
+        return ()
+    return inbox_read.carried(ask, typed.reply, plannotator)
 
 
 def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Took:
@@ -77,7 +92,12 @@ def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Too
     ask = taking.found(release.checked(state, slug), typed.ask)
     if ask.criteria is not None:
         raise criteria_refused(ask, slug)
-    done = taking.wrote(state, slug, ask.id, step_of(ask, typed, slug))
-    waiting = page_end.waiting(done.ask)
-    said = Took(task=slug, recorded=done.recorded, before=done.before, waiting=waiting)
+    step = step_of(ask, typed, slug, carried_of(ask, typed, plannotator))
+    done = taking.wrote(state, slug, ask.id, step)
+    said = Took(
+        task=slug,
+        recorded=done.recorded,
+        before=done.before,
+        waiting=page_end.waiting(done.ask),
+    )
     return taking.settled(state, slug, plannotator, said)

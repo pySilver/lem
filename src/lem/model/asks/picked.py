@@ -1,11 +1,14 @@
 """One answer of the owner held against the question it answers: a pick of an option the question
 has, his words for a question in words, or no answer; and a fault for an answer Lem cannot read
-as one (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`).
+as one (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`; criterion 2 of
+`docs/plans/2026-12-04-ask-answers-never-lost.md`).
 
 A label is compared with the question's options with its spaces made one, as Plannotator writes
-a label in one line. His own words for a choice question (`Other:`) name no option: they are the
-session's to read, and `lem ask took --typed` takes them as his answer. A skip, or a note with no
-pick, answers nothing, and the question still waits.
+a label in one line. His own words for a choice question name no option, whether he wrote them
+under `Other:` or in the answer's box with no pick: Lem takes no pick from them by itself. They
+are a fault of words, the session's to read (`model/asks/unread.py`), and `lem ask took --typed`
+takes them as his answer. A skip, or a note with no pick, answers nothing, and the question still
+waits.
 """
 
 from typing import TYPE_CHECKING
@@ -53,23 +56,22 @@ def choice_fault(question: Question, said: Said) -> str | None:
     return None
 
 
-def fault_of(question: Question, said: Said) -> str | None:
-    """Why `said` is no answer Lem can read for `question`, or None when it reads."""
-    found: str | None
-    if said.faults:
-        found = "; ".join(said.faults)
-    elif said.other is None:
-        found = words_fault(question, said)
-    else:
-        found = (
-            f"his own words, which name no option: {said.other!r}; the session reads them "
-            "and takes them with lem ask took --typed"
-        )
-    return None if found is None else f"the question {question.prompt!r}: {found}"
+def unpicked(question: Question, said: Said) -> bool:
+    """Whether `said` gives his words in the answer's box of a choice question and picks none of
+    its options."""
+    return (
+        question.block != "question-text"
+        and not said.picks
+        and not said.skipped
+        and said.text is not None
+    )
 
 
 def words_fault(question: Question, said: Said) -> str | None:
-    """Why the picks or the words of `said` answer `question` in no way Lem reads, or None."""
+    """Why the picks or the words of `said` answer `question` in no way Lem reads, or None: his
+    words with no pick on a choice question are such a fault."""
+    if unpicked(question, said):
+        return f"his words {said.text!r} name no option of it, and he picked none"
     if question.block != "question-text":
         return choice_fault(question, said)
     return "a pick on a question in words" if said.picks else None

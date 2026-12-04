@@ -6,16 +6,21 @@ Plannotator numbers the questions of the page it shows (`formatQuestionAnswersSe
 `packages/core/question-block.ts`, at the tag `v0.29.18`): `### Q1. PROMPT (line L)` is the first
 key of that page, whatever the ask's number of that question, so a page opened again with only
 the open questions reads by its own list. Each answer names a question of the page by its number
-and its prompt, and an option the question has, or the whole page is unread: every question
-still waits, and the faults say what Lem could not read. A skip, a note with no pick, and the
-list "Unanswered" answer nothing.
+and its prompt, and an option the question has. A page records what it could read
+(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 6): his words that name no option,
+with no pick or under `Other:`, are a fault of words, and that question alone stays open for the
+session to read his words, while the page's other answers are taken. Any other fault (no part of
+answers, a heading or a prompt that does not match, a question not on the page, an option the
+question does not have) leaves the whole page unread: every question still waits, and the faults
+say what Lem could not read. A skip, a note with no pick, and the list "Unanswered" answer
+nothing.
 """
 
 import re
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, feedback, picked
+from lem.model.asks import answer_lines, feedback, picked, unread
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -34,11 +39,12 @@ type Headed = tuple[str, Lines]
 
 class PageRead(Frozen, frozen=True, kw_only=True):
     """What a page's feedback answers: each answer Lem read, his notes for the session's read,
-    and each fault, any of which leaves the whole page unread."""
+    each fault, and the faults of his words among them, which keep only their question open."""
 
     picks: tuple[picked.Pick, ...] = ()
     notes: tuple[str, ...] = ()
     faults: tuple[str, ...] = ()
+    worded: tuple[unread.Unread, ...] = ()
 
     def plus(self, other: PageRead) -> PageRead:
         """This read, then `other`."""
@@ -46,7 +52,12 @@ class PageRead(Frozen, frozen=True, kw_only=True):
             picks=(*self.picks, *other.picks),
             notes=(*self.notes, *other.notes),
             faults=(*self.faults, *other.faults),
+            worded=(*self.worded, *other.worded),
         )
+
+    def unread_whole(self) -> bool:
+        """Whether a fault that is not of his words leaves the whole page unread."""
+        return len(self.faults) > len(self.worded)
 
 
 def headed(lines: Lines) -> list[Headed]:
@@ -96,9 +107,10 @@ def heading_fault(heading: str, lines: Lines) -> PageRead:
 def answer_to(question: Question, lines: Lines) -> PageRead:
     """What the lines under `question`'s heading answer."""
     said = answer_lines.said_of(lines)
-    fault = picked.fault_of(question, said)
+    fault = unread.unread_of(question, said)
     if fault is not None:
-        return PageRead(faults=(fault,))
+        worded = () if fault.typed is None else (fault,)
+        return PageRead(faults=(fault.told(),), worded=worded)
     pick = picked.pick_of(question, said)
     if pick is not None:
         return PageRead(picks=(pick,))
