@@ -1,8 +1,10 @@
 """The Markdown of the criteria's ask (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The
-criteria answer"; criterion 2): a first heading of its own, the criteria whole as the Inbox draws
-them (`model/criteria/unblocked.py`), their grilling, and one question under them with Yes and
-No, which the Inbox gives a box for his note. It carries no `Recommended:` line: the yes is his
-to give, and Lem guesses none for him.
+criteria answer"; criterion 2): a first heading of its own, the parts above the criteria
+(`criteria_above.py`: his note, the personas' read or its skip, the session's part, a change's
+pairs and loads, his directions), the criteria whole as the Inbox draws them
+(`model/criteria/unblocked.py`), their grilling, and one question under them with Yes and No,
+which the Inbox gives a box for his note: the question is always last. It carries no
+`Recommended:` line: the yes is his to give, and Lem guesses none for him.
 
 The ask is bound to the criteria's wait that stands, by the id of its question, with the mark of
 the bytes it shows. Its kind comes from the criteria's `Size:` line: a line for the fast track's
@@ -34,14 +36,17 @@ def question_of(slug: str) -> str:
     return f"Approve the criteria of {slug}?"
 
 
-def text_of(slug: str, criteria: str, grilled: str | None) -> str:
-    """The ask's Markdown: its heading, the criteria `criteria` as they stand in `criteria.md`,
-    their grilling, and the question with Yes and No."""
+def text_of(
+    slug: str, criteria: str, grilled: str | None, above: str | None = None
+) -> str:
+    """The ask's Markdown: its heading, the parts `above` the criteria, the criteria `criteria`
+    as they stand in `criteria.md`, their grilling, and the question with Yes and No."""
     question = "\n".join(
         (":::question", question_of(slug), "", "- [ ] Yes", "- [ ] No", ":::")
     )
     parts = (
         f"# The criteria of {slug}",
+        unblocked(above) if above else None,
         unblocked(criteria).rstrip("\n"),
         grilled,
         question,

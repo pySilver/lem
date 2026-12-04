@@ -38,9 +38,10 @@ def stored_ask(
     return ask, digested
 
 
-def written(here: Here, record: Record, raw: bytes) -> Ask:
-    """The criteria's ask on record with its stored file and its copy, before any send."""
-    draft = criteria_draft.drafted(here, record, raw)
+def written(here: Here, record: Record, raw: bytes, session: str | None = None) -> Ask:
+    """The criteria's ask on record with its stored file and its copy, before any send; the
+    session's part `session` above the criteria."""
+    draft = criteria_draft.drafted(here, record, raw, session)
     wait = criteria_text.wait_of(record.task, draft.shown)
     ask, digested = stored_ask(here, record, draft)
     bound = made.bound(ask, digested, replaces=None, criteria=wait)

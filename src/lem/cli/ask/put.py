@@ -1,7 +1,7 @@
 """`lem ask put`: put a question to the owner, written once as Markdown.
 
     lem ask put SLUG --file FILE [--replaces QUESTION_ID]
-    lem ask put SLUG --criteria
+    lem ask put SLUG --criteria [--above FILE]
 
 FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer
 questions"): a first heading of its own, then one question block or more (`:::question`,
@@ -17,11 +17,16 @@ the task's thread in the Plannotator Inbox as the session that runs it. With no 
 it is refused, and nothing is written. `--replaces` names an open card question of the release
 before that this ask asks again.
 
-`--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes: the
+`--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes: above
+the criteria his note when they are asked again after his No, the one line of the personas' read
+or of its skip, the session's part, a change's pairs and loads, and his directions; then the
 task's `criteria.md` whole as the Inbox draws it, its grilling, and one question with Yes and No,
 bound to the wait's own question; a line for the fast track's one criterion, a page for the
-standard track's set. His answer is recorded by `lem criteria approve` or `change --typed` with
-`--question`.
+standard track's set. `--above FILE` is the session's part, Markdown with no `:::` line: the
+personas' result in one line, a split between the families first, and each criterion a persona
+flagged with the answers that flagged it; a read of this text that flagged a criterion or split
+refuses the ask without it. His answer is recorded by `lem criteria approve` or `change --typed`
+with `--question`.
 """
 
 import os
@@ -45,6 +50,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     path: str | None = None
     replaces: str | None = None
     criteria: bool = False
+    above: str | None = None
 
 
 def run(call: Call) -> put.Put:
@@ -53,7 +59,8 @@ def run(call: Call) -> put.Put:
     claude = os.environ.get(SESSION)
     bound = inbox.bound(folder, os.environ)
     if call.criteria:
-        return criteria_put.put(folder, call.slug, claude, bound)
+        above = Path(call.above).resolve() if call.above else None
+        return criteria_put.put(folder, call.slug, claude, bound, above)
     asked = recorded.Asked(
         path=Path(call.path or "").resolve(), replaces=call.replaces, claude=claude
     )
@@ -61,11 +68,17 @@ def run(call: Call) -> put.Put:
 
 
 def fitted(given: Given) -> Given:
-    """Refuse a call that gives both a file and the criteria, or neither, or `--replaces`
-    with the criteria."""
+    """Refuse a call that gives both a file and the criteria, or neither, `--replaces` with
+    the criteria, or `--above` without them."""
     exactly_one(given, "path", "criteria")
+    said = None
     if given["criteria"] and given["replaces"] is not None:
         said = "--replaces goes with --file: the criteria's ask replaces no card"
+    if not given["criteria"] and given["above"] is not None:
+        said = (
+            "--above goes with --criteria: a session's own ask holds its parts itself"
+        )
+    if said is not None:
         raise click.UsageError(said, click.get_current_context())
     return given
 
@@ -82,6 +95,13 @@ COMMAND = click.Command(
             ["--criteria"],
             is_flag=True,
             help="ask the owner's yes to the criteria that wait for it",
+        ),
+        click.Option(
+            ["--above"],
+            help=(
+                "with --criteria: the session's part above the criteria, the personas' "
+                "result and the answers that flagged a criterion"
+            ),
         ),
         click.Option(
             ["--replaces"],
