@@ -1,389 +1,346 @@
-"""The criteria that wait for the owner's yes, in the task's Inbox thread: their own Markdown
-above the question, whole, with no fence around it and no cut, each line that would open a block
-of the Inbox changed and every other line as it is; the copy of the same lines attached at
-`inbox/QID/criteria.md`, QID the question's, which `lem task show` prints; the grilling as
-Markdown under Lem's lines; and the link to the task's Criteria tab."""
+"""The criteria that wait for the owner's yes, in the task's Inbox thread (criterion 2 of
+`docs/plans/2026-12-04-questions-on-plannotator.md`, and "A wait from the release before"): the
+session's criteria's ask is the one message, and the server sends none of its own; a note of the
+release before for the criteria stays in the Inbox until a session of the task read it, `lem ask
+show` lists it with the owner's replies and the question it names by its copy
+(`inbox/QID/criteria.md`), the session takes his typed "Yes" there, and only then does the server
+withdraw it; the server's record of the release before reads, and keeps each old key; `lem task
+show` names the criteria's question while it waits."""
 
-import re
+import json
+import math
 from datetime import timedelta
+from functools import partial
 from typing import TYPE_CHECKING
 
+import httpx
 import msgspec
 import pytest
 
-from fakes import records
+from fakes import inbox
 from fakes.command import lem
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
+from fakes.plannotator import FakePlannotator
 from fakes.ports import fake_ports
-from lem.addons.inbox import source
-from lem.addons.inbox.prepare import prepare
-from lem.app.criteria import approve, typed
+from lem.addons.inbox import asks, client, old, snapshot, source, store
+from lem.addons.inbox.delivery import Delivery
+from lem.addons.inbox.messages import Door
+from lem.app.asks import criteria_put, old_notes
+from lem.app.criteria import answer_yes, approve, typed
+from lem.app.decisions.writing import updated
+from lem.app.owner import forge, looking
 from lem.app.sessions.here import Here
 from lem.kernel import clock
-from lem.model.criteria import change, waits, yes
-from lem.model.owner.looks import Look, Row, Session
-from lem.model.task import holds
-from lem.records.criteria import Criteria
-from lem.records.grilling import Grill, Grilling, Obstacle
-from lem.store.places import Workspace
-from unit.criteria import world
+from lem.model.criteria import digest
+from lem.model.criteria.unblocked import unblocked
+from lem.model.owner import hold_question, waiting
+from lem.model.owner.looks import Look as TaskLook
+from lem.model.owner.looks import Session
+from lem.ports.plannotator_inbox import Message
+from lem.records.holds import OwnerHold
+from lem.store import places
+from unit.asks import world
+from unit.criteria import world as criteria_world
+from unit.criteria.world import FULL
 from unit.task.spaces import result
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.addons.inbox.messages import Payload
+    from lem.addons.inbox.records import Record
+    from lem.ports.plannotator_inbox import Sent
+    from lem.records.record import Record as TaskRecord
     from lem.records.task import Task
 
-NOW = clock.now()
-BOARD = "https://board.test.invalid/mac/shop"
-FAST = """## Acceptance criteria
-
-Size: small, because one word of the footer changes.
-
-1. The footer says "Terms and Conditions": the home page shows that text under the links.
-   - test: `pytest tests/test_footer.py`
-"""
-QUESTION = ":::question-text\nApprove the criteria of shop?"
-# A line that opens a block of the Inbox: `:::` and a name, at any indent (Plannotator 0.29.17,
-# `DIRECTIVE_OPEN_RE`).
-OPENS = re.compile(r":::\s*\S+\s*")
-CHART = [
-    "```mermaid",
-    "flowchart TD",
-    '  A["An export of one month"] --> B{"Has the order a note?"}',
-    '  B -->|"yes"| C["The note in its cell"]',
-    '  B -->|"no"| D["An empty cell"]',
-    "```",
-]
-LOAD = "40,000 orders a month; an export of one month still ends in a minute."
+OPEN = Door(running=True, url="http://127.0.0.1:19080", why="no tailnet address")
+# The Claude Code id of the session that the release before's note went as, now gone.
+GONE = "00000000-1111-4222-8333-444444444444"
+LIVE = Session(live=True, since=world.EARLY)
 
 
-def lines_of_65() -> list[str]:
-    """Criteria of 65 lines: a chart under `## How it works`, the load at the end."""
-    head = ["## Acceptance criteria", "", "Size: full, because the export grows.", ""]
-    criteria = [f"{number}. Criterion {number} holds." for number in range(1, 49)]
-    works = ["", "## How it works", "", *CHART, ""]
-    lines = [*head, *criteria, *works, "## The load", "", LOAD]
-    assert len(lines) == 65
-    return lines
+@pytest.fixture
+def checkout(tmp_path: Path) -> Path:
+    return world.workspace(tmp_path / "shop")
 
 
-def here_of(tmp_path: Path) -> Here:
-    """The workspace of the task `shop`, with its folder made."""
-    state = tmp_path / ".lem" / "state"
-    git = ModelGit(checkout=tmp_path)
-    called = Here(
-        where=Workspace(checkout=tmp_path, lem=state.parent, state=state),
+@pytest.fixture
+def fake() -> FakePlannotator:
+    return FakePlannotator(session=world.SESSION)
+
+
+def here_of(checkout: Path) -> Here:
+    """The workspace of `checkout` as the board server binds it."""
+    state = checkout / places.STATE
+    git = ModelGit(checkout=checkout)
+    return Here(
+        where=places.Workspace(checkout=checkout, lem=state.parent, state=state),
         ports=fake_ports(git, LocalForge(remote=git)),
     )
-    called.folder("shop").mkdir(parents=True)
-    return called
 
 
-def waiting(*, skipped: bool = False, grilling: Grilling | None = None) -> Task:
-    """The task `shop`, whose criteria wait for his yes under their question, the personas'
-    read skipped when `skipped` says so, with the grilling `grilling`."""
-    task = records.record("shop").task
-    criteria = Criteria(skip="yes", skip_at=NOW) if skipped else task.criteria
-    task = msgspec.structs.replace(
-        task, criteria=msgspec.structs.replace(criteria, grilling=grilling)
+def no_call(request: httpx.Request) -> httpx.Response:
+    return pytest.fail(f"The look makes no call here: {request.content!r}")
+
+
+def server_look(
+    checkout: Path,
+    session: Session | None,
+    monkeypatch: pytest.MonkeyPatch,
+    transport: httpx.MockTransport | None = None,
+) -> Record:
+    """One look of the board server at the workspace, its task's session as `session` says,
+    with the old notes of its tasks named in their folders after it."""
+    called = here_of(checkout)
+    look = TaskLook(record=world.read(checkout), session=session)
+    seen = looking.Looked(looks=(look,), forge=forge.Look())
+    now = world.EARLY + timedelta(minutes=5)
+    monkeypatch.setattr(snapshot.door, "status", lambda: OPEN)
+    view = snapshot.gather(called, seen, now)
+    state = checkout / places.STATE
+    with httpx.Client(transport=transport or httpx.MockTransport(no_call)) as http:
+        delivery = Delivery(
+            state=state,
+            now=now,
+            service=client.Inbox(opened=OPEN, cwd=checkout, http=http, until=math.inf),
+            wake=lambda task: pytest.fail(f"No session of {task} runs to wake"),
+            prepare=lambda wait: pytest.fail(f"No row of the case sends: {wait}"),
+            saved=store.read(state),
+            asks=partial(
+                asks.acted, port=FakePlannotator(), looks=seen.looks, live=view.live
+            ),
+        )
+        record = delivery.run(view.look, view.live)
+    old.published(called, seen, record)
+    return record
+
+
+def old_note(checkout: Path, fake: FakePlannotator) -> Sent:
+    """The criteria of the task wait for the owner's yes, and the release before sent its note
+    for them as the session that is now gone, with the copy of the criteria attached at
+    `inbox/QID/criteria.md`: the note's receipt."""
+    world.criteria_task(checkout, FULL)
+    task = world.read(checkout).task
+    qid = hold_question.asked_id(task)
+    assert qid is not None
+    copy = world.folder_of(checkout) / "inbox" / qid / "criteria.md"
+    copy.parent.mkdir(parents=True)
+    copy.write_text(unblocked(FULL), encoding="utf-8")
+    fake.session = GONE
+    sent = fake.send(
+        Message(
+            thread=world.SLUG,
+            body=f":::question-text\nApprove the criteria of {world.SLUG}?\n\n:::",
+            attachments=(str(copy),),
+            idempotency_key=f"lem-held:{world.SLUG}-0a1b2c3d4e5f",
+        )
     )
-    return waits.asked(task, NOW, "The criteria wait for your yes.", None)
+    fake.session = world.SESSION
+    return sent
 
 
-def sent(
-    called: Here,
-    text: str | None,
-    *,
-    task: Task | None = None,
-    link: str | None = BOARD,
-) -> Payload:
-    """The question of the criteria of `shop`, with `text` as its `criteria.md` (None: the
-    file as it is), the task `task` (one that waits under its question when None), and the
-    board at `link` (None while its door is closed)."""
-    if text is not None:
-        (called.folder("shop") / "criteria.md").write_text(text, encoding="utf-8")
-    record = records.record("shop")
-    found = source.RowFacts(
-        row=Row(kind="criteria", key="held:shop", task="shop", since=NOW),
-        look=Look(
-            record=msgspec.structs.replace(record, task=task or waiting()),
-            session=Session(live=True, since=NOW),
-        ),
-        claude="first",
-        now=NOW,
+def before_form(checkout: Path, sent: Sent, since: str) -> dict[str, object]:
+    """The record of the server's Inbox as the release before wrote it, with its note of the
+    criteria: the note's entry as written."""
+    entry: dict[str, object] = {
+        "wait": {
+            "key": f"held:{world.SLUG}",
+            "task": world.SLUG,
+            "kind": "criteria",
+            "since": since,
+            "asks": True,
+            "session": GONE,
+        },
+        "key": f"lem-held:{world.SLUG}-0a1b2c3d4e5f",
+        "sent": {
+            "message_id": sent.message_id,
+            "thread_id": sent.thread_id,
+            "url": sent.url,
+        },
+        "woke": ["msg_0"],
+        "woke_to": "an-older-session",
+    }
+    written = {
+        "door": {"running": True, "url": "http://127.0.0.1:19080"},
+        "entries": [entry],
+        "looked": "2026-01-01T09:01:00Z",
+    }
+    state = checkout / places.STATE
+    (state / store.RECORD).write_bytes(json.dumps(written).encode())
+    return entry
+
+
+def since_of(task: Task) -> str:
+    hold = task.hold
+    assert isinstance(hold, OwnerHold)
+    return hold.since.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_criterion_2_the_criteria_reach_the_inbox_as_the_ask_and_not_as_the_servers_note(
+    checkout: Path, fake: FakePlannotator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The criteria wait for his yes and the session asked them as its ask: the thread holds
+    that one message, whole, with one question; the server's look makes no wait for the
+    criteria's hold and sends nothing."""
+    world.criteria_task(checkout, FULL)
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    seen = looking.Looked(
+        looks=(TaskLook(record=world.read(checkout), session=LIVE),), forge=forge.Look()
     )
-    wait = source.wait_of(found)
-    assert wait is not None and wait.session == "first"
-    drafted = prepare(called, link, (found,), wait).payload
-    assert drafted is not None
-    return drafted
+    rows = waiting.rows(seen.looks, now=world.EARLY)
+    assert [row.kind for row in rows] == ["criteria"]
+    facts = source.facts(seen, {world.SLUG: world.SESSION}, world.EARLY)
+    assert [source.wait_of(found) for found in facts] == [None]
+    record = server_look(checkout, LIVE, monkeypatch)
+    assert record.entries == ()
+    (only,) = [message for _, message in fake.messages]
+    assert only.idempotency_key == world.ask_of(checkout).idempotency_key
+    for line in FULL.strip().split("\n"):
+        assert line in only.body
+    assert only.body.count(":::question") == 1
 
 
-def above(body: str) -> str:
-    """What stands above Lem's question in `body`."""
-    before, asks, _ = body.partition(QUESTION)
-    assert asks, body
-    return before
-
-
-def openers(body: str) -> list[str]:
-    """The lines of `body` that open a block of the Inbox."""
-    trimmed = (line.strip().strip("\ufeff") for line in body.split("\n"))
-    return [line for line in trimmed if OPENS.fullmatch(line)]
-
-
-def qid_of(task: Task) -> str:
-    """The last part, after its last colon, of the id of the newest question of `task`."""
-    return task.questions[-1].id.rpartition(":")[2]
-
-
-def copy_of(called: Here, qid: str) -> Path:
-    """Where the copy of the criteria of the question `qid` of `shop` stands."""
-    return called.folder("shop") / "inbox" / qid / "criteria.md"
-
-
-def test_the_fast_tracks_criterion_stands_above_its_question_with_the_tab_link(
-    tmp_path: Path,
+def test_an_old_criteria_note_is_kept_until_a_session_read_it_and_its_typed_yes_is_taken(
+    checkout: Path, fake: FakePlannotator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    drafted = sent(here_of(tmp_path), FAST)
-    assert drafted.body.startswith(FAST)
-    assert f"{FAST}\n\n{QUESTION}" in drafted.body
-    assert f"]({BOARD}/tasks/shop/criteria)" in drafted.body
-
-
-def test_with_the_door_closed_the_criteria_link_no_board_and_say_how_to_open_its_door(
-    tmp_path: Path,
-) -> None:
-    called = here_of(tmp_path)
-    closed = sent(called, FAST, link=None)
-    assert "127.0.0.1" not in closed.body
-    assert "localhost" not in closed.body
-    assert "](" not in closed.body
-    last = closed.body.rsplit("\n\n", 1)[-1]
-    assert last.startswith("The board's door to the tailnet is closed")
-    assert "\n" not in last
-    assert "`/lem serve tailscale`" in last
-    opened = sent(called, FAST)
-    assert opened.body.endswith(
-        f"[Open the task on the board]({BOARD}/tasks/shop/criteria)"
+    """The release before sent its note for the criteria; the session it went as stopped, and
+    the owner replied "Yes" there. The server keeps the note at each look, with no live session
+    to wake. The next session's `lem ask show` lists it with his reply, the question its copy
+    names and the mark of the criteria it showed; the session takes his typed "Yes" with that
+    question, which approves the criteria; then the server withdraws the note."""
+    sent = old_note(checkout, fake)
+    yes = fake.owner_reply(sent.thread_id, "Yes", sent.message_id)
+    before_form(checkout, sent, since_of(world.read(checkout).task))
+    for _ in range(2):
+        record = server_look(checkout, None, monkeypatch)
+        (entry,) = record.entries
+        assert entry.kept and entry.sent is not None
+    folder = world.folder_of(checkout)
+    (note,) = old_notes.kept_of(folder)
+    assert (note.message_id, note.kind) == (sent.message_id, "criteria")
+    shown = world.show_asks(checkout, fake)
+    (listed,) = shown.old
+    qid = hold_question.asked_id(world.read(checkout).task)
+    assert listed.question == f"criterion:{world.SLUG}:{qid}"
+    assert listed.copy == f"inbox/{qid}/criteria.md"
+    assert listed.shown == digest.shown(FULL.encode())
+    assert [(one.id, one.body) for one in listed.replies] == [(yes, "Yes")]
+    assert [wait.kind for wait in shown.waits] == ["criteria"]
+    assert old_notes.read_of(folder) == {sent.message_id}
+    asked = approve.Asked(by="owner", shown=listed.shown)
+    taken = answer_yes.taken(
+        checkout, world.SLUG, asked, (listed.question, "inbox"), fake
     )
-    assert "tailnet is closed" not in opened.body
+    assert taken.recorded
+    assert [one.number for one in world.read(checkout).task.criteria.approvals] == [1]
+    withdrawn: list[dict[str, object]] = []
+
+    def answered(request: httpx.Request) -> httpx.Response:
+        call = json.loads(request.content)["params"]
+        withdrawn.append(call["arguments"])
+        reply = {"structuredContent": {"message_id": "msg_w", "url": "/t"}}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": reply})
+
+    transport = httpx.MockTransport(inbox.answering(answered))
+    done = server_look(checkout, LIVE, monkeypatch, transport)
+    assert done.entries == ()
+    (call,) = withdrawn
+    assert call["supersedes"] == [sent.message_id]
+    assert call["agent_session"] == GONE
+    assert old_notes.kept_of(folder) == ()
+    assert not (folder / "inbox" / "read.json").exists()
 
 
-def test_criterion_1_criteria_of_65_lines_stand_whole_as_markdown_with_their_chart(
-    tmp_path: Path,
+def test_an_old_note_whose_criteria_changed_gives_no_mark_to_approve(
+    checkout: Path, fake: FakePlannotator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    lines = lines_of_65()
-    text = "\n".join(lines) + "\n"
-    drafted = sent(here_of(tmp_path), text)
-    shown = above(drafted.body)
-    assert shown.startswith("## Acceptance criteria\n")
-    assert shown.split("\n")[:65] == lines
-    assert "\n".join(CHART) in shown
-    assert shown.count("## The load") == 1
-    assert drafted.body.count(LOAD) == 1
-    assert "```markdown" not in drafted.body
-    assert "Criteria tab" not in drafted.body
-    assert " lines:" not in drafted.body
+    """The criteria changed after the note of the release before: `lem ask show` lists the
+    note with its question and no mark, so his "Yes" there approves no other text."""
+    sent = old_note(checkout, fake)
+    before_form(checkout, sent, since_of(world.read(checkout).task))
+    server_look(checkout, None, monkeypatch)
+    sheet = world.folder_of(checkout) / "criteria.md"
+    sheet.write_text(FULL + "\n2. A second criterion.\n", encoding="utf-8")
+    (listed,) = world.show_asks(checkout, fake).old
+    assert listed.question is not None and listed.shown is None
 
 
-def test_criterion_2_a_line_that_opens_a_block_changes_and_no_other_line_does(
-    tmp_path: Path,
+def test_the_servers_record_of_the_release_before_reads_and_keeps_each_old_key(
+    checkout: Path, fake: FakePlannotator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    case = [
-        "3. An answer of the page reaches the session: the owner sees",
-        "",
-        "   :::question",
-        "   Drop the column?",
-        "",
-        "   - [ ] Drop the column",
-        "   Recommended: yes",
-        "   :::",
-        ":::note",
-        "\t:::question-multi",
-        "\ufeff:::question",
-        "Stopped: yes",
-    ]
-    text = FAST + "\n" + "\n".join(case) + "\n"
-    drafted = sent(here_of(tmp_path), text)
-    shown = above(drafted.body).split("\n")
-    sheet = text.split("\n")
-    changed = [kept for kept, said in zip(sheet, shown, strict=False) if kept != said]
-    assert len(changed) == 5
-    assert "   \\:::question" in shown
-    assert "   \\:::" in shown
-    assert "\\:::note" in shown
-    assert "\t\\:::question-multi" in shown
-    assert "\ufeff\\:::question" in shown
-    for kept in ("   - [ ] Drop the column", "   Recommended: yes", "Stopped: yes"):
-        assert kept in shown
-    assert openers(drafted.body) == [":::question-text"]
-    assert drafted.body.count(":::question-text") == 1
-    assert "Approve the criteria of shop?" in drafted.body
+    """`inbox.json` as the release before wrote it reads; the record the new code writes holds
+    each old key with its value, `kept` beside them, and still reads as the release before
+    read it."""
+    sent = old_note(checkout, fake)
+    old_entry = before_form(checkout, sent, since_of(world.read(checkout).task))
+    server_look(checkout, None, monkeypatch)
+    state = checkout / places.STATE
+    after = json.loads((state / store.RECORD).read_bytes())
+    (new_entry,) = after["entries"]
+    for key, value in old_entry.items():
+        assert new_entry[key] == value, key
+    assert new_entry["kept"] is True
+
+    class BeforeEntry(msgspec.Struct, kw_only=True):
+        wait: dict[str, object]
+        key: str
+        sent: dict[str, object] | None = None
+        woke: tuple[str, ...] = ()
+        woke_to: str | None = None
+
+    class BeforeRecord(msgspec.Struct, kw_only=True):
+        entries: tuple[BeforeEntry, ...] = ()
+
+    read = msgspec.json.decode((state / store.RECORD).read_bytes(), type=BeforeRecord)
+    assert read.entries[0].key == old_entry["key"]
 
 
-def test_criterion_5_the_copy_of_the_criteria_is_attached_line_for_line(
-    tmp_path: Path,
+def test_an_old_note_of_a_task_that_ended_is_withdrawn_unread(
+    checkout: Path, fake: FakePlannotator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    lines = ["", *lines_of_65()]
-    lines[13] = "  :::question"
-    text = "\n".join(lines) + "\n"
-    called = here_of(tmp_path)
-    task = waiting()
-    drafted = sent(called, text, task=task)
-    path = copy_of(called, qid_of(task))
-    assert drafted.attachments == (str(path),)
-    copied = path.read_text(encoding="utf-8").split("\n")
-    sheet = text.split("\n")
-    assert len(copied) == len(sheet)
-    assert copied[13] == "  \\:::question"
-    assert copied[:13] == sheet[:13]
-    assert copied[14:] == sheet[14:]
-    assert copied[0] == ""
-    assert openers("\n".join(copied)) == []
-    assert drafted.body.startswith("\n## Acceptance criteria\n")
+    """The task of an old note was dropped before any session read it: no session of it reads
+    the note, so the server withdraws it."""
+    sent = old_note(checkout, fake)
+    before_form(checkout, sent, since_of(world.read(checkout).task))
+    server_look(checkout, None, monkeypatch)
 
+    def dropped(record: TaskRecord) -> TaskRecord:
+        task = msgspec.structs.replace(record.task, status="dropped", hold=None)
+        return msgspec.structs.replace(record, task=task)
 
-def test_each_new_question_of_the_criteria_gets_a_copy_of_its_own(
-    tmp_path: Path,
-) -> None:
-    called = here_of(tmp_path)
-    first = waiting()
-    sent(called, FAST, task=first)
-    later = NOW + timedelta(seconds=1)
-    said_no = change.typed(first, later, "why one footer?")
-    again = change.unchanged(said_no, later, "mark")
-    sent(called, None, task=again)
-    load = f"{FAST}\n## The load\n\nOne page a day.\n"
-    grown = waits.asked(again, later, waits.CHANGED, "mark")
-    sent(called, load, task=grown)
-    paths = [copy_of(called, qid_of(task)) for task in (first, again, grown)]
-    assert len(set(paths)) == len(paths)
-    assert [path.read_text(encoding="utf-8") for path in paths] == [FAST, FAST, load]
+    updated(checkout / places.STATE, world.SLUG, dropped)
+    calls: list[str] = []
 
+    def answered(request: httpx.Request) -> httpx.Response:
+        calls.append(json.loads(request.content)["params"]["name"])
+        reply = {"structuredContent": {"message_id": "msg_w", "url": "/t"}}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": reply})
 
-def test_the_first_wait_attaches_the_copy_of_the_question_its_answer_records(
-    tmp_path: Path,
-) -> None:
-    called = here_of(tmp_path)
-    record = records.record("shop")
-    first = holds.waiting(record, on="criteria", line="Approve.", now=NOW).task
-    assert not first.questions
-    drafted = sent(called, FAST, task=first)
-    path = copy_of(called, clock.compact(NOW))
-    assert drafted.attachments == (str(path),)
-    assert path.read_text(encoding="utf-8") == FAST
-    said = yes.answered_yes(first, None, NOW + timedelta(seconds=1))
-    assert qid_of(said) == clock.compact(NOW)
-
-
-def test_with_no_criteria_wait_the_text_goes_and_no_copy(tmp_path: Path) -> None:
-    called = here_of(tmp_path)
-    drafted = sent(called, FAST, task=msgspec.structs.replace(waiting(), hold=None))
-    assert drafted.body.startswith(FAST)
-    assert drafted.attachments == ()
-    assert not (called.folder("shop") / "inbox").exists()
-
-
-@pytest.mark.parametrize("text", [None, "\n  \n\n"], ids=["no file", "blank lines"])
-def test_criteria_not_yet_written_leave_the_question_as_it_was(
-    tmp_path: Path, text: str | None
-) -> None:
-    called = here_of(tmp_path)
-    drafted = sent(called, text)
-    assert drafted.body.startswith(":::question")
-    assert "The criteria wait for your yes." in drafted.body
-    assert f"]({BOARD}/tasks/shop/criteria)" in drafted.body
-    assert drafted.attachments == ()
-    assert not (called.folder("shop") / "inbox").exists()
-
-
-def test_criteria_that_name_only_the_developer_say_that_nobody_read_them(
-    tmp_path: Path,
-) -> None:
-    line = (
-        "The personas did not read these criteria, because each names only the "
-        'developer. To have them read first, answer "No, read them".'
-    )
-    drafted = sent(here_of(tmp_path), FAST, task=waiting(skipped=True))
-    after = drafted.body.partition(QUESTION)[2]
-    assert f"The criteria wait for your yes.\n\n{line}" in after
-    assert "did not read" not in sent(here_of(tmp_path / "read"), FAST).body
-
-
-MEANS = (
-    "The footer is a template that three pages copy, so criterion 1 touches all three."
-)
-
-
-def test_the_grilling_stands_after_the_criteria_as_markdown_under_lems_lines(
-    tmp_path: Path,
-) -> None:
-    obstacle = Obstacle(criteria=(1,), place="templates/footer.html:4", means=MEANS)
-    grills = (
-        Grill(
-            number=1,
-            name="fable",
-            seat="claude/fable:high",
-            agent="claude",
-            started=NOW,
-            ended=NOW,
-            obstacles=(obstacle,),
-            view=("- [ ] One footer template, included by the three pages.",),
-        ),
-        Grill(
-            number=2,
-            name="astra",
-            seat="codex/gpt-6.2-astra:high",
-            agent="codex",
-            started=NOW,
-            ended=NOW,
-            failed="did not end within 8 minutes\n:::note",
-        ),
-    )
-    closed = Grilling(started=NOW, digest="x", criteria=1, grills=grills)
-    drafted = sent(here_of(tmp_path), FAST, task=waiting(grilling=closed))
-    grilling = above(drafted.body).removeprefix(FAST).strip("\n")
-    assert grilling.split("\n\n") == [
-        "Fable (1) read the criteria against the code: 1 obstacle.",
-        "Astra (2) failed; why is in the block below.",
-        (
-            "These obstacles are of the criteria before the change: nobody grilled the "
-            "new text."
-        ),
-        "Fable (1), claude/fable:high",
-        (
-            f"- Criterion 1, at `templates/footer.html:4`: {MEANS}\n"
-            "- Guess: - [ ] One footer template, included by the three pages."
-        ),
-        "Astra (2), codex/gpt-6.2-astra:high",
-        "- Failed: did not end within 8 minutes\n\\:::note",
-    ]
-    assert "```" not in drafted.body
-    assert openers(drafted.body) == [":::question-text"]
-    assert "Fable" not in sent(here_of(tmp_path / "none"), FAST).body
+    transport = httpx.MockTransport(inbox.answering(answered))
+    assert server_look(checkout, None, monkeypatch, transport).entries == ()
+    assert calls == ["send_message"]
 
 
 def test_lem_task_show_names_the_criteria_question_while_it_waits(
     tmp_path: Path,
 ) -> None:
-    checkout = world.workspace(tmp_path / "shop")
-    world.task(checkout, hold=world.WAITS)
-    sheet = world.sheet(checkout, world.FULL)
-    before = result(lem("task", "show", world.SLUG, cwd=checkout))
-    assert before["criteria_question"] == clock.compact(world.EARLY)
-    typed.typed(checkout, world.SLUG, "why two columns?")
-    asked = result(lem("task", "show", world.SLUG, cwd=checkout))
-    assert asked["criteria_question"] == clock.compact(world.EARLY)
-    again = typed.unchanged(checkout, world.SLUG)
-    renewed = result(lem("task", "show", world.SLUG, cwd=checkout))
-    assert renewed["criteria_question"] == qid_of(world.read(checkout).task)
+    checkout = criteria_world.workspace(tmp_path / "shop")
+    criteria_world.task(checkout, hold=criteria_world.WAITS)
+    sheet = criteria_world.sheet(checkout, criteria_world.FULL)
+    before = result(lem("task", "show", criteria_world.SLUG, cwd=checkout))
+    assert before["criteria_question"] == clock.compact(criteria_world.EARLY)
+    typed.typed(checkout, criteria_world.SLUG, "why two columns?")
+    asked = result(lem("task", "show", criteria_world.SLUG, cwd=checkout))
+    assert asked["criteria_question"] == clock.compact(criteria_world.EARLY)
+    again = typed.unchanged(checkout, criteria_world.SLUG)
+    renewed = result(lem("task", "show", criteria_world.SLUG, cwd=checkout))
+    qid = criteria_world.read(checkout).task.questions[-1].id.rpartition(":")[2]
+    assert renewed["criteria_question"] == qid
     assert renewed["criteria_question"] != asked["criteria_question"]
     approve.approved(
-        checkout, world.SLUG, approve.Asked(by="owner", path=sheet, shown=again.shown)
+        checkout,
+        criteria_world.SLUG,
+        approve.Asked(by="owner", path=sheet, shown=again.shown),
     )
-    after = result(lem("task", "show", world.SLUG, cwd=checkout))
+    after = result(lem("task", "show", criteria_world.SLUG, cwd=checkout))
     assert after["criteria_question"] is None

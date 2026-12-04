@@ -1,8 +1,7 @@
 """The grilling of a task's criteria as Markdown for the owner, after the criteria: Lem's own
 lines, each a paragraph, then what each agent wrote, its name, number and seat, then one item for
 each obstacle and each line of its guess, each line that would open a block of the Inbox changed
-(`model/criteria/unblocked.py`). The Inbox's message of the release before
-(`addons/inbox/criteria.py`) and the criteria's ask (`lem ask put --criteria`) both show it.
+(`model/criteria/unblocked.py`). The criteria's ask (`lem ask put --criteria`) shows it.
 """
 
 from typing import TYPE_CHECKING

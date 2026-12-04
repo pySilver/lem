@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import door, held, source
+from lem.addons.inbox import door, held, old, source
 from lem.addons.inbox.live import live_of
 from lem.addons.inbox.records import Look
 from lem.model.owner import waiting
@@ -23,14 +23,23 @@ class Snapshot(Frozen, frozen=True, kw_only=True):
 
 
 def gather(called: Here, seen: Looked, now: Moment) -> Snapshot:
-    """Read the session ids once and use them for every part of the reconciliation."""
+    """Read the session ids once and use them for every part of the reconciliation, with the
+    old notes each task's sessions read (`old.read_of`)."""
     sessions = live_of(called, seen)
     facts = source.facts(seen, sessions, now)
-    return Snapshot(look=look_of(facts, seen, now), facts=facts, live=sessions)
+    look = look_of(facts, seen, now, old.read_of(called, seen))
+    return Snapshot(look=look, facts=facts, live=sessions)
 
 
-def look_of(facts: tuple[source.RowFacts, ...], seen: Looked, now: Moment) -> Look:
-    """Keep rows hidden by a stopped or currently active session in the record."""
+def look_of(
+    facts: tuple[source.RowFacts, ...],
+    seen: Looked,
+    now: Moment,
+    read: frozenset[str],
+) -> Look:
+    """Keep rows hidden by a stopped or currently active session in the record; name the rows
+    of the interview's and the criteria's holds, which make no message, and the old notes a
+    session read (`read`)."""
     candidates = map(source.wait_of, facts)
     waits = tuple(wait for wait in candidates if wait is not None)
     present = waiting.rows(seen.looks, now=now)
@@ -40,4 +49,7 @@ def look_of(facts: tuple[source.RowFacts, ...], seen: Looked, now: Moment) -> Lo
         waits=waits,
         behind=frozenset(row.key for row in present) - {wait.key for wait in waits},
         held=held.keys(seen),
+        shaped=source.shaped_rows(present, seen),
+        read=read,
+        open=old.open_tasks(seen),
     )

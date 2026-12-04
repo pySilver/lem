@@ -2,9 +2,12 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
 The ask and its idempotency key are on record before the send; the send is its stored text in
-its thread with that key, so a second send of the same ask, by this session or a later one,
-returns the first message (`plannotator inbox --help`, `idempotency_key`); the receipt is
-written after it, with the sender and each question's key in the message.
+its thread with that key, so a second send of the same ask, by this session, a later one or Lem's
+server, returns the first message (`plannotator inbox --help`, `idempotency_key`; the same holds
+when the two senders differ, `tests/contract/test_plannotator.py`); the receipt is written after
+it, with the sender and each question's key in the message, onto the ask as the record holds it
+then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
+record as it is: that one names the sender of the message.
 """
 
 from functools import partial
@@ -13,7 +16,7 @@ from typing import TYPE_CHECKING
 from lem.app.asks import stored
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept, made
+from lem.model.asks import kept
 from lem.ports.plannotator_inbox import Message, Sent
 from lem.records.asks import Ask, Receipt, Sender
 from lem.store import places
@@ -21,7 +24,7 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.ports.plannotator import Inbox
+    from lem.ports.plannotator_messages import Messages
     from lem.records.base import Moment
 
 
@@ -60,7 +63,7 @@ def receipt_of(sent: Sent, sender: Sender, now: Moment) -> Receipt:
 
 
 def sent(
-    inbox: Inbox, where: tuple[Path, str], ask: Ask, sender: Sender, now: Moment
+    inbox: Messages, where: tuple[Path, str], ask: Ask, sender: Sender, now: Moment
 ) -> Ask:
     """Send the ask of the task `where` names (its state folder and its slug) as `sender`, and
     write its receipt; the ask as it is on record after it."""
@@ -69,7 +72,12 @@ def sent(
         receipt = inbox.send(message_of(where, ask))
     except Refusal as refusal:
         raise unsent(ask, slug, refusal) from refusal
-    keys = tuple(one.key for one in receipt.questions)
-    done = made.received(ask, keys, receipt_of(receipt, sender, now))
-    updated(state, slug, partial(kept.kept, ask=done))
-    return done
+    change = partial(
+        kept.received,
+        ask_id=ask.id,
+        keys=tuple(one.key for one in receipt.questions),
+        receipt=receipt_of(receipt, sender, now),
+        replayed=receipt.replayed,
+    )
+    saved = updated(state, slug, change)
+    return next(one for one in saved.task.asks if one.id == ask.id)

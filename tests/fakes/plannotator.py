@@ -10,7 +10,8 @@ its own (`tests/contract/test_plannotator.py`): a message is filed under the ses
 names (`session`), a second send with the same idempotency key returns the first message, and
 the same key with another body is refused; each question block gets a key in its message, and
 `supersedes` makes a question `superseded` while it is open or picked, and leaves a sent one as it
-is. The owner's reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which
+is. A thread gives each message's attachments by their paths, as `read_thread` does. The owner's
+reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which
 the thread then gives each question as the Inbox's record does (`state` `sent`, its `answer` and
 the reply that sent it), and his pick not yet sent is `owner_picks`.
 """
@@ -35,6 +36,7 @@ from lem.ports.plannotator_inbox import (
     Switches,
 )
 from lem.ports.plannotator_threads import (
+    Attachment,
     Author,
     Thread,
     ThreadAnswer,
@@ -177,6 +179,7 @@ class FakePlannotator:
             author=author,
             body=message.body,
             reply_to=message.reply_to,
+            attachments=tuple(Attachment(path=one) for one in message.attachments),
         )
         self.messages.append((sent, message))
         self.posts.append((thread_id, shown))

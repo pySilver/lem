@@ -83,6 +83,10 @@ def sender_of(claude: str | None) -> Sender:
     return Sender(by="session", claude=claude or None)
 
 
+# Lem's board server as the sender of an ask no live session carries.
+SERVER = Sender(by="server")
+
+
 def waiting(ask: Ask) -> bool:
     """Whether a question of the ask still waits."""
     return any(question.state == "open" for question in ask.questions)

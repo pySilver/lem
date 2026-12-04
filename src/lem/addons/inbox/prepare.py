@@ -1,12 +1,12 @@
 """Attach the task's plan, or to a merge the merge agent's review and the document of each pick
-by time, each named in one line above the question; show the criteria or the breaker's document
-that waits for the owner above its question, the criteria as their own Markdown with their
-grilling after them and their copy attached (`criteria.py`); and add the task's board link: the
-Criteria tab for the criteria, and no link while the board's door is closed."""
+by time, each named in one line above the question; show the breaker's document that waits for
+the owner above its question; and add the task's board link, with no link while the board's door
+is closed. The criteria that wait for his yes are the session's ask (`lem ask put --criteria`),
+not a message of the server's (`source.shaped`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import criteria, merges, payload, stops
+from lem.addons.inbox import merges, payload, stops
 from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
@@ -15,8 +15,6 @@ if TYPE_CHECKING:
     from lem.addons.inbox.records import Entry, Wait
     from lem.addons.inbox.source import RowFacts
     from lem.app.sessions.here import Here
-
-CRITERIA = "criteria"
 
 
 def prepare(
@@ -29,20 +27,14 @@ def prepare(
     tailnet address, None while the door is closed."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
     merge = wait.kind == "merge" and bool(wait.session)
-    shown = criteria_of(called, found, wait)
     written = payload.Material(
         plan=plan(called, found) if wait.kind == "plan" else None,
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
         files=files_of(called, found) if merge else (),
-        criteria=shown.text,
-        copy=shown.copy,
-        grilled=shown.grilled,
     )
     target = link and f"{link.rstrip('/')}/tasks/{wait.task}"
-    if target and wait.kind == CRITERIA:
-        target = f"{target}/{CRITERIA}"
     return payload.message(wait, found, str(called.where.checkout), target, written)
 
 
@@ -63,17 +55,6 @@ def document(called: Here, found: RowFacts) -> str | None:
         return None
     text = read_document(called.folder(found.row.task), breaker.document)
     return (text or "").strip() or None
-
-
-def criteria_of(called: Here, found: RowFacts, wait: Wait) -> criteria.Shown:
-    """The criteria that wait for his yes, as `criteria.md` in the task's folder has them, from
-    one read with no strip, so that the message and the copy take the same lines, a blank first
-    line too, with their grilling; nothing for another wait, or one no session answers."""
-    if wait.kind != CRITERIA or not wait.session:
-        return criteria.Shown()
-    folder = called.folder(wait.task)
-    text = read_document(folder, criteria.NAME)
-    return criteria.shown(text, folder, found.look.record.task)
 
 
 def files_of(called: Here, found: RowFacts) -> tuple[tuple[str, str], ...]:

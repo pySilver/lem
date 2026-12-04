@@ -24,25 +24,14 @@ DOOR_CLOSED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, the criteria that
-    wait for his yes with the lines of their grilling and the path of their copy to attach, and
-    the documents of a merge to attach, each with what it is (the merge agent's review, the
-    event of each pick by time). The criteria and the agents' words of their grilling stand in
-    the message as their own Markdown, each line that would open a block of the Inbox changed
-    (`model/criteria/unblocked.py`), and Lem's check of open fences, where the session's command
-    takes `criteria.md`, keeps Lem's question a card; any other document's own Markdown never stands
-    in the message, where an open fence or a block of its own could eat or add a question."""
+    """The plan path to attach, the breaker text to show above the question, and the documents
+    of a merge to attach, each with what it is (the merge agent's review, the event of each pick
+    by time). No document's own Markdown stands in the message but the breaker's, where an open
+    fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
-    criteria: str | None = None
-    copy: str | None = None
-    grilled: str | None = None
     files: tuple[tuple[str, str], ...] = ()
-
-    def above(self) -> str | None:
-        """The text above the question: the criteria, or the breaker's document."""
-        return self.criteria or self.breaker
 
     def paths(self) -> tuple[str, ...]:
         """The documents to attach: those that are files, as one refused file refuses the
@@ -88,7 +77,7 @@ def message(
         project_path=project,
         thread=wait.task,
         subject=f"{wait.task}: {wait.kind}",
-        attachments=(*filter(None, (attachment, written.copy)), *written.paths()),
+        attachments=(*filter(None, (attachment,)), *written.paths()),
     )
     return Entry(wait=wait, key=key, payload=payload)
 
@@ -99,7 +88,7 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
         return note.note(found)
     plan = written.plan if wait.kind == "plan" else None
     words = body.question(found, plan)
-    parts = [written.above(), written.grilled, *written.named(), words]
+    parts = [written.breaker, *written.named(), words]
     return "\n\n".join(part for part in parts if part)
 
 

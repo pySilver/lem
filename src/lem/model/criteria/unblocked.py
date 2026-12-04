@@ -5,8 +5,8 @@ and the block would run to Lem's own closing `:::` and swallow Lem's question; e
 stays as it is, a `- [ ]` line too, which is a choice only inside a block.
 
 Lem's check of open fences (`model/criteria/inbox_fences.py`) keeps a fence of the criteria from
-covering the question. The Inbox's message of the release before (`addons/inbox/criteria.py`)
-and the criteria's ask (`lem ask put --criteria`) both take the criteria through this change.
+covering the question. The criteria's ask (`lem ask put --criteria`) takes the criteria through
+this change, as the copy of the criteria that a message of the release before attached did.
 """
 
 import re

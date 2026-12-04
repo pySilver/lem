@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import httpx
 
-from lem.addons.inbox import door, reconcile, source, store
+from lem.addons.inbox import asks, door, reconcile, source, store
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -24,15 +24,16 @@ def tick(
     transport: httpx.BaseTransport | None = None,
 ) -> Record:
     """Look at a real workspace, with an independent client and a lock for the Inbox effects;
-    an idle Inbox (nothing waits for the owner, and the record holds nothing) needs no
-    complete look and no call of the Inbox's status, a reconciliation does."""
+    an idle Inbox (nothing waits for the owner, no task's ask needs the server, and the record
+    holds nothing) needs no complete look and no call of the Inbox's status, a reconciliation
+    does."""
     called = here.bound(workspace.checkout)
     seen = looking.current(called, now)
     saved = store.read(workspace.state)
     if seen.unknown is not None:
         return saved
     rows = waiting.rows(seen.looks, now=now)
-    if not (source.eligible_rows(rows) or saved.entries):
+    if not (source.eligible_rows(rows) or saved.entries or asks.pending(seen)):
         return saved
     seen.require_complete()
     guard.writable(workspace.state)

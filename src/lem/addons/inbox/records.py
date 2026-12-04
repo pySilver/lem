@@ -29,8 +29,10 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
-    """A sent or pending note, with its stable idempotency key, and the replies of his that
-    a wake gave to a live session, with that session (`woke_to`)."""
+    """A sent or pending note, with its stable idempotency key, the replies of his that a wake
+    gave to a live session, with that session (`woke_to`), and whether it is a note of the
+    release before for the interview's or the criteria's hold, which the look keeps until a
+    session of the task read it (`kept`, a key beside the old ones: the two-release rule)."""
 
     wait: Wait
     key: str
@@ -38,6 +40,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     sent: Sent | None = None
     woke: tuple[str, ...] = ()
     woke_to: str | None = None
+    kept: bool = False
 
 
 class Record(Frozen, frozen=True, kw_only=True):
@@ -52,13 +55,20 @@ class Record(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """The stable facts for one look at a workspace, and its moment."""
+    """The stable facts for one look at a workspace, and its moment: the rows of the
+    interview's and the criteria's holds, which make no message (`shaped`, each its key and
+    the moment its hold began), the messages of old notes a session of their task read
+    (`read`), and the tasks that did not end (`open`; None where the look does not say, which
+    keeps every old note)."""
 
     now: Moment
     door: Door
     waits: tuple[Wait, ...]
     behind: frozenset[str] = frozenset()
     held: frozenset[str] = frozenset()
+    shaped: frozenset[tuple[str, Moment]] = frozenset()
+    read: frozenset[str] = frozenset()
+    open: frozenset[str] | None = None
 
 
 class Act(StrEnum):

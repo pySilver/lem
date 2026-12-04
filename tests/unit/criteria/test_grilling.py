@@ -13,7 +13,6 @@ import msgspec
 import pytest
 
 from fakes.records import record
-from lem.addons.inbox import criteria as inbox_criteria
 from lem.app.criteria import (
     approve,
     grill_brief,
@@ -22,6 +21,7 @@ from lem.app.criteria import (
     grill_wait,
     grilled,
 )
+from lem.app.criteria.grilled_words import grilled_of
 from lem.app.landing import pr_tests
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -224,7 +224,7 @@ def test_an_agents_markdown_reaches_the_pull_request_as_literal_text_and_the_inb
     assert inside.count(hostile) == 3
     assert "[seat](/help)" in inside
     assert "Fable (1) read the criteria" in outside
-    inbox = inbox_criteria.grilled_of(tmp_path, task) or ""
+    inbox = grilled_of(tmp_path, task) or ""
     lems, _, words = inbox.partition("\n\nFable (1), claude/opus:high[seat](/help)\n")
     assert lems.startswith("Fable (1) read the criteria")
     assert hostile not in lems
@@ -244,7 +244,7 @@ def test_criterion_4_the_inbox_draws_the_obstacle_as_markdown_under_lems_line(
     (obstacle,) = found(GRILLED, 1).obstacles
     assert obstacle.place == "src/lem/addons/inbox/payload.py:98"
     task = task_with(a_grilling(grill(1, "fable", obstacle)))
-    inbox = inbox_criteria.grilled_of(tmp_path, task)
+    inbox = grilled_of(tmp_path, task)
     assert inbox == (
         "One agent alone grilled the criteria: this machine has no second seat for it.\n\n"
         "Fable (1) read the criteria against the code: 1 obstacle.\n\n"

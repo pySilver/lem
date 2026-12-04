@@ -4,9 +4,10 @@
 
 Every session of the task runs it at its start and on a wake. It sends each ask that has no
 receipt as the session that runs it, then lists the task's asks, the owner's replies in their
-threads that no `lem ask took` handled (each by its id), and the waits no ask carries: an open
-card question of the release before, and the interview or the criteria that wait for the owner
-with no ask open for them.
+threads that no `lem ask took` handled (each by its id), the waits no ask carries (an open card
+question of the release before, and the interview or the criteria that wait for the owner with no
+ask open for them), and each note of the release before that Lem's server keeps in the task's
+thread, with the owner's replies to it, which it marks read.
 """
 
 import os

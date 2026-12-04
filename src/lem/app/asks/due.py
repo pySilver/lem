@@ -3,9 +3,10 @@
 
 Each effect runs, and each that ran is taken out of its ask in a write of its own. One that fails
 (the Inbox stopped between the answer and its withdrawal) stays due, and its failure is said; the
-next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question
-runs it again, with the same idempotency key and the same words, so a second withdrawal changes
-nothing. A task with nothing due makes no call.
+next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question, or
+the look of Lem's board server at a task with no live session, runs it again, with the same
+idempotency key and the same words, so a second withdrawal changes nothing. A task with nothing
+due makes no call.
 """
 
 from functools import partial
@@ -14,15 +15,15 @@ from typing import TYPE_CHECKING
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Fault, Refusal
 from lem.model.asks import kept, owed
-from lem.ports.plannotator import Page, Plannotator
+from lem.ports.plannotator import Page
 from lem.ports.plannotator_inbox import Message
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.ask_steps import Due
-    from lem.records.asks import Ask
+    from lem.ports.plannotator_messages import Effects
+    from lem.records.asks import Ask, Due
     from lem.records.record import Record
 
 
@@ -51,7 +52,7 @@ def page_of(folder: Path, ask: Ask, number: int | None) -> Page | None:
     )
 
 
-def run(plannotator: Plannotator, folder: Path, ask: Ask, due: Due) -> None:
+def run(plannotator: Effects, folder: Path, ask: Ask, due: Due) -> None:
     """Run one effect: send the withdrawal, or stop the page."""
     if due.effect == "withdraw":
         plannotator.send(message_of(ask, due))
@@ -67,7 +68,7 @@ def cleared(record: Record, ask_id: str, due: Due) -> Record:
     return kept.kept(record, owed.done(ask, due))
 
 
-def ran(state: Path, slug: str, plannotator: Plannotator) -> tuple[str, ...]:
+def ran(state: Path, slug: str, plannotator: Effects) -> tuple[str, ...]:
     """Run each effect the task's asks owe; each one that failed, as `ASK: EFFECT: WHY`, which
     stays due."""
     folder = places.task_folder(state, slug)

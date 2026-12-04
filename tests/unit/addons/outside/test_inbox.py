@@ -43,6 +43,7 @@ OPEN = Door(
     running=True, url="http://127.0.0.1:19080", tailnet_url="https://phone.test.invalid"
 )
 CLOSED = msgspec.structs.replace(OPEN, tailnet_url=None, why="no tailnet address")
+STOPPED = Door(why="not running")
 NOW = clock.now()
 # One look later: a wait that began at NOW goes then.
 LATER = NOW + rules.HOLD
@@ -81,8 +82,18 @@ def seen(
     behind: frozenset[str] = frozenset(),
     held: frozenset[str] = frozenset(),
     now: Moment = LATER,
+    read: frozenset[str] = frozenset(),
+    tasks: frozenset[str] | None = None,
 ) -> Look:
-    return Look(now=now, door=opened, waits=waits, behind=behind, held=held)
+    return Look(
+        now=now,
+        door=opened,
+        waits=waits,
+        behind=behind,
+        held=held,
+        read=read,
+        open=tasks,
+    )
 
 
 def receipt(document: dict[str, object], *, stream: bool = False) -> httpx.Response:
@@ -133,11 +144,23 @@ def test_door_status_and_loopback_boundary(tmp_path: Path) -> None:
 def test_the_door_gates_new_sends_and_preserves_held_entries() -> None:
     entry = prepare(WAIT)
     assert rules.decide(seen(WAIT), ()).send == (WAIT,)
-    assert not rules.decide(seen(WAIT, opened=CLOSED), ()).send
+    assert not rules.decide(seen(WAIT, opened=STOPPED), ()).send
     assert rules.decide(seen(held=frozenset((WAIT.key,))), (entry,)) == rules.Actions()
-    assert rules.decide(seen(WAIT, opened=CLOSED), (entry,)) == rules.Actions()
+    assert rules.decide(seen(WAIT, opened=STOPPED), (entry,)) == rules.Actions()
     assert rules.decide(seen(WAIT), (entry,)).retry == (entry,)
     assert rules.decide(seen(), (entry,)).forget == (entry,)
+
+
+def test_criterion_10_a_running_inbox_with_no_tailnet_address_takes_the_question() -> (
+    None
+):
+    """The Inbox runs and has no tailnet address: the question goes to it all the same, and a
+    lost send is retried; only an Inbox that does not run takes nothing."""
+    entry = prepare(WAIT)
+    assert rules.can_send(seen(opened=CLOSED))
+    assert rules.decide(seen(WAIT, opened=CLOSED), ()).send == (WAIT,)
+    assert rules.decide(seen(WAIT, opened=CLOSED), (entry,)).retry == (entry,)
+    assert not rules.can_send(seen(opened=STOPPED))
 
 
 def test_a_new_wait_goes_one_look_after_it_began_so_an_answer_at_the_mac_buzzes_no_phone() -> (
@@ -283,9 +306,10 @@ def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) ->
         )
         delivery.run(seen(WAIT), {})
         replacement = msgspec.structs.replace(WAIT, session="second")
-        new = delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
+        new = delivery.run(seen(replacement), {"shop": "second"})
         assert new.entries[0].wait == WAIT and new.entries[0].woke == ("reply",)
-        delivery.run(seen(replacement, opened=CLOSED), {"shop": "second"})
+        assert new.problem
+        delivery.run(seen(replacement), {"shop": "second"})
         assert wakes == ["shop"]
         refused = delivery.run(seen(replacement), {})
         assert refused.entries[0].wait == WAIT and refused.problem
@@ -293,7 +317,8 @@ def test_replaced_or_answered_questions_and_new_session_reply(tmp_path: Path) ->
         removed = delivery.run(seen(), {})
         assert not removed.entries and removed.problem is None
     sent = [call for call in calls if call["name"] == "send_message"]
-    assert len(sent) == 3
+    # The question, then a withdrawal at each of the four looks after it.
+    assert len(sent) == 5
 
 
 def test_note_needs_no_agent_and_no_withdrawal(tmp_path: Path) -> None:
@@ -1095,12 +1120,14 @@ def test_an_idle_inbox_reads_no_merge_settings_so_a_damaged_local_file_stops_not
     assert inbox_workspace.tick(where, NOW, "https://board.test.invalid") == Record()
 
 
-def test_criterion_4_a_newer_question_of_the_interview_adds_no_message() -> None:
-    """The Inbox sent one message for the interview of report-dates, which began at 10:00. Its
-    fourth question ended the session's turn at 10:34: at 10:36 the row counts from 10:34, its
-    wait is the one sent, and the look keeps that message and sends no other."""
+def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> None:
+    """The release before sent one message for the interview of report-dates, which began at
+    10:00. Its fourth question ended the session's turn at 10:34: at 10:20 and at 10:36 the
+    interview's row makes no wait of the server's, and the look keeps the old message, marks it
+    kept, and sends no other."""
     from datetime import timedelta
 
+    from lem.addons.inbox import snapshot
     from lem.app.owner import forge, looking
 
     began = records.MOMENT
@@ -1110,24 +1137,57 @@ def test_criterion_4_a_newer_question_of_the_interview_adds_no_message() -> None
     record = records.record("report-dates", status="shaping", hold=hold)
     live = {"report-dates": "first"}
 
-    def waits(ended: Moment | None, now: Moment) -> tuple[Row, Wait]:
+    def looked_at(ended: Moment | None, now: Moment) -> tuple[Row, Look]:
         session = Session(live=True, since=began, ended=ended)
         looked = looking.Looked(
             looks=(TaskLook(record=record, session=session),), forge=forge.Look()
         )
-        (found,) = source.facts(looked, live, now)
-        wait = source.wait_of(found)
-        assert wait is not None
-        return found.row, wait
+        facts = source.facts(looked, live, now)
+        (found,) = facts
+        assert source.wait_of(found) is None
+        with pytest.MonkeyPatch.context() as patched:
+            patched.setattr(snapshot.door, "status", lambda: OPEN)
+            look = snapshot.look_of(facts, looked, now, frozenset())
+        return found.row, look
 
-    first_row, first = waits(None, began + timedelta(seconds=20))
-    later_row, later = waits(
+    first_row, first = looked_at(None, began + timedelta(minutes=20))
+    later_row, later = looked_at(
         began + timedelta(minutes=34), began + timedelta(minutes=36)
     )
     assert (first_row.asked, later_row.asked) == (None, began + timedelta(minutes=34))
-    assert later == first
-    entry = Entry(
-        wait=first, key="sent-key", sent=Sent(message_id="m1", thread_id="t1")
+    assert first.waits == later.waits == ()
+    assert later.shaped == {("held:report-dates", began)}
+    old = Wait(
+        key="held:report-dates",
+        task="report-dates",
+        kind="held",
+        since=began,
+        asks=True,
+        session="first",
     )
-    look = seen(later, now=began + timedelta(minutes=36))
-    assert rules.decide(look, (entry,)) == rules.Actions()
+    entry = Entry(wait=old, key="sent-key", sent=Sent(message_id="m1", thread_id="t1"))
+    assert rules.decide(later, (entry,)) == rules.Actions()
+    marked = msgspec.structs.replace(entry, kept=True)
+    assert rules.decide(later, (marked,)) == rules.Actions()
+
+
+def test_a_kept_old_note_goes_only_once_a_session_read_it_or_its_task_ended() -> None:
+    """A note of the release before for the interview stays while no session of its task read
+    it, whatever its row does; once read, or once its task ended, it is withdrawn while the
+    Inbox runs, and a note that went with no session, which holds no question, is forgotten."""
+    old = Wait(
+        key="held:shop", task="shop", kind="held", since=NOW, asks=True, session="a"
+    )
+    entry = Entry(
+        wait=old, key="k", sent=Sent(message_id="m1", thread_id="t1"), kept=True
+    )
+    open_task = frozenset(("shop",))
+    assert rules.decide(seen(tasks=open_task), (entry,)) == rules.Actions()
+    read = frozenset(("m1",))
+    assert rules.decide(seen(read=read), (entry,)).withdraw == (entry,)
+    assert rules.decide(seen(read=read, opened=STOPPED), (entry,)) == rules.Actions()
+    assert rules.decide(seen(tasks=frozenset()), (entry,)).withdraw == (entry,)
+    note = msgspec.structs.replace(
+        entry, wait=msgspec.structs.replace(old, session=None, asks=False)
+    )
+    assert rules.decide(seen(read=read, opened=STOPPED), (note,)).forget == (note,)

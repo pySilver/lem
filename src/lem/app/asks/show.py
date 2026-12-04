@@ -9,11 +9,16 @@ of each question that waits, the owner's replies that no `lem ask took` handled,
 and the waits that no ask carries: an open card question of the release before, and the owner's
 hold of the interview or of the criteria with no ask open for it. It reads the Inbox only when an
 ask needs it, and then only an Inbox that runs.
+
+It also lists each note of the release before that Lem's board server keeps in the task's thread
+for the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
+that the server withdraws it (`old_listed.py`): the session takes his words there first, as his
+answer to the wait the note names, and asks nothing again that he answered there.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import due, replies, send
+from lem.app.asks import due, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
@@ -44,13 +49,15 @@ class Listed(Frozen, frozen=True, kw_only=True):
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """The task's asks, those this command sent, the owner's replies no `took` handled, the
-    waits no ask carries, and each effect an answer owes that did not run and stays due."""
+    waits no ask carries, each effect an answer owes that did not run and stays due, and the
+    notes of the release before that the server keeps, with his replies to each."""
 
     asks: tuple[Listed, ...]
     sent: tuple[str, ...]
     replies: tuple[replies.Reply, ...]
     waits: tuple[waits.Wait, ...]
     due: tuple[str, ...] = ()
+    old: tuple[old_listed.Listed, ...] = ()
 
 
 def listed(ask: Ask) -> Listed:
@@ -88,7 +95,8 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
     each ask with no receipt."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
-    if kept.unsent(record) or kept.read_now(record):
+    notes = old_notes.kept_of(places.task_folder(state, slug))
+    if kept.unsent(record) or kept.read_now(record) or notes:
         inboxes.running(inbox)
     failed = due.ran(state, slug, inbox)
     sent = sent_now(state, slug, inbox, claude)
@@ -99,4 +107,7 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
         replies=replies.unhandled(inbox, kept.read_now(record)),
         waits=waits.unasked(record.task),
         due=failed,
+        old=old_listed.read(places.task_folder(state, slug), slug, inbox)
+        if notes
+        else (),
     )

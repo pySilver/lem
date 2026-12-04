@@ -17,13 +17,13 @@ process and its file, so the end can be read after the open returned.
 
 from typing import TYPE_CHECKING, Literal, Protocol
 
+from lem.ports.plannotator_messages import Messages
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
-    from lem.ports.plannotator_inbox import Capabilities, InboxStatus, Message, Sent
+    from lem.ports.plannotator_inbox import Capabilities, InboxStatus
     from lem.ports.plannotator_pages import AnnotateEnd
-    from lem.ports.plannotator_threads import Thread
 
 type PageKind = Literal["annotate"]
 
@@ -65,13 +65,11 @@ class Pages(Protocol):
     def stop(self, page: Page) -> None: ...
 
 
-class Inbox(Protocol):
+class Inbox(Messages, Protocol):
     """The Inbox: whether it runs, its switches, a message to a task's thread, a thread."""
 
     def status(self) -> InboxStatus: ...
     def capabilities(self) -> Capabilities: ...
-    def send(self, message: Message) -> Sent: ...
-    def thread(self, thread_id: str) -> Thread: ...
 
 
 class Board(Inbox, Protocol):

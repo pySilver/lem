@@ -46,15 +46,24 @@ class ThreadQuestion(Frozen, frozen=True, kw_only=True):
     sent_reply_id: str | None = None
 
 
+class Attachment(Frozen, frozen=True, kw_only=True):
+    """A file a message attaches, by its absolute path as the Inbox keeps it (a run of 0.29.18
+    on 2026-12-04 gave the path with its links resolved, `/private/tmp/...` for `/tmp/...`)."""
+
+    path: str
+
+
 class ThreadMessage(Frozen, frozen=True, kw_only=True):
-    """One message of a thread: its id, who wrote it, its text, the message it answers, and
-    its question blocks (none in a message with no block, where the Inbox gives none)."""
+    """One message of a thread: its id, who wrote it, its text, the message it answers, its
+    question blocks (none in a message with no block, where the Inbox gives none), and the
+    files it attaches."""
 
     id: str
     author: Author
     body: str
     reply_to: str | None
     questions: tuple[ThreadQuestion, ...] = ()
+    attachments: tuple[Attachment, ...] = ()
 
 
 class Thread(Frozen, frozen=True, kw_only=True):
