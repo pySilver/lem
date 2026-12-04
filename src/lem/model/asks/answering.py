@@ -98,7 +98,9 @@ def recorded_of(was: Ask, done: Ask) -> tuple[Taken, ...]:
 
 def applied(ask: Ask, picks: tuple[Pick, ...], came: Came) -> Applied:
     """`ask` with each pick of `picks` recorded on its open question; `came` is where the
-    picks came from, when, and the page that carried them."""
+    picks came from, when, and the page that carried them. A pick of a question answered
+    before is said again, but not the answer on record itself, which the Inbox gives at each
+    read of the thread (`Pick.repeats`)."""
     by_number = {pick.number: pick for pick in picks}
     questions = (
         answered_one(one, by_number.get(one.number), came) for one in ask.questions
@@ -107,6 +109,8 @@ def applied(ask: Ask, picks: tuple[Pick, ...], came: Came) -> Applied:
     again = tuple(
         taken(ask, one)
         for one in ask.questions
-        if one.number in by_number and one.state != OPEN
+        if one.number in by_number
+        and one.state != OPEN
+        and not by_number[one.number].repeats(one)
     )
     return Applied(ask=done, recorded=recorded_of(ask, done), before=again)

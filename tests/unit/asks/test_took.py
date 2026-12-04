@@ -154,6 +154,24 @@ def test_answered_in_the_inbox_first_the_page_stops_and_no_withdrawal_is_sent(
     assert states(fake)["msg_1/q-2"] == "open"
 
 
+def test_answers_in_two_inbox_replies_say_what_waits_and_the_first_is_not_given_again(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    ask = asked(checkout, fake, tmp_path)
+    first = fake.owner_answers(
+        "msg_1", {"msg_1/q-1": ThreadAnswer(selected=("A",))}, "Answered 1 question."
+    )
+    took = took_inbox.took(checkout, world.SLUG, first, fake)
+    assert took.waiting == (f"{ask.id}/2",)
+    second = fake.owner_answers(
+        "msg_1", {"msg_1/q-2": ThreadAnswer(selected=("Yes",))}, "Answered 1 question."
+    )
+    took = took_inbox.took(checkout, world.SLUG, second, fake)
+    assert [one.question for one in took.recorded] == [f"{ask.id}/2"]
+    assert took.before == ()
+    assert took.waiting == ()
+
+
 def test_typed_in_the_terminal_first_the_page_stops_and_the_inbox_question_is_withdrawn(
     checkout: Path, fake: FakePlannotator, tmp_path: Path
 ) -> None:

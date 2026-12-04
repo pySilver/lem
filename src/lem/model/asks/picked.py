@@ -27,6 +27,14 @@ class Pick(Frozen, frozen=True, kw_only=True):
     note: str | None = None
     reply: str | None = None
 
+    def repeats(self, question: Question) -> bool:
+        """Whether this pick is the answer on record of `question` itself, which the Inbox
+        gives again at each read of the thread: the same reply of his sent it."""
+        answer = question.answer
+        return (
+            answer is not None and self.reply is not None and answer.reply == self.reply
+        )
+
 
 def spaced(text: str) -> str:
     """`text` in one line, its spaces made one."""

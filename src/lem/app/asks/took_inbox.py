@@ -17,7 +17,7 @@ from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread,
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import made
+from lem.model.asks import made, page_end
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -62,6 +62,7 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
         task=now.where.slug,
         recorded=done.recorded,
         before=done.before,
+        waiting=page_end.waiting(done.ask),
         unread=read.faults,
     )
 
@@ -74,6 +75,7 @@ def merged(slug: str, parts: list[Took], notes: tuple[Note, ...]) -> Took:
         task=slug,
         recorded=tuple(taken for one in parts for taken in one.recorded),
         before=tuple(taken for one in parts for taken in one.before),
+        waiting=tuple(key for one in parts for key in one.waiting),
         notes=tuple(dict.fromkeys((*notes, *noted))),
         unread=tuple(fault for one in parts for fault in one.unread),
         criteria=criteria,
