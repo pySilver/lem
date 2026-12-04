@@ -25,3 +25,18 @@ def pending_answer(task: Task) -> Question | None:
     if asked is None or asked.answer is None or asked.took_effect is not None:
         return None
     return asked
+
+
+def asked_id(task: Task) -> str | None:
+    """The last part, after its last colon, of the id of the criteria's question that waits
+    (`criterion:SLUG:20261203T222726Z-3` gives `20261203T222726Z-3`): the folder of the copy of
+    `criteria.md` that the question's Inbox message attaches, so that a note on the copy names
+    the question it was put on; None when the criteria wait for nothing.
+
+    A first wait (`lem task read SLUG --wait criteria`) records no question: its answer records
+    the one of the hold's start, as `waits.question` gives it, so that one is the id here."""
+    hold = None if task.status in ENDED else waits.hold_of(task)
+    if hold is None:
+        return None
+    asked = waits.question_of(task) or waits.question(task, hold.since, None)
+    return asked.id.rpartition(":")[2]

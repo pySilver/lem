@@ -147,7 +147,8 @@ answer on record.
    TIP), act on nothing. Answer in the thread, as yourself, that the question no longer applies and
    what took effect.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
-   `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his note
+   `--by owner` (when the reply holds his note on the attached criteria, that note is his answer
+   to the criteria question, as "His note on the attached criteria" below says): a breaker as "After it" in `stages/breaker.md` says, Help with the words of his note
    as his part of the talk. His "Merge" is `lem land merge SLUG --by owner --tip TIP`, TIP the commit
    the question named. The command refuses a merge of any other proposal
    and nothing is merged that he did not read; his "Not now" leaves the pull request open. An answer
@@ -159,7 +160,28 @@ answer on record.
    answer came from the Inbox and what it did. Do this before the stage's own last act (the close
    of a parked or dropped task's session).
 
+**His note on the attached criteria.** The question of criteria that wait for his yes attaches a
+copy of `criteria.md` at `inbox/QID/criteria.md` of the task's folder (`lem task dir SLUG`), QID
+the id of that question. His notes on an attached file come in the same reply, after "The
+following feedback is on the files you attached", one section for each file and version, each
+under the file's path alone: the path names no message (Plannotator 0.29.17, read in its binary
+on 2026-12-03). A note on the copy whose QID is the
+`criteria_question` that `lem task show SLUG` prints is his note on the criteria, with the line of
+`criteria.md` it names, and the stage that waits takes it as his typed note
+(`stages/interview.md`, step 6, "His note on the attached file"; the fast track of
+`stages/new.md`). It takes the place of his answer to the criteria question only: whatever that
+answer says ("Yes" too), and also when the reply gives none, the note is his note on the criteria
+and never his yes. Step 2 still takes each other answer of the same reply by the question it
+names. A note on a copy of another QID, or one that comes while `criteria_question` is null, is
+only his words: answer it in the thread, and it changes nothing.
+
+When the criteria's page is up at the Mac, close it before you act on the note (`lem ask close
+PAGEID`); its result decides, as for a card. With `answered` and `from` other than `lem`, his
+answer at the Mac came first and stands: act on it, and the note is only his words, answered in
+the thread. With `closed`, or an outcome that holds no answer of his (`dismissed`, `gone`), the
+note acts, and the stage asks again with a new page: a session shows one page.
+
 A message from the Inbox that answers no such question (a tag, a reaction, a new thread of his, a
-reply with no answer picked) is his words in the session's conversation, never an answer to a thing
-that waits: answer it in its thread. When the thing of a card leaves its wait another way (his park
+reply with no answer picked and no note on the attached criteria) is his words in the session's
+conversation, never an answer to a thing that waits: answer it in its thread. When the thing of a card leaves its wait another way (his park
 at the Mac, a newer state block), close the card the same way.

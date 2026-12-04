@@ -63,8 +63,10 @@ def make(found: Grilling, record: Record) -> tuple[Change, Grilling]:
 
 def started(folder: Path, slug: str) -> Started:
     """`lem criteria grill SLUG start`: keep the grilling on the record, write the brief, and
-    give each agent to start; with no seat that starts here, write nothing and say so."""
+    give each agent to start; with no seat that starts here, write nothing and say so. Criteria
+    the owner's Inbox would read with a fence left open are refused first, seat or not."""
     here = where.acting_of(folder, slug)
+    texts.inbox_checked(here.sheet)
     checkout = str(here.workspace.checkout)
     seated = grill_seats.chosen(here.workspace.checkout)
     if not seated:

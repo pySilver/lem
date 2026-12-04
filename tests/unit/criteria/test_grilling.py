@@ -1,7 +1,8 @@
 """The grilling of the criteria against the code before the owner's yes: the form of an agent's
 answer and what it refuses, the seats by their numbers and the fallback of the same lab, an
-agent's end and its failure, each agent's own list as literal text, the wait that only reads
-and ends at the bound, and the approval that waits for each agent to close."""
+agent's end and its failure, each agent's own list as literal text in the pull request and as
+Markdown in the owner's Inbox, the wait that only reads and ends at the bound, and the approval
+that waits for each agent to close."""
 
 import stat
 from datetime import timedelta
@@ -205,7 +206,7 @@ def fenced_parts(shown: str) -> tuple[str, str]:
 
 
 @pytest.mark.parametrize("hostile", HOSTILE.values(), ids=HOSTILE.keys())
-def test_an_agents_markdown_reaches_the_inbox_and_the_pull_request_as_literal_text(
+def test_an_agents_markdown_reaches_the_pull_request_as_literal_text_and_the_inbox_as_written(
     hostile: str, tmp_path: Path
 ) -> None:
     obstacle = Obstacle(criteria=(1,), place="a b/`x`.py:1", means=hostile)
@@ -216,15 +217,47 @@ def test_an_agents_markdown_reaches_the_inbox_and_the_pull_request_as_literal_te
         grill(2, "astra", failed=hostile),
     )
     task = task_with(found_grilling)
-    inbox = inbox_criteria.grilled_of(tmp_path, task)
     pull = "\n".join(pr_tests.grilled(Record(release="0.4.9", task=task)))
-    for shown in (inbox or "", pull):
-        outside, inside = fenced_parts(shown)
-        assert hostile not in outside
-        assert "[seat](/help)" not in outside
-        assert inside.count(hostile) == 3
-        assert "[seat](/help)" in inside
-        assert "Fable (1) read the criteria" in outside
+    outside, inside = fenced_parts(pull)
+    assert hostile not in outside
+    assert "[seat](/help)" not in outside
+    assert inside.count(hostile) == 3
+    assert "[seat](/help)" in inside
+    assert "Fable (1) read the criteria" in outside
+    inbox = inbox_criteria.grilled_of(tmp_path, task) or ""
+    lems, _, words = inbox.partition("\n\nFable (1), claude/opus:high[seat](/help)\n")
+    assert lems.startswith("Fable (1) read the criteria")
+    assert hostile not in lems
+    assert words.count(hostile) == 3
+    assert "```text" not in inbox
+
+
+GRILLED = """obstacle: 1
+place: `src/lem/addons/inbox/payload.py:98`
+means: The **open fence** eats the question, see [the help](https://plannotator.ai)
+"""
+
+
+def test_criterion_4_the_inbox_draws_the_obstacle_as_markdown_under_lems_line(
+    tmp_path: Path,
+) -> None:
+    (obstacle,) = found(GRILLED, 1).obstacles
+    assert obstacle.place == "src/lem/addons/inbox/payload.py:98"
+    task = task_with(a_grilling(grill(1, "fable", obstacle)))
+    inbox = inbox_criteria.grilled_of(tmp_path, task)
+    assert inbox == (
+        "One agent alone grilled the criteria: this machine has no second seat for it.\n\n"
+        "Fable (1) read the criteria against the code: 1 obstacle.\n\n"
+        "Fable (1), claude/fable:high\n\n"
+        "- Criterion 1, at `src/lem/addons/inbox/payload.py:98`: The **open fence** eats "
+        "the question, see [the help](https://plannotator.ai)"
+    )
+    pull = "\n".join(pr_tests.grilled(Record(release="0.4.9", task=task)))
+    _, inside = fenced_parts(pull)
+    assert (
+        "  Criterion 1, at src/lem/addons/inbox/payload.py:98: The **open fence** eats "
+        "the question, see [the help](https://plannotator.ai)"
+    ) in inside
 
 
 def test_one_agent_alone_and_criteria_that_changed_after_the_grilling_are_said() -> (

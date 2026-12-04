@@ -1,5 +1,7 @@
 """The answer a task's session can take from the criteria's wait: his No typed in a session
-before, which the session after it takes (`prompts/session.md`, "His No on record")."""
+before, which the session after it takes (`prompts/session.md`, "His No on record"); and the
+question of the wait, by the name of the folder of its copy of `criteria.md` in the Inbox, which
+a note of his on that copy names (`hold_question.asked_id`)."""
 
 from typing import TYPE_CHECKING
 
@@ -27,3 +29,9 @@ def pending(record: Record) -> BoardAnswer | None:
     return BoardAnswer(
         key=question.id, question=question.question, **asdict(question.answer)
     )
+
+
+def asked(record: Record) -> str | None:
+    """The criteria's question that waits, as the folder of its Inbox copy names it; None when
+    none waits."""
+    return hold_question.asked_id(record.task)

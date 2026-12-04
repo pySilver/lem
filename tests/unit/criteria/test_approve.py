@@ -10,7 +10,7 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import record
-from lem.app.criteria import approve, persona, show, where
+from lem.app.criteria import approve, persona, show, texts, where
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
@@ -98,6 +98,20 @@ def test_each_approval_is_a_new_number_and_names_the_one_it_replaces(
     approve.approved(checkout, world.SLUG, owners(path))
     second = approve.approved(checkout, world.SLUG, owners(path))
     assert (second.number, second.replaces) == (2, 1)
+
+
+def test_an_approval_is_not_stopped_by_a_fence_only_the_inbox_reads_as_open(
+    checkout: Path,
+) -> None:
+    world.task(checkout)
+    sample = "\n   ~~~markdown\n   ```\n   an example\n   ~~~\n"
+    path = world.sheet(checkout, world.FULL + sample)
+    with pytest.raises(Refusal) as caught:
+        texts.inbox_checked(path)
+    assert caught.value.code == "open-fence"
+    approve.approved(checkout, world.SLUG, owners(path))
+    again = approve.approved(checkout, world.SLUG, owners(path))
+    assert (again.number, again.replaces) == (2, 1)
 
 
 def test_the_criteria_he_approves_have_no_test_line(checkout: Path) -> None:

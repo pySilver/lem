@@ -52,11 +52,15 @@ the task's session.
   of its page. A card after your yes to the criteria goes with the parts of its page that
   [When Lem needs you](when-lem-needs-you.md#a-question-after-your-yes) lists. The task's session reads your reply, closes the card, and acts on your pick. A card
   with more questions or with values to set goes as a note. Answer it in the task's session.
-- Criteria that wait for your yes go with their text from `criteria.md` above the question, and a
-  link to the task's Criteria tab. A text of more than 60 lines shows its first 60 lines, and the
-  Criteria tab shows the whole text.
+- Criteria that wait for your yes go with the full text of `criteria.md` above the question, and a
+  link to the task's Criteria tab. The Inbox shows the text as Markdown, with its headings, lists
+  and charts.
   The question also shows the result of the [check against the code](flow.md#the-standard-track).
-  It has one line for each agent, then the agents' own words in one block of plain text.
+  It has one line for each agent, then the agents' own words, also as Markdown.
+  The message attaches `criteria.md`. Put a note on a line of this file to change a criterion or
+  to ask about it. The task's session reads the note as your note on the criteria, and never as
+  your yes, also when your reply says "Yes". Then it asks you again. A note on the file of an
+  older question changes nothing: the session only answers it.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.

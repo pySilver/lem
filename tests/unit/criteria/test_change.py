@@ -106,6 +106,18 @@ def test_an_added_criterion_and_a_new_line_break_that_is_no_change() -> None:
     assert [(one.change, number(one.after)) for one in found] == [("added", 3)]
 
 
+def test_a_change_the_inbox_would_read_with_an_open_fence_writes_nothing(
+    checkout: Path,
+) -> None:
+    before = world.read(checkout)
+    open_fence = new_file(checkout, f"{CHANGED}\n```python\nprint(1)\n")
+    found = refused(change.changed, checkout, world.SLUG, open_fence, NOTE)
+    assert (found.code, "line 9 (" in found.why) == ("open-fence", True)
+    assert world.read(checkout).revision == before.revision
+    sheet = places.task_folder(checkout / places.STATE, world.SLUG) / "criteria.md"
+    assert sheet.read_text(encoding="utf-8") == world.FULL
+
+
 def test_his_typed_no_is_the_answer_and_twice_is_one_record(checkout: Path) -> None:
     first = typed.typed(checkout, world.SLUG, NOTE)
     again = typed.typed(checkout, world.SLUG, NOTE)

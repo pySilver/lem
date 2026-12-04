@@ -16,7 +16,7 @@ from lem.app.criteria import stopped, texts, where
 from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, files
 from lem.kernel.errors import Refusal
-from lem.model.criteria import digest, note, waits
+from lem.model.criteria import digest, inbox_fences, note, waits
 from lem.model.decisions.words import spaced
 
 if TYPE_CHECKING:
@@ -41,7 +41,8 @@ def changing(here: where.Here, words: str, text: str, record: Record) -> Made:
 
 
 def changed(folder: Path, slug: str, path: Path, words: str) -> note.Shown:
-    """`lem criteria change SLUG --file FILE --words NOTE`: the record first, then the file."""
+    """`lem criteria change SLUG --file FILE --words NOTE`: the record first, then the file;
+    a FILE the owner's Inbox would read with a fence left open is refused before either."""
     note = spaced(words)
     if not note:
         raise Refusal(
@@ -50,6 +51,7 @@ def changed(folder: Path, slug: str, path: Path, words: str) -> note.Shown:
             '--words "HIS NOTE", in his words',
         )
     text = texts.text_of(texts.bytes_of(path, "the changed criteria"), path)
+    inbox_fences.checked(text, str(path))
     here = where.acting_of(folder, slug)
     with here.held():
         said = written(here.workspace.state, slug, partial(changing, here, note, text))
