@@ -37,6 +37,11 @@ class PageEnds(PageOpens):
             return None
         return decision(page, ANNOTATE)
 
+    def decided(self, page: Page) -> AnnotateEnd | None:
+        """The decision the page printed, read while its program may still run: a whole line
+        of its output; None while it printed none."""
+        return decision(page, ANNOTATE) if decided(page) else None
+
     def stop(self, page: Page) -> None:
         """End the page's program, whatever the owner did on it; a page of an earlier command
         that holds its decision ends on its own, and its id may be another process's."""

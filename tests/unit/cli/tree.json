@@ -1276,6 +1276,32 @@
             }
           ]
         },
+        "page": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--again": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "ask",
+              "count": "1"
+            }
+          ]
+        },
         "took": {
           "options": {
             "--help": {

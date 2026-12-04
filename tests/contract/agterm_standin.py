@@ -4,14 +4,15 @@ agterm's sessions in a file, records each call, and answers as agterm does (`agt
 
 Its parser is as strict as agterm's own: each subcommand takes the options its `--help` names
 (agtermctl 2026-11-25: `session new`, `close`, `rename`, `status`, `select`, `overlay open`,
-`msg send`, `msg read`, `pick`, `tree`; and from agterm's reference, 2026-11-27, `zmx tree`,
+`overlay close`, `msg send`, `msg read`, `pick`, `tree`; and from agterm's reference, 2026-11-27, `zmx tree`,
 `zmx attach` and `restore mode`), the number of arguments it names, and refuses the pairs
 it names as exclusive (`--workspace` with `--workspace-name`, `--after` or `--before`, whose
 anchor carries its own workspace; `--after` with `--before`; `--parent` with either; `--url`
 with `--html` or `--cwd`), with exit 64 as Swift's argument parser gives. `msg send` and `msg read`
 take no `--window`. A page to show is refused in agterm's words with exit 1 when its `--url` is
 not http or https, or its `--cwd` is the root or the home directory, or does not hold its
-`--html` file.
+`--html` file. A page it opens is listed in its session's `htmlOverlays` by its page id, which
+`--json` prints as `result.pageID`, until `overlay close` takes it down.
 
 A test puts its folder first on the PATH of the place it binds the adapter to, before
 `/usr/bin:/bin` alone, so that no call reaches the owner's real agterm.
@@ -69,6 +70,7 @@ SPEC = {
         {"--js", "--companion", "--browse", "--navigation", "--chromeless", "--follow",
          "--persistent", "--json"},
         0, 1),
+    ("session", "overlay", "close"): (WS | {"--target", "--pane"}, {"--json"}, 0, 0),
     ("msg", "send"): ({"--socket", "--to", "--workspace", "--as"}, {"--stdin", "--all", "--json"}, 1, 1),
     ("msg", "read"): ({"--socket", "--timeout", "--as"}, {"--ack", "--wait", "--json"}, 0, 0),
     ("pick",): (
@@ -345,6 +347,15 @@ elif args[:3] == ["session", "overlay", "open"]:
     shown(args)
     node = target()
     node.setdefault("pages", []).append(args[3:args.index("--target")])
+    tree["opened"] = tree.get("opened", 0) + 1
+    page = "P-%d" % tree["opened"]
+    named = {"id": page, "url": value("--url")} if "--url" in args else {"id": page}
+    node.setdefault("htmlOverlays", []).append(named)
+    save()
+    if "--json" in args:
+        print(json.dumps({"ok": True, "result": {"id": node["id"], "pageID": page}}))
+elif args[:3] == ["session", "overlay", "close"]:
+    target()["htmlOverlays"] = []
     save()
 elif args[:2] == ["msg", "send"]:
     node = holder(value("--to"))

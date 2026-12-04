@@ -5,6 +5,7 @@ from lem.cli.group import LazyGroup
 VERBS = (
     ("put", "lem.cli.ask.put"),
     ("show", "lem.cli.ask.show"),
+    ("page", "lem.cli.ask.page"),
     ("took", "lem.cli.ask.took"),
     ("close", "lem.cli.ask.close"),
 )

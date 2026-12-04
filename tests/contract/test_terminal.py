@@ -9,7 +9,7 @@ import pytest
 
 from contract.agterm_standin import Standin, install
 from contract.suites.terminal import TerminalContract
-from lem.adapters import terminal_agterm
+from lem.adapters import agterm_pages, terminal_agterm
 from lem.cli import temp_pages
 from lem.cli.board import page_copy
 from lem.ports.faults import Unanswered
@@ -297,3 +297,49 @@ def test_the_caller_keeps_the_first_nonempty_id_verbatim(
         {"AGTERM_SESSION_ID": modern, "AGT_SESSION_ID": older}
     )
     assert terminal.here() == caller
+
+
+def test_a_page_in_the_overlay_is_found_by_its_id_and_closed_only_while_it_shows(
+    tmp_path: Path,
+) -> None:
+    standin = install(tmp_path / "agterm", [MINE, HIS])
+    terminal = bound(standin)
+    page = terminal.overlay("S-MINE", "http://localhost:61201")
+    assert terminal.overlays("S-MINE") == (page,)
+    assert terminal.overlays("S-HIS") == ()
+    # The owner's own page took the slot: Lem closes nothing of his.
+    (mine, his) = standin.sessions()
+    mine["htmlOverlays"] = [{"id": "P-HIS", "url": "http://localhost:4536/"}]
+    standin.change(sessions=[mine, his])
+    terminal.close_overlay("S-MINE", page)
+    assert ["session", "overlay", "close", "--target", "S-MINE"] not in standin.calls()
+    mine["htmlOverlays"] = [{"id": page}]
+    standin.change(sessions=[mine, his])
+    terminal.close_overlay("S-MINE", page)
+    assert terminal.overlays("S-MINE") == ()
+    assert not [call for call in standin.calls() if call[:2] == ["session", "select"]]
+    listed = terminal.sessions()
+    assert not isinstance(listed, Unreadable)
+    assert [pane.selected for pane in listed] == [False, True]
+
+
+def test_a_session_another_mac_presents_says_so_and_a_tree_that_fails_is_unreadable(
+    tmp_path: Path,
+) -> None:
+    shown = {**MINE, "presenters": {"presenter": True, "mirrors": 0, "viewers": 1}}
+    standin = install(tmp_path / "agterm", [shown, HIS])
+    terminal = bound(standin)
+    assert terminal.presented("S-MINE") is True
+    assert terminal.presented("S-HIS") is False
+    standin.change(fail="tree")
+    assert isinstance(terminal.overlays("S-MINE"), Unreadable)
+
+
+def test_a_reply_to_an_open_that_names_no_page_is_unanswered() -> None:
+    with pytest.raises(Unanswered, match="no page id"):
+        agterm_pages.page_id('{"ok": true, "result": {}}')
+    # The reply of agterm 0.44.1 on 2026-12-04: its `id` is the session's.
+    said = '{"result":{"id":"7174E6F7","pageID":"A9A7C74F"},"ok":true}'
+    assert agterm_pages.page_id(said) == "A9A7C74F"
+    with pytest.raises(Unanswered, match="no page id"):
+        agterm_pages.page_id('{"ok": true, "result": {"id": "7174E6F7"}}')

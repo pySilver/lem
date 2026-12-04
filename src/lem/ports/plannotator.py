@@ -56,10 +56,12 @@ class Version(Frozen, frozen=True, kw_only=True):
 
 class Pages(Protocol):
     """Open a page, read its end, stop it. An end is None while the page still runs after
-    `seconds`."""
+    `seconds`; a decision the page printed is read at once, while its program may still run
+    (`decided`), or None when it printed none."""
 
     def annotate(self, where: PageFile, text: str, *, tailscale: bool) -> Page: ...
     def annotated(self, page: Page, seconds: float) -> AnnotateEnd | None: ...
+    def decided(self, page: Page) -> AnnotateEnd | None: ...
     def stop(self, page: Page) -> None: ...
 
 

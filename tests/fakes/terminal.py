@@ -3,7 +3,10 @@
 A session Lem opens never takes the focus: only `select`, the owner's act, changes the selected
 session. `unreadable` makes the list unreadable, as an agterm that does not answer. A line told
 waits in the session's mailbox until a test marks it `read`; a session's foreground is its
-opening's command until a test sets another; `caller` is the session the command runs in.
+opening's command until a test sets another; `caller` is the session the command runs in. A page
+shown in a session's overlay is listed there by its page id (`overlaid`) until it closes; a test
+closes it as the owner does by taking it off that list, and `presenting` names the sessions
+another Mac presents.
 """
 
 from dataclasses import dataclass, field
@@ -35,6 +38,9 @@ class FakeTerminal:
     read: set[tuple[str, str]] = field(default_factory=set)
     grounds: dict[str, Foreground] = field(default_factory=dict)
     caller: str | None = None
+    overlaid: dict[str, list[str]] = field(default_factory=dict)
+    pages_opened: list[tuple[str, str]] = field(default_factory=list)
+    presenting: set[str] = field(default_factory=set)
 
     def known(self, session: str) -> Pane:
         """The session `session`, or the fault agtermctl gives for one that is gone."""
@@ -98,3 +104,25 @@ class FakeTerminal:
 
     def here(self) -> str | None:
         return self.caller
+
+    def overlay(self, session: str, url: str) -> str:
+        self.known(session)
+        self.pages_opened.append((session, url))
+        page = f"page-{len(self.pages_opened)}"
+        self.overlaid.setdefault(session, []).append(page)
+        return page
+
+    def overlays(self, session: str) -> tuple[str, ...] | Unreadable:
+        if self.unreadable is not None:
+            return Unreadable(why=self.unreadable)
+        self.known(session)
+        return tuple(self.overlaid.get(session, ()))
+
+    def close_overlay(self, session: str, page: str) -> None:
+        shown = self.overlaid.get(self.known(session).id, [])
+        if page in shown:
+            shown.remove(page)
+
+    def presented(self, session: str) -> bool:
+        self.known(session)
+        return session in self.presenting

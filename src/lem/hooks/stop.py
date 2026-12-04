@@ -1,4 +1,5 @@
-"""The async Stop hook restores the waiting mark while its question is open."""
+"""The async Stop hook restores the waiting mark while a page of `lem ask page` runs over the
+session."""
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:

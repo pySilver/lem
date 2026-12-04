@@ -2,7 +2,7 @@
 given, and answers as the test says.
 
 A page's end is the one the test set for the page's name, or None while it has none (the page
-still runs). It holds the port's rules that need no program: the heading of its own, and no
+still runs); a decision the page printed while its program still runs is `on_disk`. It holds the port's rules that need no program: the heading of its own, and no
 Inbox or card call when the Inbox does not run or the Board is off, each with the adapter's code.
 
 Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
@@ -59,6 +59,7 @@ class FakePlannotator:
     inbox_runs: bool = True
     board_on: bool = True
     annotate_ends: dict[str, AnnotateEnd] = field(default_factory=dict)
+    on_disk: dict[str, AnnotateEnd] = field(default_factory=dict)
     pages: list[tuple[Page, str, bool]] = field(default_factory=list)
     stopped: list[Page] = field(default_factory=list)
     messages: list[tuple[Sent, Message]] = field(default_factory=list)
@@ -96,6 +97,9 @@ class FakePlannotator:
 
     def annotated(self, page: Page, seconds: float) -> AnnotateEnd | None:
         return self.annotate_ends.get(Path(page.document).stem)
+
+    def decided(self, page: Page) -> AnnotateEnd | None:
+        return self.on_disk.get(Path(page.document).stem)
 
     def stop(self, page: Page) -> None:
         self.stopped.append(page)

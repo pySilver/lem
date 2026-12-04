@@ -35,13 +35,18 @@ DOCTOR = (
 )
 
 
+def place_of(folder: Path, environ: Mapping[str, str]) -> Place:
+    """The place of a command that runs in the workspace `folder` is in: its main checkout,
+    Lem's home folder, and the command's environment."""
+    checkout = places.workspace(folder).checkout
+    return Place(checkout=checkout, home=paths.home(environ), environ=environ)
+
+
 def bound(folder: Path, environ: Mapping[str, str]) -> Plannotator:
     """Plannotator for the main checkout of the workspace `folder` is in, with the command's
     environment, which names the session of its shell: its Inbox, and the pages an answer
     stops."""
-    checkout = places.workspace(folder).checkout
-    place = Place(checkout=checkout, home=paths.home(environ), environ=environ)
-    return cast("Plannotator", wiring.adapter(ADAPTER, place))
+    return cast("Plannotator", wiring.adapter(ADAPTER, place_of(folder, environ)))
 
 
 def running(inbox: Inbox) -> None:

@@ -4,8 +4,9 @@ address, and each end read as a typed record."""
 
 import os
 import subprocess
+import time
 from pathlib import Path
-from typing import get_args
+from typing import TYPE_CHECKING, get_args
 
 import msgspec
 import pytest
@@ -19,6 +20,9 @@ from lem.ports.faults import Unanswered
 from lem.ports.plannotator import PageFile, PageKind, Pages
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed
 from unit.plannotator.stand_in import READY, StandIn
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 CRITERIA = "# Criteria\n\n1. A page starts with sharing off.\n"
 APPROVED = '{"decision":"approved","annotationCount":0,"target":"/abs/doc.md"}\n'
@@ -231,6 +235,42 @@ def test_a_page_that_still_runs_has_no_end_and_its_stop_ends_it(
     with pytest.raises(Unanswered) as raised:
         port.annotated(page, 1)
     assert "ended with no decision" in str(raised.value)
+
+
+def test_a_decision_on_disk_is_read_while_the_page_still_runs(
+    stand_in: StandIn,
+) -> None:
+    # The owner sent his answer, and the program has not exited yet: the decision of the page
+    # whose overlay he closed (decision 5 of the plan's ladder).
+    stand_in.play({"annotate": {"ready": READY, "out": APPROVED, "linger": 60}})
+    port = stand_in.adapter()
+    page = port.annotate(where(stand_in), CRITERIA, tailscale=False)
+    try:
+        assert wait_for(lambda: port.decided(page) is not None)
+        assert port.decided(page) == Approved()
+        assert port.annotated(page, 0) is None
+    finally:
+        port.stop(page)
+
+
+def test_a_page_with_no_decision_on_disk_has_none_to_read(stand_in: StandIn) -> None:
+    stand_in.play({"annotate": {"ready": READY, "sleep": 60, "out": APPROVED}})
+    port = stand_in.adapter()
+    page = port.annotate(where(stand_in), CRITERIA, tailscale=False)
+    try:
+        assert port.decided(page) is None
+    finally:
+        port.stop(page)
+
+
+def wait_for(check: Callable[[], bool], seconds: float = 10) -> bool:
+    """Whether `check` holds within `seconds`."""
+    until = time.monotonic() + seconds
+    while not check():
+        if time.monotonic() > until:
+            return False
+        time.sleep(0.05)
+    return True
 
 
 def test_a_decided_page_of_an_earlier_command_is_read_and_left_whose_pid_runs_again(
