@@ -13,8 +13,11 @@ waits for him. Only the board's "Waits for you" and his Inbox say otherwise. See
 one-home-folder-for-lem on 2026-11-23: `blocked` at 11:49:52Z, `active` from the Stop hooks at
 11:49:57Z.
 
-The half of a question on a page of `lem-ask` was fixed on 2026-11-24: the plugin registers
-`lem ask hook-stop`, which sets the mark again while the page is open.
+The half of a question on a page is fixed: `lem ask page` writes the page's small file under the
+session's agterm id, and the plugin's Stop hook (`src/lem/hooks/stop_agterm.py`) sets the mark
+again while the page's program runs. A question of `ask-owner` that is a line (a bare yes or no,
+a value he types) opens no page and writes no such file, so it loses its mark as any other
+question in the terminal does.
 
 What is left, for the terminal question: a `lem` command that sets the mark, notes the wait in the
 task's folder and keeps the mark for any question until he answers; or the board server setting the
