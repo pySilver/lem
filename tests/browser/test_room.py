@@ -27,7 +27,6 @@ from playwright.sync_api import expect
 from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE, dimensions
 from browser.server import serve
-from browser.test_cards import open_card, template
 from browser.test_kept import SETTLED, THEMES
 from fixtures.board import long_list
 from fixtures.board.moments import NOW
@@ -179,7 +178,7 @@ def test_the_long_list_shows_as_many_cards_and_items_whole_as_today_and_cuts_no_
 
 def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     """Open each scene of the phone whose taps are measured, and give its name: each view, the
-    drawer, the search, an item of the backlog open, a task's panel, and a question page."""
+    drawer, the search, an item of the backlog open, and a task's panel."""
     for scene, tail, ready in (
         ("tasks", "/", "#kanban"),
         ("waits", "/waits", "#waits-list"),
@@ -202,9 +201,6 @@ def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     item.locator("summary").tap()
     expect(item.get_by_role("button", name="Copy the start command")).to_be_visible()
     yield "backlog-item"
-    page_id, _, _ = template(board, "pick")
-    open_card(page, board, page_id)
-    yield "question"
 
 
 def taps_of(board: Board, window: OpenWindow) -> dict[str, tuple[float, float]]:
@@ -249,7 +245,7 @@ def test_each_thing_the_owner_taps_on_the_phone_keeps_today_s_size(
 
 
 # The pictures of a restyle's report: each view and a task's panel at the computer's width and the
-# phone's, the long list's two lists, a question page and the hand-over page, in light and dark.
+# phone's, the long list's two lists and the hand-over page, in light and dark.
 SHOTS = (
     ("tasks", "/", "#kanban"),
     ("waits", "/waits", "#waits-list"),
@@ -271,10 +267,9 @@ def shot(page: Page, folder: Path, name: str, screen: tuple[int, int]) -> None:
 def shots_of(
     window: OpenWindow, folder: Path, side: str, board: Board, *, long: bool = False
 ) -> None:
-    """The pictures of `board` in each theme: the afternoon's views at both widths, a question
-    page and the hand-over page; or the long list's two lists at the computer's width."""
+    """The pictures of `board` in each theme: the afternoon's views at both widths and the
+    hand-over page; or the long list's two lists at the computer's width."""
     screens = (DESKTOP,) if long else (DESKTOP, PHONE)
-    card = None if long else template(board, "pick")[0]
     for theme, screen in product(THEMES, screens):
         page = window(
             screen, phone=screen == PHONE, dark=theme == "dark", scale=2
@@ -285,9 +280,7 @@ def shots_of(
         for name, tail, ready in LONG if long else SHOTS:
             visit(page, f"{board.url}{tail}", ready)
             shot(page, folder, f"{name}-{theme}-{width}-{side}.png", screen)
-        if card:
-            open_card(page, board, card)
-            shot(page, folder, f"question-{theme}-{width}-{side}.png", screen)
+        if not long:
             page.goto((ROOT / "skills/lem/assets/handover.html").as_uri())
             shot(page, folder, f"handover-{theme}-{width}-{side}.png", screen)
         page.context.close()

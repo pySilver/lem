@@ -16,8 +16,8 @@ keep):
   that line is read again as a line of its own; math with no close before a blank line is no
   math;
 - a line whose text after any spaces starts with `:::` is a line like any other, since the message
-  changes it so that it opens no block (`addons/inbox/criteria.py`); but a block named in the text
-  after a math close is no such line, and it would run over Lem's own closing `:::`.
+  changes it so that it opens no block (`model/criteria/unblocked.py`); but a block named in the
+  text after a math close is no such line, and it would run over Lem's own closing `:::`.
 
 It does not model an HTML block, which Plannotator passes over (`htmlBlockEndAt`) before it looks
 for a fence: next to a `<section>` or a `<details>` block, this walk and the Inbox can read a fence

@@ -38,7 +38,6 @@ YOURS = MappingProxyType(
         "criteria": Said(YOU, PAGE, IN_STATE),
         "held": Said(YOU, "user", IN_STATE),
         "plan": Said(YOU, PAGE, IN_STATE),
-        "card": Said(YOU, "user", "since the session asked"),
         "review": Said(YOU, PAGE, "since the merge agent wrote it"),
     }
 )
@@ -112,8 +111,6 @@ def merge_said(seen: Seen, row: Row) -> Said:
 
 def key_of(seen: Seen, row: Row) -> str:
     """The row's id on the page: the open question it asks, else its key, with `-` for `:`."""
-    if row.kind == "card" and row.card:
-        return row.card.replace(":", "-")
     topic = TOPICS.get(row.kind)
     task = seen.record.task
     asked = (
@@ -122,12 +119,3 @@ def key_of(seen: Seen, row: Row) -> str:
         if one.topic == topic and one.answer is None
     )
     return next(asked, row.key).replace(":", "-")
-
-
-def card_tab(row: Row) -> str | None:
-    """The tab of a card's own page (`card/PAGE`, the agterm page in the card's id), or None
-    for a row that is no card."""
-    if row.kind != "card" or not row.card:
-        return None
-    page = row.card.rpartition(":")[2]
-    return f"card/{page}"

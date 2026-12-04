@@ -11,7 +11,7 @@ stops Lem, and the message names the fix.
 | --- | --- | --- | --- |
 | `.lem/settings.toml` | the team's, for this repository | yes | the rules that guard a change, and the team's seats. `/lem init` writes it |
 | `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), the days of the old files on this computer, and whether you merge every task |
-| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, the look of the question page, whether Lem takes the recommended option when you do not answer, and whether you merge every task |
+| `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, and whether you merge every task |
 | `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers, the compaction and the correction queue |
 
 ## Which file wins
@@ -228,14 +228,8 @@ Your settings for every repository on this computer.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.experts`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
-| `ask.style` | `"refined"` | the look of the question page: `"refined"`, `"minimal"`, `"bold"` or `"terminal"` |
-| `ask.size` | `"auto"` | the size of the question page: a percent of the pane, `"auto"` or `"full"` |
-| `ask.review` | `"auto"` | the list of your answers before Lem gets them: `"auto"`, `"always"`, `"never"`, `true` or `false` |
-| `ask.browser` | `false` | `true` opens the question page in your browser when you work outside agterm |
-| `ask.status` | `{asking = ["blocked"], answered = ["active"]}` | the status of the session while a question waits, and after you answer it |
-| `auto_pick.on` | `false` | `true` lets a task take the recommended option of a question that waits for you, after your yes to its criteria. See [When you do not answer](when-lem-needs-you.md#when-you-do-not-answer) |
-| `auto_pick.minutes` | none | how many minutes a question waits, with no message and no input from you, before Lem takes its recommended option. `auto_pick.on = true` with no `auto_pick.minutes` stops Lem, and the message names the fix |
-| `auto_pick.while_active` | `false` | `true` lets Lem take the recommended option also while you are active. It is a switch to test the rule |
+| `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | parked. Lem reads the table and does nothing with it. A question of a task goes to your Inbox, and at the Mac to a line or a page ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). Remove the table |
+| `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | parked. Lem reads the table and does nothing with it: Lem never takes an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)). While `auto_pick.on = true`, `lem doctor` says so and gives `lem settings set auto_pick.on false --home` |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
 
 ## `~/.config/lem/machine.toml`
@@ -275,8 +269,6 @@ Not in git:
 
 In `~/.config/lem/`, for all repositories:
 
-- `heard`: an empty file. Its time is the time of your last message to an agent on this
-  computer, which [`[auto_pick]`](#configlemsettingstoml) reads.
 - `settings.toml` and `machine.toml`: the two files above.
 - `workspaces.json`, `serve.json`, `serve.log`, `lem.log`: the repositories that the board server
   shows, the server, its output and the faults of Lem.

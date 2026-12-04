@@ -1,14 +1,16 @@
 """The `Terminal` port: the sessions of agterm (the design's part 4).
 
 A session Lem opens never takes the focus, and a companion opens beside its session; only the
-owner's own act selects one. A list that could not be read is `Unreadable`, never an empty list:
-the session guard tells the two apart (`surfaces.md` B).
+owner's own act selects one. A page Lem shows in a session's overlay takes no focus either. A
+list that could not be read is `Unreadable`, never an empty list: the session guard tells the two
+apart (`surfaces.md` B).
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol
 
 import msgspec
 
+from lem.ports.terminal_pages import TerminalPages
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -73,10 +75,10 @@ class TerminalSessions(Protocol):
     def rename(self, session: str, name: str) -> None: ...
 
 
-class TerminalScreens(Protocol):
+class TerminalScreens(TerminalPages, Protocol):
     """What a session shows: a page, the selected session (the owner's act only), a picker, the
     program in each session's main pane, and the session the command runs in, None outside the
-    terminal."""
+    terminal; and a page the owner answers in its overlay (`TerminalPages`)."""
 
     def show(self, session: str, url: str, mode: ShowMode) -> None: ...
     def select(self, session: str) -> None: ...

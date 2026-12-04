@@ -1,18 +1,14 @@
 """The look at a workspace that the list of what waits reads (`project.waiting_model` on `main`):
-every task's record and the owner's rule of a pick by time, the tasks' newest
-sessions as the terminal shows them, the guard's stops that stand, the worktrees there, and the
-server's last look at the forge.
+every task's record, the tasks' newest sessions as the terminal shows them, the guard's stops
+that stand, the worktrees there, and the server's last look at the forge.
 
 The terminal is asked once, and only when a task has a session on record. When it cannot say,
 no task can show as one with no session, and the look says why.
 """
 
-import os
 from typing import TYPE_CHECKING
 
 from lem.app.owner import (
-    auto_pick,
-    cards,
     forge,
     merge_bases,
     merge_look,
@@ -20,7 +16,6 @@ from lem.app.owner import (
     releases,
     sessions,
 )
-from lem.kernel import paths
 from lem.model.owner import looks as owner_looks
 from lem.records.base import Frozen
 from lem.store import survey
@@ -95,11 +90,9 @@ def looked_from(
     demo: bool = False,
 ) -> Looked:
     """The look at the workspace of `here` from facts already read: its records, the
-    terminal's sessions by task with why they are not known (`said`), and the merge bases;
-    each task with the owner's rule of a pick by time."""
+    terminal's sessions by task with why they are not known (`said`), and the merge bases."""
     shown, unknown = said
     seen = forge.read(here.where.state)
-    home = here.home or paths.home(os.environ)
     looks = tuple(
         look_of(
             here,
@@ -111,7 +104,7 @@ def looked_from(
         for record in releases.with_stops(read.readable)
     )
     return Looked(
-        looks=auto_pick.ruled(looks, auto_pick.rule(home, os.environ)),
+        looks=looks,
         unknown=unknown,
         forge=seen,
         unread=survey.warnings(here.where.state, read.unread),
@@ -129,7 +122,7 @@ def look_of(
     slug = record.task.slug
     return owner_looks.Look(
         record=record,
-        session=cards.in_session(here.folder(slug), record, session),
+        session=session,
         stop=sessions.stop_of(here, record, session),
         worktree=here.worktree(slug) is not None,
         conflict=forge.conflicts(seen, record),

@@ -1,6 +1,8 @@
 """What to send, keep, forget, retry or withdraw on one look.
 
-What waits for the owner goes to his Inbox once the Inbox runs and has a tailnet address. A wait
+What waits for the owner goes to his Inbox once the Inbox runs, with a tailnet address or none:
+a question goes to the Inbox of this Mac whenever it runs, and `lem doctor` warns when the phone
+cannot reach it (criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`). A wait
 goes one look after it began (its row's `since`), not in the look that first sees it: at the Mac
 he often answers in the session within seconds, and a wait that ended then never reaches the
 phone. A row whose `since` is older than its wait goes in
@@ -13,10 +15,16 @@ A question whose session no longer runs the task is kept until a live session ru
 stays behind a note (no session of the task runs, or one is still opening), or its wait names no
 session that could take a reply. So the look reads its thread and wakes that session before the
 question is replaced (`replies.py`).
+
+A note of the release before for the interview's or the criteria's hold, which this release no
+longer sends, is kept until a session of its task read it (`old.act`): only then is it
+withdrawn, so his answer there is never withdrawn unread ("A wait from the release before").
 """
 
 from datetime import timedelta
+from functools import partial
 
+from lem.addons.inbox import old
 from lem.addons.inbox.records import Act, Actions, Entry, Look, Wait
 
 KEPT = frozenset((Act.keep, Act.retry))
@@ -29,8 +37,9 @@ NONE = timedelta(0)
 
 def decide(look: Look, saved: tuple[Entry, ...]) -> Actions:
     """Keep a held answer intact, and send a wait that is one look old."""
-    current = {wait.key: wait for wait in look.waits}
-    edits = tuple((entry, action(look, entry, current)) for entry in saved)
+    held_back = partial(old.act, look)
+    acts = (held_back(entry) or action(look, entry) for entry in saved)
+    edits = tuple(zip(saved, acts, strict=True))
     return Actions(
         forget=tuple(entry for entry, act in edits if act == Act.forget),
         withdraw=tuple(entry for entry, act in edits if act == Act.withdraw),
@@ -57,16 +66,17 @@ def grown(look: Look, wait: Wait) -> bool:
 
 
 def can_send(look: Look) -> bool:
-    """The Inbox runs, and the phone can reach it."""
-    return look.door.running and bool(look.door.tailnet_url)
+    """The Inbox runs: the phone's way to it is `lem doctor`'s row, not a reason to send
+    nothing."""
+    return look.door.running
 
 
-def action(look: Look, entry: Entry, current: dict[str, Wait]) -> Act:
+def action(look: Look, entry: Entry) -> Act:
     """What one old entry needs, including replacement after a change of session."""
     key = entry.wait.key
     if key in look.held:
         return Act.keep
-    wait = current.get(key)
+    wait = next((one for one in look.waits if one.key == key), None)
     if entry.sent is None:
         return pending(look, entry, wait)
     if same(look, entry, wait):

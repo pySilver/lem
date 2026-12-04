@@ -1,7 +1,7 @@
 """The reasons of green that the owner's absence gives (`main:land.not_green`): criteria
 nobody approved or approved without him, and each decision of his taken by the dialectic, by
 experts that did not settle it by `branch.one_lab`, left unsettled, or taken by time when he
-did not answer a card (`model/owner/pick.py`).
+did not answer a card in the release before (`model/owner/picked.py`).
 
 `branch.one_lab` has one writer: `propose` takes it from the world and keeps it in the
 proposal (`Proposed.one_lab`). Every later read of that proposal, with a world or with none,
@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 
 from lem.model.landing import green_reason, green_words
 from lem.model.owner import picked
-from lem.model.owner.pick import minutes
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
@@ -57,7 +56,7 @@ def decided(decision: Taken) -> str:
         who += ONE_FAMILY
     if decision.waited is not None:
         who = (
-            f"by Lem after its card waited {minutes(decision.waited)} with no answer; the "
+            f"by Lem after its card waited {picked.minutes(decision.waited)} with no answer; the "
             f"owner reads {picked.document(decision)} and rules"
         )
     what = f'({decision.what}): "{decision.chose}"'

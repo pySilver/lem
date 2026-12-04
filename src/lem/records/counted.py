@@ -13,8 +13,8 @@ from lem.records.decisions import Level
 
 class Settled(Tagged, tag="settled", frozen=True, kw_only=True):
     """A decision taken without the owner: when, the task, the level, what was asked, the
-    option chosen and why, each on one line, and for a pick by time the minutes the card
-    waited."""
+    option chosen and why, each on one line, and for a pick by time of Lem 0.4.19 the minutes
+    the card waited."""
 
     at: Moment
     task: Slug

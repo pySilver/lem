@@ -401,21 +401,19 @@ queued task").
      ```
 
      Say its `say`, which tells him that the criterion waits for his yes. Then show him the
-     criterion as `criteria.md` has it, its case with it, and ask in one line: "Approve this
-     criterion? (y/n)". A yes to one criterion he can read above it is a fixed choice with no
+     criterion as `criteria.md` has it, its case with it, and put it to him through `ask-owner`,
+     as the criteria's ask: for the fast track's one criterion it is a line, "Approve the criteria
+     of SLUG?" with the link to the task's thread, where his Inbox asks the same with a copy of
+     `criteria.md` attached. A yes to one criterion he can read above it is a fixed choice with no
      other context, so it stays in the conversation, as a yes to a guess does in the interview
-     (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you", and his
-     Inbox asks it too. On his
-     yes, `lem criteria approve SLUG --file TASK_DIR/criteria.md`: his approval, and the pull
-     request is green for it. A change of his goes into `criteria.md` in his words first, then the
-     same approval. His y or n replied in his Inbox is the same (`inbox-reply`).
-     After his approval, `stages/start.md`: it starts the one builder. His No carries his words on
-     what the criterion should say: they are a change of his, written into
-     `criteria.md` in his words, and then the read with `--wait criteria` is given again, so that
-     he is asked his yes to the new text in a new row. His Inbox's question attaches a copy of
-     `criteria.md`, and his note on a line of it is such a change of the one criterion: it goes
-     into `criteria.md` in his words, and the read with `--wait criteria` is given again. The note
-     is never his yes, also when the same reply says "Yes" (`inbox-reply` says which note that is).
+     (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you". His yes,
+     typed here or replied in his Inbox, is his approval, recorded as `ask-owner` says, and the
+     pull request is green for it. After his approval, `stages/start.md`: it starts the one
+     builder. His words on what the criterion should say, with his No or in a note on a line of
+     the attached copy, are a change of his: they go into `criteria.md` in his words, the read
+     with `--wait criteria` is given again, and the criterion is put to him again as a new ask, so
+     that he is asked his yes to the new text. Such a change is never his yes, also when the same
+     reply says "Yes". His No with no words asks him in the thread what the criterion should say.
      His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
    - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and

@@ -1,7 +1,10 @@
 """Apply one Inbox look, preserving the payload before any call can send it.
 
 The look reads his replies first (`replies.py`), so that no question is replaced or dropped
-before a live session heard its reply.
+before a live session heard its reply. It marks each note of the release before for the
+interview's or the criteria's hold as kept (`old.marked`) before its rules run, so that no rule
+withdraws it before a session read it. After the rows' effects, it does what the tasks' asks need
+of the server (`asks.py`).
 """
 
 from dataclasses import dataclass, field
@@ -9,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import effects, payload, rules, store, taken
+from lem.addons.inbox import effects, old, payload, rules, store
 from lem.addons.inbox.replies import replies
 from lem.kernel.errors import Refusal
 
@@ -33,6 +36,7 @@ class Delivery:
     wake: Callable[[str], bool]
     prepare: Callable[[Wait], Entry]
     saved: Record
+    asks: Callable[[Delivery], None] | None = None
     problems: list[str] = field(default_factory=list)
     carried: dict[str, Entry] = field(default_factory=dict)
 
@@ -41,12 +45,15 @@ class Delivery:
         for each refusal, however many effects it stopped."""
         self.problems.clear()
         self.save(msgspec.structs.replace(self.saved, door=look.door))
+        self.save(old.marked(self.saved, look))
         if look.door.running:
             replies(self, live)
         steps = rules.decide(look, self.saved.entries)
         for entry in steps.forget:
             self.update(entry, None)
         effects.applied(self, steps, look)
+        if look.door.running and self.asks is not None:
+            self.asks(self)
         problem = "; ".join(dict.fromkeys(self.problems)) or None
         self.save(msgspec.structs.replace(self.saved, problem=problem))
         return self.saved
@@ -74,15 +81,13 @@ class Delivery:
         self.update(entry, msgspec.structs.replace(entry, payload=None, sent=sent))
 
     def withdraw(self, entry: Entry, look: Look) -> None:
-        """An already answered question leaves the record without a new message; one that a
-        pick by time answered says what Lem took."""
+        """An already answered question leaves the record without a new message."""
         replaced = rules.can_send(look) and any(
             wait.key == entry.wait.key for wait in look.waits
         )
-        said = taken.line(self.state, entry)
         try:
             self.service.send(
-                payload.withdrawal(entry, replaced=replaced, taken=said),
+                payload.withdrawal(entry, replaced=replaced),
                 entry.wait.session,
             )
         except Refusal as error:

@@ -5,9 +5,9 @@ the owner's ruling of 2026-12-02).
 The record keeps each agent's own list whole, as `lem criteria grill SLUG done` checked it: the
 page, the Inbox, the lead and the pull request read this one home, and show each agent's list
 under that agent's line: as literal text on the page and in the pull request
-(`model/criteria/grill_block.py`), as Markdown in the Inbox (`addons/inbox/criteria.py`). Criteria
-that no agent grilled have none: the fast track, a task of the night, criteria a lead wrote, or
-no seat that starts on the machine.
+(`model/criteria/grill_block.py`), as Markdown in the Inbox (`app/criteria/grilled_words.py`).
+Criteria that no agent grilled have none: the fast track, a task of the night, criteria a lead
+wrote, or no seat that starts on the machine.
 """
 
 from lem.records.base import Frozen, Moment

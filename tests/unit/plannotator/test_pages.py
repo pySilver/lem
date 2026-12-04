@@ -2,43 +2,33 @@
 starts with, `--tailscale` only for a second Mac, the heading of its own, the open that gets no
 address, and each end read as a typed record."""
 
-import json
 import os
 import subprocess
+import time
 from pathlib import Path
+from typing import TYPE_CHECKING, get_args
 
 import msgspec
 import pytest
 
+from fakes.plannotator import FakePlannotator
 from lem.adapters.plannotator import PlannotatorCli
+from lem.adapters.plannotator_ends import PageEnds
 from lem.adapters.plannotator_run import page_environment
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.faults import Unanswered
-from lem.ports.plannotator import PageFile
-from lem.ports.plannotator_facts import Fact, Facts, FactsGiven
-from lem.ports.plannotator_interview import Interview, Interviewed, Option, Question
+from lem.ports.plannotator import PageFile, PageKind, Pages
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed
 from unit.plannotator.stand_in import READY, StandIn
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 CRITERIA = "# Criteria\n\n1. A page starts with sharing off.\n"
 APPROVED = '{"decision":"approved","annotationCount":0,"target":"/abs/doc.md"}\n'
 # What a page prints on its errors before its decision (a run of 0.29.17, 2026-12-03).
 STARTED = (
     "Resolved: /abs/doc.md\n\n  Plannotator session ready: http://localhost:61201\n"
-)
-INTERVIEW = Interview(
-    title="Which one",
-    questions=(
-        Question(
-            id="q1",
-            prompt="Which page?",
-            answer_mode="single",
-            options=(Option(id="a", label="A"), Option(id="b", label="B")),
-        ),
-    ),
-)
-FACTS = Facts(
-    title="The facts", facts=(Fact(id="f1", text="One"), Fact(id="f2", text="Two"))
 )
 
 
@@ -132,20 +122,14 @@ def test_a_page_for_a_second_mac_starts_with_tailscale(stand_in: StandIn) -> Non
     ]
 
 
-@pytest.mark.parametrize("kind", ["interview", "facts"])
-def test_an_interview_or_facts_page_for_a_second_mac_is_refused_before_anything_starts(
-    stand_in: StandIn, kind: str
-) -> None:
-    port = stand_in.adapter()
-    with pytest.raises(Refusal) as refused:
-        if kind == "interview":
-            port.interview(where(stand_in), INTERVIEW, tailscale=True)
-        else:
-            port.facts(where(stand_in), FACTS, tailscale=True)
-    assert refused.value.code == "plannotator-no-tailnet"
-    assert "annotate page" in refused.value.fix
-    assert stand_in.calls() == []
-    assert not stand_in.pages.exists()
+def test_every_page_of_the_port_is_an_annotate_page() -> None:
+    """The port's `setup-goal` interview and facts pages are gone: no method opens or reads
+    one, and a page's kind is `annotate` alone."""
+    assert get_args(PageKind.__value__) == ("annotate",)
+    for gone in ("interview", "facts", "interviewed", "checked"):
+        assert not hasattr(Pages, gone), gone
+        assert not hasattr(PageEnds, gone), gone
+        assert not hasattr(FakePlannotator, gone), gone
 
 
 @pytest.mark.parametrize(
@@ -165,16 +149,6 @@ def test_a_document_with_no_first_heading_is_a_fault_that_names_its_file(
     document = stand_in.pages / "criteria-1" / "criteria.md"
     assert str(raised.value).startswith(f"{document}: ")
     assert document.read_text() == text
-    assert stand_in.calls() == []
-
-
-def test_a_bundle_whose_title_is_only_spaces_is_a_fault_that_names_its_file(
-    stand_in: StandIn,
-) -> None:
-    bundle = Interview(title="   ", questions=INTERVIEW.questions)
-    with pytest.raises(Fault) as raised:
-        stand_in.adapter().interview(where(stand_in, "ask"), bundle, tailscale=False)
-    assert str(raised.value).startswith(f"{stand_in.pages / 'ask-1' / 'ask.json'}: ")
     assert stand_in.calls() == []
 
 
@@ -249,53 +223,6 @@ def test_the_owner_s_decision_on_a_question_page_comes_back_typed(
     assert port.annotated(page, 10) == end
 
 
-def test_the_owner_s_pick_on_an_interview_page_comes_back_for_its_question(
-    stand_in: StandIn,
-) -> None:
-    answer = {
-        "questionId": "q1",
-        "selectedOptionIds": ["a"],
-        "customAnswer": "",
-        "answer": "A",
-        "completed": True,
-    }
-    out = {
-        "decision": "submitted",
-        "stage": "interview",
-        "result": {"stage": "interview", "title": "Which one", "answers": [answer]},
-    }
-    ending(stand_in, "setup-goal interview", json.dumps(out) + "\n")
-    port = stand_in.adapter()
-    page = port.interview(where(stand_in, "ask"), INTERVIEW, tailscale=False)
-    assert args_of(stand_in) == ["setup-goal", "interview", page.document, "--json"]
-    assert json.loads(Path(page.document).read_text())["title"] == "Which one"
-    end = port.interviewed(page, 10)
-    assert isinstance(end, Interviewed)
-    (picked,) = end.answered.answers
-    assert (picked.question_id, picked.selected_option_ids) == ("q1", ("a",))
-
-
-def test_the_owner_s_facts_come_back_accepted_and_edited(stand_in: StandIn) -> None:
-    facts = [
-        {"id": "f1", "text": "One", "accepted": True, "removed": False},
-        {"id": "f2", "text": "Two, edited", "accepted": False, "removed": False},
-    ]
-    out = {
-        "decision": "submitted",
-        "stage": "facts",
-        "result": {"stage": "facts", "facts": facts, "factsMarkdown": "# Facts"},
-    }
-    ending(stand_in, "setup-goal facts", json.dumps(out) + "\n")
-    port = stand_in.adapter()
-    page = port.facts(where(stand_in, "facts"), FACTS, tailscale=False)
-    end = port.checked(page, 10)
-    assert isinstance(end, FactsGiven)
-    assert [(one.id, one.text, one.accepted) for one in end.checked.facts] == [
-        ("f1", "One", True),
-        ("f2", "Two, edited", False),
-    ]
-
-
 def test_a_page_that_still_runs_has_no_end_and_its_stop_ends_it(
     stand_in: StandIn,
 ) -> None:
@@ -308,6 +235,42 @@ def test_a_page_that_still_runs_has_no_end_and_its_stop_ends_it(
     with pytest.raises(Unanswered) as raised:
         port.annotated(page, 1)
     assert "ended with no decision" in str(raised.value)
+
+
+def test_a_decision_on_disk_is_read_while_the_page_still_runs(
+    stand_in: StandIn,
+) -> None:
+    # The owner sent his answer, and the program has not exited yet: the decision of the page
+    # whose overlay he closed (decision 5 of the plan's ladder).
+    stand_in.play({"annotate": {"ready": READY, "out": APPROVED, "linger": 60}})
+    port = stand_in.adapter()
+    page = port.annotate(where(stand_in), CRITERIA, tailscale=False)
+    try:
+        assert wait_for(lambda: port.decided(page) is not None)
+        assert port.decided(page) == Approved()
+        assert port.annotated(page, 0) is None
+    finally:
+        port.stop(page)
+
+
+def test_a_page_with_no_decision_on_disk_has_none_to_read(stand_in: StandIn) -> None:
+    stand_in.play({"annotate": {"ready": READY, "sleep": 60, "out": APPROVED}})
+    port = stand_in.adapter()
+    page = port.annotate(where(stand_in), CRITERIA, tailscale=False)
+    try:
+        assert port.decided(page) is None
+    finally:
+        port.stop(page)
+
+
+def wait_for(check: Callable[[], bool], seconds: float = 10) -> bool:
+    """Whether `check` holds within `seconds`."""
+    until = time.monotonic() + seconds
+    while not check():
+        if time.monotonic() > until:
+            return False
+        time.sleep(0.05)
+    return True
 
 
 def test_a_decided_page_of_an_earlier_command_is_read_and_left_whose_pid_runs_again(

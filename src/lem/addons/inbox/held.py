@@ -1,12 +1,11 @@
-"""An open question stays while the session works on the owner's answer, and a card that asks
-his yes to the criteria stays while the criteria's row stands for it (`open_cards.folded`): a
-turn of the session withdraws and sends again neither of the two."""
+"""An open question stays while the session works on the owner's answer: a turn of the session
+neither withdraws it nor sends it again."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.model.owner import held, open_cards
+from lem.model.owner import held
 
 if TYPE_CHECKING:
     from lem.app.owner.looking import Looked
@@ -16,8 +15,7 @@ if TYPE_CHECKING:
 def keys(seen: Looked) -> frozenset[str]:
     """Use the same row keys as the board, including a breaker's number."""
     rows = (restored(look) for look in seen.looks)
-    found = frozenset(row.key for group in rows for row in group)
-    return found.union(*(open_cards.folded(look) for look in seen.looks))
+    return frozenset(row.key for group in rows for row in group)
 
 
 def restored(look: Look) -> Rows:

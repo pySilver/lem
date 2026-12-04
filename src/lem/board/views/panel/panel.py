@@ -1,9 +1,8 @@
 """The panel of one task (`board_task.panel` on `main`): its header and its tabs, and the one tab
-or step its address shows; or, for an address that names no task, the panel that says so.
+its address shows; or, for an address that names no task, the panel that says so.
 
 The tabs Criteria and decisions, Checks and review, Timeline and Artifacts are other views'; the
-caller passes the function of each it draws (`Sections`). A card of the task's session is a step
-of its own, under the header, and no tab is the current one."""
+caller passes the function of each it draws (`Sections`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -12,16 +11,13 @@ from lem.board.inputs.task.panel import Missing, Panel
 from lem.board.views import owed, standing
 from lem.board.views.artifacts.listing import count
 from lem.board.views.panel import head, overview, shown, steps, tabs
-from lem.board.views.panel.opened import NO_SECTIONS, NOTHING_OPENED, Shown
+from lem.board.views.panel.opened import NO_RETENTION, NO_SECTIONS, Shown
 
 if TYPE_CHECKING:
     from lem.board.inputs.task.overview import Overview
     from lem.board.inputs.task.panel import Shows
-    from lem.board.views.panel.opened import Opened, Sections
+    from lem.board.views.panel.opened import Retention, Sections
     from lem.board.views.world import Seen, World
-
-# The addresses that open a step, not a tab.
-STEPS = frozenset(("card",))
 
 
 def panel(
@@ -29,25 +25,24 @@ def panel(
     slug: str,
     shows: Shows,
     sections: Sections = NO_SECTIONS,
-    opened: Opened = NOTHING_OPENED,
+    retention: Retention = NO_RETENTION,
 ) -> Panel:
-    """The panel of task `slug` on the tab or step `shows`."""
+    """The panel of task `slug` on the tab `shows`."""
     seen = found(world, slug)
     if seen is None:
         return missing(world, slug)
     rows = owed.of_task(world, slug)
     task = Shown(world, seen, rows, standing.standing(seen, rows))
-    step = shows in STEPS
     base = partial(
         Panel,
         slug=slug,
         shows=shows,
         head=head.head(world, seen, rows, task.standing),
-        tabs=tabs.tabs(world, slug, "" if step else shows, count(seen)),
+        tabs=tabs.tabs(world, slug, shows, count(seen)),
     )
     if shows == "overview":
-        return base(overview=first(task, opened))
-    return steps.body(base, shows, task, opened, sections)
+        return base(overview=first(task, retention))
+    return steps.body(base, shows, task, sections)
 
 
 def found(world: World, slug: str) -> Seen | None:
@@ -56,10 +51,10 @@ def found(world: World, slug: str) -> Seen | None:
     return next(named, None)
 
 
-def first(task: Shown, opened: Opened) -> Overview:
+def first(task: Shown, retention: Retention) -> Overview:
     """The tab Overview."""
     world, seen = task.world, task.seen
-    return overview.overview(world, seen, task.rows, task.standing, opened.keep_days)
+    return overview.overview(world, seen, task.rows, task.standing, retention.keep_days)
 
 
 def missing(world: World, slug: str) -> Panel:

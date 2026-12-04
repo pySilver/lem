@@ -15,13 +15,11 @@
 {% else %}
 <div class="tabbody{% if panel.artifacts %} arts-panel{% endif %}" id="tb-{{ panel.shows }}">
 {{ p.note(board.note) }}
-{% if panel.not_now %}{% include 'task/not-now.html' %}
-{% elif panel.overview %}{% set tab = panel.overview %}{% include 'task/overview.html' %}
+{% if panel.overview %}{% set tab = panel.overview %}{% include 'task/overview.html' %}
 {% elif panel.criteria %}{% set tab = panel.criteria %}{% include 'task/criteria.html' %}
 {% elif panel.checks %}{% set tab = panel.checks %}{% include 'task/checks.html' %}
 {% elif panel.timeline %}{% set tab = panel.timeline %}{% include 'task/timeline.html' %}
-{% elif panel.artifacts %}{% set tab = panel.artifacts %}{% include 'task/artifacts.html' %}
-{% else %}{% include 'task/steps.html' %}{% endif %}
+{% elif panel.artifacts %}{% set tab = panel.artifacts %}{% include 'task/artifacts.html' %}{% endif %}
 </div>
 {% endif %}
 <i class="stream-token" id="stream-panel" data-part hidden data-stream-task="{{ panel.slug }}" data-stream-rendered="{{ rendered }}"></i>

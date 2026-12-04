@@ -1,21 +1,10 @@
-"""The cards of a task's Overview above its large card: the answer already on record, the
-`lem-ask` cards of its session, the merge review, a park, a breaker, what we are building, and
-green or not green."""
+"""The cards of a task's Overview above its large card: the merge review, a breaker, what we
+are building, and green or not green; and a picture of the task's media."""
 
 from lem.board.inputs.parts import Document, Input, Link, When
 from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
 from lem.board.inputs.waits import Reasons
 from lem.board.inputs.ways import Way
-
-
-class Asked(Input, frozen=True, kw_only=True):
-    """A card the task's session put up and the owner has not answered: its page, its
-    prompt, the link to read it, and since when."""
-
-    page: Plain
-    prompt: Inline
-    link: Link
-    since: When
 
 
 class Review(Input, frozen=True, kw_only=True):

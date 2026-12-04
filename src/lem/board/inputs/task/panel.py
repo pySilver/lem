@@ -1,5 +1,5 @@
-"""The panel of one task, beside the view or over it: its header, its tabs, and the one tab or
-step its address shows; or a task with no state yet, or no task at all."""
+"""The panel of one task, beside the view or over it: its header, its tabs, and the one tab its
+address shows; or a task with no state yet, or no task at all."""
 
 from typing import Literal
 
@@ -9,18 +9,16 @@ from lem.board.inputs.task.checks import Checks
 from lem.board.inputs.task.decisions import Criteria
 from lem.board.inputs.task.head import Tab, TaskHead
 from lem.board.inputs.task.overview import Overview
-from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.task.timeline import Timeline
 from lem.board.inputs.text import Href, Plain
 
-# What the address of a panel opens: a tab, or the step of a card of the task's session.
+# What the address of a panel opens: a tab.
 type Shows = Literal[
     "overview",
     "criteria",
     "checks",
     "timeline",
     "artifacts",
-    "card",
 ]
 
 
@@ -37,7 +35,7 @@ class Missing(Input, frozen=True, kw_only=True):
 
 class Panel(Input, frozen=True, kw_only=True):
     """The panel: the task's slug, what its address opens, its header and tabs, and the one tab
-    or step shown; or the panel of no task."""
+    shown; or the panel of no task."""
 
     slug: Plain
     shows: Shows = "overview"
@@ -48,8 +46,6 @@ class Panel(Input, frozen=True, kw_only=True):
     checks: Checks | None = None
     timeline: Timeline | None = None
     artifacts: Artifacts | None = None
-    card: Card | None = None
-    not_now: NotNow | None = None
     missing: Missing | None = None
 
     def __post_init__(self) -> None:
@@ -59,15 +55,11 @@ class Panel(Input, frozen=True, kw_only=True):
             self.checks,
             self.timeline,
             self.artifacts,
-            self.card,
-            self.not_now,
             self.missing,
         )
         if sum(body is not None for body in bodies) != 1:
             raise ValueError("the panel needs exactly one body")
         if self.missing is not None:
             return
-        if self.not_now is not None and self.shows == "card":
-            return
         if getattr(self, self.shows) is None:
-            raise ValueError("the panel body must match its tab or step")
+            raise ValueError("the panel body must match its tab")

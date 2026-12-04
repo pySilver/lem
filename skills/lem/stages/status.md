@@ -36,9 +36,10 @@ never in task codes. A task of one thing is one line, as the board's plain row. 
 more is one line with the task's name, as the board's stack, and under it one line for each of
 its things, in its words: "Refund line on receipt", then "Read the merge review" and "Merge the
 pull request #44". Each thing's line carries the facts of its kind, from the entry of the same
-task in the group of that kind (`breaker` in `breakers`, `session` in `no_session`, `card` in
-`cards`, `plan` in `plans`, `review` in `reviews`, `merge` in `pull_requests`, and every other
-kind in the group of its own name), as the list below gives them:
+task in the group of that kind (`breaker` in `breakers`, `session` in `no_session`, `plan` in
+`plans`, `review` in `reviews`, `merge` in `pull_requests`, and every other kind in the group of
+its own name), as the list below gives them. A question that a task's session asks him after his
+yes has no row: his Inbox shows it, and the session's mark in the sidebar while its page is open.
 
 1. `breakers`: each breaker of a task that waits for him, as `lem decisions pending` gives it:
    the task and the document's title;
@@ -53,18 +54,16 @@ kind in the group of its own name), as the list below gives them:
    the board, or its `open`, `lem session open SLUG --why stopped`, opens a fresh one beside it;
 4. `criteria`: each task whose acceptance criteria wait for his yes;
 5. `held`: each task that waits for a step of his or one more fact, with its `line`;
-6. `cards`: each card the task's live session put up and waits on, with its `prompt`; he answers it
-   on the card in the session, or in the task's thread in his Inbox;
-7. `after_dropped`: each task queued after a task that was dropped, with its words as they are:
+6. `after_dropped`: each task queued after a task that was dropped, with its words as they are:
    the list of its dropped dependencies (`after`), "start SLUG now" (`start`), which lifts the
    queue and starts it, and `/lem drop SLUG` (`drop`), which ends it. He can type either one in
    any Lem session of this repository, since no session runs the task;
-8. `blocked`: each task its session stopped on something it cannot settle alone, with its `line`
+7. `blocked`: each task its session stopped on something it cannot settle alone, with its `line`
    and its `fix`, or the release stop's message as its `line`; he answers in the task's session or
    with `/lem drop SLUG`;
-9. `plans`: each plan that waits for him to read it;
-10. `reviews`: each merge review that calls him, "Read the merge review" with its `why`;
-11. `pull_requests`: each open pull request whose merge waits for him, its address
+8. `plans`: each plan that waits for him to read it;
+9. `reviews`: each merge review that calls him, "Read the merge review" with its `why`;
+10. `pull_requests`: each open pull request whose merge waits for him, its address
     (`pull_request`), and green or each reason it is not (`not_green`). Say "Check the pull request
     on GitHub" when that is its verb. The owner checks GitHub before he asks Lem to retry the
     merge. A request the merge agent still reads, or that the board's server merges after a

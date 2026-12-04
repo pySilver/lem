@@ -1,20 +1,30 @@
-"""The waits of the workspace, with the session that can receive their answers."""
+"""The waits of the workspace, with the session that can receive their answers.
+
+The interview's and the criteria's holds make no message of their own (`shaped`): the task's
+session asks the owner there with its own ask, which is that message
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends"); so no note "SLUG waits for the
+owner." with an empty box goes out for them. Each other row keeps its message.
+"""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import cards, merges
-from lem.app.asking.shape import Card
+from lem.addons.inbox import merges
+from lem.model.criteria.waits import WAITING
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
+from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.app.owner.looking import Looked
+    from lem.records.task import Task
 
 from lem.addons.inbox.records import Wait
 from lem.model.owner.looks import Look, Row
 from lem.records.base import Moment
 
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
+# The rows of the owner's hold: of the criteria, and of his other waits (`model/owner/held.py`).
+HELD = frozenset(("criteria", "held"))
 # The rows the Inbox never sends: a merge review, which goes as the question of its merge.
 UNSENT = frozenset(("review",))
 type Live = dict[str, str]
@@ -22,14 +32,12 @@ type Facts = tuple[RowFacts, ...]
 
 
 class RowFacts(Frozen, frozen=True, kw_only=True):
-    """One owner's wait and the board facts needed to describe it, and a card's page as its
-    session saved it."""
+    """One owner's wait and the board facts needed to describe it."""
 
     row: Row
     look: Look
     claude: str | None
     now: Moment
-    card: Card | None = None
 
     @classmethod
     def of(cls, row: Row, seen: dict[str, Look], live: Live, now: Moment) -> RowFacts:
@@ -57,15 +65,35 @@ def eligible_rows(present: tuple[Row, ...]) -> tuple[Row, ...]:
     )
 
 
+def shaped(row: Row, task: Task) -> bool:
+    """Whether `row` of `task` is the interview's or the criteria's hold, which the task's
+    session asks with its own ask: no message of the server's goes out for it."""
+    hold = task.hold
+    held = isinstance(hold, OwnerHold) and hold.on in WAITING
+    return held and row.kind in HELD
+
+
+def shaped_rows(
+    present: tuple[Row, ...], seen: Looked
+) -> frozenset[tuple[str, Moment]]:
+    """The key and the moment of each row of `present` that is the interview's or the
+    criteria's hold, which makes no message."""
+    tasks = {look.record.task.slug: look.record.task for look in seen.looks}
+    shaping = (row for row in present if shaped(row, tasks[row.task]))
+    return frozenset((row.key, row.since) for row in shaping)
+
+
 def wait_of(found: RowFacts) -> Wait | None:
-    """A live session answers. A note explains where the owner answers instead."""
+    """A live session answers. A note explains where the owner answers instead. The
+    interview's and the criteria's holds wait for no message (`shaped`)."""
+    if shaped(found.row, found.look.record.task):
+        return None
     row = found.row
     review = merges.review_of(found)
     asks = (
         row.kind not in OWN_NOTE
         and not row.say
         and (row.kind != "merge" or review is not None)
-        and (row.kind != "card" or cards.askable(found.card))
     )
     if asks and still_opening(found):
         return None
@@ -78,7 +106,6 @@ def wait_of(found: RowFacts) -> Wait | None:
         session=found.claude if asks else None,
         tip=merges.tip_of(found),
         review_digest=merges.identity(review),
-        takes=row.takes,
     )
 
 

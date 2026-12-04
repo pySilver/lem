@@ -411,11 +411,6 @@ def test_lem_version_prints_root_version_and_commit_as_json(
 @pytest.mark.parametrize(
     ("argv", "command"),
     [
-        (("ask", "spec.json"), "ask ask"),
-        (("ask", "-", "--no-wait"), "ask ask"),
-        (("ask", "--follow", "spec.json"), "ask ask"),
-        (("ask",), "ask ask"),
-        (("ask", "wait", "PAGE"), "ask wait"),
         (("jev", "spec.json"), "jev ask"),
         (("jev", "ask", "spec.json"), "jev ask"),
         (("cast",), "cast show"),
@@ -602,9 +597,33 @@ def test_the_version_check_lets_help_version_and_doctor_through_past_repo(
 def test_a_help_option_after_a_noun_with_a_default_verb_is_the_nouns_help(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    code, out, _ = called(capsys, "jev", "--help")
+    assert code == 0
+    assert out.startswith("Usage: lem jev [OPTIONS] COMMAND [ARGS]...")
+
+
+@pytest.mark.parametrize(
+    "verb", ["spec.json", "ask", "q", "wait", "demo", "templates", "render"]
+)
+def test_the_verbs_of_the_question_page_of_lem_ask_are_gone(
+    capsys: pytest.CaptureFixture[str], verb: str
+) -> None:
+    code, out, err = called(capsys, "ask", verb, "PAGE")
+    assert (code, out) == (2, "")
+    assert f"No such command '{verb}'" in err
+
+
+def test_lem_ask_has_the_verbs_put_show_page_took_and_close(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     code, out, _ = called(capsys, "ask", "--help")
     assert code == 0
-    assert out.startswith("Usage: lem ask [OPTIONS] COMMAND [ARGS]...")
+    verbs = [
+        line.split()[0]
+        for line in out.split("Commands:")[1].splitlines()
+        if line.strip()
+    ]
+    assert verbs == ["put", "show", "page", "took", "close"]
 
 
 def test_the_tree_is_the_one_tree_json_holds() -> None:

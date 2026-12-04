@@ -95,6 +95,6 @@ def test_a_pull_request_that_is_not_green_is_amber_in_its_columns_line() -> None
 def test_waits_for_you_counts_its_tasks_in_its_own_heading(tmp_path: Path) -> None:
     page = drawn(tmp_path, "waits")
     now = page.one(id_="waits-now")
-    assert now.words() == "Now 5"
+    assert now.words() == "Now 4"
     assert now.attrs["title"] == "The most pressing first"
     assert page.one(id_="parked").one(cls="lane-head").words() == "Parked 2"

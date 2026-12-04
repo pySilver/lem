@@ -10,7 +10,6 @@ from collections.abc import AsyncGenerator
 from contextlib import aclosing
 from dataclasses import dataclass
 from functools import partial
-from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -25,7 +24,6 @@ from starlette.testclient import TestClient
 
 from fakes.records import MOMENT, record
 from lem.addons.peers import routes as peers
-from lem.app.asking import form, saved
 from lem.board import (
     app,
     ensure,
@@ -48,6 +46,7 @@ from lem.board.serving import Serving
 from lem.kernel import folders, locks, release
 from lem.kernel.errors import Refusal
 from lem.records.holds import OwnerHold
+from lem.records.questions import Question
 from lem.store import places, survey, tasks
 
 if TYPE_CHECKING:
@@ -234,50 +233,41 @@ def test_a_host_or_workspace_the_board_does_not_have_is_404(
 @pytest.fixture
 def question_card(board: Board) -> tuple[str, bytes]:
     slug = "fix-the-login"
-    tasks.create(board.state, record(slug, status="shaping"))
-    folder = places.task_folder(board.state, slug)
-    card = form.metadata({"prompt": "Keep the login?", "options": ["Keep"]}, "p1", "s1")
+    card = Question(
+        id="card:p1",
+        topic="card",
+        question="Keep the login?",
+        options=("answered", "closed", "dismissed"),
+        digest="d1",
+        asked=MOMENT,
+    )
+    tasks.create(board.state, record(slug, status="shaping", questions=(card,)))
+    # the card's files as the release before saved them in the task's folder
+    saved = places.task_folder(board.state, slug) / "cards" / "p1"
+    saved.mkdir(parents=True)
     html = b"<!doctype html><title>Keep the login?</title>"
-    saved.keep(folder, card, html)
+    (saved / "page.html").write_bytes(html)
+    (saved / "card.json").write_bytes(b'{"page":"p1","session":"s1"}')
     return f"{board.address}tasks/{slug}/cards/p1", html
 
 
-def test_the_card_redirects_and_serves_its_saved_page(
+def test_a_card_the_release_before_saved_is_no_page_of_the_board(
     board: Board, question_card: tuple[str, bytes]
 ) -> None:
-    address, html = question_card
-    for method in ("GET", "HEAD"):
-        redirect = board.client.request(
-            method, f"{address}?in=waits", follow_redirects=False
-        )
-        assert redirect.status_code == 302
-        assert redirect.headers["location"] == f"{address}/?in=waits"
-
-    page = board.client.get(f"{address}/")
-    headers = board.client.head(f"{address}/")
-    assert page.status_code == headers.status_code == 200
-    assert page.content == html
-    assert headers.content == b""
-    for response in (page, headers):
-        assert response.headers["content-type"] == "text/html; charset=utf-8"
-        assert response.headers["content-length"] == str(len(html))
-        assert response.headers["etag"] == f'"{sha256(html).hexdigest()}"'
-        assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
-
-
-def test_the_card_takes_no_answer_and_its_page_may_send_none(
-    board: Board, question_card: tuple[str, bytes]
-) -> None:
+    """The board serves no card of `lem ask`: its page and its step answer 404, and an answer
+    posted to it changes nothing."""
     address, _ = question_card
+    step = address.replace("/cards/p1", "/card/p1")
+    for path in (address, f"{address}/", f"{address}/?in=waits", step):
+        for method in ("GET", "HEAD"):
+            answered = board.client.request(method, path, follow_redirects=False)
+            assert answered.status_code == 404, (method, path)
     before = tasks.read(board.state, "fix-the-login")
     origin = {"Origin": board.facts.url.rstrip("/")}
     answer = {"status": "answered", "answers": {"answer": {"selected": ["Keep"]}}}
     posted = board.client.post(f"{address}/answer", headers=origin, json=answer)
     assert posted.status_code in {404, 405}
     assert tasks.read(board.state, "fix-the-login") == before
-    policy = board.client.get(f"{address}/").headers["content-security-policy"]
-    assert "connect-src 'none'" in policy
-    assert "form-action 'none'" in policy
 
 
 def test_the_one_act_of_the_board_requires_the_boards_own_origin(board: Board) -> None:

@@ -1,9 +1,8 @@
 """Each row of what waits as an entry of `lem waiting`, with the facts of its kind
 (`project.cmd_waiting` on `main`): a task with no session says what it lacks, a stopped one the
-command that opens a fresh session, a card its page and prompt, a task queued after a dropped one
-the owner's two words, a block its line and fix, a merge review its why, a pull request its
-address, green or each reason it is not, the forge's conflict, the merge agent's read and a
-refusal of its merge."""
+command that opens a fresh session, a task queued after a dropped one the owner's two words, a
+block its line and fix, a merge review its why, a pull request its address, green or each reason
+it is not, the forge's conflict, the merge agent's read and a refusal of its merge."""
 
 from typing import TYPE_CHECKING
 
@@ -60,14 +59,6 @@ def entry_of(row: Row, look: Look) -> Entry:
         return replace(found, need="deaf" if row.deaf else "gone")
     if row.kind == "stopped":
         return stopped_entry(row, record, found)
-    if row.kind == "card":
-        return replace(
-            found,
-            page=row.card,
-            prompt=row.prompt,
-            meanwhile=row.meanwhile,
-            takes=row.takes,
-        )
     if row.kind == "review":
         return replace(found, why=row.why, tip=row.tip)
     return kept_entry(row, look, found)

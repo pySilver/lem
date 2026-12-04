@@ -14,9 +14,9 @@ What a reader would get wrong: a slow test machine is not shown to be the whole 
 2026-11-29 the owner met a slow board on his own machine ("I click the card, nothing happens for
 1-2 sec and then card opens"), and the measurement of the task `board-card-opens-at-once` found,
 among five causes, a click that a stream refresh takes away: Turbo's page refresh against the
-frame visit, 4 of 9 tries (`tools/board-kit/refresh.js`). "Drop…" is a GET form into the frame
-`task` (`src/lem/board/templates/forms.html`), and Turbo disables its button while the request
-runs, so that cause can take its sheet. "+" is a plain link (`bars.html`), and no measurement says
+frame visit, 4 of 9 tries (`tools/board-kit/refresh.js`). "Drop…" was a GET form into the frame
+`task` (`src/lem/board/templates/forms.html`, which #153 removed with the board's forms), and
+Turbo disables its button while the request runs, so that cause can take its sheet. "+" is a plain link (`bars.html`), and no measurement says
 why it failed. Neither tap was traced: no run kept the request, its answer or a refresh over it.
 
 `tests/browser/test_kept.py` opens Park, Drop and "+" by their address since that task, which

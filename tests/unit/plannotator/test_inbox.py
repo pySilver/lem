@@ -83,6 +83,23 @@ def test_a_message_to_a_task_s_thread_gives_its_ids_and_names_the_thread(
     }
 
 
+def test_a_send_names_no_session_and_the_session_the_shell_names_reaches_the_program(
+    stand_in: StandIn,
+) -> None:
+    inbox(stand_in, "running", 0, **{"inbox call": SENT})
+    tag = "claude-code:11111111-2222-4333-8444-555555555555"
+    port = stand_in.adapter(PLANNOTATOR_SESSION_TAG=tag)
+    port.send(Message(thread="export-notes-in-order", body="# Q\n"))
+    call = stand_in.calls()[1]
+    # No `--session`: the Inbox files the message under the session the shell names
+    # (`plannotator inbox call --help`).
+    assert call["args"] == ["inbox", "call", "send_message", "-"]
+    environ = call["environ"]
+    assert isinstance(environ, dict)
+    assert environ["PLANNOTATOR_SESSION_TAG"] == tag
+    assert "session" not in given_of(stand_in, 1)
+
+
 def test_a_reply_names_its_thread_and_the_message_it_answers(
     stand_in: StandIn,
 ) -> None:

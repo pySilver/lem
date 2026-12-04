@@ -1,20 +1,25 @@
 """One workspace's record of its Inbox door, questions and notes."""
 
 from enum import StrEnum
+from typing import Literal
 
 from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.model.owner.looks import Kind
 from lem.records.base import Frozen, Moment
 
+# The kind of a stored wait: a row's of today, or the card of a session that the release before
+# put in the Inbox, whose entry the next look withdraws. A record of that release still reads,
+# with its `takes` (the two-release rule of AGENTS.md).
+type Stored = Kind | Literal["card"]
+
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """The identity of what waits and the facts that make it a new message: a card's line of
-    the owner's rule of a pick by time too (`takes`), so that a change of his settings sends
-    the question again with the line that is true now."""
+    """The identity of what waits and the facts that make it a new message; `takes` is a card's
+    line of the owner's rule of a pick by time, which only a record of the release before holds."""
 
     key: str
     task: str
-    kind: Kind
+    kind: Stored
     since: Moment
     asks: bool = False
     session: str | None = None
@@ -24,8 +29,10 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
-    """A sent or pending note, with its stable idempotency key, and the replies of his that
-    a wake gave to a live session, with that session (`woke_to`)."""
+    """A sent or pending note, with its stable idempotency key, the replies of his that a wake
+    gave to a live session, with that session (`woke_to`), and whether it is a note of the
+    release before for the interview's or the criteria's hold, which the look keeps until a
+    session of the task read it (`kept`, a key beside the old ones: the two-release rule)."""
 
     wait: Wait
     key: str
@@ -33,6 +40,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     sent: Sent | None = None
     woke: tuple[str, ...] = ()
     woke_to: str | None = None
+    kept: bool = False
 
 
 class Record(Frozen, frozen=True, kw_only=True):
@@ -47,13 +55,20 @@ class Record(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """The stable facts for one look at a workspace, and its moment."""
+    """The stable facts for one look at a workspace, and its moment: the rows of the
+    interview's and the criteria's holds, which make no message (`shaped`, each its key and
+    the moment its hold began), the messages of old notes a session of their task read
+    (`read`), and the tasks that did not end (`open`; None where the look does not say, which
+    keeps every old note)."""
 
     now: Moment
     door: Door
     waits: tuple[Wait, ...]
     behind: frozenset[str] = frozenset()
     held: frozenset[str] = frozenset()
+    shaped: frozenset[tuple[str, Moment]] = frozenset()
+    read: frozenset[str] = frozenset()
+    open: frozenset[str] | None = None
 
 
 class Act(StrEnum):

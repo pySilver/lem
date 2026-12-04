@@ -854,6 +854,21 @@
               "aliases": [],
               "value": true,
               "required": false
+            },
+            "--question": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--source": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "choices": [
+                "page",
+                "inbox",
+                "typed"
+              ]
             }
           },
           "positionals": [
@@ -913,6 +928,21 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--question": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--source": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "choices": [
+                "page",
+                "inbox",
+                "typed"
+              ]
             }
           },
           "positionals": [
@@ -1178,6 +1208,180 @@
           "positionals": [
             {
               "name": "slug",
+              "count": "1"
+            }
+          ]
+        }
+      },
+      "subcommand_required": true
+    },
+    "ask": {
+      "options": {
+        "--help": {
+          "aliases": [
+            "-h"
+          ],
+          "value": false,
+          "required": false
+        }
+      },
+      "positionals": [],
+      "subcommands": {
+        "put": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--file": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--criteria": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            },
+            "--above": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--replaces": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
+        "show": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
+        "page": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--again": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "ask",
+              "count": "1"
+            }
+          ]
+        },
+        "took": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--ask": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--page": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "type": "int"
+            },
+            "--end": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--inbox": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--question": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
+        "close": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--why": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "ask",
               "count": "1"
             }
           ]
@@ -2630,418 +2834,6 @@
         }
       },
       "subcommand_required": true
-    },
-    "ask": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": [],
-      "subcommands": {
-        "ask": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--follow": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--size": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int"
-            },
-            "--full": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--style": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "refined",
-                "minimal",
-                "bold",
-                "terminal"
-              ]
-            },
-            "--review": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "auto",
-                "always",
-                "never"
-              ]
-            },
-            "--chromeless": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--timeout": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "float",
-              "default": 570.0
-            },
-            "--no-wait": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--no-status": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--browser": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "spec",
-              "count": "?"
-            }
-          ]
-        },
-        "q": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--follow": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--size": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int"
-            },
-            "--full": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--style": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "refined",
-                "minimal",
-                "bold",
-                "terminal"
-              ]
-            },
-            "--review": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "auto",
-                "always",
-                "never"
-              ]
-            },
-            "--chromeless": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--timeout": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "float",
-              "default": 570.0
-            },
-            "--no-wait": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--no-status": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--browser": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--multi": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--context": {
-              "aliases": [],
-              "value": true,
-              "required": false
-            },
-            "--title": {
-              "aliases": [],
-              "value": true,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "prompt",
-              "count": "1"
-            },
-            {
-              "name": "options",
-              "count": "*"
-            }
-          ]
-        },
-        "wait": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--follow": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--size": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int"
-            },
-            "--full": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--style": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "refined",
-                "minimal",
-                "bold",
-                "terminal"
-              ]
-            },
-            "--review": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "auto",
-                "always",
-                "never"
-              ]
-            },
-            "--chromeless": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--timeout": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "float",
-              "default": 570.0
-            },
-            "--no-wait": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--no-status": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--browser": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "page_id",
-              "count": "1"
-            }
-          ]
-        },
-        "close": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "page_id",
-              "count": "?"
-            }
-          ]
-        },
-        "demo": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--follow": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--size": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "int"
-            },
-            "--full": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--style": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "refined",
-                "minimal",
-                "bold",
-                "terminal"
-              ]
-            },
-            "--review": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "choices": [
-                "auto",
-                "always",
-                "never"
-              ]
-            },
-            "--chromeless": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--timeout": {
-              "aliases": [],
-              "value": true,
-              "required": false,
-              "type": "float",
-              "default": 570.0
-            },
-            "--no-wait": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--no-status": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--browser": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "names",
-              "count": "*"
-            }
-          ]
-        },
-        "templates": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "render": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--out": {
-              "aliases": [
-                "-o"
-              ],
-              "value": true,
-              "required": true
-            }
-          },
-          "positionals": [
-            {
-              "name": "spec",
-              "count": "1"
-            }
-          ]
-        }
-      },
-      "subcommand_required": true,
-      "default": "ask"
     },
     "settings": {
       "options": {

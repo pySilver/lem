@@ -10,10 +10,9 @@
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { neostandard } from 'neostandard'
 
-// The files a browser runs as they are, as classic scripts: the palette every page of Lem loads, the
-// question page's runtime, which lem-ask inlines into the page, and the board's service worker.
+// The files a browser runs as they are, as classic scripts: the palette every page of Lem loads, and
+// the board's service worker.
 const PALETTE = 'skills/lem/assets/lem.js'
-const ASK = 'skills/lem-ask/runtime/ask.js'
 const WORKER = 'skills/lem/assets/sw.js'
 
 export default defineConfig([
@@ -36,7 +35,7 @@ export default defineConfig([
     extends: [neostandard({ env: ['browser'] })],
   },
   {
-    files: [PALETTE, ASK],
+    files: [PALETTE],
     extends: [neostandard({ env: ['browser'] })],
     languageOptions: { sourceType: 'script' },
   },

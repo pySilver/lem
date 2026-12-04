@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.sidebar import Waiting
 from lem.board.views import owed, where
-from lem.board.views.panel import inbox
 from lem.board.views.waits import facts, kinds, rows
 from lem.model.owner.looks import waited
 
@@ -37,7 +36,7 @@ def row_of(world: World, group: Rows) -> Waiting:
         since=clock.since(waited(row), world.clock.now, said.note),
         task=names.title_of(row.task),
         things=len(group),
-        href=rows.href_of(world, seen, row, world.viewer.view),
+        href=rows.href_of(world, seen, world.viewer.view),
         title=hover(world, group, verb),
         selected=row.task == world.viewer.task,
     )
@@ -52,14 +51,13 @@ def hover(world: World, group: Rows, verb: str) -> str:
     if row.kind == "breaker":
         what = facts.facts(world, seen, row, verb).what
         lines.extend([what] if what else [])
-    lines.append(answered_at(world, seen, row))
+    lines.append(answered_at(seen, row))
     if len(group) > 1:
         things = names.plural(len(group), "thing")
         lines.append(f"{things} of this task wait for you: Waits for you lists each")
     return "\n".join(lines)
 
 
-def answered_at(world: World, seen: Seen, row: Row) -> str:
+def answered_at(seen: Seen, row: Row) -> str:
     """The hover's line of where the owner answers `row`."""
-    noted = inbox.noted(world, row.task, (row,))
-    return f"Where you answer: {where.where(seen, row, noted=noted)}"
+    return f"Where you answer: {where.where(seen, row)}"

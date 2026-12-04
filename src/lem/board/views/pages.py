@@ -15,7 +15,7 @@ from lem.board.views import viewed
 from lem.board.views.backlog.wanted import Wanted
 from lem.board.views.frame import backlogged
 from lem.board.views.frame import page as layout
-from lem.board.views.panel.opened import NOTHING_OPENED, Opened
+from lem.board.views.panel.opened import NO_RETENTION, Retention
 from lem.board.views.shown import panel_of
 
 if TYPE_CHECKING:
@@ -30,16 +30,16 @@ def page(
     world: World,
     want: Wanted = NOTHING,
     note: Note | None = None,
-    opened: Opened = NOTHING_OPENED,
+    retention: Retention = NO_RETENTION,
     *,
     switcher: Switcher | None = None,
 ) -> Page:
-    """The page the world's viewer asks for; `opened` is what the address of a step of the
-    task's panel names."""
+    """The page the world's viewer asks for; `retention` is what the settings give the
+    Overview of the task's panel."""
     framed = partial(
         Page,
         frame=layout.frame(world, backlogged.beside(world, switcher)),
         note=note,
-        panel=panel_of(world, opened),
+        panel=panel_of(world, retention),
     )
     return viewed.with_view(framed, world, want)

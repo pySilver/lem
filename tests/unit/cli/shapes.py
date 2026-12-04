@@ -16,7 +16,7 @@ For each command, at any depth:
     positionals   in order, each with its `name` and `count`: 1, ? or *, + (one or more);
                   `choices` where it has them
     subcommands   each by its name, with `subcommand_required`
-    default       the verb a first word that names none goes to (`lem ask SPEC`)
+    default       the verb a first word that names none goes to (`lem jev SPEC`)
 """
 
 import json

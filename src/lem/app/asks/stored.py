@@ -1,0 +1,65 @@
+"""The ask's file in the task's folder: `ask/ID/question.md`, with each local picture copied
+into `ask/ID/media/` and named there by its absolute path (`model/asks/pictures.py`).
+
+The task's folder is in the project, so the Inbox shows a picture there (`plannotator inbox
+--help`: a hidden folder inside the project shows), and the copy outlives the session's own
+file. A picture that is not there refuses the ask before anything is written.
+"""
+
+import shutil
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from lem.kernel import fence, files
+from lem.model.asks import pictures
+from lem.store import places
+
+if TYPE_CHECKING:
+    from lem.records.asks import Ask
+
+MEDIA = "media"
+
+
+def sources(text: str, source: Path) -> dict[str, Path]:
+    """Each local picture of `text`, the file `source`, by its path as written."""
+    return {
+        named: Path(pictures.resolved(named, source.parent))
+        for named in pictures.named(text)
+    }
+
+
+def missing(text: str, source: Path) -> tuple[str, ...]:
+    """A fault for each picture of `text` that is not there."""
+    return tuple(
+        f"the picture {named} is not there ({found})"
+        for named, found in sources(text, source).items()
+        if not found.is_file()
+    )
+
+
+def copied(found: dict[str, Path], media: Path) -> dict[str, str]:
+    """Each picture copied into `media`, numbered so two of one name keep apart: the path of
+    each copy, by the path the text wrote."""
+    if found:
+        media.mkdir()
+    copies: dict[str, str] = {}
+    for number, (named, path) in enumerate(found.items(), start=1):
+        target = media / f"{number}-{path.name}"
+        shutil.copyfile(path, target)
+        copies[named] = str(target)
+    return copies
+
+
+def stored(text: str, source: Path, folder: Path, ask: Ask) -> str:
+    """Write the ask's file once into the task's `folder`, with its pictures copied beside it;
+    the digest of the text as stored."""
+    target = folder / ask.path
+    fence.inside_test_root(target)
+    target.parent.mkdir(parents=True)
+    copies = copied(sources(text, source), target.parent / MEDIA)
+    return files.publish(target, pictures.moved(text, copies).encode())
+
+
+def text_of(state: Path, slug: str, ask: Ask) -> str:
+    """The ask's stored text, which its digest names."""
+    return (places.task_folder(state, slug) / ask.path).read_text(encoding="utf-8")

@@ -35,6 +35,8 @@ when you type `install`.
   tests used 0.29.17 on 2026-12-03.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
 - [Plannotator Board](https://plannotator.ai/docs/reference/inbox/), the cards of work in the Inbox.
+- [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
+  reply in the Inbox back into the session of a task.
 
 Install Plannotator, then open the Inbox one time to turn it on. `plannotator update` installs a
 newer release.
@@ -44,16 +46,23 @@ curl -fsSL https://plannotator.ai/install.sh | bash
 plannotator inbox
 ```
 
-Claude Code also needs Plannotator's plugin, `plannotator@plannotator`. If `claude plugin list`
-does not show it, add the marketplace `backnotprop/plannotator` and install the plugin from it.
-Turn the Board on in the Inbox, in Settings, Capabilities. Do these steps before you start the
-task sessions. A session that started before gets no reply from the Inbox: answer it at the Mac.
+If `claude plugin list` does not show the plugin `plannotator@plannotator`, add the marketplace
+`backnotprop/plannotator` and install the plugin from it. `lem doctor` fails while the plugin is
+not installed or is off. Turn the Board on in the Inbox, in Settings, Capabilities. Do
+these steps before you start the task sessions. A session that started before gets your reply
+only when it reads the thread again, at its next start or wake-up.
+
+A task cannot ask you while the Inbox does not run.
 
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family. It reviews the larger
   changes and answers as a second expert. Codex is optional and highly recommended.
 - [agdoc skill](https://github.com/umputun/agterm/tree/master/cookbook/html-doc-overlay) for pages about issues, plans or changes.
+- [Plannotator Inbox on the tailnet](https://plannotator.ai/inbox/), so that your phone opens the
+  Inbox. With no Tailscale address, Lem still sends to the Inbox. Then `lem doctor` warns that your
+  phone cannot open it, unless you set up Cloudflare Access for it.
+  [The board on your phone](phone.md#answer-from-the-inbox) tells more.
 - [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui) to mark up pane text.
 - [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
   for the page of a merge that comes to you. Claude Code reads it only from its `skills` folder,

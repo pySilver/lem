@@ -1,7 +1,7 @@
 """One page's files and its command line.
 
-Each page gets a folder of its own, `NAME-N` in the folder the caller names: the document or the
-bundle, the ready file, the program's output (`answer.json`, whose last line is the decision)
+Each page gets a folder of its own, `NAME-N` in the folder the caller names: the document, the
+ready file, the program's output (`answer.json`, whose last line is the decision)
 and its errors. Plannotator keys an annotate page's history by its file's path, so no two pages
 share one (the plan's decision 4).
 """
@@ -16,7 +16,7 @@ from lem.adapters.plannotator_run import PROGRAM
 from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
-    from lem.ports.plannotator import PageFile, PageKind
+    from lem.ports.plannotator import PageFile
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 # The first line of a document for an annotate page: a `# ` heading with a word.
@@ -45,8 +45,9 @@ class PageFiles:
         return self.document.parent / "errors.txt"
 
 
-def claimed(where: PageFile, suffix: str) -> PageFiles:
-    """A new folder `NAME-N` for one page in `where.folder`, and its files."""
+def claimed(where: PageFile) -> PageFiles:
+    """A new folder `NAME-N` for one page in `where.folder`, and its files: the page's
+    Markdown document `NAME.md` among them."""
     if not NAME.fullmatch(where.name):
         raise Fault(
             "a page's name is a word of small letters, digits and dashes, "
@@ -56,7 +57,7 @@ def claimed(where: PageFile, suffix: str) -> PageFiles:
     root.mkdir(parents=True, exist_ok=True)
     names = (f"{where.name}-{number}" for number in itertools.count(1))
     folder = next(filter(made, map(root.joinpath, names)))
-    return PageFiles(document=folder / f"{where.name}{suffix}")
+    return PageFiles(document=folder / f"{where.name}.md")
 
 
 def made(folder: Path) -> bool:
@@ -72,22 +73,19 @@ def headless(document: Path) -> Fault:
     """The fault of a document with no heading of its own, which names its file."""
     return Fault(
         f"{document}: a document Lem writes for a page opens with a heading of its own (a "
-        "first line `# TITLE`, or a bundle's title that is not empty), and this one has none; "
-        "no page started"
+        "first line `# TITLE`), and this one has none; no page started"
     )
 
 
-def arguments(kind: PageKind, document: Path, *, tailscale: bool) -> tuple[str, ...]:
-    """The arguments of `plannotator` for a page of `kind` on `document`."""
-    if kind == "annotate":
-        flags = ("--tailscale",) if tailscale else ()
-        return ("annotate", str(document), "--gate", "--json", *flags)
-    return ("setup-goal", kind, str(document), "--json")
+def arguments(document: Path, *, tailscale: bool) -> tuple[str, ...]:
+    """The arguments of `plannotator` for an annotate page on `document`."""
+    flags = ("--tailscale",) if tailscale else ()
+    return ("annotate", str(document), "--gate", "--json", *flags)
 
 
-def command(kind: PageKind, document: Path) -> str:
+def command(document: Path) -> str:
     """The page's command as a fault names it."""
-    return " ".join((PROGRAM, *arguments(kind, document, tailscale=False)))
+    return " ".join((PROGRAM, *arguments(document, tailscale=False)))
 
 
 def errors_of(files: PageFiles) -> str:

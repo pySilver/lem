@@ -244,7 +244,8 @@ def test_stop_inside_agterm_loads_no_page_server_or_app(tmp_path: Path) -> None:
     loaded = imported(
         call, b"", **agterm.environ(AGTERM_ENABLED="1", AGTERM_SESSION_ID="S-1")
     )
-    assert agterm.calls() == [["tree", "--json"]]
+    # With no page of `lem ask page` over the session, the hook asks agterm nothing.
+    assert agterm.calls() == []
     assert {"http.server", "webbrowser", "msgspec"}.isdisjoint(loaded)
     assert {
         name for name in loaded if name.startswith(("lem.cli", "lem.app", "lem.board"))

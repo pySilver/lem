@@ -1,0 +1,115 @@
+"""A task's asks: each question Lem puts to the owner, written once as one Markdown file with
+Plannotator's question blocks, sent to the task's thread in the Plannotator Inbox and, at the
+Mac, shown as a page or a line (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
+question, one record").
+
+An ask is written with its idempotency key before its send, and gets its receipt after it, so a
+send that the Inbox took just before the session stopped comes back as the first message when it
+is sent again with the same key, never as a second one. Its sender is the session that sent it,
+with that session's Claude Code id, or Lem's server. Each question keeps its state, and its first
+answer with where it came from; each page the ask opened keeps the keys of the questions it shows,
+in their order. The effects an answer owes stay due until they ran. The criteria's ask keeps no
+answer of its own: it names the wait's question, which holds his answer.
+
+The cards of the release before in the task's `questions` (`records/questions.py`) stay
+readable, and no new card is written; `questions` still hold the owner's answer to a hold of his.
+"""
+
+from typing import Literal
+
+from lem.records.ask_steps import Due, Page
+from lem.records.base import Frozen, Moment, TaskPath
+
+# A page opens at the Mac; a line is one line in the terminal with the thread's link.
+type Kind = Literal["page", "line"]
+# Plannotator's three blocks: one pick, any number of picks, words.
+type Block = Literal["question", "question-multi", "question-text"]
+type State = Literal["open", "answered", "withdrawn"]
+type Source = Literal["page", "inbox", "typed"]
+SOURCES: tuple[Source, ...] = ("page", "inbox", "typed")
+
+
+class Answer(Frozen, frozen=True, kw_only=True):
+    """The owner's first answer to one question: his pick or his words, the labels he picked
+    (none for words), his note, where it came from, when, and the page or the Inbox reply that
+    carried it."""
+
+    words: str
+    picked: tuple[str, ...] = ()
+    note: str | None = None
+    source: Source
+    at: Moment
+    page: int | None = None
+    reply: str | None = None
+
+
+class Question(Frozen, frozen=True, kw_only=True):
+    """One question block of an ask: its number in the file (1 for the first block), its
+    block, its prompt, its option labels and the session's guess (`recommended`, as its
+    `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
+    state, and its first answer."""
+
+    number: int
+    block: Block
+    prompt: str
+    options: tuple[str, ...] = ()
+    recommended: str | None = None
+    key: str | None = None
+    state: State = "open"
+    answer: Answer | None = None
+
+
+class Sender(Frozen, frozen=True, kw_only=True):
+    """Who sent an ask: a session of the task, with its Claude Code id when its shell named one
+    (`CLAUDE_CODE_SESSION_ID`), or Lem's server."""
+
+    by: Literal["session", "server"]
+    claude: str | None = None
+
+
+class Receipt(Frozen, frozen=True, kw_only=True):
+    """The Inbox's receipt of an ask: its message, its thread, the thread's address, when, and
+    who sent it."""
+
+    message_id: str
+    thread_id: str
+    url: str
+    at: Moment
+    sender: Sender
+
+
+class CriteriaWait(Frozen, frozen=True, kw_only=True):
+    """The criteria's wait an ask is bound to: the id of the wait's question, which holds the
+    owner's answer, and the mark of the bytes the ask shows (`digest.shown`)."""
+
+    question: str
+    shown: str
+
+
+class Ask(Frozen, frozen=True, kw_only=True):
+    """One ask: its id, its kind, the path of its file in the task's folder and the digest of
+    its text, its first heading, the Inbox thread it goes to and its idempotency key, when it
+    was written, its questions, and its receipt once the Inbox took it; then what later steps
+    add: the pages it opened, the effects due, the owner's replies Lem handled and those the
+    server woke a session for, when the owner closed a page with no answer (`dismissed`), the
+    criteria's wait it is bound to, the old card question it asks again (`replaces`), and the files
+    of the task's folder its message attaches."""
+
+    id: str
+    kind: Kind
+    path: TaskPath
+    digest: str
+    title: str
+    thread: str
+    idempotency_key: str
+    asked: Moment
+    questions: tuple[Question, ...]
+    receipt: Receipt | None = None
+    pages: tuple[Page, ...] = ()
+    due: tuple[Due, ...] = ()
+    handled: tuple[str, ...] = ()
+    woken: tuple[str, ...] = ()
+    dismissed: Moment | None = None
+    criteria: CriteriaWait | None = None
+    replaces: str | None = None
+    attachments: tuple[TaskPath, ...] = ()

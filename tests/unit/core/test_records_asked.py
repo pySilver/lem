@@ -218,6 +218,53 @@ def test_a_record_written_before_the_asked_keys_reads_each_at_its_default() -> N
     assert (wait.after, wait.unread, wait.say) == (None, (), None)
 
 
+def test_a_card_and_a_pick_by_time_of_lem_0_4_19_read_and_are_written_back_whole() -> (
+    None
+):
+    """The pick by time and its card are gone, and nothing writes these keys now; a record of
+    the release before that holds them reads, and the new code writes each back (the two-release
+    rule)."""
+    card = {
+        "id": "card:p1",
+        "topic": "card",
+        "question": "Keep the empty cell?",
+        "options": ["answered", "closed", "dismissed"],
+        "digest": "d1",
+        "asked": "2026-12-03T10:00:00Z",
+        "answer": {
+            "option": "answered",
+            "label": "Keep",
+            "source": "session",
+            "at": "2026-12-03T10:31:00Z",
+            "decision": 1,
+        },
+        "meanwhile": "Only this waits for the answer: the export. The rest does not wait.",
+        "undo": "Drop the empty cell again.",
+        "irreversible": "it deletes the export of yesterday",
+    }
+    pick = {
+        "kind": "taken",
+        "id": 1,
+        "at": "2026-12-03T10:31:00Z",
+        "what": "Keep the empty cell?",
+        "chose": "Keep",
+        "why": "the export stays whole",
+        "by": "lem",
+        "waited": 31,
+    }
+    old = msgspec.to_builtins(record(status="building"))
+    old["release"] = "0.4.19"
+    old["task"] |= {"questions": [card], "decisions": [pick]}
+    written = msgspec.json.decode(
+        msgspec.json.encode(round_trip(msgspec.convert(old, Record)))
+    )
+    kept = written["task"]["questions"][0]
+    for key in ("meanwhile", "undo", "irreversible"):
+        assert kept[key] == card[key], key
+    assert kept["answer"]["decision"] == 1
+    assert written["task"]["decisions"][0]["waited"] == 31
+
+
 def test_a_single_after_of_the_form_before_is_refused_as_decided() -> None:
     single = msgspec.json.encode(record()).replace(
         b'"status":"queued"', b'"status":"queued","after":"first"'

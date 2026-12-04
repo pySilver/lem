@@ -75,7 +75,7 @@ def test_a_group_of_alternatives_is_only_marks() -> None:
 
 def test_words_left_out_lift_the_count() -> None:
     assert wrong("lem decisions criterion ... --decision ID") == []
-    assert wrong("lem ask … --no-wait") == []
+    assert wrong("lem jev … SPEC") == []
     assert wrong("lem task ... --words X") == [
         "cannot judge: `lem task` leaves out its subcommand"
     ]
@@ -119,12 +119,12 @@ def test_a_noun_or_a_verb_that_is_not_there_is_wrong() -> None:
 
 
 def test_a_default_verb_takes_a_first_word_that_names_no_verb() -> None:
-    assert wrong("lem ask /tmp/session-storage.json") == []
-    assert wrong("lem ask - <<'JSON'") == []
-    assert wrong("lem ask wait PAGEID") == []
+    assert wrong("lem jev /tmp/question.json") == []
+    assert wrong("lem jev - <<'JSON'") == []
+    assert wrong("lem jev check SPEC") == []
     assert wrong("lem jev SPEC") == []
-    assert wrong("lem ask a.json b.json") == [
-        "the line gives `lem ask ask` 2 positional words, and it takes 0 to 1"
+    assert wrong("lem jev a.json b.json") == [
+        "the line gives `lem jev ask` 2 positional words, and it takes 1"
     ]
 
 
@@ -147,7 +147,7 @@ def test_a_whole_shell_line_is_parsed_by_click_with_a_stand_in_for_each_placehol
     assert said("lem --repo WORKTREE criteria read SLUG start --by lead") is None
     assert said("lem task move SLUG STATUS --line WHY") is None
     assert said("lem serial -- pytest -x") is None
-    assert said("lem ask SPEC") is None
+    assert said("lem jev SPEC") is None
     assert said("lem settings set KEY VALUE --local") is None
     assert said("lem land merge SLUG --by owner|merger") == "not complete"
     assert said("lem session close SLUG [--session ID] --why ended") == "not complete"

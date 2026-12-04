@@ -34,9 +34,8 @@ A pull request is not green when one of these is true:
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
 - Lem approved the criteria without you, in a night task;
-- Lem took the recommended option of a question that you did not answer, by
-  [your settings](when-lem-needs-you.md#when-you-do-not-answer). The pull request holds the
-  document of that event;
+- the task holds a decision that an older release of Lem took for you when you did not
+  answer. The pull request holds the document of that event;
 - the personas did not answer, two times, when they read the criteria;
 - the change brings the first checks into a project that had none;
 - a task on the fast track turned out to be careful: it can affect what must never go wrong.

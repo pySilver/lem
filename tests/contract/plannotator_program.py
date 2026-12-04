@@ -11,11 +11,19 @@ owner's Plannotator, his Inbox or his Board.
 A case may put a wrapper in the program's place: it writes each call's arguments to
 `calls.jsonl` beside it, runs the installed program, and prints its output with one key renamed,
 as a release that renames that key would.
+
+A case may start an Inbox of its own (`inbox`): `plannotator inbox --no-open` in the case's data
+folder, on a port the Inbox picks (Plannotator's `packages/server/inbox.ts`: "else random"), with
+no browser and no connection of the agents it finds (`PLANNOTATOR_INBOX_CONNECT=0`); the close
+stops it with `plannotator inbox stop` in the same data folder, which stops only the Inbox of
+that folder, so the owner's Inbox gets no message and no call.
 """
 
 import json
 import shutil
+import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -30,6 +38,10 @@ from lem.ports.place import Place
 TESTED = (0, 29, 17)
 INSTALL = "curl -fsSL https://plannotator.ai/install.sh | bash -s -- --version v0.29.17"
 EXECUTABLE = 0o755
+# How long an Inbox of the case's own takes to run, in seconds: 0.5 s on 2026-12-04 (0.29.18);
+# the rest is room for a loaded machine (an unmeasured estimate).
+INBOX_START = 30
+INBOX_STOP = 15
 WRAPPER = """#!{python} -I
 import json, subprocess, sys
 from pathlib import Path
@@ -62,6 +74,7 @@ class Program:
 
     root: Path
     ports: list[PlannotatorCli] = field(default_factory=list, init=False)
+    server: subprocess.Popen[bytes] | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         """Make the case's folders, link the program into its `bin`, and check its release."""
@@ -96,17 +109,42 @@ class Program:
         """The main checkout the adapter runs the program in."""
         return self.root / "checkout"
 
-    def adapter(self) -> PlannotatorCli:
-        """The adapter as `lem` binds it, with the case's environment."""
-        environ = {
+    def environ(self) -> dict[str, str]:
+        """The case's environment: its PATH, its home and its data folder."""
+        return {
             "PATH": f"{self.bin}:/usr/bin:/bin",
             "HOME": str(self.home),
             "PLANNOTATOR_DATA_DIR": str(self.data),
             "DO_NOT_TRACK": "1",
             "NO_ANON_PING": "1",
         }
+
+    def adapter(self, **given: str) -> PlannotatorCli:
+        """The adapter as `lem` binds it, with the case's environment and `given`."""
+        environ = {**self.environ(), **given}
         port = bind(Place(checkout=self.checkout, home=self.home, environ=environ))
         self.ports.append(port)
+        return port
+
+    def inbox(self, session: str) -> PlannotatorCli:
+        """Start an Inbox of the case's own data folder, and give the adapter of a shell that
+        names the Claude Code session `session`, as Plannotator's plugin names it in each
+        command the session runs (`PLANNOTATOR_SESSION_TAG`, `claude-code:ID`)."""
+        quiet = {"PLANNOTATOR_INBOX_CONNECT": "0", "PLANNOTATOR_BROWSER": "none"}
+        self.server = subprocess.Popen(
+            [str(self.bin / "plannotator"), "inbox", "--no-open"],
+            cwd=self.checkout,
+            env={**self.environ(), **quiet},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        port = self.adapter(PLANNOTATOR_SESSION_TAG=f"claude-code:{session}")
+        until = time.monotonic() + INBOX_START
+        while not port.status().running:
+            if time.monotonic() > until or self.server.poll() is not None:
+                pytest.fail(f"the case's own Inbox did not run in {INBOX_START} s")
+            time.sleep(0.2)
         return port
 
     def wrap(self, key: str = "", renamed: str = "") -> None:
@@ -133,7 +171,19 @@ class Program:
         return [json.loads(line) for line in found.read_text().splitlines()]
 
     def close(self) -> None:
-        """Stop every page an adapter of the case opened that still runs."""
+        """Stop every page an adapter of the case opened that still runs, and the case's own
+        Inbox."""
         for proc in [proc for port in self.ports for proc in port.held.values()]:
             if proc.poll() is None:
                 stop(proc.pid, proc)
+        if self.server is None:
+            return
+        subprocess.run(
+            [str(self.bin / "plannotator"), "inbox", "stop"],
+            env=self.environ(),
+            capture_output=True,
+            timeout=INBOX_STOP,
+            check=False,
+        )
+        if self.server.poll() is None:
+            stop(self.server.pid, self.server)

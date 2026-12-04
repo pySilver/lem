@@ -1,0 +1,208 @@
+"""The strict read of a page's feedback against that page's own list of keys (criterion 9 of
+`docs/plans/2026-12-04-questions-on-plannotator.md`): each answer names a question of the page by
+its number and its prompt, and an option it has, or the whole page is unread."""
+
+from typing import TYPE_CHECKING
+
+import pytest
+
+from fakes.records import MOMENT
+from lem.model.asks import feedback, made, page_read, reading
+from unit.asks import world
+
+if TYPE_CHECKING:
+    from lem.records.asks import Ask
+
+FORM = "Which export form, A or B?"
+CELL = "Keep the empty cell? (y/n)"
+COLUMNS = """# The columns
+
+:::question-multi
+Which columns does the export keep?
+
+- [ ] Date
+- [ ] Title
+- [ ] Body
+
+Recommended: Date and Title
+:::
+
+:::question-text
+What does the file name say?
+:::
+"""
+
+
+def ask_of(text: str = world.TWO_ASK) -> Ask:
+    parsed = reading.read(text, "ask.md")
+    return made.made(world.SLUG, 1, parsed, "page", MOMENT)
+
+
+def read(
+    text: str, keys: tuple[str, ...] = ("1", "2"), ask: Ask | None = None
+) -> page_read.PageRead:
+    return page_read.read_page(text, keys, ask or ask_of())
+
+
+def test_a_pick_names_its_question_by_its_number_and_prompt_on_the_page() -> None:
+    said = read(
+        world.feedback(world.answer(1, FORM, "Answer: A (your recommendation)"))
+    )
+    assert said.faults == ()
+    ((pick,),) = (said.picks,)
+    assert (pick.number, pick.picked, pick.words, pick.note) == (1, ("A",), "A", None)
+
+
+def test_the_picked_b_of_a_real_page_reads_as_b() -> None:
+    text = f"## Answers to your questions\n\n1 of 1 question answered.\n\n### Q1. {FORM} (line 4)\nAnswer: B\n"
+    assert [pick.picked for pick in read(text, ("1",)).picks] == [("B",)]
+
+
+def test_a_page_opened_again_with_only_the_open_question_binds_its_q1_to_that_question() -> (
+    None
+):
+    said = read(world.feedback(world.answer(1, CELL, "Answer: No")), keys=("2",))
+    assert said.faults == ()
+    assert [(pick.number, pick.words) for pick in said.picks] == [(2, "No")]
+
+
+def test_a_question_with_no_answer_and_a_skip_still_wait() -> None:
+    text = world.feedback(
+        world.answer(1, FORM, "Skipped"),
+        "### Unanswered\n- Q2. Keep the empty cell? (y/n) (line 21)\n",
+    )
+    said = read(text)
+    assert (said.picks, said.faults) == ((), ())
+
+
+def test_a_note_with_no_pick_answers_nothing_and_is_kept_for_the_session() -> None:
+    said = read(world.feedback(world.answer(2, CELL, "Note: only for the CSV")))
+    assert said.picks == ()
+    assert said.notes == (f"{CELL}: only for the CSV",)
+
+
+def test_a_note_on_the_text_is_kept_for_the_session_with_the_answers() -> None:
+    text = world.feedback(
+        world.answer(1, FORM, "Answer: A"), notes="## 1. On line 4\n> form\nuse tomlkit"
+    )
+    said = read(text)
+    assert [pick.words for pick in said.picks] == ["A"]
+    assert said.notes == ("## 1. On line 4\n> form\nuse tomlkit",)
+
+
+def test_several_picks_and_words_read_by_their_blocks() -> None:
+    ask = ask_of(COLUMNS)
+    text = world.feedback(
+        world.answer(
+            1,
+            "Which columns does the export keep?",
+            "Answer (your recommendation):",
+            "- Date",
+            "- Title",
+        ),
+        world.answer(
+            2,
+            "What does the file name say?",
+            "Answer:",
+            "> notes-2026-12",
+            "> in order",
+            "Note: short",
+        ),
+    )
+    said = read(text, ask=ask)
+    assert said.faults == ()
+    assert [(pick.picked, pick.words, pick.note) for pick in said.picks] == [
+        (("Date", "Title"), "Date, Title", None),
+        ((), "notes-2026-12\nin order", "short"),
+    ]
+
+
+def test_the_output_with_no_part_of_answers_is_unread() -> None:
+    said = read(
+        "# Annotation Feedback\n\nI've reviewed this and have 1 piece of feedback:\n\nlooks fine\n---\n"
+    )
+    assert said.picks == ()
+    assert said.faults == (page_read.NO_PART,)
+
+
+def test_an_option_the_question_does_not_have_is_unread() -> None:
+    said = read(
+        world.feedback(
+            world.answer(1, FORM, "Answer: C"), world.answer(2, CELL, "Answer: Yes")
+        )
+    )
+    assert said.picks[1:] == ()
+    assert said.faults == (
+        f"the question {FORM!r}: 'C' is no option of it (its options: A, B)",
+    )
+
+
+@pytest.mark.parametrize(
+    ("answered", "fault"),
+    [
+        pytest.param(
+            world.answer(1, CELL, "Answer: Yes"),
+            f"Q1 answers {CELL!r}, not {FORM!r}",
+            id="the-prompt-of-another-question",
+        ),
+        pytest.param(
+            world.answer(3, CELL, "Answer: Yes"),
+            "Q3 is no question of this page",
+            id="a-number-past-the-page",
+        ),
+        pytest.param(
+            "### Keep the empty cell? (y/n) (this question is no longer in the document)\nAnswer: Yes\n",
+            "an answer to a question the page no longer shows: "
+            "'### Keep the empty cell? (y/n) (this question is no longer in the document)'",
+            id="a-question-gone",
+        ),
+    ],
+)
+def test_a_prompt_that_is_not_that_pages_question_for_its_key_is_unread(
+    answered: str, fault: str
+) -> None:
+    said = read(world.feedback(answered))
+    assert said.faults == (fault,)
+
+
+@pytest.mark.parametrize(
+    ("lines", "found"),
+    [
+        pytest.param(
+            ("Answer: Other: a file per week",),
+            "his own words, which name no option",
+            id="other",
+        ),
+        pytest.param(
+            ("Answer:", "- A", "- B"),
+            "2 picks of a question that takes one",
+            id="two-picks",
+        ),
+        pytest.param(
+            ("Answer: A", "maybe B"),
+            "a line of no answer's form: 'maybe B'",
+            id="a-stray-line",
+        ),
+    ],
+)
+def test_an_answer_lem_cannot_read_as_one_leaves_the_page_unread(
+    lines: tuple[str, ...], found: str
+) -> None:
+    said = read(world.feedback(world.answer(1, FORM, *lines)))
+    (fault,) = said.faults
+    assert found in fault
+
+
+def test_his_own_words_outside_the_answers_are_the_rest_and_plannotators_lines_are_not() -> (
+    None
+):
+    reply = (
+        "Answered 1 question.\n\nuse tomlkit for this\n\nYou have 1 other question open in this thread. "
+        "It stays open; the person will answer it in the Inbox. Don't re-ask it.\n\n"
+        "## Answers to your questions\n\n1 of 2 questions answered.\n\n### Q1. A (line 3)\nAnswer: Yes\n"
+    )
+    assert feedback.parts_of(reply).rest == "use tomlkit for this"
+    bare = "Answered 1 question.\n\n## Answers to your questions\n\n1 of 1 question answered.\n\n### Q1. A (line 3)\nAnswer: Yes\n"
+    assert feedback.parts_of(bare).rest == ""
+    copy = f"{bare}\n# Feedback on the attached files\n\n## criteria.md\n> line 4\ncriterion 2 must also cover empty rows\n"
+    assert "criterion 2 must also cover empty rows" in feedback.parts_of(copy).rest

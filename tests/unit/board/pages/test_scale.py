@@ -19,20 +19,17 @@ ROOT = Path(__file__).resolve().parents[4]
 LEM = "skills/lem/assets/lem.css"
 BOARD = "skills/lem/assets/board.css"
 PUSH = "skills/lem/assets/push.css"
-ASK = "skills/lem-ask/runtime/ask.css"
 HANDOVER = "skills/lem/assets/handover.html"
 # Every page for the owner: the shared look, the board's two sheets (the `head` macro of
 # src/lem/board/templates/assets.html loads lem.css, board.css and push.css on every board page),
-# a question page and the hand-over page. The hand-over page links lem.css and has no style of
-# its own.
-SHEETS = (LEM, BOARD, PUSH, ASK, HANDOVER)
+# and the hand-over page. The hand-over page links lem.css and has no style of its own.
+SHEETS = (LEM, BOARD, PUSH, HANDOVER)
 # The custom properties each sheet reads: its own, and those of the sheets its page loads before
 # it.
 READS = {
     LEM: (LEM,),
     BOARD: (LEM, BOARD),
     PUSH: (LEM, BOARD, PUSH),
-    ASK: (LEM, ASK),
     HANDOVER: (LEM, HANDOVER),
 }
 PHONE = "(max-width: 700px)"
@@ -73,11 +70,6 @@ BOARD_BOTH = (
 NOT_LINES = {
     (LEM, ".doc .box.you"): {BAR},
     (LEM, ":focus-visible"): {RING},
-    (ASK, ".hd-opt.hl"): {RING},
-    (ASK, ".hd-text textarea:focus"): {RING},
-    (ASK, ".hd-ctl input[type=range]:focus::-webkit-slider-thumb"): {RING},
-    (ASK, '.hd[data-style="minimal"] .hd-opts.list .hd-opt.hl'): {RING},
-    (ASK, '.hd[data-style="bold"] .hd-opt.hl'): {RING},
     **{(BOARD, selector): {BAR} for selector in BOARD_BARS},
     **{(BOARD, selector): {RING} for selector in BOARD_RINGS},
     **{(BOARD, selector): {BAR, RING} for selector in BOARD_BOTH},
@@ -286,24 +278,8 @@ def test_every_page_for_the_owner_uses_five_text_sizes_and_the_13_px_body() -> N
     assert sizes_of(LEM, PHONE, "body") == {PHONE_BODY}
 
 
-def test_the_question_page_takes_its_palette_and_its_scale_from_lem_css() -> None:
-    """ask.css sets none of lem.css's tokens and reads no color of the agterm theme, so the body,
-    the palette in light and in dark and the scale of a question page are lem.css's, which
-    src/lem/cli/ask/html.py puts before it."""
-    shared = {rule.prop for rule in rules_of(LEM) if rule.prop.startswith("--")}
-    own = rules_of(ASK)
-    assert not [rule for rule in own if rule.prop in shared]
-    assert "--agterm-" not in style_of(ASK)
-    assert not [rule for rule in own if rule.prop == "color-scheme"]
-    assert not [rule for rule in own if "body" in rule.selector.split(", ")]
-
-
 def test_a_field_the_owner_types_into_on_a_phone_is_16_px() -> None:
-    for sheet in (LEM, ASK):
-        assert resolved("var(--text-field)", definitions(sheet), PHONE) == {"16px"}, (
-            sheet
-        )
-    assert sizes_of(ASK, PHONE, ".hd-text textarea") == {FIELD}
+    assert resolved("var(--text-field)", definitions(LEM), PHONE) == {"16px"}
 
 
 def test_every_line_is_1_px_but_the_actors_bar_and_the_focus_ring() -> None:

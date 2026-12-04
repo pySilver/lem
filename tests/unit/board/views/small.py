@@ -37,8 +37,7 @@ def task(slug: str = "gift-note", line: str | None = None, **fields: object) -> 
     if line is not None:
         noted = StateNoted(at=made.task.since, status=made.task.status, line=line)
         made = replace(made, journal=(*made.journal, noted))
-    cards = frozenset(one.id for one in made.task.questions if one.topic == "card")
-    return Seen(record=made, session=replace(live(), cards=cards))
+    return Seen(record=made, session=live())
 
 
 def world(*tasks: Seen, now: datetime = NOW) -> World:

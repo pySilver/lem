@@ -3,18 +3,15 @@
 from lem.cli.group import LazyGroup
 
 VERBS = (
-    ("ask", "lem.cli.ask.ask"),
-    ("q", "lem.cli.ask.quick"),
-    ("wait", "lem.cli.ask.wait"),
+    ("put", "lem.cli.ask.put"),
+    ("show", "lem.cli.ask.show"),
+    ("page", "lem.cli.ask.page"),
+    ("took", "lem.cli.ask.took"),
     ("close", "lem.cli.ask.close"),
-    ("demo", "lem.cli.ask.demo"),
-    ("templates", "lem.cli.ask.templates"),
-    ("render", "lem.cli.ask.render"),
 )
 
 COMMAND = LazyGroup(
     "ask",
-    "The question page: one question to the owner as a page in agterm.",
+    "A task's questions to the owner, each written once and sent to its Inbox thread.",
     VERBS,
-    default="ask",
 )

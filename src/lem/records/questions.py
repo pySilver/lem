@@ -1,5 +1,6 @@
-"""A question to the owner, on the board or in a card, and his answer: the first answer
-counts (`answers.py` on `main`).
+"""A question to the owner (the criteria's wait, a plan, a breaker, a skip, or a card of Lem
+0.4.19, which no later release writes), and his answer: the first answer counts (`answers.py` on
+`main`).
 
 A question's id names the question and the moment it was asked, so a question asked again is a
 new one; an answer carries the id and the digest the owner was shown, and an answer to an older
@@ -15,11 +16,14 @@ type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 
 class Answer(Frozen, frozen=True, kw_only=True):
     """His answer: the option and its label, his note, from where and on what, and when; or
-    the recommended option of a card that Lem took by his settings when he did not answer, with
-    the number of that pick's decision (`decision`; its `source` is `session`). `board`, with
+    the recommended option of a card that a pick by time of Lem 0.4.19 took when he did not
+    answer, with the number of that pick's decision (`decision`; its `source` is `session`),
+    which no later release writes and each still reads. `board`, with
     `via`, `device` and `agent`, is an answer that the board of Lem 0.4.6 took: no release after
     it writes one, and the value stays so that an ended or stopped task of that release still
-    reads (`store.tasks.every` refuses a step when one record does not)."""
+    reads (`store.tasks.every` refuses a step when one record does not). `came` says where an
+    answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
+    `source`, which stays `session` for each so that the release before reads it."""
 
     option: str
     label: str
@@ -30,6 +34,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     agent: str | None = None
     at: Moment
     decision: int | None = None
+    came: Literal["page", "inbox", "typed"] | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):
@@ -37,8 +42,9 @@ class Question(Frozen, frozen=True, kw_only=True):
     it shows, when it was asked, and his answer once he gave one; a card asked past his yes also
     keeps the line of what waits for its answer (`meanwhile`), and a card asked before it has none;
     and how a later "no" of his undoes the step that follows its recommended option (`undo`), which
-    lets a pick by time take it, or what that step destroys while the build runs (`irreversible`),
-    which never does."""
+    let a pick by time take it, or what that step destroys while the build runs (`irreversible`),
+    which never did. Only a card of Lem 0.4.19 holds these three, and they stay so that its record
+    reads and is written back whole (the two-release rule)."""
 
     id: str
     topic: Topic

@@ -349,30 +349,12 @@ def test_the_owners_answer_on_record_shows_until_the_session_takes_it(
     assert found.answered.note == "show the count only below ten"
 
 
-def test_each_card_of_the_tasks_session_waits_with_its_way_to_answer(
-    tmp_path: Path,
-) -> None:
-    found = overview_of(world(tmp_path), "refund-rounding")
-    assert found.cards_said == "1 card waits for your answer"
-    (card,) = found.cards
-    assert card.prompt == "Round each line of a refund, or only its total?"
-    assert card.link is not None
-    assert card.link.href.endswith(
-        "/tasks/refund-rounding/card/4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
-    )
-    assert card.since.shown == "50m"
-
-
-def test_a_page_away_from_the_mac_links_the_card_and_says_where_he_answers(
+def test_a_page_away_from_the_mac_says_where_he_answers_a_breaker(
     tmp_path: Path,
 ) -> None:
     afternoon = world(tmp_path)
     viewer = Viewer(host="studio", workspace="shop", base=afternoon.viewer.base)
     looking = dataclasses.replace(afternoon, viewer=viewer)
-    link = overview_of(looking, "refund-rounding").cards[0].link
-    assert link.href.endswith(
-        "/tasks/refund-rounding/card/4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
-    )
     inboxed = overview_of(looking, GIFT).breaker
     assert inboxed is not None
     assert inboxed.where is None

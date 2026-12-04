@@ -1,5 +1,6 @@
-"""The afternoon's tasks that run: a careful change whose plan talk put up a card for the owner,
-a bug whose investigation runs with no session, and a fast-track change in its checks."""
+"""The afternoon's tasks that run: a careful change that builds, whose record keeps a card the
+plan talk put up in the release before, a bug whose investigation runs with no session, and a
+fast-track change in its checks."""
 
 from fixtures.board.make import (
     approval,
@@ -19,7 +20,8 @@ from lem.records.questions import Question
 from lem.records.task import Shape, Task
 from lem.records.work import Investigation
 
-# The agterm page the card of the plan talk went up as, which names the card.
+# The agterm page the card of the plan talk went up as, which names the card. A card is a
+# question of `lem ask` of the release before: the record still reads it, and no view shows it.
 CARD = "4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
 CARD_PROMPT = "Round each line of a refund, or only its total?"
 ROUNDING_CRITERIA = (

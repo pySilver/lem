@@ -12,7 +12,7 @@ board says that the sessions are not known.
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import cards, releases
+from lem.app.owner import releases
 from lem.app.sessions import log
 from lem.board.views import (
     branch,
@@ -76,9 +76,7 @@ def seen_of(
     worktree = checkout / WORKTREES / record.task.slug
     where = places.task_folder(checkout / places.STATE, record.task.slug)
     acts = log.read(where)
-    session = cards.in_session(
-        where, record, sessions.of(record, acts, ask.listed, demo=demo)
-    )
+    session = sessions.of(record, acts, ask.listed, demo=demo)
     return previews.read(
         world.Seen(
             record=record,

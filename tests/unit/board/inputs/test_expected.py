@@ -169,7 +169,7 @@ def test_the_sidebar_counts_what_waits_and_the_search_finds_every_task_once() ->
 
 def test_the_lone_workspace_hover_has_its_counts_and_path() -> None:
     assert frame.FRAME.sidebar.switcher.title.splitlines() == [
-        "shop: 5 wait for you · 2 build · 1 in checks and review",
+        "shop: 4 wait for you · 2 build · 1 in checks and review",
         "/work/shop",
     ]
 

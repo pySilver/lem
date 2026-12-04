@@ -35,20 +35,20 @@ When the request does not fit, the builder stops, and the standard track starts.
 ## The standard track
 
 1. **Interview, if needed.** It is a meeting about what the change is, if you need it, why, for
-   whom, what it affects, and its load. You answer one question at a time, each with its guess.
+   whom, what it affects, and its load. Each question comes with its guess. The questions that are ready at one time come together.
    Lem asks for the load figures that are missing, for example rows or requests and how fast
    they grow. A change with no load gets "No load" and the reason. Lem keeps the load with the
    acceptance criteria.
    If you name a library or an approach, the plan uses it.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
 3. **The personas read them**, as each person that the change affects. When each criterion
-   names only you, the personas do not read them, and Lem asks you nothing about it. Your page
-   of the criteria says so in one line, and you can ask for the read there.
+   names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
+   of the criteria, the session says so in one line, and you can ask for the read.
 4. **Agents check them against the code.** After an interview, agents read the criteria and the
    code at the same time as the personas. When your computer has Codex, two agents of two model
    families do the check, each alone. Without Codex, the [fallback seat](settings.md#seats) does
    the second check. With no fallback seat, one agent does the check, and your page says so.
-   When no agent can start, nobody does the check, and your page says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
+   When no agent can start, nobody does the check, and the session says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
    keep, or two criteria in conflict. It can be a load that the design cannot hold, a part
    that nobody named, a step that you cannot undo, or a careful topic. They make no plan. Your page shows each obstacle with
    its place in the code, and their short guess of how to build the change. An obstacle is not a

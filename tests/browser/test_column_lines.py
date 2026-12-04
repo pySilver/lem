@@ -177,7 +177,7 @@ def test_each_column_says_its_line_under_its_name_at_each_width_in_light_and_dar
     visit(page, f"{board.url}/waits", "#waits-list")
     bar_names_the_view(page, "Waits for you", screen)
     now = page.locator("#waits-now")
-    expect(now).to_have_text("Now 5")
+    expect(now).to_have_text("Now 4")
     whole(now)
     in_screen(now, screen)
     apart(now, page.locator("#waits-list > *").first)

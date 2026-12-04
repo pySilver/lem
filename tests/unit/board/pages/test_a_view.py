@@ -25,7 +25,7 @@ from lem.board.views import pages
 from lem.board.views.activity import tell_task
 from lem.board.views.ask import Ask
 from lem.board.views.gather import gather
-from lem.board.views.panel.opened import Opened
+from lem.board.views.panel.opened import Retention
 from lem.board.views.waits import view as waits
 from lem.board.views.world import Clock, Place
 from lem.store import places, tasks
@@ -43,9 +43,7 @@ OLD_RECORD = Path(__file__).with_name("task-of-lem-0.4.6.json")
 OLD_SLUG = b"old-board-task"
 # The owner through the tailnet door: no agterm, no relay.
 DOOR = replace(VIEWER, local=False, door=True)
-TABS = ("overview", "criteria", "checks", "timeline", "artifacts", "card")
-# The one task of the afternoon whose card waits, and its card's page.
-ROUNDING = "refund-rounding"
+TABS = ("overview", "criteria", "checks", "timeline", "artifacts")
 VIEWS = ("tasks", "waits", "backlog", "activity", "done")
 # Every write the app takes: the one act, the jump to a joined computer's session, and the
 # server's own work (its stop, the update notice, the push of notifications).
@@ -70,7 +68,7 @@ def viewers() -> list[object]:
         )
         found.extend(
             pytest.param(
-                replace(viewer, task=ROUNDING if tab == "card" else RECEIPT, tab=tab),
+                replace(viewer, task=RECEIPT, tab=tab),
                 id=f"{where}-panel-{tab}",
             )
             for tab in TABS
@@ -79,10 +77,8 @@ def viewers() -> list[object]:
 
 
 def page_of(seen: World) -> str:
-    """The HTML of the page the world's viewer asks for, its card's step on the card's page."""
-    viewer = seen.viewer
-    opened = Opened(page=waiting.CARD) if viewer.tab == "card" else Opened()
-    return render.section("page.html", pages.page(seen, opened=opened))
+    """The HTML of the page the world's viewer asks for."""
+    return render.section("page.html", pages.page(seen, retention=Retention()))
 
 
 @pytest.mark.parametrize("viewer", viewers())

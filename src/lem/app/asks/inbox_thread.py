@@ -1,0 +1,101 @@
+"""The task's threads in the Inbox as `lem ask took --inbox` reads them: each sent ask with its
+message, the owner's replies after an ask's message that no `took` handled, and his own words in
+them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+
+Each thread is read once (`read_thread`, `format: "full"`). The reply the session names must be
+a message of the owner in one of them.
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.app.asks import inbox as inboxes
+from lem.app.asks import inbox_read, replies
+from lem.app.asks.took_out import Note, notes_of
+from lem.kernel.errors import Refusal
+from lem.model.asks import made
+from lem.ports.plannotator_threads import ThreadMessage
+from lem.records.asks import Ask
+from lem.records.base import Frozen
+
+if TYPE_CHECKING:
+    from lem.ports.plannotator import Plannotator
+    from lem.ports.plannotator_threads import Thread
+    from lem.records.record import Record
+
+type Replies = tuple[replies.Reply, ...]
+
+
+class ThreadsRead(Frozen, frozen=True, kw_only=True):
+    """Each sent ask with its message, the owner's replies no `took` handled, and his own words
+    in them, in their order."""
+
+    messages: tuple[tuple[Ask, ThreadMessage], ...]
+    unhandled: Replies
+    notes: tuple[Note, ...]
+
+
+def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
+    """Refuse a reply that is no message of the owner in a thread of the task's asks."""
+    people = {
+        one.id
+        for thread in threads.values()
+        for one in thread.messages
+        if one.author.kind == replies.PERSON
+    }
+    if reply_id not in people:
+        raise Refusal(
+            "no-reply",
+            f"{reply_id} is no reply of the owner in a thread of {slug}'s asks",
+            f"lem ask show {slug} lists his replies by their ids",
+        )
+
+
+def messages_of(
+    threads: dict[str, Thread], asks: tuple[Ask, ...]
+) -> tuple[tuple[Ask, ThreadMessage], ...]:
+    """Each sent ask with its message, when its thread still holds it."""
+    by_id = {one.id: one for thread in threads.values() for one in thread.messages}
+    found = (
+        (ask, by_id.get(ask.receipt.message_id if ask.receipt else "")) for ask in asks
+    )
+    return tuple((ask, message) for ask, message in found if message is not None)
+
+
+def unhandled_of(threads: dict[str, Thread], asks: tuple[Ask, ...]) -> Replies:
+    """Each reply of the owner after the message of an ask that waits, that no `took` handled,
+    thread by thread in their order."""
+    waiting = [ask for ask in asks if made.waiting(ask)]
+    found: list[replies.Reply] = []
+    for thread_id, thread in threads.items():
+        mine = tuple(
+            ask for ask in waiting if ask.receipt and ask.receipt.thread_id == thread_id
+        )
+        found.extend(replies.of_thread(thread, mine))
+    return tuple(found)
+
+
+def threads_of(record: Record, plannotator: Plannotator) -> dict[str, Thread]:
+    """Each thread of the task's sent asks, read once."""
+    ids = dict.fromkeys(
+        ask.receipt.thread_id for ask in record.task.asks if ask.receipt
+    )
+    return {thread_id: plannotator.thread(thread_id) for thread_id in ids}
+
+
+def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
+    """His own words in the reply `reply`, as its note."""
+    return notes_of((inbox_read.own_words(reply.body),), reply=reply.id)
+
+
+def read(record: Record, reply_id: str, plannotator: Plannotator) -> ThreadsRead:
+    """The task's threads after the owner's reply `reply_id`; refused with no Inbox that runs,
+    or for a reply that is not his in them."""
+    inboxes.running(plannotator)
+    threads = threads_of(record, plannotator)
+    named(threads, reply_id, record.task.slug)
+    sent = tuple(ask for ask in record.task.asks if ask.receipt)
+    unhandled = unhandled_of(threads, sent)
+    notes = tuple(note for reply in unhandled for note in reply_notes(reply))
+    return ThreadsRead(
+        messages=messages_of(threads, sent), unhandled=unhandled, notes=notes
+    )

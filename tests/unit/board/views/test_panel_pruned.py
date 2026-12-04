@@ -9,7 +9,7 @@ import msgspec
 from lem.board.views import owed, standing
 from lem.board.views.panel import pruned
 from lem.board.views.panel.head import head
-from lem.board.views.panel.opened import Opened
+from lem.board.views.panel.opened import Retention
 from lem.board.views.panel.panel import panel
 from lem.records.journal.task import StateNoted, Summary
 from lem.records.tickets import Ticket
@@ -49,7 +49,9 @@ def summarized(afternoon: World, *files: str) -> World:
 
 def overview_of(afternoon: World, keep_days: int | None = 30) -> Overview:
     """The Overview of the invoice in `afternoon`."""
-    found = panel(afternoon, INVOICE, "overview", opened=Opened(keep_days=keep_days))
+    found = panel(
+        afternoon, INVOICE, "overview", retention=Retention(keep_days=keep_days)
+    )
     assert found.overview is not None
     return found.overview
 

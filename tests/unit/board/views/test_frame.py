@@ -58,7 +58,7 @@ def test_the_tab_title_names_the_machine_only_on_a_joined_board(
         assert made.head.title.startswith("DEMO · Refund line on receipt · ")
         assert made.head.title.endswith(f" · Lem · {where}")
     else:
-        assert made.head.title == f"DEMO · Tasks · Lem · {where} · 2 build · 5 for you"
+        assert made.head.title == f"DEMO · Tasks · Lem · {where} · 2 build · 4 for you"
 
 
 def test_the_status_bar_with_no_pull_request_open_says_so_and_shows_no_age(

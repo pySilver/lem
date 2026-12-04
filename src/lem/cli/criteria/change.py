@@ -1,6 +1,6 @@
 """`lem criteria change`: the owner's change of a task's criteria.
 
-    lem criteria change SLUG --typed --words NOTE
+    lem criteria change SLUG --typed --words NOTE [--question ID --source page|inbox|typed]
     lem criteria change SLUG --file FILE --words NOTE
     lem criteria change SLUG --pairs
     lem criteria change SLUG --unchanged
@@ -15,20 +15,30 @@ the middle. `--pairs`: the pairs of the newest change again, while its wait stan
 `--unchanged`: after his No whose note changes no criterion (a direction, a question), the same
 criteria wait for his yes again. Refused on the fast track, after an approval of the standard
 track (a change is then `lem decisions criterion`), and after an approval since the wait began.
+`--question` with `--typed`: his No to the criteria's wait that question ID asks, from where it
+came, written in one write with each criteria's ask of that question answered, and the
+withdrawal of its Inbox question runs; a question that is not the wait that stands records
+nothing and is refused as an answer to an older text.
 """
 
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import click
 import msgspec
 
-from lem.app.criteria import change, typed
+from lem.app.asks import inbox
+from lem.app.criteria import answer_no, change, typed
 from lem.cli import place
 from lem.cli.checks import Given, exactly_one
+from lem.records.asks import SOURCES, Source
 
 if TYPE_CHECKING:
     from lem.model.criteria.note import Shown
+
+
+TYPED = "typed"
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -40,11 +50,18 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     typed: bool = False
     pairs: bool = False
     unchanged: bool = False
+    question: str | None = None
+    source: Source | None = None
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
     """The change, his typed No, the pairs again, or a new wait of the same criteria."""
     folder, words = place.folder(), call.words or ""
+    if call.typed and call.question and call.source:
+        bound = inbox.bound(folder, os.environ)
+        return answer_no.taken(
+            folder, call.slug, words, (call.question, call.source), bound
+        )
     if call.typed:
         return typed.typed(folder, call.slug, words)
     if call.pairs:
@@ -57,14 +74,19 @@ def run(call: Call) -> Shown | typed.Answered | typed.Again:
 def fitted(given: Given) -> Given:
     """Refuse a call that does not give one of its four forms, or whose note does not fit
     it: `--typed` and `--file` take `--words`, the other two take none."""
-    exactly_one(given, "path", "typed", "pairs", "unchanged")
-    noted = given["path"] is not None or bool(given["typed"])
+    exactly_one(given, "path", TYPED, "pairs", "unchanged")
+    noted = given["path"] is not None or bool(given[TYPED])
     if noted != (given["words"] is not None):
         said = (
             "--typed and --file take --words"
             if noted
             else "only --typed and --file take --words"
         )
+        raise click.UsageError(said, click.get_current_context())
+    asked = given["question"] is not None
+    paired = asked == (given["source"] is not None)
+    if not paired or (asked and not given[TYPED]):
+        said = "--question and --source go together, with --typed"
         raise click.UsageError(said, click.get_current_context())
     return given
 
@@ -87,6 +109,15 @@ COMMAND = click.Command(
             ["--unchanged"],
             is_flag=True,
             help="the owner's No changes no criterion: the same criteria wait",
+        ),
+        click.Option(
+            ["--question"],
+            help="with --typed: the id of the criteria wait's question the owner answered No",
+        ),
+        click.Option(
+            ["--source"],
+            type=click.Choice(SOURCES),
+            help="with --question: where his answer came from",
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),

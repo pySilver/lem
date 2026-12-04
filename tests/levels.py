@@ -81,16 +81,12 @@ BOARD_GROUND = (
     "tests/unit/board/pages/browser.js",
     "skills/lem/harness/claude-code/take-screenshot.md",
     "tests/contract/agterm_standin.py",
-    # The board's pages, scripts and styles, and the pages that render outside it: the
-    # question page, its code and its own script, style and templates (test_type.py,
-    # test_cards.py, test_room.py), and the joined computers' routes and rows
-    # (test_joined_switcher.py, test_remote_jump.py).
+    # The board's pages, scripts and styles, the hand-over page beside them (test_type.py,
+    # test_room.py), and the joined computers' routes and rows (test_joined_switcher.py,
+    # test_remote_jump.py).
     "skills/lem/assets/",
     "tools/board-kit/",
     "src/lem/board/",
-    "src/lem/cli/ask/",
-    "skills/lem-ask/runtime/",
-    "skills/lem-ask/templates/",
     "src/lem/addons/peers/",
 )
 BOTH_GROUND = (

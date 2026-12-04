@@ -1,58 +1,48 @@
-"""Close a question in the overlay of this session."""
+"""`lem ask close`: withdraw an ask whose wait left another way.
+
+    lem ask close SLUG ID --why WHY
+
+For an ask whose wait ended with no answer of the owner: the task was dropped, or a breaker
+replaced the question. Each question of it that still waits is withdrawn in the Inbox, with
+`No longer asked: WHY` as the message the owner reads there, and each page of it that runs
+stops. A session at its start closes no ask before it read his replies with `lem ask show`.
+"""
+
+import os
 
 import click
 import msgspec
 
-from lem.app.asking.overlay_read import PageRefused
-from lem.cli.ask import asking, card_wait, context, turn
-from lem.ports.faults import Unanswered
+from lem.app.asks import close, inbox
+from lem.cli import place
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem ask close`."""
 
-    page_id: str | None = None
+    slug: str
+    ask: str
+    why: str
 
 
-def run(call: Call) -> asking.Words:
-    """Keep the first result, then close this session's own page."""
-    here = context.here()
-    if here is None:
-        return asking.no_terminal()
-    try:
-        return close(here, call.page_id)
-    except (Unanswered, PageRefused) as error:
-        return {"outcome": "unavailable", "said": str(error)}
-
-
-def close(here: context.Context, wanted: str | None) -> asking.Words:
-    """Only close a page opened by the question command."""
-    page = here.overlay.shown(wanted)
-    if page is None:
-        kept = None if wanted is None else unshown(here, wanted)
-        return kept or {"outcome": "gone"}
-    ended = turn.poll(here, page)
-    if ended is None:
-        ended = card_wait.finished(here, page, "closed", {"status": "closed"})
-    here.overlay.close(page)
-    return ended
-
-
-def unshown(here: context.Context, page: str) -> asking.Words | None:
-    """The end of a card whose page is no longer shown: the answer on record, else the act
-    its page's outcome holds, ended now (a pick that did not complete is closed with its
-    notice); None for a page agterm no longer knows."""
-    try:
-        return turn.poll(here, page)
-    except PageRefused:
-        return None
+def run(call: Call) -> close.Closed:
+    """Withdraw the ask."""
+    folder = place.folder()
+    bound = inbox.bound(folder, os.environ)
+    return close.close(folder, call.slug, (call.ask, call.why), bound)
 
 
 COMMAND = click.Command(
     "close",
     params=[
-        click.Argument(["page_id"], required=False),
+        click.Argument(["slug"]),
+        click.Argument(["ask"]),
+        click.Option(
+            ["--why"],
+            required=True,
+            help="why the ask no longer waits, which the owner reads",
+        ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Close a question page.",
+    help="Withdraw an ask whose wait left another way, with no answer of the owner.",
 )

@@ -3,12 +3,13 @@ The owner reads it far from the task, and rules on the outcome, not on the code 
 2026-12-01: "I need to review a document that describes whole context of the event and what it
 caused").
 
-Lem writes it at the pick, with the facts it holds: what was asked, from the card's parts, what
-Lem took and when, how a later "no" undoes it, and his four ways to rule; `lem land propose`
-writes it again when it is not there. The task's session writes the two parts only it knows, in
-the place of the lines that hold the mark `MARK`: what was built on the option, and what a change
-to each other option would cost now. `lem land propose` refuses a task whose document lacks a
-part or still holds the mark; the check judges no prose.
+Lem 0.4.19 wrote it at the pick, with the facts it held: what was asked, from the card's parts,
+what Lem took and when, how a later "no" undoes it, and his four ways to rule. The task's
+session writes the two parts only it knows, in the place of the lines that hold the mark `MARK`:
+what was built on the option, and what a change to each other option would cost now. `lem land
+propose` refuses a task whose document lacks a part or still holds the mark; the check judges no
+prose. The pick by time is parked, and only a task of that release still holds a pick: the
+two-release rule.
 """
 
 from types import MappingProxyType
@@ -34,11 +35,9 @@ PARTS = MappingProxyType(
         "the ruling": "the owner's four ways, which Lem writes",
     }
 )
-# The one stable mark of a line that the task's session writes, and the two placeholders that
-# carry it: the check looks for the mark, never for the words beside it.
+# The one stable mark of a line that the task's session writes (Lem 0.4.19 wrote it in two
+# placeholders): the check looks for the mark, never for the words beside it.
 MARK = "<!-- lem: write this part -->"
-BUILT = f"{MARK} What the task built on this option, in plain words."
-COST = f"{MARK} What a change to this option would cost now."
 
 
 def missing(text: str, name: str) -> list[str]:
@@ -85,8 +84,8 @@ def refused(task: Task, texts: Mapping[int, str]) -> Refusal | None:
                 "event-document",
                 f"{task.slug} took decision {decision.id} by time, and {name} in its folder "
                 f"is not whole: it lacks {listed}",
-                f"the task's session writes each line of {name} that holds {MARK}, in the "
-                f"folder that lem task dir {task.slug} names, and runs this step again, which "
-                "writes the file again with Lem's facts when it is not there",
+                f"the task's session writes each part {name} lacks, and each line of it that "
+                f"holds {MARK}, in the folder that lem task dir {task.slug} names, and runs "
+                "this step again",
             )
     return None

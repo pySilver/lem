@@ -5,19 +5,18 @@ rows grouped by task.
 A task two releases back has one row, the stop's, and nothing else of it is his until the drop.
 A stop the guard logged, or a session the task lacks, comes first; then a breaker, his wait in
 his turn, a task queued after a dropped one, his block (or a landed task's cleanup that the board
-server took and that refused), each open card; a plan to read; a merge review that calls him; and
-last a pull request whose merge waits for him. A landed task has only its session's row and the
-row of its cleanup that refused. Only a task with no other row may have the row of a due
-step that its session did not start (`stalled.py`): his own rows, a card of its session among
-them, win. Rows of one kind keep the order of the moments they show (`looks.waited`). A task
-counts once, however many of its things wait.
+server took and that refused); a plan to read; a merge review that calls him; and last a pull
+request whose merge waits for him. A landed task has only its session's row and the row of its
+cleanup that refused. Only a task with no other row may have the row of a due step that its
+session did not start (`stalled.py`): his own rows win. Rows of one kind keep the order of the
+moments they show (`looks.waited`). A task counts once, however many of its things wait.
 """
 
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.owner import held, merges, need, open_cards, stalled
+from lem.model.owner import held, merges, need, stalled
 from lem.model.owner.looks import Row, waited
 from lem.records.holds import Parked, ReleaseHold
 
@@ -37,7 +36,6 @@ ORDER = MappingProxyType(
         "stopped": 0,
         "criteria": 1,
         "held": 1,
-        "card": 1,
         "after_dropped": 1,
         "blocked": 1,
         "plan": 2,
@@ -78,8 +76,7 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
 def going_rows(look: Look, tasks: Mapping[str, Task]) -> Rows:
     """The rows of a task that did not end and is not parked, beside its session's."""
     asked = held.hold_rows(look) + held.after_rows(look, tasks)
-    shown = held.blocked_rows(look) + open_cards.card_rows(look)
-    return asked + shown + merges.merge_rows(look)
+    return asked + held.blocked_rows(look) + merges.merge_rows(look)
 
 
 def unclean_rows(look: Look) -> Rows:

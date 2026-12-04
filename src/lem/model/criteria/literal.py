@@ -1,7 +1,7 @@
 """A text shown as it is: in one code fence longer than any run of backticks in it, so that no
 line of it is read as Markdown, a block, a link, a picture, HTML or a line of Lem's, and no line
 of it can close the fence. What the agents of a grilling wrote, on his page at the Mac and in the
-pull request, takes it; his Inbox draws their words as Markdown (`addons/inbox/criteria.py`).
+pull request, takes it; his Inbox draws their words as Markdown (`app/criteria/grilled_words.py`).
 """
 
 import re

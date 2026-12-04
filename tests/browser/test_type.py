@@ -18,7 +18,6 @@ import pytest
 
 from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE
-from browser.test_cards import open_card, template
 from browser.test_kept import SETTLED, THEMES
 from fixtures.board.moments import NOW
 
@@ -79,14 +78,12 @@ FIELDS = r"""() => [...document.querySelectorAll(
                 parseFloat(getComputedStyle(node).fontSize)])"""
 
 
-def pages_of(board: Board, page: Page, card: str) -> Iterator[str]:
+def pages_of(board: Board, page: Page) -> Iterator[str]:
     """Open each page for the owner and give its name: the board's views and the tabs of a
-    task's panel, a question page and the hand-over page."""
+    task's panel, and the hand-over page."""
     for tail, ready in PAGES:
         visit(page, f"{board.url}{tail}", ready)
         yield tail
-    open_card(page, board, card)
-    yield "a question page"
     page.goto((ROOT / "skills/lem/assets/handover.html").as_uri())
     yield "handover.html"
 
@@ -95,12 +92,11 @@ def test_every_page_for_the_owner_draws_five_text_sizes_or_fewer(
     board: Board, window: OpenWindow
 ) -> None:
     sizes: dict[float, tuple[str, str, str]] = {}
-    card = template(board, "pick")[0]
     for theme, screen in product(THEMES, (DESKTOP, PHONE)):
         page = window(screen, phone=screen == PHONE, dark=theme == "dark").pages[0]
         page.set_default_timeout(WAIT)
         page.clock.set_fixed_time(NOW)
-        for name in pages_of(board, page, card):
+        for name in pages_of(board, page):
             page.wait_for_function(SETTLED)
             for size, (where, words) in page.evaluate(DRAWN).items():
                 sizes.setdefault(float(size.removesuffix("px")), (name, where, words))
@@ -112,8 +108,7 @@ def test_every_page_for_the_owner_draws_five_text_sizes_or_fewer(
 
 def phone_fields(board: Board, page: Page) -> Iterator[str]:
     """Open each place of the phone that has a field to type into, and give its name: the
-    backlog's filter and the search. The board takes no words of the owner's otherwise (a
-    question page shows its note field to read only)."""
+    backlog's filter and the search. The board takes no words of the owner's otherwise."""
     visit(page, f"{board.url}/backlog", "#backlog")
     yield "/backlog"
     visit(page, f"{board.url}/", "#kanban")

@@ -1,15 +1,23 @@
-"""The repository row for the settings file that only onboarding imports."""
+"""The rows of settings an older Lem left: the repository's file that only onboarding imports,
+and the pick by time, which the owner parked on 2026-12-03. While his home file still sets
+`on = true` under `[auto_pick]`, a row says that the pick by time is parked and that a question
+waits for his answer; with the table off, or not there, no row.
+"""
 
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor.checkouts import main_checkout
-from lem.cli.doctor.row import PROJECT, Row
-from lem.settings.places import LEGACY_TEAM, TEAM
+from lem.cli.doctor.row import OPTIONAL, PROJECT, Row
+from lem.kernel import paths
+from lem.settings import places
+from lem.settings.load import settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 NAME = "settings of Lem 0.3"
+PARKED = "pick by time"
+PARKED_LINE = "lem settings set auto_pick.on false --home"
 
 
 def settings_rows(look: Look) -> tuple[Row, ...]:
@@ -17,7 +25,7 @@ def settings_rows(look: Look) -> tuple[Row, ...]:
     checkout = main_checkout(look.folder)
     if checkout is None:
         return ()
-    old = checkout / LEGACY_TEAM
+    old = checkout / places.LEGACY_TEAM
     if not (old.exists() or old.is_symlink()):
         return ()
     return (
@@ -26,10 +34,36 @@ def settings_rows(look: Look) -> tuple[Row, ...]:
             need=PROJECT,
             found=False,
             detail=f"{old} is here. Lem does not read it as settings.",
-            used_for=f"{TEAM} holds the team's settings.",
+            used_for=f"{places.TEAM} holds the team's settings.",
             without_it=(
-                f"The owner can run `/lem init` to take its values as defaults in {TEAM}. "
+                f"The owner can run `/lem init` to take its values as defaults in {places.TEAM}. "
                 "A value already in that file stays."
             ),
+        ),
+    )
+
+
+def parked_rows(look: Look) -> tuple[Row, ...]:
+    """The row of a home file that still turns the pick by time on; none for one that does
+    not."""
+    if not settings_of(None, look.environ).settings.auto_pick.on:
+        return ()
+    path = paths.home(look.environ) / places.HOME
+    home = places.shown(path, look.environ)
+    return (
+        Row(
+            name=PARKED,
+            need=OPTIONAL,
+            found=False,
+            detail=(
+                f"auto_pick.on = true in {home}, and the pick by time is parked: Lem takes "
+                "no option for the owner, whatever the table says"
+            ),
+            used_for=(
+                "nothing: a question that waits for the owner waits for his answer, and "
+                "the table loads for one more release only"
+            ),
+            without_it=None,
+            line=PARKED_LINE,
         ),
     )

@@ -1,0 +1,93 @@
+"""`lem ask took SLUG --inbox REPLY_ID`: the owner's answers in the Inbox, read from the Inbox's
+record of each question of the task's asks by `MESSAGE/KEY` (`read_thread`), never from the
+reply's text (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it
+comes from"; decision 4 of the plan's ladder).
+
+The reply names the thread the session was woken for. The command gives the owner's own words in
+every reply of his in the thread after an ask's message that no `took` handled, in their order,
+for the session's read; a reply is handled for an ask once an answer of it is recorded. The
+criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with a
+Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
+"""
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread, taking
+from lem.app.asks.took_out import Note, Took
+from lem.app.tasks import release
+from lem.kernel import clock
+from lem.model.asks import made, page_end
+from lem.store import places
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.ports.plannotator import Plannotator
+    from lem.ports.plannotator_threads import ThreadMessage
+    from lem.records.asks import Ask
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Taking:
+    """A take of the owner's answers in the Inbox: the task, the port, and his replies that no
+    `took` handled."""
+
+    where: criteria_took.Where
+    unhandled: inbox_thread.Replies
+
+    def handled(self, ask: Ask) -> tuple[str, ...]:
+        """The replies that come after the ask's message, which an answer of it handles."""
+        return tuple(one.id for one in self.unhandled if ask.id in one.asks)
+
+
+def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
+    """His answer to the criteria's ask, by the criteria's rule, while it waits."""
+    if not made.waiting(ask):
+        return Took(task=now.where.slug)
+    read = criteria_read.of_inbox(ask, message, now.unhandled)
+    return criteria_took.took(now.where, ask, read, "inbox")
+
+
+def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
+    """What the Inbox holds for one ask, recorded."""
+    if ask.criteria is not None:
+        return criteria_of(now, ask, message)
+    read = inbox_read.read_ask(ask, message)
+    came = ("inbox", clock.now(), None)
+    step = taking.answered(read.picks, came, now.handled(ask))
+    state = places.workspace(now.where.folder).state
+    done = taking.wrote(state, now.where.slug, ask.id, step)
+    return Took(
+        task=now.where.slug,
+        recorded=done.recorded,
+        before=done.before,
+        waiting=page_end.waiting(done.ask),
+        unread=read.faults,
+    )
+
+
+def merged(slug: str, parts: list[Took], notes: tuple[Note, ...]) -> Took:
+    """The parts of each ask as one, with his notes first."""
+    criteria = next((one.criteria for one in parts if one.criteria), None)
+    noted = (note for one in parts for note in one.notes)
+    return Took(
+        task=slug,
+        recorded=tuple(taken for one in parts for taken in one.recorded),
+        before=tuple(taken for one in parts for taken in one.before),
+        waiting=tuple(key for one in parts for key in one.waiting),
+        notes=tuple(dict.fromkeys((*notes, *noted))),
+        unread=tuple(fault for one in parts for fault in one.unread),
+        criteria=criteria,
+    )
+
+
+def took(folder: Path, slug: str, reply_id: str, plannotator: Plannotator) -> Took:
+    """Take the owner's answers the Inbox holds for the task's asks, after his reply
+    `reply_id`."""
+    state = places.workspace(folder).state
+    read = inbox_thread.read(release.checked(state, slug), reply_id, plannotator)
+    where = criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator)
+    now = Taking(where=where, unhandled=read.unhandled)
+    parts = [one_ask(now, *pair) for pair in read.messages]
+    return taking.settled(state, slug, plannotator, merged(slug, parts, read.notes))

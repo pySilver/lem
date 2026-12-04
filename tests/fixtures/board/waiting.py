@@ -12,7 +12,6 @@ from lem.board.inputs.ways import Go
 GIFT = "gift-note-in-export"
 GIFT_KEY = f"breaker:{GIFT}:1:20261125T154000Z"
 GIFT_ID = f"breaker-{GIFT}-1-20261125T154000Z"
-CARD = "4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
 RECEIPT = "refund-line-on-receipt"
 STOCK = "stock-on-product-page"
 CART = "cart-total-after-coupon"
@@ -83,20 +82,6 @@ NO_SESSION = Wait(
         "Open the session from this row or the task’s header, at the Mac: a fresh agent "
         "reads the task’s state and goes on from there."
     ),
-)
-CARD_HREF = task("refund-rounding", f"card/{CARD}", under="waits")
-ASKED = Wait(
-    id=f"wait-card-refund-rounding-{CARD}",
-    kind="card",
-    look="you",
-    icon="user",
-    verb="Round each line of a refund, or only its total?",
-    href=CARD_HREF,
-    go=go("refund-rounding"),
-    since=since(50, "50m", "since the session asked"),
-    task="Refund rounding",
-    state="Building",
-    where="on the card in the task’s session at the Mac, or in its thread in your Inbox.",
 )
 CRITERIA = Wait(
     id=f"wait-criterion-{STOCK}-20261125T155200Z",
@@ -231,7 +216,6 @@ WAITS = Waits(
     stacks=(
         one(BREAKER, GIFT, "Gift note in export", WAITS_FOR_YOU),
         one(NO_SESSION, CART, "Cart total after coupon", "Investigating"),
-        one(ASKED, "refund-rounding", "Refund rounding", "Building"),
         one(CRITERIA, STOCK, "Stock on product page", WAITS_FOR_YOU),
         Stack(
             slug=RECEIPT,

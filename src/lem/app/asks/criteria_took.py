@@ -1,0 +1,160 @@
+"""What Lem does with the owner's answer to the criteria's ask, by the criteria's rule
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"; criterion 5).
+
+The ask keeps no answer of its own: its answer is the wait's question's. Approve or Yes with no
+note runs `lem criteria approve` with the wait's question and the mark the ask shows; No with no
+note records his No with the words "No, with no note" on the standard track, and on the fast
+track records nothing (the session asks him in the thread what the criterion should say); a note
+is printed for the session's read, which runs one of the two commands; a closed page, or no pick
+and no note, is neither. The session's read of a note, a direction or his No, is its judgment:
+Lem records what the session's command says.
+"""
+
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import TYPE_CHECKING
+
+from lem.app.asks import criteria_read
+from lem.app.asks.took_out import CriteriaTook, Took, words_of
+from lem.app.criteria import answer_no, answer_yes, approve
+from lem.model.asks import criteria_rule
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.app.asks.took_out import PageEnd
+    from lem.ports.plannotator import Plannotator
+    from lem.records.asks import Ask, CriteriaWait, Source
+
+SAID_NO = "no"
+READ = (
+    "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
+    "one that names a criterion or the set's scope is the owner's No (lem criteria change "
+    '{slug} --typed --words "HIS NOTE" --question {question} --source {came}); one that only '
+    "gives a direction goes into directions.md, and is his yes only with his Yes, or his "
+    "Approve with no pick of No (lem criteria approve {slug} --shown {shown} --question "
+    "{question} --source {came}); with his No it is his No with that note, then lem criteria "
+    "change {slug} --unchanged; with no pick and no Approve the criteria still wait for his Yes"
+)
+SAYS = MappingProxyType(
+    {
+        "none": "no answer: the criteria still wait for the owner's yes",
+        SAID_NO: (
+            "the owner said No with no note: ask him in the thread, as a :::question-text, "
+            "what should change"
+        ),
+        "fast": (
+            "the owner said No with no words: ask him in the thread what the criterion should "
+            "say"
+        ),
+    }
+)
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Answered:
+    """His answer as the rule read it: the reading, the option he picked, and whether he
+    pressed Approve."""
+
+    reading: criteria_rule.Reading
+    pick: str | None
+    approved: bool
+
+    @property
+    def said(self) -> str:
+        """His pick and his Approve, in the words of the line `READ`."""
+        picked = f"picked {self.pick}" if self.pick else "picked no option"
+        pressed = ", and pressed Approve" if self.approved else ""
+        return picked + pressed
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Where:
+    """The task whose criteria the owner answered, and the port the answer's effects run on."""
+
+    folder: Path
+    slug: str
+    plannotator: Plannotator
+
+
+def yes_taken(
+    where: Where, wait: CriteriaWait, answer: Answered, came: Source
+) -> CriteriaTook:
+    """His yes, through `lem criteria approve` with the wait's question."""
+    asked = approve.Asked(by="owner", shown=wait.shown)
+    given = (wait.question, came)
+    said = answer_yes.taken(where.folder, where.slug, asked, given, where.plannotator)
+    line = "the owner's yes is on record" if said.recorded else "his yes was on record"
+    return CriteriaTook(
+        question=wait.question,
+        reading="yes",
+        pick=answer.pick,
+        approved=answer.approved,
+        approval=said.approval,
+        recorded=said.recorded,
+        say=line,
+    )
+
+
+def no_taken(
+    where: Where, wait: CriteriaWait, answer: Answered, came: Source
+) -> CriteriaTook:
+    """His No with no note, through `lem criteria change --typed` with the wait's question."""
+    given = (wait.question, came)
+    answer_no.taken(
+        where.folder, where.slug, criteria_rule.BARE_NO, given, where.plannotator
+    )
+    return CriteriaTook(
+        question=wait.question,
+        reading=SAID_NO,
+        pick=answer.pick,
+        approved=answer.approved,
+        recorded=True,
+        say=SAYS[SAID_NO],
+    )
+
+
+def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaTook:
+    """Do what the rule says with his answer `answer` to the criteria's ask `ask`."""
+    wait = ask.criteria
+    if wait is None:
+        raise ValueError(ask.id)
+    reading = answer.reading
+    if reading == "yes":
+        return yes_taken(where, wait, answer, came)
+    if reading == SAID_NO and ask.kind == "page":
+        return no_taken(where, wait, answer, came)
+    words = SAYS["fast"] if reading == SAID_NO else SAYS.get(reading)
+    said = words or READ.format(
+        said=answer.said,
+        slug=where.slug,
+        question=wait.question,
+        shown=wait.shown,
+        came=came,
+    )
+    return CriteriaTook(
+        question=wait.question,
+        reading=reading,
+        pick=answer.pick,
+        approved=answer.approved,
+        say=said,
+    )
+
+
+def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took:
+    """Take his answer `read` to the criteria's ask, which came from `came`."""
+    pick, notes, approved = read
+    reading = criteria_rule.reading(pick, words_of(notes), approved=approved)
+    said = acted(
+        where, ask, Answered(reading=reading, pick=pick, approved=approved), came
+    )
+    return Took(task=where.slug, notes=notes, criteria=said)
+
+
+def from_page(
+    folder: Path, slug: str, given: tuple[Ask, PageEnd], plannotator: Plannotator
+) -> Took:
+    """His answer on the criteria's page whose end `given` names."""
+    ask, asked = given
+    where = Where(folder=folder, slug=slug, plannotator=plannotator)
+    return took(where, ask, criteria_read.of_page(ask, asked), "page")

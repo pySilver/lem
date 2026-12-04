@@ -21,7 +21,6 @@ from lem.records.holds import Blocked, Parked
 from lem.records.journal.task import OwnerAct, StateNoted
 from lem.records.landing.merge import MergeAccepted, MergeIntent
 from lem.records.landing.propose import GapRound
-from lem.records.questions import Question
 from lem.records.tickets import Ticket
 from lem.records.work import Span
 from unit.landing.worlds import MERGED, OPENED, PREPARED, task
@@ -135,23 +134,6 @@ def test_the_row_goes_when_the_step_moves_to_the_server_or_the_owner() -> None:
     for moved in (merged_by_server, called):
         record = replace(found.record, landing=moved)
         assert stalled_of(replace(found, record=record)) == []
-
-
-def test_a_card_of_its_session_that_stays_open_past_45_minutes_wins() -> None:
-    """The read of 2026-12-02, finding 5: the stalled row hid an answerable card."""
-    card = Question(
-        id="page-7",
-        topic="card",
-        question="which name?",
-        options=("a", "b"),
-        asked=MOMENT,
-    )
-    found = reads()
-    record = replace(found.record, task=replace(found.record.task, questions=(card,)))
-    asking = replace(
-        found, record=record, session=replace(LIVE, cards=frozenset({card.id}))
-    )
-    assert [row.kind for row in rows(asking, 2 * QUIET)] == ["card"]
 
 
 @pytest.mark.parametrize(

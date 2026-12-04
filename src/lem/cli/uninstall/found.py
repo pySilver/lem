@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.cli.ask import temp_pages
+from lem.cli import temp_pages
 from lem.cli.doctor import look
 from lem.cli.uninstall import claude, cronn, repos, rules
 from lem.kernel import paths

@@ -4,6 +4,7 @@
     lem criteria approve SLUG --small [--file FILE]
     lem criteria approve SLUG --read
     lem criteria approve SLUG --file FILE --alone
+    lem criteria approve SLUG --shown DIGEST --question ID --source page|inbox|typed
 
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
 showed, and nothing when the file changed since. After a change of the criteria, the mark of the
@@ -14,17 +15,27 @@ unless FILE names another. `--read`: the lead freezes the plan's own criteria af
 nobody was confused by, as the first contract of a standard-track task from a complete request.
 `--alone`: the session of a night's task approves FILE without the owner. Neither `--read` nor
 `--alone` is ever his yes.
+
+`--question`: his yes to the criteria's wait that question ID asks (the criteria's ask names it),
+from where it came, recorded on that question in one write with the approval of the task's
+`criteria.md` (or FILE); each criteria's ask of that question is answered, and the withdrawal of
+its Inbox question runs. A question that is not the wait that stands records nothing: answered
+Yes before, its receipt is printed again, with the approval that ended its wait when the record
+names it; else the answer is refused as one to an older text.
 """
 
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import click
 import msgspec
 
-from lem.app.criteria import approve
+from lem.app.asks import inbox
+from lem.app.criteria import answer_yes, approve
 from lem.cli import place
 from lem.cli.checks import Given, at_most_one
+from lem.records.asks import SOURCES, Source
 
 if TYPE_CHECKING:
     from lem.records.approvals import Approval
@@ -39,6 +50,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     read: bool = False
     alone: bool = False
     shown: str | None = None
+    question: str | None = None
+    source: Source | None = None
 
 
 def asked(call: Call) -> approve.Asked:
@@ -53,25 +66,46 @@ def asked(call: Call) -> approve.Asked:
     )
 
 
-def run(call: Call) -> Approval:
+def run(call: Call) -> Approval | answer_yes.YesTaken:
     """Approve the task's criteria as the words ask."""
-    return approve.approved(place.folder(), call.slug, asked(call))
+    folder = place.folder()
+    if call.question is None or call.source is None:
+        return approve.approved(folder, call.slug, asked(call))
+    bound = inbox.bound(folder, os.environ)
+    given = (call.question, call.source)
+    return answer_yes.taken(folder, call.slug, asked(call), given, bound)
 
 
 def wrong(given: Given) -> str | None:
     """What is wrong with a call that gives `--read` with a file, an approval of the owner's
-    or without him with no file, or `--shown` with no file of his; None when nothing is."""
+    or without him with no file, `--shown` with no file of his, or `--question` with no
+    `--shown` and `--source`; None when nothing is."""
     named = given["path"] is not None
     reading = bool(given["read"])
+    others = reading or given["small"] or given["alone"]
+    asked = question_wrong(given, others=bool(others))
+    if asked is not None or given["question"] is not None:
+        return asked
     if reading and named:
         return "--read freezes the plan's own criteria: no --file"
     if not (named or reading or given["small"]):
         return "approve needs --file: the criteria approved"
-    others = reading or given["small"] or given["alone"]
     if given["shown"] is not None and (others or not named):
         return (
             "--shown goes with --file, the owner's own approval of what his page showed"
         )
+    return None
+
+
+def question_wrong(given: Given, *, others: bool) -> str | None:
+    """What is wrong with a call that answers a question: it is the owner's own yes, with
+    the mark of what he was shown and where his answer came from."""
+    if given["question"] is None:
+        return None if given["source"] is None else "--source goes with --question"
+    if others:
+        return "--question is the owner's own yes: no --small, --read or --alone"
+    if given["shown"] is None or given["source"] is None:
+        return "--question takes --shown, the mark the ask shows, and --source"
     return None
 
 
@@ -109,6 +143,15 @@ COMMAND = click.Command(
         click.Option(
             ["--shown"],
             help="with --file: the digest of the file as the owner's page showed it",
+        ),
+        click.Option(
+            ["--question"],
+            help="the id of the criteria wait's question the owner answered Yes",
+        ),
+        click.Option(
+            ["--source"],
+            type=click.Choice(SOURCES),
+            help="with --question: where his answer came from",
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),

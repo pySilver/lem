@@ -344,7 +344,7 @@ root as an absolute path: every other path on the page is relative to it, and a 
 cannot be checked against any folder. Then what the machine has and lacks, what was there and
 what was generated, each move of the owner's that step 2 found with its `git mv FROM TO`, and the
 settings file. The machine's part lists the tools the check lists and
-no part of Lem itself: the question page comes with Lem. Say there that the project may bring a
+no part of Lem itself. Say there that the project may bring a
 builder of its own, and how (the harness file, `spawn-builder`).
 
 **The assumptions**, each one line with its value, where it came from, and the words that change
@@ -353,10 +353,11 @@ after the full review, calls the owner for one that is not green, and the owner 
 afterwards; "change land owner", and then the owner merges each one after its review), what lands,
 the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
-checks. Three more lines are always there. How Lem asks: "Lem asks with its own page, `lem-ask`, and
-opens a text for you to mark up with webrev", with no word that changes it, since a personal
-rule of his that names another asker would otherwise meet Lem's page turn by turn and wonder
-which one holds. The three models a task runs on: the builder on Opus at high effort
+checks. Three more lines are always there. How Lem asks: "A task asks you each question in its thread of
+your Plannotator Inbox, and at the Mac also as one line in the terminal or one Plannotator page
+over the task's session; Lem opens a text for you to mark up with webrev", with no word that
+changes it, since a personal rule of his that names another asker would otherwise meet Lem's
+questions turn by turn and wonder which one holds. The three models a task runs on: the builder on Opus at high effort
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
 the experts, the newest Fable of Anthropic through Claude Code and the newest Astra of OpenAI
 through Codex (`seats.experts`; "change experts SEAT SEAT"), with a word when the machine check

@@ -44,8 +44,8 @@ How a line is read:
   an option the level does not take, the count is not checked: nobody knows whether a value
   follows it. A required option the line leaves out is not a fault: a text gives what it is
   about.
-- `lem ask` and `lem jev` put their default verb before a first word that is no verb
-  (`lem ask /tmp/session-storage.json`); `--` ends the options (`lem serial -- CMD`).
+- `lem jev` and `lem cast` put their default verb before a first word that is no verb
+  (`lem jev /tmp/question.json`); `--` ends the options (`lem serial -- CMD`).
 
 A text whose lines the tree does not all take yet carries the mark `<!-- lem: old form -->` as
 its first line, or as the first line after its front matter, which must stay first for Claude

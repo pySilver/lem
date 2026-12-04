@@ -45,15 +45,14 @@ def test_a_demo_takes_each_session_from_the_acts_alone(tmp_path: Path) -> None:
     }
 
 
-def test_six_things_wait_for_the_owner_in_five_tasks(tmp_path: Path) -> None:
+def test_five_things_wait_for_the_owner_in_four_tasks(tmp_path: Path) -> None:
     seen = world(tmp_path)
     rows = owed.rows(seen)
     assert [(row.kind, row.task) for row in rows] == [
         ("breaker", "gift-note-in-export"),
         ("session", "cart-total-after-coupon"),
-        ("card", "refund-rounding"),
         ("criteria", "stock-on-product-page"),
         ("review", "refund-line-on-receipt"),
         ("merge", "refund-line-on-receipt"),
     ]
-    assert len(owed.stacks(seen)) == 5
+    assert len(owed.stacks(seen)) == 4

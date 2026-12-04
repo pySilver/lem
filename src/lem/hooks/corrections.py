@@ -1,5 +1,4 @@
-"""The `corrections` hook: the owner's message, for the correction queue, on his machine's yes;
-and first, on every machine, the moment of his message for a pick by time (`heard.py`).
+"""The `corrections` hook: the owner's message, for the correction queue, on his machine's yes.
 
 It reads the message (`prompt`) only where `collect = true` under `[corrections]` in Lem's home
 `machine.toml` says yes, in a home folder this Lem made, and only in a repository that uses Lem
@@ -16,7 +15,7 @@ double judgment and a note in the queue's log, never the message. It prints noth
 
 import os
 
-from lem.hooks import claims, handoff, heard, machine_yes, marker, other, raw, where
+from lem.hooks import claims, handoff, machine_yes, marker, other, raw, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -40,11 +39,10 @@ TEAM = ".lem/settings.toml"
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
-    """Note the moment of the owner's message, then hand it on when the machine and the
-    repository say yes; say nothing."""
+    """Hand the owner's message on when the machine and the repository say yes; say
+    nothing."""
     found = raw.event()
     prompt = raw.text(found, "prompt").strip()
-    heard.stamp(environ, prompt)
     if not typed(prompt) or not machine_says_yes(environ):
         return ""
     state = queue_of(found, environ)

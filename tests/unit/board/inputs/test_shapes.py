@@ -18,7 +18,6 @@ from lem.board.inputs.page import Page
 from lem.board.inputs.parts import Input, Link, When
 from lem.board.inputs.switcher import Space
 from lem.board.inputs.task.panel import Missing, Panel
-from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.tasks import Column, Older
 
 # The walking skeleton's kanban, which `board-views` and `board-pages` leave for `tasks.py`.
@@ -176,45 +175,19 @@ def test_the_status_bar_carries_the_moments_of_its_read_and_its_look() -> None:
         msgspec.json.decode(old, type=type(status))
 
 
-CARD = Card(
-    label="Card",
-    eyebrow="A card of the task’s session",
-    frame=f"{frame.FRAME.viewer.base}/tasks/{panel.SLUG}/cards/A1/",
-    title="Round each line of a refund, or only its total?",
-    keep="card-A1",
-    where="on the card in the task’s session at the Mac",
-    back=Link(href=frame.FRAME.viewer.base, label="Back"),
-)
-
-
-@pytest.mark.parametrize(
-    "extra",
-    [
-        {},
-        {"overview": panel.OVERVIEW},
-        {"card": CARD, "overview": panel.OVERVIEW},
-    ],
-)
-def test_a_card_panel_requires_its_card_body_or_an_explicit_refusal(
-    extra: dict[str, object],
-) -> None:
-    raw = msgspec.json.encode({"slug": panel.SLUG, "shows": "card", **extra})
-    with pytest.raises(msgspec.ValidationError, match="panel"):
+def test_a_panel_has_no_step_of_a_card_of_the_tasks_session() -> None:
+    raw = msgspec.json.encode(
+        {"slug": panel.SLUG, "shows": "card", "overview": panel.OVERVIEW}
+    )
+    with pytest.raises(msgspec.ValidationError, match="shows"):
         msgspec.json.decode(raw, type=Panel)
 
 
-def test_a_panel_keeps_its_card_an_explicit_refusal_or_missing_task() -> None:
+def test_a_panel_keeps_a_missing_task() -> None:
     back = Link(href=frame.FRAME.viewer.base, label="Back")
-    refusal = NotNow(id="card", said="This card no longer waits for you", back=back)
     missing = Missing(title="A task", said="No task has this name", back=back.href)
-    for expected in (
-        Panel(slug=panel.SLUG, shows="card", card=CARD),
-        Panel(slug=panel.SLUG, shows="card", not_now=refusal),
-        Panel(slug=panel.SLUG, shows="card", missing=missing),
-    ):
-        assert (
-            msgspec.json.decode(msgspec.json.encode(expected), type=Panel) == expected
-        )
+    expected = Panel(slug=panel.SLUG, missing=missing)
+    assert msgspec.json.decode(msgspec.json.encode(expected), type=Panel) == expected
 
 
 @pytest.mark.parametrize(

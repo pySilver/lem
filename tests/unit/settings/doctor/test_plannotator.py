@@ -41,6 +41,16 @@ def asked(calls: list[dict[str, object]]) -> list[str]:
     return found
 
 
+def plugin(stage: Stage) -> None:
+    """Claude Code's list with Plannotator's plugin, installed for the user."""
+    entry = {
+        "scope": "user",
+        "installPath": str(stage.root / "x"),
+        "version": "0.29.17",
+    }
+    stage.plugins({"plugins": {"plannotator@plannotator": [entry]}})
+
+
 def test_without_plannotator_its_row_fails_and_names_the_install(stage: Stage) -> None:
     rows = rows_of(stage)
     program = rows["plannotator"]
@@ -49,9 +59,13 @@ def test_without_plannotator_its_row_fails_and_names_the_install(stage: Stage) -
     assert f"`{INSTALL}`" in (program.without_it or "")
     assert program.guide == "https://plannotator.ai"
     assert not reported((program,)).ok
-    for name in ("Plannotator Inbox", "Plannotator Board"):
+    for name in (
+        "Plannotator Inbox",
+        "Plannotator Board",
+        "Plannotator Inbox on the tailnet",
+    ):
         row = rows[name]
-        assert (row.need, row.found) == ("required", False)
+        assert row.found is False
         assert row.detail == "plannotator is not on PATH: see the plannotator row"
         assert (row.without_it, row.line) == (None, None)
 
@@ -94,6 +108,7 @@ def test_a_version_the_adapter_does_not_read_fails_the_row_with_its_words(
 
 def test_an_inbox_that_runs_with_its_board_on_passes_both_rows(stage: Stage) -> None:
     stand_in = stage.plannotator()
+    plugin(stage)
     rows = rows_of(stage)
     inbox, board = rows["Plannotator Inbox"], rows["Plannotator Board"]
     assert (inbox.found, inbox.detail) == (
@@ -201,3 +216,80 @@ def test_a_board_question_that_fails_is_the_board_rows_failure(stage: Stage) -> 
     assert board.detail == (
         "plannotator inbox capability was refused: the Inbox is off here"
     )
+
+
+def tailnet_of(stage: Stage, url: str | None) -> Row:
+    """The tailnet row of an Inbox that runs, with the tailnet address `url`."""
+    stand_in = stage.plannotator()
+    plays = json.loads((stand_in.bin / "plays.json").read_text())
+    status = json.loads(plays["inbox status"]["out"])
+    plays["inbox status"]["out"] = json.dumps({**status, "tailnet_url": url}, indent=2)
+    stand_in.play(plays)
+    return rows_of(stage)["Plannotator Inbox on the tailnet"]
+
+
+def test_an_inbox_with_no_tailnet_address_is_a_warning_that_fails_no_check(
+    stage: Stage,
+) -> None:
+    row = tailnet_of(stage, None)
+    assert (row.need, row.found) == ("recommended", False)
+    assert row.detail == (
+        "the Inbox runs with no address on the tailnet, so the owner's phone cannot reach "
+        "it over the tailnet"
+    )
+    assert "a question still goes to the Inbox" in (row.without_it or "")
+    assert "Cloudflare Access" in (row.without_it or "")
+    assert reported((row,)).ok
+
+
+def test_an_inbox_with_a_tailnet_address_passes_its_row(stage: Stage) -> None:
+    row = tailnet_of(stage, "https://mac.tail1234.ts.net/")
+    assert (row.found, row.detail) == (True, "https://mac.tail1234.ts.net/")
+
+
+def test_a_stopped_inbox_gives_the_tailnet_row_no_fix_of_its_own(stage: Stage) -> None:
+    stage.plannotator(state="stopped")
+    row = rows_of(stage)["Plannotator Inbox on the tailnet"]
+    assert (row.found, row.without_it) == (False, None)
+    assert (
+        row.detail
+        == "the Plannotator Inbox does not run: see the Plannotator Inbox row"
+    )
+
+
+PLUGIN = "plannotator@plannotator plugin"
+
+
+def test_without_plannotators_plugin_its_required_row_fails_and_names_the_install(
+    stage: Stage,
+) -> None:
+    stage.plannotator()
+    row = rows_of(stage)[PLUGIN]
+    assert (row.need, row.found) == ("required", False)
+    assert row.detail == "Claude Code has not installed it"
+    assert row.lines == (
+        "claude plugin marketplace add backnotprop/plannotator",
+        "claude plugin install plannotator@plannotator",
+    )
+    assert "does not come back to the session that asked" in (row.without_it or "")
+    assert not reported((row,)).ok
+
+
+def test_plannotators_plugin_installed_and_on_passes(stage: Stage) -> None:
+    stage.plannotator()
+    plugin(stage)
+    row = rows_of(stage)[PLUGIN]
+    assert (row.found, row.detail) == (True, "installed, 0.29.17, and on")
+
+
+def test_plannotators_plugin_turned_off_fails_and_says_so(stage: Stage) -> None:
+    stage.plannotator()
+    plugin(stage)
+    stage.write(
+        "home/.claude/settings.json",
+        json.dumps({"enabledPlugins": {"plannotator@plannotator": False}}),
+    )
+    row = rows_of(stage)[PLUGIN]
+    assert row.found is False
+    assert row.detail == "installed, and Claude Code's settings turn it off here"
+    assert not reported((row,)).ok

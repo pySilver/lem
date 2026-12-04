@@ -1,5 +1,5 @@
-"""Each case of the owner's step has a home of its own: his rule of a pick by time and the stamp
-of his last message are Lem's home folder's, and two cases of one worker would read each
+"""Each case of the owner's step has a home of its own: what Lem's home folder holds (the owner's
+settings, the server's files) is one case's, and two cases of one worker would read each
 other's."""
 
 from typing import TYPE_CHECKING
