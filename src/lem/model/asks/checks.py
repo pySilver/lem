@@ -2,10 +2,11 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3).
 
 Every ask has a first heading of its own and one question block or more, each closed, each with
-its question; a choice question (`:::question`, `:::question-multi`) has two options or more,
-each label its own, and one `Recommended:` line that names the session's guess among them, which
-stands first among its options (criterion 1: "the session's guess first"; the lead's decision 17
-of the task: Plannotator draws the choices in the file's order). Past
+its question, and the owner's Inbox reads the same blocks (`inbox_blocks.py`); a choice question
+(`:::question`, `:::question-multi`) has two options or more, each label its own, and one
+`Recommended:` line that names the session's guess among them, which stands first among its
+options (criterion 1: "the session's guess first"; the lead's decision 17 of the task:
+Plannotator draws the choices in the file's order). Past
 the owner's yes a page comes back to him far from the task, so it holds all he needs to decide:
 the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he would see with
 each option, and for each question `Holds up:` or `Stopped:`. A chart where the logic branches
@@ -15,6 +16,8 @@ Code checks that each part is there, not how it reads.
 
 import re
 from typing import TYPE_CHECKING
+
+from lem.model.asks import inbox_blocks
 
 if TYPE_CHECKING:
     from lem.model.asks.blocks import Read
@@ -38,6 +41,9 @@ def faults(parsed: Parsed) -> tuple[str, ...]:
     found = [] if parsed.heading else [HEADING]
     if not parsed.blocks:
         found.append(NO_BLOCK)
+    differ = inbox_blocks.fault(parsed.inbox, len(parsed.blocks))
+    if differ:
+        found.append(differ)
     for block in parsed.blocks:
         found.extend(block_faults(block))
     return tuple(found)

@@ -68,7 +68,8 @@ def bound(
 
 def received(ask: Ask, keys: tuple[str, ...], receipt: Receipt) -> Ask:
     """The ask with the Inbox's receipt, and each question's key in the message when the Inbox
-    gave one for each block."""
+    gave one for each block; with no key bound otherwise, which its send refuses
+    (`app/asks/send.py`)."""
     questions = ask.questions
     if len(keys) == len(questions):
         questions = tuple(

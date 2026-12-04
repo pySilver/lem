@@ -16,8 +16,9 @@ session.
 
 - a first heading of its own, `# TITLE`, as its first line;
 - one question block or more, each opened by `:::question` (one pick), `:::question-multi`
-  (several picks) or `:::question-text` (his words), with its question as its first line, and
-  closed by a `:::` line;
+  (several picks) or `:::question-text` (his words) at the start of its line, with its question as
+  its first line, and closed by a `:::` line; a sample of a block goes in a fence of backticks,
+  since the Inbox reads one in a `~~~` fence as a block;
 - in a choice block, two options or more, each `- [ ] LABEL` or `- [ ] LABEL — WHAT HE WOULD SEE`,
   and one line `Recommended: LABEL`, your guess, whose option stands first among them; its reason
   goes on a line `Why: ...`;
@@ -32,7 +33,9 @@ thread in his Inbox as this session. Its `result` gives `ask` (the ask's id), `k
 thread's link) and `say`. With no Inbox that runs it refuses (`plannotator-no-inbox`) and nothing
 goes anywhere: say its `why` and its fix, `lem doctor`, in one line, mark the session as waiting,
 and put the ask again once he says the Inbox runs. No question falls back to a page or a line
-alone.
+alone. When the Inbox reads another number of questions in the message than the ask holds, `put`
+refuses with `ask-keys`, since his answers there cannot be bound: run the `lem ask close` its fix
+gives, which withdraws the whole message, and put the ask again.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 

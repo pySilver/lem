@@ -8,13 +8,16 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
+from lem.app.asks import close
 from lem.app.asks import inbox as inboxes
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
 from lem.model.asks import reading
+from lem.ports.plannotator_inbox import Asked
 from lem.records.approvals import Approval
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
@@ -230,6 +233,62 @@ def test_an_ask_that_lacks_a_part_is_refused_with_each_fault_and_writes_nothing(
     assert "has 0 `Recommended:` lines" in refused.value.why
     assert "plannotator inbox --help" in refused.value.fix
     assert world.read(checkout).task.asks == ()
+
+
+# A sample of a block in a `~~~` fence, which Lem reads as code and the Inbox as a block.
+TILDES = world.LINE_ASK.replace(
+    "# The empty cell\n",
+    "# The empty cell\n\nA block reads so:\n\n~~~markdown\n:::question\nAn example?\n:::\n~~~\n",
+)
+# A block whose `:::` line has spaces before it, which the Inbox opens and Lem does not.
+INDENTED = world.LINE_ASK + "\n  :::question-text\n  Anything else?\n  :::\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "lines"),
+    [
+        pytest.param(TILDES, "lines 6, 11", id="a-sample-in-a-tilde-fence"),
+        pytest.param(INDENTED, "lines 3, 12", id="an-indented-block"),
+    ],
+)
+def test_an_ask_whose_blocks_the_inbox_counts_otherwise_is_refused_before_its_send(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path, text: str, lines: str
+) -> None:
+    path = world.ask_file(tmp_path / "session", text)
+    with pytest.raises(Refusal) as refused:
+        world.put_ask(checkout, fake, path)
+    assert refused.value.code == "ask-markdown"
+    assert f"it opens 2 ({lines}) where Lem reads 1" in refused.value.why
+    assert world.read(checkout).task.asks == ()
+    assert fake.messages == []
+
+
+def test_a_message_whose_keys_differ_from_the_ask_is_refused_and_close_withdraws_it_whole(
+    checkout: Path,
+    fake: FakePlannotator,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    send = fake.send
+
+    def more(message: Message) -> Sent:
+        sent = send(message)
+        extra = Asked(key="q-2", prompt="An example?")
+        return replace(sent, questions=(*sent.questions, extra))
+
+    monkeypatch.setattr(fake, "send", more)
+    path = world.ask_file(tmp_path / "session", world.LINE_ASK)
+    with pytest.raises(Refusal) as refused:
+        world.put_ask(checkout, fake, path)
+    assert refused.value.code == "ask-keys"
+    assert "read 2 questions in the message" in refused.value.why
+    ask = the_ask(checkout)
+    assert ask.receipt is not None
+    assert [one.key for one in ask.questions] == [None]
+    close.close(checkout, world.SLUG, (ask.id, "asked again"), fake)
+    assert fake.states["msg_1/q-1"] == "superseded"
+    (withdrawal,) = [one for _, one in fake.messages if one.supersedes]
+    assert withdrawal.supersedes == ("msg_1",)
 
 
 @dataclass

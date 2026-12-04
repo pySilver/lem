@@ -7,7 +7,10 @@ server, returns the first message (`plannotator inbox --help`, `idempotency_key`
 when the two senders differ, `tests/contract/test_plannotator.py`); the receipt is written after
 it, with the sender and each question's key in the message, onto the ask as the record holds it
 then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
-record as it is: that one names the sender of the message.
+record as it is: that one names the sender of the message. When the Inbox gives another number of
+question keys than the ask holds, the receipt is kept with no key bound and the send is refused:
+his answers there would bind to the wrong questions (`model/asks/inbox_blocks.py` keeps such an
+ask from its send).
 """
 
 from functools import partial
@@ -51,6 +54,19 @@ def unsent(ask: Ask, slug: str, refusal: Refusal) -> Refusal:
     )
 
 
+def keys_differ(ask: Ask, slug: str, keys: int) -> Refusal:
+    """The refusal of a message whose question keys the Inbox counted otherwise than the ask."""
+    return Refusal(
+        "ask-keys",
+        f"the owner's Inbox read {keys} questions in the message of the ask {ask.id} of {slug}, "
+        f"which holds {len(ask.questions)}, so Lem cannot bind his answers there to its "
+        "questions",
+        f'run lem ask close {slug} {ask.id} --why "asked again", which withdraws the whole '
+        "message, then put the ask again with each block's `:::` line at its first column "
+        "and no sample of a block outside a fence of backticks",
+    )
+
+
 def receipt_of(sent: Sent, sender: Sender, now: Moment) -> Receipt:
     """The Inbox's receipt as the ask keeps it, with its sender."""
     return Receipt(
@@ -80,4 +96,6 @@ def sent(
         replayed=receipt.replayed,
     )
     saved = updated(state, slug, change)
+    if len(receipt.questions) != len(ask.questions):
+        raise keys_differ(ask, slug, len(receipt.questions))
     return next(one for one in saved.task.asks if one.id == ask.id)

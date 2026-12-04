@@ -2,14 +2,16 @@
 what in it draws (a picture, a drawn fence, a table), with the lines of a case and of the agreed
 outcome that a question past the owner's yes needs.
 
-A line inside a code fence is code: it opens no block and counts as no part, as Plannotator
-reads it; a fence that never closes is refused (`model/criteria/fences.py`).
+A line inside a code fence is code: it opens no block and counts as no part; a fence that never
+closes is refused (`model/criteria/fences.py`). The Inbox reads fences and blocks by rules of its
+own, so the parts also hold the lines where the Inbox opens a block (`inbox_blocks.py`), which
+the check of an ask compares with Lem's blocks.
 """
 
 import re
 from typing import cast
 
-from lem.model.asks import blocks
+from lem.model.asks import blocks, inbox_blocks
 from lem.model.criteria import fences
 from lem.records.asks import Block
 from lem.records.base import Frozen
@@ -26,12 +28,14 @@ AGREED = re.compile(r"agreed:\s*\S.*", re.IGNORECASE)
 
 
 class Parsed(Frozen, frozen=True, kw_only=True):
-    """An ask's parts: its first heading's words, its blocks, the word of each code fence, the
-    path of each picture, whether it holds a table, how many numbered lines it has, and
-    whether it says the agreed outcome (`Agreed: ...`)."""
+    """An ask's parts: its first heading's words, its blocks, the number of each line where
+    the owner's Inbox opens a block, the word of each code fence, the path of each picture,
+    whether it holds a table, how many numbered lines it has, and whether it says the agreed
+    outcome (`Agreed: ...`)."""
 
     heading: str | None
     blocks: tuple[blocks.Read, ...]
+    inbox: tuple[int, ...]
     fences: tuple[str, ...]
     pictures: tuple[str, ...]
     table: bool
@@ -98,6 +102,7 @@ def read(text: str, where: str) -> Parsed:
     return Parsed(
         heading=heading_of(lines),
         blocks=blocks_of(plain),
+        inbox=inbox_blocks.openers(text),
         fences=tuple(fence.word for fence in fences.fences(lines)),
         pictures=pictures_of(plain),
         table=any(TABLE_RULE.fullmatch(line.strip()) for line in plain),

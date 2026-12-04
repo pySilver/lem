@@ -26,10 +26,14 @@ type Numbers = tuple[int, ...]
 
 def supersedes_of(ask: Ask, numbers: Numbers) -> tuple[str, ...]:
     """Each `MESSAGE/KEY` of the questions `numbers` of `ask` in its message; none for an ask
-    never sent."""
+    never sent. An ask whose message the Inbox gave keys that Lem could not bind has no key
+    on any question (`app/asks/send.py`, `keys_differ`): its withdrawal names the whole
+    message, every open question of it (`plannotator inbox --help`, `supersedes`)."""
     if ask.receipt is None:
         return ()
     message = ask.receipt.message_id
+    if not any(one.key for one in ask.questions):
+        return (message,)
     asked = (one for one in ask.questions if one.number in numbers)
     return tuple(f"{message}/{one.key}" for one in asked if one.key)
 
