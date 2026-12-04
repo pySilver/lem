@@ -64,12 +64,14 @@ tailnet. A task shows one page at a time (`page-open`). Its `result.ended`:
 
 - `answered`: his answer on the page, taken as `lem ask took` takes it (below); its `took` says
   what was recorded and what still waits.
-- `unread`: Lem could not read his answer (`took.unread` says what), recorded nothing, and every
-  question of the page still waits. Say in one line what Lem could not read.
 - `stopped`: he answered elsewhere, here or in the Inbox, and Lem closed the page.
 - `dismissed`: he closed the page with no answer. Say its `say` in one line and go on in the chat:
   the questions still wait in the Inbox, and no page of that ask opens again by itself. Run `lem
   ask page SLUG ID --again` only on his word.
+
+A page whose answer Lem cannot read gives no `result`: the command exits 1 with `ask-unread`, whose
+`why` says what Lem could not read. It recorded no answer, and every question of the page still
+waits. Say in one line what Lem could not read.
 
 `unseen`, when present, says that agterm's tree could not be read while the page ran, so a close
 of its overlay was not seen: say it in one line.
