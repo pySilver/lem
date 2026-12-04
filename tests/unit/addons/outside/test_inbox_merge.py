@@ -1,5 +1,6 @@
-"""A card and a merge review in the owner's Inbox: the question each sends, the note of a card
-whose words would not stay one question, and the withdrawal after an answer at the Mac."""
+"""A merge review in the owner's Inbox: the question it sends with the merge agent's review
+attached, and the withdrawal after an answer at the Mac, also of a card's question that the
+release before put there."""
 
 import dataclasses
 import json
@@ -14,12 +15,10 @@ from fakes import inbox, records
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.addons.inbox import cards, client, note, payload, prepare, rules, source
+from lem.addons.inbox import client, prepare, rules, source
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.messages import Door, Sent
 from lem.addons.inbox.records import Entry, Look, Record, Wait
-from lem.app.asking import saved
-from lem.app.asking.shape import Card, Option, Prompt
 from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner.looks import Look as TaskLook
@@ -38,33 +37,13 @@ NOW = clock.now()
 LATER = NOW + rules.HOLD
 # The task's live session is the one that asked.
 LIVE = {"shop": "first"}
-PAGE = "p-store"
 SLUG = "shop"
-STORE = Card(
-    page=PAGE,
-    session="agterm-1",
-    prompts=(
-        Prompt(
-            id="answer",
-            prompt="Where should sessions live?",
-            mode="single",
-            options=(
-                Option(
-                    id="redis",
-                    label="Redis",
-                    subtitle="already runs the job queue",
-                    recommended=True,
-                ),
-                Option(id="pg", label="Postgres"),
-            ),
-            context="Sessions live in memory, so a deploy logs everyone out.",
-        ),
-    ),
-)
+# The key of a card's wait as the release before stored it.
+OLD_CARD = f"card:{SLUG}:card:p-store"
 
 
 def here_of(tmp_path: Path) -> Here:
-    """A workspace whose task `shop` builds, with no card yet."""
+    """A workspace whose task `shop` builds."""
     state = tmp_path / ".lem" / "state"
     guard.writable(state)
     git = ModelGit(checkout=tmp_path)
@@ -75,76 +54,11 @@ def here_of(tmp_path: Path) -> Here:
     )
 
 
-def card_row(page: str = PAGE) -> Row:
-    """The row of Waits for you of the card `page`."""
-    return Row(
-        kind="card",
-        key=f"card:{SLUG}:card:{page}",
-        task=SLUG,
-        since=NOW,
-        card=f"card:{page}",
-        prompt="Where should sessions live?",
-    )
-
-
-def card_facts(here: Here, row: Row) -> source.RowFacts:
-    """The card's row beside its task, as the Inbox's look reads it."""
-    found = source.RowFacts(
-        row=row,
-        look=TaskLook(
-            record=tasks.read(here.where.state, SLUG),
-            session=Session(live=True, since=NOW),
-        ),
-        claude="first",
-        now=LATER,
-    )
-    return cards.attached(here, (found,))[0]
-
-
-def test_a_card_of_one_question_goes_as_one_question_in_the_pages_words(
-    tmp_path: Path,
-) -> None:
-    here = here_of(tmp_path)
-    folder = here.folder(SLUG)
-    saved.keep(folder, STORE, b"<html></html>")
-    found = card_facts(here, card_row())
-    assert found.card == STORE
-    wait = source.wait_of(found)
-    assert wait is not None
-    assert (wait.asks, wait.session) == (True, "first")
-    drafted = payload.message(wait, found, "/repo", "https://board", payload.Material())
-    assert drafted.payload is not None
-    words = drafted.payload.body
-    for line in (
-        ":::question\nWhere should sessions live?",
-        "Sessions live in memory, so a deploy logs everyone out.",
-        "- [ ] Redis — already runs the job queue",
-        "- [ ] Postgres",
-        "Recommended: Redis",
-    ):
-        assert line in words
-    many = msgspec.structs.replace(STORE, page="p-two", prompts=STORE.prompts * 2)
-    saved.keep(folder, many, b"<html>two</html>")
-    two = card_facts(here, card_row("p-two"))
-    asked = source.wait_of(two)
-    assert asked is not None
-    assert (asked.asks, asked.session) == (False, None)
-    assert note.note(two) == cards.SESSION
-    tune = msgspec.structs.replace(
-        STORE.prompts[0], mode="tune", options=(), context=None
-    )
-    assert not cards.askable(msgspec.structs.replace(STORE, prompts=(tune,)))
-    words_only = msgspec.structs.replace(STORE.prompts[0], mode="text", options=())
-    text = cards.question(msgspec.structs.replace(STORE, prompts=(words_only,)))
-    assert text.startswith(":::question-text\nWhere should sessions live?")
-    assert "Recommended" not in text
-
-
-def test_an_answer_at_the_mac_withdraws_the_cards_and_the_merges_question(
+def test_an_answer_at_the_mac_withdraws_an_old_cards_and_the_merges_question(
     tmp_path: Path,
 ) -> None:
     card = Wait(
-        key=card_row().key,
+        key=OLD_CARD,
         task=SLUG,
         kind="card",
         since=NOW,
@@ -346,100 +260,3 @@ def test_a_reply_that_wakes_the_next_session_counts_as_his_message(
     monkeypatch.setattr(replies, "wake_task", lambda *_words: woken)
     assert replies.wake(here, NOW, SLUG)
     assert (home / heard.NAME).is_file()
-
-
-def test_a_cards_page_keeps_its_words_for_the_inbox() -> None:
-    from lem.app.asking import form, words
-
-    spec: dict[str, object] = {
-        "title": "Session storage",
-        "prompt": "Where should sessions live?",
-        "hint": "Pick the one you would run.",
-        "context": [
-            "Sessions live in memory.",
-            {"md": "A deploy logs everyone out."},
-            {"chart": {"type": "bar", "values": [1, 2]}},
-        ],
-        "options": [
-            {"id": "redis", "label": "Redis", "subtitle": "runs", "recommended": "why"},
-            "Postgres",
-        ],
-    }
-    card = form.metadata(spec, "p", "s")
-    (prompt,) = card.prompts
-    said = (
-        "Pick the one you would run.",
-        "Sessions live in memory.",
-        "A deploy logs everyone out.",
-        words.MORE,
-    )
-    assert (prompt.context or "").split("\n\n") == list(said)
-    assert prompt.options == (
-        Option(id="redis", label="Redis", subtitle="runs", recommended=True, why="why"),
-        Option(id="Postgres", label="Postgres"),
-    )
-    tabs = form.metadata(
-        {"context": "Shared.", "questions": [{"prompt": "One?", "body": "Its own."}]},
-        "p",
-        "s",
-    )
-    assert tabs.prompts[0].context == "Shared.\n\nIts own."
-
-
-def with_prompt(**changed: object) -> Card:
-    """The store card with other fields of its question."""
-    shown = msgspec.structs.replace(STORE.prompts[0], **changed)
-    return msgspec.structs.replace(STORE, prompts=(shown,))
-
-
-def test_a_card_whose_words_would_not_stay_one_question_goes_as_a_note() -> None:
-    keep = Option(id="keep", label="Keep", subtitle="as it is")
-    assert cards.askable(with_prompt(options=(keep, Option(id="k2", label="Keep"))))
-    for changed in (
-        {"context": "Before\n:::\nAfter"},
-        {"context": "Steps:\n- [ ] one\n- [x] two"},
-        {"context": "Recommended: Postgres"},
-        {"context": "stopped: the export"},
-        {"context": "Before: the old words"},
-        {"context": "  Why: it is shorter"},
-        {"context": "Reversible: no"},
-        {"prompt": "Where?\nNow"},
-        {"options": (keep, Option(id="e", label="  "))},
-        {"options": (Option(id="n", label="Two\nlines"),)},
-        {"options": (Option(id="s", label="Keep", subtitle="one\ntwo"),)},
-    ):
-        assert not cards.askable(with_prompt(**changed))
-    both = with_prompt(
-        mode="multi",
-        options=(
-            Option(id="a", label="A", recommended=True),
-            Option(id="b", label="B", recommended=True),
-        ),
-    )
-    assert "Recommended" not in cards.question(both)
-
-
-def test_a_card_whose_rule_of_a_pick_by_time_changed_is_sent_again_with_its_line() -> (
-    None
-):
-    """His settings turned on after the question went: the question is replaced by one that
-    says the rule, so the Inbox never keeps a line that is no longer true."""
-    old = Wait(
-        key=f"card:{SLUG}:card:{PAGE}",
-        task=SLUG,
-        kind="card",
-        since=NOW,
-        asks=True,
-        session="first",
-    )
-    line = (
-        "With no answer, Lem takes the recommended option after 30 minutes with no "
-        "message from the owner."
-    )
-    now = msgspec.structs.replace(old, takes=line)
-    sent = Entry(wait=old, key="k", sent=Sent(message_id="msg_card"))
-    steps = rules.decide(Look(now=LATER, door=OPEN, waits=(now,)), (sent,))
-    assert steps.withdraw == (sent,)
-    assert steps.send == (now,)
-    kept = Entry(wait=now, key="k", sent=Sent(message_id="msg_card"))
-    assert rules.decide(Look(now=LATER, door=OPEN, waits=(now,)), (kept,)).send == ()

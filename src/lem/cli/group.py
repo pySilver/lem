@@ -27,7 +27,7 @@ class LazyGroup(click.Group):
     """A noun of `lem`, or `lem` itself: its names in a table, each module loaded on a call.
 
     `default` names the verb a call takes when its first word is no verb and no help option,
-    as `lem ask SPEC` is `lem ask ask SPEC`.
+    as `lem jev SPEC` is `lem jev ask SPEC`.
     """
 
     def __init__(

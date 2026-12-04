@@ -1,27 +1,21 @@
 """The rules of `main`'s `tests/unit/test_board_model.py` that the rebuild holds in the list of what
-waits for the owner and in where a task stands, case by case (`AfterDropped`, `Blocked`, `Cards`,
+waits for the owner and in where a task stands, case by case (`AfterDropped`, `Blocked`,
 `InterviewRead`, `InterviewTurns`, `NewTask`, `Sessions`, `Summary`): each test names the old case
 it stands for."""
 
-import dataclasses
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, NamedTuple
 
-import msgspec
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
-from lem.board.inputs.task.steps import Card
 from lem.board.views import cards, owed, standing, tasks, telling
 from lem.board.views.frame import counted
-from lem.board.views.frame import waiting as frame_waiting
-from lem.board.views.inbox_read import Inbox, Sent
-from lem.board.views.panel import card as panel_card
 from lem.board.views.panel import head, heads, now, opening, places
 from lem.board.views.panel import waiting as panel_waiting
 from lem.board.views.panel.answer import answer
 from lem.board.views.waits import view as waits_view
-from lem.board.views.where import CARD, CARD_NOTED, OPEN, where
+from lem.board.views.where import OPEN, where
 from lem.model.owner import verbs, waiting
 from lem.model.owner.looks import Look
 from lem.records.approvals import PersonaRead, Silent
@@ -206,85 +200,6 @@ def test_the_where_of_a_blocked_task_says_to_tell_its_session_what_to_do() -> No
     assert shown.waits.where == said == shown.now.where
     assert "“the migration needs the owner”" in said
     assert "to build it" not in said
-
-
-def test_an_open_card_of_the_live_session_is_a_row_with_its_question_and_its_page() -> (
-    None
-):
-    """`main`'s Cards.test_an_open_card_of_the_live_session_is_a_row_with_its_question_whose_
-    verb_opens_the_card: its key, its question as the verb, the card's own page to read, and
-    where he answers it: on the card in the task's session, or in its thread in his Inbox."""
-    card = Question(
-        id="P-1",
-        topic="card",
-        question="keep the empty cell?",
-        options=("yes", "no"),
-        asked=MOMENT,
-    )
-    seen = world(task("export-notes", status="building", questions=(card,)))
-    (stack,) = waits_view.waits(seen).stacks
-    (row,) = stack.waits
-    assert (row.id, row.kind, row.verb) == (
-        "wait-P-1",
-        "card",
-        "Keep the empty cell?",
-    )
-    assert owed.rows(seen)[0].key == "card:export-notes:P-1"
-    assert row.href.endswith("/tasks/export-notes/card/P-1?in=waits")
-    assert row.where == CARD
-    assert row.sub is None
-    line = "The whole task waits for this answer: the export cannot start."
-    waits = replace(card, meanwhile=line)
-    told = world(task("export-notes", status="building", questions=(waits,)))
-    assert waits_view.waits(told).stacks[0].waits[0].sub == line
-
-
-def test_a_card_the_inbox_holds_as_a_note_is_answered_in_the_session_only() -> None:
-    """A card of several questions, or of values to set, goes to the Inbox as a note that sends
-    him to the task's session: its row, its hover and its card step say the session alone."""
-    card = Question(
-        id="card:P-1",
-        topic="card",
-        question="Tune the layout",
-        options=("answered", "closed", "dismissed"),
-        asked=MOMENT,
-    )
-    seen = world(task("export-notes", status="building", questions=(card,)))
-    noted = Sent(
-        key="card:export-notes:card:P-1",
-        task="export-notes",
-        kind="card",
-        asks=False,
-        session="C1",
-        thread_id="msg_01ABC",
-    )
-    inbox = Inbox(
-        running=True,
-        url="http://plannotator.localhost:50026/",
-        tailnet_url="https://studio.tail4e2a.ts.net:8443/",
-        sent=(noted,),
-    )
-    shown = dataclasses.replace(seen, inbox=inbox)
-    assert owed.rows(shown)[0].key == noted.key
-    (stack,) = waits_view.waits(shown).stacks
-    (row,) = stack.waits
-    assert row.where == CARD_NOTED
-    hovered = frame_waiting.hover(shown, (owed.rows(shown)[0],), "Answer")
-    assert f"Where you answer: {CARD_NOTED}" in hovered
-    step = panel_card.card(shown, shown.tasks[0], owed.rows(shown), "P-1")
-    assert isinstance(step, Card)
-    assert step.where == panel_card.NOTED
-    asked = dataclasses.replace(shown, inbox=replace_sent(inbox, asks=True))
-    (stack,) = waits_view.waits(asked).stacks
-    assert stack.waits[0].where == CARD
-
-
-def replace_sent(inbox: Inbox, **fields: object) -> Inbox:
-    """The Inbox's record with its one sent thing changed by `fields`."""
-    (one,) = inbox.sent
-    return msgspec.structs.replace(
-        inbox, sent=(msgspec.structs.replace(one, **fields),)
-    )
 
 
 def reading(*reads: PersonaRead, slug: str = "gift-note") -> Seen:

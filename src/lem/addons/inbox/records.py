@@ -1,20 +1,25 @@
 """One workspace's record of its Inbox door, questions and notes."""
 
 from enum import StrEnum
+from typing import Literal
 
 from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.model.owner.looks import Kind
 from lem.records.base import Frozen, Moment
 
+# The kind of a stored wait: a row's of today, or the card of a session that the release before
+# put in the Inbox, whose entry the next look withdraws. A record of that release still reads,
+# with its `takes` (the two-release rule of AGENTS.md).
+type Stored = Kind | Literal["card"]
+
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """The identity of what waits and the facts that make it a new message: a card's line of
-    the owner's rule of a pick by time too (`takes`), so that a change of his settings sends
-    the question again with the line that is true now."""
+    """The identity of what waits and the facts that make it a new message; `takes` is a card's
+    line of the owner's rule of a pick by time, which only a record of the release before holds."""
 
     key: str
     task: str
-    kind: Kind
+    kind: Stored
     since: Moment
     asks: bool = False
     session: str | None = None

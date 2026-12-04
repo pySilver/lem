@@ -8,7 +8,6 @@ import msgspec
 
 from fixtures.board.make import ran
 from fixtures.board.moments import BASE, NOW, ago
-from fixtures.board.receipt import SLUG
 from fixtures.board.shown import VERSION, VIEWER, ZONE
 from lem.app.sessions.phase import phase_or_none
 from lem.board.inputs.ways import Go
@@ -23,12 +22,9 @@ from lem.model.owner.looks import Session
 from lem.records.journal.landing import CarefulMissed
 from lem.records.record import Record
 from lem.records.task import Status, Task
-from unit.board.views.afternoon import world
 from unit.board.views.test_cases_merge import PROPOSED, opened, read
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.records.work import Span
 
 PLACE = Place(repo="shop", base="main", path="/work/shop")
@@ -69,24 +65,6 @@ def alone(seen: Seen) -> World:
 def newest(*, live: bool) -> Session:
     """The task's newest session, opened 90 minutes ago."""
     return Session(live=live, since=ago(90))
-
-
-def test_the_card_step_keeps_the_click_to_the_live_session_and_offers_no_other_act(
-    tmp_path: Path,
-) -> None:
-    """The step of a card draws no act of its own, and the header keeps "Open the session"
-    while the session lives on this Mac (criterion 6): the header is the one place of the click
-    in the panel (criterion 10)."""
-    afternoon = world(tmp_path)
-    overview = panel(afternoon, SLUG, "overview").head
-    assert overview is not None
-    assert overview.acts is not None
-    head = panel(afternoon, SLUG, "card").head
-    assert head is not None
-    assert head.acts == overview.acts
-    assert head.acts is not None
-    assert head.acts.go is not None
-    assert not head.acts.merging
 
 
 def test_criterion_1_a_landing_card_says_the_step_that_runs_as_its_page_does() -> None:

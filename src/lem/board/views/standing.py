@@ -39,7 +39,7 @@ class Standing(Frozen, frozen=True, kw_only=True):
     since: Moment
 
 
-# The rows that make a task his: his step on it, not a card or a session.
+# The rows that make a task his: his step on it, not a session.
 YOURS = frozenset(
     (
         "breaker",

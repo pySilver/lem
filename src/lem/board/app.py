@@ -1,7 +1,7 @@
-"""The board's Starlette app: five route tables joined by fixed imports, and the server's facts.
+"""The board's Starlette app: four route tables joined by fixed imports, and the server's facts.
 
-Each table is a module of its own step: the boards of a peer, the pages, the owner's acts, the
-cards of `lem ask`, and the server's own addresses with the notifications. A step fills its
+Each table is a module of its own step: the boards of a peer, the pages, the owner's acts, and
+the server's own addresses with the notifications. A step fills its
 module and never edits this one. The peers' table comes first, as `serve.Handler.answer` on
 `main` looks for a peer before any address of this machine: an address under a peer's name is
 that peer's, and its table matches only the names of the peers joined. The server holds no
@@ -17,7 +17,6 @@ from lem.addons.peers import routes as peers
 from lem.board import life, shield
 from lem.board import serving as service
 from lem.board.acts import routes as acts
-from lem.board.ask import routes as ask
 from lem.board.pages import joined, live, observations, provider
 from lem.board.pages import routes as pages
 from lem.board.push import routes as push
@@ -29,12 +28,11 @@ if TYPE_CHECKING:
 
 
 def routes() -> list[BaseRoute]:
-    """The five tables, read when the app is made, the peers' first."""
+    """The four tables, read when the app is made, the peers' first."""
     return [
         *peers.ROUTES,
         *pages.ROUTES,
         *acts.ROUTES,
-        *ask.ROUTES,
         *push.ROUTES,
     ]
 

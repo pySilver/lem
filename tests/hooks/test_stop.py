@@ -1,6 +1,5 @@
 """The async Stop hook at the manifest line and against the sessions agterm stand-in."""
 
-import json
 import os
 import subprocess
 import tempfile
@@ -9,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from contract.agterm_standin import install
-from hooks.claude_code import LINES, claude_environ, hooked, workspace
+from hooks.claude_code import LINES, claude_environ, hooked
 from lem.hooks import raw, stop, stop_agterm
 
 if TYPE_CHECKING:
@@ -109,57 +108,40 @@ def test_stop_restores_the_mark_and_stops_after_the_overlay_closes(
     ]
 
 
-@pytest.mark.parametrize(
-    ("name", "word", "mark"),
-    [
-        ("ask.no-status.html", None, None),
-        ("ask.html", "no-status", None),
-        ("ask.no-status.html", "status", MARK),
-        (
-            "ask.no-status.html",
-            '["blocked", "--blink"]',
-            [*MARK[:3], "--blink", *MARK[3:]],
-        ),
-    ],
-    ids=("quiet-open", "quiet-wait", "marked-wait", "custom-mark"),
-)
-def test_the_latest_status_choice_holds(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    name: str,
-    word: str | None,
-    mark: list[str] | None,
+def test_the_mark_is_the_plain_one_whatever_the_folder_holds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    agterm, env = setup(tmp_path, name)
-    if word is not None:
-        (tmp_path / "lem-ask" / WAIT_WORD).write_text(word)
+    # A page and a wait word that the removed question page wrote: neither changes the mark.
+    agterm, env = setup(tmp_path, "ask.no-status.html")
+    (tmp_path / "lem-ask" / WAIT_WORD).write_text("no-status")
     monkeypatch.setattr(stop_agterm, "sleep", lambda _delay: None)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
     marks = [call for call in agterm.calls() if call[:2] == ["session", "status"]]
-    assert marks == ([mark] if mark else [])
+    assert marks == [MARK]
 
 
-def test_stop_leaves_the_mark_alone_after_the_board_answers(
+def test_an_overlay_outside_lems_folder_takes_no_mark(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    agterm, env = setup(tmp_path)
-    checkout = tmp_path / "repo"
-    task = workspace(checkout)
-    env.update(CLAUDE_PROJECT_DIR=str(checkout), LEM_TASK=task.name)
-    (task / "task.json").write_text(
-        json.dumps(
-            {
-                "task": {
-                    "questions": [{"id": f"card:{PAGE}", "answer": {"source": "board"}}]
-                }
-            }
-        )
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "page.html").touch()
+    node = {"id": SESSION, "workspace": "W-1", "status": "active"}
+    overlay = {"id": PAGE, "file": str(other / "page.html")}
+    agterm = install(tmp_path / "agterm", [{**node, "htmlOverlays": [overlay]}])
+    env = agterm.environ(
+        AGTERM_ENABLED="1",
+        AGTERM_SESSION_ID=SESSION,
+        AGTERM_SOCKET=str(tmp_path / "agterm.sock"),
+        AGTERM_WINDOW_ID="W-1",
+        CLAUDE_CODE_SESSION_ATTENDED="1",
+        TMPDIR=str(tmp_path),
     )
     monkeypatch.setattr(stop_agterm, "sleep", lambda _delay: None)
     monkeypatch.setattr(stop_agterm, "gettempdir", lambda: str(tmp_path))
     assert stop.answer(env, None) == ""
-    assert agterm.calls() == [["tree", "--json"], ["tree", "--json"]]
+    assert agterm.calls() == [["tree", "--json"]]
 
 
 def test_stop_is_silent_when_the_socket_does_not_answer(tmp_path: Path) -> None:

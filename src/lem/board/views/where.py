@@ -1,5 +1,5 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
-`where`): a session the task lacks or one that stopped, a card, a merge review, a refused or
+`where`): a session the task lacks or one that stopped, a merge review, a refused or
 conflicting merge; every other row is answered where the task says (`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
@@ -42,9 +42,6 @@ DEAF = (
     "A wake-up has waited in the task’s session for 10 minutes or more. "
     "Look at the session: its agent may wait for an answer, or run a long turn."
 )
-CARD = "on the card in the task’s session at the Mac, or in its thread in your Inbox."
-# A card the Inbox holds as a note, not a question: several questions, or values to set.
-CARD_NOTED = "on the card in the task’s session at the Mac: the Inbox has a note of it."
 VERDICT = re.compile(r"^\s*Verdict:\s*(call|merge)\.\s*", re.IGNORECASE)
 CONFLICT = (
     "Nothing to do now: the board’s server wakes the task’s session, which "
@@ -52,16 +49,12 @@ CONFLICT = (
 )
 
 
-def where(seen: Seen, row: Row, *, noted: bool = False) -> str:
-    """Where the owner answers `row` of the task of `seen`; `noted` when the Inbox holds it as
-    a note and not as a question (`inbox.noted`): a card, then, in the task's session only. A
-    landed task's cleanup that waits gives the record's own way on: the worktree, Lem's next
-    try, and the command."""
+def where(seen: Seen, row: Row) -> str:
+    """Where the owner answers `row` of the task of `seen`. A landed task's cleanup that waits
+    gives the record's own way on: the worktree, Lem's next try, and the command."""
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
-    if row.kind == "card":
-        return CARD_NOTED if noted else CARD
     if row.kind in {"review", "merge"}:
         return merge(seen.record, row)
     landing = seen.record.landing

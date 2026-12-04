@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import cards, door, held, source
+from lem.addons.inbox import door, held, source
 from lem.addons.inbox.live import live_of
 from lem.addons.inbox.records import Look
 from lem.model.owner import waiting
@@ -23,10 +23,9 @@ class Snapshot(Frozen, frozen=True, kw_only=True):
 
 
 def gather(called: Here, seen: Looked, now: Moment) -> Snapshot:
-    """Read the session ids and the cards once and use them for every part of the
-    reconciliation."""
+    """Read the session ids once and use them for every part of the reconciliation."""
     sessions = live_of(called, seen)
-    facts = cards.attached(called, source.facts(seen, sessions, now))
+    facts = source.facts(seen, sessions, now)
     return Snapshot(look=look_of(facts, seen, now), facts=facts, live=sessions)
 
 

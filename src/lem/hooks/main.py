@@ -6,7 +6,7 @@
     session-start    SessionStart (every source): the task's session on record, the plugin's
                      folder for the session's commands, the version line, the other `lem`
     precompact       PreCompact: the form of a task's compaction summary
-    stop             Stop, async: the mark of an open card
+    stop             Stop, async: the waiting mark of an open page
     load-fence       PreToolUse (Bash): a test run of a task's agent held at a high load
 
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it

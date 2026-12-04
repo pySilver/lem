@@ -411,11 +411,6 @@ def test_lem_version_prints_root_version_and_commit_as_json(
 @pytest.mark.parametrize(
     ("argv", "command"),
     [
-        (("ask", "spec.json"), "ask ask"),
-        (("ask", "-", "--no-wait"), "ask ask"),
-        (("ask", "--follow", "spec.json"), "ask ask"),
-        (("ask",), "ask ask"),
-        (("ask", "wait", "PAGE"), "ask wait"),
         (("jev", "spec.json"), "jev ask"),
         (("jev", "ask", "spec.json"), "jev ask"),
         (("cast",), "cast show"),
@@ -602,9 +597,22 @@ def test_the_version_check_lets_help_version_and_doctor_through_past_repo(
 def test_a_help_option_after_a_noun_with_a_default_verb_is_the_nouns_help(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    code, out, _ = called(capsys, "ask", "--help")
+    code, out, _ = called(capsys, "jev", "--help")
     assert code == 0
-    assert out.startswith("Usage: lem ask [OPTIONS] COMMAND [ARGS]...")
+    assert out.startswith("Usage: lem jev [OPTIONS] COMMAND [ARGS]...")
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [("ask", "spec.json"), ("ask", "close", "PAGE"), ("ask", "--help")],
+    ids=" ".join,
+)
+def test_the_question_page_of_lem_ask_is_gone(
+    capsys: pytest.CaptureFixture[str], argv: tuple[str, ...]
+) -> None:
+    code, out, err = called(capsys, *argv)
+    assert (code, out) == (2, "")
+    assert "No such command 'ask'" in err
 
 
 def test_the_tree_is_the_one_tree_json_holds() -> None:

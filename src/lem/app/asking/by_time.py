@@ -1,14 +1,13 @@
-"""A pick by time, taken by the card's own waiter (`cli/ask/waiting.py`), the one place that
-also takes the owner's act on the card: on a poll with no act of his, it asks the rule
-(`model/owner/pick.py`, through `watch.py`) whether the card is due, whether it is this
-session's newest card, and whether he was quiet. Then it claims the card's page: it answers the
-page with Lem's own value while the session shows it (`Overlay.claim`), so that no act of his
-can come after its last look, and an act of his that came first makes the claim fail and stands.
-Only then does it end the card through the same answer transaction as his answer
-(`ends.finish`), with the pick's decision in that one write, and write the event's document
-with the facts it holds (`event_text.py`). A claimed card whose write is refused (the task left
-the rule's reach in that moment) is closed, so that its session asks again. A card with no live
-waiter is never taken.
+"""A pick by time, taken by a card's own waiter, which no command of Lem runs: on a poll with no
+act of the owner's, it asks the rule (`model/owner/pick.py`, through `watch.py`) whether the
+card is due, whether it is this session's newest card, and whether he was quiet. Then it claims
+the card's page: it answers the page with Lem's own value while the session shows it
+(`Overlay.claim`), so that no act of his can come after its last look, and an act of his that
+came first makes the claim fail and stands. Only then does it end the card through the same
+answer transaction as his answer (`ends.finish`), with the pick's decision in that one write,
+and write the event's document with the facts it holds (`event_text.py`). A claimed card whose
+write is refused (the task left the rule's reach in that moment) is closed, so that its session
+asks again. A card with no live waiter is never taken.
 """
 
 from typing import TYPE_CHECKING

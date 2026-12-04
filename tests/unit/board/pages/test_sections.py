@@ -19,14 +19,13 @@ from lem.board.inputs.parts import Document, Link, When
 from lem.board.inputs.sidebar import Notice
 from lem.board.inputs.switcher import Box, Failure, Workspaces
 from lem.board.inputs.task.artifacts import Artifacts, Body, Doc, Folder, Section, Shown
-from lem.board.inputs.task.cards import Asked, Breaker, Picture, Shot
+from lem.board.inputs.task.cards import Breaker, Picture, Shot
 from lem.board.inputs.task.checks import Checks
 from lem.board.inputs.task.criteria import Approve, Change, Pair, Side
 from lem.board.inputs.task.decisions import Criteria, Decision, Part
 from lem.board.inputs.task.head import Fact
 from lem.board.inputs.task.overview import Answered, Pruned
 from lem.board.inputs.task.panel import Missing, Panel
-from lem.board.inputs.task.steps import Card, NotNow
 from lem.board.inputs.task.timeline import Mark, Spell, Time, Timeline, Track
 from lem.board.inputs.tasks import Ended, Older
 from lem.board.pages import printing, render, spaces
@@ -297,42 +296,6 @@ def test_an_older_row_opens_the_task_and_an_external_pull_request() -> None:
     assert board.one(cls="older-back").attrs["href"] == BACK.href
     assert board.one(id_="older-view").has("scroll")
     assert board.one(id_="older").one(tag="h2").words() == "Older tasks 1"
-
-
-def test_a_card_step_draws_the_cards_page_to_read_where_he_answers_and_no_form() -> (
-    None
-):
-    inbox = Link(href="https://inbox.example/#thread=t", label="Inbox", out=True)
-    card = task(
-        shows="card",
-        card=Card(
-            label="A card of the task’s session",
-            eyebrow="Card",
-            frame=f"{REFUND}/cards/a",
-            title="A question",
-            keep="card-a",
-            where="Answer this card in the task’s session at the Mac.",
-            inbox=inbox,
-            back=BACK,
-        ),
-    )
-    step = card.one(id_="card-step")
-    assert step.attrs["data-keep"] == "card-a"
-    assert "data-controller" not in step.attrs
-    assert not step.all(tag="form")
-    assert step.one(tag="iframe").attrs["title"] == "A question"
-    assert "in the task’s session at the Mac" in step.one(cls="cf-foot").words()
-    links = [link.attrs["href"] for link in step.one(cls="cf-foot").all(tag="a")]
-    assert links == [inbox.href, BACK.href]
-
-
-def test_a_card_that_no_longer_waits_has_no_key_a_refresh_keeps_it_by() -> None:
-    taken = task(
-        shows="card",
-        not_now=NotNow(id="card-step", said="B was taken.", back=BACK),
-    ).one(id_="card-step")
-    assert "data-keep" not in taken.attrs
-    assert taken.words().startswith("B was taken.")
 
 
 def test_waits_stack_and_parked_row() -> None:
@@ -826,7 +789,7 @@ def test_a_rows_verb_at_the_mac_is_the_click_that_goes_to_the_tasks_session() ->
         for_view("waits", "Waits for you"), keys=waiting.KEYS
     )
     tree = read(Page(frame=shown, waits=waiting.WAITS))
-    for wait in (waiting.BREAKER, waiting.ASKED, waiting.CRITERIA, waiting.MERGE):
+    for wait in (waiting.BREAKER, waiting.CRITERIA, waiting.MERGE):
         assert wait.go is not None
         verb = tree.one(id_=wait.id).one(cls="wr-verb")
         assert verb.attrs["href"] == wait.href
@@ -861,27 +824,12 @@ def test_a_rows_click_through_the_door_is_a_button_that_opens_a_session_at_the_m
     assert button.attrs["data-agterm-to-param"] == go.to
 
 
-def test_overview_links_to_the_card_artifacts_and_reason_and_shows_the_answer() -> None:
-    asked = Asked(
-        page="a-card",
-        prompt="Which route?",
-        since=STAMP,
-        link=Link(
-            href=f"{REFUND}/card/a-card",
-            label="Read the card",
-            frame=True,
-        ),
-    )
+def test_overview_links_to_the_artifacts_and_reason_and_shows_the_answer() -> None:
     overview = msgspec.structs.replace(
-        panel.OVERVIEW,
-        cards=(asked,),
-        answered=Answered(took="You picked B", note="Use B."),
+        panel.OVERVIEW, answered=Answered(took="You picked B", note="Use B.")
     )
     board = task(overview=overview)
-    assert (
-        board.one(id_="asked-a-card").one(tag="a").attrs["href"]
-        == f"{REFUND}/card/a-card"
-    )
+    assert not board.all(id_="open-cards")
     assert "You picked B" in board.one(id_="answered").words()
     assert (
         board.one(id_="merge-review").one(tag="a").attrs["href"]

@@ -19,7 +19,6 @@ from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, Proposed
 from lem.records.landing.record import Landing, Pull
-from lem.records.questions import Question
 from unit.board.views.small import VIEWER, gone, task, world
 
 if TYPE_CHECKING:
@@ -250,18 +249,3 @@ def test_a_parked_task_waits_for_nobody_and_stands_apart() -> None:
     assert shown.parked[0].breaker == (
         "Breaker 1 stopped its build: “x”, since no option keeps the criteria you approved."
     )
-
-
-def test_a_card_of_the_live_session_is_a_row_whose_verb_opens_the_card() -> None:
-    """The view's part of `Cards.test_an_open_card_of_the_live_session_is_a_row_with_its_question_whose_verb_opens_the_card`."""
-    card = Question(
-        id="card:gift-note:PAGE-1",
-        topic="card",
-        question="which one?",
-        options=("a", "b"),
-        asked=MOMENT,
-    )
-    row = only(task(status="building", questions=(card,)))
-    assert (row.kind, row.verb) == ("card", "Which one?")
-    assert row.href == "/studio/shop/tasks/gift-note/card/PAGE-1?in=waits"
-    assert row.go == GO

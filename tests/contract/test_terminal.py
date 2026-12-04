@@ -10,7 +10,7 @@ import pytest
 from contract.agterm_standin import Standin, install
 from contract.suites.terminal import TerminalContract
 from lem.adapters import terminal_agterm
-from lem.cli.ask import temp_pages
+from lem.cli import temp_pages
 from lem.cli.board import page_copy
 from lem.ports.faults import Unanswered
 from lem.ports.place import Place

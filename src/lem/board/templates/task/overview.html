@@ -5,9 +5,6 @@
 </section>{% endif %}
 {% if tab.pruned %}<section class="card building" id="pruned"><h2>Earlier events</h2><p>{{ tab.pruned.events }}</p><p>{{ tab.pruned.kept }}</p><p>{{ tab.pruned.went }}</p><p>{{ tab.pruned.files }}</p>{{ p.href(tab.pruned.artifacts, native) }}</section>{% endif %}
 {% if tab.answered %}<section class="card" id="answered"><b>{{ tab.answered.took }}</b>{% if tab.answered.note %}<p>{{ tab.answered.note | inline | safe }}</p>{% endif %}</section>{% endif %}
-{% if tab.cards or tab.cards_said %}<section class="card" id="open-cards"><h2>{{ tab.cards_said or 'Questions from the session' }}</h2>
-{% for asked in tab.cards %}<div id="asked-{{ asked.page }}">{{ asked.prompt | inline | safe }} {{ p.when(asked.since) }}{% if asked.link %} {{ p.href(asked.link, native) }}{% endif %}</div>{% endfor %}
-</section>{% endif %}
 {% if tab.review %}{% set card = tab.review %}
 <section class="card building a-{{ 'you' if card.calls else 'ok' }}" id="merge-review" aria-label="The merge review"><header class="card-head"><h2{% if card.why %} title="{{ card.why }}"{% endif %}>{{ card.head }}</h2>{% if card.at %}{{ p.when(card.at) }}{% endif %}</header>
 {{ p.document(card.text) }}{{ p.href(card.artifact, native) }}</section>

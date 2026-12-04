@@ -4,7 +4,7 @@
 Only where the guard of a stopped session does not watch: a task `open`, or `landed` while its
 worktree is there. In `building`, `ready` and `landing` the guard's own status message, fresh
 session and stop are the signal. The task has no hold and no other row (`waiting.rows_of`: his
-own rows, a card of its session among them, win). Its due step is its live session's by the rule
+own rows win). Its due step is its live session's by the rule
 of who takes it (`model/owner/due.py`), and that session's signs read and show no work for the
 guard's time, QUIET_SECONDS: no turn that runs, no shell command, no sign of the session, no
 event of the task but the owner's acts, and no open of a session. Signs that do not read are

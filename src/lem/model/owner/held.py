@@ -1,7 +1,6 @@
 """The rows of a task that did not end, beside its session and its merge
 (`board_model.held_row` and `waits_of` on `main`): a breaker that waits, the owner's wait in his
-turn, a task queued after a dropped one, and a block that is his; each open card of its live
-session is a row of `open_cards.py`.
+turn, a task queued after a dropped one, and a block that is his.
 
 A breaker is one row, and the hold it set is not a second. His wait is a row while it is his turn
 and no answer of his is on record for the session to take. A block that waits for

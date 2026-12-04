@@ -3,7 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import cards, merges
+from lem.addons.inbox import merges
 from lem.app.sessions.guard_rule import ANSWER_SECONDS
 from lem.model.owner import verbs
 from lem.model.owner.stalled import QUIET_SECONDS
@@ -65,10 +65,5 @@ def merge_note(found: RowFacts) -> str:
     return "The owner can check the pull request and its merge review on the board."
 
 
-def card_note(found: RowFacts) -> str:
-    """A card the Inbox cannot ask as one question is answered in the session."""
-    return cards.SESSION
-
-
 # The kinds of row whose note is their own.
-OWN = MappingProxyType({"stopped": stopped, "merge": merge_note, "card": card_note})
+OWN = MappingProxyType({"stopped": stopped, "merge": merge_note})

@@ -13,7 +13,7 @@ class Option(Frozen, frozen=True, kw_only=True):
     the session recommends (`recommended`), and why (`why`).
 
     Past the owner's yes the gray line is the end of the option's story, and exactly one
-    option is recommended, with its reason (`app/asking/picture.py`)."""
+    option is recommended, with its reason."""
 
     id: str
     label: str

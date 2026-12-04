@@ -1066,13 +1066,10 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 @media (max-width: 700px) { .cf-pair { grid-template-columns: minmax(0, 1fr); } }
 .confirm { display: flex; flex-direction: column; gap: 8px; box-shadow: inset 3px 0 0 var(--actor); }
 .confirm > p, .confirm > :is(.cf-body, .cf-foot) > p { margin: 0; font-size: var(--text-body); line-height: 1.5; overflow-wrap: anywhere; }
-/* the three parts of the criteria's card and of a card's step: they take no box, so the card's column and its
-   gap reach the same children as with no parts */
+/* the three parts of the criteria's card: they take no box, so the card's column and its gap reach the same
+   children as with no parts */
 .cf-head, .cf-body, .cf-foot { display: contents; }
 .confirm .sub { color: var(--dim); }
-/* a card of the task's session (board_task.py `card_step`): the card's own page, as lem ask built it, in a frame,
-   to read */
-.card-frame { display: block; width: 100%; height: min(78vh, 820px); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
 @media (max-width: 700px) {
   .act-row, .app .wr-acts { flex-direction: column; align-items: stretch; }
   .act-row > .btn, .app .wr-acts > .btn { width: 100%; }

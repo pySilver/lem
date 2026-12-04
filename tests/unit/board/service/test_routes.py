@@ -2,7 +2,6 @@
 data, the board as an app, a task's raw page and pictures, and the addresses that go to the page
 they mean. Each GET answers HEAD with its headers alone."""
 
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
@@ -111,7 +110,7 @@ def test_the_board_and_its_counts_name_a_damaged_record(board: Board) -> None:
     assert str(damaged) in row["problem"]
 
 
-def test_api_workspace_counts_use_the_demo_session_that_owns_an_open_card(
+def test_api_workspace_counts_no_open_card_of_the_release_before(
     board: Board,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -130,17 +129,9 @@ def test_api_workspace_counts_use_the_demo_session_that_owns_an_open_card(
     saved.keep(
         folder, form.metadata({"prompt": "Keep this note?"}, "P1", "S1"), b"card"
     )
-    assert wait_counts(board) == (1, 1, 1)
-    log.reached(
-        folder,
-        Open(
-            at=MOMENT + timedelta(seconds=1),
-            session="S2",
-            name=slug,
-            phase="build",
-            why="owner",
-        ),
-    )
+    assert [one.topic for one in tasks.read(board.state, slug).task.questions] == [
+        "card"
+    ]
     assert wait_counts(board) == (0, 0, 0)
 
 

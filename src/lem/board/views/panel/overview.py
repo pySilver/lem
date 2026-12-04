@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.task.overview import Overview
 from lem.board.views.artifacts import addresses
 from lem.board.views.panel import (
-    asked,
     building,
     images,
     merged,
@@ -20,6 +19,7 @@ from lem.board.views.panel import (
 from lem.board.views.panel.answered import answered
 from lem.board.views.panel.breaker import breaker
 from lem.board.views.panel.now import now
+from lem.board.views.panel.parked import parked
 
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
@@ -48,13 +48,10 @@ def overview(
     }
     if summary is not None:
         return Overview(pruned=summary, **shared)
-    cards = asked.cards(world, rows)
     return Overview(
         answered=answered(world, seen),
-        cards=cards,
-        cards_said=asked.cards_said(len(cards)),
         review=review.review(world, seen) or merged.review(world, seen),
-        parked=asked.parked(world, seen),
+        parked=parked(world, seen),
         breaker=breaker(world, seen, rows),
         phases=progress.progress(world, seen, standing),
         **shared,

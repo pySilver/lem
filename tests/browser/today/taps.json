@@ -1,5 +1,5 @@
 {
-  "activity|mbar|a|5 tasks wait for you: open the list": [
+  "activity|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -107,7 +107,7 @@
     364,
     82.6
   ],
-  "backlog-item|mbar|a|5 tasks wait for you: open the list": [
+  "backlog-item|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -171,7 +171,7 @@
     364,
     82.6
   ],
-  "backlog|mbar|a|5 tasks wait for you: open the list": [
+  "backlog|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -247,7 +247,7 @@
     138.2,
     40
   ],
-  "drawer|mbar|a|5 tasks wait for you: open the list": [
+  "drawer|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -271,15 +271,11 @@
     323,
     44
   ],
-  "drawer|view-waits|a|5 tasks wait for you": [
+  "drawer|view-waits|a|4 tasks wait for you": [
     323,
     44
   ],
   "drawer|w-breaker-gift-note-in-export-1-20261125T154000Z|a|Read the breaker of gift-note-in-export · Gift n": [
-    323,
-    67
-  ],
-  "drawer|w-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Round each line of a refund, or only its total? ": [
     323,
     67
   ],
@@ -363,7 +359,7 @@
     138.2,
     40
   ],
-  "panel|mbar|a|5 tasks wait for you: open the list": [
+  "panel|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -443,46 +439,6 @@
     336,
     34.3
   ],
-  "question|app|button|▸ 1 pro · 1 con": [
-    328,
-    33
-  ],
-  "question|app|button|▸ 2 cons": [
-    328,
-    33
-  ],
-  "question|app|button|▸ 2 pros · 1 con": [
-    328,
-    33
-  ],
-  "question|app|button|▸ 2 pros · 2 cons": [
-    328,
-    33
-  ],
-  "question|app|div|1RedisRecommendedManaged instance, TTL per keyAl": [
-    358,
-    159.2
-  ],
-  "question|app|div|2Postgres tableOne sessions table with an expiry": [
-    358,
-    117.8
-  ],
-  "question|app|div|3Stateless JWTSigned cookie, nothing stored serv": [
-    358,
-    117.8
-  ],
-  "question|app|div|4Sticky load balancingKeep memory store, pin use": [
-    358,
-    117.8
-  ],
-  "question|app|div|5Decide after the load testShip the second insta": [
-    358,
-    106.9
-  ],
-  "question|app|textarea|": [
-    358,
-    43
-  ],
   "search|card-cart-total-after-coupon|a|Cart total after coupon": [
     366,
     134.3
@@ -547,7 +503,7 @@
     138.2,
     40
   ],
-  "search|mbar|a|5 tasks wait for you: open the list": [
+  "search|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -659,7 +615,7 @@
     138.2,
     40
   ],
-  "tasks|mbar|a|5 tasks wait for you: open the list": [
+  "tasks|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -671,7 +627,7 @@
     40,
     40
   ],
-  "waits|mbar|a|5 tasks wait for you: open the list": [
+  "waits|mbar|a|4 tasks wait for you: open the list": [
     60.5,
     40
   ],
@@ -714,14 +670,6 @@
   "waits|wait-breaker-gift-note-in-export-1-20261125T154000Z|a|Open the session": [
     262.7,
     41.8
-  ],
-  "waits|wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Open the session": [
-    262.7,
-    41.8
-  ],
-  "waits|wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718|a|Refund rounding · Building": [
-    297,
-    21
   ],
   "waits|wait-criterion-stock-on-product-page-20261125T155200Z|a|Open the session": [
     240.5,

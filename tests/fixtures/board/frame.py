@@ -25,7 +25,6 @@ if TYPE_CHECKING:
 
 DEMO = "These tasks are examples and not real work. Nothing on this page waits for you."
 GIFT = "gift-note-in-export"
-CARD = "4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718"
 WAITING = (
     Waiting(
         id=f"w-breaker-{GIFT}-1-20261125T154000Z",
@@ -58,21 +57,6 @@ WAITING = (
             "No session runs this task · Cart total after coupon\n"
             "Where you answer: Open the session from this row or the task’s header, at the "
             "Mac: a fresh agent reads the task’s state and goes on from there."
-        ),
-    ),
-    Waiting(
-        id=f"w-card-refund-rounding-{CARD}",
-        slug="refund-rounding",
-        look="you",
-        icon="user",
-        verb="Round each line of a refund, or only its total?",
-        since=since(50, "50m", "since the session asked"),
-        task="Refund rounding",
-        href=task("refund-rounding", f"card/{CARD}"),
-        title=(
-            "Round each line of a refund, or only its total? · Refund rounding\n"
-            "Where you answer: on the card in the task’s session at the Mac, or in its "
-            "thread in your Inbox."
         ),
     ),
     Waiting(
@@ -123,8 +107,8 @@ SIDEBAR = Sidebar(
             said=DEMO,
         ),
     ),
-    waits_count=5,
-    waits_title="6 things you do, in 5 tasks",
+    waits_count=4,
+    waits_title="5 things you do, in 4 tasks",
     waits=WAITING,
     views=(
         ViewButton(
@@ -143,8 +127,8 @@ SIDEBAR = Sidebar(
             icon="inbox",
             href=f"{BASE}/waits",
             kbd="W",
-            rail_title="5 tasks wait for you",
-            count=5,
+            rail_title="4 tasks wait for you",
+            count=4,
             look="you",
         ),
         ViewButton(
@@ -169,7 +153,7 @@ SIDEBAR = Sidebar(
     flags=(Flag(kind="demo", title=f"Demo data: {DEMO[0].lower()}{DEMO[1:]}"),),
     switcher=Switcher(
         name="shop",
-        title="shop: 5 wait for you · 2 build · 1 in checks and review\n/work/shop",
+        title="shop: 4 wait for you · 2 build · 1 in checks and review\n/work/shop",
     ),
     version=release.running(),
 )
@@ -285,14 +269,14 @@ TOPBAR = Topbar(title="Tasks", base="main")
 FRAME = Frame(
     viewer=VIEWER,
     head=Head(
-        title="DEMO · Tasks · Lem · shop · 2 build · 5 for you",
+        title="DEMO · Tasks · Lem · shop · 2 build · 4 for you",
         stream=f"{BASE}/stream",
         version=VERSION,
     ),
     phonebar=Phonebar(
         title="shop · demo data",
-        waits=5,
-        waits_label="5 tasks wait for you: open the list",
+        waits=4,
+        waits_label="4 tasks wait for you: open the list",
     ),
     sidebar=SIDEBAR,
     topbar=TOPBAR,

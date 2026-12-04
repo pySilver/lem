@@ -15,7 +15,6 @@ from lem.board.facts import Facts, Install
 from lem.board.inputs.page import Page
 from lem.board.inputs.switcher import Box, Workspaces
 from lem.board.inputs.task.artifacts import Artifacts, Body, Shown
-from lem.board.inputs.task.steps import Card
 from lem.board.inputs.tasks import Older
 from lem.board.pages import routes
 from lem.kernel import clock
@@ -86,21 +85,6 @@ def task_panel(request: Request, name: str) -> panel.Panel:
                 ),
             ),
         )
-    if name == "card":
-        asked = request.path_params["page"]
-        return panel.Panel(
-            slug=slug,
-            shows="card",
-            card=Card(
-                label="Question",
-                eyebrow="Card",
-                frame=f"{TASK}/cards/{asked}/",
-                title="Question from the task",
-                keep=f"card-{asked}",
-                where="Answer this card in the task’s session at the Mac.",
-                back=examples.BACK,
-            ),
-        )
     return TASK_TABS[name]
 
 
@@ -169,7 +153,6 @@ PAGES = (
     (f"{TASK}/timeline", "timeline", 'id="now-work"'),
     (f"{TASK}/artifacts", "artifacts", 'id="arts-side"'),
     (f"{TASK}/artifacts/one/two", "artifact-file", "Artifact one/two"),
-    (f"{TASK}/card/question", "question-card", f'src="{TASK}/cards/question/"'),
 )
 
 
@@ -212,6 +195,17 @@ def test_a_board_page_has_no_switch_of_the_sites_scheme(
 def test_the_old_new_task_address_is_not_found(client: TestClient) -> None:
     """The board starts no task: its New task address is gone."""
     assert client.get(f"{WORKSPACE}/new", follow_redirects=False).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "address", ["card/question", "cards/question/", "cards/question"]
+)
+def test_the_page_of_a_card_of_the_tasks_session_is_not_found(
+    client: TestClient, address: str
+) -> None:
+    """The board shows no card of `lem ask`: its step and its page are gone."""
+    for method in (client.get, client.head):
+        assert method(f"{TASK}/{address}", follow_redirects=False).status_code == 404
 
 
 @pytest.mark.parametrize("step", ["drop", "merge", "park"])

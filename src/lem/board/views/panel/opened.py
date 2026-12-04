@@ -1,5 +1,5 @@
 """What a task's panel is drawn with beyond the world and the task's name: the other views'
-tabs (`Sections`), what the address of a step names (`Opened`), and the task as every part of
+tabs (`Sections`), what the settings give its Overview (`Opened`), and the task as every part of
 the panel reads it (`Shown`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
@@ -26,11 +26,9 @@ class Sections(NamedTuple):
 
 
 class Opened(NamedTuple):
-    """What the address of a step names beyond its tab: the card's page; and the days a
-    pruned task's folder kept everything (`state.keep_days`, None while the settings do not
-    read)."""
+    """The days a pruned task's folder kept everything (`state.keep_days`, None while the
+    settings do not read)."""
 
-    page: str | None = None
     keep_days: int | None = None
 
 

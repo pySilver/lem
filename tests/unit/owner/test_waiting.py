@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
@@ -31,6 +32,7 @@ from lem.records.holds import (
 )
 from lem.records.landing.merge import MergeAccepted, MergeIntent
 from lem.records.questions import Answer, Question
+from lem.records.record import Record
 from lem.records.work import Span
 from lem.store import tasks
 from unit.landing.merges import BY_OWNER
@@ -501,103 +503,25 @@ def test_a_stop_of_the_guard_comes_first_and_is_no_session_row() -> None:
     assert [(row.kind, row.unread) for row in found] == [("stopped", True)]
 
 
-def test_a_card_of_the_live_session_waits_until_it_is_answered() -> None:
+def test_an_open_card_of_the_release_before_is_no_row_and_its_record_still_reads() -> (
+    None
+):
+    """A card question that `lem ask` put on the record stays there as that release wrote it,
+    and waits for nobody: the session asks the owner again in his Inbox."""
     card = Question(
-        id="page-7",
+        id="card:gift-note:page-7",
         topic="card",
         question="which name?",
-        options=("a", "b"),
+        options=("answered", "closed", "dismissed"),
         asked=MOMENT,
+        meanwhile="Only this waits for the answer: the export.",
     )
     asking = look(status="building", questions=(card,))
-    session = replace(live(), cards=frozenset({card.id}))
-    assert rows(seen(asking, session=session)) == [("card", "card:gift-note:page-7")]
-    assert rows(seen(asking, session=gone())) == [("session", "session:gift-note")]
-    answer = Answer(option="a", label="a", source="card", at=LATER)
-    done = look(status="building", questions=(replace(card, answer=answer),))
-    assert rows(seen(done, session=session)) == []
-
-
-def test_criteria_asked_on_a_card_give_one_row_and_another_card_keeps_its_own() -> None:
-    """The criteria wait for the owner's yes, and the idle session asks it on a card: one row,
-    the criteria's, and a card that asks another thing keeps its row; while the session works,
-    the criteria's row goes and the card's row stands for the question."""
-    slug = "probe-folder-stays-off-workspaces"
-    other = Question(
-        id="page-1",
-        topic="card",
-        question="Which folder?",
-        options=("answered", "closed", "dismissed"),
-        asked=MOMENT - timedelta(minutes=5),
-    )
-    criteria = Question(
-        id="page-2",
-        topic="card",
-        question="Approve these acceptance criteria?",
-        options=("answered", "closed", "dismissed"),
-        asked=MOMENT + timedelta(minutes=1),
-    )
-    task = look(
-        slug, status="shaping", hold=held("criteria"), questions=(other, criteria)
-    )
-    idle = replace(live(), cards=frozenset({other.id, criteria.id}))
-    assert rows(seen(task, session=idle)) == [
-        ("card", f"card:{slug}:page-1"),
-        ("criteria", f"held:{slug}"),
-    ]
-    working = replace(idle, working=True)
-    assert rows(seen(task, session=working)) == [
-        ("card", f"card:{slug}:page-1"),
-        ("card", f"card:{slug}:page-2"),
-    ]
-
-
-def test_the_criteria_card_after_an_interview_is_the_criteria_row() -> None:
-    """Under the interview's hold, once its questions ended, the card asked since then is the
-    criteria's question; a card of the interview still open keeps its row."""
-    ended = Span(name="interview", start=MOMENT, end=MOMENT + timedelta(minutes=5))
-    asked = (
-        Question(
-            id=page,
-            topic="card",
-            question=page,
-            options=("answered", "closed", "dismissed"),
-            asked=MOMENT + timedelta(minutes=minutes),
-        )
-        for page, minutes in (("page-1", 2), ("page-2", 6))
-    )
-    task = look(
-        status="shaping",
-        hold=held("interview", "the interview waits for the owner"),
-        questions=tuple(asked),
-        spans=(ended,),
-        criteria=Criteria(skip="yes"),
-    )
-    idle = replace(live(), cards=frozenset({"page-1", "page-2"}))
-    assert rows(seen(task, session=idle)) == [
-        ("criteria", "held:gift-note"),
-        ("card", "card:gift-note:page-1"),
-    ]
-
-
-def test_a_cards_entry_says_what_waits_for_its_answer() -> None:
-    """`lem waiting` gives a card's line of what waits beside its prompt: the task's question
-    keeps it from the card past the owner's yes; a card that said nothing has none."""
-    line = "Only this waits for the answer: the export. The rest of the task does not wait."
-    card = Question(
-        id="page-7",
-        topic="card",
-        question="which name?",
-        options=("a", "b"),
-        meanwhile=line,
-        asked=MOMENT,
-    )
-    session = replace(live(), cards=frozenset({card.id}))
-    for asked, said in ((card, line), (replace(card, meanwhile=None), None)):
-        found = seen(look(status="building", questions=(asked,)), session=session)
-        (row,) = waiting.rows((found,), now=NOW)
-        entry = briefs.entry_of(row, found)
-        assert (entry.prompt, entry.meanwhile) == ("which name?", said)
+    assert rows(seen(asking, session=live())) == []
+    criteria = look(status="shaping", hold=held("criteria"), questions=(card,))
+    assert rows(seen(criteria, session=live())) == [("criteria", "held:gift-note")]
+    written = msgspec.json.encode(asking.record)
+    assert msgspec.json.decode(written, type=Record).task.questions == (card,)
 
 
 def test_the_list_orders_by_kind_then_by_moment_and_stacks_by_task() -> None:

@@ -85,8 +85,8 @@ def hook_modules_row(plugin: Path, package: Path) -> Row:
         detail="; ".join(broken) or whole_said(selectors, hooks_file, reached),
         used_for=(
             "the hooks of the plugin: the correction hook, the start of the board server, the "
-            "records of a task's session, lem-ask's status at a stop and the load fence on a "
-            "task's test runs"
+            "records of a task's session, a session's waiting mark at a stop and the load "
+            "fence on a task's test runs"
         ),
         without_it=(
             "a hook that cannot start does nothing and says nothing; when a file of the "

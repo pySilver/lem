@@ -1,6 +1,6 @@
 {
   "kanban_page": {
-    "title": "DEMO · Tasks · Lem · shop · 2 build · 5 for you",
+    "title": "DEMO · Tasks · Lem · shop · 2 build · 4 for you",
     "views": [
       "/studio/shop/",
       "/studio/shop/waits",
@@ -140,7 +140,7 @@
     "items": []
   },
   "waits_page": {
-    "title": "DEMO · Waits for you · Lem · shop · 2 build · 5 for you",
+    "title": "DEMO · Waits for you · Lem · shop · 2 build · 4 for you",
     "views": [
       "/studio/shop/",
       "/studio/shop/waits",
@@ -237,7 +237,6 @@
     "wait IDs": [
       "wait-breaker-gift-note-in-export-1-20261125T154000Z",
       "wait-session-cart-total-after-coupon",
-      "wait-card-refund-rounding-4F9A1C2E-7B3D-4E8F-A1B2-C3D4E5F60718",
       "wait-criterion-stock-on-product-page-20261125T155200Z",
       "wait-review-refund-line-on-receipt",
       "wait-merge-refund-line-on-receipt"
@@ -252,7 +251,7 @@
     "items": []
   },
   "backlog_page": {
-    "title": "DEMO · Backlog · Lem · shop · 2 build · 5 for you",
+    "title": "DEMO · Backlog · Lem · shop · 2 build · 4 for you",
     "views": [
       "/studio/shop/",
       "/studio/shop/waits",

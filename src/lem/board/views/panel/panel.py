@@ -1,9 +1,8 @@
 """The panel of one task (`board_task.panel` on `main`): its header and its tabs, and the one tab
-or step its address shows; or, for an address that names no task, the panel that says so.
+its address shows; or, for an address that names no task, the panel that says so.
 
 The tabs Criteria and decisions, Checks and review, Timeline and Artifacts are other views'; the
-caller passes the function of each it draws (`Sections`). A card of the task's session is a step
-of its own, under the header, and no tab is the current one."""
+caller passes the function of each it draws (`Sections`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -20,9 +19,6 @@ if TYPE_CHECKING:
     from lem.board.views.panel.opened import Opened, Sections
     from lem.board.views.world import Seen, World
 
-# The addresses that open a step, not a tab.
-STEPS = frozenset(("card",))
-
 
 def panel(
     world: World,
@@ -31,23 +27,22 @@ def panel(
     sections: Sections = NO_SECTIONS,
     opened: Opened = NOTHING_OPENED,
 ) -> Panel:
-    """The panel of task `slug` on the tab or step `shows`."""
+    """The panel of task `slug` on the tab `shows`."""
     seen = found(world, slug)
     if seen is None:
         return missing(world, slug)
     rows = owed.of_task(world, slug)
     task = Shown(world, seen, rows, standing.standing(seen, rows))
-    step = shows in STEPS
     base = partial(
         Panel,
         slug=slug,
         shows=shows,
         head=head.head(world, seen, rows, task.standing),
-        tabs=tabs.tabs(world, slug, "" if step else shows, count(seen)),
+        tabs=tabs.tabs(world, slug, shows, count(seen)),
     )
     if shows == "overview":
         return base(overview=first(task, opened))
-    return steps.body(base, shows, task, opened, sections)
+    return steps.body(base, shows, task, sections)
 
 
 def found(world: World, slug: str) -> Seen | None:

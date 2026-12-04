@@ -13,7 +13,6 @@ SKILLS = ROOT / "skills"
 # The skills Lem ships, each named lem-NAME and called as /lem NAME.
 SHIPPED = {
     "lem",
-    "lem-ask",
     "lem-ask-expert",
     "lem-dialectic",
     "lem-gate",

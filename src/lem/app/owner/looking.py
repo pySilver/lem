@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.owner import (
     auto_pick,
-    cards,
     forge,
     merge_bases,
     merge_look,
@@ -129,7 +128,7 @@ def look_of(
     slug = record.task.slug
     return owner_looks.Look(
         record=record,
-        session=cards.in_session(here.folder(slug), record, session),
+        session=session,
         stop=sessions.stop_of(here, record, session),
         worktree=here.worktree(slug) is not None,
         conflict=forge.conflicts(seen, record),

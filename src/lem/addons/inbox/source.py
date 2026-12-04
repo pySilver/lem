@@ -2,8 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import cards, merges
-from lem.app.asking.shape import Card
+from lem.addons.inbox import merges
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
 
@@ -22,14 +21,12 @@ type Facts = tuple[RowFacts, ...]
 
 
 class RowFacts(Frozen, frozen=True, kw_only=True):
-    """One owner's wait and the board facts needed to describe it, and a card's page as its
-    session saved it."""
+    """One owner's wait and the board facts needed to describe it."""
 
     row: Row
     look: Look
     claude: str | None
     now: Moment
-    card: Card | None = None
 
     @classmethod
     def of(cls, row: Row, seen: dict[str, Look], live: Live, now: Moment) -> RowFacts:
@@ -65,7 +62,6 @@ def wait_of(found: RowFacts) -> Wait | None:
         row.kind not in OWN_NOTE
         and not row.say
         and (row.kind != "merge" or review is not None)
-        and (row.kind != "card" or cards.askable(found.card))
     )
     if asks and still_opening(found):
         return None
@@ -78,7 +74,6 @@ def wait_of(found: RowFacts) -> Wait | None:
         session=found.claude if asks else None,
         tip=merges.tip_of(found),
         review_digest=merges.identity(review),
-        takes=row.takes,
     )
 
 

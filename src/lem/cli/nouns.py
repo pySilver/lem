@@ -11,7 +11,6 @@ NOUNS = (
     ("waiting", "lem.cli.waiting.command"),
     ("board", "lem.cli.board.command"),
     ("serve", "lem.cli.serve.verbs"),
-    ("ask", "lem.cli.ask.verbs"),
     ("settings", "lem.cli.settings.verbs"),
     ("path", "lem.cli.path.command"),
     ("rules", "lem.cli.rules.command"),

@@ -19,8 +19,7 @@ from lem.board.views.activity import tell_decisions
 from lem.kernel.errors import Refusal
 from lem.model.decisions import event
 from lem.model.landing import green, merge, propose
-from lem.model.owner import open_cards, pick, picked
-from lem.model.owner.looks import Look, Session
+from lem.model.owner import pick, picked
 from lem.model.owner.pick import Rule
 from lem.records.approvals import Approval
 from lem.records.decisions import Taken
@@ -221,16 +220,6 @@ def test_a_breaker_a_park_and_an_answered_card_are_never_taken() -> None:
     his = Answer(option="answered", label="A zero", source="session", at=MOMENT)
     answered = card(answer=his)
     assert not pick.due(TEST, record_of(past_yes(answered)), answered, MOMENT, LATER)
-
-
-def test_the_row_of_a_card_says_the_rule() -> None:
-    asked = card()
-    session = Session(live=True, since=MOMENT, cards=frozenset({asked.id}))
-    look = Look(record=record_of(past_yes(asked)), session=session, pick=ON)
-    (row,) = open_cards.card_rows(look)
-    assert (row.meanwhile, row.takes) == (WAITS, pick.line(ON, look.record, asked))
-    (off,) = open_cards.card_rows(replace(look, pick=Rule()))
-    assert off.takes is None
 
 
 def chosen() -> picked.Chosen:

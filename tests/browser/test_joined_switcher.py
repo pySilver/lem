@@ -66,7 +66,7 @@ def test_the_switcher_names_the_current_machine(
     visit(page, f"{joined_board.url}/")
     expect(page.locator("html")).to_have_attribute("data-palette", theme)
     expect(page).to_have_title(
-        f"DEMO · Tasks · Lem · {HOST}/{WORKSPACE} · 2 build · 5 for you"
+        f"DEMO · Tasks · Lem · {HOST}/{WORKSPACE} · 2 build · 4 for you"
     )
     if phone:
         page.get_by_role("button", name="Open the menu").click()

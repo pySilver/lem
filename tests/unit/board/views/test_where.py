@@ -40,7 +40,6 @@ def test_each_row_of_the_afternoon_says_where_the_owner_answers(
     assert said == [
         waiting.BREAKER.where,
         waiting.NO_SESSION.where,
-        waiting.ASKED.where,
         waiting.CRITERIA.where,
         waiting.REVIEW.where,
         waiting.MERGE.where,

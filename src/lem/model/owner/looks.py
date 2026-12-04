@@ -20,7 +20,6 @@ type Kind = Literal[
     "stopped",
     "criteria",
     "held",
-    "card",
     "after_dropped",
     "blocked",
     "plan",
@@ -35,7 +34,7 @@ class Session(Frozen, frozen=True, kw_only=True):
     as `lem session list` reads them (whether they read, its newest sign, a shell command that
     runs, and the moment its newest turn ended, None while it runs or when not known).
 
-    The terminal names its id. The saved cards name the questions that belong to it.
+    The terminal names its id.
     """
 
     live: bool
@@ -43,7 +42,6 @@ class Session(Frozen, frozen=True, kw_only=True):
     unanswered: bool = False
     working: bool = False
     id: str | None = None
-    cards: frozenset[str] = frozenset()
     signs: bool = False
     sign: Moment | None = None
     shell: bool = False
@@ -91,11 +89,9 @@ class Row(Frozen, frozen=True, kw_only=True):
     """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
     Inbox's), its task, and since when (the moment its wait began, which the Inbox takes); the
     moment the newest question of its wait reached him, `asked`, when it is later (`waited`);
-    then the facts of its kind (a card's `meanwhile` is the
-    line of what waits for its answer, and its `takes` the line of the rule of a pick by time,
-    `pick.line`; a stop's `stalled` that no stop was logged, but a due step of the session's did
-    not start, with that step, `step`, when the record names it; a merge's `approval` why the
-    owner's approval on record does not stand now, by the one rule)."""
+    then the facts of its kind (a stop's `stalled` that no stop was logged, but a due step of
+    the session's did not start, with that step, `step`, when the record names it; a merge's
+    `approval` why the owner's approval on record does not stand now, by the one rule)."""
 
     kind: Kind
     key: str
@@ -106,10 +102,6 @@ class Row(Frozen, frozen=True, kw_only=True):
     restarted: bool = True
     after: tuple[Slug, ...] = ()
     say: str | None = None
-    card: str | None = None
-    prompt: str | None = None
-    meanwhile: str | None = None
-    takes: str | None = None
     why: str | None = None
     tip: Sha | None = None
     conflict: bool = False

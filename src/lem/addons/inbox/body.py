@@ -3,7 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import cards, merges
+from lem.addons.inbox import merges
 from lem.addons.inbox.stops import block, breaker
 from lem.model.criteria import skip
 from lem.model.landing.merge import REVIEWS
@@ -12,7 +12,6 @@ from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
-    from lem.model.owner.looks import Row
     from lem.records.landing.record import Landing
 
 CHOICES = MappingProxyType(
@@ -25,12 +24,9 @@ CHOICES = MappingProxyType(
 
 
 def question(found: RowFacts, plan: str | None) -> str:
-    """The prompt and choices the owner can answer in their thread: a card in its page's own
-    words, with the line of what waits and the rule of a pick by time; a merge with why the
+    """The prompt and choices the owner can answer in their thread: a merge with why the
     merge agent calls him (its whole review is attached when its file is there; else one line
     says that it is missing, `payload.Material`)."""
-    if found.card is not None:
-        return cards.question(found.card, waits(found.row))
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
     if found.row.kind == "merge":
@@ -39,13 +35,6 @@ def question(found: RowFacts, plan: str | None) -> str:
         label, context = words(found, plan)
     lines = "\n".join(f"- [ ] {choice}" for choice in choices)
     return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
-
-
-def waits(row: Row) -> str | None:
-    """A card's line of what waits for its answer, then the rule of a pick by time; None
-    when the row has neither."""
-    said = " ".join(line for line in (row.meanwhile, row.takes) if line)
-    return said or None
 
 
 def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
@@ -77,7 +66,7 @@ def common(found: RowFacts) -> tuple[str, str]:
         return f"What should the session of {task.slug} do?", detail
     if isinstance(hold, OwnerHold):
         return f"{task.slug} waits for the owner.", hold.line
-    return f"{task.slug} waits for the owner.", row.prompt or row.why or task.ask
+    return f"{task.slug} waits for the owner.", row.why or task.ask
 
 
 def merge(found: RowFacts) -> tuple[str, str]:

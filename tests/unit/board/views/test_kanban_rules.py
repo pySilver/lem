@@ -317,9 +317,9 @@ def test_search_lists_the_columns_then_the_parked_then_every_ended_task_newest_f
     }
 
 
-def test_the_frames_line_counts_the_owners_waits_as_the_sidebar_does() -> None:
-    """The top line counts the tasks with a row of what waits, never the column: a card of the
-    session waits for him while its task still builds."""
+def test_the_frames_line_counts_no_open_card_of_the_release_before() -> None:
+    """The top line counts the tasks with a row of what waits: a card of `lem ask` that the
+    release before left open on the record is no such row, and its task still builds."""
     card = Question(
         id="card:builds:PAGE",
         topic="card",
@@ -329,6 +329,6 @@ def test_the_frames_line_counts_the_owners_waits_as_the_sidebar_does() -> None:
     )
     seen = world(task("builds", "lead: builder", status="building", questions=(card,)))
     counts = counted.counted(seen)
-    assert (counts.waits, counts.count("you"), counts.count("build")) == (1, 0, 1)
+    assert (counts.waits, counts.count("you"), counts.count("build")) == (0, 0, 1)
     state = StateNoted(at=MOMENT, status="building")
     assert state.line is None

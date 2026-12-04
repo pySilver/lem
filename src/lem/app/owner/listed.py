@@ -38,7 +38,6 @@ class Waiting(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     stopped: tuple[Entry, ...]
     criteria: tuple[Entry, ...]
     held: tuple[Entry, ...]
-    cards: tuple[Entry, ...]
     after_dropped: tuple[Entry, ...]
     blocked: tuple[Entry, ...]
     plans: tuple[Entry, ...]

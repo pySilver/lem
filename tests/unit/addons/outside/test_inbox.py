@@ -448,35 +448,6 @@ def test_held_keys_match_breakers_and_plans_while_a_session_works() -> None:
     assert held.keys(looked) == {"breaker:shop:4", "plan:site"}
 
 
-def test_held_keys_keep_the_criteria_card_while_the_criteria_row_stands_for_it() -> (
-    None
-):
-    """A card that asks the owner's yes to the criteria has no row while the idle session's
-    criteria row shows, and the Inbox keeps the question it sent for that card."""
-    from lem.addons.inbox import held
-    from lem.app.owner import forge, looking
-    from lem.records.questions import Question
-
-    card = Question(
-        id="page-2",
-        topic="card",
-        question="Approve these acceptance criteria?",
-        options=("answered", "closed", "dismissed"),
-        asked=NOW,
-    )
-    record = records.record(
-        "shop",
-        status="shaping",
-        hold=OwnerHold(on="criteria", line="the criteria wait", since=NOW),
-        questions=(card,),
-    )
-    idle = Session(live=True, since=NOW, cards=frozenset({card.id}))
-    looked = looking.Looked(
-        looks=(TaskLook(record=record, session=idle),), forge=forge.Look()
-    )
-    assert held.keys(looked) == {"card:shop:page-2"}
-
-
 def test_poll_isolated_per_workspace_and_skips_unknown_sessions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -622,11 +593,10 @@ def test_unsent_rows_and_forked_sessions_do_not_receive_questions(
     assert claude_of(here, msgspec.structs.replace(live, session=deaf)) is None
     read = fact("review").row
     merge = fact("merge").row
-    card = fact("card").row
     breaker = fact("breaker").row
     note_row = fact("session").row
-    assert source.eligible_rows((read, merge, card, breaker)) == (merge, card, breaker)
-    assert source.eligible_rows((read, merge, card, breaker, note_row)) == (note_row,)
+    assert source.eligible_rows((read, merge, breaker)) == (merge, breaker)
+    assert source.eligible_rows((read, merge, breaker, note_row)) == (note_row,)
 
 
 def merge_case() -> source.RowFacts:
