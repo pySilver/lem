@@ -83,10 +83,12 @@ The record gets a new key `asks`, beside the old ones (the two-release rule of `
 ask holds its id, its kind, its file and the digest of its text, its questions (each with its key
 in the Inbox message, its prompt, its option labels, and its state: `open`, `answered` with the
 answer and where it came from, or `withdrawn`), the Inbox message id and thread id once it is
-sent and who sent it (`session` or `server`), with its idempotency key, each page it opened (its
-number, the keys of the questions it shows in their order, its pid, address and file, and how it
-ended), the effects an answer owes while they are due, the ids of his replies the server woke a
-session for, `dismissed` once the owner closed a page with no answer, and, for the criteria,
+sent and who sent it (`session` with the sender's Claude Code id, from `CLAUDE_CODE_SESSION_ID`
+of the shell that runs `lem ask put`, or `server`; decision 3 of the ladder), with its idempotency
+key, each page it opened (its number, the keys of the questions it shows in their order, its pid,
+address and file, and how it ended), the effects an answer owes while they are due, the ids of his
+replies the server woke a session for and of the replies Lem handled, `dismissed` once the owner
+closed a page with no answer, and, for the criteria,
 the id of the wait's question and the mark of the bytes it shows (its answer is that question's,
 "The criteria answer"). The old `questions` record of the `lem-ask` cards stays
 readable and is no longer written.
@@ -146,8 +148,11 @@ tree, never from a guess:
 - **His close of agterm's overlay**: agterm's toolbar closes its own slot and leaves the process
   running. While the page runs, `lem ask page` reads the session's tree every few seconds (an
   unmeasured estimate), as the removed `app/asking/overlay_tree.py` read it, for the overlay it
-  opened; when that overlay is gone, the process still runs and the ask is open, it writes the
-  page's end as `dismissed`, stops the process and ends as for `dismissed` above. On a joined
+  opened; when that overlay is gone, the process still runs and the ask is open, it first asks
+  `adapters/plannotator_process.py::decided`: a whole decision line on disk is read as the page's
+  end, his answer, as by Plannotator's own end; only with none does it write the page's end as
+  `dismissed`, stop the process and end as for `dismissed` above (decision 5 of the ladder; a unit
+  case: the line on disk, then the overlay gone, gives his answer). On a joined
   Mac the overlay is in the agterm of the MacBook that shows it, and the tree is read where the
   overlay was opened; task 5's hand check on the Mac mini shows where that is, and its report
   says it. When the tree cannot be read, `lem ask page` says so in the terminal and waits for the
@@ -170,7 +175,11 @@ recorded, never by a number the caller gives:
   this task, the state and the answer of each of its questions by `MESSAGE/KEY`, as the Inbox
   records them (`questions[]` with `key`, `state`, `answer`), not by the reply's text. So a reply
   with answers to two messages, each with a Q1, binds each answer to its own message's key. A
-  question that the Inbox holds with no pick stays open.
+  question that the Inbox holds with no pick stays open. Before it records any answer, `took
+  --inbox` reads the notes of every reply of his in the thread after the ask's message that Lem has
+  not handled, in their order, and prints them for the session's read, which records a note that
+  is a No (criterion 5) first; the ask keeps the ids of the replies it handled. So a scope note in
+  reply R1 is read before a Yes in reply R2 can approve (decision 4 of the ladder).
 - **Typed** (`--typed "HIS WORDS" --question KEY`): his words in the terminal, or his words in an
   Inbox reply with no pick, which the session reads as the answer to `KEY`. A reply in words to a
   question answered before (criterion 4, step 4) goes this way: it records nothing and prints the
@@ -225,7 +234,10 @@ write of the task's record, by one of two commands, each with `--question ID`:
 Each refuses an `ID` that is not the question of the wait that stands, and prints the answer on
 record for `ID` and where it came from; the session then says in the thread that he answered an
 older text. An approve whose `ID` is answered Yes already prints the approval that ended that wait
-(`Waited.ended_by`) and records none: the second Yes of criterion 4, step 5. A new wait
+and records none: the second Yes of criterion 4, step 5. The record is the guarantee; the printed
+receipt says that the question was answered Yes, when and from where, and names an approval only
+when the record names it exactly (`Waited.ended_by`, which the first wait of an interview does not
+set), never one found by its second (decision 1 of the ladder). A new wait
 (`waits.asked`, also from `--unchanged` on the same bytes) has a new question id
 (`question_keys.fresh`), so a retry of the old yes repeats its receipt, and the new wait waits for
 his own answer. The digest of an approval (`digest.of_texts`, with no chart and no load) is no
@@ -286,14 +298,20 @@ blocked task, an order) keep their messages until steps 4 and 5 of the plan of 2
 
 The asks are in the task's record, not in the server's delivery entries, so the server's look
 reads them there: for each open ask of a task whose sender is not the live session (a session that
-is gone, or the server), it reads the ask's thread after the ask's message (`read_thread`) and
+is gone, or the server), told by the sender's Claude Code id that the ask keeps against the live
+session's id (`addons/inbox/live.py::claude_of`), as `addons/inbox/replies.py::gone` compares two
+ids today, it reads the ask's thread after the ask's message (`read_thread`) and
 wakes the live session once for each reply of his that it did not wake for (`lem: SLUG inbox`),
 with the ids of those replies kept in the ask, as `Entry.woke` keeps them for the server's own
 questions today (`addons/inbox/replies.py`). The woken session, and every session of the task at
 its start, runs `lem ask show SLUG`: for each open ask it reads the thread after the ask's message
 and prints each reply of his that no `took` recorded, by its id; the session takes each with `lem
 ask took SLUG --inbox REPLY_ID` (or `--typed` for his words) before it does anything else with that
-ask. `lem ask show` also runs the due effects ("One answer"). A session at its start closes no ask
+ask. `lem ask show` also runs the due effects ("One answer"), and sends each ask that has no
+receipt as the session that runs it, with the ask's stored idempotency key, and records that
+session as its sender: an ask a session wrote and never sent reaches the Inbox from the next live
+session, and his reply comes back to it (decision 2 of the ladder; the server still sends only for
+a task with no live session, criterion 7). A session at its start closes no ask
 before that read: `lem ask close` is only for an ask whose wait left another way (the task was
 dropped, a breaker replaced the question).
 
