@@ -245,6 +245,14 @@ identity of an answer here. `lem ask took` on a criteria ask writes nothing itse
 with no note runs the approve above; a note is printed for the session's read, and the session runs
 one of the two commands.
 
+Each of the two commands, when the criteria ask is open, writes in the same write as his answer
+the effects that answer owes: the withdrawal of the criteria ask's Inbox question by its
+`MESSAGE/KEY`, with an idempotency key of the ask and the answer, and the stop of its page while
+one runs. They are due effects as in "One answer": run at once, marked done, and run again by the
+next `lem ask took`, `lem ask show` and the server's look of a task with no live session while
+one fails. So his answer to the criteria, given anywhere, takes the criteria's question out of the
+other places (criterion 4; decision 7 of the ladder).
+
 One rule reads both places, and the session says in one line how it read each note:
 
 - Approve or Yes with no note is his yes.
@@ -324,12 +332,21 @@ server's old note in the Inbox. The record keeps every old key as `BEFORE` wrote
 two-release rule). `lem ask show` lists such a wait: the criteria's wait with no ask, and each open
 card question with its text and options. The session asks each again as an ask (`lem ask put
 --criteria`, or `lem ask put --file FILE --replaces QUESTION_ID`, which the ask keeps); the old
-card question stays as `BEFORE` wrote it and is read as replaced by that ask. The server's old note
-for the interview's or the criteria's hold leaves the look with this step, so its own rule
-withdraws it (`addons/inbox/rules.py`, `action`: an entry with a session whose wait is gone is
-withdrawn; one with none is forgotten). A test reads a record of `BEFORE`'s form with an open card
-question and a criteria wait, finds each old key in the record the new code writes, and finds both
-in `lem ask show`.
+card question stays as `BEFORE` wrote it and is read as replaced by that ask. The server makes no
+new question for the interview's or the criteria's hold, but it keeps each old one of those kinds
+that is already in the Inbox until a session of the task read it, as the release before promised
+(`skills/lem/harness/claude-code/ask-owner.md`, "The wake": "the server keeps that question open
+and wakes the next session of the task"), and wakes the live session for a reply to it as
+`addons/inbox/replies.py` does today. `lem ask show` lists each such old question with his replies
+to it; the session reads his words there first and takes them as his answer to the wait they name
+(the old criteria message names its wait's question by the folder of its attached copy,
+`inbox/QID/criteria.md`, `model/owner/hold_question.py::asked_id`): a typed "Yes" is `lem criteria
+approve --question ID`, by the same read as a typed answer. Only then does the server withdraw the
+old question, and the session asks nothing again that he answered there (decision 8 of the
+ladder). The server decides nothing: only the session records an answer. A test reads a record of
+`BEFORE`'s form with an open card question and a criteria wait, finds each old key in the record
+the new code writes, and finds both in `lem ask show`; a unit case keeps an old criteria entry of
+the server until a session read it, and takes a typed "Yes" from it.
 
 ### No Inbox
 
