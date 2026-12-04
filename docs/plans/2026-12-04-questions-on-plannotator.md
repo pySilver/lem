@@ -77,7 +77,8 @@ in the Inbox message, its prompt, its option labels, and its state: `open`, `ans
 answer and where it came from, or `withdrawn`), the Inbox message id and thread id once it is
 sent and who sent it (`session` or `server`), the page that shows it (its pid, address and file)
 while one runs, `dismissed` once the owner closed a page with no answer, and, for the criteria,
-the digest of the criteria it asks about. The old `questions` record of the `lem-ask` cards stays
+the id of the wait's question and the mark of the bytes it shows (its answer is that question's,
+"The criteria answer"). The old `questions` record of the `lem-ask` cards stays
 readable and is no longer written.
 
 ```mermaid
@@ -126,8 +127,10 @@ withdraws each answered question in the Inbox by its `MESSAGE/KEY` in `supersede
 running page; the questions left open stay in the Inbox, and the session opens a page with only
 those when it still needs them at the Mac. A second answer to an answered question records
 nothing and prints the answer on record and where it came from, so the session says it in the
-thread. An answer to an ask about criteria whose digest is no longer the waiting one records
-nothing and says that it answered an older text.
+thread. An answer to the criteria ask is the wait's question's, not the ask's: it is recorded by
+`lem criteria approve` or `lem criteria change --typed` with `--question ID` ("The criteria
+answer"), and an answer to a wait that no longer stands records nothing and says that it answered
+an older text.
 
 ```mermaid
 flowchart TD
@@ -144,14 +147,52 @@ flowchart TD
 
 ### The criteria answer
 
-The criteria ask is the criteria Markdown that `criteria-read-well-in-inbox` makes for the Inbox,
-with one `:::question` under it (Yes, No, and the box for his note), bound to the digest of
-`criteria.md`. One rule reads both places: Approve or Yes with no note is his yes (`lem criteria
-approve --shown DIGEST`); a note is read by the session, which says in one line how it read each
-note: a note that names a criterion or the set's scope is his No (`lem criteria change --typed`),
-also in doubt; a note that only gives a direction is his yes, and goes into `directions.md`; a
-closed page is neither. `lem criteria approve` of the same digest by the owner a second time
-records no second approval and prints the first.
+The criteria ask is built by Lem, not from a session's file: `lem ask put SLUG --criteria` makes
+the criteria Markdown that `criteria-read-well-in-inbox` makes for the Inbox, with one
+`:::question` under it (Yes, No, and the box for his note). It is bound to the wait's own
+question, the `criterion` question of `model/criteria/waits.py` (`waits.question_of`), by that
+question's id, and the ask keeps the id and the mark of the bytes it shows (`digest.shown`, the
+mark that `--shown` checks). The wait's question stays the one record of his answer to the
+criteria, as it is today: the ask keeps no answer of its own for it, and `lem ask show` reads the
+answer there. So the first answer, its exact wait and the change of the criteria record are one
+write of the task's record, by one of two commands, each with `--question ID`:
+
+- `lem criteria approve SLUG --shown MARK --question ID`: his yes on the question and the approval
+  in one write (`approve.approved`, as `yes.answered_yes` does today);
+- `lem criteria change SLUG --typed --words NOTE --question ID`: his No on the question
+  (`change.typed`).
+
+Each refuses an `ID` that is not the question of the wait that stands, and prints the answer on
+record for `ID` and where it came from; the session then says in the thread that he answered an
+older text. An approve whose `ID` is answered Yes already prints the approval that ended that wait
+(`Waited.ended_by`) and records none: the second Yes of criterion 4, step 5. A new wait
+(`waits.asked`, also from `--unchanged` on the same bytes) has a new question id
+(`question_keys.fresh`), so a retry of the old yes repeats its receipt, and the new wait waits for
+his own answer. The digest of an approval (`digest.of_texts`, with no chart and no load) is no
+identity of an answer here. `lem ask took` on a criteria ask writes nothing itself: Approve or Yes
+with no note runs the approve above; a note is printed for the session's read, and the session runs
+one of the two commands.
+
+One rule reads both places, and the session says in one line how it read each note:
+
+- Approve or Yes with no note is his yes.
+- A note that names a criterion or the set's scope is his No, also in doubt, with Approve, Yes,
+  Send Feedback, No or no pick: `--typed` with his note, then the changed criteria.
+- A note that only gives a direction, with Approve or Yes (or Send Feedback, as criterion 5 reads
+  it), is his yes, and the note goes into `directions.md`.
+- An explicit No is never his yes: with a note that only gives a direction, his No is recorded
+  with that note, the note goes into `directions.md`, and the same text waits again
+  (`--unchanged`, as `change.unchanged` does today); with no note, his No is recorded with the
+  words "No, with no note" and the session asks in the thread, as a `:::question-text`, what
+  should change.
+- A note on the attached copy of the criteria with no pick in the Inbox is read as a note: one
+  that names a criterion is his No; one that only gives a direction goes into `directions.md`,
+  and the question stays open, since no pick of his said Yes.
+- A closed page is neither.
+- The fast track's one criterion is a line, and its answer takes the path of `stages/new.md`,
+  "The fast track", as today (`change.changeable` refuses the fast track): his Yes approves it;
+  his words of a change go into `criteria.md` and the one criterion is asked again as a new ask;
+  a No with no words asks him in the thread what it should say.
 
 ### Who sends
 
@@ -250,13 +291,15 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    `Q<n>` forms of `plannotator inbox --help`), `lem ask took` (`--inbox FILE`, `--typed`), the
    withdrawal of answered questions by `supersedes`, the second answer that changes nothing and
    says where the first came from, `lem ask close` for a wait that left another way, and the
-   criteria ask: its Markdown from `criteria-read-well-in-inbox`'s renderer with one Yes or No
-   question, its binding to the criteria's digest, and `lem criteria approve` that records one
-   approval for two yeses to the same digest. A unit case for each step of criteria 4 and 5, and
-   one for each refusal of criterion 9.
+   criteria ask (`lem ask put --criteria`): its Markdown from `criteria-read-well-in-inbox`'s
+   renderer with one Yes or No question, its binding to the wait's question by its id, and
+   `--question ID` on `lem criteria approve` and `lem criteria change --typed`, each refused for a
+   wait that no longer stands, and an approve of a question answered Yes already that prints the
+   approval that ended its wait and records none. A unit case for each step of criteria 4 and 5,
+   each input of the read's rule ("The criteria answer"), and one for each refusal of criterion 9.
    Criteria: 2, 4, 5, 9. Files: `src/lem/model/` (the reader, the answer rules),
    `src/lem/app/asks/`, `src/lem/cli/ask/`, `src/lem/app/criteria/approve.py`,
-   `src/lem/model/criteria/`, `tests/`.
+   `src/lem/app/criteria/typed.py`, `src/lem/cli/criteria/`, `src/lem/model/criteria/`, `tests/`.
 
 5. **The page at the Mac.** `lem ask page`: the port's `annotate`, the overlay over the task's
    session with no focus (the overlay calls of the removed `cli/ask/overlay.py`, from git, moved
@@ -315,9 +358,13 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
   and `waiting.py` read it, and they go; a file that has it must still load (the two-release rule).
 - **The session's id in a send is the task's Claude Code session of the agterm session that runs
   the command**, read from the task's `sessions.jsonl`, as `addons/inbox` names a session today.
-- **The criteria's second yes is one approval.** `lem criteria approve` by the owner of a digest
-  he approved already prints that approval and records none (Astra's obstacle at
-  `tests/unit/criteria/test_approve.py:93-100`).
+- **The criteria's answer is the wait's question's, and its identity is that question's id.**
+  The wait's `criterion` question already records the first answer of a wait, with a new id for
+  each new wait (`model/criteria/waits.py`, `question_keys.fresh`), so the ask keeps no answer of
+  its own for the criteria: one write records his answer, its exact wait and the change of the
+  criteria record. A second Yes to the same question prints the approval that ended its wait and
+  records none (Astra's obstacle at `tests/unit/criteria/test_approve.py:93-100`; the talk's
+  questions 1 and 2).
 
 ## What it will not verify
 
