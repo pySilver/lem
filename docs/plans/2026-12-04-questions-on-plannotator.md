@@ -221,14 +221,62 @@ One rule reads both places, and the session says in one line how it read each no
 
 ### Who sends
 
-The task's live session sends its own ask (`lem ask put`), as itself: the send names the
-session's Claude Code id (`plannotator inbox call --session claude-code:ID`, as the server sends
-today in `addons/inbox`), so that his reply comes back into that session. The server sends an ask
-only when the task has no live session, from the ask's file in the record, and never a second
-copy of an ask that a session sent. The server no longer makes a message for the hold of the
+The task's live session sends its own ask (`lem ask put`), as itself: `lem ask put` runs
+`plannotator inbox call send_message -` with no `--session`, so the Inbox files it under the
+session that the shell names, the Claude Code session whose Bash tool runs the command
+(`plannotator inbox call --help`: "Otherwise the session this shell names"). The caller is the
+sender by construction, and no id is read from `sessions.jsonl` (`addons/inbox/live.py::claude_of`
+can find none for a live session). The contract case of task 3 sends from a shell that names a
+session, by the variable Plannotator reads for it (its source at `v0.29.17`, which the builder
+reads), and finds the message under that session (`read_thread`). His reply wakes that session
+only through Plannotator's plugin of Claude Code (`plannotator inbox --help`, "Claude Code with the
+Plannotator plugin"), so `lem doctor` gets a required row: the plugin `plannotator@plannotator`
+enabled in Claude Code. A live session that still hears no wake reads his replies at its next
+`lem ask show` (below).
+
+`lem ask put` writes the ask, its message and its idempotency key (`lem-SLUG-QID`) into the
+record before the send, as the server saves a payload before its call today
+(`addons/inbox/delivery.py`, `Delivery.new`), and writes the receipt after it. The server sends
+an ask only when the task has no live session and the ask has no receipt, from the ask's stored
+message with the same key, so a send the Inbox took just before the session stopped is returned,
+not posted twice (`plannotator inbox --help`, `idempotency_key`: "Sending again with the same key
+returns the first message"); the receipt it gets goes into the ask. Whether the Inbox returns the
+first message when the second send comes from another sender is checked by a contract case of
+task 6. The server no longer makes a message for the hold of the
 interview or of the criteria: the ask is that message, so the note "SLUG waits for the owner."
 with an empty box cannot go out for them. The server's other rows (a breaker, a plan, a merge, a
 blocked task, an order) keep their messages until steps 4 and 5 of the plan of 2026-12-03.
+
+### His reply when the session that asked is gone
+
+The asks are in the task's record, not in the server's delivery entries, so the server's look
+reads them there: for each open ask of a task whose sender is not the live session (a session that
+is gone, or the server), it reads the ask's thread after the ask's message (`read_thread`) and
+wakes the live session once for each reply of his that it did not wake for (`lem: SLUG inbox`),
+with the ids of those replies kept in the ask, as `Entry.woke` keeps them for the server's own
+questions today (`addons/inbox/replies.py`). The woken session, and every session of the task at
+its start, runs `lem ask show SLUG`: for each open ask it reads the thread after the ask's message
+and prints each reply of his that no `took` recorded, by its id; the session takes each with `lem
+ask took SLUG --inbox REPLY_ID` (or `--typed` for his words) before it does anything else with that
+ask. `lem ask show` also runs the due effects ("One answer"). A session at its start closes no ask
+before that read: `lem ask close` is only for an ask whose wait left another way (the task was
+dropped, a breaker replaced the question).
+
+### A wait from the release before
+
+A task can carry into this release a wait that the release before began: an open card question in
+`Task.questions` (topic `card`, no answer), or a wait of the interview or the criteria with the
+server's old note in the Inbox. The record keeps every old key as `BEFORE` wrote it: the
+`Question` record and its fields stay, and a write of the task writes them back unchanged (the
+two-release rule). `lem ask show` lists such a wait: the criteria's wait with no ask, and each open
+card question with its text and options. The session asks each again as an ask (`lem ask put
+--criteria`, or `lem ask put --file FILE --replaces QUESTION_ID`, which the ask keeps); the old
+card question stays as `BEFORE` wrote it and is read as replaced by that ask. The server's old note
+for the interview's or the criteria's hold leaves the look with this step, so its own rule
+withdraws it (`addons/inbox/rules.py`, `action`: an entry with a session whose wait is gone is
+withdrawn; one with none is forgotten). A test reads a record of `BEFORE`'s form with an open card
+question and a criteria wait, finds each old key in the record the new code writes, and finds both
+in `lem ask show`.
 
 ### No Inbox
 
@@ -299,13 +347,16 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    prompt; each choice question with its options and one `Recommended:`; past his yes, the parts
    of one page with all he needs to decide: the agreed outcome, a numbered case, a chart where the
    logic branches, each option with what he would see, and one of `Holds up:` or `Stopped:`), the
-   kind rule (a page or a line), and `lem ask put` and `lem ask show`. The port's `Message` gets
-   `supersedes` and `attachments`, and its send names the session (`--session claude-code:ID`,
-   with ID from the task's `sessions.jsonl` of the agterm session that runs the command). With no
-   Inbox that runs, `put` exits 1 with the fix of `lem doctor`; with no tailnet address it sends,
-   and `lem doctor` warns. A contract case checks against the installed Plannotator that a message
-   sent through the CLI with `--session` is filed under that session (`read_thread`), the claim the
-   interview left untested.
+   kind rule (a page or a line), and `lem ask put` and `lem ask show` (with the open asks' replies
+   that no `took` recorded, and the waits of the release before: "A wait from the release
+   before"). The port's `Message` gets `supersedes`, `attachments` and the idempotency key; `put`
+   writes the ask, its message and its key before the send and the receipt after it, and its send
+   passes no `--session`, so the Inbox files it under the session the shell names ("Who sends").
+   `lem doctor` gets the required row of the plugin `plannotator@plannotator` in Claude Code. With
+   no Inbox that runs, `put` exits 1 with the fix of `lem doctor`; with no tailnet address it
+   sends, and `lem doctor` warns. A contract case checks against the installed Plannotator that a
+   message sent through the CLI from a shell that names a session is filed under that session
+   (`read_thread`), the claim the interview left untested.
    Criteria: 1, 3 (the kind), 7 (steps 1 to 3), 10. Files: `src/lem/records/`, `src/lem/model/`
    (a new `asks` module), `src/lem/app/` (a new `asks` package), `src/lem/cli/ask/`,
    `src/lem/ports/plannotator_inbox.py`, `src/lem/adapters/plannotator_inbox.py`,
@@ -342,12 +393,16 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
 
 6. **The server sends only what no live session carries.** In `src/lem/addons/inbox/`: the waits of
    the interview's and the criteria's holds make no message of their own (no `common()` note for
-   them); an ask with no message and no live session goes from its file, as the server, and its
-   message id goes into the ask; an ask a session sent is never sent again; a reply in the thread
-   of an ask whose session is gone wakes the task's next session, also when the server sent the
-   ask with no session (`replies.py`, Astra's obstacle of the grilling); `can_send` needs the Inbox
-   to run, not a tailnet address. A unit case for criterion 1's three questions in one message and
-   no note, and one for each step of criterion 7.
+   them); an ask with no receipt and no live session goes from its stored message with its own
+   idempotency key, as the server, and its receipt goes into the ask; an ask with a receipt is
+   never sent again; the look reads the open asks in the tasks' records, and a reply in the thread
+   of an ask whose sender is not the live session (a session that is gone, or the server) wakes
+   the live session once for each reply, with the replies it woke for kept in the ask ("His reply
+   when the session that asked is gone"; Astra's obstacle of the grilling); the look runs an ask's
+   due effects for a task with no live session; `can_send` needs the Inbox to run, not a tailnet
+   address. A unit case for criterion 1's three questions in one message and no note, one for each
+   step of criterion 7, and one for a send the Inbox took before the session stopped. A contract
+   case sends the same message with the same key from two senders and finds one message.
    Criteria: 1, 2, 7 (step 4), 10. Files: `src/lem/addons/inbox/`, `src/lem/model/owner/`,
    `tests/unit/addons/`.
 
@@ -356,7 +411,9 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    `took`, `close`, the kind rule, the criteria rule of criterion 5, who sends, the reply), and
    `show-page.md`; the stages `interview.md`, `new.md`, `init.md` (its Jev question becomes an
    ask), `ladder.md` and `breaker.md` where they name a card; `prompts/session.md` (the session
-   sends its own ask; `lem ask close` at the start); `skills/lem-panel/SKILL.md` and
+   sends its own ask; `lem ask show` at the start and on a wake `lem: SLUG inbox`, and each reply
+   it prints taken with `lem ask took` before anything else; `lem ask close` only for a wait that
+   left another way); `skills/lem-panel/SKILL.md` and
    `skills/lem-ask-expert/SKILL.md`; `skills/lem/assets/handover.html`. No file of Lem's skills,
    stages, prompts or harness names `lem-ask`, a card page, the pick by time or `setup-goal`. The
    docs: `docs/when-lem-needs-you.md`, `docs/settings.md` (`[auto_pick]` and `[ask]` parked,
@@ -384,8 +441,14 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
   bend the same criterion.
 - **The `[ask]` table loads and does nothing, as `[auto_pick]` does.** Only `cli/ask/preferences.py`
   and `waiting.py` read it, and they go; a file that has it must still load (the two-release rule).
-- **The session's id in a send is the task's Claude Code session of the agterm session that runs
-  the command**, read from the task's `sessions.jsonl`, as `addons/inbox` names a session today.
+- **A session's send names no session of Lem's reading: the Inbox files it under the session the
+  shell names.** `plannotator inbox call --help` says that a call with no `--session` is the
+  session this shell names, so the sender is the caller by construction, and a live session whose
+  `sessions.jsonl` gives no Claude Code id (`addons/inbox/live.py::claude_of`) still sends as
+  itself (the talk's questions 4 and 11).
+- **An ask is written with its idempotency key before its send.** The server's send of an ask with
+  no receipt uses the same key, so a send the Inbox took just before the session stopped comes
+  back as the first message, not as a second copy (the talk's question 4).
 - **The criteria's answer is the wait's question's, and its identity is that question's id.**
   The wait's `criterion` question already records the first answer of a wait, with a new id for
   each new wait (`model/criteria/waits.py`, `question_keys.fresh`), so the ask keeps no answer of
