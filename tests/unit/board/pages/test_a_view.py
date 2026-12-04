@@ -25,7 +25,7 @@ from lem.board.views import pages
 from lem.board.views.activity import tell_task
 from lem.board.views.ask import Ask
 from lem.board.views.gather import gather
-from lem.board.views.panel.opened import Opened
+from lem.board.views.panel.opened import Retention
 from lem.board.views.waits import view as waits
 from lem.board.views.world import Clock, Place
 from lem.store import places, tasks
@@ -78,7 +78,7 @@ def viewers() -> list[object]:
 
 def page_of(seen: World) -> str:
     """The HTML of the page the world's viewer asks for."""
-    return render.section("page.html", pages.page(seen, opened=Opened()))
+    return render.section("page.html", pages.page(seen, retention=Retention()))
 
 
 @pytest.mark.parametrize("viewer", viewers())

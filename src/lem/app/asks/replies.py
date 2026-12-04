@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 
 
 type Asks = tuple[Ask, ...]
+# The author's kind of a message of the owner in a thread.
+PERSON = "person"
 
 
 class Reply(Frozen, frozen=True, kw_only=True):
@@ -31,11 +33,6 @@ class Reply(Frozen, frozen=True, kw_only=True):
     asks: tuple[str, ...]
 
 
-def order(thread: Thread) -> dict[str, int]:
-    """The place of each message in the thread, by its id."""
-    return {message.id: number for number, message in enumerate(thread.messages)}
-
-
 def comes_after(places: dict[str, int], ask: Ask, index: int) -> bool:
     """Whether the message at `index` of the thread comes after the ask's message."""
     message = ask.receipt.message_id if ask.receipt else ""
@@ -44,7 +41,7 @@ def comes_after(places: dict[str, int], ask: Ask, index: int) -> bool:
 
 def answering(thread: Thread, index: int, asks: Asks) -> tuple[str, ...]:
     """The asks the reply at `index` of the thread comes after and that have not handled it."""
-    places = order(thread)
+    places = {message.id: number for number, message in enumerate(thread.messages)}
     reply = thread.messages[index].id
     before = [ask for ask in asks if comes_after(places, ask, index)]
     return tuple(ask.id for ask in before if reply not in ask.handled)
@@ -66,7 +63,7 @@ def of_thread(thread: Thread, asks: Asks) -> tuple[Reply, ...]:
     found = []
     for index, message in enumerate(thread.messages):
         named = answering(thread, index, asks)
-        if message.author.kind == "person" and named:
+        if message.author.kind == PERSON and named:
             found.append(reply_of(thread, message, named))
     return tuple(found)
 
@@ -86,3 +83,13 @@ def unhandled(inbox: Inbox, asks: Asks) -> tuple[Reply, ...]:
             ),
         )
     )
+
+
+def owners_after(thread: Thread, message: str) -> tuple[ThreadMessage, ...]:
+    """The owner's messages in `thread` after its message `message`; none when the thread does
+    not hold that message."""
+    ids = [one.id for one in thread.messages]
+    if message not in ids:
+        return ()
+    after = thread.messages[ids.index(message) + 1 :]
+    return tuple(one for one in after if one.author.kind == PERSON)

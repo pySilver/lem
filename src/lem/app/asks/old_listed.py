@@ -16,7 +16,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.app.asks import old_notes
+from lem.app.asks import old_notes, replies
 from lem.app.criteria.where import NAME
 from lem.model.criteria import digest
 from lem.model.criteria.unblocked import unblocked
@@ -77,11 +77,7 @@ def shown_of(folder: Path, copy: str) -> str | None:
 
 def replies_to(thread: Thread, message: str) -> tuple[Reply, ...]:
     """The owner's replies in `thread` after the note's `message`."""
-    ids = [one.id for one in thread.messages]
-    if message not in ids:
-        return ()
-    after = thread.messages[ids.index(message) + 1 :]
-    owners = (one for one in after if one.author.kind == "person")
+    owners = replies.owners_after(thread, message)
     return tuple(Reply(id=one.id, body=one.body) for one in owners)
 
 

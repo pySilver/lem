@@ -25,7 +25,7 @@ KEPT = "kept.json"
 READ = "read.json"
 
 
-def decoded[Kept](path: Path, kind: type[Kept]) -> Kept | None:
+def decoded[Listed](path: Path, kind: type[Listed]) -> Listed | None:
     """The list at `path`, or None when there is none."""
     try:
         raw = path.read_bytes()

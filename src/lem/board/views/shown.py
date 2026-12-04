@@ -9,7 +9,7 @@ from lem.board.views.artifacts.tab import artifacts
 from lem.board.views.checks.tab import checks
 from lem.board.views.criteria.tab import criteria
 from lem.board.views.panel import panel
-from lem.board.views.panel.opened import Opened, Sections
+from lem.board.views.panel.opened import Retention, Sections
 from lem.board.views.timeline import view as timeline
 
 if TYPE_CHECKING:
@@ -28,10 +28,10 @@ SHOWS: Mapping[str, Shows] = MappingProxyType(
 )
 
 
-def panel_of(world: World, opened: Opened) -> Panel | None:
+def panel_of(world: World, retention: Retention) -> Panel | None:
     """The panel of the task the address opens, on its tab."""
     slug = world.viewer.task
     if slug is None:
         return None
     shows = SHOWS.get(world.viewer.tab, "overview")
-    return panel.panel(world, slug, shows, SECTIONS, opened)
+    return panel.panel(world, slug, shows, SECTIONS, retention)

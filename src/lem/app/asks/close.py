@@ -50,10 +50,9 @@ def close(
     ask_id, why = asked
     state = places.workspace(folder).state
     release.checked(state, slug)
-    said = " ".join(why.split())
-    done = taking.wrote(state, slug, ask_id, partial(closing, said))
-    said = Closed(
+    reason = " ".join(why.split())
+    done = taking.wrote(state, slug, ask_id, partial(closing, reason))
+    taking.settled(state, slug, plannotator, Took(task=slug))
+    return Closed(
         task=slug, ask=ask_id, withdrawn=tuple(one.question for one in done.recorded)
     )
-    taking.settled(state, slug, plannotator, Took(task=slug))
-    return said

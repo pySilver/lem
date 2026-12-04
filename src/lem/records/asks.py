@@ -26,6 +26,7 @@ type Kind = Literal["page", "line"]
 type Block = Literal["question", "question-multi", "question-text"]
 type State = Literal["open", "answered", "withdrawn"]
 type Source = Literal["page", "inbox", "typed"]
+SOURCES: tuple[Source, ...] = ("page", "inbox", "typed")
 
 
 class Answer(Frozen, frozen=True, kw_only=True):

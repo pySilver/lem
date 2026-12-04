@@ -23,7 +23,7 @@ nothing and is refused as an answer to an older text.
 
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 import click
 import msgspec
@@ -32,6 +32,7 @@ from lem.app.asks import inbox
 from lem.app.criteria import answer_no, change, typed
 from lem.cli import place
 from lem.cli.checks import Given, exactly_one
+from lem.records.asks import SOURCES, Source
 
 if TYPE_CHECKING:
     from lem.model.criteria.note import Shown
@@ -50,7 +51,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     pairs: bool = False
     unchanged: bool = False
     question: str | None = None
-    source: Literal["page", "inbox", "typed"] | None = None
+    source: Source | None = None
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
@@ -115,7 +116,7 @@ COMMAND = click.Command(
         ),
         click.Option(
             ["--source"],
-            type=click.Choice(("page", "inbox", "typed")),
+            type=click.Choice(SOURCES),
             help="with --question: where his answer came from",
         ),
     ],

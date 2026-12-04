@@ -11,12 +11,12 @@ from lem.board.inputs.task.panel import Missing, Panel
 from lem.board.views import owed, standing
 from lem.board.views.artifacts.listing import count
 from lem.board.views.panel import head, overview, shown, steps, tabs
-from lem.board.views.panel.opened import NO_SECTIONS, NOTHING_OPENED, Shown
+from lem.board.views.panel.opened import NO_RETENTION, NO_SECTIONS, Shown
 
 if TYPE_CHECKING:
     from lem.board.inputs.task.overview import Overview
     from lem.board.inputs.task.panel import Shows
-    from lem.board.views.panel.opened import Opened, Sections
+    from lem.board.views.panel.opened import Retention, Sections
     from lem.board.views.world import Seen, World
 
 
@@ -25,7 +25,7 @@ def panel(
     slug: str,
     shows: Shows,
     sections: Sections = NO_SECTIONS,
-    opened: Opened = NOTHING_OPENED,
+    retention: Retention = NO_RETENTION,
 ) -> Panel:
     """The panel of task `slug` on the tab `shows`."""
     seen = found(world, slug)
@@ -41,7 +41,7 @@ def panel(
         tabs=tabs.tabs(world, slug, shows, count(seen)),
     )
     if shows == "overview":
-        return base(overview=first(task, opened))
+        return base(overview=first(task, retention))
     return steps.body(base, shows, task, sections)
 
 
@@ -51,10 +51,10 @@ def found(world: World, slug: str) -> Seen | None:
     return next(named, None)
 
 
-def first(task: Shown, opened: Opened) -> Overview:
+def first(task: Shown, retention: Retention) -> Overview:
     """The tab Overview."""
     world, seen = task.world, task.seen
-    return overview.overview(world, seen, task.rows, task.standing, opened.keep_days)
+    return overview.overview(world, seen, task.rows, task.standing, retention.keep_days)
 
 
 def missing(world: World, slug: str) -> Panel:

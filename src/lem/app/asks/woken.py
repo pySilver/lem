@@ -15,6 +15,7 @@ from functools import partial
 from itertools import chain
 from typing import TYPE_CHECKING
 
+from lem.app.asks import replies
 from lem.app.decisions.writing import updated
 from lem.model.asks import kept
 
@@ -23,13 +24,12 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator_messages import Messages
-    from lem.ports.plannotator_threads import Thread, ThreadMessage
+    from lem.ports.plannotator_threads import Thread
     from lem.records.asks import Ask
     from lem.records.record import Record
 
 type Found = Mapping[str, tuple[str, ...]]
 type Threads = Mapping[str, Thread]
-PERSON = "person"
 
 
 def thread_of(ask: Ask) -> str:
@@ -37,22 +37,13 @@ def thread_of(ask: Ask) -> str:
     return ask.receipt.thread_id if ask.receipt else ""
 
 
-def new_reply(message: ThreadMessage, done: frozenset[str]) -> bool:
-    """Whether `message` is a reply of the owner's that is not in `done`."""
-    return message.author.kind == PERSON and message.id not in done
-
-
 def fresh(threads: Threads, ask: Ask) -> tuple[str, ...]:
     """The owner's replies in the ask's thread of `threads` after the ask's message that no
     session was woken for and that no `lem ask took` handled."""
-    thread = threads[thread_of(ask)]
-    ids = [message.id for message in thread.messages]
     message = ask.receipt.message_id if ask.receipt else ""
-    if message not in ids:
-        return ()
     done = frozenset((*ask.woken, *ask.handled))
-    after = thread.messages[ids.index(message) + 1 :]
-    return tuple(one.id for one in after if new_reply(one, done))
+    after = replies.owners_after(threads[thread_of(ask)], message)
+    return tuple(one.id for one in after if one.id not in done)
 
 
 def marked(record: Record, found: Found) -> Record:

@@ -72,7 +72,7 @@ def one(delivery: Delivery, port: Effects, look: Look, live: Live) -> None:
         return
     claude = live.get(look.record.task.slug)
     if claude:
-        heard(delivery, port, look, claude)
+        wake_live(delivery, port, look, claude)
 
 
 def alone(delivery: Delivery, port: Effects, look: Look) -> None:
@@ -88,7 +88,7 @@ def alone(delivery: Delivery, port: Effects, look: Look) -> None:
         delivery.problem(why)
 
 
-def heard(delivery: Delivery, port: Effects, look: Look, claude: str) -> None:
+def wake_live(delivery: Delivery, port: Effects, look: Look, claude: str) -> None:
     """The task's live session `claude` is woken once for the owner's replies to the asks it
     did not send."""
     wake = partial(delivery.wake, look.record.task.slug)

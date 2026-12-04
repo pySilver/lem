@@ -77,7 +77,7 @@ def message(
         project_path=project,
         thread=wait.task,
         subject=f"{wait.task}: {wait.kind}",
-        attachments=(*filter(None, (attachment,)), *written.paths()),
+        attachments=(*((attachment,) if attachment else ()), *written.paths()),
     )
     return Entry(wait=wait, key=key, payload=payload)
 

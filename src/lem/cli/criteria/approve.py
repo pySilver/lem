@@ -26,7 +26,7 @@ names it; else the answer is refused as one to an older text.
 
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 import click
 import msgspec
@@ -35,11 +35,10 @@ from lem.app.asks import inbox
 from lem.app.criteria import answer_yes, approve
 from lem.cli import place
 from lem.cli.checks import Given, at_most_one
+from lem.records.asks import SOURCES, Source
 
 if TYPE_CHECKING:
     from lem.records.approvals import Approval
-
-SOURCES = ("page", "inbox", "typed")
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -52,7 +51,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     alone: bool = False
     shown: str | None = None
     question: str | None = None
-    source: Literal["page", "inbox", "typed"] | None = None
+    source: Source | None = None
 
 
 def asked(call: Call) -> approve.Asked:

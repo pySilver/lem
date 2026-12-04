@@ -1,6 +1,6 @@
 """What a task's panel is drawn with beyond the world and the task's name: the other views'
-tabs (`Sections`), what the settings give its Overview (`Opened`), and the task as every part of
-the panel reads it (`Shown`)."""
+tabs (`Sections`), what the settings give its Overview (`Retention`), and the task as every part
+of the panel reads it (`Shown`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -25,7 +25,7 @@ class Sections(NamedTuple):
     artifacts: Callable[[World, Seen], Artifacts] | None = None
 
 
-class Opened(NamedTuple):
+class Retention(NamedTuple):
     """The days a pruned task's folder kept everything (`state.keep_days`, None while the
     settings do not read)."""
 
@@ -43,4 +43,4 @@ class Shown(NamedTuple):
 
 
 NO_SECTIONS = Sections()
-NOTHING_OPENED = Opened()
+NO_RETENTION = Retention()

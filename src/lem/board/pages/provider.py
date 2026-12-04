@@ -45,7 +45,7 @@ def inputs(
         joined.with_addons(request, drawn),
         wanted(parse_qs(str(query))),
         live.note_of(space.checkout, drawn.viewer.task),
-        selection(found.found.settings.state.keep_days),
+        retention(found.found.settings.state.keep_days),
         switcher=switcher,
     )
 
@@ -69,6 +69,6 @@ def switcher_of(request: Request, drawn: World) -> Switcher | None:
     )
 
 
-def selection(days: int) -> opened.Opened:
+def retention(days: int) -> opened.Retention:
     """What the settings give a task's Overview."""
-    return opened.Opened(keep_days=days)
+    return opened.Retention(keep_days=days)

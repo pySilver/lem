@@ -29,15 +29,15 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask, Question
 
 
-def question_of(ask: Ask, number: str) -> Question:
-    """The question `number` of the ask; refused when it has none."""
+def question_of(ask: Ask, number: str, slug: str) -> Question:
+    """The question `number` of the ask of the task `slug`; refused when it has none."""
     numbered = {str(one.number): one for one in ask.questions}
     found = numbered.get(number)
     if found is None:
         raise Refusal(
             "no-question",
             f"the ask {ask.id} has no question {number} (it has {len(ask.questions)})",
-            f"lem ask show {ask.thread} lists each question that waits as ASK/N",
+            f"lem ask show {slug} lists each question that waits as ASK/N",
         )
     return found
 
@@ -64,9 +64,9 @@ def pick_of(question: Question, words: str) -> Pick:
     return Pick(number=question.number, picked=(label,), words=label)
 
 
-def step_of(ask: Ask, typed: Typed) -> taking.Step:
-    """The step that records his words on their question."""
-    pick = pick_of(question_of(ask, typed.number), typed.words)
+def step_of(ask: Ask, typed: Typed, slug: str) -> taking.Step:
+    """The step that records his words on their question of the task `slug`."""
+    pick = pick_of(question_of(ask, typed.number, slug), typed.words)
     handled = (typed.reply,) if typed.reply else ()
     return taking.answered((pick,), ("typed", clock.now(), None), handled)
 
@@ -77,7 +77,7 @@ def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Too
     ask = taking.found(release.checked(state, slug), typed.ask)
     if ask.criteria is not None:
         raise criteria_refused(ask, slug)
-    done = taking.wrote(state, slug, ask.id, step_of(ask, typed))
+    done = taking.wrote(state, slug, ask.id, step_of(ask, typed, slug))
     waiting = page_end.waiting(done.ask)
     said = Took(task=slug, recorded=done.recorded, before=done.before, waiting=waiting)
     return taking.settled(state, slug, plannotator, said)

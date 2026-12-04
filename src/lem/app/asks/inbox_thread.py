@@ -40,7 +40,7 @@ def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
         one.id
         for thread in threads.values()
         for one in thread.messages
-        if one.author.kind == "person"
+        if one.author.kind == replies.PERSON
     }
     if reply_id not in people:
         raise Refusal(
