@@ -4,14 +4,18 @@ outcome that a question past the owner's yes needs.
 
 A line inside a code fence is code: it opens no block and counts as no part; a fence that never
 closes is refused (`model/criteria/fences.py`). The Inbox reads fences and blocks by rules of its
-own, so the parts also hold the lines where the Inbox opens a block (`inbox_blocks.py`), which
-the check of an ask compares with Lem's blocks.
+own, so the parts also hold what the Inbox reads (`inbox_walk.py`), and each of Lem's blocks
+its first and last line in the text as written, numbered as the Inbox numbers them, which the
+check of an ask compares (`inbox_blocks.py`).
 """
 
 import re
+from functools import partial
+from itertools import starmap
+from operator import itemgetter
 from typing import cast
 
-from lem.model.asks import blocks, inbox_blocks
+from lem.model.asks import blocks, inbox_walk
 from lem.model.criteria import fences
 from lem.records.asks import Block
 from lem.records.base import Frozen
@@ -28,14 +32,14 @@ AGREED = re.compile(r"agreed:\s*\S.*", re.IGNORECASE)
 
 
 class Parsed(Frozen, frozen=True, kw_only=True):
-    """An ask's parts: its first heading's words, its blocks, the number of each line where
-    the owner's Inbox opens a block, the word of each code fence, the path of each picture,
+    """An ask's parts: its first heading's words, its blocks, the blocks, fences and display
+    math the owner's Inbox reads, the word of each code fence, the path of each picture,
     whether it holds a table, how many numbered lines it has, and whether it says the agreed
     outcome (`Agreed: ...`)."""
 
     heading: str | None
     blocks: tuple[blocks.Read, ...]
-    inbox: tuple[int, ...]
+    inbox: tuple[inbox_walk.Part, ...]
     fences: tuple[str, ...]
     pictures: tuple[str, ...]
     table: bool
@@ -50,38 +54,47 @@ def heading_of(lines: list[str]) -> str | None:
     return None if found is None else found["title"].strip()
 
 
-# A block that opened: its kind, and the number of its opener's line.
+# A line of the text outside a code fence: its number in the text as written, and its words.
+type Numbered = inbox_walk.Numbered
+# The words of a numbered line.
+WORDS = itemgetter(1)
+# A block that opened: its kind, and the place of its opener's line among the lines read.
 type Opened = tuple[Block, int]
 
 
 def opener(line: str, index: int) -> Opened | None:
-    """The block the line number `index` opens, or None."""
+    """The block the line at the place `index` opens, or None."""
     started = OPENER.fullmatch(line.rstrip())
     return None if started is None else (cast("Block", started["block"]), index)
 
 
-def block_at(lines: list[str], opened: Opened, end: int, number: int) -> blocks.Read:
-    """The block `opened`, which runs to the line number `end`: its `:::` line, or the end of
-    the text when it never closed."""
+def block_at(
+    lines: list[Numbered], number: int, opened: Opened, end: int | None, last: int
+) -> blocks.Read:
+    """The block number `number` of the file, `opened`, which runs to the place `end` among
+    `lines`, its `:::` line, or to the end of the text when `end` is None, since it never
+    closed; `last` is the number of its last line in the text as written."""
     block, start = opened
-    inside = tuple(lines[start + 1 : end])
-    return blocks.read_block(number, block, inside, closed=end < len(lines))
+    inside = tuple(map(WORDS, lines[start + 1 : end]))
+    closed = end is not None
+    span = (lines[start][0], last)
+    return blocks.read_block(number, block, inside, closed=closed, span=span)
 
 
-def blocks_of(lines: list[str]) -> tuple[blocks.Read, ...]:
-    """Each question block of the lines outside a code fence, in order."""
-    found: list[blocks.Read] = []
+def blocks_of(lines: list[Numbered], final: int) -> tuple[blocks.Read, ...]:
+    """Each question block of the lines outside a code fence, in order; `final` is the number
+    of the text's last line."""
+    ends: list[tuple[int, Opened, int | None, int]] = []
     opened: Opened | None = None
-    for index, line in enumerate(lines):
+    for index, (number, line) in enumerate(lines):
         if opened is None:
             opened = opener(line, index)
         elif line.strip() == END:
-            found.append(block_at(lines, opened, index, len(found) + 1))
+            ends.append((len(ends) + 1, opened, index, number))
             opened = None
     if opened is not None:
-        number = len(found) + 1
-        found.append(block_at(lines, opened, len(lines), number))
-    return tuple(found)
+        ends.append((len(ends) + 1, opened, None, final))
+    return tuple(starmap(partial(block_at, lines), ends))
 
 
 def pictures_of(lines: list[str]) -> tuple[str, ...]:
@@ -98,11 +111,12 @@ def read(text: str, where: str) -> Parsed:
     closes."""
     lines = text.splitlines()
     inside = fences.fenced(lines, where)
-    plain = [line for number, line in enumerate(lines) if number not in inside]
+    kept = inbox_walk.numbered(text, lambda index: index not in inside)
+    plain = [line for _, line in kept]
     return Parsed(
         heading=heading_of(lines),
-        blocks=blocks_of(plain),
-        inbox=inbox_blocks.openers(text),
+        blocks=blocks_of(kept, text.count("\n") + 1),
+        inbox=inbox_walk.parts(text),
         fences=tuple(fence.word for fence in fences.fences(lines)),
         pictures=pictures_of(plain),
         table=any(TABLE_RULE.fullmatch(line.strip()) for line in plain),
