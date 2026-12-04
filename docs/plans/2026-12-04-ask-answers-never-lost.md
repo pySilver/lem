@@ -12,14 +12,18 @@ Size: full, because three repairs: the read of the question blocks, the read of 
    3. `lem ask put` exits with code 1. The refusal names the line of that `:::`, says that the Inbox ends the question there, and says to keep every `:::` line out of a question block, also inside a fence.
    4. Nothing reaches the Inbox, and no page opens.
    5. The session writes the sample again with no `:::` line inside the block and sends the question. The owner sees only the fixed question, and nothing waits on him because of the refusal.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_fenced_end.py` in `tests/unit/asks/test_fenced_end.py`
 2. Lem takes no pick from the owner's words by itself, and the session says what Lem could not read and reads his words: the owner answers "Which export form?" with the words "the second one" and picks no option; `lem ask took` records no answer and names his words as words it could not read; the session takes B from them and says so in the task's Inbox thread.
    1. The question "Which export form?" has the options A, B and C.
    2. In the Inbox, or on the page, the owner writes "the second one" in the answer box and picks no option.
    3. `lem ask took` records no answer, and its `unread` says that his words "the second one" name no option of "Which export form?".
    4. The session reads his words. They name one option plainly, so the session takes B with `lem ask took --typed` and says in the task's Inbox thread that it took B from his words.
    5. When his words name no option, the session asks him once in the thread which option he means. Until then the question stays open in the Inbox.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_words.py` in `tests/unit/asks/test_words.py`
 3. The tests check again what pull request 206 stopped checking, where the code still does it: the document of a pick by time that lacks its first line or its part "The other options" is refused with that part named; the board's feed says "Lem took the recommended option, decision 1" for a pick; and an agent's line `:::note` in the grilling reaches the Inbox as `\:::note`, so it opens no block there. A task of Lem 0.4.19 can still hold a pick by time, and the release after it still reads that task, so its checks stay. The Inbox draws `\:::note` as the text `:::note`, with no backslash. The pull request lists each check that comes back and each one that stays gone, with the reason.
+   - no test: the change keeps behavior; the suite holds it
 4. The page "When Lem needs you" says with one example what Lem does with a note that only gives a direction: the owner presses Approve and writes "keep the export in UTF-8", and this is his yes, and the note goes into `directions.md` in the task's folder, which never reaches git; he picks No and writes the same note, and this is his No: the session keeps the note as a direction, changes no criterion, and asks his yes again on the same text; a note that names a criterion changes that criterion.
+   - no test: a sentence of the page `docs/when-lem-needs-you.md`, which the guides' cases build and read
 
 ## How it works
 
