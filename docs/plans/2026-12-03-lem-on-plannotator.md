@@ -100,14 +100,22 @@ structural flow diagrams helps Agents review the work after the implementation."
   and moves it with the task: `todo`, `in_progress`, `in_review` with what he owes in `you`,
   `done` on the merge, `dropped` with the reason. The agents of a task make no card. **[decided]**
   **[test]** A second session moved a card that a first session made.
-- The card's line says what the task waits for. **[decided]**
+- The card's line says what the task waits for. A task with a hold (the interview, his yes, a plan
+  to read, his merge, a breaker, a blocked task) is in `in_review` with "You: …" and the task's
+  thread; a question that holds nothing keeps the card in `in_progress`. **[his word]** (A1 in the
+  interview of `board-on-plannotator`, 2026-12-04)
 - Backlog: the item file in `docs/backlog/` stays the one true copy. Lem shows only the items with
   `worth: later` or `worth: yes` as Backlog cards, one way from the file. His cancel of a card sets
   the item to `worth: no` with his reason. Items with `worth: no` stay files only. **[his word]**
-  ("Looks good") **[ruling]** His move of a card to `todo` opens a task for the item, with no
-  focus, which starts with the interview. **[decided]** **[ruling]** (a new way to start a task,
-  beside the ruling of 2026-12-01 that a task starts "as a closing step of the discussion") **[test]** The Board filters by project once its cards
-  are in two projects, and shows the cards of the Mac mini.
+  ("Looks good") **[ruling]** Lem's server writes his cancel as one commit of the item file alone
+  on `main` and pushes it at once, with no task and no pull request; a landing does not run its
+  checks again when only such a commit moved its base. **[his word]** (B5 in the interview of
+  `board-on-plannotator`, 2026-12-04: a pull request is "way to much", and "this change does not
+  influence literally anythin") His move of a card to `todo` opens a task for the item, with no
+  focus, which takes the same read as `/lem new PATH` (a settled item gets no interview).
+  **[decided]** **[ruling]** (a new way to start a task, beside the ruling of 2026-12-01 that a
+  task starts "as a closing step of the discussion") **[test]** The Board filters by project once
+  its cards are in two projects, and shows the cards of the Mac mini.
 - Start on a card goes to "the first live session" of the project, so Lem does not rely on it. A
   Start message that names a card of Lem gets one line from the session that receives it: the task
   Lem opened for it. **[test]** **[decided]**
