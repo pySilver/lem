@@ -125,6 +125,7 @@ one, and say in the thread, in one line, which answer was taken and where. The q
 still wait (`waiting`) stay in the Inbox; when you need them at the Mac, `lem ask page` opens a page
 of those alone. When the withdrawal fails (the Inbox stopped), the answer stays on record and the
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
+Its `why` also names each answer Lem could not read, with its line: read it as `unread` above.
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
 itself, the same text in the Inbox and on the page. Above the criteria it puts what it reads in the

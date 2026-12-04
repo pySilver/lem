@@ -38,6 +38,15 @@ class Unread(Frozen, frozen=True, kw_only=True):
     typed: str | None = None
     reply: str | None = None
 
+    def taken(self, question: Question) -> bool:
+        """Whether the answer on record of `question` came from the reply that carried this
+        answer: the session took his words in it, so a later read of the thread does not give
+        them again."""
+        answer = question.answer
+        return (
+            answer is not None and self.reply is not None and answer.reply == self.reply
+        )
+
     def told(self, slug: str | None = None, ask: str | None = None) -> str:
         """The fault as the session reads it; for his words, with the line of `lem ask took`
         that takes them, which names the task, the question `ASK/N` and the reply when `slug`

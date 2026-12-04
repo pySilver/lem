@@ -6,9 +6,11 @@ that answers two messages, each with a Q1, binds each answer to its own message'
 Only a `sent` answer is his: a pick he has not sent yet (`picked`) answers nothing. A question
 the Inbox holds with no pick still waits. A pick that names no option of the question, or his
 own words for a choice question, under `Other` or with no pick, is a fault for that question
-alone, which the session reads; each fault keeps the reply that carried it. A question with an
-answer on record gives no fault, so a later read of the thread does not report again words the
-session took (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4).
+alone, which the session reads; each fault keeps the reply that carried it. A question whose
+answer on record came from the same reply gives no fault, so a later read of the thread does not
+report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision
+4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
+are still a fault, so they are never dropped with no word.
 """
 
 from functools import reduce
@@ -75,7 +77,7 @@ def read_one(question: Question, message: ThreadMessage) -> InboxRead:
     said = said_of(found.answer)
     fault = unread.unread_of(question, said, found.sent_reply_id)
     if fault is not None:
-        return InboxRead(faults=(fault,) if question.answer is None else ())
+        return InboxRead(faults=() if fault.taken(question) else (fault,))
     pick = picked.pick_of(question, said, found.sent_reply_id)
     return InboxRead(picks=(pick,) if pick else ())
 
@@ -87,9 +89,10 @@ def read_ask(ask: Ask, message: ThreadMessage) -> InboxRead:
 
 
 def carried(ask: Ask, reply: str, inbox: Inbox) -> tuple[int, ...]:
-    """The number of each question of `ask` with no answer on record whose answer in the
-    reply `reply` Lem could not read, his words, which the session takes one by one: read from
-    the ask's message as its thread holds it now; none when the thread no longer holds it."""
+    """The number of each question of `ask` whose answer in the reply `reply` Lem could not
+    read, his words, which the session takes one by one, but one whose answer on record came
+    from that reply: read from the ask's message as its thread holds it now; none when the
+    thread no longer holds it."""
     if ask.receipt is None:
         return ()
     shown = {one.id: one for one in inbox.thread(ask.receipt.thread_id).messages}

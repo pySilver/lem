@@ -5,9 +5,10 @@ reply with no pick, which the session read as that answer
 
 Words that are an option's label, its spaces and its case aside, record that pick. The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
-each page of the ask that runs; `--reply` names the reply his words came from, which is then
-handled, but while another question of the ask waits whose words that reply carried too, as the
-Inbox's record of the ask's message gives them: the reply stays unhandled, and `lem ask show`
+each page of the ask that runs; `--reply` names the reply his words came from, which the answer
+keeps, so a later read of the thread does not give his words in that reply again, and which is
+then handled, but while another question of the ask waits whose words that reply carried too, as
+the Inbox's record of the ask's message gives them: the reply stays unhandled, and `lem ask show`
 lists it, until the session took each (`docs/plans/2026-12-04-ask-answers-never-lost.md`,
 decision 4). A question answered before records nothing and its answer on record is said, with
 where it came from, which the session says in the thread. The criteria's question is answered by
@@ -58,13 +59,14 @@ def criteria_refused(ask: Ask, slug: str) -> Refusal:
     )
 
 
-def pick_of(question: Question, words: str) -> Pick:
-    """His words as an answer to `question`: a pick when they are one of its options."""
+def pick_of(question: Question, words: str, reply: str | None = None) -> Pick:
+    """His words as an answer to `question`, from the Inbox reply `reply` when they came from
+    one: a pick when they are one of its options."""
     labels = {spaced(option).casefold(): option for option in question.options}
     label = labels.get(spaced(words).casefold())
     if label is None or question.block == "question-text":
-        return Pick(number=question.number, words=spaced(words))
-    return Pick(number=question.number, picked=(label,), words=label)
+        return Pick(number=question.number, words=spaced(words), reply=reply)
+    return Pick(number=question.number, picked=(label,), words=label, reply=reply)
 
 
 def step_of(
@@ -72,7 +74,8 @@ def step_of(
 ) -> taking.Step:
     """The step that records his words on their question of the task `slug`; `carried`, the
     questions whose words his reply carried, which keep it unhandled while one waits."""
-    pick = pick_of(question_of(ask, typed.number, slug), typed.words)
+    question = question_of(ask, typed.number, slug)
+    pick = pick_of(question, typed.words, typed.reply)
     came = ("typed", clock.now(), None)
     return typed_reply.step(pick, came, (typed.reply, carried))
 
