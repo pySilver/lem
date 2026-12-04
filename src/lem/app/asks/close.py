@@ -3,9 +3,9 @@ breaker replaced the question) withdrawn, with no answer of the owner
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One question, one record").
 
 Each question that still waits is marked withdrawn, in the same write as the withdrawal of those
-questions in the Inbox, with WHY as its message, and the stop of each page of the ask that runs;
-then those run. A session at its start closes no ask before it read his replies with `lem ask
-show`.
+questions in the Inbox, with `No longer asked: WHY` as its message, and the stop of each page of
+the ask that runs; then those run. A session at its start closes no ask before it read his
+replies with `lem ask show`.
 """
 
 from functools import partial

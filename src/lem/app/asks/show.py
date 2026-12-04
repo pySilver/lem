@@ -7,8 +7,9 @@ receipt as the session that runs it, with the ask's stored idempotency key, and 
 session as its sender (decision 2 of the plan's ladder). It lists each ask with the key `ASK/N`
 of each question that waits, the owner's replies that no `lem ask took` handled, by their ids,
 and the waits that no ask carries: an open card question of the release before, and the owner's
-hold of the interview or of the criteria with no ask open for it. It reads the Inbox only when an
-ask needs it, and then only an Inbox that runs.
+hold of the interview or of the criteria with no ask open for it. It calls the Inbox only when an
+ask or an effect due needs it, and refuses an Inbox that does not run only when an ask is to be
+sent or read, or an old note is kept; an effect due that fails stays due.
 
 It also lists each note of the release before that Lem's board server keeps in the task's thread
 for the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so

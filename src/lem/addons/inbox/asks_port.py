@@ -1,11 +1,11 @@
 """The server's own way to an ask's thread: the message and the thread of the Plannotator port
-(`ports/plannotator.py`, `Effects`) through the look's call of the Inbox (`client.Inbox`), and the
-stop of a page through the port's adapter.
+(`ports/plannotator_messages.py`, `Effects`) through the look's call of the Inbox
+(`client.Inbox`), and the stop of a page through the port's adapter.
 
 The call names no session (`rpc.call`), so the Inbox files a message the server sends under no
-session, as Lem's own; it is bounded by the time the look has left, and goes only to a port whose
-tools are the Inbox's (`client.Inbox.trusted`). A send of an ask with the idempotency key a
-session used before returns that session's message (a run of 0.29.18 on 2026-12-04,
+session, as Lem's own; it is bounded by the time the look has left, and a send goes only to a
+port whose tools are the Inbox's (`client.Inbox.trusted`). A send of an ask with the idempotency
+key a session used before returns that session's message (a run of 0.29.18 on 2026-12-04,
 `tests/contract/test_plannotator.py`).
 """
 

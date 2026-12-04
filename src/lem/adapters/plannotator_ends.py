@@ -20,7 +20,7 @@ from lem.ports.plannotator_pages import AnnotateEnd
 if TYPE_CHECKING:
     from lem.ports.plannotator import Page
 
-# The decoder of an annotate page's end: a union is no `type` a function can take.
+# The decoder of an annotate page's end, the one kind of page Lem opens.
 ANNOTATE: msgspec.json.Decoder[AnnotateEnd] = msgspec.json.Decoder(AnnotateEnd)
 
 

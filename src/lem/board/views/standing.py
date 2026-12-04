@@ -4,9 +4,9 @@ since when.
 
 A task stands in "Waits for you" while a row of what waits for the owner is his step on it (a
 breaker, his wait, a plan, a merge review, a merge, his block, a task after a dropped one); a
-card of its session and a session it lacks are rows of his, and the task still stands where its
-work is. An ended task is done, a parked one stands apart, a landing and an open pull request
-whose merge is not his are in the checks and the review, and every other task builds.
+session it lacks is a row of his, and the task still stands where its work is. An ended task is
+done, a parked one stands apart, a landing and an open pull request whose merge is not his are in
+the checks and the review, and every other task builds.
 """
 
 from types import MappingProxyType

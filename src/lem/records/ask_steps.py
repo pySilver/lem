@@ -8,7 +8,7 @@ from typing import Literal
 from lem.records.base import Frozen, Moment, TaskPath
 
 # How a page ended: his answer read, an answer Lem could not read, Lem's stop after an answer
-# elsewhere, or his close with no answer.
+# elsewhere or a withdrawal, or his close with no answer.
 type Ended = Literal["answered", "unread", "stopped", "dismissed"]
 type Effect = Literal["withdraw", "stop"]
 

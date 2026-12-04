@@ -11,8 +11,8 @@ answer with where it came from; each page the ask opened keeps the keys of the q
 in their order. The effects an answer owes stay due until they ran. The criteria's ask keeps no
 answer of its own: it names the wait's question, which holds his answer.
 
-The old `questions` of the task (`records/questions.py`) stay readable and are no longer written
-for a new question.
+The cards of the release before in the task's `questions` (`records/questions.py`) stay
+readable, and no new card is written; `questions` still hold the owner's answer to a hold of his.
 """
 
 from typing import Literal

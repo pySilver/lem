@@ -3,9 +3,9 @@
     lem ask close SLUG ID --why WHY
 
 For an ask whose wait ended with no answer of the owner: the task was dropped, or a breaker
-replaced the question. Each question of it that still waits is withdrawn in the Inbox, with WHY
-as the message the owner reads there, and each page of it that runs stops. A session at its
-start closes no ask before it read his replies with `lem ask show`.
+replaced the question. Each question of it that still waits is withdrawn in the Inbox, with
+`No longer asked: WHY` as the message the owner reads there, and each page of it that runs
+stops. A session at its start closes no ask before it read his replies with `lem ask show`.
 """
 
 import os

@@ -1,5 +1,6 @@
-"""A question to the owner, on the board or in a card, and his answer: the first answer
-counts (`answers.py` on `main`).
+"""A question to the owner (the criteria's wait, a plan, a breaker, a skip, or a card of Lem
+0.4.19, which no later release writes), and his answer: the first answer counts (`answers.py` on
+`main`).
 
 A question's id names the question and the moment it was asked, so a question asked again is a
 new one; an answer carries the id and the digest the owner was shown, and an answer to an older

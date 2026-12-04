@@ -7,8 +7,8 @@ Each record of the port's modules (`plannotator_pages`, `plannotator_inbox`,
 where Plannotator always prints it, so a key that a release renames or leaves out fails the
 decode with an error that names it, never an empty answer. A key Lem does not read is read past,
 so a key a release adds fails no page (`lem.records.base`). The outputs are Plannotator
-0.29.17's, read from its source at the tag `v0.29.17` and from runs of the program on
-2026-12-03.
+0.29.17's and 0.29.18's, read from its source at the tags `v0.29.17` and `v0.29.18` and from runs
+of the program on 2026-12-03 and 2026-12-04.
 
 A page is one run of `plannotator annotate`, which ends when the owner answers: every page Lem
 opens is an annotate page (the owner's "obvious choice A1" of 2026-12-03). `Page` names it by its
