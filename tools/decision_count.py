@@ -4,7 +4,8 @@
 
 It reads `settled.jsonl` of the state folder (`src/lem/records/counted.py`), the lines whose
 moment is in the last `--days` days, and prints how many decisions each level took without the
-owner, how many of them were picks by time, and under the question gate what each of its
+owner, how many of them were picks by time (only lines of Lem 0.4.19 carry one: the pick by
+time is gone), and under the question gate what each of its
 decisions cited, equal citations counted together: a ruling or an earlier answer that settles
 many questions is the signal for the decision about a coordinator. A line that does not decode,
 or whose moment is after now, is skipped and counted. The questions that reached the owner are
