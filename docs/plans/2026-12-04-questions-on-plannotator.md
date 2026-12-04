@@ -463,6 +463,127 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    one that still holds is reworded). The rulings are not edited: they already say this step.
    Criteria: 11 (the texts). Files: `skills/`, `docs/`, `AGENTS.md`, `NOTICE`.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.2 Sol, high (its pane's status line), the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; another family than the defender;
+- the defender: Claude Code, Opus 5.5, high (its pane's status line).
+
+Seven turns, 2026-12-04, at the plan's commit e6d22e75a; repairs in 668402e3d, a0e132aff,
+b86374512 and e45bfd8f2. The turns are in the task directory's `talk-turns.md`. Agreement carries
+no authority: the review before the pull request reads each settled position as a claim.
+
+The list, as the reviewer numbered it:
+
+1. **Which write makes a criteria answer count?** A design choice, the decision "the criteria
+   answer is the wait question's, and its identity is that question's id". The plan: the answer
+   is the wait's `criterion` question's, written with the approval or the No in one write by
+   `--question ID`; the first wait's id is `waits.question`'s, from `hold.since`
+   (`model/criteria/waits.py`, `yes.py::answered_yes`, `change.py::typed`). The reviewer: the
+   receipt of a second Yes has no exact link to its approval, since the first standard wait
+   (`--wait interview`) sets no `Waited` (`model/task/holds.py::waiting`), and `Answer.at` is a
+   whole second (`kernel/clock.py::now`) that a second approval can share. To the ladder
+   (`stages/plan.md`, step 5).
+2. **What identifies a second Yes?** Settled with 1, the same decision: the wait question's id,
+   new for each wait (`question_keys.fresh`). Settled by the two, not checked by the review.
+3. **How does a recorded answer finish after an Inbox failure?** A design choice, a layer over
+   "the record first, then its effects" (criterion 4; `addons/inbox/delivery.py::Delivery.withdraw`).
+   The plan: the effects an answer owes are written with it and run again while due. The
+   reviewer: no command writes the due effects of a criteria answer, which `lem criteria approve`
+   and `change --typed` record, so a session that stops after the approval leaves the Inbox
+   question open. To the ladder.
+4. **Who owns the send before the receipt reaches disk?** A design choice, a layer over "the
+   server sends what no live session carries" (criterion 7, step 4). The plan: the ask, its
+   message and its idempotency key are written before the send, and the server's send with the
+   same key returns the first message. The reviewer: an ask written and never sent, whose session
+   stopped before the send, has no sender while a replacement session is live. To the ladder.
+5. **How does a reply reach the replacement session?** A design choice, a layer over "the task
+   record carries his replies after the sender goes". The plan: the server reads open asks in the
+   records and wakes the live session; every session runs `lem ask show` at its start. The
+   reviewer: the ask records only `session` or `server`, with no session id to compare
+   (`ports/plannotator_inbox.py::Sent`, `ports/plannotator_threads.py::Author`;
+   `addons/inbox/replies.py::gone` compares two ids), so a reply after the startup read is not
+   told apart. To the ladder.
+6. **What proves which Inbox question the owner answered?** A design choice, the decision "an
+   Inbox pick is read from the Inbox's own record of each question by `MESSAGE/KEY`". The
+   reviewer: that state is not bound to the reply named, so a scope note in reply R1 and a Yes
+   in reply R2 can approve before the note is read. To the ladder.
+7. **What binds a reopened page to the original questions?** Settled: each page keeps its own
+   ordered list of keys, and its end is read against it with the prompt checked
+   (`tests/browser/test_plannotator_page.py::PICKED_B`). Settled by the two, not checked by the
+   review.
+8. **How does the criteria reader handle an explicit No and an existing form of note?** A design
+   choice. The plan: an explicit No is never his yes; a direction-only note on the attached copy
+   with no pick goes into `directions.md` and leaves the question open. The reviewer: criterion 5
+   reads a direction-only note as his yes, and a different result for a note on the copy is the
+   owner's. To the ladder.
+9. **How does the overlay close reach the page command?** A design choice, a layer over "the page
+   is an agterm overlay whose close tells the agent" (`directions.md`). The plan: three ends, the
+   overlay's close read from the tree. The reviewer: the owner can send A and close the overlay
+   while the process still runs, and the overlay branch marks dismissed with a decision line on
+   disk (`adapters/plannotator_process.py::decided`). To the ladder.
+10. **How does a wait from BEFORE survive the release?** A design choice. The plan: old keys kept,
+    old waits listed by `lem ask show` and asked again; the server's old note withdrawn by its own
+    rule. The reviewer: a Yes he gave to the old criteria message while the task had no live
+    session is withdrawn unread (`addons/inbox/replies.py::replies` needs a live session). To the
+    ladder.
+11. **How does the live-session send prove it can receive a reply?** A design choice, the decision
+    "a session's send names no session of Lem's reading". The plan: no `--session`, a required row
+    of `lem doctor` for the plugin. The reviewer: a session older than the plugin hears no wake
+    (`plannotator inbox --help`: a connection takes effect in the next session), and its next
+    `lem ask show` needs a turn. To the ladder.
+12. **Where does the onboarding question live?** Settled: in the onboarding's conversation, with no
+    ask (`skills/lem/stages/init.md`). Settled by the two, not checked by the review.
+13. **What in the file fixes the page or line choice?** Settled: a bare `Yes` and `No` or one
+    `:::question-text` is a line; the criteria ask's kind comes from `Size:`
+    (`skills/lem/stages/interview.md`, step 2). Settled by the two, not checked by the review.
+14. **Which file supplies a local picture after the copy?** Settled: pictures copied into
+    `ask/QID/media/` and named by absolute path (`cli/ask/images.py::attach`,
+    `adapters/plannotator_pages.py::PageOpens.annotate`). Settled by the two, not checked by the
+    review.
+15. **Which old rows should the tailnet change reach?** Settled by the refutation:
+    `docs/rulings/rulings.md`, "The Plannotator Inbox is the way from his phone, over his tailnet
+    or Cloudflare Access", and "one that waits for him shows it by its mark in the sidebar and his
+    Inbox". Settled by the two, not checked by the review.
+
+The mechanisms the repairs added:
+
+- the due effects of an answer (question 3): a layer over "the record first, then its effects",
+  cited by criterion 4 and `addons/inbox/delivery.py`; held, a design choice;
+- the idempotency key written before the send (question 4): a layer over "the server sends what no
+  live session carries", cited by criterion 7, step 4; held, a design choice;
+- the server's read of open asks and the woken replies kept in the ask (question 5): a layer over
+  "the task record carries his replies"; held, a design choice;
+- each page's own list of keys (question 7): a layer over "a reopened page shows only the open
+  questions", cited by criterion 4, step 3; the reviewer: closed, layer;
+- the read of agterm's tree for the overlay's close (question 9): a layer over the owner's
+  direction that the page is an agterm overlay whose close tells the agent; held, a design choice;
+- the required `lem doctor` row of the plugin `plannotator@plannotator` (question 11): with the
+  changed decision on the sender; held, a design choice;
+- the copy of pictures into `ask/QID/media/` (question 14): a layer over "the ask's file is copied
+  into the task directory", cited by criterion 7, step 4; the reviewer: closed, layer.
+
+Raised, not argued: "No Inbox" has `lem doctor` warn that the phone cannot reach an Inbox with
+Cloudflare Access and no tailnet address (a tailnet address is not the only way, by the ruling of
+question 15); place: "No Inbox" and `src/lem/cli/doctor/`.
+
+No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- 1, 2, 8 (668402e3d): "The criteria answer" rewritten (the wait question's id, `--question ID`
+  on `lem criteria approve` and `change --typed`, the rule for each note); "One question, one
+  record", "One answer", task 4 and the decision on the second yes follow it.
+- 3, 6, 7 (a0e132aff): "One answer" rewritten (the page's own list, the Inbox read by
+  `MESSAGE/KEY`, typed words, the due effects); "The page at the Mac", task 4 and the decision on
+  the Inbox read follow it.
+- 4, 5, 10, 11 (b86374512): "Who sends" rewritten; new parts "His reply when the session that
+  asked is gone" and "A wait from the release before"; tasks 3, 6 and 7 and two decisions follow.
+- 9, 12, 13, 14 (e45bfd8f2): "The kind" rewritten; the three ends in "The page at the Mac"; the
+  pictures in "One question, one record"; tasks 5 and 7 follow.
+
 ## Decisions of the plan
 
 - **The old ways go first (tasks 1 and 2), the new way after.** The answer it assumes: a branch
