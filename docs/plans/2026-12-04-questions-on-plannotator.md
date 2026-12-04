@@ -69,14 +69,24 @@ Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer questio
 session writes the file; `lem ask put SLUG --file FILE` checks it, copies it to
 `ask/QID/question.md` in the task directory, records the ask in the task's record, sends it to the
 task's Inbox thread as the session, and prints the ask's id, the thread's link and its kind
-(`page` or `line`).
+(`page` or `line`). Each local picture of the file (`![alt](PATH)`, relative to the file's own
+folder, as `cli/ask/images.py::attach` resolves it today, or absolute) is copied into
+`ask/QID/media/`, and the stored copy names it there by its absolute path, so the Inbox message,
+every page opened from the copy (`adapters/plannotator_pages.py::PageOpens.annotate` copies the
+text again into a page folder of its own) and a session that comes later show the same picture
+after the source is gone. A picture that is not there refuses the put with its path; the task
+directory is in the project, so the Inbox shows it (`plannotator inbox --help`: a hidden folder
+inside the project shows). A contract case of task 5 opens a page from a copy with an absolute
+picture and finds it drawn.
 
 The record gets a new key `asks`, beside the old ones (the two-release rule of `AGENTS.md`): each
 ask holds its id, its kind, its file and the digest of its text, its questions (each with its key
 in the Inbox message, its prompt, its option labels, and its state: `open`, `answered` with the
 answer and where it came from, or `withdrawn`), the Inbox message id and thread id once it is
-sent and who sent it (`session` or `server`), the page that shows it (its pid, address and file)
-while one runs, `dismissed` once the owner closed a page with no answer, and, for the criteria,
+sent and who sent it (`session` or `server`), with its idempotency key, each page it opened (its
+number, the keys of the questions it shows in their order, its pid, address and file, and how it
+ended), the effects an answer owes while they are due, the ids of his replies the server woke a
+session for, `dismissed` once the owner closed a page with no answer, and, for the criteria,
 the id of the wait's question and the mark of the bytes it shows (its answer is that question's,
 "The criteria answer"). The old `questions` record of the `lem-ask` cards stays
 readable and is no longer written.
@@ -94,11 +104,17 @@ stateDiagram-v2
 
 ### The kind: a page or a line
 
-Lem tells the kind from the file, not the session: **a line** is one question that is a yes or no
-to the session's guess, or a `:::question-text` for a value he types, with no picture and no chart,
-and the one criterion of the fast track; **a page** is everything else: options, a picture, a
-`mermaid` chart, the standard track's criteria, or more than one question. A line is said in the
-terminal with the thread's link; a page opens with `lem ask page`.
+Lem tells the kind from parts it checks, not from the session's word. In a file that `lem ask put
+--file` takes, **a line** is a file with one block and nothing else that draws: a `:::question`
+whose choices are exactly `Yes` and `No`, each a bare label with no description, the session's
+guess as `Recommended:`, or one `:::question-text`; and no picture, no `mermaid` or other drawn
+fence, no table. **A page** is every other file: more than one block, a choice with a description
+or a picture, any choice other than a bare `Yes` and `No`, a picture or a chart. So a yes or no
+with what each would cause is a page, and the session that wants a line writes the bare form
+(`skills/lem/stages/interview.md`, step 2, says which of the two a question is). The criteria ask
+is built by `lem ask put --criteria` ("The criteria answer"), which takes its kind from the
+criteria's `Size:` line: `small`, the fast track's one criterion, is a line; `full` is a page. A
+line is said in the terminal with the thread's link; a page opens with `lem ask page`.
 
 ### The page at the Mac
 
@@ -117,6 +133,25 @@ with `--tailscale` and the overlay opens its https address. At the end it reads 
 - `dismissed` on any page: the ask is marked `dismissed`, the command says that the owner closed
   the page with no answer, and `lem ask page` refuses that ask again unless the owner asks for it
   (`--again`, which the session passes only on his word).
+
+A page ends in one of three ways, and `lem ask page` tells them apart from the record and the
+tree, never from a guess:
+
+- **Plannotator's own end**: the owner answers, approves, sends his notes or closes it inside the
+  page, and the process prints its decision line (`adapters/plannotator_process.py::decision`).
+- **Lem's stop after an answer elsewhere**: `lem ask took` writes the page's end as `stopped`
+  into the ask before it stops the process (`adapters/plannotator_stop.py::stop`, a term to the
+  group, which prints no decision). `lem ask page` reads the ask when the process ends, and a page
+  marked `stopped` ends with no read of a decision, so no fault.
+- **His close of agterm's overlay**: agterm's toolbar closes its own slot and leaves the process
+  running. While the page runs, `lem ask page` reads the session's tree every few seconds (an
+  unmeasured estimate), as the removed `app/asking/overlay_tree.py` read it, for the overlay it
+  opened; when that overlay is gone, the process still runs and the ask is open, it writes the
+  page's end as `dismissed`, stops the process and ends as for `dismissed` above. On a joined
+  Mac the overlay is in the agterm of the MacBook that shows it, and the tree is read where the
+  overlay was opened; task 5's hand check on the Mac mini shows where that is, and its report
+  says it. When the tree cannot be read, `lem ask page` says so in the terminal and waits for the
+  page's own end, with no guess of a close.
 
 ### One answer, wherever it comes from
 
@@ -381,8 +416,11 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
 5. **The page at the Mac.** `lem ask page`: the port's `annotate`, the overlay over the task's
    session with no focus (the overlay calls of the removed `cli/ask/overlay.py`, from git, moved
    into the agterm adapter), the waiting mark and its file, the Stop hook that reads that file
-   (standard library only), the end read through `lem ask took`, `dismissed` and the refusal to
-   open it again without `--again`, and `--tailscale` on a joined Mac. The builder shows a page
+   (standard library only), the three ends of a page told apart ("The page at the Mac": the
+   decision line, Lem's `stopped`, and the close of agterm's overlay read from the tree), the end
+   read through `lem ask took --page N`, `dismissed` and the refusal to open it again without
+   `--again`, and `--tailscale` on a joined Mac. A unit case for each of the three ends, with the
+   tree and the process as fakes. The builder shows a page
    from the Mac mini on the MacBook once by hand (`ssh silvers-mac-mini`; Plannotator 0.29.17 is
    there) and says in its report what it saw, with a screenshot; a unit case holds that a joined
    Mac's page starts with `--tailscale` and that no call selects a session. A contract case opens a
@@ -409,8 +447,11 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
 7. **The texts say the new way.** The agents' texts: `skills/lem/SKILL.md`, the harness's
    `README.md`, `claude-code.md` and its parts `ask-owner.md` (whole again: `lem ask put`, `page`,
    `took`, `close`, the kind rule, the criteria rule of criterion 5, who sends, the reply), and
-   `show-page.md`; the stages `interview.md`, `new.md`, `init.md` (its Jev question becomes an
-   ask), `ladder.md` and `breaker.md` where they name a card; `prompts/session.md` (the session
+   `show-page.md`; the stages `interview.md`, `new.md`, `init.md` (onboarding has no task, no
+   thread and no `sessions.jsonl`, and the owner sits at the terminal: its Jev question, a yes to
+   the session's guess, stays a question in the conversation with no ask and no Inbox message, and
+   only its words that name `lem-ask` change, "How Lem asks" on its hand-over page among them),
+   `ladder.md` and `breaker.md` where they name a card; `prompts/session.md` (the session
    sends its own ask; `lem ask show` at the start and on a wake `lem: SLUG inbox`, and each reply
    it prints taken with `lem ask took` before anything else; `lem ask close` only for a wait that
    left another way); `skills/lem-panel/SKILL.md` and
