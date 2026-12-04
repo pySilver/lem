@@ -67,11 +67,14 @@ class Note(Frozen, frozen=True, kw_only=True):
 
 class CriteriaTook(Frozen, frozen=True, kw_only=True):
     """The owner's answer to the criteria as Lem read it: the wait's question, the reading, the
-    approval on record when it is his yes, whether this command recorded it, and the line the
-    session says."""
+    option he picked (`Yes`, `No` or None) and whether he pressed Approve, which the session's
+    read of a note needs, the approval on record when it is his yes, whether this command
+    recorded it, and the line the session says."""
 
     question: str
     reading: Reading
+    pick: str | None = None
+    approved: bool = False
     approval: int | None = None
     recorded: bool = False
     say: str

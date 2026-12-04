@@ -28,13 +28,13 @@ if TYPE_CHECKING:
 
 SAID_NO = "no"
 READ = (
-    "read each note, and say in the thread, in one line, how you read it: one that names a "
-    "criterion or the set's scope is the owner's No (lem criteria change {slug} --typed --words "
-    '"HIS NOTE" --question {question} --source {came}); one that only gives a direction goes '
-    "into directions.md, and is his yes only with his Approve or Yes (lem criteria approve "
-    "{slug} --shown {shown} --question {question} --source {came}); with his No it is his No "
-    "with that note, then lem criteria change {slug} --unchanged; with no pick the criteria "
-    "still wait for his Yes"
+    "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
+    "one that names a criterion or the set's scope is the owner's No (lem criteria change "
+    '{slug} --typed --words "HIS NOTE" --question {question} --source {came}); one that only '
+    "gives a direction goes into directions.md, and is his yes only with his Yes, or his "
+    "Approve with no pick of No (lem criteria approve {slug} --shown {shown} --question "
+    "{question} --source {came}); with his No it is his No with that note, then lem criteria "
+    "change {slug} --unchanged; with no pick and no Approve the criteria still wait for his Yes"
 )
 SAYS = MappingProxyType(
     {
@@ -52,6 +52,23 @@ SAYS = MappingProxyType(
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
+class Answered:
+    """His answer as the rule read it: the reading, the option he picked, and whether he
+    pressed Approve."""
+
+    reading: criteria_rule.Reading
+    pick: str | None
+    approved: bool
+
+    @property
+    def said(self) -> str:
+        """His pick and his Approve, in the words of the line `READ`."""
+        picked = f"picked {self.pick}" if self.pick else "picked no option"
+        pressed = ", and pressed Approve" if self.approved else ""
+        return picked + pressed
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
 class Where:
     """The task whose criteria the owner answered, and the port the answer's effects run on."""
 
@@ -60,7 +77,9 @@ class Where:
     plannotator: Plannotator
 
 
-def yes_taken(where: Where, wait: CriteriaWait, came: Source) -> CriteriaTook:
+def yes_taken(
+    where: Where, wait: CriteriaWait, answer: Answered, came: Source
+) -> CriteriaTook:
     """His yes, through `lem criteria approve` with the wait's question."""
     asked = approve.Asked(by="owner", shown=wait.shown)
     given = (wait.question, came)
@@ -69,46 +88,66 @@ def yes_taken(where: Where, wait: CriteriaWait, came: Source) -> CriteriaTook:
     return CriteriaTook(
         question=wait.question,
         reading="yes",
+        pick=answer.pick,
+        approved=answer.approved,
         approval=said.approval,
         recorded=said.recorded,
         say=line,
     )
 
 
-def no_taken(where: Where, wait: CriteriaWait, came: Source) -> CriteriaTook:
+def no_taken(
+    where: Where, wait: CriteriaWait, answer: Answered, came: Source
+) -> CriteriaTook:
     """His No with no note, through `lem criteria change --typed` with the wait's question."""
     given = (wait.question, came)
     answer_no.taken(
         where.folder, where.slug, criteria_rule.BARE_NO, given, where.plannotator
     )
     return CriteriaTook(
-        question=wait.question, reading=SAID_NO, recorded=True, say=SAYS[SAID_NO]
+        question=wait.question,
+        reading=SAID_NO,
+        pick=answer.pick,
+        approved=answer.approved,
+        recorded=True,
+        say=SAYS[SAID_NO],
     )
 
 
-def acted(
-    where: Where, ask: Ask, reading: criteria_rule.Reading, came: Source
-) -> CriteriaTook:
-    """Do what the rule says with the reading of his answer to the criteria's ask `ask`."""
+def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaTook:
+    """Do what the rule says with his answer `answer` to the criteria's ask `ask`."""
     wait = ask.criteria
     if wait is None:
         raise ValueError(ask.id)
+    reading = answer.reading
     if reading == "yes":
-        return yes_taken(where, wait, came)
+        return yes_taken(where, wait, answer, came)
     if reading == SAID_NO and ask.kind == "page":
-        return no_taken(where, wait, came)
+        return no_taken(where, wait, answer, came)
     words = SAYS["fast"] if reading == SAID_NO else SAYS.get(reading)
     said = words or READ.format(
-        slug=where.slug, question=wait.question, shown=wait.shown, came=came
+        said=answer.said,
+        slug=where.slug,
+        question=wait.question,
+        shown=wait.shown,
+        came=came,
     )
-    return CriteriaTook(question=wait.question, reading=reading, say=said)
+    return CriteriaTook(
+        question=wait.question,
+        reading=reading,
+        pick=answer.pick,
+        approved=answer.approved,
+        say=said,
+    )
 
 
 def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took:
     """Take his answer `read` to the criteria's ask, which came from `came`."""
     pick, notes, approved = read
     reading = criteria_rule.reading(pick, words_of(notes), approved=approved)
-    said = acted(where, ask, reading, came)
+    said = acted(
+        where, ask, Answered(reading=reading, pick=pick, approved=approved), came
+    )
     return Took(task=where.slug, notes=notes, criteria=said)
 
 

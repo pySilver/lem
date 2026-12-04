@@ -194,6 +194,45 @@ def test_approve_with_a_note_that_only_gives_a_direction_is_his_yes_by_the_sessi
     assert approvals(checkout) == (1,)
 
 
+@pytest.mark.parametrize(
+    ("end", "said", "pressed"),
+    [
+        pytest.param(
+            Annotated(feedback=picked("No", DIRECTION)),
+            ("No", False),
+            "the owner picked No;",
+            id="no-sent-as-feedback",
+        ),
+        pytest.param(
+            Approved(feedback=picked("No", DIRECTION)),
+            ("No", True),
+            "the owner picked No, and pressed Approve;",
+            id="no-and-approve",
+        ),
+        pytest.param(
+            Approved(feedback=picked("Yes", DIRECTION)),
+            ("Yes", True),
+            "the owner picked Yes, and pressed Approve;",
+            id="yes-and-approve",
+        ),
+    ],
+)
+def test_a_note_on_the_page_comes_to_the_session_with_his_pick_and_his_approve(
+    checkout: Path,
+    fake: FakePlannotator,
+    end: Approved | Annotated,
+    said: tuple[str, bool],
+    pressed: str,
+) -> None:
+    ask = asked(checkout, fake)
+    took = ended(checkout, fake, ask, end)
+    assert took.criteria is not None
+    assert took.criteria.reading == "note"
+    assert (took.criteria.pick, took.criteria.approved) == said
+    assert took.criteria.say.startswith(pressed)
+    assert approvals(checkout) == ()
+
+
 def test_a_closed_page_approves_nothing_and_the_criteria_still_wait_in_the_inbox(
     checkout: Path, fake: FakePlannotator
 ) -> None:
@@ -283,6 +322,8 @@ def test_an_explicit_no_with_a_direction_is_his_no_and_the_same_text_waits_again
     )
     assert took.criteria is not None
     assert took.criteria.reading == "note"
+    assert (took.criteria.pick, took.criteria.approved) == ("No", False)
+    assert took.criteria.say.startswith("the owner picked No;")
     assert ask.criteria is not None
     answer_no.taken(
         checkout, world.SLUG, DIRECTION, (ask.criteria.question, "inbox"), fake

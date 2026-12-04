@@ -113,14 +113,16 @@ again withdraws the older one. Its answer is the wait's own question's:
   note", and you ask him in the thread, as a `:::question-text`, what should change; on the fast
   track nothing is recorded, and you ask him in the thread what the criterion should say.
 - A note, with any pick or none, records nothing: `took` prints it (`notes`, `criteria.reading` is
-  `note`) for your read. Say in the thread, in one line, how you read each note. One that names a
-  criterion or the set's scope is his No, also in doubt: `lem criteria change SLUG --typed --words
-  "HIS NOTE" --question ID --source page|inbox|typed`, then the stage's change. One that only gives
-  a direction goes into `directions.md` in his words, and then: with his Approve or Yes it is his
-  yes, `lem criteria approve SLUG --shown MARK --question ID --source page|inbox|typed`; with his
-  No it is his No with that note (the `--typed` above), then `lem criteria change SLUG
-  --unchanged`; with no pick the criteria still wait for his Yes, and your line in the thread says
-  that the note was kept as a direction.
+  `note`) for your read, with his pick (`criteria.pick`: `Yes`, `No` or none) and whether he
+  pressed Approve (`criteria.approved`). Say in the thread, in one line, how you read each note.
+  One that names a criterion or the set's scope is his No, also in doubt: `lem criteria change
+  SLUG --typed --words "HIS NOTE" --question ID --source page|inbox|typed`, then the stage's
+  change. One that only gives a direction goes into `directions.md` in his words, and then: with
+  his Yes, or his Approve with no pick of No, it is his yes, `lem criteria approve SLUG --shown
+  MARK --question ID --source page|inbox|typed`; with his No it is his No with that note (the
+  `--typed` above), then `lem criteria change SLUG --unchanged`; with no pick and no Approve the
+  criteria still wait for his Yes, and your line in the thread says that the note was kept as a
+  direction.
 - A closed page is neither: the criteria still wait in the Inbox.
 
 His yes typed here is `lem criteria approve SLUG --shown MARK --question ID --source typed`, and his
