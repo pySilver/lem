@@ -95,8 +95,9 @@ def keys_differ(ask: Ask, slug: str, keys: int) -> Refusal:
         f"which holds {len(ask.questions)}, so Lem cannot bind his answers there to its "
         "questions",
         f'run lem ask close {slug} {ask.id} --why "asked again", which withdraws the whole '
-        "message, then put the ask again with each block's `:::` line at its first column "
-        "and no sample of a block outside a fence of backticks",
+        "message, then put the ask again with the question of each block on a line of its "
+        "own that is no option and no `Recommended:` line, and starts with no arrow (`→`, "
+        "`->` or `=>`), which the Inbox reads as the recommendation",
     )
 
 
