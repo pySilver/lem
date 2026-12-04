@@ -80,11 +80,22 @@ Under these parts are the full text of `criteria.md`, the result of the
 your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
-- A note that names a criterion or the scope: this is your No. The session changes the criteria
+- No with no note: this is your No. The session asks you in the thread what to change.
+- A note that names a criterion or the scope: this is your No. The session changes that criterion
   and asks again.
-- A note that only gives a direction, with Approve or Yes: this is your yes. The direction goes
-  into `directions.md`.
+- A note that only gives a direction: the session keeps it as a direction in `directions.md`.
+  This file is in the folder of the task, which never goes into git. Your pick tells if the note
+  is your yes.
 - A page that you close: this is no answer. The criteria wait in the Inbox.
+
+An example of a note that only gives a direction:
+
+1. You press Approve and write "keep the export in UTF-8". This is your yes. The note goes into
+   `directions.md`.
+2. You pick No and write the same note. This is your No. The session keeps the note as a
+   direction, changes no criterion, and asks for your yes again on the same text.
+3. You write the same note and pick nothing. The session keeps the note as a direction, and the
+   criteria wait for your Yes.
 
 The session tells you in one line how it read each note. To put a note on one line of the
 criteria in the Inbox, use the copy of `criteria.md` that the question attaches.
