@@ -1,0 +1,330 @@
+# Questions on Plannotator
+
+careful: yes, because the owner's yes to the criteria and his answers move onto Plannotator pages and Inbox replies, which reaches "A decision that is the owner's is taken without him" and "A task's record is lost or wrong: ... its approved criteria", and the step replaces how Lem asks him, which his rulings of 2026-12-03 set ("A change bends a ruling of the owner").
+
+Step 3 of `docs/plans/2026-12-03-lem-on-plannotator.md` (its part 3 and part 7, step 3). The task's
+outcome, its Today and After, is in the task's `task.md`; the owner's directions are in its
+`directions.md`; the design points the maintaining session settled before his yes are in its
+`interview-notes.md`. This plan follows all three.
+
+## Acceptance criteria
+
+Size: full, because every question Lem asks the owner moves from Lem's own page and the board's cards onto Plannotator's pages and Inbox, and the skill `lem-ask`, the board's card pages and the pick by time go.
+
+1. An interview's questions reach the task's Inbox thread with their own words and options, never as a note with an empty answer box: the interview of `export-notes-in-order` with three ready questions gives one message in the thread "export-notes-in-order" with three `:::question` blocks, each with its text and its options and the session's guess first, and no message "export-notes-in-order waits for the owner.".
+2. The criteria that wait for the owner's yes reach the Inbox as Markdown, whole, as `criteria-read-well-in-inbox` makes them, with one question under them: criteria of 65 lines with a `mermaid` chart show all 65 lines and the chart drawn, then one question with Yes, No and a box for his note.
+3. At the Mac, a question with options, a picture, a chart, the criteria of the standard track or several questions at once opens as one `plannotator annotate` page over the task's session, with every ready question on that page and no focus taken; a yes to the session's guess, a value he types, or the one criterion of the fast track is one line in the terminal with the link to the task's Inbox thread, and no page.
+   1. The interview of `export-notes-in-order` has three ready questions, one with a chart.
+   2. One page opens over its session with the three questions and the chart.
+   3. Later the session asks "Keep the empty cell for a missing note? (y/n)".
+   4. That question is one line in the terminal with the thread's link, and no page opens.
+4. The owner's answer closes in the other places exactly the questions it answers, binds to the text it answered, and a second answer to the same question changes nothing:
+   1. A page with the questions "Which export form, A or B?" and "Keep the empty cell? (y/n)" is open, and the same two questions are in the Inbox.
+   2. He picks A on the page, leaves the second question with no answer, and sends it.
+   3. The first question is withdrawn in the Inbox, and the session goes on with A; the second question stays open in the Inbox and on a page.
+   4. His reply "B" to the first question in the Inbox an hour later changes nothing, and the session says in the thread that A was taken from the page.
+   5. After the criteria changed, his Yes or No on the page or the message of the old text records nothing, and the session says in the thread that it answered an older text; two Yes answers to the same text record one approval.
+   The same holds when he answers in the Inbox first (the page closes or keeps only the questions left) or types the answer in the terminal first (the page closes and the Inbox question is withdrawn).
+5. On the criteria page and in the Inbox one rule reads the owner's answer: Approve or Yes with no note is his yes; a note that names a criterion or the set's scope is his No, also in doubt; a note that only gives a direction is his yes and goes into `directions.md`; a closed page is neither, and the session says in one line how it read each note:
+   1. Approve with no notes approves the criteria.
+   2. Approve or Send Feedback with the note "criterion 2 must also cover empty rows" approves nothing: the criteria change and are asked again.
+   3. Approve on the page, or Yes in the Inbox, with the note "use tomlkit for this" approves the criteria, and the note goes into `directions.md`.
+   4. A closed page approves nothing, and the criteria still wait in the Inbox.
+6. A page the owner closes with no answer sends the agent back to the chat, and the agent does not open it again by itself: he closes the page of "Which export form, A or B?", the session says in the terminal that the page was closed with no answer, the question stays open in the Inbox, and no new page opens until he asks for it.
+7. The task's live session sends its own question to the Inbox, and his reply comes back into that session; Lem's server sends only for a task with no live session, and never a second copy:
+   1. The live session of `export-notes-in-order` sends "Which export form, A or B?" as itself.
+   2. The thread holds that one message, with no copy from the server.
+   3. His reply "A" in the Inbox arrives in that session as his message.
+   4. When the task has no live session, the server sends the question, and his reply wakes the task's next session.
+8. A page of a task session on the Mac mini opens at the MacBook through its tailnet address, with no focus taken: the session of `export-notes-in-order` runs on `silvers-mac-mini`, its criteria page opens with `--tailscale` in an agterm overlay on the MacBook, and the session he works in on the MacBook stays selected.
+9. Lem reads the owner's picks from a page of questions strictly, and an answer it cannot read is no answer: when that page's output has no "Answers to your questions" part, or names an option the question does not have, the question still waits, and the session says in the terminal what it could not read. The criteria page is read as approved, annotated or closed.
+10. A question goes to the Inbox of this Mac whenever the Inbox runs, and stops loudly only when it does not: with the Inbox running and no tailnet address, the question goes to the Inbox and `lem doctor` warns that the phone cannot reach it; with the Inbox stopped, the session's ask exits with code 1, says that the Inbox does not run, and gives the fix of `lem doctor`; nothing falls back to another channel.
+11. Lem's own question page and the board's card pages are gone, and every page Lem opens is an `annotate` page: `skills/lem-ask`, the board's card pages and the port's `setup-goal` interview and facts methods are removed with their tests, no file of Lem's skills, stages, prompts or harness names them, and the report gives the lines removed.
+12. The sidebar shows a task's session as waiting while one of its pages is open: the page of `export-notes-in-order` is open, and its session's mark in agterm's sidebar says it waits until he answers or closes the page.
+13. The pick by time is removed in this step, and an old setting of it still loads with a word: the pick by time's code and the `heard` stamp are gone; a settings file with an `[auto_pick]` table still loads for one release, and when it sets `on = true`, `lem doctor` says that the pick by time is parked.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["The task's session has a question"] --> B["Lem checks its parts and writes it once as Markdown with question blocks"]
+  B --> C["The task's thread in the Inbox gets it, sent as the session"]
+  B --> D{"What kind of question"}
+  D -->|"a yes to a guess, a typed value or the fast track's criterion"| E["One line in the terminal with the thread's link"]
+  D -->|"options, a chart, the criteria or several questions"| F["One annotate page over the session, with no focus"]
+  C --> G["He answers some or all questions in one place"]
+  E --> G
+  F --> G
+  G --> H["The questions he answered close in the other places"]
+  F -->|"he closes the page with no answer"| I["The agent goes on in the chat, the Inbox question stays"]
+```
+
+## The design
+
+### One question, one record
+
+A question of a task is an **ask**: one Markdown file with a first heading of its own and one or
+more `:::question` blocks (`:::question`, `:::question-multi`, `:::question-text`), in
+Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer questions", 0.29.17). The
+session writes the file; `lem ask put SLUG --file FILE` checks it, copies it to
+`ask/QID/question.md` in the task directory, records the ask in the task's record, sends it to the
+task's Inbox thread as the session, and prints the ask's id, the thread's link and its kind
+(`page` or `line`).
+
+The record gets a new key `asks`, beside the old ones (the two-release rule of `AGENTS.md`): each
+ask holds its id, its kind, its file and the digest of its text, its questions (each with its key
+in the Inbox message, its prompt, its option labels, and its state: `open`, `answered` with the
+answer and where it came from, or `withdrawn`), the Inbox message id and thread id once it is
+sent and who sent it (`session` or `server`), the page that shows it (its pid, address and file)
+while one runs, `dismissed` once the owner closed a page with no answer, and, for the criteria,
+the digest of the criteria it asks about. The old `questions` record of the `lem-ask` cards stays
+readable and is no longer written.
+
+```mermaid
+stateDiagram-v2
+  state "Open: in the Inbox, on a page or as a line" as O
+  state "Answered, with where the answer came from" as A
+  state "Withdrawn: the wait left another way" as W
+  [*] --> O: "lem ask put"
+  O --> A: "the first answer, on the page, in the Inbox or typed"
+  O --> W: "lem ask close"
+  A --> A: "a second answer changes nothing"
+```
+
+### The kind: a page or a line
+
+Lem tells the kind from the file, not the session: **a line** is one question that is a yes or no
+to the session's guess, or a `:::question-text` for a value he types, with no picture and no chart,
+and the one criterion of the fast track; **a page** is everything else: options, a picture, a
+`mermaid` chart, the standard track's criteria, or more than one question. A line is said in the
+terminal with the thread's link; a page opens with `lem ask page`.
+
+### The page at the Mac
+
+`lem ask page SLUG QID`, which the session runs with `run-in-background`, opens the ask's file with
+the port's `annotate` (`plannotator annotate FILE --gate --json`, `PLANNOTATOR_SHARE=disabled`) in
+an agterm overlay over the task's session, with no focus, marks the session as waiting, and waits
+for the page's end. On a Mac that is not the owner's MacBook (a joined machine) the page starts
+with `--tailscale` and the overlay opens its https address. At the end it reads the page:
+
+- a page of questions: the part "Answers to your questions" of the feedback, by one strict reader;
+  each answer names a question of the ask and an option it has, or the whole page is unread and
+  every question still waits, with what Lem could not read;
+- the criteria page: `approved` with no feedback, `approved` or `annotated` with notes, or
+  `dismissed`;
+- `dismissed` on any page: the ask is marked `dismissed`, the command says that the owner closed
+  the page with no answer, and `lem ask page` refuses that ask again unless the owner asks for it
+  (`--again`, which the session passes only on his word).
+
+### One answer, wherever it comes from
+
+Every answer goes through `lem ask took SLUG QID`, from the page (`lem ask page` calls it
+itself), from his Inbox reply (`--inbox FILE`, the reply as the session got it, read by the same
+strict reader as the page, since both carry "Answers to your questions"), or typed in the
+terminal (`--typed "HIS WORDS" --question KEY`). It records the first answer of each question,
+withdraws each answered question in the Inbox by its `MESSAGE/KEY` in `supersedes`, and stops a
+running page; the questions left open stay in the Inbox, and the session opens a page with only
+those when it still needs them at the Mac. A second answer to an answered question records
+nothing and prints the answer on record and where it came from, so the session says it in the
+thread. An answer to an ask about criteria whose digest is no longer the waiting one records
+nothing and says that it answered an older text.
+
+```mermaid
+flowchart TD
+  A["An answer comes: page, Inbox reply or typed"] --> B{"Can Lem read it?"}
+  B -->|"no"| C["Nothing is recorded, the session says what it could not read"]
+  B -->|"yes"| D{"Is the question still open, and the text the one asked?"}
+  D -->|"no"| E["Nothing is recorded, the session says what was taken before, and where"]
+  D -->|"yes"| F["The answer is recorded with where it came from"]
+  F --> G["Lem withdraws that question in the Inbox and stops the page"]
+  G --> H{"Questions left?"}
+  H -->|"yes"| I["They stay open in the Inbox, and on a new page when the session needs them"]
+  H -->|"no"| J["The ask ends"]
+```
+
+### The criteria answer
+
+The criteria ask is the criteria Markdown that `criteria-read-well-in-inbox` makes for the Inbox,
+with one `:::question` under it (Yes, No, and the box for his note), bound to the digest of
+`criteria.md`. One rule reads both places: Approve or Yes with no note is his yes (`lem criteria
+approve --shown DIGEST`); a note is read by the session, which says in one line how it read each
+note: a note that names a criterion or the set's scope is his No (`lem criteria change --typed`),
+also in doubt; a note that only gives a direction is his yes, and goes into `directions.md`; a
+closed page is neither. `lem criteria approve` of the same digest by the owner a second time
+records no second approval and prints the first.
+
+### Who sends
+
+The task's live session sends its own ask (`lem ask put`), as itself: the send names the
+session's Claude Code id (`plannotator inbox call --session claude-code:ID`, as the server sends
+today in `addons/inbox`), so that his reply comes back into that session. The server sends an ask
+only when the task has no live session, from the ask's file in the record, and never a second
+copy of an ask that a session sent. The server no longer makes a message for the hold of the
+interview or of the criteria: the ask is that message, so the note "SLUG waits for the owner."
+with an empty box cannot go out for them. The server's other rows (a breaker, a plan, a merge, a
+blocked task, an order) keep their messages until steps 4 and 5 of the plan of 2026-12-03.
+
+### No Inbox
+
+`lem ask put` with no Inbox that runs exits with code 1 (`plannotator-no-inbox`, whose fix names
+`lem doctor`), and nothing falls back to a page or a line alone. With the Inbox running and no
+tailnet address, the ask is sent all the same, the server's own sends go too, and `lem doctor`
+warns that the phone cannot reach the Inbox.
+
+### The waiting mark
+
+`lem ask page` marks the session as waiting (`blocked`) when the page opens, and writes a small
+file of the page, under the session's agterm id, which the Stop hook reads with the standard
+library alone: while that page's process runs, the hook marks the session `blocked` again after
+the other hooks set it `active`. The marker goes when the page ends.
+
+## How it holds the load
+
+Up to 5 tasks on one Mac, each with at most one page: 5 `plannotator annotate` processes and 5
+background waits, each a process that sleeps on its page's end; the server's look adds no call
+for an ask a live session sent. An interview page of about 10 questions is one Markdown file of
+about 10 blocks and one Inbox message; the strict reader reads one feedback text, and the
+withdrawal of answered questions is one `send_message` with a `supersedes` list, not one call
+for each question.
+
+## Tasks
+
+The first two tasks remove the old ways, so that the rest is built on clean ground and no task
+keeps two ways of asking alive. A builder of a later task reads the commits of the earlier ones.
+They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` or the hooks.
+
+1. **The `lem-ask` page and the board's card pages go.** Remove `skills/lem-ask/`, the verbs of
+   `src/lem/cli/ask/` (`ask`, `q`, `wait`, `close`, `demo`, `templates`, `render`) with every
+   module they alone use, `src/lem/app/asking/` but what task 2 removes with the pick by time,
+   `src/lem/board/ask/` and its routes in `board/app.py`, the board's card step and its links
+   (`views/panel/card.py`, `views/panel/asked.py`, the `card/{page}` route, the card rows of "Waits
+   for you" in `views/waits/`, the card template and its style), the card rows that
+   `model/owner/open_cards.py` makes and their readers (`app/owner/cards.py`, the Inbox's
+   `addons/inbox/cards.py`, `picture.py`, `card_lines.py`, the `card` field of `source.py`), and
+   their tests. Move what is general and still read: `temp_pages.folder()` for `lem board --page`
+   and `lem uninstall` (their own small module, or the uninstall keeps removing the old folder
+   once). `board/views/ask.py` (the board's page request) and `board/views/cards.py` (the Tasks
+   column's card) are no card pages and stay. The Stop hook's `stop_cards.py` goes with the pages;
+   `stop_agterm.py` keeps its plain mark until task 5. The old `questions` record stays readable.
+   Count the lines removed (`git diff --stat` of the task's commits).
+   Criteria: 11. Files: `skills/lem-ask/`, `src/lem/cli/ask/`, `src/lem/app/asking/`,
+   `src/lem/board/`, `src/lem/model/owner/`, `src/lem/app/owner/`, `src/lem/addons/inbox/`,
+   `src/lem/hooks/`, `src/lem/cli/board/`, `src/lem/cli/uninstall/`, `tests/`.
+
+2. **The pick by time, the `heard` stamp and the `setup-goal` pages go.** Remove
+   `app/owner/auto_pick.py`, what is left of the pick by time in `app/asking/` (`by_time.py`,
+   `watch.py`, `event_text.py`) and its callers (`app/owner/looking.py`, `app/landing/pr_events.py`'s
+   rewrite of a pick's document, the `takes` lines of `model/owner/`, `addons/inbox/taken.py` and
+   the `undo` or `irreversible` line of a card), `src/lem/hooks/heard.py` and its touches
+   (`hooks/corrections.py`, `addons/inbox/replies.py`), and the port's `interview` and `facts`
+   methods (`ports/plannotator_interview.py`, `ports/plannotator_facts.py`, their adapter parts,
+   the fakes, the stand-in and the contract cases), so `PageKind` is `annotate` alone. Keep each
+   record key the old release reads (`waited` of a decision, `undo` and `irreversible` of an old
+   question): the two-release rule. The `[auto_pick]` table and the `[ask]` table still load for
+   one release and do nothing; `lem doctor` says "the pick by time is parked" when `[auto_pick]`
+   sets `on = true`. A test loads a settings file with each table.
+   Criteria: 11, 13. Files: `src/lem/app/`, `src/lem/model/owner/`, `src/lem/model/landing/`,
+   `src/lem/hooks/`, `src/lem/addons/inbox/`, `src/lem/ports/`, `src/lem/adapters/plannotator*`,
+   `src/lem/settings/`, `src/lem/cli/doctor/`, `tests/`.
+
+3. **An ask is written once, recorded and sent as the session.** The record's `asks` key (old
+   records with no such key load; a test reads a record of `BEFORE`'s form and finds each old key
+   in one the new code writes), the check of an ask's Markdown (a first heading; each block with a
+   prompt; each choice question with its options and one `Recommended:`; past his yes, the parts
+   of one page with all he needs to decide: the agreed outcome, a numbered case, a chart where the
+   logic branches, each option with what he would see, and one of `Holds up:` or `Stopped:`), the
+   kind rule (a page or a line), and `lem ask put` and `lem ask show`. The port's `Message` gets
+   `supersedes` and `attachments`, and its send names the session (`--session claude-code:ID`,
+   with ID from the task's `sessions.jsonl` of the agterm session that runs the command). With no
+   Inbox that runs, `put` exits 1 with the fix of `lem doctor`; with no tailnet address it sends,
+   and `lem doctor` warns. A contract case checks against the installed Plannotator that a message
+   sent through the CLI with `--session` is filed under that session (`read_thread`), the claim the
+   interview left untested.
+   Criteria: 1, 3 (the kind), 7 (steps 1 to 3), 10. Files: `src/lem/records/`, `src/lem/model/`
+   (a new `asks` module), `src/lem/app/` (a new `asks` package), `src/lem/cli/ask/`,
+   `src/lem/ports/plannotator_inbox.py`, `src/lem/adapters/plannotator_inbox.py`,
+   `src/lem/cli/doctor/`, `tests/fakes/plannotator.py`, `tests/`.
+
+4. **One answer, read strictly, closes exactly what it answers.** The strict reader of "Answers to
+   your questions" (a page's feedback and an Inbox reply, with the `### Your message ID` and
+   `Q<n>` forms of `plannotator inbox --help`), `lem ask took` (`--inbox FILE`, `--typed`), the
+   withdrawal of answered questions by `supersedes`, the second answer that changes nothing and
+   says where the first came from, `lem ask close` for a wait that left another way, and the
+   criteria ask: its Markdown from `criteria-read-well-in-inbox`'s renderer with one Yes or No
+   question, its binding to the criteria's digest, and `lem criteria approve` that records one
+   approval for two yeses to the same digest. A unit case for each step of criteria 4 and 5, and
+   one for each refusal of criterion 9.
+   Criteria: 2, 4, 5, 9. Files: `src/lem/model/` (the reader, the answer rules),
+   `src/lem/app/asks/`, `src/lem/cli/ask/`, `src/lem/app/criteria/approve.py`,
+   `src/lem/model/criteria/`, `tests/`.
+
+5. **The page at the Mac.** `lem ask page`: the port's `annotate`, the overlay over the task's
+   session with no focus (the overlay calls of the removed `cli/ask/overlay.py`, from git, moved
+   into the agterm adapter), the waiting mark and its file, the Stop hook that reads that file
+   (standard library only), the end read through `lem ask took`, `dismissed` and the refusal to
+   open it again without `--again`, and `--tailscale` on a joined Mac. The builder shows a page
+   from the Mac mini on the MacBook once by hand (`ssh silvers-mac-mini`; Plannotator 0.29.17 is
+   there) and says in its report what it saw, with a screenshot; a unit case holds that a joined
+   Mac's page starts with `--tailscale` and that no call selects a session. A contract case opens a
+   real `annotate` page, answers it through its own endpoint, and reads the end.
+   Criteria: 3 (the page), 6, 8, 12. Files: `src/lem/cli/ask/`, `src/lem/app/asks/`,
+   `src/lem/adapters/agterm*`, `src/lem/adapters/plannotator_page*.py`, `src/lem/hooks/stop*.py`,
+   `tests/hooks/`, `tests/contract/`, `tests/`.
+
+6. **The server sends only what no live session carries.** In `src/lem/addons/inbox/`: the waits of
+   the interview's and the criteria's holds make no message of their own (no `common()` note for
+   them); an ask with no message and no live session goes from its file, as the server, and its
+   message id goes into the ask; an ask a session sent is never sent again; a reply in the thread
+   of an ask whose session is gone wakes the task's next session, also when the server sent the
+   ask with no session (`replies.py`, Astra's obstacle of the grilling); `can_send` needs the Inbox
+   to run, not a tailnet address. A unit case for criterion 1's three questions in one message and
+   no note, and one for each step of criterion 7.
+   Criteria: 1, 2, 7 (step 4), 10. Files: `src/lem/addons/inbox/`, `src/lem/model/owner/`,
+   `tests/unit/addons/`.
+
+7. **The texts say the new way.** The agents' texts: `skills/lem/SKILL.md`, the harness's
+   `README.md`, `claude-code.md` and its parts `ask-owner.md` (whole again: `lem ask put`, `page`,
+   `took`, `close`, the kind rule, the criteria rule of criterion 5, who sends, the reply), and
+   `show-page.md`; the stages `interview.md`, `new.md`, `init.md` (its Jev question becomes an
+   ask), `ladder.md` and `breaker.md` where they name a card; `prompts/session.md` (the session
+   sends its own ask; `lem ask close` at the start); `skills/lem-panel/SKILL.md` and
+   `skills/lem-ask-expert/SKILL.md`; `skills/lem/assets/handover.html`. No file of Lem's skills,
+   stages, prompts or harness names `lem-ask`, a card page, the pick by time or `setup-goal`. The
+   docs: `docs/when-lem-needs-you.md`, `docs/settings.md` (`[auto_pick]` and `[ask]` parked,
+   `heard` gone), `docs/update.md`, `AGENTS.md` (the layout, the shipped skills, the home folder),
+   `NOTICE`, and the backlog items that name the removed parts (each fixed by this task leaves;
+   one that still holds is reworded). The rulings are not edited: they already say this step.
+   Criteria: 11 (the texts). Files: `skills/`, `docs/`, `AGENTS.md`, `NOTICE`.
+
+## Decisions of the plan
+
+- **The old ways go first (tasks 1 and 2), the new way after.** The answer it assumes: a branch
+  ships nothing before its merge, so a branch with no way to ask between task 2 and task 5 harms
+  nobody, and no builder keeps two `lem ask` trees alive. It rests on `lem ask`'s verbs `ask` and
+  `close`, which the new tree needs for itself.
+- **Lem tells a page from a line, not the session.** Criterion 3 is a rule on the question's form;
+  the file shows that form, so Lem checks it by construction.
+- **An Inbox reply is read by Lem, not by the session.** The page's feedback and the Inbox reply
+  carry the same "Answers to your questions" part, so one strict reader takes both, and criterion
+  9's refusal holds in both places. Only a note on the criteria is the session's read, as
+  criterion 5 says.
+- **The server sends with no tailnet address too.** Criterion 10 says a question goes to the Inbox
+  whenever it runs; the server's other rows are questions too, and a second rule for them would
+  bend the same criterion.
+- **The `[ask]` table loads and does nothing, as `[auto_pick]` does.** Only `cli/ask/preferences.py`
+  and `waiting.py` read it, and they go; a file that has it must still load (the two-release rule).
+- **The session's id in a send is the task's Claude Code session of the agterm session that runs
+  the command**, read from the task's `sessions.jsonl`, as `addons/inbox` names a session today.
+- **The criteria's second yes is one approval.** `lem criteria approve` by the owner of a digest
+  he approved already prints that approval and records none (Astra's obstacle at
+  `tests/unit/criteria/test_approve.py:93-100`).
+
+## What it will not verify
+
+- His reply in the Inbox on his phone arriving in the live session (criterion 7, step 3) is a
+  Plannotator wake, which no test of this repository can start; the contract case checks that the
+  message is filed under the session, and the landing's first real task checks the rest.
+- The page on the Mac mini (criterion 8) is checked once by hand by the builder of task 5, not by
+  a test that runs on every landing: no level reaches a second machine.
+- The note on the criteria read as a direction or as his No (criterion 5) is the session's
+  judgment; a test holds what Lem does with each reading, not the reading.
