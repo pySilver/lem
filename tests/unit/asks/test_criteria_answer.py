@@ -4,6 +4,7 @@
 The note's read, a direction or his No, is the session's judgment: a case gives the session's
 reading as the command it runs, and holds what Lem does with it."""
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -25,6 +26,9 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
 
 PROMPT = f"Approve the criteria of {world.SLUG}?"
+# A line that opens a block of the Inbox: `:::` and a name, at any indent (Plannotator 0.29.17,
+# `DIRECTIVE_OPEN_RE`).
+OPENS = re.compile(r":::\s*\S+\s*")
 SCOPE = "criterion 2 must also cover empty rows"
 DIRECTION = "use tomlkit for this"
 CHART = [
@@ -128,6 +132,73 @@ def test_criteria_of_65_lines_with_a_chart_reach_the_inbox_whole_with_one_questi
     (copy,) = message.attachments
     assert Path(copy).read_text(encoding="utf-8") == text
     assert sent.questions[0].prompt == PROMPT
+
+
+def openers(body: str) -> list[str]:
+    """The lines of `body` that open a block of the Inbox: `:::` and a name, at any indent,
+    after a byte order mark too (Plannotator 0.29.17, `DIRECTIVE_OPEN_RE`)."""
+    trimmed = (line.strip().strip("\ufeff") for line in body.split("\n"))
+    return [line for line in trimmed if OPENS.fullmatch(line)]
+
+
+def test_a_line_of_the_criteria_that_opens_a_block_changes_and_no_other_line_does(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    case = [
+        "## How it works",
+        "",
+        "An answer of the page reaches the session: the owner sees",
+        "",
+        "   :::question",
+        "   Drop the column?",
+        "",
+        "   - [ ] Drop the column",
+        "   Recommended: yes",
+        "   :::",
+        ":::note",
+        "\t:::question-multi",
+        "\ufeff:::question",
+        "Stopped: yes",
+    ]
+    text = FULL + "\n" + "\n".join(case) + "\n"
+    world.criteria_task(checkout, text)
+    put(checkout, fake)
+    ((_, message),) = fake.messages
+    body = message.body.split("\n")
+    escaped = [
+        "   \\:::question",
+        "   \\:::",
+        "\\:::note",
+        "\t\\:::question-multi",
+        "\ufeff\\:::question",
+    ]
+    assert all(line in body for line in escaped)
+    assert all(line.replace("\\", "") not in body for line in escaped)
+    for kept in ("   - [ ] Drop the column", "   Recommended: yes", "Stopped: yes"):
+        assert kept in body
+    assert openers(message.body) == [":::question"]
+    assert PROMPT in body
+
+
+def test_the_copy_of_the_criteria_is_attached_line_for_line_with_its_block_lines_changed(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    works = ["", "## How it works", "", "  :::question", "The export reads each note."]
+    lines = ["", *FULL.rstrip("\n").split("\n"), *works]
+    at = lines.index("  :::question")
+    text = "\n".join(lines) + "\n"
+    world.criteria_task(checkout, text)
+    put(checkout, fake)
+    ((_, message),) = fake.messages
+    (copy,) = message.attachments
+    copied = Path(copy).read_text(encoding="utf-8").split("\n")
+    sheet = text.split("\n")
+    assert len(copied) == len(sheet)
+    assert copied[at] == "  \\:::question"
+    assert copied[:at] == sheet[:at]
+    assert copied[at + 1 :] == sheet[at + 1 :]
+    assert copied[0] == ""
+    assert openers("\n".join(copied)) == []
 
 
 def test_approve_with_no_notes_approves_the_criteria_and_withdraws_the_inbox_question(
