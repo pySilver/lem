@@ -267,7 +267,9 @@ One rule reads both places, and the session says in one line how it read each no
   should change.
 - A note on the attached copy of the criteria with no pick in the Inbox is read as a note: one
   that names a criterion is his No; one that only gives a direction goes into `directions.md`,
-  and the question stays open, since no pick of his said Yes.
+  and the question stays open, since no pick of his said Yes. The session's one line in the
+  thread says that the note was kept as a direction and that the criteria still wait for his Yes
+  (decision 9 of the ladder, by the experts).
 - A closed page is neither.
 - The fast track's one criterion is a line, and its answer takes the path of `stages/new.md`,
   "The fast track", as today (`change.changeable` refuses the fast track): his Yes approves it;
@@ -520,8 +522,10 @@ The list, as the reviewer numbered it:
    (`model/criteria/waits.py`, `yes.py::answered_yes`, `change.py::typed`). The reviewer: the
    receipt of a second Yes has no exact link to its approval, since the first standard wait
    (`--wait interview`) sets no `Waited` (`model/task/holds.py::waiting`), and `Answer.at` is a
-   whole second (`kernel/clock.py::now`) that a second approval can share. To the ladder
-   (`stages/plan.md`, step 5).
+   whole second (`kernel/clock.py::now`) that a second approval can share. Decision 1, by the
+   gate (checkable): the plan's design stands, since criterion 4, step 5 asks one approval for two
+   Yes answers, which its one write holds; the printed receipt names an approval only when the
+   record names it exactly.
 2. **What identifies a second Yes?** Settled with 1, the same decision: the wait question's id,
    new for each wait (`question_keys.fresh`). Settled by the two, not checked by the review.
 3. **How does a recorded answer finish after an Inbox failure?** A design choice, a layer over
@@ -529,23 +533,32 @@ The list, as the reviewer numbered it:
    The plan: the effects an answer owes are written with it and run again while due. The
    reviewer: no command writes the due effects of a criteria answer, which `lem criteria approve`
    and `change --typed` record, so a session that stops after the approval leaves the Inbox
-   question open. To the ladder.
+   question open. Decision 7, by the dialectic (the personas rejected the plan's design and wanted
+   C or D; no break of C): the two commands write the same due withdrawal in the same write as his
+   answer ("The criteria answer").
 4. **Who owns the send before the receipt reaches disk?** A design choice, a layer over "the
    server sends what no live session carries" (criterion 7, step 4). The plan: the ask, its
    message and its idempotency key are written before the send, and the server's send with the
    same key returns the first message. The reviewer: an ask written and never sent, whose session
-   stopped before the send, has no sender while a replacement session is live. To the ladder.
+   stopped before the send, has no sender while a replacement session is live. Decision 2, by
+   the gate (checkable, the ruling that writes each question in the task's Inbox thread, and
+   criterion 7): `lem ask show` at a session's start sends each ask with no receipt as that
+   session, with the stored key.
 5. **How does a reply reach the replacement session?** A design choice, a layer over "the task
    record carries his replies after the sender goes". The plan: the server reads open asks in the
    records and wakes the live session; every session runs `lem ask show` at its start. The
    reviewer: the ask records only `session` or `server`, with no session id to compare
    (`ports/plannotator_inbox.py::Sent`, `ports/plannotator_threads.py::Author`;
    `addons/inbox/replies.py::gone` compares two ids), so a reply after the startup read is not
-   told apart. To the ladder.
+   told apart. Decision 3, by the gate (checkable, a probe of `CLAUDE_CODE_SESSION_ID` on
+   2026-12-04): the ask keeps the sender's Claude Code id, and the server compares it with the
+   live session's as `gone` does.
 6. **What proves which Inbox question the owner answered?** A design choice, the decision "an
    Inbox pick is read from the Inbox's own record of each question by `MESSAGE/KEY`". The
    reviewer: that state is not bound to the reply named, so a scope note in reply R1 and a Yes
-   in reply R2 can approve before the note is read. To the ladder.
+   in reply R2 can approve before the note is read. Decision 4, by the gate (checkable,
+   criterion 5): the binding by `MESSAGE/KEY` stays, and before any answer is recorded the notes
+   of every reply not yet handled are read in their order.
 7. **What binds a reopened page to the original questions?** Settled: each page keeps its own
    ordered list of keys, and its end is read against it with the prompt checked
    (`tests/browser/test_plannotator_page.py::PICKED_B`). Settled by the two, not checked by the
@@ -554,22 +567,30 @@ The list, as the reviewer numbered it:
    choice. The plan: an explicit No is never his yes; a direction-only note on the attached copy
    with no pick goes into `directions.md` and leaves the question open. The reviewer: criterion 5
    reads a direction-only note as his yes, and a different result for a note on the copy is the
-   owner's. To the ladder.
+   owner's. Decision 9, by the experts (Fable and Astra, two families, both A; the personas split
+   B and C; the dialectic broke B on the ruling of 2026-12-02 on changed criteria): the plan's rule
+   stands, and the thread's one line says that the note was kept as a direction and that the
+   criteria still wait for his Yes.
 9. **How does the overlay close reach the page command?** A design choice, a layer over "the page
    is an agterm overlay whose close tells the agent" (`directions.md`). The plan: three ends, the
    overlay's close read from the tree. The reviewer: the owner can send A and close the overlay
    while the process still runs, and the overlay branch marks dismissed with a decision line on
-   disk (`adapters/plannotator_process.py::decided`). To the ladder.
+   disk (`adapters/plannotator_process.py::decided`). Decision 5, by the gate (checkable): the
+   overlay branch asks `decided` first and reads a whole decision line as his answer.
 10. **How does a wait from BEFORE survive the release?** A design choice. The plan: old keys kept,
     old waits listed by `lem ask show` and asked again; the server's old note withdrawn by its own
     rule. The reviewer: a Yes he gave to the old criteria message while the task had no live
-    session is withdrawn unread (`addons/inbox/replies.py::replies` needs a live session). To the
-    ladder.
+    session is withdrawn unread (`addons/inbox/replies.py::replies` needs a live session).
+    Decision 8, by the dialectic (the developer persona wanted C; no break of C): the server keeps
+    each old note of those kinds until a session of the task read it, and that session takes his
+    typed answer there.
 11. **How does the live-session send prove it can receive a reply?** A design choice, the decision
     "a session's send names no session of Lem's reading". The plan: no `--session`, a required row
     of `lem doctor` for the plugin. The reviewer: a session older than the plugin hears no wake
     (`plannotator inbox --help`: a connection takes effect in the next session), and its next
-    `lem ask show` needs a turn. To the ladder.
+    `lem ask show` needs a turn. Decision 6, by the gate (checkable): the plan's design stands,
+    since the plan before the talk wakes no such session either and fails where `claude_of` finds
+    no id.
 12. **Where does the onboarding question live?** Settled: in the onboarding's conversation, with no
     ask (`skills/lem/stages/init.md`). Settled by the two, not checked by the review.
 13. **What in the file fixes the page or line choice?** Settled: a bare `Yes` and `No` or one
