@@ -92,7 +92,7 @@ RULINGS = (
     (
         "most-requests-have-an-interview",
         "skills/lem/stages/interview.md",
-        "One question at a time, each with your own guess",
+        "Each question carries your own guess, first among its options",
     ),
     (
         "the-build-asks-him-nothing",
