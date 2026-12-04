@@ -45,8 +45,9 @@ class PageFiles:
         return self.document.parent / "errors.txt"
 
 
-def claimed(where: PageFile, suffix: str) -> PageFiles:
-    """A new folder `NAME-N` for one page in `where.folder`, and its files."""
+def claimed(where: PageFile) -> PageFiles:
+    """A new folder `NAME-N` for one page in `where.folder`, and its files: the page's
+    Markdown document `NAME.md` among them."""
     if not NAME.fullmatch(where.name):
         raise Fault(
             "a page's name is a word of small letters, digits and dashes, "
@@ -56,7 +57,7 @@ def claimed(where: PageFile, suffix: str) -> PageFiles:
     root.mkdir(parents=True, exist_ok=True)
     names = (f"{where.name}-{number}" for number in itertools.count(1))
     folder = next(filter(made, map(root.joinpath, names)))
-    return PageFiles(document=folder / f"{where.name}{suffix}")
+    return PageFiles(document=folder / f"{where.name}.md")
 
 
 def made(folder: Path) -> bool:

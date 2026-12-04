@@ -35,11 +35,9 @@ PARTS = MappingProxyType(
         "the ruling": "the owner's four ways, which Lem writes",
     }
 )
-# The one stable mark of a line that the task's session writes, and the two placeholders that
-# carry it: the check looks for the mark, never for the words beside it.
+# The one stable mark of a line that the task's session writes (Lem 0.4.19 wrote it in two
+# placeholders): the check looks for the mark, never for the words beside it.
 MARK = "<!-- lem: write this part -->"
-BUILT = f"{MARK} What the task built on this option, in plain words."
-COST = f"{MARK} What a change to this option would cost now."
 
 
 def missing(text: str, name: str) -> list[str]:

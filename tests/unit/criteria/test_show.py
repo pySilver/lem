@@ -400,7 +400,7 @@ def test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_stops_with_the_way_on(
         "skip-read",
         "asked",
     )
-    look = Look(record=held, session=Session(live=True, since=began.since, id="s"))
+    look = Look(record=held, session=Session(live=True, since=began.since))
     rows = waiting.rows((look,), now=began.since + timedelta(hours=1))
     assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
     assert lem("criteria", "approved", slug, cwd=checkout).code == 0

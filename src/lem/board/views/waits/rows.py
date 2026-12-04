@@ -40,7 +40,7 @@ def wait(world: World, seen: Seen, row: Row, rows: tuple[Row, ...]) -> Wait:
         look=said.look,
         icon=said.icon,
         verb=verb,
-        href=href_of(world, seen, row, UNDER),
+        href=href_of(world, seen, UNDER),
         go=go_of(world, seen, row),
         since=clock.since(waited(row), world.clock.now, said.note),
         task=names.title_of(task.slug),
@@ -63,7 +63,7 @@ def verb_of(seen: Seen, row: Row) -> str:
     return verbs.verb(row, task, seen.record.landing)
 
 
-def href_of(world: World, seen: Seen, row: Row, under: View) -> str:
+def href_of(world: World, seen: Seen, under: View) -> str:
     """Where the verb goes: the task's panel."""
     return names.task_href(world.viewer.base, seen.record.task.slug, under=under)
 

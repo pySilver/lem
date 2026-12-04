@@ -1045,7 +1045,6 @@ html:has(.app.plain) { overflow: auto; height: auto; }
    while its request runs (the agterm controller). On a phone a row's and a header's buttons are a full-width
    stack. */
 .btn[disabled] { opacity: .6; cursor: progress; pointer-events: none; }
-.act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .app .wr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .p-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
 .verdict.a-bad { --actor: var(--bad); } .verdict.a-gate { --actor: var(--gate); }
@@ -1071,9 +1070,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .cf-head, .cf-body, .cf-foot { display: contents; }
 .confirm .sub { color: var(--dim); }
 @media (max-width: 700px) {
-  .act-row, .app .wr-acts { flex-direction: column; align-items: stretch; }
-  .act-row > .btn, .app .wr-acts > .btn { width: 100%; }
-  .act-row > .btn, .app .wr-acts > .btn, .p-acts .btn { width: 100%; min-height: 44px; font-size: var(--text-lg); }
+  .app .wr-acts { flex-direction: column; align-items: stretch; }
+  .app .wr-acts > .btn { width: 100%; }
+  .app .wr-acts > .btn, .p-acts .btn { width: 100%; min-height: 44px; font-size: var(--text-lg); }
   .p-acts { margin-top: 0; }
 }
 

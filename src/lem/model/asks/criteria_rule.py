@@ -20,7 +20,6 @@ type Reading = Literal["yes", "no", "note", "none"]
 
 PICK_YES = "Yes"
 PICK_NO = "No"
-OPTIONS = (PICK_YES, PICK_NO)
 # His No with no note, as the criteria's wait records it.
 BARE_NO = "No, with no note"
 

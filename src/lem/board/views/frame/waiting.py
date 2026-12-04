@@ -36,7 +36,7 @@ def row_of(world: World, group: Rows) -> Waiting:
         since=clock.since(waited(row), world.clock.now, said.note),
         task=names.title_of(row.task),
         things=len(group),
-        href=rows.href_of(world, seen, row, world.viewer.view),
+        href=rows.href_of(world, seen, world.viewer.view),
         title=hover(world, group, verb),
         selected=row.task == world.viewer.task,
     )

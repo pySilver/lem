@@ -34,7 +34,7 @@ class PageOpens(PlannotatorRun):
 
     def annotate(self, where: PageFile, text: str, *, tailscale: bool) -> Page:
         """An annotate page for `text`, with Approve, read as one decision at its end."""
-        files = claimed(where, ".md")
+        files = claimed(where)
         files.document.write_text(text)
         if not HEADING.match(text.split("\n", 1)[0]):
             raise headless(files.document)
