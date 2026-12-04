@@ -59,3 +59,37 @@ flowchart TD
 
 - An HTML block, which Plannotator passes over before it looks for a fence: `model/criteria/inbox_fences.py` does not model it today, and this task does not add it.
 - A real reply in the owner's Inbox: the cases use the Inbox's record as the fake port gives it, in the form of `read_thread`.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; one reviewer sat, with no stand-in.
+- the defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+Seven turns: the request, the list of seven questions, the repairs, the holds, the refutations, the last answers, and `nothing further`.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **Task 2, the question still waits in the Inbox.** Settled: repaired (`e1f00fcf0`, task 3). The session asks again with a new ask that holds the same choice block, since the Inbox shows the first question as sent; on the page path the first Inbox question is still open. A second answer to a question already answered comes back in `before` (`model/asks/answering.py`, `applied`), which the session says in the thread. The reviewer: closed, layer over criterion 2, step 5. Settled by the two, not checked by the review.
+2. **Task 1, the block comparison uses the Inbox's question ranges.** A design choice. The text after a display math that closes inside a line is read again (`4145b1bd8`), which the reviewer closed at the cause. For a block whose ranges agree but whose body Plannotator does not read as a question (a prompt that starts with `→`): the plan compares the ranges before the send, and the send refuses a receipt with another number of keys (`app/asks/send.py`, `keys_differ`); the reviewer holds that criterion 1 asks for the match before the send, which needs a model of `parseQuestionBlockWith`. The ladder takes it (below).
+3. **Task 1, the comparison runs before any send.** A design choice. The repair (`6683ba4ff`) runs the comparison at each send too (`app/asks/send.py`, `sent`), for the send again of `show.py` and `carried.py` and for the criteria's ask. The reviewer holds a flaw in it: `app/asks/criteria_put.py`, `put`, records the criteria's ask before the send refuses it, `model/asks/criteria_text.py`, `wait_of`, then refuses a second put of the same digest, and `show.py`, `sent_now`, sends the same body again. The ladder takes it (below).
+4. **Task 2, the session takes the option from the owner's words.** Settled: repaired (`4bcfaed97`, task 2). The fault of words names `ASK/N` and the reply id, as the line of `lem ask took --typed`. The reviewer: closed, layer over the existing typed answer command (`cli/ask/took.py`). Settled by the two, not checked by the review.
+5. **Task 2, the page is unread and the session reads the owner's words.** A design choice. The repair (`4bcfaed97`) has the page's refusal name each answer the page read, by `ASK/N` and label, for `lem ask took --typed`. The defender refuted the hold for a multi answer (`took_typed.pick_of` records "A, B" as words); the reviewer held it a second time: with an option whose label is `A, B`, the typed words record that one label, another selection than the page read. The ladder takes it (below).
+6. **Task 2, the session can complete a reply that contains a fault.** A design choice. The repair (`4bcfaed97`) keeps a reply with a fault unhandled for its ask until a typed take, and `read_one` gives no fault for a question with an answer on record. The reviewer holds a flaw in it: one reply with words for two questions is handled by the first typed take (`model/asks/answer_owes.py`, `owes`), so a session that stops before the second take hides it from `lem ask show`. The ladder takes it (below).
+7. **Task 3, the grilling reaches the Inbox after the criteria.** Settled: repaired (`e1f00fcf0`, task 3). The test that comes back reads the body of the criteria's ask (`criteria_draft.drafted`, through `criteria_text.text_of`), not `grilled_of` alone. The reviewer: closed. Settled by the two, not checked by the review.
+
+Each mechanism a repair added:
+
+- the comparison at each send (question 3): it sits on the plan's choice to put the check in `checks.faults`, a choice of the planner's with no cite; the repair moved it to the send, and the reviewer held a flaw in it, so it is a design choice.
+- the fault of words with `ASK/N` and the reply (question 4): a layer over the existing typed answer command, which stays.
+- the new ask that asks again (question 1): a layer over criterion 2, step 5, which stays.
+- the reply that stays unhandled after a fault, and no fault for an answered question (question 6): a design choice.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task:
+
+- Task 1: the read again of the text after a display math (question 2); the comparison as one function, at put and at each send, with its test cases (question 3); a decision on what the ranges catch and what the key count catches (question 2).
+- Task 2: the fault of words names `ASK/N` and the reply (question 4); the page's refusal names what it read (question 5); a reply with a fault stays unhandled, and an answered question gives no fault (question 6); its files and test cases.
+- Task 3: the new ask that asks again when his words name no option (question 1); the test of the grilling reads the body that goes out (question 7).
