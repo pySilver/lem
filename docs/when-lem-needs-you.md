@@ -34,115 +34,75 @@ The build asks you nothing. A task can also need you at other times:
   conflict, the task does not wait for you. It puts its branch on the base again.
 
 To change the acceptance criteria, tell the session of the task what to change, or answer No with
-a note in the Inbox. Lem asks for your yes to the changed criteria, each beside its old text. The
-pull request says that they changed after the personas' read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
+a note in the Inbox. The session shows each changed criterion beside its old text, and Lem asks
+for your yes to the changed criteria. The pull request says that they changed after the personas'
+read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
 it asks for your yes to the same criteria.
+
+## How a task asks you
+
+A task writes each question one time. The question goes to the thread of the task in
+[your Inbox](phone.md#answer-from-the-inbox). At the Mac, the same question also shows in one of
+two forms:
+
+- **A line** in the terminal of the session, with the link to the thread. A line is a yes or no
+  to the guess of the task, or a value that you type. The one criterion of the fast track is a
+  line too.
+- **A page** of Plannotator over the session of the task. A page is for options, a picture, a
+  chart, the acceptance criteria, or more than one question. The page does not take the focus.
+  While the page is open, the sidebar of agterm shows that the session waits for you.
+
+Answer in one place: on the page, in the terminal, or in the Inbox. The first answer counts, and
+Lem closes the same question in the other places. A second answer to the same question changes
+nothing. The session then tells you in the thread which answer it took, and from where.
+
+When you close a page with no answer, the session continues in the terminal. The question stays
+open in the Inbox. The session opens the page again only when you tell it to.
+
+The session of the task sends its own question, so your reply in the Inbox comes back to that
+session. When no session runs the task, the board server sends the question, and your reply goes
+to the next session of the task. When the Inbox does not run, a task cannot ask you, and
+`lem doctor` tells you what to do.
+
+### Your yes to the criteria
+
+The criteria come to you as one page at the Mac, and as one question in the Inbox. Both show the
+full text of `criteria.md`, the result of the [check against the code](flow.md#the-standard-track),
+and one question with Yes and No. Before the page opens, the session tells you the result of the
+personas' read. Lem reads your answer by one rule:
+
+- Approve, or Yes, with no note: this is your yes.
+- A note that names a criterion or the scope: this is your No. The session changes the criteria
+  and asks again.
+- A note that only gives a direction, with Approve or Yes: this is your yes. The direction goes
+  into `directions.md`.
+- A page that you close: this is no answer. The criteria wait in the Inbox.
+
+The session tells you in one line how it read each note. To put a note on one line of the
+criteria in the Inbox, use the copy of `criteria.md` that the question attaches.
 
 ## A question after your yes
 
-When a task asks you a question after your yes to its criteria, the question is one page. The
-page is in the session of the task, and the same question is in its thread in the Inbox. The page
-has these parts:
+When a task asks you a question after your yes to its criteria, and the question is a page, the
+page has these parts:
 
 1. What you agreed, in one line.
 2. What the task found, as one case in numbered steps, with real names and values.
 3. A chart where the logic branches.
-4. Each option, as the end of that story, with its cost.
-5. The one option that the agents recommend, with the reason.
-6. What waits for your answer.
+4. Each option, with what you see after it.
+5. The guess of the task, with the reason.
+6. What waits for your answer: a part of the work, or the whole task.
 
-Lem refuses a page that does not have these parts. In the Inbox, Lem writes the question from
-these parts only. More detail stays on the page in the session. The interview, your yes to the
-criteria, a breaker and a plan that you asked to read keep their own form.
-
-The page says what waits for your answer. The row in "Waits for you" and the Inbox show the same
-line:
-
-- "Only this waits for the answer: ... The rest of the task does not wait."
-- "The whole task waits for this answer: ..."
-
-When your answer makes a part of the work wrong, the task repairs it, and its report says so.
+Lem refuses a page that does not have these parts. It does not check the chart and the reason:
+the agents add them. The Inbox shows the same text. The task continues with the work that
+does not wait for your answer. When your answer makes a part of the work wrong, the task repairs
+it, and its report says so.
 
 ## When you do not answer
 
-A question waits for your answer. Three settings let a task take the recommended option when you
-do not answer. They are off at the start. Write them in `~/.config/lem/settings.toml`:
-
-```toml
-[auto_pick]
-on = true
-minutes = 30
-while_active = false
-```
-
-With these settings, Lem takes the recommended option of a question after your yes when:
-
-1. The question waited 30 minutes, and 30 minutes passed since you last changed
-   `~/.config/lem/settings.toml`. A change of any setting in that file starts the 30 minutes
-   again.
-2. You were quiet for the same 30 minutes: Lem saw no message and no input from you.
-
-What Lem sees on this computer:
-
-- A prompt that you type in a Claude Code session that runs the current plugin of Lem.
-- A reply in the Inbox that comes into such a session, or that the board server passes to the
-  next session of the task.
-- Any input in a window of agterm.
-
-What Lem does not see:
-
-- A Codex session outside agterm.
-- The other computer.
-- GitHub.
-- The phone, while no session of the task runs.
-
-When Lem cannot tell, it takes nothing. `while_active = true` lets Lem take the option also
-while you are active. Use it to test the rule.
-
-Only the question page that waits in the live session of the task takes the option. When that
-session is gone, nothing takes it, and the question waits for you. The row of the question,
-`lem waiting` and the Inbox say the rule before it applies:
-
-> With no answer, Lem takes the recommended option after 30 minutes with no message and no input
-> from the owner.
-
-The question says how a later "no" undoes the next step, or what the next step destroys. Lem
-never takes the option of these questions:
-
-- A question whose next step destroys something while the task builds. Such a step deletes
-  data, changes shared history or production, spends money, or sends a message to a person. Its
-  row says that only you answer it. What a merge causes later is not such a step.
-- A question of a task whose criteria you did not approve yourself, and a task of the night.
-  Lem's approval of the one criterion of your own request on the fast track counts as yours.
-- A question of a task in its landing, or with a pull request.
-- The interview, your yes to the criteria, a breaker and a plan.
-- The one question about how Lem reads a request.
-- The criterion of a ticket that another person wrote.
-
-A [night task](night.md) does not wait for you at the interview or the criteria: it approves its
-own criteria without you.
-
-When Lem takes an option:
-
-1. The session of the task says what Lem took, and the task goes on.
-2. The question in the Inbox closes with one line: what Lem took, and when.
-3. Lem writes `event-N.md` in the folder of the task (`lem task dir <task>`). It says what was
-   asked and what Lem took, with how a "no" undoes it.
-4. The session adds what the task built on the option, and the cost to change to each other
-   option now.
-5. The pull request is not green, so you merge it. Its text holds the document. The merge
-   question in the Inbox attaches it, with the review of the merge agent.
-
-Your answer after the pick still counts, at the Mac or in the Inbox. The session acts on it,
-puts right what the pick made wrong, and writes that into the document.
-
-Read the document, talk about it in the session of the task, and decide:
-
-- **Approve**: merge the pull request.
-- **Changes**: tell the session what to change. The task goes on.
-- **Start again another way**: `/lem drop <task>`, then `/lem` with the request and the other
-  option.
-- **Drop**: `/lem drop <task>`.
+Lem never takes an option for you. A question waits until you answer it, and only the work that
+needs the answer waits with it. A [night task](night.md) does not wait for you at the interview or
+the criteria: it approves its own criteria without you.
 
 ## A decision in doubt
 
@@ -187,7 +147,8 @@ request to start a new task.
 ## What waits for you
 
 Type `/lem` for the board and one list. Each task that waits for you is one entry, with its
-things under it. A card is a question page that the session of a task shows.
+things under it. A question that a task asks after your yes is not on the list: the Inbox shows
+it.
 
 The most urgent thing comes first: breakers and stopped sessions, then questions and other waits,
 then plans to read, then merges. In a group, the oldest wait comes first.

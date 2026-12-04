@@ -232,13 +232,13 @@ silently.
 
 ### 6. Ask the user
 
-Put the card to the user. In agterm: the `lem-ask` skill, the options carrying their "what you
-would see" text, the recommendation marked with the reason that names what backs it, and the
-checked facts in the page's context with their links; elsewhere as plain text, which also reads on a
-phone. A card with "No clear pick" marks no option recommended: the badge appears only when the
-card says what backs it. No option is preselected.
+Put the card to the user as plain text in the conversation, which also reads on a phone: the
+options carrying their "what you would see" text, the recommendation marked with the reason that
+names what backs it, and the checked facts with their links. A card with "No clear pick" marks no
+option recommended: the mark appears only when the card says what backs it. No option is
+preselected. A task's stages take the panel's votes, never a card (below).
 
-The page opens with the panel's answers, above the case: a table with one row per persona (who
+The card opens with the panel's answers, above the case: a table with one row per persona (who
 they are, why the question affects them, what each model family picked) and one line on where they
 agree and where they split. The full card goes below. A card placed as the second block under a
 five-step case was not seen: the owner typed "Consult this with personas first" on a page that

@@ -45,68 +45,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## lem-ask
-
-`skills/lem-ask/` is adapted from the `huddle` plugin in
-[skkap/claude-skills](https://github.com/skkap/claude-skills), as of commit
-`29d6db7` (huddle 1.0.0).
-
-Retained as published: the JSON spec and its answer contract, the `q`
-one-liner, the runtime (`huddle.js`, `huddle.css`) with its blocks, charts,
-mermaid diagrams, controls with live preview, multi-question tabs and review
-screen, the four styles, the keyboard map, the agterm overlay open-and-poll
-loop with `huddle wait` resume, the sidebar status glyph, the browser
-fallback, `~/.config/huddle/defaults.json`, and the ten templates and five
-demos.
-
-Changes made: the skill, its command and its runtime files have new names (`lem-ask`,
-`lem ask`, `ask.js`, `ask.css`), and its personal defaults moved to
-the table `[ask]` of Lem's own `~/.config/lem/settings.toml`, and its mermaid cache to `~/.cache/lem/`; the launcher moved from the skill's
-`scripts/huddle.py` to `src/lem/ask.py` in Lem's package, which `lem ask` runs, a name of Lem's command, and
-`allowed-tools: Bash(lem ask *)` pre-authorizes it; it refuses to open a page
-in an unattended run (`CLAUDE_CODE_SESSION_ATTENDED=0`); outside agterm the
-browser fallback is opt-in (`--browser` or `browser = true` in the user's
-defaults) instead of automatic, and `HUDDLE_NO_BROWSER` is gone; an occupied overlay
-slot is its own exit (5, `busy`), naming the page when it is a question page; `lem ask wait` fails at once on an agterm
-error instead of reporting `pending` after the full timeout; a malformed spec
-gets the JSON error contract instead of a traceback; the downloaded mermaid
-bundle is checked against a pinned sha256; `code`, `diff`, `md` and `mermaid`
-blocks can read their text from a file, with line numbers for code and a
-300-line cap on a whole file; a `q`
-option takes a third `|why` field; `api.select` on a single-choice question
-replaces the selection instead of adding to it; a Stop hook re-posts the asking
-glyph when a turn ends with a question page still open, and a timed-out question
-posts its glyph with `--auto-reset`; a question's `context` renders like its `body`, keys the page does not read
-are rejected, and options labeled only by position are refused; the skill's description and
-"when to ask" rules were rewritten to defer to the user's own instructions and
-to keep subagents and unattended runs from asking; the page carries Lem's own
-`lem.css` and `lem.js` and takes its colors and its scale from them, in place of
-the terminal's theme; spelling is American.
-
-```
-MIT License
-
-Copyright (c) 2026 Slava Minamoto
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ## lem-linear
 
 `skills/lem-linear/` was written for Lem. Two of its ideas come from reading
@@ -165,7 +103,7 @@ reads the tasks in Lem's state folder instead of the owner's sessions, its folde
 state folder, it commits nothing, and Lem starts it, not a scheduled job. The routine is the
 owner's own and unpublished, so no license applies to it.
 
-## gate, panel, lem-ask, interview-me and jev
+## gate, panel, interview-me and jev
 
 `src/lem/jev.py` is the `jev` command of that repository's `jev` plugin, as of
 2026-11-15, with two lines added to its description.

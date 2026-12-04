@@ -238,8 +238,8 @@ Each module's docstring says what it does and why; this list says where each thi
   `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
   review tool's configuration.
 - Lem's home folder, `$XDG_CONFIG_HOME/lem` or `~/.config/lem`: the machine's settings, the
-  developer's own settings for every repository, the stamp of the owner's last message (`heard`),
-  the repositories the board server shows, and the server's files.
+  developer's own settings for every repository, the repositories the board server shows, and
+  the server's files.
 - `docs/`: the docs' pages, each a guide in STE (`index.md` is the first page), and
   `settings.md`, the reference, one to one with the settings' structs (`tests/unit/settings/`).
   Beside them, off the site: `free-hour.md`, `rulings/`, `backlog/` (Lem's own deferred work) and
@@ -279,7 +279,7 @@ Each module's docstring says what it does and why; this list says where each thi
 - `assets/`: the logo (`lem.svg`, the animated scene with both skies), the figure alone
   (`lem-mark.svg`), the night file of each (`*-night.svg`), which `night.py` writes, and in
   `screens/` the board's pictures, light and dark.
-- `skills/lem-ask/`, `skills/lem-interview-me/`, `skills/lem-dialectic/`, `skills/lem-root-cause/`,
+- `skills/lem-interview-me/`, `skills/lem-dialectic/`, `skills/lem-root-cause/`,
   `skills/lem-gate/`, `skills/lem-panel/`, `skills/lem-linear/`, `skills/lem-github/`,
   `skills/lem-ask-expert/`: the skills Lem names and ships. `NOTICE` says where each came from.
 

@@ -57,6 +57,11 @@ plugin. It reads the task record and `handoff.md`, and it continues from the ste
 handoff names. The old session closes when you are not in it. If it gets more work after that,
 it only tells you where the task continues.
 
+A question of the release before that you did not answer is asked again. The new session writes
+it again for your Inbox and, at the Mac, as a line or a page. You can answer the interview or the
+criteria in the Inbox before the update. Then the new session reads your answer first and does
+not ask again. Then the board server takes the old question out of the Inbox.
+
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops when the new session would load a plugin of a different release than the app.
 Then update the part that is behind, as the message tells you.

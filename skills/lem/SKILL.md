@@ -177,7 +177,7 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `serve restart` | ends the server and starts it again at the same address, in one serve lock (`lem serve restart`); with no server that runs, it starts one. Say the new `pid` and the `url` | `stages/status.md`, "The board's server" |
 | `read <ticket>` | reads one ticket of the tracker, by its id (`/lem read MBZ-12`) or its URL, and says what it holds; it opens no task and writes nothing to the ticket. With no `settings.tracker` in `lem settings show`, say that the project has none | the tracker's skill (`load-skill` the one `settings.tracker.kind` of `lem settings show` names), its "read" |
 | `set global NAME VALUE`, `set local NAME VALUE` | who sits in a seat, or the seat that stands in when one fails: NAME is `reviewer`, `planner`, `merger`, `session`, `experts` or `fallback`, and VALUE a whole seat (`/lem set global reviewer codex/gpt-6.2-sol:high`; a seat with no model or no effort is refused), one or two whole seats joined by a comma for `experts`, `false` for `fallback` only, or `default`, which removes the line. `global` writes `~/.config/lem/settings.toml`, for each repository on this machine that names none; `local` writes this repository's `.lem/settings.local.toml`, for this machine only; every other line of the file stays, and nothing writes `.lem/settings.toml`. Run `lem settings set seats.NAME VALUE --home` for `global` and `lem settings set seats.NAME VALUE --local` for `local`, and say the seat it prints and its place (`from`) | no stage: the command prints what it wrote |
-| a helper | `/lem interview-me` loads `lem-interview-me` (`load-skill`): read `SKILL_DIR/../lem-interview-me/SKILL.md` by its path and follow it, with the rest of the line as its arguments. Plain words start one too, with or without `/lem`: "let's brainstorm this" or "interview me about X" (`interview-me`), "argue both sides of ..." (`dialectic`), "why does this keep breaking" (`root-cause`), "what would the experts say" (`ask-expert`), "how would the users take this" (`panel`). Outside a session where `/lem` was typed a shipped skill never starts by itself. Lem's stages load `ask-expert`, `panel`, the tracker's skill (`linear` or `github`, the one `tracker.kind` names), `lem-ask` and `lem-gate` themselves: Lem opens its question page each time it asks him, and the gate is the first level of the ladder | that skill |
+| a helper | `/lem interview-me` loads `lem-interview-me` (`load-skill`): read `SKILL_DIR/../lem-interview-me/SKILL.md` by its path and follow it, with the rest of the line as its arguments. Plain words start one too, with or without `/lem`: "let's brainstorm this" or "interview me about X" (`interview-me`), "argue both sides of ..." (`dialectic`), "why does this keep breaking" (`root-cause`), "what would the experts say" (`ask-expert`), "how would the users take this" (`panel`). Outside a session where `/lem` was typed a shipped skill never starts by itself. Lem's stages load `ask-expert`, `panel`, the tracker's skill (`linear` or `github`, the one `tracker.kind` names) and `lem-gate` themselves: the gate is the first level of the ladder | that skill |
 | anything else | an ask in plain words: `/lem the report dates must stay whole` is `new` with that sentence, also in another task's session. Words that plainly say one of the rows above go there | `stages/new.md` |
 
 A helper's name at the start of a line does not make the line its call: `/lem root-cause analysis
@@ -200,8 +200,8 @@ background and a wake-up from the board's server.
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   breaker, and the pull request when the merge agent calls him; a task on the fast track needs him
   at its pull request only. He answers in the task's own session, or from his inbox
-  (`inbox-reply`). A question that comes back to him after his yes is one page with the whole
-  picture (`ask-owner`), and the task goes on with the work that does not need its answer. The
+  (`inbox-reply`). A question that comes back to him after his yes goes through `ask-owner`, as
+  a page with the whole picture unless it is a bare yes or no, and the task goes on with the work that does not need its answer. The
   build asks him nothing. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick of the dialectic, or one that no level settled, makes
@@ -209,12 +209,9 @@ background and a wake-up from the board's server.
   alone too, do where `branch.one_lab` says `agent`, the default. Only
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
   "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
-  he helps, parks the task or drops it. Lem takes him as away only by his own settings
-  (`[auto_pick]`): a question's page after his yes waits his minutes with no message and no input
-  of his, and its own command then takes the recommended option (`ask-owner`, "A pick by time");
-  the pull request is then not green and his to merge. The interview, his yes to the criteria,
-  the fast-track criterion of a ticket someone else wrote and the one question of a request's
-  read wait for him, whatever the settings say. A night's task runs without him until it ends. A task that ran without him is merged
+  he helps, parks the task or drops it. No question of his is answered for him: it waits for his
+  own answer, and only the work that needs it waits with it. A night's task runs without him
+  until it ends. A task that ran without him is merged
   as any other: by the merge agent, or by him when it calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
@@ -337,6 +334,8 @@ open` makes it. It holds:
   `lem session talk` copies. Like every file here, it never reaches git or a pull request.
 - `interview-notes.md`: each answer of the owner's that sets the outcome, one line each, which
   the interview writes as it comes, so that a session after it asks nothing again.
+- `ask/`: each question the task put to the owner (`ask-owner`), as Lem stored it once with its
+  pictures, and the file of each page it opened; the record keeps its state and his answers.
 - `criteria-read.md`: the personas' answers of the read of the criteria, each persona and family
   with its words, which the interview writes beside `lem criteria read SLUG done`, so that a
   session after it puts his page up from it with no second read.
@@ -469,10 +468,9 @@ count of the undecided ones on its key; and "Activity". The board only shows: it
 starts no task and merges nothing (the owner, 2026-12-01). Each row that waits says where he
 answers: at the Mac a click on the row, a card or the task's header goes to the task's session in
 agterm, and opens one first when none carries it; on the phone the row links to the task's thread
-in his Inbox, and a row of a task with no session has "Open a session at the Mac". A card of a
-task's live session is a row of "Waits for you" and a card of its Overview, which opens the card's
-own page to read; while the criteria's row shows, the card that asks his yes to them has no row
-of its own. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
+in his Inbox, and a row of a task with no session has "Open a session at the Mac". A question
+that a task's session asks after his yes has no row: his Inbox shows it, and the session's mark
+in the sidebar while its page is open. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
 decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session" in its
 header. With the tailnet door on (`/lem
 serve tailscale`, docs/board.md), the owner opens the same board on his phone at the address `lem

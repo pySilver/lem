@@ -36,13 +36,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    SLUG scout end`, its end. It is the one place where knowledge of the code comes up to you, and
    only as facts for the criteria: you still read no diff and write no code.
 2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
-   (and why now), for whom, what it affects, and the load it must hold. One question at a time,
-   each with your own guess, so that he reacts and does not compose. A question he answers with
-   a yes to your guess, or by typing a value (a name, a number, a word), is one line in the
-   conversation: that is the owner's own exception to the page, "something fixed choice,
-   trivial, without additional context". A question that sets two or more options side by side,
-   each with what it changes for a person, goes on the question page (`ask-owner`), as his ruling
-   says of every other question; put the options that are ready on one page, never one page per
+   (and why now), for whom, what it affects, and the load it must hold. Each question carries
+   your own guess, first among its options, so that he reacts and does not compose. Every
+   question goes through `ask-owner`, which sends it to the task's thread in his Inbox too, and
+   you write it in one of two forms. A question he answers with a yes to your guess, or by typing
+   a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
+   which stays one line in the terminal; that is the owner's own exception to the page,
+   "something fixed choice, trivial, without additional context". A question that sets two or
+   more options side by side, each with what it changes for a person, or that needs a picture or a
+   chart, is a page; put every question that is ready on that one page, never one page per
    question. The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
@@ -89,7 +91,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    where every later agent reads it (`load` in `lem criteria approved SLUG`). Keep the file as
    `criteria.md` in the task directory (over the fast track's one criterion, when the task came
    from there; its approval keeps that text), and for each criterion the facts of the report that
-   shaped it, for his page. When his ask says "as
+   shaped it, which step 6 tells him. When his ask says "as
    a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
 5. **Show them in the conversation, and start the personas' read in the same moment**, after
    the grilling's start: `lem criteria grill SLUG start` (the grilling, below) is the first
@@ -104,8 +106,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
    write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
    criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
-   directions, and say that the personas read them now (a chart stays in the file and goes on the
-   page of step 6). No page opens before the read is in.
+   directions, and say that the personas read them now (a chart stays in the file and goes into
+   the criteria's ask of step 6). The criteria are not put to him before the read is in.
    Log its start, `lem criteria read SLUG start --by lem`; the
    record below is its end. The read is the persona panel's
    "Reading acceptance criteria" mode (`load-skill`). It runs on one model family, the Claude
@@ -121,7 +123,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    fine - just log and proceed"); the second try is the amendment's design. The landing refuses a
    request whose newest read had no answer and was the first. When the answers are in, copy the
    panel's `criteria-read.md` into the task directory as `criteria-read.md`, with each answer below
-   it, its persona and its family named, in its words: a session after you puts his page up from
+   it, its persona and its family named, in its words: a session after you tells him the result from
    that file and asks for no second read. Then write the one event the landing reads:
 
    ```bash
@@ -167,7 +169,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    ANSWER`; then stop each agent still open and close it with no stand-in, `lem criteria grill
    SLUG done --seat N --why "did not end within 8 minutes"`. You close every agent, and an agent
    that is closed takes no other answer: what his page shows is what the record holds. Step 6 puts it on his page. When `start` prints
-   no agent, it wrote nothing and prints the line `said`, which step 6 puts on his page in place
+   no agent, it wrote nothing and prints the line `said`, which step 6 says to him in place
    of the grilling. The grilling asks him nothing: an obstacle goes on his page, and he changes a
    criterion or says yes. It runs once for a task's criteria, and not again after a change of
    his (step 6). Criteria a lead wrote and the fast track have no grilling: there a lead or a
@@ -176,53 +178,54 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    - *He typed it in the conversation before the read was in*: take it, and wait for the read
      and for the grilling's wait, when one runs, before you freeze anything: his early yes
      freezes nothing until the read is in or skipped and each agent of the grilling is closed.
-     After a skip, his yes freezes nothing until the page of the next bullet showed him the
-     skip's line and he answered it. When the read is in and nobody is confused and the families
-     agree, and the grilling's `block` is empty (each agent ended with no obstacle and no view,
-     or no agent could start), say so in one line with the grilling's `checks` or `said`, open
-     no page, and freeze the criteria on that yes (step 7). When a criterion is flagged, the
-     families split, or the grilling's `block` holds anything (an obstacle, a guess, a failure),
-     open the page below: his answer there is his yes. An approval written before the read is in
-     counts for nothing: the build starts only after the read's record (or its skip), so that no
-     lead starts before a doubt reaches him; and `lem criteria approve` refuses while an agent of
-     the grilling is open.
+     After a skip, his yes freezes nothing until the next bullet put the criteria to him with
+     the skip's line and he answered them. When the read is in and nobody is confused and the
+     families agree, and the grilling's `block` is empty (each agent ended with no obstacle and
+     no view, or no agent could start), say so in one line with the grilling's `checks` or
+     `said`, put no question, and freeze the criteria on that yes (step 7). When a criterion is
+     flagged, the families split, or the grilling's `block` holds anything (an obstacle, a
+     guess, a failure), put them to him as the next bullet says: his answer there is his yes. An
+     approval written before the read is in counts for nothing: the build starts only after the
+     read's record (or its skip), so that no lead starts before a doubt reaches him; and `lem
+     criteria approve` refuses while an agent of the grilling is open.
    - *Otherwise*, when the read is in or skipped and each agent of the grilling is closed
-     (criteria a lead wrote have none), open one page through `ask-owner`:
-     - the personas' result on top, for each persona and each model family, with a split
-       between the families said first, in one line ("the Opus answers doubt criterion 1, the Sol
-       answers do not"); after a skip, the line "The personas did not read these criteria,
-       because each names only the developer. To have them read first, answer "No, read
-       them"." in its place, which his Inbox's question of the criteria says too;
-     - each criterion, with the scout's facts that shaped it beside it, and its case and its chart
-       as the file has them (a chart as the page's diagram block);
-     - a criterion a persona flagged as you wrote it, with the answers that flagged it quoted beside
-       it. Never reword it before he sees it: what changes it is his;
-     - the load and the directions;
-     - the grilling, when one ran, as `lem criteria grilled SLUG` prints it: its `checks`, Lem's
-       lines, as they are, then its `block` as it is, one code block of what the agents wrote,
-       each agent's obstacles and its guess of how the work can be built, which the page shows
-       as plain text; a heading says that the guesses are no plan. When `start` printed no
-       agent, its line `said` in their place. An obstacle is no question, and the page asks one
-       yes as before. His Inbox's question of the criteria carries the same parts, drawn as
-       Markdown there: the whole text of `criteria.md` with its charts, then Lem's lines and the
-       agents' words. It attaches a copy of `criteria.md`, so that he can put a note on one of
-       its lines.
-   He approves, or changes a criterion, the load, a direction or the set. A direction he changes
-   goes into `directions.md` in his words and touches no criterion: his yes to the criteria is
-   still to come when his answer did not give it. A change of a criterion or of the set is never
-   his yes, here or in his Inbox; it changes the criteria and asks again.
-   **His note on the attached file.** A note he puts on a line of the `criteria.md` that his
-   Inbox's question attaches is his note on the criteria, taken as if he typed it here, and never
-   his yes, also when the same reply says "Yes" (`inbox-reply` says which note that is); its
-   words, with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty
-   rows" on criterion 2 is his change of criterion 2: the parts below, from the first. His "why
-   60?", which changes no criterion, is his No too: record it as the first part says, answer it
-   in the thread, and run `--unchanged` (the third part), so that the same criteria go to him
-   again for his yes.
+     (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
+     criteria's ask, which Lem writes itself: the whole text of `criteria.md`, with each case,
+     each chart and the load, then the grilling, when one ran, as `lem criteria grilled SLUG`
+     prints it (Lem's lines, then each agent's obstacles and its guess of how the work can be
+     built, which is no plan), then one question, Yes or No, with a box for his note. At the Mac
+     it opens as one page over this session, and the same text waits in his Inbox with a copy of
+     `criteria.md` attached, so that he can put a note on one of its lines. An obstacle is no
+     question, and the ask asks one yes. The ask carries nothing else, so say in the
+     conversation, before it opens:
+     - the personas' result, for each persona and each model family, with a split between the
+       families said first, in one line ("the Opus answers doubt criterion 1, the Sol answers do
+       not"); after a skip, the line "The personas did not read these criteria, because each
+       names only the developer. To have them read first, answer "No, read them"." in its place;
+     - each criterion a persona flagged, as you wrote it, with the answers that flagged it
+       quoted beside it. Never reword it before he sees it: what changes it is his;
+     - when `lem criteria grill SLUG start` printed no agent, its line `said`;
+     - the scout's facts that shaped a criterion, and the directions.
+   He approves, or changes a criterion, the load, a direction or the set. One rule reads his
+   answer, on the page and in his Inbox (`ask-owner`): his Approve or Yes with no note is his
+   yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a
+   note that only gives a direction goes into `directions.md` in his words and touches no
+   criterion, and it is his yes only with his own Approve or Yes; a page he closes is neither, and
+   the criteria still wait in his Inbox. Say in one line how you read each note. A change of a
+   criterion or of the set is never his yes, here or in his Inbox; it changes the criteria and
+   asks again.
+   **His note on the attached file.** A note he puts on a line of the copy of `criteria.md` that
+   his Inbox's question attaches is his note on the criteria, read by the same rule; its words,
+   with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty rows" on
+   criterion 2 is his change of criterion 2: the parts below, from the first. His "why 60?",
+   which changes no criterion, is his No too: record it as the first part says, answer it in the
+   thread, and run `--unchanged` (the third part), so that the same criteria go to him again for
+   his yes.
    1. **His No first.** His change, typed, given on the page or put as a note on the attached
       file, is his No to the criteria he read, and it counts from the moment you take it: record
       it as the answer of the criteria's question before you write a word of the new text, `lem
-      criteria change SLUG --typed --words "HIS NOTE"`.
+      criteria change SLUG --typed --words "HIS NOTE"`, with the question it answers and where
+      it came from (`ask-owner`).
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
@@ -238,43 +241,47 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       refusal that his Yes came first is the one of the first part. When it refuses that nothing
       changed, the file still says what he answered: write the change again. A No on record whose
       note changes no criterion (a direction, a question) takes no change: a direction goes into `directions.md` in his words, a
-      question gets its answer on the page of the next part, and `lem criteria change SLUG
+      question gets its answer before the ask of the next part, and `lem criteria change SLUG
       --unchanged` writes the hold `the criteria wait for the owner: the owner's note changed
       no criterion`, so that the row of what waits comes back as a new question for his yes to the
       same text. His No on record refuses every yes to the question he answered until one of the two runs.
       The change also takes a skip of the read back, and `--unchanged` keeps it. After a change
       of criteria whose read was skipped, judge the new text by the rule of step 5 before the
-      page asks again: when each criterion still names only the
+      next part asks again: when each criterion still names only the
       developer, `lem criteria skip SLUG yes` again; else the read runs on the new text first, and
-      the page of the next part comes with its result. His "No, read them" changes
+      the next part comes with its result. His "No, read them" changes
       no criterion and asks for the read: after the first part, run `lem criteria skip SLUG no`,
       then `--unchanged`, then the read of step 5, in this order, so that no row of his waits
-      while the read runs; the page of the next part comes with the personas' result.
-   4. **Ask again**: the page again, through `ask-owner`, with his note quoted on top; each pair the
-      change printed, a changed criterion's old text beside its new text with its number before and
-      after, a removed one with its old text, an added one with its new text; the criteria it left
-      as they were; when the load changed, `load_before` beside `load_after` as the change
-      printed them; and one line on the read. For criteria the personas read before the change,
-      that line says that they read the text before the change and not this one: they do not
-      read it again, and the pull request says that the criteria changed after their read. The
-      grilling's lines stay, as `lem criteria grilled SLUG` prints them, with its line that they are
-      of the criteria before the change: nobody grills the new text. For
-      criteria whose read was skipped before the change, the third part judged this text: on
-      top of the page is the personas' result of the read it ran on this text, or the skip's
-      line of the bullets above when it wrote the skip again. A session after you takes the
-      pairs and the loads from `lem criteria change SLUG --pairs`.
-      After `--unchanged` the page has no pair and no such line: the criteria as they were, with
-      what his note gave, and after his "No, read them" the personas' result of that read on
-      top. His answer to this page is this step again: his yes, or another change.
+      while the read runs; the next part comes with the personas' result.
+   4. **Ask again**: the criteria's ask again, through `ask-owner`, which Lem writes from the
+      new `criteria.md` and which takes the older one out of his Inbox. Its grilling's lines
+      stay, with their line that they are of the criteria before the change: nobody grills the
+      new text. Say in the conversation, before it opens: his note; each pair the change
+      printed, a changed criterion's old text beside its new text with its number before and
+      after, a removed one with its old text, an added one with its new text; when the load
+      changed, `load_before` beside `load_after` as the change printed them; and one line on the
+      read. For criteria the personas read before the change, that line says that they read the
+      text before the change and not this one: they do not read it again, and the pull request
+      says that the criteria changed after their read. For criteria whose read was skipped
+      before the change, the third part judged this text: the line is the personas' result of
+      the read it ran on this text, or the skip's line of the bullets above when it wrote the
+      skip again. A session after you takes the pairs and the loads from `lem criteria change
+      SLUG --pairs`. After `--unchanged` there is no pair and no such line: the criteria as they
+      were, with what his note gave, and after his "No, read them" the personas' result of that
+      read. His answer to this ask is this step again: his yes, or another change.
 
-   Only his yes approves the criteria: his yes to the page, or replied in his Inbox, is step 7.
+   Only his yes approves the criteria: his yes on the page, replied in his Inbox or typed here
+   is step 7.
 
-7. **Freeze them**: `lem criteria approve SLUG --file FILE`, on his yes and never on his change
-   (step 6). After a change, FILE is `criteria.md` in the task directory, and his yes is to the
-   text the page showed: the record keeps the `shown` that `lem criteria change` or its
-   `--unchanged` printed, so that a text that moved since is approved by nobody, and no
-   `--shown` is needed. `approve` refuses `criteria.md` of other bytes with `changed-meanwhile`,
-   and another file with `shown-changed`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's
+7. **Freeze them**, on his yes and never on his change (step 6). His yes to the criteria's ask
+   is recorded with the approval in one write, which also takes the question out of his Inbox
+   (`ask-owner` gives the command for each way it comes); his yes typed before the read was in,
+   with no ask put, is `lem criteria approve SLUG --file FILE`. Either keeps the bytes he
+   answered: the ask keeps the mark of the text it showed, and after a change the record keeps the
+   `shown` that `lem criteria change` or its `--unchanged` printed, so that a text that moved
+   since is approved by nobody. `approve` refuses `criteria.md` of other bytes with
+   `changed-meanwhile`, another file with `shown-changed`, and an answer to an older ask with
+   `older-text`: write the change again (step 6), and put it to him. The criteria are then kept word for word with a digest, and the plan's
    criteria have to be those, with only the test lines added: a criterion the build changes, adds or
    drops has its own record (`lem decisions criterion`), and the pull request is not green for it.
    His approval keeps the load too: an edit of `criteria.md` after it changes nothing that an
@@ -295,6 +302,6 @@ question to him: your guess for each question left, each logged, `lem decisions 
 night never skips; each criterion it flagged settled as "A flagged criterion without him" in
 `stages/ladder.md` says; then `lem criteria approve SLUG --file FILE --alone` with the criteria as
 the ladder left them, and the end of step 7. The read's answers go into the pull request.
-When he leaves a task of the day, nothing is written: the question or the page waits in this
-session, and the interview's owner hold stays in place: the interview and his yes to the criteria
+When he leaves a task of the day, nothing is written: the question waits in his Inbox, and at
+the Mac in this session, and the interview's owner hold stays in place: the interview and his yes to the criteria
 always wait for him.

@@ -74,12 +74,9 @@ Each row of "Waits for you" says where you answer it:
   [your Inbox](phone.md#answer-from-the-inbox). Answer there. A row of a task with no session has
   **Open a session at the Mac**.
 
-A card of a task's session shows on the board to read, with its question and its options. Its row
-says what waits for your answer: a part of the work, or the whole task. You answer it in the
-session or in the Inbox. A card with more questions, or with values to set, goes
-to the Inbox as a note. The board then says to answer it in the session.
-When the criteria wait for your yes, the row of the criteria is the row of their card. The card
-gets its own row only while the session works.
+A question that a task asks after your yes to its criteria has no row. It is in the task's
+thread in the Inbox, and at the Mac in the task's session
+([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)).
 
 The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a
 session. For a reviewer's item, `lem proposals drop <item>` drops it.

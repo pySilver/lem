@@ -20,8 +20,7 @@ The phone then gets a notification when something starts to wait for you. When t
 sleeps, the phone cannot open the board.
 
 The board on the phone only shows. Each row that waits links to the task's thread in
-[your Inbox](#answer-from-the-inbox), and you answer there. The row of a question says what
-waits for your answer: a part of the work, or the whole task. A task with no session has
+[your Inbox](#answer-from-the-inbox), and you answer there. A task with no session has
 **Open a session at the Mac**.
 
 <picture>
@@ -40,32 +39,30 @@ to `push.json` in the same folder.
 
 ## Answer from the Inbox
 
-The [Plannotator Inbox](https://plannotator.ai/inbox/) is [required](install.md#required). If it runs on this computer
-and has a Tailscale address, Lem sends what waits for you to it. Each task has a thread there
-with its name. A question there has the same answers as in
-the task's session.
+The [Plannotator Inbox](https://plannotator.ai/inbox/) is [required](install.md#required). Each
+task has a thread there with its name. Lem sends to the Inbox while it runs on this computer.
+Your phone opens it through its Tailscale address. With no such address, Lem still sends, and
+`lem doctor` warns that the phone cannot open the Inbox.
 
-- Lem sends a question or a card 10 to 20 seconds after it starts to wait. An answer in the
-  session before then sends nothing to your phone. A merge, and the note of a task with no
+- The session of a task sends its own questions there, as
+  [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. Each question has its
+  words and its options, and the guess of the task first. More questions of one moment are one
+  message. When no session runs the task, the board server sends the question.
+- Criteria that wait for your yes go as one question with Yes and No, under the full text of
+  `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts. The
+  question also shows the result of the [check against the code](flow.md#the-standard-track):
+  one line for each agent, then the agents' own words, also as Markdown. The message attaches
+  `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
+  [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
+- The board server sends the other things that wait for you: a breaker, a plan to read, a block,
+  your order, a step of yours. It sends each 10 to 20 seconds after it starts to wait. An answer
+  in the session before then sends nothing to your phone. A merge, and the note of a task with no
   session, can go at once.
-- A card (a question page of the task) that asks one thing goes as that question, with the words
-  of its page. A card after your yes to the criteria goes with the parts of its page that
-  [When Lem needs you](when-lem-needs-you.md#a-question-after-your-yes) lists. The task's session reads your reply, closes the card, and acts on your pick. A card
-  with more questions or with values to set goes as a note. Answer it in the task's session.
-- Criteria that wait for your yes go with the full text of `criteria.md` above the question, and a
-  link to the task's Criteria tab. The Inbox shows the text as Markdown, with its headings, lists
-  and charts.
-  The question also shows the result of the [check against the code](flow.md#the-standard-track).
-  It has one line for each agent, then the agents' own words, also as Markdown.
-  The message attaches `criteria.md`. Put a note on a line of this file to change a criterion or
-  to ask about it. The task's session reads the note as your note on the criteria, and never as
-  your yes, also when your reply says "Yes". Then it asks you again. A note on the file of an
-  older question changes nothing: the session only answers it.
 - A merge that waits for you goes with the first lines of the merge agent's review and the link to
   the pull request. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
-- The first answer counts: in the Inbox or in the session. Lem then closes the question in the
-  other place.
+- The first answer counts: in the Inbox, on the page or in the session. Lem then closes the
+  question in the other places.
 - A task with no session gets a note with a link to its page on the board, and no question.
   There, **Open a session at the Mac** opens one.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
@@ -73,12 +70,12 @@ the task's session.
   the door.
 
 On the board, the page of the task and its row in "Waits for you" link to its thread. When the
-Inbox does not run, or has no Tailscale address, Lem sends nothing there. The page of the task
-then says why it has no link.
+Inbox does not run, a task cannot ask you, and the page of the task says why it has no link.
 
 Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude
-Code. Install the plugin and turn the Inbox on before the task sessions start. A session that
-started before then gets no reply from the Inbox: answer its questions in the session at the Mac.
+Code, which `lem doctor` requires. Install the plugin and turn the Inbox on before the task
+sessions start. A session that started before then gets your reply only when it reads the thread
+again, at its next start or wake-up.
 
 See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
 
@@ -120,6 +117,10 @@ This needs:
 
 `lem doctor` shows one row for each joined computer. When a click fails, the page tells why and
 what to do.
+
+Your agterm can show a session of the other computer. Then a question page of that session
+opens over it in your agterm, through the Tailscale address of the other computer. It does not
+take the focus.
 
 ## Commands
 

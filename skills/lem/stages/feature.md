@@ -66,18 +66,20 @@ Size: full, because the server and both apps save an item, in three parts.
 
 At step 5, show each group under its heading. The personas read the whole set once.
 
-At step 6, the page shows each group under its heading, with the order and the parts that start at
-once. That page alone takes one more fixed answer, "One pull request". His yes approves the
-criteria and the split together:
+At step 6, the criteria's ask shows each group under its heading, as `criteria.md` has them. Say
+in the conversation before it the order of the parts and the parts that start at once, and that
+his note "One pull request" builds them as one. His yes approves the criteria and the split
+together:
 
-- **His yes**: step 7, `lem criteria approve NAME --file TASK_DIR/criteria.md`, and then "The
-  split", in the place of `stages/start.md`.
-- **"One pull request"**: his yes to the criteria and his no to the parts. Approve them as step 7
-  says, split nothing, and go on to `stages/start.md` as for any task. The headings stay, and
-  change nothing for a task with no parts.
-- **His yes replied in his Inbox** is his yes. His No whose note asks for one pull request changes no
-  criterion: `lem criteria change NAME --unchanged`, then the page again, where he answers "One
-  pull request".
+- **His yes**, on the page, in his Inbox or typed: step 7, and then "The split", in the place of
+  `stages/start.md`.
+- **"One pull request"**, his note with his Approve or Yes: his yes to the criteria and his no to
+  the parts, a direction that changes no criterion. His yes is recorded as step 7 says; split
+  nothing, and go on to `stages/start.md` as for any task. The headings stay, and change nothing
+  for a task with no parts.
+- **His No whose note asks for one pull request** changes no criterion: record his No, then `lem
+  criteria change NAME --unchanged`, then the criteria's ask again, where his yes with that note
+  is "One pull request".
 
 ## The split
 

@@ -92,7 +92,7 @@ task's worktree when it belongs to a task, else the one this session works in.
 
 4. **Show the owner** the answers side by side, when `waiting` is empty: each expert's answer and
    its reasons, where they agree and where they split, and one line of what you would do with them.
-   When the question has options to compare, that is a page (`ask-owner`): one option each, with
-   which expert picked it and why, and your line as the recommendation. His answer there is his
+   When the question has options to compare, that is one question with options (`ask-owner`): one
+   option each, with which expert picked it and why, and your line as the recommendation. His answer there is his
    decision on the question. When the answers are short and have no options, they are a few lines
    in the conversation. Then go on with what the question interrupted.
