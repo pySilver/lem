@@ -465,8 +465,9 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    `tests/hooks/`, `tests/contract/`, `tests/`.
 
 6. **The server sends only what no live session carries.** In `src/lem/addons/inbox/`: the waits of
-   the interview's and the criteria's holds make no message of their own (no `common()` note for
-   them); an ask with no receipt and no live session goes from its stored message with its own
+   the interview's and the criteria's holds make no new message of their own (no `common()` note
+   for them), and an old one of those kinds already in the Inbox is kept until a session of the
+   task read it ("A wait from the release before"); an ask with no receipt and no live session goes from its stored message with its own
    idempotency key, as the server, and its receipt goes into the ask; an ask with a receipt is
    never sent again; the look reads the open asks in the tasks' records, and a reply in the thread
    of an ask whose sender is not the live session (a session that is gone, or the server) wakes
