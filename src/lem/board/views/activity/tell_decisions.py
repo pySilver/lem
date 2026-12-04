@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.views.activity.told import ALERT, CHECK, DONE, USER, YOU, Told
 from lem.board.views.chips import BREAKS
-from lem.model.owner.pick import minutes
+from lem.model.owner.picked import minutes
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 
 if TYPE_CHECKING:

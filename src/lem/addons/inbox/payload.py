@@ -103,13 +103,12 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     return "\n\n".join(part for part in parts if part)
 
 
-def withdrawal(entry: Entry, *, replaced: bool, taken: str | None = None) -> Payload:
-    """Withdraw the same question as the session that sent it: with the line of what Lem
-    took when a pick by time answered it (`taken`)."""
+def withdrawal(entry: Entry, *, replaced: bool) -> Payload:
+    """Withdraw the same question as the session that sent it."""
     message_id = entry.sent.message_id if entry.sent else ""
     said = REPLACED if replaced else WITHDRAWN
     return Payload(
-        body=taken or said,
+        body=said,
         idempotency_key=f"{entry.key}-withdrawn",
         reply_to=message_id,
         supersedes=(message_id,),

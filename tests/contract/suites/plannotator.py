@@ -8,9 +8,8 @@ runs with the stand-in program of `tests/unit/plannotator/stand_in.py` (no case 
 owner's Inbox, decision 6), and no Inbox with both the stand-in and the installed program.
 
 The owner's act on a page is what the page posts to its own endpoint (Plannotator's
-`packages/server/shared-handlers.ts` and the goal-setup routes): `/api/approve`,
-`/api/feedback` with his note, `/api/exit` for Close, and `/api/goal-setup/submit` with his
-answers. Each body is what a run of `plannotator 0.29.17` took on 2026-12-03.
+`packages/server/shared-handlers.ts`): `/api/approve`, `/api/feedback` with his note, and
+`/api/exit` for Close. Each body is what a run of `plannotator 0.29.17` took on 2026-12-03.
 """
 
 from typing import TYPE_CHECKING
@@ -20,9 +19,7 @@ import pytest
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator import PageFile
 from lem.ports.plannotator_cards import NewCard
-from lem.ports.plannotator_facts import Fact, Facts, FactsGiven
 from lem.ports.plannotator_inbox import Message
-from lem.ports.plannotator_interview import Interview, Interviewed, Option, Question
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed
 
 if TYPE_CHECKING:
@@ -42,49 +39,6 @@ END_WAIT = 20
 NO_END_WAIT = 1
 CRITERIA = "# Criteria\n\n1. A page starts with sharing off.\n"
 NOTE = "Make the second criterion testable."
-INTERVIEW = Interview(
-    title="Which one",
-    questions=(
-        Question(
-            id="q1",
-            prompt="Which page?",
-            answer_mode="single",
-            options=(Option(id="a", label="A"), Option(id="b", label="B")),
-        ),
-    ),
-)
-# What an interview page posts when the owner picks option A of q1 and submits.
-PICKED_A: Body = {
-    "stage": "interview",
-    "title": "Which one",
-    "answers": [
-        {
-            "questionId": "q1",
-            "selectedOptionIds": ["a"],
-            "customAnswer": "",
-            "answer": "A",
-            "completed": True,
-        }
-    ],
-}
-FACTS = Facts(
-    title="The facts", facts=(Fact(id="f1", text="One"), Fact(id="f2", text="Two"))
-)
-# What a facts page posts when the owner accepts the first fact and edits the second.
-CHECKED: Body = {
-    "stage": "facts",
-    "title": "The facts",
-    "facts": [
-        {"id": "f1", "text": "One", "accepted": True, "removed": False},
-        {
-            "id": "f2",
-            "text": "Two edited",
-            "accepted": False,
-            "removed": False,
-            "previousText": "Two",
-        },
-    ],
-}
 THREAD = "lem plannotator-port"
 
 
@@ -137,31 +91,6 @@ class PagesContract:
         )
         assert port.annotated(page, NO_END_WAIT) is None
         port.stop(page)
-
-    def test_the_owner_s_pick_on_an_interview_page_is_read_for_its_question(
-        self, tmp_path: Path
-    ) -> None:
-        port = self.plannotator(tmp_path)
-        page = port.interview(self.where(tmp_path, "which"), INTERVIEW, tailscale=False)
-        self.post(page, "/api/goal-setup/submit", PICKED_A)
-        end = port.interviewed(page, END_WAIT)
-        assert isinstance(end, Interviewed)
-        picked = [
-            (answer.question_id, answer.selected_option_ids)
-            for answer in end.answered.answers
-        ]
-        assert picked == [("q1", ("a",))]
-
-    def test_the_owner_s_facts_are_read_accepted_and_edited(
-        self, tmp_path: Path
-    ) -> None:
-        port = self.plannotator(tmp_path)
-        page = port.facts(self.where(tmp_path, "facts"), FACTS, tailscale=False)
-        self.post(page, "/api/goal-setup/submit", CHECKED)
-        end = port.checked(page, END_WAIT)
-        assert isinstance(end, FactsGiven)
-        left = [(fact.id, fact.text, fact.accepted) for fact in end.checked.facts]
-        assert left == [("f1", "One", True), ("f2", "Two edited", False)]
 
 
 class InboxContract:

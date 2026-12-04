@@ -9,7 +9,6 @@ from lem.app.landing import pr_stories, pr_votes
 from lem.model.decisions import answered, experts
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
-from lem.model.owner.pick import minutes
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
@@ -70,7 +69,7 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
     if decision.by == "owner" and decision.breaker is not None:
         line = f"{line}, his help on breaker {decision.breaker}"
     elif decision.waited is not None:
-        waited = minutes(decision.waited)
+        waited = picked.minutes(decision.waited)
         line = (
             f"{line}, the recommended option of a card that waited {waited} with no answer "
             f"of the owner; its event is {picked.document(decision)}, below"

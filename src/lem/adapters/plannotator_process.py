@@ -103,7 +103,7 @@ def decision[End](page: Page, shape: msgspec.json.Decoder[End]) -> End:
     """The last line of an ended page's output as `shape`; an end with no line is a fault
     with the program's errors."""
     files = PageFiles(document=Path(page.document))
-    asked = command(page.kind, files.document)
+    asked = command(files.document)
     lines = files.answer.read_text(errors="replace").strip().splitlines()
     if not lines:
         raise Unanswered(PROGRAM, f"{asked} ended with no decision: {errors_of(files)}")

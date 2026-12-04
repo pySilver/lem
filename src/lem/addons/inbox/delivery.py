@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import effects, payload, rules, store, taken
+from lem.addons.inbox import effects, payload, rules, store
 from lem.addons.inbox.replies import replies
 from lem.kernel.errors import Refusal
 
@@ -74,15 +74,13 @@ class Delivery:
         self.update(entry, msgspec.structs.replace(entry, payload=None, sent=sent))
 
     def withdraw(self, entry: Entry, look: Look) -> None:
-        """An already answered question leaves the record without a new message; one that a
-        pick by time answered says what Lem took."""
+        """An already answered question leaves the record without a new message."""
         replaced = rules.can_send(look) and any(
             wait.key == entry.wait.key for wait in look.waits
         )
-        said = taken.line(self.state, entry)
         try:
             self.service.send(
-                payload.withdrawal(entry, replaced=replaced, taken=said),
+                payload.withdrawal(entry, replaced=replaced),
                 entry.wait.session,
             )
         except Refusal as error:

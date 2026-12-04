@@ -77,7 +77,9 @@ class State(Table, frozen=True, kw_only=True):
 
 
 class Ask(Table, frozen=True, kw_only=True):
-    """`[ask]` of the home file: the question page's defaults."""
+    """`[ask]` of the home file: the defaults of the question page of Lem 0.4.19, which is gone.
+    A home file that holds it still loads for one release, and nothing reads it: the
+    two-release rule."""
 
     style: Annotated[
         Style,

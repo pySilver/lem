@@ -10,7 +10,6 @@ from lem.kernel.errors import Fault, Refusal
 from lem.ports.plannotator import PageFile
 from lem.ports.plannotator_cards import NewCard
 from lem.ports.plannotator_inbox import Message
-from lem.ports.plannotator_interview import Interview, Question
 from lem.ports.plannotator_pages import Approved
 
 if TYPE_CHECKING:
@@ -33,10 +32,8 @@ def test_the_fake_keeps_the_rules_that_need_no_program() -> None:
     port: Plannotator = FakePlannotator()
     with pytest.raises(Fault):
         port.annotate(WHERE, "Criteria\n", tailscale=False)
-    bundle = Interview(title="Which", questions=(Question(id="q1", prompt="Which?"),))
-    with pytest.raises(Refusal) as refused:
-        port.interview(WHERE, bundle, tailscale=True)
-    assert refused.value.code == "plannotator-no-tailnet"
+    page = port.annotate(WHERE, "# Criteria\n", tailscale=True)
+    assert page.kind == "annotate"
 
 
 def test_the_fake_threads_messages_by_name_and_keeps_cards() -> None:

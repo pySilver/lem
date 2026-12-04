@@ -246,12 +246,13 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_doc
     assert without.payload.attachments == (str(root / "merge-review-1.md"),)
 
 
-def test_a_reply_that_wakes_the_next_session_counts_as_his_message(
+def test_a_reply_that_wakes_the_next_session_writes_nothing_in_lems_home_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The stamp of his last message (`heard`) went with the pick by time: the wake for his
+    reply wakes the session and leaves Lem's home folder as it was."""
     from lem.addons.inbox import replies
     from lem.app.sessions.waking import Woken
-    from lem.hooks import heard
 
     home = tmp_path / "home"
     home.mkdir()
@@ -259,4 +260,4 @@ def test_a_reply_that_wakes_the_next_session_counts_as_his_message(
     woken = Woken(task=SLUG, session="S2", why="inbox", woke=True, opened=False, say="")
     monkeypatch.setattr(replies, "wake_task", lambda *_words: woken)
     assert replies.wake(here, NOW, SLUG)
-    assert (home / heard.NAME).is_file()
+    assert list(home.iterdir()) == []

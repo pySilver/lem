@@ -2,8 +2,8 @@
 is claimed for one judgment, written as one correction (`records.corrections.Correction`, the keys
 msgspec writes) into the queue's folder of the state, and handed to `lem corrections worker PATH`,
 started detached. A hook registered twice judges each message once. With no yes, in a folder of
-Lem 0.3, or from an app that cannot start its worker, it writes nothing of the queue; the moment
-of his message (`heard` in a home folder of this Lem, `test_heard.py`) is no part of the queue.
+Lem 0.3, or from an app that cannot start its worker, it writes no file at all: also no stamp of
+his last message (`heard`), which went with the pick by time.
 
 The worker here is the stand-in `lem` of `claude_code.stand_in`: it writes down its call and the
 correction it was given.
@@ -38,12 +38,6 @@ PROMPT = "never push without asking"
 # The agent's newest text holds a line separator of Unicode, which is no line end of the
 # transcript.
 NEWEST = "I pushed the branch.\u2028Next: the review."
-
-
-def unheard(files: dict[str, bytes]) -> dict[str, bytes]:
-    """The files but the stamp of his last message, which the hook writes in every home folder
-    of this Lem (`test_heard.py`)."""
-    return {path: body for path, body in files.items() if not path.endswith("/heard")}
 
 
 def yes_home(folder: Path) -> str:
@@ -349,7 +343,7 @@ def test_nothing_is_handed_on_without_the_machines_yes_or_where_lem_0_3_keeps_it
     for event, home in cases:
         ran = hooked("corrections", event, LEM_HOOK_BIN=str(hook), XDG_CONFIG_HOME=home)
         assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b""), (event, home)
-    assert unheard(files_of(tmp_path)) == before
+    assert files_of(tmp_path) == before
     # the one message that is handed on comes last: a hand-off above would be in the calls too
     hooked("corrections", typed(repo), LEM_HOOK_BIN=str(hook), XDG_CONFIG_HOME=yes)
     assert len(worker_calls(calls_of(calls, 1))) == 1
@@ -435,7 +429,7 @@ def test_with_no_command_of_the_app_nothing_is_claimed_or_written(
         XDG_CONFIG_HOME=home,
     )
     assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
-    assert unheard(files_of(tmp_path)) == before
+    assert files_of(tmp_path) == before
     assert not calls.exists()
 
 

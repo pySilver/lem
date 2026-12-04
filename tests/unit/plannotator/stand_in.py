@@ -2,8 +2,8 @@
 writes each call it got (its arguments, what it read on its standard input, its `PLANNOTATOR_`
 variables and its process id) to `calls.jsonl` beside it.
 
-A play names what the stand-in does for one command (`annotate`, `setup-goal interview`,
-`inbox status`, `inbox call`, `card create`, `--version`): the ready line it appends to
+A play names what the stand-in does for one command (`annotate`, `inbox status`, `inbox call`,
+`card create`, `--version`): the ready line it appends to
 `PLANNOTATOR_READY_FILE`, how long it sleeps after it, what it prints on its output and its
 errors, and its exit status. No case runs the real program or reaches the owner's Plannotator.
 """
@@ -34,7 +34,7 @@ seen = {{
 with (here / "calls.jsonl").open("a") as calls:
     calls.write(json.dumps(seen) + "\\n")
 plays = json.loads((here / "plays.json").read_text())
-key = " ".join(args[:2]) if args[0] in ("inbox", "card", "setup-goal") else args[0]
+key = " ".join(args[:2]) if args[0] in ("inbox", "card") else args[0]
 play = plays[key]
 ready = os.environ.get("PLANNOTATOR_READY_FILE")
 if ready and "ready" in play:

@@ -4,8 +4,7 @@ decision line it prints at its end, a union told apart by `decision`.
 The ready line is the JSON line Plannotator appends to `PLANNOTATOR_READY_FILE` when the page
 answers (its `packages/server/shared-handlers.ts`, `handleServerReady`). The decision line is
 `apps/hook/server/annotate-output.ts`: `approved` (with `feedback` when the owner approved with
-notes), `annotated` with his notes, or `dismissed` when he closed the page. A
-`setup-goal` page ends `dismissed` too, with the same record (`plannotator_interview`).
+notes), `annotated` with his notes, or `dismissed` when he closed the page.
 """
 
 from lem.records.base import Frozen

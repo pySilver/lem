@@ -3,14 +3,12 @@ and `waits_of` on `main`).
 
 A task's record says most of it; the rest is a look at the world that `app/owner` gathers once:
 the task's newest session as the terminal shows it, the guard's stop that stands, whether its
-worktree is there, whether the forge calls its pull request conflicting, and the owner's rule
-of a pick by time. A row is one thing the owner does, with its kind, its key, its task and the
-moment it began to wait.
+worktree is there, and whether the forge calls its pull request conflicting. A row is one thing
+the owner does, with its kind, its key, its task and the moment it began to wait.
 """
 
 from typing import Literal
 
-from lem.model.owner.pick import Rule
 from lem.records.base import Frozen, Moment, Sha, Slug
 from lem.records.record import Record
 
@@ -72,8 +70,7 @@ class MergeBasis(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """One task as the list reads it: its record, the look at the world, and the owner's rule
-    of a pick by time."""
+    """One task as the list reads it: its record and the look at the world."""
 
     record: Record
     session: Session | None = None
@@ -82,7 +79,6 @@ class Look(Frozen, frozen=True, kw_only=True):
     conflict: bool = False
     basis: MergeBasis = MergeBasis()
     read_after_refusal: bool | None = None
-    pick: Rule = Rule()
 
 
 class Row(Frozen, frozen=True, kw_only=True):

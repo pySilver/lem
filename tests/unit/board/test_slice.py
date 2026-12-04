@@ -24,7 +24,6 @@ from starlette.testclient import TestClient
 
 from fakes.records import MOMENT, record
 from lem.addons.peers import routes as peers
-from lem.app.asking import form, saved
 from lem.board import (
     app,
     ensure,
@@ -47,6 +46,7 @@ from lem.board.serving import Serving
 from lem.kernel import folders, locks, release
 from lem.kernel.errors import Refusal
 from lem.records.holds import OwnerHold
+from lem.records.questions import Question
 from lem.store import places, survey, tasks
 
 if TYPE_CHECKING:
@@ -233,11 +233,21 @@ def test_a_host_or_workspace_the_board_does_not_have_is_404(
 @pytest.fixture
 def question_card(board: Board) -> tuple[str, bytes]:
     slug = "fix-the-login"
-    tasks.create(board.state, record(slug, status="shaping"))
-    folder = places.task_folder(board.state, slug)
-    card = form.metadata({"prompt": "Keep the login?", "options": ["Keep"]}, "p1", "s1")
+    card = Question(
+        id="card:p1",
+        topic="card",
+        question="Keep the login?",
+        options=("answered", "closed", "dismissed"),
+        digest="d1",
+        asked=MOMENT,
+    )
+    tasks.create(board.state, record(slug, status="shaping", questions=(card,)))
+    # the card's files as the release before saved them in the task's folder
+    saved = places.task_folder(board.state, slug) / "cards" / "p1"
+    saved.mkdir(parents=True)
     html = b"<!doctype html><title>Keep the login?</title>"
-    saved.keep(folder, card, html)
+    (saved / "page.html").write_bytes(html)
+    (saved / "card.json").write_bytes(b'{"page":"p1","session":"s1"}')
     return f"{board.address}tasks/{slug}/cards/p1", html
 
 

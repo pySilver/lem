@@ -16,7 +16,6 @@ from typing import Annotated, Literal
 
 import msgspec
 
-from lem.settings.checked import wrong
 from lem.settings.places import TEAM
 from lem.settings.shared import Ask, Days, Seats
 from lem.settings.table import Table
@@ -68,11 +67,11 @@ class Local(Table, frozen=True, kw_only=True):
 
 
 class AutoPick(Table, frozen=True, kw_only=True):
-    """`[auto_pick]` of the home file: whether a task takes the recommended option of a card
-    that waits for the owner, after how many minutes with no answer and no message of his, and
-    the test switch that lets it take one while he writes elsewhere (his words of 2026-12-01:
-    "This also should be settings based as I want to test it"). Off at the start; `on` with no
-    `minutes` is refused (`check`): the minutes are his choice."""
+    """`[auto_pick]` of the home file: the rule of the pick by time of Lem 0.4.19, which took
+    the recommended option of a card that waited for the owner. The pick by time is parked (his
+    ruling of 2026-12-03) and its code is gone: a home file that holds the table still loads for
+    one release, nothing acts on it, and `lem doctor` says that it is parked when it sets
+    `on = true` (`cli/doctor/old_settings.py`)."""
 
     on: Annotated[bool, msgspec.Meta(description="auto_pick.on: true or false")] = False
     minutes: Annotated[
@@ -84,17 +83,6 @@ class AutoPick(Table, frozen=True, kw_only=True):
     while_active: Annotated[
         bool, msgspec.Meta(description="auto_pick.while_active: true or false")
     ] = False
-
-    def check(self, name: str) -> None:
-        """Refuse `on` with no `minutes` in the file `name`: how long a card waits is the
-        owner's choice, and Lem has no default for it."""
-        if self.on and self.minutes is None:
-            raise wrong(
-                f"{name}: auto_pick.on = true",
-                "names no auto_pick.minutes, and how long a card waits is the owner's choice",
-                "write auto_pick.minutes: lem settings set auto_pick.minutes N --home, or "
-                "auto_pick.on = false",
-            )
 
 
 class Home(Table, frozen=True, kw_only=True):

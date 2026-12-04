@@ -21,8 +21,6 @@ from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
 from fakes.plannotator import FakePlannotator
 from fakes.terminal import FakeTerminal
-from lem.ports.plannotator_facts import FactsGiven
-from lem.ports.plannotator_interview import Interviewed
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed
 from lem.ports.terminal import Unreadable
 from lem.ports.tracker import TicketView
@@ -68,13 +66,7 @@ class TestFakePlannotatorPages(PagesContract):
         """The end the owner's act gives, set for the page's name."""
         name = Path(page.document).stem
         given = body or {}
-        if endpoint == "/api/goal-setup/submit" and page.kind == "interview":
-            self.fake.interview_ends[name] = msgspec.convert(
-                {"result": given}, Interviewed
-            )
-        elif endpoint == "/api/goal-setup/submit":
-            self.fake.facts_ends[name] = msgspec.convert({"result": given}, FactsGiven)
-        elif endpoint == "/api/approve":
+        if endpoint == "/api/approve":
             self.fake.annotate_ends[name] = Approved()
         elif endpoint == "/api/feedback":
             self.fake.annotate_ends[name] = Annotated(feedback=str(given["feedback"]))

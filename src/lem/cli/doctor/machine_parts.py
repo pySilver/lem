@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 MACHINE_PARTS: tuple[Part, ...] = (
     ("load gate", OPTIONAL, machine_rows.load_row),
     ("handoff tokens", OPTIONAL, machine_rows.handoff_row),
+    (old_settings.PARKED, OPTIONAL, old_settings.parked_rows),
     ("board server", OPTIONAL, board_rows.server_row),
     ("installed Lem", OPTIONAL, installed_rows),
     ("board notifications", OPTIONAL, door_rows.notifications_row),
