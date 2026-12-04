@@ -29,8 +29,8 @@ class Material(Frozen, frozen=True, kw_only=True):
     the documents of a merge to attach, each with what it is (the merge agent's review, the
     event of each pick by time). The criteria and the agents' words of their grilling stand in
     the message as their own Markdown, each line that would open a block of the Inbox changed
-    (`criteria.unblocked`), and Lem's check of open fences, where the session's command takes
-    `criteria.md`, keeps Lem's question a card; any other document's own Markdown never stands
+    (`model/criteria/unblocked.py`), and Lem's check of open fences, where the session's command
+    takes `criteria.md`, keeps Lem's question a card; any other document's own Markdown never stands
     in the message, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None

@@ -29,14 +29,16 @@ if TYPE_CHECKING:
 
 
 class Put(Frozen, frozen=True, kw_only=True):
-    """What the command says: the ask's id and kind, the thread's link, the stored file, and
-    the line the session says in the terminal."""
+    """What the command says: the ask's id and kind, the thread's link, the stored file, the
+    line the session says in the terminal, and each effect an older ask owes that did not run
+    and stays due."""
 
     ask: str
     kind: Kind
     thread: str
     path: str
     say: str
+    due: tuple[str, ...] = ()
 
 
 def said(slug: str, ask: Ask) -> str:

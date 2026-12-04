@@ -29,10 +29,12 @@ type Source = Literal["page", "inbox", "typed"]
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
-    """The owner's first answer to one question: his pick or his words, his note, where it came
-    from, when, and the page or the Inbox reply that carried it."""
+    """The owner's first answer to one question: his pick or his words, the labels he picked
+    (none for words), his note, where it came from, when, and the page or the Inbox reply that
+    carried it."""
 
     words: str
+    picked: tuple[str, ...] = ()
     note: str | None = None
     source: Source
     at: Moment
@@ -89,7 +91,8 @@ class Ask(Frozen, frozen=True, kw_only=True):
     was written, its questions, and its receipt once the Inbox took it; then what later steps
     add: the pages it opened, the effects due, the owner's replies Lem handled and those the
     server woke a session for, when the owner closed a page with no answer (`dismissed`), the
-    criteria's wait it is bound to, and the old card question it asks again (`replaces`)."""
+    criteria's wait it is bound to, the old card question it asks again (`replaces`), and the files
+    of the task's folder its message attaches."""
 
     id: str
     kind: Kind
@@ -108,3 +111,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     dismissed: Moment | None = None
     criteria: CriteriaWait | None = None
     replaces: str | None = None
+    attachments: tuple[TaskPath, ...] = ()

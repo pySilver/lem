@@ -69,6 +69,12 @@ def test_an_interview_of_three_ready_questions_is_one_message_with_three_blocks(
         ("Yes",),
         ("Date and Title",),
     ]
+    # The session's guess stands first among each block's options.
+    assert [[one.label for one in block.choices][:2] for block in blocks] == [
+        ["A", "B"],
+        ["Yes", "No"],
+        ["Date", "Title"],
+    ]
     assert "waits for the owner." not in message.body
     ask = the_ask(checkout)
     assert [(one.number, one.key, one.recommended) for one in ask.questions] == [

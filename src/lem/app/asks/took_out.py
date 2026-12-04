@@ -1,0 +1,91 @@
+"""What `lem ask took` says of the owner's answers
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from" and
+"The criteria answer"): each answer it recorded, each
+answer given before with where it came from, which the session says in the thread, the questions
+that still wait, the owner's own words for the session's read, and for the criteria how Lem read
+his answer and what it recorded.
+"""
+
+from lem.model.asks.answering import Taken
+from lem.model.asks.criteria_rule import Reading
+from lem.ports.plannotator_pages import AnnotateEnd
+from lem.records.base import Frozen
+
+
+def notes_of(
+    words: tuple[str | None, ...],
+    *,
+    page: int | None = None,
+    reply: str | None = None,
+) -> tuple[Note, ...]:
+    """The owner's words, each with no blank, as notes of the page or the reply."""
+    kept = [one for one in words if one]
+    return tuple(Note(page=page, reply=reply, words=one) for one in kept)
+
+
+def words_of(notes: tuple[Note, ...]) -> tuple[str, ...]:
+    """The words of each note."""
+    return tuple(one.words for one in notes)
+
+
+class Typed(Frozen, frozen=True, kw_only=True):
+    """The owner's words as the answer to one question, named `ASK/N`, and the Inbox reply
+    they came from, when they came from one."""
+
+    question: str
+    words: str
+    reply: str | None = None
+
+    @property
+    def ask(self) -> str:
+        """The id of the ask the question is of."""
+        return self.question.rpartition("/")[0]
+
+    @property
+    def number(self) -> str:
+        """The question's number in the ask."""
+        return self.question.rpartition("/")[2]
+
+
+class PageEnd(Frozen, frozen=True, kw_only=True):
+    """The end of a page an ask opened: the ask, the page's number in it, and the decision
+    the page printed."""
+
+    ask: str
+    page: int
+    end: AnnotateEnd
+
+
+class Note(Frozen, frozen=True, kw_only=True):
+    """The owner's own words for the session's read: the Inbox reply or the page that carried
+    them, and the words."""
+
+    reply: str | None = None
+    page: int | None = None
+    words: str
+
+
+class CriteriaTook(Frozen, frozen=True, kw_only=True):
+    """The owner's answer to the criteria as Lem read it: the wait's question, the reading, the
+    approval on record when it is his yes, whether this command recorded it, and the line the
+    session says."""
+
+    question: str
+    reading: Reading
+    approval: int | None = None
+    recorded: bool = False
+    say: str
+
+
+class Took(Frozen, frozen=True, kw_only=True):
+    """What `lem ask took` says: the task, each answer it recorded, each answer given before,
+    the questions that still wait, the owner's notes, the answers Lem could not read, and the
+    criteria's answer."""
+
+    task: str
+    recorded: tuple[Taken, ...] = ()
+    before: tuple[Taken, ...] = ()
+    waiting: tuple[str, ...] = ()
+    notes: tuple[Note, ...] = ()
+    unread: tuple[str, ...] = ()
+    criteria: CriteriaTook | None = None

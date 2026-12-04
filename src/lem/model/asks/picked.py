@@ -1,0 +1,86 @@
+"""One answer of the owner held against the question it answers: a pick of an option the question
+has, his words for a question in words, or no answer; and a fault for an answer Lem cannot read
+as one (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`).
+
+A label is compared with the question's options with its spaces made one, as Plannotator writes
+a label in one line. His own words for a choice question (`Other:`) name no option: they are the
+session's to read, and `lem ask took --typed` takes them as his answer. A skip, or a note with no
+pick, answers nothing, and the question still waits.
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.records.base import Frozen
+
+if TYPE_CHECKING:
+    from lem.model.asks.answer_lines import Said
+    from lem.records.asks import Question
+
+
+class Pick(Frozen, frozen=True, kw_only=True):
+    """An answer Lem read: the question's number in the ask, the labels picked (none for
+    words), the answer in words, his note, and the Inbox reply that carried it."""
+
+    number: int
+    picked: tuple[str, ...] = ()
+    words: str
+    note: str | None = None
+    reply: str | None = None
+
+
+def spaced(text: str) -> str:
+    """`text` in one line, its spaces made one."""
+    return " ".join(text.split())
+
+
+def choice_fault(question: Question, said: Said) -> str | None:
+    """Why the picks of `said` answer no choice of `question`, or None."""
+    options = [spaced(option) for option in question.options]
+    unknown = [pick for pick in said.picks if spaced(pick) not in options]
+    if unknown:
+        listed = ", ".join(options)
+        return f"{unknown[0]!r} is no option of it (its options: {listed})"
+    if question.block == "question" and len(said.picks) > 1:
+        return f"{len(said.picks)} picks of a question that takes one"
+    return None
+
+
+def fault_of(question: Question, said: Said) -> str | None:
+    """Why `said` is no answer Lem can read for `question`, or None when it reads."""
+    found: str | None
+    if said.faults:
+        found = "; ".join(said.faults)
+    elif said.other is None:
+        found = words_fault(question, said)
+    else:
+        found = (
+            f"his own words, which name no option: {said.other!r}; the session reads them "
+            "and takes them with lem ask took --typed"
+        )
+    return None if found is None else f"the question {question.prompt!r}: {found}"
+
+
+def words_fault(question: Question, said: Said) -> str | None:
+    """Why the picks or the words of `said` answer `question` in no way Lem reads, or None."""
+    if question.block != "question-text":
+        return choice_fault(question, said)
+    return "a pick on a question in words" if said.picks else None
+
+
+def pick_of(question: Question, said: Said, reply: str | None = None) -> Pick | None:
+    """The answer `said` gives `question`, read with no fault; None when it answers nothing (a
+    skip, or a note with no pick)."""
+    if said.skipped:
+        return None
+    by_label = {spaced(option): option for option in question.options}
+    picked = tuple(by_label[spaced(pick)] for pick in said.picks)
+    words = said.text if question.block == "question-text" else ", ".join(picked)
+    if not words:
+        return None
+    return Pick(
+        number=question.number,
+        picked=picked,
+        words=words,
+        note=said.note,
+        reply=reply,
+    )

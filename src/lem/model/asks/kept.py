@@ -33,8 +33,11 @@ def kept(record: Record, ask: Ask) -> Record:
 
 
 def unsent(record: Record) -> tuple[Ask, ...]:
-    """The asks with no receipt, in their order."""
-    return tuple(ask for ask in record.task.asks if ask.receipt is None)
+    """The asks with no receipt whose questions still wait, in their order: an ask withdrawn
+    before its send is never sent."""
+    return tuple(
+        ask for ask in record.task.asks if ask.receipt is None and made.waiting(ask)
+    )
 
 
 def read_now(record: Record) -> tuple[Ask, ...]:

@@ -1,0 +1,71 @@
+"""The owner's answer to the criteria's ask as the criteria's rule takes it
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"): the option he
+picked, his notes, and whether he pressed Approve, from the page or from the Inbox.
+
+On the page, his notes are those on the text and the note on his pick; a feedback Lem cannot
+read as answers is one note, whole, for the session's read. In the Inbox, his pick is the
+Inbox's record of the ask's question (`MESSAGE/KEY`), and his notes are the note on it and his
+own words in each reply of his after the ask's message that no `took` handled, in their order:
+a note on the attached copy of the criteria comes back in such a reply.
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.app.asks import inbox_read, inbox_thread
+from lem.app.asks.took_out import Note, notes_of
+from lem.model.asks import page_end, page_read, picked
+from lem.ports.plannotator_pages import Approved, Dismissed
+
+if TYPE_CHECKING:
+    from lem.app.asks.replies import Reply
+    from lem.app.asks.took_out import PageEnd
+    from lem.ports.plannotator_threads import ThreadMessage
+    from lem.records.asks import Ask
+
+# The option he picked, his notes, and whether he pressed Approve.
+type Read = tuple[str | None, tuple[Note, ...], bool]
+type Said = tuple[str | None, tuple[str, ...]]
+type Noted = tuple[str | None, tuple[Note, ...]]
+
+
+def said_on(read: page_read.PageRead) -> Said:
+    """His pick on the page and his notes, the note on his pick last."""
+    pick = read.picks[0] if read.picks else None
+    if pick is None:
+        return None, read.notes
+    return pick.picked[0], (*read.notes, pick.note or "")
+
+
+def of_page(ask: Ask, asked: PageEnd) -> Read:
+    """His pick, his notes, and whether he pressed Approve, on the criteria's page; nothing of
+    a page he closed."""
+    end = asked.end
+    if isinstance(end, Dismissed):
+        return None, (), False
+    text = end.feedback or ""
+    read = page_read.read_page(text, page_end.keys_of(ask, asked.page), ask)
+    if not text or read.faults:
+        return None, notes_of((text,), page=asked.page), isinstance(end, Approved)
+    pick, words = said_on(read)
+    return pick, notes_of(words, page=asked.page), isinstance(end, Approved)
+
+
+def answer_of(ask: Ask, message: ThreadMessage) -> Noted:
+    """His pick of the ask's question in the Inbox, and the note on it; an answer Lem cannot
+    read is a note for the session's read."""
+    found = inbox_read.sent(message, ask.questions[0])
+    if found is None or found.answer is None:
+        return None, ()
+    said = inbox_read.said_of(found.answer)
+    fault = picked.fault_of(ask.questions[0], said)
+    notes = notes_of((fault, said.note), reply=found.sent_reply_id)
+    return (None if fault or not said.picks else said.picks[0]), notes
+
+
+def of_inbox(ask: Ask, message: ThreadMessage, replies: tuple[Reply, ...]) -> Read:
+    """His pick and his notes in the Inbox, with his own words in each reply after the ask's
+    message that no `took` handled."""
+    pick, noted = answer_of(ask, message)
+    mine = [reply for reply in replies if ask.id in reply.asks]
+    notes = [note for reply in mine for note in inbox_thread.reply_notes(reply)]
+    return pick, (*noted, *notes), False

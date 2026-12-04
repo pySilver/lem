@@ -1,0 +1,67 @@
+"""The end of a page an ask opened at the Mac, written into the ask
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac"): `answered` when its
+answers were read, `unread` when Lem could not read them, and `dismissed` when the owner closed it
+with no answer, which marks the ask too; and the answers a page carried, written with its end in
+one write.
+"""
+
+from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
+
+from lem.model.asks import answer_owes, answering
+
+if TYPE_CHECKING:
+    from lem.model.asks.picked import Pick
+    from lem.records.ask_steps import Ended, Page
+    from lem.records.asks import Ask
+    from lem.records.base import Moment
+
+DISMISSED = "dismissed"
+
+
+def page_of(ask: Ask, number: int) -> Page | None:
+    """The page `number` the ask opened, or None."""
+    pages = {page.number: page for page in ask.pages}
+    return pages.get(number)
+
+
+def keys_of(ask: Ask, number: int) -> tuple[str, ...]:
+    """The keys of the questions the page `number` shows, in their order; none for a page the
+    ask did not open."""
+    page = page_of(ask, number)
+    return page.keys if page else ()
+
+
+def ended(ask: Ask, number: int, how: Ended, now: Moment) -> Ask:
+    """`ask` with the end of its page `number`, and its dismissal when the owner closed it."""
+    pages = tuple(
+        replace(one, ended=how, ended_at=now) if one.number == number else one
+        for one in ask.pages
+    )
+    dismissed = now if how == DISMISSED else ask.dismissed
+    return replace(ask, pages=pages, dismissed=dismissed)
+
+
+def ending(number: int, how: Ended, now: Moment, ask: Ask) -> answering.Applied:
+    """The step that writes the end of the page `number`, with no answer."""
+    return answering.Applied(ask=ended(ask, number, how, now))
+
+
+def answered_on(
+    picks: tuple[Pick, ...], came: answering.Came, ask: Ask
+) -> answering.Applied:
+    """The step that writes the end of the page `came` names as answered, and `picks`, its
+    answers, with what they owe."""
+    _, now, number = came
+    shown = ended(ask, number or 0, "answered", now)
+    return answer_owes.owes(answering.applied(shown, picks, came), came, ())
+
+
+def waiting(ask: Ask) -> tuple[str, ...]:
+    """The key `ASK/N` of each question of the ask that still waits."""
+    return tuple(
+        answering.key_of(ask, one)
+        for one in ask.questions
+        if one.state == answering.OPEN
+    )

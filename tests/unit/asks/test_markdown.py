@@ -75,6 +75,18 @@ def test_a_whole_ask_has_no_fault() -> None:
             "`Recommended: Date and Author` names no option of it",
             id="a multi guess of no option",
         ),
+        pytest.param(
+            GOOD.replace("Recommended: Yes", "Recommended: No"),
+            "its guess, `Recommended: No`, stands first among its options",
+            id="a guess after another option",
+        ),
+        pytest.param(
+            world.INTERVIEW_ASK.replace(
+                "Recommended: Date and Title", "Recommended: Date and Body"
+            ),
+            "its guess, `Recommended: Date and Body`, stands first among its options",
+            id="a multi guess after another option",
+        ),
     ],
 )
 def test_each_part_an_ask_lacks_is_its_own_fault(text: str, fault: str) -> None:
@@ -92,6 +104,15 @@ def test_a_code_fence_that_never_closes_is_refused() -> None:
     with pytest.raises(Refusal) as refused:
         reading.read(GOOD + "\n```mermaid\nflowchart LR\n", "ask.md")
     assert refused.value.code == "open-fence"
+
+
+def test_the_guess_of_one_pick_or_of_several_first_has_no_fault() -> None:
+    assert faults(GOOD) == ()
+    assert faults(world.INTERVIEW_ASK) == ()
+    swapped = world.INTERVIEW_ASK.replace(
+        "- [ ] Date\n- [ ] Title\n", "- [ ] Title\n- [ ] Date\n"
+    )
+    assert faults(swapped) == ()
 
 
 def test_a_question_in_words_needs_no_options_and_no_guess() -> None:
@@ -120,8 +141,8 @@ Agreed: the export keeps each note in the order the owner wrote it.
 :::question
 Where does a note with no date go?
 
-- [ ] First — the owner sees it at the top of the file
 - [ ] Last — the owner sees it at the end of the file
+- [ ] First — the owner sees it at the top of the file
 
 Recommended: Last
 

@@ -18,13 +18,32 @@ class Author(Frozen, frozen=True, kw_only=True):
     session: str | None = None
 
 
+class ThreadAnswer(Frozen, frozen=True, kw_only=True):
+    """The owner's answer to one question block as the Inbox keeps it (`QuestionAnswer` of
+    Plannotator's `packages/core/question-block.ts`, at the tag `v0.29.18`): the labels he
+    picked, his own words for a choice (`other`), his words for a question in words (`text`),
+    his note, and whether he skipped it."""
+
+    selected: tuple[str, ...] = ()
+    other: str | None = None
+    text: str | None = None
+    note: str | None = None
+    skipped: bool = False
+
+
 class ThreadQuestion(Frozen, frozen=True, kw_only=True):
-    """One question block of a message: its key, and its state in the Inbox (`open`,
-    `picked`, `sent`, `skipped`, `closed`, `superseded`; `superseded` once a later message
-    named it in `supersedes`, read from a run of 0.29.18 on 2026-12-04)."""
+    """One question block of a message: its key, its state in the Inbox (`open`, `picked`,
+    `sent`, `closed`, `superseded`, `answered_in_reply`; `superseded` once a later message
+    named it in `supersedes`, read from a run of 0.29.18 on 2026-12-04), its prompt, his answer
+    once he picked one, and the reply that sent it (`InboxQuestion` of
+    `packages/core/inbox-types.ts`, `v0.29.18`). Only a `sent` answer is his: a `picked` one he
+    has not sent yet."""
 
     key: str
     state: str
+    prompt: str | None = None
+    answer: ThreadAnswer | None = None
+    sent_reply_id: str | None = None
 
 
 class ThreadMessage(Frozen, frozen=True, kw_only=True):

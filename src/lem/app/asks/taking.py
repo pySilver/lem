@@ -1,0 +1,88 @@
+"""The write of the owner's answers to one ask and what `lem ask took` says of them, for each of
+its sources (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it
+comes from").
+
+The first answer of each question is recorded with the effects it owes in the same write: the
+withdrawal of the questions it answered in the Inbox (not for an answer from the Inbox, where he
+already sent it), the stop of each other page of the ask that still runs, and the replies Lem
+handled. Then each effect runs; one that fails stays due, and the command is refused with the
+answers on record. A second answer records nothing and says the first, with where it came from.
+"""
+
+from functools import partial
+from typing import TYPE_CHECKING
+
+from lem.app.asks import due
+from lem.app.decisions.writing import Change, written
+from lem.kernel.errors import Refusal
+from lem.model.asks import answer_owes, answering, kept
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.app.asks.took_out import Took
+    from lem.model.asks.picked import Pick
+    from lem.ports.plannotator import Plannotator
+    from lem.records.asks import Ask
+    from lem.records.record import Record
+
+type Step = answering.Step
+type Picks = tuple[Pick, ...]
+
+
+def answering_step(
+    picks: Picks, came: answering.Came, handled: tuple[str, ...], ask: Ask
+) -> answering.Applied:
+    """`ask` with `picks` recorded, which `came` says where from, with what they owe, and the
+    replies `handled` when it recorded one."""
+    return answer_owes.owes(answering.applied(ask, picks, came), came, handled)
+
+
+def answered(picks: Picks, came: answering.Came, handled: tuple[str, ...]) -> Step:
+    """The step that records `picks` on an ask."""
+    return partial(answering_step, picks, came, handled)
+
+
+def found(record: Record, ask_id: str) -> Ask:
+    """The task's ask `ask_id`; refused when it has none."""
+    asks = {ask.id: ask for ask in record.task.asks}
+    ask = asks.get(ask_id)
+    if ask is None:
+        slug = record.task.slug
+        listed = ", ".join(asks) or "none"
+        raise Refusal(
+            "no-ask",
+            f"{slug} has no ask {ask_id} (its asks: {listed})",
+            f"lem ask show {slug} lists them",
+        )
+    return ask
+
+
+def made(record: Record, ask_id: str, step: Step) -> tuple[Change, answering.Applied]:
+    """The write of `step` on the ask `ask_id` of the record as it is."""
+    done = step(found(record, ask_id))
+    return partial(kept.kept, ask=done.ask), done
+
+
+def wrote(state: Path, slug: str, ask_id: str, step: Step) -> answering.Applied:
+    """Write `step` on the ask `ask_id` of the task."""
+    return written(state, slug, partial(made, ask_id=ask_id, step=step))
+
+
+def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Took:
+    """Run what the task's asks owe; refused, with the answers on record, when one fails."""
+    failed = due.ran(state, slug, plannotator)
+    if not failed:
+        return took
+    listed = "; ".join(one.line() for one in took.recorded)
+    on_record = (
+        f"the answers are on record ({listed})"
+        if listed
+        else "nothing new is on record"
+    )
+    why = "; ".join(failed)
+    raise Refusal(
+        "ask-effect-due",
+        f"{on_record}, and an effect they owe did not run and stays due: {why}",
+        f"once the Inbox runs (lem doctor), lem ask show {slug} or lem ask took runs it again",
+    )

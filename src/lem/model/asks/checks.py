@@ -3,7 +3,9 @@
 
 Every ask has a first heading of its own and one question block or more, each closed, each with
 its question; a choice question (`:::question`, `:::question-multi`) has two options or more,
-each label its own, and one `Recommended:` line that names the session's guess among them. Past
+each label its own, and one `Recommended:` line that names the session's guess among them, which
+stands first among its options (criterion 1: "the session's guess first"; the lead's decision 17
+of the task: Plannotator draws the choices in the file's order). Past
 the owner's yes a page comes back to him far from the task, so it holds all he needs to decide:
 the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he would see with
 each option, and for each question `Holds up:` or `Stopped:`. A chart where the logic branches
@@ -78,6 +80,11 @@ def choice_faults(name: str, block: Read) -> list[str]:
         found.append(
             f"{name}: `Recommended: {block.recommended[0]}` names no option of it"
         )
+    elif not guess_first(block, labels):
+        found.append(
+            f"{name}: its guess, `Recommended: {block.recommended[0]}`, stands first "
+            "among its options"
+        )
     return found
 
 
@@ -89,6 +96,16 @@ def recommends(block: Read, labels: list[str]) -> bool:
         return True
     named = [one for one in LISTED.split(said) if one]
     return block.block == "question-multi" and all(one in labels for one in named)
+
+
+def guess_first(block: Read, labels: list[str]) -> bool:
+    """Whether the options the block's `Recommended:` line names come first, before the
+    others."""
+    said = block.recommended[0]
+    listed = list(filter(None, LISTED.split(said)))
+    named = [said] if said in labels else listed
+    first = labels[: len(named)]
+    return set(first) == set(named)
 
 
 def picture_faults(parsed: Parsed) -> tuple[str, ...]:

@@ -2,10 +2,16 @@
 session's ask files, and the fake Plannotator as its Inbox, all in the case's own folder."""
 
 from datetime import UTC, datetime
+from functools import partial
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.asks import put, recorded, show
+from lem.app.decisions.writing import updated
+from lem.model.asks import kept
+from lem.records.ask_steps import Page
 from lem.records.holds import OwnerHold
 from lem.store import places, tasks
 
@@ -13,6 +19,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from fakes.plannotator import FakePlannotator
+    from lem.records.asks import Ask
     from lem.records.record import Record
 
 SLUG = "export-notes-in-order"
@@ -125,3 +132,75 @@ def show_asks(
 ) -> show.Shown:
     """`lem ask show SLUG` of the session `claude`."""
     return show.show(checkout, SLUG, inbox, claude)
+
+
+# Criterion 4: a page of two questions, open at the Mac and in the Inbox.
+TWO_ASK = """# The export form
+
+:::question
+Which export form, A or B?
+
+- [ ] A — one file for every note
+- [ ] B — one file for each day
+
+Recommended: A
+:::
+
+:::question
+Keep the empty cell? (y/n)
+
+- [ ] Yes
+- [ ] No
+
+Recommended: Yes
+:::
+"""
+PAGE_PID = 4242
+
+
+def answer(number: int, prompt: str, *lines: str) -> str:
+    """One answer under its question, as a page's feedback writes it."""
+    return "\n".join((f"### Q{number}. {prompt} (line {3 + 9 * number})", *lines, ""))
+
+
+def feedback(*answers: str, notes: str = "") -> str:
+    """A page's feedback as Plannotator exports it: its heading, the part of the answers, the
+    owner's notes on the text, and the closing line."""
+    count = f"{len(answers)} of 2 questions answered."
+    part = "\n".join(("## Answers to your questions", "", count, "", *answers))
+    said = f"{notes}\n\n" if notes else ""
+    return f"# Annotation Feedback\n\n{part}\n{said}---\n"
+
+
+def ask_of(checkout: Path, slug: str = SLUG, index: int = -1) -> Ask:
+    """The task's ask at `index`, as the record holds it now."""
+    return read(checkout, slug).task.asks[index]
+
+
+def opened(
+    checkout: Path, ask: Ask, keys: tuple[str, ...] = (), number: int = 1
+) -> Page:
+    """A page the ask opened at the Mac, as `lem ask page` records it: its number and the keys
+    of the questions it shows, by default all of them in their order."""
+    shown = keys or tuple(str(one.number) for one in ask.questions)
+    page = Page(
+        number=number,
+        keys=shown,
+        pid=PAGE_PID + number,
+        address=f"http://localhost:{61200 + number}",
+        path=f"ask/{ask.id}/page-{number}/question.md",
+        opened=EARLY,
+    )
+    current = next(one for one in read(checkout).task.asks if one.id == ask.id)
+    done = replace(current, pages=(*current.pages, page))
+    updated(checkout / places.STATE, SLUG, partial(kept.kept, ask=done))
+    return page
+
+
+def criteria_task(checkout: Path, text: str, hold: OwnerHold = CRITERIA) -> Path:
+    """The task with its criteria waiting for the owner's yes under `hold`, and its
+    `criteria.md`: the file's path."""
+    task(checkout, hold=hold)
+    path = folder_of(checkout) / "criteria.md"
+    path.write_text(text, encoding="utf-8")
+    return path

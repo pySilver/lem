@@ -20,7 +20,9 @@ class Answer(Frozen, frozen=True, kw_only=True):
     which no later release writes and each still reads. `board`, with
     `via`, `device` and `agent`, is an answer that the board of Lem 0.4.6 took: no release after
     it writes one, and the value stays so that an ended or stopped task of that release still
-    reads (`store.tasks.every` refuses a step when one record does not)."""
+    reads (`store.tasks.every` refuses a step when one record does not). `came` says where an
+    answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
+    `source`, which stays `session` for each so that the release before reads it."""
 
     option: str
     label: str
@@ -31,6 +33,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     agent: str | None = None
     at: Moment
     decision: int | None = None
+    came: Literal["page", "inbox", "typed"] | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):

@@ -613,7 +613,9 @@ def test_the_verbs_of_the_question_page_of_lem_ask_are_gone(
     assert f"No such command '{verb}'" in err
 
 
-def test_lem_ask_has_the_verbs_put_and_show(capsys: pytest.CaptureFixture[str]) -> None:
+def test_lem_ask_has_the_verbs_put_show_took_and_close(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     code, out, _ = called(capsys, "ask", "--help")
     assert code == 0
     verbs = [
@@ -621,7 +623,7 @@ def test_lem_ask_has_the_verbs_put_and_show(capsys: pytest.CaptureFixture[str]) 
         for line in out.split("Commands:")[1].splitlines()
         if line.strip()
     ]
-    assert verbs == ["put", "show"]
+    assert verbs == ["put", "show", "took", "close"]
 
 
 def test_the_tree_is_the_one_tree_json_holds() -> None:

@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-    from lem.ports.plannotator import Inbox
+    from lem.ports.plannotator import Inbox, Plannotator
 
 ADAPTER = "lem.adapters.plannotator"
 NO_INBOX = "plannotator-no-inbox"
@@ -35,12 +35,13 @@ DOCTOR = (
 )
 
 
-def bound(folder: Path, environ: Mapping[str, str]) -> Inbox:
-    """The Inbox of Plannotator for the main checkout of the workspace `folder` is in, with
-    the command's environment, which names the session of its shell."""
+def bound(folder: Path, environ: Mapping[str, str]) -> Plannotator:
+    """Plannotator for the main checkout of the workspace `folder` is in, with the command's
+    environment, which names the session of its shell: its Inbox, and the pages an answer
+    stops."""
     checkout = places.workspace(folder).checkout
     place = Place(checkout=checkout, home=paths.home(environ), environ=environ)
-    return cast("Inbox", wiring.adapter(ADAPTER, place))
+    return cast("Plannotator", wiring.adapter(ADAPTER, place))
 
 
 def running(inbox: Inbox) -> None:

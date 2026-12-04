@@ -9,7 +9,10 @@ Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in 
 its own (`tests/contract/test_plannotator.py`): a message is filed under the session the shell
 names (`session`), a second send with the same idempotency key returns the first message, and
 the same key with another body is refused; each question block gets a key in its message, and
-`supersedes` makes a question `superseded`. The owner's reply is `owner_reply`.
+`supersedes` makes a question `superseded` while it is open or picked, and leaves a sent one as it
+is. The owner's reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which
+the thread then gives each question as the Inbox's record does (`state` `sent`, its `answer` and
+the reply that sent it), and his pick not yet sent is `owner_picks`.
 """
 
 import re
@@ -34,6 +37,7 @@ from lem.ports.plannotator_inbox import (
 from lem.ports.plannotator_threads import (
     Author,
     Thread,
+    ThreadAnswer,
     ThreadMessage,
     ThreadQuestion,
 )
@@ -63,6 +67,8 @@ class FakePlannotator:
     tailnet: str | None = None
     posts: list[tuple[str, ThreadMessage]] = field(default_factory=list)
     states: dict[str, str] = field(default_factory=dict)
+    answers: dict[str, tuple[ThreadAnswer, str | None]] = field(default_factory=dict)
+    prompts: dict[str, str] = field(default_factory=dict)
 
     def version(self) -> Version:
         return Version(text="0.29.17", parts=(0, 29, 17))
@@ -156,6 +162,7 @@ class FakePlannotator:
         )
         for one in asked:
             self.states[f"{message_id}/{one.key}"] = "open"
+            self.prompts[f"{message_id}/{one.key}"] = one.prompt
         author = Author(
             kind="agent",
             host="claude-code" if self.session else None,
@@ -175,7 +182,26 @@ class FakePlannotator:
         for name in [
             one for one in self.states if one == named or one.startswith(f"{named}/")
         ]:
-            self.states[name] = "superseded"
+            if self.states[name] in {"open", "picked"}:
+                self.states[name] = "superseded"
+
+    def owner_answers(
+        self, thread_id: str, answers: dict[str, ThreadAnswer], body: str
+    ) -> str:
+        """The owner's reply that sends his answers, each named `MESSAGE/KEY`: its id. A
+        question that no longer waits keeps its state, as the Inbox lets no answer of it
+        go."""
+        reply_id = self.owner_reply(thread_id, body)
+        for name, answer in answers.items():
+            if self.states.get(name) in {"open", "picked"}:
+                self.states[name] = "sent"
+                self.answers[name] = (answer, reply_id)
+        return reply_id
+
+    def owner_picks(self, name: str, answer: ThreadAnswer) -> None:
+        """The owner's pick on the question `MESSAGE/KEY`, which he has not sent yet."""
+        self.states[name] = "picked"
+        self.answers[name] = (answer, None)
 
     def owner_reply(
         self, thread_id: str, body: str, reply_to: str | None = None
@@ -199,9 +225,19 @@ class FakePlannotator:
 
     def asked_of(self, message_id: str) -> tuple[ThreadQuestion, ...]:
         return tuple(
-            ThreadQuestion(key=name.split("/")[1], state=state)
+            self.question_of(name, state)
             for name, state in self.states.items()
             if name.split("/")[0] == message_id
+        )
+
+    def question_of(self, name: str, state: str) -> ThreadQuestion:
+        answer, reply = self.answers.get(name, (None, None))
+        return ThreadQuestion(
+            key=name.split("/")[1],
+            state=state,
+            prompt=self.prompts.get(name),
+            answer=answer,
+            sent_reply_id=reply,
         )
 
     def carded(self) -> None:

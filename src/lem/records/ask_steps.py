@@ -30,11 +30,13 @@ class Page(Frozen, frozen=True, kw_only=True):
 
 class Due(Frozen, frozen=True, kw_only=True):
     """An effect that an answer owes while it has not run: the withdrawal of answered questions
-    in the Inbox (each `MESSAGE/KEY`, with an idempotency key of the ask and the answer), or the
-    stop of a page that runs."""
+    in the Inbox (each `MESSAGE/KEY`, with an idempotency key of the ask and the answer, and the
+    words of its message, kept so that a second send is the same message), or the stop of a page
+    that runs."""
 
     effect: Effect
     supersedes: tuple[str, ...] = ()
     idempotency_key: str | None = None
+    body: str | None = None
     page: int | None = None
     since: Moment
