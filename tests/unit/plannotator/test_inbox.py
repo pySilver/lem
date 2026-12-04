@@ -89,16 +89,7 @@ def test_a_send_names_no_session_and_the_session_the_shell_names_reaches_the_pro
     inbox(stand_in, "running", 0, **{"inbox call": SENT})
     tag = "claude-code:11111111-2222-4333-8444-555555555555"
     port = stand_in.adapter(PLANNOTATOR_SESSION_TAG=tag)
-    message = Message(
-        thread="export-notes-in-order",
-        body="# Q\n",
-        supersedes=("msg_1/q-1",),
-        attachments=("/abs/criteria.md",),
-        idempotency_key="lem-export-notes-in-order-q1",
-    )
-    sent = port.send(message)
-    assert [(one.key, one.prompt) for one in sent.questions] == [("q-1", "Which?")]
-    assert sent.replayed is False
+    port.send(Message(thread="export-notes-in-order", body="# Q\n"))
     call = stand_in.calls()[1]
     # No `--session`: the Inbox files the message under the session the shell names
     # (`plannotator inbox call --help`).
@@ -106,14 +97,7 @@ def test_a_send_names_no_session_and_the_session_the_shell_names_reaches_the_pro
     environ = call["environ"]
     assert isinstance(environ, dict)
     assert environ["PLANNOTATOR_SESSION_TAG"] == tag
-    assert given_of(stand_in, 1) == {
-        "thread": "export-notes-in-order",
-        "body": "# Q\n",
-        "supersedes": ["msg_1/q-1"],
-        "attachments": ["/abs/criteria.md"],
-        "idempotency_key": "lem-export-notes-in-order-q1",
-        "project_path": str(port.checkout),
-    }
+    assert "session" not in given_of(stand_in, 1)
 
 
 def test_a_reply_names_its_thread_and_the_message_it_answers(

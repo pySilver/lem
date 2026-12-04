@@ -14,6 +14,11 @@ is. A thread gives each message's attachments by their paths, as `read_thread` d
 reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which
 the thread then gives each question as the Inbox's record does (`state` `sent`, its `answer` and
 the reply that sent it), and his pick not yet sent is `owner_picks`.
+
+It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
+`Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
+step, laid over the commit before it by the check of the criteria, fails at the import of the
+code it tests, not at this fake.
 """
 
 import re
@@ -24,10 +29,10 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Fault, Refusal
+from lem.ports import plannotator_inbox, plannotator_threads
 from lem.ports.plannotator import Page, PageFile, Version
 from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
 from lem.ports.plannotator_inbox import (
-    Asked,
     Capabilities,
     InboxStatus,
     Message,
@@ -35,17 +40,11 @@ from lem.ports.plannotator_inbox import (
     Switch,
     Switches,
 )
-from lem.ports.plannotator_threads import (
-    Attachment,
-    Author,
-    Thread,
-    ThreadAnswer,
-    ThreadMessage,
-    ThreadQuestion,
-)
+from lem.ports.plannotator_threads import Author, Thread, ThreadMessage
 
 if TYPE_CHECKING:
     from lem.ports.plannotator_pages import AnnotateEnd
+    from lem.ports.plannotator_threads import ThreadAnswer, ThreadQuestion
 
 INBOX = "http://localhost:4600"
 # The line that opens a question block, and the first line of words after it.
@@ -153,7 +152,7 @@ class FakePlannotator:
         message_id = f"msg_{len(self.messages) + len(self.posts) + 1}"
         thread_id = earlier[0].thread_id if earlier else message_id
         asked = tuple(
-            Asked(key=f"q-{number}", prompt=found["prompt"].strip())
+            plannotator_inbox.Asked(key=f"q-{number}", prompt=found["prompt"].strip())
             for number, found in enumerate(OPENER.finditer(message.body), start=1)
         )
         for named in message.supersedes:
@@ -179,7 +178,9 @@ class FakePlannotator:
             author=author,
             body=message.body,
             reply_to=message.reply_to,
-            attachments=tuple(Attachment(path=one) for one in message.attachments),
+            attachments=tuple(
+                plannotator_threads.Attachment(path=one) for one in message.attachments
+            ),
         )
         self.messages.append((sent, message))
         self.posts.append((thread_id, shown))
@@ -239,7 +240,7 @@ class FakePlannotator:
 
     def question_of(self, name: str, state: str) -> ThreadQuestion:
         answer, reply = self.answers.get(name, (None, None))
-        return ThreadQuestion(
+        return plannotator_threads.ThreadQuestion(
             key=name.split("/")[1],
             state=state,
             prompt=self.prompts.get(name),
