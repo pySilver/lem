@@ -6,8 +6,8 @@ from types import MappingProxyType
 NO_ADDRESS = "The Inbox has no tailnet address, so the phone cannot open it."
 WENT = "A message of this task went to the Inbox, but"
 PHONE = "so the phone cannot open it."
-# The page says nothing of an Inbox that is not installed while nothing of the task went there:
-# the Inbox is optional (`inbox.closed`).
+# The page says nothing of an Inbox that is not installed while nothing of the task went there
+# (`inbox.closed`): the required rows of `lem doctor` name a missing Plannotator and its Inbox.
 WHY = MappingProxyType(
     {
         "not running": "The Inbox does not run on this Mac, so no question went there.",

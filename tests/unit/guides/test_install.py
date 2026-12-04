@@ -20,7 +20,7 @@ ROW_NAMES = {
     "Claude Code": "claude",
     "Codex": "codex",
     "GitHub CLI": "gh",
-    "Plannotator Inbox": "plannotator",
+    "Plannotator": "plannotator",
     "JEV_API_KEY": "Jev key",
 }
 

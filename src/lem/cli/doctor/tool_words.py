@@ -3,7 +3,9 @@ happens without it, the program the check looks for, the arguments that print it
 the guide to install it by.
 
 The needs are the owner's: agterm, the mailbox chat and revmux stay required, Codex is highly
-recommended (2026-11-18), and cronn is optional, for the scheduled night and retro (2026-11-27). A
+recommended (2026-11-18), and cronn is optional, for the scheduled night and retro (2026-11-27).
+Plannotator, which is required with its Inbox and its Board (2026-12-03), has rows of its own
+(`plannotator_rows`, `plannotator_words`). A
 recommended tool is one Lem does not bring and a developer is better off with: its row has its
 guide, and Lem installs it only on his yes. A program that Homebrew ships names its formula or its
 cask, which the check's one install line takes; a recipe of the cookbook names its link, which
@@ -98,23 +100,6 @@ PLANNOTATOR_TUI = Tool(
     without_it="no stage needs it",
     program="plannotator-tui",
     guide=f"{COOKBOOK}annotate-in-plannotator-tui",
-)
-# The Inbox of what waits for the owner: without it nothing is sent there,
-# and no step of a task fails.
-PLANNOTATOR = Tool(
-    name="plannotator",
-    need=OPTIONAL,
-    used_for=(
-        "the Plannotator Inbox carries what waits for the owner, to his phone too, and "
-        "brings his answer back into the task's session"
-    ),
-    without_it=(
-        "nothing goes to the Plannotator Inbox: what waits for the owner stays in the "
-        "task's session and on the board. The task page on the phone says why it has "
-        "no Inbox link"
-    ),
-    program="plannotator",
-    guide="https://plannotator.ai/inbox/",
 )
 CLAUDE = Tool(
     name="claude",

@@ -77,6 +77,16 @@ jobs:
         continue-on-error: true
         working-directory: ${{ env.WORKTREE }}
         run: .venv/bin/playwright install --only-shell chromium
+      # Plannotator at the release the Plannotator port was tested with, from its own install
+      # script, so that the runner runs the contract cases the Mac runs: a case of the port's
+      # adapter fails on every machine with no plannotator on its PATH
+      # (docs/plans/2026-12-03-plannotator-port.md, decision 5). --minimal installs the program
+      # alone into ~/.local/bin, and no skill, hook or setting of an agent.
+      - name: Plannotator
+        run: |
+          curl -fsSL https://plannotator.ai/install.sh | bash -s -- --version v0.29.17 --minimal
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/plannotator" --version
       # The base as the test entry reads it: branch.base of the main checkout that the worktree
       # belongs to (tests/levels.py, main_checkout and base_of).
       - name: The base of the diff

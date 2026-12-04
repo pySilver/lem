@@ -228,7 +228,7 @@ Each module's docstring says what it does and why; this list says where each thi
   its pages, its one act and its duties) and `addons/` (the night's proposals, corrections, Jev,
   experts, the cast, the Inbox, peers, naps, the picker), which the core never imports; `app/` (the use cases,
   each taking the ports that `app/wiring.py` builds); `adapters/` (git, `gh`, agterm, Claude Code,
-  Web Push, Jev) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
+  Web Push, Jev, Plannotator) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
   decisions, the owner, the landing); `store/` (each task's one record, written whole, and the
   locks); `records/` and `kernel/`.
 - `.lem/`: Lem's settings, profile, cast and lessons. Its `state/`, which git ignores, holds each

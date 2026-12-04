@@ -31,21 +31,44 @@ when you type `install`.
 - [mailbox-chat skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) from the same recipe.
 - [webrev skill](https://github.com/umputun/agterm/tree/master/cookbook/annotate-document) to mark up documents.
 - [backlog skill](https://github.com/umputun/agterm/tree/master/cookbook/backlog-picker) to add and open backlog items.
+- [Plannotator](https://plannotator.ai) 0.29.17 or newer to show plans and code reviews. Lem's
+  tests used 0.29.17 on 2026-12-03.
+- [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
+- [Plannotator Board](https://plannotator.ai/docs/reference/inbox/), the cards of work in the Inbox.
+
+Install Plannotator, then open the Inbox one time to turn it on. `plannotator update` installs a
+newer release.
+
+```bash
+curl -fsSL https://plannotator.ai/install.sh | bash
+plannotator inbox
+```
+
+Claude Code also needs Plannotator's plugin, `plannotator@plannotator`. If `claude plugin list`
+does not show it, add the marketplace `backnotprop/plannotator` and install the plugin from it.
+Turn the Board on in the Inbox, in Settings, Capabilities. Do these steps before you start the
+task sessions. A session that started before gets no reply from the Inbox: answer it at the Mac.
 
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family. It reviews the larger
   changes and answers as a second expert. Codex is optional and highly recommended.
 - [agdoc skill](https://github.com/umputun/agterm/tree/master/cookbook/html-doc-overlay) for pages about issues, plans or changes.
-- [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui) to mark up pane text. [Plannotator](https://github.com/backnotprop/plannotator) shows plans and code reviews.
+- [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui) to mark up pane text.
+- [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
+  for the page of a merge that comes to you. Claude Code reads it only from its `skills` folder,
+  so link it there from `~/.agents/skills`. `rm ~/.claude/skills/plannotator-visual-explainer`
+  removes the link.
+
+```bash
+npx skills add backnotprop/plannotator/apps/skills/extra --global
+ln -s ~/.agents/skills/plannotator-visual-explainer ~/.claude/skills/plannotator-visual-explainer
+```
 
 ### Optional
 
 - [cronn](https://cronn.umputun.dev) to start the night and the retro on a schedule. `/lem init`
   asks if you want them. Only then does it check cronn.
-- [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
-  Install it and its Claude Code plugin before you start the task sessions. A session that
-  started before gets no reply from the Inbox: answer it at the Mac.
 - [`JEV_API_KEY`](settings.md#jev) for Jev. The [correction queue](#the-correction-queue) needs this key when it is on.
 - [task picker](board.md#open-it) to open a task board from a key in agterm. `lem doctor` gives the keymap line.
 
