@@ -6,9 +6,10 @@ comes from"; decision 4 of the plan's ladder).
 The reply names the thread the session was woken for. The command gives the owner's own words in
 every reply of his in the thread after an ask's message that no `took` handled, in their order,
 for the session's read; a reply is handled for an ask once an answer of it is recorded, but for a
-reply that carried an answer Lem could not read (`unread`, each with the line of `lem ask took
---typed` that takes it): it stays unhandled while that question waits, so `lem ask show` lists it
-until the session took his words (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4).
+reply that carried an answer Lem could not read (`unread`: his words with the line of `lem ask
+took --typed` that takes them, any other fault with its why alone): it stays unhandled while a
+read of the thread gives that fault, so `lem ask show` lists it until the session took his words
+(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4).
 The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 """
