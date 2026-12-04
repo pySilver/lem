@@ -108,9 +108,10 @@ an agterm overlay over the task's session, with no focus, marks the session as w
 for the page's end. On a Mac that is not the owner's MacBook (a joined machine) the page starts
 with `--tailscale` and the overlay opens its https address. At the end it reads the page:
 
-- a page of questions: the part "Answers to your questions" of the feedback, by one strict reader;
-  each answer names a question of the ask and an option it has, or the whole page is unread and
-  every question still waits, with what Lem could not read;
+- a page of questions: the part "Answers to your questions" of the feedback, by one strict reader,
+  against that page's own list of keys ("One answer"); each answer names a question of that page,
+  by its number and its prompt, and an option it has, or the whole page is unread and every
+  question still waits, with what Lem could not read;
 - the criteria page: `approved` with no feedback, `approved` or `annotated` with notes, or
   `dismissed`;
 - `dismissed` on any page: the ask is marked `dismissed`, the command says that the owner closed
@@ -119,15 +120,39 @@ with `--tailscale` and the overlay opens its https address. At the end it reads 
 
 ### One answer, wherever it comes from
 
-Every answer goes through `lem ask took SLUG QID`, from the page (`lem ask page` calls it
-itself), from his Inbox reply (`--inbox FILE`, the reply as the session got it, read by the same
-strict reader as the page, since both carry "Answers to your questions"), or typed in the
-terminal (`--typed "HIS WORDS" --question KEY`). It records the first answer of each question,
-withdraws each answered question in the Inbox by its `MESSAGE/KEY` in `supersedes`, and stops a
-running page; the questions left open stay in the Inbox, and the session opens a page with only
-those when it still needs them at the Mac. A second answer to an answered question records
-nothing and prints the answer on record and where it came from, so the session says it in the
-thread. An answer to the criteria ask is the wait's question's, not the ask's: it is recorded by
+Every answer goes through `lem ask took SLUG`, and each source names its questions by a key Lem
+recorded, never by a number the caller gives:
+
+- **From a page** (`lem ask page` calls it itself, `--page N`): each page the ask opens is
+  recorded with its own number and the keys of the questions it shows, in the order its file
+  shows them. Its end is read against that page's own list: `### Q1. PROMPT (line L)` is the
+  first key of that page (`tests/browser/test_plannotator_page.py::PICKED_B`), and its `PROMPT`
+  must be that question's prompt, or the whole page is unread (criterion 9). A page opened again
+  with only the open questions is a new page with its own list, so a pick on its Q1 binds to the
+  question it shows, and a late end of the first page still reads by the first page's list.
+- **From the Inbox** (`--inbox REPLY_ID`, the reply's id from the wake or from `lem ask show`):
+  Lem reads the thread (`read_thread`, `format: "full"`) and takes, for each message of an ask of
+  this task, the state and the answer of each of its questions by `MESSAGE/KEY`, as the Inbox
+  records them (`questions[]` with `key`, `state`, `answer`), not by the reply's text. So a reply
+  with answers to two messages, each with a Q1, binds each answer to its own message's key. A
+  question that the Inbox holds with no pick stays open.
+- **Typed** (`--typed "HIS WORDS" --question KEY`): his words in the terminal, or his words in an
+  Inbox reply with no pick, which the session reads as the answer to `KEY`. A reply in words to a
+  question answered before (criterion 4, step 4) goes this way: it records nothing and prints the
+  answer on record and where it came from, and the session says it in the thread.
+
+`took` records the first answer of each question, with the effects that answer owes in the same
+write: the withdrawal of each answered question in the Inbox by its `MESSAGE/KEY` in
+`supersedes`, with an idempotency key of the ask and the answer, and the stop of a page that runs.
+Then it runs each effect and marks it done. An effect that fails (the Inbox stopped between the
+two) stays due in the ask, and the command exits 1 with the refusal and the answer on record. The
+next `lem ask took`, also one that records nothing, `lem ask show`, and the server's look of a
+task with no live session run each due effect again; the key makes a second withdrawal change
+nothing (`plannotator inbox --help`, `idempotency_key`), as the server's failed withdrawal is kept
+for a retry today (`addons/inbox/delivery.py`, `Delivery.withdraw`). The questions left open
+stay in the Inbox, and the session opens a page with only those when it still needs them at the
+Mac. A second answer to an answered question records nothing and prints the answer on record and
+where it came from, so the session says it in the thread. An answer to the criteria ask is the wait's question's, not the ask's: it is recorded by
 `lem criteria approve` or `lem criteria change --typed` with `--question ID` ("The criteria
 answer"), and an answer to a wait that no longer stands records nothing and says that it answered
 an older text.
@@ -286,10 +311,11 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
    `src/lem/ports/plannotator_inbox.py`, `src/lem/adapters/plannotator_inbox.py`,
    `src/lem/cli/doctor/`, `tests/fakes/plannotator.py`, `tests/`.
 
-4. **One answer, read strictly, closes exactly what it answers.** The strict reader of "Answers to
-   your questions" (a page's feedback and an Inbox reply, with the `### Your message ID` and
-   `Q<n>` forms of `plannotator inbox --help`), `lem ask took` (`--inbox FILE`, `--typed`), the
-   withdrawal of answered questions by `supersedes`, the second answer that changes nothing and
+4. **One answer, read strictly, closes exactly what it answers.** The strict reader of a page's
+   "Answers to your questions" against that page's own list of keys, the read of an Inbox reply
+   by `MESSAGE/KEY` from `read_thread`, `lem ask took` (`--page N`, `--inbox REPLY_ID`,
+   `--typed --question KEY`), the withdrawal of answered questions by `supersedes` as an effect
+   written with the answer and run again while it is due, the second answer that changes nothing and
    says where the first came from, `lem ask close` for a wait that left another way, and the
    criteria ask (`lem ask put --criteria`): its Markdown from `criteria-read-well-in-inbox`'s
    renderer with one Yes or No question, its binding to the wait's question by its id, and
@@ -347,10 +373,12 @@ They run one after the other: tasks 1, 2, 5 and 6 all touch `src/lem/cli/ask/` o
   `close`, which the new tree needs for itself.
 - **Lem tells a page from a line, not the session.** Criterion 3 is a rule on the question's form;
   the file shows that form, so Lem checks it by construction.
-- **An Inbox reply is read by Lem, not by the session.** The page's feedback and the Inbox reply
-  carry the same "Answers to your questions" part, so one strict reader takes both, and criterion
-  9's refusal holds in both places. Only a note on the criteria is the session's read, as
-  criterion 5 says.
+- **An Inbox pick is read by Lem from the Inbox's own record of each question, not by the
+  session and not from the reply's text.** `read_thread` gives each question's `key`, `state` and
+  `answer` by message, so a pick binds to its `MESSAGE/KEY` by construction, also when one reply
+  answers two messages that each have a Q1 (the talk's question 6). A page has no such record, so
+  its feedback is read by the strict reader against the page's own list (criterion 9). His words
+  with no pick, and a note on the criteria, are the session's read, as criterion 5 says.
 - **The server sends with no tailnet address too.** Criterion 10 says a question goes to the Inbox
   whenever it runs; the server's other rows are questions too, and a second rule for them would
   bend the same criterion.
