@@ -603,16 +603,25 @@ def test_a_help_option_after_a_noun_with_a_default_verb_is_the_nouns_help(
 
 
 @pytest.mark.parametrize(
-    "argv",
-    [("ask", "spec.json"), ("ask", "close", "PAGE"), ("ask", "--help")],
-    ids=" ".join,
+    "verb", ["spec.json", "ask", "q", "wait", "demo", "templates", "render"]
 )
-def test_the_question_page_of_lem_ask_is_gone(
-    capsys: pytest.CaptureFixture[str], argv: tuple[str, ...]
+def test_the_verbs_of_the_question_page_of_lem_ask_are_gone(
+    capsys: pytest.CaptureFixture[str], verb: str
 ) -> None:
-    code, out, err = called(capsys, *argv)
+    code, out, err = called(capsys, "ask", verb, "PAGE")
     assert (code, out) == (2, "")
-    assert "No such command 'ask'" in err
+    assert f"No such command '{verb}'" in err
+
+
+def test_lem_ask_has_the_verbs_put_and_show(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = called(capsys, "ask", "--help")
+    assert code == 0
+    verbs = [
+        line.split()[0]
+        for line in out.split("Commands:")[1].splitlines()
+        if line.strip()
+    ]
+    assert verbs == ["put", "show"]
 
 
 def test_the_tree_is_the_one_tree_json_holds() -> None:

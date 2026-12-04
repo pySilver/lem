@@ -15,6 +15,7 @@ from contract.suites.plannotator import (
     InboxContract,
     NoInboxContract,
     PagesContract,
+    SessionInboxContract,
 )
 from contract.suites.terminal import TerminalContract
 from fakes.harness import FakeHarness
@@ -81,6 +82,11 @@ class TestFakePlannotatorInbox(InboxContract):
 
     def delivered(self) -> list[Body]:
         return [msgspec.to_builtins(message) for _sent, message in self.fake.messages]
+
+
+class TestFakePlannotatorSentFromASession(SessionInboxContract):
+    def inbox(self, folder: Path, session: str) -> FakePlannotator:
+        return FakePlannotator(session=session)
 
 
 class TestFakePlannotatorWithNoInbox(NoInboxContract):

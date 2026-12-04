@@ -4,16 +4,26 @@ given, and answers as the test says.
 A page's end is the one the test set for the page's name, or None while it has none (the page
 still runs). It holds the port's rules that need no program: the heading of its own, and no
 Inbox or card call when the Inbox does not run or the Board is off, each with the adapter's code.
+
+Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
+its own (`tests/contract/test_plannotator.py`): a message is filed under the session the shell
+names (`session`), a second send with the same idempotency key returns the first message, and
+the same key with another body is refused; each question block gets a key in its message, and
+`supersedes` makes a question `superseded`. The owner's reply is `owner_reply`.
 """
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.plannotator import Page, PageFile, Version
 from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
 from lem.ports.plannotator_inbox import (
+    Asked,
     Capabilities,
     InboxStatus,
     Message,
@@ -21,12 +31,21 @@ from lem.ports.plannotator_inbox import (
     Switch,
     Switches,
 )
-from lem.ports.plannotator_threads import Author, Thread, ThreadMessage
+from lem.ports.plannotator_threads import (
+    Author,
+    Thread,
+    ThreadMessage,
+    ThreadQuestion,
+)
 
 if TYPE_CHECKING:
     from lem.ports.plannotator_pages import AnnotateEnd
 
 INBOX = "http://localhost:4600"
+# The line that opens a question block, and the first line of words after it.
+OPENER = re.compile(
+    r"^:::question(?:-multi|-text)?[ \t]*\n+(?P<prompt>.*)$", re.MULTILINE
+)
 
 
 @dataclass
@@ -40,6 +59,10 @@ class FakePlannotator:
     stopped: list[Page] = field(default_factory=list)
     messages: list[tuple[Sent, Message]] = field(default_factory=list)
     board: dict[str, Card] = field(default_factory=dict)
+    session: str | None = None
+    tailnet: str | None = None
+    posts: list[tuple[str, ThreadMessage]] = field(default_factory=list)
+    states: dict[str, str] = field(default_factory=dict)
 
     def version(self) -> Version:
         return Version(text="0.29.17", parts=(0, 29, 17))
@@ -75,7 +98,11 @@ class FakePlannotator:
         state = "running" if self.inbox_runs else "stopped"
         url = INBOX if self.inbox_runs else None
         return InboxStatus(
-            state=state, running=self.inbox_runs, url=url, version="0.29.17"
+            state=state,
+            running=self.inbox_runs,
+            url=url,
+            tailnet_url=self.tailnet if self.inbox_runs else None,
+            version="0.29.17",
         )
 
     def running(self) -> None:
@@ -93,31 +120,89 @@ class FakePlannotator:
 
     def send(self, message: Message) -> Sent:
         self.running()
+        key = message.idempotency_key
+        first = next(
+            (pair for pair in self.messages if key and pair[1].idempotency_key == key),
+            None,
+        )
+        if first is not None:
+            if first[1] != message:
+                raise Refusal(
+                    "plannotator-idempotency_key_reused",
+                    "plannotator inbox call send_message was refused: This "
+                    "idempotency_key was already used for a different message.",
+                    "read Plannotator's words",
+                )
+            return replace(first[0], replayed=True)
+        return self.posted(message)
+
+    def posted(self, message: Message) -> Sent:
         earlier = [sent for sent, one in self.messages if one.thread == message.thread]
-        message_id = f"msg_{len(self.messages) + 1}"
+        message_id = f"msg_{len(self.messages) + len(self.posts) + 1}"
         thread_id = earlier[0].thread_id if earlier else message_id
+        asked = tuple(
+            Asked(key=f"q-{number}", prompt=found["prompt"].strip())
+            for number, found in enumerate(OPENER.finditer(message.body), start=1)
+        )
+        for named in message.supersedes:
+            self.withdrawn(named)
         sent = Sent(
             message_id=message_id,
             thread_id=thread_id,
             new_thread=not earlier,
             url=f"{INBOX}/t/{thread_id}",
+            questions=asked,
+            replayed=False,
+        )
+        for one in asked:
+            self.states[f"{message_id}/{one.key}"] = "open"
+        author = Author(
+            kind="agent",
+            host="claude-code" if self.session else None,
+            session=self.session,
+        )
+        shown = ThreadMessage(
+            id=message_id,
+            author=author,
+            body=message.body,
+            reply_to=message.reply_to,
         )
         self.messages.append((sent, message))
+        self.posts.append((thread_id, shown))
         return sent
+
+    def withdrawn(self, named: str) -> None:
+        for name in [
+            one for one in self.states if one == named or one.startswith(f"{named}/")
+        ]:
+            self.states[name] = "superseded"
+
+    def owner_reply(
+        self, thread_id: str, body: str, reply_to: str | None = None
+    ) -> str:
+        """The owner's reply in the thread: its id."""
+        reply_id = f"msg_{len(self.messages) + len(self.posts) + 1}"
+        said = ThreadMessage(
+            id=reply_id, author=Author(kind="person"), body=body, reply_to=reply_to
+        )
+        self.posts.append((thread_id, said))
+        return reply_id
 
     def thread(self, thread_id: str) -> Thread:
         self.running()
         shown = tuple(
-            ThreadMessage(
-                id=sent.message_id,
-                author=Author(kind="agent"),
-                body=message.body,
-                reply_to=message.reply_to,
-            )
-            for sent, message in self.messages
-            if sent.thread_id == thread_id
+            replace(one, questions=self.asked_of(one.id))
+            for thread, one in self.posts
+            if thread == thread_id
         )
         return Thread(thread_id=thread_id, messages=shown)
+
+    def asked_of(self, message_id: str) -> tuple[ThreadQuestion, ...]:
+        return tuple(
+            ThreadQuestion(key=name.split("/")[1], state=state)
+            for name, state in self.states.items()
+            if name.split("/")[0] == message_id
+        )
 
     def carded(self) -> None:
         self.running()

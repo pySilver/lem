@@ -8,18 +8,34 @@ from lem.records.base import Frozen
 
 
 class Author(Frozen, frozen=True, kw_only=True):
-    """Who wrote a message: the person, or an agent."""
+    """Who wrote a message: the person, or an agent, with the agent's host (`claude-code`) and
+    its session's id when the Inbox knows the session that sent it, as it does for a send from
+    a shell that names one (`PLANNOTATOR_SESSION_TAG`, Plannotator's
+    `apps/hook/server/inbox-call-command.ts`, `inboxCallerOf`)."""
 
     kind: Literal["person", "agent"]
+    host: str | None = None
+    session: str | None = None
+
+
+class ThreadQuestion(Frozen, frozen=True, kw_only=True):
+    """One question block of a message: its key, and its state in the Inbox (`open`,
+    `picked`, `sent`, `skipped`, `closed`, `superseded`; `superseded` once a later message
+    named it in `supersedes`, read from a run of 0.29.18 on 2026-12-04)."""
+
+    key: str
+    state: str
 
 
 class ThreadMessage(Frozen, frozen=True, kw_only=True):
-    """One message of a thread: its id, who wrote it, its text, and the message it answers."""
+    """One message of a thread: its id, who wrote it, its text, the message it answers, and
+    its question blocks (none in a message with no block, where the Inbox gives none)."""
 
     id: str
     author: Author
     body: str
     reply_to: str | None
+    questions: tuple[ThreadQuestion, ...] = ()
 
 
 class Thread(Frozen, frozen=True, kw_only=True):

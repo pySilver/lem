@@ -1,11 +1,15 @@
 """The contract of the `Plannotator` port (`docs/plans/2026-12-03-plannotator-port.md`, task 2):
 what every `Plannotator` gives back when the owner answers a page, what a message to a task's
-thread and a card give, and what every call does when no Inbox runs.
+thread and a card give, what a send from a shell that names a session gives
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3), and what every call does when no
+Inbox runs.
 
 The fake passes it (`tests/contract/test_fakes.py`). The adapter passes it in
 `tests/contract/test_plannotator.py`: its pages with the installed `plannotator`, its Inbox that
-runs with the stand-in program of `tests/unit/plannotator/stand_in.py` (no case sends to the
-owner's Inbox, decision 6), and no Inbox with both the stand-in and the installed program.
+runs with the stand-in program of `tests/unit/plannotator/stand_in.py`, a send from a shell that
+names a session with an Inbox of the installed program in the case's own data folder (no case
+sends to the owner's Inbox, decision 6), and no Inbox with both the stand-in and the installed
+program.
 
 The owner's act on a page is what the page posts to its own endpoint (Plannotator's
 `packages/server/shared-handlers.ts`): `/api/approve`, `/api/feedback` with his note, and
@@ -137,6 +141,81 @@ class InboxContract:
         )
         assert card.id
         assert (card.title, card.column) == ("Plannotator port", "in_progress")
+
+
+# The Claude Code session the shell names, and the questions of a message to it.
+SESSION = "11111111-2222-4333-8444-555555555555"
+ASKED = (
+    "# The export\n\n:::question\nKeep the empty cell?\n\n- [ ] Yes\n- [ ] No\n\n"
+    "Recommended: Yes\n:::\n\n:::question-text\nWhat should the export be called?\n:::\n"
+)
+
+
+class SessionInboxContract:
+    """What every `Plannotator` gives for a send from a shell that names a Claude Code session,
+    while the Inbox runs: the message is filed under that session, a second send with the same
+    idempotency key returns the first message, each question block gets its key, and
+    `supersedes` withdraws a question (criterion 7, steps 1 to 3; decisions 2 and 3 of the
+    plan's ladder)."""
+
+    def inbox(self, folder: Path, session: str) -> Plannotator:
+        """A port whose Inbox runs, called from a shell that names the Claude Code session
+        `session` (`PLANNOTATOR_SESSION_TAG`)."""
+        raise NotImplementedError
+
+    def test_a_message_from_a_shell_that_names_a_session_is_filed_under_that_session(
+        self, tmp_path: Path
+    ) -> None:
+        port = self.inbox(tmp_path, SESSION)
+        sent = port.send(Message(thread=THREAD, body=ASKED, idempotency_key="lem-k1"))
+        (message,) = port.thread(sent.thread_id).messages
+        assert message.id == sent.message_id
+        assert (message.author.kind, message.author.host, message.author.session) == (
+            "agent",
+            "claude-code",
+            SESSION,
+        )
+
+    def test_a_second_send_with_the_same_key_returns_the_first_message(
+        self, tmp_path: Path
+    ) -> None:
+        port = self.inbox(tmp_path, SESSION)
+        asked = Message(thread=THREAD, body=ASKED, idempotency_key="lem-k1")
+        first = port.send(asked)
+        again = port.send(asked)
+        assert (first.replayed, again.replayed) == (False, True)
+        assert again.message_id == first.message_id
+        assert len(port.thread(first.thread_id).messages) == 1
+        with pytest.raises(Refusal) as refused:
+            port.send(
+                Message(thread=THREAD, body=f"{ASKED}\nMore.", idempotency_key="lem-k1")
+            )
+        assert refused.value.code == "plannotator-idempotency_key_reused"
+
+    def test_each_question_block_gets_its_key_and_supersedes_withdraws_one(
+        self, tmp_path: Path
+    ) -> None:
+        port = self.inbox(tmp_path, SESSION)
+        sent = port.send(Message(thread=THREAD, body=ASKED, idempotency_key="lem-k1"))
+        assert [one.prompt for one in sent.questions] == [
+            "Keep the empty cell?",
+            "What should the export be called?",
+        ]
+        first, second = (one.key for one in sent.questions)
+        assert first and second and first != second
+        port.send(
+            Message(
+                thread=THREAD,
+                body="Answered on the page.",
+                supersedes=(f"{sent.message_id}/{first}",),
+                idempotency_key="lem-k2",
+            )
+        )
+        asked = port.thread(sent.thread_id).messages[0]
+        assert {one.key: one.state for one in asked.questions} == {
+            first: "superseded",
+            second: "open",
+        }
 
 
 class NoInboxContract:

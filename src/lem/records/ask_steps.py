@@ -1,0 +1,40 @@
+"""What the later steps of an ask add to it (`records/asks.py`): each page it opened at the
+Mac, and each effect an answer owes while it has not run
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac" and "One answer,
+wherever it comes from")."""
+
+from typing import Literal
+
+from lem.records.base import Frozen, Moment, TaskPath
+
+# How a page ended: his answer read, an answer Lem could not read, Lem's stop after an answer
+# elsewhere, or his close with no answer.
+type Ended = Literal["answered", "unread", "stopped", "dismissed"]
+type Effect = Literal["withdraw", "stop"]
+
+
+class Page(Frozen, frozen=True, kw_only=True):
+    """A page the ask opened at the Mac: its number in the ask, the keys of the questions it
+    shows in their order (each a question's `number`, as text), its process, its address and
+    the path of its file, when it opened, and how and when it ended."""
+
+    number: int
+    keys: tuple[str, ...]
+    pid: int
+    address: str
+    path: TaskPath
+    opened: Moment
+    ended: Ended | None = None
+    ended_at: Moment | None = None
+
+
+class Due(Frozen, frozen=True, kw_only=True):
+    """An effect that an answer owes while it has not run: the withdrawal of answered questions
+    in the Inbox (each `MESSAGE/KEY`, with an idempotency key of the ask and the answer), or the
+    stop of a page that runs."""
+
+    effect: Effect
+    supersedes: tuple[str, ...] = ()
+    idempotency_key: str | None = None
+    page: int | None = None
+    since: Moment

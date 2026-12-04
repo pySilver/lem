@@ -1,5 +1,6 @@
 """The rows of Plannotator: its program at the release Lem was tested with or newer, whether its
-Inbox runs, and whether the Inbox's Board is on.
+Inbox runs, whether the Inbox's Board is on, whether the Inbox has an address on the tailnet,
+and its plugin of Claude Code (`plannotator_plugin.py`).
 
 Each row reads through the port's adapter (`lem.adapters.plannotator`), bound to the look's
 environment, so that the check and Lem read Plannotator's output with the same records. The
@@ -17,6 +18,7 @@ import msgspec
 from lem.adapters.plannotator import PlannotatorCli, bind
 from lem.cli.doctor import plannotator_words as words
 from lem.cli.doctor.checkouts import main_checkout
+from lem.cli.doctor.plannotator_plugin import plugin_row
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.place import Place
 
@@ -29,6 +31,15 @@ NOT_INSTALLED = "plannotator is not on PATH: see the plannotator row"
 NOT_RUNNING = (
     "the Plannotator Inbox does not run, so the check did not ask it about the Board (that "
     "question would start it): see the Plannotator Inbox row"
+)
+NOT_RUNNING_HERE = "the Plannotator Inbox does not run: see the Plannotator Inbox row"
+STATUS_UNREAD = (
+    "the check could not read the Plannotator Inbox's status: "
+    "see the Plannotator Inbox row"
+)
+NO_TAILNET = (
+    "the Inbox runs with no address on the tailnet, so the owner's phone cannot reach it over "
+    "the tailnet"
 )
 NOT_READ = (
     "the check could not read the Plannotator Inbox's status, so it did not ask it about the "
@@ -95,17 +106,39 @@ def board_row(cli: PlannotatorCli, status: InboxStatus | None) -> Row:
     return msgspec.structs.replace(words.BOARD, detail="off in the Inbox's Settings")
 
 
+def tailnet_row(status: InboxStatus | None) -> Row:
+    """Whether the Inbox that runs has an address on the owner's tailnet: a warning with none,
+    as a question still goes to the Inbox (criterion 10)."""
+    if status is None or not status.running:
+        detail = STATUS_UNREAD if status is None else NOT_RUNNING_HERE
+        return msgspec.structs.replace(words.TAILNET, detail=detail, without_it=None)
+    if status.tailnet_url is None:
+        return msgspec.structs.replace(words.TAILNET, detail=NO_TAILNET)
+    return msgspec.structs.replace(
+        words.TAILNET, found=True, detail=status.tailnet_url, without_it=None
+    )
+
+
 def plannotator_rows(look: Look) -> tuple[Row, ...]:
-    """The program, its Inbox and the Board. With no program, the Inbox and the Board rows
-    point to its row and name no fix of their own."""
+    """The program, its Inbox, the Board, the tailnet address and the plugin. With no
+    program, the Inbox's rows point to its row and name no fix of their own."""
     if look.which(words.PROGRAM.name) is None:
         gone = {"detail": NOT_INSTALLED, "without_it": None, "line": None}
         return (
             words.PROGRAM,
-            msgspec.structs.replace(words.INBOX, **gone),
-            msgspec.structs.replace(words.BOARD, **gone),
+            *(
+                msgspec.structs.replace(row, **gone)
+                for row in (words.INBOX, words.BOARD, words.TAILNET)
+            ),
+            plugin_row(look),
         )
     checkout = main_checkout(look.folder) or look.folder
     cli = bind(Place(checkout=checkout, home=look.home, environ=look.environ))
     inbox, status = inbox_row(cli)
-    return (program_row(cli), inbox, board_row(cli, status))
+    return (
+        program_row(cli),
+        inbox,
+        board_row(cli, status),
+        tailnet_row(status),
+        plugin_row(look),
+    )

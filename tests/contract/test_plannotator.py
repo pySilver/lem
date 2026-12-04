@@ -5,7 +5,9 @@ owner: it posts to the page's own endpoints with httpx and no `Origin` header, a
 script does. Every page a case opens ends through its endpoint, or its process is stopped in the
 case's teardown. The Inbox that runs is the stand-in program of
 `tests/unit/plannotator/stand_in.py`, which prints the receipts of Plannotator 0.29.17 and writes
-each call it got; no case sends to the owner's Inbox (the plan's decision 6). The calls with no
+each call it got, and, for a send from a shell that names a session, an Inbox of the installed
+program in the case's own data folder, which the case stops; no case sends to the owner's Inbox
+(the plan's decision 6). The calls with no
 Inbox run on the stand-in whose status says `stopped`, and on the installed program with an
 empty data folder, where no Inbox ever started.
 """
@@ -24,6 +26,7 @@ from contract.suites.plannotator import (
     InboxContract,
     NoInboxContract,
     PagesContract,
+    SessionInboxContract,
 )
 from lem.ports.faults import Unanswered
 from lem.ports.plannotator import PageFile
@@ -82,6 +85,21 @@ class TestAnInboxThatRunsOnTheStandIn(InboxContract):
             if call["args"] == ["inbox", "call", "send_message", "-"]
         ]
         return [json.loads(str(call["given"])) for call in sends]
+
+
+class TestASendFromASessionToAnInboxOfTheInstalledProgram(SessionInboxContract):
+    """The claim the interview left untested: a send through `plannotator inbox call
+    send_message -` from a shell that names a session, with no `--session`, is filed under that
+    session (`read_thread`), in an Inbox of the case's own data folder."""
+
+    @pytest.fixture(autouse=True)
+    def program(self, tmp_path: Path) -> Iterator[None]:
+        self.installed = Program(tmp_path / "plannotator")
+        yield
+        self.installed.close()
+
+    def inbox(self, folder: Path, session: str) -> PlannotatorCli:
+        return self.installed.inbox(session)
 
 
 class TestNoInboxOnTheStandIn(NoInboxContract):

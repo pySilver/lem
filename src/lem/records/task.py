@@ -1,8 +1,9 @@
 """A task: what was asked, its shape, its status and hold, its work, its criteria, its
-decisions and its questions (the design's part 3)."""
+decisions, its questions and its asks (the design's part 3)."""
 
 from typing import Literal
 
+from lem.records.asks import Ask
 from lem.records.base import Day, Frozen, Moment, Slug
 from lem.records.criteria import Criteria
 from lem.records.decisions import Decision
@@ -54,7 +55,11 @@ class Task(Frozen, frozen=True, kw_only=True):
     words; `part_of` is the feature whose branch a part starts from and lands on; `mode` says
     whether it runs with the owner or alone (a night task); `owner_careful` is when the owner
     said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
-    said that he reviews it before its merge (`/lem i-review`), which makes the merge his."""
+    said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
+    `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a
+    breaker), and the cards of the release before, which stay readable and are no longer
+    written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
+    thread (`records/asks.py`)."""
 
     slug: Slug
     ask: str
@@ -85,3 +90,4 @@ class Task(Frozen, frozen=True, kw_only=True):
     criteria: Criteria = Criteria()
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
+    asks: tuple[Ask, ...] = ()

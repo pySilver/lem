@@ -4,6 +4,7 @@ for a noun that has verbs, else its one leaf. `lem help` lists them in this orde
 NOUNS = (
     ("task", "lem.cli.task.verbs"),
     ("criteria", "lem.cli.criteria.verbs"),
+    ("ask", "lem.cli.ask.verbs"),
     ("decisions", "lem.cli.decisions.verbs"),
     ("land", "lem.cli.land.verbs"),
     ("session", "lem.cli.session.verbs"),
