@@ -19,6 +19,12 @@ def outside(lines: list[str]) -> list[bool]:
     return flags
 
 
+def placed(lines: list[str]) -> list[tuple[int, str]]:
+    """Each line of `lines` that stands outside a fence, with where it stands."""
+    flags = outside(lines)
+    return [(index, line) for index, line in enumerate(lines) if flags[index]]
+
+
 def starts_of(lines: list[str], prefix: str) -> list[int]:
     """Where each line that starts with `prefix` outside a fence stands in `lines`."""
     flags = outside(lines)

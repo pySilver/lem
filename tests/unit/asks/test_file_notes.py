@@ -156,6 +156,83 @@ def test_a_rule_in_his_note_with_a_heading_lem_does_not_know_under_it_is_a_fault
         notes_on(body, NAME)
 
 
+def test_his_lines_that_look_like_headings_stay_his_words_and_the_next_file_still_parts() -> (
+    None
+):
+    entries = (
+        '### 1. (line 14) Feedback on: "Verdict: filed."\n'
+        "> Split this.\n"
+        "## Why\n"
+        "too big\n"
+        "```\n"
+        "---\n"
+        "## not a part\n"
+        "\n"
+        "I've reviewed this document and have 1 piece of feedback:\n"
+        "```\n"
+        "### Steps\n"
+        "### 7. later\n"
+        "### Label Summary\n"
+        "and more\n\n"
+        '### 2. (line 20) Feedback on: "Retry it"\n'
+        "> one of them\n"
+        "**Replies:**\n"
+        "- **Reply (owner):** yes\n\n"
+        "### Label Summary\n\n"
+        "- **Needs tests**: 1\n\n"
+    )
+    other = part("docs/plan.md", 1, '### 1. (line 2) Feedback on: "x"\n> no\n\n')
+    body = f"{HEAD}{part(NAME, 3, entries)}{other}---"
+
+    assert notes_on(body, NAME) == (
+        FileNote(
+            number=1,
+            first=14,
+            last=14,
+            words="Verdict: filed.",
+            text=(
+                "Split this.\n## Why\ntoo big\n```\n---\n## not a part\n\n"
+                "I've reviewed this document and have 1 piece of feedback:\n```\n"
+                "### Steps\n### 7. later\n### Label Summary\nand more"
+            ),
+        ),
+        FileNote(
+            number=2,
+            first=20,
+            last=20,
+            words="Retry it",
+            text="one of them\n**Replies:**\n- **Reply (owner):** yes",
+        ),
+    )
+    assert notes_on(body, "plan.md") == (
+        FileNote(number=1, first=2, last=2, words="x", text="no"),
+    )
+
+
+@pytest.mark.parametrize(
+    ("note", "fault"),
+    [
+        ('### 2. (line 9) Feedback on: "y"\n> mine', "cannot tell his words"),
+        (
+            "## other.md\n\nI've reviewed this document and have 1 piece of feedback:",
+            "cannot tell his words",
+        ),
+        ("```\nnever closed", "cannot tell where they end"),
+    ],
+)
+def test_a_line_of_his_lem_cannot_tell_from_plannotators_is_a_fault(
+    note: str, fault: str
+) -> None:
+    entries = (
+        f'### 1. (line 14) Feedback on: "Verdict: filed."\n> Split this.\n{note}\n\n'
+        '### 2. (line 20) Feedback on: "Retry it"\n> one of them\n\n'
+    )
+    body = f"{HEAD}{part(NAME, 2, entries)}---"
+
+    with pytest.raises(Fault, match=fault):
+        notes_on(body, NAME)
+
+
 def test_a_reply_with_no_notes_on_attached_files_has_none() -> None:
     assert (
         notes_on("Thanks.\n\n## Answers to your questions\n\n### Q1. A\n", NAME) == ()

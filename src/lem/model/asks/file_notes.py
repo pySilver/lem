@@ -15,19 +15,21 @@ Plannotator writes his words as he typed them, so a line `---` or `# ...` of his
 section too. The section's `---` is the one that the end of the reply, or a part Plannotator writes
 after the section (`FOLLOWERS`), follows; a `---` that his words follow is his. A `---` that an
 unknown level-1 heading follows is a fault, never a guess: it may be his words or a new part of the
-reply, and a guess could end his notes early or read another part as his note.
+reply, and a guess could end his notes early or read another part as his note. So is a section
+with no such `---`, as after a fence of his that he did not close. A `## ` line starts a file's
+part only in the form `file_form.py` tells; in any other form it is his words.
 """
 
 import re
 from pathlib import PurePosixPath
 
 from lem.kernel.errors import Fault
-from lem.model.asks.fenced_lines import outside, split, starts_of
+from lem.model.asks.fenced_lines import outside, split
 from lem.model.asks.file_entries import FileNote, entries_of
+from lem.model.asks.file_form import PART, part_starts
 
 TITLE = "# Feedback on the attached files"
 CLOSE = "---"
-PART = "## "
 # A level-1 heading, which may start the next part of the reply.
 NEXT = re.compile(r"# \S")
 # What Plannotator 0.29.18 writes after the section, one blank line below its `---`: the notes on a
@@ -77,14 +79,20 @@ def closes(after: list[str], index: int) -> bool:
 
 def end_of(after: list[str]) -> int:
     """Where the notes on attached files end in the lines `after` their heading: at the
-    section's own `---`, never at a line of the owner's words."""
+    section's own `---`, never at a line of the owner's words; a fault with none."""
     flags = outside(after)
     ends = (
         index
         for index, line in enumerate(after)
         if flags[index] and line.rstrip() == CLOSE and closes(after, index)
     )
-    return next(ends, len(after))
+    end = next(ends, None)
+    if end is None:
+        raise Fault(
+            f"the owner's reply has no line {CLOSE!r} outside a fence that ends his notes on "
+            f"attached files, so Lem cannot tell where they end"
+        )
+    return end
 
 
 def section_of(lines: list[str]) -> list[str]:
@@ -100,7 +108,7 @@ def section_of(lines: list[str]) -> list[str]:
 
 def parts_of(section: list[str]) -> list[Part]:
     """Each file's part of the section: its heading's path and the lines under it."""
-    found = split(section, starts_of(section, PART))
+    found = split(section, part_starts(section))
     return [(heading.removeprefix(PART).rstrip(), under) for heading, under in found]
 
 

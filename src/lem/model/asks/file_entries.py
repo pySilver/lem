@@ -6,23 +6,21 @@ Plannotator 0.29.18 writes each entry with `renderAnnotationEntries` of
 `packages/ui/utils/parser.ts` (source at the tag `v0.29.18`), at the third level under the
 file's heading: `### N. (line L) Feedback on: "WORDS"`, or `(lines L–M)`, or no lines for a note
 on the whole file. Before the entries stands `I've reviewed this document and have N pieces of
-feedback:`, and after them may stand `### Label Summary`; a part with images on the whole file
-has `### Reference Images`. Any other line there is a form Lem does not read, and a fault that
-names it, never a note read wrong.
+feedback:`, and after them may stand `### Label Summary`. Which `### ` lines are those, and which
+are his words, `file_form.py` tells by their form. Any other line before the first entry is a
+form Lem does not read, and a fault that names it, never a note read wrong; so is a part that
+opens with pictures or answers, which the Inbox does not write on a file Lem sends.
 """
 
 import re
-from itertools import takewhile
 
-from lem.model.asks.fenced_lines import Block, split, starts_of
+from lem.model.asks.fenced_lines import Block, split
+from lem.model.asks.file_form import OWN, summary_at
+from lem.model.asks.file_numbers import counted, entry_starts
 from lem.model.asks.file_said import said, unread
 from lem.records.base import Frozen
 
 ENTRY = re.compile(r"### ([1-9]\d*)\. (?:\((?:line (\d+)|lines (\d+)–(\d+))\) )?(.*)")
-OWN = re.compile(r"I've reviewed this document and have \d+ pieces? of feedback:")
-HEADING = "### "
-SUMMARY = "### Label Summary"
-IMAGES = "### Reference Images"
 
 
 class FileNote(Frozen, frozen=True, kw_only=True):
@@ -43,24 +41,18 @@ def foreign(line: str) -> bool:
     return bool(words) and not OWN.fullmatch(words)
 
 
-def kept(block: Block) -> bool:
-    """Whether an entry of the file's part is a note: neither the reference images nor the
-    label summary, which ends the notes."""
-    return block[0].strip() not in {IMAGES, SUMMARY}
-
-
 def blocks_of(lines: list[str]) -> list[Block]:
-    """The entries of the file's part, each its heading and the lines under it; the label
-    summary and the reference images left out, and a fault for a line before the first entry
-    that is not Plannotator's own."""
-    starts = starts_of(lines, HEADING)
-    before = lines[: starts[0]] if starts else lines
+    """The entries of the file's part, each its heading and the lines under it, up to the label
+    summary; a fault for a line before the first entry that is not Plannotator's own, and for
+    entries that do not add up to the part's count."""
+    notes = lines[: summary_at(lines)]
+    starts = entry_starts(notes)
+    before = notes[: starts[0]] if starts else notes
     strange = next(filter(foreign, before), None)
     if strange is not None:
         raise unread(strange)
-    every = split(lines, starts)
-    notes = takewhile(lambda block: block[0].strip() != SUMMARY, every)
-    return list(filter(kept, notes))
+    counted(notes, starts)
+    return split(notes, starts)
 
 
 def entries_of(lines: list[str]) -> tuple[FileNote, ...]:
