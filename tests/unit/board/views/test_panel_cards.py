@@ -265,7 +265,7 @@ def test_a_breaker_that_waits_is_the_first_card_with_its_document_and_where_he_a
     assert inboxed is not None
     assert inboxed.where is None
     assert [one.said for one in inboxed.ways if one.kind == "inbox"] == [
-        "Answer in the task’s session on the Mac, or in the Inbox."
+        "Answer in the Inbox, or type your answer in the task’s session on the Mac."
     ]
     found = overview_of(dataclasses.replace(afternoon, inbox=None), GIFT).breaker
     assert found is not None

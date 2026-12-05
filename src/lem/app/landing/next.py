@@ -7,24 +7,40 @@ no look at git or the forge; a landing that prepares or whose pull request is op
 world, since its due step depends on it. Who takes the step is the rule of
 `model/landing/taker.py`: a parked task's step is nobody's, and its `next` waits for the owner's
 resume.
+
+When the merge waits for the owner's word, the outcome holds beside the step the tip of the merge
+question his Inbox holds now (`inbox_tip`, which the command line reads from the board's server's
+record): his typed "merge" passes that tip, and `model/landing/merge_asked.tip_why` refuses every
+other. While the Inbox holds no question of the proposed tip (none yet, or the older tip's while
+the server holds the newer one for its explainer), the command's `say` tells him that the
+question of the proposed tip reaches the Inbox soon and that he may type "merge" again then
+(`docs/plans/2026-12-05-one-question-one-place.md`, task 3).
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import clean_taken, following, frame, step_release
+from lem.app.landing import called_line, clean_taken, following, frame, step_release
 from lem.app.landing.world import gather
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
 from lem.model.landing import feature, phases, taker
+from lem.model.landing.world import Due
+from lem.records.landing.record import Landing
 from lem.store import places
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.model.landing.world import Due
     from lem.records.record import Record
+
+
+class Asked(Due, frozen=True, kw_only=True):
+    """The due step of the owner's merge, with the tip of the merge question his Inbox holds
+    now; none while it holds none."""
+
+    inbox_tip: str | None = None
 
 
 def due_with(workspace: places.Workspace, record: Record) -> tuple[Due, bool]:
@@ -47,17 +63,43 @@ def due_of(workspace: places.Workspace, record: Record) -> Due:
     return due_with(workspace, record)[0]
 
 
-def due_now(folder: Path, slug: str) -> Envelope:
-    """The due step of the task `slug`, with who takes it and the command that runs it."""
+def due_now(folder: Path, slug: str, inbox_tip: str | None = None) -> Envelope:
+    """The due step of the task `slug`, with who takes it and the command that runs it; for
+    the owner's merge, the tip `inbox_tip` of the merge question his Inbox holds now."""
     workspace = places.workspace(folder)
     record = step_release.observed(workspace.state, slug)
     due, squash = due_with(workspace, record)
     step_release.reportable(record, due)
-    encoded = msgspec.Raw(msgspec.json.encode(due))
+    then = parked(record, due) or following.following(slug, due, squash=squash)
+    return asked_of(record, due, inbox_tip, then)
+
+
+def asked_of(record: Record, due: Due, inbox_tip: str | None, then: Next) -> Envelope:
+    """The due step as printed, with what comes next; beside the owner's merge, the tip of
+    the Inbox's merge question and the line while the Inbox holds no question of the proposed
+    tip."""
+    if not called_line.on_his_word(due):
+        encoded = msgspec.Raw(msgspec.json.encode(due))
+        return Envelope(ok=True, outcome=encoded, following=then)
+    shown = Asked(**msgspec.structs.asdict(due), inbox_tip=inbox_tip)
     return Envelope(
         ok=True,
-        outcome=encoded,
-        following=parked(record, due) or following.following(slug, due, squash=squash),
+        outcome=msgspec.Raw(msgspec.json.encode(shown)),
+        say=unasked(record, inbox_tip),
+        following=then,
+    )
+
+
+def unasked(record: Record, inbox_tip: str | None) -> str | None:
+    """The line while the owner's Inbox holds no merge question of the proposed tip; None
+    once it holds it."""
+    proposed = (record.landing or Landing()).proposed
+    tip = proposed.tip if proposed else None
+    if tip is None or inbox_tip == tip:
+        return None
+    return (
+        f"The owner's Inbox does not hold the merge question of {tip} yet: it reaches the "
+        "Inbox soon, and the owner may type “merge” again then."
     )
 
 

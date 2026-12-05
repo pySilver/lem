@@ -12,6 +12,9 @@ refused (`model/landing/dispatches.py`).
 The reply's text goes into the read's own file before the read goes on record, so that a stop
 between the two leaves a file that no read names, and the read is due again; then into
 `merge-review.md`, the newest read's text (`model/landing/merged_read.py`).
+
+A read after which the merge is the owner's word goes to his Inbox only, by the board's server:
+the command's `say` is then the one line the session shows (`called_line.py`).
 """
 
 from functools import partial
@@ -19,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.app.landing import (
+    called_line,
     changes,
     following,
     merge_brief,
@@ -151,17 +155,11 @@ def told(slug: str, outcome: object) -> Next | None:
     return following.answered(slug, outcome.brief, read)
 
 
-def run(
-    folder: Path,
-    slug: str,
-    reply: str | None,
-    brief: Answered,
-    *,
-    no_answer: bool = False,
-) -> Envelope:
+def run(folder: Path, slug: str, reply: called_line.Reply, brief: Answered) -> Envelope:
     """`lem land merge-review SLUG [--file FILE|--no-answer --tip TIP --base BASE --dispatch
-    N]`."""
-    given = partial(act, reply=reply, brief=brief, no_answer=no_answer)
-    return merge_step.landed(
-        folder, slug, mergeread.STEP, given, merge_step.Hooks(told=partial(told, slug))
-    )
+    N]`, with the board's address of the task's thread for the line of a read that calls the
+    owner (`called_line.py`)."""
+    given = partial(act, reply=reply.text, brief=brief, no_answer=reply.no_answer)
+    said = partial(called_line.called, slug, reply.link)
+    hooks = merge_step.Hooks(told=partial(told, slug), said=said)
+    return merge_step.landed(folder, slug, mergeread.STEP, given, hooks)

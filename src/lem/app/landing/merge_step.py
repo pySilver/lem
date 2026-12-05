@@ -28,16 +28,20 @@ type Act = Callable[[Context], object]
 type Told = Callable[[object], envelope.Next | None]
 type Admits = Callable[[Context, Due], bool]
 type Kept = Callable[[Context, Refusal, Due], Refusal]
+type Said = Callable[[object, Due], str | None]
 
 
 class Hooks(msgspec.Struct, frozen=True, kw_only=True):
     """What a step adds to the run: its own line of what comes next (`told`), a due step it
-    is taken beside (`admits`: the owner's word while the merge agent's read is due), and
-    what its refusal as not due keeps on the record (`kept`: the server's merge)."""
+    is taken beside (`admits`: the owner's word while the merge agent's read is due), what
+    its refusal as not due keeps on the record (`kept`: the server's merge), and its line for
+    the owner from its outcome and the due step after it (`said`: a merge review that calls
+    him)."""
 
     told: Told | None = None
     admits: Admits | None = None
     kept: Kept | None = None
+    said: Said | None = None
 
 
 NONE = Hooks()
@@ -97,5 +101,8 @@ def landed(
     context, outcome, due = ran(workspace, slug, verb, act, hooks)
     then = then_of(context, outcome, due, hooks.told)
     return envelope.Envelope(
-        ok=True, outcome=msgspec.Raw(msgspec.json.encode(outcome)), following=then
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(outcome)),
+        say=None if hooks.said is None else hooks.said(outcome, due),
+        following=then,
     )
