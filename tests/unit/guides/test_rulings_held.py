@@ -27,6 +27,8 @@ OUT_OF_SCOPE = re.compile(
     r"peer-planning|activation|language-server|output-style|brainstorm|clipboard|writing-style"
     r"|release|last-tag|annotate|backlog"
 )
+# The names of the markup recipe that Lem neither requires, recommends nor calls.
+WEBREV = re.compile(r"web-?rev|web review", re.IGNORECASE)
 # Words of a text that tells history or a reason for a change, which a text for a reader leaves out.
 HISTORY = re.compile(
     r"\b(previously|used to|no longer|was renamed|is now|formerly|changelog)\b",
@@ -99,10 +101,26 @@ def test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_o
     assert not stages & {"release", "last-tag", "review-pr"}
 
 
-def test_three_commands_are_no_commands_of_his_and_two_recipes_are_required() -> None:
+def test_three_commands_are_no_commands_of_his_backlog_is_required_and_webrev_is_not() -> (
+    None
+):
     required = tool_groups(text("docs/install.md"))["Required"]
-    for recipe in ("mailbox-chat", "webrev skill", "backlog skill"):
+    for recipe in ("mailbox-chat", "backlog skill"):
         assert f"- [{recipe}](" in required
+    places = [
+        *DOCS.glob("*.md"),
+        ROOT / "README.md",
+        ROOT / "AGENTS.md",
+        *(ROOT / "landing").iterdir(),
+        *(path for path in SKILLS.rglob("*") if path.is_file()),
+        *(ROOT / "src").rglob("*.py"),
+    ]
+    named = [
+        path
+        for path in places
+        if WEBREV.search(path.read_bytes().decode(errors="replace"))
+    ]
+    assert named == []
     for path in guides():
         assert "/lem annotate" not in path.read_text(encoding="utf-8"), path
         assert "lem-backlog" not in path.read_text(encoding="utf-8"), path

@@ -186,8 +186,8 @@ Each was copied from where it worked and changed only as far as the new layout n
 still names Claude Code's tools. Bring one under the capability rule when a second agent has to run
 it, not before.
 
-The set is deliberately small. A tool with its own life (revmux, agterm, the mailbox chat, webrev,
-agdoc, the backlog recipe, cronn, plannotator-tui, Plannotator, Codex) is checked for by
+The set is deliberately small. A tool with its own life (revmux, agterm, the mailbox chat, agdoc,
+the backlog recipe, cronn, plannotator-tui, Plannotator, Codex) is checked for by
 `lem doctor` and never copied in. The backlog's item format is the recipe's, and Lem's builders read
 it in rule 6 of `agents/lem-builder.md`; no builder loads the recipe's skill, which is the owner's
 own tool.

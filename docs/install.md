@@ -29,7 +29,6 @@ when you type `install`.
 - [revmux skill](https://github.com/umputun/revmux#agent-skills) for agents that run reviews.
 - [mailbox-chat](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) for agent messages and session wake-ups.
 - [mailbox-chat skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) from the same recipe.
-- [webrev skill](https://github.com/umputun/agterm/tree/master/cookbook/annotate-document) to mark up documents.
 - [backlog skill](https://github.com/umputun/agterm/tree/master/cookbook/backlog-picker) to add and open backlog items.
 - [Plannotator](https://plannotator.ai) 0.29.17 or newer to show plans and code reviews. Lem's
   tests used 0.29.17 on 2026-12-03.
