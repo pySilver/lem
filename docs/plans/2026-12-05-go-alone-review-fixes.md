@@ -50,7 +50,18 @@ flowchart TD
    `model/criteria/approvers.py` takes `--alone` over his No as for a task of the day. Read each
    caller of `night_path` (`model/owner/turns.py`, `model/criteria/approvers.py`,
    `model/criteria/alone_approval.py`, `model/criteria/skip.py`) and say in the report what each
-   does for the run of criterion 1. Tests: the run of criterion 1 as a unit case in
+   does for the run of criterion 1.
+   The stages must take the same path as the code (question 3 of the plan talk): after his word
+   on a night's task its criteria take the path of a task of the day (`alone_approval.of_the_day`,
+   which refuses `not-read` without the personas' read), but two stage lines still route by
+   `night` in `lem task show`, which stays set for ever (`app/tasks/listing.py`, `Row.night`).
+   Change them to route by the night's path, `alone_by` is `night`, as
+   `skills/lem/stages/interview.md` already does in its "Without him" part: the fast track's list
+   of who gets no approval in his name in `skills/lem/stages/new.md` (the bullet "A task of the
+   night" and the line before the list), and the read again on a changed text "In a task of the
+   day" in `skills/lem/stages/plan.md`, step 1, which is every task whose path is not the
+   night's. A night's task with no word of his keeps `alone_by` `night`, so its path in the
+   stages does not change. Tests: the run of criterion 1 as a unit case in
    `tests/unit/owner/test_alone_rule.py` (the rule) and `tests/unit/owner/test_alone_criteria.py`
    (the approval over his No), each failing on `main` before the fix. Also a case that a night's
    task with no word since its open keeps the night's path.
