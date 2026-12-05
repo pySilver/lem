@@ -43,10 +43,8 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_inbox import Message, Sent
     from lem.ports.plannotator_threads import Thread
 
-# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where the server still sends, reads
-# and withdraws them after the update (criterion 8 of
-# `docs/plans/2026-12-05-one-question-one-place.md`).
-pytestmark = pytest.mark.usefixtures("asked_as_before")
+# Each ask here but criterion 1's goes to the task's Inbox thread: its wait is no talk
+# (`world.inbox_task`).
 
 # The Inbox runs and has no tailnet address: it takes the ask all the same (criterion 10).
 OPEN = Door(running=True, url="http://127.0.0.1:19080", why="no tailnet address")
@@ -142,16 +140,17 @@ def openers(body: str) -> list[str]:
     return [line for line in body.split("\n") if line.startswith(":::question")]
 
 
-def test_criterion_1_three_ready_questions_are_the_sessions_one_message_and_no_note(
+def test_criterion_1_three_ready_questions_wait_in_the_session_and_the_server_sends_nothing(
     checkout: Path,
     fake: FakePlannotator,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The interview of export-notes-in-order has three ready questions: the session sends
-    them as one message with three blocks; the server's look makes no wait for the interview's
-    hold, sends nothing and reads no thread, and no message says that the task waits for the
-    owner."""
+    """The interview of export-notes-in-order, a talk, has three ready questions: the session
+    keeps them as one ask with three blocks, which waits in the session alone; the server's look
+    makes no wait for the interview's hold, sends nothing and reads no thread, and the Inbox
+    holds no message of the task (criterion 1 of
+    `docs/plans/2026-12-05-one-question-one-place.md`)."""
     world.task(checkout)
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "s", world.INTERVIEW_ASK))
     live = {world.SLUG: world.SESSION}
@@ -166,16 +165,11 @@ def test_criterion_1_three_ready_questions_are_the_sessions_one_message_and_no_n
     server = Server(fake)
     record = looked(checkout, server, LIVE, live)
     assert (server.sends, server.reads, record.entries) == ([], [], ())
-    (only,) = [message for _, message in fake.messages]
-    assert openers(only.body) == [":::question", ":::question", ":::question-multi"]
-    for prompt, guess in (
-        ("Which export form?", "Recommended: A"),
-        ("Keep the empty cell for a missing note?", "Recommended: Yes"),
-        ("Which columns does the export keep?", "Recommended: Date and Title"),
-    ):
-        assert prompt in only.body and guess in only.body
-    assert "waits for the owner" not in only.body
-    assert fake.posts[0][1].author.session == world.SESSION
+    assert fake.messages == []
+    ask = world.ask_of(checkout)
+    body = (world.folder_of(checkout) / ask.path).read_text(encoding="utf-8")
+    assert (ask.place, ask.receipt) == ("session", None)
+    assert openers(body) == [":::question", ":::question", ":::question-multi"]
 
 
 def test_criterion_7_step_2_an_ask_with_a_receipt_is_never_sent_again(
@@ -183,7 +177,7 @@ def test_criterion_7_step_2_an_ask_with_a_receipt_is_never_sent_again(
 ) -> None:
     """The live session sent its ask: the server's look sends no copy and reads no thread,
     while the session lives and after it stopped."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "s", world.TWO_ASK))
     server = Server(fake)
     looked(checkout, server, LIVE, {world.SLUG: world.SESSION})
@@ -199,7 +193,7 @@ def test_criterion_7_step_4_with_no_live_session_the_server_sends_and_the_next_s
     sends the ask's stored message with its own key, and its receipt goes into the ask. His
     reply "A" wakes the task's next session once, and the ask keeps the reply's id; a second
     reply wakes it once more."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     ask_id = written(checkout, tmp_path)
     ask = world.ask_of(checkout)
     assert ask.receipt is None
@@ -239,7 +233,7 @@ def test_his_reply_to_an_ask_of_a_session_that_is_gone_wakes_the_live_one_once(
     """The session that asked is gone and the next one runs: his reply wakes it once, by the
     sender's Claude Code id the ask keeps. While the session that asked still runs, the look
     makes no call for its ask."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "s", world.TWO_ASK))
     ask = world.ask_of(checkout)
     assert ask.receipt is not None
@@ -260,7 +254,7 @@ def test_a_send_the_inbox_took_just_before_the_session_stopped_is_returned_not_p
     """The Inbox took the session's send, and the session stopped before it wrote the
     receipt. The server's send with the same key returns that message: the thread holds one
     message, and its receipt goes into the ask."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     written(checkout, tmp_path)
     state = checkout / places.STATE
     taken = fake.send(send.message_of((state, world.SLUG), world.ask_of(checkout)))
@@ -278,7 +272,7 @@ def test_a_replayed_send_keeps_the_receipt_on_record(
 ) -> None:
     """The server sent the ask; a session's send with the same key comes back as the server's
     message, and the receipt on record, which names the server, stays as it is."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     written(checkout, tmp_path)
     looked(checkout, Server(fake), None, {})
     before = world.ask_of(checkout).receipt
@@ -296,7 +290,7 @@ def test_with_no_live_session_the_server_runs_the_effects_an_answer_owes(
     """An answer owes the withdrawal of its question in the Inbox, and the Inbox stopped before
     it ran. While a session lives, it runs it; with none, the server's look runs it with its
     key, and the ask owes nothing after it."""
-    world.task(checkout)
+    world.inbox_task(checkout)
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "s", world.TWO_ASK))
     ask = world.ask_of(checkout)
     assert ask.receipt is not None

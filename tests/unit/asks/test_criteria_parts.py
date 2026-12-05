@@ -25,9 +25,8 @@ from unit.criteria.world import FULL, LOAD
 if TYPE_CHECKING:
     from pathlib import Path
 
-# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where they still wait after the
-# update (criterion 8 of `docs/plans/2026-12-05-one-question-one-place.md`).
-pytestmark = pytest.mark.usefixtures("asked_as_before")
+# Each ask here goes to the task's Inbox thread: its wait is no talk (`world.inbox_task`, or the
+# criteria of a request somebody else wrote under "busy").
 
 PROMPT = f"Approve the criteria of {world.SLUG}?"
 DIGEST = "0" * 64
@@ -102,8 +101,7 @@ def fake() -> FakePlannotator:
 
 def waiting(checkout: Path, criteria: Criteria, text: str = FULL) -> None:
     """The criteria `text` wait for his yes, with the criteria's record `criteria`."""
-    world.task(checkout, hold=world.CRITERIA, criteria=criteria)
-    (world.folder_of(checkout) / "criteria.md").write_text(text, encoding="utf-8")
+    world.inbox_criteria_task(checkout, text, criteria=criteria)
 
 
 def part_file(tmp_path: Path, text: str = SESSIONS_PART) -> Path:

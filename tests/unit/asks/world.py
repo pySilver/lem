@@ -1,6 +1,7 @@
 """A workspace for the cases of a task's asks: a checkout with Lem set up, a task in it, the
 session's ask files, and the fake Plannotator as its Inbox, all in the case's own folder."""
 
+import os
 from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING
@@ -10,9 +11,13 @@ from msgspec.structs import replace
 from fakes.records import record
 from lem.app.asks import put, recorded, show
 from lem.app.decisions.writing import updated
+from lem.kernel import paths
 from lem.model.asks import kept, place
 from lem.records.ask_steps import Page
+from lem.records.busy import Busy
 from lem.records.holds import OwnerHold
+from lem.records.task import Shape
+from lem.store import busy as busy_file
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -36,6 +41,9 @@ CRITERIA = OwnerHold(on="criteria", line="the criteria wait for the owner", sinc
 FACT = OwnerHold(
     on="fact", line="the investigation waits for one more fact", since=EARLY
 )
+# A request somebody else wrote: under the owner's "busy" its criteria wait for his yes in his
+# Inbox (`model/owner/alone.py`, `criteria_his`).
+SOMEONE = Shape(type="feat", why="a ticket", track="full", someone_else=True)
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
 # guess, one with a chart.
@@ -211,12 +219,26 @@ def opened(
     return page
 
 
-def criteria_task(checkout: Path, text: str, hold: OwnerHold = CRITERIA) -> Path:
+def criteria_task(
+    checkout: Path, text: str, hold: OwnerHold = CRITERIA, **fields: object
+) -> Path:
     """The task with its criteria waiting for the owner's yes under `hold`, and its
     `criteria.md`: the file's path."""
-    task(checkout, hold=hold)
+    task(checkout, SLUG, **{"hold": hold, **fields})
     path = folder_of(checkout) / "criteria.md"
     path.write_text(text, encoding="utf-8")
+    return path
+
+
+def inbox_criteria_task(
+    checkout: Path, text: str, hold: OwnerHold = CRITERIA, **fields: object
+) -> Path:
+    """The task with its criteria waiting for the owner's yes in his Inbox, and its
+    `criteria.md`: somebody else wrote its request, and the owner said "busy", so the task is no
+    talk and its criteria still wait for his own yes; the file's path."""
+    path = criteria_task(checkout, text, hold, shape=SOMEONE, **fields)
+    said = Busy(word="busy", at=EARLY, machine="macbook")
+    busy_file.said(paths.home(os.environ), said)
     return path
 
 
