@@ -270,9 +270,17 @@ One run of the words, on the machine of criterion 8:
      names (`ThreadQuestion.sent_reply_id`), so two answers read by one take each keep their
      own reply's time; a typed take with `--reply ID` (`took_typed.py`) takes that reply's
      `created_at`; an answer typed in the session has no Inbox time and keeps Lem's.
-   - A wait counts when the ask was sent after an approval of the owner's own (`by == "owner"`)
-     and is no criteria ask; it runs from the receipt (`Receipt.at`) to his answer or the
-     withdrawal. It counts in the digest whose window (`addons/inbox/week.py`) holds the moment
+   - The waits it counts are the questions of a task's asks (`Task.asks`), the cards whose
+     recommended option the parked pick by time took (`records/decisions.py` `Taken`: "the
+     recommended option of a card"), since the count says when that pick is worth its return. A
+     breaker, a plan to read and a merge call are messages of the server with no option to take
+     (criterion 4 keeps the breaker his), so they are no such wait.
+   - A wait counts when the ask was written after an approval of the owner's own (`by ==
+     "owner"`) and is no criteria ask. That fact is taken when it is true: `lem ask put` writes
+     it on the ask (a new key `after_yes`, read as false from a record of Lem 0.4.23), so the
+     retention that clears an old task's criteria (`store/retention/rules.py` `cleared`, which
+     keeps its asks) takes nothing from the count. It runs from the receipt (`Receipt.at`) to
+     his answer or the withdrawal. It counts in the digest whose window (`addons/inbox/week.py`) holds the moment
      Lem learned its end (`Answer.at`, or `withdrawn`), so a reply he sent before the Monday
      cutoff and Lem took after that digest counts in the next one, with its length from the
      Inbox's times. No wait is counted twice, and none is lost between two windows.
