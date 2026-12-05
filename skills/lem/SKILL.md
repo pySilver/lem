@@ -337,35 +337,3 @@ Nothing else keeps a task's place. A session that was compacted or opened fresh 
 first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, both in the
 task's directory (`lem task dir SLUG`), and goes on. No session keeps notes of its own beside these
 files.
-
-## The board
-
-```bash
-lem board             # the board of all tasks
-lem board --task SLUG # the board of one task
-```
-
-The board is the machine's board server, `lem serve`, which keeps each workspace's board in memory,
-reads the state folder, the branches and the sessions again by a watch of its own, and pushes an
-open page only the parts that changed, so it updates by itself; a click on a card reads that task's
-branch at the click. `lem board` makes sure the
-server runs and opens the board's address, `http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is
-`.../tasks/SLUG`), as a page beside the session that opened it. It has four views (keys T, W, B and
-A): "Tasks", each task in the column of who acts on it; "Waits for you", one row for each thing the
-owner does, a task's two or more in one stack that opens, with where he does it, "no session" for a task whose session is gone while it needs
-one, and "stopped" for a task whose live session the server's guard logged as stopped, with the reason when Lem cannot read that session; "Backlog", the reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
-(a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not counted),
-then the items of the backlog path by their own `worth`, each with the line `/lem new PATH` to copy,
-but a held one, and on an undecided reviewer's item the line `lem proposals drop PATH`, with the
-count of the undecided ones on its key; and "Activity". The board only shows: it takes no answer,
-starts no task and merges nothing (the owner, 2026-12-01). Each row that waits says where he
-answers: at the Mac a click on the row, a card or the task's header goes to the task's session in
-agterm, and opens one first when none carries it; on the phone the row links to the task's thread
-in his Inbox, and a row of a task with no session has "Open a session at the Mac". A question
-that a task's session asks after his yes has no row: his Inbox shows it, and the session's mark
-in the sidebar while its page is open. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
-decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session" in its
-header. With the tailnet door on (`/lem
-serve tailscale`, docs/board.md), the owner opens the same board on his phone at the address `lem
-board --no-open` prints as `tailnet_url`. When the server does not run, the board does not load,
-and the next `lem` command of any session starts it.

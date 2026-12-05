@@ -1,7 +1,7 @@
 # status
 
 A bare `/lem`, `/lem status` and `/lem status <task>`, in any session. Open the board first
-(`SKILL.md`, "The board"). In a task's session, say first where its own task stands, in one line
+(this file, "The board"). In a task's session, say first where its own task stands, in one line
 from its record (`lem task show SLUG`: its status, its hold and its line). Nothing here starts a
 task's work: what merged on GitHub, a conflict and the queue are the board's server's, and the
 status only reads.
@@ -88,8 +88,7 @@ answer in one line.
 
 **Where he answers.** A breaker, criteria, a held step and an interview are answered in the task's
 own session: name it for each, from `lem session list`. Its newest session must have both `live`
-and `agent` true. One with no live session gets "no session" on the board, and a click on that row
-opens one.
+and `agent` true. One with no live session gets "no session" on the board ("The board").
 `/lem status SLUG` opens the task's session when something of it waits for him and none runs,
 `lem session open SLUG --why owner`, and says its `say`. A pull request he reads on GitHub.
 
@@ -106,6 +105,38 @@ stays open): say that line, since the session that wrote it may have closed befo
 `night_report` is not null, say after the list, from its `file`, which items became which pull
 request, which the night left out and why, and which task it left held for him; no record of a
 status shown is kept.
+
+## The board
+
+```bash
+lem board             # the board of all tasks
+lem board --task SLUG # the board of one task
+```
+
+The board is the machine's board server, `lem serve`, which keeps each workspace's board in memory,
+reads the state folder, the branches and the sessions again by a watch of its own, and pushes an
+open page only the parts that changed, so it updates by itself; a click on a card reads that task's
+branch at the click. `lem board` makes sure the server runs and opens the board's address,
+`http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is `.../tasks/SLUG`), as a page beside the
+session that opened it. When the server does not run, the board does not load, and the next `lem`
+command of any session starts it.
+
+It has four views (keys T, W, B and A): "Tasks", each task in the column of who acts on it; "Waits
+for you", one row for each thing the owner does, as `lem waiting` gives them above; "Backlog", the
+reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
+(a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not
+counted), then the items of the backlog path by their own `worth`, each with the line `/lem new
+PATH` to copy, but a held one, and on an undecided reviewer's item the line `lem proposals drop
+PATH`, with the count of the undecided ones on its key; and "Activity". The board only shows: it
+takes no answer, starts no task and merges nothing (the owner, 2026-12-01).
+
+Each row that waits says where he answers: at the Mac a click on the row, a card or the task's
+header goes to the task's session in agterm, and opens one first when none carries it; on the
+phone the row links to the task's thread in his Inbox, and a row of a task with no session has
+"Open a session at the Mac". A task opens in a panel beside the view, with its tabs "Overview",
+"Criteria and decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session"
+in its header. With the tailnet door on (`/lem serve tailscale`, docs/board.md), the owner opens
+the same board on his phone at the address `lem board --no-open` prints as `tailnet_url`.
 
 ## The board's server
 

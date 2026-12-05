@@ -128,9 +128,9 @@ bullet.
   (its opening: log it with `--by lead`). (2026-11-18)
 - **`/lem ask-expert` takes a question in words, or none.** `skills/lem-ask-expert/SKILL.md` ("Which
   question"). (2026-11-17)
-- **A decision of the plan does not hold the task: `held` keeps what has no options, the criteria
+- **A decision of the plan does not hold the task: `owner` keeps what has no options, the criteria
   that wait for his yes, one more fact for an investigation and a step that is his to do.**
-  `skills/lem/SKILL.md` ("Where a task keeps its state", the row `held`). (decided 2026-11-16)
+  `skills/lem/SKILL.md` ("Where a task keeps its state", the row `owner`). (decided 2026-11-16)
 - **A machine failure stops a task as `blocked`, with one line that names what to do, and with no
   breaker's document.** `skills/lem/SKILL.md` ("Where a task keeps its state", the row `blocked`).
   (decided 2026-11-21)
@@ -166,7 +166,7 @@ bullet.
 - **A task's artifacts have one map.**
   `src/lem/board/views/artifacts/` (the map of the files and records). (2026-11-20)
 - **The board is served, and the server draws it.**
-  `src/lem/board/app.py` (the board app); `skills/lem/SKILL.md` ("The board"). (decided 2026-11-20)
+  `src/lem/board/app.py` (the board app); `skills/lem/stages/status.md` ("The board"). (decided 2026-11-20)
 - **A check of the tracker is no command of the owner's.** `skills/lem-linear/SKILL.md` ("check").
   (2026-11-14)
 - **`/lem read KEY` shows a ticket.** `skills/lem/SKILL.md` ("Subcommands", the row `read
