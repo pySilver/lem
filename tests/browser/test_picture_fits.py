@@ -1,8 +1,9 @@
 """A picture of a task fits its place before a click (criterion 6 of
 `docs/plans/2026-12-05-images-open-in-an-overlay.md`): at most as wide as its column and no taller
-than the part of the screen that shows it, with its proportions kept, so that he sees it whole with
-no scroll inside it; a picture smaller than its column keeps its own size. Each holds in the four
-places that show a picture, on a computer and at a phone's width."""
+than the window, with its proportions kept, whole, with no scroll inside it; a picture smaller than
+its column keeps its own size. Each holds in the four places that show a picture, on a computer and
+at a phone's width. The criterion's example: a screenshot of 1170 by 2532 in a column 600 px wide,
+in a window 900 px high, shows 900 px tall and about 416 px wide."""
 
 from typing import TYPE_CHECKING, TypedDict
 
@@ -13,7 +14,7 @@ from browser.chromium import DESKTOP, PHONE
 from browser.test_pictures import png
 
 if TYPE_CHECKING:
-    from playwright.sync_api import Locator
+    from playwright.sync_api import Locator, Page
 
     from browser.conftest import OpenWindow
     from browser.server import Board
@@ -29,6 +30,7 @@ class Measure(TypedDict):
     column: float
     window: float
     natural: list[int]
+    cropped: bool
     seen: bool
 
 
@@ -36,6 +38,10 @@ class Measure(TypedDict):
 TALL = (1170, 2532)
 # A picture narrower than every column, at a phone's width too.
 SMALL = (160, 120)
+# The width the panel takes when the owner drags its grip far to the left (the splitter
+# controller sets `--pw` on the stage); the stage holds it to 960 px of a window 1440 px wide, so
+# each column is wider than the example's 416 px.
+WIDE = "1200px"
 # Each place that shows a picture: the page under the task, the picture's link, and its file in
 # the task's media. The Images card, the Before and After pair of "What we are building", the Files
 # tab's picture, and the figure of a markdown document of the Files tab.
@@ -48,19 +54,20 @@ PLACES = (
 NAMES = ("form-before", "form-after", "screen-1", "screen-2", "receipt-after")
 # What the page reads of a picture once its bottom is at the bottom of the box that scrolls it: the
 # picture's and its link's boxes, its column's width (the content box of the link's parent, or the
-# link's track when that parent is a grid), the window's height, the picture's own
-# size, and whether the page shows the picture at the middle of each of its four edges, under no
-# other part and inside the box that scrolls it (not at a corner, which its link's round corner
-# hides).
+# link's track when that parent is a grid), the window's height, the picture's own size, whether
+# its link hides a part of it or scrolls it, and whether the page shows the picture at the middle
+# of each of its four edges, under no other part and inside the box that scrolls it (not at a
+# corner, which its link's round corner hides).
 MEASURE = """img => {
   img.scrollIntoView({ block: 'end' })
   const pic = img.getBoundingClientRect()
-  const link = img.parentElement.getBoundingClientRect()
-  const column = img.parentElement.parentElement
+  const holder = img.parentElement
+  const link = holder.getBoundingClientRect()
+  const column = holder.parentElement
   const style = getComputedStyle(column)
   const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(' ').map(parseFloat) : []
   const inner = tracks.length
-    ? tracks[[...column.children].indexOf(img.parentElement) % tracks.length]
+    ? tracks[[...column.children].indexOf(holder) % tracks.length]
     : column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
   const x = (pic.left + pic.right) / 2
   const y = (pic.top + pic.bottom) / 2
@@ -68,6 +75,7 @@ MEASURE = """img => {
   return {
     width: pic.width, height: pic.height, link_width: link.width, link_height: link.height,
     column: inner, window: innerHeight, natural: [img.naturalWidth, img.naturalHeight],
+    cropped: holder.scrollWidth > holder.clientWidth || holder.scrollHeight > holder.clientHeight,
     seen: edges.every(([left, top]) => document.elementFromPoint(left, top) === img),
   }
 }"""
@@ -89,41 +97,55 @@ def measured(picture: Locator) -> Measure:
     return picture.evaluate(MEASURE)
 
 
-def places(
-    board: Board, window: OpenWindow, size: tuple[int, int]
-) -> list[tuple[str, Measure]]:
-    """The measures of a picture at `size` in each place, on a computer and on a phone."""
-    lay(board, size)
+def places(page: Page, board: Board, width: str = "") -> list[tuple[str, Measure]]:
+    """The measures of the picture in each place, the panel at `width` when one is given."""
     seen = []
-    for screen in (DESKTOP, PHONE):
-        page = window(screen, phone=screen == PHONE).pages[0]
-        for tail, links, name in PLACES:
-            visit(page, board.task(RECEIPT, tail), "#panel")
-            link = page.locator(links).filter(
-                has=page.locator(f'img[src$="/{name}.png"]')
+    for tail, links, name in PLACES:
+        visit(page, board.task(RECEIPT, tail), "#panel")
+        if width:
+            page.locator("#stage").evaluate(
+                "(stage, width) => stage.style.setProperty('--pw', width)", width
             )
-            expect(link).to_have_count(1)
-            seen.append(
-                (f"{screen[0]}x{screen[1]} {links}", measured(link.locator("img")))
-            )
+        link = page.locator(links).filter(has=page.locator(f'img[src$="/{name}.png"]'))
+        expect(link).to_have_count(1)
+        size = page.viewport_size or {"width": 0}
+        where = f"{size['width']} px wide, panel {width or 'usual'}: {links}"
+        seen.append((where, measured(link.locator("img"))))
     return seen
 
 
-def test_a_tall_picture_fits_its_column_and_the_screen_in_each_of_the_four_places(
+def whole(where: str, found: Measure) -> None:
+    """The tall picture is at its own proportions, no wider than its column and no taller than the
+    window, and its link holds all of it, with no part hidden and no scroll of its own."""
+    width, height = found["width"], found["height"]
+    assert found["natural"] == list(TALL), where
+    assert width <= found["column"] + 0.5, (where, found)
+    assert height <= found["window"], (where, found)
+    assert abs(width - height * TALL[0] / TALL[1]) <= 2, (where, found)
+    assert found["link_width"] <= width + 2.5, (where, found)
+    assert found["link_height"] <= height + 2.5, (where, found)
+    assert not found["cropped"], (where, found)
+
+
+def test_a_tall_picture_is_no_taller_than_the_window_and_no_wider_than_its_column(
     board: Board, window: OpenWindow
 ) -> None:
-    """A screenshot of 1170 by 2532 shows whole in each place: no wider than its column, no
-    taller than the window, at its own proportions, its link around it with no room to scroll,
-    and seen at the middle of each edge once its bottom is scrolled to the bottom of the box that
-    scrolls it."""
-    for where, found in places(board, window, TALL):
-        width, height = found["width"], found["height"]
-        assert found["natural"] == list(TALL), where
-        assert width <= found["column"] + 0.5, (where, found)
-        assert height <= found["window"], (where, found)
-        assert abs(width - height * TALL[0] / TALL[1]) <= 2, (where, found)
-        assert found["link_width"] <= width + 2.5, (where, found)
-        assert found["link_height"] <= height + 2.5, (where, found)
+    """A screenshot of 1170 by 2532 in each place: in a window 900 px high and a column wider than
+    416 px, it shows 900 px tall and about 416 px wide; in the panel's usual width, and at 390 px,
+    its column's width holds it narrower, and so lower."""
+    lay(board, TALL)
+    page = window(DESKTOP).pages[0]
+    for where, found in places(page, board, WIDE):
+        whole(where, found)
+        assert found["column"] >= 416, (where, found)
+        assert abs(found["height"] - found["window"]) <= 1, (where, found)
+        assert abs(found["width"] - 416) <= 2, (where, found)
+    for where, found in places(page, board):
+        whole(where, found)
+    phone = window(PHONE, phone=True).pages[0]
+    for where, found in places(phone, board):
+        whole(where, found)
+        assert abs(found["width"] - found["column"]) <= 2.5, (where, found)
         assert found["seen"], (where, found)
 
 
@@ -131,8 +153,11 @@ def test_a_small_picture_keeps_its_own_size_in_each_of_the_four_places(
     board: Board, window: OpenWindow
 ) -> None:
     """A picture of 160 by 120, narrower than each column, shows at 160 by 120 in each place,
-    its link around it, whole."""
-    for where, found in places(board, window, SMALL):
-        assert (found["width"], found["height"]) == SMALL, (where, found)
-        assert found["link_width"] <= SMALL[0] + 2.5, (where, found)
-        assert found["seen"], (where, found)
+    its link around it, whole, on a computer and at 390 px."""
+    lay(board, SMALL)
+    for screen in (DESKTOP, PHONE):
+        page = window(screen, phone=screen == PHONE).pages[0]
+        for where, found in places(page, board):
+            assert (found["width"], found["height"]) == SMALL, (where, found)
+            assert found["link_width"] <= SMALL[0] + 2.5, (where, found)
+            assert found["seen"], (where, found)
