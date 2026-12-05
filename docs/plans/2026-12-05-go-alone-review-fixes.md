@@ -84,16 +84,27 @@ flowchart TD
      it. A word that is older stays untaken as today, and a same "back" sends and runs nothing.
    - The same word runs the sweep only, never the marks of `busied` (question 6 of the plan
      talk): a new function beside `busied` in `app/owner/busy.py` runs `busy_repos.sweep_of` in
-     each repository, on the tasks of `busy_marks.going` that go alone by "busy" and still have a
-     question of his open in their record, and nothing else; `busy_repos.reached` does not run.
+     each repository, on the tasks of `busy_marks.going` that go alone by "busy" and whose asks
+     still owe him something: a question of his open in their record, or an effect still due
+     (`ask.due`, a withdrawal that failed); and nothing else; `busy_repos.reached` does not run.
+     A task with only an effect due gets the run of its due effects alone (`app/asks/due.py`,
+     `ran`, as `alone_acts.ran` calls it), with no read of his replies and no write but the one
+     that clears an effect that ran (question 5 of the plan talk): the Inbox look runs due effects
+     only for a task with no live session (`addons/inbox/asks.py`, `one`), so a withdrawal that
+     failed in the sweep and again in the live session's `lem ask show` waited for his next reply
+     until now. Each due effect keeps its idempotency key, so a run beside the session's own
+     changes nothing a second time (`app/asks/due.py` docstring).
      A task that takes no sweep gets its mark when it acts alone, as every act of a task that goes
      alone writes it (`model/task/merge_mark.py`, `acted`), and the same word on the machine that
      first heard it is `lem owner busy` typed again, which keeps `busied` as it is.
    - The cost bound: a look may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), so the
      sweep of the same word reaches only a task that goes alone by "busy" and still has a question
-     of his open in its record; with none, it reads no Inbox and writes no record. A unit case
-     holds that: a same "busy" taken twice with no open question reads the Inbox's fake zero
-     times and leaves each record's revision as it was, also for a task with no merge mark.
+     of his open or an effect due in its record; with neither, it reads no Inbox and writes no
+     record. A unit case holds that: a same "busy" taken twice with no open question and nothing
+     due reads the Inbox's fake zero times and leaves each record's revision as it was, also for
+     a task with no merge mark. Another case plays the run of question 5: the sweep closes the
+     question and its withdrawal fails, the fake Inbox answers again, and the next take of the
+     same "busy" sends the withdrawal.
    - `src/lem/app/owner/busy_marks.py`: `marked` skips a task whose "with me" is newer than the
      heard "busy" (the rule of `alone.busy_holds`). Keep the mark for every other task that did
      not end, as today. The skip is read on the record the write is given, inside the change that
@@ -131,8 +142,9 @@ flowchart TD
 - His "go alone" on a night's task with no "with me" before it counts as his word too (criterion 1,
   second sentence): one rule, "his newest word on the task wins", and a "go alone" he typed means
   that its questions take their options, which the night's path does not do.
-- Fix 2 sweeps again only a task with a question of his still open, since a sweep of every task
-  every 5 seconds on both machines would read the Inbox for nothing; and it runs the sweep alone,
+- Fix 2 sweeps again only a task whose asks still owe him something, a question of his open or an
+  effect due (question 5 of the plan talk), since a sweep of every task every 5 seconds on both
+  machines would read the Inbox for nothing; and it runs the sweep alone,
   not `busied` with its marks, since the ask says "run the sweep again on the same word" and a mark
   waits for the task's first act alone (question 6 of the plan talk).
 - Should 5 of that review (`app/asks/put.py`, the rule read before the locked write) stays out:
