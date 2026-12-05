@@ -3306,6 +3306,18 @@
               "count": "1"
             }
           ]
+        },
+        "tell": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": []
         }
       },
       "subcommand_required": true
