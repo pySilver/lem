@@ -14,6 +14,7 @@ from lem.app.landing import pr_events, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
 from lem.model.landing import green, runs_said
 from lem.model.landing.green_words import reason
+from lem.model.task import went_alone
 
 if TYPE_CHECKING:
     from lem.model.landing.propose import Proposal
@@ -38,12 +39,13 @@ def verdict(proposal: Proposal) -> Block:
 
 
 def alone(record: Record) -> tuple[str, ...]:
-    """The line that says the task ran without the owner, and since when: a cause of not
-    green only through what was decided then, which the reasons name."""
-    task = record.task
-    if task.mode != "alone":
+    """The line that says the task ran without the owner, and since when it first did, by his
+    "go alone", his "busy" or a night, also after his "with me" or his "back"
+    (`model/task/went_alone.py`): a cause of not green only through what was decided then,
+    which the reasons name."""
+    since = went_alone.since(record.task)
+    if since is None:
         return ()
-    since = task.mode_since or task.opened
     stamp = since.strftime("%Y-%m-%d %H:%M UTC")
     return (f"It ran without the owner from {stamp}.",)
 

@@ -20,14 +20,22 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 STAMP = "%Y-%m-%d %H:%M UTC"
-# The why of the mark that his "go alone" writes.
+# The why of the mark that his "go alone" writes, and the start of the one that his "busy"
+# writes.
 GO_ALONE = "go alone"
+BUSY_SINCE = "busy since "
 
 
 def busy_why(at: datetime) -> str:
     """The why of the mark that his "busy" said at `at` writes."""
     stamp = at.strftime(STAMP)
-    return f"busy since {stamp}"
+    return f"{BUSY_SINCE}{stamp}"
+
+
+def went_alone(why: str) -> bool:
+    """Whether a mark's why `why` is one that a going alone wrote: his "go alone", or his
+    "busy"."""
+    return why == GO_ALONE or why.startswith(BUSY_SINCE)
 
 
 def marked(record: Record, why: str, at: datetime) -> Record:
