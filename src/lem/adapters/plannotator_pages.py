@@ -18,7 +18,7 @@ from lem.adapters.plannotator_page import (
     headless,
 )
 from lem.adapters.plannotator_process import READY_SECONDS, awaited, launched
-from lem.adapters.plannotator_run import PlannotatorRun
+from lem.adapters.plannotator_run import PlannotatorRun, loopback
 from lem.ports.plannotator import Page, PageFile
 
 if TYPE_CHECKING:
@@ -41,12 +41,16 @@ class PageOpens(PlannotatorRun):
         return self.opened(files, tailscale=tailscale)
 
     def opened(self, files: PageFiles, *, tailscale: bool) -> Page:
-        """Start the page's program and wait for its address."""
+        """Start the page's program and wait for its address, on 127.0.0.1 for a page of this
+        Mac."""
         given = arguments(files.document, tailscale=tailscale)
         argv = [self.program(), *given]
         proc = launched(argv, files, self.environ, self.checkout)
         self.held[proc.pid] = proc
         ready = awaited(proc, files, self.ready_wait, command(files.document))
         return Page(
-            kind="annotate", document=str(files.document), url=ready.url, pid=proc.pid
+            kind="annotate",
+            document=str(files.document),
+            url=loopback(ready.url),
+            pid=proc.pid,
         )

@@ -1,6 +1,6 @@
 """The pages of the Plannotator port, on a stand-in `plannotator`: the environment every page
-starts with, `--tailscale` only for a second Mac, the heading of its own, the open that gets no
-address, and each end read as a typed record."""
+starts with, its address on 127.0.0.1, `--tailscale` only for a second Mac, the heading of its own,
+the open that gets no address, and each end read as a typed record."""
 
 import os
 import subprocess
@@ -14,7 +14,7 @@ import pytest
 from fakes.plannotator import FakePlannotator
 from lem.adapters.plannotator import PlannotatorCli
 from lem.adapters.plannotator_ends import PageEnds
-from lem.adapters.plannotator_run import page_environment
+from lem.adapters.plannotator_run import loopback, page_environment
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.faults import Unanswered
 from lem.ports.plannotator import PageFile, PageKind, Pages
@@ -84,9 +84,38 @@ def test_a_page_runs_with_sharing_off_and_in_local_mode_whatever_the_shell_says(
         "PLANNOTATOR_REMOTE": "0",
         "PLANNOTATOR_TAILSCALE": "0",
         "PLANNOTATOR_BROWSER": "none",
+        "PLANNOTATOR_URL_HOST": "",
         "PLANNOTATOR_READY_FILE": str(Path(page.document).parent / "ready.jsonl"),
     }
-    assert page.url == "http://localhost:61201"
+    assert page.url == "http://127.0.0.1:61201"
+
+
+@pytest.mark.parametrize(
+    "shell", [{}, {"PLANNOTATOR_URL_HOST": "plannotator.localhost"}]
+)
+def test_a_page_advertises_no_host_of_the_owner_s_settings_or_the_shell(
+    shell: dict[str, str],
+) -> None:
+    # An empty `PLANNOTATOR_URL_HOST` outranks `urlHost` of `~/.plannotator/config.json`, which
+    # Lem neither reads nor writes: the page advertises `localhost`, not `plannotator.localhost`.
+    made = page_environment(shell, Path("/tmp/ready.jsonl"))
+    assert made["PLANNOTATOR_URL_HOST"] == ""
+
+
+@pytest.mark.parametrize(
+    ("advertised", "given"),
+    [
+        ("http://localhost:61201", "http://127.0.0.1:61201"),
+        ("http://localhost:61201/#doc", "http://127.0.0.1:61201/#doc"),
+        ("http://LOCALHOST:61201", "http://127.0.0.1:61201"),
+        ("https://mac.tail0.ts.net:8443/", "https://mac.tail0.ts.net:8443/"),
+        ("http://127.0.0.1:61201", "http://127.0.0.1:61201"),
+    ],
+)
+def test_a_page_on_this_mac_is_given_at_the_loopback_address(
+    advertised: str, given: str
+) -> None:
+    assert loopback(advertised) == given
 
 
 def test_the_page_environment_keeps_every_other_variable() -> None:

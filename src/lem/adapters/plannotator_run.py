@@ -9,8 +9,13 @@ Plannotator's code and words.
 
 A page starts from no `PLANNOTATOR_` variable of the caller's environment but the data folder, then
 sets each value it needs (the plan's decision 10): sharing off, local mode, off the tailnet
-unless the open asks for it, no browser, and a ready file of its own. Plannotator 0.29.17 reads
-about forty such variables, and several move a page off this Mac or off its loopback port.
+unless the open asks for it, no browser, no advertised host, and a ready file of its own.
+Plannotator 0.29.17 reads about forty such variables, and several move a page off this Mac or off
+its loopback port.
+
+A page on this Mac is given at `http://127.0.0.1:PORT`: the agterm overlay refuses a plain-http
+page on `plannotator.localhost`, the host that `urlHost` in the owner's
+`~/.plannotator/config.json` makes Plannotator advertise (App Transport Security, 2026-12-05).
 """
 
 import re
@@ -18,6 +23,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 
 import msgspec
 from msgspec.json import Decoder
@@ -37,12 +43,21 @@ DATA_FOLDER = "PLANNOTATOR_DATA_DIR"
 # `PLANNOTATOR_TAILSCALE=0` outranks the `tailscale` key of the owner's settings, and the flag
 # `--tailscale` outranks it (Plannotator's `packages/shared/config.ts`,
 # `resolveSessionTailscale`).
+# `PLANNOTATOR_URL_HOST` empty outranks `urlHost` of the owner's settings, so a local page
+# advertises `http://localhost:PORT`, never his `plannotator.localhost`; it is the value
+# Plannotator sets itself for `--tailscale`. A local page of Plannotator 0.29.18 does not take
+# `127.0.0.1` there: it advertises `localhost` all the same, with a warning on its errors (a run
+# of 2026-12-05), so `loopback` gives the page its address.
 PAGE = (
     ("PLANNOTATOR_SHARE", "disabled"),
     ("PLANNOTATOR_REMOTE", "0"),
     ("PLANNOTATOR_TAILSCALE", "0"),
     ("PLANNOTATOR_BROWSER", "none"),
+    ("PLANNOTATOR_URL_HOST", ""),
 )
+# The address a local page binds (Plannotator's `packages/server/remote.ts`, `LOOPBACK_HOST`).
+LOOPBACK = "127.0.0.1"
+LOCAL_NAME = "localhost"
 READY = "PLANNOTATOR_READY_FILE"
 # The longest a call may take, in seconds (an unmeasured estimate; `inbox status` took 0.19 s on
 # 2026-12-01, `src/lem/addons/inbox/door.py`).
@@ -76,6 +91,16 @@ def page_environment(environ: Mapping[str, str], ready: Path) -> dict[str, str]:
         if not name.startswith(PREFIX) or name == DATA_FOLDER
     }
     return {**kept, **dict(PAGE), READY: str(ready)}
+
+
+def loopback(url: str) -> str:
+    """The address a page gives: `url` with `127.0.0.1` in place of the host `localhost`,
+    which the agterm overlay loads; any other address (a page over the tailnet) as it is."""
+    parts = urlsplit(url)
+    if parts.hostname != LOCAL_NAME:
+        return url
+    netloc = LOOPBACK if parts.port is None else f"{LOOPBACK}:{parts.port}"
+    return parts._replace(netloc=netloc).geturl()
 
 
 def decoded[Shape](
