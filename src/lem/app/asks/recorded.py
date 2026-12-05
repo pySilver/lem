@@ -1,7 +1,7 @@
 """The write of an ask before its send: its file stored once in the task's folder with its
 pictures, and the ask on record with its digest, its idempotency key and its place, one ask at a
-time for the task, so two asks never take one id (`docs/plans/2026-12-04-questions-on-
-plannotator.md`, "Who sends").
+time for the task, so two asks never take one id
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
 The place is read in that write, from the record it changes and the owner's word on the machine
 read inside it (`model/asks/placed.py`): an ask of a talk waits in the session, and any other in

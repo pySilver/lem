@@ -1,7 +1,7 @@
 """`lem criteria approve SLUG --file FILE [--shown DIGEST]`: the owner's yes typed in the terminal,
 with no question named (`docs/plans/2026-12-05-one-question-one-place.md`, task 2).
 
-The approval answers each criteria's ask of the wait it ends in its own write (`approve.make`);
+The approval answers each criteria's ask of the wait it ends in its own write (`approve.answered`);
 then what those asks owe runs: the stop of their page that runs, and for an ask the Inbox took the
 withdrawal of its question. One that fails stays due, and the command is refused with the approval
 on record, as `--question` is (`answer_yes.py`).
