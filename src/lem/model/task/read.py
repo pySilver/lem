@@ -3,8 +3,9 @@ it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:`
 
 `--after` queues the task behind others, a task each time it is given; `--order` keeps the
 owner's words, and with no task named the order waits for his answer (`owner: order`). A read
-again with no `--after` lifts a queue by a need that went; a queue by his order is lifted by
-his word alone (`lem task start`). A feature's parts stay in its `after`, and it waits for each
+again with no `--after` lifts a queue by a need that went, and one by his order once each task
+it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
+start`). A feature's parts stay in its `after`, and it waits for each
 part that has not ended (`read_parts.py`). What a read again keeps of the read before is
 `read_again.py`'s.
 """
@@ -103,12 +104,14 @@ def removal_refusal(
     others: Mapping[str, Status],
     kept: tuple[str, ...] = (),
 ) -> Refusal | None:
-    """Only the owner's word removes an ordered dependency or one that was dropped; a
+    """Only the owner's word removes an ordered dependency that has not landed nor been
+    answered, or one that was dropped; one that ended met his order, and the read drops it. A
     feature's parts (`kept`) the read never removes."""
     removed = tuple(
         one for one in task.after if one not in queue.after and one not in kept
     )
-    if removed and task.order is not None:
+    unmet = tuple(one for one in removed if others.get(one) not in STARTED)
+    if unmet and task.order is not None:
         return Refusal(
             "order",
             f"{task.slug} is queued by the owner's order, and only his word removes it",

@@ -352,6 +352,24 @@ def test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only
     assert code(lambda: shaped(where, slug="other")) == "order"
 
 
+@pytest.mark.parametrize("ended", ["landed", "answered"])
+def test_a_read_again_drops_the_task_of_his_order_once_it_ended(
+    tmp_path: Path, ended: Status
+) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status=ended)
+    made(where, "second", status="building")
+    made(where, SLUG, status="queued", after=("first",), order="after first")
+    shaped(where)
+    assert (read(where, SLUG).task.status, read(where, SLUG).task.after) == (
+        "shaping",
+        (),
+    )
+    made(where, "other", status="queued", after=("second",), order="after second")
+    assert code(lambda: shaped(where, slug="other")) == "order"
+    assert read(where, "other").task.status == "queued"
+
+
 @pytest.mark.parametrize("status", ["building", "planned", "ready", "open"])
 def test_the_read_is_written_while_the_task_is_shaping_or_queued(
     tmp_path: Path, status: Status
