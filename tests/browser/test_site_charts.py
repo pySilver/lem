@@ -5,8 +5,10 @@ no new load; and with the words of each edge on the page's own ground.
 
 Zensical's loader draws each chart into a `div.mermaid` with a closed shadow root. The cases keep
 each root as the page makes it (`KEEP_ROOTS`, before the page's own scripts), so that they measure
-the drawing the reader sees. The site is built as `.github/workflows/pages.yml` builds it, once,
-and served over loopback, as GitHub Pages serves it.
+the drawing the reader sees. The case of the fit and the words' size measures a chart whatever
+draws it, Pele's `figure.lem-chart-drawn` too, which drew the site's charts before Mermaid: on
+such a site it fails on the fit, not on a wait for Mermaid. The site is built as
+`.github/workflows/pages.yml` builds it, once, and served over loopback, as GitHub Pages serves it.
 """
 
 from typing import TYPE_CHECKING, Any
@@ -33,7 +35,8 @@ COMPUTER = (1280, 900)
 LEAST_WORDS_PX = 11
 # A box edge that differs by less than this is the same edge (sub-pixel rounding).
 SLACK = 0.5
-# The pages with a chart, by their path under the docs.
+# The pages with a chart, by their path under the docs: each page of the built site that has one
+# (test_the_cases_draw_each_page_of_the_site_that_has_a_chart).
 CHART_PAGES = ("", "merge/")
 # Each shadow root the page attaches, kept beside its host. The root stays closed to the page.
 KEEP_ROOTS = """(() => {
@@ -44,22 +47,31 @@ KEEP_ROOTS = """(() => {
     if (this.classList.contains('mermaid')) window.lemChartRoots.push([this, root])
     return root
   }
+  // Each chart of the page, whatever draws it: its box, where its drawing stands, and where its
+  // words are. Mermaid draws into a kept root, its words in .nodeLabel and .edgeLabel; Pele drew
+  // into a figure.lem-chart-drawn, its words in text.
+  window.lemCharts = () => [
+    ...window.lemChartRoots.map(([host, root]) => ({host, scope: root, words: '.nodeLabel, .edgeLabel'})),
+    ...[...document.querySelectorAll('figure.lem-chart-drawn')]
+      .map(figure => ({host: figure, scope: figure, words: 'text'})),
+  ]
 })()"""
-# Each chart of the page is drawn: no pre.mermaid is left, and each kept root holds a drawing.
-DRAWN = """() => window.lemChartRoots.length > 0
-  && !document.querySelector('pre.mermaid')
-  && window.lemChartRoots.every(([host, root]) => root.querySelector('svg'))"""
+# Each chart of the page is drawn: no block of a chart is left (pre.mermaid, or Pele's
+# pre.lem-chart), and each chart holds a drawing.
+DRAWN = """() => window.lemCharts().length > 0
+  && !document.querySelector('pre.mermaid, pre.lem-chart')
+  && window.lemCharts().every(({scope}) => scope.querySelector('svg'))"""
 # What a page's charts are: who drew each, its box and its drawing's box, and its words' height as
-# drawn (the size Mermaid gives them, times the scale at which the drawing stands in its box).
+# drawn (the size the drawing gives them, times the scale at which the drawing stands in its box).
 MEASURE = """() => ({
   width: window.innerWidth,
   document: document.documentElement.scrollWidth,
-  charts: window.lemChartRoots.map(([host, root]) => {
-    const svg = root.querySelector('svg')
+  charts: window.lemCharts().map(({host, scope, words: where}) => {
+    const svg = scope.querySelector('svg')
     const box = r => ({left: r.left, right: r.right})
     const drawn = svg.getBoundingClientRect()
     const scale = drawn.width / svg.viewBox.baseVal.width
-    const words = [...root.querySelectorAll('.nodeLabel, .edgeLabel')]
+    const words = [...scope.querySelectorAll(where)]
       .filter(el => el.textContent.trim())
       .map(el => ({text: el.textContent.trim(), px: parseFloat(getComputedStyle(el).fontSize) * scale}))
     return {
@@ -114,12 +126,17 @@ DARK = {
 
 
 @pytest.fixture(scope="module")
-def docs(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
-    """The address of the built docs on a loopback server."""
+def site(tmp_path_factory: pytest.TempPathFactory) -> built.Build:
+    """The site, built once for the module."""
     result = built.build(tmp_path_factory.mktemp("site-charts"))
     assert result.code == 0, result.said
+    return result
 
-    with served(result.root) as address:
+
+@pytest.fixture(scope="module")
+def docs(site: built.Build) -> Iterator[str]:
+    """The address of the built docs on a loopback server."""
+    with served(site.root) as address:
         yield f"{address}docs/"
 
 
@@ -129,6 +146,18 @@ def drawn(page: Page, address: str) -> None:
     assert got is not None
     assert got.ok, address
     page.wait_for_function(DRAWN)
+
+
+def test_the_cases_draw_each_page_of_the_site_that_has_a_chart(
+    site: built.Build,
+) -> None:
+    """A chart on a new page is drawn, measured and turned only when CHART_PAGES names it."""
+    with_chart = {
+        built.name_of(site.site, page)
+        for page in built.pages(site.site)
+        if any("mermaid" in kind for kind, _ in built.read(page).blocks)
+    }
+    assert with_chart == {f"{path}index.html" for path in CHART_PAGES}
 
 
 def test_the_merge_page_draws_its_chart_with_the_sites_mermaid_and_asks_no_other_host(
