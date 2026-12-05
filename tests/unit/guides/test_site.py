@@ -1,7 +1,9 @@
 """The built site: Zensical builds it from docs/ with no warning, and each page loads nothing
 from another host, gives only `lem` lines the command tree takes, links only to what is there,
 leads back to the landing page from its logo and its site name, has its Markdown copy and the page
-menu, and draws each chart with Pele."""
+menu, and loads the site's own Mermaid, before Zensical's bundle, on each page with a chart. The
+drawing of a chart is the browser level's (tests/browser/test_site_charts.py): Mermaid measures its
+words in a page."""
 
 import json
 import re
@@ -61,6 +63,9 @@ ASSISTANTS = (
     "https://www.perplexity.ai/search?q=",
 )
 NODE_SECONDS = 60
+# The site's own copy of Mermaid (NOTICE), under the docs, and its version.
+MERMAID_PATH = "assets/vendor/mermaid.min.js"
+MERMAID = "12.4.1"
 # The site name in Zensical's header, and the link to the landing page that
 # overrides/partials/header.html makes of it.
 SITE_NAME_SPAN = (
@@ -302,7 +307,7 @@ def shell(kind: str) -> bool:
     or nothing, as the Markdown reader of tests/unit/cli takes them (a text block is a
     transcript, a chart is a chart)."""
     marks = re.findall(r"language-([\w+-]+)", kind)
-    return "lem-chart" not in kind and all(mark in reading.SHELL for mark in marks)
+    return "mermaid" not in kind and all(mark in reading.SHELL for mark in marks)
 
 
 def resolved(site: Path, page: Path, href: str) -> tuple[Path, str] | None:
@@ -593,52 +598,52 @@ def test_each_page_has_copy_as_markdown_and_the_page_menu(site: Path) -> None:
 
 
 def charts(site: Path) -> list[tuple[str, str]]:
-    """Each chart of the site: the page, and the text Pele reads."""
+    """Each chart of the site: the page, and the text Mermaid reads."""
     return [
         (built.name_of(site, page), block)
         for page in built.pages(site)
         for kind, block in built.read(page).blocks
-        if "lem-chart" in kind
+        if "mermaid" in kind
     ]
 
 
-def test_zensicals_mermaid_loader_finds_no_chart_and_each_chart_is_a_pre_lem_chart(
+def test_a_page_with_a_chart_loads_the_sites_mermaid_before_zensicals_bundle(
     site: Path,
 ) -> None:
+    """Zensical's bundle takes the page's global `mermaid`, and fetches Mermaid from unpkg.com
+    only when there is none: the site's copy loads first, and only where a chart is."""
+    with_chart = {page for page, _ in charts(site)}
+    assert with_chart == {"index.html", "merge/index.html"}
     for page in built.pages(site):
-        for tag in built.read(page).tags:
-            assert "mermaid" not in tag.attributes.get("class", ""), page
-    assert {page for page, _ in charts(site)} == {"index.html", "merge/index.html"}
-
-
-def test_pele_draws_each_chart_of_the_site(site: Path) -> None:
-    node = shutil.which("node")
-    if node is None:
-        pytest.skip(
-            "no node on PATH: brew install node, which the ESLint gate needs too"
-        )
-    driver = built.ROOT / "tests/unit/guides/draw.mjs"
-    chart_blocks = charts(site)
-    for name in sorted({name for name, _ in chart_blocks}):
-        page = site / name
-        [source] = [
-            tag.attributes["src"]
+        name = built.name_of(site, page)
+        sources = [
+            urljoin(SITE_URL + name, tag.attributes["src"])
             for tag in built.read(page).tags
-            if tag.name == "script"
-            and tag.attributes.get("src", "").endswith("/lem-charts.js")
+            if tag.name == "script" and "src" in tag.attributes
         ]
-        target = resolved(site, page, source)
-        assert target is not None, source
-        script, _ = target
-        ran = subprocess.run(
-            [node, str(driver), str(site), script.relative_to(site).as_posix()],
-            input=json.dumps([text for path, text in chart_blocks if path == name]),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=NODE_SECONDS,
-        )
-        assert ran.returncode == 0, (name, ran.stderr)
+        mermaid = [source for source in sources if "mermaid" in source]
+        if name not in with_chart:
+            assert mermaid == [], name
+            continue
+        assert mermaid == [SITE_URL + MERMAID_PATH], name
+        [bundle] = [source for source in sources if "/bundle." in source]
+        assert sources.index(mermaid[0]) < sources.index(bundle), name
+
+
+def test_the_sites_mermaid_is_the_version_notice_names_with_its_license() -> None:
+    script = (built.ROOT / "docs" / MERMAID_PATH).read_text(encoding="utf-8")
+    assert f'{{version:"{MERMAID}"}}' in script
+    assert script.rstrip().endswith(
+        'globalThis["mermaid"] = globalThis.__esbuild_esm_mermaid_nm["mermaid"].default;'
+    )
+    notice = (built.ROOT / "NOTICE").read_text(encoding="utf-8")
+    assert f"[Mermaid](https://github.com/mermaid-js/mermaid) {MERMAID}" in " ".join(
+        notice.split()
+    )
+    license_text = (built.ROOT / "docs/assets/vendor/mermaid-LICENSE.txt").read_text(
+        encoding="utf-8"
+    )
+    assert license_text.startswith("The MIT License (MIT)")
 
 
 def test_each_turn_of_a_transcript_has_its_speakers_class_and_keeps_its_text(
@@ -692,7 +697,6 @@ def test_the_scripts_and_the_pictures_the_build_copies_are_the_files_of_the_chec
     site: Path,
 ) -> None:
     pairs = {
-        "assets/pele.js": "skills/lem/assets/vendor/pele.js",
         "assets/lem.svg": "assets/lem.svg",
         "assets/lem-night.svg": "assets/lem-night.svg",
         "assets/lem-mark.svg": "assets/lem-mark.svg",

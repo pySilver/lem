@@ -38,7 +38,7 @@ protected = []
 # tests/journeys/; browser for what the browser cases open, in two parts: a diff that reaches only
 # the site runs the site's cases (tests/browser/test_site_*.py), one that reaches only the board
 # runs the board's, and one that reaches both, or a file both read (uv.lock, pyproject.toml,
-# pele.js, the files of tests/browser/ but its case files and site_server.py), runs the whole
+# the files of tests/browser/ but its case files and site_server.py), runs the whole
 # level. tests/levels.py lists the ground of each. A diff of the test entry itself (tests/__main__.py, tests/levels.py,
 # tests/conftest.py, tests/fakes/, tests/fixtures/), or a diff the entry cannot read, runs every
 # level, and the last line says why. The last line names the levels that ran, the part of browser

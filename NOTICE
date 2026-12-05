@@ -162,6 +162,17 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 ```
 
+## The site's Mermaid
+
+`docs/assets/vendor/mermaid.min.js` is `dist/mermaid.min.js` of
+[Mermaid](https://github.com/mermaid-js/mermaid) 12.4.1 as its npm package ships it
+(`https://registry.npmjs.org/mermaid/-/mermaid-12.4.1.tgz`, integrity
+`sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==`,
+taken 2026-12-05), with no change. It is MIT licensed (Copyright (c) 2014 - 2022 Knut
+Sveidqvist), and its license is `docs/assets/vendor/mermaid-LICENSE.txt`, the package's own
+`LICENSE`. A newer copy changes the version here and in
+`tests/unit/guides/test_site.py` (`MERMAID`), which reads it in the file.
+
 ## The icons of the site's switch of the scheme
 
 The sun, the moon and the monitor of `docs/assets/lem-scheme.js` are the `sun`, `moon` and

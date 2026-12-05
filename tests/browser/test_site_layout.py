@@ -99,7 +99,7 @@ MEASURE = """() => {
   // that scrolls its text (a code block, a wide table, a chart) cuts nothing.
   const cut = []
   for (const el of document.body.querySelectorAll('*')) {
-    if (el.closest('pre, .md-typeset__scrollwrap, .lem-chart-drawn, .md-search, script, style')) continue
+    if (el.closest('pre, .md-typeset__scrollwrap, .mermaid, .md-search, script, style')) continue
     if (!shown(el) || away(el.getBoundingClientRect())) continue
     const style = getComputedStyle(el)
     const clips = ['hidden', 'clip'].includes(style.overflowX) || style.textOverflow === 'ellipsis'

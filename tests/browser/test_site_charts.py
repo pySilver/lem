@@ -1,0 +1,188 @@
+"""The site's charts, as Mermaid draws them: from the copy the site serves, with no request to
+another host; inside the page's width at three phone widths, a tablet and a computer, with words of
+11 px or more; and in the page's light or dark look, which a click of the header's switch turns
+with no new load.
+
+Zensical's loader draws each chart into a `div.mermaid` with a closed shadow root. The cases keep
+each root as the page makes it (`KEEP_ROOTS`, before the page's own scripts), so that they measure
+the drawing the reader sees. The site is built as `.github/workflows/pages.yml` builds it, once,
+and served over loopback, as GitHub Pages serves it.
+"""
+
+from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
+
+import pytest
+
+from browser.site_server import served
+from unit.guides import built
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from playwright.sync_api import Page, Route
+
+    from browser.conftest import OpenWindow
+
+# Three iPhone widths, an iPad's and a laptop's, each with its screen's height, as the layout's
+# cases take them (test_site_layout.py).
+SCREENS = ((375, 812), (390, 844), (430, 932), (768, 1024), (1280, 900))
+COMPUTER = (1280, 900)
+# The smallest words of a chart on any screen: 11 pt is the smallest text of iOS (Apple's Human
+# Interface Guidelines, "Typography"; the plan of 2026-12-05).
+LEAST_WORDS_PX = 11
+# A box edge that differs by less than this is the same edge (sub-pixel rounding).
+SLACK = 0.5
+# The pages with a chart, by their path under the docs.
+CHART_PAGES = ("", "merge/")
+# Each shadow root the page attaches, kept beside its host. The root stays closed to the page.
+KEEP_ROOTS = """(() => {
+  const attach = Element.prototype.attachShadow
+  window.lemChartRoots = []
+  Element.prototype.attachShadow = function (options) {
+    const root = attach.call(this, options)
+    if (this.classList.contains('mermaid')) window.lemChartRoots.push([this, root])
+    return root
+  }
+})()"""
+# Each chart of the page is drawn: no pre.mermaid is left, and each kept root holds a drawing.
+DRAWN = """() => window.lemChartRoots.length > 0
+  && !document.querySelector('pre.mermaid')
+  && window.lemChartRoots.every(([host, root]) => root.querySelector('svg'))"""
+# What a page's charts are: who drew each, its box and its drawing's box, and its words' height as
+# drawn (the size Mermaid gives them, times the scale at which the drawing stands in its box).
+MEASURE = """() => ({
+  width: window.innerWidth,
+  document: document.documentElement.scrollWidth,
+  charts: window.lemChartRoots.map(([host, root]) => {
+    const svg = root.querySelector('svg')
+    const box = r => ({left: r.left, right: r.right})
+    const drawn = svg.getBoundingClientRect()
+    const scale = drawn.width / svg.viewBox.baseVal.width
+    const words = [...root.querySelectorAll('.nodeLabel, .edgeLabel')]
+      .filter(el => el.textContent.trim())
+      .map(el => ({text: el.textContent.trim(), px: parseFloat(getComputedStyle(el).fontSize) * scale}))
+    return {
+      role: svg.getAttribute('aria-roledescription'),
+      host: box(host.getBoundingClientRect()),
+      svg: box(drawn),
+      words,
+    }
+  }),
+})"""
+# The colors of the overview's chart as the page draws them now: its lines, its nodes' words, its
+# edges' words, and the page's own background under them.
+LOOK = """() => {
+  const [, root] = window.lemChartRoots[0]
+  const color = (selector, property) => getComputedStyle(root.querySelector(selector))[property]
+  return {
+    line: color('.flowchart-link', 'stroke'),
+    words: color('.nodeLabel', 'color'),
+    edge_words: color('.edgeLabel', 'color'),
+    ground: getComputedStyle(document.body).backgroundColor,
+  }
+}"""
+# lem-site.css: lines and edges' words in --lem-dim, nodes' words in --lem-fg, on --lem-bg.
+LIGHT = {
+    "line": "rgb(98, 97, 94)",
+    "words": "rgb(25, 25, 25)",
+    "edge_words": "rgb(98, 97, 94)",
+    "ground": "rgb(251, 249, 245)",
+}
+DARK = {
+    "line": "rgb(157, 157, 155)",
+    "words": "rgb(231, 231, 231)",
+    "edge_words": "rgb(157, 157, 155)",
+    "ground": "rgb(26, 24, 19)",
+}
+
+
+@pytest.fixture(scope="module")
+def docs(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    """The address of the built docs on a loopback server."""
+    result = built.build(tmp_path_factory.mktemp("site-charts"))
+    assert result.code == 0, result.said
+
+    with served(result.root) as address:
+        yield f"{address}docs/"
+
+
+def drawn(page: Page, address: str) -> None:
+    """Open `address` and wait until Mermaid has drawn each chart of it."""
+    got = page.goto(address, wait_until="load")
+    assert got is not None
+    assert got.ok, address
+    page.wait_for_function(DRAWN)
+
+
+def test_the_merge_page_draws_its_chart_with_the_sites_mermaid_and_asks_no_other_host(
+    docs: str, window: OpenWindow
+) -> None:
+    context = window(COMPUTER)
+    context.add_init_script(KEEP_ROOTS)
+    ours = urlsplit(docs).netloc
+    asked: list[str] = []
+    elsewhere: list[str] = []
+
+    def through(route: Route) -> None:
+        url = route.request.url
+        asked.append(url)
+        if urlsplit(url).netloc == ours:
+            route.continue_()
+        else:
+            elsewhere.append(url)
+            route.abort()
+
+    context.route("**/*", through)
+    page = context.pages[0]
+    got = page.goto(docs + "merge/", wait_until="load")
+    assert got is not None
+    assert got.ok
+    page.wait_for_load_state("networkidle")
+    assert elsewhere == []
+    assert docs + "assets/vendor/mermaid.min.js" in asked
+    page.wait_for_function(DRAWN)
+    found = page.evaluate(MEASURE)
+    assert [chart["role"] for chart in found["charts"]] == ["flowchart-v2"]
+
+
+@pytest.mark.parametrize("path", CHART_PAGES, ids=["overview", "merge"])
+@pytest.mark.parametrize("screen", SCREENS, ids=[f"{w}x{h}" for w, h in SCREENS])
+def test_each_chart_fits_the_page_and_its_words_are_11_px_or_more(
+    docs: str, window: OpenWindow, screen: tuple[int, int], path: str
+) -> None:
+    width, _ = screen
+    context = window(screen, phone=width < 1024)
+    context.add_init_script(KEEP_ROOTS)
+    page = context.pages[0]
+    drawn(page, docs + path)
+    found: dict[str, Any] = page.evaluate(MEASURE)
+    assert found["document"] <= width, f"the page is {found['document']} px wide"
+    assert found["charts"], path
+    for chart in found["charts"]:
+        host, svg = chart["host"], chart["svg"]
+        assert host["left"] >= -SLACK and host["right"] <= width + SLACK, host
+        assert svg["left"] >= host["left"] - SLACK, (svg, host)
+        assert svg["right"] <= host["right"] + SLACK, (svg, host)
+        assert chart["words"], "the chart has no words to measure"
+        smallest = min(chart["words"], key=lambda word: word["px"])
+        assert smallest["px"] >= LEAST_WORDS_PX, smallest
+
+
+def test_a_click_of_dark_turns_the_overviews_chart_with_no_new_load(
+    docs: str, window: OpenWindow
+) -> None:
+    context = window(COMPUTER)
+    context.add_init_script(KEEP_ROOTS)
+    page = context.pages[0]
+    drawn(page, docs)
+    assert page.evaluate(LOOK) == LIGHT
+    page.evaluate("() => { window.lemNoReload = true }")
+    header = page.locator("header.md-header")
+    header.get_by_role("button", name="dark", exact=True).click()
+    page.wait_for_function("() => document.body.dataset.mdColorScheme === 'slate'")
+    assert page.evaluate(LOOK) == DARK
+    header.get_by_role("button", name="light", exact=True).click()
+    page.wait_for_function("() => document.body.dataset.mdColorScheme === 'default'")
+    assert page.evaluate(LOOK) == LIGHT
+    assert page.evaluate("() => window.lemNoReload === true")

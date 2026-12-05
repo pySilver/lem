@@ -1,8 +1,9 @@
 """The switch of the scheme on the docs and the landing page: light, dark and system in the header
 of each page, system at a first visit, a page that follows the device while system is on, a scheme
 that Zensical saved before the switch that no longer counts, the marks and the pictures of the
-page's scheme, a chart that turns with a click, and one pick for both sites: a pick on the landing
-page holds on the docs and at a later visit, until system on the docs gives both back to the device.
+page's scheme, and one pick for both sites: a pick on the landing page holds on the docs and at a
+later visit, until system on the docs gives both back to the device. A chart that turns with a click
+is test_site_charts.py's.
 
 The site is built as `.github/workflows/pages.yml` builds it, once, and served over loopback, as
 GitHub Pages serves it: the docs under /docs/, so Zensical's keys of localStorage have the scope
@@ -44,8 +45,6 @@ ZENSICAL_LIGHT = {
 SCHEME = "() => [document.documentElement.dataset.lemScheme, document.body.dataset.mdColorScheme]"
 PRESSED = """() => [...document.querySelectorAll('.md-header [data-lem-scheme-pick]')]
   .map(button => [button.title, button.getAttribute('aria-pressed')])"""
-# The color of a chart's lines as the page draws it now.
-CHART_LINE = "() => getComputedStyle(document.querySelector('figure.lem-chart-drawn .pele-edges')).stroke"
 
 
 @pytest.fixture(scope="module")
@@ -179,27 +178,6 @@ def test_dark_picked_while_the_device_is_light_shows_the_night_mark_favicon_and_
     opened(page, docs + "install/")
     assert page.evaluate(SCHEME) == ["dark", "slate"]
     assert page.evaluate(PRESSED)[1] == ["dark", "true"]
-
-
-def test_a_click_of_dark_turns_a_chart_with_no_reload(
-    docs: str, window: OpenWindow
-) -> None:
-    page = window(COMPUTER).pages[0]
-    opened(page, docs + "merge/")
-    page.wait_for_selector("figure.lem-chart-drawn .pele-edges")
-    light = page.evaluate(CHART_LINE)
-    mark_no_reload(page)
-    page.locator("header.md-header").get_by_role(
-        "button", name="dark", exact=True
-    ).click()
-    dark = page.evaluate(CHART_LINE)
-    # lem-site.css: --pele-line is --lem-dim, #62615e in light and #9d9d9b in dark.
-    assert (light, dark) == ("rgb(98, 97, 94)", "rgb(157, 157, 155)")
-    assert not_reloaded(page)
-    page.locator("header.md-header").get_by_role(
-        "button", name="light", exact=True
-    ).click()
-    assert page.evaluate(CHART_LINE) == light
 
 
 # The landing page, at the site's root: its bar holds the brand, the links and the same switch.

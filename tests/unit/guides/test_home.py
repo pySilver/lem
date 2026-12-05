@@ -11,6 +11,7 @@ import struct
 import subprocess
 import tomllib
 from html import unescape
+from importlib import resources
 from pathlib import Path
 
 import pytest
@@ -190,7 +191,7 @@ def test_the_install_button_copies_the_commands(site: Path) -> None:
     [pre] = [
         tag.attributes
         for tag in reader.tags
-        if tag.name == "pre" and "lem-chart" not in tag.attributes.get("class", "")
+        if tag.name == "pre" and "mermaid" not in tag.attributes.get("class", "")
     ][:1]
     [source] = [
         tag.attributes["src"]
@@ -302,7 +303,9 @@ def test_the_sites_style_has_the_six_hues_and_the_palettes_of_lem_css() -> None:
         assert set(re.findall(r"#[0-9a-f]{3,8}\b", site_css)) <= allowed, path
 
 
-def test_the_light_and_the_dark_palette_differ_and_each_gives_pele_its_colors() -> None:
+def test_the_light_and_the_dark_palette_differ_and_each_gives_mermaid_its_colors() -> (
+    None
+):
     landing = LANDING_CSS.read_text(encoding="utf-8")
     light_root = landing.split(":root {", 1)[1].split("}", 1)[0]
     dark_root = landing.split(':root[data-lem-scheme="dark"] {', 1)[1]
@@ -322,21 +325,47 @@ def test_the_light_and_the_dark_palette_differ_and_each_gives_pele_its_colors() 
         '[data-md-color-scheme="default"], [data-md-color-scheme="slate"] {', 1
     )[1]
     both = both.split("}", 1)[0]
-    pele = (ROOT / "skills/lem/assets/vendor/pele.js").read_text(encoding="utf-8")
+    # Zensical's loader draws a chart with the CSS of its bundle, which reads --md-mermaid-*; its
+    # theme gives each a value of other variables. Each the drawing reads is Lem's, or comes from
+    # variables that are all Lem's, in both schemes.
+    theme = resources.files("zensical_ui") / "templates/assets"
+    [bundle] = [
+        path
+        for path in (theme / "javascripts").iterdir()
+        if path.name.startswith("bundle.")
+    ]
+    [main] = [
+        path
+        for path in (theme / "stylesheets/modern").iterdir()
+        if path.name.startswith("main.")
+    ]
     read = set(
-        re.findall(
-            r"var\((--pele-(?:bg|fg|muted|line|surface|surface-alt|border))\b", pele
-        )
+        re.findall(r"var\((--md-mermaid-[a-z-]+)\)", bundle.read_text(encoding="utf-8"))
     )
-    assert read
-    for variable in read:
-        assert f"{variable}:" in both, variable
+    given = dict(
+        re.findall(r"(--md-mermaid-[a-z-]+):([^;}]+)", main.read_text(encoding="utf-8"))
+    )
+    assert {"--md-mermaid-edge-color", "--md-mermaid-label-fg-color"} <= read
+
+    def lems(variable: str) -> bool:
+        if f"{variable}:" in both:
+            return True
+        sources = re.findall(r"var\((--[a-z-]+)\)", given.get(variable, ""))
+        return bool(sources) and all(lems(source) for source in sources)
+
+    assert sorted(variable for variable in read if not lems(variable)) == []
+    for variable in (
+        "--md-mermaid-edge-color",
+        "--md-mermaid-node-bg-color",
+        "--md-mermaid-node-fg-color",
+        "--md-mermaid-label-bg-color",
+        "--md-mermaid-label-fg-color",
+    ):
+        assert re.search(rf"{variable}: var\(--lem-[a-z-]+\);", both), variable
 
 
 def test_the_pictures_of_the_theme_are_links_to_the_files_of_assets() -> None:
     for link in (ROOT / "docs/assets").rglob("*"):
-        if link.suffix in {".png", ".svg"} or link.name == "pele.js":
+        if link.suffix in {".png", ".svg"}:
             assert link.is_symlink(), link
-            assert (
-                link.resolve().is_relative_to(ROOT / "assets") or link.name == "pele.js"
-            ), link
+            assert link.resolve().is_relative_to(ROOT / "assets"), link

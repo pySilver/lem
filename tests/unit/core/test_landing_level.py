@@ -14,7 +14,12 @@ from fakes.repo import run_git
 TESTS = Path(__file__).resolve().parents[2]
 FAST = "gates, unit, model, histories, contract, hooks"
 # The site's case files of the browser level, which criterion 1 of the plan names.
-SITE_CASE_FILES = ("test_site_layout.py", "test_site_opening.py", "test_site_scheme.py")
+SITE_CASE_FILES = (
+    "test_site_charts.py",
+    "test_site_layout.py",
+    "test_site_opening.py",
+    "test_site_scheme.py",
+)
 # The site as zensical.toml of this checkout keeps it: the maintainer's files of docs/ are off it.
 SITE = levels.Site(
     "docs",
@@ -67,6 +72,7 @@ SITE_PATHS = [
     "docs/install.md",
     "docs/board.md",
     "docs/assets/lem-site.css",
+    "docs/assets/vendor/mermaid.min.js",
     "landing/index.html",
     "overrides/main.html",
     "zensical.toml",
@@ -80,6 +86,7 @@ SITE_PATHS = [
 BOARD_PATHS = [
     "skills/lem/assets/board.css",
     "skills/lem/assets/vendor/board-app.js",
+    "skills/lem/assets/vendor/pele.js",
     "tools/board-kit/src/app.js",
     "src/lem/board/pages/render.py",
     "src/lem/addons/peers/routes.py",
@@ -95,8 +102,6 @@ BOARD_PATHS = [
 BOTH_PATHS = [
     "uv.lock",
     "pyproject.toml",
-    "skills/lem/assets/vendor/pele.js",
-    "skills/lem/assets/vendor/pele-LICENSE.txt",
     "tests/browser/conftest.py",
     "tests/browser/chromium.py",
     "tests/browser/board_ui.py",
@@ -148,7 +153,6 @@ def test_a_diff_of_a_file_both_parts_read_runs_the_whole_browser_level(
         ("pyproject.toml",),
         ("tests/browser/conftest.py",),
         ("tests/browser/board_ui.py",),
-        ("skills/lem/assets/vendor/pele.js",),
         ("docs/install.md", "skills/lem/assets/vendor/pele.js"),
         ("tests/browser/test_site_layout.py", "tests/browser/test_keys.py"),
     ],
@@ -591,7 +595,7 @@ def test_every_link_of_the_site_into_the_boards_folders_is_ground_of_both() -> N
         if link.is_symlink()
     ]
     targets = {link.resolve().relative_to(checkout).as_posix() for link in links}
-    assert "skills/lem/assets/vendor/pele.js" in targets
+    assert "assets/lem.svg" in targets
     into_board = {
         path for path in targets if levels.touching((path,), levels.BOARD_GROUND)
     }
