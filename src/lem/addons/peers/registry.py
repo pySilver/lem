@@ -5,7 +5,8 @@ look on the server's event loop (`Registry.due`), and a request shows each peer'
 and waits for none: with a peer whose port took the connection and never answered, a click
 took a median of 995 ms while a request waited up to 0.6 s for fresh answers (task 1 of
 docs/plans/2026-11-29-board-card-opens-at-once.md, this Mac, 2026-11-29). Every change of the
-registry runs on the event loop.
+registry runs on the event loop. A look that reached a peer then keeps the newer of the owner's
+words "busy" and "back" on the two machines (`busy_word.py`), when the registry has a take.
 """
 
 import asyncio
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING, cast
 
 import httpx
 
-from lem.addons.peers import look, rows, table, tailnet
+from lem.addons.peers import busy_take, busy_word, look, rows, table, tailnet
 from lem.addons.peers.address import Address
 from lem.kernel.errors import Refusal
 from lem.settings import places
@@ -32,10 +33,12 @@ UNREAD = ()
 
 @dataclass(slots=True, kw_only=True)
 class Registry:
-    """A server's peer clients and their short-lived workspace cache."""
+    """A server's peer clients and their short-lived workspace cache, and the take of a peer's
+    word of the owner's (none: the looks leave the words alone)."""
 
     home: Path
     own: str
+    take: busy_take.Take | None = None
     address: look.Address = field(default_factory=Address)
     transport: httpx.AsyncBaseTransport | None = None
     known: dict[str, look.Peer] = field(default_factory=dict)
@@ -83,9 +86,13 @@ class Registry:
         return tuple(started)
 
     async def refresh(self, peer: look.Peer) -> None:
-        """Each background look owns its HTTP client."""
+        """Each background look owns its HTTP client; a look that reached the peer keeps the
+        newer of the two words of the owner's."""
         async with self.client(look.LIST_TIMEOUT) as client:
             await peer.refresh(self.address, client)
+            if peer.seen.reachable and self.take is not None:
+                words = (self.home, self.take)
+                await busy_word.settled(self.address, peer, client, words)
 
     def completed(self, name: str, task: asyncio.Task[None]) -> None:
         """Release the pending row and report an unexpected task failure."""
@@ -134,5 +141,6 @@ def held(request: Request) -> Registry:
 def of_state(state: State) -> Registry:
     """The registry of a board app, made at its first use."""
     if not hasattr(state, "peer_registry"):
-        state.peer_registry = Registry(home=state.home, own=state.facts.host)
+        take = partial(busy_take.by_state, state)
+        state.peer_registry = Registry(home=state.home, own=state.facts.host, take=take)
     return cast("Registry", state.peer_registry)
