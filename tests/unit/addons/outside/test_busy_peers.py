@@ -2,7 +2,9 @@
 did not answer takes the newest of the two words when it answers again (criterion 9 of
 `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 4): the take of a joined
 machine's word, the address `/api/busy` that a joined board reads and sends to, and the look of
-a joined machine that keeps the newer word on both sides."""
+a joined machine that keeps the newer word on both sides. The same "busy" on both sides sweeps
+again, at each look, each task that still owes the owner a question or an effect, and nothing
+else (criterion 2 of `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2)."""
 
 import asyncio
 from dataclasses import dataclass
@@ -14,22 +16,29 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 import pytest
+from msgspec.structs import replace
 
 from fakes.peers import looked
 from lem.addons.peers import busy_take, busy_word, registry, table
 from lem.app import wiring
+from lem.app.decisions.writing import updated
 from lem.app.owner import busy as owner_busy
+from lem.app.sessions import opening
 from lem.app.tasks import alone_reach, alone_read
 from lem.board import machine, workspaces
 from lem.kernel import clock, folders, paths
+from lem.kernel.errors import Refusal
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.busy import Busy
-from lem.store import busy
+from lem.records.decisions import Taken
+from lem.records.holds import ReleaseHold
+from lem.store import busy, places
 from unit.asks import world as asks
 from unit.board.acts.conftest import board_of
 from unit.owner import alone_world
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.app.tasks.alone_reach import Reach
@@ -76,6 +85,18 @@ class Mac:
 
     def withdrawn(self) -> list[str]:
         return [m.body for _, m in self.shop.inbox.messages if m.supersedes]
+
+    def states(self) -> list[str]:
+        """The state of each question of export-notes-in-order's ask."""
+        return [one.state for one in self.shop.read().task.asks[0].questions]
+
+    def picks(self) -> list[str]:
+        """Each option Lem took for the owner on export-notes-in-order."""
+        return [
+            one.chose
+            for one in self.shop.read().task.decisions
+            if isinstance(one, Taken) and one.by == "lem"
+        ]
 
 
 def mac_of(home: Path, checkout: Path) -> Mac:
@@ -242,7 +263,7 @@ def joined_to(mac: Mac, desk: Desk) -> Joined:
     return Joined(peers=peers, desk=desk)
 
 
-def test_a_sleeping_machine_takes_the_newer_word_when_it_answers_and_the_same_word_goes_once(
+def test_a_sleeping_machine_takes_the_newer_word_when_it_answers_and_the_same_busy_goes_each_look(
     tmp_path: Path,
 ) -> None:
     mac = mac_of(tmp_path / "home", tmp_path / "shop")
@@ -256,7 +277,185 @@ def test_a_sleeping_machine_takes_the_newer_word_when_it_answers_and_the_same_wo
     seen.look()
     assert seen.desk.word == heard
     seen.look()
-    assert seen.desk.sent == [heard]
+    assert seen.desk.sent == [heard, heard]
+
+
+def test_a_same_back_goes_nowhere_and_runs_nothing(tmp_path: Path) -> None:
+    mac = mac_of(tmp_path / "home", tmp_path / "shop")
+    seen = joined_to(mac, Desk())
+    seen.desk.awake = True
+    back = word("back", NOON)
+    busy.said(mac.home, back)
+    seen.desk.word = back
+    before = mac.shop.read().revision
+    seen.look()
+    assert seen.desk.sent == []
+    assert mac.shop.read().revision == before
+    assert mac.states() == ["open", "open", "open"]
+
+
+class Reads:
+    """Each call of the fake Inbox, by its name."""
+
+    def __init__(self, mac: Mac, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.calls: list[str] = []
+        inbox = mac.shop.inbox
+        for name in ("thread", "listed", "status", "send"):
+            monkeypatch.setattr(inbox, name, self.counted(name, getattr(inbox, name)))
+
+    def counted[**Args, Out](
+        self, name: str, call: Callable[Args, Out]
+    ) -> Callable[Args, Out]:
+        def kept(*args: Args.args, **kwargs: Args.kwargs) -> Out:
+            self.calls.append(name)
+            return call(*args, **kwargs)
+
+        return kept
+
+
+def test_the_same_busy_with_nothing_owed_reads_no_inbox_and_writes_no_record(
+    mini: Mac, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heard = word("busy", EIGHT)
+    assert mini.take(heard)
+    assert mini.states() == ["withdrawn", "withdrawn", "withdrawn"]
+    assert not mini.shop.read().task.asks[0].due
+    asks.task(
+        mini.shop.checkout, slug="gift-note-in-export", status="building", hold=None
+    )
+    revisions = {
+        slug: mini.shop.read(slug).revision for slug in (EXPORT, "gift-note-in-export")
+    }
+    reads = Reads(mini, monkeypatch)
+    assert not mini.take(heard)
+    assert not mini.take(heard)
+    assert reads.calls == []
+    for slug, revision in revisions.items():
+        assert mini.shop.read(slug).revision == revision
+    assert mini.shop.read("gift-note-in-export").task.owner_review is None
+
+
+def test_the_same_busy_over_a_question_his_own_words_answer_writes_and_wakes_nothing(
+    mini: Mac,
+) -> None:
+    opening.open_session(mini.shop.reach.here, EXPORT, "new", None, EIGHT)
+    words = ThreadAnswer(other="Only for a note older than a day")
+    mini.shop.inbox.owner_answers("msg_1", {"msg_1/q-2": words}, "Answered 1 question.")
+    heard = word("busy", EIGHT)
+    assert mini.take(heard)
+    assert mini.states() == ["withdrawn", "open", "withdrawn"]
+    woke = [
+        line for _, line in mini.shop.terminal.told if line == f"lem: {EXPORT} owner"
+    ]
+    assert len(woke) == 1
+    revision = mini.shop.read().revision
+    assert not mini.take(heard)
+    assert not mini.take(heard)
+    assert mini.states() == ["withdrawn", "open", "withdrawn"]
+    again = [
+        line for _, line in mini.shop.terminal.told if line == f"lem: {EXPORT} owner"
+    ]
+    assert again == woke
+    assert mini.shop.read().revision == revision
+
+
+def test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same_busy(
+    mini: Mac, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heard = word("busy", EIGHT)
+    inbox = mini.shop.inbox
+
+    def stopped(message: object) -> None:
+        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
+
+    with monkeypatch.context() as down:
+        down.setattr(inbox, "send", stopped)
+        assert mini.take(heard)
+    assert mini.states() == ["withdrawn", "withdrawn", "withdrawn"]
+    assert mini.picks() == ["A", "Yes"]
+    assert mini.withdrawn() == []
+    assert mini.shop.read().task.asks[0].due
+    assert not mini.take(heard)
+    assert mini.withdrawn() == [BUSY_LINE]
+    assert not mini.shop.read().task.asks[0].due
+    assert mini.picks() == ["A", "Yes"]
+
+
+def test_the_same_busy_runs_no_due_effect_of_a_task_begun_two_releases_back(
+    mini: Mac, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heard = word("busy", EIGHT)
+    inbox = mini.shop.inbox
+
+    def stopped(message: object) -> None:
+        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
+
+    with monkeypatch.context() as down:
+        down.setattr(inbox, "send", stopped)
+        assert mini.take(heard)
+    assert mini.shop.read().task.asks[0].due
+    state = mini.shop.checkout / places.STATE
+    updated(state, EXPORT, lambda record: replace(record, release="0.4.22"))
+    assert not mini.take(heard)
+    assert mini.withdrawn() == []
+    after = mini.shop.read()
+    assert after.task.asks[0].due
+    assert isinstance(after.task.hold, ReleaseHold)
+
+
+def test_criterion_2_the_mini_takes_the_same_busy_again_when_the_macbook_joined_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    door = board_of(tmp_path / "mini", monkeypatch, door=True)
+    monkeypatch.setattr(clock, "now", lambda: NINE)
+    mini = mac_of(door.home, door.checkout)
+    served(mini, monkeypatch)
+    book = mac_of(tmp_path / "macbook-home", tmp_path / "macbook")
+    name = machine.machine_name()
+    table.change(book.home, name, 4998)
+    tailnet = ThroughTheDoor(door)
+    peers = registry.Registry(
+        home=book.home,
+        own="macbook",
+        address=at_door,
+        transport=tailnet,
+        take=book.take,
+    )
+    heard = word("busy", EIGHT)
+    owner_busy.busied(book.home, (book.shop.checkout,), heard, book.bind)
+    mini.shop.inbox.inbox_runs = False
+    tailnet.awake = True
+    asyncio.run(looked(peers))
+    assert busy.read(mini.home) == heard
+    assert mini.states() == ["open", "open", "open"]
+    assert mini.withdrawn() == []
+    mini.shop.inbox.inbox_runs = True
+    peers.reload()[name].tried = float("-inf")
+    asyncio.run(looked(peers))
+    assert mini.withdrawn() == [BUSY_LINE]
+    assert mini.states() == ["withdrawn", "withdrawn", "withdrawn"]
+    assert mini.picks() == ["A", "Yes"]
+
+
+def test_criterion_2_the_mini_takes_the_same_busy_again_when_it_joined_the_macbook(
+    mini: Mac,
+) -> None:
+    heard = word("busy", EIGHT)
+    macbook = Desk()
+    macbook.awake = True
+    macbook.word = heard
+    seen = joined_to(mini, macbook)
+    mini.shop.inbox.inbox_runs = False
+    seen.look()
+    assert busy.read(mini.home) == heard
+    assert mini.states() == ["open", "open", "open"]
+    assert mini.withdrawn() == []
+    mini.shop.inbox.inbox_runs = True
+    seen.look()
+    assert mini.withdrawn() == [BUSY_LINE]
+    assert mini.states() == ["withdrawn", "withdrawn", "withdrawn"]
+    assert mini.picks() == ["A", "Yes"]
+    assert macbook.sent == [heard]
 
 
 def test_back_said_on_the_joined_machine_reaches_this_one_and_brings_its_tasks_back(

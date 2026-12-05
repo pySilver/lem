@@ -130,7 +130,9 @@ with each of its lines and that one. Your report says the same. A task he named 
      request somebody else wrote among it: each flagged criterion is a
      decision in doubt whose personas split, and it climbs `stages/ladder.md` from the dialectic,
      level 3. Write it as the level that settled it picked, log it with that level (`--option` as
-     you wrote it, `--option` as the persona expected it). In a task of the day, when a pick
+     you wrote it, `--option` as the persona expected it). In a task off the night's path
+     (`alone_by` is not `night`: a task of the day, or a task of the night after his word on it),
+     when a pick
      changed the text of a criterion, run the read again on the changed text and write its
      record before the freeze: `--alone` approves only the criteria whose digest the newest read
      recorded. A criterion that this read flags and that the ladder has not settled yet takes the

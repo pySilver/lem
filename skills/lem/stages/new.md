@@ -395,8 +395,9 @@ queued task").
    a ticket or an item somebody else wrote, or a task that goes alone (`alone` in `lem task show
    SLUG`: his "go alone" on it, or his "busy"), gets no approval in his name: write the brief of
    step 2 first, with the line `request by: someone else` for such a ticket or item. `lem criteria
-   approve` refuses `--small` for such a task, `--alone` for his own request in a task of the
-   night, and `--alone` for a task of the day that does not go alone:
+   approve` refuses `--small` for such a task, `--alone` for his own request on the night's path
+   (`alone_by` is `night` in `lem task show SLUG`), and `--alone` for any other task that does not
+   go alone:
    - *A ticket or an item somebody else wrote*: its criterion waits for his
      yes before its builder starts: nobody at the terminal read that request. Its read, at step 8
      of "The request", is this wait: `--wait criteria` puts the hold `owner: criteria` on the task.
@@ -421,9 +422,12 @@ queued task").
      reply says "Yes". His No with no words asks him in the thread what the criterion should say.
      His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
-   - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
+   - *A task on the night's path* (`alone_by` is `night`: the night opened it, and no word of his
+     on it came since): `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
      its builder starts with no wait. Its pull request is then not green, since he did not approve
-     the criterion, and the merge agent calls him.
+     the criterion, and the merge agent calls him. His first word on a task of the night ends its
+     night's path: after his "with me" its criterion waits for his yes as the first bullet says,
+     and after his "go alone" it takes the next bullet.
    - *A task that goes alone*, whose criterion waits for no yes of his (`criteria_his` false):
      the personas read its one criterion first, as `stages/interview.md` step 5 runs the read,
      with its record, and never a skip; a criterion they flag is settled as "Without him" of that

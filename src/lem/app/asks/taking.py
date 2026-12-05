@@ -61,9 +61,16 @@ def found(record: Record, ask_id: str) -> Ask:
     return ask
 
 
-def made(record: Record, ask_id: str, step: Step) -> tuple[Change, answering.Applied]:
-    """The write of `step` on the ask `ask_id` of the record as it is."""
-    done = step(found(record, ask_id))
+def made(
+    record: Record, ask_id: str, step: Step
+) -> tuple[Change | None, answering.Applied]:
+    """The write of `step` on the ask `ask_id` of the record as it is; no write when the step
+    leaves the ask as it was, as a read of a reply whose words wait for the session does at
+    each look of the same "busy" (`app/owner/busy_task.py`)."""
+    ask = found(record, ask_id)
+    done = step(ask)
+    if done.ask == ask:
+        return None, done
     return partial(kept.kept, ask=done.ask), done
 
 

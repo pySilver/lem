@@ -1,7 +1,9 @@
 """The owner's "busy" and "back": every task of the machine goes alone with his merge mark, a
 request somebody else wrote keeps its criteria for his yes, and "back" ends only what "busy"
 started (criteria 7 and 8 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
-task 1; decisions 2 and 6 of the task)."""
+task 1; decisions 2 and 6 of the task). A "back" said while the sweep reads his Inbox wins
+(question 1 of the plan talk of `docs/plans/2026-12-05-go-alone-review-fixes.md`); the cases of a
+late "busy" (criterion 4) are in `test_busy_marks.py`."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -22,6 +24,7 @@ from lem.kernel import folders, paths
 from lem.kernel.errors import Fault
 from lem.model.asks import kept
 from lem.model.decisions import marks
+from lem.model.owner import owed
 from lem.records.asks import CriteriaWait
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
@@ -39,6 +42,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.tasks.alone_reach import Reach
+    from lem.ports.plannotator_threads import Thread
     from unit.owner.alone_world import World
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
@@ -137,6 +141,7 @@ def test_a_request_somebody_else_wrote_keeps_its_criteria_for_his_yes_while_he_i
     assert (row.alone, row.alone_by, row.criteria_his) == (True, "busy", True)
     assert all(one.state == "open" for one in found.read().task.asks[0].questions)
     assert [m for _, m in found.inbox.messages if m.supersedes] == []
+    assert not owed.owes(found.read(), word("busy"))
     found.said("alone", at=FIVE_PAST)
     row = shown(found, EXPORT)
     assert (row.alone_by, row.criteria_his) == ("word", False)
@@ -229,12 +234,35 @@ def test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions(
     busy_file.said(home(), said)
     read_before = shop.read(EXPORT)
     shop.said("with-me", at=NOON)
-    went = busy_task.one_swept(shop.reach, read_before, said)
+    went = busy_task.one_swept(shop.reach, read_before, said, home())
     assert isinstance(went, Went)
     assert went.changed is False
     assert shop.read(EXPORT).task.owner_review is None
     assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
     assert [m for _, m in shop.inbox.messages if m.supersedes] == []
+
+
+def test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open(
+    shop: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inbox = shop.inbox
+    reads = inbox.thread
+
+    def read_while_back(thread_id: str) -> Thread:
+        busy_file.said(home(), word("back", NOON))
+        return reads(thread_id)
+
+    monkeypatch.setattr(inbox, "thread", read_while_back)
+    heard = Machine(shop).busied()
+    assert busy_file.read(home()) == word("back", NOON)
+    assert {one.changed for one in heard.repositories[0].went} == {False}
+    asked = shop.read().task
+    assert all(one.state == "open" for one in asked.asks[0].questions)
+    assert [
+        one for one in asked.decisions if isinstance(one, Taken) and one.by == "lem"
+    ] == []
+    assert [m for _, m in inbox.messages if m.supersedes] == []
+    assert shown(shop, EXPORT).alone is False
 
 
 def test_a_task_opened_while_he_is_busy_starts_alone_with_his_merge_mark(
