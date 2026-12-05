@@ -482,5 +482,29 @@ read before `--alone`, the fast track's route, the edit of the pull request at o
 thread by its name. Task 6: the week of Lem's moment, the Inbox's times, the asks' questions only,
 `after_yes`. Task 7: `stages/new.md`'s fast track. "How it works", its chart and decisions 2 and 4.
 
+**The ladder's picks of the design choices** (`stages/plan.md` step 5; each a decision of the
+task's record, written into the plan in `a160f8fcd` and `122f8ecc5`):
+
+| Question | Decision | Level | Pick |
+| --- | --- | --- | --- |
+| 1 | 2 | gate, checkable | the marks first, then the busy file |
+| 2 | 1 | gate, checkable | the word refuses on `merged` too |
+| 3, part a | 12 | personas, 2 of 2 | his answer sent after the word counts |
+| 3, part b | 11 | gate, checkable | `guesses_due` in `lem task show` |
+| 4 | 4 | gate, checkable | the command that wrote the receipt runs the withdrawal, with its words |
+| 5 | 3 | gate, checkable | `--alone` needs a read whose digest is the approved criteria's |
+| 7 | 9 | gate, checkable | the merge agent's call waits while `text_waits` is on record |
+| 9 | 7 | gate, checkable | `goes_on` reads `alone` and not `criteria_his` |
+| 10 | 8 | gate, checkable | the list call's `limit` holds every task's thread |
+| 11 | 6 | gate, checkable | every run of busy runs the sweep |
+| 13 | 5 | gate, cheap | the week of Lem's moment (the plan as it stood) |
+| 14 | 10 | gate, cheap | Lem's clock for a first send (the plan as it stood) |
+| 15 | 13 | personas, 2 of 2 | the asks' questions, after his yes by the moment they reached him |
+
+Nine picks reversed the kept decision and three kept it; for question 15 both personas chose
+against the lead's pick, and the plan takes theirs. No pick tripped the breaker, and none changes
+an approved criterion; decision 5 departs from criterion 10's words "counts in the week it ended"
+for a reply Lem reads after that week's digest, and says so.
+
 Agreement carries no authority: the review before the pull request reads each settled position
 as a claim.
