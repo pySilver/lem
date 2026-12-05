@@ -21,9 +21,11 @@ if TYPE_CHECKING:
 
     from lem.records.asks import Ask
 
-# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where they still wait after the
-# update (criterion 8 of `docs/plans/2026-12-05-one-question-one-place.md`).
-pytestmark = pytest.mark.usefixtures("asked_as_before")
+# Each ask here goes to the task's Inbox thread: its wait is no talk (`world.inbox_task`, or the
+# criteria of a request somebody else wrote under "busy"). A page laid on such an ask by hand
+# (`world.opened`) is a record that only Lem 0.4.23 wrote, since `lem ask page` refuses an ask of
+# the Inbox now: the cases that open one hold that record on purpose (criterion 8 of
+# `docs/plans/2026-12-05-one-question-one-place.md`).
 
 FORM = "Which export form?"
 CELL = "Keep the empty cell?"
@@ -86,7 +88,7 @@ SECOND = "the second one"
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     found = world.workspace(tmp_path / "shop")
-    world.task(found)
+    world.inbox_task(found)
     return found
 
 

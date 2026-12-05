@@ -47,9 +47,18 @@ ALONE_LINE = "No longer asked: you said go alone"
 
 @pytest.fixture
 def world(tmp_path: Path) -> World:
-    """Criterion 1's task in its interview, with its ask in the owner's Inbox."""
+    """Criterion 1's task in its interview, a talk: its ask waits in the session."""
     found = alone_world.world_of(tmp_path / "shop")
     asks.task(found.checkout)
+    return found
+
+
+@pytest.fixture
+def inbox_world(tmp_path: Path) -> World:
+    """A task whose wait is no talk (one more fact of the owner's), with its ask in the owner's
+    Inbox."""
+    found = alone_world.world_of(tmp_path / "shop")
+    asks.inbox_task(found.checkout)
     return found
 
 
@@ -65,16 +74,15 @@ def withdrawals(world: World) -> list[tuple[str, tuple[str, ...]]]:
     ]
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his_answer_first(
-    world: World,
+    inbox_world: World,
 ) -> None:
-    world.put()
-    ask = world.read().task.asks[0].id
-    world.inbox.owner_answers(
+    inbox_world.put()
+    ask = inbox_world.read().task.asks[0].id
+    inbox_world.inbox.owner_answers(
         "msg_1", {"msg_1/q-1": ThreadAnswer(selected=("B",))}, "Answered 1 question."
     )
-    said = world.said("alone")
+    said = inbox_world.said("alone")
     (went,) = said.tasks
     assert went.changed
     assert went.answers == (f"{FORM} B",)
@@ -82,9 +90,9 @@ def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his
         (f"{ask}/2", "Yes"),
         (f"{ask}/3", None),
     ]
-    assert withdrawals(world) == [(ALONE_LINE, ("msg_1/q-2", "msg_1/q-3"))]
-    assert world.inbox.states["msg_1/q-2"] == "superseded"
-    record = world.read()
+    assert withdrawals(inbox_world) == [(ALONE_LINE, ("msg_1/q-2", "msg_1/q-3"))]
+    assert inbox_world.inbox.states["msg_1/q-2"] == "superseded"
+    record = inbox_world.read()
     task = record.task
     assert (task.mode, task.mode_since, task.owner_review) == (
         "alone",
@@ -111,23 +119,22 @@ def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his
     assert task.asks[0].due == ()
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_his_own_words_under_other_stay_his_answer_and_take_no_pick(
-    world: World,
+    inbox_world: World,
 ) -> None:
-    world.put()
-    ask = world.read().task.asks[0].id
+    inbox_world.put()
+    ask = inbox_world.read().task.asks[0].id
     words = "Only for a note older than a day"
-    world.inbox.owner_answers(
+    inbox_world.inbox.owner_answers(
         "msg_1", {"msg_1/q-2": ThreadAnswer(other=words)}, "Answered 1 question."
     )
-    (went,) = world.said("alone").tasks
+    (went,) = inbox_world.said("alone").tasks
     (unread,) = went.unread
     assert words in unread
     assert f"--question {ask}/2" in unread
     assert [one.question for one in went.picks] == [f"{ask}/1", f"{ask}/3"]
-    assert withdrawals(world) == [(ALONE_LINE, ("msg_1/q-1", "msg_1/q-3"))]
-    record = world.read()
+    assert withdrawals(inbox_world) == [(ALONE_LINE, ("msg_1/q-1", "msg_1/q-3"))]
+    record = inbox_world.read()
     questions = record.task.asks[0].questions
     assert [(one.state, one.went_alone) for one in questions] == [
         ("withdrawn", True),
@@ -281,25 +288,26 @@ def test_a_word_said_outside_the_tasks_live_session_wakes_it(world: World) -> No
     assert len(world.terminal.told) == told
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_a_word_during_the_send_of_an_ask_withdraws_it_once_its_receipt_is_written(
-    world: World,
+    inbox_world: World,
 ) -> None:
-    path = asks.ask_file(world.checkout.parent / "session", alone_world.INTERVIEW)
+    path = asks.ask_file(inbox_world.checkout.parent / "session", alone_world.INTERVIEW)
     asked = recorded.Asked(path=path, replaces=None, claude=asks.SESSION)
-    state = world.checkout / places.STATE
+    state = inbox_world.checkout / places.STATE
     ask = recorded.written(state, SLUG, asked, checked.text_of(path)).ask
-    world.said("alone")
-    held = world.read().task.asks[0]
+    inbox_world.said("alone")
+    held = inbox_world.read().task.asks[0]
     assert held.receipt is None
     assert held.held_withdrawal is not None
     assert held.due == ()
     sender = made.sender_of(asks.SESSION)
-    sent = send.sent(world.inbox, (state, SLUG), ask, sender, clock.now())
-    assert withdrawals(world) == [(ALONE_LINE, ("msg_1/q-1", "msg_1/q-2", "msg_1/q-3"))]
+    sent = send.sent(inbox_world.inbox, (state, SLUG), ask, sender, clock.now())
+    assert withdrawals(inbox_world) == [
+        (ALONE_LINE, ("msg_1/q-1", "msg_1/q-2", "msg_1/q-3"))
+    ]
     assert sent.due == ()
     assert sent.held_withdrawal is None
-    assert set(world.inbox.states.values()) == {"superseded"}
+    assert set(inbox_world.inbox.states.values()) == {"superseded"}
 
 
 def test_a_task_that_ended_takes_no_word(world: World) -> None:

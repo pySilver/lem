@@ -70,6 +70,15 @@ def world(tmp_path: Path) -> World:
     return found
 
 
+@pytest.fixture
+def inbox_world(tmp_path: Path) -> World:
+    """export-notes-in-order waiting for one more fact of the owner's, no talk: its ask goes to
+    his Inbox."""
+    found = alone_world.world_of(tmp_path / "shop")
+    asks.inbox_task(found.checkout)
+    return found
+
+
 def planned(world: World) -> str:
     """A message of the server's in the task's thread, which no ask of the task names, as the
     plan to read is: its thread's id."""
@@ -138,26 +147,25 @@ def test_go_alone_under_a_message_no_ask_names_sends_the_task_alone_at_the_inbox
     assert taken(world) == ()
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_go_alone_takes_the_waiting_question_and_the_session_reads_no_answer_in_it(
-    world: World,
+    inbox_world: World,
 ) -> None:
-    world.put()
-    thread = thread_of(world)
-    reply = world.inbox.owner_reply(thread, "go alone", at=MORNING)
-    shown = show.show(world.checkout, SLUG, world.inbox, asks.SESSION)
+    inbox_world.put()
+    thread = thread_of(inbox_world)
+    reply = inbox_world.inbox.owner_reply(thread, "go alone", at=MORNING)
+    shown = show.show(inbox_world.checkout, SLUG, inbox_world.inbox, asks.SESSION)
     assert shown.replies == ()
-    (one,) = taken(world)
+    (one,) = taken(inbox_world)
     assert one.took
-    withdrawn = [m.body for _, m in world.inbox.messages if m.supersedes]
+    withdrawn = [m.body for _, m in inbox_world.inbox.messages if m.supersedes]
     assert withdrawn == [ALONE_LINE]
     picks = [
         (one.what, one.chose)
-        for one in world.read().task.decisions
+        for one in inbox_world.read().task.decisions
         if isinstance(one, Taken) and one.by == "lem"
     ]
     assert (CELL, "Yes") in picks
-    took = took_inbox.took(world.checkout, SLUG, reply, world.inbox)
+    took = took_inbox.took(inbox_world.checkout, SLUG, reply, inbox_world.inbox)
     assert (took.recorded, took.notes) == ((), ())
 
 
@@ -179,17 +187,18 @@ def test_the_server_took_the_word_first_and_the_session_runs_nothing_twice(
     )
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_a_thread_is_found_by_the_tasks_name_and_by_its_asks_receipts(
-    world: World,
+    inbox_world: World,
 ) -> None:
-    world.put()
-    asked = thread_of(world)
-    gone = world.inbox.send(Message(thread="another-task", body="# Other")).thread_id
-    rows = inbox_words.rows(world.inbox)
+    inbox_world.put()
+    asked = thread_of(inbox_world)
+    gone = inbox_world.inbox.send(
+        Message(thread="another-task", body="# Other")
+    ).thread_id
+    rows = inbox_words.rows(inbox_world.inbox)
     assert {row.thread_id for row in rows} == {asked, gone}
-    assert inbox_words.ids_of(world.read(), rows) == (asked,)
-    assert world.inbox.lists == [MOST_ROWS]
+    assert inbox_words.ids_of(inbox_world.read(), rows) == (asked,)
+    assert inbox_world.inbox.lists == [MOST_ROWS]
 
 
 class Linked:

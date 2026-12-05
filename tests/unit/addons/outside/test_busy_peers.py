@@ -67,7 +67,7 @@ def word(said: str, at: datetime, heard_on: str = "macbook") -> Busy:
 @dataclass
 class Mac:
     """A machine: Lem's home folder, and one repository on its board with export-notes-in-order
-    in its interview, whose question waits in the owner's Inbox."""
+    waiting for one more fact of the owner's, no talk, whose question waits in his Inbox."""
 
     home: Path
     shop: World
@@ -104,7 +104,7 @@ class Mac:
 def mac_of(home: Path, checkout: Path) -> Mac:
     folders.home_marked(home)
     shop = alone_world.world_of(checkout)
-    asks.task(shop.checkout)
+    asks.inbox_task(shop.checkout)
     shop.put()
     workspaces.changed(home, str(shop.checkout), add=True)
     return Mac(home=home, shop=shop)
@@ -151,7 +151,6 @@ def test_a_joined_machines_word_reaches_a_repository_in_no_session_and_with_no_c
     assert (inbox.home, places["lem.adapters.git_cli"].home) == (home, home)
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_a_newer_word_of_a_joined_machine_is_taken_as_the_owners_command_takes_it(
     mini: Mac,
 ) -> None:
@@ -185,7 +184,6 @@ def test_the_main_listener_takes_no_word_and_answers_a_read(
     assert board.client.get(busy_word.PATH).json()["word"] == "back"
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_the_door_takes_a_newer_word_and_answers_the_word_in_force(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -572,7 +570,6 @@ async def at_door(host: str, port: int) -> str:
     return DOOR
 
 
-@pytest.mark.usefixtures("asked_as_before")
 def test_criterion_9_the_mini_wakes_at_nine_and_takes_the_busy_the_macbook_heard_at_eight(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -338,6 +338,9 @@ def test_a_record_the_new_code_writes_for_each_cause_holds_an_end_of_the_release
 def test_his_inbox_reply_to_an_ask_of_0_4_23_closes_its_page_that_runs(
     checkout: Path, fake: Pages, tmp_path: Path
 ) -> None:
+    """A record of Lem 0.4.23 on purpose: the interview's ask, a talk's, sent to the Inbox and
+    opened as a page too, as that release did (`asked_as_before`, the one case that still
+    patches the rule of the place)."""
     world.task(checkout)
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "session", world.TWO_ASK))
     ask = world.ask_of(checkout)
