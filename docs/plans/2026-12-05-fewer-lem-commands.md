@@ -52,7 +52,10 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    export-notes-in-order? (y/n)": `stages/start.md`'s "One such task needs no question" becomes
    that question, and two or more plans stay its fixed choice. `stages/new.md`: the
    open takes `--plan-only` when his words ask for the plan only, and "The request" step 1 and
-   step 6 say "a plan only" in place of `/lem plan`. `stages/start.md`: the part "`/lem build`"
+   step 6 say "a plan only" in place of `/lem plan`. `stages/investigate.md`, step 4, *small*: a
+   task whose record says `plan_only` takes `full` in place of a `small` call, logged and said in
+   one line as the step already says for a call other than the report's, since he asked for a plan
+   to read (question 2 of the talk). `stages/start.md`: the part "`/lem build`"
    becomes "His word to build", with its rules kept; each reference to it in `stages/plan.md`,
    `stages/feature.md`, `stages/new.md` and `prompts/session.md` follows. `stages/status.md`, "The
    board's server": the joined computers and the stop from his words. `harness/claude-code/
