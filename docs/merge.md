@@ -10,6 +10,14 @@ A small change gets three sentences. A visual change gets before and after
 pictures, or a line that says why not. On a call, the last line says how to try it.
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    nodeSpacing: 15
+    minNodeWidth: 60
+    wrappingWidth: 90
+---
 flowchart TD
     A["A merge agent reads the pull request"] --> D{"Is it green?"}
     D -->|"no"| Y["You read the review and merge"]
@@ -17,8 +25,8 @@ flowchart TD
     L -->|"owner"| Y
     L -->|"agent"| V{"The verdict"}
     V -->|"merge"| M["Lem merges"]
-    V -->|"call, or a gap"| Y
-    V -->|"careful: a first gap"| G["A builder closes the gap"]
+    V -->|"call,<br>or a gap"| Y
+    V -->|"careful:<br>a first gap"| G["A builder closes the gap"]
     G --> A
 ```
 

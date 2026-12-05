@@ -96,10 +96,11 @@ MEASURE = """() => {
     .filter(el => { const r = el.getBoundingClientRect(); return r.right > width + 0.5 || r.left < -0.5 })
     .slice(0, 8).map(name)
   // Cut text: a box that clips its own text, and text that runs past the screen's edge. A box
-  // that scrolls its text (a code block, a wide table, a chart) cuts nothing.
+  // that scrolls its text (a code block, a wide table) cuts nothing, and a chart's words stand in
+  // Mermaid's closed shadow root, which test_site_charts.py measures.
   const cut = []
   for (const el of document.body.querySelectorAll('*')) {
-    if (el.closest('pre, .md-typeset__scrollwrap, .lem-chart-drawn, .md-search, script, style')) continue
+    if (el.closest('pre, .md-typeset__scrollwrap, .mermaid, .md-search, script, style')) continue
     if (!shown(el) || away(el.getBoundingClientRect())) continue
     const style = getComputedStyle(el)
     const clips = ['hidden', 'clip'].includes(style.overflowX) || style.textOverflow === 'ellipsis'

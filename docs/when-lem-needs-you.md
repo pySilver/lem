@@ -23,7 +23,8 @@ without you. A task can also need you at other times:
   fresh agent, and goes to it.
 - A step of an open pull request, or of the cleanup after a merge, can be due. The session of
   the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
-  This needs a live session whose work Lem can read. Each other row of the task comes first.
+  This needs a live session whose work Lem can read. The task gets this row only when it has no
+  other row.
   Lem sends the session no wake for it. With the Inbox on, the row goes there as a note. Go to the
   session from the row, and tell it to go on. The row goes when the step moves or the session
   works again.
@@ -130,18 +131,20 @@ Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
   that waits for you goes out of your Inbox, with a line that says that you said go alone. The
-  task takes the recommended option, and Lem records it as a decision of Lem's. Lem sends no later
-  question of the task, and takes its recommended option the same way. The personas read the
-  criteria, the ladder settles each criterion that they flag, and Lem approves the criteria. The
-  merge is yours, also when the pull request is green, and the pull request lists each option
-  that Lem took for you.
-- **"go alone, plan only"**: the same, but the task stops after its plan. One message in the
-  thread of the task gives each option that Lem took for you, then the criteria, the other
-  decisions and the plan. Answer "Build" or "Drop".
+  task takes the recommended option, and Lem records it as a decision of Lem's. A question with no
+  recommended option takes the guess of the task. Lem sends no later question of the task, and
+  takes its option the same way. The personas read the criteria, the ladder settles each
+  criterion that they flag, and Lem approves the criteria. The task goes on to a pull request.
+  The merge is yours, also when the pull request is green. The decisions of the pull request list
+  each option that Lem took for you.
+- **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
+  thread of the task. The message opens with each option that Lem took for you. Then it gives the
+  criteria and the other decisions, and it attaches the plan. Answer "Build" or "Drop". On the
+  fast track, or after the plan is committed, this word works as "go alone".
 - **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays
   yours.
 - **"busy"**: each task on this computer goes alone, in each repository of the board, and on each
-  computer [joined to the board](phone.md#two-computers-one-address). A task that you open while
+  computer [joined to the board](two-computers.md#two-computers-one-address). A task that you open while
   you are busy starts alone. A ticket or an item that another person wrote waits for your yes to
   its criteria until you say "go alone" on that task. The board shows "You are busy since 08:00."
 - **"back"**: each task that went alone only because you were busy asks you again. A task with
@@ -153,8 +156,8 @@ in your Inbox, also when no question waits there. In any session, type `/lem go-
 any task acts on all tasks.
 
 A circuit breaker, a plan to read and a merge that is yours still come to you. When the criteria
-were approved without you, the pull request is not green. After the merge of the merge agent
-started, "go alone" changes nothing, and Lem tells you so.
+were approved without you, the pull request is not green. After a merge of the task started,
+"go alone" changes nothing, and Lem tells you so.
 
 An example:
 
@@ -218,26 +221,26 @@ merge that the merge agent makes sends you no message. The weekly digest tells y
 Two messages in your Inbox ask you nothing:
 
 - **The weekly digest.** On Monday at 08:00 local time, the board server of each computer sends
-  one message for each repository. When the server does not run at 08:00, it sends the message
-  when it starts. The message lists each task that merged on that computer since the last digest.
-  Each line gives the pull request, who merged it and how, and why from the read of the merge
-  agent. Its last line is about the tasks that waited on a question of yours after your own yes
-  to their criteria. It gives how many, the length of each wait, the task with the longest, and
-  how many waited past 30 minutes:
+    one message for each repository. When the server does not run at 08:00, it sends the message
+    when it starts. The message lists each task that merged on that computer since the last
+    digest. Each line gives the pull request, who merged it and how, and why from the read of the
+    merge agent. Its last line is about the tasks that waited on a question of yours after your
+    own yes to their criteria. It gives how many, the length of each wait, the task with the
+    longest, and how many waited past 30 minutes:
 
-  > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
-  > gift-note-in-export; 2 past 30 minutes.
+    > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
+    > gift-note-in-export; 2 past 30 minutes.
 
-  A week with no such wait has the line "No task waited on a question of yours after your yes".
-  A week with a wait and no merge sends the digest with that line alone. A week with neither
-  sends nothing. The first
-  time that the server looks at a repository, it sends nothing.
-  The next digest then lists the merges since the Monday 08:00 before that look.
-- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
-  for each night and retro whose proposals all have a verdict. The message attaches a file: each
-  proposal, the verdict of the reviewer agent, and the Backlog item that the proposal became. Put
-  a note on a line of the file. The note goes to the item of that proposal on the board, and the
-  next retro reads it. A note starts no task and drops no item.
+    A week with no such wait has the line "No task waited on a question of yours after your
+    yes". A week with a wait and no merge sends the digest with that line alone. A week with
+    neither sends nothing. The first time that the server looks at a repository, it sends
+    nothing. The next digest then lists the merges since the Monday 08:00 before that look.
+
+- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
+    message for each night and retro whose proposals all have a verdict. The message attaches a
+    file: each proposal, the verdict of the reviewer agent, and the Backlog item that the proposal
+    became. Put a note on a line of the file. The note goes to the item of that proposal on the
+    board, and the next retro reads it. A note starts no task and drops no item.
 
 ## What waits for you
 

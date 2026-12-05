@@ -1,6 +1,6 @@
 """The guide text at the points where the owner must act."""
 
-from unit.guides.test_guides import ROOT, text_of
+from unit.guides.test_guides import CONFIG, NAV, ROOT, text_of
 
 
 def guide(name: str) -> str:
@@ -121,3 +121,109 @@ def test_maintainer_rules_cover_command_output_plan_changes_and_time_limits() ->
     assert "exit 2" in agents
     assert "where later decisions changed it" in agents
     assert "A level that reaches its 30-minute time limit fails" in agents
+
+
+def part(name: str, heading: str) -> str:
+    """The flat text of the part `heading` of the guide `name`, up to the next part of its
+    level or above."""
+    level = heading.split(" ", 1)[0]
+    text = text_of(name).split(f"\n{heading}\n", 1)[1]
+    ends = [f"\n{'#' * size} " for size in range(1, len(level) + 1)]
+    for end in ends:
+        text = text.split(end, 1)[0]
+    return " ".join(text.split())
+
+
+def test_two_computers_has_a_page_that_tells_a_task_on_the_other_mac_before_the_join() -> (
+    None
+):
+    """A task runs on the computer of the session that opened it, and another Mac is a remote
+    window of agterm (the owner's ruling, 2026-12-05). The page sits in the board's group, and the
+    two parts of a joined computer moved there from the phone's page."""
+    nav = [next(iter(entry.items())) for entry in CONFIG["project"]["nav"]]
+    assert nav[nav.index(("The board on your phone", "phone.md")) + 1] == (
+        "Two computers",
+        "two-computers.md",
+    )
+    sections = CONFIG["project"]["plugins"]["llmstxt"]["sections"]
+    assert sections["The board"] == ["board.md", "phone.md", "two-computers.md"]
+    page = guide("two-computers.md")
+    assert page.startswith(
+        "# Two computers A task runs on the computer of the session that opened it. "
+        "To work on another Mac, open it as a remote window of agterm."
+    )
+    task = part("two-computers.md", "## A task on the other computer")
+    steps = (
+        (
+            "The Mac mini has its own agterm, Lem, Plannotator and clone of the repository, as "
+            "[Install](install.md) tells. The MacBook connects to it by ssh, with its Tailscale "
+            "name `mac-mini`."
+        ),
+        (
+            "On the MacBook, type `agtermctl window remote open mac-mini`. A window of the Mac "
+            "mini opens in your agterm."
+        ),
+        "In a session of that window, type `/lem the footer says Terms`.",
+        (
+            "The task, its worktree and its checks are on the Mac mini. Its questions go to the "
+            "Inbox of the Mac mini."
+        ),
+        (
+            "The board of the Mac mini shows the task. The board of the MacBook shows it too "
+            "after you type `/lem serve join mac-mini` on the MacBook one time."
+        ),
+    )
+    places = [task.index(f"{number}. {step}") for number, step in enumerate(steps, 1)]
+    assert places == sorted(places)
+    assert (
+        page.index("## A task on the other computer")
+        < page.index("## Two computers, one address")
+        < page.index("### Open a session of the other computer")
+    )
+    phone = guide("phone.md")
+    assert "## Two computers, one address" not in phone
+    assert "Open a session of the other computer" not in phone
+    for name in NAV:
+        assert "phone.md#two-computers-one-address" not in text_of(name), name
+
+
+def test_the_board_and_the_phone_say_the_plannotator_inbox_sends_the_notifications() -> (
+    None
+):
+    """The owner's ruling of 2026-12-05: the board sends no push to his phone, the Plannotator
+    Inbox does."""
+    board = guide("board.md")
+    phone = guide("phone.md")
+    assert (
+        "It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) "
+        "sends them to your phone." in board
+    )
+    assert (
+        "The board sends no notifications. The [Plannotator Inbox](#answer-from-the-inbox) "
+        "sends them to your phone." in phone
+    )
+    for text in (board, phone):
+        assert "web push" not in text.lower()
+        assert "push notification" not in text.lower()
+
+
+def test_go_alone_runs_to_a_pull_request_and_plan_only_stops_with_one_message() -> None:
+    """The words as Lem takes them (go-alone-and-the-count-of-waits, 2c74b36df): the merge of a
+    task that went alone is his, and its pull request lists the options Lem took; the plan's
+    message opens with those options (addons/inbox/alone_plan.py) and attaches the plan."""
+    away = part("when-lem-needs-you.md", "## When you go away")
+    alone = away.split('**"go alone"**', 1)[1].split('**"go alone, plan only"**', 1)[0]
+    plan = away.split('**"go alone, plan only"**', 1)[1].split('**"with me"**', 1)[0]
+    assert "The task goes on to a pull request." in alone
+    assert "The merge is yours, also when the pull request is green." in alone
+    assert (
+        "The decisions of the pull request list each option that Lem took for you."
+        in alone
+    )
+    assert (
+        "the task stops after its plan, with one message in the thread of the task."
+        in plan
+    )
+    assert "The message opens with each option that Lem took for you." in plan
+    assert "it attaches the plan." in plan
+    assert 'Answer "Build" or "Drop".' in plan

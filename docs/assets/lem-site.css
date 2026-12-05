@@ -63,15 +63,18 @@
   --md-footer-fg-color: var(--lem-fg);
   --md-footer-fg-color--light: var(--lem-dim);
   --md-footer-fg-color--lighter: var(--lem-dim);
-  /* a chart, drawn by Pele (lem-charts.js), as the board draws its charts (board.css, .pele) */
-  --pele-bg: var(--lem-bg);
-  --pele-fg: var(--lem-fg);
-  --pele-muted: var(--lem-dim);
-  --pele-line: var(--lem-dim);
-  --pele-surface: var(--lem-card);
-  --pele-surface-alt: var(--lem-card-hi);
-  --pele-border: var(--lem-line-strong);
-  --pele-accent: var(--gate);
+  /* a chart, which Zensical's loader draws with Mermaid into a closed shadow root: its CSS reads
+     these variables, which the drawing inherits, so a click of the header's switch turns each chart
+     with no new drawing (tests/browser/test_site_charts.py). Its lines and its edges' words in
+     --lem-dim, its nodes' words in --lem-fg, on the colors the board gives its charts (board.css).
+     The words of an edge stand on --md-mermaid-label-bg-color alone: lem-chart-theme.js empties
+     the box that Mermaid puts around them. */
+  --md-mermaid-font-family: var(--md-text-font-family);
+  --md-mermaid-edge-color: var(--lem-dim);
+  --md-mermaid-node-bg-color: var(--lem-card);
+  --md-mermaid-node-fg-color: var(--lem-line-strong);
+  --md-mermaid-label-bg-color: var(--lem-bg);
+  --md-mermaid-label-fg-color: var(--lem-fg);
 }
 
 .md-header { box-shadow: 0 1px 0 var(--lem-line); }
@@ -149,18 +152,14 @@
 /* the footer's links: Lem's home page and the repository */
 .lem-footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding-top: .6rem; padding-bottom: .8rem; font-size: .7rem; }
 
-/* a chart: Pele's drawing at its own size, or its text with the line that says why not. The drawing
-   never shrinks, so that its smallest words stay at 13 px; a box narrower than the drawing (a phone)
-   scrolls it sideways. Squeezed to the width of the text, the home page's chart had words of 4 px
-   at 1280 px, and the flow's chart words of 6 px on a phone. Each chart of the docs is top to bottom
-   and fits the text's width at 1280 px. Pele writes max-width: 100% on the drawing itself, which
-   only !important outranks. */
-.md-typeset .lem-chart-drawn { margin: 1em 0; padding: .8rem; text-align: center; background: var(--lem-card); border: 1px solid var(--lem-line); border-radius: 12px; overflow-x: auto; }
-.md-typeset .lem-chart-drawn svg { max-width: none !important; height: auto; }
-/* on a phone the box gives the drawing its whole width (Pele draws a margin of its own), so that
-   the home page's chart fits 375 px with no scroll */
+/* a chart: Mermaid's drawing in a box of its own. The drawing takes the box's width at most (Mermaid
+   writes width 100% and a max-width of its own size on it), so it never scrolls the page sideways;
+   each chart of the docs is drawn narrow enough that its words stay at 11 px or more at 375 px
+   (tests/browser/test_site_charts.py). On a phone the box gives the drawing its whole width, which
+   Mermaid draws with a margin of its own. */
+.md-typeset .mermaid { padding: .6rem; text-align: center; border: 1px solid var(--lem-line); border-radius: 12px; }
 @media (max-width: 44.9375em) {
-  .md-typeset .lem-chart-drawn { padding: .8rem 0; }
+  .md-typeset .mermaid { padding: .6rem 0; }
 }
 
 /* a table on a narrow screen: a name in code keeps its line, each column keeps room for a few words,
@@ -169,7 +168,6 @@
   .md-typeset table:not([class]) code { white-space: nowrap; word-break: normal; }
   .md-typeset table:not([class]) :is(th, td) { min-width: 7.5rem; }
 }
-.md-typeset .lem-chart-error { color: var(--bad); font-weight: 600; }
 
 /* a name in the menus that has no space to break at (a path such as ~/.config/lem/settings.toml)
    breaks where it must, so that the whole name shows */

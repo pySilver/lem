@@ -90,9 +90,8 @@ BOARD_GROUND = (
     "src/lem/addons/peers/",
 )
 BOTH_GROUND = (
-    # The files of the board's folders that the site links from docs/assets/.
-    "skills/lem/assets/vendor/pele.js",
-    "skills/lem/assets/vendor/pele-LICENSE.txt",
+    # A file of the board's folders that the site links from docs/assets/ joins this list: the
+    # unit case of tests/unit/core/test_landing_level.py fails until it does. The site links none.
     # The Python dependencies: Playwright runs the cases, Zensical builds the site.
     "uv.lock",
     "pyproject.toml",

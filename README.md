@@ -17,6 +17,10 @@ the change. A fresh merge agent reviews each pull request. Lem merges a safe gre
 merge the others. [The merge](https://pysilver.github.io/lem/docs/merge/) tells which change is
 safe.
 
+[Plannotator](https://plannotator.ai) is where you answer,
+[Lem's board](https://pysilver.github.io/lem/docs/board/) is where you look, and the terminal is
+where you talk.
+
 **The documentation is on the site: [pysilver.github.io/lem](https://pysilver.github.io/lem/).**
 
 ## Install

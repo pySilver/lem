@@ -118,8 +118,8 @@ reads the state folder, the branches and the sessions again by a watch of its ow
 open page only the parts that changed, so it updates by itself; a click on a card reads that task's
 branch at the click. `lem board` makes sure the server runs and opens the board's address,
 `http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is `.../tasks/SLUG`), as a page beside the
-session that opened it. When the server does not run, the board does not load, and the next `lem`
-command of any session starts it.
+session that opened it. When the server does not run, the board does not load, and `lem board`,
+`lem serve ensure` or a new session starts it.
 
 It has four views (keys T, W, B and A): "Tasks", each task in the column of who acts on it; "Waits
 for you", one row for each thing the owner does, as `lem waiting` gives them above; "Backlog", the

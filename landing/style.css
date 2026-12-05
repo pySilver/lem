@@ -128,7 +128,8 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 .sub { margin: 10px 0 0; max-width: 36em; font-size: 16px; line-height: 1.55; color: var(--dim); text-wrap: balance; }
 
 /* the three install lines, each with its copy button. A line too long for a phone wraps at a space,
-   and its second part stands under the first, after the prompt. */
+   and its second part stands under the first, after the prompt. A browser also breaks a line after
+   a hyphen, so an option such as --scope stands in a span.word that does not wrap. */
 .install {
   width: 100%; max-width: 640px; margin-top: 26px; text-align: left;
   background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; padding: 6px;
@@ -138,6 +139,7 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 .cmd:hover { background: var(--card-hi); }
 .cmd code { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; overflow-wrap: break-word; padding-left: 1.3em; text-indent: -1.3em; }
 .cmd code::before { content: "$ "; color: var(--accent-ink); user-select: none; }
+.cmd .word { white-space: nowrap; }
 .copy {
   flex: none; font: inherit; font-size: 12px; font-weight: 600; line-height: 1; color: var(--dim); cursor: pointer;
   padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);
@@ -145,6 +147,8 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 .copy:hover { color: var(--fg); border-color: color-mix(in srgb, var(--you) 60%, transparent); }
 .needs { margin: 14px 0 0; max-width: 40em; font-size: 14px; line-height: 1.55; color: var(--dim); text-wrap: balance; }
 .needs code { font-size: 13px; color: var(--fg); }
+/* where each thing happens, in one line under the install */
+.where { margin: 18px 0 0; max-width: 36em; font-size: 16px; line-height: 1.5; font-weight: 600; text-wrap: balance; }
 
 /* the way into the docs */
 .actions { margin: 24px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
