@@ -189,17 +189,55 @@ def test_a_reply_in_a_form_lem_does_not_read_is_a_problem_and_is_read_again(
 ) -> None:
     space = workspace(tmp_path)
     owners = told_night(space.checkout, space.state)
-    owners.owner_reply(thread_of(owners), reply("### 1. A note in a new form\n> hm\n"))
+    reply_id = owners.owner_reply(
+        thread_of(owners), reply("### 1. A note in a new form\n> hm\n")
+    )
 
     done = imported(space.state, owners)
 
     (problem,) = done.problems
     assert problem.startswith(
-        "the thread of night-2026-12-06-1.md: the owner's reply holds a note on an "
-        "attached file in a form Lem does not read: '### 1. A note in a new form'"
+        f"the reply {reply_id} in the thread of night-2026-12-06-1.md: the owner's reply "
+        "holds a note on an attached file in a form Lem does not read: "
+        "'### 1. A note in a new form'"
     )
     assert not (space.state / notes_store.RECORD).exists()
     assert imported(space.state, owners).problems == done.problems
+
+
+def test_criterion_1_a_reply_lem_cannot_read_holds_back_no_other_reply_of_its_thread(
+    tmp_path: Path,
+) -> None:
+    space = workspace(tmp_path)
+    owners = told_night(space.checkout, space.state)
+    ruled = comment(1, 14, words_at(space.state, 14), "Split this.\n---\n\n# Why")
+    bad = owners.owner_reply(thread_of(owners), reply(ruled))
+    good = noted_on_second(space.state, owners)
+    before = item(space.state, FETCH)
+
+    done = imported(space.state, owners)
+
+    assert done.skipped == ()
+    assert len(done.taken) == 1
+    assert done.taken[0].startswith(f"{SECOND}: note 1 of the reply {good}")
+    (note,) = note_items.notes_in(item(space.state, FETCH))
+    assert (note.proposal, note.reply, note.text) == (SECOND, good, SPLIT)
+    (problem,) = done.problems
+    assert problem.startswith(
+        f"the reply {bad} in the thread of night-2026-12-06-1.md: the owner's reply has a "
+        "line '---' with the heading '# Why' under it"
+    )
+    assert "Lem cannot tell whether his notes end there" in problem
+    taken = json.loads((space.state / notes_store.RECORD).read_text(encoding="utf-8"))
+    assert taken == {"threads": {thread_of(owners): [good]}}
+    written_once = item(space.state, FETCH)
+    assert written_once != before
+
+    again = imported(space.state, owners)
+
+    assert (again.taken, again.skipped) == ((), ())
+    assert again.problems == done.problems
+    assert item(space.state, FETCH) == written_once
 
 
 def test_no_thread_is_read_once_no_item_of_its_proposals_is_undecided(

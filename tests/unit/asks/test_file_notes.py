@@ -255,3 +255,88 @@ def test_a_note_in_another_form_is_a_fault_that_names_its_line(entries: str) -> 
 
     with pytest.raises(Fault, match="in a form Lem does not read"):
         notes_on(body, NAME)
+
+
+def test_a_quote_mark_he_typed_at_the_start_of_a_later_line_of_his_note_stays() -> None:
+    entries = (
+        '### 1. (line 14) Feedback on: "Verdict: filed."\n'
+        "> Split this.\n"
+        "> as the review said\n\n"
+        "### 2. General feedback about the document\n"
+        "> good night\n"
+        ">kept\n\n"
+    )
+    body = f"{HEAD}{part(NAME, 2, entries)}---"
+
+    assert notes_on(body, NAME) == (
+        FileNote(
+            number=1,
+            first=14,
+            last=14,
+            words="Verdict: filed.",
+            text="Split this.\n> as the review said",
+        ),
+        FileNote(number=2, first=None, last=None, words="", text="good night\n>kept"),
+    )
+
+
+@pytest.mark.parametrize(
+    ("heading", "under", "text"),
+    [
+        ("Feedback on", "> no", "no"),
+        ("[Needs tests] Feedback on", "> no", "[Needs tests] no"),
+    ],
+)
+def test_the_marked_words_run_to_their_real_end_when_a_line_of_them_ends_in_a_quote(
+    heading: str, under: str, text: str
+) -> None:
+    entries = f'### 1. (lines 20–21) {heading}: "He said "wait"\nand left"\n{under}\n\n'
+    body = f"{HEAD}{part(NAME, 1, entries)}---"
+
+    assert notes_on(body, NAME) == (
+        FileNote(
+            number=1, first=20, last=21, words='He said "wait"\nand left', text=text
+        ),
+    )
+
+
+def test_a_line_of_the_marked_words_that_starts_with_a_quote_mark_stays_in_them() -> (
+    None
+):
+    entries = (
+        '### 1. (lines 20–21) Feedback on: "Intro\n> the review said "wait""\n> no\n\n'
+    )
+    body = f"{HEAD}{part(NAME, 1, entries)}---"
+
+    assert notes_on(body, NAME) == (
+        FileNote(
+            number=1,
+            first=20,
+            last=21,
+            words='Intro\n> the review said "wait"',
+            text="no",
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        '### 1. (lines 20–21) Feedback on: "He said "wait"\n> and left"\n> no\n\n',
+        '### 1. (lines 20–21) [Needs tests] Feedback on: "He said "wait"\nand left"\n\n',
+    ],
+)
+def test_a_quote_whose_end_two_lines_could_each_be_is_a_fault(entries: str) -> None:
+    body = f"{HEAD}{part(NAME, 1, entries)}---"
+
+    with pytest.raises(Fault, match="in a form Lem does not read"):
+        notes_on(body, NAME)
+
+
+def test_a_label_with_no_tip_ends_its_words_on_their_one_closing_line() -> None:
+    entries = '### 1. (line 4) [Needs tests] Feedback on: "Retry it"\n\n'
+    body = f"{HEAD}{part(NAME, 1, entries)}---"
+
+    assert notes_on(body, NAME) == (
+        FileNote(number=1, first=4, last=4, words="Retry it", text="[Needs tests]"),
+    )

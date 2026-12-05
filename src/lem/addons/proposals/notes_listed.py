@@ -3,8 +3,9 @@ each proposal's notes from its item (the plan of 2026-12-05, task 6, and decisio
 
 The import reads the told threads through the Inbox of the command's checkout only when a told
 send has an undecided item, so a list with nothing told calls no program. An Inbox that does not
-run, or a thread that does not read, is a line of the list's `notes_read`, and the list goes on:
-the board server's look takes those notes when the Inbox runs.
+run, a thread that does not read, or a reply of a thread that does not read, is a line of the
+list's `notes_read`, and the list goes on: the board server's look takes those notes when the
+Inbox runs.
 """
 
 from typing import TYPE_CHECKING
