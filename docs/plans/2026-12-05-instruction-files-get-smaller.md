@@ -160,3 +160,65 @@ are in the criteria, and the lead counts the tip after the last task.
   real task (`AGENTS.md`, "Checks"). The next task on this Lem is that test.
 - The words a session saves at its start: the plan measures `wc -w` of the files, not the tokens
   a session loads.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them (seat
+  `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`). One reviewer sat; no stand-in.
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Six turns: the reviewer's list, two answers of each side, and the close. Agreement carries no
+authority: the review before the pull request reads each settled position as a claim.
+
+The list, numbered as the reviewer gave it:
+
+1. **Who reads the rule for an unknown ticket holder before a tracker write?** The plan put it only
+   in `stages/status.md`, which no tracker write reads. Repaired at the cause (`54fe3f9a6`): the
+   rule goes to the part of each tracker's skill that every write reads first. The reviewer held
+   that the status path then loses "tell the owner to restore those files"; the defender refuted
+   that the code names each unread record on every survey the status runs
+   (`src/lem/store/survey.py`, `warnings`, through `task_reads.surveyed` and
+   `src/lem/app/owner/listing.py`). It held a second time: **a design choice**, open. Kept: the
+   rule in the tracker skills only, and the code's warning for the status, by criterion 2 and the
+   direction "No fact is copied into several stages". Reversed: the status itself also tells the
+   owner to restore the files, as the reviewer holds. `stages/plan.md`, step 5, takes it.
+2. **How does the rule on files a later step needs reach a project's own builder?** Refuted first
+   with the `spawn-builder` contract (`harness/README.md`); it held, since a project's builder file
+   is not reached by an update while `SKILL.md` reaches the session today. Repaired at the cause
+   (`4ba254c50`): the rule goes to `prompts/session.md`, the same readers as today. Settled
+   (`src/lem/app/sessions/brief.py`, `FIRST`; `prompts/lead.md`), settled by the two, not checked by
+   the review.
+3. **Which part of the scout rule moves to the interview?** Repaired (`c13cb7c4a`): nothing is
+   written, since step 1 of `stages/interview.md` already writes `scout.md`, and the false clause
+   "which only the criteria use" goes. Settled (`prompts/lead.md` step 1), settled by the two, not
+   checked by the review.
+4. **Who owns `docs/rulings/history.md` while tasks 2 and 4 run?** Repaired (`db04e03e1`): task 4
+   builds on task 2. Settled (rule 5 of `agents/lem-builder.md`), settled by the two, not checked by
+   the review.
+5. **How does the history entry at line 133 keep the whole rule?** Repaired (`e387768ca`): the
+   entry's sentence names `owner` too. The reviewer held that "keeps what has no options" once took
+   in an irreversible choice, which the breaker holds since 2026-11-20 (`826f38f17` shows the
+   2026-11-16 text); the defender refuted with the test named for that phrase on the `owner` row. It
+   held a second time: **a design choice**, open. Kept: the entry's historical phrase with `owner`
+   in place of `held`. Reversed: the entry states the waits the row `owner` covers, with no "what
+   has no options". `stages/plan.md`, step 5, takes it.
+6. **Where does the status stage find the two board commands?** Repaired (`1d450737f`): both
+   `lem board` and `lem board --task SLUG` move to `stages/status.md`; `show-page.md` is not edited.
+   Settled ("Subcommands", the status rows), settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. The repairs of 1 and 2 changed a decision of the plan (at the
+cause); no layer stayed. Raised after the first turn: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the rule of an unknown ticket holder goes to `skills/lem-linear/SKILL.md` and
+  `skills/lem-github/SKILL.md`, not to `stages/status.md` (1); the rule on files a later step needs
+  goes to `prompts/session.md`, and `agents/lem-builder.md` leaves the file list (2); `scout.md`
+  gets no new line, and its false clause goes (3).
+- Task 2: the board's part in `stages/status.md` takes both commands (6); the history entry of
+  lines 131 to 133 is rewritten whole with the hold `owner` (5); the unit case checks the tracker
+  skills and the whole entry (1, 5).
+- Task 4: builds on task 2 (4).
+- Decisions: the decisions on the ticket holder and on `/tmp` are rewritten (1, 2).
