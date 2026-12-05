@@ -65,7 +65,9 @@ flowchart TD
   B -->|"no"| Z["Nothing"]
   B -->|"yes"| C{"Did this repository's digest of this week go?"}
   C -->|"yes"| Z
-  C -->|"no"| D{"Did a task merge here in the 7 days before Monday 08:00?"}
+  C -->|"no"| L{"Did a look at GitHub that began after 08:00 end?"}
+  L -->|"no"| Z
+  L -->|"yes"| D{"Did Lem record a merge here since the last digest?"}
   D -->|"no"| E["No message; the week is marked done"]
   D -->|"yes"| F["One message: each task with its title, why and pull request"]
   F --> G["The week is marked done"]
