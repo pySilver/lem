@@ -262,7 +262,9 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    each update, and the `lem` on the reader's PATH is the Lem loaded when it starts. The ask is in
    `task.md`, in the owner's words. The brief is a file because a task may wait in the queue or
    get a second lead, and each start has to find the same answers: an ask of `/lem plan` writes
-   `stop after the plan: yes` here, and that line is what keeps a plan from being built. When the
+   `stop after the plan: yes` here, and that line, or the stop that his "go alone, plan only"
+   writes on the task's record later (`stages/plan.md`, step 3), is what keeps a plan from being
+   built. When the
    owner called the task careful in the ask, log his words as `stages/correct.md` says. The lead
    still writes the plan: it reads `owner_careful` on the task's record as a yes
    (`stages/plan.md`, step 2), and the plan talk needs a plan to talk about.

@@ -209,10 +209,16 @@ with each of its lines and that one. Your report says the same. A task he named 
    - *a record*: the talk is done, and you lead the build of the plan it left: skip step 4, take
      the questions it left open at step 5, and go on. Read the `## Plan talk` section first: a
      repair changed the plan after you wrote it.
-   When your brief says `stop after the plan: yes`, take the plan's decisions through step 5
-   first, then write the state `planned` with the line `the owner reads the plan`, show him the
-   plan to mark up (`show-page`), and wait in this session for his "build" or "drop", typed here or
-   replied in the task's thread in his Inbox (`inbox-reply`).
+   Read `plan_only` and `alone` in `lem --repo WORKTREE task show SLUG` here, after the commit
+   and not at the start: his "go alone, plan only" may come after your brief was written, and it
+   stops you at the committed plan as the brief's line does. When your brief says `stop after the
+   plan: yes`, or `plan_only` is true, take the plan's decisions through step 5 first, then write
+   the state `planned` with the line `the owner reads the plan`. In a task that runs with him,
+   show him the plan to mark up (`show-page`). In a task that goes alone (`alone` is true) show no
+   page: he is away from the Mac, and the board's server sends the one message he reads, in the
+   task's thread in his Inbox, with each option Lem took for him first, then the criteria, the
+   other decisions and the plan. Then wait in this session for his "build" or "drop", typed here
+   or replied in the task's thread in his Inbox (`inbox-reply`).
 4. **A careful or large plan gets a plan talk before any code**, in a pair you open under this
    session: its agent, the plan's defender (`prompts/defender.md`), holds the talk with the
    reviewer in its other pane by `stages/talk.md`, and writes its record into the plan as `##
