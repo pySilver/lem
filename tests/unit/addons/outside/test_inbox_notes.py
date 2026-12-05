@@ -155,7 +155,9 @@ def test_a_notes_fault_is_the_looks_problem_and_the_merge_questions_go_on(
 
     where = workspace(tmp_path / "repo", SETTINGS + 'land = "owner"\n')
     owners = told_night(where.checkout, where.state)
-    owners.owner_reply(thread_of(owners), reply("### 1. A note in a new form\n> hm\n"))
+    reply_id = owners.owner_reply(
+        thread_of(owners), reply("### 1. A note in a new form\n> hm\n")
+    )
     tasks.create(where.state, opened())
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     handed: list[looking.Looked] = []
@@ -178,7 +180,8 @@ def test_a_notes_fault_is_the_looks_problem_and_the_merge_questions_go_on(
     own, fault = found.problem.split("; ", 1)
     assert own == "the Inbox did not answer"
     assert fault.startswith(
-        "the owner's notes of repo failed: the thread of night-2026-12-06-1.md: the "
-        "owner's reply holds a note on an attached file in a form Lem does not read"
+        f"the owner's notes of repo failed: the reply {reply_id} in the thread of "
+        "night-2026-12-06-1.md: the owner's reply holds a note on an attached file in a form "
+        "Lem does not read"
     )
     assert [one.getMessage() for one in caplog.records] == [f"lem serve: {fault}"]
