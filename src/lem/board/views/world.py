@@ -1,6 +1,6 @@
 """What the views of a workspace read: each task's record and what lies beside it, the tasks'
 sessions as the terminal showed them, the backlog, the Inbox's record, the
-look at the forge, and who asks for the page at what minute.
+look at the forge, the owner's word on the machine, and who asks for the page at what minute.
 
 A view is a pure function of this value: `gather.py` reads it from a workspace once for a page,
 and a test builds it from the records it holds.
@@ -96,7 +96,8 @@ class World:
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
-    does not read (`unread`), and whether the tasks are examples."""
+    does not read (`unread`), whether the tasks are examples, and the owner's word on the
+    machine ("busy" or "back", None with none), whose "busy" the sidebar's head shows."""
 
     viewer: Viewer
     clock: Clock
@@ -111,3 +112,4 @@ class World:
     unread: tuple[str, ...] = ()
     running: frozenset[str] = frozenset()
     demo: bool = False
+    busy: Busy | None = None

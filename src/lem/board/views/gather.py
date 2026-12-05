@@ -66,6 +66,7 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         demo=demo,
         problems=unread,
         unread=unread,
+        busy=said,
     )
 
 

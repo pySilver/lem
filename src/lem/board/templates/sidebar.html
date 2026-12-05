@@ -39,7 +39,7 @@
 {% endfor %}
 {% if side.flags %}<hr>{% endif %}
 {% for flag in side.flags %}
-<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon('triangle-exclamation') }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>
+<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon(flag.icon) }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>
 {% endfor %}
 </nav>
 <div class="side-foot" id="side-foot" data-part>{% set switch = side.switcher %}{% include 'switcher.html' %}
