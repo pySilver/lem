@@ -24,6 +24,7 @@ from lem.model.landing.world import Rules
 from lem.ports.git_facts import GitRefused
 from lem.records.landing.record import Landing
 from lem.records.landing.start import Rebuilt, Resolution
+from unit.landing.shell_notice import without_notice
 from unit.landing.worlds import BRANCH, STARTED, task, world
 
 if TYPE_CHECKING:
@@ -410,7 +411,45 @@ def test_a_stop_while_the_command_starts_ends_its_group_once_it_is_known(
     assert not running(pid)
     assert reaped(pid)
     log = (tmp_path / rebuild_run.LOG).read_text()
-    assert log == f"$ {command}\nstopped by signal {signal.SIGTERM.value}\n"
+    # the shell may reap its `sleep` before the term ends it, and then notes that job in the log
+    kept = without_notice(log, child=pid, sign=signal.SIGTERM)
+    assert kept == f"$ {command}\nstopped by signal {signal.SIGTERM.value}\n"
+
+
+# The job notice of the red run of the case above, in the landing check of the task
+# fewer-lem-commands (2026-12-05, macOS), with the signal named as this system names it.
+NOTICE = (
+    f"/bin/sh: line 1: 84160 {signal.strsignal(signal.SIGTERM)}          sleep 30\n"
+)
+STOPPED = "$ sleep 30 & echo $! > child; wait\nstopped by signal 15\n"
+
+
+def test_the_shells_job_notice_of_the_stopped_sleep_is_taken_out_of_the_log() -> None:
+    log = STOPPED.replace("\n", f"\n{NOTICE}", 1)
+    assert without_notice(log, child=84160, sign=signal.SIGTERM) == STOPPED
+    assert without_notice(STOPPED, child=84160, sign=signal.SIGTERM) == STOPPED
+
+
+@pytest.mark.parametrize(
+    "log",
+    [
+        # the notice of another process
+        STOPPED.replace("\n", f"\n{NOTICE.replace('84160', '84161')}", 1),
+        # the notice of another signal
+        STOPPED.replace(
+            "\n",
+            f"\n{NOTICE.replace(str(signal.strsignal(signal.SIGTERM)), 'Killed: 9')}",
+            1,
+        ),
+        # the notice after the stop's line
+        f"{STOPPED}{NOTICE}",
+        # another line of the shell
+        STOPPED.replace("\n", "\n/bin/sh: line 1: wait: no such job\n", 1),
+    ],
+    ids=["another-process", "another-signal", "after-the-stop", "another-line"],
+)
+def test_each_other_line_stays_in_the_log(log: str) -> None:
+    assert without_notice(log, child=84160, sign=signal.SIGTERM) == log
 
 
 def test_a_go_on_git_refuses_keeps_nothing_and_drops_the_rebuild(
