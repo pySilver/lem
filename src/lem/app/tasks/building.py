@@ -6,18 +6,15 @@ waiting plans when it gets no name"). A planned task goes to `building`."""
 from pathlib import PurePath
 from typing import TYPE_CHECKING
 
-from msgspec.structs import replace
-
 from lem.app import task_reads
 from lem.app.tasks import release
 from lem.kernel import clock, errors
-from lem.model.task import behind, holds, plans, table
+from lem.model.task import behind, build_word, plans, table
 from lem.records.base import Frozen
 from lem.settings.load import settings_of
 from lem.store import tasks
 
 if TYPE_CHECKING:
-    from lem.records.base import Moment
     from lem.records.record import Record
     from lem.records.task import Task
     from lem.store.places import Workspace
@@ -91,15 +88,6 @@ def refusal(task: Task, workspace: Workspace) -> errors.Refusal | None:
     )
 
 
-def build_of(record: Record, now: Moment) -> Record:
-    """The record of the owner's build: the task in `building`, with the move in its journal,
-    and its stop after the plan cleared, so that a lead that reads the plan's step 3 again does
-    not stop at the plan a second time; the journal keeps the stop (the move to `planned`) and
-    his build."""
-    moved = holds.moved(record, status="building", line=BUILD, now=now)
-    return replace(moved, task=replace(moved.task, plan_only=False))
-
-
 def started(workspace: Workspace, slug: str) -> Built:
     """Move the planned task `slug` to `building`, and clear its stop after the plan in the
     same write."""
@@ -111,7 +99,7 @@ def started(workspace: Workspace, slug: str) -> Built:
     tasks.update(
         workspace.state,
         slug,
-        lambda one: build_of(one, now),
+        lambda one: build_word.built(one, line=BUILD, now=now),
         record.revision,
     )
     plan = record.task.plan
