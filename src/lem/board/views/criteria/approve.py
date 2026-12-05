@@ -1,6 +1,8 @@
 """The criteria that wait for the owner's yes, first on the tab (`board_task.approve_card` on
 `main`): as the task's session wrote them (`criteria.md` of its folder), with the personas' read
-in one line, the change from his note above them, and where he answers under them. It is there
+in one line, the change from his note above them, and where he answers under them: their one
+place (`model/asks/place.py`), the task's session in a talk, else the task's thread in his Inbox,
+where his words typed in the session are the one exception. It is there
 while a row of what waits for him is the criteria's (`owed.py`), and, once his answer is on
 record, it says so until the task's session takes it.
 """
@@ -12,6 +14,7 @@ from lem.board.views import owed
 from lem.board.views.criteria import asking, reading
 from lem.board.views.criteria.change import change_of
 from lem.board.views.criteria.sheet import written
+from lem.model.asks import place
 from lem.model.criteria import waits
 from lem.model.owner import answers
 
@@ -22,9 +25,10 @@ UNWRITTEN = (
     "The task’s session writes them to criteria.md in the task directory, and the board "
     "shows them here then. Until then, approve them in the task’s session."
 )
-ELSEWHERE = (
-    "Approve them, or say what to change, in the task’s session at the Mac, or in its "
-    "thread in your Inbox."
+IN_SESSION = "Approve them, or say what to change, in the task’s session at the Mac."
+IN_INBOX = (
+    "Approve them, or say what to change, in the task’s thread in your Inbox, or type your "
+    "answer in the task’s session at the Mac."
 )
 
 
@@ -54,12 +58,15 @@ def card(world: World, seen: Seen, took: str | None = None) -> Approve:
         change=None if text is None else change_of(task),
         criteria=written(world, seen, text),
         took=took,
-        words=words_of(text, took=took),
+        words=words_of(text, took=took, talk=place.talk(task, seen.busy)),
     )
 
 
-def words_of(text: str | None, *, took: str | None) -> str | None:
-    """Where the owner approves them, until his answer is on record."""
+def words_of(text: str | None, *, took: str | None, talk: bool) -> str | None:
+    """Where the owner approves them, until his answer is on record: in the task's session
+    in a talk, else in its thread in his Inbox."""
     if took is not None:
         return None
-    return UNWRITTEN if text is None else ELSEWHERE
+    if text is None:
+        return UNWRITTEN
+    return IN_SESSION if talk else IN_INBOX
