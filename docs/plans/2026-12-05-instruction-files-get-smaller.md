@@ -103,12 +103,14 @@ them with no other part. This keeps its words and adds the place; it is no new f
    (the installed command's name, the install lines of the landing page), name it beside the one
    the criterion names. The history's opening says where the full text of a moved line is in git:
    add that the four lines of this task are in git at `64d4099e0`. No other bullet changes, and
-   `tests/unit/guides/test_rulings.py` must find each named test. Serves criterion 5. Files:
+   `tests/unit/guides/test_rulings.py` must find each named test. Builds on task 2. Serves
+   criterion 5. Files:
    `docs/rulings/rulings.md`, `docs/rulings/history.md`, and `tests/unit/guides/test_rulings.py`
    only when its lists of kept or held rules name these four.
 
-Tasks 1 and 2 run one after the other, since both edit `SKILL.md`; tasks 3 and 4 touch other files
-and run beside them. Criterion 6 is the lead's report and the pull request: the counts on the base
+Tasks 1, 2 and 4 run one after the other: tasks 1 and 2 both edit `SKILL.md`, and tasks 2 and 4
+both edit `docs/rulings/history.md`, which rule 5 of `agents/lem-builder.md` commits as a whole
+path (plan talk, question 4). Task 3 touches only `AGENTS.md` and runs beside them. Criterion 6 is the lead's report and the pull request: the counts on the base
 are in the criteria, and the lead counts the tip after the last task.
 
 ## Decisions
