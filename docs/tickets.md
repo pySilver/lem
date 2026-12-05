@@ -45,7 +45,8 @@ Lem does not move it back.
 ### Start a task from a ticket
 
 Type `/lem new` and the key or the address of the ticket: `/lem new ABC-12`. The ticket is the
-request, and Lem uses the branch name from Linear. `/lem read ABC-12` only shows the ticket.
+request, and Lem uses the branch name from Linear. To see the ticket and start no task, tell Lem
+"show me ABC-12".
 
 ### When Linear does not connect
 
@@ -86,7 +87,7 @@ Lem uses the issues of the repository that `origin` names. It refuses an issue o
 Type `/lem new` and the number or the address of the issue: `/lem new 42`, or
 `/lem new https://github.com/OWNER/REPO/issues/42`. The text of the issue is the request. When the
 text is empty, the title is the request. The comments under the issue are not part of the request.
-`/lem read 42` only shows the issue.
+To see the issue and start no task, tell Lem "show me issue 42".
 
 When the issue is closed, Lem asks you whether you want the work again. One issue goes to one task
 at a time. A task that landed keeps its issue: for new work on a reopened issue, type the request

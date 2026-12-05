@@ -99,7 +99,7 @@ Lem merges a safe green change, and you merge the others.
 | `/lem` | the list of what waits for you, and the board |
 | `/lem status <task>` | the board of one task |
 | a chord in agterm (`ctrl+cmd+t`), after you add the keymap line that `lem doctor` gives | pick a task: you go to its session, or its board opens when no session runs it |
-| `/lem plan <request>` | a standard-track task that stops after its plan. `/lem build` builds it |
+| `/lem <request>, plan only` | a standard-track task that stops after its plan. "build it" in its session builds it |
 | `/lem land <task>` | you merge an open pull request yourself |
 | `/lem park [task]`, `/lem resume [task]` | you put a stopped task aside, or go back to it |
 | `/lem be-careful [task]`, `/lem standard-track [task]`, `/lem drop [task]` | you change a task: careful until the merge, the standard track until its pull request, or stopped |
@@ -107,7 +107,20 @@ Lem merges a safe green change, and you merge the others.
 | `/lem serve tailscale` | your phone gets the board |
 | `/lem learn` | Lem puts your correction into the file that owns the step |
 
-Plain words that say the same work too. After a `/lem` in a session, plain words also start a
+Plain words that say the same work too. Other work has no command. Tell Lem in your own words,
+for example:
+
+- "show me ABC-12" shows the ticket, and starts no task.
+- "use codex/gpt-6.2-sol:high as the reviewer here" sets [the seat](settings.md#seats) for this
+  repository on this computer.
+- "which computers are joined" lists the
+  [joined computers](phone.md#two-computers-one-address), and whether each answers.
+- "stop the board's server" stops the [board server](board.md#the-server).
+
+In the session of a task, words that name no task act on that task: "drop it" drops it. When your
+words can mean two things, Lem asks one question in one line, with its guess first.
+
+After a `/lem` in a session, plain words also start a
 skill. "Let's brainstorm this" starts `interview-me`. "Argue both sides" starts `dialectic`.
 
 | You type | When you use it |
