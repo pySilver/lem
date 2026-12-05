@@ -85,9 +85,17 @@ flowchart TD
      server's `carried.unsent` ever sends a talk's ask.
    - `lem ask page` refuses an ask whose `place` is `inbox`, with a code of its own and a fix that
      says the question waits in the Inbox, and the owner may type his answer in the session.
-   - The server makes no message for a talk's `request` or `order` hold (`addons/inbox/source.py`,
-     `shaped`, with the task's mode and the machine's word); a task that goes alone keeps today's
-     message.
+   - The server makes no message, now or later, for a `request` or `order` hold that was put in a
+     talk (`addons/inbox/source.py`, `shaped`): the place of the hold's question is fixed by the
+     moment it was put, as an ask's is, and a later word does not move it (criterion 1, "now or
+     later"). The hold tells that moment itself, with no new key: its `since` (`records/holds.py`,
+     `OwnerHold`) is before the word that sends the task alone now (`mode_since` of a "go alone",
+     the `at` of the "busy" that `alone.busy_holds` reads), or the task goes alone by no cause and
+     takes no night's path. Such a hold waits in the session until he answers there, also after
+     "go alone" or "busy"; a `request` or `order` hold put while the task already goes alone (an
+     order that names no task Lem can tell, `stages/new.md`, step 1) keeps today's message in the
+     Inbox. A test holds a `request` hold of a talk, then "busy", and finds no message after the
+     server's next look; and an `order` hold put after "go alone", and finds its message.
    - Serves criteria 1, 2, 3, 7, 8. Files: `src/lem/records/asks.py`, `src/lem/model/asks/kind.py`
      (or a new module beside it), `src/lem/model/asks/kept.py`, `src/lem/app/asks/put.py`,
      `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/criteria_ask.py`,
