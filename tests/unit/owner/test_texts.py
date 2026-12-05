@@ -60,6 +60,43 @@ def test_a_tasks_corrections_are_subcommands_and_no_text_marks_him_away() -> Non
     assert "`lem owner back`" in correct
 
 
+def flat(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+def bullet(rulings: str, head: str) -> str:
+    """The bullet of the rulings whose bold sentence starts with `head`, its lines joined."""
+    found = [one for one in rulings.split("\n- ") if one.startswith(f"**{head}")]
+    assert len(found) == 1, (head, found)
+    return " ".join(found[0].split())
+
+
+def test_the_rulings_and_the_docs_name_the_owners_five_words() -> None:
+    """Criterion 11 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`: the five
+    bullets of the rulings, the merge line gone from the skill, and the docs page on when Lem
+    needs him."""
+    docs = SKILL.parents[1] / "docs"
+    rulings = (docs / "rulings" / "rulings.md").read_text(encoding="utf-8")
+    alone = bullet(rulings, "A task runs with him or alone")
+    for word in ('"with me"', '"busy"', '"back"'):
+        assert word in alone
+    assert '"busy" and "back" reach each joined machine' in bullet(
+        rulings, "Lem knows no machines"
+    )
+    assert 'his "busy"' in bullet(rulings, "One Lem for one repository")
+    assert "a task that goes alone get the read" in bullet(
+        rulings,
+        "In an interview, when each acceptance criterion names only the developer",
+    )
+    assert 'his "go alone" lets the changed criteria go' in bullet(
+        rulings, "After he changes the criteria, he approves the changed criteria again"
+    )
+    assert "A task that ran without him is merged as any other" not in text("SKILL.md")
+    page = flat(docs / "when-lem-needs-you.md")
+    for word in ("go alone", "go alone, plan only", "with me", "busy", "back"):
+        assert f'**"{word}"**' in page
+
+
 def test_read_shows_a_ticket_and_writes_nothing_to_it() -> None:
     read = row("SKILL.md", "`read <ticket>`")
     assert "it opens no task and writes nothing to the ticket" in read
