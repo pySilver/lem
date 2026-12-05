@@ -113,11 +113,14 @@ One run of the words, on the machine of criterion 8:
    - The machine's word: `lem owner busy` and `lem owner back` (the noun `owner` comes back;
      `64da7c8be` removed its old verbs). They write a new file of Lem's home folder,
      `busy.json` (the word, its moment, the machine that heard it first), never `owner.json`,
-     which Lem 0.4.7 left on some machines. While busy, every task not ended in each repository
-     the machine's board shows gets the merge mark of the bullet above, with the why "busy since
-     HH:MM"; the board server keeps that true at each look before any merge it runs, so a task
-     opened while busy has the mark before its first merge. A task opened while busy goes alone
-     by the rule of "How it works".
+     which Lem 0.4.7 left on some machines. `lem owner busy` writes the file first, then the
+     merge mark of the bullet above on every task not ended in each repository the machine's
+     board shows, with the why "busy since HH:MM". A task opened while busy goes alone by the
+     rule of "How it works", and `lem task open` writes the mark into its first record when the
+     file says busy. Each act that takes the task alone (task 1's withdrawal, task 2's `lem ask
+     put` and `lem criteria approve --alone`) writes the mark in its own record write when it is
+     not there, so a stop of `lem owner busy` between the file and the last task, or a `back`
+     before any look, leaves no task that acted alone without the mark (decision 4).
    - One rule of "How it works" in `model/` (a pure function of the task, its request's writer
      and the busy word), and `lem task show` gives its answer as `alone` with its cause (`word`,
      `busy`, `night`) and `plan_only`. The wake `lem: SLUG owner` goes to the task's live session
@@ -212,9 +215,11 @@ One run of the words, on the machine of criterion 8:
 3. **"busy" lives in a new file of Lem's home folder.** Criterion 7 makes it hold in every
    repository of the machine. `owner.json` is not reused: Lem 0.4.7 left it on machines, and
    its old form would read as a word.
-4. **A task opened while busy gets the mark from the server's look**, not from `lem task open`,
-   so a task of any repository, opened by any path, is covered by one writer; the look runs
-   before each merge the server makes.
+4. **The mark is written where the task goes alone, in the same record write**: by the task's
+   word, by `lem owner busy` on every task not ended (and by a joined machine's take of "busy",
+   task 4), by `lem task open` while busy, and by each act that takes an option for him when the
+   mark is not there yet. No look of the server writes it, so the order of `back`, an act and a
+   look cannot leave a task that went alone with a merge the agent may take (criterion 3).
 5. **In a task that goes alone, `lem ask put` records no ask.** A question never sent has no
    wait, so the count of task 6 does not see it; its pick is a decision on record, which the pull
    request lists.
