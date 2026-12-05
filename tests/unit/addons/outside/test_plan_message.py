@@ -2,9 +2,13 @@
 `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 5): in a task that went alone it
 opens with each option Lem took for the owner, then the approved criteria, then the other
 decisions, with the plan attached and its choices Build and Drop; a task that never went alone
-keeps the message it had."""
+keeps the message it had.
+
+Only the cases of "busy" import its record, inside them: laid over the commit before the change,
+the cases of the word fail on the message itself."""
 
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
 import pytest
 from msgspec.structs import replace
@@ -14,12 +18,13 @@ from fakes.records import MOMENT
 from lem.addons.inbox import payload, source
 from lem.model.decisions import marks
 from lem.model.owner.looks import Look, Row, Session
-from lem.model.task import merge_mark
-from lem.records.busy import Busy
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
+
+if TYPE_CHECKING:
+    from lem.records.busy import Busy
 
 SLUG = "export-notes-in-order"
 PLAN = "/work/export-notes-in-order/docs/plans/2026-12-05-export-notes-in-order.md"
@@ -41,7 +46,8 @@ MARK = Taken(
     why="go alone",
     by="owner",
 )
-BUSY_MARK = replace(MARK, why=merge_mark.busy_why(MOMENT))
+# The why of the mark of his "busy" said at MOMENT (`model/task/merge_mark.busy_why`).
+BUSY_MARK = replace(MARK, why=f"busy since {MOMENT:%Y-%m-%d %H:%M} UTC")
 LEAD = Taken(
     id=3,
     at=SAID,
@@ -84,7 +90,9 @@ def found(busy: Busy | None, /, **task: object) -> source.RowFacts:
         **task,
     )
     row = Row(kind="plan", key=f"plan:{SLUG}", task=SLUG, since=SAID)
-    look = Look(record=record, session=Session(live=True, since=MOMENT), busy=busy)
+    look = Look(record=record, session=Session(live=True, since=MOMENT))
+    if busy is not None:
+        look = replace(look, busy=busy)
     return source.RowFacts(row=row, look=look, claude="lead", now=SAID)
 
 
@@ -138,6 +146,8 @@ def test_a_task_that_went_alone_opens_with_lems_options_then_criteria_and_decisi
 
 @pytest.mark.parametrize("word", ("busy", "back"))
 def test_a_task_that_went_alone_by_busy_and_took_no_option_says_so(word: str) -> None:
+    from lem.records.busy import Busy
+
     said = Busy(word="busy", at=MOMENT, machine="studio")
     now = replace(said, word=word, at=SAID)
     shown, attached = sent(found(now, decisions=(BUSY_MARK, LEAD)))
@@ -150,6 +160,8 @@ def test_a_task_that_went_alone_by_busy_and_took_no_option_says_so(word: str) ->
 
 
 def test_a_task_that_never_went_alone_keeps_the_message_it_had() -> None:
+    from lem.records.busy import Busy
+
     back = Busy(word="back", at=MOMENT, machine="studio")
     for facts in (
         found(None, decisions=(LEAD,)),

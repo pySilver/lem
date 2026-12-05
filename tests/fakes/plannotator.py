@@ -23,7 +23,9 @@ asked (`lists`).
 It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
 `Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
 step, laid over the commit before it by the check of the criteria, fails at the import of the
-code it tests, not at this fake.
+code it tests, not at this fake. The list's row (`ThreadRow`), which the plan of 2026-12-05 adds,
+is imported only where a row is built, for the same reason: a case of that plan that lists no
+thread fails on its own unit, not at this fake.
 """
 
 import re
@@ -38,10 +40,10 @@ from lem.kernel.errors import Fault, Refusal
 from lem.ports import plannotator_inbox, plannotator_threads
 from lem.ports.plannotator import Page, PageFile, Version
 from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
-from lem.ports.plannotator_list import ThreadRow
 from lem.ports.plannotator_threads import Author, Thread, ThreadMessage
 
 if TYPE_CHECKING:
+    from lem.ports.plannotator_list import ThreadRow
     from lem.ports.plannotator_pages import AnnotateEnd
     from lem.ports.plannotator_threads import ThreadAnswer, ThreadQuestion
 
@@ -251,6 +253,8 @@ class FakePlannotator:
         return tuple(self.row_of(thread_id) for thread_id in newest)[:limit]
 
     def row_of(self, thread_id: str) -> ThreadRow:
+        from lem.ports import plannotator_list
+
         named = (
             one.thread for sent, one in self.messages if sent.thread_id == thread_id
         )
@@ -259,7 +263,7 @@ class FakePlannotator:
             for thread, one in self.posts
             if thread == thread_id and one.author.kind == "person"
         ]
-        return ThreadRow(
+        return plannotator_list.ThreadRow(
             thread_id=thread_id,
             thread_name=next(named, None),
             last_person_message_id=people[-1] if people else None,
