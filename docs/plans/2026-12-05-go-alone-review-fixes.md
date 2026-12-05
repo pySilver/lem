@@ -149,7 +149,17 @@ flowchart TD
    only what the case uses, so on the base it fails at that part of the case, the owner's
    "busy" (the import of `lem.records.busy`, which the case's `busy` run uses), and at nothing
    the case does not use: that is criterion 3 as the owner approved it. The case keeps both runs,
-   by his word and by his "busy"; the report quotes the base run's last lines.
+   by his word and by his "busy"; the report quotes the base run's last lines. The ladder took
+   this reading (decision 5, by the personas). Two facts the brief check of that decision found:
+   the case also uses `unit/owner/alone_world.py`, which pull request 216 added, so on the base
+   the file fails at `lem.records.busy` first and at that helper after it; and the landing's proof
+   (`lem criteria red`) runs each test line on this task's own base, `main`, where the breaker
+   case passes, so the moved case is refused there as a proof (`model/landing/checks_red.py`,
+   `PASSED`). So criterion 3's test line in this plan is not the moved case: it is a test that
+   fails on `main`, such as a check that the test line of criterion 4 in
+   `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md` names the new file and that the
+   file holds the case, or else `- no test: REASON` with the run on `bbb77cbc3` that the report
+   quotes. The lead chooses which, by `stages/build.md`, "the criteria".
 
 ## Plan talk
 
@@ -215,6 +225,20 @@ The mechanisms the repairs added:
   which rests on the ask's fix 2 and criterion 2 (the reviewer's word); a design choice.
 - The run of due effects in the same-word sweep (question 5): a change of the decision on fix 2
   (Decisions, third bullet); the reviewer's issue with it makes it a design choice.
+
+The design choices, after the talk, by `stages/plan.md`, step 5 (the decisions log of the task):
+
+- Question 1, decision 4, by the gate (cheap): the plan as it stands, the read of `busy.json` in
+  the sweep's make, with the gap of the record lock's wait accepted. Reversing it later is one
+  small change (the read inside the locked change of `store/tasks.py`, `update`), and its bad
+  outcome is a logged pick he can overturn.
+- Question 5, decision 3, by the gate (checkable): the plan as it stands, open questions and every
+  due effect, page stops too. A second stop of one page changes nothing: `adapters/plannotator_stop.py`,
+  `stop`, returns on `ProcessLookupError` when the page's group is gone, and
+  `adapters/plannotator_ends.py`, `stop`, returns before any signal for a page of an earlier
+  command that holds its decision.
+- Question 4, decision 5, by the personas (developer and teammate, two of two, one family): the
+  plan as it stands, with the two facts of its brief check now in task 3.
 
 The decision on fix 2's same-word sweep was named by questions 1, 5 and 6. No question was raised
 after the list, and no addition was refused as unpriced.
