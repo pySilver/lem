@@ -56,6 +56,11 @@ if TYPE_CHECKING:
     from lem.records.record import Record as TaskRecord
     from lem.records.task import Task
 
+# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where the server still sends, reads
+# and withdraws them after the update (criterion 8 of
+# `docs/plans/2026-12-05-one-question-one-place.md`).
+pytestmark = pytest.mark.usefixtures("asked_as_before")
+
 OPEN = Door(running=True, url="http://127.0.0.1:19080", why="no tailnet address")
 # The Claude Code id of the session that the release before's note went as, now gone.
 GONE = "00000000-1111-4222-8333-444444444444"

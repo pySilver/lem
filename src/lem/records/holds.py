@@ -16,12 +16,21 @@ type OwnerWait = Literal[
 ]
 
 
+# Where the question of an owner's hold waits, fixed by the write that puts the hold: in the
+# task's session (a talk), or in the task's thread in the Inbox.
+type HoldPlace = Literal["session", "inbox"]
+
+
 class OwnerHold(Tagged, tag="owner", frozen=True, kw_only=True):
-    """The task waits for the owner's answer on `on`; `line` is what the stage says."""
+    """The task waits for the owner's answer on `on`; `line` is what the stage says; `place`
+    is where its question waits, as the task stood when the hold was put
+    (`model/asks/place.py`): a hold of the release before, with no key, keeps its message in
+    the Inbox."""
 
     on: OwnerWait
     line: str
     since: Moment
+    place: HoldPlace = "inbox"
 
 
 class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):

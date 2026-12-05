@@ -25,6 +25,10 @@ from unit.criteria.world import FULL, SMALL
 if TYPE_CHECKING:
     from lem.records.asks import Ask
 
+# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where they still wait after the
+# update (criterion 8 of `docs/plans/2026-12-05-one-question-one-place.md`).
+pytestmark = pytest.mark.usefixtures("asked_as_before")
+
 PROMPT = f"Approve the criteria of {world.SLUG}?"
 # A line that opens a block of the Inbox: `:::` and a name, at any indent (Plannotator 0.29.17,
 # `DIRECTIVE_OPEN_RE`).

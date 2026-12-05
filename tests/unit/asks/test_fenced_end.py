@@ -30,6 +30,10 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator_inbox import Message, Sent
 
+# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where they still wait after the
+# update (criterion 8 of `docs/plans/2026-12-05-one-question-one-place.md`).
+pytestmark = pytest.mark.usefixtures("asked_as_before")
+
 # Criterion 1: option B holds a code sample in a fence of backticks, and one line of it is `:::`.
 FENCED = """# The export form
 

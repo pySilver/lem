@@ -111,6 +111,7 @@ def shown(where: World, slug: str) -> listing.Row:
     return listing.shown(where.checkout, slug)
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_busy_then_go_alone_then_back_as_criterion_8_tells_it(shop: World) -> None:
     machine = Machine(shop)
     heard = machine.busied()

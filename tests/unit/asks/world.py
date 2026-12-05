@@ -10,13 +10,15 @@ from msgspec.structs import replace
 from fakes.records import record
 from lem.app.asks import put, recorded, show
 from lem.app.decisions.writing import updated
-from lem.model.asks import kept
+from lem.model.asks import kept, place
 from lem.records.ask_steps import Page
 from lem.records.holds import OwnerHold
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
     from fakes.plannotator import FakePlannotator
     from lem.records.asks import Ask
@@ -30,6 +32,10 @@ INTERVIEW = OwnerHold(
     on="interview", line="the interview waits for the owner", since=EARLY
 )
 CRITERIA = OwnerHold(on="criteria", line="the criteria wait for the owner", since=EARLY)
+# A wait of the owner's that is no talk: its questions go to the task's Inbox thread alone.
+FACT = OwnerHold(
+    on="fact", line="the investigation waits for one more fact", since=EARLY
+)
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
 # guess, one with a chart.
@@ -96,6 +102,12 @@ def task(checkout: Path, slug: str = SLUG, **fields: object) -> Record:
     """A task of the workspace, shaping under the interview unless `fields` say otherwise."""
     made = record(slug, **{"status": "shaping", "hold": INTERVIEW, **fields})
     return tasks.create(checkout / places.STATE, made)
+
+
+def inbox_task(checkout: Path, slug: str = SLUG, **fields: object) -> Record:
+    """A task of the workspace whose questions go to its Inbox thread: its investigation waits
+    for one more fact of the owner's, which is no talk."""
+    return task(checkout, slug, **{"hold": FACT, **fields})
 
 
 def read(checkout: Path, slug: str = SLUG) -> Record:
@@ -206,3 +218,11 @@ def criteria_task(checkout: Path, text: str, hold: OwnerHold = CRITERIA) -> Path
     path = folder_of(checkout) / "criteria.md"
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def as_before(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each ask of a talk goes to the task's Inbox thread, as Lem 0.4.23 (`BEFORE`) sent it:
+    the record it writes is the one that release wrote, since an ask of the Inbox leaves its
+    `place` out, and such an ask still waits there after the update (criterion 8 of
+    `docs/plans/2026-12-05-one-question-one-place.md`)."""
+    monkeypatch.setattr(place, "talk", lambda task, busy: False)

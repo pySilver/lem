@@ -138,6 +138,7 @@ def test_go_alone_under_a_message_no_ask_names_sends_the_task_alone_at_the_inbox
     assert taken(world) == ()
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_go_alone_takes_the_waiting_question_and_the_session_reads_no_answer_in_it(
     world: World,
 ) -> None:
@@ -178,6 +179,7 @@ def test_the_server_took_the_word_first_and_the_session_runs_nothing_twice(
     )
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_a_thread_is_found_by_the_tasks_name_and_by_its_asks_receipts(
     world: World,
 ) -> None:

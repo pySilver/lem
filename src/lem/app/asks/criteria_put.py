@@ -8,10 +8,14 @@ answers that flagged a criterion, which a read of this text that doubts one requ
 change's pairs and loads, and his directions (`criteria_parts.py`). Then the task's
 `criteria.md` whole, as the Inbox draws it: each line that would open a block of the Inbox
 changed and every other line as it is, with their grilling after them, then one question,
-"Approve the criteria of SLUG?", with Yes and No, always last; the Inbox gives every question a
-box for his note. A copy of the same criteria is attached, so a note on a line comes back with
-that line. It is written before its send (`criteria_ask.py`), sent as the session that runs the
-command, and each effect an older criteria's ask owes runs after it.
+"Approve the criteria of SLUG?", with Yes and No, always last. It has one place
+(`model/asks/place.py`): in a talk the session alone, as one page over it for the standard track's
+set and one line for the fast track's one criterion, with nothing sent, no copy attached and no
+Inbox that must run; otherwise the task's thread in his Inbox, which gives every question a box
+for his note, with a copy of the same criteria attached, so a note on a line comes back with that
+line. It is written before its send (`criteria_ask.py`), which reads its place in that write;
+sent, when its place is the Inbox, as the session that runs the command; and each effect an older
+criteria's ask owes runs after it.
 
 In a task that goes alone now and whose criteria wait for no yes of his, the ask is refused before
 anything is read or written: the criteria take the personas' read and `lem criteria approve
@@ -27,7 +31,7 @@ from lem.app.asks.put import Put, said
 from lem.app.criteria import texts, where
 from lem.app.tasks import alone_read
 from lem.kernel import clock, locks
-from lem.model.asks import made
+from lem.model.asks import made, place
 from lem.model.criteria import alone_approval
 from lem.model.owner import alone
 
@@ -54,21 +58,24 @@ def put(
     above: Path | None = None,
 ) -> Put:
     """Ask the owner's yes to the criteria that wait for it, with the session's part of the
-    file `above` over them, and send it as the session."""
+    file `above` over them, in its one place: sent as the session when that is the Inbox, which
+    must run then."""
     here = where.acting_of(folder, slug)
     asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
     session = criteria_parts.checked(here, raw, above)
-    inboxes.running(plannotator)
+    if not place.talk(here.read().task, alone_read.word()):
+        inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
-        ask = criteria_ask.written(here, here.read(), raw, session)
-    done = send.sent(
-        plannotator,
-        (here.workspace.state, slug),
-        ask,
-        made.sender_of(claude),
-        clock.now(),
-    )
+        done = criteria_ask.written(here, here.read(), raw, session)
+    if done.place == place.IN_INBOX:
+        done = send.sent(
+            plannotator,
+            (here.workspace.state, slug),
+            done,
+            made.sender_of(claude),
+            clock.now(),
+        )
     return Put(
         ask=done.id,
         kind=done.kind,

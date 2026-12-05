@@ -43,6 +43,11 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_inbox import Message, Sent
     from lem.ports.plannotator_threads import Thread
 
+# The asks of a talk as Lem 0.4.23 sent them to the Inbox, where the server still sends, reads
+# and withdraws them after the update (criterion 8 of
+# `docs/plans/2026-12-05-one-question-one-place.md`).
+pytestmark = pytest.mark.usefixtures("asked_as_before")
+
 # The Inbox runs and has no tailnet address: it takes the ask all the same (criterion 10).
 OPEN = Door(running=True, url="http://127.0.0.1:19080", why="no tailnet address")
 NOW = world.EARLY + timedelta(minutes=5)
@@ -130,7 +135,7 @@ def written(checkout: Path, tmp_path: Path, text: str = world.TWO_ASK) -> str:
     path = world.ask_file(tmp_path / "session", text)
     asked = recorded.Asked(path=path, claude=world.SESSION)
     state = checkout / places.STATE
-    return recorded.written(state, world.SLUG, asked, text).id
+    return recorded.written(state, world.SLUG, asked, text).ask.id
 
 
 def openers(body: str) -> list[str]:
