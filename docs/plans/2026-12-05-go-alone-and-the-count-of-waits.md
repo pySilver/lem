@@ -162,6 +162,18 @@ One run of the words, on the machine of criterion 8:
      and none for his No on record (`no_on_record`) or a change before. A request somebody else
      wrote is approved alone only by the task's own word (criterion 7). An approval of his or of
      a read on record still refuses: nothing waits then.
+   - His answer stays as he gave it: `approve.approved` writes the wait's Yes
+     (`yes.answered_yes`) for his own approval only, never for `alone`. An approval `alone` ends
+     the wait by its number (`recorded`, `ended_by`), and his No stays on the wait's question as
+     he gave it. A night's task holds no wait of his (`answered_yes` returns it as it is), so
+     this changes nothing for it.
+   - In a task that goes alone by his word or by busy, `--alone` refuses when no read of the
+     personas ended after the newest change of the criteria (`PersonaRead.changes` against
+     `Criteria.changed`, the order `propose_criteria.py` reads), on either track. It prevents
+     criteria approved for him that no persona read (criterion 2); the input is a session that
+     calls `--alone` before the read, as the fast track's route does today; realistic, since that
+     route has no read (question 6); without it nothing catches it, as the landing's `unread`
+     rule passes the fast track. A night's task keeps its own path.
    - The personas' read is never skipped in a task that goes alone (`model/criteria/skip.py`
      `refused`, beside the night's refusal); a skip on record before the word is taken back by
      the word, so the read runs.
