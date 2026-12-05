@@ -71,18 +71,22 @@ flowchart TD
    "busy" writes no word, and the marks are written before the sweep (`app/owner/busy.py`
    `busied`), so on a task with no question that waits the record never changes, and no session
    wakes. The base before pull request 218 sent `lem: SLUG owner` there.
-   The sweep that `busied` runs (the owner's `lem owner busy`, and a joined machine's newer
-   "busy" through `addons/peers/busy_take.py` `taken`) wakes the live session of each task it
-   sweeps, changed or not, and says so in `Went.woke`. The sweep of the same "busy" heard again
-   (`busy_task.one_owed`, through `busy_repos.owed`) wakes only when its write changed the
-   record. "go alone" and "with me" keep their rule: a word that is not newer than the task's
+   The sweep of a "busy" that `busy.said` wrote (decision 2: the owner's `lem owner busy`, and a
+   joined machine's newer "busy" through `addons/peers/busy_take.py` `taken`) wakes the live
+   session of each task it sweeps, changed or not, and says so in `Went.woke`. A sweep of a
+   "busy" that `said` did not write (a take of the same word that lost the race of decision 2) and
+   the sweep of the same "busy" heard again (`busy_task.one_owed`, through `busy_repos.owed`)
+   wake only when the write changed the record. `busied` gives `written` to
+   `busy_task.sweeping`. "go alone" and "with me" keep their rule: a word that is not newer than the task's
    word writes nothing and wakes nothing. How the sweep tells `gone` to wake is the builder's
    choice; the gates (wemake's counts of members and arguments) may decide the place.
    Tests in `tests/unit/owner/test_busy.py`: a typed `lem owner busy` on a task with a live
    session and no question wakes it once; a second typed `lem owner busy`, after a first one whose
    wake did not run, wakes it; each fails on `de100cbea`. In
    `tests/unit/addons/outside/test_busy_peers.py`: the same "busy" taken again on a task that owes
-   nothing wakes no session.
+   nothing wakes no session; a second take of a newer "busy" that enters `busied` after the first
+   take wrote the file (`said` gives `written` false) wakes no session of a task that owes
+   nothing, while the first take woke it once.
    Correct what the change makes false: the docstrings of `alone_one.py` ("A word that changes
    nothing on the record writes nothing and wakes no session"), `alone_word.py`, `busy.py`,
    `busy_task.py` and `busy_repos.py`. `skills/lem/stages/correct.md` already says that "busy"
@@ -103,10 +107,17 @@ flowchart TD
   dropped task's record, reads a second record that retention may fold. The new key goes beside
   the old ones, as the rule for a change of a record's form says; the release after the next may
   drop it with the read of `night_form.py`.
-- **"Typed or newer" is the sweep of `busied`, and "heard again" is the sweep of `owed`.** Both
-  the owner's command and a joined machine's newer word reach `busied`, and only the same word
-  heard again reaches `owed` (`addons/peers/busy_take.py` `taken`), so the place of the sweep says
-  which "busy" it is, with no new fact on the record.
+- **"Typed or newer" is a "busy" that `store/busy.py` `said` wrote; "heard again" is one it did
+  not write** (question 2 of the plan talk). `said` writes the file only for a word newer than
+  the file's, under `busy.lock`, and gives `written`. The owner's typed `lem owner busy` carries
+  the moment he typed it, newer than the file's, so its `said` writes, a second typed one too; a
+  joined machine's newer word writes too. The same word heard again writes nothing, also when two
+  takes of it pass the first read of `addons/peers/busy_take.py` `taken` at once and both enter
+  `busied` (the peer route and the look each take in a worker thread, `busy_route.heard`,
+  `busy_word.exchanged`): the lock lets one write, and the other's `written` is false. The place
+  of the sweep cannot say that, since both takes reach `busied`. So `busied` gives `written` to
+  its sweep (`busy_task.sweeping`), and task 2 wakes a task the record of which stays as it was
+  only after a write. No new fact goes on the record, and no new lock: the one of `said` decides.
 
 ## What it will not verify
 
