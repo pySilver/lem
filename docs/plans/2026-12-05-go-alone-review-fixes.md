@@ -17,16 +17,21 @@ Size: full, because the four fixes reach three rules of pull request 216: the ni
    4. At 09:00 he says "go alone" on it.
    5. Its next question takes its recommended option, is logged as a decision of Lem's, and does not reach his Inbox.
    6. `lem criteria approve tidy-export-names --alone` approves its criteria without him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_criteria.py` in `tests/unit/owner/test_alone_criteria.py`
 2. A question that still waits on a joined machine after it took the owner's "busy" is taken at a later look of the two machines, also when both already hold the same "busy", whichever of the two joined the other.
    1. The MacBook and the Mac mini are joined; the mini sleeps, and its task export-notes-in-order waits on a question in the owner's Inbox.
    2. He types `/lem busy` on the MacBook at 08:00.
    3. The mini wakes at 09:00 and takes "busy" before its Inbox answers, so the question stays open.
    4. At a later look of the two machines, the mini takes the same "busy" again: the question leaves his Inbox with "No longer asked: you are busy", and takes its recommended option.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_busy_peers.py` in `tests/unit/addons/outside/test_busy_peers.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 3. The proof of criterion 4 of pull request 216 (the breaker still stops a task that went alone) is a test of its own: on the base of pull request 216 it fails in the breaker's case itself, not at the import of a module that the case does not use.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_breaker_proof.py` in `tests/unit/owner/test_breaker_proof.py`
 4. A "busy" that reaches a machine after the owner's newer "with me" on a task leaves that task without the owner's merge mark: its pull request does not say that it ran without him, and its merge goes as for any task he was with.
    1. At 10:00 the owner says "with me" on gift-note-in-export.
    2. A "busy" of 09:00 reaches this machine later, from the joined Mac mini.
    3. gift-note-in-export gets no merge mark from that "busy", and the merge agent reads it as a task of his.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy.py` in `tests/unit/owner/test_busy.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 
 ## How it works
 
