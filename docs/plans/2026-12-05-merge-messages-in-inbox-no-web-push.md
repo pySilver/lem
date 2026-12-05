@@ -145,10 +145,15 @@ sequenceDiagram
 3. **The explainer page** (criteria 2, 4). A setting `branch.explainer`, `true` by default, in
    the project's file, and in the developer's own files as `false` only (as `land` takes only
    `"owner"` there). The finder of the skill (`cli/doctor/explainer.py`'s folders and plugins)
-   moves to `adapters/` so that the doctor, `lem land` and the server read one rule. For a merge
-   that is the owner's, with the setting on and the skill found, `lem land next SLUG` names a step
-   of the task's session, `explainer`, for the tip of the read; `lem land explainer SLUG` prints
-   the brief (`skills/lem/prompts/explainer.md`: load the skill, take its pull request path,
+   moves to `adapters/` so that the doctor, `lem land` and the server read one rule. The page is
+   no step of the landing: `phases.due` and `lem land next SLUG` do not change, and name the
+   owner's merge as today, so his merge from the board or a session (`merge_step.allowed`,
+   `merge_word.admits`) is taken while the page is made, and a page that is not made yet holds
+   nothing of his. For a merge that is the owner's, with the setting on and the skill found, the
+   task's session runs `lem land explainer SLUG` once the read that calls him is on record (step
+   7 of `land.md`, the bullet of a wait that is his); it prints the brief for the tip of that
+   read, or says that no page is owed and why (the setting off, the skill not found, a read that
+   does not call him); `lem land explainer SLUG` prints the brief (`skills/lem/prompts/explainer.md`: load the skill, take its pull request path,
    write the page to the task's `explainer.html`, run no `plannotator annotate`, change no other
    file); the session starts one builder with it (`spawn-builder`) and records its end with `lem
    land explainer SLUG --made` or `--missing WHY`, which writes `explainer.json` (the tip, made
