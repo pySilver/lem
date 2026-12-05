@@ -40,7 +40,7 @@ def not_shown(where: Where, started: Started, mac: Mac, why: str) -> Refusal:
     return Refusal(
         "page-not-shown",
         f"agterm did not show the page over the session ({why}), so Lem stopped it; its "
-        "questions still wait in the Inbox",
+        "questions still wait",
         f"once the session's overlay is free, {again}",
     )
 

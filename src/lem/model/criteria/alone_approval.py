@@ -20,15 +20,10 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, waits
 from lem.model.owner import alone
-from lem.model.task import merge_mark
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from lem.model.criteria.read import Sheet
     from lem.records.approvals import PersonaRead
-    from lem.records.busy import Busy
-    from lem.records.record import Record
     from lem.records.task import Task
 
 READ = (
@@ -131,9 +126,3 @@ def asked_of_him(task: Task, rule: alone.Alone) -> Refusal | None:
         "him nothing",
         READ.format(task.slug),
     )
-
-
-def marked(record: Record, busy: Busy | None, now: datetime) -> Record:
-    """The record after an approval without the owner, with his merge mark when the task goes
-    alone now by his word on it or his "busy" `busy` and has none (decision 4 of the plan)."""
-    return merge_mark.acted(record, busy, now)

@@ -7,9 +7,12 @@ The session runs it in the background: it checks the ask (`page_start.py`), open
 (`page_made.py`), shows it with no focus taken and marks the session as waiting
 (`page_shown.py`), and waits for its end (`page_wait.py`). Plannotator's own end, or his answer on
 disk when he closed the overlay after it, is read as `lem ask took --page N` reads it
-(`took_page.py`); Lem's stop after an answer elsewhere reads nothing; his close with no answer
-marks the ask `dismissed`, and no page of it opens again until he asks for it (`--again`).
-Whatever ended it, the page's file goes, its overlay closes, and its program stops.
+(`took_page.py`); his close with no answer marks the ask `dismissed`, and no page of it opens
+again until he asks for it (`--again`). Lem's stop reads nothing, and the command reports its
+cause (`model/asks/page_cause.py`): `answered` after his answer typed in the terminal (or, for an
+ask of Lem 0.4.23, sent from the Inbox), `stopped` after "go alone" or "busy", `withdrawn` after
+any other close (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). Whatever ended it,
+the page's file goes, its overlay closes, and its program stops.
 """
 
 from contextlib import ExitStack
@@ -21,14 +24,15 @@ from lem.app.asks import (
     page_start,
     page_stop,
     page_wait,
+    taking,
     took_page,
 )
 from lem.app.asks.page_where import where_of
 from lem.app.asks.took_out import PageEnd, Took
-from lem.model.asks import page_end
+from lem.model.asks import page_cause, page_end
 from lem.ports.plannotator_pages import Dismissed
-from lem.records.ask_steps import Ended
 from lem.records.base import Frozen
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -37,48 +41,72 @@ if TYPE_CHECKING:
     from lem.app.asks.page_where import Started, Where
 
 CLOSED = (
-    "The owner closed the page with no answer. Go on in the chat: its questions still wait in "
-    "the Inbox, and no page opens again until he asks for it (then {again})."
+    "The owner closed the page with no answer. Go on in the chat: its questions still wait, "
+    "and no page opens again until he asks for it (then {again})."
 )
-SAID = (
-    ("stopped", "The owner answered elsewhere, and Lem closed the page."),
-    ("answered", "The owner answered on the page."),
+ON_PAGE = "The owner answered on the page."
+# What the session says when Lem closed the page, by its cause.
+BY_LEM = (
+    (
+        "answered",
+        "The owner answered in the terminal (or the Inbox), and Lem closed the page.",
+    ),
+    ("stopped", "The task goes alone, and Lem took the picks: lem ask show {slug}."),
+    ("withdrawn", "Lem withdrew the questions, and closed the page."),
 )
 
 
 class Paged(Frozen, frozen=True, kw_only=True):
     """What `lem ask page` says: the task, the ask and its page, the page's address, how it
-    ended, what `took` said of its answers, why agterm's tree could not be read when it could
-    not, and the line the session says in the terminal."""
+    ended (Lem's stop by its cause), what `took` said of its answers, why agterm's tree could
+    not be read when it could not, and the line the session says in the terminal."""
 
     task: str
     ask: str
     page: int
     address: str
-    ended: Ended
+    ended: page_cause.Report
     took: Took | None = None
     unseen: str | None = None
     say: str
 
 
-def said(started: Started, slug: str, how: Ended) -> str:
-    """The line the session says in the terminal at the page's end."""
-    if how == page_end.DISMISSED:
-        return CLOSED.format(again=f"lem ask page {slug} {started.ask} --again")
-    return dict(SAID).get(how, "")
+def by_lem(where: Where, started: Started) -> tuple[page_cause.Report, None, str]:
+    """Lem's stop of the page, by its cause on record, and the line the session says."""
+    ask = taking.found(tasks.read(where.state, where.slug), started.ask)
+    cause = page_cause.cause_of(ask, started.page.number)
+    return cause, None, dict(BY_LEM)[cause].format(slug=where.slug)
 
 
-def taken(
+def read_end(
     where: Where, started: Started, waited: page_wait.Waited, mac: Mac
-) -> tuple[Ended, Took | None]:
-    """The page's end read and written: his decision through `took`, his close with no
-    answer as `dismissed`, Lem's stop as it is on record."""
+) -> tuple[page_cause.Report, Took | None, str]:
+    """The page's end read and written, and the line the session says: his decision through
+    `took`, his close with no answer as `dismissed`, Lem's stop by its cause on record."""
     end = Dismissed() if waited.how == "closed" else waited.end
     if end is None:
-        return "stopped", None
+        return by_lem(where, started)
     asked = PageEnd(ask=started.ask, page=started.page.number, end=end)
     took = took_page.took(where.folder, where.slug, asked, mac.plannotator)
-    return (page_end.DISMISSED if isinstance(end, Dismissed) else "answered"), took
+    if isinstance(end, Dismissed):
+        again = f"lem ask page {where.slug} {started.ask} --again"
+        return page_end.DISMISSED, took, CLOSED.format(again=again)
+    return "answered", took, ON_PAGE
+
+
+def paged(where: Where, started: Started, waited: page_wait.Waited, mac: Mac) -> Paged:
+    """What the command says of the page's end."""
+    how, took, say = read_end(where, started, waited, mac)
+    return Paged(
+        task=where.slug,
+        ask=started.ask,
+        page=started.page.number,
+        address=started.running.url,
+        ended=how,
+        took=took,
+        unseen=waited.unseen,
+        say=say,
+    )
 
 
 def shown_until_end(where: Where, started: Started, mac: Mac) -> Paged:
@@ -89,17 +117,7 @@ def shown_until_end(where: Where, started: Started, mac: Mac) -> Paged:
         stack.callback(page_shown.taken_down, shown, mac)
         page_shown.marked(shown, started, mac)
         waited = page_wait.waited(where, started, shown, mac)
-        how, took = taken(where, started, waited, mac)
-    return Paged(
-        task=where.slug,
-        ask=started.ask,
-        page=started.page.number,
-        address=started.running.url,
-        ended=how,
-        took=took,
-        unseen=waited.unseen,
-        say=said(started, where.slug, how),
-    )
+        return paged(where, started, waited, mac)
 
 
 def page(folder: Path, slug: str, asked: tuple[str, bool], mac: Mac) -> Paged:

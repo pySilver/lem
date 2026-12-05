@@ -3,9 +3,12 @@ his yes, typed in the task's session, and a new wait of the same text when his n
 criterion (`criteria.cmd_typed` and `cmd_unchanged` on `main`).
 
 His typed No is the answer to the wait that stands before the session writes a word of the new
-text; an answer of the board that came first refuses it, and says which. After his No whose note
-is a direction or a question, the same `criteria.md` waits for his yes again under a new
-question, since his No refuses every yes to the one he answered.
+text; an answer of the board that came first refuses it, and says which. In the same write each
+criteria's ask of that wait is answered, as with `--question` (`answer_asks.with_asks`), so its
+page that runs closes; then what those asks owe runs
+(`docs/plans/2026-12-05-one-question-one-place.md`, task 2). After his No whose note is a
+direction or a question, the same `criteria.md` waits for his yes again under a new question,
+since his No refuses every yes to the one he answered.
 """
 
 from functools import partial
@@ -13,10 +16,9 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.criteria import stopped, texts, where
+from lem.app.criteria import answer_asks, stopped, texts, where
 from lem.app.decisions.writing import Change, written
-from lem.kernel import clock
-from lem.kernel.errors import Refusal
+from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.records.base import Frozen
 from lem.records.questions import Answer
@@ -24,6 +26,7 @@ from lem.records.questions import Answer
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
 
 
@@ -48,44 +51,62 @@ class Again(Frozen, frozen=True, kw_only=True):
     shown: str
 
 
-def size_of(here: where.Here) -> str | None:
-    """The size the task's `criteria.md` says, or None when there is none."""
-    if not here.sheet.is_file():
-        return None
-    return texts.sheet_at(here.sheet, "the criteria").size
-
-
-def answering(here: where.Here, words: str, record: Record) -> tuple[Change, Answered]:
-    """His typed No, as the answer to the wait of `record`."""
-    task = record.task
-    refusal = change.changeable(task, "small" if size_of(here) == "small" else None)
+def no_of(here: where.Here, words: str, record: Record) -> Record:
+    """`record` with his typed No and his note `words` on its task; refused as
+    `change.changeable` refuses it, by the size the task's `criteria.md` says."""
+    size = None
+    if here.sheet.is_file():
+        size = texts.sheet_at(here.sheet, "the criteria").size
+    refusal = change.changeable(record.task, "small" if size == "small" else None)
     if refusal is not None:
         raise refusal
-    after = change.typed(task, clock.now(), words)
+    return replace(record, task=change.typed(record.task, clock.now(), words))
+
+
+def answering(
+    here: where.Here, words: str, record: Record, *, bound: bool = False
+) -> tuple[Change, Answered]:
+    """His typed No, as the answer to the wait of `record`; `bound` when the command names no
+    question, so that each criteria's ask of that wait is answered in the same write."""
+    after = no_of(here, words, record).task
     question = waits.question_of(after)
     if question is None:
-        raise Refusal("not-waiting", "the criteria wait for nothing", "read the task")
+        raise errors.Refusal(
+            "not-waiting", "the criteria wait for nothing", "read the task"
+        )
     answered = Answered(
         task=here.slug,
         question=question.id,
-        recorded=after is not task,
+        recorded=after is not record.task,
         answer=question.answer,
     )
-    return lambda current: replace(current, task=after), answered
+    made = partial(replace, task=after)
+    if bound and answered.recorded:
+        given = (question.id, "typed", f"No: {words}")
+        return partial(answer_asks.with_asks, made, given), answered
+    return made, answered
 
 
-def typed(folder: Path, slug: str, words: str) -> Answered:
-    """`lem criteria change SLUG --typed --words NOTE`."""
+def typed(
+    folder: Path, slug: str, words: str, plannotator: Plannotator | None = None
+) -> Answered:
+    """`lem criteria change SLUG --typed --words NOTE`; with `plannotator`, what the criteria's
+    asks owe (the stop of their page) runs after the write, and else stays due."""
     note = " ".join(words.split())
     if not note:
-        raise Refusal(
+        raise errors.Refusal(
             "no-words",
             "--typed needs --words",
             "--words: his note, what the criteria say",
         )
     here = where.acting_of(folder, slug)
     with here.held():
-        return written(here.workspace.state, slug, partial(answering, here, note))
+        made = partial(answering, here, note, bound=True)
+        said = written(here.workspace.state, slug, made)
+    if plannotator is not None:
+        on_record = "the owner's No is on record"
+        answer_asks.ran(here.workspace.state, slug, plannotator, on_record)
+    return said
 
 
 def asking(here: where.Here, record: Record) -> tuple[Change, Again]:

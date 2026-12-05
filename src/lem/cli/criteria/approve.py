@@ -7,7 +7,9 @@
     lem criteria approve SLUG --shown DIGEST --question ID --source page|inbox|typed
 
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
-showed, and nothing when the file changed since. After a change of the criteria, the mark of the
+showed, and nothing when the file changed since. His yes answers each criteria's ask of the wait
+it ends in the same write, as typed in the terminal, and the page of those criteria that runs
+closes. After a change of the criteria, the mark of the
 text the change put to him is on record, and his yes to a file of other bytes is refused, with or
 without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
@@ -35,7 +37,7 @@ import click
 import msgspec
 
 from lem.app.asks import inbox
-from lem.app.criteria import answer_yes, approve, approve_alone
+from lem.app.criteria import answer_yes, approve, approve_alone, typed_yes
 from lem.cli import place
 from lem.cli.checks import Given, at_most_one
 from lem.records.asks import SOURCES, Source
@@ -75,11 +77,14 @@ def run(call: Call) -> Approval | answer_yes.YesTaken:
     if call.alone and call.path is not None:
         bound = inbox.bound(folder, os.environ)
         return approve_alone.approved(folder, call.slug, Path(call.path), bound)
-    if call.question is None or call.source is None:
-        return approve.approved(folder, call.slug, asked(call))
+    approving = asked(call)
+    if approving.by != "owner":
+        return approve.approved(folder, call.slug, approving)
     bound = inbox.bound(folder, os.environ)
+    if call.question is None or call.source is None:
+        return typed_yes.approved(folder, call.slug, approving, bound)
     given = (call.question, call.source)
-    return answer_yes.taken(folder, call.slug, asked(call), given, bound)
+    return answer_yes.taken(folder, call.slug, approving, given, bound)
 
 
 def wrong(given: Given) -> str | None:
