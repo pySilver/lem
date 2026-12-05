@@ -103,8 +103,12 @@ One run of the words, on the machine of criterion 8:
      (`model/decisions/marks.py`: `--by owner --what "who merges the task" --chose "the owner"`,
      with the why "go alone"), so every reader of `owner_review` (`model/landing/merge.py`
      `authority` and `who`, the pull request's line, the Inbox's merge message) gives the merge
-     to him; `marks.said` already gives the one line of criterion 3 when a merge call is on its
-     way (`ON_ITS_WAY`). "with me" clears no mark.
+     to him. "with me" clears no mark.
+   - A merge call on record (the landing's `intent`, or `accepted` from GitHub's queue, the facts
+     `marks.said` reads) refuses the whole word before any write: no `mode`, no mark, no
+     withdrawal, no decision, and the refusal's `why` is the line of criterion 3, in the words of
+     `ON_ITS_WAY`. The word's use case reads it under the task's record lock, in the write that
+     would change the record, so the order with the merge's own write is the lock's.
    - "go alone" withdraws each question of the task that waits, in the Inbox and in the record,
      with "No longer asked: you said go alone" (the use case of `app/asks/close.py`), and logs
      each one's recommended option as a decision `--by lem`. A question with no recommended
