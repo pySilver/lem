@@ -266,6 +266,89 @@ flowchart TD
    (`src/lem/app/asks/inbox_words.py:35-50` reads the records of every task to check one task's
    questions) by the bar of rule 6. Serves criteria 7 and 8. Files: what the sweep finds.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, model "GPT 6.2 Sol", effort high (its pane's status
+line), on the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`, another family than the
+defender; the defender, Claude Code, Opus 5.5, effort high (its pane's status line). One reviewer
+sat, with no stand-in. 7 turns, within the bound of 4 × 12 + 2. The turns are in the task's
+`talk-turns.md`. Agreement carries no authority: the review before the pull request reads each
+settled position as a claim.
+
+The list, as the reviewer gave it:
+
+1. **Which commit a typed "merge" authorizes.** A design choice. The plan, repaired
+   (58a2c17b2): the line of a merge call names the whole tip of the review it records, and his
+   typed "merge" passes the tip of the newest line; `merge_asked.tip_why` refuses every other
+   tip, and the line is the Inbox question of that tip before its send (criterion 4, "written
+   when the thing happens"; `addons/inbox/body.py`, `merge`). The reviewer: while the server
+   holds the newer row for its explainer, the Inbox still shows the older tip's question
+   (`addons/inbox/explaining.py`), criterion 5 ties a typed merge to the commit of the Inbox
+   question, and `tip_why` cannot tell which question he answers. Decision: step 5 of the plan,
+   below.
+2. **Whether "busy" sends a question the session already asked.** A design choice. The plan,
+   repaired (75794c05a, at the cause): a `request` or `order` hold put in a talk never goes to the
+   Inbox; its `since` before the word that sends the task alone tells it. The reviewer: "busy", an
+   order hold put alone, "back", "busy" again: `store/busy.py`, `said`, keeps only the newest
+   word, so the hold predates the newest "busy" and reads as a talk's, and the timestamps cannot
+   tell the mode at the hold's moment. Decision: step 5, below.
+3. **Which state decides the place when two sessions act at once.** Settled (52450a581): the place,
+   and the branch to Lem's picks, are read inside the write that records the ask, under the
+   task's lock (`store/tasks.py`, `update`); "busy" writes its file before its sweep
+   (`app/owner/busy.py`, `busied`). Settled by the two, not checked by the review.
+4. **How an Inbox reply ends a page of the release before.** A design choice. The plan, repaired
+   (40886c784): an answer from any place still closes each other page of its ask, with the end
+   `answered`. The reviewer: a `lem ask page` of Lem 0.4.23 that still runs reads only `stopped`
+   as Lem's close (`app/asks/page_wait.py`, `program_ended`), so it ends with a false fault, and
+   `prompts/session.md` does not hand that result over. Decision: step 5, below.
+5. **How a block the server writes reaches him.** Settled (4734bebdf and the refutation): a landed
+   task's refused cleanup is `landing.unclean`, no `blocked` hold (`model/owner/waiting.py`,
+   `unclean_rows`; `skills/lem/SKILL.md`, the hold table), so criterion 4's line does not reach it,
+   and its Inbox message stays as it is. Settled by the two, not checked by the review.
+6. **Whether a night's task is a talk before "with me".** Settled (1d1b3d740, at the cause): a talk
+   needs `alone(...).alone` false and `night_path` false. Settled by the two, not checked by the
+   review.
+7. **What Lem records when "go alone" ends a criteria page.** A design choice. The plan, repaired
+   (d2a276b22): the page ends `stopped`, the ask is withdrawn with no pick, and the session runs
+   the personas' read and `lem criteria approve --alone`. The reviewer: `approve.approved` writes
+   an approval and a `CriteriaNoted` event and no decision of Lem's, which criterion 6 asks for.
+   Decision: step 5, below.
+8. **What `lem ask page` reports when a page closes with no "go alone" or "busy".** A design
+   choice. The plan, repaired (64e1ca0f6): `stopped` for `lem ask close` of a parked or dropped
+   task and for criteria asked again over a running page, since no new value of `Ended` may come.
+   The reviewer: criterion 7 keeps the command's `stopped` for "go alone" and "busy" only, and the
+   command's report is no record, so the two releases do not decide it. Decision: step 5, below.
+9. **Which terminal commands close the criteria page.** Settled (26b575429, at the cause): every
+   command that ends the criteria's wait with his typed word goes through `with_asks`. Settled
+   by the two, not checked by the review.
+10. **Whether the Mac opens the new link with a local Inbox.** A design choice, a layer over the
+    decision "The link of the server's question is the board's address of the thread". The plan,
+    repaired (8d212f576): the route finds the thread by its slug in the server's Inbox record and
+    serves a local viewer at `record.url`. The reviewer: `addons/inbox/delivery.py`, `withdraw`,
+    drops the last entry that holds the thread id, so an old link then says "on its way" for a
+    thread that holds the message. Decision: step 5, below.
+11. **Who asks for a fact after an investigation that did not reproduce the bug.** Settled
+    (9237fd2cb), a layer over decision 1 (a wait on a `fact` is no talk), which rests on criterion
+    1's list of a talk's waits: the server's message is its one place, and
+    `lem task investigated --call not-reproduced --question TEXT` puts the question in the hold's
+    line. Settled by the two, not checked by the review.
+12. **What the line shows for an ask of more than one question.** Settled (b9248427c): each
+    question by its number and its prompt. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: the read of the place inside the record's write (question 3, at the
+cause); the hold's `since` against the word for a `request` or `order` hold (question 2, at the
+cause, then a design choice); the board's thread route by slug (question 10, a layer over decision
+5, then a design choice); `--question` of a not-reproduced investigation (question 11, a layer
+over decision 1, cited by criterion 1). No question was raised after the first turn. No addition
+was refused as unpriced.
+
+What changed in the plan, by task: task 1, questions 2, 3, 6 and 12 (the talk's rule, the read in
+the write, the hold's place, the line of each question); task 2, questions 4, 7, 8 and 9 (the end
+of each page, the criteria page under "go alone", the plain typed forms); task 3, questions 1,
+5, 10 and 11 (the merge line's tip, the server's note with no session, the thread's route, the
+fact question); task 4, question 11 (`investigate.md`); the decisions, question 6 (decision 1's
+words).
+
 ## Decisions of the plan
 
 - **A talk is told by the hold, not by an approval.** Criterion 1's own words name the waits
