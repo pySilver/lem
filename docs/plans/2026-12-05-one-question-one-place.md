@@ -110,10 +110,11 @@ flowchart TD
      `tests/unit/owner/`.
 2. **A page's end, and "go alone" or "busy" over an open page.**
    - An answer typed in the session (`lem ask took --typed`, `lem criteria approve --source
-     typed`, `lem criteria change --typed`) to a talk's ask closes its open page, and the page's
-     end is `answered`, never `stopped`: `owed.stopped` takes the end it writes, and
-     `page_wait.program_ended` reads any end on record as Lem's close of the page, not only
-     `stopped`. `lem ask page` then says that the answer came typed in the terminal.
+     typed`, `lem criteria change --typed`) to a talk's ask closes its open page. The page's record
+     ends `stopped`, as every close of Lem's does today (`owed.stopped`), so a `lem ask page` of
+     Lem 0.4.23 that still runs after the update reads it as it does today
+     (`page_wait.program_ended`); `lem ask page` reports `answered` and says that the answer came
+     typed in the terminal.
    - Every command that ends the criteria's wait with his word typed in the terminal answers each
      criteria's ask of that wait and closes its page in the same write, as the `--question` forms
      do today (`app/criteria/answer_asks.py`, `with_asks`): also `lem criteria change SLUG
@@ -121,27 +122,28 @@ flowchart TD
      `app/criteria/typed.py`, `typed`) and his yes as `lem criteria approve SLUG --file FILE
      [--shown DIGEST]` (`cli/criteria/approve.py`, `run`). `--small`, `--read` and `--alone` are
      no word of his and change nothing here. A test runs each of the two plain forms with a
-     criteria page that runs, and finds its question answered from `typed` and the page ended
-     `answered`.
-   - Each way a page ends after the change, with what `lem ask page` reports (`app/asks/page.py`,
-     `taken` returns the end on record, never a fixed `stopped`, and `SAID` keys its words by
-     end and cause):
+     criteria page that runs, and finds its question answered from `typed` and the page's close
+     reported as `answered`.
+   - The record and the report part (the ladder's gate, by `AGENTS.md`'s two releases and
+     criterion 7, decision of the plan talk's questions 4 and 8). The page's record keeps today's
+     ends: his pick or note `answered`, his close `dismissed`, and `stopped` for every close Lem
+     makes, so Lem 0.4.23 reads each record and each of its processes that still runs ends as
+     today. What `lem ask page` reports (`app/asks/page.py`, `Paged.ended` and its `say`) is
+     JSON output, no record, and it reports by cause, read from what is on record beside the end
+     (the answers' `source`, the questions' `went_alone` and state); its type is its own, with
+     one value the record never holds:
      - his pick or his note on the page: `answered`, "The owner answered on the page.";
      - his close with no answer: `dismissed`, as today;
      - an answer typed in the terminal, or (an old ask) from the Inbox: `answered`, "The owner
        answered in the terminal (or the Inbox), and Lem closed the page.";
      - "go alone" or "busy": `stopped`, "The task goes alone, and Lem took the picks: lem ask
-       show SLUG.";
+       show SLUG." This is the only report of `stopped` (criterion 7);
      - `lem ask close` of a parked or dropped task, or the criteria asked again over a page that
-       runs: `stopped`, "Lem withdrew the questions, and closed the page." Nobody answered, so
-       neither `answered` nor `dismissed` is true; no new value of `Ended` may come, since Lem
-       0.4.23 reads the record (`AGENTS.md`, the two releases). This is the plan's decision "A
-       typed answer closes a page as `answered`" below, which reads criterion 7 as the removal of
-       `stopped` for an answer from a second place;
+       runs: `withdrawn`, "Lem withdrew the questions, and closed the page.";
      - agterm did not show the page (`page_shown.not_shown`): no end is reported, since the
-       command refuses; the record keeps `stopped`, which the page that never reached him needs
-       for `page_wait`, and the refusal says why.
-     A test of `lem ask page` holds each of these.
+       command refuses; the record keeps `stopped` for `page_wait`, and the refusal says why.
+     A test of `lem ask page` holds each of these, and one more: a record the new code wrote for
+     each cause holds only an end of `records/ask_steps.py`'s `Ended`.
    - "go alone" or "busy" ends a talk's open page with `stopped` and takes each question's
      recommended option (`alone_word`, `alone_picks`), as today. A talk's ask has no receipt, so
      `owed.settled` writes no `held_withdrawal` for an ask whose `place` is `session`, and no
@@ -159,11 +161,12 @@ flowchart TD
    - Under "busy", the criteria of a request somebody else wrote stay open (`criteria_his`), and a
      page of them stays open.
    - An answer from any place still closes each other page of its ask that runs
-     (`answer_owes.owes`, which calls `owed.stopped` for every source), now with the end
-     `answered`: no new page opens for an Inbox ask, but a page that Lem 0.4.23 opened for an ask
-     that it also sent can still be open after the update, and his answer on the phone closes it.
-     A test holds that case: an old ask with a page that runs and a receipt, his Inbox reply, and
-     the page ends `answered` with its stop due.
+     (`answer_owes.owes`, which calls `owed.stopped` for every source), with the record's end
+     `stopped` as today: no new page opens for an Inbox ask, but a page that Lem 0.4.23 opened for
+     an ask that it also sent can still be open after the update, and his answer on the phone
+     closes it. A test holds that case: an old ask with a page that runs and a receipt, his Inbox
+     reply, the page's record ends `stopped` with its stop due, and `lem ask page` reports
+     `answered`.
    - What served only the second place goes: the `stopped` end of `lem ask page` that says "The
      owner answered elsewhere", and each branch that binds a page's answer to an Inbox reply of
      the same question. The late-reply logic stays for
@@ -377,11 +380,14 @@ words).
   tell the two. Its default, `"inbox"`, is what every ask of the release before was, and the
   release before reads a record with the key, since msgspec ignores a field it does not know
   (`records/base.py`, `Frozen`). No value of a `Literal` goes.
-- **A typed answer closes a page as `answered`.** Criterion 7 keeps `stopped` only for a page
-  that "go alone" or "busy" ended; criterion 2 has his typed yes close the open page. A page that
-  Lem closes because its questions were withdrawn for another reason (`lem ask close` of a parked
-  or dropped task, the criteria asked again) also ends `stopped`: it is no answer from a second
-  place, which is what criterion 7 removes. Undo: a criterion that names another end for it.
+- **A page's record keeps today's ends, and `lem ask page` reports by cause.** Criterion 7 keeps
+  the command's `stopped` only for a page that "go alone" or "busy" ended; criterion 2 has his
+  typed yes close the open page; Lem 0.4.23 must read each record and end each of its processes
+  that still runs as today (`AGENTS.md`, two releases; `page_wait.program_ended` of 0.4.23 takes
+  only `stopped` as Lem's close). So the record writes `stopped` for every close of Lem's, and the
+  report, which is no record, says `answered`, `stopped` or `withdrawn` by cause. This replaces the
+  plan's first wording ("a typed answer closes a page as `answered`" on record), by the ladder's
+  gate after the plan talk's questions 4 and 8. Undo: the report reads the record's end alone.
 - **Under "busy", criteria put while "busy" holds go to the Inbox.** A talk excludes "busy"
   (criterion 1), and only a page already open stays (criterion 6). Undo: a criterion that keeps
   them in the session.
