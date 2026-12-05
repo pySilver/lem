@@ -220,26 +220,26 @@ merge that the merge agent makes sends you no message. The weekly digest tells y
 Two messages in your Inbox ask you nothing:
 
 - **The weekly digest.** On Monday at 08:00 local time, the board server of each computer sends
-  one message for each repository. When the server does not run at 08:00, it sends the message
-  when it starts. The message lists each task that merged on that computer since the last digest.
-  Each line gives the pull request, who merged it and how, and why from the read of the merge
-  agent. Its last line is about the tasks that waited on a question of yours after your own yes
-  to their criteria. It gives how many, the length of each wait, the task with the longest, and
-  how many waited past 30 minutes:
+    one message for each repository. When the server does not run at 08:00, it sends the message
+    when it starts. The message lists each task that merged on that computer since the last
+    digest. Each line gives the pull request, who merged it and how, and why from the read of the
+    merge agent. Its last line is about the tasks that waited on a question of yours after your
+    own yes to their criteria. It gives how many, the length of each wait, the task with the
+    longest, and how many waited past 30 minutes:
 
-  > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
-  > gift-note-in-export; 2 past 30 minutes.
+    > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
+    > gift-note-in-export; 2 past 30 minutes.
 
-  A week with no such wait has the line "No task waited on a question of yours after your yes".
-  A week with a wait and no merge sends the digest with that line alone. A week with neither
-  sends nothing. The first
-  time that the server looks at a repository, it sends nothing.
-  The next digest then lists the merges since the Monday 08:00 before that look.
-- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
-  for each night and retro whose proposals all have a verdict. The message attaches a file: each
-  proposal, the verdict of the reviewer agent, and the Backlog item that the proposal became. Put
-  a note on a line of the file. The note goes to the item of that proposal on the board, and the
-  next retro reads it. A note starts no task and drops no item.
+    A week with no such wait has the line "No task waited on a question of yours after your
+    yes". A week with a wait and no merge sends the digest with that line alone. A week with
+    neither sends nothing. The first time that the server looks at a repository, it sends
+    nothing. The next digest then lists the merges since the Monday 08:00 before that look.
+
+- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
+    message for each night and retro whose proposals all have a verdict. The message attaches a
+    file: each proposal, the verdict of the reviewer agent, and the Backlog item that the proposal
+    became. Put a note on a line of the file. The note goes to the item of that proposal on the
+    board, and the next retro reads it. A note starts no task and drops no item.
 
 ## What waits for you
 

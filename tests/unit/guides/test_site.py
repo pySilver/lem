@@ -51,6 +51,8 @@ FETCHED_LINKS = {
     "apple-touch-icon",
 }
 OUTSIDE = re.compile(r"^(?:[a-z]+:)?//", re.IGNORECASE)
+# A line of a built page that starts with a list's marker and words: an item the build left as text.
+LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\S.*$", re.MULTILINE)
 CSS_OUTSIDE = re.compile(
     r"(?:url\(\s*['\"]?|@import\s+['\"])(?:https?:)?//", re.IGNORECASE
 )
@@ -179,6 +181,26 @@ def test_each_page_links_to_the_repository(site: Path) -> None:
             and tag.attributes.get("data-md-component") != "source"
             for tag in built.read(page).tags
         ), page
+
+
+def test_no_item_of_a_list_shows_as_a_line_of_text(site: Path) -> None:
+    """A list's marker that the build leaves as text: a "- " line right under a paragraph of an
+    item, with no blank line between, joins that paragraph. "The proposals." of "What Lem tells
+    you" stood in the digest's paragraph as "... before that look. - The proposals." (2026-12-05).
+    """
+    found = []
+    for page in built.pages(site):
+        text = re.sub(
+            r"<(pre|script|style|svg|code)\b.*?</\1>",
+            " ",
+            page.read_text(encoding="utf-8"),
+            flags=re.DOTALL,
+        )
+        found += [
+            f"{built.name_of(site, page)}: {marker.group(0).strip()}"
+            for marker in LIST_MARKER.finditer(text)
+        ]
+    assert not found, found
 
 
 def test_no_page_loads_a_web_font(site: Path) -> None:
