@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING
 
 import httpx
 import msgspec
-from PIL import Image
 
 from fakes import inbox, records
 from fakes.forge import LocalForge
@@ -104,22 +103,44 @@ def merge_of(*, live: bool = True, review: str = REVIEW) -> source.RowFacts:
 
 
 def drawn(path: Path, size: tuple[int, int] = (4, 3)) -> Path:
-    """A small picture at `path`, of the kind its suffix names."""
+    """A small black picture at `path`, of the kind its suffix names: a BMP for `.bmp`, else a
+    PNG. The test writes its bytes itself, so that its cases start where Pillow is not
+    installed and fail on the merge message alone."""
+    width, height = size
     path.parent.mkdir(parents=True, exist_ok=True)
-    Image.new("RGB", size).save(path)
+    if path.suffix == ".bmp":
+        path.write_bytes(bitmap(width, height))
+    else:
+        path.write_bytes(png(width, height, bytes(height * (1 + 3 * width))))
     return path
 
 
 def header_only(path: Path, width: int, height: int) -> Path:
     """A PNG whose header names `width` × `height` pixels, with almost no pixel data: a size
     that only the header tells."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png(width, height, b""))
+    return path
+
+
+def png(width: int, height: int, rows: bytes) -> bytes:
+    """A PNG of `width` × `height` pixels, 8-bit RGB, whose pixel data is `rows`."""
     head = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     chunks = (
-        chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(b"")) + chunk(b"IEND", b"")
+        chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
     )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunks)
-    return path
+    return b"\x89PNG\r\n\x1a\n" + chunks
+
+
+def bitmap(width: int, height: int) -> bytes:
+    """A BMP of `width` × `height` black pixels, 24 bits, each row padded to 4 bytes."""
+    pixels = bytes((3 * width + 3) // 4 * 4 * height)
+    info = struct.pack(
+        "<IiiHHIIiiII", 40, width, height, 1, 24, 0, len(pixels), 0, 0, 0, 0
+    )
+    start = 14 + len(info)
+    head = struct.pack("<2sIHHI", b"BM", start + len(pixels), 0, 0, start)
+    return head + info + pixels
 
 
 def chunk(kind: bytes, data: bytes) -> bytes:
