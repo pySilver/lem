@@ -13,33 +13,61 @@ Size: full, because it adds five words of the owner that reach every stage of a 
    1. Task export-notes-in-order waits on question 2 of its interview: "Keep an empty cell for a missing note?", recommended "Yes".
    2. The owner replies "go alone" in its thread from his phone.
    3. Question 2 leaves his Inbox, Lem logs "Keep an empty cell for a missing note?: Yes, by Lem", and the interview ends with Lem's guesses for what it had not asked.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_go_alone.py` in `tests/unit/owner/test_go_alone.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_lem_takes_options.py` in `tests/unit/owner/test_lem_takes_options.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_words.py` in `tests/unit/addons/outside/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 2. A task that goes alone before his yes takes the night's path to its criteria: the personas read them, also when each criterion names only the developer, the ladder settles each criterion they flag, and Lem approves them without him. Nothing refuses this because he wrote the request himself, on the standard track or the fast track, or because he said No to the criteria or changed them before. Its pull request is not green, with the reason "approved while the task ran without the owner".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_criteria.py` in `tests/unit/owner/test_alone_criteria.py`
 3. A task that went alone at any time is never merged by the merge agent: the merge is his, also when its pull request is green (he said "go alone" after his own yes to the criteria, or on the fast track). The merge agent writes its review and calls him, and the pull request lists, under the decisions taken without him, each option Lem took for him, also one taken after the pull request opened. Said after the merge agent's merge went to GitHub, "go alone" changes nothing, and Lem says so in one line.
    1. The owner approves the criteria of gift-note-in-export, then says "go alone" in its build.
    2. Its lead meets one question for him and takes its recommended option.
    3. The checks and the review pass, and the merge agent finds the change right.
    4. The merge agent calls him; the pull request names the one option Lem took.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_go_alone.py` in `tests/unit/owner/test_go_alone.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_lem_takes_options.py` in `tests/unit/owner/test_lem_takes_options.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_went_alone.py` in `tests/unit/landing/test_went_alone.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_text.py` in `tests/unit/board/duties/test_text.py`
 4. A step that destroys something while the build runs still waits for him in a task that went alone: the circuit breaker stops the task as it does today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_lem_takes_options.py` in `tests/unit/owner/test_lem_takes_options.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 5. "go alone, plan only" works as "go alone" up to the committed plan; then the lead stops, and one message reaches the task's thread in his Inbox, which waits for his "build" or "drop". The message opens with each option Lem took for him, then the criteria, the other decisions and the plan. Said after the plan was committed, or on the fast track, which has no plan, it works as "go alone", and Lem says so in one line in the task's session.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_go_alone.py` in `tests/unit/owner/test_go_alone.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_plan_message.py` in `tests/unit/addons/outside/test_plan_message.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 6. "with me", in the task's session, as a reply in its thread, or as `/lem with-me SLUG`, ends "go alone" for that task, also while he is busy: from then on its questions come to him again. The options Lem took before stay, the pull request lists them, and the merge stays his.
    1. The owner says "go alone" on export-notes-in-order at 08:00, and Lem takes two options for him.
    2. At 10:00 he types "with me" in its session.
    3. At 10:30 its lead has a question for him: it reaches his Inbox and waits for his answer.
    4. Its pull request lists the two options of the morning, and the merge agent calls him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_go_alone.py` in `tests/unit/owner/test_go_alone.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 7. "busy", typed as `/lem busy` in any Lem session or replied as "busy" in any task's thread of his Inbox, makes every task on this machine go alone as criteria 1 to 5 say, in every repository of the machine's board, and a task he opens while busy starts alone. A ticket or an item somebody else wrote still waits for his yes to its criteria while he is busy, until his "go alone" on that task. The board shows "You are busy since 08:00" on each machine that has it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy.py` in `tests/unit/owner/test_busy.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_criteria.py` in `tests/unit/owner/test_alone_criteria.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_busy_line.py` in `tests/unit/board/views/test_busy_line.py`
 8. "back", typed as `/lem back` or replied as "back" in any task's thread, ends "busy": each task that went alone only because he was busy asks him again from then on, and a task he sent alone by its own "go alone" stays alone until his "with me" on it. The options taken while he was busy stay, and those merges stay his.
    1. At 08:00 he types `/lem busy`; export-notes-in-order is in its interview, and gift-note-in-export builds.
    2. At 08:05 he says "go alone" on gift-note-in-export.
    3. At 12:00 he types `/lem back`.
    4. export-notes-in-order asks him its next question; gift-note-in-export goes on without him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy.py` in `tests/unit/owner/test_busy.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_busy_peers.py` in `tests/unit/addons/outside/test_busy_peers.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 9. "busy" and "back" said on one machine reach each machine joined to its board in either direction (`lem serve join` on either side): its tasks go alone, or come back to him, as on the machine where he said it. A joined machine that does not answer at that moment takes the newest of the two words when it answers again.
    1. The MacBook and the Mac mini are joined; the mini is asleep.
    2. He types `/lem busy` on the MacBook at 08:00.
    3. The mini wakes at 09:00: from then its tasks go alone, and its board shows "You are busy since 08:00".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_busy_peers.py` in `tests/unit/addons/outside/test_busy_peers.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 10. The weekly digest in his Inbox has one line on the tasks that waited on a question of his after his own yes to their criteria: how many, the length of each wait, the task with the longest, and how many waited past 30 minutes, the wait of the parked pick by time. A wait runs from the moment the question reached his Inbox to his answer as the Inbox dates it, or to its withdrawal, and counts in the week it ended; a wait still open at the digest counts in the week it ends. The criteria's own question is no such wait. A week with no such wait says "No task waited on a question of yours after your yes." A week with a wait and no merge sends the digest with that line alone.
     1. In one week three tasks wait on a question after his yes: 12 minutes, 50 minutes and 6 hours.
     2. The digest of the next Monday says: "3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in gift-note-in-export; 2 past 30 minutes."
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_digest_waits.py` in `tests/unit/addons/outside/test_inbox_digest_waits.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_wait_times.py` in `tests/unit/asks/test_wait_times.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 11. The rulings and the docs say what the code does: the bullet "A task runs with him or alone" names "with me", "busy" and "back"; the bullet "Lem knows no machines" says that "busy" and "back" reach the joined machines; the bullet "One Lem for one repository" says that "busy" holds in every repository of the machine; the bullet on the personas' read names a task that goes alone beside the night's; the bullet "After he changes the criteria, he approves the changed criteria again" says that his "go alone" lets them go without that yes; the line of `skills/lem/SKILL.md` that lets an agent merge a task that ran without him is gone; and the docs page on when Lem needs him names the five words.
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_texts.py` in `tests/unit/owner/test_texts.py`
 
 ## How it works
 
