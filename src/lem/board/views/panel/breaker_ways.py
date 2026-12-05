@@ -44,7 +44,7 @@ def resting(task: Task) -> str:
 
 
 def where_of(world: World, slug: str, rows: Rows) -> str | None:
-    """Where he answers: in the session; None while the Inbox's line says both places."""
+    """Where he answers: in the session; None while the Inbox's line says where."""
     said = inbox.inbox_of(world, slug, rows)
     if said is not None and said.asks:
         return None
