@@ -87,6 +87,7 @@ def answered_one(question: Question, pick: Pick | None, came: Came) -> Question:
         at=now,
         page=page,
         reply=pick.reply,
+        sent_at=pick.sent_at,
     )
     return replace(question, state=ANSWERED, answer=answer)
 

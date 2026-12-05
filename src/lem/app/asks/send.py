@@ -7,7 +7,9 @@ server, returns the first message (`plannotator inbox --help`, `idempotency_key`
 when the two senders differ, `tests/contract/test_plannotator.py`); the receipt is written after
 it, with the sender and each question's key in the message, onto the ask as the record holds it
 then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
-record as it is: that one names the sender of the message.
+record as it is: that one names the sender of the message. The receipt keeps when the ask reached
+the owner's Inbox, where the weekly digest's count of his waits starts each wait
+(`addons/inbox/waited.py`).
 
 Before the send, the stored text is read as the Inbox reads it (`model/asks/inbox_blocks.py`):
 an ask whose question block the Inbox would open or end on another line than Lem is not sent,
@@ -106,13 +108,25 @@ def keys_differ(ask: Ask, slug: str, keys: int) -> Refusal:
     )
 
 
-def receipt_of(sent: Sent, sender: Sender, now: Moment) -> Receipt:
-    """The Inbox's receipt as the ask keeps it, with its sender."""
+def receipt_of(
+    inbox: Messages, sent: Sent, sender: Sender, ask: Ask, now: Moment
+) -> Receipt:
+    """The Inbox's receipt of `ask` as the ask keeps it, with its sender and the moment the ask
+    reached the owner's Inbox: `now`, Lem's clock before a first send; for a send the Inbox
+    returned from before (`replayed`) to an ask with no receipt on record, the `created_at` of
+    that message in its thread, one read on that path only, never the clock of the send again
+    (decision 10 of the task), and the moment the ask was written when the thread no longer
+    holds the message."""
+    reached = now
+    if sent.replayed and ask.receipt is None:
+        thread = inbox.thread(sent.thread_id)
+        found = (one.created_at for one in thread.messages if one.id == sent.message_id)
+        reached = next(found, ask.asked)
     return Receipt(
         message_id=sent.message_id,
         thread_id=sent.thread_id,
         url=sent.url,
-        at=now,
+        at=reached,
         sender=sender,
     )
 
@@ -131,7 +145,7 @@ def sent(
         kept.received,
         ask_id=ask.id,
         keys=tuple(one.key for one in receipt.questions),
-        receipt=receipt_of(receipt, sender, now),
+        receipt=receipt_of(inbox, receipt, sender, ask, now),
         replayed=receipt.replayed,
     )
     updated(state, slug, change)

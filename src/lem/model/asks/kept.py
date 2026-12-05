@@ -6,13 +6,15 @@ Inbox stopped between the write and the send); the next `lem ask show` sends it 
 that runs it, with its stored idempotency key (decision 2 of the plan's ladder), and the server
 sends it while the task has no live session. A receipt of a send the Inbox returned from before
 (`replayed`) leaves one already on record as it is: that one names the sender of the message.
+The first receipt keeps on the ask whether its wait counts past the owner's yes
+(`after_yes.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import held, made
+from lem.model.asks import after_yes, held, made
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask, Receipt
@@ -60,13 +62,15 @@ def received(
     replayed: bool,
 ) -> Record:
     """The record with the Inbox's `receipt` of the ask `ask_id` and the key of each of its
-    questions, and the withdrawal decided while its send was under way put due (`held.py`); as
-    it is when the Inbox returned the message from before (`replayed`) and the ask holds a
-    receipt already."""
+    questions, whether its wait counts past the owner's yes (`after_yes.py`), and the
+    withdrawal decided while its send was under way put due (`held.py`); as it is when the
+    Inbox returned the message from before (`replayed`) and the ask holds a receipt already."""
     ask = next(one for one in record.task.asks if one.id == ask_id)
     if replayed and ask.receipt is not None:
         return record
-    return kept(record, held.released(made.received(ask, keys, receipt)))
+    counted = after_yes.after_yes(record, ask, replayed=replayed)
+    given = replace(made.received(ask, keys, receipt), after_yes=counted)
+    return kept(record, held.released(given))
 
 
 def sent_by(ask: Ask, claude: str) -> bool:

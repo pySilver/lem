@@ -19,7 +19,7 @@ from lem.kernel.errors import Refusal
 from lem.model.asks import made
 from lem.ports.plannotator_threads import Thread, ThreadMessage
 from lem.records.asks import Ask
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,15 +28,19 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 type Replies = tuple[replies.Reply, ...]
+# The moment the Inbox took each message of the task's threads, by its id.
+type Dates = dict[str, Moment]
 
 
 class ThreadsRead(Frozen, frozen=True, kw_only=True):
-    """Each sent ask with its message, the owner's replies no `took` handled, and his own words
-    in them, in their order."""
+    """Each sent ask with its message, the owner's replies no `took` handled, his own words in
+    them, in their order, and the moment the Inbox took each message of the task's threads
+    (`created_at`), by its id."""
 
     messages: tuple[tuple[Ask, ThreadMessage], ...]
     unhandled: Replies
     notes: tuple[Note, ...]
+    taken_at: Dates
 
 
 def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
@@ -98,5 +102,12 @@ def read(
     unhandled = unhandled_of(threads, sent)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))
     return ThreadsRead(
-        messages=messages_of(threads, sent), unhandled=unhandled, notes=notes
+        messages=messages_of(threads, sent),
+        unhandled=unhandled,
+        notes=notes,
+        taken_at={
+            one.id: one.created_at
+            for thread in threads.values()
+            for one in thread.messages
+        },
     )

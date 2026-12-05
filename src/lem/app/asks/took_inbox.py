@@ -13,6 +13,9 @@ read of the thread gives that fault, so `lem ask show` lists it until the sessio
 answered or withdrawn before records nothing and says the answer on record once: the question
 keeps that reply as read, and a take that recorded no answer hands only such a reply, never
 another of his replies (`docs/plans/2026-12-04-answered-reply-clears.md`, criterion 2).
+Each answer keeps the moment the Inbox took the reply that sent it (`Answer.sent_at`, the
+`created_at` of the reply its question names), so two answers that one take reads each keep their
+own reply's time, which the weekly digest's count of his waits reads (`addons/inbox/waited.py`).
 The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 """
@@ -37,11 +40,13 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Taking:
-    """A take of the owner's answers in the Inbox: the task, the port, and his replies that no
-    `took` handled."""
+    """A take of the owner's answers in the Inbox: the task, the port, his replies that no
+    `took` handled, and the moment the Inbox took each message of the task's threads, by its
+    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`)."""
 
     where: criteria_took.Where
     unhandled: inbox_thread.Replies
+    taken_at: inbox_thread.Dates
 
     def handled(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
         """The replies that come after the ask's message, which an answer of it handles, but
@@ -49,6 +54,13 @@ class Taking:
         faulted = {one.reply for one in read.faults}
         after = (one.id for one in self.unhandled if ask.id in one.asks)
         return tuple(one for one in after if one not in faulted)
+
+    def step(self, ask: Ask, read: inbox_read.InboxRead) -> taking.Step:
+        """The step that records the answers `read` on `ask`, each with the moment the Inbox
+        took the reply that sent it."""
+        picks = read.dated(self.taken_at)
+        came = ("inbox", clock.now(), None)
+        return taking.answered(picks, came, self.handled(ask, read))
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -64,8 +76,7 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     if ask.criteria is not None:
         return criteria_of(now, ask, message)
     read = inbox_read.read_ask(ask, message)
-    came = ("inbox", clock.now(), None)
-    step = taking.answered(read.picks, came, now.handled(ask, read))
+    step = now.step(ask, read)
     state = places.workspace(now.where.folder).state
     done = taking.wrote(state, now.where.slug, ask.id, step)
     return Took(
@@ -101,6 +112,6 @@ def took(
     state = places.workspace(folder).state
     read = inbox_thread.read(state, release.checked(state, slug), reply_id, plannotator)
     where = criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator)
-    now = Taking(where=where, unhandled=read.unhandled)
+    now = Taking(where=where, unhandled=read.unhandled, taken_at=read.taken_at)
     parts = [one_ask(now, *pair) for pair in read.messages]
     return taking.settled(state, slug, plannotator, merged(slug, parts, read.notes))
