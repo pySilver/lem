@@ -94,6 +94,62 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    `README.md` names `/lem plan`, `/lem build`, `/lem read`, `/lem set`, `/lem serve peers` or
    `/lem serve stop`.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.2 Sol at high (its pane's status line; the seat
+`codex/gpt-6.2-sol:high` from `.lem/settings.toml`), the one reviewer that sat; the defender,
+Claude Code, Opus 5.5 at high (its pane's status line). Seven turns, within the bound of 30.
+
+The reviewer's list, numbered as it came, and how each ended:
+
+1. **Which rule wins: a named target, the task implied, or the one question?** Repaired in
+   30a8bece1 (the rule takes his words in the order (a) a named target, (b) a task's own row in its
+   session, (c) the one question). Held twice: rule (a) says "with no question", so "stop
+   gift-note-in-export" skips the question that "stop" (it fits `drop` and `park`) gets under (c),
+   and (b)'s list leaves out "go alone" and "with me", which `stages/correct.md` ("Which task",
+   "go-alone, with-me") already gives the session's task. A design choice: the repaired order
+   against the order with (c)'s two-row question before (a)'s "no question" and with (b) naming
+   "go alone" and "with me"; `stages/plan.md`, step 5, takes it (below).
+2. **A plan-only bug whose investigation finds a one-rule fix takes the fast track.** Repaired in
+   54ea0e947: `stages/investigate.md`, step 4, *small*, takes `full` for a task whose record says
+   `plan_only`, through the step's own sentence for a call other than the report's. Closed, at the
+   cause. Settled by the two, not checked by the review.
+3. **A lead that restarts after his "build it" stops at the plan again.** Repaired in a873cd6ef:
+   `lem task build` (`src/lem/app/tasks/building.py`, `started`) sets `plan_only` to false, with a
+   unit case. Held, at the cause: a stop after `lem task build` and before the brief's edit
+   (`stages/start.md`, "`/lem build`": the move first, then `stop after the plan: no`) leaves the
+   brief's "yes", and the board's "Open the session" (`src/lem/board/acts/going.py`, `fresh`) opens
+   a fresh session that reads it and stops at `planned` again. The defender refuted the input as
+   two adjacent acts of one turn, with one more word of his as the cost; the reviewer held a second
+   time, since the owner may have left after his first yes. A design choice: the repair as it
+   stands against a build that leaves no stop behind in either place; `stages/plan.md`, step 5,
+   takes it (below).
+4. **A plan-only ticket loses its ticket, or its wish.** Repaired in f18cfdcf3: "Open the task"
+   step 1 reads a ticket with "plan only" beside it, its text as the ask, with `--ticket` and
+   `--plan-only`; "show me MBZ-12" goes to the tracker's "read". Held twice: "The request" step 1
+   reads the track "from the ask's words alone" (`stages/new.md`, "The request", step 1) and never
+   the record's `plan_only`, so a plain ticket's text can take the fast track though he asked for
+   its plan. A design choice: the repair as it stands against "The request" reading the wish from
+   the record; `stages/plan.md`, step 5, takes it (below).
+5. **The server's stage says no result of peers or of the stop.** Repaired in e24a7561e: what to
+   say from `reachable`, `stopped` and `said`. Closed. Settled by the two, not checked by the review.
+6. **A seat with no place goes to `--local` with no question.** Repaired in e0615841f, the first
+   decision changed: a place his words name is written; no place gets criterion 5's question with
+   this repository on this machine as the guess. Closed. Settled by the two, not checked by the
+   review.
+7. **The new row of "What you type" fails the guide test.** Repaired in 83153a69c: the row is
+   `` `/lem <request>, plan only` ``. Closed. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: question 2's rule sits on the open's `--plan-only` (existing code,
+`Task.plan_only`, and criterion 2), at the cause; question 3's clear of `plan_only` sits on the
+flag's life on the record (existing code, `holds.moved`), at the cause, and held. No layer stayed.
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by question and by task: Task 1 took questions 1 to 6 (the rule's order,
+`stages/investigate.md`, `building.py` with its unit case, the ticket in "Open the task", the
+server's results, the seat's question); Task 2 took question 7 (the row of "What you type"); the
+decisions took questions 4 (the ask of a ticket) and 6 (the seat).
+
 ## Decisions
 
 - **A seat whose place his words name is written there with no question; words with no place get
