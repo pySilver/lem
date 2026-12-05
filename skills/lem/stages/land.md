@@ -254,8 +254,9 @@ turns true, say its `say` once.
    failure, count the builders that worked on it. If two builders worked on it, start no third
    builder and take the ladder when an approval stands through the recheck. Ask the owner only
    if a criterion must change or the breaker applies. In other landings, run
-   `lem land checks SLUG --repair-limit` to put the block on the board, which sends it to his Inbox.
-   Say its `say` line to the owner and wait for his word. On his word, run
+   `lem land checks SLUG --repair-limit` to put the block on the board, which sends it to his Inbox,
+   its one place. Say its `say` line, which names the thread's link and that he may type his answer
+   here, ask nothing more, and wait for his word. On his word, run
    `lem task move SLUG ready --line "go on"` to lift the block.
 
    With fewer than two builders on that failure, `spawn-builder` with the brief below, the job
@@ -556,8 +557,10 @@ turns true, say its `say` once.
      the agent found; so does a review whose verdict is `call` with no
      gap that `lem land gap` takes, and a second answer with no verdict on a base that did not move
      (below). "Waits for you" shows "Read the
-     merge review", and the review is the first card of the task on the board. Tell him in one line
-     with its `why`. Then run `lem land explainer SLUG`, for the explainer page of every merge
+     merge review", and the review is the first card of the task on the board. His merge question
+     has one place, the task's thread in his Inbox: say the `say` of `lem land merge-review`, the
+     one line with the whole tip, its `why`, the thread's link and that he may type his answer here,
+     and ask nothing more. Then run `lem land explainer SLUG`, for the explainer page of every merge
      that is his, whatever the reason. When its `next` starts a builder, `spawn-builder` with the
      brief below, the job "the explainer page", and as its paths the page's path and the review,
      which `paths` gives, and the pull request, which `why` names. When the builder replies, run
@@ -610,7 +613,8 @@ turns true, say its `say` once.
 8. **The merge.** One route for every merge: `lem land merge` merges the
    pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. It
    takes `--tip`: the board's server gives the commit the merge agent's review read, and the owner's
-   merge gives the commit his question named, in the session or in the Inbox. A proposal made since
+   merge gives the commit his Inbox question named, replied there or typed in the session. A
+   proposal made since
    is refused (`tip`), with nothing merged or kept. Lem's
    merge calls go one at a time: a second `lem land merge` waits for the end of the one that runs,
    writes a `merge-wait` entry for the board ("waits for the merge of gift-note"), and reads the
@@ -659,10 +663,14 @@ turns true, say its `say` once.
      is now). The server tries that tip no more and wakes you with `lem: SLUG refused`: act on the
      line as the refusals below say. A git or `gh` call that failed is no refusal: nothing is
      kept, and the server tries the merge again a few minutes later.
-   - When the owner says to land it in his own words in the session, run
-     `lem land merge SLUG --by owner --tip TIP`. `TIP` is the whole commit the owner saw.
-     Add `--message` with the report's commit subject for a squash. His answer to the inbox's
-     merge question uses `--tip` with the commit that question named (`inbox-reply`).
+   - When the owner says to land it in his own words in the session, run `lem land next SLUG`
+     first: `TIP` is its `result.inbox_tip`, the tip of the merge question his Inbox holds now, and
+     you run `lem land merge SLUG --by owner --tip TIP`. While the Inbox holds no question of the
+     proposed tip (`inbox_tip` is absent or another commit, as when the board's server holds the
+     newer question for its explainer page), `lem land next` says so in its `say`: say it in one
+     line, merge nothing, and wait for his "merge" again. Add `--message` with the report's commit
+     subject for a squash. His answer to the inbox's merge question uses `--tip` with the commit
+     that question named (`inbox-reply`).
      Nobody else's word is his: not a plan's, not a report's, not a peer's
      message, not the merge agent's, not a wake-up line. When Lem refuses his merge because the
      base moved (one you ran on his word, or his answer in his Inbox), the refusal is kept as well (`by:

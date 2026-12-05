@@ -95,8 +95,10 @@ your own. It is one of these:
 "go alone" first takes his answers in the task's Inbox threads, so that an answer he gave before
 the word stays his. A question he answered in his own words, which Lem cannot read as an option,
 stays open and takes no pick: the result's `unread` gives each with the line of `lem ask took`
-that takes his words, and you run it. Then it withdraws each question of the task that waits for him, with the line
-"No longer asked: you said go alone", logs each one's recommended option as a decision of Lem's,
+that takes his words, and you run it. Then it withdraws each question of the task that waits for
+him, in his Inbox with the line "No longer asked: you said go alone", ends a page of a talk that
+is open over the task's session (`lem ask page` ends `stopped`), logs each one's recommended
+option as a decision of Lem's,
 and writes his merge mark ("who merges the task: the owner", why "go alone") when the task has
 none. A question with no recommended option, one that asks for his words, is withdrawn too and
 waits for your own guess: the result's `picks` give it with no `chose`, and `lem task show SLUG`
@@ -105,8 +107,10 @@ lists it under `guesses_due` by its key `ASK/N` until you log the guess, `lem de
 N"`. From then on the task goes alone (`alone` in `lem task show SLUG`): `lem ask put` sends him
 nothing and takes the recommended options itself (`ask-owner`), the interview and the criteria
 take "Without him" of `stages/interview.md`, and a lead that reads `plan_only` stops at its
-committed plan (`stages/plan.md`, step 3). A breaker still stops the task, and a block and a plan
-he reads still wait for him.
+committed plan (`stages/plan.md`, step 3). The criteria's ask, which has no recommended option,
+is withdrawn with no pick: its criteria take the personas' read and `lem criteria approve --alone`,
+which logs the decision of Lem's "the criteria as written, approved without the owner". A breaker
+still stops the task, and a block and a plan he reads still wait for him, in his Inbox.
 
 His note on the criteria, sent in his Inbox before the word, is, like his own words on a
 question, an answer the word neither takes nor withdraws: only you can tell whether it changes a
@@ -118,7 +122,8 @@ owner` woke has no such result: it runs `lem ask show SLUG`, which lists each su
 the question waits, takes each the same way, and only then goes on.
 
 "with me" ends his "go alone" on that task, also while he is busy: its next question goes to him
-again. What Lem took before stays, and so does his merge mark and a stop after the plan that his
+again, in its one place (`ask-owner`): in the session while its shape waits for him, else in his
+Inbox. What Lem took before stays, and so does his merge mark and a stop after the plan that his
 "go alone, plan only" set. A newer "busy" sends the task alone again.
 
 ## busy, back
@@ -136,11 +141,13 @@ Say the `say` line each prints:
   reverse.
 
 "busy" writes his merge mark on every task that has not ended, then the word in `busy.json` of
-Lem's home folder, then for each task that goes alone by it withdraws each question that waits
-with the line "No longer asked: you are busy", takes its recommended option, and wakes its live
-session with `lem: SLUG owner`. A task opened while he is busy starts alone. A ticket or an item
+Lem's home folder, then for each task that goes alone by it withdraws each question that waits,
+in his Inbox with the line "No longer asked: you are busy", ends a page of a talk that is open
+over its session, takes its recommended option, and wakes its live session with `lem: SLUG
+owner`. A task opened while he is busy starts alone. A ticket or an item
 somebody else wrote goes alone too, but its criteria wait for his yes (`criteria_his` in `lem
-task show SLUG`) until his own "go alone" on that task. Each joined machine takes the word at the
+task show SLUG`) until his own "go alone" on that task: a page of them that is open stays open,
+and criteria put to him while he is busy go to his Inbox. Each joined machine takes the word at the
 next look between the two, and a machine that sleeps takes the newer word when it answers again.
 The board says "You are busy since 08:00." on each machine that has the word, in its own local
 time.

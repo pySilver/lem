@@ -57,7 +57,9 @@ task.
    `not-reproduced` for a fix, and `answer` for a question (`--kind question`). A fix says
    `--reproduced` when a try showed the bug, and `--not-reproduced` when none did; a question
    says neither. `--line` is the cause, the answer, or what was tried, in
-   one line. `--where` is the cause's place, which a plain cause has.
+   one line. `--where` is the cause's place, which a plain cause has. `--call not-reproduced`
+   takes `--question "TEXT"` too, and no other call does: each try in a few words and the one
+   fact you ask him, on one line (step 4).
    When you take another call than the report's (a one-rule fix whose cause is in reach of a
    topic never takes the fast track, and a task whose record says `plan_only` takes `full` in
    place of a `small` call, since he asked for a plan to read), log yours and tell the owner why
@@ -96,10 +98,13 @@ task.
      the ticket's "answer" (below), and `lem land clean SLUG`: the worktree goes, and a
      branch with commits of its own stays, the reproducing test among them, with how to delete it;
      a branch with none, which the base holds whole, goes.
-   - *not reproduced*: tell him each try in one line, and ask him for one more fact: the record,
-     the input, the time, what he saw. The record of step 3 with `--call not-reproduced` puts the
-     hold `owner: fact` on the task, with the line `the investigation waits for one more fact`, so
-     "Waits for you" shows it. Write his answer into `task.md`, add one line to the brief,
+   - *not reproduced*: the question for one more fact (the record, the input, the time, what he
+     saw) has one place, the task's thread in his Inbox. The record of step 3 with `--call
+     not-reproduced --question "TEXT"` puts the hold `owner: fact` on the task, with the line `the
+     investigation waits for one more fact: TEXT`, which "Waits for you" shows and the board's
+     server sends to his Inbox. Its `say` is the one line: the question, the thread's link, and
+     that he may type his answer here. Say it as it is, and ask nothing more in the terminal. His
+     answer comes from the Inbox (`inbox-reply`) or typed here. Write his answer into `task.md`, add one line to the brief,
      `tried before:` with the report's tries, and start a fresh investigator from step 1.
    - *answer*, for a question: show him the answer as the report gives it, with where each
      part was read. Move the task to `answered` with the answer in one line, the ticket's
