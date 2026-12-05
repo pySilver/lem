@@ -7,8 +7,11 @@ careful: no, because the change removes code that nothing calls (the cards of th
 Size: full, because the removal reaches the Plannotator port, its adapter, the Inbox's capability call, two lem doctor files that keep their other rows, the test stand-in and one docs page.
 
 1. Lem has no code that makes or reads a card on the Plannotator Board: `src/lem/ports/plannotator_cards.py` and `src/lem/adapters/plannotator_cards.py` are gone, `src/lem/ports/plannotator.py` has no card methods, the Inbox has no `capabilities` call and no records for it, and the Plannotator stand-in under `tests/fakes` has no card methods either.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/plannotator/test_no_cards.py` in `tests/unit/plannotator/test_no_cards.py`
 2. `lem doctor` prints no row that asks for the Plannotator Board, and its other Plannotator rows stay as they are: on a Mac with the Board off, `lem doctor` prints the rows of the `plannotator` program, the Inbox, its tailnet address, the plugin and the `plannotator-visual-explainer` skill as before, and no row named "Plannotator Board".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_plannotator.py` in `tests/unit/settings/doctor/test_plannotator.py`
 3. No page of `docs/` says that Lem uses the Plannotator Board: the line of `docs/install.md` that names "Plannotator Board, the cards of work in the Inbox" is gone.
+   - no test: the change removes two sentences of a document; the guides' unit cases build the changed page.
 
 ## Tasks
 
