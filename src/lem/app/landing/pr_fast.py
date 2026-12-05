@@ -38,13 +38,15 @@ def why_alone(record: Record) -> str:
 
 def approved_by(record: Record) -> str:
     """Who approved the criterion when it was not the owner, and that no persona read it when
-    no read of theirs ended."""
+    no read of theirs ended on the very criterion approved (its digest)."""
     criteria = record.task.criteria
     newest = criteria.approvals[-1] if criteria.approvals else None
     if newest is None or newest.by not in {"lem", "alone"}:
         return ""
     day = newest.at.date().isoformat()
-    read = any(one.ended is not None for one in criteria.reads)
+    read = any(
+        one.ended is not None and one.digest == newest.digest for one in criteria.reads
+    )
     unread = "." if read else f"; {UNREAD}"
     if newest.by == "lem":
         return f" Lem approved it in the owner's name on {day}{unread}"

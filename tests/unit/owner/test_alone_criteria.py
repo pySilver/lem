@@ -401,3 +401,12 @@ def test_the_fast_tracks_line_of_a_ticket_his_go_alone_sent_says_it_ran_without_
     line = pr_fast.approved_by(world.read(checkout))
     assert "(the task ran without the owner)" in line
     assert "someone else" not in line
+    assert not line.endswith(pr_fast.UNREAD)
+
+
+def test_the_fast_tracks_line_counts_no_read_of_other_text(checkout: Path) -> None:
+    world.task(checkout, shape=replace(OTHERS, track="small"), night=EIGHT.date())
+    read_of(checkout, world.sheet(checkout, world.SMALL.replace("receive", "accept")))
+    path = world.sheet(checkout, world.SMALL)
+    approve.approved(checkout, world.SLUG, without_him(path))
+    assert pr_fast.approved_by(world.read(checkout)).endswith(pr_fast.UNREAD)
