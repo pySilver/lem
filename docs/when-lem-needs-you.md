@@ -9,8 +9,10 @@ A task usually needs you at three points:
 2. **A circuit breaker**: a task stops, and leaves a document for you.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
-You answer the first two in the session of the task, or in its thread in
-[your Inbox](phone.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
+You answer the shape in the session of the task. You answer a circuit breaker in the thread of
+the task in [your Inbox](phone.md#answer-from-the-inbox), or you type the answer in the session.
+[How a task asks you](#how-a-task-asks-you) gives the place of each question, and the
+[board](board.md#where-you-answer) shows it.
 The build asks you nothing. When you go away, [five words](#when-you-go-away) let tasks go on
 without you. A task can also need you at other times:
 
@@ -37,40 +39,50 @@ without you. A task can also need you at other times:
   conflict, the task does not wait for you. It puts its branch on the base again.
 
 To change the acceptance criteria, tell the session of the task what to change, or answer No with
-a note in the Inbox. The session shows each changed criterion beside its old text, and Lem asks
+a note where the criteria ask you. The session shows each changed criterion beside its old text, and Lem asks
 for your yes to the changed criteria. The pull request says that they changed after the personas'
 read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
 it asks for your yes to the same criteria.
 
 ## How a task asks you
 
-A task writes each question one time. The question goes to the thread of the task in
-[your Inbox](phone.md#answer-from-the-inbox). At the Mac, the same question also shows in one of
-two forms:
+A task writes each question one time, and the question has one place. The moment when the task
+asks decides the place.
 
-- **A line** in the terminal of the session, with the link to the thread. A line is a yes or no
-  to the guess of the task, or a value that you type. The one criterion of the fast track is a
-  line too.
+A task is in a **talk** with you when it runs with you and its request, its order, its interview
+or its criteria wait for your answer. A task runs with you until you say "go alone" or "busy"
+([below](#when-you-go-away)), and a task of the [night](night.md) runs without you. In a talk, the
+question shows only at the Mac, in one of two forms:
+
+- **A line** in the terminal of the session. A line is a yes or no to the guess of the task, or a
+  value that you type. The one criterion of the fast track is a line too.
 - **A page** of Plannotator over the session of the task. A page is for options, a picture, a
   chart, the acceptance criteria, or more than one question. The page does not take the focus.
   While the page is open, the sidebar of agterm shows that the session waits for you.
 
-Answer in one place: on the page, in the terminal, or in the Inbox. The first answer counts, and
-Lem closes the same question in the other places. A second answer to the same question changes
-nothing. The session then tells you in the thread which answer it took, and from where.
+Nothing of a talk goes to your Inbox. When you go away from the Mac, the question waits in the
+session. When you close a page with no answer, the session continues in the terminal, and the
+question waits. The session opens the page again only when you tell it to. When you say "go
+alone" or "busy" while a page is open, the page closes, and Lem takes the recommended option of
+each question.
 
-When you close a page with no answer, the session continues in the terminal. The question stays
-open in the Inbox. The session opens the page again only when you tell it to.
+Each other question goes only to the thread of the task in
+[your Inbox](phone.md#answer-from-the-inbox): a question after your yes, a fact for an
+investigation, a circuit breaker, a plan to read, a merge that is yours, or a blocked task. No
+page opens. The session shows one line: the question, the link to the thread, and "or type your
+answer here". This is the one exception: when you type your answer in the session, Lem records
+it and takes the question out of the Inbox. A second answer to the same question changes nothing.
 
-The session of the task sends its own question, so your reply in the Inbox comes back to that
+The session of the task sends its own question to the Inbox, so your reply comes back to that
 session. When no session runs the task, the board server sends the question, and your reply goes
-to the next session of the task. When the Inbox does not run, a task cannot ask you, and
-`lem doctor` tells you what to do.
+to the next session of the task. When the Inbox does not run, a task cannot ask you a question of
+the Inbox, and `lem doctor` tells you what to do.
 
 ### Your yes to the criteria
 
-The criteria come to you as one page at the Mac, and as one question in the Inbox. Both show the
-same text. At the top, the text has these parts:
+In a talk, the criteria come to you as one page over the session at the Mac, and nothing goes to
+the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
+instead, as one question. At the top, the text has these parts:
 
 - The result of the personas' read in one line, or why the personas did not read the criteria.
 - Each criterion that a persona flagged, with the answers that flagged it.
@@ -83,13 +95,13 @@ Under these parts are the full text of `criteria.md`, the result of the
 your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
-- No with no note: this is your No. The session asks you in the thread what to change.
+- No with no note: this is your No. The session asks you what to change.
 - A note that names a criterion or the scope: this is your No. The session changes that criterion
   and asks again.
 - A note that only gives a direction: the session keeps it as a direction in `directions.md`.
   This file is in the folder of the task, which never goes into git. Your pick tells if the note
   is your yes.
-- A page that you close: this is no answer. The criteria wait in the Inbox.
+- A page that you close: this is no answer. The criteria wait in the session.
 
 An example of a note that only gives a direction:
 
@@ -105,8 +117,8 @@ criteria in the Inbox, use the copy of `criteria.md` that the question attaches.
 
 ## A question after your yes
 
-When a task asks you a question after your yes to its criteria, and the question is a page, the
-page has these parts:
+A question that a task asks you after your yes to its criteria goes to your Inbox. When it is
+more than a yes or no, it has these parts:
 
 1. What you agreed, in one line.
 2. What the task found, as one case in numbered steps, with real names and values.
@@ -115,26 +127,28 @@ page has these parts:
 5. The guess of the task, with the reason.
 6. What waits for your answer: a part of the work, or the whole task.
 
-Lem refuses a page that does not have these parts. It does not check the chart and the reason:
-the agents add them. The Inbox shows the same text. The task continues with the work that
+Lem refuses a question that does not have these parts. It does not check the chart and the
+reason: the agents add them. The task continues with the work that
 does not wait for your answer. When your answer makes a part of the work wrong, the task repairs
 it, and its report says so.
 
 ## When you do not answer
 
-While a task runs with you, Lem takes no option for you. A question waits until you answer it, and
-only the work that needs the answer waits with it. A [night task](night.md) does not wait for you
-at the interview or the criteria: it approves its own criteria without you.
+While a task runs with you, Lem takes no option for you. A question waits in its one place until
+you answer it, and only the work that needs the answer waits with it. A [night task](night.md),
+which the scheduled night opens, does not wait for you at the interview or the criteria: it
+approves its own criteria without you.
 
 ## When you go away
 
 Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
-  that waits for you goes out of your Inbox, with a line that says that you said go alone. A note
-  on the criteria that you wrote before the word keeps the question of the criteria until the
-  task reads your note. When your note changes a criterion, the task changes the
-  criteria before it approves them. The task takes the recommended option, and Lem records it as a decision of Lem's. A question with no
+  that waits for you ends: its page closes, or it goes out of your Inbox with a line that says
+  that you said go alone. A note on the criteria that you wrote before the word keeps the
+  question of the criteria until the task reads your note. When your note changes a criterion,
+  the task changes the criteria before it approves them. The task takes the recommended option,
+  and Lem records it as a decision of Lem's. A question with no
   recommended option takes the guess of the task. Lem sends no later question of the task, and
   takes its option the same way. The personas read the criteria, the ladder settles each
   criterion that they flag, and Lem approves the criteria. The task goes on to a pull request.
@@ -166,15 +180,15 @@ in your Inbox, also when no question waits there. In any session, type `/lem go-
 `/lem with-me <task>`, `/lem busy` or `/lem back`. A reply of "busy" or "back" in the thread of
 any task acts on all tasks.
 
-A circuit breaker, a plan to read and a merge that is yours still come to you. When the criteria
+A circuit breaker, a plan to read and a merge that is yours still come to your Inbox. When the criteria
 were approved without you, the pull request is not green. After a merge of the task started,
 "go alone" changes nothing, and Lem tells you so.
 
 An example:
 
 1. At 08:00 you type `/lem busy`. export-notes-in-order is in its interview.
-2. Its question "Keep an empty cell for a missing note?" goes out of your Inbox, and Lem takes
-   "Yes", the recommended option.
+2. Its question "Keep an empty cell for a missing note?" waits in its session. Lem takes "Yes",
+   the recommended option, and records it as a decision of Lem's.
 3. At 08:05 you reply "go alone" in the thread of gift-note-in-export.
 4. At 12:00 you type `/lem back`. The next question of export-notes-in-order comes to you.
    gift-note-in-export goes on without you.
@@ -208,7 +222,7 @@ A task that takes longer than expected does not stop. The task writes `breaker.m
 broke, its root cause, the options, a recommendation and the assumptions. The board shows it first,
 and the board server sends it to [your Inbox](phone.md#answer-from-the-inbox).
 
-Answer in the session of the task, or in its thread in the Inbox:
+Answer in its thread in the Inbox, or type your answer in the session of the task:
 
 - talk about it in the session, and decide. Your words go to the agent of the task, and the talk
   starts from them;
