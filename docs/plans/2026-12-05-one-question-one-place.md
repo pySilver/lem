@@ -168,6 +168,19 @@ flowchart TD
      "the owner reads the plan" (a plan to read), the record of a merge review that calls the owner,
      and the commands that write a `blocked` hold from a session. The builder lists each command it
      changed, and each source of the four waits it found that no session writes, in its report.
+   - The wait for one more fact after a bug was not reproduced (`stages/investigate.md`, step 4;
+     `model/task/investigation.py`, `investigated`, the hold `owner: fact`) is such a wait too:
+     the server's message is its one place, and it carries the question itself.
+     `lem task investigated SLUG ... --call not-reproduced` takes `--question TEXT` (each try in
+     a few words and the one fact asked), required with that call, and the hold's line is
+     `the investigation waits for one more fact: TEXT`, which the server's message shows
+     (`addons/inbox/body.py`, `common`, `hold.line`); the command's `say` is the one line of
+     criterion 4, and the session asks nothing in the terminal. The flag's four things: it
+     prevents a question in two places (the exact words in the terminal, a bare "waits for one
+     more fact" in the Inbox); the input is any bug the investigator could not reproduce, which
+     is realistic; without it the Inbox holds a question with no words, or the session asks it a
+     second time. A test records a not-reproduced call and finds the question in the hold's
+     line; `investigate.md` joins the files of task 4.
    - A wait that the server writes with no session to take a reply (the refused cleanup of a
      landed task, `app/landing/clean_server.py`, `kept`, and its row of
      `model/owner/waiting.py`, `unclean_rows`; the `session`, `stopped` and `after_dropped`
@@ -205,7 +218,8 @@ flowchart TD
    - Serves criteria 4, 5, and the board's part of 9. Files: `src/lem/cli/decisions/breaker.py`
      and its app module, the planned and blocked moves in `src/lem/app/tasks/`, the merge call in
      `src/lem/app/landing/`, a new route under `src/lem/board/` and its view, `src/lem/board/views/
-     panel/ways.py`, `src/lem/board/views/panel/inbox.py`, and their tests.
+     panel/ways.py`, `src/lem/board/views/panel/inbox.py`, `src/lem/cli/task/investigated.py`,
+     `src/lem/model/task/investigation.py` and its app module, and their tests.
 4. **The texts of where the owner answers.** Each text that says where he answers says one place
    for each question and the moment that decides it, and explains "go alone", "busy" and "the
    night" where it uses them.
@@ -218,7 +232,7 @@ flowchart TD
    - `skills/lem/prompts/session.md` ("While the owner is needed", "the first one closes it in the
      other places"), `skills/lem/SKILL.md` (line 30, "or in its thread in his Inbox"),
      `skills/lem/harness/claude-code.md` (`mark-waiting`), `skills/lem/harness/README.md`, and each
-     stage and prompt that asks him: `stages/interview.md`, `new.md`, `init.md`, `breaker.md`
+     stage and prompt that asks him: `stages/interview.md`, `new.md`, `investigate.md`, `init.md`, `breaker.md`
      ("the first answer counts"), `correct.md`, `plan.md` (step 3: the plan to read is the Inbox's,
      with no page at the Mac), `land.md`, `feature.md`, `status.md`, `prompts/landing.md`.
    - `docs/when-lem-needs-you.md`, `docs/phone.md`, `docs/board.md`, and the ruling bullet on focus
