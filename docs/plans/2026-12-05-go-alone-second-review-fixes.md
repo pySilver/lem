@@ -85,7 +85,10 @@ flowchart TD
    "busy" that `said` did not write (a take of the same word that lost the race of decision 2) and
    the sweep of the same "busy" heard again (`busy_task.one_owed`, through `busy_repos.owed`)
    wake only when the write changed the record. `busied` gives `written` to
-   `busy_task.sweeping`. "Changed or not" covers only a word that holds; the outcome of one
+   `busy_task.sweeping`, and the typed command's sweep wakes as one after a write whatever
+   `written` says (decision 2, the gate's pick on question 2); a case in
+   `tests/unit/owner/test_busy.py` runs two typed `lem owner busy` with `clock.now` held in one
+   whole second, the first stopped after its write and before its wake, and the second wakes. "Changed or not" covers only a word that holds; the outcome of one
    task's sweep decides its wake (question 3 of the plan talk):
    - the word no longer holds on the machine (`alone_one.while_held`: a "back" said while the
      sweep read his Inbox): no write and no wake;
@@ -94,12 +97,16 @@ flowchart TD
    - the word holds, is newer, and changes the record: the write and the wake, as now;
    - the word holds, is newer, and leaves the record as it was (a task with no question that
      waits, or a run after one that wrote and stopped before its wake): no write, and the wake
-     only after a write of `said`.
+     only after a write of `said`, or for the typed command.
    `went` gives the picks `()` in the last case, so that `None` keeps one meaning, a word that
    does not hold or is not newer, and `making` writes nothing for `()` with the record unchanged.
    The cases `test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open` and
    `test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions` of
-   `tests/unit/owner/test_busy.py` assert no wake too.
+   `tests/unit/owner/test_busy.py` assert no wake too, each with a live task session open in its
+   world, and the "with me" case runs the sweep through `busied`, not a direct call of
+   `one_swept`: `alone_acts.woken` returns before any wake when no session is open, so a no-wake
+   assert in a world with none cannot fail (the gate's pick on question 3 of the plan talk;
+   `docs/rulings/history.md`, "The tests are chosen by what can fail, and a task is quick").
    The same "busy" heard again on a task that owes only an effect (`busy_task.one_owed`, the run
    of `alone_acts.ran` with no sweep) wakes the live session when the run cleared an effect,
    which `app/asks/due.py` `ran` writes on the record: fewer effects due after the run than
@@ -223,6 +230,13 @@ that the same "busy" cleared (question 5).
   of the sweep cannot say that, since both takes reach `busied`. So `busied` gives `written` to
   its sweep (`busy_task.sweeping`), and task 2 wakes a task the record of which stays as it was
   only after a write. No new fact goes on the record, and no new lock: the one of `said` decides.
+  The typed command is the one exception, by the gate's pick on question 2 of the plan talk
+  (approved criterion 2: "also when he types it a second time", with no limit of time): `lem owner
+  busy` (`cli/owner/busy.py` `run`) tells `busied` that it is typed, and its sweep wakes a task
+  that stays as it was whatever `written` says, so a second typed command in the same whole second
+  as the first (`kernel/clock.py` `now` drops fractions, and `said` gives `written` false on an
+  equal moment) still wakes. A reply "busy" in his Inbox (`busy_heard.on_machine`) and a joined
+  machine's take (`busy_take.taken`) go by `written`.
 
 ## What it will not verify
 
