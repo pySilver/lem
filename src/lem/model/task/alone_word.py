@@ -76,11 +76,11 @@ def refused(record: Record) -> Refusal | None:
 
 
 def newer(task: Task, word: Word) -> bool:
-    """Whether the word is newer than the task's own: a sweep of "busy" always is."""
+    """Whether the word is newer than the task's own. A sweep of "busy" carries the moment of
+    the busy word, which writes no word on the task, so it reads the record it writes as
+    `model/owner/alone.busy_holds` does: a "with me" said after the busy word stops it."""
     since = task.mode_since
-    if word.said == BUSY or since is None:
-        return True
-    return word.at > since
+    return since is None or word.at > since
 
 
 def worded(task: Task, word: Word) -> Task:

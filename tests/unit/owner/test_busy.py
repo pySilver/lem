@@ -12,9 +12,10 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.decisions.writing import updated
-from lem.app.owner import busy
+from lem.app.owner import busy, busy_task
 from lem.app.tasks import alone_read, listing
 from lem.app.tasks import open as opening
+from lem.app.tasks.alone_one import Went
 from lem.app.tasks.opening import Asked
 from lem.board import workspaces
 from lem.kernel import folders, paths
@@ -219,6 +220,21 @@ def test_busy_leaves_a_task_whose_merge_went_to_github_as_it_is(shop: World) -> 
     assert GIFT not in {one.task for one in repository.went}
     assert shop.read(GIFT).task.owner_review is None
     assert merge_marks(shop, GIFT) == []
+
+
+def test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions(
+    shop: World,
+) -> None:
+    said = word("busy")
+    busy_file.said(home(), said)
+    read_before = shop.read(EXPORT)
+    shop.said("with-me", at=NOON)
+    went = busy_task.one_swept(shop.reach, read_before, said)
+    assert isinstance(went, Went)
+    assert went.changed is False
+    assert shop.read(EXPORT).task.owner_review is None
+    assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
+    assert [m for _, m in shop.inbox.messages if m.supersedes] == []
 
 
 def test_a_task_opened_while_he_is_busy_starts_alone_with_his_merge_mark(
