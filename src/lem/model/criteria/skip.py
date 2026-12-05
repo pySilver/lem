@@ -4,7 +4,7 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task of the night until his "with me" on it, and in a task of
+lead of the task started, in a task of the night until his first word on it, and in a task of
 the day that goes alone now and whose criteria do not wait for his yes (`model/owner/alone.py`).
 His "No, read them", a change of the criteria's text, or his "go alone" or "busy" while the
 criteria still wait for an approval, takes the skip back, and the read runs. A skip with an

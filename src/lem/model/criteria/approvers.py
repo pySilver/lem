@@ -101,7 +101,7 @@ def by_alone(
 ) -> Refusal | None:
     """An approval without him: a night's task on its own path, or a task of the day that goes
     alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`). A
-    night's task after his "with me" is one of the day."""
+    night's task after his first word on it, "with me" or "go alone", is one of the day."""
     if not alone.night_path(task):
         rule = alone.alone(task, busy)
         approvals = task.criteria.approvals

@@ -7,8 +7,11 @@ word is "busy" or "back" (`busy.json`). "busy" only adds: a task's own "go alone
 his "with me" on it, busy or not; a "with me" gives way to a "busy" said after it; with no word on
 the task, "busy" decides. Under "busy", a request somebody else wrote goes alone in all but its
 criteria, which wait for his yes until his own "go alone" on that task (criterion 7). A night's
-task takes the night's path while it goes alone by its open (`night_path`): his "with me" on it
-takes it back to him, as on any task, and a "busy" after that sends it on as a task of the day.
+task takes the night's path while its word is the one the night's open wrote, "alone" from the
+moment it opened (`night_path`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1):
+his first word on it ends that path. His "with me" takes it back to him, as on any task, and a
+"busy" after that sends it on as a task of the day; his "go alone" sends it alone by his word,
+so that its questions take their options.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -41,12 +44,23 @@ def someone_else(task: Task) -> bool:
     return task.ticket is not None
 
 
+def nights_word(task: Task) -> bool:
+    """Whether the task's word is the one the night's open wrote (`app/tasks/opening.py`):
+    "alone", from the moment the task opened."""
+    return (
+        task.night is not None
+        and task.mode == "alone"
+        and task.mode_since == task.opened
+    )
+
+
 def night_path(task: Task) -> bool:
-    """Whether the task takes the night's path now: the night opened it, and no "with me" of
-    the owner's took it back since (a mode `with-owner` with no moment is no word of his)."""
+    """Whether the task takes the night's path now: the night opened it, and no word of the
+    owner's on it came since, "with me" or "go alone"; a record of a release before that keeps
+    no moment of its word holds no word of his."""
     if task.night is None:
         return False
-    return task.mode == "alone" or task.mode_since is None
+    return task.mode_since is None or nights_word(task)
 
 
 def busy_holds(task: Task, busy: Busy | None) -> bool:
