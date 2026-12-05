@@ -101,6 +101,15 @@ flowchart TD
      `owed.settled` writes no `held_withdrawal` for an ask whose `place` is `session`, and no
      withdrawal is due for it. A pick with no option still waits for the session's own guess,
      logged as a decision of Lem's (`Went.picks`), and the stage text says so (task 5).
+   - The criteria's page has no recommended option (`model/asks/criteria_text.py`, `text_of`), so
+     its "recommended option" under criterion 6 is the approval without him that go-alone built:
+     "go alone", or "busy" on criteria that are not `criteria_his`, ends the page `stopped` and
+     withdraws its ask with no pick (`alone_picks.taken_from`, which skips the criteria's ask, and
+     `guesses.due`, which owes no guess for it), and the session then runs the personas' read of
+     those criteria and `lem criteria approve SLUG --file FILE --alone`, which writes the approval
+     and its decision, as a task that goes alone does today. The stage text says it (task 4), and
+     a test ends a talk's criteria page with "go alone" and finds the ask withdrawn with no pick
+     and the criteria still waiting for `--alone`.
    - Under "busy", the criteria of a request somebody else wrote stay open (`criteria_his`), and a
      page of them stays open.
    - An answer from any place still closes each other page of its ask that runs
