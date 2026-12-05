@@ -124,7 +124,9 @@ One run of the words, on the machine of criterion 8:
    - "go alone" first takes his replies in the task's threads, as `lem ask took --inbox` does
      (`app/asks/took_inbox.py`), so an answer he sent before the word is his answer, as the rule
      of `app/asks/close.py` already asks of a session ("closes no ask before it read his
-     replies"). Then, in one write of the task's record, it marks each question that still waits
+     replies"). The take has no bound at the word's moment: an answer he sent after the word,
+     before Lem acted on it, is his answer too (decision 12 of the task); it can happen only when
+     Lem did not read his Inbox between his two replies. Then, in one write of the task's record, it marks each question that still waits
      withdrawn with "No longer asked: you said go alone" and its withdrawal due (`owed.settled`,
      as `close.py` does), and logs each one's recommended option as a decision `--by lem`, whose
      `why` names the ask and the question ("the task goes alone: ask ID, question N"). A stop
@@ -301,9 +303,11 @@ One run of the words, on the machine of criterion 8:
      recommended option of a card"), since the count says when that pick is worth its return. A
      breaker, a plan to read and a merge call are messages of the server with no option to take
      (criterion 4 keeps the breaker his), so they are no such wait.
-   - A wait counts when the ask was written after an approval of the owner's own (`by ==
-     "owner"`) and is no criteria ask. That fact is taken when it is true: `lem ask put` writes
-     it on the ask (a new key `after_yes`, read as false from a record of Lem 0.4.23), so the
+   - A wait counts when the ask reached his Inbox after an approval of the owner's own (`by ==
+     "owner"`) and is no criteria ask, so a question written before his yes and first delivered
+     after it counts (decision 13 of the task). That fact is taken when it is true: the
+     receipt's write (`model/asks/kept.py` `received`) writes it on the ask (a new key
+     `after_yes`, read as false from a record of Lem 0.4.23), so the
      retention that clears an old task's criteria (`store/retention/rules.py` `cleared`, which
      keeps its asks) takes nothing from the count. It runs from the receipt (`Receipt.at`) to
      his answer or the withdrawal. It counts in the digest whose window (`addons/inbox/week.py`) holds the moment
