@@ -4,7 +4,7 @@ attachments, without it (`refused.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import body, framed, note, refused
+from lem.addons.inbox import alone_plan, body, framed, note, refused
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
@@ -84,10 +84,14 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
-    """The breaker's document, the line of each file, and the question with its pairs."""
-    plan = written.plan if wait.kind == "plan" else None
+    """The breaker's document, of a plan in a task that went alone the options Lem took for
+    the owner, the criteria and the other decisions (`alone_plan.py`), the line of each file,
+    and the question with its pairs."""
+    planned = wait.kind == "plan"
+    plan = written.plan if planned else None
     said = body.question(found, plan, framed.places(written.pictures))
-    return (written.breaker, *written.named(), said)
+    alone = alone_plan.parts(found) if planned else ()
+    return (written.breaker, *alone, *written.named(), said)
 
 
 def noted(found: RowFacts, written: Material) -> tuple[str, ...]:
