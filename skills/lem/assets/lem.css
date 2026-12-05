@@ -3,8 +3,9 @@
    (handover.html) link this one file and load lem.js beside it, so that they cannot drift apart. A
    stage copies both beside its page.
 
-   The look is tight and exact, in the manner of Linear: warm light and dark backgrounds, the ochre
-   of the logo as the one accent, and one small scale that every page of Lem keeps.
+   The look is tight and exact, in the manner of Linear: in Lem's own palettes warm light and dark
+   backgrounds and the ochre of the logo as the one accent (in agterm, the theme's background and its
+   slot 3), and one small scale that every page of Lem keeps.
    - Five text sizes and no others: 11, 12, 13, 14 and 16 px (--text-xs to --text-xl). The body is
      13 px, and 14 px on a phone (under 701 px, the board's phone width). A field the owner types
      into takes --text-field, 16 px on a phone, so that iOS does not zoom in. No size is above
