@@ -100,12 +100,23 @@ closes a page of the ask that still runs:
 
 **His words that Lem could not read.** His words for a `:::question` or a `:::question-multi`,
 with no pick or under "Other", record nothing: `took` names each in `unread`, his words and the
-line that takes them, `lem ask took SLUG --typed "LABEL" --question ASK/N --reply REPLY_ID`
-(`"WORDS"` under "Other"; with no `--reply` from a page). Read his words:
+line that takes them, `lem ask took SLUG --typed "HIS WORDS" --question ASK/N --reply REPLY_ID`
+(with no `--reply` from a page). The line holds his words, ready for the shell; for his words with
+no pick on a question that waits, it holds `LABEL` in their place.
+
+A question that no longer waits says so in its `why`: "answered before", with the answer on record
+and where it came from, or "withdrawn", no longer asked, with no answer. Run its line as it is:
+read no option from his words, put no new ask, and ask him nothing. The line records no answer,
+and the question keeps that reply as read, so no later take gives his words again. For "answered
+before", say once in the thread, in one line, the answer of `before` and where it came from. For
+"withdrawn", say once in the thread that the question is no longer asked, and report no answer.
+
+For a question that waits, read his words:
 
 - They name one option plainly ("the second one" of A, B and C is B): run the line with that
-  option's label, and say in the thread, in one line, that you took B from his words. Under
-  "Other", his words that name no option are his answer: run the line with them.
+  option's label in place of his words or `LABEL`, and say in the thread, in one line, that you
+  took B from his words. Under "Other", his words that name no option are his answer: run the
+  line as it is.
 - They name no option: ask him once which option he means. The Inbox shows his question as sent
   once he sent his words, so put a new ask (`lem ask put`) that holds the same choice block, his
   words quoted above it. His pick there is `lem ask took SLUG --inbox REPLY_ID` on the new ask;
@@ -114,18 +125,24 @@ line that takes them, `lem ask took SLUG --typed "LABEL" --question ASK/N --repl
   thread and here, and put no new ask. Until he answers, `lem ask show` lists each question as
   waiting.
 
-The reply that carried his words stays unhandled, and `lem ask show` lists it, until each question
-it carried words for has an answer. A take with `--reply` while another question of the ask waits
-reads the Inbox: with no Inbox that runs it is refused (`plannotator-no-inbox`), so take it again
-once the Inbox runs.
+The reply that carried his words stays unhandled, and `lem ask show` lists it, until a take read
+his words for each question they were for. A take with `--reply` reads the Inbox when the ask has
+another question, in any state, or when its own question no longer waits: with no Inbox that runs
+it is refused (`plannotator-no-inbox`), so take it again once the Inbox runs.
 
-Act on his pick as on his typed word, by the stage that waits for it. A question answered before
-records nothing: `took` prints the answer on record and where it came from (`before`); act on that
-one, and say in the thread, in one line, which answer was taken and where. The questions that
-still wait (`waiting`) stay in the Inbox; when you need them at the Mac, `lem ask page` opens a page
-of those alone. When the withdrawal fails (the Inbox stopped), the answer stays on record and the
+Act on his pick as on his typed word, by the stage that waits for it. A later answer to a question
+answered or withdrawn before (his pick, or the line of `unread` for his words) records nothing,
+and the first answer stays: `took` gives that
+question in `before`, with its answer on record and where it came from, or with no answer when it
+was withdrawn. A take of his Inbox reply keeps the reply as read for that question, so no later
+take gives it again: act on the answer on record, and say once in the thread, in one line, which
+answer was taken and where, or that the question is no longer asked. The questions that still
+wait (`waiting`) stay in the Inbox; when you need them at the Mac, `lem ask page` opens a page of
+those alone. When the withdrawal fails (the Inbox stopped), the answer stays on record and the
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
-Its `why` also names each answer Lem could not read, with its line: read it as `unread` above.
+Its `why` also names each answer Lem could not read, with its line: read it as `unread` above. It
+also names each answer on record that a later answer met, with where it came from: say it as
+`before` above, since no later take gives it again.
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
 itself, the same text in the Inbox and on the page. Above the criteria it puts what it reads in the
@@ -185,7 +202,8 @@ does not add a message in a task's session: the ask is that message.
 **`lem ask show SLUG`** runs at the start of every session of the task and on a wake `lem: SLUG
 inbox`. It sends each ask of the task that has no receipt, as this session, and lists each ask with
 the key `ASK/N` of each question that still waits, his replies that no `took` handled (`replies`,
-each by its `id`, with his words), the waits that no ask carries (`waits`), and each note of the
+each by its `id`, with his words; a later answer to an ask that no longer waits only while the
+Inbox runs), the waits that no ask carries (`waits`), and each note of the
 release before that the server keeps in the task's thread (`old`), with his replies to it. Before
 anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox ID`, or his words
 with `--typed`. Then:
