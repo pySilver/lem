@@ -261,10 +261,14 @@ One run of the words, on the machine of criterion 8:
 6. **The count of the waits past his yes.** Criterion 10.
    - A question of an ask keeps the moment it was withdrawn (a new key `withdrawn` beside `state`
      in `records/asks.py`, read as absent from a record of Lem 0.4.23), and his answer from the
-     Inbox keeps the Inbox's own `created_at` of his message, not the moment Lem read it.
+     Inbox keeps the Inbox's own `created_at` of his message in a new key `sent_at` beside `at`,
+     which stays the moment Lem wrote the answer.
    - A wait counts when the ask was sent after an approval of the owner's own (`by == "owner"`)
      and is no criteria ask; it runs from the receipt (`Receipt.at`) to his answer or the
-     withdrawal, and counts in the week it ended (`addons/inbox/week.py` window).
+     withdrawal. It counts in the digest whose window (`addons/inbox/week.py`) holds the moment
+     Lem learned its end (`Answer.at`, or `withdrawn`), so a reply he sent before the Monday
+     cutoff and Lem took after that digest counts in the next one, with its length from the
+     Inbox's times. No wait is counted twice, and none is lost between two windows.
    - The digest (`addons/inbox/digest.py`, `digest_message.py`) carries the line in the form of
      the criterion's case, or "No task waited on a question of yours after your yes.", and sends
      a week with a wait and no merge with that line alone.
