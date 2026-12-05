@@ -88,19 +88,25 @@ flowchart TD
    - The server makes no message, now or later, for a `request` or `order` hold that was put in a
      talk (`addons/inbox/source.py`, `shaped`): the place of the hold's question is fixed by the
      moment it was put, as an ask's is, and a later word does not move it (criterion 1, "now or
-     later"). The hold tells that moment itself, with no new key: its `since` (`records/holds.py`,
-     `OwnerHold`) is before the word that sends the task alone now (`mode_since` of a "go alone",
-     the `at` of the "busy" that `alone.busy_holds` reads), or the task goes alone by no cause and
-     takes no night's path. Such a hold waits in the session until he answers there, also after
-     "go alone" or "busy"; a `request` or `order` hold put while the task already goes alone (an
-     order that names no task Lem can tell, `stages/new.md`, step 1) keeps today's message in the
-     Inbox. A test holds a `request` hold of a talk, then "busy", and finds no message after the
-     server's next look; and an `order` hold put after "go alone", and finds its message.
+     later"). The hold keeps that moment as a new key, `place` on `OwnerHold`
+     (`records/holds.py`; `session` or `inbox`, default `inbox`, so a hold of the release before
+     keeps its message), written in the write that puts the hold, from the task's state in that
+     write: `session` when the task is a talk then (the rule above), `inbox` otherwise. `shaped`
+     reads the key, never the timestamps: a sequence of "busy", "back" and "busy" again cannot
+     move a hold (the ladder's gate, by the ruling "A question of a task has one place", decision
+     of the plan talk's question 2). Such a hold waits in the session until he answers there, also
+     after "go alone" or "busy"; a `request` or `order` hold put while the task already goes alone
+     (an order that names no task Lem can tell, `stages/new.md`, step 1) keeps today's message in
+     the Inbox. Tests: a `request` hold of a talk, then "busy", and no message after the server's
+     next look; an `order` hold put after "go alone", and its message; an `order` hold put alone,
+     then "back" and "busy" again, and its message stays; a hold of the release before with no
+     key reads as `inbox`, and the record the new code writes keeps each old key.
    - Serves criteria 1, 2, 3, 7, 8. Files: `src/lem/records/asks.py`, `src/lem/model/asks/kind.py`
      (or a new module beside it), `src/lem/model/asks/kept.py`, `src/lem/app/asks/put.py`,
      `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/criteria_ask.py`,
      `src/lem/app/asks/page_start.py`, `src/lem/app/asks/send.py` (no send of a session ask),
-     `src/lem/addons/inbox/source.py`, and their tests in `tests/unit/asks/` and
+     `src/lem/addons/inbox/source.py`, `src/lem/records/holds.py` and the writes of an owner's hold
+     (`model/task/holds.py`), and their tests in `tests/unit/asks/` and
      `tests/unit/owner/`.
 2. **A page's end, and "go alone" or "busy" over an open page.**
    - An answer typed in the session (`lem ask took --typed`, `lem criteria approve --source
