@@ -215,7 +215,7 @@ a.tag:hover { border-color: var(--c); }
 .mini span.cur { background: var(--lead); animation: breathe 2s ease-in-out infinite; }
 
 /* ---- the task panel ---- */
-.panel { height: 100%; min-width: 0; display: flex; flex-direction: column; background: var(--bg); container-type: inline-size; }
+.panel { height: 100%; min-width: 0; display: flex; flex-direction: column; background: var(--bg); container: panel / inline-size; }
 .p-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .p-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .p-top .sp { flex: 1; }
@@ -301,7 +301,7 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .phase.cur i { border-color: var(--actor); background: color-mix(in srgb, var(--actor) 35%, var(--tile)); animation: halo 2s ease-out infinite; }
 .phase small { display: block; font-weight: 400; color: var(--dim); font-size: var(--text-xs); }
 .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; padding-top: 12px; border-top: 1px solid var(--line); margin: 0; }
-@container (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prog { grid-template-columns: minmax(0, 1fr); } .ring-wrap { display: none; } }
+@container panel (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prog { grid-template-columns: minmax(0, 1fr); } .ring-wrap { display: none; } }
 .stat { min-width: 0; }
 .stat dd { margin: 0; }
 .stat .sk { font: 500 var(--text-sm)/16px var(--sans); color: var(--dim); }
@@ -328,7 +328,7 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .dec-what { min-width: 0; font-weight: 600; font-size: var(--text-body); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dec-body { border-top: 1px solid var(--line); padding: 8px 12px 12px 44px; display: grid; grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); gap: 8px 16px; font-size: var(--text-body); line-height: 1.55; }
 .dec-body[hidden] { display: none; }
-@container (max-width: 560px) { .dec-body { grid-template-columns: minmax(0, 1fr); padding-left: 12px; } }
+@container panel (max-width: 560px) { .dec-body { grid-template-columns: minmax(0, 1fr); padding-left: 12px; } }
 
 /* a line to type, or the way to a task's session: the words and the command, then the buttons */
 kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); color: var(--dim); background: var(--bg); }
@@ -763,6 +763,10 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .ptab em.n { color: var(--dim); background: var(--card-hi); }
 @container (max-width: 600px) { .app .ptabs { padding: 0 4px; gap: 0; } .app .ptab { padding-inline: 4px; } }
 .app .tabbody { flex: 1; height: auto; min-height: 0; }
+/* the box that scrolls a tab's body, or a file's among the artifacts, is a container of its size, so a
+   picture in it is no taller than the part of the screen it shows (100cqh). A query of the panel's width
+   inside it names the panel; on a phone the panel scrolls, and neither box is a container. */
+.app .tabbody, .app .av-body { container-type: size; }
 .app .tabbody.arts-panel { padding: 0; overflow: hidden; display: block; }
 .app .stage.full .tabbody.arts-panel > * { max-width: none; }
 .app .card.verdict { --ink: color-mix(in srgb, var(--actor) 58%, var(--fg)); }
@@ -774,7 +778,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 
 /* where the time of one task went: one lane for each who held the work, the stages as bands behind */
 .app .tt { position: relative; --tt-label: 124px; }
-@container (max-width: 560px) { .app .tt { --tt-label: 104px; } }
+@container panel (max-width: 560px) { .app .tt { --tt-label: 104px; } }
 .app .tt-plot { display: grid; grid-template-columns: var(--tt-label) minmax(0, 1fr); align-items: center; }
 .app .tt-back { grid-column: 2; position: relative; align-self: stretch; }
 .app .tt-band { position: absolute; top: 0; bottom: 0; border-radius: var(--r-sm); overflow: hidden; }
@@ -862,21 +866,23 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .md blockquote.alert-warning { --c: var(--you); } .app .md blockquote.alert-caution { --c: var(--bad); }
 .app .md blockquote.alert > :last-child { margin-bottom: 0; }
 .app .md .alert-title { font: 600 var(--text-sm)/16px var(--sans); color: color-mix(in srgb, var(--c) 62%, var(--fg)); margin-bottom: 4px; }
-/* pictures: a figure with its caption, a pair side by side */
+/* pictures: a figure with its caption, a pair side by side. A picture shows whole before a click: at
+   most as wide as its column and as tall as the box that scrolls it (100cqh, the tab's or the file's
+   body, each a container of its size on a computer; on a phone, the screen under the tabs), its
+   proportions kept, so a tall screenshot gets narrower. It is never made larger than its own size,
+   and its link holds it with no room around it. */
 .app .md .figure { margin: 0 0 16px; color: var(--dim); font-size: var(--text-sm); }
 .app a.pic { display: block; width: fit-content; max-width: 100%; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: var(--card); cursor: zoom-in; }
-.app a.pic img { display: block; max-width: 100%; height: auto; }
+.app a.pic img { display: block; max-width: 100%; max-height: 100cqh; width: auto; height: auto; }
 .app .md .figure em { display: block; margin-top: 4px; }
 .app .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; align-items: start; }
 .app .pair > * { margin: 0; min-width: 0; }
-.app .pair a.pic { width: 100%; }
-.app .pair a.pic img { width: 100%; }
-@container (max-width: 520px) { .app .pair { grid-template-columns: minmax(0, 1fr); } }
+@container panel (max-width: 520px) { .app .pair { grid-template-columns: minmax(0, 1fr); } }
 /* the images of a task's media on its Overview, in its card with no margin of their own */
 .app .card-images .pair { margin: 0; }
 .app .shots { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .app .shots figure { margin: 0; }
-/* a before-and-after pair in "What we are building": side by side, each picture at the width of its half */
+/* a before-and-after pair in "What we are building": side by side, each picture at most the width of its half */
 .app .shots .pair { margin: 0; }
 .app .shots small { display: block; margin-top: 4px; font-size: var(--text-sm); color: var(--dim); }
 .app .shots figcaption { font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); margin-top: 4px; }
@@ -1040,6 +1046,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .arts { height: auto; }
   .app .arts-side, .app .av-body { overflow: visible; }
   .app .av-body.frame { height: calc(100dvh - 150px); }
+  /* a picture is no taller than the screen under the tab bar, with the browser's own bars shown */
+  .app .tabbody, .app .av-body { container-type: normal; }
+  .app a.pic img { max-height: calc(100svh - 48px); }
   .app .p-title { font-size: var(--text-xl); }
   .app .p-sum { padding-top: 0; }
   .app .fchip { height: 36px; }
