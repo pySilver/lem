@@ -67,7 +67,9 @@ Where the project's own `AGENTS.md` says that its night proposes, the night does
 file names, and each thing it finds is a proposal, never a change: no branch, no worktree and no
 commit for it, and no file that git tracks changes. The morning's retro hands the proposals to its
 reviewer (`stages/learn.md`, "retro"), and what passes reaches the owner as an item of the board's
-"Backlog". The night adds its run to the day's file, with the night's date, also when it found
+"Backlog". After the reviewer, the retro's `lem proposals tell` sends the night's proposals with
+their verdicts to his Inbox as one message, with the file attached; the night sends nothing
+itself, since no verdict is there yet. The night adds its run to the day's file, with the night's date, also when it found
 nothing, on stdin as a quoted heredoc:
 
 ```bash

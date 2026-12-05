@@ -5,7 +5,8 @@ starts as a task (`/lem new PATH`) or drops (`lem proposals drop PATH`, which a 
 word); the board shows both lines to copy. Each proposal you refute stays as an item too, with
 `worth: no` and your reason, under "Decided against" on the board: it waits for nobody, and the
 next agent who meets the same change finds it decided. Nothing reaches him from the night or the
-retro but those items.
+retro but those items, and, after your reply, the retro's one Inbox message of the proposals with
+your verdicts, which the retro sends, not you.
 
 The brief that named this file gives the repository's main checkout. `SKILL_DIR` is the directory
 above this file's. You have no worktree and no branch: you read the checkout and Lem's state
