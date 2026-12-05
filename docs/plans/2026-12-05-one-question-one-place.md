@@ -176,10 +176,16 @@ flowchart TD
      no session is there to write one. It is in one place already, and this task leaves it as it
      is.
    - The link is the board's own address for the task's thread, `BOARD/inbox/SLUG`, which the
-     board answers with a redirect to the task's thread at the Inbox's address the viewer reaches
-     (the Mac's, or the tailnet's), as `board/views/panel/inbox.py` finds it today; before the
-     server sent the thing, it answers a short page that says the message is on its way and to
-     reload. The command cannot give the thread's own link: the server sends the message only when
+     board answers with a redirect to the task's thread at the Inbox's address the viewer reaches.
+     It does not take the panel's rule (`board/views/panel/inbox.py`, `inbox_of`, which shows no
+     link while the record has no `tailnet_url` or no row of the task waits): it finds the
+     task's thread in the server's Inbox record by the slug alone, from any message of the task
+     with a `thread_id`, row or no row; a local viewer at the Mac goes to `record.url`, and a
+     viewer through the door, or a joined board's, goes to `tailnet_url`. With no thread yet it
+     answers a short page that says the message is on its way and to reload; with a thread but no
+     address the viewer reaches (no `tailnet_url` for a viewer through the door, an Inbox that does
+     not run) it answers a short page with the reason, in the words of `closed`. A test holds a
+     local viewer with a local Inbox and no `tailnet_url`, and a thread whose row is gone. The command cannot give the thread's own link: the server sends the message only when
      the session's turn ended (`model/owner/held.py`, `hold_rows`) and one look later, and the
      Inbox gives a thread its id only with its first message.
    - The owner's typed answer to such a question stays the one exception: it is recorded from the
