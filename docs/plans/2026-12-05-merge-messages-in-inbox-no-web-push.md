@@ -65,9 +65,7 @@ flowchart TD
   B -->|"no"| Z["Nothing"]
   B -->|"yes"| C{"Did this repository's digest of this week go?"}
   C -->|"yes"| Z
-  C -->|"no"| L{"Did a look at GitHub that began after 08:00 end?"}
-  L -->|"no"| Z
-  L -->|"yes"| D{"Did Lem record a merge here since the last digest?"}
+  C -->|"no"| D{"Did Lem record a merge here since the last digest?"}
   D -->|"no"| E["No message; the week is marked done"]
   D -->|"yes"| F["One message: each task with its title, why and pull request"]
   F --> G["The week is marked done"]
@@ -137,10 +135,15 @@ sequenceDiagram
    (`addons/inbox/prepare.py`, `payload.py`, `body.py`, `merges.py`) puts each picture of the
    task's `media/` in its text, by its absolute path, but for one that the Inbox will not show
    by a fact Lem reads before the send: a file over the Inbox's 10 MB, or one that is not a
-   regular file; that one gets a `Missing:` line with why ("Missing: media/row-after.png, because
-   it is 14 MB and the Inbox shows a picture of 10 MB at most"), in its pair's place. What Lem
-   does not read (the 50 megapixels) the Inbox names itself: it sends the message and puts a line
-   in its text for each picture it will not show (the same help, `images_not_shown`). First each pair inside the question block in the Inbox's own form for it
+   regular file, or one over the Inbox's 50 megapixels; that one gets a `Missing:` line with why
+   ("Missing: media/row-after.png, because it is 14 MB and the Inbox shows a picture of 10 MB at
+   most"), in its pair's place. Lem reads each raster picture's width and height from its header
+   with Pillow (`Image.open`, which reads the header and decodes no pixel), a new dependency of
+   the app (`pyproject.toml`, then `uv lock`), by the rule that Lem takes the well-known library
+   for a job; an SVG has no pixel size
+   and is not checked. The Inbox's own list of pictures it will not show goes to the caller, not
+   into his message (Plannotator 0.29.18, `imagesNotShownText`), so Lem's line is the one he
+   reads. First each pair inside the question block in the Inbox's own form for it
    (`plannotator inbox --help before-after`, "Pictures and clips, with words": a `Where: media/NAME`
    line, then `Before: ![...](PATH)` and `After: ![...](PATH)`, which the card draws side by side
    and stacks on a phone), then the other pictures under the block, sorted; the review stays an
@@ -202,12 +205,13 @@ sequenceDiagram
    the step.
 4. **The weekly digest** (criteria 3, 5, 6). The Inbox add-on's look, before its early return
    when nothing waits, asks for each repository whether its digest is due: Monday 08:00 local
-   time has passed this week, `state/digest.json` of that repository does not name this week,
-   and the board server's look at GitHub that began after Monday 08:00 has ended (its moment is
-   in the state folder, as `lem status` shows it). `Merged.at` is the moment Lem recorded the
-   merge, not GitHub's (`reconcile.made` writes `world.now`), so a pull request merged on GitHub
-   at 07:55 and recorded by that look at 08:01 is in this Monday's digest. A server that did not
-   run at 08:00 sends after its first such look, up to the next Monday. The digest's window runs
+   time has passed this week, and `state/digest.json` of that repository does not name this
+   week. It waits for no look at GitHub: `board/duties/forge.tick` makes none while no pull
+   request is watched, and writes its look's moment before it records the merges. `Merged.at` is
+   the moment Lem recorded the merge (`reconcile.made` writes `world.now`), so a pull request
+   merged on GitHub at 07:55 that Lem records at 08:01 is in the next Monday's digest, once. A
+   server that did not run at 08:00 sends at its first Inbox look after it, up to the next
+   Monday. The digest's window runs
    from the moment the last digest of the repository went (`digest.json` keeps it; 7 days before
    Monday 08:00 for the first) to the moment of this one, so each task is in exactly one digest.
    The digest reads the `task.json` of each task in the state folder whose `landing.merged.at` is
@@ -240,8 +244,11 @@ sequenceDiagram
    the reviewer's verdict (refuted with the reason, or filed) and the item's file, and sends one
    Inbox message with that file attached through the Plannotator port
    (`ports/plannotator_inbox.py`). It records the message, its thread and the proposals' numbers
-   in `state/told/KIND-DAY-N.json`. A told file is written once, before its send, and never
-   again, so the file on disk is the version the Inbox kept and every line of a note points into
+   in `state/told/KIND-DAY-N.json`. The send's idempotency key is `KIND-DAY-N` of the repository,
+   and a told `.md` with no `.json` is sent again as it is, with the same key: a send whose reply
+   was lost gives back the first message (`plannotator inbox --help`, `idempotency_key`), the
+   proposals in that file are told, and a proposal added to the day later goes in send N+1. A
+   told file is written once, before its send, and never again, so the file on disk is the version the Inbox kept and every line of a note points into
    it. The headings in it are Lem's only: the proposal's own text goes in as a quote, `> ` before
    each of its lines, so a heading of its Markdown is no heading of the file, and the note's
    proposal is the nearest Lem heading at or above its line: a note on a heading is a note on that
@@ -253,18 +260,20 @@ sequenceDiagram
    why. `night.md` and `learn.md` name the step.
 6. **The owner's notes come back** (criterion 8). The board server's Inbox look takes the notes
    before its early return when nothing waits (`workspace.tick`), beside task 4's digest, so a
-   quiet repository with no wait, entry or ask takes them too. It lists the project's threads
-   once (`read_thread` with no id, `include_resolved`, newest activity first, each row with its
-   `last_person_at`), and reads with `read_thread` only each thread of a `told/` record, of any
-   age, whose `last_person_at` is after the cursor it keeps in `state/notes.json`: a note on an
-   item that is still open is read however late it comes. A note that comes in the 10 seconds
-   between two looks just before a retro's step 1 reaches the retro after it. It takes each of
+   quiet repository with no wait, entry or ask takes them too. It reads by its id, with
+   `read_thread`, each thread of a `told/` record that still has an undecided item, of any age:
+   no list of threads, so no limit of 20 hides one, and the reads are bounded by the open items.
+   `lem proposals list` runs the same import first, so the retro's step 1 reads every note sent
+   before it. The cursor in `state/notes.json` spares the reads of replies already taken. It
+   takes each of
    the owner's notes on a line of the attached file: the heading above that line names the
    proposal, and the proposal's name finds its item by the item's `proposals` front matter, never
    by its file name (`tests/unit/landing/test_merged_item.py` shows names come back). The note
-   goes into the item file under `## The owner's notes`, with its day and the id of the reply it
-   came in; the import reads and writes the item under `proposals.lock`
-   (`store/reviewer_items.held`), as a drop and a removal do, writes no note whose reply id the
+   goes into the item file under `## The owner's notes`, with its day and its identity: the id
+   of the reply it came in with its place in the file (the line and the words it marks), so two
+   notes of one reply on proposals that passed into one item (`planning.passed_items`) are both
+   kept. The import reads and writes the item under `proposals.lock`
+   (`store/reviewer_items.held`), as a drop and a removal do, writes no note whose identity the
    item holds already, and writes nothing when the item is gone (dropped, removed or started
    meanwhile), with one line in the server's log. So a stop between the note's write and the
    cursor's write gives no second note, and a drop wins over a note that came at the same time;
@@ -284,8 +293,8 @@ sequenceDiagram
    (the explainer skill's line); `docs/backlog/add-ons-after-the-core.md` (the candidates
    "Review" and "Digest" go, the others stay); `git rm` of
    `docs/backlog/the-push-record-in-lem-s-home-passes-no-test-fence-of-its-own.md`;
-   `skills/lem/stages/breaker.md` (the push to his phone); `AGENTS.md` (`pywebpush` in the rule
-   of the app, "Web Push" in the adapters).
+   `skills/lem/stages/breaker.md` (the push to his phone); `AGENTS.md` (`pywebpush` out of the rule
+   of the app and Pillow in it, "Web Push" in the adapters).
 
 Tasks 1 and 2 touch no common file, and run at one time. Task 3 builds on task 2's message, and
 task 6 on task 5's records; task 4 and task 5 touch no common file but `addons/inbox/schedule.py`,
