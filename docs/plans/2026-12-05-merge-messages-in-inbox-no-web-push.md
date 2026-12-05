@@ -192,8 +192,12 @@ sequenceDiagram
    week. A server that did not run at 08:00 sends at its first look after it, up to the next
    Monday. The digest reads the `task.json` of each task in the state folder whose `landing.merged.at`
    is in the 7 days before that Monday 08:00, on that repository's checkout, so only the tasks of
-   that machine: the pull request's title, number and link, who merged it, and the one-line why
-   of the read the merge followed (or "merged by the owner on GitHub" when no read is on record).
+   that machine: the pull request's title, number and link, who merged it and through what
+   (`Merged.by` and `Merged.via`), and the one-line why of the newest read of the merged head
+   with a verdict, `merge` or `call` (`merged_read.followed` takes only `merge`, so the digest
+   does not use it): "the merge agent merged it: WHY", or "the merge agent called the owner:
+   WHY" before his merge. A merge with no read of its head on record says "no read of the merge
+   agent on record", with who and through what as `Merged` says.
    These keys stay after the prune (`store/retention/rules.py`, `cleared_landing`); a unit case
    prunes a task with `keep_days = 1` and finds it in the digest. Its subject names the machine
    (`Facts.host`) and the week; its idempotency key is the repository and the Monday, so a
