@@ -109,11 +109,16 @@ def test_the_opening_has_the_lead_who_lem_is_for_the_install_lines_and_agterm(
 def test_the_landing_pages_install_lines_are_those_of_the_install_guide(
     landing: Path,
 ) -> None:
+    """Each line as its copy button copies it: the text of its code, with the span of an option
+    (span.word, which keeps --scope on one line) as plain text."""
     page = home(landing)
-    lines = re.findall(
-        r'<div class="cmd"><code>([^<]*)</code><button class="copy" type="button">Copy</button></div>',
-        page,
-    )
+    lines = [
+        unescape(re.sub(r'</?span(?: class="word")?>', "", line))
+        for line in re.findall(
+            r'<div class="cmd"><code>(.*?)</code><button class="copy" type="button">Copy</button></div>',
+            page,
+        )
+    ]
     assert lines == install_lines_of_the_guide()
     assert lines == list(INSTALL)
 
