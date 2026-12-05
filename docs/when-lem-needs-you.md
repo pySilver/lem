@@ -49,8 +49,8 @@ it asks for your yes to the same criteria.
 A task writes each question one time, and the question has one place. The moment when the task
 asks decides the place.
 
-A task is in a **talk** with you when it runs with you and its request, its order, its interview
-or its criteria wait for your answer. A task runs with you until you say "go alone" or "busy"
+A task is in a **talk** with you when it runs with you and waits for your answer. It waits on its
+request, its order, its interview or its criteria. A task runs with you until you say "go alone" or "busy"
 ([below](#when-you-go-away)), and a task of the [night](night.md) runs without you. In a talk, the
 question shows only at the Mac, in one of two forms:
 
@@ -67,10 +67,14 @@ alone" or "busy" while a page is open, the page closes, and Lem takes the recomm
 each question.
 
 Each other question goes only to the thread of the task in
-[your Inbox](phone.md#answer-from-the-inbox): a question after your yes, a fact for an
-investigation, a circuit breaker, a plan to read, a merge that is yours, or a blocked task. No
-page opens. The session shows one line: the question, the link to the thread, and "or type your
-answer here". This is the one exception: when you type your answer in the session, Lem records
+[your Inbox](phone.md#answer-from-the-inbox):
+
+- a question after your yes;
+- a fact for an investigation;
+- a circuit breaker, a plan to read, a merge that is yours, or a blocked task.
+
+No page opens. The session shows one line: the question, the link to the thread, and "or type your
+answer here". There is one exception: you can type your answer in the session. Lem then records
 it and takes the question out of the Inbox. A second answer to the same question changes nothing.
 
 The session of the task sends its own question to the Inbox, so your reply comes back to that
@@ -135,20 +139,20 @@ it, and its report says so.
 ## When you do not answer
 
 While a task runs with you, Lem takes no option for you. A question waits in its one place until
-you answer it, and only the work that needs the answer waits with it. A [night task](night.md),
-which the scheduled night opens, does not wait for you at the interview or the criteria: it
-approves its own criteria without you.
+you answer it, and only the work that needs the answer waits with it. The scheduled night opens a
+[night task](night.md). It does not wait for you at the interview or the criteria: it approves
+its own criteria without you.
 
 ## When you go away
 
 Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
-  that waits for you ends: its page closes, or it goes out of your Inbox with a line that says
-  that you said go alone. A note on the criteria that you wrote before the word keeps the
-  question of the criteria until the task reads your note. When your note changes a criterion,
-  the task changes the criteria before it approves them. The task takes the recommended option,
-  and Lem records it as a decision of Lem's. A question with no
+  that waits for you ends. Its page closes, or it goes out of your Inbox with a line about your
+  word. A note on the criteria that you wrote before the word keeps the question of the criteria
+  until the task reads your note. When your note changes a criterion, the task changes the
+  criteria before it approves them. The task takes the recommended option, and Lem records it as
+  a decision of Lem's. A question with no
   recommended option takes the guess of the task. Lem sends no later question of the task, and
   takes its option the same way. The personas read the criteria, the ladder settles each
   criterion that they flag, and Lem approves the criteria. The task goes on to a pull request.
