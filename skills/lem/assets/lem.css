@@ -17,9 +17,9 @@
    - Three corners: 4 px for a control or a part of a line (a button, a field, a code), 8 px for a
      surface that holds content (a card, a box, a picture), and the full round of a pill or a dot.
    The parts: the header, one button (.btn), one card (.card), one tab bar (.tabs, .tab) and one
-   chip (.chip), in two palettes of Lem's own. The six actor colors only as small marks (a dot, a
-   bar, a border, an icon), never as a surface. tests/unit/board/pages/test_scale.py holds the
-   scale. */
+   chip (.chip), in two palettes of Lem's own, or in the colors of agterm's theme on a page agterm
+   opens. The six actor colors only as small marks (a dot, a bar, a border, an icon), never as a
+   surface. tests/unit/board/pages/test_scale.py holds the scale. */
 
 /* ---- tokens ---- */
 
@@ -37,8 +37,9 @@
   /* the three corners: a control or a part of a line, a surface, a pill or a dot */
   --r-sm: 4px; --r-lg: 8px; --r-pill: 999px;
   /* Lem's own hues, from its logo: the ochre of the field, the rust of the small figures, the teal of
-     the dark ground, with a moss, a blue and a mauve beside them. The same in both palettes, and only
-     ever a mark: the exact steps passed scripts/validate_palette.js of the dataviz skill for
+     the dark ground, with a moss, a blue and a mauve beside them. The same in both of Lem's palettes
+     (on a page agterm opens, the theme's palette gives them: the rule of the agterm theme, below), and
+     only ever a mark: the exact steps passed scripts/validate_palette.js of the dataviz skill for
      neighboring marks on a dark and on a light surface (2026-11-14). Three of them are below 3:1
      against one of the surfaces, so no mark goes without its label and icon, and text in an actor's
      hue takes --ink, the same hue pulled toward the text color. */
@@ -50,8 +51,8 @@
   --ok: #629742;
 
   /* The light palette: the landing page's mixes, computed once over Chrome's light Canvas (#ffffff,
-     CanvasText #000000) and written as values, since agterm's light or dark chooses Lem's palette and
-     the browser's Canvas does not. The page is the ochre at 5% in the canvas, the text the canvas'
+     CanvasText #000000) and written as values, since lem.js chooses Lem's palette and the browser's
+     Canvas does not. The page is the ochre at 5% in the canvas, the text the canvas'
      text at 90%, a card the text at 4.5% in the page, --card-hi at 8%, the lines at 11% and 22%. The
      landing page's --dim (64%) is 4.40:1 on --card-hi and its --faint (46%) 2.53:1, so both are
      darker here: each text color keeps 4.5:1 or more against --bg, --card and --card-hi. It stands on the root with no mark as
@@ -71,6 +72,8 @@
   --accent: #b4902e;
   --accent-ink: #735e25;
   --accent-hover: #655323;
+  /* the number on a fill of --you (a count), in both of Lem's palettes */
+  --on-you: #1d1a12;
   --shadow-pop: 0 10px 28px -8px rgba(60, 48, 20, .22);
 }
 :root[data-palette="light"] { color-scheme: light; }
@@ -91,6 +94,36 @@
   --accent-ink: #cab57c;
   --accent-hover: #cfbd8d;
   --shadow-pop: 0 10px 28px -8px rgba(0, 0, 0, .6);
+}
+/* The agterm theme: on a page agterm opens, lem.js sets this mark beside the palette's, and every
+   color comes from the theme's variables. The page is the theme's background and the text its
+   foreground; a card, the lines and the quieter texts are the foreground at fixed steps in the
+   background (4.5%, 8%, 11%, 22%, 64%, 58%, 36%); the six hues are the theme's colors by slot, each
+   with Lem's own hue where the theme gives no slot (agterm writes a slot only for a theme of 16
+   colors, and none for an entry that is no hex color). No contrast rule holds here: the theme's
+   colors show as the mixes give them, also where a text or a mark is weak. The shadows, the scrims
+   and --shadow-pop are no color of a theme and stay under the palette's mark. */
+:root[data-theme="agterm"] {
+  --bg: var(--agterm-background);
+  --fg: var(--agterm-foreground);
+  --card: color-mix(in srgb, var(--fg) 4.5%, var(--bg));
+  --card-hi: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 11%, var(--bg));
+  --line-strong: color-mix(in srgb, var(--fg) 22%, var(--bg));
+  --dim: color-mix(in srgb, var(--fg) 64%, var(--bg));
+  --faint: color-mix(in srgb, var(--fg) 58%, var(--bg));
+  --quiet: color-mix(in srgb, var(--fg) 36%, var(--bg));
+  --lead: var(--agterm-color-6, #33a6a0);
+  --lem: var(--agterm-color-5, #9a5d9e);
+  --you: var(--agterm-color-3, #b4902e);
+  --bad: var(--agterm-color-1, #ae4022);
+  --gate: var(--agterm-color-4, #3d73b6);
+  --ok: var(--agterm-color-2, #629742);
+  --accent: var(--you);
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--fg));
+  --accent-hover: color-mix(in srgb, var(--accent) 55%, var(--fg));
+  /* the ink a terminal draws on a color of its palette in reverse video */
+  --on-you: var(--bg);
 }
 /* the logo of the palette: the day mark first, the night mark second, in every header. The board's
    logo is two pictures, the day one and the night one, and never a <picture> with a <source media>:

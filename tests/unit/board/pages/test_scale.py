@@ -3,7 +3,9 @@ board's views, tight like Linear, criteria 1, 2, 3 and 8): five text sizes in al
 and the 14 px body of a phone among them, and the 16 px of a field; one line width, 1 px, but for
 the actor's bar and the focus ring, each named here by its selector; padding, margins and gaps in
 steps of 4 px; three corners, the pill among them; and the six hues at their values. Beside them,
-the merge sheet's scrolling body on a phone ends in 8 px of padding or more.
+the merge sheet's scrolling body on a phone ends in 8 px of padding or more. Under the mark of the
+agterm theme every color comes from the theme's variables (task board-follows-agterm-theme,
+criteria 1 and 2), and no contrast rule holds for it (criterion 4).
 
 A size is each `font-size` and the size of each `font`, also inside a media query, with every
 `var()` read as each value its custom property takes. A device's inset (`env()`) is no value of
@@ -72,7 +74,8 @@ NOT_LINES = {
     **{(BOARD, selector): {RING} for selector in BOARD_RINGS},
     **{(BOARD, selector): {BAR, RING} for selector in BOARD_BOTH},
 }
-# The six hues of Lem's palette, the same in light and in dark (criterion 8).
+# The six hues of Lem's palette, the same in light and in dark (criterion 8), and the slot of
+# agterm's theme that gives each under the mark of the agterm theme.
 HUES = {
     "--lead": "#33a6a0",
     "--lem": "#9a5d9e",
@@ -81,6 +84,20 @@ HUES = {
     "--gate": "#3d73b6",
     "--ok": "#629742",
 }
+SLOTS = {"--lead": 6, "--lem": 5, "--you": 3, "--bad": 1, "--gate": 4, "--ok": 2}
+LEMS = (":root", ':root[data-palette="light"]', ':root[data-palette="dark"]')
+AGTERM = ':root[data-theme="agterm"]'
+# The share of the theme's foreground in its background, of each surface, line and quieter text.
+MIXES = {
+    "--card": "4.5%",
+    "--card-hi": "8%",
+    "--line": "11%",
+    "--line-strong": "22%",
+    "--dim": "64%",
+    "--faint": "58%",
+    "--quiet": "36%",
+}
+HEX = re.compile(r"#[0-9a-f]{6}")
 
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 STYLE = re.compile(r"<style[^>]*>(.*?)</style>", re.DOTALL)
@@ -333,12 +350,71 @@ def test_corners_take_three_radii_the_pill_among_them() -> None:
     assert PILL in corners, corners
 
 
-def test_the_six_hues_keep_their_values_in_light_and_in_dark() -> None:
-    known = definitions(LEM)
+def set_by(sheet: str, selector: str) -> dict[str, str]:
+    """The custom properties the rule of `selector` in `sheet` sets, outside any media query."""
+    return {
+        rule.prop: rule.value
+        for rule in rules_of(sheet)
+        if rule.selector == selector and not rule.media and rule.prop.startswith("--")
+    }
+
+
+def test_the_six_hues_are_lems_own_and_the_agterm_themes_by_slot() -> None:
+    """Lem's root sets each hue once for both of its palettes; only the rule of the agterm theme
+    sets it again, from the theme's slot, with Lem's own hue where the theme has no slot."""
     for hue, value in HUES.items():
-        assert known[hue] == {"": {value}}, hue
-    palettes = [
-        rule for rule in rules_of(LEM) if rule.selector.startswith(":root[data-palette")
+        setting = [
+            (sheet, rule.selector, rule.value)
+            for sheet in SHEETS
+            for rule in rules_of(sheet)
+            if rule.prop == hue
+        ]
+        assert setting == [
+            (LEM, ":root", value),
+            (LEM, AGTERM, f"var(--agterm-color-{SLOTS[hue]}, {value})"),
+        ], hue
+
+
+def test_every_color_comes_from_the_agterm_theme_under_its_mark() -> None:
+    theme = set_by(LEM, AGTERM)
+    assert theme["--bg"] == "var(--agterm-background)"
+    assert theme["--fg"] == "var(--agterm-foreground)"
+    for token, share in MIXES.items():
+        assert theme[token] == f"color-mix(in srgb, var(--fg) {share}, var(--bg))", (
+            token
+        )
+    assert theme["--accent"] == "var(--you)"
+    colors = {
+        token
+        for selector in LEMS
+        for token, value in set_by(LEM, selector).items()
+        if HEX.fullmatch(value)
+    }
+    assert colors
+    assert colors <= set(theme), sorted(colors - set(theme))
+    assert not [
+        value
+        for value in theme.values()
+        if HEX.search(value) and "var(--agterm-color-" not in value
     ]
-    assert palettes
-    assert not [rule for rule in palettes if rule.prop in HUES]
+
+
+def test_the_number_on_a_fill_of_the_owners_hue_takes_the_ink_of_the_palette() -> None:
+    """Lem's dark ink in its own palettes, the theme's background in agterm's: no fill of --you
+    carries a fixed color of text."""
+    assert set_by(LEM, ":root")["--on-you"] == "#1d1a12"
+    assert set_by(LEM, AGTERM)["--on-you"] == "var(--bg)"
+    fills = {
+        (sheet, rule.selector)
+        for sheet in SHEETS
+        for rule in rules_of(sheet)
+        if rule.prop.startswith("background") and rule.value == "var(--you)"
+    }
+    inks = [
+        (sheet, rule.selector, rule.value)
+        for sheet in SHEETS
+        for rule in rules_of(sheet)
+        if rule.prop == "color" and (sheet, rule.selector) in fills
+    ]
+    assert inks
+    assert {value for _, _, value in inks} == {"var(--on-you)"}, inks

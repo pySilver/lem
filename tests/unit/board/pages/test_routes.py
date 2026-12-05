@@ -184,7 +184,8 @@ BOARD_PAGES = [(url, label) for url, label, _ in PAGES if not label.endswith("as
 def test_a_board_page_has_no_switch_of_the_sites_scheme(
     client: TestClient, url: str, label: str
 ) -> None:
-    """The site's light, dark and system switch stays off the board, which is dark only."""
+    """The site's light, dark and system switch stays off the board: in agterm it takes the
+    theme's colors, elsewhere Lem's own palette, light or dark by the system."""
     nodes = Parsed(client.get(url).text).root.all()
     assert nodes, label
     scripts = [node.attrs.get("src") or "" for node in nodes if node.tag == "script"]
