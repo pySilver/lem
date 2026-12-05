@@ -97,6 +97,22 @@ flowchart TD
      A task that takes no sweep gets its mark when it acts alone, as every act of a task that goes
      alone writes it (`model/task/merge_mark.py`, `acted`), and the same word on the machine that
      first heard it is `lem owner busy` typed again, which keeps `busied` as it is.
+   - A "back" said while a sweep reads the Inbox wins (question 1 of the plan talk). The sweep of
+     "busy" on one task (`app/owner/busy_task.py`, `one_swept`, through `app/tasks/alone_one.py`,
+     `gone`) reads his replies in the Inbox first and writes after; nothing reads the machine's
+     word between the two. So the make that `committed` runs for a word of "busy" reads
+     `busy.json` (`store/busy.py`, `read`) on the record's write and changes nothing, with no
+     pick and no withdrawal, when the word in force is no longer that "busy": a "back", or a
+     newer word. One rule for every sweep of "busy", the first one too. What it sits on: the
+     same-word sweep of this task, which starts with no new word of his (the ask's fix 2,
+     criterion 2). The failure it prevents: a question withdrawn and its option taken after he
+     said "back", which no decision's log gives back to him as a question. The input: "back"
+     typed in the seconds of the sweep's Inbox read; rare, and the same-word sweep runs it
+     unasked, at each look. What stays: "back" written between that read and the record's write,
+     a span of one local write with no lock shared by `busy.lock` and the record's lock (an
+     unmeasured estimate), which the plan accepts. A unit case plays it: "back" written by the
+     fake Inbox's read of replies, and the sweep's write leaves the question open and takes no
+     pick.
    - The cost bound: a look may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), so the
      sweep of the same word reaches only a task that goes alone by "busy" and still has a question
      of his open or an effect due in its record; with neither, it reads no Inbox and writes no
