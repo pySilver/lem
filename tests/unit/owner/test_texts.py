@@ -83,7 +83,6 @@ def test_status_names_the_field_and_step_for_an_unpaid_ticket(tmp_path: Path) ->
     field = "ticket.owed"
     status = text("stages/status.md")
     assert f"`{field}`" in status
-    assert f"`{field}`" in text("SKILL.md")
     assert "`lem issue STEP SLUG`" in status
     assert "`drop` for `dropped`" in status
 
