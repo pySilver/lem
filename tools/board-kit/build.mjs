@@ -8,7 +8,8 @@
 //
 // The icons come from the Font Awesome Pro download named by FA_SVGS (default: the 6.7.2 web download in
 // ~/Downloads), only those icons.mjs lists, with their comments taken out. The build fails when an icon
-// is missing, and when the bundle holds an address that a page would load from the network.
+// is missing. It prints each address in the bundle that a page would load from the network, and fails on
+// none.
 import { build } from 'esbuild'
 import { copyFileSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
