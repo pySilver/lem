@@ -178,13 +178,16 @@ sequenceDiagram
 5. **The night's and the retro's message** (criterion 7). A command, `lem proposals tell DAY
    --kind night|retro`, that the retro's session runs after its reviewer (step 6 of
    `skills/lem/stages/learn.md`) for the night's record of that day and for its own: it writes
-   `state/night/DAY.md` (or `retros/DAY.md`), one heading for each proposal with its name (`night
-   of DAY #N`), its text, the reviewer's verdict (refuted with the reason, or filed) and the
-   item's file, and sends one Inbox message with that file attached through the Plannotator port
-   (`ports/plannotator_inbox.py`). It records the message and its thread in
-   `state/night/DAY.told.json` (a file of its own, since `DayRecord` refuses an unknown key and
-   the release before reads it). A record with no proposal, or one whose proposals have no
-   verdict yet, sends nothing and says why. `night.md` and `learn.md` name the step.
+   `state/told/KIND-DAY.md` (`night-2026-12-06.md`, `retro-2026-12-07.md`), one heading for each
+   proposal with its name (`night of DAY #N`), its text, the reviewer's verdict (refuted with the
+   reason, or filed) and the item's file, and sends one Inbox message with that file attached
+   through the Plannotator port (`ports/plannotator_inbox.py`). It records the message and its
+   thread in `state/told/KIND-DAY.json`. Both files are in a folder of their own: `days.every`
+   reads every `*.json` of `night/` and `retros/` and refuses a name that is not a day, in this
+   release and in the release before, and `night/DAY.md` is the night report already
+   (`app/owner/listing.py`, `night_report`). No reader of the release before opens `told/`. A
+   record with no proposal, or one whose proposals have no verdict yet, sends nothing and says
+   why. `night.md` and `learn.md` name the step.
 6. **The owner's notes come back** (criterion 8). The board server's Inbox look reads the
    threads of the `told` records of the last 30 days (unmeasured estimate of how long a note
    comes) with `read_thread`, after the cursor it keeps in `state/notes.json`, and takes each of
@@ -242,8 +245,9 @@ so they run one after the other. Task 7 is last.
   request not green for a typo of an example.
 - **The night's message goes from the retro.** The reviewer reads the night's proposals in the
   next morning's retro (`skills/lem/stages/night.md`), and criterion 7 sends after that read.
-- **New state goes in new files.** `digest.json`, `DAY.md`, `DAY.told.json` and `notes.json` are
-  new, so the release before reads every file it read before; the `Wait`'s new key goes beside
+- **New state goes in new files.** `digest.json`, the folder `told/` and `notes.json` are new, so
+  the release before reads every file it read before, and finds no new file in a folder it reads
+  whole (`days.every` globs `night/*.json` and `retros/*.json`); the `Wait`'s new key goes beside
   the old ones (the two-release rule).
 - **The files of Web Push in Lem's home stay where they are.** `push.json`, `push-key.pem` and
   `push.lock` are the developer's machine's; Lem deletes nothing in his home, and nothing reads
