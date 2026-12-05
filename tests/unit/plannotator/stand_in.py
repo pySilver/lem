@@ -3,7 +3,8 @@ writes each call it got (its arguments, what it read on its standard input, its 
 variables and its process id) to `calls.jsonl` beside it.
 
 A play names what the stand-in does for one command (`annotate`, `inbox status`, `inbox call`,
-`card create`, `--version`): the ready line it appends to `PLANNOTATOR_READY_FILE`, how long it
+`card create`, `--version`): the ready line it appends to `PLANNOTATOR_READY_FILE` (with
+`--tailscale`, `READY` gives the tailnet's address `TAILNET`), how long it
 sleeps after it, what it prints on its output and its errors, how long it still runs after it
 printed them (`linger`), and its exit status. No case runs the real program or reaches the
 owner's Plannotator.
@@ -39,8 +40,11 @@ key = " ".join(args[:2]) if args[0] in ("inbox", "card") else args[0]
 play = plays[key]
 ready = os.environ.get("PLANNOTATOR_READY_FILE")
 if ready and "ready" in play:
+    said = play["ready"]
+    if "--tailscale" in args and said == {local!r}:
+        said = {tailnet!r}
     with open(ready, "a") as line:
-        line.write(play["ready"] + "\\n")
+        line.write(said + "\\n")
 time.sleep(play.get("sleep", 0))
 sys.stdout.write(play.get("out", ""))
 sys.stderr.write(play.get("err", ""))
@@ -50,6 +54,10 @@ sys.exit(play.get("code", 0))
 """
 # The ready line of Plannotator 0.29.17 (plannotator-surface.md).
 READY = '{"url":"http://localhost:61201","isRemote":false,"port":61201,"target":"/abs/doc.md"}'
+# The address of a page that runs with `--tailscale`, on the tailnet: the stand-in writes it in
+# place of `READY`, as a page for a second Mac gives no address on this Mac's loopback.
+TAILNET = "https://mac.tail0.ts.net:61201/"
+TAILNET_READY = READY.replace("http://localhost:61201", TAILNET)
 # `plannotator inbox status --json` of an Inbox that runs; the program prints it indented, over
 # several lines (`apps/hook/server/inbox-command.ts`, `statusCommand`).
 RUNNING = {
@@ -90,7 +98,9 @@ class StandIn:
         """Write the program, with no play yet."""
         self.bin.mkdir(parents=True, exist_ok=True)
         program = self.bin / "plannotator"
-        program.write_text(PROGRAM.format(python=sys.executable))
+        program.write_text(
+            PROGRAM.format(python=sys.executable, local=READY, tailnet=TAILNET_READY)
+        )
         program.chmod(EXECUTABLE)
         self.play({})
 

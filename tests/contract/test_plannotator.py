@@ -14,6 +14,7 @@ empty data folder, where no Inbox ever started.
 """
 
 import json
+import re
 import time
 from typing import TYPE_CHECKING
 
@@ -164,6 +165,26 @@ def test_a_release_that_renames_decision_fails_loudly_and_names_it(
     said = str(raised.value)
     assert "`decision`" in said
     assert f"plannotator annotate {page.document} --gate --json" in said
+
+
+@pytest.mark.parametrize("shell", [{}, {"PLANNOTATOR_URL_HOST": "elsewhere.localhost"}])
+def test_a_page_is_at_127_0_0_1_whatever_host_the_owner_s_settings_name(
+    installed: Program, tmp_path: Path, shell: dict[str, str]
+) -> None:
+    # The owner's `~/.plannotator/config.json` names `plannotator.localhost`, a host the agterm
+    # overlay refuses on plain http (2026-12-05): the page is at 127.0.0.1 all the same, it
+    # answers there, and his settings stay as they were. Plannotator reads `config.json` in its
+    # data folder, the case's own here (`getConfigDir`).
+    settings = installed.data / "config.json"
+    settings.write_text('{\n  "urlHost": "plannotator.localhost"\n}\n')
+    before = settings.read_bytes()
+    where = PageFile(folder=str(tmp_path / "task" / "pages"), name="criteria")
+    page = installed.adapter(**shell).annotate(where, CRITERIA, tailscale=False)
+    assert re.fullmatch(r"http://127\.0\.0\.1:\d+", page.url), page.url
+    with httpx.Client(trust_env=False, timeout=POST_WAIT) as http:
+        answer = http.get(page.url)
+    assert answer.status_code == httpx.codes.OK, answer.text
+    assert settings.read_bytes() == before
 
 
 def test_the_same_ask_from_a_session_and_from_lems_server_is_one_message(

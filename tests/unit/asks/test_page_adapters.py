@@ -14,7 +14,7 @@ from lem.adapters.terminal_agterm import AgtermTerminal
 from lem.app.asks import page
 from lem.app.asks.at_mac import Mac
 from unit.asks import world
-from unit.plannotator.stand_in import READY, StandIn
+from unit.plannotator.stand_in import READY, TAILNET, StandIn
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -85,7 +85,7 @@ def test_a_session_another_mac_presents_gets_its_page_on_the_tailnet(
     ask = asked(checkout, tmp_path)
     paged = shown(checkout, ask, tmp_path, agterm_of(tmp_path, presented=True))
     assert args_of(tmp_path)[-1] == "--tailscale"
-    assert paged.address == "http://localhost:61201"
+    assert paged.address == TAILNET
 
 
 def test_a_session_this_mac_shows_gets_its_page_off_the_tailnet(
@@ -112,7 +112,7 @@ def test_the_page_opens_over_the_session_with_no_call_that_selects_or_takes_the_
             "overlay",
             "open",
             "--url",
-            "http://localhost:61201",
+            "http://127.0.0.1:61201",
             "--persistent",
             "--js",
             "--target",
