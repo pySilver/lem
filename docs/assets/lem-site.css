@@ -66,7 +66,9 @@
   /* a chart, which Zensical's loader draws with Mermaid into a closed shadow root: its CSS reads
      these variables, which the drawing inherits, so a click of the header's switch turns each chart
      with no new drawing (tests/browser/test_site_charts.py). Its lines and its edges' words in
-     --lem-dim, its nodes' words in --lem-fg, on the colors the board gives its charts (board.css). */
+     --lem-dim, its nodes' words in --lem-fg, on the colors the board gives its charts (board.css).
+     The words of an edge stand on --md-mermaid-label-bg-color alone: lem-chart-theme.js empties
+     the box that Mermaid puts around them. */
   --md-mermaid-font-family: var(--md-text-font-family);
   --md-mermaid-edge-color: var(--lem-dim);
   --md-mermaid-node-bg-color: var(--lem-card);

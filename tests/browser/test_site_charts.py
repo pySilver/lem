@@ -1,7 +1,7 @@
 """The site's charts, as Mermaid draws them: from the copy the site serves, with no request to
 another host; inside the page's width at three phone widths, a tablet and a computer, with words of
-11 px or more; and in the page's light or dark look, which a click of the header's switch turns
-with no new load.
+11 px or more; in the page's light or dark look, which a click of the header's switch turns with
+no new load; and with the words of each edge on the page's own ground.
 
 Zensical's loader draws each chart into a `div.mermaid` with a closed shadow root. The cases keep
 each root as the page makes it (`KEEP_ROOTS`, before the page's own scripts), so that they measure
@@ -81,6 +81,22 @@ LOOK = """() => {
     edge_words: color('.edgeLabel', 'color'),
     ground: getComputedStyle(document.body).backgroundColor,
   }
+}"""
+# What stands behind the words of each edge of the page's charts: the box Mermaid puts around
+# them, their own span, and the page's ground.
+EDGE_GROUNDS = """() => {
+  const boxes = []
+  const words = []
+  for (const [, root] of window.lemChartRoots) {
+    for (const box of root.querySelectorAll('.edgeLabel .labelBkg')) {
+      if (!box.textContent.trim()) continue
+      boxes.push(getComputedStyle(box).backgroundColor)
+      for (const span of box.querySelectorAll('span.edgeLabel')) {
+        words.push(getComputedStyle(span).backgroundColor)
+      }
+    }
+  }
+  return {boxes, words, ground: getComputedStyle(document.body).backgroundColor}
 }"""
 # lem-site.css: lines and edges' words in --lem-dim, nodes' words in --lem-fg, on --lem-bg.
 LIGHT = {
@@ -186,3 +202,21 @@ def test_a_click_of_dark_turns_the_overviews_chart_with_no_new_load(
     page.wait_for_function("() => document.body.dataset.mdColorScheme === 'default'")
     assert page.evaluate(LOOK) == LIGHT
     assert page.evaluate("() => window.lemNoReload === true")
+
+
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+@pytest.mark.parametrize("path", CHART_PAGES, ids=["overview", "merge"])
+def test_the_words_of_each_edge_stand_on_the_pages_ground(
+    docs: str, window: OpenWindow, path: str, *, dark: bool
+) -> None:
+    """Each box behind an edge's words is empty, and the words' own ground is the page's, so no
+    pale rectangle stands around them (Mermaid 12 fills .labelBkg with its own light gray at half
+    its strength, which lem-chart-theme.js empties)."""
+    context = window(COMPUTER, dark=dark)
+    context.add_init_script(KEEP_ROOTS)
+    page = context.pages[0]
+    drawn(page, docs + path)
+    found: dict[str, Any] = page.evaluate(EDGE_GROUNDS)
+    assert found["boxes"], "the chart has no edge with words"
+    assert set(found["boxes"]) == {"rgba(0, 0, 0, 0)"}, found["boxes"]
+    assert set(found["words"]) == {found["ground"]}, found

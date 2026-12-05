@@ -5,7 +5,8 @@
     also sets the one favicon, Zensical's own link of theme.favicon, to the night mark in dark. A
     page with a chart (a pre.mermaid, zensical.toml) loads the site's own copy of Mermaid before
     Zensical's bundle: the bundle's loader takes the page's global mermaid, and fetches Mermaid
-    from unpkg.com only when there is none. A page with no chart loads no Mermaid. -#}
+    from unpkg.com only when there is none. lem-chart-theme.js comes right after it and adds one
+    rule to the CSS that the loader gives Mermaid. A page with no chart loads no Mermaid. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
@@ -15,6 +16,7 @@
 {% block scripts %}
   {% if page and page.content and 'class="mermaid"' in page.content %}
     <script src="{{ 'assets/vendor/mermaid.min.js' | url }}"></script>
+    <script src="{{ 'assets/lem-chart-theme.js' | url }}"></script>
   {% endif %}
   {{ super() }}
 {% endblock %}
