@@ -53,7 +53,7 @@ does not bear out is a decision of the build.
 | the plan of a standard task is a file in the settings' plans path | the lead | `stages/plan.md` (step 1 prints the path already: the line goes) |
 | `lem task move` and its refusals, `--start-over` | every stage that moves a task | the one-line lead-in stays above the status table; each refusal goes where its case is met (`--start-over` in `stages/land.md`, `lem task resume` in `stages/park.md`), unless said already |
 | the typed commands (`lem task read`, `span`, `planned`, `investigated`) and the spans paragraph | the stage that logs each | the stage that logs each; most stand there already (`tests/unit/texts/test_landing_texts.py` reads several) |
-| "The board": `lem board`, its server, the four views, where a row says he answers, the phone | the status | `stages/status.md`, a part "The board"; `lem board` stays in `harness/claude-code/show-page.md` where it is |
+| "The board": its two commands (`lem board` and `lem board --task SLUG`), its server, the four views, where a row says he answers, the phone | the status | `stages/status.md`, a part "The board", with both commands as `SKILL.md` gives them. `harness/claude-code/show-page.md`, "The board", is not edited: it says how agterm shows the page that `lem board` opens, which is another fact, and it gives no command block (plan talk, question 6) |
 
 What stays in `SKILL.md`, under the heading "Where a task keeps its state": a lead-in of one line,
 the status table, the hold table and the paragraph "Nothing else keeps a task's place ...". That
