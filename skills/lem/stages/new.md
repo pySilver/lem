@@ -478,4 +478,5 @@ queued task").
      `stages/interview.md` here: it reads the builder's `report.md` as the scout's report,
      and its commits stay on the branch for the lead. His approval of the criteria on the
      standard track replaces the fast track's. So does an approval with `--alone` of a night's
-     task, also over a fast-track approval that was `--alone` itself: both stay in the record, and the pull request is not green for it.
+     task, or of a task that goes alone after the personas' read of the grown criteria, also
+     over a fast-track approval that was `--alone` itself: both stay in the record, and the pull request is not green for it.
