@@ -57,6 +57,19 @@ flowchart TD
      line for a page. An Inbox ask is sent as today, and its `say` is one line: the question (the
      prompt of a one-question ask, else the title), the thread's link, and "or type your answer
      here"; the whole-picture checks of a page past his yes stay.
+   - The place is read in the write that records the ask, never before it: the change that
+     `recorded.written` hands to `updated`, and the write of `criteria_ask.written`, read the
+     task's word on the record they change and the machine's word (`alone_read.word()`) inside
+     that write, and the go-alone checks of `put.put` and `criteria_put.asked_of_him` run again
+     there. When the task takes options in that write, the ask goes on record already taken, its
+     picks in the same write (`alone_picks.taken_from`), and the command says what `put_alone`
+     says; the criteria's ask is refused there as `asked_of_him` refuses it today. So a "go
+     alone" or a sweep of "busy" that ran between the first check and the write leaves no open
+     ask of a talk, and one that runs after the write finds the ask on record and takes it.
+     "busy" writes `busy.json` before its sweep (`app/owner/busy.py`, `busied`: "the marks in
+     each repository, then the file, then the sweep"), so a write that reads no "busy" comes
+     before the sweep of its task. A test puts an ask on a record whose word changes between the
+     first check and the write, for both commands.
    - `kept.unsent` returns no ask whose `place` is `session`, so neither `lem ask show` nor the
      server's `carried.unsent` ever sends a talk's ask.
    - `lem ask page` refuses an ask whose `place` is `inbox`, with a code of its own and a fix that
