@@ -109,11 +109,18 @@ One run of the words, on the machine of criterion 8:
      withdrawal, no decision, and the refusal's `why` is the line of criterion 3, in the words of
      `ON_ITS_WAY`. The word's use case reads it under the task's record lock, in the write that
      would change the record, so the order with the merge's own write is the lock's.
-   - "go alone" withdraws each question of the task that waits, in the Inbox and in the record,
-     with "No longer asked: you said go alone" (the use case of `app/asks/close.py`), and logs
-     each one's recommended option as a decision `--by lem`. A question with no recommended
-     option is withdrawn and listed in the result for the session's own guess; the criteria's own
-     ask is withdrawn and logs no decision (its path is task 2).
+   - "go alone" first takes his replies in the task's threads, as `lem ask took --inbox` does
+     (`app/asks/took_inbox.py`), so an answer he sent before the word is his answer, as the rule
+     of `app/asks/close.py` already asks of a session ("closes no ask before it read his
+     replies"). Then, in one write of the task's record, it marks each question that still waits
+     withdrawn with "No longer asked: you said go alone" and its withdrawal due (`owed.settled`,
+     as `close.py` does), and logs each one's recommended option as a decision `--by lem`, whose
+     `why` names the ask and the question ("the task goes alone: ask ID, question N"). A stop
+     after that write loses nothing: the due withdrawal runs at the next look, and the session
+     reads each pick by its ask and question in `lem decisions` and `lem ask show`. A question
+     with no recommended option is withdrawn in the same write and listed in the result for the
+     session's own guess; the criteria's own ask is withdrawn and logs no decision (its path is
+     task 2).
    - The machine's word: `lem owner busy` and `lem owner back` (the noun `owner` comes back;
      `64da7c8be` removed its old verbs). They write a new file of Lem's home folder,
      `busy.json` (the word, its moment, the machine that heard it first), never `owner.json`,
