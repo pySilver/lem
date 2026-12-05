@@ -917,6 +917,15 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .cl-pane svg { display: block; max-width: none; }
 .cl-pane svg .node rect, .cl-pane svg rect.actor { rx: 8px; ry: 8px; }
 @media (max-width: 700px) { .cl-hint { display: none; } }
+/* a picture opened large (pictures.js): PhotoSwipe in the board's colors, its controls the board's icons */
+.app .pswp { --pswp-bg: var(--bg); --pswp-placeholder-bg: var(--card); --pswp-icon-color: var(--fg); --pswp-icon-color-secondary: var(--bg);
+  --pswp-icon-stroke-color: var(--bg); --pswp-preloader-color: var(--line-strong); --pswp-preloader-color-secondary: var(--fg); --pswp-error-text-color: var(--dim); }
+.app .pswp__button { color: var(--pswp-icon-color); }
+.app .pswp__button svg.ic { position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; fill: currentColor; pointer-events: none; }
+.app .pswp__button--arrow svg.ic { width: 32px; height: 32px; }
+.app .pswp__button--zoom .pz-out, .app .pswp--zoomed-in .pswp__button--zoom .pz-in { display: none; }
+.app .pswp--zoomed-in .pswp__button--zoom .pz-out { display: inline; }
+.app .pswp__counter { font: 600 var(--text-sm)/30px var(--sans); text-shadow: none; }
 .app .chart-src { margin-top: 4px; font-size: var(--text-sm); color: var(--dim); }
 .app .chart-src > summary { cursor: pointer; width: fit-content; list-style: none; padding: 4px 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .app .chart-src > summary::-webkit-details-marker { display: none; }

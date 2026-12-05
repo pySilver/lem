@@ -33,6 +33,8 @@ function svg (name) {
 await build({
   entryPoints: [join(HERE, 'app.js')],
   bundle: true,
+  // a stylesheet a script imports (PhotoSwipe's) comes in as its text, which the script puts into the page
+  loader: { '.css': 'text' },
   format: 'iife',
   target: ['safari17', 'chrome120'],
   minify: true,

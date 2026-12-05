@@ -15,14 +15,14 @@
 </dd></div>{% endfor %}</dl>
 {% for fact in parts if fact.note %}<p class="fact-note" id="fact-{{ fact.key }}-note"><span>{{ fact.term }}</span> {{ fact.note }}</p>{% endfor %}{% endif %}
 {%- endmacro %}
-{% macro picture(part, cls='') -%}
-<a{% if cls %} class="{{ cls }}" title="Open the picture at its full size"{% endif %} href="{{ part.href | address }}" target="_blank" rel="noopener"><img src="{{ part.src | address }}" alt="{{ part.alt }}" loading="lazy"></a>
+{% macro picture(part) -%}
+<a class="pic" href="{{ part.href | address }}" title="Open the picture large"><img src="{{ part.src | address }}" alt="{{ part.alt }}" loading="lazy"></a>
 {%- endmacro %}
 {% macro shots(parts) -%}
 {% if parts %}<div class="shots">{% for shot in parts %}<figure id="{{ shot.id }}">
 <div{% if shot.before %} class="pair"{% endif %}>
-{% if shot.before %}<div>{{ picture(shot.before, 'pic') }}<small>Before</small></div>{% endif %}
-<div>{{ picture(shot.after, 'pic') }}<small>After</small></div>
+{% if shot.before %}<div>{{ picture(shot.before) }}<small>Before</small></div>{% endif %}
+<div>{{ picture(shot.after) }}<small>After</small></div>
 </div><figcaption>{{ shot.caption }}</figcaption></figure>{% endfor %}</div>{% endif %}
 {%- endmacro %}
 {% macro went(part, native) -%}

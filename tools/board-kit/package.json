@@ -11,6 +11,7 @@
     "@hotwired/turbo": "8.0.23",
     "esbuild": "0.28.2",
     "marked": "11.2.0",
-    "pele": "1.13.0"
+    "pele": "1.13.0",
+    "photoswipe": "5.4.4"
   }
 }

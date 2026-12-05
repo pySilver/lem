@@ -1,7 +1,7 @@
 """Read the parts of a task's panel that change with the screen: the header a phone folds, which
 follows the task when GitHub closes its pull request, and a change of the criteria and a
 before-and-after pair of wide pictures, each side by side on a computer and one under the other on
-a phone."""
+a phone, each picture opened large over the same page by a click."""
 
 import struct
 import zlib
@@ -29,6 +29,8 @@ APPROVAL = "#approve-criteria"
 # The before-and-after pair `media/form-before.png` and `media/form-after.png` in "What we are
 # building".
 PAIR = "#shots-form"
+# A picture opened large over the board (PhotoSwipe, controllers/pictures.js).
+LARGE = "#pictures-large .pswp"
 
 
 def test_the_phone_folds_the_header_and_a_closed_pull_request_drops_the_task(
@@ -136,7 +138,8 @@ def test_a_pair_of_wide_pictures_sits_side_by_side_in_its_card_and_fits_a_phone(
         (media / f"form-{side}.png").write_bytes(wide_picture())
     for screen in (PHONE, DESKTOP):
         phone = screen == PHONE
-        page = window(screen, phone=phone).pages[0]
+        context = window(screen, phone=phone)
+        page = context.pages[0]
         visit(page, board.task(RECEIPT), PAIR)
         shot = page.locator(PAIR)
         links = shot.get_by_role("link")
@@ -159,8 +162,13 @@ def test_a_pair_of_wide_pictures_sits_side_by_side_in_its_card_and_fits_a_phone(
             assert max(w1, w2) <= card_w / 2, (card_w, pictures)
         for index, side in enumerate(("before", "after")):
             link = links.nth(index)
-            expect(link).to_have_attribute("target", "_blank")
+            expect(link).not_to_have_attribute("target", "_blank")
             href = link.evaluate("link => link.href")
             assert href.endswith(f"/media/form-{side}.png")
             opened = page.request.get(href)
             assert opened.ok and opened.body() == wide_picture()
+            link.click()
+            expect(page.locator(LARGE)).to_be_visible()
+            assert len(context.pages) == 1
+            page.keyboard.press("Escape")
+            expect(page.locator(LARGE)).to_have_count(0)
