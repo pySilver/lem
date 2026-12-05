@@ -20,13 +20,11 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    2. In its session he types "yes, build it".
    3. The task moves to building, and its lead starts the first builder.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_plans.py` in `tests/unit/task/test_plans.py`
-   - no test: the session's reading of "build it" is a rule of the skill's text, which no test runs; a real task shows it
 4. His plain words reach what the four other rows did, and the app keeps its commands: "show me
    MBZ-12" shows that ticket and opens no task; "use codex/gpt-6.2-sol:high as the reviewer here"
    writes that seat for this repository on this machine and says the seat and its file; "which
    computers are joined" lists them and whether each answers; "stop the board's server" stops it.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_texts.py` in `tests/unit/owner/test_texts.py`
-   - no test: the seat, the joined computers and the stop from his words are rules of the skill's text, which no test runs; a real task shows them
 5. Words that fit a command and name no task, or fit two rows, get one question in one line, with
    Lem's guess first: outside a task's session, "/lem stop" gets "Stop the board's server? (y/n)",
    and nothing runs before his answer.
