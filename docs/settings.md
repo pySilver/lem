@@ -58,7 +58,7 @@ valid.
 | `[seats]` | no | yes | yes | yes |
 | `[ask]`, `[auto_pick]` | no | yes | no | no |
 | `[flow]`, `[checks]`, `[built]`, `[paths]`, `[tracker]`, `[jev]` | no | no | yes | no |
-| `[branch]` | no | only `land = "owner"` | yes | only `land = "owner"` |
+| `[branch]` | no | only `land = "owner"` and `explainer = false` | yes | only `land = "owner"` and `explainer = false` |
 | `[naps]` | no | no | yes | only `on = false` |
 | `[state]` | no | no | yes | yes |
 
@@ -217,7 +217,8 @@ Leave this table out with no tracker. [Start from a ticket](tickets.md) tells yo
 
 Git does not track this file. It holds your settings for this repository on this computer:
 `[seats]`, `[naps]` with only `on = false`, and `[state]` with only `keep_days`. Each has the form
-of its table above. It can also hold `[branch]` with only `land = "owner"`.
+of its table above. It can also hold `[branch]` with only `land = "owner"` and
+`explainer = false`, as in `~/.config/lem/settings.toml`.
 `lem settings set branch.land owner --local` makes you merge every task of this repository on
 this computer.
 
@@ -231,6 +232,7 @@ Your settings for every repository on this computer.
 | `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | parked. Lem reads the table and does nothing with it. A question of a task goes to your Inbox, and at the Mac to a line or a page ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). Remove the table |
 | `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | parked. Lem reads the table and does nothing with it: Lem never takes an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)). While `auto_pick.on = true`, `lem doctor` says so and gives `lem settings set auto_pick.on false --home` |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
+| `branch.explainer` | none: the page comes | `false`, the one value here: a merge that is yours comes to your Inbox with no explainer page and no line about it. Without this key, the task's session makes the page, and the message waits for it 20 minutes at most. Only this file and `.lem/settings.local.toml` can hold it. `lem settings set branch.explainer false --home` writes it |
 
 ## `~/.config/lem/machine.toml`
 
@@ -265,12 +267,14 @@ Not in git:
 - `.lem/worktrees/`: the worktrees of the tasks.
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
-  and no pull request.
+  and no pull request. Three parts of it are for
+  [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
+  them: `digest.json`, the week of the last weekly digest; `told/`, each file of proposals that a
+  retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
+  these files.
 
 In `~/.config/lem/`, for all repositories:
 
 - `settings.toml` and `machine.toml`: the two files above.
 - `workspaces.json`, `serve.json`, `serve.log`, `lem.log`: the repositories that the board server
   shows, the server, its output and the faults of Lem.
-- `push-key.pem`, `push.json`: the key and the devices of the
-  [notifications](phone.md#the-key-and-the-devices). The board server makes both. You supply no key.

@@ -206,3 +206,26 @@ agent from its merge. A task gets one such job: a second gap goes to the owner.
 
 Your reply: what you did for the gap, the commit by its subject, or that you made none and why;
 the tip (`git rev-parse HEAD`); the output of `git status --short`.
+
+## The explainer page
+
+The brief gives a pull request whose merge is the owner's, the tip of the merge agent's read that
+calls him, that read's review, and the page's path: `explainer/TIP/explainer.html` in the task
+directory. The page goes with his merge question in his Inbox, whatever the reason the merge is
+his. The board's server holds that question for the page 20 minutes at most from the read (an
+unmeasured estimate), so make it at once.
+
+1. Load the skill `plannotator-visual-explainer` (`load-skill`) and take its pull request path: a
+   short summary, the reason, a tour of the files, a map of the risk, and where to look. Read the
+   pull request's diff at the tip the brief names, and the review for the reason and for what the
+   owner looks at.
+2. Write the page to the path the brief gives, and nowhere else: this is the one write of this
+   job, and the one outside the worktree. Run no `plannotator annotate`: the page goes to the
+   owner with his question, not as a review of its own. Commit nothing, change no other file, and
+   leave the worktree as it was.
+3. When the skill is not there, the pull request does not read, or the page cannot be made, write
+   nothing and say why in one sentence: his question goes with that sentence in place of the
+   page.
+
+Your reply: the page's path, or the sentence that says why there is none; the output of
+`git status --short` in the worktree, which is empty.

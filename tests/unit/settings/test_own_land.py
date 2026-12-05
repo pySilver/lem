@@ -1,6 +1,7 @@
 """A developer's own default for who merges: his home file and his local file may say
-`branch.land = "owner"` and nothing else of `[branch]`, and the merge is the owner's when any of
-the three files says it (`settings/land.py`); `from` names the nearest file that says it."""
+`branch.land = "owner"`, and of the rest of `[branch]` only `explainer = false`
+(`test_own_explainer.py`), and the merge is the owner's when any of the three files says it
+(`settings/land.py`); `from` names the nearest file that says it."""
 
 import itertools
 import os
@@ -115,9 +116,9 @@ def test_a_developers_own_agent_is_refused_with_why(
 
 def test_the_refusals_line_says_why() -> None:
     assert OWN_LAND == (
-        'only branch.land = "owner" here: the owner\'s own file can make the merge his, and '
-        "cannot give the project's merge to the agent; .lem/settings.toml holds the rest of "
-        "[branch]"
+        'only branch.land = "owner" and branch.explainer = false here: the owner\'s own file '
+        "can make the merge his, and cannot give the project's merge to the agent; "
+        ".lem/settings.toml holds the rest of [branch]"
     )
 
 

@@ -1,9 +1,8 @@
 """The board server as processes of their own, in the case's own home folder of Lem, on free
-ports that are never the owner's, with a stand-in for the `tailscale` CLI and the board's
-notifications recorded, never sent: the door opens and closes with its entry, a moved port and
-a door that changes replace the server, a command's look starts one, `lem board` gives a task's
-address and marks example tasks, the list of workspaces changes by hand, and a device's push is
-recorded.
+ports that are never the owner's, with a stand-in for the `tailscale` CLI: the door opens and
+closes with its entry, a moved port and a door that changes replace the server, a command's look
+starts one, `lem board` gives a task's address and marks example tasks, and the list of
+workspaces changes by hand.
 
 Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by the
 supervisor of `test_server_slice.py`, which signals a process only while its pid, start time and
@@ -41,9 +40,6 @@ if TYPE_CHECKING:
 
     from fakes.command import Ran
 
-APPLE = "https://web.push.apple.com/QGuQyavXutnMH"
-FCM = "https://fcm.googleapis.com/fcm/send/abc"
-
 
 @pytest.fixture
 def supervisor() -> Iterator[Supervisor]:
@@ -64,7 +60,6 @@ def env(tmp_path: Path) -> dict[str, str]:
         **stand_in.environ(cli),
         "XDG_CONFIG_HOME": str(config),
         "LEM_SERVE": "off",
-        "LEM_PUSH": "record",
     }
 
 
@@ -260,45 +255,3 @@ def test_the_list_of_workspaces_changes_by_hand_and_lists_its_counts(
     assert gone["workspaces"] == []
     refused = lem("serve", "remove", str(repo), cwd=tmp_path, env=env)
     assert refusal_code(refused) == "not-listed"
-
-
-def test_all_devices_turned_on_through_the_server_get_a_recorded_push(
-    tmp_path: Path, env: dict[str, str], free_port: Callable[[], int]
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    port = free_port()
-    machine(env, port)
-    command = [LEM, "--repo", str(repo), "serve", "run"]
-    with subprocess.Popen(
-        command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-    ) as proc:
-        try:
-            facts_of(port)
-            base = f"http://127.0.0.1:{port}"
-            page = {"Origin": base, "Sec-Fetch-Site": "same-origin"}
-            for endpoint in (APPLE, FCM):
-                body = {"endpoint": endpoint, "keys": {"p256dh": "k", "auth": "a"}}
-                on = httpx.post(f"{base}/api/push/subscribe", json=body, headers=page)
-                assert on.json()["on"] is True
-            far = httpx.post(
-                f"{base}/api/push/subscribe",
-                json=body,
-                headers={"Origin": "https://evil.example"},
-            )
-            assert far.status_code == 403
-            devices = httpx.get(f"{base}/api/server").json()["push"]["devices"]
-            assert len(devices) == 2
-            assert all(device["device"] for device in devices)
-            proc.send_signal(signal.SIGTERM)
-            proc.communicate(timeout=WAIT)
-        finally:
-            if proc.poll() is None:
-                proc.terminate()
-                proc.wait(WAIT)
-    tested = result(lem("serve", "push-test", cwd=repo, env=env))
-    assert tested["devices"] == 2
-    assert [reply["status"] for reply in tested["results"]] == [201, 201]
-    lines = (lem_home(env) / "push-record.jsonl").read_text().splitlines()
-    assert sorted(json.loads(line)["endpoint"] for line in lines) == sorted(
-        (APPLE, FCM)
-    )

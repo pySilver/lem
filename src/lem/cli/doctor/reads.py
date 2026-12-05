@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import files_of, main_checkout, table_of
+from lem.adapters.claude_checkouts import files_of, main_checkout, table_of
 from lem.cli.doctor.row import OPTIONAL, Row
 from lem.kernel import paths
 

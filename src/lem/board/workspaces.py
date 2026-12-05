@@ -32,7 +32,8 @@ DEMO = "demo"
 LOCK = "workspaces.lock"
 # The folder of Lem in a repository; a checkout below one is no workspace of the owner's.
 LEM = ".lem"
-# The server's own words in its addresses, which no workspace may be named.
+# The server's own words in its addresses, which no workspace may be named. `push` and `sw.js`
+# are no address of the server, and stay here so that a workspace named `push-2` keeps its name.
 RESERVED = ("api", "assets", "push", "manifest.webmanifest", "sw.js")
 OTHER = re.compile(r"[^a-z0-9._-]+")
 

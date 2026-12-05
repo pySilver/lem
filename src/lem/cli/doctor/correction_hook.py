@@ -10,8 +10,8 @@ so the row is about telling the truth, not about a wrong queue: it never fails t
 
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import roots
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import roots
 from lem.cli.doctor.hook_entries import Removal, removals
 from lem.cli.doctor.row import PROJECT, Row
 
@@ -31,9 +31,9 @@ def plugin_of(look: Look, root: Path | None) -> str | None:
     """`the plugin KEY` when Lem's plugin is installed for the user or for `root`, and the
     settings leave it on there."""
     real = str(root.resolve()) if root else None
-    for install in plugins.installs(look.home):
+    for install in claude_installs.installs(look.home):
         mine = install.project in {None, real} and install.name == "lem"
-        if mine and plugins.enabled(install.key, look.home, root):
+        if mine and claude_installs.enabled(install.key, look.home, root):
             return f"the plugin {install.key}"
     return None
 

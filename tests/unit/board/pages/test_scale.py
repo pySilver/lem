@@ -18,18 +18,16 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[4]
 LEM = "skills/lem/assets/lem.css"
 BOARD = "skills/lem/assets/board.css"
-PUSH = "skills/lem/assets/push.css"
 HANDOVER = "skills/lem/assets/handover.html"
-# Every page for the owner: the shared look, the board's two sheets (the `head` macro of
-# src/lem/board/templates/assets.html loads lem.css, board.css and push.css on every board page),
-# and the hand-over page. The hand-over page links lem.css and has no style of its own.
-SHEETS = (LEM, BOARD, PUSH, HANDOVER)
+# Every page for the owner: the shared look, the board's sheet (the `head` macro of
+# src/lem/board/templates/assets.html loads lem.css and board.css on every board page), and the
+# hand-over page. The hand-over page links lem.css and has no style of its own.
+SHEETS = (LEM, BOARD, HANDOVER)
 # The custom properties each sheet reads: its own, and those of the sheets its page loads before
 # it.
 READS = {
     LEM: (LEM,),
     BOARD: (LEM, BOARD),
-    PUSH: (LEM, BOARD, PUSH),
     HANDOVER: (LEM, HANDOVER),
 }
 PHONE = "(max-width: 700px)"

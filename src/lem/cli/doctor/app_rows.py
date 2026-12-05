@@ -10,7 +10,7 @@ there (an old install, a checkout's) runs another Lem (`lem.hooks.other`).
 
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import main_checkout
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.hook_bin import plugin_folder
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.hooks import other, versions

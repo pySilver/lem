@@ -1,8 +1,11 @@
 """What `lem proposals list` gives: each proposal with its name, kind, day, fields and record,
-its verdict and drop where it has them, and the newest run of each kind."""
+its verdict and drop where it has them, the owner's notes on it where its item keeps them, the
+newest run of each kind, and what the import of his notes before the list did."""
 
 import msgspec
 
+from lem.addons.proposals.note_items import ItemNote
+from lem.addons.proposals.noting import Imported
 from lem.addons.proposals.record import Kind
 from lem.records.base import Day, Frozen, Moment
 
@@ -23,18 +26,22 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class RefutedOne(Listed, frozen=True, kw_only=True, omit_defaults=False):
-    """A refuted proposal: the reviewer's reason and day."""
+    """A refuted proposal: the reviewer's reason and day, and the owner's notes on it that its
+    item keeps."""
 
     reason: str
     day: Day
+    notes: tuple[ItemNote, ...] = ()
 
 
 class PassedOne(Listed, frozen=True, kw_only=True, omit_defaults=False):
-    """A passed proposal: its item, the day, and whether the item is still there."""
+    """A passed proposal: its item, the day, whether the item is still there, and the owner's
+    notes on it that the item keeps."""
 
     item_path: str = msgspec.field(name="item")
     day: Day
     there: bool
+    notes: tuple[ItemNote, ...] = ()
 
 
 class DroppedOne(Listed, frozen=True, kw_only=True, omit_defaults=False):
@@ -55,10 +62,12 @@ class Newest(Frozen, frozen=True, kw_only=True):
 
 class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """Every proposal by its verdict (a `RefutedOne`, `PassedOne` or `DroppedOne` in its
-    list), and the newest run of each kind (null with none)."""
+    list), the newest run of each kind (null with none), and what the import of the owner's
+    notes before the list did (`notes_listed.first`)."""
 
     undecided: tuple[Listed, ...]
     refuted: tuple[Listed, ...]
     passed: tuple[Listed, ...]
     dropped: tuple[Listed, ...]
     newest: dict[Kind, Newest | None]
+    notes_read: Imported = msgspec.field(default_factory=Imported)

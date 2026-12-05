@@ -24,7 +24,7 @@ from unit.cli import shapes
 ROOT = Path(__file__).resolve().parents[3]
 # What no leaf may load when it is imported: the board's, the add-ons' and the settings'
 # libraries, and the commands of another noun.
-HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil", "pywebpush")
+HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil")
 
 type Leaf = tuple[tuple[str, ...], str]
 
@@ -180,7 +180,7 @@ def test_each_word_of_a_call_reaches_the_field_it_names(
         assert getattr(call, field) == word, field
     for flag in flags:
         given = msgspec.convert(parsed(command, [*argv, flag.opts[0]]), module.Call)
-        assert getattr(given, str(flag.name)) is True, flag.opts[0]
+        assert getattr(given, flag.name) is True, flag.opts[0]
 
 
 @pytest.mark.parametrize(("words", "path"), LEAVES, ids=IDS)

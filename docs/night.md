@@ -27,6 +27,12 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
   shows to copy. The item goes at once, and no later reviewer passes that proposal again. While a
   task builds the item, Lem refuses the drop and names the task.
 
+Then the retro sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each night
+and retro whose proposals all have a verdict. The message attaches a file with each proposal, its
+verdict and its item. Put a note on a line of the file. The board server takes the note, also
+when the session of the retro is closed. The item on the Backlog shows it under "The owner's
+notes", and the next retro reads it. A note starts no task and drops no item.
+
 ## When they run
 
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:

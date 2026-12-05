@@ -44,7 +44,6 @@ def test_api_server_names_the_server_of_this_home_folder_with_its_own_header(
         "studio",
         ["old-name"],
     )
-    assert told["push"] == {}
     head = board.main().head("/api/server")
     assert (head.status_code, head.content) == (200, b"")
 
@@ -165,11 +164,9 @@ def test_the_board_as_an_app_and_its_worker_at_the_root(board: Board) -> None:
     icons = [icon["src"] for icon in manifest.json()["icons"]]
     for icon in icons:
         assert board.main().get(icon).status_code == 200
-    worker = board.main().get("/sw.js")
-    assert worker.headers["service-worker-allowed"] == "/"
-    assert "/api/push/latest" in worker.text
-    assert board.main().head("/sw.js").status_code == 200
     assert board.main().head("/manifest.webmanifest").status_code == 200
+    # Lem sends no Web Push: the root serves no worker.
+    assert board.main().get("/sw.js").status_code == 404
 
 
 def test_a_tasks_html_page_comes_only_from_the_raw_route_under_a_sandbox(

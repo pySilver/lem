@@ -1,5 +1,5 @@
-"""The rows of the board server: whether one runs and which install it runs, the door for the
-owner's phone, and the board's notifications.
+"""The rows of the board server: whether one runs and which install it runs, and the door for
+the owner's phone.
 
 The check reads only the files the server keeps in Lem's home folder (`serve.json`, written at
 its start and removed at its clean stop) and asks the process table whether the pid there still

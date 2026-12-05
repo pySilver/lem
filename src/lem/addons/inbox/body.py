@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 from lem.addons.inbox import merges
 from lem.addons.inbox.stops import block, breaker
 from lem.model.landing.merge import REVIEWS
-from lem.model.owner import picked
 from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
@@ -22,16 +21,20 @@ CHOICES = MappingProxyType(
 )
 
 
-def question(found: RowFacts, plan: str | None) -> str:
+def question(found: RowFacts, plan: str | None, places: str = "") -> str:
     """The prompt and choices the owner can answer in their thread: a merge with why the
     merge agent calls him (its whole review is attached when its file is there; else one line
-    says that it is missing, `payload.Material`)."""
+    says that it is missing, `payload.Material`), and `places`, the lines of its Before and
+    After pairs (`framed.places`), at the question's indent before its choices, where the
+    Inbox draws them."""
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
     if found.row.kind == "merge":
         label, context = merge(found)
     else:
         label, context = words(found, plan)
+    if places:
+        context = f"{context}\n\n{places}"
     lines = "\n".join(f"- [ ] {choice}" for choice in choices)
     return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
 
@@ -78,18 +81,16 @@ def merge_said(found: RowFacts) -> str:
     """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its reason
     folded into Lem's one line (its review is attached), or, for a review that would merge, the
     rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and his word that
-    he reviews the task beside a call; then each pick by time of the task in one line. No text
-    of a file stands in the block."""
+    he reviews the task beside a call. No text of a file stands in the block."""
     read = merges.review_of(found)
     why = " ".join((read.why or "").split()) if read else ""
     said = f"The merge agent calls the owner. {why}"
     task = found.look.record.task
     if read is not None and read.verdict == "merge":
-        said = f"The merge is the owner's: {why}"
-    elif task.owner_review is not None:
-        said = f"{said}\n\nThe merge is the owner's: {REVIEWS}."
-    picks = [picked.said(one) for one in picked.picks(task)]
-    return "\n\n".join([said, *picks])
+        return f"The merge is the owner's: {why}"
+    if task.owner_review is not None:
+        return f"{said}\n\nThe merge is the owner's: {REVIEWS}."
+    return said
 
 
 def merge_context(landing: Landing | None, said: str) -> str:

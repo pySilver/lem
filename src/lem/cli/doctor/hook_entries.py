@@ -10,7 +10,7 @@ import json
 import re
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import files_of, table_of
+from lem.adapters.claude_checkouts import files_of, table_of
 
 if TYPE_CHECKING:
     from pathlib import Path

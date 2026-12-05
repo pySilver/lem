@@ -254,7 +254,7 @@ turns true, say its `say` once.
    failure, count the builders that worked on it. If two builders worked on it, start no third
    builder and take the ladder when an approval stands through the recheck. Ask the owner only
    if a criterion must change or the breaker applies. In other landings, run
-   `lem land checks SLUG --repair-limit` to put the block on the board and send its notification.
+   `lem land checks SLUG --repair-limit` to put the block on the board, which sends it to his Inbox.
    Say its `say` line to the owner and wait for his word. On his word, run
    `lem task move SLUG ready --line "go on"` to lift the block.
 
@@ -556,10 +556,22 @@ turns true, say its `say` once.
      gap that `lem land gap` takes, and a second answer with no verdict on a base that did not move
      (below). "Waits for you" shows "Read the
      merge review", and the review is the first card of the task on the board. Tell him in one line
-     with its `why`, and wait: his merge wakes this session (step 8). A fresh session for the wait
-     would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
-     stays his: the newest read of the tip stays in force on the new base when its verdict is not
-     `merge` (a call, or that second answer), or when the rules above make the merge his whatever
+     with its `why`. Then run `lem land explainer SLUG`, for the explainer page of every merge
+     that is his, whatever the reason. When its `next` starts a builder, `spawn-builder` with the
+     brief below, the job "the explainer page", and as its paths the page's path and the review,
+     which `paths` gives, and the pull request, which `why` names. When the builder replies, run
+     the command its `next` names: `--made` when the page is there, else `--missing "WHY"` with
+     the builder's reason. When its `next` is `done`, its `why` says why no page is owed (the
+     developer's `branch.explainer = false`, the skill not where the agent reads it, the page of
+     that tip made or given up, or its time passed), and you start no builder. The page is no
+     step of the landing: his merge is taken while it is made, and the board's server holds his
+     Inbox question for it 20 minutes at most from the read (an unmeasured estimate), then sends
+     it with the page or with a line that says why it is missing. A later read that calls him on
+     a new tip owes a page of its own: run the command again then. Wait: his merge wakes this
+     session (step 8). A fresh session for the wait would cost a fresh start and buy nothing.
+     When origin's base moves with no conflict, the wait stays his: the newest read of the tip
+     stays in force on the new base when its verdict is not `merge` (a call, or that second
+     answer), or when the rules above make the merge his whatever
      the verdict. His rows in "Waits for you" and his Inbox question stay, `lem land next SLUG`
      names his merge, and you start no merge agent; his merge rebases the task onto the new base
      and runs the checks before it merges, as step 8 says of Lem's refusal of his merge for a
@@ -805,7 +817,7 @@ The brief for each builder of this stage is these lines and nothing more. Its st
 
 ```
 Read `skills/lem/prompts/landing.md` in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
-job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap
+job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the explainer page
 task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path

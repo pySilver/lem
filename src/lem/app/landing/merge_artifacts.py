@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import propose_items
 from lem.model.criteria import load_part
+from lem.model.task import media
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -12,8 +13,8 @@ if TYPE_CHECKING:
     from lem.records.landing.propose import Proposed
     from lem.records.task import Task
 
-# The board's picture types (`tools/board-kit/entry.js`, PICTURE).
-PICTURES = frozenset((".png", ".jpg", ".jpeg", ".gif", ".webp"))
+# The board's picture types (`tools/board-kit/entry.js`, PICTURE), as the pair rule names them.
+PICTURES = media.BOARD
 
 
 def items_of(context: Context, proposed: Proposed) -> tuple[str, ...]:

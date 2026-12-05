@@ -10,10 +10,8 @@
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { neostandard } from 'neostandard'
 
-// The files a browser runs as they are, as classic scripts: the palette every page of Lem loads, and
-// the board's service worker.
+// The file a browser runs as it is, as a classic script: the palette every page of Lem loads.
 const PALETTE = 'skills/lem/assets/lem.js'
-const WORKER = 'skills/lem/assets/sw.js'
 
 export default defineConfig([
   globalIgnores([
@@ -37,11 +35,6 @@ export default defineConfig([
   {
     files: [PALETTE],
     extends: [neostandard({ env: ['browser'] })],
-    languageOptions: { sourceType: 'script' },
-  },
-  {
-    files: [WORKER],
-    extends: [neostandard({ env: ['serviceworker'] })],
     languageOptions: { sourceType: 'script' },
   },
 ])

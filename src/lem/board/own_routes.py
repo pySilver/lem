@@ -1,0 +1,24 @@
+"""The server's own addresses, the last table of the app: who it is and its stop, the workspaces
+as data, the board as an app of a home screen, a task's raw page and pictures, and last the
+addresses that go to the page they mean (`aliases.py`). A GET answers HEAD with its headers
+alone."""
+
+from starlette.routing import Route
+
+from lem.board import aliases, manifest, own, taskfiles
+from lem.board.pages.routes import FALLBACK_ROUTES
+
+TASK = "/{host}/{workspace}/tasks/{slug}"
+GET = ("GET",)
+POST = ("POST",)
+
+ROUTES = (
+    Route("/api/server", own.server, methods=GET),
+    Route("/api/server/stop", own.stop, methods=POST),
+    Route("/api/workspaces", own.spaces, methods=GET),
+    Route("/manifest.webmanifest", manifest.manifest, methods=GET),
+    Route(f"{TASK}/raw/{{path:path}}", taskfiles.raw, methods=GET),
+    Route(f"{TASK}/media/{{path:path}}", taskfiles.media, methods=GET),
+    *FALLBACK_ROUTES,
+    *aliases.ROUTES,
+)

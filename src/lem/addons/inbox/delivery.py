@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import effects, old, payload, rules, store
+from lem.addons.inbox import effects, old, payload, refused, rules, store
 from lem.addons.inbox.replies import replies
 from lem.kernel.errors import Refusal
 
@@ -74,10 +74,21 @@ class Delivery:
         effects.attempt(self.problem, self.send, entry)
 
     def send(self, entry: Entry) -> None:
-        """On a receipt, keep the link and forget the retried payload."""
+        """On a receipt, keep the link and forget the retried payload. On the Inbox's refusal of
+        one attachment, keep the message without it under a new key and send that
+        (`refused.without`); any other failure, a lost reply too, keeps the first payload and
+        key for the retry."""
         if entry.payload is None:
             return
-        sent = self.service.send(entry.payload, entry.wait.session)
+        try:
+            sent = self.service.send(entry.payload, entry.wait.session)
+        except Refusal as error:
+            lighter = refused.without(entry, error.why)
+            if lighter is None:
+                raise
+            self.update(entry, lighter)
+            self.send(lighter)
+            return
         self.update(entry, msgspec.structs.replace(entry, payload=None, sent=sent))
 
     def withdraw(self, entry: Entry, look: Look) -> None:

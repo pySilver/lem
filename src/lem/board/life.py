@@ -1,7 +1,7 @@
 """The life of the board server: its facts in `serve.json` while it runs, and beside it its
-loops (`turns.py`), none of whose failures ends it: the duties, the watcher of the board's
-notifications, the watch that keeps each workspace's board (`pages/observations.py`), the look at
-its own install (`handover.py`), and the Inbox's when it is on.
+loops (`turns.py`), none of whose failures ends it: the duties, the watch that keeps each
+workspace's board (`pages/observations.py`), the look at its own install (`handover.py`), and the
+Inbox's when it is on.
 """
 
 from contextlib import asynccontextmanager
@@ -51,9 +51,8 @@ async def lived(
 def turns_of(
     app: Starlette, home: Path, watches: tuple[turns.Turn, ...]
 ) -> list[turns.Turn]:
-    """The loops of the server's life, with the app's own `watches` (the watcher of the
-    notifications and the watch of the boards); the look at its install is the app's, whose
-    answer says why it was replaced."""
+    """The loops of the server's life, with the app's own `watches` (the watch of the boards);
+    the look at its install is the app's, whose answer says why it was replaced."""
     looks = handover.watching(home)
     app.state.handover = looks
     found = [runner.turn(home), *watches, handover.turn(looks)]

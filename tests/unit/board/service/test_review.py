@@ -4,26 +4,19 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 from threading import get_ident
-from typing import TYPE_CHECKING
 
 import anyio
 import httpx
 import pytest
-from starlette.requests import Request
 
 from lem import __main__ as entry
 from lem.board import claim, doorway, editing, ensure, halt, machine, server, watched
 from lem.board.door import Door
-from lem.board.push import acts
-from lem.board.push import body as push_body
 from lem.cli.serve import run
 from lem.kernel import folders
 from lem.kernel.errors import Refusal
 from unit.board.service import tailscale_stand_in as stand_in
 from unit.board.service.given import DOOR, MAC, MAIN, Board, made, workspace_at
-
-if TYPE_CHECKING:
-    from starlette.types import Message, Scope
 
 FIRST = 5101
 SECOND = 5102
@@ -154,39 +147,6 @@ def test_an_edit_to_the_checkout_backlog_changes_the_stream_digest(
     before = watched.look(board.state, board.home)
     item.write_text("# Fix the login on the phone\n")
     assert watched.look(board.state, board.home) != before
-
-
-@pytest.mark.parametrize(("declared", "reads"), [(push_body.MOST + 1, 0), (None, 2)])
-def test_push_stops_at_the_body_limit(
-    board: Board, declared: int | None, reads: int
-) -> None:
-    own = f"127.0.0.1:{MAIN}".encode()
-    headers = [(b"host", own), (b"origin", b"http://" + own)]
-    if declared is not None:
-        headers.append((b"content-length", str(declared).encode()))
-    scope: Scope = {
-        "type": "http",
-        "method": "POST",
-        "headers": headers,
-        "server": ("127.0.0.1", MAIN),
-        "client": ("127.0.0.1", 50000),
-        "app": board.app,
-    }
-    seen = []
-    chunks = iter([(b" " * push_body.MOST, True), (b" ", True), (b" ", False)])
-
-    async def receive() -> Message:
-        body, more = next(chunks)
-        seen.append(body)
-        return {"type": "http.request", "body": body, "more_body": more}
-
-    async def check() -> None:
-        with pytest.raises(Refusal) as refused:
-            await acts.given(Request(scope, receive), acts.Asked)
-        assert refused.value.code == "no-json"
-
-    anyio.run(check)
-    assert len(seen) == reads
 
 
 def test_adding_a_workspace_checks_its_setup_once(

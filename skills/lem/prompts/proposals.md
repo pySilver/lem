@@ -5,12 +5,15 @@ starts as a task (`/lem new PATH`) or drops (`lem proposals drop PATH`, which a 
 word); the board shows both lines to copy. Each proposal you refute stays as an item too, with
 `worth: no` and your reason, under "Decided against" on the board: it waits for nobody, and the
 next agent who meets the same change finds it decided. Nothing reaches him from the night or the
-retro but those items.
+retro but those items, and, after your reply, the retro's one Inbox message of the proposals with
+your verdicts, which the retro sends, not you.
 
 The brief that named this file gives the repository's main checkout. `SKILL_DIR` is the directory
 above this file's. You have no worktree and no branch: you read the checkout and Lem's state
 folder (`lem path state` prints it), and you change no file of either by hand. Your one
-write is the verdict command below. No file that git tracks changes, nothing is committed, and no
+write is the verdict command below; the read below also takes the owner's notes on earlier
+proposals from his Inbox into their items, which is Lem's own write in the state folder. No file
+that git tracks changes, nothing is committed, and no
 file goes into `docs/backlog` or the folder `lem path backlog` prints: the items you pass
 and refute are in the state folder's `backlog/`, which git never sees, and the command writes them
 there.

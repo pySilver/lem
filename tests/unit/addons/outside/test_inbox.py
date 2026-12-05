@@ -22,6 +22,7 @@ from lem.addons.inbox import (
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.addons.inbox.records import Entry, Look, Record, Wait
+from lem.addons.inbox.week import Local
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.owner.looks import Look as TaskLook
@@ -58,6 +59,8 @@ WAIT = Wait(
 NOTE = Wait(key="session:shop", task="shop", kind="session", since=NOW)
 # The task's live session is the one that asked.
 LIVE = {"shop": "first"}
+# The machine and its local time, which the weekly digest reads before the look.
+LOCAL = Local(host="studio", at=NOW)
 
 
 def prepare(wait: Wait) -> Entry:
@@ -506,20 +509,21 @@ def test_poll_isolated_per_workspace_and_skips_unknown_sessions(
         "status",
         lambda: pytest.fail("Unknown sessions must skip the Inbox"),
     )
-    assert workspace.tick(projects[1], NOW, "https://board.test.invalid") == Record()
+    link = "https://board.test.invalid"
+    assert workspace.tick(projects[1], NOW, link, local=LOCAL) == Record()
     assert not projects[1].state.exists()
     real_tick = workspace.tick
 
-    def fail_first(target: Workspace, now: Moment, url: str) -> Record:
+    def fail_first(target: Workspace, now: Moment, url: str, *, local: Local) -> Record:
         if target.checkout == projects[0].checkout:
             raise Refusal("offline", "first checkout failed", "open the board")
-        return real_tick(target, now, url)
+        return real_tick(target, now, url, local=local)
 
     monkeypatch.setattr(schedule.workspace, "tick", fail_first)
     reports = []
     schedule.cycle(
         lambda: tuple(
-            schedule.Target(where=target, url="https://board.test.invalid")
+            schedule.Target(where=target, url=link, host="studio")
             for target in projects
         ),
         lambda name, why: reports.append((name, why)),
@@ -563,10 +567,11 @@ def test_an_idle_inbox_with_a_damaged_record_is_no_duty_failure(
         )
 
     monkeypatch.setattr(workspace.looking, "current", lambda *_: seen())
-    assert workspace.tick(target, NOW, "https://board.test.invalid") == Record()
+    link = "https://board.test.invalid"
+    assert workspace.tick(target, NOW, link, local=LOCAL) == Record()
     monkeypatch.setattr(workspace.looking, "current", lambda *_: waiting())
     with pytest.raises(Refusal) as refused:
-        workspace.tick(target, NOW, "https://board.test.invalid")
+        workspace.tick(target, NOW, link, local=LOCAL)
     assert refused.value.code == "unread-task-record"
 
 
@@ -844,12 +849,14 @@ def test_poll_resumes_after_the_workspace_list_reads(
     project = Workspace(
         checkout=tmp_path / "shop", lem=tmp_path / "lem", state=tmp_path / "state"
     )
-    target = schedule.Target(where=project, url="https://board.test.invalid")
+    target = schedule.Target(
+        where=project, url="https://board.test.invalid", host="studio"
+    )
 
     def targets() -> tuple[schedule.Target, ...]:
         return tuple(target for _ in workspaces.listed(tmp_path))
 
-    def tick(where: Workspace, now: Moment, url: str) -> Record:
+    def tick(where: Workspace, now: Moment, url: str, *, local: Local) -> Record:
         visited.append(where)
         return Record()
 
@@ -1090,13 +1097,13 @@ def test_a_late_home_value_reaches_the_inbox_merge_question_with_its_words(
 
     monkeypatch.setattr(inbox_workspace.reconcile, "looked", reconciled)
     link = "https://board.test.invalid"
-    assert inbox_workspace.tick(where, NOW, link) == Record()
+    assert inbox_workspace.tick(where, NOW, link, local=LOCAL) == Record()
     assert handed == []
     (tmp_path / "config" / "lem").mkdir(parents=True)
     (tmp_path / "config" / "lem" / "settings.toml").write_text(
         '[branch]\nland = "owner"\n'
     )
-    inbox_workspace.tick(where, NOW, link)
+    inbox_workspace.tick(where, NOW, link, local=LOCAL)
     [seen] = handed
     rows = waiting.rows(seen.looks, now=NOW)
     [row] = [one for one in source.eligible_rows(rows) if one.kind == "merge"]
@@ -1117,7 +1124,8 @@ def test_an_idle_inbox_reads_no_merge_settings_so_a_damaged_local_file_stops_not
     where = workspace(tmp_path / "repo")
     (where.checkout / ".lem" / "settings.local.toml").write_text("[branch\n")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    assert inbox_workspace.tick(where, NOW, "https://board.test.invalid") == Record()
+    link = "https://board.test.invalid"
+    assert inbox_workspace.tick(where, NOW, link, local=LOCAL) == Record()
 
 
 def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> None:
@@ -1147,7 +1155,7 @@ def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> 
         assert source.wait_of(found) is None
         with pytest.MonkeyPatch.context() as patched:
             patched.setattr(snapshot.door, "status", lambda: OPEN)
-            look = snapshot.look_of(facts, looked, now, frozenset())
+            look = snapshot.look_of(facts, looked, now, frozenset(), paged=frozenset())
         return found.row, look
 
     first_row, first = looked_at(None, began + timedelta(minutes=20))

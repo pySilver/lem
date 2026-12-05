@@ -27,11 +27,13 @@ type Head = tuple[str | None, str | None]
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Bases:
     """The branch settings in force, whether only the developer's own files make the merge the
-    owner's (`own_land`), the last fetched commit and tree of each destination that open tasks
+    owner's (`own_land`), whether a merge of his gets the explainer page (`explainer`,
+    `branch.explainer`), the last fetched commit and tree of each destination that open tasks
     need, and the tasks a part names."""
 
     settings: Branch | None = None
     own_land: bool = False
+    explainer: bool = True
     refs: dict[str, Head] = field(default_factory=dict)
     features: frozenset[str] = frozenset()
     front: str | None = None
@@ -50,6 +52,7 @@ class Bases:
             own_land=self.own_land,
             feature=feature,
             front=self.front,
+            explainer=self.explainer,
         )
 
 
@@ -59,9 +62,10 @@ def gathered(
     records: tuple[Record, ...],
     *,
     own_land: bool = False,
+    explainer: bool = True,
 ) -> Bases:
     """Read each needed destination once for merge reviews and standing approvals, with the
-    branch settings and `own_land` of `settings.load.Loaded`."""
+    branch settings, `own_land` and `branch.explainer` of `settings.load.Loaded`."""
     if branch is None:
         return Bases()
     refs = {
@@ -78,6 +82,7 @@ def gathered(
     return Bases(
         settings=branch,
         own_land=own_land,
+        explainer=explainer,
         refs={ref: read_base(here, ref) for ref in refs if ref},
         features=frozenset(features),
         front=merge_front.front(releases.with_stops(records)),

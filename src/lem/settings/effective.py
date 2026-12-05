@@ -8,7 +8,7 @@ fixed keys (`[peers]`, `[built]`) has no key with a value when no file names one
 is the one key that joins by another rule (`land.owner_said`).
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 import msgspec
 
@@ -26,11 +26,25 @@ type Tables = dict[str, object]
 type Named = tuple[Tables, str]
 
 
+class InForce(Branch, frozen=True, kw_only=True):
+    """`[branch]` in force: the team's keys, and `explainer`, which only the developer's own
+    files may say, and only as false (`personal.OwnBranch`)."""
+
+    explainer: Annotated[
+        bool,
+        msgspec.Meta(
+            description=(
+                "branch.explainer: whether a merge that is the owner's gets the explainer page"
+            )
+        ),
+    ] = True
+
+
 class Effective(Table, frozen=True, kw_only=True):
     """Every table, as it is in force for one checkout on this machine."""
 
     paths: Paths = Paths()
-    branch: Branch = Branch()
+    branch: InForce = InForce()
     checks: Checks = Checks()
     flow: Flow = Flow()
     seats: Seats = Seats()

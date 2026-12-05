@@ -2,9 +2,9 @@
 and who merges as that file and the developer's own two files join (`land.owner_said`).
 
 The merge is the owner's when the team's file or one of his own files says `branch.land =
-"owner"`; his own files can say nothing else of `[branch]` (`personal.OwnBranch`). Each landing
-step reads them again, so a line he writes counts from the next step, the merge under its lock
-too.
+"owner"`; his own files can say only that and `branch.explainer = false` of `[branch]`
+(`personal.OwnBranch`). Each landing step reads them again, so a line he writes counts from the
+next step, the merge under its lock too.
 """
 
 import os

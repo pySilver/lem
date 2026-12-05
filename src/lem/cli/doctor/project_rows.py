@@ -16,8 +16,8 @@ file is the one the base has (`settings/base.py`), as the load fence's hook read
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import files_of, main_checkout, roots, table_of
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import files_of, main_checkout, roots, table_of
 from lem.cli.doctor.mode_words import MEETS, SILENT, TO_AUTO, UNKNOWN
 from lem.cli.doctor.row import PROJECT, Row
 from lem.settings.load import settings_of
@@ -88,7 +88,7 @@ def scope_rows(look: Look) -> tuple[Row, ...]:
     the machine; none otherwise."""
     users = [
         one
-        for one in plugins.installs(look.home)
+        for one in claude_installs.installs(look.home)
         if one.name == "lem" and not one.project
     ]
     if not users:

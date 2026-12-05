@@ -92,8 +92,8 @@ on 2026-11-22, and the list gets, under `## Invoices`:
 
 `/lem retro` changes no file and asks the owner nothing, whether a scheduled job started it or he
 typed it. What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
-what passes reaches him only as an item of the board's "Backlog", which he starts as a task or
-drops. A first-time lesson is a proposal too, and so is a ruling ("A ruling"): a retro records
+what passes reaches him as an item of the board's "Backlog", which he starts as a task or drops;
+the proposals and their verdicts also reach his Inbox as one message, which asks him nothing. A first-time lesson is a proposal too, and so is a ruling ("A ruling"): a retro records
 no lesson by itself.
 
 1. **Since when.** `lem proposals list` gives, as `newest.retro.at`, the time of the
@@ -101,7 +101,11 @@ no lesson by itself.
    all that the state folder keeps. The night's proposals since then (`undecided`, of the kind
    `night`) and every one already `refuted`, `passed` or `dropped` are what it does not propose
    again. When the read refuses, it names the file and the fix: say that line and stop there,
-   with no close, so that the session waits for the owner with it.
+   with no close, so that the session waits for the owner with it. The list first takes the
+   owner's notes on the told files back from his Inbox into their items: each `passed` and
+   `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
+   proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
+   not read, a line for the closing report.
 2. **What it reads**, since then: each task's decisions (`lem decisions list SLUG`: who took each,
    a pick past the personas, a breaker and the owner's help on it), the "not verified" and
    "outside defects" lines of each `report.md`, and each task's record
@@ -185,11 +189,20 @@ no lesson by itself.
    item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
    all through `lem proposals verdict`. Wait for its reply, which is its report. With no `undecided` proposal, no reviewer
    starts.
-7. **The closing report**: what the run read, each proposal's name and move, and from the
-   reviewer's report each refuted one with its reason and each item with its path and title. It
-   names no changed file, since the retro changed none.
-8. **The end.** `run-in-background` with `lem session close-job`, as the last step, after the
-   reviewer's reply. It closes the session once the owner is not looking at it. A refusal says
+7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run
+   `lem proposals tell`. It takes no day. Each record of the night and the retro, of any day,
+   whose proposals all have a verdict goes to his Inbox as one message, with a file attached
+   that holds each proposal not told before, the reviewer's verdict and the item it became; a
+   file whose send did not go goes again as it is. Its result's `sent` gives each file and its
+   thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
+   yet, or no proposal). A refusal names each file the Inbox did not take, which the next retro
+   sends again: say its line in the closing report, and go on.
+8. **The closing report**: what the run read, each proposal's name and move, from the
+   reviewer's report each refuted one with its reason and each item with its path and title, and
+   each message that `lem proposals tell` sent or why none went. It names no changed file, since
+   the retro changed none.
+9. **The end.** `run-in-background` with `lem session close-job`, as the last step, after the
+   reviewer's reply and the tell. It closes the session once the owner is not looking at it. A refusal says
    that the session is the owner's (no job started its agent for this run) or a task's: say its
    line, and the session stays open. Two answers say that there is nothing to close, and the run
    ends: exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the

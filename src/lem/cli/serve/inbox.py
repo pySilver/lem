@@ -13,18 +13,27 @@ if TYPE_CHECKING:
     from starlette.applications import Starlette
 
     from lem.board.facts import Facts
+    from lem.store.places import Workspace
 
 
 def targets(home: Path, facts: Facts) -> tuple[schedule.Target, ...]:
     """The local workspaces, each at the board's tailnet address when the door is open, and
     with no address while it is closed: the board's own address is the Mac's, a dead link on
-    the owner's phone."""
+    the owner's phone; each with the machine's name, which the weekly digest's subject says."""
     base = facts.tailnet.rstrip("/") if facts.tailnet else None
-    found = []
-    for name, space in runner.spaces(home, facts.host):
-        url = f"{base}/{facts.host}/{name}/" if base else None
-        found.append(schedule.Target(where=space, name=name, url=url))
-    return tuple(found)
+    return tuple(
+        target_of(space, name, base, facts.host)
+        for name, space in runner.spaces(home, facts.host)
+    )
+
+
+def target_of(
+    space: Workspace, name: str, base: str | None, host: str
+) -> schedule.Target:
+    """The workspace `space`, named `name` on the board of the machine `host`, at its address
+    under the tailnet's `base`, or with none while the door is closed."""
+    url = f"{base}/{host}/{name}/" if base else None
+    return schedule.Target(where=space, name=name, url=url, host=host)
 
 
 def reported(problems: dict[str, str], name: str, problem: str | None) -> None:

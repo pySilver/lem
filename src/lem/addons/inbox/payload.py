@@ -1,11 +1,12 @@
-"""Prepare a message before saving it, and withdraw with its own stable key."""
+"""Prepare a message before saving it, and withdraw with its own stable key. A pending send is
+retried with its first payload and key (`rules.pending`), or, after the Inbox refused one of its
+attachments, without it (`refused.py`)."""
 
-from pathlib import Path
-from secrets import token_hex
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import body, note
+from lem.addons.inbox import body, framed, note, refused
 from lem.addons.inbox.messages import Payload
+from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
 from lem.records.base import Frozen
 
@@ -24,37 +25,29 @@ DOOR_CLOSED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, and the documents
-    of a merge to attach, each with what it is (the merge agent's review, the event of each pick
-    by time). No document's own Markdown stands in the message but the breaker's, where an open
-    fence or a block of its own could eat or add a question."""
+    """The plan path to attach, the breaker text to show above the question, and of a merge the
+    files to attach, each with what it is (the merge agent's review, the explainer page), the
+    `Missing:` line of a part with no file, and the pictures of the task's `media/` folder to
+    show in the text. No document's own Markdown stands in the message
+    but the breaker's, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
-    files: tuple[tuple[str, str], ...] = ()
+    files: tuple[Attached, ...] = ()
+    missing: tuple[str, ...] = ()
+    pictures: Pictures = Pictures()
 
     def paths(self) -> tuple[str, ...]:
-        """The documents to attach: those that are files, as one refused file refuses the
-        whole send."""
-        paths = (path for _, path in self.files)
-        return tuple(path for path in paths if Path(path).is_absolute())
+        """The files to attach: those that pass the Inbox's checks, as one refused file refuses
+        the whole send."""
+        found = (one.part.path for one in self.files)
+        return tuple(path for path in found if path)
 
     def named(self) -> tuple[str, ...]:
-        """The line above the question that names each document: attached, or missing, as the
-        question still goes out for the merge that waits for him."""
-        return tuple(map(named_line, self.files))
-
-
-def named_line(document: tuple[str, str]) -> str:
-    """One document of a merge in one line: attached, or missing from the task's folder."""
-    what, path = document
-    name = Path(path).name
-    if Path(path).is_absolute():
-        return f"Attached: {what}, `{name}`."
-    return (
-        f"Missing: {what}, `{name}`, is not in the task's folder; the question goes out "
-        "all the same, as the merge waits for the owner."
-    )
+        """The line above the question that names each file: attached, or missing with why, as
+        the question still goes out for the merge that waits for him; then the `Missing:` line
+        of each part that has no file (the explainer page that was not made)."""
+        return (*map(framed.named, self.files), *self.missing)
 
 
 def message(
@@ -69,7 +62,7 @@ def message(
     board's own address is the Mac's, which the owner's phone cannot open."""
     attachment = written.plan if wait.session and wait.kind == "plan" else None
     words = words_of(wait, found, written)
-    key = f"lem-{wait.key}-{token_hex(6)}"
+    key = refused.fresh(wait)
     board = DOOR_CLOSED if link is None else f"[Open the task on the board]({link})"
     payload = Payload(
         body=f"{words}\n\n{board}",
@@ -83,13 +76,24 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The question with the text above it, or the note where no session answers."""
-    if not wait.session:
-        return note.note(found)
+    """The question with the text above it and the pictures in and under it, or the note where
+    no session answers, with the same parts around it."""
+    parts = asked(wait, found, written) if wait.session else noted(found, written)
+    under = framed.under(written.pictures)
+    return "\n\n".join(part for part in (*parts, *under) if part)
+
+
+def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
+    """The breaker's document, the line of each file, and the question with its pairs."""
     plan = written.plan if wait.kind == "plan" else None
-    words = body.question(found, plan)
-    parts = [written.breaker, *written.named(), words]
-    return "\n\n".join(part for part in parts if part)
+    said = body.question(found, plan, framed.places(written.pictures))
+    return (written.breaker, *written.named(), said)
+
+
+def noted(found: RowFacts, written: Material) -> tuple[str, ...]:
+    """The line of each file, the note, and the pairs under it."""
+    pairs = framed.places(written.pictures)
+    return (*written.named(), note.note(found), pairs)
 
 
 def withdrawal(entry: Entry, *, replaced: bool) -> Payload:

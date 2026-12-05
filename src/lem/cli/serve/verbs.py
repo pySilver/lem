@@ -11,7 +11,6 @@ VERBS = (
     ("add", "lem.cli.serve.add"),
     ("remove", "lem.cli.serve.remove"),
     ("list", "lem.cli.serve.list"),
-    ("push-test", "lem.cli.serve.push_test"),
     ("join", "lem.cli.serve.join"),
     ("leave", "lem.cli.serve.leave"),
     ("peers", "lem.cli.serve.peers"),

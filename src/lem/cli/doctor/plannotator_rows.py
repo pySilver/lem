@@ -13,9 +13,9 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.adapters.claude_checkouts import main_checkout
 from lem.adapters.plannotator import PlannotatorCli, bind
 from lem.cli.doctor import plannotator_words as words
-from lem.cli.doctor.checkouts import main_checkout
 from lem.cli.doctor.plannotator_plugin import plugin_row
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.place import Place

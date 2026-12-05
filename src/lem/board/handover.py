@@ -23,8 +23,8 @@ from lem.kernel import paths, release
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-# How often the server looks at its install, in seconds. A guess: the watcher's period, so that
-# few of its looks fail before the hand-over; each look reads a few files.
+# How often the server looks at its install, in seconds. A guess: often enough that few of its
+# looks fail before the hand-over; each look reads a few files.
 LOOK = 5.0
 NAME = "the look at its install"
 # The folder of the standard library this process imports from, which `os` is a module of.

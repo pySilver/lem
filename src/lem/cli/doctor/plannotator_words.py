@@ -12,6 +12,7 @@ skill with the link that Claude Code reads. The fix of the tailnet address names
 switch, `plannotator inbox --tailscale`.
 """
 
+from lem.adapters.claude_skill import EXPLAINER
 from lem.adapters.plannotator_run import INSTALL
 from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Row
 
@@ -21,7 +22,7 @@ TESTED = (0, 29, 17)
 TESTED_TEXT = "0.29.17"
 UPDATE = "plannotator update"
 START = "plannotator inbox"
-SKILL_NAME = "plannotator-visual-explainer"
+SKILL_NAME = EXPLAINER
 # The install of the skill that Plannotator's install script names. The skills tool (1.9.1, its
 # docs/commands.md) keeps a skill installed with `--global` in ~/.agents/skills, and links it
 # into ~/.claude/skills only when the owner picks Claude Code among its agents.

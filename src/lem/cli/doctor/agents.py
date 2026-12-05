@@ -10,8 +10,9 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.cli.doctor import plugins, tool_words
-from lem.cli.doctor.checkouts import roots
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import roots
+from lem.cli.doctor import tool_words
 from lem.cli.doctor.picker import picker_row
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.cli.doctor.skills import HOMES, SKILL
@@ -71,7 +72,7 @@ def builder_at(look: Look, found: tuple[Path, ...]) -> str | None:
     own = own_builder(found)
     if own is not None:
         return own
-    reached = plugins.reaching(plugins.installs(look.home), found)
+    reached = claude_installs.reaching(claude_installs.installs(look.home), found)
     lems = [install.key for install in reached if install.name == "lem"]
     if lems:
         return f"lem:lem-builder, from the plugin {lems[0]}"

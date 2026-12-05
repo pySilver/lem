@@ -32,8 +32,8 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   `interview`) or the landing (`land`).
 - **The app is Python 3.14 on the well-known library for each job, and its texts say "the
   owner".** Click for the command line, msgspec for every record and setting, tomlkit for a
-  settings edit, Starlette, uvicorn and Jinja2 for the board, httpx and pywebpush beside them, and
-  the standard library only in a hook. `lem help` prints text. `lem version` prints JSON with no
+  settings edit, Starlette, uvicorn and Jinja2 for the board, httpx beside them, Pillow for a
+  picture's size, and the standard library only in a hook. `lem help` prints text. `lem version` prints JSON with no
   envelope. Wrong command syntax is a Click error on standard error with exit 2. A dispatched
   command prints the JSON envelope of `src/lem/kernel/envelope.py`: exit 0 on completion, exit 1
   on a refusal with its code, why and fix, or exit 3 on a fault with its traceback in `lem.log`. No
@@ -228,12 +228,14 @@ Each module's docstring says what it does and why; this list says where each thi
   its pages, its one act and its duties) and `addons/` (the night's proposals, corrections, Jev,
   experts, the cast, the Inbox, peers, naps, the picker), which the core never imports; `app/` (the use cases,
   each taking the ports that `app/wiring.py` builds); `adapters/` (git, `gh`, agterm, Claude Code,
-  Web Push, Jev, Plannotator) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
+  Jev, Plannotator) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
   decisions, the owner, the landing); `store/` (each task's one record, written whole, and the
   locks); `records/` and `kernel/`.
 - `.lem/`: Lem's settings, profile, cast and lessons. Its `state/`, which git ignores, holds each
-  task's record and files, the night's and the retro's proposals, the reviewer's items, the
-  board server's look at GitHub and `settled.jsonl`, one line for each decision a level took
+  task's record and files, the night's and the retro's proposals, the files of them that
+  `lem proposals tell` sent to the owner's Inbox (`told/`), the reviewer's items, the cursor of
+  the owner's notes on those files (`notes.json`), the week of the last weekly digest
+  (`digest.json`), the board server's look at GitHub and `settled.jsonl`, one line for each decision a level took
   without the owner, which a write of a task's record appends and no prune removes;
   `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
   review tool's configuration.

@@ -1,17 +1,21 @@
-"""Attach the task's plan, or to a merge the merge agent's review and the document of each pick
-by time, each named in one line above the question; show the breaker's document that waits for
-the owner above its question; and add the task's board link, with no link while the board's door
-is closed. The criteria that wait for his yes are the session's ask (`lem ask put --criteria`),
-not a message of the server's (`source.shaped`)."""
+"""Attach the task's plan, or to a merge the merge agent's review and the explainer page
+(`explaining.py`), named in one line above the question, and show the pictures of the task's
+`media/` folder in a merge's text, its Before and After pairs inside the question; show the
+breaker's document that waits for the owner above its question; and add the task's board link, with
+no link while the board's door is closed. A merge with no live session gets the same parts around
+its note, as the board server sends it either way. A part that does not go has its `Missing:` line
+with why (`shown.py`). The criteria that wait for his yes are the session's ask (`lem ask put
+--criteria`), not a message of the server's (`source.shaped`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges, payload, stops
+from lem.addons.inbox import explaining, merges, payload, shown, stops
 from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.addons.inbox.parts import Attached
     from lem.addons.inbox.records import Entry, Wait
     from lem.addons.inbox.source import RowFacts
     from lem.app.sessions.here import Here
@@ -26,16 +30,34 @@ def prepare(
     """Find the task's row and any plan it attaches; `link` is the workspace on the board's
     tailnet address, None while the door is closed."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
-    merge = wait.kind == "merge" and bool(wait.session)
-    written = payload.Material(
+    written = material(called, found, wait)
+    target = link and f"{link.rstrip('/')}/tasks/{wait.task}"
+    return payload.message(wait, found, str(called.where.checkout), target, written)
+
+
+def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
+    """What the message of `wait` shows and attaches: of a merge, its files, pictures and
+    explainer page; of a plan, the plan; of the breaker, its document."""
+    if wait.kind == "merge":
+        return merged(called, found)
+    return payload.Material(
         plan=plan(called, found) if wait.kind == "plan" else None,
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
-        files=files_of(called, found) if merge else (),
     )
-    target = link and f"{link.rstrip('/')}/tasks/{wait.task}"
-    return payload.message(wait, found, str(called.where.checkout), target, written)
+
+
+def merged(called: Here, found: RowFacts) -> payload.Material:
+    """A merge's files, its explainer page or the line that says why it is missing, and the
+    pictures of its `media/` folder."""
+    folder = called.folder(found.row.task)
+    page, missing = explaining.part(folder, found, explaining.skill_of(called))
+    return payload.Material(
+        files=(*files_of(folder, found), *filter(None, (page,))),
+        missing=tuple(filter(None, (missing,))),
+        pictures=shown.pictures(folder),
+    )
 
 
 def plan(called: Here, found: RowFacts) -> str | None:
@@ -57,22 +79,12 @@ def document(called: Here, found: RowFacts) -> str | None:
     return (text or "").strip() or None
 
 
-def files_of(called: Here, found: RowFacts) -> tuple[tuple[str, str], ...]:
-    """The documents of a merge (`merges.documents`), each with what it is: its path when it is
-    a file of the task's folder, else its name alone, which the message says is missing."""
-    folder = called.folder(found.row.task)
-    named = []
-    for what, name in merges.documents(found):
-        path = inside(folder, name)
-        named.append((what, name if path is None else str(path)))
-    return tuple(named)
-
-
-def inside(folder: Path, name: str) -> Path | None:
-    """The file `name` of the task's folder, when it is there and inside it."""
-    root = folder.resolve()
-    path = (root / name).resolve()
-    return path if path.is_relative_to(root) and path.is_file() else None
+def files_of(folder: Path, found: RowFacts) -> tuple[Attached, ...]:
+    """The documents of a merge (`merges.documents`), each with what it is, checked as the
+    Inbox checks an attachment in the task's folder `folder`."""
+    return tuple(
+        shown.attached(folder, what, name) for what, name in merges.documents(found)
+    )
 
 
 def read_document(folder: Path, name: str) -> str | None:

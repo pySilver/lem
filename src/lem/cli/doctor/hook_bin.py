@@ -11,8 +11,8 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import main_checkout
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.hook_modules import hook_modules_row
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.hooks.other import same
@@ -26,8 +26,8 @@ BREWED = Path("opt") / "lem" / "libexec" / "bin" / HOOK
 
 
 def lem_for(
-    project: str | None, found: tuple[plugins.Install, ...]
-) -> plugins.Install | None:
+    project: str | None, found: tuple[claude_installs.Install, ...]
+) -> claude_installs.Install | None:
     """The install of Lem the repository at the real path `project` gets: its own, else the
     user's (None: outside a repository, the user's only)."""
     lems = [one for one in found if one.name == "lem"]
@@ -44,11 +44,11 @@ def plugin_folder(look: Look, root: Path | None) -> Path:
     is there; else the app's own files, which have the plugin's shape and which a task's
     session then loads."""
     real = str(root.resolve()) if root else None
-    mine = lem_for(real, plugins.installs(look.home))
+    mine = lem_for(real, claude_installs.installs(look.home))
     if mine is None or not mine.folder:
         return paths.root()
     folder = Path(mine.folder or "")
-    if plugins.enabled(mine.key, look.home, root) and folder.is_dir():
+    if claude_installs.enabled(mine.key, look.home, root) and folder.is_dir():
         return folder
     return paths.root()
 

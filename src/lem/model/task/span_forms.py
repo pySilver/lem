@@ -18,6 +18,9 @@ FIELDS: tuple[Field, ...] = get_args(Field.__value__)
 JOB: Field = "job"
 # The builder's job of the gap round, whose start `lem land gap` marks (`app/landing/gap.py`).
 GAP_JOB = "the close of a gap"
+# The builder's job of the explainer page of a merge that is the owner's, which `lem land
+# explainer` names (`app/landing/explainer_said.py`).
+EXPLAINER_JOB = "the explainer page"
 # A builder's jobs beside a task of the plan (the span `task`) and the fast track's one
 # builder (the span `small`).
 BUILDER_JOBS = (
@@ -26,6 +29,7 @@ BUILDER_JOBS = (
     "the fix of a review's findings",
     "the removal of the task's item",
     GAP_JOB,
+    EXPLAINER_JOB,
 )
 JOBS = ", ".join(BUILDER_JOBS)
 LEADS = ("builder", "session")

@@ -42,7 +42,6 @@
 <span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon('triangle-exclamation') }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>
 {% endfor %}
 </nav>
-{% from 'push.html' import pushes %}{{ pushes('side') }}
 <div class="side-foot" id="side-foot" data-part>{% set switch = side.switcher %}{% include 'switcher.html' %}
 <button class="ibtn" id="side-fold" type="button" data-action="fold#side" title="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar" aria-label="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar">{{ p.icon('chevron-left') }}</button>
 </div>

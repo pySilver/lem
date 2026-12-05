@@ -1,0 +1,106 @@
+"""What `lem land explainer` says (`explainer_page.py`): the page owed and the builder that makes
+it, why none is owed, the builder's end on record, and the refusal of a tip that is not the
+newest read's."""
+
+from typing import TYPE_CHECKING
+
+import msgspec
+
+from lem.kernel.envelope import Envelope, Next
+from lem.kernel.errors import Refusal
+from lem.model.landing import explainer
+from lem.model.task import span_forms
+from lem.records.base import Frozen
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.landing.explainer import Page
+    from lem.records.landing.propose import MergeRead
+
+# The standing text of the builder's job, by its place in the plugin.
+JOB = 'prompts/landing.md, "The explainer page"'
+
+
+class Owed(Frozen, frozen=True, kw_only=True):
+    """The task, the tip of the newest read that calls the owner, whether its page is owed and
+    why not, the page's path, the merge agent's review of that read, and the pull request."""
+
+    task: str
+    tip: str | None = None
+    owed: bool = False
+    why: str | None = None
+    page: str | None = None
+    review: str | None = None
+    pull: str | None = None
+
+
+def builder(said: Owed) -> Next:
+    """The builder that makes the page, with the commands that write its end."""
+    slug, tip = said.task, said.tip
+    made = f"lem land explainer {slug} --tip {tip} --made"
+    missing = f'lem land explainer {slug} --tip {tip} --missing "WHY"'
+    return Next(
+        act="spawn",
+        job=span_forms.EXPLAINER_JOB,
+        command=made,
+        paths=tuple(path for path in (said.page, said.review) if path),
+        why=(
+            f"a builder makes the explainer page of the pull request {said.pull} at {tip}, "
+            f"as {JOB} says, and writes it to {said.page} only. When it replies that the "
+            f"page is there, run {made}; when it gives up or ends with no page, run "
+            f"{missing} with its reason. The owner's merge question waits for the page "
+            f"{explainer.LIMIT_MINUTES} minutes at most from the read, and his merge is "
+            "taken meanwhile"
+        ),
+    )
+
+
+def owed_envelope(said: Owed) -> Envelope:
+    """The page owed and its builder, or why none is owed."""
+    following = builder(said)
+    if not said.owed:
+        following = Next(act="done", why=said.why)
+    return Envelope(
+        ok=True, outcome=msgspec.Raw(msgspec.json.encode(said)), following=following
+    )
+
+
+def ended_envelope(slug: str, page: Page) -> Envelope:
+    """The builder's end on record."""
+    said = "the page" if page.made else f"the line that says why: {page.why}"
+    return Envelope(
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(page)),
+        following=Next(
+            act="done",
+            why=(
+                f"the board server sends the owner's merge question of {slug} with {said}, "
+                "at its next look"
+            ),
+        ),
+    )
+
+
+def no_page(slug: str, tip: str, page: Path) -> Refusal:
+    """The refusal of a page said made that is not there."""
+    return Refusal(
+        "no-page",
+        f"no explainer page is at {page}",
+        f"lem land explainer {slug} --tip {tip} --missing WHY, when the builder gave it up",
+    )
+
+
+def not_newest(slug: str, tip: str, read: MergeRead | None) -> Refusal:
+    """The refusal of a tip that is not the tip of the newest read that calls the owner."""
+    newest = (
+        "no read of the merge agent calls the owner"
+        if read is None
+        else f"the newest read that calls the owner is of {read.tip}"
+    )
+    return Refusal(
+        "not-newest",
+        f"{tip} is not the tip of the newest read that calls the owner on {slug}: {newest}",
+        f"lem land explainer {slug} names the page owed now; a page of an earlier tip goes "
+        "with no message",
+    )

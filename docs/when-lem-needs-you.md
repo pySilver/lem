@@ -150,7 +150,7 @@ The breaker stops one task, and the other tasks go on. It has two causes:
 
 A task that takes longer than expected does not stop. The task writes `breaker.md`: the case that
 broke, its root cause, the options, a recommendation and the assumptions. The board shows it first,
-and sends a notification to [your phone](phone.md).
+and the board server sends it to [your Inbox](phone.md#answer-from-the-inbox).
 
 Answer in the session of the task, or in its thread in the Inbox:
 
@@ -162,6 +162,30 @@ Answer in the session of the task, or in its thread in the Inbox:
 `/lem resume <task>` opens the talk again after a park or a drop. After
 [`state.keep_days`](settings.md#state), Lem cannot resume a dropped task: type `/lem` and its
 request to start a new task.
+
+## A merge that is yours
+
+The merge question comes to your Inbox with the merge agent's review, the explainer page of the
+change and the pictures of the task. [The board on your phone](phone.md#answer-from-the-inbox)
+tells what the message holds. To read the diff of the pull request and put notes on its lines,
+type `plannotator review PR_URL` in a terminal. `PR_URL` is the address of the pull request. A
+merge that the merge agent makes sends you no message. The weekly digest tells you about it.
+
+## What Lem tells you
+
+Two messages in your Inbox ask you nothing:
+
+- **The weekly digest.** On Monday at 08:00 local time, the board server of each computer sends
+  one message for each repository. When the server does not run at 08:00, it sends the message
+  when it starts. The message lists each task that merged on that computer since the last digest.
+  Each line gives the pull request, who merged it and how, and why from the read of the merge
+  agent. A week with no merge sends nothing. The first time that the server looks at a repository, it sends nothing.
+  The next digest then lists the merges since the Monday 08:00 before that look.
+- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
+  for each night and retro whose proposals all have a verdict. The message attaches a file: each
+  proposal, the verdict of the reviewer agent, and the Backlog item that the proposal became. Put
+  a note on a line of the file. The note goes to the item of that proposal on the board, and the
+  next retro reads it. A note starts no task and drops no item.
 
 ## What waits for you
 
@@ -177,7 +201,9 @@ A careful change that the merge agent merged is not on the list. It is in **Done
 Overview shows the review of the merge agent.
 
 What the [night and the retro](night.md) propose is not on the list. Each
-proposal that passes a reviewer agent waits in the board's [**Backlog**](board.md#the-reviewers-items).
+proposal that passes a reviewer agent waits in the board's
+[**Backlog**](board.md#the-reviewers-items), and [a message](#what-lem-tells-you) tells you about
+it.
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
 thing. Click a row to go to the session of its task.

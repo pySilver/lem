@@ -156,7 +156,7 @@ def test_criterion_1_three_ready_questions_are_the_sessions_one_message_and_no_n
     facts = source.facts(seen, live, NOW)
     assert [source.wait_of(found) for found in facts] == [None]
     monkeypatch.setattr(snapshot.door, "status", lambda: OPEN)
-    look = snapshot.look_of(facts, seen, NOW, frozenset())
+    look = snapshot.look_of(facts, seen, NOW, frozenset(), paged=frozenset())
     assert look.waits == ()
     server = Server(fake)
     record = looked(checkout, server, LIVE, live)

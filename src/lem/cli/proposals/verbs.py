@@ -7,6 +7,7 @@ VERBS = (
     ("add", "lem.cli.proposals.add"),
     ("verdict", "lem.cli.proposals.verdict"),
     ("drop", "lem.cli.proposals.drop"),
+    ("tell", "lem.cli.proposals.tell"),
 )
 
 COMMAND = LazyGroup(
