@@ -204,9 +204,13 @@ sequenceDiagram
    restart that resends gets the first message back. A week with no merge writes the week as done
    and sends nothing. The time comes from the kernel's clock, made local in the add-on and passed
    in, so a unit case runs Monday 2026-12-07 07:59, 08:00 and 08:05 with a restart.
-5. **The night's and the retro's message** (criterion 7). A command, `lem proposals tell DAY
-   --kind night|retro`, that the retro's session runs after its reviewer (step 6 of
-   `skills/lem/stages/learn.md`) for the night's record of that day and for its own: it writes
+5. **The night's and the retro's message** (criterion 7). A command, `lem proposals tell`, that
+   the retro's session runs after step 6 of `skills/lem/stages/learn.md`, after its reviewer or
+   when no reviewer started. It takes no day: it tells each record of `night/` and `retros/`, of
+   any day, whose proposals all have a verdict and that no `told/` record names yet, so a
+   night whose verdict came a day or two later, or after a reviewer that failed, is told by the
+   first retro after its verdicts; a send the Inbox refused writes no `told/` record, and the
+   next retro sends it again. For each such record it writes
    `state/told/KIND-DAY.md` (`night-2026-12-06.md`, `retro-2026-12-07.md`), one heading for each
    proposal with its name (`night of DAY #N`), its text, the reviewer's verdict (refuted with the
    reason, or filed) and the item's file, and sends one Inbox message with that file attached
