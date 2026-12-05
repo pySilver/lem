@@ -30,6 +30,10 @@ Unknown, and for the task that takes this item to settle with him:
 - whether a correction that the queue collected and no retro took shows too;
 - whether the page shows the same in each repository of the board, or one repository at a time.
 
+The task that takes this item removes it, and in the same commit the case
+`test_the_backlog_asks_for_an_html_report_of_what_lem_learns` of `tests/unit/guides/test_guides.py`,
+which fails when the item is gone.
+
 Raised by the owner in step 9 of `docs/plans/2026-12-03-lem-on-plannotator.md` ("A backlog item for
 an HTML report of what Lem learns"), filed on 2026-12-05 by the task
 `docs-and-site-after-plannotator`.
