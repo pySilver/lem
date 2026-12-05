@@ -12,19 +12,25 @@ directions are in its `directions.md`; his answers of the interview are in its
 Size: full, because the text moves across `skills/lem/SKILL.md`, the stage files, `AGENTS.md` and both rulings files, and tests read that text.
 
 1. Of "Where a task keeps its state", `skills/lem/SKILL.md` keeps only the status table, the hold table and the paragraph on how a session goes on after a compaction, and it has no part "The board": `grep -c '^## The board' skills/lem/SKILL.md` prints 0, and the row of the hold `blocked` is still in `SKILL.md`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_the_shared_parts.py` in `tests/unit/texts/test_the_shared_parts.py`
 2. Each other fact of the two parts is written once, in the stage, prompt or harness file that writes or reads it: the line on `scout.md` stands in `stages/interview.md`, and the board's four views (keys T, W, B and A) stand in `stages/status.md`. A fact that such a file already says is not written there again, and a fact that no file uses goes, named in the report with the code that holds it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_the_shared_parts.py` in `tests/unit/texts/test_the_shared_parts.py`
 3. Every place that pointed to a moved part names the file where the part is now, so no agent and no test looks for it in `SKILL.md`:
    1. `stages/status.md` says "Open the board first" and names the file that now holds the board.
    2. The test that reads `ticket.owed` and the test that reads the holds `owner` and `blocked` read the file where each one is now.
    3. Lines 133, 135 and 169 of `docs/rulings/history.md` name the file and the part where each rule is now, and line 133 names the hold `owner`, not the row `held` that is gone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_the_shared_parts.py` in `tests/unit/texts/test_the_shared_parts.py`
 4. `AGENTS.md` loses each fact that the code, `ls`, a module's docstring, `tests/levels.py` or a comment of `.lem/settings.toml` already shows, and keeps each sentence that a test reads in `AGENTS.md`: a line of "Layout" that only repeats a module's docstring goes, and "`landing/`: the site's landing page, by hand" stays, because `test_agents_md_says_where_the_docs_live` reads it. The report lists each removed fact with what holds it.
+   - no test: the change keeps behavior; the suite holds it (the cases that read `AGENTS.md` in `tests/unit/guides/`)
 5. The four rulings he moved leave `docs/rulings/rulings.md` and become lines of `docs/rulings/history.md`, each with its days and its holder, and no other bullet changes:
    1. "The command keeps the name `lem`" names `tests/unit/sessions/test_hook_rules.py::test_another_lem_first_is_named_by_its_real_path`.
    2. "The landing page at `/` is a page of its own" names `tests/unit/guides/test_home.py::test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text`.
    3. "Release, last-tag and the review of another person's pull request leave the core" names `docs/backlog/add-ons-after-the-core.md`.
    4. "Lem's code has a modern style that tools hold" names the gates and `AGENTS.md`, "The app is Python 3.14 ...".
    `docs/rulings/rulings.md` is still one file.
+   - no test: four bullets move between two documents; `tests/unit/guides/test_rulings.py` finds each test and path the new lines name
 6. The report and the pull request give `wc -w` of `skills/lem/SKILL.md`, `AGENTS.md` and `docs/rulings/rulings.md` on the base and on the tip, and the words the stage files gained. `SKILL.md` and `AGENTS.md` have fewer words on the tip: `SKILL.md` has 8,231 words on `main` `64d4099e0`, and fewer after.
+   - no test: the counts are numbers of the report and the pull request
 
 ## Where each fact goes
 
