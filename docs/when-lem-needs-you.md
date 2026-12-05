@@ -130,18 +130,20 @@ Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
   that waits for you goes out of your Inbox, with a line that says that you said go alone. The
-  task takes the recommended option, and Lem records it as a decision of Lem's. Lem sends no later
-  question of the task, and takes its recommended option the same way. The personas read the
-  criteria, the ladder settles each criterion that they flag, and Lem approves the criteria. The
-  merge is yours, also when the pull request is green, and the pull request lists each option
-  that Lem took for you.
-- **"go alone, plan only"**: the same, but the task stops after its plan. One message in the
-  thread of the task gives each option that Lem took for you, then the criteria, the other
-  decisions and the plan. Answer "Build" or "Drop".
+  task takes the recommended option, and Lem records it as a decision of Lem's. A question with no
+  recommended option takes the guess of the task. Lem sends no later question of the task, and
+  takes its option the same way. The personas read the criteria, the ladder settles each
+  criterion that they flag, and Lem approves the criteria. The task goes on to a pull request.
+  The merge is yours, also when the pull request is green. The decisions of the pull request list
+  each option that Lem took for you.
+- **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
+  thread of the task. The message opens with each option that Lem took for you. Then it gives the
+  criteria and the other decisions, and it attaches the plan. Answer "Build" or "Drop". On the
+  fast track, or after the plan is committed, this word works as "go alone".
 - **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays
   yours.
 - **"busy"**: each task on this computer goes alone, in each repository of the board, and on each
-  computer [joined to the board](phone.md#two-computers-one-address). A task that you open while
+  computer [joined to the board](two-computers.md#two-computers-one-address). A task that you open while
   you are busy starts alone. A ticket or an item that another person wrote waits for your yes to
   its criteria until you say "go alone" on that task. The board shows "You are busy since 08:00."
 - **"back"**: each task that went alone only because you were busy asks you again. A task with
@@ -153,8 +155,8 @@ in your Inbox, also when no question waits there. In any session, type `/lem go-
 any task acts on all tasks.
 
 A circuit breaker, a plan to read and a merge that is yours still come to you. When the criteria
-were approved without you, the pull request is not green. After the merge of the merge agent
-started, "go alone" changes nothing, and Lem tells you so.
+were approved without you, the pull request is not green. After a merge of the task started,
+"go alone" changes nothing, and Lem tells you so.
 
 An example:
 

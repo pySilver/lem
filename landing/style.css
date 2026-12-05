@@ -145,6 +145,8 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 .copy:hover { color: var(--fg); border-color: color-mix(in srgb, var(--you) 60%, transparent); }
 .needs { margin: 14px 0 0; max-width: 40em; font-size: 14px; line-height: 1.55; color: var(--dim); text-wrap: balance; }
 .needs code { font-size: 13px; color: var(--fg); }
+/* where each thing happens, in one line under the install */
+.where { margin: 18px 0 0; max-width: 36em; font-size: 16px; line-height: 1.5; font-weight: 600; text-wrap: balance; }
 
 /* the way into the docs */
 .actions { margin: 24px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

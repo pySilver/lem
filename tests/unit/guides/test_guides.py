@@ -29,6 +29,17 @@ INSTALL = (
 # Words that report a run, or name an operating system, which the README and the docs leave out.
 REPORTS = re.compile(r"\b(proven|not run yet|was tested|we measured)\b", re.IGNORECASE)
 SYSTEMS = re.compile(r"\b(macOS|Linux|Windows)\b")
+# Where each thing happens, in the owner's words (2026-12-05), on the landing page and in the README.
+WHERE = (
+    "Plannotator is where you answer, Lem's board is where you look, "
+    "and the terminal is where you talk."
+)
+PLANNOTATOR = "https://plannotator.ai"
+WHERE_LINKED = (
+    f"[Plannotator]({PLANNOTATOR}) is where you answer, "
+    f"[Lem's board]({SITE}docs/board/) is where you look, "
+    "and the terminal is where you talk."
+)
 
 
 def text_of(name: str) -> str:
@@ -123,13 +134,24 @@ def test_no_guide_carries_the_old_form_mark_or_reports_what_ran() -> None:
         assert not REPORTS.search(prose(text)), name
 
 
-def test_the_readme_and_the_home_page_name_no_operating_system_and_no_plannotator() -> (
+def test_the_readme_and_the_home_page_name_no_system_and_plannotator_only_where_you_answer() -> (
     None
 ):
     for path in (ROOT / "README.md", DOCS / "index.md"):
         text = path.read_text(encoding="utf-8")
         assert not SYSTEMS.search(prose(text)), path
-        assert "plannotator" not in text.lower(), path
+    assert "plannotator" not in text_of("index.md").lower()
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    rest = readme.replace(WHERE_LINKED, "")
+    assert "plannotator" not in rest.lower()
+
+
+def test_the_readme_says_where_you_answer_look_and_talk_with_two_links() -> None:
+    """The owner's words, word for word: Plannotator and Lem's board each link the page that
+    says what it is."""
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert readme.count(WHERE_LINKED) == 1
+    assert prose(WHERE_LINKED).replace("[", "").replace("]", "") == WHERE
 
 
 def test_the_readme_points_to_the_site_and_installs_as_the_install_guide_does() -> None:
@@ -247,3 +269,23 @@ def test_git_tracks_the_landing_page_in_landing_and_no_other_hand_kept_page() ->
         "landing/redirects.py",
         "landing/style.css",
     ]
+
+
+def test_the_backlog_asks_for_an_html_report_of_what_lem_learns() -> None:
+    """The owner's ask in step 9 of the plan of 2026-12-03: one item, in the backlog's format,
+    that says what the report shows and when he opens it. The task that takes the item removes
+    it, and this case with it."""
+    items = [
+        path
+        for path in (DOCS / "backlog").glob("*.md")
+        if "\n# An HTML report of what Lem learns\n" in path.read_text(encoding="utf-8")
+    ]
+    assert [path.name for path in items] == ["an-html-report-of-what-lem-learns.md"]
+    text = items[0].read_text(encoding="utf-8")
+    head = yaml.safe_load(text.split("---\n", 2)[1])
+    assert set(head) == {"worth", "where", "added"}
+    assert head["worth"] == "later"
+    assert (ROOT / head["where"]).is_file()
+    body = " ".join(text.split("---\n", 2)[2].split())
+    for part in ("What the report shows.", "When he opens it:", "Unknown,"):
+        assert part in body, part

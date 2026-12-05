@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from unit.guides import built
+from unit.guides.test_guides import PLANNOTATOR, WHERE
 
 ROOT = built.ROOT
 INSTALL = (
@@ -115,6 +116,24 @@ def test_the_landing_pages_install_lines_are_those_of_the_install_guide(
     )
     assert lines == install_lines_of_the_guide()
     assert lines == list(INSTALL)
+
+
+def test_the_landing_page_says_where_you_answer_look_and_talk_with_two_links(
+    landing: Path,
+) -> None:
+    """The owner's words, word for word, in the opening: Plannotator links its own site, and
+    Lem's board the page of the board. The page names Plannotator nowhere else."""
+    page = home(landing)
+    line = re.findall(r'<p class="where">(.*?)</p>', page, flags=re.DOTALL)
+    assert len(line) == 1
+    assert " ".join(unescape(re.sub(r"<[^>]+>", "", line[0])).split()) == WHERE
+    links = re.findall(r'<a href="([^"]+)">([^<]+)</a>', line[0])
+    assert links == [(PLANNOTATOR, "Plannotator"), ("docs/board/", "Lem's board")]
+    assert (landing / "docs/board/index.html").is_file()
+    words = visible(page)
+    assert words.count("Plannotator") == 1
+    assert words.index(INSTALL[-1]) < words.index(WHERE)
+    assert ".where {" in LANDING_CSS.read_text(encoding="utf-8")
 
 
 def test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text(

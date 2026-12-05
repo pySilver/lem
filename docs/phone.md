@@ -15,7 +15,8 @@ another device.
 6. In the browser's share menu, select "Add to Home Screen".
 7. Open Lem from the Home Screen, and open "Waits for you".
 
-The board sends no notifications. The phone gets them from [your Inbox](#answer-from-the-inbox).
+The board sends no notifications. The [Plannotator Inbox](#answer-from-the-inbox) sends them to
+your phone.
 When the computer sleeps, the phone cannot open the board.
 
 The board on the phone only shows. Each row that waits links to the task's thread in
@@ -61,8 +62,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   [The merge rules](merge.md#merge-it) say when that approval can carry.
 - The first answer counts: in the Inbox, on the page or in the session. Lem then closes the
   question in the other places.
-- A task with no session gets a note with a link to its page on the board, and no question.
-  There, **Open a session at the Mac** opens one. A note about a merge also has the review and
+- For a task with no session, the board server sends its questions, and one note in place of
+  its other waits. The note has a link to the page of the task on the board. There,
+  **Open a session at the Mac** opens one. A note about a merge also has the review and
   the pictures.
 - A reply that is only "go alone", "go alone, plan only", "with me", "busy" or "back" is a
   word, not an answer. It works in the thread of a task also when no question waits there
@@ -84,53 +86,6 @@ again, at its next start or wake-up.
 
 See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
 
-## Two computers, one address
-
-1. On each computer, type `/lem serve tailscale` one time.
-2. On the computer whose address you open, type `/lem serve join HOST[:PORT]`.
-
-`HOST` is the Tailscale name of the other computer. Lem uses this computer's door port if you
-omit `:PORT`.
-
-- If both doors use the same port, type `/lem serve join mac-mini`.
-- If the other door uses a different port, add that port. For port 4538, type
-  `/lem serve join mac-mini:4538`.
-
-That address then lists the repositories of both computers. The board never waits for the other
-computer, and shows its last answer. After 10 seconds, the rows of that computer
-show the age of that answer, for example "last answer 2m 05s ago". A computer that does not answer shows "Not reachable".
-`/lem serve leave HOST` removes it.
-
-Your "busy" and your "back" ([When you go away](when-lem-needs-you.md#when-you-go-away)) go to
-each joined computer, in the two directions. The tasks there go alone, or ask you again, as on the
-computer where you said the word. A computer that sleeps gets the newer word when it answers again.
-
-The browser tab, the sidebar header and the switcher show the computer and the repository. Each
-repository has its own `/HOST/REPOSITORY/` address, even when two repositories have the same name.
-
-### Open a session of the other computer
-
-On the computer with your agterm, open the board at its local address, `http://127.0.0.1:4536/`.
-The Tailscale address shows no button there. A task of the other computer then
-has **Open the session**. A click shows its session and its companions in your
-agterm.
-
-This needs:
-
-1. ssh from this computer to the other computer, with a key. Lem uses the Tailscale name. For
-   another name or user, write a `Host` alias of the Tailscale name in `~/.ssh/config`.
-2. On the other computer, agterm in Live sessions mode. In agterm's Settings, General, set
-   Restore sessions to Live sessions, and restart agterm.
-3. On the other computer, agterm's command line tool, `agtermctl`.
-4. On this computer, agterm 0.42.0 or newer.
-
-`lem doctor` shows one row for each joined computer. When a click fails, the page tells why and
-what to do.
-
-Your agterm can show a session of the other computer. Then a question page of that session
-opens over it in your agterm, through the Tailscale address of the other computer. It does not
-take the focus.
-
 ## Commands
 
 Type these in Claude Code:
@@ -139,7 +94,8 @@ Type these in Claude Code:
   board's address.
 - `/lem serve restart`: stops the board server and starts it again at the same address.
 - `/lem serve tailscale`, `/lem serve tailscale off`: opens or closes the door.
-- `/lem serve join HOST[:PORT]`, `/lem serve leave HOST`: adds or removes a second computer.
+- `/lem serve join HOST[:PORT]`, `/lem serve leave HOST`: adds or removes a second computer
+  ([Two computers](two-computers.md#two-computers-one-address)).
 
 After a remote login with no Claude Code, run Lem's command to start the server:
 

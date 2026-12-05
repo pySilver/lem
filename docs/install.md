@@ -44,6 +44,10 @@ curl -fsSL https://plannotator.ai/install.sh | bash
 plannotator inbox
 ```
 
+Plannotator sends an anonymous daily ping and daily usage totals from your computer.
+`DO_NOT_TRACK=1` stops the usage totals, and `NO_ANON_PING=1` stops both.
+[Plannotator's privacy policy](https://plannotator.ai/privacy) tells where to set them.
+
 If `claude plugin list` does not show the plugin `plannotator@plannotator`, add the marketplace
 `backnotprop/plannotator` and install the plugin from it. `lem doctor` fails while the plugin is
 not installed or is off. Do these steps before you start the task sessions. A session that
