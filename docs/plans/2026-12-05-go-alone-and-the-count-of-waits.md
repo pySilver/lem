@@ -263,6 +263,13 @@ One run of the words, on the machine of criterion 8:
      in `records/asks.py`, read as absent from a record of Lem 0.4.23), and his answer from the
      Inbox keeps the Inbox's own `created_at` of his message in a new key `sent_at` beside `at`,
      which stays the moment Lem wrote the answer.
+   - The Inbox's times, each from its own message: the start is `Receipt.at`, and a receipt of
+     a send the Inbox returned from before (`replayed`, `app/asks/send.py` `receipt_of`) takes
+     the `created_at` of that message from its thread, one read on that path only, never Lem's
+     clock of the retry. The end of an answer is the `created_at` of the reply its question
+     names (`ThreadQuestion.sent_reply_id`), so two answers read by one take each keep their
+     own reply's time; a typed take with `--reply ID` (`took_typed.py`) takes that reply's
+     `created_at`; an answer typed in the session has no Inbox time and keeps Lem's.
    - A wait counts when the ask was sent after an approval of the owner's own (`by == "owner"`)
      and is no criteria ask; it runs from the receipt (`Receipt.at`) to his answer or the
      withdrawal. It counts in the digest whose window (`addons/inbox/week.py`) holds the moment
