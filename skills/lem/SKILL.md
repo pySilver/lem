@@ -307,94 +307,8 @@ background and a wake-up from the board's server.
 
 ## Where a task keeps its state
 
-```bash
-lem task dir SLUG
-```
-
-It prints the task's directory in Lem's state folder, `.lem/state/tasks/SLUG/` of the main
-checkout, shared by every worktree, never committed and not removed with a worktree; `lem task
-open` makes it. It holds:
-
-- `task.json`: the task's one record, written whole and only through `lem`: the task (its ask,
-  type, track, status and hold, criteria, approvals, persona reads, decisions, questions, spans,
-  plan, investigation, plan talk and ticket), its landing, and a journal of what happened, in
-  order. `lem task show SLUG` prints the task's status and hold. Its `ticket.owed` lists what an
-  ended task's ticket still waits for. A task that holds a ticket holds it alone until it ends.
-  When `ticket.holder_unknown` names records that do not read, one of them may hold the ticket
-  now: take no tracker step, and tell the owner to restore those files.
-- `sessions.jsonl` and `session-acts.jsonl`: each Claude Code session of the task, as its
-  `session-start` hook saw it, and each open, close and wake-up of Lem's (`lem session`).
-- `task.md`: the ask with its outcome. The owner's words as given are `ask` in `task.json`.
-- `session.md`: the first thing a task's session reads, which `lem session open` writes: the task,
-  its phase, why the session opened, and where it works.
-- `handoff.md`: what the agent that leaves a phase, or trips the breaker, leaves for the next one,
-  in the form of `templates/handoff.md`: what is settled, what is open, the next step, what failed,
-  and each file it changed with its status. The record is newer than an old handoff, and wins.
-- `talk.md`: the turns of the session where the owner typed the request, word for word, which
-  `lem session talk` copies. Like every file here, it never reaches git or a pull request.
-- `interview-notes.md`: each answer of the owner's that sets the outcome, one line each, which
-  the interview writes as it comes, so that a session after it asks nothing again.
-- `ask/`: each question the task put to the owner (`ask-owner`), as Lem stored it once with its
-  pictures, and the file of each page it opened; the record keeps its state and his answers.
-- `criteria-read.md`: the personas' answers of the read of the criteria, each persona and family
-  with its words, which the interview writes beside `lem criteria read SLUG done`, so that a
-  session after it puts his page up from it with no second read.
-- `scout.md`: the scout's report of the interview, facts of the code around the ask, which only the
-  criteria use.
-- `grilling/`: the brief of the grilling of the criteria, and each agent's answer word for word,
-  `N.md` by its number; the record keeps what `lem criteria grill SLUG done` read from each, and
-  `lem criteria grilled SLUG` gives it to his page, his Inbox, the lead and the pull request.
-- `investigation.md`: the investigator's report of a bug or a question: reproduced or not and
-  how, the cause and its place or the answer, what else the cause reaches, and its call of what
-  follows (`prompts/investigator.md`). It stands in for the scout's report in the interview of a
-  bug.
-- `directions.md`: what the owner named in the interview or in the talk before it (a technology, a
-  library, an approach, an option he picked), one line each in his words. The plan follows it.
-- `outside.md`: the defects outside the request that the interview found, one line each with its
-  place. The landing's polish pass takes each one by the bar of rule 6 of the builder's standing
-  rules.
-- `criteria.md`: the criteria that wait for his yes, as the interview, a lead's wait or a change
-  from his note writes them. On the fast track it is the one criterion, approved in his name (a
-  request that is not his own sentence: by him, or without him only in a task of the night), with
-  the test line its builder adds under it, and it stands in for a plan: a task on the fast track
-  commits no plan, and the criteria and the landing read the criterion here when the branch has no plan
-  file. On the standard track the criteria are read only from its plan. Only `lem criteria
-  approve` approves them; `lem criteria approved SLUG` prints what he approved, word for word,
-  with its digest, who approved it and when, and the approvals before it. For a task on the
-  standard track from a complete request the lead's read freezes them too (`--read`), which is
-  never his yes. The plan's criteria must be those, with the test lines added.
-- `criteria-change.md`: the changed criteria a session writes from his note on the standard track,
-  before `lem criteria change` moves them into `criteria.md`, so that a session after a stop runs
-  the change again with the same file (`stages/interview.md`, step 6). The record keeps the text
-  he answered before it; the board, the criteria's ask and `lem criteria change SLUG --pairs`
-  show each changed criterion's text before beside its new text.
-- `brief.md`: the lead's brief, or the fast track's builder's; `talk-brief.md`, the defender's.
-- `report.md`: what the lead did, rewritten whole at each stop. `stages/build.md` gives its form.
-- `breaker-N.md`: the document a lead that tripped breaker N leaves for the owner, which the lead
-  writes as `breaker.md` and the record keeps under its number (`stages/breaker.md`).
-- `reports/`: one file per builder of a plan's task, which the lead reads.
-- What the landing keeps beside its record: the output of each command of the checks, what each
-  review was given and what it found, the notes for the pull request, each text of it, the merge
-  agent's brief and answer for each proposed tip and base, and its newest review,
-  `merge-review.md`.
-
-The plan of a task on the standard track is a file in the repository, in the settings' `plans` path.
-
-A file that a later step needs (the inputs of a measurement, a probe's output, a benchmark's
-kit) goes in the task directory too, never in `/tmp` or a session's scratch folder, which may be
-gone when a later task needs it.
-
-```bash
-lem task move SLUG STATUS [--line "one line"]
-```
-
-It moves the task to STATUS with the stage's line, and every move is an entry of the record's
-journal, with the clock's time. It refuses a move the table below does not allow: a move out of
-an ended status, a lead's status over a task in `landing` or `open`, and any move but a drop of a
-parked task, since such a move is an agent that woke late (`lem task resume SLUG` is the way out
-of a park). A landing that must start over is the one case, `--start-over WHY`, and `lem land
-next SLUG` names it when it is one. The status says who acts next, and the phase of the task's
-session:
+The status, which `lem task move SLUG STATUS --line "WHY"` sets where this table allows, says who
+acts next and the phase of the task's session:
 
 | Status | Means | Who acts |
 | --- | --- | --- |
@@ -419,60 +333,7 @@ Beside its status, a hold keeps a task where it is:
 | `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | it began two releases of Lem back: every command of Lem for it stops with the way on | his `/lem drop`, then `/lem resume` |
 
-What a stage tells the owner and the board has a typed command, never a line of a fixed form:
-`lem task read` (the type and why, the track, careful topics, what comes next, his order, the task
-it is queued after, and the wait for his answer), `lem task span SLUG lead|small|task start|end`
-(`--of N/M` for a task of the plan), `lem task planned SLUG --tasks N`, and `lem task investigated`.
-The record's lines name no session: `lem session` keeps each task's sessions, and the board knows
-them from it.
-
-A stage's start is a span too, so that the board's time card has a start and an end for each
-(the owner's pick of 2026-11-17). Logged by the agent that runs the stage, where its stage text
-says: `lem task span SLUG interview start` (before the first question; it ends once `task.md` is
-written again after the last question, and Lem's span of writing the criteria runs from there to
-`lem criteria skip SLUG yes`, `lem criteria read SLUG start` or the approval), `lem task span
-SLUG scout start|end`, `lem criteria read SLUG start --by lem|lead` (it ends at `lem criteria read
-SLUG done`) and `lem task span SLUG investigation start --job fix|question` (the typed
-investigation record ends it). `lem task span SLUG task start|end --of N/M` marks a task of the
-plan, and `lem task span SLUG small start|end` marks the fast track's builder. In the landing,
-`lem task span SLUG builder start|end --job JOB` marks a repair, a review fix, the removal of
-the task's item or the explainer page, and `lem task span SLUG builder end --job "the close of a gap"` the end of the
-gap's builder, whose start `lem land gap` marks. The landing's commands log their own spans for
-polish, checks and review.
-`lem task span SLUG plan-talk start --by AGENT` starts a talk, and `lem task talked` ends it.
-
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record
-first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, and goes on. No
-session keeps notes of its own beside these files.
-
-## The board
-
-```bash
-lem board             # the board of all tasks
-lem board --task SLUG # the board of one task
-```
-
-The board is the machine's board server, `lem serve`, which keeps each workspace's board in memory,
-reads the state folder, the branches and the sessions again by a watch of its own, and pushes an
-open page only the parts that changed, so it updates by itself; a click on a card reads that task's
-branch at the click. `lem board` makes sure the
-server runs and opens the board's address, `http://127.0.0.1:PORT/HOST/WORKSPACE/` (a task's is
-`.../tasks/SLUG`), as a page beside the session that opened it. It has four views (keys T, W, B and
-A): "Tasks", each task in the column of who acts on it; "Waits for you", one row for each thing the
-owner does, a task's two or more in one stack that opens, with where he does it, "no session" for a task whose session is gone while it needs
-one, and "stopped" for a task whose live session the server's guard logged as stopped, with the reason when Lem cannot read that session; "Backlog", the reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
-(a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not counted),
-then the items of the backlog path by their own `worth`, each with the line `/lem new PATH` to copy,
-but a held one, and on an undecided reviewer's item the line `lem proposals drop PATH`, with the
-count of the undecided ones on its key; and "Activity". The board only shows: it takes no answer,
-starts no task and merges nothing (the owner, 2026-12-01). Each row that waits says where he
-answers: at the Mac a click on the row, a card or the task's header goes to the task's session in
-agterm, and opens one first when none carries it; on the phone the row links to the task's thread
-in his Inbox, and a row of a task with no session has "Open a session at the Mac". A question
-that a task's session asks after his yes has no row: his Inbox shows it, and the session's mark
-in the sidebar while its page is open. A task opens in a panel beside the view, with its tabs "Overview", "Criteria and
-decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session" in its
-header. With the tailnet door on (`/lem
-serve tailscale`, docs/board.md), the owner opens the same board on his phone at the address `lem
-board --no-open` prints as `tailnet_url`. When the server does not run, the board does not load,
-and the next `lem` command of any session starts it.
+first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, both in the
+task's directory (`lem task dir SLUG`), and goes on. No session keeps notes of its own beside these
+files.

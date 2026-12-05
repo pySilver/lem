@@ -131,29 +131,10 @@ npm ci                                               # ESLint and neostandard, f
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 
-`tests/__main__.py` is the one entry, and `tests/levels.py` says what each level runs: `gates`,
-`unit`, `model`, `histories`, `contract`, `journeys`, `hooks` and `browser`; `full`, every level
-one after the other under the one lock, each with the workers it takes alone (four for `unit` and
-`journeys`), a line after each level and one `total:` line at the end; and `landing`, the one
-command of a landing in `.lem/settings.toml`. `landing` runs the six fast levels as `full` runs
-them, without its lock, and adds a slow level only when the task's diff against `origin/BASE`
-(`branch.base` of the main checkout) reaches its ground: `journeys` for `tests/journeys/`;
-`browser` for what the browser cases open, listed in `tests/levels.py`, in two parts: a diff that
-reaches only the site (its pages, `landing/`, `zensical.toml`, `tests/browser/site_server.py`,
-`tests/browser/test_site_*.py`) runs the site's cases, one that reaches only the board (its
-pages, scripts and styles, the other case files) runs the board's, and one that reaches both, or a file both read (`uv.lock`,
-`pyproject.toml`, `pele.js`, the other files of `tests/browser/`), runs the whole level. A diff of
-the test entry (`tests/__main__.py`, `tests/levels.py`, `tests/conftest.py`, `tests/fakes/`,
-`tests/fixtures/`), or one the entry cannot read, runs every level and says why. Its last line
-names the levels that ran, the part of `browser` when only one ran (`browser site cases`), the
-slow levels and the part it did not reach, and the files that brought in each slow level that
-ran. `full` and `landing` run `browser` under the lock file of `lem serial`, one
-at a time on a machine. The entry sets its own home, `TMPDIR` and `LEM_SERVE=off`, so no test reaches the owner's
-board server or Lem's home folder. It also removes each variable whose name says it holds a secret
-(`TOKEN`, `KEY`, `SECRET`, `PASSWORD`, `AUTH` and the like as one of its parts between underscores,
-`levels.secret_name`), so that no secret of the shell reaches a test or a check's output. A run counts only when its passed and skipped cases add up to
-the cases it collected, and a selection that collects nothing fails. A level that reaches its
-30-minute time limit fails. The test entry does not enforce that limit.
+`tests/__main__.py` is the one entry. Its docstring, `tests/levels.py`, `tests/conftest.py` and
+the comment of `[checks]` in `.lem/settings.toml` say what each level runs, what a landing adds
+and what a run counts. A level that reaches its 30-minute time limit fails. The test entry does
+not enforce that limit.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
@@ -165,20 +146,6 @@ case, a call of its function; a fact only git can show is a contract or journey 
 throwaway repository. A check that makes a dated name or reads the time keeps the value it made and
 checks that value. Never make a timing assertion depend on a step that finishes in less than
 one second.
-
-On GitHub, `.github/workflows/shadow-ci.yml` runs `--level landing` on each pull request and each
-push to it, or by hand, as a measure only: no rule of a branch requires it, and a red run blocks
-nothing. The Mac's run stays the check of a landing. It runs in a linked worktree of a checkout of
-`main`, as a task's worktree on the Mac, so that the base comes from `main`'s settings. The job
-summary gives the head, the base of the diff, the level lines, the last line and the seconds, to
-read beside the Mac's run of the same change, and the artifact `landing-log` keeps the whole
-output. `.github/workflows/ci.yml`, started by hand only, runs `gates` and `unit` on macOS and
-Linux. No workflow subscribes to GitHub's `push` event.
-
-`tests/unit/guides/` builds the site as `pages.yml` does, in a copy of the checkout, and reads the
-built pages: no request to another host, every `lem` line one the command tree takes, every link,
-`llms.txt` and the Markdown copies, every chart drawn by Pele. `tests/browser/test_site_layout.py`
-opens every page at three phone widths, a tablet and a computer, in light and dark.
 
 A change to the app comes with its test. A change to a stage file has no test: its test is a real
 task, so say in the commit which task showed the need.
@@ -194,96 +161,24 @@ The `lem` on that session's `PATH` is still the installed app: put the checkout'
 first on the `PATH` to try the app of the clone.
 
 When the project has no enabled install of `lem@lem`, `lem session open` adds `--plugin-dir`
-with the app's own data folder. For an editable install, that folder is the checkout.
-The lead reads the folder for the plan talk's pair from `lem session plugin-dir`.
-When the project loads the installed plugin, `lem session plugin-dir` returns `null` in `plugin_dir`.
+with the app's own data folder. The lead reads the folder for the plan talk's pair from
+`lem session plugin-dir`.
 
 ## Layout
 
-Each module's docstring says what it does and why; this list says where each thing is. Part 2 of
-`docs/plans/2026-11-25-lem-built-again.md` gives the package tree and its layers.
+Each module's docstring says what it does and why, and `ls` shows where each thing is. Part 2 of
+`docs/plans/2026-11-25-lem-built-again.md` gives the package tree, and the contracts of
+`[tool.importlinter]` in `pyproject.toml` hold its layers. This list keeps what none of them says.
 
-- `skills/lem/SKILL.md`: the entry point, what holds in every stage, and "One session for each
-  task".
-- `skills/lem/stages/`: one file for each subcommand, read only when it runs. `new.md` opens a task
-  in its own session; `interview.md` and `investigate.md` are the rest of the shape. `start.md`
-  starts the build, `plan.md` and `build.md` are the lead's, `talk.md` the plan talk, `ladder.md` a
-  decision in doubt and `breaker.md` the circuit breaker. `land.md` is the land phase, `polish.md`
-  its step 3, and `conflict.md` what a conflicting pull request takes. The rest are the owner's
-  other commands and the scheduled ones.
-- `skills/lem/prompts/`: the standing briefs of each agent of a task, the merge agent, the
-  reviewers, the night's proposals and the naps; `writing.md` says how a document for the owner is
-  written.
-- `skills/lem/templates/`: `profile.md` and `persona.md`, which onboarding fills; `handoff.md`, the
-  hand-over between two agents of a task; `breaker.md`, the breaker's document.
-- `skills/lem/harness/`: the capability contract, `README.md`, and one file for each agent, a core
-  with its parts in a folder of the agent's name (`claude-code/`).
-- `skills/lem/assets/`: what `lem serve` sends under `/assets/`. `lem.css` and `lem.js` are the
-  look and the palette every page of Lem shares, and a new page for the owner links both and brings
-  no style of its own; `board.css` is the board's. `vendor/` holds what `tools/board-kit` builds:
-  `board-app.js`, `board-icons.json` and `pele.js`, the charts' renderer.
-- `src/lem/`: the app. `__main__.py` is the command `lem`, and `hooks/main.py` is `lem-hook`, the
-  entry of every hook, on the standard library only. The rows of its layers, from the top:
-  `cli/` (a lazy group of Click commands, one leaf module for each), `board/` (the board server,
-  its pages, its one act and its duties) and `addons/` (the night's proposals, corrections, Jev,
-  experts, the cast, the Inbox, peers, naps, the picker), which the core never imports; `app/` (the use cases,
-  each taking the ports that `app/wiring.py` builds); `adapters/` (git, `gh`, agterm, Claude Code,
-  Jev, Plannotator) and `settings/`; `ports/`; `model/` (the pure rules: the task, the criteria, the
-  decisions, the owner, the landing); `store/` (each task's one record, written whole, and the
-  locks); `records/` and `kernel/`.
-- `.lem/`: Lem's settings, profile, cast and lessons. Its `state/`, which git ignores, holds each
-  task's record and files, the night's and the retro's proposals, the files of them that
-  `lem proposals tell` sent to the owner's Inbox (`told/`), the reviewer's items, the cursor of
-  the owner's notes on those files (`notes.json`), the week of the last weekly digest
-  (`digest.json`), the board server's look at GitHub and `settled.jsonl`, one line for each decision a level took
-  without the owner, which a write of a task's record appends and no prune removes;
-  `.lem/worktrees/` holds the tasks' worktrees. `.revmux/` is the
-  review tool's configuration.
-- Lem's home folder, `$XDG_CONFIG_HOME/lem` or `~/.config/lem`: the machine's settings, the
-  developer's own settings for every repository, the repositories the board server shows, and
-  the server's files.
-- `docs/`: the docs' pages, each a guide in STE (`index.md` is the first page), and
-  `settings.md`, the reference, one to one with the settings' structs (`tests/unit/settings/`).
-  Beside them, off the site: `free-hour.md`, `rulings/`, `backlog/` (Lem's own deferred work) and
-  `plans/`, the plans that built Lem, each finished one with a status line that names its commits
-  and where later decisions changed it.
-- `zensical.toml`, `overrides/` and `docs/assets/`: the docs. Zensical, a dev dependency pinned in
-  `uv.lock`, builds `docs/` into `_site/docs/`; `overrides/` holds the page menu and the header,
-  whose site name links the landing page as the logo does, and `docs/assets/` the docs' style in
-  the board's six hues, the chart script that draws each `mermaid` block with Pele, and
-  `lem-scheme.js`, the switch of light, dark and system in the header, which the landing page
-  shares. Its pictures and `pele.js` are links to the files of `assets/` and
-  `skills/lem/assets/vendor/`.
+- `skills/lem/assets/`: `lem.css` and `lem.js` are the look and the palette every page of Lem
+  shares, and a new page for the owner links both and brings no style of its own.
+- `docs/plans/`: the plans that built Lem, each finished one with a status line that names its
+  commits and where later decisions changed it.
+- `zensical.toml`, `overrides/` and `docs/assets/`: the docs.
 - `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
-  install lines of `docs/install.md` and links into the docs, with no guide text. Its own script
-  is the copy buttons, and it loads the scheme switch from `docs/assets/`. `redirects.py` writes a
-  page at each old address of a guide, `/lem/NAME/`, that leads to `/lem/docs/NAME/`.
-  `.github/workflows/pages.yml`, started by hand only, builds the docs,
-  puts the landing page and those pages in `_site/` and publishes them.
-- `tests/`: the levels of "Checks". `fakes/` holds a stand-in for each port, `fixtures/` the board's
-  afternoon of example tasks and an expert's real answer, and `ledger/` the behavior ledger of the Lem before, with the fate of
-  each of its rows.
-- `tools/`: `board-kit` (see `skills/lem/assets/`), and `board_timing.py`, which a person or an
-  agent runs by hand against a running board: how long a task's frame and a click on a card
-  take, as a median, a 90th percentile and a maximum. It asserts nothing, and no level runs it.
-  `decision_count.py` is run by hand too: over the last days of `settled.jsonl`, the decisions
-  taken without the owner by level, the picks by time, and what the question gate's decisions
-  cited. It asserts nothing; one unit case runs it on a file of its own.
-- `.github/workflows/`: `shadow-ci.yml` and `ci.yml` (see "Checks"), and `pages.yml`, which
-  publishes the site.
-- `.claude-plugin/` and `hooks/`: what Claude Code reads to load this repository as the plugin
-  `lem`. `pyproject.toml` builds the app, the package with these files under `lem/data`.
-  `hooks/hooks.json` starts every hook through `hooks/run`, which finds `lem-hook`. Every text and
-  message says `lem NAME`, so one permission rule, `Bash(lem *)`, covers them on every machine and
-  after every update.
-- `agents/lem-builder.md`: the builder, as a Claude Code agent definition; its body is the builder's
-  standing rules, and `harness/claude-code.md` says how it is used and overridden.
-- `assets/`: the logo (`lem.svg`, the animated scene with both skies), the figure alone
-  (`lem-mark.svg`), the night file of each (`*-night.svg`), which `night.py` writes, and in
-  `screens/` the board's pictures, light and dark.
-- `skills/lem-interview-me/`, `skills/lem-dialectic/`, `skills/lem-root-cause/`,
-  `skills/lem-gate/`, `skills/lem-panel/`, `skills/lem-linear/`, `skills/lem-github/`,
-  `skills/lem-ask-expert/`: the skills Lem names and ships. `NOTICE` says where each came from.
+  install lines of `docs/install.md` and links into the docs, with no guide text.
+- `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
+  permission rule, `Bash(lem *)`, covers them on every machine and after every update.
 
 ## The shipped skills are copies, not yet under the rules above
 

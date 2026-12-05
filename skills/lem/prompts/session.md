@@ -10,6 +10,13 @@ hand-over opened (`handoff`, `update`) also has `read first:`, which names the r
 and the handoff's path, the two reads of steps 3 and 4 below. `SKILL_DIR` is the directory above
 this file's.
 
+The task directory (`lem task dir SLUG`) is `.lem/state/tasks/SLUG/` of the main checkout: `lem
+task open` makes it, every worktree of the task shares it, and it is never committed and not
+removed with a worktree. Its `task.json` is the task's one record, written whole and only through
+`lem`. A file that a later step needs (the inputs of a measurement, a probe's output, a
+benchmark's kit) goes in the task directory too, never in `/tmp` or a session's scratch folder,
+which may be gone when a later task needs it.
+
 ## First: is this the task's newest session?
 
 Before anything else, run `lem session list`. Its entry for this task gives `session`, the id of
