@@ -13,11 +13,18 @@ also one whose moment is not newer than the file's: each step is safe to run twi
 run finishes what a stopped first run left (decision 6 of the task). "back" writes the file:
 each task that went alone only by "busy" asks him again, and the marks and the picks stay.
 
+The sweep of a "busy" that wrote the file, or of the owner's typed `lem owner busy` whatever the
+file says, wakes the live session of each task it sweeps, also a task whose record it leaves as it
+was, as one with no question that waits; so a second typed command wakes the session that a
+stopped first one did not, also in the same whole second. A "busy" that did not write the file,
+from his Inbox or a joined machine, wakes only a task whose record the sweep changed
+(`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2, decision 2).
+
 The same "busy" that a joined machine holds too is swept again at each look of the two
 (`busy_repos.owed`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 2): no mark and
 no write of the file, only the sweep of each task that goes alone by it and still owes him a
 question or an effect, so a question that stayed open because the Inbox did not answer is taken
-later.
+later; it wakes a task's session only when it changed the task.
 """
 
 from typing import TYPE_CHECKING
@@ -68,11 +75,20 @@ def untouched(now: Busy, checkouts: tuple[Path, ...]) -> Heard:
     return heard_of(now, found, written=False)
 
 
-def busied(home: Path, checkouts: tuple[Path, ...], heard: Busy, bind: Binder) -> Heard:
+def busied(
+    home: Path,
+    checkouts: tuple[Path, ...],
+    heard: Busy,
+    bind: Binder,
+    *,
+    typed: bool = False,
+) -> Heard:
     """The owner is busy: the marks in each repository, then the file, then the sweep while the
     file says busy. A word not newer than the file's writes no mark of its own: while the file
     says busy, the marks and the sweep run by the file's word; while it says back, nothing
-    runs, so an old "busy" read late marks no task."""
+    runs, so an old "busy" read late marks no task. The sweep wakes each task's live session
+    also when it leaves its record as it was, after a write of the file or for the owner's
+    typed command (`typed`)."""
     before = busy.read(home)
     if before is not None and heard.at <= before.at:
         if before.word != "busy":
@@ -82,7 +98,8 @@ def busied(home: Path, checkouts: tuple[Path, ...], heard: Busy, bind: Binder) -
     now, written = busy.said(home, heard)
     if now.word == "busy":
         found = tuple(
-            sweep_of(one, bind, busy_task.sweeping(now, home)) for one in found
+            sweep_of(one, bind, busy_task.sweeping(now, home, wakes=typed or written))
+            for one in found
         )
     return heard_of(now, found, written=written)
 

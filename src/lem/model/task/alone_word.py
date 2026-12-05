@@ -10,10 +10,13 @@ personas' read while the criteria still wait for an approval (`model/criteria/sk
 "busy" does the same but for the criteria of a request somebody else wrote, which wait for his
 yes. "with me" keeps the word and clears nothing: the picks and the mark stay. The sweep of
 "busy" writes no word: the mark when none, and the questions. A word whose moment is not newer
-than the task's word changes nothing, so a reply read twice writes nothing twice; nor does a
-word that leaves the record as it was, as the same "busy" heard again does over a question his
-own words answer, which stays open (`docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2,
-the cost bound). A task that ended takes no word.
+than the task's word changes nothing, and takes the picks None, so a reply read twice writes
+nothing twice. A word that is newer but leaves the record as it was writes nothing either, and
+takes the picks `()`: the sweep of "busy" on a task with no question that waits, or the same
+"busy" heard again over a question his own words answer, which stays open. The sweep tells the
+two apart, since a typed or newer "busy" wakes the task's session also when its record stays as
+it was (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2). A task that ended
+takes no word.
 
 A merge call on record (the landing's intent, or GitHub's queue that took it) or a merge GitHub
 confirmed refuses "go alone" before any write: the merge went its way, and the word would change
@@ -104,7 +107,8 @@ def went(
     held: frozenset[str] = alone_picks.NONE_HELD,
 ) -> tuple[Record, Picks | None]:
     """The record after the word, and the questions Lem took for the owner, but those in
-    `held`, which his own words answer; None as the picks when the word changed nothing.
+    `held`, which his own words answer; None as the picks when the word is not newer than the
+    task's, and `()` with the record as it was when a newer word changes nothing on it.
     Refused for a task that ended, and for "go alone" on a task whose merge went its way."""
     book.writable(record.task)
     refusal = refused(record) if word.said == ALONE else None
@@ -127,7 +131,7 @@ def went(
         after, reason, now, criteria_stays=word.criteria_his, held=held
     )
     if after == record:
-        return record, None
+        return record, ()
     return after, picks
 
 
@@ -140,8 +144,11 @@ def making(
 ) -> Making:
     """The write of the word on the record as it is, as `app/decisions/writing.py` takes it,
     and the picks it takes; each question in `held` stays open. A word that changes nothing
-    writes nothing."""
+    writes nothing: None as the picks when it is not newer, `()` when it leaves the record as
+    it was."""
     after, picks = went(record, word, now, held)
     if picks is None:
         return None, None
+    if after == record:
+        return None, ()
     return (lambda _same: after), picks

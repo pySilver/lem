@@ -4,7 +4,9 @@ did not answer takes the newest of the two words when it answers again (criterio
 machine's word, the address `/api/busy` that a joined board reads and sends to, and the look of
 a joined machine that keeps the newer word on both sides. The same "busy" on both sides sweeps
 again, at each look, each task that still owes the owner a question or an effect, and nothing
-else (criterion 2 of `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2)."""
+else (criterion 2 of `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2); it wakes a task's
+session only when it changed the task, while a newer "busy" wakes each that goes alone by it
+(criterion 2 of `docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2)."""
 
 import asyncio
 from dataclasses import dataclass
@@ -359,15 +361,21 @@ def test_the_same_busy_over_a_question_his_own_words_answer_writes_and_wakes_not
     assert mini.shop.read().revision == revision
 
 
+def stopped(message: object) -> None:
+    raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
+
+
+def woke(mac: Mac, slug: str = EXPORT) -> int:
+    """How many times the task's live session got `lem: SLUG owner`."""
+    return sum(1 for _, line in mac.shop.terminal.told if line == f"lem: {slug} owner")
+
+
 def test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same_busy(
     mini: Mac, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    opening.open_session(mini.shop.reach.here, EXPORT, "new", None, EIGHT)
     heard = word("busy", EIGHT)
     inbox = mini.shop.inbox
-
-    def stopped(message: object) -> None:
-        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
-
     with monkeypatch.context() as down:
         down.setattr(inbox, "send", stopped)
         assert mini.take(heard)
@@ -375,10 +383,69 @@ def test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same
     assert mini.picks() == ["A", "Yes"]
     assert mini.withdrawn() == []
     assert mini.shop.read().task.asks[0].due
+    assert woke(mini) == 1
     assert not mini.take(heard)
     assert mini.withdrawn() == [BUSY_LINE]
     assert not mini.shop.read().task.asks[0].due
     assert mini.picks() == ["A", "Yes"]
+    assert woke(mini) == 2
+    assert not mini.take(heard)
+    assert woke(mini) == 2
+
+
+def test_a_withdrawal_that_fails_again_at_the_same_busy_wakes_no_session(
+    mini: Mac, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opening.open_session(mini.shop.reach.here, EXPORT, "new", None, EIGHT)
+    heard = word("busy", EIGHT)
+    monkeypatch.setattr(mini.shop.inbox, "send", stopped)
+    assert mini.take(heard)
+    assert woke(mini) == 1
+    assert not mini.take(heard)
+    assert not mini.take(heard)
+    assert mini.shop.read().task.asks[0].due
+    assert mini.withdrawn() == []
+    assert woke(mini) == 1
+
+
+def building_mac(home: Path, checkout: Path) -> Mac:
+    """A machine whose export-notes-in-order is in its build, its session live, and owes the
+    owner no question and no effect."""
+    folders.home_marked(home)
+    shop = alone_world.world_of(checkout)
+    asks.task(shop.checkout, status="building", hold=None)
+    workspaces.changed(home, str(shop.checkout), add=True)
+    opening.open_session(shop.reach.here, EXPORT, "new", None, EIGHT)
+    return Mac(home=home, shop=shop)
+
+
+def test_criterion_2_the_same_busy_taken_again_wakes_no_session_of_a_task_that_owes_nothing(
+    tmp_path: Path,
+) -> None:
+    mini = building_mac(tmp_path / "mini-home", tmp_path / "mini")
+    heard = word("busy", EIGHT)
+    assert mini.take(heard)
+    assert mini.alone()
+    assert woke(mini) == 1
+    revision = mini.shop.read().revision
+    assert not mini.take(heard)
+    assert not mini.take(heard)
+    assert woke(mini) == 1
+    assert mini.shop.read().revision == revision
+
+
+def test_a_second_take_of_a_newer_busy_that_lost_the_race_to_the_file_wakes_no_session(
+    tmp_path: Path,
+) -> None:
+    mini = building_mac(tmp_path / "mini-home", tmp_path / "mini")
+    heard = word("busy", EIGHT)
+    assert mini.take(heard)
+    assert woke(mini) == 1
+    # The second take read the file before the first wrote it, so it runs the take of a newer
+    # word too, after the first take's write.
+    late = owner_busy.busied(mini.home, (mini.shop.checkout,), heard, mini.bind)
+    assert late.written is False
+    assert woke(mini) == 1
 
 
 def test_the_same_busy_runs_no_due_effect_of_a_task_begun_two_releases_back(
@@ -386,10 +453,6 @@ def test_the_same_busy_runs_no_due_effect_of_a_task_begun_two_releases_back(
 ) -> None:
     heard = word("busy", EIGHT)
     inbox = mini.shop.inbox
-
-    def stopped(message: object) -> None:
-        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
-
     with monkeypatch.context() as down:
         down.setattr(inbox, "send", stopped)
         assert mini.take(heard)

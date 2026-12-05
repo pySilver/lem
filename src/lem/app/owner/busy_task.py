@@ -11,22 +11,27 @@ talk). What stays open is a "back" written between that read and the record's wr
 for the record's lock and one local write (an unmeasured estimate), a gap the task accepted
 (decision 4).
 
-The same "busy" heard again from a joined machine sweeps only a task that still owes the owner
-something (`one_owed`, by `model/owner/owed.py`): a question of his open that the sweep takes, or
-an effect still due, which runs alone, with no read of his replies, on the record read through
-the release stop as the sweep reads it (`app/tasks/release.py`, `checked`), so that a task begun
-two releases back runs no effect. A task that owes nothing is not read in the Inbox and not
-written.
+The sweep of a typed or newer "busy" wakes the live session of each task it sweeps, also one
+whose record it leaves as it was, as a task with no question that waits (`sweeping`, with
+`wakes`; `docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2). The same "busy" heard
+again from a joined machine sweeps only a task that still owes the owner something (`one_owed`,
+by `model/owner/owed.py`), and wakes its session only when it changed the task: a question of his
+open that the sweep takes, or an effect still due, which runs alone, with no read of his replies,
+on the record read through the release stop as the sweep reads it (`app/tasks/release.py`,
+`checked`), so that a task begun two releases back runs no effect, and wakes the session when the
+run cleared one. An effect that fails again wakes nothing, so a look of the joined machines every
+few seconds does not wake the session at each look while his Inbox does not answer. A task that
+owes nothing is not read in the Inbox, not written and not woken.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import alone_acts, alone_one, release
-from lem.kernel.errors import Refusal
+from lem.kernel import clock, errors
 from lem.model.owner import alone, owed
 from lem.model.task import alone_word
-from lem.store import busy
+from lem.store import busy, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -50,10 +55,13 @@ def still(home: Path, now: Busy) -> bool:
     return (found.word, found.at) == (now.word, now.at)
 
 
-def one_swept(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
+def one_swept(
+    reach: Reach, record: Record, now: Busy, home: Path, *, wakes: bool = False
+) -> Outcome:
     """The sweep of one task: what the word did, why it could not, or None for a task that
     does not go alone by "busy". A request somebody else wrote keeps its criteria's ask. The
-    write takes nothing when the word in `home` is no longer `now`."""
+    write takes nothing when the word in `home` is no longer `now`. With `wakes`, the task's
+    live session is woken also when the sweep leaves its record as it was."""
     rule = alone.alone(record.task, now)
     if rule.by != "busy":
         return None
@@ -62,31 +70,53 @@ def one_swept(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
         said=alone_word.BUSY, at=now.at, criteria_his=rule.criteria_his
     )
     try:
-        return alone_one.gone(reach, slug, word, partial(still, home, now))
-    except Refusal as refusal:
+        return alone_one.gone(reach, slug, word, partial(still, home, now), wakes=wakes)
+    except errors.Refusal as refusal:
         return f"{slug}: {refusal.why}"
 
 
 def one_owed(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
     """The same "busy" heard again on one task: the sweep when a question of his that it takes
-    is open; the run of its due effects alone when only an effect is due, refused for a task
-    the release stop holds; None when it owes nothing or does not go alone by "busy"."""
+    is open, which wakes the session only when it changes the record; the run of its due
+    effects alone when only an effect is due (`effects_ran`); None when it owes nothing or does
+    not go alone by "busy"."""
     if not owed.owes(record, now):
         return None
     rule = alone.alone(record.task, now)
     if owed.asked(record, criteria_his=rule.criteria_his):
         return one_swept(reach, record, now, home)
+    return effects_ran(reach, record)
+
+
+def dues(record: Record) -> int:
+    """How many effects the task's asks still owe."""
+    return sum(len(ask.due) for ask in record.task.asks)
+
+
+def effects_ran(reach: Reach, record: Record) -> Outcome:
+    """The run of the due effects of the task `record` alone, refused for a task the release
+    stop holds; its live session is woken when fewer effects are due after the run than in
+    `record`."""
     slug = record.task.slug
+    state = reach.here.where.state
     try:
-        failed = alone_acts.ran(reach, release.checked(reach.here.where.state, slug))
-    except Refusal as refusal:
+        failed = alone_acts.ran(reach, release.checked(state, slug))
+    except errors.Refusal as refusal:
         return f"{slug}: {refusal.why}"
-    return alone_one.Went(task=slug, changed=False, due=failed)
+    cleared = dues(tasks.read(state, slug)) < dues(record)
+    return alone_one.Went(
+        task=slug,
+        changed=False,
+        due=failed,
+        woke=cleared and alone_acts.woken(reach.here, slug, clock.now()),
+    )
 
 
-def sweeping(now: Busy, home: Path) -> Sweep:
-    """The sweep of "busy" `now` on each task, as `lem owner busy` runs it."""
-    return partial(one_swept, now=now, home=home)
+def sweeping(now: Busy, home: Path, *, wakes: bool) -> Sweep:
+    """The sweep of "busy" `now` on each task, as `lem owner busy` runs it; with `wakes`, for a
+    typed or newer "busy", each task's live session is woken also when its record stays as it
+    was."""
+    return partial(one_swept, now=now, home=home, wakes=wakes)
 
 
 def sweeping_owed(now: Busy, home: Path) -> Sweep:
