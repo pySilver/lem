@@ -21,8 +21,9 @@ A new Claude Code session in a repository that uses Lem starts the board server.
 `/lem status` and `/lem serve` start it when it does not run. The server shows the board, merges
 each [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It
 also records a merge on GitHub while a task runs a new round. After a merge, it removes the
-worktree and the branch of a task with no ticket that is not in a [feature](features.md). The
-session of each other task does this cleanup. The server does not remove a worktree with
+worktree and the branch of a task with no ticket that is not in a [feature](features.md). The task
+must also be free of a block and of a question to you. The session of each other task does this
+cleanup. The server does not remove a worktree with
 changes that are not committed, or one in use. The task then waits for you in "Waits for you",
 with the reason and the path of the worktree. The server tries again by itself every few minutes,
 and the row goes when the cleanup ends. A step of an open pull request, or of a cleanup, can be
