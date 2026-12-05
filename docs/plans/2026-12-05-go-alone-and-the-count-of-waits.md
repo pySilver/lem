@@ -47,7 +47,7 @@ Size: full, because it adds five words of the owner that reach every stage of a 
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_criteria.py` in `tests/unit/owner/test_alone_criteria.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py` in `tests/unit/owner/test_inbox_words.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_busy_line.py` in `tests/unit/board/views/test_busy_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_busy_line.py` in `tests/unit/board/views/test_busy_line.py`, `src/lem/records/busy.py`, `src/lem/store/busy.py`
 8. "back", typed as `/lem back` or replied as "back" in any task's thread, ends "busy": each task that went alone only because he was busy asks him again from then on, and a task he sent alone by its own "go alone" stays alone until his "with me" on it. The options taken while he was busy stay, and those merges stay his.
    1. At 08:00 he types `/lem busy`; export-notes-in-order is in its interview, and gift-note-in-export builds.
    2. At 08:05 he says "go alone" on gift-note-in-export.
