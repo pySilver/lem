@@ -78,11 +78,19 @@ them with no other part. This keeps its words and adds the place; it is no new f
    `stages/status.md`, whose opening says "Open the board first" and names that part; the test
    `test_status_names_the_field_and_step_for_an_unpaid_ticket` reads `ticket.owed` in
    `stages/status.md` and no longer in `SKILL.md`; lines 133, 135 and 169 of
-   `docs/rulings/history.md` name where each rule is now, and line 133 the row `owner`. A new
+   `docs/rulings/history.md` name where each rule is now. The entry of lines 131 to 133 is
+   rewritten whole, its bold sentence too, since that sentence names the hold `held` that is gone:
+   "A decision of the plan does not hold the task: `owner` keeps what has no options, the criteria
+   that wait for his yes, one more fact for an investigation and a step that is his to do", cited
+   to the row `owner`. That row holds both halves: "no choice of a build waits for him" is the first
+   (`tests/unit/owner/test_texts.py::test_the_holds_keep_what_has_no_options_and_a_block_leaves_no_document`
+   reads it), and its list is the second. The hold `breaker` is another rule ("only the breaker
+   stops"), outside this entry (plan talk, question 5). A new
    unit case, red on the base, holds criteria 1 to 3: `SKILL.md` has no `## The board`, keeps the
    rows `owner` and `blocked` and the compaction paragraph, and has no line of the task's files;
    `stages/interview.md` has the line on `scout.md`; `stages/status.md` has the four views with
-   their keys; each tracker's skill has `holder_unknown`; the history line names the row `owner`. Builds on task 1. Serves criteria 1 to 3.
+   their keys; each tracker's skill has `holder_unknown`; the history entry names the hold `owner` in its
+   sentence and its cite, and the word `held` nowhere. Builds on task 1. Serves criteria 1 to 3.
    Files: `skills/lem/SKILL.md`, `skills/lem/stages/status.md`, `docs/rulings/history.md`,
    `tests/unit/owner/test_texts.py`, a new `tests/unit/texts/test_the_shared_parts.py`.
 3. **`AGENTS.md` loses what the code shows.** Before a cut, list every sentence of `AGENTS.md`
