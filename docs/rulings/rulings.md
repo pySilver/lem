@@ -87,6 +87,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   track" and "the standard track"; "size" means files and changed lines only, and "full" means the
   review only. The records keep their words: `Size: small|full`, `--small`, `prompts/small.md`.
   (2026-11-18)
+- **He learns nothing to use Lem: `/lem` and his own words reach each thing it does, and in doubt
+  Lem asks once.** "Lem is unintrousive companion not my master." (2026-12-05)
 - **A helper starts from plain words.** "lets braindstorm" works as "interview-me" does, and a model
   unsure which skill fits asks in the terminal with a suggestion. (2026-11-18)
 - **A task order in his words stays.** A task also waits when his words put it after another task,
