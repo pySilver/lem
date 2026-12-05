@@ -3,8 +3,9 @@
 from typing import TYPE_CHECKING
 
 import httpx
+import msgspec
 
-from lem.addons.inbox import asks, door, reconcile, source, store
+from lem.addons.inbox import asks, digest, door, reconcile, source, store, week
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -18,6 +19,21 @@ if TYPE_CHECKING:
 
 
 def tick(
+    workspace: Workspace,
+    now: Moment,
+    link: str | None,
+    transport: httpx.BaseTransport | None = None,
+    *,
+    local: week.Local,
+) -> Record:
+    """Send the weekly digest when it is due, before the look and whatever waits
+    (`digest.py`), then look at the workspace; the digest's fault is the problem of the look's
+    record beside the look's own, and stops no merge question."""
+    problem = digest.step(workspace, local, transport)
+    return joined(looked(workspace, now, link, transport), problem)
+
+
+def looked(
     workspace: Workspace,
     now: Moment,
     link: str | None,
@@ -44,3 +60,12 @@ def tick(
         ) as http,
     ):
         return reconcile.looked(called, seen, now, link, http)
+
+
+def joined(record: Record, problem: str | None) -> Record:
+    """The Inbox `record` of a look, with the digest's `problem` beside its own."""
+    if problem is None:
+        return record
+    own = record.problem
+    together = problem if own is None else f"{own}; {problem}"
+    return msgspec.structs.replace(record, problem=together)

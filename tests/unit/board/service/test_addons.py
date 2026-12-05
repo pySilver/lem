@@ -103,6 +103,7 @@ def test_the_inbox_turn_runs_in_the_servers_life_and_uses_the_door_for_each_real
     target = observed[0]
     assert target.where.checkout == opened.checkout
     assert target.url == f"{opened.app.state.facts.tailnet.rstrip('/')}/studio/shop/"
+    assert target.host == opened.app.state.facts.host == "studio"
 
 
 def test_with_the_door_closed_the_inbox_gets_no_address_of_the_board(
