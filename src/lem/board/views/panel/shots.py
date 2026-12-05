@@ -25,12 +25,6 @@ def shots(files: Files, shown: str, media: str) -> tuple[Shot, ...]:
     )
 
 
-def paired(files: Files) -> frozenset[str]:
-    """The paths of `files` that a pair with an after holds: the pair shows them as a shot, or
-    the outcome's text shows its after."""
-    return rule.paired(files, rule.BOARD)
-
-
 def shot(name: str, sides: dict[str, str], media: str) -> Shot:
     """One pair: its caption, its before (when there is one) and its after."""
     caption = caption_of(name)
