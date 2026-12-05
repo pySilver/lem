@@ -69,13 +69,22 @@ flowchart TD
    whose "with me" is newer.** Criteria 2 and 4.
    - `src/lem/addons/peers/busy_take.py` and `busy_word.py`: at a look that finds the same
      "busy" on both machines, each machine's take runs the sweep again, on the side that looks
-     and on the side it reaches (the `POST` of `/api/busy`), as `lem owner busy` does for a word
-     not newer than the file's (`app/owner/busy.py`, `busied`). A word that is older stays
-     untaken as today.
+     and on the side it reaches: the look sends its word by the `POST` of `/api/busy` also when
+     the two words are the same "busy", so the existing case of
+     `tests/unit/addons/outside/test_busy_peers.py` that counts the looker's `POST`s changes with
+     it. A word that is older stays untaken as today, and a same "back" sends and runs nothing.
+   - The same word runs the sweep only, never the marks of `busied` (question 6 of the plan
+     talk): a new function beside `busied` in `app/owner/busy.py` runs `busy_repos.sweep_of` in
+     each repository, on the tasks of `busy_marks.going` that go alone by "busy" and still have a
+     question of his open in their record, and nothing else; `busy_repos.reached` does not run.
+     A task that takes no sweep gets its mark when it acts alone, as every act of a task that goes
+     alone writes it (`model/task/merge_mark.py`, `acted`), and the same word on the machine that
+     first heard it is `lem owner busy` typed again, which keeps `busied` as it is.
    - The cost bound: a look may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), so the
      sweep of the same word reaches only a task that goes alone by "busy" and still has a question
-     of his open in its record; with none, it reads no Inbox and writes nothing. A test holds
-     that.
+     of his open in its record; with none, it reads no Inbox and writes no record. A unit case
+     holds that: a same "busy" taken twice with no open question reads the Inbox's fake zero
+     times and leaves each record's revision as it was, also for a task with no merge mark.
    - `src/lem/app/owner/busy_marks.py`: `marked` skips a task whose "with me" is newer than the
      heard "busy" (the rule of `alone.busy_holds`). Keep the mark for every other task that did
      not end, as today. The skip is read on the record the write is given, inside the change that
@@ -107,7 +116,9 @@ flowchart TD
   second sentence): one rule, "his newest word on the task wins", and a "go alone" he typed means
   that its questions take their options, which the night's path does not do.
 - Fix 2 sweeps again only a task with a question of his still open, since a sweep of every task
-  every 5 seconds on both machines would read the Inbox for nothing.
+  every 5 seconds on both machines would read the Inbox for nothing; and it runs the sweep alone,
+  not `busied` with its marks, since the ask says "run the sweep again on the same word" and a mark
+  waits for the task's first act alone (question 6 of the plan talk).
 - Should 5 of that review (`app/asks/put.py`, the rule read before the locked write) stays out:
   the ask names four fixes.
 
