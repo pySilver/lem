@@ -53,7 +53,7 @@ Size: full, because the site's charts move to another renderer with their tests,
 8. Each chart takes the page's light or dark look: a click on the header's switch from light to
    dark turns the lines and the words of the chart on the overview page from dark on light to
    light on dark, with no new load of the page.
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_charts.py::test_a_click_of_dark_turns_the_overviews_chart_with_no_new_load` in `tests/browser/test_site_charts.py`
+   - no test: the change keeps behavior, since Pele's charts on the base turned with the header's switch with no new load too (the base's `tests/browser/test_site_scheme.py::test_a_click_of_dark_turns_a_chart_with_no_reload`); the suite holds it, and `tests/browser/test_site_charts.py::test_a_click_of_dark_turns_the_overviews_chart_with_no_new_load` guards it under Mermaid
 9. The backlog has one item that asks for an HTML report of what Lem learns: `docs/backlog/`
    holds one new item with that ask, which says what the report shows and when the owner opens it.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_guides.py::test_the_backlog_asks_for_an_html_report_of_what_lem_learns` in `tests/unit/guides/test_guides.py`
