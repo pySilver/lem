@@ -151,6 +151,81 @@ flowchart TD
    the case does not use: that is criterion 3 as the owner approved it. The case keeps both runs,
    by his word and by his "busy"; the report quotes the base run's last lines.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high, as its pane's status line showed (the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`); it sat alone, with no stand-in. Another family
+  than the defender's.
+- The defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+Seven turns, under the bound of 30 (4 × 7 questions + 2). Agreement carries no authority: the
+review before the pull request reads each settled position as a claim.
+
+The list, as the reviewer numbered it:
+
+1. **Can an equal "busy" take a pick after "back"?** A same-word sweep reads the Inbox, then
+   writes with the old word. Design choice. The defender refuted it first (the same window is in
+   every sweep of `busied` today, and "back" keeps the picks, `app/owner/busy.py` docstring); on
+   its hold, repaired it (`86950badb`): the sweep's write reads `busy.json` and takes nothing when
+   the word in force is no longer that "busy". The reviewer held it again, a layer over the
+   same-word sweep: `app/decisions/writing.py`, `committed`, runs the make before
+   `store/tasks.py`, `update`, takes the task's lock, and a wait on that lock (`app/sessions/log.py`,
+   `reached`) leaves "back" a gap. Goes to `stages/plan.md`, step 5: the decision it logs is below.
+2. **Which task record controls the merge mark?** The skip of a newer "with me" read only in the
+   list's filter misses one written before the write. Settled: repaired (`a46134b4f`), the skip is
+   read on the record the locked write is given; the reviewer: closed, a layer over Task 2's
+   merge-mark pass, which rests on criterion 4. Settled by the two, not checked by the review.
+3. **Which stage path does Task 1 use after his first "go alone"?** Two stage lines route by
+   `night`, which stays set, while the code takes the day's path that needs the personas' read.
+   Settled: repaired (`a6b8211ca`), task 1 changes `stages/new.md` and `stages/plan.md` to route by
+   `alone_by` is `night`, as `stages/interview.md` does; the reviewer: closed, at the cause.
+   Settled by the two, not checked by the review.
+4. **What base failure can Task 3 use as proof?** The breaker's rule is the same on `bbb77cbc3`
+   and `2c74b36df` (`model/owner/held.py`, `hold_rows`). Design choice. The defender repaired it
+   first (`3a6c45723`): the new file imports only what the case uses, and on the base it fails at
+   `lem.records.busy`, which the case's `busy` run uses; criterion 3 rules out only "a module that
+   the case does not use". The reviewer held it twice: a failure at collection is not a failure in
+   the breaker's case, and Done when asks for one for criterion 4's reason
+   (`model/landing/green_proof.py` tells a missing support from the behavior). Goes to
+   `stages/plan.md`, step 5.
+5. **Can the equal-word sweep finish a withdrawal after one Inbox send fails?** The sweep closes
+   the question in the record; the withdrawal fails in the sweep and in the live session; the
+   Inbox look runs due effects only with no live session (`addons/inbox/asks.py`, `one`). Design
+   choice. The defender refuted it first; on its hold, repaired it (`98f839000`): the same-word
+   sweep also runs a task's effects still due. The reviewer held it again, at the cause: a page
+   stop has no key (`model/asks/owed.py`, `stop_of`), so the sweep and the session can stop one
+   page twice (`app/asks/due.py`, `run`). Goes to `stages/plan.md`, step 5.
+6. **How does the equal-word path meet the no-write bound?** `busied` writes marks in
+   `busy_repos.reached` before any sweep. Settled: repaired (`397907288`), the same word runs the
+   sweep only, never the marks; the reviewer: closed, at the cause. Settled by the two, not
+   checked by the review.
+7. **How does the owner run criterion 1, step 6 as written?** The command it names has no
+   `--file`, which `cli/criteria/approve.py`, `wrong`, refuses. Settled: refuted first (the
+   criterion is his approved text), then repaired (`410786538`): the case takes the command's own
+   words with the file, through `wrong` and `run`; the reviewer: closed. Settled by the two, not
+   checked by the review.
+
+The mechanisms the repairs added:
+
+- The skip of a newer "with me" on the locked write (question 2): a layer over the merge-mark pass
+  of Task 2, which rests on criterion 4 (the reviewer's word).
+- The read of `busy.json` in the sweep's write (question 1): a layer over the same-word sweep,
+  which rests on the ask's fix 2 and criterion 2 (the reviewer's word); a design choice.
+- The run of due effects in the same-word sweep (question 5): a change of the decision on fix 2
+  (Decisions, third bullet); the reviewer's issue with it makes it a design choice.
+
+The decision on fix 2's same-word sweep was named by questions 1, 5 and 6. No question was raised
+after the list, and no addition was refused as unpriced.
+
+What changed in the plan: task 1 changes two stage lines (question 3) and takes the command's own
+words in the case of criterion 1, step 6 (question 7); task 2 reads the newer "with me" on the
+locked write (question 2), runs the sweep alone with no marks on the same word (question 6), runs
+the effects still due (question 5), and reads the machine's word at the sweep's write (question
+1); task 3 drops the try at a base failure in the breaker's rule and says where the case fails on
+the base (question 4).
+
 ## Decisions
 
 - Fix 1 reads the night's own word by its moment against the task's open, the review's cheap fix,
