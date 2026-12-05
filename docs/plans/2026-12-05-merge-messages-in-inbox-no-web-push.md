@@ -26,7 +26,6 @@ Size: full, because the merge's Inbox message, a new weekly digest, the Inbox me
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_explainer_page.py` in `tests/unit/landing/test_explainer_page.py`
 3. A merge that the merge agent makes alone sends no Inbox message and makes no explainer page: the task `long-card-values-sit-well`, green and merged by the agent at 14:10, shows in the next digest and on the board's view of what merged, and nowhere in the Inbox before that.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_digest.py` in `tests/unit/addons/outside/test_inbox_digest.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_pictures.py` in `tests/unit/addons/outside/test_inbox_pictures.py`
 4. A part of the merge's message that Lem cannot attach never keeps the question from the owner: the message goes with the parts that are there and one line for each part that is not, with why. When the `plannotator-visual-explainer` skill is not where Claude Code reads it, the message of `board-row-shows-age` goes with its review and pictures and the line "Missing: the explainer page, because the skill plannotator-visual-explainer is not installed for Claude Code; run lem doctor".
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_pictures.py` in `tests/unit/addons/outside/test_inbox_pictures.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_explainer.py` in `tests/unit/addons/outside/test_inbox_explainer.py`
@@ -51,9 +50,8 @@ Size: full, because the merge's Inbox message, a new weekly digest, the Inbox me
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_file_notes.py` in `tests/unit/asks/test_file_notes.py`
 9. Lem sends no Web Push: no change of what waits sends a push to a device, the board has no notifications control, `lem serve` has no push test, and the app no longer depends on `pywebpush`. His phone gets its ping from the Plannotator Inbox alone.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_no_web_push.py` in `tests/unit/board/service/test_no_web_push.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_board.py` in `tests/unit/settings/doctor/test_board.py`
 10. The board stays whole after Web Push goes: every view, the view of what merged and the night's too, each task's pictures, the way in from the phone through the door, and "Add to Home Screen" work as today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_no_web_push.py` in `tests/unit/board/service/test_no_web_push.py`
+   - no test: the change keeps the board's behavior, and the suite holds it (`tests/unit/board/service/test_no_web_push.py`, the board's views and the browser level)
 11. The docs say how Lem works now: `docs/phone.md` and `docs/rulings/history.md` no longer say that the board pushes, the docs name `plannotator review PR_URL` for the owner's read of a pull request's diff, and the candidates "Review" and "Digest" are gone from `docs/backlog/add-ons-after-the-core.md`, whose other candidates stay.
    - no test: sentences of the pages `docs/phone.md`, `docs/when-lem-needs-you.md` and `docs/rulings/history.md` and of the backlog file, which the guides' cases build and read
 
