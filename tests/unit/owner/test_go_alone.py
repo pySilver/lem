@@ -65,6 +65,7 @@ def withdrawals(world: World) -> list[tuple[str, tuple[str, ...]]]:
     ]
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his_answer_first(
     world: World,
 ) -> None:
@@ -110,6 +111,7 @@ def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his
     assert task.asks[0].due == ()
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_his_own_words_under_other_stay_his_answer_and_take_no_pick(
     world: World,
 ) -> None:
@@ -279,13 +281,14 @@ def test_a_word_said_outside_the_tasks_live_session_wakes_it(world: World) -> No
     assert len(world.terminal.told) == told
 
 
+@pytest.mark.usefixtures("asked_as_before")
 def test_a_word_during_the_send_of_an_ask_withdraws_it_once_its_receipt_is_written(
     world: World,
 ) -> None:
     path = asks.ask_file(world.checkout.parent / "session", alone_world.INTERVIEW)
     asked = recorded.Asked(path=path, replaces=None, claude=asks.SESSION)
     state = world.checkout / places.STATE
-    ask = recorded.written(state, SLUG, asked, checked.text_of(path))
+    ask = recorded.written(state, SLUG, asked, checked.text_of(path)).ask
     world.said("alone")
     held = world.read().task.asks[0]
     assert held.receipt is None

@@ -1,5 +1,9 @@
 """`lem task read`: the read of a request on the record of a task that is shaping or queued, its
 queue and what waits for the owner (`model/task/read.py`), and the first line its session says.
+
+The place of the question of a hold the read puts (the session in a talk, the Inbox otherwise) is
+read in the same write, with the owner's word on the machine (`model/asks/place.py`,
+`hold_placed`).
 """
 
 from functools import partial
@@ -7,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.tasks import first_line, read_checks, read_facts, release
+from lem.app.tasks import alone_read, first_line, read_checks, read_facts, release
 from lem.kernel import clock
 from lem.model.task import first_line as opening
 from lem.model.task import read as reading
@@ -53,9 +57,10 @@ def read_with_line(
     ask: tuple[reading.Queue, reading.Parts, Moment, opening.Read],
 ) -> Record:
     """Write the shape and the first line made from the same read, the feature's parts
-    kept in its `after`."""
+    kept in its `after`, and the place of the hold it puts."""
     queue, parts, now, words = ask
     done = reading.read(record, shape=shape, queue=queue, now=now, parts=parts)
+    done = alone_read.hold_placed(record.task, done)
     return with_line(done, words)
 
 

@@ -1,9 +1,10 @@
 """The Plannotator Inbox of an ask's command: the port bound for the workspace's main checkout and
 the command's environment, and the one check before a send that it runs.
 
-An ask goes only to the Inbox of this Mac, and nothing falls back to a page or a line alone
-(criterion 10): with no Inbox that runs the command is refused with the fix of `lem doctor`,
-whose row of the Inbox says how the owner starts it. An Inbox with no tailnet address takes the
+An ask whose place is the Inbox goes only to the Inbox of this Mac, and nothing moves it to a
+page or a line (`model/asks/place.py`): with no Inbox that runs the command is refused with the
+fix of `lem doctor`, whose row of the Inbox says how the owner starts it. An ask of a talk waits
+in the task's session and needs no Inbox. An Inbox with no tailnet address takes the
 ask all the same; `lem doctor` warns that the owner's phone cannot reach it.
 
 The send names no session (`plannotator inbox call send_message -` with no `--session`), so the
@@ -50,13 +51,13 @@ def bound(folder: Path, environ: Mapping[str, str]) -> Plannotator:
 
 
 def running(inbox: Inbox) -> None:
-    """Refuse when the Inbox does not run: the owner's question has nowhere else to go."""
+    """Refuse when the Inbox does not run: the owner's question has no other place."""
     status = inbox.status()
     if status.running:
         return
     raise Refusal(
         NO_INBOX,
-        f"the Plannotator Inbox does not run (its state is {status.state}), and Lem asks the "
-        "owner there: nothing goes to a page or a line alone",
+        f"the Plannotator Inbox does not run (its state is {status.state}), and this question "
+        "of Lem's goes to the owner there alone",
         DOCTOR,
     )

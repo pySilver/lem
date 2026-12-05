@@ -3,14 +3,16 @@ of a task opened while the owner is busy
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1).
 
 The rule is `model/owner/alone.py`'s, with the owner's word on the machine read from `busy.json`
-of Lem's home folder; the guesses its going alone still owes are `model/asks/guesses.py`'s.
+of Lem's home folder; the guesses its going alone still owes are `model/asks/guesses.py`'s. The
+same word places the question of an owner's hold a write puts (`hold_placed`,
+`model/asks/place.py`).
 """
 
 import os
 from typing import TYPE_CHECKING
 
 from lem.kernel import paths
-from lem.model.asks import guesses
+from lem.model.asks import guesses, place
 from lem.model.owner import alone
 from lem.model.task import merge_mark
 from lem.records.base import Frozen
@@ -60,3 +62,9 @@ def takes_options(task: Task, said: Busy | None) -> bool:
     """Whether Lem takes the task's options for the owner now, with his word `said` on the
     machine: it goes alone by his word on it or his "busy" (`alone.takes_options`)."""
     return alone.takes_options(task, said)
+
+
+def hold_placed(before: Task, record: Record) -> Record:
+    """The record with the place of the owner's hold its write put, as the task stands in that
+    write and with the owner's word on the machine read now (`model/asks/place.py`)."""
+    return place.hold_placed(before, record, word())

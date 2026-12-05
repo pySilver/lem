@@ -11,6 +11,9 @@ record as it is: that one names the sender of the message. The receipt keeps whe
 the owner's Inbox, where the weekly digest's count of his waits starts each wait
 (`addons/inbox/waited.py`).
 
+An ask of a talk waits in the task's session alone (`model/asks/place.py`), and no path sends
+it: its send is refused before anything reaches the Inbox.
+
 Before the send, the stored text is read as the Inbox reads it (`model/asks/inbox_blocks.py`):
 an ask whose question block the Inbox would open or end on another line than Lem is not sent,
 and stays on record with no receipt. Each send passes here: `lem ask put`, whose check refused
@@ -33,7 +36,7 @@ from typing import TYPE_CHECKING
 from lem.app.asks import due, stored
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
-from lem.model.asks import inbox_blocks, kept, reading
+from lem.model.asks import inbox_blocks, kept, place, reading
 from lem.ports.plannotator_inbox import Message, Sent
 from lem.records.asks import Ask, Receipt, Sender
 from lem.store import places, tasks
@@ -140,6 +143,7 @@ def sent(
     record after it. Refused before the send, with the ask on record and no receipt, when the
     Inbox would read a question block of its stored text on other lines than Lem."""
     state, slug = where
+    place.sendable(ask, slug)
     receipt = delivered(inbox, message_of(where, ask), ask, slug)
     change = partial(
         kept.received,

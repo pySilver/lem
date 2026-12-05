@@ -1,16 +1,21 @@
 """The criteria's ask written before its send (`docs/plans/2026-12-04-questions-on-plannotator.md`,
 "The criteria answer"): drafted from the task's `criteria.md` (`criteria_draft.py`), stored once as
-`ask/ID/question.md` with the copy of the criteria it attaches beside it, bound to the wait that
-stands, and kept in the record, where each older criteria's ask that still waits is withdrawn in the
-same write."""
+`ask/ID/question.md` with the copy of the criteria beside it, bound to the wait that stands, and
+kept in the record, where each older criteria's ask that still waits is withdrawn in the same
+write.
+
+Its place is read in that write, from the record it changes and the owner's word on the machine
+read inside it (`model/asks/placed.py`, `criteria_kept`): in a talk it waits in the session and
+attaches nothing, and otherwise it goes to the Inbox with the copy attached. The check of a task
+that goes alone runs again there (`criteria_put.asked_of_him`): a "go alone" said since the
+session's first check refuses the ask in the write, and nothing of it goes on record but its
+stored file."""
 
 from functools import partial
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
-from msgspec.structs import replace
-
-from lem.app.asks import criteria_draft, stored
+from lem.app.asks import criteria_draft, placing, stored, taking
 from lem.app.decisions.writing import updated
 from lem.kernel import clock, files
 from lem.model.asks import criteria_text, made, reading
@@ -39,12 +44,16 @@ def stored_ask(
 
 
 def written(here: Here, record: Record, raw: bytes, session: str | None = None) -> Ask:
-    """The criteria's ask on record with its stored file and its copy, before any send; the
-    session's part `session` above the criteria."""
+    """The criteria's ask on record with its stored file and its copy, in its place, before
+    any send; the session's part `session` above the criteria."""
     draft = criteria_draft.drafted(here, record, raw, session)
     wait = criteria_text.wait_of(record.task, draft.shown)
     ask, digested = stored_ask(here, record, draft)
     bound = made.bound(ask, digested, replaces=None, criteria=wait)
-    ask = replace(bound, attachments=(copy_of(ask),))
-    updated(here.workspace.state, here.slug, partial(criteria_text.kept_with, ask=ask))
-    return ask
+    return kept_in_place(here, bound)
+
+
+def kept_in_place(here: Here, ask: Ask) -> Ask:
+    """The criteria's ask `ask` as its write kept it in its place."""
+    change = partial(placing.criteria_placing, ask=ask, copy=copy_of(ask))
+    return taking.found(updated(here.workspace.state, here.slug, change), ask.id)

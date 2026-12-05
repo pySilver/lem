@@ -1,13 +1,14 @@
-"""An ask in the task's record: kept by its id, its receipt, the replies a session was woken
-for, and the asks a later session or Lem's server must send or read.
+"""An ask in the task's record: kept by its id, its receipt, the replies a session was woken for,
+and the asks a later session or Lem's server must send or read.
 
-An ask with no receipt was written and never reached the Inbox (its session stopped, or the
-Inbox stopped between the write and the send); the next `lem ask show` sends it as the session
-that runs it, with its stored idempotency key (decision 2 of the plan's ladder), and the server
-sends it while the task has no live session. A receipt of a send the Inbox returned from before
-(`replayed`) leaves one already on record as it is: that one names the sender of the message.
-The first receipt keeps on the ask whether its wait counts past the owner's yes
-(`after_yes.py`).
+An ask with no receipt whose place is the Inbox was written and never reached it (its session
+stopped, or the Inbox stopped between the write and the send); the next `lem ask show` sends it
+as the session that runs it, with its stored idempotency key (decision 2 of the plan's ladder),
+and the server sends it while the task has no live session. An ask of a talk waits in the
+session and has no receipt by design: nothing ever sends it. A receipt of a send the Inbox
+returned from before (`replayed`) leaves one already on record as it is: that one names the
+sender of the message. The first receipt keeps on the ask whether its wait counts past the
+owner's yes (`after_yes.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -38,10 +39,13 @@ def kept(record: Record, ask: Ask) -> Record:
 
 
 def unsent(record: Record) -> tuple[Ask, ...]:
-    """The asks with no receipt whose questions still wait, in their order: an ask withdrawn
-    before its send is never sent."""
+    """The asks of the Inbox with no receipt whose questions still wait, in their order: an
+    ask withdrawn before its send is never sent, nor one of a talk, which waits in the
+    session."""
     return tuple(
-        ask for ask in record.task.asks if ask.receipt is None and made.waiting(ask)
+        ask
+        for ask in record.task.asks
+        if ask.place == "inbox" and ask.receipt is None and made.waiting(ask)
     )
 
 
