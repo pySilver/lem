@@ -521,7 +521,12 @@ def test_handover_has_the_shared_style_palette_and_no_inline_styles() -> None:
     board = (assets / "board.css").read_text(encoding="utf-8")
     assert ".doc .box {" in shared
     assert "--you: #" in shared and "--you: #" not in board
-    assert all("--agterm-" not in text for text in (shared, board, pattern))
+    # agterm's variables stand in the one rule of the agterm theme, and nothing declares them
+    theme = shared.split(':root[data-theme="agterm"] {', 1)[1].split("}", 1)[0]
+    assert "var(--agterm-background)" in theme
+    assert "--agterm-" not in shared.replace(theme, "")
+    assert not re.search(r"--agterm-[\w-]+\s*:", theme)
+    assert all("--agterm-" not in text for text in (board, pattern))
 
 
 def test_handover_has_the_original_day_and_night_marks_in_order() -> None:

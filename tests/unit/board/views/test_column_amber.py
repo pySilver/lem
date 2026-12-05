@@ -29,7 +29,8 @@ TIP = "a" * 40
 BASE = "b" * 40
 # The afternoon's task in Waits for you whose pull request is not green.
 RECEIPT = "refund-line-on-receipt"
-TITLE = "Something in amber is in the column: unfold it to see it"
+LABEL = "Something in the column is marked for you"
+TITLE = f"{LABEL}: unfold it to see it"
 
 
 def proposed(number: int, *, green: bool) -> Seen:
@@ -105,6 +106,7 @@ def test_the_head_of_an_amber_column_carries_the_dot_and_no_other_head_does(
     dot = drawn["checks"].one(cls="col-amber")
     assert dot.attrs["id"] == "col-amber-checks"
     assert dot.attrs["title"] == TITLE
+    assert dot.attrs["aria-label"] == LABEL
     assert [key for key, head in drawn.items() if head.all(cls="col-amber")] == [
         "checks"
     ]
