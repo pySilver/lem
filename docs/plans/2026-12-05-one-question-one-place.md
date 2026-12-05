@@ -61,9 +61,13 @@ flowchart TD
      "session"` on `Ask` (`records/asks.py`; default `"inbox"`, so each ask of the release before
      reads as one the Inbox took or owes), send nothing, call no `inboxes.running`, and attach no
      copy of `criteria.md`. Its `say` is the line's prompt alone for a line, and the `lem ask page`
-     line for a page. An Inbox ask is sent as today, and its `say` is one line: the question (the
-     prompt of a one-question ask, else the title), the thread's link, and "or type your answer
-     here"; the whole-picture checks of a page past his yes stay.
+     line for a page. An Inbox ask is sent as today, and its `say` is one line: the question
+     itself, the thread's link, and "or type your answer here". For an ask of more than one
+     question the line names each question by its number and its prompt ("Q1. May the export
+     keep the old column name for one release? Q2. Keep the empty cell for a missing note?"),
+     never the title alone, which `model/asks/checks.py`, `faults`, does not bind to any prompt;
+     a typed answer names the question's number. A test holds an ask of two questions under a
+     title that names neither. The whole-picture checks of a page past his yes stay.
    - The place is read in the write that records the ask, never before it: the change that
      `recorded.written` hands to `updated`, and the write of `criteria_ask.written`, read the
      task's word on the record they change and the machine's word (`alone_read.word()`) inside
