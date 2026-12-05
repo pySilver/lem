@@ -20,6 +20,7 @@ from lem.addons.inbox.messages import Door
 from lem.addons.inbox.records import Record as InboxRecord
 from lem.addons.inbox.week import Local
 from lem.addons.proposals import dropping, note_items
+from lem.ports.plannotator_list import ThreadList
 from lem.ports.plannotator_threads import ThreadRead
 from lem.store import tasks
 from unit.addons.flow.told import (
@@ -52,7 +53,8 @@ OPEN = Door(running=True, url="http://127.0.0.1:19080")
 
 class Inbox:
     """The owner's Inbox at its local address, which answers `read_thread` from the fake's
-    threads and keeps each thread it was asked for."""
+    threads and keeps each thread it was asked for; the list of the threads, which the look of
+    the owner's words asks for at each look, it answers from the fake too."""
 
     def __init__(self, threads: FakePlannotator) -> None:
         self.threads = threads
@@ -65,6 +67,12 @@ class Inbox:
         call = json.loads(request.content)["params"]
         assert call["name"] == "read_thread"
         given = call["arguments"]
+        if "thread_id" not in given:
+            rows = ThreadList(threads=self.threads.listed(int(given["limit"])))
+            listed = {"structuredContent": msgspec.to_builtins(rows)}
+            return httpx.Response(
+                200, json={"jsonrpc": "2.0", "id": 1, "result": listed}
+            )
         self.asked.append(given)
         found = ThreadRead(thread=self.threads.thread(given["thread_id"]))
         result = {"structuredContent": msgspec.to_builtins(found)}

@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.owner.busy_marks import going
 from lem.app.owner.busy_repos import Binder, Swept, reached, sweep_of
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.owner import alone
 from lem.records.base import Frozen, Moment
@@ -27,6 +28,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.busy import Busy
+
+
+BACK = "The owner is back: each task that went alone only because he was busy asks him again."
 
 
 class Heard(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -82,3 +86,17 @@ def backed(home: Path, checkouts: tuple[Path, ...], heard: Busy) -> Heard:
     now, written = busy.said(home, heard)
     found = tuple(came_back(checkout, before, now) for checkout in checkouts)
     return heard_of(now, found, written=written)
+
+
+def line_of(said: Busy, done: Heard) -> str:
+    """The line for the owner after his word `said`: "busy" or "back" in force, or that a word
+    older than the one in the file changes nothing."""
+    since = clock.minute(done.since)
+    if done.word != said.word:
+        return (
+            f"The owner's {said.word} of {clock.minute(said.at)} is older than his "
+            f"{done.word} of {since}, and changes nothing."
+        )
+    if done.word == "back":
+        return BACK
+    return f"The owner is busy since {since}: every task of this machine goes alone."

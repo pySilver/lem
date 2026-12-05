@@ -99,7 +99,7 @@ def took(
     `reply_id`, or every one with no reply named, as his "go alone" takes them before Lem
     takes his questions (`app/tasks/alone_acts.py`)."""
     state = places.workspace(folder).state
-    read = inbox_thread.read(release.checked(state, slug), reply_id, plannotator)
+    read = inbox_thread.read(state, release.checked(state, slug), reply_id, plannotator)
     where = criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator)
     now = Taking(where=where, unhandled=read.unhandled)
     parts = [one_ask(now, *pair) for pair in read.messages]

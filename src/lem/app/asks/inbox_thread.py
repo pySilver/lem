@@ -2,24 +2,29 @@
 message, the owner's replies after an ask's message that no `took` handled, and his own words in
 them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
 
-Each thread is read once (`read_thread`, `format: "full"`). The reply the session names must be
-a message of the owner in one of them; the owner's "go alone" names none, and reads them all.
+The task's threads are those its asks' receipts name and those of the Inbox's list whose name is
+its slug (`inbox_words.ids_of`, one list call), so a reply under a message of the server's that
+no ask names is found too. Each thread is read once (`read_thread`, `format: "full"`). The reply
+the session names must be a message of the owner in one of them; the owner's "go alone" names
+none, and reads them all. A reply whose whole text is one of his five words is his word, which
+`app/owner/heard.py` takes, and no answer (`replies.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox as inboxes
-from lem.app.asks import inbox_read, replies
+from lem.app.asks import inbox_read, inbox_words, replies
 from lem.app.asks.took_out import Note, notes_of
 from lem.kernel.errors import Refusal
 from lem.model.asks import made
-from lem.ports.plannotator_threads import ThreadMessage
+from lem.ports.plannotator_threads import Thread, ThreadMessage
 from lem.records.asks import Ask
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.ports.plannotator import Plannotator
-    from lem.ports.plannotator_threads import Thread
     from lem.records.record import Record
 
 type Replies = tuple[replies.Reply, ...]
@@ -35,7 +40,7 @@ class ThreadsRead(Frozen, frozen=True, kw_only=True):
 
 
 def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
-    """Refuse a reply that is no message of the owner in a thread of the task's asks."""
+    """Refuse a reply that is no message of the owner in a thread of the task."""
     people = {
         one.id
         for thread in threads.values()
@@ -45,7 +50,7 @@ def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
     if reply_id not in people:
         raise Refusal(
             "no-reply",
-            f"{reply_id} is no reply of the owner in a thread of {slug}'s asks",
+            f"{reply_id} is no reply of the owner in a thread of {slug}",
             f"lem ask show {slug} lists his replies by their ids",
         )
 
@@ -74,25 +79,19 @@ def unhandled_of(threads: dict[str, Thread], asks: tuple[Ask, ...]) -> Replies:
     return tuple(found)
 
 
-def threads_of(record: Record, plannotator: Plannotator) -> dict[str, Thread]:
-    """Each thread of the task's sent asks, read once."""
-    ids = dict.fromkeys(
-        ask.receipt.thread_id for ask in record.task.asks if ask.receipt
-    )
-    return {thread_id: plannotator.thread(thread_id) for thread_id in ids}
-
-
 def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
     """His own words in the reply `reply`, as its note."""
     return notes_of((inbox_read.own_words(reply.body),), reply=reply.id)
 
 
-def read(record: Record, reply_id: str | None, plannotator: Plannotator) -> ThreadsRead:
+def read(
+    state: Path, record: Record, reply_id: str | None, plannotator: Plannotator
+) -> ThreadsRead:
     """The task's threads after the owner's reply `reply_id`, or with no reply named, as the
     owner's "go alone" reads them before it takes his questions; refused with no Inbox that
     runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
-    threads = threads_of(record, plannotator)
+    threads = inbox_words.threads_of(state, record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
     sent = tuple(ask for ask in record.task.asks if ask.receipt)

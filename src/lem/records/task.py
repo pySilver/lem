@@ -62,7 +62,9 @@ class Task(Frozen, frozen=True, kw_only=True):
     `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a
     breaker), and the cards of the release before, which stay readable and are no longer
     written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
-    thread (`records/asks.py`)."""
+    thread (`records/asks.py`); `heard` are the ids of the owner's replies in the task's Inbox
+    threads that Lem took as his word ("go alone", "with me", "busy", "back"), so that no reply
+    runs twice (`app/owner/heard.py`)."""
 
     slug: Slug
     ask: str
@@ -94,3 +96,4 @@ class Task(Frozen, frozen=True, kw_only=True):
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
     asks: tuple[Ask, ...] = ()
+    heard: tuple[str, ...] = ()

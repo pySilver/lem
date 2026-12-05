@@ -31,8 +31,7 @@ def run(call: Call) -> Envelope:
     """The owner is back, on every task of this machine."""
     heard = Busy(word="back", at=clock.now(), machine=machine.name())
     done = busy.backed(paths.home(os.environ), machine.checkouts(), heard)
-    say = "The owner is back: each task that went alone only because he was busy asks him again."
-    return here.enveloped(done, say)
+    return here.enveloped(done, busy.line_of(heard, done))
 
 
 COMMAND = click.Command(

@@ -14,6 +14,9 @@ reply no `took` handled, for the session's read; an answer Lem cannot read, his 
 pick too, comes back in `unread`, and its reply stays unhandled. `--typed`: his words as the
 answer to the question ASK/N, typed in the terminal or written in a reply with no pick (`--reply`
 names that reply, handled once no other question of the ask holds words of it that no take read).
+`--inbox` first takes each reply of the owner's in the task's threads whose whole text is one of
+his five words ("go alone", "go alone, plan only", "with me", "busy", "back") as his word, which
+no other take ran before, and lists each in `words`: such a reply is no answer.
 
 The first answer of each question is recorded with the withdrawal of the questions it answered
 in the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the
@@ -34,6 +37,7 @@ from lem.app.asks import inbox, took_inbox, took_page, took_typed
 from lem.app.asks.took_out import PageEnd, Took, Typed
 from lem.cli import place
 from lem.cli.checks import Given, exactly_one
+from lem.cli.owner import machine
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_pages import AnnotateEnd
 
@@ -77,7 +81,9 @@ def run(call: Call) -> Took:
     folder = place.folder()
     bound = inbox.bound(folder, os.environ)
     if call.reply_id is not None:
-        return took_inbox.took(folder, call.slug, call.reply_id, bound)
+        words = machine.words_of(folder, call.slug, bound)
+        took = took_inbox.took(folder, call.slug, call.reply_id, bound)
+        return msgspec.structs.replace(took, words=words)
     if call.typed is not None:
         return took_typed.took(folder, call.slug, typed_of(call, call.typed), bound)
     return took_page.took(folder, call.slug, ended_of(call), bound)

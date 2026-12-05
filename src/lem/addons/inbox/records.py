@@ -43,15 +43,27 @@ class Entry(Frozen, frozen=True, kw_only=True):
     kept: bool = False
 
 
+class Taken(Frozen, frozen=True, kw_only=True):
+    """A task's thread and the owner's last message in it whose words the look took
+    (`words_taken.py`)."""
+
+    thread: str
+    message: str
+
+
 class Record(Frozen, frozen=True, kw_only=True):
     """The board's last state of the Inbox, with the keys of the effects the last look had no
-    time for, which the next look makes first (`unreached`)."""
+    time for, which the next look makes first (`unreached`), and, for each task's thread, the
+    owner's last message in it whose words the look took, so that the look reads a thread again
+    only after a new message of his (`taken`, a key beside the old ones: the two-release
+    rule)."""
 
     door: Door = Door()
     entries: tuple[Entry, ...] = ()
     problem: str | None = None
     looked: Moment | None = None
     unreached: tuple[str, ...] = ()
+    taken: tuple[Taken, ...] = ()
 
 
 class Look(Frozen, frozen=True, kw_only=True):

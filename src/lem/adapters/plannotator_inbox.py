@@ -16,6 +16,7 @@ from lem.adapters.plannotator_run import PROGRAM, PlannotatorRun, decoded, refus
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
+from lem.ports.plannotator_list import ThreadList, ThreadRow, list_call
 from lem.ports.plannotator_threads import Thread, ThreadRead
 
 STATUS = ("inbox", "status", "--json")
@@ -26,7 +27,7 @@ CALL = "plannotator inbox call"
 
 
 class InboxCalls(PlannotatorRun):
-    """The Inbox's status, a message, and a thread."""
+    """The Inbox's status, a message, a thread, and the list of the project's threads."""
 
     def status(self) -> InboxStatus:
         """Whether the Inbox runs, with no command that can start it."""
@@ -58,6 +59,12 @@ class InboxCalls(PlannotatorRun):
         the Inbox gives only the newest messages in full and the older ones as lines."""
         said = self.called("read_thread", {"thread_id": thread_id, "format": "full"})
         return decoded(said, ThreadRead, f"{CALL} read_thread").thread
+
+    def listed(self, limit: int) -> tuple[ThreadRow, ...]:
+        """The checkout project's threads of any session, archived ones too, newest activity
+        first, up to `limit`."""
+        said = self.called("read_thread", list_call(limit, str(self.checkout)))
+        return decoded(said, ThreadList, f"{CALL} read_thread").threads
 
     def called(self, action: str, given: dict[str, object]) -> str:
         """`plannotator inbox call ACTION -` with `given` as its JSON, once the Inbox runs."""
