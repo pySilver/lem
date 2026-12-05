@@ -1,12 +1,12 @@
 """Lem takes the options of a task that goes alone (`docs/plans/2026-12-05-go-alone-and-the-count-of-
-waits.md`, criteria 1, 3, 4 and 7, task 2): `lem ask put` sends nothing and logs each recommended
+waits.md`, criteria 1, 3 and 7, task 2): `lem ask put` sends nothing and logs each recommended
 option as a decision of Lem's, with the owner's merge mark; the criteria's ask stays off his Inbox
 but under "busy" for a request somebody else wrote; a pick taken after the pull request opened is
-edited into its text at once, and the merge agent's call waits while that text waits; and the
-breaker still stops the task and asks him."""
+edited into its text at once, and the merge agent's call waits while that text waits. The case
+of criterion 4, the breaker, is in `test_alone_breaker.py`."""
 
 import os
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -17,23 +17,18 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.plannotator import FakePlannotator
 from fakes.ports import fake_ports
-from fakes.records import record as fake_record
-from lem.addons.inbox import source
-from lem.addons.inbox.prepare import prepare as draft
 from lem.app.asks import criteria_put, put, put_alone, recorded
 from lem.app.landing import merge_picks, text_now
 from lem.app.landing import world as landing_world
-from lem.app.sessions.here import Here
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
-from lem.model.decisions import breaker, log, marks
-from lem.model.owner import merge_calls, waiting
-from lem.model.owner.looks import Look, Session
+from lem.model.decisions import log, marks
+from lem.model.owner import merge_calls
+from lem.model.owner.looks import Look
 from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import Pull
 from lem.records.busy import Busy
-from lem.records.decisions import Breaker, Taken
-from lem.records.holds import BreakerHold
+from lem.records.decisions import Taken
 from lem.records.task import Shape
 from lem.store import busy as busy_file
 from lem.store import places, tasks
@@ -330,54 +325,6 @@ def test_a_due_text_with_no_line_to_add_is_cleared_by_the_next_try(
 
 def test_no_pull_request_on_record_edits_nothing(world: World) -> None:
     assert text_now.edited(world.reach.here.where, SLUG, world.reach.here.ports) == ()
-
-
-# ---- criterion 4: the breaker still stops the task and asks him ----
-
-
-@pytest.mark.parametrize("by", ["word", "busy"])
-def test_a_task_that_goes_alone_and_trips_the_breaker_holds_and_its_message_goes_out(
-    tmp_path: Path, by: str
-) -> None:
-    state = tmp_path / ".lem" / "state"
-    git = ModelGit(checkout=tmp_path)
-    here = Here(
-        where=places.Workspace(checkout=tmp_path, lem=state.parent, state=state),
-        ports=fake_ports(git, LocalForge(remote=git)),
-    )
-    state.mkdir(parents=True)
-    fields = {"mode": "alone", "mode_since": MORNING} if by == "word" else {}
-    record = fake_record(SLUG, status="building", owner_review=MORNING, **fields)
-    said = None
-    if by == "busy":
-        said = msgspec.convert({"word": "busy", "at": EIGHT, "machine": "m"}, Busy)
-    made = Breaker(
-        id=1,
-        at=EIGHT,
-        cause="irreversible",
-        what="Drop the old export table",
-        document="breaker-1.md",
-        handoff="handoff.md",
-        irreversible="data",
-    )
-    record = breaker.tripped(record, breaker=made, why="the next step", now=EIGHT)
-    assert isinstance(record.task.hold, BreakerHold)
-    folder = here.folder(SLUG)
-    folder.mkdir(parents=True)
-    (folder / made.document).write_text(
-        "## Drop the old export table\n\nThe old exports are lost.", encoding="utf-8"
-    )
-    look = Look(record=record, session=Session(live=True, since=EIGHT), busy=said)
-    later = EIGHT + timedelta(minutes=5)
-    (row,) = waiting.rows((look,), now=later)
-    assert row.kind == "breaker"
-    facts = source.RowFacts(row=row, look=look, claude="first", now=later)
-    wait = source.wait_of(facts)
-    assert wait is not None
-    sent = draft(here, "https://board.test.invalid", (facts,), wait)
-    assert sent.payload is not None
-    assert "The old exports are lost." in sent.payload.body
-    assert all(choice in sent.payload.body for choice in ("Help", "Park", "Drop"))
 
 
 def test_the_picks_of_his_go_alone_after_the_pull_request_opened_go_into_its_text(
