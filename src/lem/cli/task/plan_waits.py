@@ -2,13 +2,14 @@
 
     lem task plan-waits SLUG
 
-The lead runs it when it stops after the plan (its brief's `stop after the plan: yes`, or the
-owner's "go alone, plan only"), after `lem task planned`: the task stays `planned`, held for the
-owner with the line `the owner reads the plan` (`model/task/plan_read.py`). The board's server
-sends the plan to the task's thread in his Inbox, with Build and Drop; his `lem task build` or
-his drop ends the wait. Its `say` is the one line the session shows: the plan that waits, the
-board's address of the task's thread, and that he may type his answer in the session. Refused
-for a task that is not planned with its plan on record, and for one that another hold keeps.
+The lead runs it when it stops after the plan (the task's record says `plan_only`, which the open
+of a plan only or the owner's "go alone, plan only" sets), after `lem task planned`: the task
+stays `planned`, held for the owner with the line `the owner reads the plan`
+(`model/task/plan_read.py`). The board's server sends the plan to the task's thread in his Inbox,
+with Build and Drop; his `lem task build` or his drop ends the wait. Its `say` is the one line the
+session shows: the plan that waits, the board's address of the task's thread, and that he may
+type his answer in the session. Refused for a task that is not planned with its plan on record,
+and for one that another hold keeps.
 """
 
 import click
