@@ -33,10 +33,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Another program's settings stay where that program keeps them.** Lem never moves, links or
   reshapes `.revmux`; the learn stage may write a line there, and names what changed and why.
   (2026-11-14)
-- **Three more commands are no commands of his, and two recipes of the agterm cookbook become
+- **Three more commands are no commands of his, and one recipe of the agterm cookbook becomes
   required.** Lem calls `/lem ask` by itself; there is no `/lem annotate` and no `lem-backlog`
-  skill: `/webrev` (the way to mark up a plan or a document) and `/backlog` are required recipes,
-  none copied into Lem. (2026-11-15, 2026-11-18)
+  skill: `/backlog` is a required recipe, not copied into Lem, and `/webrev` is neither required
+  nor recommended. (2026-11-15, 2026-11-18, 2026-12-05)
 - **Lem is an app and its skills, and may take two steps to set up.** "(app + skills) so be it".
   The skills stay a Claude Code or Codex plugin, and the correction hook comes with it.
   (2026-11-17, 2026-11-23)
@@ -232,12 +232,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   thread in the Inbox on the phone. Lem makes no card on the Plannotator Board and reads none: a
   move there tells no agent, and "The board is a fragile part of integration". (2026-11-14,
   2026-12-01, 2026-12-05)
-- **Lem writes each question once, as markdown with question blocks, in the task's thread in the
-  Inbox; at the Mac it also opens as a Plannotator page over the task's session, or as a line in the
-  terminal with the thread's link, and his answer in either place closes it.** "ideally I should
-  be able to answer anywhere"; a page he closes sends the agent back to the chat. After his yes one
-  page holds all he needs to decide, with "step by step user stories and flow charts". (2026-11-15,
-  2026-12-01, 2026-12-03)
+- **A question of a task has one place, and the moment decides it. In a talk he is in: one simple
+  question is a line in the terminal of that session, and several questions with context, or the
+  criteria for his yes, are one Plannotator page over that session. In each other case it is the
+  task's thread in the Inbox.** No question goes to two places, and none moves by itself: "messages
+  going to both ways in case I suddenly leave the computer. That's madness." Only his "go alone"
+  moves a task away from him. (2026-11-15, 2026-12-01, 2026-12-05)
 - **What reaches across tasks is Lem's server; a task's session closes itself after its
   landing.** The server runs `lem land merged` and a landed task's cleanup, wakes a task's
   session and brings it his Inbox reply; it never types into a session, selects one without his
