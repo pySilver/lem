@@ -14,7 +14,7 @@ keeps its own path, and the criteria's ask is no such question (`lem criteria ap
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.asks import made
+from lem.model.asks import alone_picks, made
 from lem.model.decisions import log
 from lem.model.owner import alone
 from lem.model.task import merge_mark
@@ -27,8 +27,6 @@ if TYPE_CHECKING:
     from lem.records.asks import Question
     from lem.records.busy import Busy
     from lem.records.record import Record
-
-WHY = "the task goes alone"
 
 
 class Taken(Frozen, frozen=True, kw_only=True):
@@ -57,7 +55,8 @@ def unguessed(slug: str, parsed: Parsed) -> Refusal | None:
         f"{slug} goes alone, and Lem takes a question's recommended option for the owner: "
         f"no option is recommended for {listed}",
         f"log your own guess with lem decisions log {slug} --by lem --what QUESTION --chose "
-        f'GUESS --why "{WHY}", take that question out of the file, and put the rest again',
+        f'GUESS --why "{alone_picks.WHY}", take that question out of the file, and put the '
+        "rest again",
     )
 
 
@@ -68,7 +67,7 @@ def pick_of(record: Record, question: Question, now: datetime) -> tuple[Record, 
     asked = log.Logged(
         what=question.prompt or f"question {question.number}",
         chose=chose,
-        why=WHY,
+        why=alone_picks.WHY,
         by="lem",
     )
     record = log.logged(record, asked=asked, now=now)

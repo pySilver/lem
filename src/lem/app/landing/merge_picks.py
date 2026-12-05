@@ -16,24 +16,26 @@ from lem.model.landing import green_owner
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
     from lem.records.record import Record
 
 HEADINGS = ("## Decisions of the build", "## Decisions")
 NONE = "none"
 
 
+def one_lab_of(record: Record) -> OneLab:
+    """The pull request's `branch.one_lab`, as the proposal on record took it."""
+    landing = record.landing
+    return green_owner.one_lab(landing.proposed if landing else None)
+
+
 def lines(record: Record) -> tuple[str, ...]:
     """The line of each decision of Lem's, as the decisions' part of the text writes it."""
-    landing = record.landing
-    one_lab = green_owner.one_lab(landing.proposed if landing else None)
-    lems = (
-        found
+    one_lab = one_lab_of(record)
+    return tuple(
+        pr_decisions.line_of(found, one_lab)
         for found in record.task.decisions
         if isinstance(found, Taken) and found.by == "lem"
-    )
-    return tuple(
-        f'- {found.what}: "{found.chose}"{pr_decisions.after(found, one_lab)}'
-        for found in lems
     )
 
 

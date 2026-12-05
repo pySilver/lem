@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import merge_picks, pr_decisions
 from lem.model.criteria.unblocked import unblocked
-from lem.model.landing import green_owner
 from lem.model.task import went_alone
 from lem.records.decisions import Taken
 
@@ -46,10 +45,9 @@ def criterion_lines(one: Criterion) -> str:
 
 def others(record: Record) -> tuple[str, ...]:
     """The line of each decision of the record that Lem did not take for the owner."""
-    landing = record.landing
-    one_lab = green_owner.one_lab(landing.proposed if landing else None)
+    one_lab = merge_picks.one_lab_of(record)
     return tuple(
-        f'- {found.what}: "{found.chose}"{pr_decisions.after(found, one_lab)}'
+        pr_decisions.line_of(found, one_lab)
         for found in record.task.decisions
         if isinstance(found, Taken) and found.by != LEM
     )

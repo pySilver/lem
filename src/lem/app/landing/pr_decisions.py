@@ -83,6 +83,11 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
     return line
 
 
+def line_of(decision: Taken, one_lab: experts.OneLab) -> str:
+    """One decision's line: what it decided, the option it took, and what follows it."""
+    return f'- {decision.what}: "{decision.chose}"{after(decision, one_lab)}'
+
+
 def lines(record: Record, one_lab: experts.OneLab) -> Lines:
     """Each stop of the breaker, then each decision of the record."""
     task = record.task
@@ -92,9 +97,7 @@ def lines(record: Record, one_lab: experts.OneLab) -> Lines:
         if isinstance(found, Breaker)
     )
     taken = tuple(
-        f'- {found.what}: "{found.chose}"{after(found, one_lab)}'
-        for found in task.decisions
-        if isinstance(found, Taken)
+        line_of(found, one_lab) for found in task.decisions if isinstance(found, Taken)
     )
     return stops + taken
 
