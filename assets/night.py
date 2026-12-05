@@ -4,7 +4,8 @@ night color.
     night.py SOURCE TARGET
 
 `assets/lem-night.svg` and `assets/lem-mark-night.svg` are this script's output from
-`lem.svg` and `lem-mark.svg`, and `tests/lem-settings.sh` fails when one of them is not.
+`lem.svg` and `lem-mark.svg`, and `tests/unit/guides/test_logo.py` fails when one
+of them is not.
 So the drawing is changed in the day file only, and the night file is written again; a
 color changes here.
 
