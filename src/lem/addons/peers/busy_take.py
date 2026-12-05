@@ -13,8 +13,8 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.addons.peers import busy_reach
 from lem.app.owner import busy as owner_busy
+from lem.app.tasks import alone_reach
 from lem.board import workspaces
 from lem.records.busy import Busy
 from lem.store import busy
@@ -51,6 +51,7 @@ def taken(home: Path, bind: Binder, heard: Busy) -> bool:
 
 def by_state(state: State, heard: Busy) -> bool:
     """Take the word `heard` of a joined machine by the board server whose app's state is
-    `state`, with its Lem's home folder and its environment."""
-    bind = partial(busy_reach.reach_of, state.home, state.environ)
+    `state`, with its Lem's home folder and its environment: each repository in no session, as
+    the server takes a word from the Inbox (`alone_reach.served`)."""
+    bind = partial(alone_reach.served, environ=state.environ)
     return taken(state.home, bind, heard)

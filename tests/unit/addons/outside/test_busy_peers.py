@@ -16,11 +16,13 @@ import msgspec
 import pytest
 
 from fakes.peers import looked
-from lem.addons.peers import busy_reach, busy_take, busy_word, registry, table
+from lem.addons.peers import busy_take, busy_word, registry, table
+from lem.app import wiring
 from lem.app.owner import busy as owner_busy
-from lem.app.tasks import alone_read
+from lem.app.tasks import alone_read, alone_reach
 from lem.board import machine, workspaces
-from lem.kernel import clock, folders
+from lem.kernel import clock, folders, paths
+from lem.ports.place import Place
 from lem.records.busy import Busy
 from lem.store import busy
 from unit.asks import world as asks
@@ -28,6 +30,7 @@ from unit.board.acts.conftest import board_of
 from unit.owner import alone_world
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
     from lem.app.tasks.alone_reach import Reach
@@ -87,16 +90,42 @@ def mac_of(home: Path, checkout: Path) -> Mac:
 def served(mac: Mac, monkeypatch: pytest.MonkeyPatch) -> None:
     """The board server of `mac` reaches its repository through the case's fakes."""
 
-    def reach_of(home: Path, environ: object, folder: Path) -> Reach:
-        assert home == mac.home
+    def reach_of(folder: Path, environ: Mapping[str, str]) -> Reach:
+        assert paths.home(environ) == mac.home
         return mac.bind(folder)
 
-    monkeypatch.setattr(busy_reach, "reach_of", reach_of)
+    monkeypatch.setattr(alone_reach, "served", reach_of)
 
 
 @pytest.fixture
 def mini(tmp_path: Path) -> Mac:
     return mac_of(tmp_path / "mini-home", tmp_path / "mini")
+
+
+def test_a_joined_machines_word_reaches_a_repository_in_no_session_and_with_no_caller(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout = tmp_path / "shop"
+    (checkout / ".git").mkdir(parents=True)
+    (checkout / ".lem").mkdir()
+    places: dict[str, Place] = {}
+
+    def adapter(module: str, place: Place) -> str:
+        places[module] = place
+        return module
+
+    monkeypatch.setattr(wiring, "adapter", adapter)
+    config = str(tmp_path / "config")
+    environ = {"XDG_CONFIG_HOME": config, "PLANNOTATOR_SESSION_TAG": "claude-code:his"}
+    reach = alone_reach.served(checkout, environ)
+    home = paths.home(environ)
+    assert reach.here.caller is None
+    assert reach.here.home == home
+    assert reach.here.where.checkout == checkout.resolve()
+    assert reach.inbox == "lem.adapters.plannotator"
+    inbox = places["lem.adapters.plannotator"]
+    assert dict(inbox.environ) == {"XDG_CONFIG_HOME": config}
+    assert (inbox.home, places["lem.adapters.git_cli"].home) == (home, home)
 
 
 def test_a_newer_word_of_a_joined_machine_is_taken_as_the_owners_command_takes_it(
