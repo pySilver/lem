@@ -17,6 +17,7 @@ from lem.app.owner import forge
 from lem.board.duties import merge as merge_duty
 from lem.board.views import where
 from lem.board.views.timeline import moves
+from lem.board.views.world import Seen
 from lem.model.decisions import log, marks
 from lem.model.landing import (
     behind_kept,
@@ -199,7 +200,7 @@ def test_said_after_a_read_that_said_merge_the_server_merges_nothing_and_he_is_c
         ("review", merge.REVIEWS),
         ("merge", merge.REVIEWS),
     ]
-    assert where.merge(said, rows[0]).endswith(
+    assert where.merge(Seen(record=said), rows[0]).endswith(
         "The owner said he reviews this one before the merge."
     )
 

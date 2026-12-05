@@ -107,7 +107,7 @@ def test_a_breaker_with_no_session_says_first_to_open_one_then_where_its_task_is
     assert shown.waits is not None
     assert (
         shown.waits.where
-        == f"{where(found, shown.rows[0])} {answer(found.record.task)}"
+        == f"{where(found, shown.rows[0])} {answer(found.record.task, busy=found.busy)}"
     )
     assert "/lem park gift-note" in shown.waits.where
 
@@ -557,7 +557,9 @@ def test_a_task_with_a_second_row_beside_no_session_is_answered_where_that_row_s
         found = owed.seen(seen, "gift-note")
         first = where(found, shown.rows[0])
         assert shown.waits is not None
-        assert shown.waits.where == f"{first} {answer(found.record.task)}"
+        assert (
+            shown.waits.where == f"{first} {answer(found.record.task, busy=found.busy)}"
+        )
         assert first.startswith(OPEN)
 
 

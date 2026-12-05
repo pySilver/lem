@@ -95,7 +95,7 @@ def test_a_board_read_after_an_interrupted_criteria_change_shows_the_file_it_rea
     assert finished.resumed
     card = draw((("criteria.md", sheet.read_text()),))
     assert card.criteria and card.criteria.text == CHANGED
-    assert card.words == approve.ELSEWHERE
+    assert card.words == approve.IN_SESSION
 
 
 def test_the_criteria_changed_from_his_note_wait_for_his_yes_again(
@@ -146,8 +146,7 @@ def test_the_criteria_changed_from_his_note_wait_for_his_yes_again(
     assert card.criteria and card.criteria.text == STOCK_CRITERIA
     assert card.took is None
     assert card.words == (
-        "Approve them, or say what to change, in the task’s session at the Mac, or in its "
-        "thread in your Inbox."
+        "Approve them, or say what to change, in the task’s session at the Mac."
     )
 
 
@@ -158,7 +157,7 @@ def test_a_page_away_from_the_mac_says_the_same_words_of_where_he_approves_them(
     away = changed(found, viewer=replace(found.viewer, local=False))
     card = criteria(away, owed.seen(away, STOCK)).approve
     assert card is not None
-    assert card.words == approve.ELSEWHERE
+    assert card.words == approve.IN_SESSION
 
 
 def test_his_answer_on_record_waits_for_the_task_s_session(tmp_path: Path) -> None:
