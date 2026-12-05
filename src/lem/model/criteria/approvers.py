@@ -15,6 +15,7 @@ from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
+    from lem.records.approvals import Approval
     from lem.records.busy import Busy
     from lem.records.task import Task
 
@@ -84,6 +85,12 @@ def by_lem(
     )
 
 
+def grew(kept: Approval, sheet: Sheet) -> bool:
+    """Whether a fast-track task approved without him grew into a full change, which needs that
+    track's approval: in a night's task, or in a task of the day that goes alone."""
+    return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
+
+
 def by_alone(
     task: Task, sheet: Sheet, other: str | None, busy: Busy | None
 ) -> Refusal | None:
@@ -91,7 +98,9 @@ def by_alone(
     alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`)."""
     if task.night is None:
         rule = alone.alone(task, busy)
-        return alone_approval.of_the_day(task, sheet, other, rule)
+        approvals = task.criteria.approvals
+        grown = bool(approvals) and grew(approvals[-1], sheet)
+        return alone_approval.of_the_day(task, sheet, other, rule, grown=grown)
     return by_night(task, sheet, other)
 
 
@@ -107,7 +116,7 @@ def by_night(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
         )
     approvals = task.criteria.approvals
     kept = approvals[-1] if approvals else None
-    if kept is None or kept.by == "lem" or alone_approval.grew(kept, sheet):
+    if kept is None or kept.by == "lem" or grew(kept, sheet):
         return None
     return Refusal(
         APPROVED,

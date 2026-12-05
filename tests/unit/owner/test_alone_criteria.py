@@ -232,7 +232,11 @@ def test_an_approval_on_record_with_no_wait_refuses_and_a_task_with_him_refuses(
     stored = world.read(checkout)
     later = replace(stored.task, mode="alone", mode_since=EIGHT)
     found = alone_approval.of_the_day(
-        later, sheet_of(world.FULL, "criteria.md"), None, alone.alone(later, None)
+        later,
+        sheet_of(world.FULL, "criteria.md"),
+        None,
+        alone.alone(later, None),
+        grown=False,
     )
     assert found is not None
     assert found.code == "approved"
