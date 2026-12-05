@@ -160,9 +160,13 @@ sequenceDiagram
    one does. A task whose session the guard logged as stopped keeps today's rule
    (`source.eligible_rows`): its one note stands for its other rows, the merge's too, and says
    what he can do; this task does not change which row reaches him.
-3. **The explainer page** (criteria 2, 4). A setting `branch.explainer`, `true` by default, in
-   the project's file, and in the developer's own files as `false` only (as `land` takes only
-   `"owner"` there). The finder of the skill (`cli/doctor/explainer.py`'s folders and plugins)
+3. **The explainer page** (criteria 2, 4). A setting `branch.explainer`, on by default, taken
+   only in the developer's own files (`.lem/settings.local.toml` and the home file) and only as
+   `false` (as `land` takes only `"owner"` there, `personal.OwnBranch`). The project's file does
+   not take it: that file is committed, and a checkout on another machine with the release before
+   would refuse a key it does not know (`settings/files.keyed`). The developer's own files are
+   read by the one app of their machine (`harness/claude-code.md`, "lem"), so only the release
+   that knows the key reads them once he writes it. The finder of the skill (`cli/doctor/explainer.py`'s folders and plugins)
    moves to `adapters/` so that the doctor, `lem land` and the server read one rule. The page is
    no step of the landing: `phases.due` and `lem land next SLUG` do not change, and name the
    owner's merge as today, so his merge from the board or a session (`merge_step.allowed`,
