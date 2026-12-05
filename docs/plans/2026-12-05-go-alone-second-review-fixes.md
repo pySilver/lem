@@ -99,7 +99,18 @@ flowchart TD
    does not hold or is not newer, and `making` writes nothing for `()` with the record unchanged.
    The cases `test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open` and
    `test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions` of
-   `tests/unit/owner/test_busy.py` assert no wake too. "go alone" and "with me" keep their rule: a word that is not newer than the task's
+   `tests/unit/owner/test_busy.py` assert no wake too.
+   The same "busy" heard again on a task that owes only an effect (`busy_task.one_owed`, the run
+   of `alone_acts.ran` with no sweep) wakes the live session when the run cleared an effect,
+   which `app/asks/due.py` `ran` writes on the record: fewer effects due after the run than
+   before (question 5 of the plan talk). That is the chart's "It is swept, and its session gets
+   the line" for an effect, and it reaches the session that a first sweep wrote and stopped
+   before its withdrawal and its wake. An effect that fails again writes nothing and wakes
+   nothing, so a look of the joined machines every 5 seconds (`addons/peers/look.py`
+   `LIST_FRESH`) does not wake the session every 5 seconds while his Inbox does not answer. The
+   case `test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same_busy` of
+   `tests/unit/addons/outside/test_busy_peers.py` asserts the one wake when the withdrawal goes,
+   and a case beside it asserts no wake for a withdrawal that fails again. "go alone" and "with me" keep their rule: a word that is not newer than the task's
    word writes nothing and wakes nothing. How the sweep tells `gone` to wake is the builder's
    choice; the gates (wemake's counts of members and arguments) may decide the place.
    Tests in `tests/unit/owner/test_busy.py`: a typed `lem owner busy` on a task with a live
