@@ -1,8 +1,13 @@
-"""The parts above the plan's question in a task that went alone (`went.py`;
-`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 5 and decision 6): each
+"""The parts above the plan's question in a task that went alone
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 5 and decision 6): each
 option Lem took for the owner first, then the approved criteria, then the other decisions. The
 question under them is the plan's own, with the plan attached and its choices Build and Drop. A
 task that never went alone gets none of these parts, and its message stays as it was.
+
+A task went alone at any time by the one rule the pull request's head reads too
+(`model/task/went_alone.py`): his "go alone" or "busy" left its merge mark, Lem took an option
+for him, or its word or a night sends it alone; the mark and the picks stay after his "with me"
+or "back", so the message still names them.
 
 Each line is Lem's own, read from the task's record: a decision in the form of the pull request's
 part of the decisions (`app/landing/pr_decisions.py`, `merge_picks.py`), and each criterion with
@@ -13,10 +18,10 @@ agent's eats or adds a question.
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import went
 from lem.app.landing import merge_picks, pr_decisions
 from lem.model.criteria.unblocked import unblocked
 from lem.model.landing import green_owner
+from lem.model.task import went_alone
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
@@ -30,6 +35,7 @@ OTHERS = "## The other decisions"
 NO_PICK = "Lem took no option for the owner."
 NO_CRITERIA = "No criteria are on record."
 NO_OTHER = "No other decision is on record."
+LEM = "lem"
 
 
 def criterion_lines(one: Criterion) -> str:
@@ -45,7 +51,7 @@ def others(record: Record) -> tuple[str, ...]:
     return tuple(
         f'- {found.what}: "{found.chose}"{pr_decisions.after(found, one_lab)}'
         for found in record.task.decisions
-        if isinstance(found, Taken) and found.by != went.LEM
+        if isinstance(found, Taken) and found.by != LEM
     )
 
 
@@ -58,10 +64,9 @@ def part(heading: str, lines: tuple[str, ...], empty: str) -> str:
 def parts(found: RowFacts) -> tuple[str, ...]:
     """The parts above the plan's question of a task that went alone, in their order; none
     for a task that never did."""
-    look = found.look
-    record = look.record
+    record = found.look.record
     task = record.task
-    if not went.went_alone(task, look.busy):
+    if went_alone.since(task) is None:
         return ()
     criteria = tuple(map(criterion_lines, task.criteria.criteria))
     return (

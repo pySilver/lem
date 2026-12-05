@@ -14,6 +14,7 @@ from fakes.records import MOMENT
 from lem.addons.inbox import payload, source
 from lem.model.decisions import marks
 from lem.model.owner.looks import Look, Row, Session
+from lem.model.task import merge_mark
 from lem.records.busy import Busy
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
@@ -40,6 +41,7 @@ MARK = Taken(
     why="go alone",
     by="owner",
 )
+BUSY_MARK = replace(MARK, why=merge_mark.busy_why(MOMENT))
 LEAD = Taken(
     id=3,
     at=SAID,
@@ -134,9 +136,11 @@ def test_a_task_that_went_alone_opens_with_lems_options_then_criteria_and_decisi
     assert attached == (PLAN,)
 
 
-def test_a_task_that_goes_alone_by_busy_and_took_no_option_says_so() -> None:
-    busy = Busy(word="busy", at=MOMENT, machine="studio")
-    shown, attached = sent(found(busy, decisions=(LEAD,)))
+@pytest.mark.parametrize("word", ("busy", "back"))
+def test_a_task_that_went_alone_by_busy_and_took_no_option_says_so(word: str) -> None:
+    said = Busy(word="busy", at=MOMENT, machine="studio")
+    now = replace(said, word=word, at=SAID)
+    shown, attached = sent(found(now, decisions=(BUSY_MARK, LEAD)))
     assert shown.startswith(
         "## The options Lem took for the owner\n\nLem took no option for the owner.\n\n"
         "## The approved criteria\n\n1. The export lists"
