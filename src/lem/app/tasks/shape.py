@@ -35,7 +35,9 @@ def shaped(
     record = release.checked(where.state, slug)
     parts = read_checks.checked(where, record, queue)
     words = first_line.gathered(where, record.task)
-    whole = read_facts.shape_of(where, record, shape, queue, owner_wrote=owner_wrote)
+    whole = read_facts.shape_of(
+        where, record, shape, (queue, parts), owner_wrote=owner_wrote
+    )
     return tasks.update(
         where.state,
         slug,

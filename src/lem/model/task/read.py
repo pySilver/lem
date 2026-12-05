@@ -17,8 +17,8 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.task import feature_parts, holds, read_again, read_question, table
-from lem.model.task.behind import STARTED, after_dropped, word
-from lem.model.task.read_parts import Parts
+from lem.model.task.behind import after_dropped, word
+from lem.model.task.read_parts import Parts, unended
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -55,15 +55,17 @@ class Queue(Frozen, frozen=True, kw_only=True):
 def parts_of(task: Task, named: Iterable[Task]) -> Parts:
     """The parts of `task` among the tasks its `after` names (`named`): the parts it keeps,
     and each one that has not landed nor been answered, but one that went on in another part
-    (`feature_parts.went_on`)."""
+    (`feature_parts.went_on`); and each task of its `after` that has not landed nor been
+    answered."""
     tasks = tuple(named)
     found = feature_parts.named_parts(task, tasks)
     gone = feature_parts.went_on(task, tasks)
     statuses = {one.slug: one.status for one in tasks}
-    waits = tuple(
-        slug for slug in found if slug not in gone and statuses.get(slug) not in STARTED
+    return Parts(
+        slugs=found,
+        waits=unended((slug for slug in found if slug not in gone), statuses),
+        unended=unended(task.after, statuses),
     )
-    return Parts(slugs=found, waits=waits)
 
 
 def refusal(
@@ -110,8 +112,7 @@ def removal_refusal(
     removed = tuple(
         one for one in task.after if one not in queue.after and one not in kept
     )
-    unmet = tuple(one for one in removed if others.get(one) not in STARTED)
-    if unmet and task.order is not None:
+    if unended(removed, others) and task.order is not None:
         return Refusal(
             "order",
             f"{task.slug} is queued by the owner's order, and only his word removes it",
@@ -133,14 +134,17 @@ def moved_to(after: tuple[str, ...]) -> tuple[Status, str]:
 
 def queued(record: Record, queue: Queue, now: Moment, parts: Parts) -> Record:
     """The record with the queue the read asks for, its parts kept: queued behind `after`
-    and each part not ended, or shaping."""
+    and each part not ended, or shaping; with his order while a task of it has not ended, else
+    the read's (`read_again.order_kept`)."""
     task = record.task
     status, line = moved_to(parts.waited(queue.after))
     renewed = status == "queued" and task.after != parts.after(queue.after)
     task = replace(
         task,
         after=parts.after(queue.after),
-        order=task.order if task.after and task.order is not None else queue.order,
+        order=read_again.order_kept(
+            task, read_again.Again(order=queue.order, unended=parts.unended)
+        ),
     )
     if renewed:
         task = replace(task, since=now)
