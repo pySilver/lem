@@ -40,3 +40,13 @@ class Due(Frozen, frozen=True, kw_only=True):
     body: str | None = None
     page: int | None = None
     since: Moment
+
+
+class HeldWithdrawal(Frozen, frozen=True, kw_only=True):
+    """The withdrawal of questions of an ask that the Inbox had not taken yet: its words and the
+    part of its key that names why (`model/asks/owed.py`), kept until the receipt of the ask's
+    send gives the keys it names, and the moment it was decided."""
+
+    body: str
+    named: str
+    since: Moment

@@ -52,14 +52,19 @@ class Task(Frozen, frozen=True, kw_only=True):
     with a backlog item's path in it or not, or the item's path alone when the board's "Start a
     task" or the night opened it; `backlog_item` is the item whose work the task does, which its
     branch removes; `after` and `order` queue it behind other tasks, all of them, and by his
-    words; `part_of` is the feature whose branch a part starts from and lands on; `mode` says
-    whether it runs with the owner or alone (a night task); `owner_careful` is when the owner
+    words; `part_of` is the feature whose branch a part starts from and lands on; `mode` is the
+    owner's own word on the task, `alone` from his "go alone" or a night's open, `with-owner`
+    from his "with me" or by default, with its moment in `mode_since` (none by default), and
+    `plan_only` that it stops after its plan, which "go alone, plan only" sets too; whether it
+    goes alone now also reads his "busy" (`model/owner/alone.py`); `owner_careful` is when the owner
     said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
     said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
     `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a
     breaker), and the cards of the release before, which stay readable and are no longer
     written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
-    thread (`records/asks.py`)."""
+    thread (`records/asks.py`); `heard` are the ids of the owner's replies in the task's Inbox
+    threads that Lem took as his word ("go alone", "with me", "busy", "back"), so that no reply
+    runs twice (`app/owner/heard.py`)."""
 
     slug: Slug
     ask: str
@@ -91,3 +96,4 @@ class Task(Frozen, frozen=True, kw_only=True):
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
     asks: tuple[Ask, ...] = ()
+    heard: tuple[str, ...] = ()

@@ -27,21 +27,30 @@ if TYPE_CHECKING:
 UNREAD = "the personas did not read it."
 
 
+def why_alone(record: Record) -> str:
+    """Why Lem approved the criterion without the owner: the night opened the task, or it ran
+    without him by his word or his "busy", the one way a task of the day is approved without
+    him, also when someone else wrote its request (`model/criteria/alone_approval.py`)."""
+    if record.task.night:
+        return "the night opened the task"
+    return "the task ran without the owner"
+
+
 def approved_by(record: Record) -> str:
-    """Who approved the criterion when it was not the owner, and that no persona read it."""
-    approvals = record.task.criteria.approvals
-    newest = approvals[-1] if approvals else None
+    """Who approved the criterion when it was not the owner, and that no persona read it when
+    no read of theirs ended on the very criterion approved (its digest)."""
+    criteria = record.task.criteria
+    newest = criteria.approvals[-1] if criteria.approvals else None
     if newest is None or newest.by not in {"lem", "alone"}:
         return ""
     day = newest.at.date().isoformat()
-    if newest.by == "lem":
-        return f" Lem approved it in the owner's name on {day}; {UNREAD}"
-    opened = (
-        "the night opened the task"
-        if record.task.night
-        else "someone else wrote the request"
+    read = any(
+        one.ended is not None and one.digest == newest.digest for one in criteria.reads
     )
-    return f" Lem approved it on {day} without the owner ({opened}); {UNREAD}"
+    unread = "." if read else f"; {UNREAD}"
+    if newest.by == "lem":
+        return f" Lem approved it in the owner's name on {day}{unread}"
+    return f" Lem approved it on {day} without the owner ({why_alone(record)}){unread}"
 
 
 def criterion(record: Record) -> tuple[Block, ...]:

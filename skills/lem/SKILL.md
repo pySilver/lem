@@ -24,8 +24,8 @@ with the criteria that the personas read and agents grill against the code befor
 that he approves, so that they are the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
 which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a request that is not green, for what
-it found, for a task he said he reviews ("I review this one"), or in every task where the settings
-say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
+it found, for a task he said he reviews ("I review this one") or sent alone ("go alone", or
+"busy"), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
 He answers the shape and a breaker in the task's own session, or in its thread in his Inbox; the
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
@@ -154,7 +154,8 @@ where the shell does not find it.
 
 `/lem` runs in any session: a task's, or one of no task. Read the stage file when the subcommand
 runs, and follow it. Do not read the others. In a task's session, `be-careful`, `standard-track`,
-`drop`, `i-review`, `park`, `land` and `status` with no task named mean that session's task.
+`drop`, `i-review`, `go-alone`, `with-me`, `park`, `land` and `status` with no task named mean
+that session's task.
 
 | Subcommand | Does | Read |
 | --- | --- | --- |
@@ -162,6 +163,8 @@ runs, and follow it. Do not read the others. In a task's session, `be-careful`, 
 | `plan <what>` | as `new`, and the lead stops at the committed plan for the owner to read. A plan is the standard track's, so the ask takes the standard track, and the task's first line says so | `stages/new.md` |
 | `build [<task> or <plan file>]` | the build of a task whose plan the owner read. With no name it lists those tasks and asks which. His "start SLUG now" for a task queued by his order removes the order, and the task starts | `stages/start.md`, "`/lem build`" |
 | `be-careful`, `standard-track`, `drop`, `i-review` `[<task>]` | the owner corrects a task: careful until its merge (the full review), the standard track until its pull request exists, not wanted, or his merge after the merge agent's read ("I review this one"); plain words say each too | `stages/correct.md` |
+| `go-alone`, `with-me` `[<task>]` | the owner lets a task go, or takes it back, at any stage: "go alone" sends it on without him to a pull request whose merge is his, each question of it taking its recommended option as a decision of Lem's; "go alone, plan only" stops it after the committed plan for his read; "with me" brings its questions back to him. Typed in the task's session, as `/lem go-alone SLUG` or `/lem with-me SLUG` in any session, or replied in the task's thread of his Inbox | `stages/correct.md` |
+| `busy`, `back` | the owner's word on every task of this machine and of each machine joined to its board: "busy" sends each task alone as "go alone" does, but a ticket or an item somebody else wrote keeps its criteria for his yes; "back" brings back each task that went alone only by "busy". Typed as `/lem busy` or `/lem back` in any session, or replied in any task's thread | `stages/correct.md` |
 | `park`, `resume` `[<task>]` | the owner puts a task aside, a breaker's answer with his help and `drop`, or goes back to it: a parked task goes on in its own worktree, a dropped one in a new task from its handoff and its branch, and a dropped one the release stop blocked in a new request from its notes and its branch | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
@@ -191,7 +194,10 @@ A question that waits for him stops only the work that needs its answer: the ses
 the rest, and waits when nothing else is left (`prompts/session.md`, "While the owner is needed").
 These waits keep their own stop: the interview and his yes to the criteria (nothing is built
 before his yes), a breaker (it stops its task), a plan he asked to read, and a block of the
-machine, which waits for his "go on".
+machine, which waits for his "go on". A task that goes alone (`alone` in `lem task show SLUG`)
+asks him nothing: its interview and its criteria take the night's path (`stages/interview.md`,
+"Without him"), and only a breaker, a plan he asked to read and a block still wait for him, and,
+under his "busy", the criteria of a request somebody else wrote.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 
@@ -209,10 +215,13 @@ background and a wake-up from the board's server.
   alone too, do where `branch.one_lab` says `agent`, the default. Only
   the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
   "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
-  he helps, parks the task or drops it. No question of his is answered for him: it waits for his
-  own answer, and only the work that needs it waits with it. A night's task runs without him
-  until it ends. A task that ran without him is merged
-  as any other: by the merge agent, or by him when it calls him.
+  he helps, parks the task or drops it. No question of his is answered for him while the task
+  runs with him: it waits for his own answer, and only the work that needs it waits with it. A
+  night's task runs without him until it ends or his "with me", and a task of the day goes alone
+  from his "go alone" on it, or his "busy" on the machine, until his "with me" or "back"
+  (`stages/correct.md`): each of its questions then takes its recommended option, logged as a
+  decision of Lem's, and is never sent. A task he sent alone is his to merge, also when its pull request is green: the merge
+  agent writes its review and calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.
@@ -237,7 +246,8 @@ background and a wake-up from the board's server.
   calls the owner. A careful change still gets the project's full review, and the agent calls him
   for it for the reasons of any change (`prompts/merge.md`, "Decide"): a look that is his, a
   criterion that must change, a change he did not ask for, and the rest of its Call list. `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his,
-  and his word that he reviews a task (`/lem i-review`) makes that task's merge his; his careful
+  and his word that he reviews a task (`/lem i-review`) makes that task's merge his, as his "go
+  alone" on it and his "busy" do; his careful
   word (`/lem be-careful`) gives the full review, not his merge. A gap a builder can
   close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
   change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;

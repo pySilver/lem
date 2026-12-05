@@ -277,10 +277,10 @@ def test_a_grilling_holds_his_turn_until_each_agent_is_closed() -> None:
     reading = a_grilling(grill(1, "fable"), grill(2, "astra", ended=None))
     waits = task_with(reading, hold=world.WAITS)
     assert rules.holds(waits)
-    assert not turns.his_turn(waits)
+    assert not turns.his_turn(waits, None)
     closed = a_grilling(grill(1, "fable"), grill(2, "astra", ended=None, failed="late"))
-    assert turns.his_turn(task_with(closed, hold=world.WAITS))
-    assert turns.his_turn(task_with(None, hold=world.WAITS))
+    assert turns.his_turn(task_with(closed, hold=world.WAITS), None)
+    assert turns.his_turn(task_with(None, hold=world.WAITS), None)
 
 
 def path_with(folder: Path, *, codex: bool) -> str:

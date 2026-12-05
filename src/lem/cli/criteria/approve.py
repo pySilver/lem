@@ -13,8 +13,10 @@ without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.
-`--alone`: the session of a night's task approves FILE without the owner. Neither `--read` nor
-`--alone` is ever his yes.
+`--alone`: the session of a night's task, or of a task that goes alone now by the owner's word
+on it or his "busy", approves FILE without the owner; in a task that goes alone, only after the
+personas' read of those very criteria. Neither `--read` nor `--alone` is ever his yes, and `--small`
+is refused in a task of the day that goes alone.
 
 `--question`: his yes to the criteria's wait that question ID asks (the criteria's ask names it),
 from where it came, recorded on that question in one write with the approval of the task's
@@ -138,7 +140,7 @@ COMMAND = click.Command(
         click.Option(
             ["--alone"],
             is_flag=True,
-            help="the criteria of a night's task, without the owner",
+            help="the criteria of a night's task or one that goes alone, without the owner",
         ),
         click.Option(
             ["--shown"],

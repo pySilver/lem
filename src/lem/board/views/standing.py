@@ -149,7 +149,7 @@ def turn_said(seen: Seen) -> rule.Said:
     if session is not None and session.live and session.working:
         return rule.WORKS
     hold = turns.held(task)
-    if hold is not None and turns.goes_on(task, hold):
+    if hold is not None and turns.goes_on(task, hold, seen.busy):
         return rule.GOES_ON
     if hold is not None and turns.reading(task, hold.since):
         return rule.READING

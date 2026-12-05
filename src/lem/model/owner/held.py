@@ -38,7 +38,7 @@ def hold_rows(look: Look) -> tuple[Row, ...]:
     hold = task.hold
     if isinstance(hold, BreakerHold):
         return () if working else breaker_rows(task, hold)
-    if not isinstance(hold, OwnerHold) or not turns.his_turn(task):
+    if not isinstance(hold, OwnerHold) or not turns.his_turn(task, look.busy):
         return ()
     kind = kind_of(task, hold)
     if (working and kind != PLAN) or answers.answered_hold(task, hold):

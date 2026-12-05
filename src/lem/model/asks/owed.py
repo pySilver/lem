@@ -7,14 +7,15 @@ A withdrawal is one message in the ask's thread with each `MESSAGE/KEY` in `supe
 call for each question. Its idempotency key names the ask and the answer, and its words are kept
 with it, so a second send of it, after a failure, is the same message and changes nothing
 (`plannotator inbox --help`, `idempotency_key`). A page Lem stops is marked `stopped` before its
-process ends, so the wait on that page reads no decision and no fault.
+process ends, so the wait on that page reads no decision and no fault. A withdrawal of an ask the
+Inbox has not taken yet waits for its receipt (`held.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.records.ask_steps import Due
+from lem.records.ask_steps import Due, HeldWithdrawal
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask, State
@@ -22,6 +23,8 @@ if TYPE_CHECKING:
 
 # The questions a withdrawal names, by their numbers in the ask.
 type Numbers = tuple[int, ...]
+# No question that stays as it is.
+KEEP_NONE: frozenset[int] = frozenset()
 
 
 def supersedes_of(ask: Ask, numbers: Numbers) -> tuple[str, ...]:
@@ -91,14 +94,34 @@ def done(ask: Ask, due: Due) -> Ask:
     return replace(ask, due=tuple(kept))
 
 
-def settled(ask: Ask, state: State, words: tuple[str, str], now: Moment) -> Ask:
+def settled(
+    ask: Ask,
+    state: State,
+    words: tuple[str, str],
+    now: Moment,
+    keep: frozenset[int] = KEEP_NONE,
+) -> Ask:
     """`ask` with each question that waits put in `state`, with no answer of the owner, and
     what that owes: their withdrawal, of the message's words and the key's part `words`, and
-    the stop of each page that runs."""
-    numbers = tuple(one.number for one in ask.questions if one.state == "open")
+    the stop of each page that runs. A question withdrawn keeps the moment `now`, which ends its
+    wait in the weekly digest's count. An ask the Inbox has not taken yet keeps the withdrawal's
+    words instead (`held_withdrawal`): its send may be under way, and its receipt puts the
+    withdrawal due with the keys it gives (`model/asks/held.py`). The questions `keep` stay as
+    they are, and an ask with no other question that waits is as it was."""
+    numbers = tuple(
+        one.number
+        for one in ask.questions
+        if one.state == "open" and one.number not in keep
+    )
+    if not numbers:
+        return ask
+    ended = now if state == "withdrawn" else None
     questions = tuple(
-        replace(one, state=state) if one.number in numbers else one
+        replace(one, state=state, withdrawn=ended) if one.number in numbers else one
         for one in ask.questions
     )
-    due = withdrawal(ask, numbers, words, now)
-    return stopped(owing(replace(ask, questions=questions), due), now)
+    held = ask.held_withdrawal
+    if ask.receipt is None and numbers:
+        held = HeldWithdrawal(body=words[0], named=words[1], since=now)
+    kept = replace(ask, questions=questions, held_withdrawal=held)
+    return stopped(owing(kept, withdrawal(ask, numbers, words, now)), now)

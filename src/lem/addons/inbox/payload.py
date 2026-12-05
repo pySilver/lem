@@ -4,7 +4,7 @@ attachments, without it (`refused.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import body, framed, note, refused
+from lem.addons.inbox import alone_plan, body, framed, note, refused
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
@@ -29,7 +29,9 @@ class Material(Frozen, frozen=True, kw_only=True):
     files to attach, each with what it is (the merge agent's review, the explainer page), the
     `Missing:` line of a part with no file, and the pictures of the task's `media/` folder to
     show in the text. No document's own Markdown stands in the message
-    but the breaker's, where an open fence or a block of its own could eat or add a question."""
+    but the breaker's, where an open fence or a block of its own could eat or add a question. The
+    parts above the plan's question in a task that went alone are Lem's own lines from the
+    task's record, each line that would open a block unblocked (`alone_plan.py`)."""
 
     plan: str | None = None
     breaker: str | None = None
@@ -84,10 +86,14 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
-    """The breaker's document, the line of each file, and the question with its pairs."""
-    plan = written.plan if wait.kind == "plan" else None
+    """The breaker's document, of a plan in a task that went alone the options Lem took for
+    the owner, the criteria and the other decisions (`alone_plan.py`), the line of each file,
+    and the question with its pairs."""
+    planned = wait.kind == "plan"
+    plan = written.plan if planned else None
     said = body.question(found, plan, framed.places(written.pictures))
-    return (written.breaker, *written.named(), said)
+    alone = alone_plan.parts(found) if planned else ()
+    return (written.breaker, *alone, *written.named(), said)
 
 
 def noted(found: RowFacts, written: Material) -> tuple[str, ...]:

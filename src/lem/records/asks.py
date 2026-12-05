@@ -18,7 +18,7 @@ readable, and no new card is written; `questions` still hold the owner's answer 
 
 from typing import Literal
 
-from lem.records.ask_steps import Due, Page
+from lem.records.ask_steps import Due, HeldWithdrawal, Page
 from lem.records.base import Frozen, Moment, TaskPath
 
 # A page opens at the Mac; a line is one line in the terminal with the thread's link.
@@ -32,8 +32,10 @@ SOURCES: tuple[Source, ...] = ("page", "inbox", "typed")
 
 class Answer(Frozen, frozen=True, kw_only=True):
     """The owner's first answer to one question: his pick or his words, the labels he picked
-    (none for words), his note, where it came from, when, and the page or the Inbox reply that
-    carried it."""
+    (none for words), his note, where it came from, when Lem wrote it (`at`), the page or the
+    Inbox reply that carried it, and the moment the Inbox took that reply (`sent_at`, the
+    reply's `created_at`), none for an answer with no Inbox reply, which the weekly digest's
+    count of his waits reads as the wait's end (`addons/inbox/waited.py`)."""
 
     words: str
     picked: tuple[str, ...] = ()
@@ -42,6 +44,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     at: Moment
     page: int | None = None
     reply: str | None = None
+    sent_at: Moment | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):
@@ -49,7 +52,11 @@ class Question(Frozen, frozen=True, kw_only=True):
     block, its prompt, its option labels and the session's guess (`recommended`, as its
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
     state, its first answer, and the Inbox replies that answered it after it was answered or
-    withdrawn and that a take read (`late`), so that no later read gives them again."""
+    withdrawn and that a take read (`late`), so that no later read gives them again;
+    `went_alone` when the task's "go alone" or the owner's "busy" withdrew it, for the pick Lem
+    takes in his place (`model/asks/alone_picks.py`); and the moment Lem withdrew it
+    (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends its wait in
+    the weekly digest's count (`addons/inbox/waited.py`)."""
 
     number: int
     block: Block
@@ -60,6 +67,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     state: State = "open"
     answer: Answer | None = None
     late: tuple[str, ...] = ()
+    went_alone: bool = False
+    withdrawn: Moment | None = None
 
 
 class Sender(Frozen, frozen=True, kw_only=True):
@@ -71,8 +80,9 @@ class Sender(Frozen, frozen=True, kw_only=True):
 
 
 class Receipt(Frozen, frozen=True, kw_only=True):
-    """The Inbox's receipt of an ask: its message, its thread, the thread's address, when, and
-    who sent it."""
+    """The Inbox's receipt of an ask: its message, its thread, the thread's address, when it
+    reached the owner's Inbox (Lem's clock before a first send; for a send the Inbox returned
+    from before, the `created_at` of that message, `app/asks/send.py`), and who sent it."""
 
     message_id: str
     thread_id: str
@@ -95,8 +105,12 @@ class Ask(Frozen, frozen=True, kw_only=True):
     was written, its questions, and its receipt once the Inbox took it; then what later steps
     add: the pages it opened, the effects due, the owner's replies Lem handled and those the
     server woke a session for, when the owner closed a page with no answer (`dismissed`), the
-    criteria's wait it is bound to, the old card question it asks again (`replaces`), and the files
-    of the task's folder its message attaches."""
+    criteria's wait it is bound to, the old card question it asks again (`replaces`), the files
+    of the task's folder its message attaches, and the withdrawal decided before the Inbox took
+    it, which its receipt puts due (`held_withdrawal`); and whether it reached the owner's
+    Inbox, with a question that waited there, after his own yes to the task's criteria, and is
+    no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
+    weekly digest counts its wait even after the prune cleared the criteria."""
 
     id: str
     kind: Kind
@@ -116,3 +130,5 @@ class Ask(Frozen, frozen=True, kw_only=True):
     criteria: CriteriaWait | None = None
     replaces: str | None = None
     attachments: tuple[TaskPath, ...] = ()
+    held_withdrawal: HeldWithdrawal | None = None
+    after_yes: bool = False

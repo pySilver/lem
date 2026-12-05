@@ -11,19 +11,26 @@ its own (`tests/contract/test_plannotator.py`): a message is filed under the ses
 names (`session`), a second send with the same idempotency key returns the first message, and
 the same key with another body is refused; each question block gets a key in its message, and
 `supersedes` makes a question `superseded` while it is open or picked, and leaves a sent one as it
-is. A thread gives each message's attachments by their paths, as `read_thread` does. The owner's
-reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which
-the thread then gives each question as the Inbox's record does (`state` `sent`, its `answer` and
-the reply that sent it), and his pick not yet sent is `owner_picks`.
+is. A thread gives each message's attachments by their paths, as `read_thread` does, and the
+moment the Inbox took each message (`created_at`): the fake's clock, a minute later for each
+message, or the moment the test gives the owner's reply. The owner's reply is `owner_reply`; his
+answers sent in a reply are `owner_answers`, which the thread then gives each question as the
+Inbox's record does (`state` `sent`, its `answer` and the reply that sent it), and his pick not
+yet sent is `owner_picks`. The list of the threads (`listed`) gives each thread by its name, the
+owner's last message in it, newest activity first, up to the limit asked, and keeps each limit
+asked (`lists`).
 
 It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
 `Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
 step, laid over the commit before it by the check of the criteria, fails at the import of the
-code it tests, not at this fake.
+code it tests, not at this fake. The list's row (`ThreadRow`), which the plan of 2026-12-05 adds,
+is imported only where a row is built, for the same reason: a case of that plan that lists no
+thread fails on its own unit, not at this fake.
 """
 
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -36,6 +43,7 @@ from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
 from lem.ports.plannotator_threads import Author, Thread, ThreadMessage
 
 if TYPE_CHECKING:
+    from lem.ports.plannotator_list import ThreadRow
     from lem.ports.plannotator_pages import AnnotateEnd
     from lem.ports.plannotator_threads import ThreadAnswer, ThreadQuestion
 
@@ -44,6 +52,8 @@ INBOX = "http://localhost:4600"
 OPENER = re.compile(
     r"^:::question(?:-multi|-text)?[ \t]*\n+(?P<prompt>.*)$", re.MULTILINE
 )
+# The moment of the fake Inbox's first message.
+FIRST = datetime(2026, 12, 5, 7, 0, tzinfo=UTC)
 
 
 @dataclass
@@ -62,6 +72,8 @@ class FakePlannotator:
     states: dict[str, str] = field(default_factory=dict)
     answers: dict[str, tuple[ThreadAnswer, str | None]] = field(default_factory=dict)
     prompts: dict[str, str] = field(default_factory=dict)
+    clock: datetime = FIRST
+    lists: list[int] = field(default_factory=list)
 
     def version(self) -> Version:
         return Version(text="0.29.17", parts=(0, 29, 17))
@@ -164,6 +176,7 @@ class FakePlannotator:
             author=author,
             body=message.body,
             reply_to=message.reply_to,
+            created_at=self.ticked(None),
             attachments=tuple(
                 plannotator_threads.Attachment(path=one) for one in message.attachments
             ),
@@ -178,6 +191,11 @@ class FakePlannotator:
         ]:
             if self.states[name] in {"open", "picked"}:
                 self.states[name] = "superseded"
+
+    def ticked(self, at: datetime | None) -> datetime:
+        """The moment of the next message: `at`, or the clock a minute on."""
+        self.clock = at or self.clock + timedelta(minutes=1)
+        return self.clock
 
     def owner_answers(
         self, thread_id: str, answers: dict[str, ThreadAnswer], body: str
@@ -198,12 +216,21 @@ class FakePlannotator:
         self.answers[name] = (answer, None)
 
     def owner_reply(
-        self, thread_id: str, body: str, reply_to: str | None = None
+        self,
+        thread_id: str,
+        body: str,
+        reply_to: str | None = None,
+        at: datetime | None = None,
     ) -> str:
-        """The owner's reply in the thread: its id."""
+        """The owner's reply in the thread, at `at` or a minute after the last message: its
+        id."""
         reply_id = f"msg_{len(self.messages) + len(self.posts) + 1}"
         said = ThreadMessage(
-            id=reply_id, author=Author(kind="person"), body=body, reply_to=reply_to
+            id=reply_id,
+            author=Author(kind="person"),
+            body=body,
+            reply_to=reply_to,
+            created_at=self.ticked(at),
         )
         self.posts.append((thread_id, said))
         return reply_id
@@ -216,6 +243,31 @@ class FakePlannotator:
             if thread == thread_id
         )
         return Thread(thread_id=thread_id, messages=shown)
+
+    def listed(self, limit: int) -> tuple[ThreadRow, ...]:
+        self.running()
+        self.lists.append(limit)
+        newest: dict[str, None] = {}
+        for thread_id, _ in reversed(self.posts):
+            newest.setdefault(thread_id, None)
+        return tuple(self.row_of(thread_id) for thread_id in newest)[:limit]
+
+    def row_of(self, thread_id: str) -> ThreadRow:
+        from lem.ports import plannotator_list
+
+        named = (
+            one.thread for sent, one in self.messages if sent.thread_id == thread_id
+        )
+        people = [
+            one.id
+            for thread, one in self.posts
+            if thread == thread_id and one.author.kind == "person"
+        ]
+        return plannotator_list.ThreadRow(
+            thread_id=thread_id,
+            thread_name=next(named, None),
+            last_person_message_id=people[-1] if people else None,
+        )
 
     def asked_of(self, message_id: str) -> tuple[ThreadQuestion, ...]:
         return tuple(

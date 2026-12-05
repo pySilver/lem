@@ -12,6 +12,7 @@ from lem.records.holds import BreakerHold
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
+    from lem.records.busy import Busy
     from lem.records.holds import OwnerHold
     from lem.records.task import Task
 
@@ -35,18 +36,18 @@ def held(seen: Seen) -> str:
         return breaker(working=bool(session and session.working))
     if session is not None and session.live and session.working:
         return "Its session works on your answer"
-    return owner_held(task)
+    return owner_held(task, seen.busy)
 
 
-def owner_held(task: Task) -> str:
-    """A wait of the owner: his answer on record, a wait that goes on without him, or his
-    step."""
+def owner_held(task: Task, busy: Busy | None) -> str:
+    """A wait of the owner, with his word `busy` on the machine: his answer on record, a wait
+    that goes on without him, or his step."""
     hold = turns.held(task)
     if hold is None:
         return WAITS
     if answers.answered_hold(task, hold):
         return "Approved: its lead has not started yet"
-    if turns.goes_on(task, hold):
+    if turns.goes_on(task, hold, busy):
         return "Lem goes on without you"
     return waiting(task, hold)
 

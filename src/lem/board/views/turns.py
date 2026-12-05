@@ -11,8 +11,8 @@ from lem.records.holds import OwnerHold, ReleaseHold
 if TYPE_CHECKING:
     from lem.records.record import Record
 
-# What Lem does for a held task's step while a night's task runs without the owner: the waits of
-# `model/owner/turns.GOES_ON`.
+# What Lem does for a held task's step while a night's task, or one that goes alone, runs without
+# the owner: the waits of `model/owner/turns.GOES_ON`.
 GOES_ON = MappingProxyType(
     {
         "interview": (

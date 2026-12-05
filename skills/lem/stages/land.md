@@ -549,7 +549,8 @@ turns true, say its `say` once.
      base: no merge agent reads the tip again, and the board's server wakes you once for that
      tip and that base. Run `lem land next SLUG`: it names `lem land gap SLUG` again.
    - It is a wait, with a why that the owner merges it: the merge waits for him. A task he said
-     he reviews (`stages/correct.md`, "i-review"), a request that is not
+     he reviews (`stages/correct.md`, "i-review") or sent alone (its "go-alone, with-me" and
+     "busy, back"), a request that is not
      green, and every task where `branch.land` is `owner` (in the project's file or in the
      developer's own) always call him, whatever
      the agent found; so does a review whose verdict is `call` with no

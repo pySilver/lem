@@ -124,7 +124,9 @@ def put_ask(
 ) -> put.Put:
     """`lem ask put SLUG --file PATH` of the session `SESSION`."""
     asked = recorded.Asked(path=path, replaces=replaces, claude=SESSION)
-    return put.put(checkout, SLUG, asked, inbox)
+    done = put.put(checkout, SLUG, asked, inbox)
+    assert isinstance(done, put.Put)
+    return done
 
 
 def show_asks(

@@ -6,8 +6,10 @@ waits for the owner. It is due from Monday 08:00 local time while `digest.json` 
 that Monday (`week.py`); it waits for no look at GitHub. The first look of a repository with no
 `digest.json` sends nothing and marks the newest Monday done at its 08:00, so the first digest
 goes on the Monday after it and covers the 7 days before. It reads the `task.json` of each task
-in this checkout's state folder, so only the tasks of this machine, which the prune keeps. A week
-with no merge is marked done and sends nothing. The step catches its own fault: the look goes on
+in this checkout's state folder, so only the tasks of this machine, which the prune keeps, for its
+merges and for the waits of the owner past his yes to their criteria (`waited.py`). A week with
+no merge and no such wait is marked done and sends nothing; a week with a wait and no merge sends
+the line of the waits alone. The step catches its own fault: the look goes on
 to the merge questions, the fault is the Inbox record's problem of that look, and the server's
 log has it once while it stays the same.
 """
@@ -18,7 +20,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import digest_message, digest_store, merged_lines, week
+from lem.addons.inbox import digest_message, digest_store, week
 from lem.kernel import locks
 from lem.kernel.errors import Fault, Refusal
 from lem.store import guard, survey
@@ -84,14 +86,16 @@ def due(
     saved: digest_store.Digested,
     transport: httpx.BaseTransport | None,
 ) -> None:
-    """Send the digest of `window`, kept before its send; mark a week with no merge done."""
-    merged = merged_lines.merged_in(records_of(where), window)
+    """Send the digest of `window`, kept before its send; mark a week with no merge and no
+    wait past the owner's yes done."""
+    built = digest_message.payload_of(
+        where.checkout, local.host, window, records_of(where)
+    )
     at = window.until.astimezone(UTC)
-    if not merged:
+    if built is None:
         done = digest_store.Digested(monday=window.monday, at=at)
         digest_store.write(where.state, done)
         return
-    built = digest_message.payload_of(where.checkout, local.host, window, merged)
     pending = digest_store.Pending(monday=window.monday, at=at, payload=built)
     digest_store.write(where.state, msgspec.structs.replace(saved, pending=pending))
     finished(where, pending, transport)

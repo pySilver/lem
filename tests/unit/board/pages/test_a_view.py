@@ -46,11 +46,13 @@ DOOR = replace(VIEWER, local=False, door=True)
 TABS = ("overview", "criteria", "checks", "timeline", "artifacts")
 VIEWS = ("tasks", "waits", "backlog", "activity", "done")
 # Every write the app takes: the one act, the jump to a joined computer's session, and the
-# server's own work (its stop).
+# server's own work (its stop, and the owner's "busy" or "back" that a joined computer's board
+# sends, `addons/peers/busy_route.py`).
 WRITES = {
     ("/{host}/{workspace}/tasks/{slug}/session", "POST"),
     ("/{peer}/{workspace}/agterm/{session}", "POST"),
     ("/api/server/stop", "POST"),
+    ("/api/busy", "POST"),
 }
 
 

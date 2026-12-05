@@ -103,7 +103,9 @@ with each of its lines and that one. Your report says the same. A task he named 
      were not read: nobody answered twice`, and build: the pull request is not green for it. Nobody
      confused, and your brief says `request by: someone else`: the criteria wait for his yes all
      the same, since nobody at the terminal read that request; stop as for a doubt, below, with
-     the line `the criteria wait for the owner` and `nobody confused` beside it. Nobody
+     the line `the criteria wait for the owner` and `nobody confused` beside it. In a task that
+     goes alone, as below, nothing waits: freeze them with `lem --repo WORKTREE criteria approve
+     SLUG --file PLAN --alone`, and build. Nobody
      confused otherwise: freeze the criteria they read, `lem --repo WORKTREE criteria
      approve SLUG --read`, which takes the plan's criteria and refuses any other text than the one
      the read names. It freezes the task's first contract only, and is refused once the task has any
@@ -122,14 +124,21 @@ with each of its lines and that one. Your report says the same. A task he named 
      After his yes, move back to `building`. The plan's section takes the approved criteria word for word, as the first
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
      on. Leave a flagged criterion as you wrote it: what you would change goes
-     beside it, as a proposal, and he decides. A task that runs without him (`mode` is `alone` in
-     `lem --repo WORKTREE task show SLUG`) waits for nothing of this, a request somebody else
-     wrote among it: each flagged criterion is a
+     beside it, as a proposal, and he decides. A task that runs without him (`alone` is true and
+     `criteria_his` false in `lem --repo WORKTREE task show SLUG`: a task of the night, or his "go
+     alone" on it or his "busy", also one said while you wait here) waits for nothing of this, a
+     request somebody else wrote among it: each flagged criterion is a
      decision in doubt whose personas split, and it climbs `stages/ladder.md` from the dialectic,
      level 3. Write it as the level that settled it picked, log it with that level (`--option` as
-     you wrote it, `--option` as the persona expected it), freeze the criteria with `lem --repo WORKTREE
+     you wrote it, `--option` as the persona expected it). In a task of the day, when a pick
+     changed the text of a criterion, run the read again on the changed text and write its
+     record before the freeze: `--alone` approves only the criteria whose digest the newest read
+     recorded. A criterion that this read flags and that the ladder has not settled yet takes the
+     ladder too; one it settled keeps its pick. Then freeze the criteria with `lem --repo WORKTREE
      criteria approve SLUG --file PLAN --alone`, and build. The pull request is not green
-     for it;
+     for it, and a task that went alone is his to merge. Under "busy", the criteria of a request
+     somebody else wrote (`criteria_his` true) still wait for his yes, as above, until his own "go
+     alone" on the task;
    - run `lem criteria record SLUG`: it refuses a section that does not
      have the form, or that departs from the approved criteria, and it puts the criteria where
      the board and Lem's status show them;
@@ -209,10 +218,16 @@ with each of its lines and that one. Your report says the same. A task he named 
    - *a record*: the talk is done, and you lead the build of the plan it left: skip step 4, take
      the questions it left open at step 5, and go on. Read the `## Plan talk` section first: a
      repair changed the plan after you wrote it.
-   When your brief says `stop after the plan: yes`, take the plan's decisions through step 5
-   first, then write the state `planned` with the line `the owner reads the plan`, show him the
-   plan to mark up (`show-page`), and wait in this session for his "build" or "drop", typed here or
-   replied in the task's thread in his Inbox (`inbox-reply`).
+   Read `plan_only` and `alone` in `lem --repo WORKTREE task show SLUG` here, after the commit
+   and not at the start: his "go alone, plan only" may come after your brief was written, and it
+   stops you at the committed plan as the brief's line does. When your brief says `stop after the
+   plan: yes`, or `plan_only` is true, take the plan's decisions through step 5 first, then write
+   the state `planned` with the line `the owner reads the plan`. In a task that runs with him,
+   show him the plan to mark up (`show-page`). In a task that goes alone (`alone` is true) show no
+   page: he is away from the Mac, and the board's server sends the one message he reads, in the
+   task's thread in his Inbox, with each option Lem took for him first, then the criteria, the
+   other decisions and the plan. Then wait in this session for his "build" or "drop", typed here
+   or replied in the task's thread in his Inbox (`inbox-reply`).
 4. **A careful or large plan gets a plan talk before any code**, in a pair you open under this
    session: its agent, the plan's defender (`prompts/defender.md`), holds the talk with the
    reviewer in its other pane by `stages/talk.md`, and writes its record into the plan as `##

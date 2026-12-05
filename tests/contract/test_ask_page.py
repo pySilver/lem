@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from lem.adapters.plannotator import PlannotatorCli
     from lem.ports.plannotator import Page, PageFile, Version
     from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
+    from lem.ports.plannotator_list import ThreadRow
     from lem.ports.plannotator_pages import AnnotateEnd
     from lem.ports.plannotator_threads import Thread
     from lem.records.ask_steps import Page as Shown
@@ -85,6 +86,9 @@ class PagesHere:
 
     def thread(self, thread_id: str) -> Thread:
         return self.inbox.thread(thread_id)
+
+    def listed(self, limit: int) -> tuple[ThreadRow, ...]:
+        return self.inbox.listed(limit)
 
 
 @pytest.fixture

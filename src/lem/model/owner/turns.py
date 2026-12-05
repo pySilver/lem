@@ -7,21 +7,27 @@ what is missing once the read is in or skipped and each agent of the grilling is
 Under the criteria's hold only a read or a grilling that runs is not his. A night's task runs
 without him: its interview and its criteria go on without him
 (`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
-his.
+his. So does a task of the day that goes alone now, by his word on it or his "busy"
+(`model/owner/alone.py`), but for the criteria of a request somebody else wrote that wait for his
+yes under "busy": their wait stays his once the interview's questions ended, as their ask stays
+in his Inbox (decision 7 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import grilling
+from lem.model.owner import alone
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
+    from lem.records.busy import Busy
     from lem.records.task import Task
 
 # The owner's waits of the shape: the interview's questions, and the criteria's yes.
-SHAPE = frozenset(("interview", "criteria"))
-# The waits that go on without him in a night's task: the shape's.
+INTERVIEW = "interview"
+SHAPE = frozenset((INTERVIEW, "criteria"))
+# The waits that go on without him in a night's task, or one that goes alone: the shape's.
 GOES_ON = SHAPE
 
 
@@ -38,22 +44,31 @@ def shaped(task: Task) -> bool:
     return hold is not None and hold.on in SHAPE
 
 
-def his_turn(task: Task) -> bool:
-    """Whether the task waits for the owner now: his hold, his turn under it, and a wait that
-    does not go on without him."""
+def his_turn(task: Task, busy: Busy | None) -> bool:
+    """Whether the task waits for the owner now, with his word `busy` on the machine: his
+    hold, his turn under it, and a wait that does not go on without him."""
     hold = held(task)
-    if hold is None or goes_on(task, hold):
+    if hold is None or goes_on(task, hold, busy):
         return False
-    if hold.on == "interview":
+    if hold.on == INTERVIEW:
         return interview_turn(task, hold.since)
     if hold.on == "criteria":
         return not reading(task, hold.since) and not grilling.holds(task)
     return True
 
 
-def goes_on(task: Task, hold: OwnerHold) -> bool:
-    """Whether the wait `hold` goes on without him: a wait of the shape in a night's task."""
-    return task.night is not None and hold.on in GOES_ON
+def goes_on(task: Task, hold: OwnerHold, busy: Busy | None) -> bool:
+    """Whether the wait `hold` goes on without him, with his word `busy` on the machine: a wait
+    of the shape in a night's task, or in one that goes alone now; under "busy", the wait of
+    criteria that are his stays his once the interview's questions ended."""
+    if hold.on not in GOES_ON:
+        return False
+    if alone.night_path(task):
+        return True
+    rule = alone.alone(task, busy)
+    if not rule.criteria_his:
+        return rule.alone
+    return hold.on == INTERVIEW and asked(task) is None
 
 
 def interview_turn(task: Task, since: Moment) -> bool:
@@ -73,7 +88,7 @@ def interview_turn(task: Task, since: Moment) -> bool:
 def asked(task: Task) -> Moment | None:
     """When the interview's questions ended: the end of its newest span, or None while they
     run or before they began."""
-    interviews = [span for span in task.spans if span.name == "interview"]
+    interviews = [span for span in task.spans if span.name == INTERVIEW]
     return interviews[-1].end if interviews else None
 
 

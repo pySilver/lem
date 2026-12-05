@@ -1,10 +1,11 @@
 """A thread of the Inbox as `plannotator inbox call read_thread` gives it with a `thread_id` and
-`format: "full"`: its id and every message, oldest first (Plannotator's
-`packages/server/inbox-mcp.ts`, read_thread's `format: "full"`)."""
+`format: "full"`: its id and every message, oldest first, each with the moment the Inbox took it
+(`created_at`) (Plannotator's `packages/server/inbox-mcp.ts`, read_thread's `format: "full"`).
+The list of the threads is `plannotator_list.py`."""
 
 from typing import Literal
 
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 
 
 class Author(Frozen, frozen=True, kw_only=True):
@@ -54,14 +55,15 @@ class Attachment(Frozen, frozen=True, kw_only=True):
 
 
 class ThreadMessage(Frozen, frozen=True, kw_only=True):
-    """One message of a thread: its id, who wrote it, its text, the message it answers, its
-    question blocks (none in a message with no block, where the Inbox gives none), and the
-    files it attaches."""
+    """One message of a thread: its id, who wrote it, its text, the message it answers, the
+    moment the Inbox took it, its question blocks (none in a message with no block, where the
+    Inbox gives none), and the files it attaches."""
 
     id: str
     author: Author
     body: str
     reply_to: str | None
+    created_at: Moment
     questions: tuple[ThreadQuestion, ...] = ()
     attachments: tuple[Attachment, ...] = ()
 

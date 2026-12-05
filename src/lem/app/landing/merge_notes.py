@@ -1,11 +1,13 @@
 """The lines put on the pull request after it opens, at the merge review and after the merge
-(`merge_text.edited`): the moved base's, each final line of a stand-in of the merge agent, and the
-owner's word that he reviews the task when he said it after the text was written. The proposal
-writes the text whole (`pr_text.py`); these two steps bring it to the rule of now."""
+(`merge_text.edited`): the moved base's, each final line of a stand-in of the merge agent, the
+owner's word that he reviews the task when he said it after the text was written, and each option
+Lem took for him after it was written (`merge_picks.py`), which the command that took it edits in
+at once (`text_now.py`). The proposal writes the text whole (`pr_text.py`); these steps bring it
+to the rule of now."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import merge_world, pr_head, stand_ins
+from lem.app.landing import merge_picks, merge_world, pr_head, stand_ins
 from lem.kernel.errors import Refusal
 from lem.model.landing import merge_lines, reconcile
 from lem.records.landing.record import Landing
@@ -29,10 +31,12 @@ def moved_line(context: Context, landing: Landing) -> str | None:
 
 def wanted(record: Record, moved: str | None) -> tuple[str, ...]:
     """The lines the pull request's text must hold: the moved base's, the final line of each
-    stand-in of the merge agent, and the owner's word that he reviews the task."""
+    stand-in of the merge agent, the owner's word that he reviews the task, and each option Lem
+    took for him."""
     fallback = stand_ins.finals(record.task.stand_ins, "merger")
     review = () if record.task.owner_review is None else (pr_head.REVIEWS,)
-    return (*(() if moved is None else (moved,)), *fallback, *review)
+    based = () if moved is None else (moved,)
+    return (*based, *fallback, *review, *merge_picks.lines(record))
 
 
 def wanted_of(context: Context, record: Record) -> tuple[str, ...]:
@@ -42,14 +46,15 @@ def wanted_of(context: Context, record: Record) -> tuple[str, ...]:
 
 
 def body_of(body: str, record: Record, moved: str | None) -> str | None:
-    """The body with the lines of the moved base, the merger's stand-ins and the owner's word
-    that he reviews the task, if any."""
+    """The body with the lines of the moved base, the merger's stand-ins, the owner's word
+    that he reviews the task, and each option Lem took for him that it lacks, if any."""
     fallback = stand_ins.lines(record.task.stand_ins, "merger")
     review = record.task.owner_review is not None
-    if moved is None and not fallback and not review:
+    picks = merge_picks.missing(body, merge_picks.lines(record))
+    if moved is None and not fallback and not review and not picks:
         return None
     shown = body if moved is None else merge_lines.noted_body(body, moved) or body
-    shown = with_stand_ins(shown, fallback)
+    shown = merge_picks.placed(with_stand_ins(shown, fallback), picks)
     return reviewed(shown) if review else shown
 
 

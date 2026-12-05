@@ -322,11 +322,11 @@ def test_criteria_approved_without_him_say_how() -> None:
             "the task ran without the owner"
         ),
     )
+    # A request somebody else wrote, with no word of his on the task now: the approval was
+    # made while it ran without him, whatever its mode now.
     shape = Shape(type="feat", why="a word", track="full", someone_else=True)
     other = replace(record, task=replace(record.task, criteria=alone, shape=shape))
-    assert green.reasons(other, ())[0].endswith(
-        "without the owner, since someone else wrote the request"
-    )
+    assert green.reasons(other, ())[0].endswith("while the task ran without the owner")
     both = replace(other, task=replace(other.task, mode="alone"))
     assert green.reasons(both, ())[0].endswith("while the task ran without the owner")
     none = replace(record.task.criteria, approvals=())

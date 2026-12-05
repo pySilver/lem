@@ -403,6 +403,7 @@ def test_the_servers_send_and_read_name_no_session_and_read_the_inboxs_receipt(
                     "author": {"kind": "agent", "host": None, "session": None},
                     "body": "# Form",
                     "reply_to": None,
+                    "created_at": "2026-12-04T10:00:00.000Z",
                     "attachments": [{"path": "/private/tmp/t/inbox/Q/criteria.md"}],
                 }
             ],

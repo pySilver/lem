@@ -64,8 +64,12 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - A task with no session gets a note with a link to its page on the board, and no question.
   There, **Open a session at the Mac** opens one. A note about a merge also has the review and
   the pictures.
-- Two messages ask you nothing: the weekly digest of what merged, and the proposals of the night
-  and the retro. [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
+- A reply that is only "go alone", "go alone, plan only", "with me", "busy" or "back" is a
+  word, not an answer. It works in the thread of a task also when no question waits there
+  ([When you go away](when-lem-needs-you.md#when-you-go-away)).
+- Two messages ask you nothing: the weekly digest, and the proposals of the night and the retro.
+  The digest lists what merged, and the tasks that waited on a question of yours after your yes.
+  [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
   message has no link to the board. In its place, one line says that `/lem serve tailscale` opens
   the door.
@@ -96,6 +100,10 @@ That address then lists the repositories of both computers. The board never wait
 computer, and shows its last answer. After 10 seconds, the rows of that computer
 show the age of that answer, for example "last answer 2m 05s ago". A computer that does not answer shows "Not reachable".
 `/lem serve leave HOST` removes it.
+
+Your "busy" and your "back" ([When you go away](when-lem-needs-you.md#when-you-go-away)) go to
+each joined computer, in the two directions. The tasks there go alone, or ask you again, as on the
+computer where you said the word. A computer that sleeps gets the newer word when it answers again.
 
 The browser tab, the sidebar header and the switcher show the computer and the repository. Each
 repository has its own `/HOST/REPOSITORY/` address, even when two repositories have the same name.

@@ -43,10 +43,11 @@ def logged(
     return saved(ports, folder, slug, asked, chart_file)[0]
 
 
-def acting(folder: Path, slug: str) -> None:
+def acting(folder: Path, slug: str) -> where.Here:
     """Stop a task begun two releases back with the hold `release` before the command reads
-    anything else for it, such as the experts' record that `--experts` names."""
-    where.acting_of(folder, slug)
+    anything else for it, such as the experts' record that `--experts` names; the task's
+    places."""
+    return where.acting_of(folder, slug)
 
 
 def saved(

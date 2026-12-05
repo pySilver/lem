@@ -46,6 +46,7 @@ TICK = 20
 NAME = "the duties"
 DUTIES = (
     "lem.board.duties.forge",
+    "lem.board.duties.text",
     "lem.board.duties.clean",
     "lem.board.duties.merge",
     "lem.board.duties.conflict",

@@ -344,7 +344,7 @@ def test_an_interview_or_someone_elses_request_waits_for_his_yes() -> None:
         (
             "interview-unapproved",
             "fix-the-login had an interview, and its criteria carry no approval of the owner's: the interview ends with his yes",
-            "lem criteria approve fix-the-login --file FILE (stages/interview.md, steps 6 and 7), or, for a night's task, lem criteria approve fix-the-login --alone (stages/night.md)",
+            "lem criteria approve fix-the-login --file FILE (stages/interview.md, steps 6 and 7), or, for a night's task or one that goes alone, lem criteria approve fix-the-login --alone (stages/night.md)",
         )
     )
     for by in ("owner", "alone"):
@@ -2041,7 +2041,7 @@ def test_a_branch_protection_refusal_names_the_push_it_stops() -> None:
 
 
 def skip_word(record: Record, *, now: datetime = MOMENT) -> Record:
-    return replace(record, task=skip.skipped(record.task, "yes", now))
+    return replace(record, task=skip.skipped(record.task, "yes", now, None))
 
 
 def owner_approval(record: Record, *, now: datetime = MOMENT) -> Record:
@@ -2053,7 +2053,10 @@ def owner_approval(record: Record, *, now: datetime = MOMENT) -> Record:
         digest="d1",
     )
     return approve.approved(
-        record, asked=approve.Asked(by="owner", sheet=sheet, plan=True), now=now
+        record,
+        asked=approve.Asked(by="owner", sheet=sheet, plan=True),
+        now=now,
+        busy=None,
     )
 
 

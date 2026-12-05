@@ -13,23 +13,33 @@ waits.
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.model.asks import late
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.model.asks.answer_lines import Said
     from lem.records.asks import Question
+
+# The moment the Inbox took each message of a thread, by its id.
+type Dates = Mapping[str, Moment]
+type Picks = tuple[Pick, ...]
 
 
 class Pick(Frozen, frozen=True, kw_only=True):
     """An answer Lem read: the question's number in the ask, the labels picked (none for
-    words), the answer in words, his note, and the Inbox reply that carried it."""
+    words), the answer in words, his note, the Inbox reply that carried it, and the moment the
+    Inbox took that reply (its `created_at`), when the take read it."""
 
     number: int
     picked: tuple[str, ...] = ()
     words: str
     note: str | None = None
     reply: str | None = None
+    sent_at: Moment | None = None
 
     def repeats(self, question: Question) -> bool:
         """Whether a take read this pick before, which the Inbox gives again at each read of
@@ -93,3 +103,12 @@ def pick_of(question: Question, said: Said, reply: str | None = None) -> Pick | 
         note=said.note,
         reply=reply,
     )
+
+
+def dated(picks: Picks, taken_at: Dates) -> Picks:
+    """Each pick of `picks` with the moment the Inbox took the reply that sent it, as
+    `taken_at` gives each message of the thread by its id; none for a pick with no reply, or
+    whose reply the thread does not hold. So two answers that one take reads each keep their
+    own reply's time."""
+    found = ((one, taken_at.get(one.reply or "")) for one in picks)
+    return tuple(replace(one, sent_at=moment) for one, moment in found)

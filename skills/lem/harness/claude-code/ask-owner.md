@@ -46,6 +46,17 @@ server of an ask on record with no receipt too: one the Inbox would read on othe
 with `ask-blocks` and stays on record unsent. Run its fix, `lem ask close SLUG ASK --why "asked
 again"`, and put a fixed ask.
 
+**In a task that goes alone** (`alone` in `lem task show SLUG`: his "go alone" on the task, or
+his "busy" on the machine; `stages/correct.md`), write and put the ask as above all the same.
+`lem ask put` then sends nothing and records no ask: it logs each question's recommended option as
+a decision of Lem's (why "the task goes alone"), writes his merge mark when the task has none,
+and gives the picks back in `picks` with its `say`, which you say in one line. Act on each pick
+as on his answer. A question with no `Recommended:` line refuses the whole ask before any write
+(`goes-alone-guess`): log your own guess as its fix says, take that question out of the file, and
+put the rest again. `lem ask put SLUG --criteria` is refused there (`goes-alone`): the criteria
+take "Without him" of `stages/interview.md`. Under "busy" the criteria of a request somebody else
+wrote still wait for his yes (`criteria_his`), and their ask goes to him as below.
+
 **A line or a page.** Lem tells the kind from the file, never from your word:
 
 - **A line** is one block and nothing else that draws: a `:::question` whose options are exactly a
@@ -206,7 +217,16 @@ each by its `id`, with his words; a later answer to an ask that no longer waits 
 Inbox runs), the waits that no ask carries (`waits`), and each note of the
 release before that the server keeps in the task's thread (`old`), with his replies to it. Before
 anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox ID`, or his words
-with `--typed`. Then:
+with `--typed`.
+
+**His words in `words`.** Before it lists anything, `lem ask show`, and `lem ask took --inbox`
+too, runs each reply of his in the task's threads whose whole text is one of his words ("go
+alone", "go alone, plan only", "with me", "busy", "back"; any case, one full stop or none) that
+no take ran before, the board's server's included, and lists it under `words`: the reply's id,
+the word, its line (`said`), and `took`, false while it waits for a later take. Such a reply is
+his word on the task, never an answer: it is in no `replies`, and you take it for no question,
+run nothing for it again, and say its line once. Then read `lem task show SLUG`, since the task
+may go alone now (`stages/correct.md`). Then:
 
 - `old` first: the server's note of the release before for the interview or the criteria, which he
   may have answered there. Read his words, and take them as his answer to the wait the note names:
@@ -265,4 +285,5 @@ and only while that thing still waits:
 To write in a thread, use `send_message` of the same tool, with `reply_to` his reply's id and
 `project_path` the main checkout. A message from the Inbox that answers no question that waits (a
 tag, a reaction, a new thread of his) is his words in the conversation, never an answer: answer it
-in its thread.
+in its thread. A reply that is one of his words ("go alone", "with me", "busy", "back") is no
+such message: Lem ran it already, and `lem ask show SLUG` gives its line under `words`.

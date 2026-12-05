@@ -11,7 +11,8 @@ A task usually needs you at three points:
 
 You answer the first two in the session of the task, or in its thread in
 [your Inbox](phone.md#answer-from-the-inbox). The [board](board.md#where-you-answer) shows where.
-The build asks you nothing. A task can also need you at other times:
+The build asks you nothing. When you go away, [five words](#when-you-go-away) let tasks go on
+without you. A task can also need you at other times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
 - A plan of `/lem plan` waits for your read.
@@ -119,9 +120,50 @@ it, and its report says so.
 
 ## When you do not answer
 
-Lem never takes an option for you. A question waits until you answer it, and only the work that
-needs the answer waits with it. A [night task](night.md) does not wait for you at the interview or
-the criteria: it approves its own criteria without you.
+While a task runs with you, Lem takes no option for you. A question waits until you answer it, and
+only the work that needs the answer waits with it. A [night task](night.md) does not wait for you
+at the interview or the criteria: it approves its own criteria without you.
+
+## When you go away
+
+Five words let tasks go on without you, and bring them back to you:
+
+- **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
+  that waits for you goes out of your Inbox, with a line that says that you said go alone. The
+  task takes the recommended option, and Lem records it as a decision of Lem's. Lem sends no later
+  question of the task, and takes its recommended option the same way. The personas read the
+  criteria, the ladder settles each criterion that they flag, and Lem approves the criteria. The
+  merge is yours, also when the pull request is green, and the pull request lists each option
+  that Lem took for you.
+- **"go alone, plan only"**: the same, but the task stops after its plan. One message in the
+  thread of the task gives each option that Lem took for you, then the criteria, the other
+  decisions and the plan. Answer "Build" or "Drop".
+- **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays
+  yours.
+- **"busy"**: each task on this computer goes alone, in each repository of the board, and on each
+  computer [joined to the board](phone.md#two-computers-one-address). A task that you open while
+  you are busy starts alone. A ticket or an item that another person wrote waits for your yes to
+  its criteria until you say "go alone" on that task. The board shows "You are busy since 08:00."
+- **"back"**: each task that went alone only because you were busy asks you again. A task with
+  its own "go alone" stays alone until your "with me" on it.
+
+Type the word in the session of the task. Or reply with only the word in the thread of the task
+in your Inbox, also when no question waits there. In any session, type `/lem go-alone <task>`,
+`/lem with-me <task>`, `/lem busy` or `/lem back`. A reply of "busy" or "back" in the thread of
+any task acts on all tasks.
+
+A circuit breaker, a plan to read and a merge that is yours still come to you. When the criteria
+were approved without you, the pull request is not green. After the merge of the merge agent
+started, "go alone" changes nothing, and Lem tells you so.
+
+An example:
+
+1. At 08:00 you type `/lem busy`. export-notes-in-order is in its interview.
+2. Its question "Keep an empty cell for a missing note?" goes out of your Inbox, and Lem takes
+   "Yes", the recommended option.
+3. At 08:05 you reply "go alone" in the thread of gift-note-in-export.
+4. At 12:00 you type `/lem back`. The next question of export-notes-in-order comes to you.
+   gift-note-in-export goes on without you.
 
 ## A decision in doubt
 
@@ -179,7 +221,17 @@ Two messages in your Inbox ask you nothing:
   one message for each repository. When the server does not run at 08:00, it sends the message
   when it starts. The message lists each task that merged on that computer since the last digest.
   Each line gives the pull request, who merged it and how, and why from the read of the merge
-  agent. A week with no merge sends nothing. The first time that the server looks at a repository, it sends nothing.
+  agent. Its last line is about the tasks that waited on a question of yours after your own yes
+  to their criteria. It gives how many, the length of each wait, the task with the longest, and
+  how many waited past 30 minutes:
+
+  > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
+  > gift-note-in-export; 2 past 30 minutes.
+
+  A week with no such wait has the line "No task waited on a question of yours after your yes".
+  A week with a wait and no merge sends the digest with that line alone. A week with neither
+  sends nothing. The first
+  time that the server looks at a repository, it sends nothing.
   The next digest then lists the merges since the Monday 08:00 before that look.
 - **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
   for each night and retro whose proposals all have a verdict. The message attaches a file: each

@@ -1,6 +1,6 @@
 """What the views of a workspace read: each task's record and what lies beside it, the tasks'
 sessions as the terminal showed them, the backlog, the Inbox's record, the
-look at the forge, and who asks for the page at what minute.
+look at the forge, the owner's word on the machine, and who asks for the page at what minute.
 
 A view is a pure function of this value: `gather.py` reads it from a workspace once for a page,
 and a test builds it from the records it holds.
@@ -14,6 +14,7 @@ from lem.app.sessions.acts import Act
 from lem.board.views import facts
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.records import base, record
+from lem.records.busy import Busy
 
 if TYPE_CHECKING:
     from datetime import datetime, tzinfo
@@ -27,7 +28,9 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     folder for the task the page opens (`previews.py`), the size and time of each, their text
     and its worktree plan, the newest commit of its branch, the backlog items its branch adds
     (None when git cannot tell), whether its worktree is there, its live session as the
-    terminal shows it, and the guard's stop that stands over it."""
+    terminal shows it, the guard's stop that stands over it, and the owner's word on the
+    machine ("busy" or "back", None with none), which decides with the task's own word whether
+    a wait of its shape goes on without him (`model/owner/turns.goes_on`)."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -40,6 +43,7 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     worktree: bool = False
     session: Session | None = None
     stop: Stop | None = None
+    busy: Busy | None = None
 
     basis: MergeBasis = MergeBasis()
 
@@ -92,7 +96,8 @@ class World:
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
-    does not read (`unread`), and whether the tasks are examples."""
+    does not read (`unread`), whether the tasks are examples, and the owner's word on the
+    machine ("busy" or "back", None with none), whose "busy" the sidebar's head shows."""
 
     viewer: Viewer
     clock: Clock
@@ -107,3 +112,4 @@ class World:
     unread: tuple[str, ...] = ()
     running: frozenset[str] = frozenset()
     demo: bool = False
+    busy: Busy | None = None

@@ -118,6 +118,63 @@ def test_a_thread_is_read_whole_with_its_messages(stand_in: StandIn) -> None:
     assert given_of(stand_in, 1) == {"thread_id": "msg_0", "format": "full"}
 
 
+# read_thread with no id, as Plannotator's `inbox-mcp.ts` at `8c71100` prints it: a row of this
+# computer, and one of another computer the Inbox is linked to, which has no `unread`.
+LISTED = json.dumps(
+    {
+        "project": {"id": "p1", "name": "lem", "root": "/r"},
+        "threads": [
+            {
+                "thread_id": "msg_0",
+                "subject": "S",
+                "thread_name": "export-notes-in-order",
+                "section": "waiting",
+                "message_count": 2,
+                "questions": {"open": 0, "picked": 0, "prompt": None},
+                "last_author": "person",
+                "last_at": "2026-12-05T08:00:00.000Z",
+                "last_person_at": "2026-12-05T08:00:00.000Z",
+                "last_person_message_id": "msg_1",
+                "unread": True,
+            },
+            {
+                "thread_id": "msg_9",
+                "subject": None,
+                "thread_name": None,
+                "section": "quiet",
+                "message_count": 1,
+                "questions": {"open": 0, "picked": 0, "prompt": None},
+                "last_author": "agent",
+                "last_at": "2026-12-05T07:00:00.000Z",
+                "last_person_at": None,
+                "last_person_message_id": None,
+                "machine": {"name": "mini"},
+            },
+        ],
+        "total": 2,
+    }
+)
+
+
+def test_the_threads_of_any_session_are_listed_archived_ones_too_up_to_the_limit(
+    stand_in: StandIn,
+) -> None:
+    inbox(stand_in, "running", 0, **{"inbox call": LISTED})
+    rows = stand_in.adapter().listed(300)
+    assert [
+        (one.thread_id, one.last_person_message_id, one.unread) for one in rows
+    ] == [
+        ("msg_0", "msg_1", True),
+        ("msg_9", None, False),
+    ]
+    assert rows[1].machine is not None
+    given = given_of(stand_in, 1)
+    assert given["asked_by"] == "anyone"
+    assert given["include_resolved"] is True
+    # The Inbox takes at most 100 rows (`max(100)`, `inbox-mcp.ts` at `8c71100`).
+    assert given["limit"] == 100
+
+
 @pytest.mark.parametrize(
     ("state", "code"), [("stopped", 1), ("never_started", 1), ("not_answering", 2)]
 )

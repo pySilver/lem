@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 
-from lem.addons.inbox import asks, digest, door, notes, reconcile, source, store, week
+from lem.addons.inbox import asks, before, door, reconcile, source, store, week
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -26,14 +26,15 @@ def tick(
     *,
     local: week.Local,
 ) -> Record:
-    """Send the weekly digest when it is due and take the owner's notes on the told files,
-    before the look and whatever waits (`digest.py`, `notes.py`), then look at the workspace;
-    the fault of each step is the problem of the look's record beside the look's own, and stops
-    no merge question."""
-    problem = digest.step(workspace, local, transport)
-    noted = notes.step(workspace, local.at.date(), transport)
-    record = joined(looked(workspace, now, link, transport), problem)
-    return joined(record, noted)
+    """Send the weekly digest when it is due, take the owner's notes on the told files and his
+    words in the tasks' threads, before the look and whatever waits (`before.py`), then look
+    at the workspace; the fault of each step is the problem of the look's record beside the
+    look's own, and stops no merge question."""
+    problems = before.steps(workspace, now, local, transport)
+    record = looked(workspace, now, link, transport)
+    for problem in problems:
+        record = joined(record, problem)
+    return record
 
 
 def looked(

@@ -9,7 +9,9 @@ FAMILY=OPTION", one for each model family, and `--level` what each level that ra
 "NAME=ANSWER". `--by personas` takes two votes or more, each for the option `--chose` names;
 `--unsettled` goes with `--by lead`. `owner` is a word of the owner's: his help on breaker N
 (`--breaker N`, which settles it, with his words in `--words`), or a word nobody asked for;
-`lem` one that Lem took before the task had a lead. An important decision, `--by dialectic`,
+`lem` one that Lem took before the task had a lead, or one it took for the owner in a task that
+goes alone (a question's recommended option, or the session's own guess), which goes into the
+text of a pull request on record at once. An important decision, `--by dialectic`,
 `--by experts` or `--unsettled`, carries its story: `--case`, `--case-was` and `--cause`, which
 any other decision may carry too. `--chart FILE` is one mermaid chart, its flowchart texts in
 double quotes. `--experts FOLDER`, with `--by experts`, is
@@ -26,13 +28,13 @@ import msgspec
 
 from lem.addons.experts import answers
 from lem.app.decisions import log as logging
+from lem.app.decisions import said_after
 from lem.app.landing.frame import bound
 from lem.cli import place
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
-from lem.model.decisions import experts, marks
+from lem.model.decisions import experts
 from lem.model.decisions.log import Logged
-from lem.store import places
 
 type By = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
 
@@ -98,17 +100,17 @@ def logged_of(call: Call) -> Logged:
 
 def run(call: Call) -> Envelope:
     """Write the decision, with the number the record gives it, and the line for the owner
-    that a word of his asks for (`marks.said`). A task begun two releases back stops before
-    the experts' record is read (`logging.acting`)."""
+    that a word of his asks for (`marks.said`), with why the pull request's text waits when a
+    decision of Lem's could not be edited into it (`said_after.py`). A task begun two releases
+    back stops before the experts' record is read (`logging.acting`)."""
     folder = place.folder()
-    logging.acting(folder, call.slug)
-    ports = bound(places.workspace(folder))
+    ports = bound(logging.acting(folder, call.slug).workspace)
     asked = logged_of(call)
     taken, saved = logging.saved(ports, folder, call.slug, asked, call.chart)
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(taken)),
-        say=marks.said(saved, taken),
+        say=said_after.said(ports, folder, saved, taken),
     )
 
 

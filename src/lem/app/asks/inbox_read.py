@@ -22,8 +22,8 @@ from lem.model.asks import answer_lines, feedback, picked, unread
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from lem.ports.plannotator import Inbox
     from lem.ports.plannotator_threads import (
+        Thread,
         ThreadAnswer,
         ThreadMessage,
         ThreadQuestion,
@@ -44,6 +44,11 @@ class InboxRead(Frozen, frozen=True, kw_only=True):
         """This read, then `other`."""
         picks = (*self.picks, *other.picks)
         return InboxRead(picks=picks, faults=(*self.faults, *other.faults))
+
+    def dated(self, taken_at: picked.Dates) -> picked.Picks:
+        """Each pick with the moment the Inbox took the reply that sent it, as `taken_at` gives
+        each message of the task's threads by its id."""
+        return picked.dated(self.picks, taken_at)
 
     def told(self, slug: str, ask: str) -> tuple[str, ...]:
         """Each fault as the session reads it, the line that takes his words naming the task
@@ -90,14 +95,14 @@ def read_ask(ask: Ask, message: ThreadMessage) -> InboxRead:
     return reduce(InboxRead.plus, read, InboxRead())
 
 
-def carried(ask: Ask, reply: str, inbox: Inbox) -> tuple[int, ...]:
+def carried(ask: Ask, reply: str, thread: Thread) -> tuple[int, ...]:
     """The number of each question of `ask` whose answer in the reply `reply` Lem could not
     read, his words, which the session takes one by one, but one for which a take read that
-    reply (`Unread.taken`): read from the ask's message as its thread holds it now; none when
-    the thread no longer holds it."""
+    reply (`Unread.taken`): read from the ask's message as its thread `thread` holds it now;
+    none when the thread no longer holds it."""
     if ask.receipt is None:
         return ()
-    shown = {one.id: one for one in inbox.thread(ask.receipt.thread_id).messages}
+    shown = {one.id: one for one in thread.messages}
     message = shown.get(ask.receipt.message_id)
     if message is None:
         return ()

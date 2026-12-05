@@ -11,7 +11,9 @@ then handled, but while another question of the ask, open, answered or withdrawn
 that reply carried and no take read, as the Inbox's record of the ask's message gives them: the
 reply stays unhandled, and `lem ask show` lists it, until the session took each
 (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4;
-`docs/plans/2026-12-04-answered-reply-clears.md`, decision 4 of the task). A question answered
+`docs/plans/2026-12-04-answered-reply-clears.md`, decision 4 of the task). The answer keeps the
+moment the Inbox took that reply (`Answer.sent_at`), read from the ask's thread, where the weekly
+digest's count of his waits ends the wait (`addons/inbox/waited.py`). A question answered
 or withdrawn before records nothing and its answer on record is said, with where it came from,
 which the session says in the thread; with `--reply`, the question keeps that reply as read, so
 no later read gives his words in it again, but only when the Inbox's record of the question
@@ -26,14 +28,14 @@ from lem.app.asks.took_out import Took, Typed
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end, typed_reply
-from lem.model.asks.picked import Pick, spaced
+from lem.model.asks import page_end, picked, typed_reply
 from lem.store import places
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator import Plannotator
+    from lem.ports.plannotator_threads import Thread
     from lem.records.asks import Ask, Question
 
 
@@ -63,37 +65,53 @@ def criteria_refused(ask: Ask, slug: str) -> Refusal:
     )
 
 
-def pick_of(question: Question, words: str, reply: str | None = None) -> Pick:
+def pick_of(question: Question, words: str, reply: str | None = None) -> picked.Pick:
     """His words as an answer to `question`, from the Inbox reply `reply` when they came from
     one: a pick when they are one of its options."""
-    labels = {spaced(option).casefold(): option for option in question.options}
-    label = labels.get(spaced(words).casefold())
+    labels = {picked.spaced(option).casefold(): option for option in question.options}
+    label = labels.get(picked.spaced(words).casefold())
     if label is None or question.block == "question-text":
-        return Pick(number=question.number, words=spaced(words), reply=reply)
-    return Pick(number=question.number, picked=(label,), words=label, reply=reply)
+        return picked.Pick(
+            number=question.number, words=picked.spaced(words), reply=reply
+        )
+    return picked.Pick(
+        number=question.number, picked=(label,), words=label, reply=reply
+    )
 
 
 def step_of(
-    ask: Ask, typed: Typed, slug: str, carried: tuple[int, ...] = ()
+    ask: Ask, typed: Typed, slug: str, thread: Thread | None = None
 ) -> taking.Step:
-    """The step that records his words on their question of the task `slug`; `carried`, the
-    questions whose words his reply carried and no take read, which keep it unhandled while
-    one holds them, and which alone let a take keep the reply as read on a question that no
+    """The step that records his words on their question of the task `slug`, with the moment
+    the Inbox took the reply they came from, as the ask's thread `thread` gives it; the
+    questions whose words his reply carried and no take read (`carried_of`) keep it unhandled
+    while one holds them, and alone let a take keep the reply as read on a question that no
     longer waits."""
     question = question_of(ask, typed.number, slug)
-    replied = (typed.reply, carried)
+    replied = (typed.reply, carried_of(ask, typed, thread))
     pick = pick_of(question, typed.words, typed_reply.reply_of(question, replied))
+    taken_at = {one.id: one.created_at for one in thread.messages} if thread else {}
     came = ("typed", clock.now(), None)
-    return typed_reply.step(pick, came, replied)
+    return typed_reply.step(picked.dated((pick,), taken_at)[0], came, replied)
 
 
-def carried_of(ask: Ask, typed: Typed, plannotator: Plannotator) -> tuple[int, ...]:
+def thread_of(ask: Ask, typed: Typed, plannotator: Plannotator) -> Thread | None:
+    """The thread of the ask's message, read once, when his words came from a reply of the
+    Inbox; none for words typed in the session, or for an ask the Inbox never took."""
+    if typed.reply is None or ask.receipt is None:
+        return None
+    return plannotator.thread(ask.receipt.thread_id)
+
+
+def carried_of(ask: Ask, typed: Typed, thread: Thread | None) -> tuple[int, ...]:
     """The questions of `ask` whose words the reply `typed` names carried and no take read, as
-    the Inbox's record of the ask's message gives them; none with no reply, or for the one
-    question of an ask that waits, which needs no read of the Inbox."""
-    if typed.reply is None or not typed_reply.read_first(ask, typed.number):
+    the Inbox's record of the ask's message in `thread` gives them; none with no reply, or for
+    the one question of an ask that waits, which needs no such read."""
+    if thread is None or typed.reply is None:
         return ()
-    return inbox_read.carried(ask, typed.reply, plannotator)
+    if not typed_reply.read_first(ask, typed.number):
+        return ()
+    return inbox_read.carried(ask, typed.reply, thread)
 
 
 def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Took:
@@ -102,7 +120,7 @@ def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Too
     ask = taking.found(release.checked(state, slug), typed.ask)
     if ask.criteria is not None:
         raise criteria_refused(ask, slug)
-    step = step_of(ask, typed, slug, carried_of(ask, typed, plannotator))
+    step = step_of(ask, typed, slug, thread_of(ask, typed, plannotator))
     done = taking.wrote(state, slug, ask.id, step)
     said = Took(
         task=slug,
