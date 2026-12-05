@@ -104,9 +104,11 @@ def settled(
     """`ask` with each question that waits put in `state`, with no answer of the owner, and
     what that owes: their withdrawal, of the message's words and the key's part `words`, and
     the stop of each page that runs. A question withdrawn keeps the moment `now`, which ends its
-    wait in the weekly digest's count. An ask the Inbox has not taken yet keeps the withdrawal's
-    words instead (`held_withdrawal`): its send may be under way, and its receipt puts the
-    withdrawal due with the keys it gives (`model/asks/held.py`). The questions `keep` stay as
+    wait in the weekly digest's count. An ask of the Inbox that the Inbox has not taken yet keeps
+    the withdrawal's words instead (`held_withdrawal`): its send may be under way, and its receipt
+    puts the withdrawal due with the keys it gives (`model/asks/held.py`). An ask of a talk
+    (`place` `session`) is never sent, so it owes no withdrawal at all
+    (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). The questions `keep` stay as
     they are, and an ask with no other question that waits is as it was."""
     numbers = tuple(
         one.number
@@ -121,7 +123,7 @@ def settled(
         for one in ask.questions
     )
     held = ask.held_withdrawal
-    if ask.receipt is None and numbers:
+    if ask.receipt is None and ask.place == "inbox":
         held = HeldWithdrawal(body=words[0], named=words[1], since=now)
     kept = replace(ask, questions=questions, held_withdrawal=held)
     return stopped(owing(kept, withdrawal(ask, numbers, words, now)), now)

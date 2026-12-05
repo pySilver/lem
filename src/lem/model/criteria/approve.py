@@ -8,7 +8,8 @@ criteria for his yes; after an interview, they need the criteria's load part (`l
 Only his own yes is written as his answer to the wait: an approval without him ends the wait by
 its number, and an answer of his on the wait's question (a No) stays as he gave it. Who may
 approve without him reads whether the task goes alone now, by its word or his "busy"
-(`model/owner/alone.py`).
+(`model/owner/alone.py`). An approval without him over criteria whose ask his "go alone" or
+"busy" withdrew logs a decision of Lem's in the same write (`alone_decision.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -17,7 +18,7 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import (
-    alone_approval,
+    alone_decision,
     approvers,
     digest,
     grilling,
@@ -150,6 +151,9 @@ def approved(
         raise refusal
     if asked.by == OWNER:
         task = yes.answered_yes(task, asked.shown, now)
+    elif asked.by == ALONE:
+        record = alone_decision.decided(record, now)
+        task = record.task
     approval = approval_of(task, asked, now)
     noted = CriteriaNoted(
         at=now,
@@ -166,4 +170,4 @@ def approved(
     record = replace(record, task=task, journal=(*record.journal, noted))
     if asked.by != ALONE:
         return record
-    return alone_approval.marked(record, busy, now)
+    return alone_decision.marked(record, busy, now)
