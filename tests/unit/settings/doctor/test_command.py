@@ -29,7 +29,7 @@ TOOLS = (
     "mailbox-chat.py",
     "cronn",
 )
-SKILLS = ("revmux", "agterm", "webrev", "agdoc", "backlog", "mailbox-chat")
+SKILLS = ("revmux", "agterm", "agdoc", "backlog", "mailbox-chat")
 # What a call must not take from the environment of the test's own shell.
 OWN = ("CRONN_", "JEV_", "AGTERM_", "CLAUDE_", "LEM_PLUGIN_ROOT", "LEM_HOOK_BIN")
 

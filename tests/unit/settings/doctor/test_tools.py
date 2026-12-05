@@ -27,7 +27,7 @@ TOOLS = (
     "mailbox-chat.py",
     "cronn",
 )
-SKILLS = ("revmux", "agterm", "webrev", "agdoc", "backlog", "mailbox-chat")
+SKILLS = ("revmux", "agterm", "agdoc", "backlog", "mailbox-chat")
 
 
 @pytest.fixture
@@ -232,7 +232,6 @@ def test_a_row_that_a_recipe_installs_names_the_recipe_and_a_recommended_one_doe
     mailbox = f"{tool_words.COOKBOOK}two-agent-mailbox-chat#setup"
     assert recipes == {
         "revmux skill": "https://github.com/umputun/revmux#agent-skills",
-        "webrev skill": f"{tool_words.COOKBOOK}annotate-document",
         "backlog skill": f"{tool_words.COOKBOOK}backlog-picker",
         "mailbox-chat": mailbox,
         "mailbox-chat skill": mailbox,
@@ -256,12 +255,12 @@ def test_the_python_row_names_the_apps_own_interpreter(stage: Stage) -> None:
     assert str(stage.app / "bin" / "python") in row.detail
 
 
-def test_webrev_and_the_backlog_are_required_and_agdoc_recommended_each_with_a_guide(
+def test_the_backlog_is_required_and_agdoc_recommended_each_with_a_guide_and_webrev_has_no_row(
     stage: Stage,
 ) -> None:
     look = stage.look()
+    assert not [row for row in gathered(look) if "webrev" in row.name]
     for skill, need in (
-        (skill_words.WEBREV, "required"),
         (skill_words.BACKLOG, "required"),
         (skill_words.AGDOC, "recommended"),
     ):
@@ -281,8 +280,8 @@ def test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository(
         True,
         str(checkout.resolve() / ".claude" / "skills" / "backlog"),
     )
-    stage.write("home/.codex/skills/webrev/SKILL.md", "x")
-    assert skill_row(stage.look(), skill_words.WEBREV).found
+    stage.write("home/.codex/skills/agdoc/SKILL.md", "x")
+    assert skill_row(stage.look(), skill_words.AGDOC).found
 
 
 def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_another(
@@ -293,7 +292,7 @@ def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_anothe
         {
             "version": 2,
             "plugins": {
-                "webrev@cookbook": [
+                "agdoc@cookbook": [
                     {"scope": "user", "installPath": str(stage.root / "x")}
                 ],
                 "tracking@cookbook": [{"scope": "user", "installPath": str(carried)}],
@@ -301,7 +300,7 @@ def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_anothe
         }
     )
     look = stage.look()
-    assert skill_row(look, skill_words.WEBREV).detail == "the plugin webrev@cookbook"
+    assert skill_row(look, skill_words.AGDOC).detail == "the plugin agdoc@cookbook"
     assert skill_row(look, skill_words.BACKLOG).detail == "the skill tracking:backlog"
 
 
@@ -309,14 +308,14 @@ def test_a_plugin_list_of_another_shape_is_no_answer_and_the_cache_counts(
     stage: Stage,
 ) -> None:
     stage.write(
-        "home/.claude/plugins/installed_plugins.json", '{"plugins": ["webrev"]}'
+        "home/.claude/plugins/installed_plugins.json", '{"plugins": ["backlog"]}'
     )
     look = stage.look()
-    assert not skill_row(look, skill_words.WEBREV).found
+    assert not skill_row(look, skill_words.BACKLOG).found
     stage.write(
-        "home/.claude/plugins/cache/cookbook/webrev/1.0/skills/webrev/SKILL.md", "x"
+        "home/.claude/plugins/cache/cookbook/backlog/1.0/skills/backlog/SKILL.md", "x"
     )
-    assert skill_row(look, skill_words.WEBREV).found
+    assert skill_row(look, skill_words.BACKLOG).found
     stage.plugins({"plugins": {"agdoc@x": [{"installPath": str(stage.root / "x")}]}})
     assert not skill_row(look, skill_words.AGDOC).found
 

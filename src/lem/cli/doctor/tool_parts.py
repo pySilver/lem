@@ -35,7 +35,6 @@ TOOL_PARTS: tuple[Part, ...] = (
     skilled(skill_words.REVMUX),
     ("agterm", REQUIRED, agents.agterm_rows),
     ("gh", REQUIRED, gh_row),
-    skilled(skill_words.WEBREV),
     skilled(skill_words.AGDOC),
     skilled(skill_words.BACKLOG),
     tooled(tool_words.PLANNOTATOR_TUI),

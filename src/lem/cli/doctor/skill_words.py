@@ -1,8 +1,8 @@
 """The words of each row of a skill an agent loads by name: what Lem uses it for, what happens
 without it, its need and the guide to install it by.
 
-The recipes of the agterm cookbook that Lem needs (webrev, the backlog) are required, and each
-has the guide the developer installs it by. A required skill with a recipe names it, and `/lem
+The recipe of the agterm cookbook that Lem needs (the backlog) is required, and it has the
+guide the developer installs it by. A required skill with a recipe names it, and `/lem
 init` follows it on the owner's `install`. agdoc is recommended: no step of Lem makes its page
 since the merge agent's `merge-review.md` took the place of the owner's page of a task (the
 owner's ruling of 2026-11-20).
@@ -41,19 +41,6 @@ REVMUX = Skill(
     ),
     guide=REVMUX_SKILLS,
     recipe=REVMUX_SKILLS,
-)
-WEBREV = Skill(
-    name="webrev",
-    used_for=(
-        "the owner marks up a plan, a draft or any document as a rendered page, and the "
-        "notes come back to the agent"
-    ),
-    without_it=(
-        "Lem cannot open a plan or a document for the owner to mark up; install the recipe "
-        "from its guide"
-    ),
-    guide=f"{COOKBOOK}annotate-document",
-    recipe=f"{COOKBOOK}annotate-document",
 )
 AGDOC = Skill(
     name="agdoc",

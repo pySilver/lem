@@ -355,7 +355,7 @@ the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
 checks. Three more lines are always there. How Lem asks: "A task asks you each question in its thread of
 your Plannotator Inbox, and at the Mac also as one line in the terminal or one Plannotator page
-over the task's session; Lem opens a text for you to mark up with webrev", with no word that
+over the task's session", with no word that
 changes it, since a personal rule of his that names another asker would otherwise meet Lem's
 questions turn by turn and wonder which one holds. The three models a task runs on: the builder on Opus at high effort
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
