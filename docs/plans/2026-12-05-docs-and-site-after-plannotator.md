@@ -12,11 +12,15 @@ Size: full, because the site's charts move to another renderer with their tests,
    landing page on a phone 390 px wide reads "Plannotator is where you answer, Lem's board is
    where you look, and the terminal is where you talk.", in which "Plannotator" and "Lem's board"
    each link to the page that says what it is, and the README has the same line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_home.py::test_the_landing_page_says_where_you_answer_look_and_talk_with_two_links` in `tests/unit/guides/test_home.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_guides.py::test_the_readme_says_where_you_answer_look_and_talk_with_two_links` in `tests/unit/guides/test_guides.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_opening.py::test_a_phone_reads_where_you_answer_look_and_talk` in `tests/browser/test_site_opening.py`
 2. The install page says what Plannotator sends from the computer, and how to stop it: a developer
    who reads `docs/install.md` finds, beside Plannotator and its Inbox under "Required", one line
    that says that Plannotator sends an anonymous daily ping and daily usage totals, that
    `DO_NOT_TRACK=1` stops the usage totals, and that `NO_ANON_PING=1` stops both, with a link to
    Plannotator's own page that says where to set them.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_install.py::test_the_install_guide_says_what_plannotator_sends_and_how_to_stop_it` in `tests/unit/guides/test_install.py`
 3. A page of the docs says how a second computer works: a task runs on the computer of the session
    that opened it, and you open another Mac as a remote window of agterm.
    1. The Mac mini has its own agterm, Lem, Plannotator and clone of the repository, as the
@@ -27,25 +31,32 @@ Size: full, because the site's charts move to another renderer with their tests,
    4. The task, its worktree and its checks are on the Mac mini, and its questions go to the
       Inbox of the Mac mini. The board of the Mac mini shows the task. The board of the MacBook
       shows it too after you type `/lem serve join mac-mini` on the MacBook one time.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_contracts.py::test_two_computers_has_a_page_that_tells_a_task_on_the_other_mac_before_the_join` in `tests/unit/guides/test_contracts.py`
 4. The phone page and the board page describe the board as it is: a developer who reads
    `docs/phone.md` and `docs/board.md` finds that the board sends no notification and that the
    Plannotator Inbox sends them, and finds no word of Web Push.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_contracts.py::test_the_board_and_the_phone_say_the_plannotator_inbox_sends_the_notifications` in `tests/unit/guides/test_contracts.py`
 5. "When Lem needs you" describes the words "go alone" and "go alone, plan only" as Lem takes them:
    a reader finds that after "go alone" the task runs to a pull request that he merges and that
    lists each option that Lem took for him, and that after "go alone, plan only" the task stops
    after its plan with one message in the task's thread in his Inbox, which opens with each option
    that Lem took for him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_contracts.py::test_go_alone_runs_to_a_pull_request_and_plan_only_stops_with_one_message` in `tests/unit/guides/test_contracts.py`
 6. Each chart of the site is drawn by Mermaid, from a copy that the site serves itself: a visitor
    opens the page "The merge", its chart draws, and the browser asks no other host for anything,
    unpkg.com too.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_charts.py::test_the_merge_page_draws_its_chart_with_the_sites_mermaid_and_asks_no_other_host` in `tests/browser/test_site_charts.py`
 7. Each chart of the site reads on a phone: at 375, 390 and 430 px, and at a tablet's 768 px and
    a computer's 1280 px, each chart fits inside the page's width, so that the page does not scroll
    sideways, and the words of the chart are at least 11 px high.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_charts.py::test_each_chart_fits_the_page_and_its_words_are_11_px_or_more` in `tests/browser/test_site_charts.py`
 8. Each chart takes the page's light or dark look: a click on the header's switch from light to
    dark turns the lines and the words of the chart on the overview page from dark on light to
    light on dark, with no new load of the page.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_site_charts.py::test_a_click_of_dark_turns_the_overviews_chart_with_no_new_load` in `tests/browser/test_site_charts.py`
 9. The backlog has one item that asks for an HTML report of what Lem learns: `docs/backlog/`
    holds one new item with that ask, which says what the report shows and when the owner opens it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_guides.py::test_the_backlog_asks_for_an_html_report_of_what_lem_learns` in `tests/unit/guides/test_guides.py`
 
 ## Tasks
 
