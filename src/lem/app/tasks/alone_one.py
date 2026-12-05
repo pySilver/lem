@@ -11,7 +11,9 @@ live session is woken when the word was said outside it.
 
 A sweep of "busy" gives the check that its word still holds (`Holds`), which the write reads on
 the record it makes: when the word in force changed while his replies were read, the write
-changes nothing and takes no pick (`app/owner/busy_task.py`).
+changes nothing and takes no pick (`app/owner/busy_task.py`). A word that changes nothing on the
+record writes nothing and wakes no session: the same "busy" heard again over a question his own
+words answer is such a word (`model/task/alone_word.py`).
 """
 
 from functools import partial
@@ -55,15 +57,10 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     woke: bool = False
 
 
-def unchanged(record: Record) -> Record:
-    """The record as it is."""
-    return record
-
-
 def while_held(record: Record, *, making: Making, holds: Holds) -> alone_word.Making:
-    """The write of the word while it still holds; no change and no pick otherwise."""
+    """The write of the word while it still holds; no write and no pick otherwise."""
     if not holds():
-        return unchanged, None
+        return None, None
     return making(record)
 
 

@@ -16,18 +16,23 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 import pytest
+from msgspec.structs import replace
 
 from fakes.peers import looked
 from lem.addons.peers import busy_take, busy_word, registry, table
 from lem.app import wiring
+from lem.app.decisions.writing import updated
 from lem.app.owner import busy as owner_busy
+from lem.app.sessions import opening
 from lem.app.tasks import alone_reach, alone_read
 from lem.board import machine, workspaces
 from lem.kernel import clock, folders, paths
 from lem.kernel.errors import Refusal
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
-from lem.store import busy
+from lem.records.holds import ReleaseHold
+from lem.store import busy, places
 from unit.asks import world as asks
 from unit.board.acts.conftest import board_of
 from unit.owner import alone_world
@@ -330,6 +335,30 @@ def test_the_same_busy_with_nothing_owed_reads_no_inbox_and_writes_no_record(
     assert mini.shop.read("gift-note-in-export").task.owner_review is None
 
 
+def test_the_same_busy_over_a_question_his_own_words_answer_writes_and_wakes_nothing(
+    mini: Mac,
+) -> None:
+    opening.open_session(mini.shop.reach.here, EXPORT, "new", None, EIGHT)
+    words = ThreadAnswer(other="Only for a note older than a day")
+    mini.shop.inbox.owner_answers("msg_1", {"msg_1/q-2": words}, "Answered 1 question.")
+    heard = word("busy", EIGHT)
+    assert mini.take(heard)
+    assert mini.states() == ["withdrawn", "open", "withdrawn"]
+    woke = [
+        line for _, line in mini.shop.terminal.told if line == f"lem: {EXPORT} owner"
+    ]
+    assert len(woke) == 1
+    revision = mini.shop.read().revision
+    assert not mini.take(heard)
+    assert not mini.take(heard)
+    assert mini.states() == ["withdrawn", "open", "withdrawn"]
+    again = [
+        line for _, line in mini.shop.terminal.told if line == f"lem: {EXPORT} owner"
+    ]
+    assert again == woke
+    assert mini.shop.read().revision == revision
+
+
 def test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same_busy(
     mini: Mac, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -350,6 +379,28 @@ def test_a_withdrawal_the_sweep_could_not_send_goes_at_the_next_take_of_the_same
     assert mini.withdrawn() == [BUSY_LINE]
     assert not mini.shop.read().task.asks[0].due
     assert mini.picks() == ["A", "Yes"]
+
+
+def test_the_same_busy_runs_no_due_effect_of_a_task_begun_two_releases_back(
+    mini: Mac, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heard = word("busy", EIGHT)
+    inbox = mini.shop.inbox
+
+    def stopped(message: object) -> None:
+        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
+
+    with monkeypatch.context() as down:
+        down.setattr(inbox, "send", stopped)
+        assert mini.take(heard)
+    assert mini.shop.read().task.asks[0].due
+    state = mini.shop.checkout / places.STATE
+    updated(state, EXPORT, lambda record: replace(record, release="0.4.22"))
+    assert not mini.take(heard)
+    assert mini.withdrawn() == []
+    after = mini.shop.read()
+    assert after.task.asks[0].due
+    assert isinstance(after.task.hold, ReleaseHold)
 
 
 def test_criterion_2_the_mini_takes_the_same_busy_again_when_the_macbook_joined_it(

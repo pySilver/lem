@@ -13,14 +13,16 @@ for the record's lock and one local write (an unmeasured estimate), a gap the ta
 
 The same "busy" heard again from a joined machine sweeps only a task that still owes the owner
 something (`one_owed`, by `model/owner/owed.py`): a question of his open that the sweep takes, or
-an effect still due, which runs alone, with no read of his replies. A task that owes nothing is
-not read in the Inbox and not written.
+an effect still due, which runs alone, with no read of his replies, on the record read through
+the release stop as the sweep reads it (`app/tasks/release.py`, `checked`), so that a task begun
+two releases back runs no effect. A task that owes nothing is not read in the Inbox and not
+written.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.tasks import alone_acts, alone_one
+from lem.app.tasks import alone_acts, alone_one, release
 from lem.kernel.errors import Refusal
 from lem.model.owner import alone, owed
 from lem.model.task import alone_word
@@ -67,8 +69,8 @@ def one_swept(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
 
 def one_owed(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
     """The same "busy" heard again on one task: the sweep when a question of his that it takes
-    is open; the run of its due effects alone when only an effect is due; None when it owes
-    nothing or does not go alone by "busy"."""
+    is open; the run of its due effects alone when only an effect is due, refused for a task
+    the release stop holds; None when it owes nothing or does not go alone by "busy"."""
     if not owed.owes(record, now):
         return None
     rule = alone.alone(record.task, now)
@@ -76,7 +78,7 @@ def one_owed(reach: Reach, record: Record, now: Busy, home: Path) -> Outcome:
         return one_swept(reach, record, now, home)
     slug = record.task.slug
     try:
-        failed = alone_acts.ran(reach, record)
+        failed = alone_acts.ran(reach, release.checked(reach.here.where.state, slug))
     except Refusal as refusal:
         return f"{slug}: {refusal.why}"
     return alone_one.Went(task=slug, changed=False, due=failed)

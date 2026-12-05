@@ -10,8 +10,10 @@ personas' read while the criteria still wait for an approval (`model/criteria/sk
 "busy" does the same but for the criteria of a request somebody else wrote, which wait for his
 yes. "with me" keeps the word and clears nothing: the picks and the mark stay. The sweep of
 "busy" writes no word: the mark when none, and the questions. A word whose moment is not newer
-than the task's word changes nothing, so a reply read twice writes nothing twice. A task that
-ended takes no word.
+than the task's word changes nothing, so a reply read twice writes nothing twice; nor does a
+word that leaves the record as it was, as the same "busy" heard again does over a question his
+own words answer, which stays open (`docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2,
+the cost bound). A task that ended takes no word.
 
 A merge call on record (the landing's intent, or GitHub's queue that took it) or a merge GitHub
 confirmed refuses "go alone" before any write: the merge went its way, and the word would change
@@ -39,8 +41,9 @@ if TYPE_CHECKING:
 
 type Said = Literal["alone", "with-me", "busy"]
 type Picks = tuple[alone_picks.Pick, ...]
-# The write of a word as `app/decisions/writing.py` takes it, and the picks it takes.
-type Making = tuple[Callable[[Record], Record], Picks | None]
+# The write of a word as `app/decisions/writing.py` takes it, None for no write, and the picks it
+# takes.
+type Making = tuple[Callable[[Record], Record] | None, Picks | None]
 ALONE: Said = "alone"
 WITH_ME: Said = "with-me"
 BUSY: Said = "busy"
@@ -109,20 +112,23 @@ def went(
         raise refusal
     if not newer(record.task, word):
         return record, None
-    record = replace(record, task=worded(record.task, word))
+    after = replace(record, task=worded(record.task, word))
     if word.said == WITH_ME:
-        return record, ()
+        return after, ()
     if word.said == ALONE:
         reason = ("you said go alone", ALONE)
-        record = merge_mark.marked(record, merge_mark.GO_ALONE, word.at)
+        after = merge_mark.marked(after, merge_mark.GO_ALONE, word.at)
     else:
         reason = ("you are busy", BUSY)
-        record = merge_mark.marked(record, merge_mark.busy_why(word.at), word.at)
+        after = merge_mark.marked(after, merge_mark.busy_why(word.at), word.at)
     if not word.criteria_his:
-        record = replace(record, task=skip.gone_alone(record.task))
-    return alone_picks.taken(
-        record, reason, now, criteria_stays=word.criteria_his, held=held
+        after = replace(after, task=skip.gone_alone(after.task))
+    after, picks = alone_picks.taken(
+        after, reason, now, criteria_stays=word.criteria_his, held=held
     )
+    if after == record:
+        return record, None
+    return after, picks
 
 
 def making(
@@ -133,6 +139,9 @@ def making(
     held: frozenset[str] = alone_picks.NONE_HELD,
 ) -> Making:
     """The write of the word on the record as it is, as `app/decisions/writing.py` takes it,
-    and the picks it takes; each question in `held` stays open."""
+    and the picks it takes; each question in `held` stays open. A word that changes nothing
+    writes nothing."""
     after, picks = went(record, word, now, held)
+    if picks is None:
+        return None, None
     return (lambda _same: after), picks
