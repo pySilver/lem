@@ -93,6 +93,11 @@ def test_a_closed_criterion_or_decision_keeps_its_text_on_one_line_inside_its_ca
         who = closed.locator("summary > small")
         one_line(words, who)
         inside(who, closed)
+        important = page.locator("#decisions details.dec[open]").first
+        whole = important.locator(":scope > summary > .dec-text")
+        inside(whole, important)
+        _, _, summary_w, _ = box(important.locator(":scope > summary"))
+        assert box(whole)[2] >= summary_w * 0.75, (screen, summary_w)
 
         start, _, _, _ = box(text)
         first.locator(":scope > summary").click()

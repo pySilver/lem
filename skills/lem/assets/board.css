@@ -786,7 +786,10 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > summary > :is(b, small, em) { flex: none; white-space: nowrap; }
 .app details.dec > summary > :is(.dec-what, .dec-text) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app details.dec[open] > summary > :is(.dec-what, .dec-text) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
-.app details.dec > summary > small { font-size: var(--text-sm); color: var(--dim); }
+/* an open decision gives its text the whole line, and who chose and the mark go under it, at the
+   right end */
+.app details.dec[open] > summary:has(> .dec-text) { flex-wrap: wrap; }
+.app details.dec > summary > small { margin-left: auto; font-size: var(--text-sm); color: var(--dim); }
 .app details.dec > summary > em { font: 600 var(--text-sm)/20px var(--sans); font-style: normal; color: var(--ink); }
 .app .dec-choice:not(:empty)::before { content: "· "; color: var(--faint); }
 .app details.dec > summary::-webkit-details-marker { display: none; }
