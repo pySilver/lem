@@ -207,15 +207,22 @@ sequenceDiagram
 5. **The night's and the retro's message** (criterion 7). A command, `lem proposals tell`, that
    the retro's session runs after step 6 of `skills/lem/stages/learn.md`, after its reviewer or
    when no reviewer started. It takes no day: it tells each record of `night/` and `retros/`, of
-   any day, whose proposals all have a verdict and that no `told/` record names yet, so a
+   any day, whose proposals all have a verdict, with each proposal that no `told/` record names
+   yet, so a
    night whose verdict came a day or two later, or after a reviewer that failed, is told by the
    first retro after its verdicts; a send the Inbox refused writes no `told/` record, and the
    next retro sends it again. For each such record it writes
-   `state/told/KIND-DAY.md` (`night-2026-12-06.md`, `retro-2026-12-07.md`), one heading for each
-   proposal with its name (`night of DAY #N`), its text, the reviewer's verdict (refuted with the
-   reason, or filed) and the item's file, and sends one Inbox message with that file attached
-   through the Plannotator port (`ports/plannotator_inbox.py`). It records the message and its
-   thread in `state/told/KIND-DAY.json`. Both files are in a folder of their own: `days.every`
+   `state/told/KIND-DAY-N.md` (`night-2026-12-06-1.md`, `retro-2026-12-07-1.md`; N counts the
+   sends of that record, since a night or a retro may add to a day after a run already there,
+   `adding.appended`), one heading for each proposal with its name (`night of DAY #N`), its text,
+   the reviewer's verdict (refuted with the reason, or filed) and the item's file, and sends one
+   Inbox message with that file attached through the Plannotator port
+   (`ports/plannotator_inbox.py`). It records the message, its thread and the proposals' numbers
+   in `state/told/KIND-DAY-N.json`. A told file is written once, before its send, and never
+   again, so the file on disk is the version the Inbox kept and every line of a note points into
+   it. The headings in it are Lem's only: the proposal's own text goes in as a quote, `> ` before
+   each of its lines, so a heading of its Markdown is no heading of the file, and the note's
+   proposal is the nearest Lem heading above its line. Both files are in a folder of their own: `days.every`
    reads every `*.json` of `night/` and `retros/` and refuses a name that is not a day, in this
    release and in the release before, and `night/DAY.md` is the night report already
    (`app/owner/listing.py`, `night_report`). No reader of the release before opens `told/`. A
