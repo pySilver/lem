@@ -7,8 +7,9 @@ The sweep reads his replies in the Inbox first and writes after, and nothing els
 machine's word between the two. So its write reads `busy.json` again and takes nothing, no pick
 and no withdrawal, when the word in force is no longer that "busy": a "back" said while the sweep
 read his Inbox wins (`docs/plans/2026-12-05-go-alone-review-fixes.md`, question 1 of the plan
-talk). What stays open is a "back" written between that read and the record's write, a span of
-one local write (an unmeasured estimate).
+talk). What stays open is a "back" written between that read and the record's write: the wait
+for the record's lock and one local write (an unmeasured estimate), a gap the task accepted
+(decision 4).
 
 The same "busy" heard again from a joined machine sweeps only a task that still owes the owner
 something (`one_owed`, by `model/owner/owed.py`): a question of his open that the sweep takes, or

@@ -52,8 +52,9 @@ def told(criteria: Criteria) -> str | None:
 
 
 def refused(task: Task) -> Refusal | None:
-    """Why the read of `task` may not be skipped: a lead of it started, or it is a task of the
-    night; the landing refuses such a skip for the same reason."""
+    """Why the read of `task` may not be skipped: a lead of it started, or it takes the night's
+    path (a task of the night with no word of his on it since its open); the landing refuses
+    such a skip for the same reason."""
     slug = task.slug
     if any(span.name == "lead" for span in task.spans):
         return Refusal(
@@ -73,9 +74,9 @@ def refused(task: Task) -> Refusal | None:
 
 
 def alone_refused(task: Task, rule: alone.Alone) -> Refusal | None:
-    """Why the read of a task of the day that goes alone now (the rule `rule`) may not be
-    skipped: its criteria take the night's path, read by the personas, unless they wait for
-    his yes."""
+    """Why the read of a task off the night's path that goes alone now (the rule `rule`) may
+    not be skipped: its criteria take the night's path, read by the personas, unless they wait
+    for his yes."""
     if alone.night_path(task) or not rule.alone or rule.criteria_his:
         return None
     slug = task.slug
