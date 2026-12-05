@@ -155,7 +155,13 @@ sequenceDiagram
    message instead of a second question. No file of a pending payload goes while its wait stays
    the same: a new read writes a new review and changes `review_digest`, a new tip changes `tip`
    (so `rules.pending` forgets the entry and prepares a new one), and the prune removes files of
-   an ended task only. The
+   an ended task only. The Inbox may still refuse an attachment it cannot read, or one that
+   changed while it read it (Plannotator 0.29.18, `recordInboxAttachments`, a `validation_error`
+   whose `field` is `attachments[N]` and whose words name the path). On that refusal, an answer
+   of the Inbox and no lost reply, Lem prepares the message again without that attachment, with
+   its Missing line and the Inbox's reason, under a new key, so the question reaches him
+   (criterion 4); a lost reply ("the owner's Inbox did not answer") keeps the retry of the first
+   payload and key. The
    attachment of a pick by time (`merges.documents`' `event-N.md`, `merge_said`'s pick lines)
    goes, as `outside.md` says: no task of the release before has a pick. A merge with no live
    session also gets the pictures and the review, since the board server sends it either way and
@@ -422,6 +428,31 @@ What changed in the plan, by task:
 - Task 6: the notes look before the early return, by `last_person_at`, of any age (11); the reply
   id and the lock (13).
 - Decisions: "The task's session makes the page" and "New state goes in new files" follow.
+
+Decisions of the ladder: each design choice went to the question gate, a fresh judge for each, and
+the gate settled all nine; no one went to the personas. Each is in `lem decisions list
+merge-messages-in-inbox-no-web-push` by its number, and in the task above.
+
+- Question 3 (decision 18), checkable by criterion 4: a lost reply keeps the retry of the first
+  payload and key; an Inbox refusal that names an attachment leaves that part out with its Missing
+  line, under a new key (task 2).
+- Question 8 (decision 16), checkable by `board/duties/forge.tick`: no wait for a look at GitHub;
+  the digest goes at the first Inbox look after Monday 08:00, of the tasks recorded since the last
+  digest (task 4).
+- Question 9 (decision 11), checkable by criterion 5 and `test_owner_review.py`: the line says who
+  merged and through what from `Merged`, then the read's verdict in its own words (task 4).
+- Question 10 (decision 12), checkable by the Inbox's `idempotency_key`: the key `KIND-DAY-N`, and
+  a told file with no record is sent again as it is (task 5).
+- Question 11 (decision 13), checkable by criterion 8: each told thread with an undecided item is
+  read by its id, and `lem proposals list` runs the same import first (task 6).
+- Question 12 (decision 10), checkable by criterion 8: the nearest Lem heading at or above the
+  note's line (task 5).
+- Question 13 (decision 14), checkable by criterion 8 and `planning.passed_items`: the reply id
+  with the note's place is the note's identity (task 6).
+- Question 14 (decision 15), checkable by criterion 4: Lem reads each picture's pixel size with
+  Pillow, a new dependency, and writes the Missing line over 50 megapixels (task 2).
+- Question 15 (decision 17), cheap: the key stays in the developer's own files only (task 3, no
+  change).
 
 ## Decisions
 
