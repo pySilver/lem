@@ -9,26 +9,35 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
 1. The owner's table of `/lem` commands has no row for `plan`, `build`, `read`, `set global`,
    `set local`, `serve peers` or `serve stop`: a developer who reads the "Subcommands" table of
    the skill finds `new`, `land` and `status`, and none of those seven words as a row of its own.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_owner_commands.py` in `tests/unit/guides/test_owner_commands.py`
 2. A request that asks for its plan only stops after the plan: "/lem the export keeps the notes in
    their order, plan only" opens a task on the standard track whose lead commits its plan and waits
    for the owner's read.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_texts.py` in `tests/unit/task/test_texts.py`
 3. In the session of a task whose plan he read, his "build it" starts the build, with no task
    named.
    1. Task export-notes-in-order waits at its plan for his read.
    2. In its session he types "yes, build it".
    3. The task moves to building, and its lead starts the first builder.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_plans.py` in `tests/unit/task/test_plans.py`
+   - no test: the session's reading of "build it" is a rule of the skill's text, which no test runs; a real task shows it
 4. His plain words reach what the four other rows did, and the app keeps its commands: "show me
    MBZ-12" shows that ticket and opens no task; "use codex/gpt-6.2-sol:high as the reviewer here"
    writes that seat for this repository on this machine and says the seat and its file; "which
    computers are joined" lists them and whether each answers; "stop the board's server" stops it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_texts.py` in `tests/unit/owner/test_texts.py`
+   - no test: the seat, the joined computers and the stop from his words are rules of the skill's text, which no test runs; a real task shows them
 5. Words that fit a command and name no task, or fit two rows, get one question in one line, with
    Lem's guess first: outside a task's session, "/lem stop" gets "Stop the board's server? (y/n)",
    and nothing runs before his answer.
+   - no test: the one question is a rule of the skill's text, which no test runs; a real task shows it
 6. Inside a task's session, an order of his that names no task means that task, with no question:
    in the session of gift-note-in-export, "drop it" drops gift-note-in-export.
+   - no test: the task implied is a rule of the skill's text, which no test runs; a real task shows it
 7. No page of the docs, no line of the landing page and no line of the README tells the owner to
    type one of the removed rows: the page on tickets says to ask Lem to show a ticket, and the
    table "What you type" has no `/lem plan` row.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_removed_rows.py` in `tests/unit/guides/test_removed_rows.py`
 
 ## Tasks
 
