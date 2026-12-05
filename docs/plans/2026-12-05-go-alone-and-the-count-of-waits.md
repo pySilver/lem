@@ -101,8 +101,11 @@ One run of the words, on the machine of criterion 8:
    - The task's word: `lem task alone SLUG [--plan-only]` and `lem task with-me SLUG`. They write
      `mode` (`alone` or `with-owner`) and `mode_since` (the moment of the word) and, for
      `--plan-only`, `plan_only`, in the existing keys of `records/task.py`, so Lem 0.4.23 reads the
-     record. `--plan-only` on a task with a committed plan (`plan` on record) or on the fast track
-     works as "go alone" and its `say` names that. On a feature (`part_of` names it), the word
+     record. `--plan-only` on a task with a committed plan or on the fast track works as "go
+     alone" and its `say` names that. A plan is committed when `plan` is on record or when the
+     task's branch holds the file at the path `lem task plan-file SLUG` gives, read through the
+     git port as `stages/plan.md` step 2 reads it on a restart (the commit exists, the record
+     not yet). On a feature (`part_of` names it), the word
      reaches each part that has not landed.
    - "go alone" writes the owner's merge mark through the existing decision of `/lem i-review`
      (`model/decisions/marks.py`: `--by owner --what "who merges the task" --chose "the owner"`,
