@@ -2,8 +2,9 @@
 (`Taken.waited`), its line, and the name of its event's document in the task's folder.
 
 The pick by time is parked (the owner's ruling of 2026-12-03), and no release after Lem 0.4.19
-makes one. A task of that release can still hold one, and until it lands the landing, the
-merge's question in the Inbox and the board read it as that release did: the two-release rule.
+makes one. A task of that release can still hold one, and until it lands the landing and the
+board read it as that release did: the two-release rule. The merge's question in the Inbox
+neither names nor attaches it.
 A pick is a decision of the shared row of numbers, so its document `event-N.md` is named by it.
 """
 
