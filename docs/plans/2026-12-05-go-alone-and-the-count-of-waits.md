@@ -61,8 +61,11 @@ alone", "go alone, plan only" or "with me", kept in its record with its moment) 
 machine's word ("busy" or "back", kept in one file of Lem's home folder with its moment).
 "busy" only adds: a task's own "go alone" or "go alone, plan only" stands, with its stop at
 the plan, until his "with me" on it, busy or not; a "with me" gives way to a "busy" said after
-it; with no word on the task, "busy" decides; a request somebody else wrote goes alone only by
-its own word.
+it; with no word on the task, "busy" decides. Under "busy", a request somebody else wrote goes
+alone in all but one thing: its criteria wait for his yes until his own "go alone" on that task
+(criterion 7). The rule's answer has two parts, whether the task goes alone and whether its
+criteria still wait for his yes, so its other questions take their picks while the criteria's
+ask stays in his Inbox.
 
 ```mermaid
 flowchart TD
@@ -75,8 +78,7 @@ flowchart TD
   C -->|"no"| F["It asks him"]
   C -->|"yes"| G{"Did somebody else write the request"}
   G -->|"no"| H["It goes alone"]
-  G -->|"yes, and its criteria wait for his yes"| F
-  G -->|"yes, after his yes"| H
+  G -->|"yes"| I["It goes alone, and its criteria wait for his yes"]
 ```
 
 One run of the words, on the machine of criterion 8:
@@ -145,9 +147,15 @@ One run of the words, on the machine of criterion 8:
      put` and `lem criteria approve --alone`) writes the mark in its own record write when it is
      not there, so a stop of `lem owner busy` between the file and the last task, or a `back`
      before any look, leaves no task that acted alone without the mark (decision 4).
+   - "busy" ends the questions that wait as the task's word does: for each task that goes alone
+     by it, `lem owner busy` (and a joined machine's take of the word, task 4) runs the take of
+     his replies and the withdrawal with the picks of the bullets above, with "No longer asked:
+     you are busy", and wakes the task's live session with `lem: SLUG owner`. The criteria's ask
+     of a request somebody else wrote stays, by the second part of the rule.
    - One rule of "How it works" in `model/` (a pure function of the task, its request's writer
      and the busy word), and `lem task show` gives its answer as `alone` with its cause (`word`,
-     `busy`, `night`) and `plan_only`. The wake `lem: SLUG owner` goes to the task's live session
+     `busy`, `night`), `plan_only`, and `criteria_his`, true while the criteria of a request
+     somebody else wrote wait for his yes under "busy". The wake `lem: SLUG owner` goes to the task's live session
      after a word said outside it.
    - Files: `records/task.py` (docstring only), a new `records/busy.py` and its store, `app/tasks/`
      (the word's use case), `app/owner/` (busy), `cli/task/`, a new `cli/owner/`,
