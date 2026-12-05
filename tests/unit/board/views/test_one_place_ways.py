@@ -11,8 +11,9 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
 from lem.board.inputs.parts import Link
-from lem.board.views.panel import talks, ways
+from lem.board.views.panel import ways
 from lem.board.views.world import Seen
+from lem.model.asks import place
 from lem.records.busy import Busy
 from lem.records.holds import BreakerHold, OwnerHold
 
@@ -34,6 +35,11 @@ def waits(on: OwnerWait, **task: object) -> Seen:
     return Seen(record=record(SLUG, status="shaping", hold=held, **task))
 
 
+def talking(seen: Seen) -> bool:
+    """Whether the task the board sees is a talk now, by the one rule of the place."""
+    return place.talk(seen.record.task, seen.busy)
+
+
 def test_board_part_of_criterion_9_a_talks_wait_is_answered_in_the_session_alone() -> (
     None
 ):
@@ -50,12 +56,12 @@ def test_board_part_of_criterion_9_a_talks_wait_is_answered_in_the_session_alone
 
 def test_board_part_of_criterion_9_the_moment_tells_a_talk() -> None:
     for on in TALKS:
-        assert talks.talking(waits(on))
+        assert talking(waits(on))
     for on in OTHERS:
-        assert not talks.talking(waits(on))
+        assert not talking(waits(on))
     breaker = Seen(record=record(SLUG, hold=BreakerHold(number=1, since=MOMENT)))
-    assert not talks.talking(breaker)
+    assert not talking(breaker)
     alone = waits("interview", mode="alone", mode_since=LATER)
-    assert not talks.talking(alone)
+    assert not talking(alone)
     busy = Busy(word="busy", at=LATER, machine="studio")
-    assert not talks.talking(replace(waits("criteria"), busy=busy))
+    assert not talking(replace(waits("criteria"), busy=busy))

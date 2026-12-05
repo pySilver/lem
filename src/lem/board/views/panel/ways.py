@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.parts import Link
 from lem.board.inputs.ways import Way
 from lem.board.views import sessions
-from lem.board.views.panel import go, inbox, opening, talks
+from lem.board.views.panel import go, inbox, opening
+from lem.model.asks import place
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -69,7 +70,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(link, talk=talks.talking(seen)),)
+        return (asked_way(link, talk=place.talk(seen.record.task, seen.busy)),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
