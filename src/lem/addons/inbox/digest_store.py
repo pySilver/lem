@@ -37,8 +37,8 @@ class Pending(Frozen, frozen=True, kw_only=True):
 
 class Digested(Frozen, frozen=True, kw_only=True):
     """The last digest of the repository: its Monday, its moment (the start of the next one's
-    window), the Inbox's id of its message (None for a week with no merge and for the first
-    look's Monday), and the digest that waits for its receipt."""
+    window), the Inbox's id of its message (None for a week with no merge and no wait past the
+    owner's yes, and for the first look's Monday), and the digest that waits for its receipt."""
 
     monday: Day | None = None
     at: Moment | None = None

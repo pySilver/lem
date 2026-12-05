@@ -132,10 +132,10 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
 def approved(
     record: Record, *, asked: Asked, now: base.Moment, busy: Busy | None
 ) -> Record:
-    """The approval and his yes in one record, after the rules of who approves, with the
-    owner's word `busy` on the machine; refused while an agent of the grilling is still open,
-    so that no yes comes before what it found. An approval without him in a task that goes
-    alone writes his merge mark in the same write when it has none."""
+    """The approval, and his yes when it is his, in one record, after the rules of who
+    approves, with the owner's word `busy` on the machine; refused while an agent of the
+    grilling is still open, so that no yes comes before what it found. An approval without him
+    in a task that goes alone writes his merge mark in the same write when it has none."""
     task = record.task
     if grilling.holds(task):
         raise Refusal(

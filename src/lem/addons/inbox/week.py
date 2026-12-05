@@ -8,7 +8,8 @@ each merge is in exactly one digest, by the moment Lem recorded it (`Merged.at`,
 A repository's first look, with no digest before it, sends nothing: it marks the newest Monday
 08:00 done, at that moment (`first_of`), and the next Monday's digest covers the 7 days from it.
 A server that did not run at 08:00 sends at its first look after it, up to the next Monday; a
-week the server never ran in has no digest of its own, and the next digest holds its merges.
+week the server never ran in has no digest of its own, and the next digest holds its merges and
+its waits.
 """
 
 from datetime import date, datetime, timedelta

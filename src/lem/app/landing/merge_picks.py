@@ -1,8 +1,8 @@
 """The options Lem took for the owner in the pull request's text, also one taken after it opened
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 3 and task 2).
 
-Each decision of Lem's (`--by lem`: a pick of a task that goes alone, or a guess of its session)
-is a line the text must hold, in the form of the decisions' part (`pr_decisions.py`), under the
+Each decision of Lem's (`--by lem`: a pick of a task that goes alone, a guess of its session, or
+one Lem took before the task had a lead) is a line the text must hold, in the form of the decisions' part (`pr_decisions.py`), under the
 heading of that part: in place of its `none`, after its last line, or under a heading of its own
 at the end when the text has none (the fast track lists its decisions only when it has some). A
 decision written before the proposal is in its text already, so the edit adds only the lines
