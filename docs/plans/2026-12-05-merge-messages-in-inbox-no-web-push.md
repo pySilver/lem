@@ -200,11 +200,16 @@ sequenceDiagram
    the step.
 4. **The weekly digest** (criteria 3, 5, 6). The Inbox add-on's look, before its early return
    when nothing waits, asks for each repository whether its digest is due: Monday 08:00 local
-   time has passed this week, and `state/digest.json` of that repository does not name this
-   week. A server that did not run at 08:00 sends at its first look after it, up to the next
-   Monday. The digest reads the `task.json` of each task in the state folder whose `landing.merged.at`
-   is in the 7 days before that Monday 08:00, on that repository's checkout, so only the tasks of
-   that machine: the pull request's title, number and link, who merged it and through what
+   time has passed this week, `state/digest.json` of that repository does not name this week,
+   and the board server's look at GitHub that began after Monday 08:00 has ended (its moment is
+   in the state folder, as `lem status` shows it). `Merged.at` is the moment Lem recorded the
+   merge, not GitHub's (`reconcile.made` writes `world.now`), so a pull request merged on GitHub
+   at 07:55 and recorded by that look at 08:01 is in this Monday's digest. A server that did not
+   run at 08:00 sends after its first such look, up to the next Monday. The digest's window runs
+   from the moment the last digest of the repository went (`digest.json` keeps it; 7 days before
+   Monday 08:00 for the first) to the moment of this one, so each task is in exactly one digest.
+   The digest reads the `task.json` of each task in the state folder whose `landing.merged.at` is
+   in that window, on that repository's checkout, so only the tasks of that machine: the pull request's title, number and link, who merged it and through what
    (`Merged.by` and `Merged.via`), and the one-line why of the newest read of the merged head
    with a verdict, `merge` or `call` (`merged_read.followed` takes only `merge`, so the digest
    does not use it): "the merge agent merged it: WHY", or "the merge agent called the owner:
