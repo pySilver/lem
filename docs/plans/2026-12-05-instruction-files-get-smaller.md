@@ -46,7 +46,8 @@ does not bear out is a decision of the build.
 | `report.md`, `reports/` | the lead | `stages/build.md`, which gives the report's form |
 | `breaker-N.md` | the breaker | `stages/breaker.md` |
 | what the landing keeps beside its record, `merge-review.md` | the landing | `stages/land.md` |
-| `ticket.owed`, one holder of a ticket, `ticket.holder_unknown` | the status, the end of a task | `stages/status.md`, beside its `ticket.owed` |
+| `ticket.owed`, one holder of a ticket | the status, the end of a task | `stages/status.md`, beside its `ticket.owed` |
+| `ticket.holder_unknown`: take no tracker step, and tell the owner to restore the files | each step that writes a ticket | the part of each tracker's skill that every write reads first: `skills/lem-linear/SKILL.md` (the paragraph "Before a write, look there", above `lem task ticket`) and `skills/lem-github/SKILL.md` ("What was done to an issue is written down") |
 | a file a later step needs goes in the task directory, never in `/tmp` | a builder that makes a probe or a measurement | `agents/lem-builder.md`, the builder's standing rules |
 | the plan of a standard task is a file in the settings' plans path | the lead | `stages/plan.md` (step 1 prints the path already: the line goes) |
 | `lem task move` and its refusals, `--start-over` | every stage that moves a task | the one-line lead-in stays above the status table; each refusal goes where its case is met (`--start-over` in `stages/land.md`, `lem task resume` in `stages/park.md`), unless said already |
@@ -70,7 +71,8 @@ them with no other part. This keeps its words and adds the place; it is no new f
    `skills/lem/stages/build.md`, `skills/lem/stages/breaker.md`, `skills/lem/stages/land.md`,
    `skills/lem/stages/park.md`, `skills/lem/stages/start.md`, `skills/lem/stages/plan.md`,
    `skills/lem/stages/status.md`, `skills/lem/harness/claude-code/ask-owner.md`,
-   `agents/lem-builder.md`, as each row needs.
+   `agents/lem-builder.md`, `skills/lem-linear/SKILL.md`, `skills/lem-github/SKILL.md`, as each
+   row needs.
 2. **The board leaves `SKILL.md`, and every pointer follows.** "The board" becomes a part of
    `stages/status.md`, whose opening says "Open the board first" and names that part; the test
    `test_status_names_the_field_and_step_for_an_unpaid_ticket` reads `ticket.owed` in
@@ -79,7 +81,7 @@ them with no other part. This keeps its words and adds the place; it is no new f
    unit case, red on the base, holds criteria 1 to 3: `SKILL.md` has no `## The board`, keeps the
    rows `owner` and `blocked` and the compaction paragraph, and has no line of the task's files;
    `stages/interview.md` has the line on `scout.md`; `stages/status.md` has the four views with
-   their keys; the history line names the row `owner`. Builds on task 1. Serves criteria 1 to 3.
+   their keys; each tracker's skill has `holder_unknown`; the history line names the row `owner`. Builds on task 1. Serves criteria 1 to 3.
    Files: `skills/lem/SKILL.md`, `skills/lem/stages/status.md`, `docs/rulings/history.md`,
    `tests/unit/owner/test_texts.py`, a new `tests/unit/texts/test_the_shared_parts.py`.
 3. **`AGENTS.md` loses what the code shows.** Before a cut, list every sentence of `AGENTS.md`
@@ -120,10 +122,14 @@ are in the criteria, and the lead counts the tip after the last task.
   measurement kits it is about; a lead writes no code. Rests on `agents/lem-builder.md` being the
   body every builder reads. `docs/plans/2026-11-30-probe-folder-stays-off-workspaces.md` says only
   "an agent of a task" made its probes, so which agent is the plan's reading, not a fact.
-- **The rule of an unknown ticket holder goes beside `ticket.owed` in `stages/status.md`.** When
-  `holder_unknown` names records, `owed` is empty (`src/lem/app/tasks/ticket.py`, the docstring of
-  `Shown`), so no end step is due; what is left is telling the owner to restore the files, which is
-  the status's job. Astra's point on `lem-linear` is met by the empty `owed`: no step is listed.
+- **The rule of an unknown ticket holder goes to the tracker's skill, where each ticket write is
+  decided.** When `holder_unknown` names records, `owed` is empty (`src/lem/model/task/ticket_owner.py`,
+  `owner`), but no tracker step reads `owed` before it writes: the drop of `stages/correct.md`, the
+  landing of `stages/land.md` and the answer of `stages/investigate.md` each `load-skill` the
+  tracker, whose steps write unless the step is on record (`skills/lem-linear/SKILL.md`, "drop" step
+  1; `lem issue` of `skills/lem-github/SKILL.md`). The tracker's skill is the one file every such
+  write passes, so the rule goes to its part that each write reads first, in both trackers. A
+  project names one `tracker.kind`, so each session reads the rule once. Plan talk, question 1.
 - **The finished plans and the behavior ledger keep their pointers to `SKILL.md`.** A finished plan
   is the record of its day, and `tests/ledger/check.py` checks the ledger's paths against a fixed
   commit (the grilling's obstacle, Astra).
