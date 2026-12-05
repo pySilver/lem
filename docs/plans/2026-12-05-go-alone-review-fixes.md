@@ -1,0 +1,102 @@
+# The fixes of the review of go alone
+
+careful: yes, because task 1 decides whether Lem takes a question's option for the owner or sends it to him ("A decision that is the owner's is taken without him"), task 2 decides which tasks get the owner's merge mark and so whether a pull request says it ran without him and whose merge it is ("A pull request says green when it should not", "The landing lets through a change that should not land: one a person should merge"), and task 3 moves the test that stands as a criterion's proof ("A criterion's test is taken as its proof when it is not").
+
+The merge review of pull request 216 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
+squash commit `2c74b36df`, base `bbb77cbc3`) confirmed must-fix 1, 2 and 3 and should 4 of its
+review 2. This plan fixes those four and nothing else of that review.
+
+## Acceptance criteria
+
+Size: full, because the four fixes reach three rules of pull request 216: the night's path, the take of the owner's word on a joined machine, and the merge mark of "busy".
+
+1. A night's task that the owner took back with "with me" and then sent on with "go alone" goes alone by his word: its next question takes its recommended option, and after his No to its criteria Lem approves them without him. His "go alone" on a night's task with no "with me" before it does the same from his word on. A night's task with no word of his since its open keeps the night's path.
+   1. The night opens task tidy-export-names at 02:00.
+   2. At 08:00 the owner says "with me" on it.
+   3. At 08:30 he says No to its criteria.
+   4. At 09:00 he says "go alone" on it.
+   5. Its next question takes its recommended option, is logged as a decision of Lem's, and does not reach his Inbox.
+   6. `lem criteria approve tidy-export-names --alone` approves its criteria without him.
+2. A question that still waits on a joined machine after it took the owner's "busy" is taken at a later look of the two machines, also when both already hold the same "busy", whichever of the two joined the other.
+   1. The MacBook and the Mac mini are joined; the mini sleeps, and its task export-notes-in-order waits on a question in the owner's Inbox.
+   2. He types `/lem busy` on the MacBook at 08:00.
+   3. The mini wakes at 09:00 and takes "busy" before its Inbox answers, so the question stays open.
+   4. At a later look of the two machines, the mini takes the same "busy" again: the question leaves his Inbox with "No longer asked: you are busy", and takes its recommended option.
+3. The proof of criterion 4 of pull request 216 (the breaker still stops a task that went alone) is a test of its own: on the base of pull request 216 it fails in the breaker's case itself, not at the import of a module that the case does not use.
+4. A "busy" that reaches a machine after the owner's newer "with me" on a task leaves that task without the owner's merge mark: its pull request does not say that it ran without him, and its merge goes as for any task he was with.
+   1. At 10:00 the owner says "with me" on gift-note-in-export.
+   2. A "busy" of 09:00 reaches this machine later, from the joined Mac mini.
+   3. gift-note-in-export gets no merge mark from that "busy", and the merge agent reads it as a task of his.
+
+## How it works
+
+Whether a night's task takes the night's path, after this plan:
+
+```mermaid
+flowchart TD
+  A["The night opens the task"] --> B{"A word of his on it since its open"}
+  B -->|"none"| N["The night's path"]
+  B -->|"with me, the newest"| W["It asks him"]
+  B -->|"go alone, the newest"| G["It goes alone by his word: its questions take their options"]
+```
+
+## Tasks
+
+1. **The night's path ends at the owner's first word on a night's task.** Criterion 1.
+   `src/lem/model/owner/alone.py`: `night_path` holds only while the task's word is the one the
+   night's open wrote (`app/tasks/opening.py` writes `mode` `alone` with `mode_since` equal to
+   `opened`), or while a record of a release before has no moment (`mode_since` none). A later
+   "go alone" makes `alone(...).by` `"word"`, so `takes_options` is true and
+   `model/criteria/approvers.py` takes `--alone` over his No as for a task of the day. Read each
+   caller of `night_path` (`model/owner/turns.py`, `model/criteria/approvers.py`,
+   `model/criteria/alone_approval.py`, `model/criteria/skip.py`) and say in the report what each
+   does for the run of criterion 1. Tests: the run of criterion 1 as a unit case in
+   `tests/unit/owner/test_alone_rule.py` (the rule) and `tests/unit/owner/test_alone_criteria.py`
+   (the approval over his No), each failing on `main` before the fix. Also a case that a night's
+   task with no word since its open keeps the night's path.
+2. **"busy" between joined machines: the same word sweeps again, and a late "busy" marks no task
+   whose "with me" is newer.** Criteria 2 and 4.
+   - `src/lem/addons/peers/busy_take.py` and `busy_word.py`: at a look that finds the same
+     "busy" on both machines, each machine's take runs the sweep again, on the side that looks
+     and on the side it reaches (the `POST` of `/api/busy`), as `lem owner busy` does for a word
+     not newer than the file's (`app/owner/busy.py`, `busied`). A word that is older stays
+     untaken as today.
+   - The cost bound: a look may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), so the
+     sweep of the same word reaches only a task that goes alone by "busy" and still has a question
+     of his open in its record; with none, it reads no Inbox and writes nothing. A test holds
+     that.
+   - `src/lem/app/owner/busy_marks.py`: `marked` skips a task whose "with me" is newer than the
+     heard "busy" (the rule of `alone.busy_holds`). Keep the mark for every other task that did
+     not end, as today.
+   - Tests: the run of criterion 2 in `tests/unit/addons/outside/test_busy_peers.py`, in both
+     directions of the join, and the run of criterion 4 in `tests/unit/owner/test_busy.py`, each
+     failing on `main` before the fix; the cost bound as a unit case.
+3. **Criterion 4 of pull request 216 gets its own proof.** Criterion 3.
+   Move the case `test_a_task_that_goes_alone_and_trips_the_breaker_holds_and_its_message_goes_out`
+   out of `tests/unit/owner/test_lem_takes_options.py` into a file of its own
+   (`tests/unit/owner/test_alone_breaker.py`), with only the imports it uses, and change the test
+   line of criterion 4 in `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md` to that file.
+   Run it on `bbb77cbc3` (the base of pull request 216) with the file laid over it, as the landing's
+   check of the criteria does, and put where and why it fails into the report. When it fails only
+   at an import or a field that the breaker's rule does not read, make the case reach the
+   breaker's rule on that base (the rows of `model/owner/waiting.py` and the Inbox's wait for a
+   task that goes alone) so its failure there is about criterion 4; when no form of the case can
+   fail there, because the breaker's behavior was the same before pull request 216, say so in the
+   report with the run's output, and the lead decides the line.
+
+## Decisions
+
+- Fix 1 reads the night's own word by its moment against the task's open, the review's cheap fix,
+  not a new key of the record: no record form changes, so no second release is needed.
+- His "go alone" on a night's task with no "with me" before it counts as his word too (criterion 1,
+  second sentence): one rule, "his newest word on the task wins", and a "go alone" he typed means
+  that its questions take their options, which the night's path does not do.
+- Fix 2 sweeps again only a task with a question of his still open, since a sweep of every task
+  every 5 seconds on both machines would read the Inbox for nothing.
+- Should 5 of that review (`app/asks/put.py`, the rule read before the locked write) stays out:
+  the ask names four fixes.
+
+## What it will not verify
+
+- Two real machines: the join is played with the fakes of `tests/unit/addons/outside/`, as pull
+  request 216 did.
