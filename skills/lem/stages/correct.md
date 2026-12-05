@@ -92,7 +92,9 @@ your own. It is one of these:
   (`merge-on-its-way`, `merged`). Say its `why` in one line: the word changes nothing.
 
 "go alone" first takes his answers in the task's Inbox threads, so that an answer he gave before
-the word stays his. Then it withdraws each question of the task that waits for him, with the line
+the word stays his. A question he answered in his own words, which Lem cannot read as an option,
+stays open and takes no pick: the result's `unread` gives each with the line of `lem ask took`
+that takes his words, and you run it. Then it withdraws each question of the task that waits for him, with the line
 "No longer asked: you said go alone", logs each one's recommended option as a decision of Lem's,
 and writes his merge mark ("who merges the task: the owner", why "go alone") when the task has
 none. A question with no recommended option, one that asks for his words, is withdrawn too and

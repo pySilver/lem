@@ -5,7 +5,10 @@ of Lem's (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 
 A decision names its ask and its question in its `why` ("the task goes alone: ask ID, question
 N"), so a session that stopped after the write reads each pick in `lem decisions`. A question with
 no recommended option (one that asks for his words) is withdrawn in the same write and waits for
-the session's own guess (`guesses.py`). The criteria's ask is withdrawn and takes no decision:
+the session's own guess (`guesses.py`). A question he answered in his Inbox with his own words,
+which Lem could not read as an option (`model/asks/unread.py`), is his answer: it is neither
+withdrawn nor picked, and stays open for the session's take of his words (`held`, which the
+word's take of his replies gives). The criteria's ask is withdrawn and takes no decision:
 its path is `lem criteria approve --alone`; under "busy" it stays, while the criteria of a request
 somebody else wrote wait for his yes.
 """
@@ -44,12 +47,28 @@ def named(ask: Ask, question: Question) -> str:
     return f"{WHY}: ask {ask.id}, question {question.number}"
 
 
-def withdrawn(ask: Ask, why: tuple[str, str], now: datetime) -> Ask:
+def kept_open(ask: Ask, held: frozenset[str]) -> frozenset[int]:
+    """The numbers of the questions of `ask` whose keys `ASK/N` are in `held`."""
+    return frozenset(
+        one.number for one in ask.questions if answering.key_of(ask, one) in held
+    )
+
+
+def withdrawn(
+    ask: Ask, why: tuple[str, str], now: datetime, held: frozenset[str] = frozenset()
+) -> Ask:
     """`ask` with each question that waits withdrawn for the reason `why` (the owner's line and
-    the part of the withdrawal's key), each marked as one the task's going alone withdrew."""
+    the part of the withdrawal's key), each marked as one the task's going alone withdrew; but
+    each question in `held`, which stays open."""
     words, key = why
-    done = owed.settled(ask, "withdrawn", (f"No longer asked: {words}", key), now)
-    opened = {one.number for one in ask.questions if one.state == answering.OPEN}
+    keep = kept_open(ask, held)
+    line = (f"No longer asked: {words}", key)
+    done = owed.settled(ask, "withdrawn", line, now, keep)
+    opened = {
+        one.number
+        for one in ask.questions
+        if one.state == answering.OPEN and one.number not in keep
+    }
     questions = tuple(
         replace(one, went_alone=True) if one.number in opened else one
         for one in done.questions
@@ -83,12 +102,20 @@ def picked(
 
 
 def taken_from(
-    record: Record, ask: Ask, why: tuple[str, str], now: datetime
+    record: Record,
+    ask: Ask,
+    why: tuple[str, str],
+    now: datetime,
+    held: frozenset[str] = frozenset(),
 ) -> tuple[Record, tuple[Pick, ...]]:
-    """The record with `ask` withdrawn and each of its waiting questions' picks; the criteria's
-    ask takes none."""
-    waiting = tuple(one for one in ask.questions if one.state == answering.OPEN)
-    record = kept.kept(record, withdrawn(ask, why, now))
+    """The record with `ask` withdrawn and each of its waiting questions' picks, but those in
+    `held`; the criteria's ask takes none."""
+    waiting = tuple(
+        one
+        for one in ask.questions
+        if one.state == answering.OPEN and answering.key_of(ask, one) not in held
+    )
+    record = kept.kept(record, withdrawn(ask, why, now, held))
     if ask.criteria is not None:
         return record, ()
     picks: list[Pick] = []
@@ -99,14 +126,20 @@ def taken_from(
 
 
 def taken(
-    record: Record, why: tuple[str, str], now: datetime, *, criteria_stays: bool
+    record: Record,
+    why: tuple[str, str],
+    now: datetime,
+    *,
+    criteria_stays: bool,
+    held: frozenset[str] = frozenset(),
 ) -> tuple[Record, tuple[Pick, ...]]:
     """The record with each ask that waits withdrawn and its picks taken, but the criteria's
-    ask when it stays (`criteria_stays`): the questions Lem took, in their order."""
+    ask when it stays (`criteria_stays`) and each question in `held`, his words that wait for
+    the session's take: the questions Lem took, in their order."""
     picks: list[Pick] = []
     for ask in record.task.asks:
         if not made.waiting(ask) or (criteria_stays and ask.criteria is not None):
             continue
-        record, more = taken_from(record, ask, why, now)
+        record, more = taken_from(record, ask, why, now, held)
         picks.extend(more)
     return record, tuple(picks)

@@ -110,6 +110,31 @@ def test_go_alone_takes_the_waiting_question_with_its_recommended_option_and_his
     assert task.asks[0].due == ()
 
 
+def test_his_own_words_under_other_stay_his_answer_and_take_no_pick(
+    world: World,
+) -> None:
+    world.put()
+    ask = world.read().task.asks[0].id
+    words = "Only for a note older than a day"
+    world.inbox.owner_answers(
+        "msg_1", {"msg_1/q-2": ThreadAnswer(other=words)}, "Answered 1 question."
+    )
+    (went,) = world.said("alone").tasks
+    (unread,) = went.unread
+    assert words in unread
+    assert f"--question {ask}/2" in unread
+    assert [one.question for one in went.picks] == [f"{ask}/1", f"{ask}/3"]
+    assert withdrawals(world) == [(ALONE_LINE, ("msg_1/q-1", "msg_1/q-3"))]
+    record = world.read()
+    questions = record.task.asks[0].questions
+    assert [(one.state, one.went_alone) for one in questions] == [
+        ("withdrawn", True),
+        ("open", False),
+        ("withdrawn", True),
+    ]
+    assert CELL not in [one.what for one in takens(record)]
+
+
 def test_a_task_that_went_alone_is_the_owners_to_merge(world: World) -> None:
     assert merge.authority(world.read(), verdict=False) != merge.REVIEWS
     world.said("alone")

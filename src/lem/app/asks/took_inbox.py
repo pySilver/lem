@@ -27,7 +27,7 @@ from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread,
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import made, page_end
+from lem.model.asks import answering, made, page_end
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -71,6 +71,17 @@ def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     return criteria_took.took(now.where, ask, read, "inbox")
 
 
+def held_of(ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
+    """Each question of `ask` that waits, by its key `ASK/N`, whose answer in the Inbox is the
+    owner's own words, which Lem cannot read as an option and the session takes."""
+    worded = {one.number for one in read.faults if one.typed is not None}
+    return tuple(
+        answering.key_of(ask, one)
+        for one in ask.questions
+        if one.state == answering.OPEN and one.number in worded
+    )
+
+
 def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     """What the Inbox holds for one ask, recorded."""
     if ask.criteria is not None:
@@ -85,6 +96,7 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
         before=done.before,
         waiting=page_end.waiting(done.ask),
         unread=read.told(now.where.slug, ask.id),
+        held=held_of(ask, read),
     )
 
 
@@ -99,6 +111,7 @@ def merged(slug: str, parts: list[Took], notes: tuple[Note, ...]) -> Took:
         waiting=tuple(key for one in parts for key in one.waiting),
         notes=tuple(dict.fromkeys((*notes, *noted))),
         unread=tuple(fault for one in parts for fault in one.unread),
+        held=tuple(key for one in parts for key in one.held),
         criteria=criteria,
     )
 

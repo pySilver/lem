@@ -92,14 +92,27 @@ def done(ask: Ask, due: Due) -> Ask:
     return replace(ask, due=tuple(kept))
 
 
-def settled(ask: Ask, state: State, words: tuple[str, str], now: Moment) -> Ask:
+def settled(
+    ask: Ask,
+    state: State,
+    words: tuple[str, str],
+    now: Moment,
+    keep: frozenset[int] = frozenset(),
+) -> Ask:
     """`ask` with each question that waits put in `state`, with no answer of the owner, and
     what that owes: their withdrawal, of the message's words and the key's part `words`, and
     the stop of each page that runs. A question withdrawn keeps the moment `now`, which ends its
     wait in the weekly digest's count. An ask the Inbox has not taken yet keeps the withdrawal's
     words instead (`held_withdrawal`): its send may be under way, and its receipt puts the
-    withdrawal due with the keys it gives (`model/asks/held.py`)."""
-    numbers = tuple(one.number for one in ask.questions if one.state == "open")
+    withdrawal due with the keys it gives (`model/asks/held.py`). The questions `keep` stay as
+    they are, and an ask with no other question that waits is as it was."""
+    numbers = tuple(
+        one.number
+        for one in ask.questions
+        if one.state == "open" and one.number not in keep
+    )
+    if not numbers:
+        return ask
     ended = now if state == "withdrawn" else None
     questions = tuple(
         replace(one, state=state, withdrawn=ended) if one.number in numbers else one

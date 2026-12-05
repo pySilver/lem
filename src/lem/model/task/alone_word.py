@@ -6,11 +6,12 @@ the plan or not), "with me", and the sweep of his "busy"
 when the task has none (`merge_mark.py`, with the why "go alone"), takes back a skip of the
 personas' read while the criteria still wait for an approval (`model/criteria/skip.py`
 `gone_alone`), withdraws each question that waits, and takes their picks
-(`model/asks/alone_picks.py`); the sweep of "busy" does the same but for the criteria of a
-request somebody else wrote, which wait for his yes. "with me" keeps the word and clears
-nothing: the picks and the mark stay. The sweep of "busy" writes no word: the mark when none, and
-the questions. A word whose moment is not newer than the task's word changes nothing, so a reply
-read twice writes nothing twice. A task that ended takes no word.
+(`model/asks/alone_picks.py`), but each that his own words in his Inbox answer; the sweep of
+"busy" does the same but for the criteria of a request somebody else wrote, which wait for his
+yes. "with me" keeps the word and clears nothing: the picks and the mark stay. The sweep of
+"busy" writes no word: the mark when none, and the questions. A word whose moment is not newer
+than the task's word changes nothing, so a reply read twice writes nothing twice. A task that
+ended takes no word.
 
 A merge call on record (the landing's intent, or GitHub's queue that took it) or a merge GitHub
 confirmed refuses "go alone" before any write: the merge went its way, and the word would change
@@ -93,10 +94,12 @@ def worded(task: Task, word: Word) -> Task:
     return replace(task, mode=ALONE, mode_since=word.at, plan_only=plan_only)
 
 
-def went(record: Record, word: Word, now: datetime) -> tuple[Record, Picks | None]:
-    """The record after the word, and the questions Lem took for the owner; None as the picks
-    when the word changed nothing. Refused for a task that ended, and for "go alone" on a task
-    whose merge went its way."""
+def went(
+    record: Record, word: Word, now: datetime, held: frozenset[str] = frozenset()
+) -> tuple[Record, Picks | None]:
+    """The record after the word, and the questions Lem took for the owner, but those in
+    `held`, which his own words answer; None as the picks when the word changed nothing.
+    Refused for a task that ended, and for "go alone" on a task whose merge went its way."""
     book.writable(record.task)
     refusal = refused(record) if word.said == ALONE else None
     if refusal is not None:
@@ -114,11 +117,15 @@ def went(record: Record, word: Word, now: datetime) -> tuple[Record, Picks | Non
         record = merge_mark.marked(record, merge_mark.busy_why(word.at), word.at)
     if not word.criteria_his:
         record = replace(record, task=skip.gone_alone(record.task))
-    return alone_picks.taken(record, reason, now, criteria_stays=word.criteria_his)
+    return alone_picks.taken(
+        record, reason, now, criteria_stays=word.criteria_his, held=held
+    )
 
 
-def making(record: Record, *, word: Word, now: datetime) -> Making:
+def making(
+    record: Record, *, word: Word, now: datetime, held: frozenset[str] = frozenset()
+) -> Making:
     """The write of the word on the record as it is, as `app/decisions/writing.py` takes it,
-    and the picks it takes."""
-    after, picks = went(record, word, now)
+    and the picks it takes; each question in `held` stays open."""
+    after, picks = went(record, word, now, held)
     return (lambda _same: after), picks
