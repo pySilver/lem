@@ -14,6 +14,7 @@ from lem.app.sessions.acts import Act
 from lem.board.views import facts
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.records import base, record
+from lem.records.busy import Busy
 
 if TYPE_CHECKING:
     from datetime import datetime, tzinfo
@@ -27,7 +28,9 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     folder for the task the page opens (`previews.py`), the size and time of each, their text
     and its worktree plan, the newest commit of its branch, the backlog items its branch adds
     (None when git cannot tell), whether its worktree is there, its live session as the
-    terminal shows it, and the guard's stop that stands over it."""
+    terminal shows it, the guard's stop that stands over it, and the owner's word on the
+    machine ("busy" or "back", None with none), which decides with the task's own word whether
+    a wait of its shape goes on without him (`model/owner/turns.goes_on`)."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -40,6 +43,7 @@ class Seen(base.Frozen, frozen=True, kw_only=True):
     worktree: bool = False
     session: Session | None = None
     stop: Stop | None = None
+    busy: Busy | None = None
 
     basis: MergeBasis = MergeBasis()
 

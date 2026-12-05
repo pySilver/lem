@@ -1,0 +1,351 @@
+"""The criteria of a task that goes alone (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
+criterion 2 and task 2): the night's path, with the personas' read of the very criteria approved,
+no refusal for his own request or his No before, never his yes, never in his name, never a skip
+of the read, and a pull request that says why it is not green."""
+
+import os
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from lem.app.criteria import approve, persona, skipping
+from lem.app.landing import pr_fast
+from lem.kernel import paths
+from lem.kernel.errors import Refusal
+from lem.model.criteria import alone_approval, digest, reads, skip
+from lem.model.criteria.read import sheet_of
+from lem.model.decisions import marks
+from lem.model.landing import green_owner
+from lem.model.owner import alone, turns
+from lem.model.task import alone_word, merge_mark
+from lem.records.busy import Busy
+from lem.records.decisions import Taken
+from lem.records.questions import Answer, Question
+from lem.records.task import Shape
+from lem.store import busy as busy_file
+from unit.criteria import world
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.record import Record
+
+EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
+WORD = {"mode": "alone", "mode_since": world.EARLY}
+OTHERS = Shape(type="feat", why="a ticket", track="full", someone_else=True)
+HIS = Shape(type="feat", why="his words", track="full")
+SMALL_HIS = Shape(type="docs", why="his words", track="small")
+
+
+def home() -> Path:
+    return paths.home(os.environ)
+
+
+def busy() -> Busy:
+    """His "busy" on the machine, said at eight."""
+    said = msgspec.convert({"word": "busy", "at": EIGHT, "machine": "macbook"}, Busy)
+    busy_file.said(home(), said)
+    return said
+
+
+def without_him(path: Path) -> approve.Asked:
+    return approve.Asked(by="alone", path=path)
+
+
+def refused(checkout: Path, asked: approve.Asked) -> Refusal:
+    with pytest.raises(Refusal) as caught:
+        approve.approved(checkout, world.SLUG, asked)
+    return caught.value
+
+
+def read_of(checkout: Path, path: Path) -> None:
+    """The personas' read of the criteria of `path`, ended with two answers."""
+    text = path.read_text(encoding="utf-8")
+    found = sheet_of(text, path.name)
+    marked = digest.of_texts(found.size, found.criteria)
+    persona.noted(
+        checkout,
+        world.SLUG,
+        ("done", "lem"),
+        reads.Found(
+            asked=2,
+            answered=2,
+            families=("opus",),
+            criteria=len(found.criteria),
+            flagged=0,
+            digest=marked,
+        ),
+    )
+
+
+def merge_whys(record: Record) -> list[str]:
+    """The why of each merge mark of the owner's on record."""
+    return [
+        one.why
+        for one in record.task.decisions
+        if isinstance(one, Taken) and one.what == marks.REVIEW
+    ]
+
+
+def his_no() -> Question:
+    said = Answer(option="no", label="No", source="board", at=world.EARLY)
+    return Question(
+        id="criterion:gift-note:20260101T090000Z",
+        topic="criterion",
+        question="Approve the criteria?",
+        options=("yes", "no"),
+        asked=world.EARLY,
+        answer=said,
+    )
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> Path:
+    return world.workspace(tmp_path / "shop")
+
+
+# ---- criterion 2: the night's path, with the read of the very criteria ----
+
+
+def test_his_own_request_that_goes_alone_is_approved_after_the_read_of_those_criteria(
+    checkout: Path,
+) -> None:
+    world.task(checkout, hold=world.WAITS, shape=HIS, **WORD)
+    path = world.sheet(checkout, world.FULL)
+    assert refused(checkout, without_him(path)).code == "not-read"
+    read_of(checkout, path)
+    path.write_text(world.FULL.replace("1042", "1043"), encoding="utf-8")
+    assert refused(checkout, without_him(path)).code == "not-read"
+    path.write_text(world.FULL, encoding="utf-8")
+    made = approve.approved(checkout, world.SLUG, without_him(path))
+    task = world.read(checkout).task
+    assert (made.by, made.size) == ("alone", "full")
+    assert task.hold is None
+    assert task.criteria.waited is None or task.criteria.waited.ended_by == 1
+    assert task.owner_review is not None
+
+
+def test_his_no_stays_as_he_gave_it_and_the_approval_without_him_ends_the_wait(
+    checkout: Path,
+) -> None:
+    world.task(checkout, hold=world.WAITS, questions=(his_no(),), shape=HIS, **WORD)
+    path = world.sheet(checkout, world.FULL)
+    read_of(checkout, path)
+    made = approve.approved(checkout, world.SLUG, without_him(path))
+    task = world.read(checkout).task
+    assert made.by == "alone"
+    answers = [one.answer for one in task.questions if one.topic == "criterion"]
+    assert [one.option for one in answers if one] == ["no"]
+    assert task.hold is None
+
+
+def test_the_fast_track_of_his_own_request_takes_the_read_and_never_his_name(
+    checkout: Path,
+) -> None:
+    world.task(checkout, shape=SMALL_HIS, **WORD)
+    path = world.sheet(checkout, world.SMALL)
+    assert refused(checkout, approve.Asked(by="lem")).code == "goes-alone"
+    read_of(checkout, path)
+    made = approve.approved(checkout, world.SLUG, without_him(path))
+    assert (made.by, made.size) == ("alone", "small")
+    lines = pr_fast.approved_by(world.read(checkout))
+    assert lines.endswith("without the owner (the task ran without the owner).")
+    assert "someone else" not in lines
+    assert pr_fast.UNREAD not in lines
+
+
+def test_busy_sends_his_own_request_alone_and_keeps_a_ticket_for_his_yes(
+    checkout: Path,
+) -> None:
+    busy()
+    world.task(checkout, hold=world.WAITS, shape=OTHERS)
+    path = world.sheet(checkout, world.FULL)
+    read_of(checkout, path)
+    assert refused(checkout, without_him(path)).code == "not-his"
+    assert world.read(checkout).task.criteria.approvals == ()
+    world.task(checkout, slug="his-own", hold=world.WAITS, shape=HIS)
+    mine = world.sheet(checkout, world.FULL, slug="his-own")
+    found = sheet_of(mine.read_text(encoding="utf-8"), mine.name)
+    persona.noted(
+        checkout,
+        "his-own",
+        ("done", "lem"),
+        reads.Found(
+            asked=2,
+            answered=2,
+            families=("opus",),
+            criteria=2,
+            flagged=0,
+            digest=digest.of_texts(found.size, found.criteria),
+        ),
+    )
+    made = approve.approved(checkout, "his-own", without_him(mine))
+    assert made.by == "alone"
+    whys = merge_whys(world.read(checkout, "his-own"))
+    assert whys == ["busy since 2026-12-05 08:00 UTC"]
+
+
+def test_a_ticket_goes_alone_by_its_own_word_while_he_is_busy(checkout: Path) -> None:
+    busy()
+    world.task(checkout, hold=world.WAITS, shape=OTHERS, **WORD)
+    path = world.sheet(checkout, world.FULL)
+    read_of(checkout, path)
+    made = approve.approved(checkout, world.SLUG, without_him(path))
+    assert made.by == "alone"
+    assert merge_whys(world.read(checkout)) == [merge_mark.GO_ALONE]
+
+
+def test_an_approval_on_record_with_no_wait_refuses_and_a_task_with_him_refuses(
+    checkout: Path,
+) -> None:
+    world.task(checkout, hold=world.WAITS, shape=HIS)
+    path = world.sheet(checkout, world.FULL)
+    assert refused(checkout, without_him(path)).code == "with-owner"
+    approve.approved(checkout, world.SLUG, approve.Asked(by="owner", path=path))
+    world.task(checkout, slug="went-later", shape=HIS, **WORD)
+    stored = world.read(checkout)
+    later = replace(stored.task, mode="alone", mode_since=EIGHT)
+    found = alone_approval.of_the_day(
+        later, sheet_of(world.FULL, "criteria.md"), None, alone.alone(later, None)
+    )
+    assert found is not None
+    assert found.code == "approved"
+
+
+def test_a_nights_task_keeps_its_own_path(checkout: Path) -> None:
+    world.task(checkout, night=EIGHT.date(), mode="alone")
+    path = world.sheet(checkout, world.FULL)
+    made = approve.approved(checkout, world.SLUG, without_him(path))
+    assert made.by == "alone"
+    assert world.read(checkout).task.owner_review is None
+
+
+# ---- the personas' read is never skipped ----
+
+
+def test_the_read_is_never_skipped_in_a_task_that_goes_alone(checkout: Path) -> None:
+    world.task(checkout, hold=world.INTERVIEW, **WORD)
+    with pytest.raises(Refusal) as caught:
+        skipping.skipped(checkout, world.SLUG, "yes")
+    assert caught.value.code == "skip-alone"
+
+
+def test_go_alone_takes_back_a_skip_while_the_criteria_wait_and_not_after_his_yes() -> (
+    None
+):
+    from fakes.records import record
+
+    task = record("gift-note", status="shaping", hold=world.INTERVIEW).task
+    skipped = skip.skipped(task, "yes", world.EARLY, None)
+    word = alone_word.Word(said="alone", at=EIGHT)
+    went, _ = alone_word.went(record("gift-note", **_fields(skipped)), word, EIGHT)
+    assert went.task.criteria.skip == "no"
+    yes = replace(
+        skipped.criteria,
+        approvals=(_approval(),),
+        skip_approval=1,
+    )
+    approved = replace(skipped, criteria=yes, hold=None)
+    kept, _ = alone_word.went(record("gift-note", **_fields(approved)), word, EIGHT)
+    assert (kept.task.criteria.skip, kept.task.criteria.skip_approval) == ("yes", 1)
+
+
+def _fields(task: object) -> dict[str, object]:
+    return {
+        field: getattr(task, field)
+        for field in ("status", "hold", "criteria", "questions")
+    }
+
+
+def _approval() -> object:
+    from lem.records.approvals import Approval
+
+    return Approval(
+        number=1,
+        at=world.EARLY,
+        by="owner",
+        size="full",
+        why="a word",
+        digest="0" * 12,
+        criteria=(),
+    )
+
+
+# ---- the waits of the shape go on without him ----
+
+
+CASES = {
+    "with him": ({}, None, world.WAITS, "his"),
+    "his go alone: the criteria": (WORD, None, world.WAITS, "on"),
+    "his go alone: the interview": (WORD, None, world.INTERVIEW, "on"),
+    "busy: his own request": ({}, "busy", world.WAITS, "on"),
+    "busy: a ticket's interview questions": (
+        {"shape": OTHERS},
+        "busy",
+        world.INTERVIEW,
+        "on",
+    ),
+    "busy: a ticket's criteria stay his": (
+        {"shape": OTHERS},
+        "busy",
+        world.WAITS,
+        "his",
+    ),
+    "busy and the ticket's own go alone": (
+        {"shape": OTHERS, **WORD},
+        "busy",
+        world.WAITS,
+        "on",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", list(CASES))
+def test_the_waits_of_the_shape_go_on_without_him_when_the_task_goes_alone(
+    case: str,
+) -> None:
+    from fakes.records import record
+
+    fields, said, hold, whose = CASES[case]
+    task = record("gift-note", status="shaping", hold=hold, **fields).task
+    word = (
+        None
+        if said is None
+        else msgspec.convert({"word": said, "at": EIGHT, "machine": "m"}, Busy)
+    )
+    goes_on = whose == "on"
+    assert turns.goes_on(task, hold, word) is goes_on
+    assert turns.his_turn(task, word) is not goes_on
+
+
+# ---- the pull request ----
+
+
+def test_the_pull_request_says_the_criteria_were_approved_while_it_ran_without_him(
+    checkout: Path,
+) -> None:
+    world.task(checkout, hold=world.WAITS, shape=OTHERS, **WORD)
+    path = world.sheet(checkout, world.FULL)
+    read_of(checkout, path)
+    approve.approved(checkout, world.SLUG, without_him(path))
+    record = world.read(checkout)
+    back = replace(record, task=replace(record.task, mode="with-owner"))
+    for each in (record, back):
+        (reason,) = green_owner.approval(each.task)
+        assert reason.text is not None
+        assert reason.text.endswith("while the task ran without the owner")
+
+
+def test_the_fast_tracks_line_names_who_wrote_it_and_the_read_on_record(
+    checkout: Path,
+) -> None:
+    world.task(checkout, shape=replace(OTHERS, track="small"), night=EIGHT.date())
+    path = world.sheet(checkout, world.SMALL)
+    approve.approved(checkout, world.SLUG, without_him(path))
+    record: Record = world.read(checkout)
+    line = pr_fast.approved_by(record)
+    assert "(the night opened the task)" in line
+    assert line.endswith(pr_fast.UNREAD)

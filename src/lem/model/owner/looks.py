@@ -10,6 +10,7 @@ the owner does, with its kind, its key, its task and the moment it began to wait
 from typing import Literal
 
 from lem.records.base import Frozen, Moment, Sha, Slug
+from lem.records.busy import Busy
 from lem.records.record import Record
 
 type Kind = Literal[
@@ -68,7 +69,9 @@ class MergeBasis(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """One task as the list reads it: its record and the look at the world."""
+    """One task as the list reads it: its record and the look at the world, with the owner's
+    word on the machine ("busy" or "back", None with none), which decides with the task's own
+    word whether a wait of its shape goes on without him (`turns.goes_on`)."""
 
     record: Record
     session: Session | None = None
@@ -77,6 +80,7 @@ class Look(Frozen, frozen=True, kw_only=True):
     conflict: bool = False
     basis: MergeBasis = MergeBasis()
     read_after_refusal: bool | None = None
+    busy: Busy | None = None
 
 
 class Row(Frozen, frozen=True, kw_only=True):

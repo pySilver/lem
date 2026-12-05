@@ -12,6 +12,11 @@ changed and every other line as it is, with their grilling after them, then one 
 box for his note. A copy of the same criteria is attached, so a note on a line comes back with
 that line. It is written before its send (`criteria_ask.py`), sent as the session that runs the
 command, and each effect an older criteria's ask owes runs after it.
+
+In a task that goes alone now and whose criteria wait for no yes of his, the ask is refused before
+anything is read or written: the criteria take the personas' read and `lem criteria approve
+--alone` (`model/criteria/alone_approval.py`). Under "busy", the criteria of a request somebody
+else wrote still wait for his yes, and their ask goes to him.
 """
 
 from typing import TYPE_CHECKING
@@ -20,13 +25,25 @@ from lem.app.asks import criteria_ask, criteria_parts, due, recorded, send
 from lem.app.asks import inbox as inboxes
 from lem.app.asks.put import Put, said
 from lem.app.criteria import texts, where
+from lem.app.tasks import alone_read
 from lem.kernel import clock, locks
 from lem.model.asks import made
+from lem.model.criteria import alone_approval
+from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator import Plannotator
+
+
+def asked_of_him(here: where.Here) -> None:
+    """Refuse the criteria's ask in a task that goes alone now and whose criteria wait for no
+    yes of the owner's."""
+    task = here.read().task
+    refusal = alone_approval.asked_of_him(task, alone.alone(task, alone_read.word()))
+    if refusal is not None:
+        raise refusal
 
 
 def put(
@@ -39,6 +56,7 @@ def put(
     """Ask the owner's yes to the criteria that wait for it, with the session's part of the
     file `above` over them, and send it as the session."""
     here = where.acting_of(folder, slug)
+    asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
     session = criteria_parts.checked(here, raw, above)
     inboxes.running(plannotator)

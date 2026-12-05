@@ -13,7 +13,7 @@ from msgspec.structs import replace
 
 from lem.app.decisions.writing import updated
 from lem.app.owner import busy
-from lem.app.tasks import listing
+from lem.app.tasks import alone_read, listing
 from lem.app.tasks import open as opening
 from lem.app.tasks.opening import Asked
 from lem.board import workspaces
@@ -178,11 +178,16 @@ def test_a_stop_after_the_marks_leaves_marks_only_and_the_next_busy_finishes(
 
 
 def test_each_busy_while_he_is_busy_sweeps_also_one_not_newer_than_the_file(
-    shop: World,
+    shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     machine = Machine(shop)
     machine.busied()
-    shop.put(alone_world.INTERVIEW.replace("Which export form?", "Which export name?"))
+    # An ask whose send began before the file said busy: `lem ask put` read no word.
+    with monkeypatch.context() as before_the_file:
+        before_the_file.setattr(alone_read, "word", lambda: None)
+        shop.put(
+            alone_world.INTERVIEW.replace("Which export form?", "Which export name?")
+        )
     again = machine.busied(EIGHT - timedelta(minutes=1))
     assert (again.written, again.since) == (False, EIGHT)
     asked = shop.read().task.asks

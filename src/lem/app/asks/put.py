@@ -8,13 +8,17 @@ Inbox must run. The ask, its stored file and its idempotency key go on record be
 and the receipt after it, so an ask whose send did not happen is sent by the next `lem ask
 show`. The sender is the session that runs the command, with its Claude Code id
 (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares with the live session's.
+
+In a task that goes alone now, by the owner's word on it or his "busy", the checked ask is not
+sent and not recorded: each question takes its recommended option as a decision of Lem's
+(`put_alone.py`), and the Inbox need not run.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import checked, recorded, send
+from lem.app.asks import checked, put_alone, recorded, send
 from lem.app.asks import inbox as inboxes
-from lem.app.tasks import release
+from lem.app.tasks import alone_read, release
 from lem.kernel import clock
 from lem.model.asks import made
 from lem.records.asks import Kind
@@ -51,16 +55,33 @@ def said(slug: str, ask: Ask) -> str:
     return f"A page at the Mac: lem ask page {slug} {ask.id}. In the Inbox: {link}"
 
 
-def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
+def put(
+    folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox
+) -> Put | put_alone.Took:
     """Check the ask, write it, and send it as the session; refused when the Inbox does not
-    run, before anything is written."""
-    state = places.workspace(folder).state
+    run, before anything is written. In a task that goes alone, take its questions for the
+    owner instead."""
+    workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
-    checked.checked(release.checked(state, slug), asked.path, text, asked.replaces)
+    record = release.checked(workspace.state, slug)
+    parsed = checked.checked(record, asked.path, text, asked.replaces)
+    busy = alone_read.word()
+    if alone_read.takes_options(record.task, busy):
+        return put_alone.took(workspace, slug, parsed, busy)
+    return sent_now((workspace.state, slug), asked, text, inbox)
+
+
+def sent_now(
+    where: tuple[Path, str], asked: recorded.Asked, text: str, inbox: Inbox
+) -> Put:
+    """Write the checked ask `text` into the task's record (`where`: its state folder and its
+    slug), and send it as the session; refused when the Inbox does not run, before anything is
+    written."""
+    state, slug = where
     inboxes.running(inbox)
     ask = recorded.written(state, slug, asked, text)
     sender = made.sender_of(asked.claude)
-    done = send.sent(inbox, (state, slug), ask, sender, clock.now())
+    done = send.sent(inbox, where, ask, sender, clock.now())
     return Put(
         ask=done.id,
         kind=done.kind,

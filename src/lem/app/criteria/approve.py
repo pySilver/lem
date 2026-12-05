@@ -5,7 +5,9 @@ The owner's yes approves FILE as it is, or, with `--shown`, the bytes his page s
 else; after a change of the criteria, his yes approves only the bytes the change put to him,
 with or without `--shown`. `--small` is Lem's approval of a fast-track task's one criterion in
 his name, from the task's `criteria.md`; `--read` the lead's freeze of the plan's criteria after
-a clear read; `--alone` an approval of a night's task without him.
+a clear read; `--alone` an approval without him, of a night's task or of one that goes alone now
+by the owner's word on it or his "busy" (`model/criteria/alone_approval.py`), which reads his word
+on the machine from Lem's home folder.
 """
 
 from dataclasses import dataclass
@@ -15,6 +17,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.criteria import mode, show, stopped, texts, where
 from lem.app.decisions.writing import Change, written
+from lem.app.tasks import alone_read
 from lem.kernel import clock
 from lem.model.criteria import approve, digest
 from lem.model.criteria.read import sheet_of
@@ -52,7 +55,7 @@ def make(
         shown=digest.shown(raw),
     )
     now = clock.now()
-    change = partial(approve.approved, asked=approving, now=now)
+    change = partial(approve.approved, asked=approving, now=now, busy=alone_read.word())
     return change, approve.approval_of(record.task, approving, now)
 
 

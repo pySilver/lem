@@ -3,17 +3,20 @@
 The owner's own yes is always allowed and always makes a new number, but not while his No to
 the wait that stands is on record. Lem's approval in his name (the fast track) and the lead's
 after a clear read (the standard track from a complete request) are only a task's first
-contract. An approval without him (`alone`) is for a night's task; it is never his yes.
+contract. An approval without him (`alone`) is for a night's task, or for a task of the day that
+goes alone now (`alone_approval.py`); it is never his yes.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import waits
+from lem.model.criteria import alone_approval, clear, digest, waits
+from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
     from lem.records.approvals import Approval
+    from lem.records.busy import Busy
     from lem.records.task import Task
 
 APPROVED = "approved"
@@ -53,21 +56,12 @@ def first_contract(task: Task, by: str) -> Refusal | None:
     )
 
 
-def waits_for_him(task: Task, other: str) -> Refusal:
-    """A fast-track request that is not his own sentence waits for his yes in a task of the
-    day."""
-    return Refusal(
-        "not-his",
-        f"{task.slug} is not the owner's own request ({other}), so its criterion waits for "
-        "the owner's yes in a task of the day",
-        f"show it to him before its builder starts; on his yes, lem criteria approve "
-        f"{task.slug} --file FILE keeps it as his",
-    )
-
-
-def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
+def by_lem(
+    task: Task, sheet: Sheet, other: str | None, busy: Busy | None
+) -> Refusal | None:
     """Lem approves the fast track's one criterion in his name only when the request is his
-    own sentence, in a night's task too."""
+    own sentence, in a night's task too, and never in a task of the day that goes alone: its
+    criterion takes the personas' read and an approval without him."""
     if sheet.size != "small":
         return Refusal(
             "not-small",
@@ -75,10 +69,13 @@ def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
             f"say Size: {sheet.size}",
             "the standard track waits for the owner's own yes",
         )
+    rule = alone.alone(task, busy)
+    if task.night is None and rule.alone and not rule.criteria_his:
+        return alone_approval.in_his_name(task)
     if other is None:
         return first_contract(task, "lem")
     if task.night is None:
-        return waits_for_him(task, other)
+        return alone_approval.not_alone(task, other)
     return Refusal(
         "not-his",
         f"{task.slug} is not the owner's own request ({other}), so Lem does not approve its "
@@ -94,25 +91,26 @@ def grew(kept: Approval, sheet: Sheet) -> bool:
     return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
 
 
-def by_alone(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
-    """An approval without him: only in a night's task, never over his own
-    approval or a read's, and for a fast track only of a request that is not his."""
+def by_alone(
+    task: Task, sheet: Sheet, other: str | None, busy: Busy | None
+) -> Refusal | None:
+    """An approval without him: a night's task on its own path, or a task of the day that goes
+    alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`)."""
+    if task.night is None:
+        rule = alone.alone(task, busy)
+        return alone_approval.of_the_day(task, sheet, other, rule)
+    return by_night(task, sheet, other)
+
+
+def by_night(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
+    """An approval without him in a night's task: never over his own approval or a read's,
+    and for a fast track only of a request that is not his."""
     if sheet.size == "small" and other is None:
         return Refusal(
             "his-request",
             "the criteria say Size: small, and the request is the owner's own",
             f"lem criteria approve {task.slug} --small approves it in his name, in a night's "
             "task too",
-        )
-    if task.night is None:
-        return (
-            waits_for_him(task, other)
-            if other
-            else Refusal(
-                "with-owner",
-                f"{task.slug} is a task of the day: his yes approves its criteria",
-                "--alone is for a night's task",
-            )
         )
     approvals = task.criteria.approvals
     kept = approvals[-1] if approvals else None
@@ -123,3 +121,10 @@ def by_alone(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
         f"{task.slug} has approval {kept.number} of its criteria already (by {kept.by})",
         CHANGES,
     )
+
+
+def by_read(task: Task, sheet: Sheet) -> Refusal | None:
+    """The lead's freeze after a clear read: only the task's first contract, of the criteria
+    the newest read read (`clear.py`)."""
+    marked = digest.of_texts(sheet.size, sheet.criteria)
+    return first_contract(task, "read") or clear.clear(task, marked)

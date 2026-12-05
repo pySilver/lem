@@ -21,21 +21,21 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 UNSETTLED = "the lead's pick, which no level of the ladder settled"
+ALONE = "while the task ran without the owner"
 ONE_FAMILY = ", which no two model families settled"
 
 
 def approval(task: Task) -> tuple[green_reason.Reason, ...]:
-    """The reason of the approval: none, or the newest made without him."""
+    """The reason of the approval: none, or the newest made without him, which only a task
+    that ran without him makes: a night's, or one that went alone by his word or his "busy",
+    whatever its mode now."""
     approvals = task.criteria.approvals
     if not approvals:
         return (green_reason.made("unapproved", "nobody approved the criteria"),)
     newest = approvals[-1]
     if newest.by != "alone":
         return ()
-    someone = task.shape is not None and task.shape.someone_else
-    how = "while the task ran without the owner"
-    if task.mode != "alone" and someone:
-        how = "without the owner, since someone else wrote the request"
+    how = ALONE
     day = newest.at.date().isoformat()
     return (
         green_reason.made(

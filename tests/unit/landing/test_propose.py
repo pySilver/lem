@@ -2041,7 +2041,7 @@ def test_a_branch_protection_refusal_names_the_push_it_stops() -> None:
 
 
 def skip_word(record: Record, *, now: datetime = MOMENT) -> Record:
-    return replace(record, task=skip.skipped(record.task, "yes", now))
+    return replace(record, task=skip.skipped(record.task, "yes", now, None))
 
 
 def owner_approval(record: Record, *, now: datetime = MOMENT) -> Record:
@@ -2053,7 +2053,10 @@ def owner_approval(record: Record, *, now: datetime = MOMENT) -> Record:
         digest="d1",
     )
     return approve.approved(
-        record, asked=approve.Asked(by="owner", sheet=sheet, plan=True), now=now
+        record,
+        asked=approve.Asked(by="owner", sheet=sheet, plan=True),
+        now=now,
+        busy=None,
     )
 
 

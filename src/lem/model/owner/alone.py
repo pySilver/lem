@@ -60,3 +60,10 @@ def alone(task: Task, busy: Busy | None) -> Alone:
             criteria_his=someone_else(task),
         )
     return Alone(alone=False, plan_only=task.plan_only)
+
+
+def takes_options(task: Task, busy: Busy | None) -> bool:
+    """Whether Lem takes the options of the task for the owner now: it goes alone by his word
+    on it or by his "busy"; a night's task keeps its own path."""
+    rule = alone(task, busy)
+    return rule.alone and rule.by != "night"

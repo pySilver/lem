@@ -3,8 +3,11 @@ the plan or not), "with me", and the sweep of his "busy"
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1).
 
 "go alone" keeps the word with its moment (`mode`, `mode_since`), writes the owner's merge mark
-when the task has none (`merge_mark.py`, with the why "go alone"), withdraws each question that
-waits, and takes their picks (`model/asks/alone_picks.py`). "with me" keeps the word and clears
+when the task has none (`merge_mark.py`, with the why "go alone"), takes back a skip of the
+personas' read while the criteria still wait for an approval (`model/criteria/skip.py`
+`gone_alone`), withdraws each question that waits, and takes their picks
+(`model/asks/alone_picks.py`); the sweep of "busy" does the same but for the criteria of a
+request somebody else wrote, which wait for his yes. "with me" keeps the word and clears
 nothing: the picks and the mark stay. The sweep of "busy" writes no word: the mark when none, and
 the questions. A word whose moment is not newer than the task's word changes nothing, so a reply
 read twice writes nothing twice. A task that ended takes no word.
@@ -21,6 +24,7 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.asks import alone_picks
+from lem.model.criteria import skip
 from lem.model.decisions import book
 from lem.model.task import merge_mark
 from lem.records.base import Frozen, Moment
@@ -108,6 +112,8 @@ def went(record: Record, word: Word, now: datetime) -> tuple[Record, Picks | Non
     else:
         reason = ("you are busy", BUSY)
         record = merge_mark.marked(record, merge_mark.busy_why(word.at), word.at)
+    if not word.criteria_his:
+        record = replace(record, task=skip.gone_alone(record.task))
     return alone_picks.taken(record, reason, now, criteria_stays=word.criteria_his)
 
 

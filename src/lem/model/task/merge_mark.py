@@ -11,10 +11,12 @@ so a task that went alone at any time stays his to merge (criterion 3).
 from typing import TYPE_CHECKING
 
 from lem.model.decisions import log, marks
+from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from datetime import datetime
 
+    from lem.records.busy import Busy
     from lem.records.record import Record
 
 STAMP = "%Y-%m-%d %H:%M UTC"
@@ -39,3 +41,14 @@ def marked(record: Record, why: str, at: datetime) -> Record:
         by="owner",
     )
     return log.logged(record, asked=asked, now=at)
+
+
+def acted(record: Record, busy: Busy | None, now: datetime) -> Record:
+    """The record with the owner's merge mark when the task goes alone now by his word on it
+    or by his "busy" `busy`, and has none; as it is otherwise, a night's task too."""
+    rule = alone.alone(record.task, busy)
+    if rule.by == "word":
+        return marked(record, GO_ALONE, now)
+    if rule.by == "busy" and busy is not None:
+        return marked(record, busy_why(busy.at), now)
+    return record

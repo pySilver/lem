@@ -1,12 +1,15 @@
 """The look at a workspace that the list of what waits reads (`project.waiting_model` on `main`):
 every task's record, the tasks' newest sessions as the terminal shows them, the guard's stops
-that stand, the worktrees there, and the server's last look at the forge.
+that stand, the worktrees there, the server's last look at the forge, and the owner's word on the
+machine ("busy" or "back", `busy.json` of Lem's home folder).
 
 The terminal is asked once, and only when a task has a session on record. When it cannot say,
 no task can show as one with no session, and the look says why.
 """
 
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.app.owner import (
     forge,
@@ -16,6 +19,7 @@ from lem.app.owner import (
     releases,
     sessions,
 )
+from lem.app.tasks import alone_read
 from lem.model.owner import looks as owner_looks
 from lem.records.base import Frozen
 from lem.store import survey
@@ -93,13 +97,17 @@ def looked_from(
     terminal's sessions by task with why they are not known (`said`), and the merge bases."""
     shown, unknown = said
     seen = forge.read(here.where.state)
+    busy = alone_read.word()
     looks = tuple(
-        look_of(
-            here,
-            record,
-            sessions.for_record(here, record, shown, demo=demo),
-            seen,
-            bases.for_task(record),
+        replace(
+            look_of(
+                here,
+                record,
+                sessions.for_record(here, record, shown, demo=demo),
+                seen,
+                bases.for_task(record),
+            ),
+            busy=busy,
         )
         for record in releases.with_stops(read.readable)
     )

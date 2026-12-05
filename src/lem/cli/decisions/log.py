@@ -26,13 +26,13 @@ import msgspec
 
 from lem.addons.experts import answers
 from lem.app.decisions import log as logging
+from lem.app.decisions import said_after
 from lem.app.landing.frame import bound
 from lem.cli import place
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
-from lem.model.decisions import experts, marks
+from lem.model.decisions import experts
 from lem.model.decisions.log import Logged
-from lem.store import places
 
 type By = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
 
@@ -98,17 +98,17 @@ def logged_of(call: Call) -> Logged:
 
 def run(call: Call) -> Envelope:
     """Write the decision, with the number the record gives it, and the line for the owner
-    that a word of his asks for (`marks.said`). A task begun two releases back stops before
-    the experts' record is read (`logging.acting`)."""
+    that a word of his asks for (`marks.said`), with why the pull request's text waits when a
+    decision of Lem's could not be edited into it (`said_after.py`). A task begun two releases
+    back stops before the experts' record is read (`logging.acting`)."""
     folder = place.folder()
-    logging.acting(folder, call.slug)
-    ports = bound(places.workspace(folder))
+    ports = bound(logging.acting(folder, call.slug).workspace)
     asked = logged_of(call)
     taken, saved = logging.saved(ports, folder, call.slug, asked, call.chart)
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(taken)),
-        say=marks.said(saved, taken),
+        say=said_after.said(ports, folder, saved, taken),
     )
 
 

@@ -54,3 +54,9 @@ def opened(record: Record) -> Record:
     if said is None or said.word != "busy":
         return record
     return merge_mark.marked(record, merge_mark.busy_why(said.at), record.task.opened)
+
+
+def takes_options(task: Task, said: Busy | None) -> bool:
+    """Whether Lem takes the task's options for the owner now, with his word `said` on the
+    machine: it goes alone by his word on it or his "busy" (`alone.takes_options`)."""
+    return alone.takes_options(task, said)
