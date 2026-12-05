@@ -1,0 +1,86 @@
+# Fewer commands for the owner: plain words in place of six rows
+
+careful: yes, because it replaces rulings of the owner's (`/lem read KEY` shows a ticket, `/lem build` takes a plan file) and adds his ruling of 2026-12-05, which the topic "A change bends a ruling of the owner" reaches.
+
+## Acceptance criteria
+
+Size: full, because it changes the skill's table, its stage and tracker texts, four pages of the docs and the rulings.
+
+1. The owner's table of `/lem` commands has no row for `plan`, `build`, `read`, `set global`,
+   `set local`, `serve peers` or `serve stop`: a developer who reads the "Subcommands" table of
+   the skill finds `new`, `land` and `status`, and none of those seven words as a row of its own.
+2. A request that asks for its plan only stops after the plan: "/lem the export keeps the notes in
+   their order, plan only" opens a task on the standard track whose lead commits its plan and waits
+   for the owner's read.
+3. In the session of a task whose plan he read, his "build it" starts the build, with no task
+   named.
+   1. Task export-notes-in-order waits at its plan for his read.
+   2. In its session he types "yes, build it".
+   3. The task moves to building, and its lead starts the first builder.
+4. His plain words reach what the four other rows did, and the app keeps its commands: "show me
+   MBZ-12" shows that ticket and opens no task; "use codex/gpt-6.2-sol:high as the reviewer here"
+   writes that seat for this repository on this machine and says the seat and its file; "which
+   computers are joined" lists them and whether each answers; "stop the board's server" stops it.
+5. Words that fit a command and name no task, or fit two rows, get one question in one line, with
+   Lem's guess first: outside a task's session, "/lem stop" gets "Stop the board's server? (y/n)",
+   and nothing runs before his answer.
+6. Inside a task's session, an order of his that names no task means that task, with no question:
+   in the session of gift-note-in-export, "drop it" drops gift-note-in-export.
+7. No page of the docs, no line of the landing page and no line of the README tells the owner to
+   type one of the removed rows: the page on tickets says to ask Lem to show a ticket, and the
+   table "What you type" has no `/lem plan` row.
+
+## Tasks
+
+1. **The skill text.** Criteria 1 to 6. `skills/lem/SKILL.md`: the frontmatter's list of
+   subcommands loses `plan`, `build` and `set`; the table loses the rows `plan`, `build`, `serve
+   peers` (the row keeps `serve join` and `serve leave`), `serve stop`, `read` and `set`; one short
+   part after the table says what his plain words reach in place of each (a plan only, his "build",
+   a ticket's read, a seat, the joined computers, the server's stop), with the seat's details the
+   `set` row held (the seat's names and form, `--local` for this repository on this machine and
+   `--home` for every repository on it, what `default` and `false` do); the paragraph of the
+   helpers becomes the one rule of criteria 5 and 6, and the sentence before the table that lists
+   the commands with no task named becomes "every order with no task named". `stages/new.md`: the
+   open takes `--plan-only` when his words ask for the plan only, and "The request" step 1 and
+   step 6 say "a plan only" in place of `/lem plan`. `stages/start.md`: the part "`/lem build`"
+   becomes "His word to build", with its rules kept; each reference to it in `stages/plan.md`,
+   `stages/feature.md`, `stages/new.md` and `prompts/session.md` follows. `stages/status.md`, "The
+   board's server": the joined computers and the stop from his words. `harness/claude-code/
+   second-opinion.md`: the owner sets the seat in his words. `skills/lem-linear/SKILL.md` and
+   `skills/lem-github/SKILL.md`: the description and the read part say "when the owner asks to see
+   one ticket". `tests/unit/task/test_texts.py` holds the new form of the open; a new
+   `tests/unit/guides/test_owner_commands.py` holds criterion 1 against the table.
+2. **The docs and the rulings** (the documentation task). Criterion 7. `docs/index.md` ("What you
+   type": the `/lem plan` row says "plan only" in his words, and "build it" in the task's
+   session), `docs/board.md` (the server's stop), `docs/tickets.md` (two lines of `/lem read`),
+   `docs/when-lem-needs-you.md` (the plan of `/lem plan`); `landing/` and `README.md` are checked,
+   and changed only where one names a removed row. `docs/rulings/rulings.md`: his ruling of
+   2026-12-05 as one bullet under "A request: its type, its track and its commands".
+   `docs/rulings/history.md`: the line "`/lem read KEY` shows a ticket" leaves, since his new
+   bullet replaces it; the line "`/lem build` takes a plan file too" says his word "build" in
+   place of the command. The docstrings of `src/lem/app/tasks/building.py` and
+   `src/lem/cli/task/build.py` quote that line, and follow it. A guides test holds criterion 7: no
+   page of `docs/` (but `docs/plans/` and `docs/rulings/`), no file of `landing/` and no line of
+   `README.md` names `/lem plan`, `/lem build`, `/lem read`, `/lem set`, `/lem serve peers` or
+   `/lem serve stop`.
+
+## Decisions
+
+- **A seat with no place in his words goes to this repository on this machine** (`--local`), and
+  Lem says the file it wrote; it is the narrower of the two, and criterion 5's question comes when
+  his words fit both. It rests on the `set` row's own two places.
+- **`/lem plan WORDS` typed from habit reads as plain words that ask for a plan only**, so it still
+  stops after the plan; the ask keeps his words as he typed them. It rests on his rule that each
+  removed row still works from his words.
+- **A ticket's id alone (`/lem MBZ-12`) stays a new task from that ticket**, as the `new` row says;
+  words that ask to see it ("show me MBZ-12", "read MBZ-12") read it and open no task.
+- **`serve join` and `serve leave` stay rows**: his page picked `serve peers` and `serve stop`, and
+  his ruling of 2026-12-05 keeps joined machines (decision 1 of the task's log).
+- **The app's commands do not change**: `lem task open --plan-only`, `lem task build`, `lem settings
+  set`, `lem serve peers` and `lem serve stop` keep their names and their `--help`.
+
+## What it will not verify
+
+Criteria 2 to 6 are rules a session follows from the skill's text: no test runs a session, so a
+real task shows them (the project's rule for a stage file). The tests hold the table (criterion 1),
+the open's form (criterion 2, by its text) and the docs (criterion 7).
