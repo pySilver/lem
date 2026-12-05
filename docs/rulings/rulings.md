@@ -60,6 +60,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   approach then Plannotator beign open become a requirement". agdoc and plannotator-tui are
   recommended, and Lem installs one only on a developer's yes. (2026-11-14, 2026-11-15, 2026-11-17
   and 2026-11-18, 2026-12-03, 2026-12-05)
+- **Lem takes four things from Plannotator and no more: a question, a message, a page at the Mac,
+  and his reply.** No card, no Grid, no routine and no Swarm: a narrow joint breaks less when
+  Plannotator changes. His word: "okay". (2026-12-05)
 - **cronn is optional, and Codex is highly recommended.** "optional, and /lem init asks only for the
   night or the retro": the machine check does not fail without cronn, `/lem init` checks it only
   after he wants one of them, and a scheduled job is still added only on his yes. (2026-11-18,
@@ -249,7 +252,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **He answers from his phone in the Plannotator Inbox, over his tailnet or Cloudflare Access; he
   looks at the board through its door on his tailnet; and nothing supervises Lem's server.** Only
   his tailscale login gets in, never through Funnel, and Tailscale is not required. The
-  SessionStart hook starts the server, no login item. (2026-11-20, 2026-12-03, 2026-12-05)
+  SessionStart hook starts the server; a worker, a machine where nobody sits, gets a login item
+  once one test shows the gap: "agree". The phone is for decisions and a look at the board, and
+  Lem builds no chat and no terminal for it. (2026-11-20, 2026-12-03, 2026-12-05)
 - **The board is a served app**, Hotwire, rendered on the server, with no database: "I agree that
   sqlite for now might be too much." (2026-11-20, 2026-12-05)
 - **The board's icons are a subset of Font Awesome Pro, in the repository, under his license.**

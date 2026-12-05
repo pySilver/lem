@@ -1,5 +1,5 @@
 ---
-worth: later
+worth: 'no'
 where: skills/lem/stages/talk.md
 added: 2026-12-04
 ---
@@ -26,3 +26,6 @@ the task list.
 
 Surfaced on the owner's question about Swarm in the maintaining session of 2026-12-03, filed on his
 "sure".
+
+Decided against on 2026-12-05: the owner's ruling that Lem takes four things from Plannotator and
+no more (a question, a message, a page at the Mac and his reply) leaves no place for Swarm.

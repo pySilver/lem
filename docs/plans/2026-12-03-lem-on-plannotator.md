@@ -221,6 +221,9 @@ is on `main` with a green full run.
     from agterm window." One small task of a real project, started from a remote window of the Mac
     mini, is the trial: its session shows in that window, its question page shows on the MacBook,
     its thread reaches the phone with the MacBook's lid closed, and it lands. **[untested]**
+    The same trial restarts the Mac mini with nobody at it, and shows whether a reply from his phone
+    then reaches its task with no session to start Lem's server; when it does not, a login item on
+    a worker starts the server. **[his word]** ("agree", 2026-12-05)
 
 ## 8. The rulings that change (step 1)
 
