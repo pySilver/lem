@@ -29,7 +29,9 @@ class Material(Frozen, frozen=True, kw_only=True):
     files to attach, each with what it is (the merge agent's review, the explainer page), the
     `Missing:` line of a part with no file, and the pictures of the task's `media/` folder to
     show in the text. No document's own Markdown stands in the message
-    but the breaker's, where an open fence or a block of its own could eat or add a question."""
+    but the breaker's, where an open fence or a block of its own could eat or add a question. The
+    parts above the plan's question in a task that went alone are Lem's own lines from the
+    task's record, each line that would open a block unblocked (`alone_plan.py`)."""
 
     plan: str | None = None
     breaker: str | None = None
