@@ -117,8 +117,9 @@ for example:
   [joined computers](phone.md#two-computers-one-address), and whether each answers.
 - "stop the board's server" stops the [board server](board.md#the-server).
 
-In the session of a task, words that name no task act on that task: "drop it" drops it. When your
-words can mean two things, Lem asks one question in one line, with its guess first.
+In the session of a task, an order on a task that names no task acts on that task: "drop it" drops
+it. A new request there is a new task. When your words can mean two things, Lem asks one question
+in one line, with its guess first.
 
 After a `/lem` in a session, plain words also start a
 skill. "Let's brainstorm this" starts `interview-me`. "Argue both sides" starts `dialectic`.
