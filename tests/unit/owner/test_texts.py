@@ -97,9 +97,15 @@ def test_the_rulings_and_the_docs_name_the_owners_five_words() -> None:
         assert f'**"{word}"**' in page
 
 
-def test_read_shows_a_ticket_and_writes_nothing_to_it() -> None:
-    read = row("SKILL.md", "`read <ticket>`")
-    assert "it opens no task and writes nothing to the ticket" in read
+def test_his_words_to_see_a_ticket_open_no_task_and_write_nothing_to_it() -> None:
+    """His words that ask to see one ticket take the tracker's "read" in place of a row of
+    their own (`docs/plans/2026-12-05-fewer-lem-commands.md`, criterion 4)."""
+    skill = text("SKILL.md")
+    seen = skill[skill.index("**A ticket to see.**") : skill.index("**A seat.**")]
+    assert '"show me MBZ-12"' in seen
+    assert "open no task" in seen
+    assert "nothing is written to the ticket" in seen
+    assert 'its "read"' in seen
 
 
 def test_a_helper_starts_from_plain_words() -> None:

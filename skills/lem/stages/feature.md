@@ -119,7 +119,7 @@ feature's (`lem criteria approved PART`). It runs no read, no interview and no p
 From there the part is a task as any other: its build, its landing into `feature/NAME`, and its
 merge by the merge agent or by the owner as step 7 of `stages/land.md` says. After its merge, the
 tick ("The ticks"). The owner may drop a part (`/lem drop PART`). NAME then waits for his "start
-NAME now" (`stages/start.md`, "`/lem build`"), as behind any dropped task.
+NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task.
 
 ## A part added later
 
@@ -172,7 +172,7 @@ session takes it as any queued task whose lead comes next: step 8 of "The reques
 track from a complete request, and you are the lead of the end. A read keeps the parts in NAME's
 `after`, where its landing finds them, and lifts the queue only once each part landed or was
 answered. Behind a dropped part NAME waits for his word, as step 7 of "The request" says; his
-"start NAME now" (`stages/start.md`, "`/lem build`") keeps the parts too.
+"start NAME now" (`stages/start.md`, "His word to build") keeps the parts too.
 
 - The plan's criteria are his approval, with the headings and the numbers it has. Under a part's
   criterion goes the test line of that part's plan, which `feature/NAME` holds.

@@ -2,7 +2,7 @@
 
 Every start of a task's build goes this way: the owner's yes to the criteria, a complete request,
 the fast track's builder, a queued task whose turn came (the board's server opens or wakes its
-session), `/lem build`, and a task he resumed. The investigator of a bug or a question takes steps 1 and 2.
+session), his word to build a plan he read, and a task he resumed. The investigator of a bug or a question takes steps 1 and 2.
 
 1. **May it start?** After an interview and his yes, ask step 7 of "The request" (`stages/new.md`)
    first: a task that needs the result of another task that has not ended (not landed, answered
@@ -13,9 +13,9 @@ session), `/lem build`, and a task he resumed. The investigator of a bug or a qu
    `queued`: write `handoff.md` and close this session as step 7 of "The request" says; the board's
    server opens it again when that task is `landed` or `answered`, or wakes it when it still runs.
    A task queued by the owner's order (`order` in `lem task show SLUG`) stays so until that task
-   is landed or answered, or his word removes the order ("`/lem build`"). Behind a task that was
+   is landed or answered, or his word removes the order ("His word to build"). Behind a task that was
    dropped, the refusal names his word: tell him in one line that the task waits for it, "start
-   SLUG now" or `/lem drop SLUG`, and on his word do what "`/lem build`" says. A task in `landing`,
+   SLUG now" or `/lem drop SLUG`, and on his word do what "His word to build" says. A task in `landing`,
    `open`, `landed`, `answered` or `dropped`, or one he parked, gets no lead at all, and the step
    says so: it is no task to queue.
 2. **The worktree.** When the task has one, use it. When it has none, make it at the path in the
@@ -49,22 +49,27 @@ session), `/lem build`, and a task he resumed. The investigator of a bug or a qu
      personas' read (`stages/plan.md`, step 1) goes on as the lead after it: it builds on, and
      hands nothing over.
 
-## `/lem build`
+## His word to build
 
-`/lem build <task>` is for a task whose state is `planned`, whose lead stopped at the plan for the
-owner to read: `lem task build SLUG` moves it to `building`, and you change its brief to `stop after
-the plan: no`. Typed in the task's own session, go on as its lead. Typed elsewhere, `lem session open SLUG --why owner`, and say its `say`; when
-it prints `already: true`, the task's session still waits for his word: say its name, and that
-"build" there starts it. A path to a plan file names its task too: the file's name is the settings'
+His word to build is for a task whose state is `planned`, whose lead stopped at the plan for the
+owner to read. In that task's session it names no task: his "build it", "yes, build it", or a bare
+"yes" or "go", and `/lem build` typed from habit. Elsewhere his words name the task, or a path to
+its plan file. `lem task build SLUG` moves it to `building` and clears the record's `plan_only` in
+the same write, so that a lead which takes `stages/plan.md` step 3 again does not stop at the plan
+a second time; the task's brief does not change. Typed in the task's own session, go on as its
+lead. Typed elsewhere, `lem session open SLUG --why owner`, and say its `say`; when it prints
+`already: true`, the task's session still waits for his word: say its name, and that "build it"
+there starts it. A path to a plan file names its task too: the file's name is the settings'
 `paths.plan_file` (`YYYY-MM-DD-<slug>.md` unless they say otherwise), and the slug is the task's:
 `lem task build PLAN-FILE` takes the path as it is.
-With no name, list the tasks in that state (`lem task build`), each with its ask and its plan's
-path, and ask which one: a fixed choice, so it stays in the terminal. One such task needs no
-question.
+His word to build with no task named, outside a task's session, lists the tasks in that state
+(`lem task build`). One such task gets the one question in one line, its name first ("Build
+export-notes-in-order? (y/n)"), and nothing runs before his yes. Two or more are a fixed choice,
+each with its ask and its plan's path, so it stays in the terminal: ask which one.
 
-His "start SLUG now", or `/lem build SLUG`, in any session, removes the order of a task `queued` by
-his order (`order` in `lem task show SLUG`), and starts a task queued behind a task that was
-dropped, by his order or by a need, without that task's result. Behind a task that has not ended
+His "start SLUG now", or his "build SLUG" for a queued task, in any session, removes the order
+of a task `queued` by his order (`order` in `lem task show SLUG`), and starts a task queued
+behind a task that was dropped, by his order or by a need, without that task's result. Behind a task that has not ended
 and behind a dropped one alike, run `lem task start SLUG --words "HIS WORDS"`, with his words as
 he typed them: it records his words and takes the task out of the queue, its order and the task
 it waited for. Then `lem session wake SLUG --why owner`: it

@@ -17,9 +17,14 @@ talk to copy. The board starts no task: it shows a backlog item's line `/lem new
    gives a `tracker`, the tracker reads it (`load-skill` the skill `tracker.kind` names, its
    "read"): what the read gives as the ask is the ask, word for word (the ticket's text, its title
    only when the text is empty, never the comments under it), and that is what `--ask` takes in
-   step 3. When the settings have no tracker, say that this project has none, and ask the owner
-   for the ask in his words. When `lem task list` already lists a task with this ticket that is
-   not `dropped` or `answered`, open no second one: say which task it is and where it stands.
+   step 3. The same holds when his words are one ticket's id or URL and words that ask for its
+   plan only ("MBZ-12, plan only"): the ask is the ticket's text as this step gives it, and the
+   open of step 3 takes `--ticket` and `--plan-only`. When the settings have no tracker, say that
+   this project has none, and ask the owner for the ask in his words. When `lem task list` already
+   lists a task with this ticket that is not `dropped` or `answered`, open no second one: say
+   which task it is and where it stands. Words that ask to see a ticket ("show me MBZ-12") never
+   reach this step: they take the tracker's "read" and open no task (`SKILL.md`, "What his plain
+   words reach").
 2. **The slug.** Two to five plain words that say what the owner gets ("report-dates-stay-whole"),
    never a code. A slug that a `landed`, an `answered` or a `dropped` task has is taken, since that
    task's files stay under it (past `state.keep_days`, its small record alone), and so is the slug
@@ -34,13 +39,14 @@ talk to copy. The board starts no task: it shows a backlog item's line `/lem new
    it checks that name. For a GitHub issue (`tracker.kind` is `github`), add `--ticket-repo
    OWNER/REPO` too, the repository of the issue's address that the read gave, never origin's as it
    is now: the tracker writes only to the issue that was read. It refuses a ticket another task holds, and a slug whose branch origin has
-   already, a teammate's: take another slug. For `/lem plan <what>`, the ask is
-   the whole line as he typed it, `/lem plan` included, and the open takes `--plan-only`: the
-   record keeps his wish for a plan, and the task's first line says that its lead stops after the
-   plan.
+   already, a teammate's: take another slug. When his words ask for a plan only ("plan only",
+   "just the plan", "stop at the plan", or `/lem plan` typed from habit), the ask is the whole
+   line as he typed it, but for a ticket, whose ask is its text (step 1), and the open takes
+   `--plan-only`: the record keeps his wish for a plan, and the task's first line says that its
+   lead stops after the plan.
 
    ```bash
-   lem task open SLUG --ask "/lem plan THE OWNER'S WORDS" --plan-only
+   lem task open SLUG --ask "THE OWNER'S WORDS" --plan-only
    ```
 
    When the ask names the path of one item of `docs/backlog/`, alone or in his words, `lem task
@@ -115,12 +121,14 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    A symptom whose cause the ask does not show is investigated first (step 4), even when the fix
    may turn out to be one line. Every other ask takes the *standard track*, whatever its type and
    however few lines it may change. The fast track's builder checks the track again before it
-   commits (`prompts/small.md`), and stops when the fast track does not fit. An ask that starts with
-   `/lem plan` asks for a plan to read, and a plan is the standard track's: the ask takes the
-   standard track, with its interview, its criteria, the personas' read and his yes, and the lead
-   stops at the committed plan; the line of step 8 says so ("Standard track, because you asked for
-   its plan: ..."). A plan's criteria always say `Size: full`, and `lem criteria` and `lem land`
-   refuse a plan that says `Size: small`.
+   commits (`prompts/small.md`), and stops when the fast track does not fit. Read `plan_only` in
+   `lem task show SLUG` beside the ask's words: when it is true, he asked for a plan to read (in
+   his words, or beside a ticket whose text is the ask), and a plan is the standard track's. The
+   task takes the standard track, whatever the ask's text says, with its interview, its criteria,
+   the personas' read and his yes, and the lead stops at the committed plan by that record; the
+   line of step 8 says so ("Standard track, because you asked for its plan: ..."). A plan's
+   criteria always say `Size: full`, and `lem criteria` and `lem land` refuse a plan that says
+   `Size: small`.
    In the same look, read the ask's words against each topic of `flow.topics` in `lem settings
    show`, the sentences of what must never go wrong here. No code matches a topic and no file
    name settles one: the question is whether the change the ask wants could reach that thing.
@@ -254,7 +262,6 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    branch: the branch of step 2
    worktree: the path `lem task worktree SLUG --path` prints
    task directory: the task directory's absolute path
-   stop after the plan: no
    ```
 
    For a complete request that somebody else wrote, and for a task of the night, add the line
@@ -263,10 +270,11 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    standing text by its place in the plugin and never by a folder: the plugin's folder changes with
    each update, and the `lem` on the reader's PATH is the Lem loaded when it starts. The ask is in
    `task.md`, in the owner's words. The brief is a file because a task may wait in the queue or
-   get a second lead, and each start has to find the same answers: an ask of `/lem plan` writes
-   `stop after the plan: yes` here, and that line, or the stop that his "go alone, plan only"
-   writes on the task's record later (`stages/plan.md`, step 3), is what keeps a plan from being
-   built. When the
+   get a second lead, and each start has to find the same answers. The brief has no line for a
+   stop after the plan: the record's `plan_only`, which the open of a plan only writes and his "go
+   alone, plan only" writes later, is what keeps a plan from being built (`stages/plan.md`, step
+   3), and his build clears it. A brief of an older open that still says `stop after the plan:
+   yes` stops nothing by itself: that open wrote `plan_only` too. When the
    owner called the task careful in the ask, log his words as `stages/correct.md` says. The lead
    still writes the plan: it reads `owner_careful` on the task's record as a yes
    (`stages/plan.md`, step 2), and the plan talk needs a plan to talk about.
@@ -305,11 +313,11 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    task may-start SLUG` refuses it, and names his word. On his word (his "start it", too, where the
    talk is about this task), run `lem task start SLUG --words "HIS WORDS"`, with his words as he
    typed them: it records them and takes the task out of the queue. Then the task goes on as
-   `stages/start.md`, "`/lem build`", says. On his `/lem drop SLUG`, drop it
+   `stages/start.md`, "His word to build", says. On his `/lem drop SLUG`, drop it
    (`stages/correct.md`, "drop"). A dropped task is no task to queue behind again: what a task
    started past it still needs is planned inside it. Only his word removes his
-   order before that task lands or is answered: his "start SLUG now" (`stages/start.md`, "`/lem
-   build`"). Two asks that only name the same thing (the same screen, the same file, the same
+   order before that task lands or is answered: his "start SLUG now" (`stages/start.md`, "His word
+   to build"). Two asks that only name the same thing (the same screen, the same file, the same
    function) each start on their own. Do not read the code to find an overlap the asks do not show;
    the landing settles that one, as a conflict at its rebase (`stages/land.md`, step 2).
 8. **The read of the request, and the line.** The read names the task's path (`--then`) and

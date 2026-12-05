@@ -14,9 +14,10 @@ its `.lem/settings.toml`, or `~/.config/lem/settings.toml`), or `Lem's default`,
 `claude/opus:high`. A reviewer's seat always names all three parts. The effort is the one of its pane for the plan
 talk, which is the one thing this pane opens for. Keep the `seat` you opened: a failure names it.
 
-The owner sets the seat with `/lem set local reviewer AGENT/MODEL:EFFORT` for one repository on
-this machine, or `/lem set global ...` for each repository on it that names none. Never change the
-seat by yourself, and never write a file of the settings.
+The owner sets the seat in his own words ("use AGENT/MODEL:EFFORT as the reviewer here"), for
+one repository on this machine or for each repository on it that names none (`SKILL.md`, "What
+his plain words reach"). Never change the seat by yourself, and never write a file of the
+settings.
 
 **When the reviewer's agent gives an error**, these are the kinds of `lem seat failed`:
 
