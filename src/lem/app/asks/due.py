@@ -22,7 +22,7 @@ from lem.store import places, tasks
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.ports.plannotator_messages import Effects
+    from lem.ports.plannotator_messages import Effects, Messages
     from lem.records.asks import Ask, Due
     from lem.records.record import Record
 
@@ -81,4 +81,23 @@ def ran(state: Path, slug: str, plannotator: Effects) -> tuple[str, ...]:
                 failed.append(f"{ask.id}: {due.effect}: {error}")
                 continue
             updated(state, slug, partial(cleared, ask_id=ask.id, due=due))
+    return tuple(failed)
+
+
+def withdrew(state: Path, slug: str, inbox: Messages, ask_id: str) -> tuple[str, ...]:
+    """Run each withdrawal the ask `ask_id` owes, as the command that wrote its receipt does
+    for a withdrawal decided while its send was under way (`model/asks/held.py`); each one
+    that failed, as `ran` gives it, which stays due for the next run."""
+    record = tasks.read(state, slug)
+    ask = next(one for one in record.task.asks if one.id == ask_id)
+    failed: list[str] = []
+    for due in ask.due:
+        if due.effect != "withdraw":
+            continue
+        try:
+            inbox.send(message_of(ask, due))
+        except (Refusal, Fault) as error:
+            failed.append(f"{ask.id}: {due.effect}: {error}")
+            continue
+        updated(state, slug, partial(cleared, ask_id=ask.id, due=due))
     return tuple(failed)

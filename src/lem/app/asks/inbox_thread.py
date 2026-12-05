@@ -3,7 +3,7 @@ message, the owner's replies after an ask's message that no `took` handled, and 
 them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
 
 Each thread is read once (`read_thread`, `format: "full"`). The reply the session names must be
-a message of the owner in one of them.
+a message of the owner in one of them; the owner's "go alone" names none, and reads them all.
 """
 
 from typing import TYPE_CHECKING
@@ -87,12 +87,14 @@ def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
     return notes_of((inbox_read.own_words(reply.body),), reply=reply.id)
 
 
-def read(record: Record, reply_id: str, plannotator: Plannotator) -> ThreadsRead:
-    """The task's threads after the owner's reply `reply_id`; refused with no Inbox that runs,
-    or for a reply that is not his in them."""
+def read(record: Record, reply_id: str | None, plannotator: Plannotator) -> ThreadsRead:
+    """The task's threads after the owner's reply `reply_id`, or with no reply named, as the
+    owner's "go alone" reads them before it takes his questions; refused with no Inbox that
+    runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
     threads = threads_of(record, plannotator)
-    named(threads, reply_id, record.task.slug)
+    if reply_id is not None:
+        named(threads, reply_id, record.task.slug)
     sent = tuple(ask for ask in record.task.asks if ask.receipt)
     unhandled = unhandled_of(threads, sent)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))

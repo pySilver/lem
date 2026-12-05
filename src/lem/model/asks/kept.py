@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import made
+from lem.model.asks import held, made
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask, Receipt
@@ -60,12 +60,13 @@ def received(
     replayed: bool,
 ) -> Record:
     """The record with the Inbox's `receipt` of the ask `ask_id` and the key of each of its
-    questions; as it is when the Inbox returned the message from before (`replayed`) and the
-    ask holds a receipt already."""
+    questions, and the withdrawal decided while its send was under way put due (`held.py`); as
+    it is when the Inbox returned the message from before (`replayed`) and the ask holds a
+    receipt already."""
     ask = next(one for one in record.task.asks if one.id == ask_id)
     if replayed and ask.receipt is not None:
         return record
-    return kept(record, made.received(ask, keys, receipt))
+    return kept(record, held.released(made.received(ask, keys, receipt)))
 
 
 def sent_by(ask: Ask, claude: str) -> bool:

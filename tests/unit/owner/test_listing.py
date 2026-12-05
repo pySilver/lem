@@ -549,7 +549,7 @@ def test_the_list_has_no_mark_of_his_presence_and_his_criteria_wait_for_him(
     )
     gone = lem("owner", "away", "--words", "I'm away", cwd=tmp_path)
     assert gone.code == 2
-    assert "No such command 'owner'" in gone.stderr
+    assert "No such command 'away'" in gone.stderr
     found = result(lem("waiting", cwd=tmp_path))
     assert "owner" not in found
     assert [row["task"] for row in found["criteria"]] == ["approve-me"]

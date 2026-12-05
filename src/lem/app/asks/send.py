@@ -18,18 +18,23 @@ it was recorded (`criteria_draft.py`). When the Inbox gives another number of qu
 than the ask holds (a block whose lines agree but whose body the Inbox does not read as a
 question), the receipt is kept with no key bound and the send is refused: his answers there
 would bind to the wrong questions.
+
+A withdrawal decided while the send was under way (the owner's "go alone" from his phone, a `lem
+ask close`) is kept with its words, and the receipt's write puts it due with the keys the receipt
+gives (`model/asks/held.py`); this command runs it at once, so the question leaves his Inbox
+within it, whether a session runs or not.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.asks import stored
+from lem.app.asks import due, stored
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
 from lem.model.asks import inbox_blocks, kept, reading
 from lem.ports.plannotator_inbox import Message, Sent
 from lem.records.asks import Ask, Receipt, Sender
-from lem.store import places
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -116,9 +121,10 @@ def sent(
     inbox: Messages, where: tuple[Path, str], ask: Ask, sender: Sender, now: Moment
 ) -> Ask:
     """Send the ask of the task `where` names (its state folder and its slug) as `sender`, and
-    write its receipt; the ask as it is on record after it. Refused before the send, with the
-    ask on record and no receipt, when the Inbox would read a question block of its stored text
-    on other lines than Lem."""
+    write its receipt; then run at once each withdrawal the ask owes, as one decided while the
+    send was under way (`model/asks/held.py`), whose failure stays due; the ask as it is on
+    record after it. Refused before the send, with the ask on record and no receipt, when the
+    Inbox would read a question block of its stored text on other lines than Lem."""
     state, slug = where
     receipt = delivered(inbox, message_of(where, ask), ask, slug)
     change = partial(
@@ -128,7 +134,9 @@ def sent(
         receipt=receipt_of(receipt, sender, now),
         replayed=receipt.replayed,
     )
-    saved = updated(state, slug, change)
+    updated(state, slug, change)
+    due.withdrew(state, slug, inbox, ask.id)
+    saved = tasks.read(state, slug)
     if len(receipt.questions) != len(ask.questions):
         raise keys_differ(ask, slug, len(receipt.questions))
     return next(one for one in saved.task.asks if one.id == ask.id)

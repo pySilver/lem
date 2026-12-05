@@ -5,13 +5,22 @@ he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`)
 backlog item and the dropped task it goes on from are claimed under the lock with the scan of
 every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
 own record is published (`feature.py`). The same words again under the same slug are a retry and
-pass; other words are another request under the same name (`open_again.py`).
+pass; other words are another request under the same name (`open_again.py`). A task opened while
+the owner is busy goes alone by the rule of `model/owner/alone.py`, and its first record holds
+the owner's merge mark, as every task's that his "busy" reached (`alone_read.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.tasks import feature, open_again, pictures, pictures_saved, taken
-from lem.app.tasks.opening import fresh
+from lem.app.tasks import (
+    alone_read,
+    feature,
+    open_again,
+    pictures,
+    pictures_saved,
+    taken,
+)
+from lem.app.tasks.opening import Asked, fresh
 from lem.kernel import clock, locks
 from lem.model.task import claim, part_of
 from lem.records.base import Frozen
@@ -21,7 +30,6 @@ from lem.store import places, tasks, workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.app.tasks.opening import Asked
     from lem.records.task import Task
     from lem.records.tickets import Tracker
 
@@ -91,7 +99,7 @@ def created(
     if retry is not None:
         feature.joined(found, retry, asked, seen[1])
         return made_by(found.state, retry, made=False)
-    opening = fresh(found, asked, kind, clock.now())
+    opening = alone_read.opened(fresh(found, asked, kind, clock.now()))
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])

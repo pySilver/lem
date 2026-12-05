@@ -18,7 +18,7 @@ readable, and no new card is written; `questions` still hold the owner's answer 
 
 from typing import Literal
 
-from lem.records.ask_steps import Due, Page
+from lem.records.ask_steps import Due, HeldWithdrawal, Page
 from lem.records.base import Frozen, Moment, TaskPath
 
 # A page opens at the Mac; a line is one line in the terminal with the thread's link.
@@ -49,7 +49,9 @@ class Question(Frozen, frozen=True, kw_only=True):
     block, its prompt, its option labels and the session's guess (`recommended`, as its
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
     state, its first answer, and the Inbox replies that answered it after it was answered or
-    withdrawn and that a take read (`late`), so that no later read gives them again."""
+    withdrawn and that a take read (`late`), so that no later read gives them again;
+    `went_alone` when the task's "go alone" or the owner's "busy" withdrew it, for the pick Lem
+    takes in his place (`model/asks/alone_picks.py`)."""
 
     number: int
     block: Block
@@ -60,6 +62,7 @@ class Question(Frozen, frozen=True, kw_only=True):
     state: State = "open"
     answer: Answer | None = None
     late: tuple[str, ...] = ()
+    went_alone: bool = False
 
 
 class Sender(Frozen, frozen=True, kw_only=True):
@@ -95,8 +98,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     was written, its questions, and its receipt once the Inbox took it; then what later steps
     add: the pages it opened, the effects due, the owner's replies Lem handled and those the
     server woke a session for, when the owner closed a page with no answer (`dismissed`), the
-    criteria's wait it is bound to, the old card question it asks again (`replaces`), and the files
-    of the task's folder its message attaches."""
+    criteria's wait it is bound to, the old card question it asks again (`replaces`), the files
+    of the task's folder its message attaches, and the withdrawal decided before the Inbox took
+    it, which its receipt puts due (`held_withdrawal`)."""
 
     id: str
     kind: Kind
@@ -116,3 +120,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     criteria: CriteriaWait | None = None
     replaces: str | None = None
     attachments: tuple[TaskPath, ...] = ()
+    held_withdrawal: HeldWithdrawal | None = None

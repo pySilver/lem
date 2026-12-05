@@ -1,7 +1,8 @@
 """`lem task list` and `lem task show`: each task as its record says now (`project.read_tasks`
 on `main`), with what its ticket still owes and who holds it.
 
-A task's mode is the one its record keeps (a night task runs alone from its opening).
+A task's mode is the one its record keeps (a night task runs alone from its opening); whether it
+goes alone now, and each guess its going alone still owes, are `alone_read.py`'s.
 """
 
 from typing import TYPE_CHECKING
@@ -9,17 +10,23 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app import task_reads
-from lem.app.tasks import first_line, shown_answer
+from lem.app.tasks import alone_read, first_line, shown_answer
 from lem.model.task import claim, feature_parts, ticket_owner, tickets
 from lem.records import task, work
 from lem.records.base import Day, Frozen, Moment
-from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
+from lem.records.holds import (
+    Blocked,
+    BreakerHold,
+    Hold,
+    OwnerHold,
+    Parked,
+    ReleaseHold,
+)
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.holds import Hold
     from lem.records.record import Record
 
 
@@ -38,7 +45,10 @@ class TicketRow(Frozen, frozen=True, kw_only=True):
 
 
 class Row(Frozen, frozen=True, kw_only=True):
-    """One task, as `lem task list` and `lem task show` print it."""
+    """One task, as `lem task list` and `lem task show` print it: `alone` whether it goes alone
+    now, by what (`alone_by`: his word, his busy, a night), `criteria_his` while its criteria
+    still wait for his yes under his busy, and `guesses_due` each question its going alone
+    withdrew that still waits for the session's own guess."""
 
     slug: str
     ask: str
@@ -56,6 +66,10 @@ class Row(Frozen, frozen=True, kw_only=True):
     plan_only: bool = False
     night: Day | None = None
     mode: str
+    alone: bool = False
+    alone_by: str | None = None
+    criteria_his: bool = False
+    guesses_due: tuple[str, ...] = ()
     ticket: TicketRow | None = None
     backlog_item: str | None = None
     resumed_from: str | None = None
@@ -103,8 +117,8 @@ def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
     )
 
 
-def row(record: Record, read: task_reads.Shown) -> Row:
-    """One task's row."""
+def row(record: Record, read: task_reads.Shown, rule: alone_read.Read) -> Row:
+    """One task's row, with whether it goes alone now (`rule`)."""
     task, shape = record.task, record.task.shape
     hold = task.hold
     return Row(
@@ -124,6 +138,10 @@ def row(record: Record, read: task_reads.Shown) -> Row:
         plan_only=task.plan_only,
         night=task.night,
         mode=task.mode,
+        alone=rule.alone,
+        alone_by=rule.by,
+        criteria_his=rule.criteria_his,
+        guesses_due=rule.guesses_due,
         ticket=ticket_row(record, read),
         backlog_item=task.backlog_item,
         resumed_from=task.resumed_from,
@@ -137,8 +155,9 @@ def listed(folder: Path, *, ended: bool) -> tuple[Row, ...]:
     """Every task of the workspace, the ended ones only with `ended`."""
     state = places.workspace(folder).state
     read = task_reads.surveyed(state)
+    said = alone_read.word()
     return tuple(
-        row(record, read)
+        row(record, read, alone_read.read_of(record.task, said))
         for record in read.records
         if ended or record.task.status not in claim.ENDED
     )
@@ -150,7 +169,11 @@ def shown(folder: Path, slug: str) -> Row:
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)
     return replace(
-        row(record, task_reads.surveyed(where.state)),
+        row(
+            record,
+            task_reads.surveyed(where.state),
+            alone_read.read_of(record.task, alone_read.word()),
+        ),
         first_line=line,
         shape=record.task.shape,
         lead=record.task.lead,

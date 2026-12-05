@@ -7,14 +7,15 @@ A withdrawal is one message in the ask's thread with each `MESSAGE/KEY` in `supe
 call for each question. Its idempotency key names the ask and the answer, and its words are kept
 with it, so a second send of it, after a failure, is the same message and changes nothing
 (`plannotator inbox --help`, `idempotency_key`). A page Lem stops is marked `stopped` before its
-process ends, so the wait on that page reads no decision and no fault.
+process ends, so the wait on that page reads no decision and no fault. A withdrawal of an ask the
+Inbox has not taken yet waits for its receipt (`held.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.records.ask_steps import Due
+from lem.records.ask_steps import Due, HeldWithdrawal
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask, State
@@ -94,11 +95,16 @@ def done(ask: Ask, due: Due) -> Ask:
 def settled(ask: Ask, state: State, words: tuple[str, str], now: Moment) -> Ask:
     """`ask` with each question that waits put in `state`, with no answer of the owner, and
     what that owes: their withdrawal, of the message's words and the key's part `words`, and
-    the stop of each page that runs."""
+    the stop of each page that runs. An ask the Inbox has not taken yet keeps the withdrawal's
+    words instead (`held_withdrawal`): its send may be under way, and its receipt puts the
+    withdrawal due with the keys it gives (`model/asks/held.py`)."""
     numbers = tuple(one.number for one in ask.questions if one.state == "open")
     questions = tuple(
         replace(one, state=state) if one.number in numbers else one
         for one in ask.questions
     )
-    due = withdrawal(ask, numbers, words, now)
-    return stopped(owing(replace(ask, questions=questions), due), now)
+    held = ask.held_withdrawal
+    if ask.receipt is None and numbers:
+        held = HeldWithdrawal(body=words[0], named=words[1], since=now)
+    kept = replace(ask, questions=questions, held_withdrawal=held)
+    return stopped(owing(kept, withdrawal(ask, numbers, words, now)), now)
