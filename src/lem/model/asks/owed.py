@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 
 # The questions a withdrawal names, by their numbers in the ask.
 type Numbers = tuple[int, ...]
+# No question that stays as it is.
+KEEP_NONE: frozenset[int] = frozenset()
 
 
 def supersedes_of(ask: Ask, numbers: Numbers) -> tuple[str, ...]:
@@ -97,7 +99,7 @@ def settled(
     state: State,
     words: tuple[str, str],
     now: Moment,
-    keep: frozenset[int] = frozenset(),
+    keep: frozenset[int] = KEEP_NONE,
 ) -> Ask:
     """`ask` with each question that waits put in `state`, with no answer of the owner, and
     what that owes: their withdrawal, of the message's words and the key's part `words`, and

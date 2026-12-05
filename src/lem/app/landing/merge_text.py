@@ -93,16 +93,12 @@ def held_of(context: Context, record: Record, given: str) -> str:
 
 
 def edited(context: Context, record: Record) -> Record:
-    """Confirm the lines of the merge agent and the moved base on the forge. A text that waits
-    with no line left to add (one a read of the forge that failed marked due, `text_now.py`)
-    is the body the forge shows."""
+    """Confirm the lines of the merge agent and the moved base on the forge."""
     landing, pull = record.landing or Landing(), context.world.pull
     if pull is not None:
         body = merge_notes.body_of(
             pull.body, record, merge_notes.moved_line(context, landing)
         )
-        if body is None and landing.proposed and landing.proposed.text_waits:
-            body = pull.body
         if body is not None:
             return (
                 observed(context, record, body)

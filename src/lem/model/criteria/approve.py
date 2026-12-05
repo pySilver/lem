@@ -27,7 +27,6 @@ from lem.model.criteria import (
     yes,
 )
 from lem.model.criteria.read import Sheet
-from lem.model.owner import alone
 from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
 
@@ -73,10 +72,7 @@ def refusal_of(task: Task, asked: Asked, busy: Busy | None) -> Refusal | None:
     """Why the approval `asked` may not be made now, with the owner's word `busy` on the
     machine ("busy" or "back", None with none), or None."""
     by, sheet = asked.by, asked.sheet
-    said: Refusal | None = None
-    if by == OWNER or (by == ALONE and alone.night_path(task)):
-        said = approvers.no_on_record(task, owner=by == OWNER)
-    said = said or untested(asked)
+    said = approvers.no_on_record(task, by) or untested(asked)
     if said or by == OWNER:
         return said
     if by == "lem":

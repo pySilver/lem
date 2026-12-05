@@ -23,11 +23,15 @@ APPROVED = "approved"
 CHANGES = "a criterion changes through its record: lem decisions criterion SLUG ..."
 
 
-def no_on_record(task: Task, *, owner: bool) -> Refusal | None:
-    """His No to the wait that stands refuses his yes and an approval without him: the first
-    answer counts, and the No changes the criteria first."""
+def no_on_record(task: Task, by: str) -> Refusal | None:
+    """His No to the wait that stands refuses his yes (`by` `owner`), and an approval without
+    him on the night's path: the first answer counts, and the No changes the criteria first. A
+    task of the day that goes alone is approved over it (criterion 2 of
+    `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
+    owner = by == "owner"
+    night = by == "alone" and alone.night_path(task)
     said = waits.said_no(task)
-    if said is None:
+    if said is None or not (owner or night):
         return None
     note = f", with the words {said.note!r}" if said.note else ""
     then = "his yes to that text approves it" if owner else "--alone approves that text"

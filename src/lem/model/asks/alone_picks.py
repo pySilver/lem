@@ -29,6 +29,10 @@ if TYPE_CHECKING:
 
 # What the decision of each pick says, before its ask and its question.
 WHY = "the task goes alone"
+# No question his own words answer: the word leaves none open.
+NONE_HELD: frozenset[str] = frozenset()
+# The numbers of an ask's questions.
+type Numbers = frozenset[int]
 
 
 class Pick(Frozen, frozen=True, kw_only=True):
@@ -47,28 +51,27 @@ def named(ask: Ask, question: Question) -> str:
     return f"{WHY}: ask {ask.id}, question {question.number}"
 
 
-def kept_open(ask: Ask, held: frozenset[str]) -> frozenset[int]:
-    """The numbers of the questions of `ask` whose keys `ASK/N` are in `held`."""
-    return frozenset(
-        one.number for one in ask.questions if answering.key_of(ask, one) in held
-    )
+def parted(ask: Ask, held: frozenset[str]) -> tuple[Numbers, Numbers]:
+    """The numbers of the questions of `ask` that wait: those the word withdraws, and those
+    whose keys `ASK/N` are in `held`, which stay open."""
+    waiting = [one for one in ask.questions if one.state == answering.OPEN]
+    kept = {one.number for one in waiting if answering.key_of(ask, one) in held}
+    numbers = frozenset(one.number for one in waiting)
+    return numbers - kept, frozenset(kept)
 
 
 def withdrawn(
-    ask: Ask, why: tuple[str, str], now: datetime, held: frozenset[str] = frozenset()
+    ask: Ask,
+    why: tuple[str, str],
+    now: datetime,
+    held: frozenset[str] = NONE_HELD,
 ) -> Ask:
     """`ask` with each question that waits withdrawn for the reason `why` (the owner's line and
     the part of the withdrawal's key), each marked as one the task's going alone withdrew; but
     each question in `held`, which stays open."""
-    words, key = why
-    keep = kept_open(ask, held)
-    line = (f"No longer asked: {words}", key)
+    opened, keep = parted(ask, held)
+    line = (f"No longer asked: {why[0]}", why[1])
     done = owed.settled(ask, "withdrawn", line, now, keep)
-    opened = {
-        one.number
-        for one in ask.questions
-        if one.state == answering.OPEN and one.number not in keep
-    }
     questions = tuple(
         replace(one, went_alone=True) if one.number in opened else one
         for one in done.questions
@@ -106,7 +109,7 @@ def taken_from(
     ask: Ask,
     why: tuple[str, str],
     now: datetime,
-    held: frozenset[str] = frozenset(),
+    held: frozenset[str] = NONE_HELD,
 ) -> tuple[Record, tuple[Pick, ...]]:
     """The record with `ask` withdrawn and each of its waiting questions' picks, but those in
     `held`; the criteria's ask takes none."""
@@ -131,7 +134,7 @@ def taken(
     now: datetime,
     *,
     criteria_stays: bool,
-    held: frozenset[str] = frozenset(),
+    held: frozenset[str] = NONE_HELD,
 ) -> tuple[Record, tuple[Pick, ...]]:
     """The record with each ask that waits withdrawn and its picks taken, but the criteria's
     ask when it stays (`criteria_stays`) and each question in `held`, his words that wait for

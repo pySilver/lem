@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.model.criteria.read import Sheet
-    from lem.model.owner.alone import Alone
     from lem.records.approvals import PersonaRead
     from lem.records.busy import Busy
     from lem.records.record import Record
@@ -94,7 +93,7 @@ def not_alone(task: Task, other: str | None) -> Refusal:
 
 
 def of_the_day(
-    task: Task, sheet: Sheet, other: str | None, rule: Alone, *, grown: bool
+    task: Task, sheet: Sheet, other: str | None, rule: alone.Alone, *, grown: bool
 ) -> Refusal | None:
     """Why the criteria of a task of the day may not be approved without the owner now, by the
     rule `rule` (`model/owner/alone.py`), or None; `grown` when the fast track it was approved
@@ -121,7 +120,7 @@ def of_the_day(
     return unread(task, sheet)
 
 
-def asked_of_him(task: Task, rule: Alone) -> Refusal | None:
+def asked_of_him(task: Task, rule: alone.Alone) -> Refusal | None:
     """The refusal of the criteria's ask to the owner in a task of the day that goes alone now
     and whose criteria wait for no yes of his, or None."""
     if alone.night_path(task) or not rule.alone or rule.criteria_his:

@@ -95,7 +95,10 @@ def worded(task: Task, word: Word) -> Task:
 
 
 def went(
-    record: Record, word: Word, now: datetime, held: frozenset[str] = frozenset()
+    record: Record,
+    word: Word,
+    now: datetime,
+    held: frozenset[str] = alone_picks.NONE_HELD,
 ) -> tuple[Record, Picks | None]:
     """The record after the word, and the questions Lem took for the owner, but those in
     `held`, which his own words answer; None as the picks when the word changed nothing.
@@ -123,7 +126,11 @@ def went(
 
 
 def making(
-    record: Record, *, word: Word, now: datetime, held: frozenset[str] = frozenset()
+    record: Record,
+    *,
+    word: Word,
+    now: datetime,
+    held: frozenset[str] = alone_picks.NONE_HELD,
 ) -> Making:
     """The write of the word on the record as it is, as `app/decisions/writing.py` takes it,
     and the picks it takes; each question in `held` stays open."""

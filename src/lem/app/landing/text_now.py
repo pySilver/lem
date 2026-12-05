@@ -51,17 +51,35 @@ def edited(
     try:
         world = worlds.gather(bound, workspace, record, clock.now(), fetch=False)
     except Unanswered as error:
-        fresh = tasks.read(workspace.state, slug)
-        tasks.update(workspace.state, slug, due, fresh.revision)
-        return (merge_notes.edit_refusal(record, error.said).why,)
+        return waited(workspace, record, error)
     context = frame.Context(
         ports=bound, workspace=workspace, record=record, world=world
     )
     try:
-        merge_text.edited(context, record)
+        saved = merge_text.edited(context, record)
     except Refusal as refusal:
         return (refusal.why,)
+    cleared(context, saved)
     return ()
+
+
+def cleared(context: frame.Context, record: Record) -> None:
+    """Confirm the body the forge shows when a text still waits after an edit that had no line
+    to add: one a read of the forge that failed marked due (`due`)."""
+    pull = context.world.pull
+    landing = record.landing
+    offered = landing.proposed if landing else None
+    if pull is not None and offered is not None and offered.text_waits is not None:
+        merge_text.observed(context, record, pull.body)
+
+
+def waited(workspace: Workspace, record: Record, error: Unanswered) -> tuple[str, ...]:
+    """Note on the task's record that its text waits, when the read of the world failed with
+    `error`: why, in the words of a failed edit."""
+    slug = record.task.slug
+    fresh = tasks.read(workspace.state, slug)
+    tasks.update(workspace.state, slug, due, fresh.revision)
+    return (merge_notes.edit_refusal(record, error.said).why,)
 
 
 def due(record: Record) -> Record:
