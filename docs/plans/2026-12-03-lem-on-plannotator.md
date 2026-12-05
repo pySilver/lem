@@ -7,7 +7,7 @@
 > **Changed by the owner on 2026-12-05**, in a talk on Lem across two machines: Lem's own board
 > stays the monitor, and Lem makes no card on the Plannotator Board. Steps 1 to 3 are on `main`
 > (`fedc40425`, `7ff770849`, `acdc630c6`). Steps 4 and 8 stop; step 5 keeps its messages and
-> removes only Web Push; steps 10 and 11 are new. Parts 1, 2, 4 and 8 say what holds now, and
+> removes only Web Push; step 11 is new, and step 10 stopped the same day. Parts 1, 2, 4 and 8 say what holds now, and
 > `docs/rulings/rulings.md` has the rulings of that day.
 
 Marks: **[his word]** a choice the owner made in the discussion, with his words where they are the
@@ -181,7 +181,7 @@ is on `main` with a green full run.
 5. **The merge and the messages.** Parts 5 and 6. Removes Web Push: **[his word]** "I see no
    point in having Web Push there. Plannotator Inbox sends pushes already." (2026-12-05) The
    board's views of what merged and of the night stay.
-6. **The pick by time, parked.** Step 3 removes its code. A backlog item keeps its design. Lem
+6. **Go alone, and the count of waits.** The pick by time is parked: step 3 removed its code. A backlog item keeps its design. Lem
    counts the tasks that waited on a question past his yes, and how long; the count says when to
    build it again. **[his word]** (his pick "park", after a dialectic on 2026-12-03)
    In its place come his two words of round 3 of the rulings page: `go alone` (the task runs to a
@@ -198,7 +198,9 @@ is on `main` with a green full run.
 8. **The sweep.** Stopped with step 4. One task removes what the changed plan leaves with no
    caller: the cards of the Plannotator port (`src/lem/ports/plannotator_cards.py`,
    `src/lem/adapters/plannotator_cards.py`) and the row of `lem doctor` that asks for the Board.
-9. **Docs, the site and trials.** `docs/board.md` and `docs/phone.md` keep the board;
+9. **Docs, the site and trials.** The landing page says in one line where each thing happens:
+   "Plannotator is where you answer, Lem's board is where you look, and the terminal is where you
+   talk." **[his word]** ("that should be on our landing page!", 2026-12-05) `docs/board.md` and `docs/phone.md` keep the board;
    `docs/when-lem-needs-you.md`, `docs/install.md` (Plannotator required, and one line on its
    daily ping and usage totals, which `DO_NOT_TRACK=1` turns off), a short part on a second
    machine (step 11), the README and the landing page, checked at phone widths before
@@ -210,11 +212,9 @@ is on `main` with a green full run.
    request to another host, so the step vendors Mermaid or says why not. The trial of the criteria page with the visual explainer's look, on the next
    real task that changes a screen. A backlog item for an HTML report of what Lem learns.
 
-10. **A task's thread holds its pull request.** When Lem opens a task's pull request, the task's
-    thread in the Inbox gets it (`pulls` on the message, or `plannotator inbox pulls add`).
-    Plannotator's Grid, which he switched on, shows a landed task as "Dropped · agent ended"
-    without it: on 2026-12-05 it showed so the tasks of pull requests 205, 206 and 207, all merged.
-    **[untested]** that the line then reads Landed.
+10. **A task's thread holds its pull request.** Stopped on 2026-12-05: Grid is not used, since
+    Lem's board stays the monitor; the thread needs no pull request for it. **[his word]** The task
+    `task-thread-holds-its-pull-request` was dropped in its interview.
 11. **A second machine.** Lem knows no machines: a task runs on the machine of the session that
     opened it, and he opens another machine as a remote window of agterm
     (`agtermctl window remote open`). **[his word]** "work happens where it start; and we start it
