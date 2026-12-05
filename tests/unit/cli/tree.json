@@ -453,6 +453,23 @@
             }
           ]
         },
+        "plan-waits": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "list": {
           "options": {
             "--help": {

@@ -1,0 +1,47 @@
+"""`lem task plan-waits`: the committed plan of a planned task waits for the owner's read, as his
+hold on the plan, whose question the board's server sends to his Inbox (`model/task/plan_read.py`).
+The hold's place is task 1's rule's (`alone_read.hold_placed`): a plan's wait is no talk, so its
+place is the Inbox."""
+
+from functools import partial
+from typing import TYPE_CHECKING
+
+from lem.app.tasks import alone_read, release
+from lem.kernel import clock
+from lem.model.task import plan_read
+from lem.records.base import Frozen
+from lem.records.holds import Hold
+from lem.store import tasks
+
+if TYPE_CHECKING:
+    from lem.records.base import Moment
+    from lem.records.record import Record
+    from lem.store.places import Workspace
+
+
+class Waits(Frozen, frozen=True, kw_only=True):
+    """The task whose plan waits for the owner's read: its slug, its plan file, and his hold."""
+
+    slug: str
+    plan: str | None
+    hold: Hold | None
+
+
+def placed(record: Record, *, now: Moment) -> Record:
+    """The record with the owner's hold on its plan, and the place of a hold this write put."""
+    return alone_read.hold_placed(record.task, plan_read.waiting(record, now=now))
+
+
+def waits(workspace: Workspace, slug: str) -> Waits:
+    """Hold the planned task `slug` for the owner's read of its plan; a plan that waits for
+    him already is left as it is."""
+    record = release.checked(workspace.state, slug)
+    refused = plan_read.refusal(record.task)
+    if refused is not None:
+        raise refused
+    if not plan_read.waits(record.task):
+        change = partial(placed, now=clock.now())
+        record = tasks.update(workspace.state, slug, change, record.revision)
+    task = record.task
+    plan = task.plan.path if task.plan else None
+    return Waits(slug=slug, plan=plan, hold=task.hold)

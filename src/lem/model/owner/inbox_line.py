@@ -37,3 +37,13 @@ def lowered(title: str) -> str:
 def breaker(number: int, what: str, slug: str, link: str | None) -> str:
     """The line of breaker `number`, whose document's title is `what`."""
     return line(f"Breaker {number}: {lowered(what)}", slug, link)
+
+
+def plan(slug: str, link: str | None) -> str:
+    """The line of the plan of task `slug` that waits for the owner's read, whose answers are
+    the Inbox question's Build and Drop."""
+    return line(
+        f"The plan of {slug} waits for the owner's read: build it, or drop it",
+        slug,
+        link,
+    )
