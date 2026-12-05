@@ -19,10 +19,9 @@ from fakes.peers import looked
 from lem.addons.peers import busy_take, busy_word, registry, table
 from lem.app import wiring
 from lem.app.owner import busy as owner_busy
-from lem.app.tasks import alone_read, alone_reach
+from lem.app.tasks import alone_reach, alone_read
 from lem.board import machine, workspaces
 from lem.kernel import clock, folders, paths
-from lem.ports.place import Place
 from lem.records.busy import Busy
 from lem.store import busy
 from unit.asks import world as asks
@@ -34,6 +33,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.tasks.alone_reach import Reach
+    from lem.ports.place import Place
     from unit.board.acts.conftest import Board
     from unit.owner.alone_world import World
 
