@@ -252,9 +252,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **He answers from his phone in the Plannotator Inbox, over his tailnet or Cloudflare Access; he
   looks at the board through its door on his tailnet; and nothing supervises Lem's server.** Only
   his tailscale login gets in, never through Funnel, and Tailscale is not required. The
-  SessionStart hook starts the server; a worker, a machine where nobody sits, gets a login item
-  once one test shows the gap: "agree". The phone is for decisions and a look at the board, and
-  Lem builds no chat and no terminal for it. (2026-11-20, 2026-12-03, 2026-12-05)
+  SessionStart hook starts the server, no login item. (2026-11-20, 2026-12-03, 2026-12-05)
+- **On a worker, a machine where nobody sits, a login item starts Lem's server, once one test shows
+  that a reply from his phone reaches no task after a restart.** His word: "agree". (2026-12-05)
+- **The phone is for his decisions and a look at the board; Lem builds no chat and no terminal for
+  it.** "yes, and some overview of the state (lem board) via tailscale." (2026-12-05)
 - **The board is a served app**, Hotwire, rendered on the server, with no database: "I agree that
   sqlite for now might be too much." (2026-11-20, 2026-12-05)
 - **The board's icons are a subset of Font Awesome Pro, in the repository, under his license.**
