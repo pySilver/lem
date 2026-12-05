@@ -68,7 +68,7 @@ def received(
     ask = next(one for one in record.task.asks if one.id == ask_id)
     if replayed and ask.receipt is not None:
         return record
-    counted = after_yes.after_yes(record, ask, replayed=replayed)
+    counted = after_yes.after_yes(record, ask, replayed=replayed, at=receipt.at)
     given = replace(made.received(ask, keys, receipt), after_yes=counted)
     return kept(record, held.released(given))
 

@@ -264,6 +264,21 @@ def test_the_criteria_ask_is_no_wait_past_his_yes() -> None:
     assert after_yes.after_yes(made, sent_ask(), replayed=False)
 
 
+def test_a_replayed_send_whose_first_message_came_before_his_yes_is_no_wait() -> None:
+    made = past_yes_record()
+    before = MOMENT - timedelta(hours=1)
+    again = kept.kept(made, sent_ask())
+    first = kept.received(
+        again, sent_ask().id, ("q-1",), receipt_at(before), replayed=True
+    )
+    (ask,) = first.task.asks
+    assert not ask.after_yes
+    after = kept.received(
+        again, sent_ask().id, ("q-1",), receipt_at(MOMENT), replayed=True
+    )
+    assert after.task.asks[0].after_yes
+
+
 def past_yes_record() -> Record:
     return record(
         world.SLUG, status="building", criteria=Criteria(approvals=(approval(),))

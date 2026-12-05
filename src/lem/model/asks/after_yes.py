@@ -10,7 +10,8 @@ the prune that clears an old task's criteria keeps its asks (`store/retention/ru
 An ask whose every question was withdrawn while its first send was under way reached his Inbox
 with nothing that waited: its withdrawal runs in the command that wrote the receipt
 (`model/asks/held.py`). A send the Inbox returned from before (`replayed`) did stand in his Inbox
-from its first send, so its wait counts.
+from its first send, so its wait counts when that first send reached his Inbox after his yes: the
+receipt's moment is then the first message's, which may be before it.
 """
 
 from typing import TYPE_CHECKING
@@ -19,18 +20,26 @@ from lem.model.asks import made
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask
+    from lem.records.base import Moment
     from lem.records.record import Record
 
 OWNER = "owner"
 
 
-def his_yes(record: Record) -> bool:
-    """Whether the task's criteria hold an approval of the owner's own."""
-    return any(one.by == OWNER for one in record.task.criteria.approvals)
+def his_yes(record: Record, at: Moment | None = None) -> bool:
+    """Whether the task's criteria hold an approval of the owner's own, made by `at` when it is
+    given."""
+    return any(
+        one.by == OWNER and (at is None or one.at <= at)
+        for one in record.task.criteria.approvals
+    )
 
 
-def after_yes(record: Record, ask: Ask, *, replayed: bool) -> bool:
+def after_yes(
+    record: Record, ask: Ask, *, replayed: bool, at: Moment | None = None
+) -> bool:
     """Whether `ask`, as it is when the Inbox's receipt of it is written, waits on the owner
-    after his own yes to the criteria of `record`."""
+    after his own yes to the criteria of `record`; with `at`, the moment it reached his Inbox,
+    only after a yes made by then."""
     waited = replayed or made.waiting(ask)
-    return ask.criteria is None and waited and his_yes(record)
+    return ask.criteria is None and waited and his_yes(record, at)
