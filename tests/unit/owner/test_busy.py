@@ -1,9 +1,9 @@
 """The owner's "busy" and "back": every task of the machine goes alone with his merge mark, a
 request somebody else wrote keeps its criteria for his yes, and "back" ends only what "busy"
 started (criteria 7 and 8 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
-task 1; decisions 2 and 6 of the task). A late "busy" marks no task whose "with me" is newer, and
-a "back" said while the sweep reads his Inbox wins (criterion 4 and question 1 of the plan talk
-of `docs/plans/2026-12-05-go-alone-review-fixes.md`)."""
+task 1; decisions 2 and 6 of the task). A "back" said while the sweep reads his Inbox wins
+(question 1 of the plan talk of `docs/plans/2026-12-05-go-alone-review-fixes.md`); the cases of a
+late "busy" (criterion 4) are in `test_busy_marks.py`."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -14,7 +14,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.decisions.writing import updated
-from lem.app.owner import busy, busy_marks, busy_task
+from lem.app.owner import busy, busy_task
 from lem.app.tasks import alone_read, listing
 from lem.app.tasks import open as opening
 from lem.app.tasks.alone_one import Went
@@ -25,7 +25,6 @@ from lem.kernel.errors import Fault
 from lem.model.asks import kept
 from lem.model.decisions import marks
 from lem.model.owner import owed
-from lem.model.task import went_alone
 from lem.records.asks import CriteriaWait
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
@@ -48,8 +47,6 @@ if TYPE_CHECKING:
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
 FIVE_PAST = EIGHT + timedelta(minutes=5)
-NINE = datetime(2026, 12, 5, 9, 0, tzinfo=UTC)
-TEN = datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
 NOON = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 GIFT = "gift-note-in-export"
 EXPORT = alone_world.SLUG
@@ -243,34 +240,6 @@ def test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions(
     assert shop.read(EXPORT).task.owner_review is None
     assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
     assert [m for _, m in shop.inbox.messages if m.supersedes] == []
-
-
-def test_criterion_4_a_late_busy_leaves_no_mark_on_a_task_whose_with_me_is_newer(
-    shop: World,
-) -> None:
-    shop.said("with-me", at=TEN, slug=GIFT)
-    (repository,) = Machine(shop).busied(NINE).repositories
-    assert repository.marked == (EXPORT,)
-    assert GIFT not in {one.task for one in repository.went}
-    gift = shop.read(GIFT).task
-    assert gift.owner_review is None
-    assert merge_marks(shop, GIFT) == []
-    assert went_alone.since(gift) is None
-    assert shown(shop, GIFT).alone is False
-    assert shop.read(EXPORT).task.owner_review == NINE
-
-
-def test_a_with_me_written_after_the_list_of_the_marks_still_wins_at_the_write(
-    shop: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    state = shop.checkout / places.STATE
-    listed = busy_marks.going(state)
-    shop.said("with-me", at=TEN, slug=GIFT)
-    monkeypatch.setattr(busy_marks, "going", lambda _state: listed)
-    assert busy_marks.marked(state, word("busy", NINE)) == (EXPORT,)
-    assert shop.read(GIFT).task.owner_review is None
-    assert merge_marks(shop, GIFT) == []
-    assert shop.read(EXPORT).task.owner_review == NINE
 
 
 def test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open(
