@@ -29,6 +29,7 @@ from lem.kernel.errors import Refusal
 from lem.model.decisions import breaker, log, marks
 from lem.model.owner import merge_calls, waiting
 from lem.model.owner.looks import Look, Session
+from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import Pull
 from lem.records.busy import Busy
 from lem.records.decisions import Breaker, Taken
@@ -276,6 +277,55 @@ def test_the_merge_agents_call_waits_while_the_text_with_the_pick_waits(
     assert text_now.edited(where, record.task.slug, ports) == ()
     again = tasks.read(where.state, record.task.slug)
     assert merge_calls.calling(Look(record=again)) is not None
+
+
+def test_a_read_of_the_forge_that_fails_leaves_the_text_waiting_and_the_call_held(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    where, forge, record = landed(tmp_path)
+    record = tasks.update(
+        where.state,
+        record.task.slug,
+        lambda now: replace(now, task=replace(now.task, owner_review=MORNING)),
+        record.revision,
+    )
+    record = picked(where, record)
+
+    def unanswered(*_: object, **__: object) -> object:
+        raise Unanswered("gh", "timed out")
+
+    monkeypatch.setattr(landing_world, "gather", unanswered)
+    ports = fake_ports(ModelGit(checkout=tmp_path), forge)
+    (why,) = text_now.edited(where, record.task.slug, ports)
+    assert "timed out" in why
+    waits = tasks.read(where.state, record.task.slug)
+    assert waits.landing is not None and waits.landing.proposed is not None
+    assert waits.landing.proposed.text_waits is not None
+    assert merge_calls.calling(Look(record=waits)) is None
+    seen = facing(pull=replace(SEEN, body=BODY))
+    monkeypatch.setattr(landing_world, "gather", lambda *_, **__: seen)
+    assert text_now.edited(where, record.task.slug, ports) == ()
+    (line,) = merge_picks.lines(record)
+    assert line in forge.bodies[1].splitlines()
+    again = tasks.read(where.state, record.task.slug)
+    assert merge_calls.calling(Look(record=again)) is not None
+
+
+def test_a_due_text_with_no_line_to_add_is_cleared_by_the_next_try(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    where, forge, record = landed(tmp_path)
+    record = tasks.update(where.state, record.task.slug, text_now.due, record.revision)
+    landing = record.landing
+    assert landing is not None and landing.proposed is not None
+    assert landing.proposed.text_waits is not None
+    seen = facing(pull=replace(SEEN, body=BODY))
+    monkeypatch.setattr(landing_world, "gather", lambda *_, **__: seen)
+    ports = fake_ports(ModelGit(checkout=tmp_path), forge)
+    assert text_now.edited(where, record.task.slug, ports) == ()
+    after = tasks.read(where.state, record.task.slug).landing
+    assert after is not None and after.proposed is not None
+    assert after.proposed.text_waits is None
 
 
 def test_no_pull_request_on_record_edits_nothing(world: World) -> None:

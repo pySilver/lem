@@ -8,15 +8,20 @@ The text waits on record (`text_waits`) before the forge's call, and a failed ed
 `merge_text.py` says: the merge agent's call to the owner waits while it does
 (`model/owner/merge_calls.calling`), and the next such command, the merge review or Lem's board
 server, at each look at the forge (`board/duties/text.py`), tries the edit again. The world is
-read with no fetch of origin: the edit reads the pull request, not the base.
+read with no fetch of origin: the edit reads the pull request, not the base. A read of the world
+that GitHub or git does not answer is a text that waits too: the record says so before the
+command ends, so the call waits and the retry runs, though no newer text could be built yet.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import frame, merge_text
+from msgspec.structs import replace
+
+from lem.app.landing import changes, frame, merge_notes, merge_text
 from lem.app.landing import world as worlds
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.ports.faults import Unanswered
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -43,7 +48,12 @@ def edited(
     if not proposed(record):
         return ()
     bound = frame.bound(workspace) if ports is None else ports
-    world = worlds.gather(bound, workspace, record, clock.now(), fetch=False)
+    try:
+        world = worlds.gather(bound, workspace, record, clock.now(), fetch=False)
+    except Unanswered as error:
+        fresh = tasks.read(workspace.state, slug)
+        tasks.update(workspace.state, slug, due, fresh.revision)
+        return (merge_notes.edit_refusal(record, error.said).why,)
     context = frame.Context(
         ports=bound, workspace=workspace, record=record, world=world
     )
@@ -52,3 +62,14 @@ def edited(
     except Refusal as refusal:
         return (refusal.why,)
     return ()
+
+
+def due(record: Record) -> Record:
+    """The record with an edit of the pull request's text due, when none waits: the text it
+    cites stands in for the newer one, which the next try builds and sends."""
+    landing = record.landing
+    offered = landing.proposed if landing else None
+    if offered is None or offered.text_waits is not None:
+        return record
+    cited = offered.text or merge_text.named_of(record, "")
+    return changes.landing(record, proposed=replace(offered, text_waits=cited))
