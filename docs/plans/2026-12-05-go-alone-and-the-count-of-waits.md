@@ -108,7 +108,9 @@ One run of the words, on the machine of criterion 8:
      (`model/decisions/marks.py`: `--by owner --what "who merges the task" --chose "the owner"`,
      with the why "go alone"), so every reader of `owner_review` (`model/landing/merge.py`
      `authority` and `who`, the pull request's line, the Inbox's merge message) gives the merge
-     to him. "with me" clears no mark.
+     to him. The word writes that decision only when `owner_review` is empty, so no word and no
+     "busy" moves the moment of a mark already there (`marks.marked` writes the newest moment
+     for `/lem i-review`, which a merge approval of his checks). "with me" clears no mark.
    - A merge call on record (the landing's `intent`, or `accepted` from GitHub's queue, the facts
      `marks.said` reads) refuses the whole word before any write: no `mode`, no mark, no
      withdrawal, no decision, and the refusal's `why` is the line of criterion 3, in the words of
@@ -222,8 +224,17 @@ One run of the words, on the machine of criterion 8:
    - The board server's look at the Inbox reads the owner's messages in each task's thread of
      each repository it shows, also with no question waiting, and takes a message whose whole
      text is one of the five words (any case, no full stop): "go alone", "go alone, plan only",
-     "with me", "busy", "back". It runs task 1's use case once for each message (its id kept, so
-     a second look runs nothing), and wakes the task's live session with `lem: SLUG owner`.
+     "with me", "busy", "back". It runs task 1's use case for each message, and wakes the task's
+     live session with `lem: SLUG owner`.
+   - A word's moment is when he said it: for a reply, the Inbox's `created_at` of his message
+     (`ThreadMessage` gains it from read_thread's `format: "full"`, which gives it, `plannotator
+     inbox --help`); for a typed word, Lem's clock. So a phone word read late keeps its place
+     before a later typed one. A word whose moment is not newer than the task's `mode_since` (or
+     the busy file's moment) changes nothing, and the merge mark is written only when the task
+     has none (task 1). So a second run of the same reply, by the server and the session at once
+     or after a stop before its id was kept, writes nothing, and never moves `owner_review` under
+     a merge approval of his (`merge_approval_keys.heard`). The id the look keeps only saves the
+     read.
    - `lem ask show` and `lem ask took` read such a reply as his word and not as an answer to a
      question: `took` runs nothing twice when the server took it first, and the reverse.
    - Files: `addons/inbox/` (the look and its store), `app/asks/replies.py`, `took_inbox.py`,
