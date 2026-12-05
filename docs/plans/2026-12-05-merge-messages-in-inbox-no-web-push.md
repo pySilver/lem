@@ -1,0 +1,259 @@
+# The merge and the messages in the Inbox, and no Web Push
+
+careful: yes, because the merge question is the owner's merge ("The landing lets through a change that should not land: ... one a person should merge" and "A decision that is the owner's is taken without him": a message that a bad part refuses keeps his merge question from him), the digest reads the tasks' records after the prune ("A task's record is lost or wrong"), the notes come back into the reviewer's backlog items, and the step rewrites `docs/rulings/history.md` ("A change bends a ruling of the owner").
+
+Step 5 of `docs/plans/2026-12-03-lem-on-plannotator.md` (its parts 5 and 6, and part 7, step 5),
+as the owner changed it on 2026-12-05. The task's outcome, its Today and After, is in the task's
+`task.md`; the owner's directions are in its `directions.md`; his five answers of the interview are
+in its `interview-notes.md`. This plan follows all three.
+
+## Acceptance criteria
+
+Size: full, because the merge's Inbox message, a new weekly digest, the Inbox messages of the night and the retro, a new setting and the removal of Web Push reach the board server, the Inbox add-on, the landing and the docs.
+
+1. The Inbox message of a merge that is the owner's holds the merge agent's review and every picture of the task's `media/` folder, each Before and After pair side by side first, then the other pictures.
+   1. The merge agent calls the owner on `board-row-shows-age`.
+   2. Its `media/` folder holds `row-before.png`, `row-after.png` and `legend.png`.
+   3. His Inbox message shows the question "Merge board-row-shows-age at commit TIP?", the review, `row-before.png` beside `row-after.png`, then `legend.png`.
+2. The message of every merge that is the owner's also attaches the explainer page, made by the pull request path of `plannotator-visual-explainer`: a short summary, the reason, a tour of the files, a map of the risk and where to look. That holds for each reason of the call: a careful change, a change that is not green, `branch.land = "owner"`, his "I review this one", and the merge agent's call on a green change for his eye. A setting, on by default, turns the page off.
+   1. The task `board-row-shows-age` is green and not careful, and the merge agent calls the owner for the row's colors, a look that is his.
+   2. His Inbox message attaches `explainer.html` beside the review.
+   3. With the setting off, the same message comes with no explainer page.
+3. A merge that the merge agent makes alone sends no Inbox message and makes no explainer page: the task `long-card-values-sit-well`, green and merged by the agent at 14:10, shows in the next digest and on the board's view of what merged, and nowhere in the Inbox before that.
+4. A part of the merge's message that Lem cannot attach never keeps the question from the owner: the message goes with the parts that are there and one line for each part that is not, with why. When the `plannotator-visual-explainer` skill is not where Claude Code reads it, the message of `board-row-shows-age` goes with its review and pictures and the line "Missing: the explainer page, because the skill plannotator-visual-explainer is not installed for Claude Code; run lem doctor".
+5. Each machine's board server sends one Inbox digest a week, on Monday at 08:00 local time, of the tasks that merged on that machine in the 7 days before: each task with its title, what merged and why from its merge review, and its pull request. The subject names the machine. A week with no merge sends nothing, and a restart of the server sends no second digest for the same week.
+   1. In the week before Monday 2026-12-08, 48 tasks merged on the MacBook and 3 on the Mac mini.
+   2. At 08:00 the MacBook's Inbox gets one digest of 48 tasks, with the MacBook in its subject.
+   3. The Mac mini's server sends its own digest of 3 tasks, and no task is in both.
+   4. The MacBook's server restarts at 08:05, and no second digest comes.
+6. The digest lists each task that merged in its week, also when the task's files were removed before Monday: with `state.keep_days = 1`, the task `long-card-values-sit-well`, merged on Tuesday, still shows in Monday's digest with what merged and why.
+7. The night's proposals and the retro each reach the owner's Inbox as one message, after the reviewer's read, with a file attached that he can read and mark: each proposal with the reviewer's verdict, and the Backlog item it became. The night of 2026-12-06 with three proposals sends one message, whose file shows proposal 1 refuted and proposals 2 and 3 filed as items.
+8. The owner's note on a proposal's line of that file comes back to Lem after the night's or the retro's session has closed: the board's Backlog shows the note on that proposal's item, and the next retro reads it. The note starts no task and drops no item.
+   1. His Inbox gets the night's message of 2026-12-06, and the night's session has closed.
+   2. He puts the note "too big, split it" on the line of proposal 2.
+   3. The Backlog item of proposal 2 shows "too big, split it" on the board.
+   4. The next retro reads the note. The item stays undecided until he starts it or drops it.
+9. Lem sends no Web Push: no change of what waits sends a push to a device, the board has no notifications control, `lem serve` has no push test, and the app no longer depends on `pywebpush`. His phone gets its ping from the Plannotator Inbox alone.
+10. The board stays whole after Web Push goes: every view, the view of what merged and the night's too, each task's pictures, the way in from the phone through the door, and "Add to Home Screen" work as today.
+11. The docs say how Lem works now: `docs/phone.md` and `docs/rulings/history.md` no longer say that the board pushes, the docs name `plannotator review PR_URL` for the owner's read of a pull request's diff, and the candidates "Review" and "Digest" are gone from `docs/backlog/add-ons-after-the-core.md`, whose other candidates stay.
+
+## How it works
+
+The merge question, from the merge agent's read to the owner's Inbox. The board server sends it,
+as today; what is new is the pictures in its text, the explainer page that the task's session has
+made, and a short hold while that page is made.
+
+```mermaid
+flowchart TD
+  A["The merge agent's read is on record"] --> B{"Is the merge the owner's?"}
+  B -->|"no"| C["The agent merges: no message, the Monday digest lists it"]
+  B -->|"yes"| D{"Is the explainer setting on?"}
+  D -->|"no"| M["The message goes now, with no page and no Missing line"]
+  D -->|"yes"| E{"Is the skill where Claude Code reads it?"}
+  E -->|"no"| N["The message goes now, with the Missing line that says run lem doctor"]
+  E -->|"yes"| F["The task's session starts a builder that makes explainer.html"]
+  F --> G{"Page made, or given up, before the time limit?"}
+  G -->|"made"| H["The message goes with the review, the pictures and the page"]
+  G -->|"given up, or the limit passed"| I["The message goes with a Missing line that says why"]
+```
+
+The digest, once a week on each machine:
+
+```mermaid
+flowchart TD
+  A["The server's look at the Inbox, every 10 seconds"] --> B{"Is it Monday 08:00 local time or later, this week?"}
+  B -->|"no"| Z["Nothing"]
+  B -->|"yes"| C{"Did this repository's digest of this week go?"}
+  C -->|"yes"| Z
+  C -->|"no"| D{"Did a task merge here in the 7 days before Monday 08:00?"}
+  D -->|"no"| E["No message; the week is marked done"]
+  D -->|"yes"| F["One message: each task with its title, why and pull request"]
+  F --> G["The week is marked done"]
+```
+
+The notes on the night's and the retro's file:
+
+```mermaid
+sequenceDiagram
+  participant R as The retro's session
+  participant I as The Inbox
+  participant S as The board server
+  participant B as The Backlog item
+  R->>I: one message per day, the file of proposals and verdicts attached
+  R->>R: closes
+  I->>S: the owner's reply with his note on proposal 2
+  S->>B: the note, under the item's notes
+  Note over B: The board shows it, the next retro reads it
+```
+
+## How it holds the load
+
+- **48 merges in one digest.** One line per task (title, the merge read's one-line why, the pull
+  request's number and link) is about 200 characters (unmeasured estimate), so 48 lines are about
+  10 KB, under the 16 KB that `read_thread` shows whole (`plannotator inbox --help`, 0.29.18). The
+  digest reads only the tasks' `task.json` files, which the prune keeps (task 4), so it reads 48
+  small files once a week.
+- **64 pictures in one message.** The pictures go in the message's text as `![alt](/abs/path)`,
+  which the Inbox shows and never refuses: a picture it cannot show is named in
+  `images_not_shown`, and the message still goes (the same help). No picture is an attachment, so
+  no picture can refuse the send. Each pair is three lines inside the question block; the other
+  pictures follow, one to a line. 64 pictures are under 200 lines of text, a few KB.
+
+## Tasks
+
+1. **Web Push leaves the board** (criteria 9, 10). Remove `src/lem/board/push/` but for its two
+   parts that are no push: the server's own address table (`routes.py` without the six push
+   routes, moved to `src/lem/board/own_routes.py`, its order kept, `*aliases.ROUTES` last) and
+   the home-screen manifest (`manifest.py`, moved to `src/lem/board/manifest.py`). Remove
+   `src/lem/adapters/notify_push*.py`, `src/lem/cli/serve/push_test.py` and its line in
+   `cli/serve/verbs.py`, the watcher in `board/serving.py` and `board/app.py`, the `push` key of
+   `GET /api/server` (`board/own.py`, `Told`), the doctor's notifications row
+   (`cli/doctor/door_rows.py`, `machine_parts.py`), `templates/push.html` and its two
+   includes, `push.css` and its link, `sw.js`, `tools/board-kit/controllers/push.js` and its two
+   lines in `controllers/index.js` (then build `vendor/board-app.js` again with the `[built]`
+   command of `.lem/settings.toml`), the worker's block of `eslint.config.mjs`, `"/api/push/"` of
+   `tools/board_timing.py`, and `pywebpush` of `pyproject.toml` (then `uv lock`). The tests: remove
+   `tests/unit/board/service/test_push.py`, and the push parts of `test_review.py`,
+   `test_routes.py`, `test_a_view.py`, `test_scale.py`, `tests/unit/settings/doctor/test_board.py`,
+   the `pywebpush` entries of `test_command.py` and `tests/unit/cli/test_tree.py`, the `push-test`
+   entry of `tests/unit/cli/tree.json`, the push case of `tests/journeys/test_server.py` and the
+   push parts of `tests/journeys/test_hard_paths.py` (its board part stays), the eight
+   `push-page` marks of `tests/browser/today/marks.json` and `.push` in `test_once.py`. Keep
+   `RESERVED` of `board/workspaces.py` and `addons/peers/tailnet.py` as it is, the icon `bell`,
+   the Turbo Stream "pushes" (`tests/unit/board/acts/test_pushes.py`,
+   `tests/browser/test_pushes.py`) and `kernel/folders.py`'s `push.json` of a Lem 0.3 home. A new
+   unit case asks the app for `/manifest.webmanifest`, a task's `media/` picture and `raw/` page,
+   `/api/server` (no `push` key) and `/sw.js` (no worker), and one asks `lem serve push-test` for
+   its Click error.
+2. **The pair rule moves down, and the merge message shows the pictures** (criteria 1, 3, 4).
+   The rule of a Before and After pair moves from `board/views/panel/shots.py` (`PAIR`) to a pure
+   module of `model` that the board, `app/landing/merge_artifacts.py` and the Inbox add-on all
+   read, with one list of picture suffixes. The merge message (`addons/inbox/prepare.py`,
+   `payload.py`, `body.py`, `merges.py`) puts each picture of the task's `media/` in its text, by
+   its absolute path: first each pair inside the question block in the Inbox's own form for it
+   (`plannotator inbox --help before-after`, "Pictures and clips, with words": a `Where: media/NAME`
+   line, then `Before: ![...](PATH)` and `After: ![...](PATH)`, which the card draws side by side
+   and stacks on a phone), then the other pictures under the block, sorted; the review stays an
+   attachment, as today, so that its Markdown cannot change the question block. Each attachment is checked as the Inbox checks it (a regular file inside the
+   task's folder, no folder, no `.env` name); one that fails gets a `Missing:` line with why, and
+   is not in `attachments`. A pending send that the Inbox refuses is made again from the files as
+   they are, so a file that went after the first try cannot hold the question back. The
+   attachment of a pick by time (`merges.documents`' `event-N.md`, `merge_said`'s pick lines)
+   goes, as `outside.md` says: no task of the release before has a pick. A merge with no live
+   session (`note.merge_note`) also gets the pictures and the review, since the board server
+   sends it either way.
+3. **The explainer page** (criteria 2, 4). A setting `branch.explainer`, `true` by default, in
+   the project's file, and in the developer's own files as `false` only (as `land` takes only
+   `"owner"` there). The finder of the skill (`cli/doctor/explainer.py`'s folders and plugins)
+   moves to `adapters/` so that the doctor, `lem land` and the server read one rule. For a merge
+   that is the owner's, with the setting on and the skill found, `lem land next SLUG` names a step
+   of the task's session, `explainer`, for the tip of the read; `lem land explainer SLUG` prints
+   the brief (`skills/lem/prompts/explainer.md`: load the skill, take its pull request path,
+   write the page to the task's `explainer.html`, run no `plannotator annotate`, change no other
+   file); the session starts one builder with it (`spawn-builder`) and records its end with `lem
+   land explainer SLUG --made` or `--missing WHY`, which writes `explainer.json` (the tip, made
+   or the reason) beside the page. The Inbox's `Wait` gets an `explainer` key (absent, `held`,
+   `made` or the Missing line), beside the old keys, so a change of it sends the message again.
+   The server holds the merge question while the page of the read's tip is neither made nor
+   given up, for 20 minutes at most (unmeasured estimate of a builder's run with the skill), and
+   then sends it with "Missing: the explainer page, because it was not made in 20 minutes". The
+   setting off: no hold, no page, no line. The skill not found: no hold, and the criterion's
+   Missing line. No live session: no hold, and "Missing: the explainer page, because no session
+   of the task runs to make it". `skills/lem/stages/land.md`, step 7, says when the session takes
+   the step.
+4. **The weekly digest** (criteria 3, 5, 6). The Inbox add-on's look, before its early return
+   when nothing waits, asks for each repository whether its digest is due: Monday 08:00 local
+   time has passed this week, and `state/digest.json` of that repository does not name this
+   week. A server that did not run at 08:00 sends at its first look after it, up to the next
+   Monday. The digest reads the `task.json` of each task in the state folder whose `landing.merged.at`
+   is in the 7 days before that Monday 08:00, on that repository's checkout, so only the tasks of
+   that machine: the pull request's title, number and link, who merged it, and the one-line why
+   of the read the merge followed (or "merged by the owner on GitHub" when no read is on record).
+   These keys stay after the prune (`store/retention/rules.py`, `cleared_landing`); a unit case
+   prunes a task with `keep_days = 1` and finds it in the digest. Its subject names the machine
+   (`Facts.host`) and the week; its idempotency key is the repository and the Monday, so a
+   restart that resends gets the first message back. A week with no merge writes the week as done
+   and sends nothing. The time comes from the kernel's clock, made local in the add-on and passed
+   in, so a unit case runs Monday 2026-12-07 07:59, 08:00 and 08:05 with a restart.
+5. **The night's and the retro's message** (criterion 7). A command, `lem proposals tell DAY
+   --kind night|retro`, that the retro's session runs after its reviewer (step 6 of
+   `skills/lem/stages/learn.md`) for the night's record of that day and for its own: it writes
+   `state/night/DAY.md` (or `retros/DAY.md`), one heading for each proposal with its name (`night
+   of DAY #N`), its text, the reviewer's verdict (refuted with the reason, or filed) and the
+   item's file, and sends one Inbox message with that file attached through the Plannotator port
+   (`ports/plannotator_inbox.py`). It records the message and its thread in
+   `state/night/DAY.told.json` (a file of its own, since `DayRecord` refuses an unknown key and
+   the release before reads it). A record with no proposal, or one whose proposals have no
+   verdict yet, sends nothing and says why. `night.md` and `learn.md` name the step.
+6. **The owner's notes come back** (criterion 8). The board server's Inbox look reads the
+   threads of the `told` records of the last 30 days (unmeasured estimate of how long a note
+   comes) with `read_thread`, after the cursor it keeps in `state/notes.json`, and takes each of
+   the owner's notes on a line of the attached file: the heading above that line names the
+   proposal, and the proposal's name finds its item by the item's `proposals` front matter, never
+   by its file name (`tests/unit/landing/test_merged_item.py` shows names come back). The note
+   goes into the item file under `## The owner's notes`, with its day; the board's Backlog view
+   shows that part on the item, and `lem proposals list` gives it to the next retro, whose
+   `learn.md` step 1 reads it. The form in which an annotation on a file comes back in the reply
+   is read from Plannotator's own docs or source, and the parser fails loudly on another form
+   (`model/asks/feedback.py` is the parser of the replies today). No test sends a message to a
+   real Inbox: the fake of the port (`tests/fakes/plannotator.py`) holds the reply.
+7. **The docs** (criterion 11, and what tasks 1 to 6 make false). `docs/phone.md` (steps 7 and 8,
+   the notification sentence, "The key and the devices"); `docs/settings.md` (the line of
+   `push-key.pem` and `push.json`; `branch.explainer`; `state/digest.json` and the notes files
+   where the other state files are listed); `docs/rulings/history.md` (", and pushes" and the cite
+   of `test_push.py` in its line of 2026-11-20); `docs/when-lem-needs-you.md` (the phone
+   notification, the merge message's pictures and page, the digest, `plannotator review PR_URL`
+   for the read of the diff); `docs/merge.md` where it says what reaches him; `docs/install.md`
+   (the explainer skill's line); `docs/backlog/add-ons-after-the-core.md` (the candidates
+   "Review" and "Digest" go, the others stay); `git rm` of
+   `docs/backlog/the-push-record-in-lem-s-home-passes-no-test-fence-of-its-own.md`;
+   `skills/lem/stages/breaker.md` (the push to his phone); `AGENTS.md` (`pywebpush` in the rule
+   of the app, "Web Push" in the adapters).
+
+Tasks 1 and 2 touch no common file, and run at one time. Task 3 builds on task 2's message, and
+task 6 on task 5's records; task 4 and task 5 touch no common file but `addons/inbox/schedule.py`,
+so they run one after the other. Task 7 is last.
+
+## Decisions
+
+- **The review stays an attachment.** Criterion 1 says the message "holds" the review, and his
+  case shows it beside the pictures. In the text, its Markdown could close or open a question
+  block (`payload.py`'s note): an attachment is shown and keeps the question whole.
+- **Pictures go in the text, not in `attachments`.** The Inbox shows a picture of the text and
+  never refuses the send for it; one refused attachment refuses the whole send
+  (`plannotator inbox --help`, 0.29.18). This is what keeps criterion 4 for 64 pictures, and the
+  `Before:`/`After:` lines are the Inbox's own side by side.
+- **The task's session makes the page, the server waits for it.** The merge agent has no write
+  tool (`harness/claude-code/ask-merger.md`), and the server runs no agent. A page made after the
+  send would never go, since a new file does not change the `Wait`. The hold keeps one message
+  with the page; its limit keeps criterion 4. The 20 minutes are a guess.
+- **"Every merge that is his" is the rule of the page.** A careful change alone is not the owner's
+  merge (`model/landing/merge.py`, "A careful request is no reason by itself"), and this task
+  does not change who merges: the page goes with each merge question, whatever its reason.
+- **One digest for each repository a server shows.** The Inbox files a message under its project
+  (`project_path`), and Lem is one Lem for one repository (the ruling). A machine with one
+  repository sends one digest; the subject names the machine.
+- **A Monday the server missed sends late, once.** Criterion 5 does not say; the first look after
+  08:00 in that week sends it. A week the server never ran in sends nothing.
+- **The digest reads `task.json`, not the review file.** The review file goes with the prune;
+  the record keeps the pull request and the read's why (`cleared_landing`). That is criterion 6.
+- **The example's day of criterion 5 stays as he approved it.** 2026-12-08 is a Tuesday; the rule
+  is Monday 08:00, and the tests use Monday 2026-12-07. A change of the text would make the pull
+  request not green for a typo of an example.
+- **The night's message goes from the retro.** The reviewer reads the night's proposals in the
+  next morning's retro (`skills/lem/stages/night.md`), and criterion 7 sends after that read.
+- **New state goes in new files.** `digest.json`, `DAY.md`, `DAY.told.json` and `notes.json` are
+  new, so the release before reads every file it read before; the `Wait`'s new key goes beside
+  the old ones (the two-release rule).
+- **The files of Web Push in Lem's home stay where they are.** `push.json`, `push-key.pem` and
+  `push.lock` are the developer's machine's; Lem deletes nothing in his home, and nothing reads
+  them after this task. A phone's old worker gets no push, and has no fetch handler.
+- **`RESERVED` keeps `push` and `sw.js`.** A workspace once named `push-2` keeps its address.
+
+## Not verified
+
+- How long the skill takes to make a page: the 20 minutes are a guess until a real merge of his
+  shows it.
+- How the Inbox draws 32 pairs in one question: the help shows one pair and says several places
+  repeat the lines; no test opens a real Inbox.
+- That an old phone's worker goes away by itself after `/sw.js` answers 404.
