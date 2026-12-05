@@ -136,8 +136,13 @@ sequenceDiagram
    and stacks on a phone), then the other pictures under the block, sorted; the review stays an
    attachment, as today, so that its Markdown cannot change the question block. Each attachment is checked as the Inbox checks it (a regular file inside the
    task's folder, no folder, no `.env` name); one that fails gets a `Missing:` line with why, and
-   is not in `attachments`. A pending send that the Inbox refuses is made again from the files as
-   they are, so a file that went after the first try cannot hold the question back. The
+   is not in `attachments`. A pending send is retried with its first payload and key, as today
+   (`rules.pending`): the Inbox may have taken a send whose reply was lost (`Inbox.request` says
+   "did not answer" for both), and only the same body under the same key comes back as that
+   message instead of a second question. No file of a pending payload goes while its wait stays
+   the same: a new read writes a new review and changes `review_digest`, a new tip changes `tip`
+   (so `rules.pending` forgets the entry and prepares a new one), and the prune removes files of
+   an ended task only. The
    attachment of a pick by time (`merges.documents`' `event-N.md`, `merge_said`'s pick lines)
    goes, as `outside.md` says: no task of the release before has a pick. A merge with no live
    session (`note.merge_note`) also gets the pictures and the review, since the board server
