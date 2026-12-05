@@ -174,6 +174,12 @@ One run of the words, on the machine of criterion 8:
      calls `--alone` before the read, as the fast track's route does today; realistic, since that
      route has no read (question 6); without it nothing catches it, as the landing's `unread`
      rule passes the fast track. A night's task keeps its own path.
+   - The fast track: before its approval, `--small` (`approvers.by_lem`) refuses in a task that
+     goes alone, with the fix of the read and `--alone`, so the word reaches the one route that
+     approves in his name. Said after `--small`, the word finds an approval on record and only
+     the merge mark follows: that is criterion 3's green fast track. A clean read of a complete
+     request (`--read`, `stages/plan.md` step 1) stays: the criteria wait for no yes of his
+     there, alone or not, and the read ran.
    - The personas' read is never skipped in a task that goes alone (`model/criteria/skip.py`
      `refused`, beside the night's refusal); a skip on record before the word is taken back by
      the word, so the read runs.
@@ -231,6 +237,10 @@ One run of the words, on the machine of criterion 8:
      `skills/lem/prompts/session.md`: "go alone" in the middle of a talk (the open questions take
      their recommended options, the interview ends with Lem's guesses), the night's path for a
      task that goes alone, the stop after the plan, and "with me".
+   - `skills/lem/stages/new.md`, "The fast track", step 1: a task that goes alone (`alone` in
+     `lem task show SLUG`) takes the personas' read of its one criterion, as
+     `stages/interview.md` step 5 runs it, and `lem criteria approve SLUG --file FILE --alone`,
+     never `--small`.
    - `docs/rulings/rulings.md`: the five bullets criterion 11 names.
    - `docs/when-lem-needs-you.md` (it says Lem never takes an option for him), `docs/pull-request.md`
      (the line on criteria approved without him) and `docs/night.md` where it says only a night
