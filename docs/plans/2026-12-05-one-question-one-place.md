@@ -154,10 +154,16 @@ flowchart TD
      "go alone", or "busy" on criteria that are not `criteria_his`, ends the page `stopped` and
      withdraws its ask with no pick (`alone_picks.taken_from`, which skips the criteria's ask, and
      `guesses.due`, which owes no guess for it), and the session then runs the personas' read of
-     those criteria and `lem criteria approve SLUG --file FILE --alone`, which writes the approval
-     and its decision, as a task that goes alone does today. The stage text says it (task 4), and
-     a test ends a talk's criteria page with "go alone" and finds the ask withdrawn with no pick
-     and the criteria still waiting for `--alone`.
+     those criteria and `lem criteria approve SLUG --file FILE --alone`, as a task that goes alone
+     does today. `approve.approved` writes the approval (`by: alone`) and a `CriteriaNoted` event,
+     and no decision; criterion 6 asks for one ("logged as a decision of Lem's"). So `--alone`
+     over criteria whose ask a "go alone" or a "busy" withdrew also logs, in the same write, a
+     decision of Lem's: "the criteria as written, approved without the owner", with the why "the
+     task goes alone: ask ID" (the ladder's gate, by criterion 6, decision of the plan talk's
+     question 7). The stage text says it (task 4), and a test ends a talk's criteria page with
+     "go alone", finds the ask withdrawn with no pick and the criteria still waiting for
+     `--alone`, then runs `--alone` and finds the approval and the decision in one write. Files:
+     `src/lem/model/criteria/approve.py` and its test.
    - Under "busy", the criteria of a request somebody else wrote stay open (`criteria_his`), and a
      page of them stays open.
    - An answer from any place still closes each other page of its ask that runs
