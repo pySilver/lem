@@ -6,7 +6,7 @@ Builds the browser's files of Lem's board into `skills/lem/assets/vendor/`:
   the board's pages and morphs in each part of a page that the server's stream sends when the
   workspace changed (or the whole page, when the stream sends a refresh); Stimulus and the board's controllers (`controllers/`); and the markdown reader
   of `entry.js` (`marked`), which shows an artifact's text with its links checked and its raw HTML as
-  text. `refresh.js` sets four things right in Turbo's page refresh: a refresh after a frame moved the
+  text; and PhotoSwipe with its stylesheet, which shows a task's pictures over the board. `refresh.js` sets four things right in Turbo's page refresh: a refresh after a frame moved the
   address morphs the page and does not replace it, a refresh that finds no server leaves the page
   as it is, a click that loads a task's panel cancels a refresh visit that runs, and a refresh or a
   push of parts that comes while a visit loads is paid with a refresh when that visit ends. `loading.js`
@@ -22,7 +22,7 @@ The script is one classic script (iife), and nothing in it loads from the networ
 `skills/lem/assets/lem.css` and `board.css`, which the server sends as they are.
 
 ```bash
-npm --prefix tools/board-kit ci          # Turbo, Stimulus, marked, Pele and esbuild, from the public registry
+npm --prefix tools/board-kit ci          # Turbo, Stimulus, marked, PhotoSwipe, Pele and esbuild, from the public registry
 npm --prefix tools/board-kit run build   # writes the assets; FA_SVGS names the icons' folder
 ```
 
@@ -50,7 +50,9 @@ server fills, with its tables in a box that scrolls sideways, its pictures from 
 folder, GitHub's alerts as callouts and its charts drawn, kept through a refresh while its text is the
 same: `data-keep` in `app.js`), `chart` (a chart fit to its box, whole and never larger than drawn, or
 sideways in its box when its words would be too small; a click opens it over the whole window, where
-it pans and zooms) and `copy`.
+it pans and zooms) and `copy`. One more, `pictures`, stands on the page's body and reaches the panel:
+a click on a task's picture opens it large over the board in PhotoSwipe, with the pictures beside it
+as its gallery, and no key reaches the board's own until it closes.
 
 ## What only agterm does
 

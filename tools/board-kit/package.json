@@ -1,7 +1,7 @@
 {
   "name": "lem-board-kit",
   "private": true,
-  "description": "Builds skills/lem/assets/vendor/board-app.js and board-icons.json: Turbo, Stimulus, the board's controllers and its markdown reader in one classic script, and the board's icons.",
+  "description": "Builds skills/lem/assets/vendor/board-app.js and board-icons.json: Turbo, Stimulus, the board's controllers, its markdown reader and PhotoSwipe in one classic script, and the board's icons.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"

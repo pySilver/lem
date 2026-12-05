@@ -1,5 +1,6 @@
 // Builds skills/lem/assets/vendor/: board-app.js (app.js: the served board's one script, with Turbo,
-// Stimulus, the controllers and the markdown reader of entry.js), board-icons.json, the icons as SVG
+// Stimulus, the controllers, the markdown reader of entry.js, and PhotoSwipe with its stylesheet for the
+// pictures), board-icons.json, the icons as SVG
 // symbols that the server inlines into each page it renders, and pele.js, the diagram library as
 // the Pele package ships it, which a page loads only when it has a chart (charts.js).
 //
@@ -39,7 +40,7 @@ await build({
   target: ['safari17', 'chrome120'],
   minify: true,
   legalComments: 'none',
-  banner: { js: '/* Lem board kit, built by tools/board-kit: Turbo and Stimulus (37signals, MIT), marked (MIT). */' },
+  banner: { js: '/* Lem board kit, built by tools/board-kit: Turbo and Stimulus (37signals, MIT), marked (MIT), PhotoSwipe (Dmytro Semenov, MIT). */' },
   outfile: join(OUT, 'board-app.js'),
   logLevel: 'warning',
 })
