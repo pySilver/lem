@@ -7,21 +7,34 @@ careful: yes, because task 3 changes the words of the owner's ruling that the bo
 Size: full, because the colors of every Lem page change in agterm, across the shared stylesheets, the script that picks the palette, their tests and a ruling.
 
 1. In agterm, a Lem page takes its background, its text and its surfaces from the selected theme: the background is the theme's background, the text is the theme's foreground, and the cards, the lines and the quieter texts are fixed mixes of the two. Under Nord the board's background is #2e3440 and its text #d8dee9.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_scale.py` in `tests/unit/board/pages/test_scale.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_palette.py` in `tests/unit/board/pages/test_palette.py`, `tests/unit/board/pages/palette.mjs`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 2. In agterm, the six marks take the theme's palette by slot: the lead slot 6, Lem slot 5, the owner and the accent slot 3, a failure slot 1, the review gate slot 4, a success slot 2. Under Nord a card of the lead has the mark #88c0d0, a red "not green" row #bf616a, and a green merged card #a3be8c.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_scale.py` in `tests/unit/board/pages/test_scale.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 3. A light agterm theme gives a light page, with the day picture of the logo.
    1. The owner selects Catppuccin Latte in agterm (background #eff1f5, text #4c4f69).
    2. He opens the board.
    3. The board's background is #eff1f5, its text #4c4f69, the lead's mark #179299, and the logo is its day picture.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_palette.py` in `tests/unit/board/pages/test_palette.py`, `tests/unit/board/pages/palette.mjs`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 4. No contrast rule holds for the colors that come from the agterm theme: Lem shows the theme's colors as the mixes give them, also where a text or a mark is weak, and no test fails for a theme's contrast.
+   - no test: the rule is an absence; no test of this change computes a theme's contrast, and the colors of the theme come from the mixes that criteria 1 and 2 test
 5. Outside agterm, on the phone and in a browser, a Lem page keeps Lem's own palette, light or dark by the system's setting as today, with no switch, and with its colors and its contrast of today: Safari on a phone in dark mode shows the board on #1a1813 with the lead's mark #33a6a0.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 6. A change of the agterm theme reaches an open page at its next load, and Lem adds no watch for it.
    1. The board is open in agterm under Nord.
    2. The owner selects Catppuccin Latte.
    3. The open board still shows Nord's colors.
    4. He opens the board again, or it reloads.
    5. The board shows Catppuccin Latte's colors.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 7. Every Lem page that agterm opens takes the theme, not only the board's pages: under Nord the workspace list and the joined machines' switcher have the background #2e3440 too.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_palette.py` in `tests/unit/board/pages/test_palette.py`, `tests/unit/board/pages/palette.mjs`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_agterm_theme.py` in `tests/browser/test_agterm_theme.py`
 8. The rulings list says the new rule: in agterm the board takes the selected theme's own colors, light or dark; on the phone and in a browser it keeps Lem's own palette, light or dark by the system, with no switch. The words "stays dark only" leave the list.
+   - no test: the change is a sentence of `docs/rulings/rulings.md`; `tests/unit/guides/test_rulings.py` holds only the bullet's form
 
 ## How it works
 
