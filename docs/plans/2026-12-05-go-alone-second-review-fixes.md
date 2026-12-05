@@ -77,7 +77,21 @@ flowchart TD
    "busy" that `said` did not write (a take of the same word that lost the race of decision 2) and
    the sweep of the same "busy" heard again (`busy_task.one_owed`, through `busy_repos.owed`)
    wake only when the write changed the record. `busied` gives `written` to
-   `busy_task.sweeping`. "go alone" and "with me" keep their rule: a word that is not newer than the task's
+   `busy_task.sweeping`. "Changed or not" covers only a word that holds; the outcome of one
+   task's sweep decides its wake (question 3 of the plan talk):
+   - the word no longer holds on the machine (`alone_one.while_held`: a "back" said while the
+     sweep read his Inbox): no write and no wake;
+   - the word is not newer than the task's own (`alone_word.newer`: a "with me" said after the
+     "busy"): no write and no wake;
+   - the word holds, is newer, and changes the record: the write and the wake, as now;
+   - the word holds, is newer, and leaves the record as it was (a task with no question that
+     waits, or a run after one that wrote and stopped before its wake): no write, and the wake
+     only after a write of `said`.
+   `went` gives the picks `()` in the last case, so that `None` keeps one meaning, a word that
+   does not hold or is not newer, and `making` writes nothing for `()` with the record unchanged.
+   The cases `test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open` and
+   `test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions` of
+   `tests/unit/owner/test_busy.py` assert no wake too. "go alone" and "with me" keep their rule: a word that is not newer than the task's
    word writes nothing and wakes nothing. How the sweep tells `gone` to wake is the builder's
    choice; the gates (wemake's counts of members and arguments) may decide the place.
    Tests in `tests/unit/owner/test_busy.py`: a typed `lem owner busy` on a task with a live
