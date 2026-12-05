@@ -115,9 +115,11 @@ One run of the words, on the machine of criterion 8:
      "busy" moves the moment of a mark already there (`marks.marked` writes the newest moment
      for `/lem i-review`, which a merge approval of his checks). "with me" clears no mark.
    - A merge call on record (the landing's `intent`, or `accepted` from GitHub's queue, the facts
-     `marks.said` reads) refuses the whole word before any write: no `mode`, no mark, no
-     withdrawal, no decision, and the refusal's `why` is the line of criterion 3, in the words of
-     `ON_ITS_WAY`. The word's use case reads it under the task's record lock, in the write that
+     `marks.said` reads) or a merge GitHub confirmed (`merged`, which `reconcile.taken` writes as
+     it clears the other two while the task is still `open`) refuses the whole word before any
+     write: no `mode`, no mark, no withdrawal, no decision, and the refusal's `why` is the line of
+     criterion 3, in the words of `ON_ITS_WAY`, or for `merged` that the merge is done (decision
+     1 of the task). The word's use case reads it under the task's record lock, in the write that
      would change the record, so the order with the merge's own write is the lock's.
    - "go alone" first takes his replies in the task's threads, as `lem ask took --inbox` does
      (`app/asks/took_inbox.py`), so an answer he sent before the word is his answer, as the rule
@@ -129,13 +131,19 @@ One run of the words, on the machine of criterion 8:
      after that write loses nothing: the due withdrawal runs at the next look, and the session
      reads each pick by its ask and question in `lem decisions` and `lem ask show`. A question
      with no recommended option is withdrawn in the same write and listed in the result for the
-     session's own guess; the criteria's own ask is withdrawn and logs no decision (its path is
-     task 2).
+     session's own guess, and `lem task show` lists it as `guesses_due` (each question the word
+     withdrew with no recommended option and no decision naming its ask and number, read from the
+     record) until the session logs its guess, so a stop loses no guess (decision 11 of the
+     task); the criteria's own ask is withdrawn and logs no decision (its path is task 2).
    - A send in flight when the word lands: the ask is on record before its send and gets its
      receipt after it (`app/asks/send.py`), so a withdrawal written between the two has no
      message key to name (`owed.supersedes_of` gives none). The receipt's write
      (`model/asks/kept.py` `received`) of an ask with no question that waits puts the withdrawal
-     due with the keys it now has, in that same write, and the next look runs it. This holds for
+     due with the keys it now has and its words ("No longer asked: you said go alone", or "you
+     are busy", from the rule's cause), in that same write, and the command that wrote the
+     receipt runs the due effects at once after it, as `close.py` does with `taking.settled`, so
+     the question leaves his Inbox within that command, live session or not (decision 4 of the
+     task; the server's look runs due effects only for a task with no live session). This holds for
      every withdrawal, `lem ask close` too. It prevents a question he can answer after Lem took
      its pick; the input is a word from his phone during the second of a send by the session or
      the server's send of an ask with no receipt (`carried.py` `unsent`); rare but real with a
@@ -144,19 +152,26 @@ One run of the words, on the machine of criterion 8:
    - The machine's word: `lem owner busy` and `lem owner back` (the noun `owner` comes back;
      `64da7c8be` removed its old verbs). They write a new file of Lem's home folder,
      `busy.json` (the word, its moment, the machine that heard it first), never `owner.json`,
-     which Lem 0.4.7 left on some machines. `lem owner busy` writes the file first, then the
-     merge mark of the bullet above on every task not ended in each repository the machine's
-     board shows, with the why "busy since HH:MM". A task opened while busy goes alone by the
-     rule of "How it works", and `lem task open` writes the mark into its first record when the
-     file says busy. Each act that takes the task alone (task 1's withdrawal, task 2's `lem ask
-     put` and `lem criteria approve --alone`) writes the mark in its own record write when it is
-     not there, so a stop of `lem owner busy` between the file and the last task, or a `back`
-     before any look, leaves no task that acted alone without the mark (decision 4).
+     which Lem 0.4.7 left on some machines. `lem owner busy` writes the merge mark of the bullet
+     above on every task not ended in each repository the machine's board shows, with the why
+     "busy since HH:MM", and only then the file (decision 2 of the task): no task goes alone by
+     the file before it has the mark, so no merge of the agent's can take it in between, and a
+     stop before the file leaves only marks, the safe side of `marks.py`. A task opened while
+     busy goes alone by the rule of "How it works", and `lem task open` writes the mark into its
+     first record when the file says busy. Each act that takes the task alone (task 1's
+     withdrawal, task 2's `lem ask put` and `lem criteria approve --alone`) writes the mark in its
+     own record write when it is not there, so a `back` before any look leaves no task that
+     acted alone without the mark (decision 4).
    - "busy" ends the questions that wait as the task's word does: for each task that goes alone
      by it, `lem owner busy` (and a joined machine's take of the word, task 4) runs the take of
      his replies and the withdrawal with the picks of the bullets above, with "No longer asked:
      you are busy", and wakes the task's live session with `lem: SLUG owner`. The criteria's ask
-     of a request somebody else wrote stays, by the second part of the rule.
+     of a request somebody else wrote stays, by the second part of the rule. Each run of "busy"
+     while the file says busy runs this sweep, also a run whose moment is not newer than the
+     file's, which then does not write the file again: each step of the sweep is safe to run
+     twice (withdrawal of open questions only, the mark only when none, a reply taken once, a
+     wake is a line), so a second run finishes what a stopped first run left (decision 6 of the
+     task), which a unit case with a stop after the marks proves.
    - One rule of "How it works" in `model/` (a pure function of the task, its request's writer
      and the busy word), and `lem task show` gives its answer as `alone` with its cause (`word`,
      `busy`, `night`), `plan_only`, and `criteria_his`, true while the criteria of a request
@@ -183,9 +198,11 @@ One run of the words, on the machine of criterion 8:
      the wait by its number (`recorded`, `ended_by`), and his No stays on the wait's question as
      he gave it. A night's task holds no wait of his (`answered_yes` returns it as it is), so
      this changes nothing for it.
-   - In a task that goes alone by his word or by busy, `--alone` refuses when no read of the
-     personas ended after the newest change of the criteria (`PersonaRead.changes` against
-     `Criteria.changed`, the order `propose_criteria.py` reads), on either track. It prevents
+   - In a task that goes alone by his word or by busy, `--alone` refuses unless the newest ended
+     read of the personas read the very criteria it approves: its `PersonaRead.digest` is the
+     digest of the criteria approved, as `clear.clear` checks for `--read` (decision 3 of the
+     task; the change count `reads.ended` stamps at the read's end would pass a read of other
+     text), on either track. It prevents
      criteria approved for him that no persona read (criterion 2); the input is a session that
      calls `--alone` before the read, as the fast track's route does today; realistic, since that
      route has no read (question 6); without it nothing catches it, as the landing's `unread`
@@ -199,8 +216,11 @@ One run of the words, on the machine of criterion 8:
    - The personas' read is never skipped in a task that goes alone (`model/criteria/skip.py`
      `refused`, beside the night's refusal); a skip on record before the word is taken back by
      the word, so the read runs.
-   - The waits of the shape go on without him in a task that goes alone
-     (`model/owner/turns.py` `goes_on`), so the board and the Inbox do not show them as his.
+   - The waits of the shape go on without him in a task that goes alone and whose criteria do not
+     wait for his yes (`model/owner/turns.py` `goes_on` reads `alone` and not `criteria_his`,
+     decision 7 of the task), so the board and the Inbox do not show them as his, and the
+     criteria wait of a request somebody else wrote stays his row in "Waits for you" while he is
+     busy, as its ask stays in his Inbox.
    - The pull request: the not green reason of `model/landing/green_owner.py` says "approved
      while the task ran without the owner" for a task that went alone; the fast track's line
      (`app/landing/pr_fast.py` `approved_by`) stops saying that someone else wrote a request he
@@ -209,8 +229,10 @@ One run of the words, on the machine of criterion 8:
      (`app/landing/merge_notes.py` `wanted` and `body_of`), and the command that wrote it (the
      word, `lem ask put`, `lem decisions log --by lem`) runs the edit of `merge_text.py` right
      after its write, not at the next edit of the landing: the text waits on record
-     (`text_waits`) before the forge's call, and a failed edit stays due as that module says. So
-     the pick is on GitHub within the command that took it, before a merge he makes there.
+     (`text_waits`) before the forge's call, and a failed edit stays due as that module says. The
+     merge agent's call to him (its Inbox message and its row) waits while `text_waits` is on
+     record, and that step tries the edit again, so he never reads a call over a text without the
+     pick (decision 9 of the task; criterion 3's case, step 4).
    - The breaker stays as it is (criterion 4): its test proves that a task that goes alone and
      trips it holds `held` and its Inbox message goes out.
 3. **His words from the Inbox.** Criteria 1, 5, 6, 7, 8.
@@ -223,7 +245,11 @@ One run of the words, on the machine of criterion 8:
      and the session's take (`app/asks/inbox_thread.py` `threads_of`) use it, so a reply under a
      plan message the server forgot is still found. The server's look makes that one list call
      at each look also when its Inbox is idle (`workspace.py` `looked` returns before it today),
-     and reads a thread only when its `last_person_message_id` is one it has not taken.
+     with `asked_by: "anyone"`, `include_resolved`, and a `limit` of the count of the board's
+     tasks not ended in that repository plus a margin for other sessions' threads of the project,
+     so every task's thread is in the list whatever the order (decision 8 of the task; the list
+     sorts by all activity, default 20), and reads a thread only when its
+     `last_person_message_id` is one it has not taken.
    - The board server's look at the Inbox reads the owner's messages in each task's thread of
      each repository it shows, also with no question waiting, and takes a message whose whole
      text is one of the five words (any case, no full stop): "go alone", "go alone, plan only",
