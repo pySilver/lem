@@ -26,6 +26,8 @@ if TYPE_CHECKING:
 REFUSED = re.compile(
     r"^validation_error: attachments\[(?P<index>\d+)\]: (?P<words>.+)$", re.MULTILINE
 )
+# The file an `Attached:` line names, in backticks at its end (`framed.named`).
+NAMED = re.compile(r", `(?P<name>[^`]+)`\.$")
 
 
 def fresh(wait: Wait) -> str:
@@ -57,23 +59,33 @@ def without(entry: Entry, why: str) -> Entry | None:
 def unattached(sent: Payload, index: int, words: str) -> str:
     """The text of `sent` with the line that names its attachment `index` as missing, with the
     Inbox's `words` of its refusal, or with that line first when no line names it."""
-    name = Path(sent.attachments[index]).name
     refused = f"the owner's Inbox refused it: {words}"
     lines = sent.body.split("\n")
-    number = named_at(lines, name)
+    number = named_at(lines, sent.attachments[index])
     if number is None:
+        name = Path(sent.attachments[index]).name
         return "\n\n".join((framed.missing(f"`{name}`", refused), sent.body))
     what = lines[number].removeprefix("Attached: ").removesuffix(".")
     lines[number] = framed.missing(what, refused)
     return "\n".join(lines)
 
 
-def named_at(lines: list[str], name: str) -> int | None:
-    """The number of the line of `lines` that names the attached file `name`, if any."""
-    ending = f", `{name}`."
+def named_at(lines: list[str], attached: str) -> int | None:
+    """The number of the line of `lines` that names the file attached at `attached`, if any:
+    the line names it by its path in the task's folder (`explainer/TIP/explainer.html`), which
+    ends `attached`."""
     found = (
         number
         for number, line in enumerate(lines)
-        if line.startswith("Attached: ") and line.endswith(ending)
+        if line.startswith("Attached: ") and names(line, attached)
     )
     return next(found, None)
+
+
+def names(line: str, attached: str) -> bool:
+    """Whether the `Attached:` line `line` names the file at `attached`."""
+    quoted = NAMED.search(line)
+    if quoted is None:
+        return False
+    name = quoted["name"]
+    return attached == name or attached.endswith(f"/{name}")

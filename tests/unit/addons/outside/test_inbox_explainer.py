@@ -2,8 +2,9 @@
 `docs/plans/2026-12-05-merge-messages-in-inbox-no-web-push.md`): attached for each reason of the
 call; held while it is owed, for 20 minutes at most from the read; `branch.explainer = false`
 gives no page, no hold and no line; the skill not found and no live session each give their
-`Missing:` line and no hold; a page made after the send withdraws nothing; and a page of an
-earlier tip reaches no message of a later one.
+`Missing:` line and no hold; a page made after the send withdraws nothing; a page of an
+earlier tip reaches no message of a later one; and a page the Inbox refuses is a `Missing:` line
+in place of its `Attached:` line.
 
 Each moment comes from the kernel's clock, as the other Inbox cases take theirs."""
 
@@ -18,7 +19,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import MOMENT
-from lem.addons.inbox import explaining, prepare, rules, snapshot, source
+from lem.addons.inbox import explaining, prepare, refused, rules, snapshot, source
 from lem.addons.inbox.messages import Door, Sent
 from lem.addons.inbox.records import Entry, Look
 from lem.app.landing import explainer_files
@@ -321,3 +322,22 @@ def test_a_page_of_an_earlier_tip_reaches_no_message_of_a_later_one(
     assert OTHER_TIP not in payload.body
     assert page_of(here, found.row.task, OTHER_TIP) not in payload.attachments
     assert LATE_LINE in payload.body.splitlines()
+
+
+@pytest.mark.usefixtures("skill")
+def test_a_page_the_inbox_refuses_is_missing_and_no_longer_said_attached(
+    tmp_path: Path,
+) -> None:
+    found = facts_of(look_of(called()))
+    here = here_of(tmp_path, found.look.record)
+    made(here, found.row.task)
+    payload = drafted(here, found)
+    page = page_of(here, found.row.task)
+    index = payload.attachments.index(page)
+    body = refused.unattached(payload, index, f"{page}: changed while it was read.")
+    name = explainer_files.named(TIP, explainer.PAGE)
+    assert (
+        f"Missing: the explainer page, `{name}`, because the owner's Inbox refused it: "
+        f"{page}: changed while it was read."
+    ) in body.splitlines()
+    assert "Attached: the explainer page" not in body
