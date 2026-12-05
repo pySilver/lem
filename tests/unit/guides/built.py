@@ -28,7 +28,6 @@ INPUTS = (
     "overrides",
     "landing",
     "assets",
-    "skills/lem/assets/vendor",
 )
 # The whole site, and the docs in it, as zensical.toml's site_dir names them.
 SITE_DIR = "_site"
