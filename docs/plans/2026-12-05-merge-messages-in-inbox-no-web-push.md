@@ -159,15 +159,20 @@ sequenceDiagram
    7 of `land.md`, the bullet of a wait that is his); it prints the brief for the tip of that
    read, or says that no page is owed and why (the setting off, the skill not found, a read that
    does not call him); `lem land explainer SLUG` prints the brief (`skills/lem/prompts/explainer.md`: load the skill, take its pull request path,
-   write the page to the task's `explainer.html`, run no `plannotator annotate`, change no other
-   file); the session starts one builder with it (`spawn-builder`) and records its end with `lem
-   land explainer SLUG --made` or `--missing WHY`, which writes `explainer.json` (the tip, made
-   or the reason) beside the page. The Inbox's `Wait` gets an `explainer` key (absent, `held`,
-   `made` or the Missing line), beside the old keys, so a change of it sends the message again.
-   The server holds the merge question while the page of the read's tip is neither made nor
-   given up, for 20 minutes at most (unmeasured estimate of a builder's run with the skill), and
-   then sends it with "Missing: the explainer page, because it was not made in 20 minutes". The
-   setting off: no hold, no page, no line. The skill not found: no hold, and the criterion's
+   write the page to the task's `explainer/TIP/explainer.html`, run no `plannotator annotate`,
+   change no other file); the session starts one builder with it (`spawn-builder`) and records
+   its end with `lem land explainer SLUG --tip TIP --made` or `--tip TIP --missing WHY`, which
+   writes `explainer/TIP/explainer.json` (made, or the reason). Each file names its tip, so a
+   builder of tip A that ends after tip B was proposed writes under A, and no message of B reads
+   it; the command refuses a TIP that is not the tip of the newest read that calls him. The
+   `Wait` gets no new key: the server holds the merge question by making no `Wait` for the
+   merge row while the page of the read's tip is owed and neither made nor given up, for 20
+   minutes at most from the read's `at` (unmeasured estimate of a builder's run with the skill).
+   When the `Wait` comes, its payload is made once from the files as they are then: the page, or
+   the Missing line that says why ("Missing: the explainer page, because it was not made in 20
+   minutes" after the limit). A page made after the send changes no `Wait`, so the question that
+   went is never withdrawn for it and a pick he saved on it stays; the page stays in the task's
+   folder. The setting off: no hold, no page, no line. The skill not found: no hold, and the criterion's
    Missing line. No live session: no hold, and "Missing: the explainer page, because no session
    of the task runs to make it". `skills/lem/stages/land.md`, step 7, says when the session takes
    the step.
@@ -238,8 +243,9 @@ so they run one after the other. Task 7 is last.
   `Before:`/`After:` lines are the Inbox's own side by side.
 - **The task's session makes the page, the server waits for it.** The merge agent has no write
   tool (`harness/claude-code/ask-merger.md`), and the server runs no agent. A page made after the
-  send would never go, since a new file does not change the `Wait`. The hold keeps one message
-  with the page; its limit keeps criterion 4. The 20 minutes are a guess.
+  send does not go: a new file changes no `Wait`, and a `Wait` that changed with it would
+  withdraw the question he may have picked on. The hold keeps one message with the page; its
+  limit keeps criterion 4. The 20 minutes are a guess.
 - **"Every merge that is his" is the rule of the page.** A careful change alone is not the owner's
   merge (`model/landing/merge.py`, "A careful request is no reason by itself"), and this task
   does not change who merges: the page goes with each merge question, whatever its reason.
@@ -257,8 +263,8 @@ so they run one after the other. Task 7 is last.
   next morning's retro (`skills/lem/stages/night.md`), and criterion 7 sends after that read.
 - **New state goes in new files.** `digest.json`, the folder `told/` and `notes.json` are new, so
   the release before reads every file it read before, and finds no new file in a folder it reads
-  whole (`days.every` globs `night/*.json` and `retros/*.json`); the `Wait`'s new key goes beside
-  the old ones (the two-release rule).
+  whole (`days.every` globs `night/*.json` and `retros/*.json`); the `Wait` and the Inbox's
+  record keep their form (the two-release rule).
 - **The files of Web Push in Lem's home stay where they are.** `push.json`, `push-key.pem` and
   `push.lock` are the developer's machine's; Lem deletes nothing in his home, and nothing reads
   them after this task. A phone's old worker gets no push, and has no fetch handler.
