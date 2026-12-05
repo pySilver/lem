@@ -10,15 +10,22 @@ his approval 1, word for word.
 Size: full, because four places of the board change, a library joins the board's bundle, and a browser test changes.
 
 1. A click on a picture of a task on the board opens it large in PhotoSwipe over the same page, and no new tab or window opens. This holds in the four places that show a picture: the Images card, the Before and After pairs of "What we are building", a picture in the Files tab, and a picture inside a markdown document of the Files tab. Example: a click on `media/form-after.png` in the Before and After pair opens it over the task's Overview, and the browser still has one tab.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_a_picture_opens_over_the_board_in_each_of_the_four_places_and_no_tab_opens` in `tests/browser/test_pictures.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py::test_a_pair_of_wide_pictures_sits_side_by_side_in_its_card_and_fits_a_phone` in `tests/browser/test_panel_parts.py`
 2. In the open picture, a swipe or an arrow key goes to the other pictures of the same card or document, in their order on the page; a picture alone opens with no way to another. Example:
    1. The pair shows `media/form-before.png` and `media/form-after.png`.
    2. He clicks `media/form-after.png`, and it opens.
    3. The left arrow key shows `media/form-before.png`.
    4. A picture alone in the Files tab opens with no arrow controls.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_the_arrows_go_through_the_pictures_of_the_card_in_their_order_and_one_alone_has_none` in `tests/browser/test_pictures.py`
 3. The open picture closes with Escape, a swipe down on a phone, or its close control, and the board is as it was: the same tab, the same task, the same place on the page. Example: he scrolls the Overview to the Images card, opens a picture, presses Escape, and sees the Images card where it was.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_escape_and_the_close_control_close_the_picture_and_leave_the_board_where_it_was` in `tests/browser/test_pictures.py`
 4. An open picture stays open when the board refreshes itself. Example: a picture of the task is open while the task's state changes and the board redraws the panel; the picture is still open after it.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_an_open_picture_stays_open_while_the_board_redraws_the_panel_and_refreshes` in `tests/browser/test_pictures.py`
 5. On a phone, the open picture zooms with a pinch and a double tap. Example: at 390 px wide, a double tap on `media/form-after.png` zooms it in, and a second double tap zooms it out.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_on_a_phone_a_double_tap_zooms_the_picture_in_and_out_and_a_swipe_down_closes_it` in `tests/browser/test_pictures.py`
 6. Before a click, a picture on the board is as wide as its column at most and no taller than the visible screen, with its proportions kept, on a desktop and at a phone's width. Example: a phone screenshot of 1170×2532 in a column 600 px wide, in a window 900 px high, shows at most 900 px tall and about 416 px wide, whole, with no scroll inside it; today it shows about 1300 px tall.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_picture_fits.py` in `tests/browser/test_picture_fits.py`
 
 ## How it works
 
