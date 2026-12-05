@@ -308,14 +308,17 @@ The list, as the reviewer gave it:
    when the thing happens"; `addons/inbox/body.py`, `merge`). The reviewer: while the server
    holds the newer row for its explainer, the Inbox still shows the older tip's question
    (`addons/inbox/explaining.py`), criterion 5 ties a typed merge to the commit of the Inbox
-   question, and `tip_why` cannot tell which question he answers. Decision: step 5 of the plan,
-   below.
+   question, and `tip_why` cannot tell which question he answers. Decision 14, by the ladder's
+   gate (checkable, criterion 5): the reversed decision, a typed merge passes the tip of the
+   question the Inbox holds now (b8eef0eab).
 2. **Whether "busy" sends a question the session already asked.** A design choice. The plan,
    repaired (75794c05a, at the cause): a `request` or `order` hold put in a talk never goes to the
    Inbox; its `since` before the word that sends the task alone tells it. The reviewer: "busy", an
    order hold put alone, "back", "busy" again: `store/busy.py`, `said`, keeps only the newest
    word, so the hold predates the newest "busy" and reads as a talk's, and the timestamps cannot
-   tell the mode at the hold's moment. Decision: step 5, below.
+   tell the mode at the hold's moment. Decision 13, by the ladder's gate (decided, the ruling "A
+   question of a task has one place"): the reversed decision, a key `place` on the owner's hold,
+   written when the hold is put (c7c8ee2a9).
 3. **Which state decides the place when two sessions act at once.** Settled (52450a581): the place,
    and the branch to Lem's picks, are read inside the write that records the ask, under the
    task's lock (`store/tasks.py`, `update`); "busy" writes its file before its sweep
@@ -324,7 +327,10 @@ The list, as the reviewer gave it:
    (40886c784): an answer from any place still closes each other page of its ask, with the end
    `answered`. The reviewer: a `lem ask page` of Lem 0.4.23 that still runs reads only `stopped`
    as Lem's close (`app/asks/page_wait.py`, `program_ended`), so it ends with a false fault, and
-   `prompts/session.md` does not hand that result over. Decision: step 5, below.
+   `prompts/session.md` does not hand that result over. Decision 15, with question 8, by the
+   ladder's gate (checkable, `AGENTS.md`'s two releases and criterion 7): the reversed decision,
+   the record keeps `stopped` for every close of Lem's and `lem ask page` reports by cause
+   (a6c8d49a1).
 5. **How a block the server writes reaches him.** Settled (4734bebdf and the refutation): a landed
    task's refused cleanup is `landing.unclean`, no `blocked` hold (`model/owner/waiting.py`,
    `unclean_rows`; `skills/lem/SKILL.md`, the hold table), so criterion 4's line does not reach it,
@@ -336,12 +342,15 @@ The list, as the reviewer gave it:
    (d2a276b22): the page ends `stopped`, the ask is withdrawn with no pick, and the session runs
    the personas' read and `lem criteria approve --alone`. The reviewer: `approve.approved` writes
    an approval and a `CriteriaNoted` event and no decision of Lem's, which criterion 6 asks for.
-   Decision: step 5, below.
+   Decision 16, by the ladder's gate (checkable, criterion 6): the reversed decision, `--alone`
+   over a withdrawn criteria ask also logs a decision of Lem's in the same write (facb0b337).
 8. **What `lem ask page` reports when a page closes with no "go alone" or "busy".** A design
    choice. The plan, repaired (64e1ca0f6): `stopped` for `lem ask close` of a parked or dropped
    task and for criteria asked again over a running page, since no new value of `Ended` may come.
    The reviewer: criterion 7 keeps the command's `stopped` for "go alone" and "busy" only, and the
-   command's report is no record, so the two releases do not decide it. Decision: step 5, below.
+   command's report is no record, so the two releases do not decide it. Decision 15, with
+   question 4 (above): `lem ask page` reports `withdrawn` for these, and `stopped` only for "go
+   alone" or "busy".
 9. **Which terminal commands close the criteria page.** Settled (26b575429, at the cause): every
    command that ends the criteria's wait with his typed word goes through `with_asks`. Settled
    by the two, not checked by the review.
@@ -350,7 +359,9 @@ The list, as the reviewer gave it:
     repaired (8d212f576): the route finds the thread by its slug in the server's Inbox record and
     serves a local viewer at `record.url`. The reviewer: `addons/inbox/delivery.py`, `withdraw`,
     drops the last entry that holds the thread id, so an old link then says "on its way" for a
-    thread that holds the message. Decision: step 5, below.
+    thread that holds the message. Decision 17, by the ladder's gate (checkable, criterion 4 asks
+    for "the thread's link"): the kept decision, with the guard that the route says nothing of
+    the task waits once the last question went (e43bd2c77).
 11. **Who asks for a fact after an investigation that did not reproduce the bug.** Settled
     (9237fd2cb), a layer over decision 1 (a wait on a `fact` is no talk), which rests on criterion
     1's list of a talk's waits: the server's message is its one place, and
@@ -371,7 +382,11 @@ the write, the hold's place, the line of each question); task 2, questions 4, 7,
 of each page, the criteria page under "go alone", the plain typed forms); task 3, questions 1,
 5, 10 and 11 (the merge line's tip, the server's note with no session, the thread's route, the
 fact question); task 4, question 11 (`investigate.md`); the decisions, question 6 (decision 1's
-words).
+words). After the talk, the ladder's gate settled each design choice at level 0 (decisions 13 to
+17 of `lem decisions list one-question-one-place`): task 1, question 2 (the hold's `place` key
+replaces the timestamps); task 2, questions 4, 7 and 8 (the record keeps `stopped`, the report
+goes by cause; `--alone` logs a decision); task 3, questions 1 and 10 (the tip of the Inbox
+question; the route's "nothing waits" page); the decisions, "A page's record keeps today's ends".
 
 ## Decisions of the plan
 
