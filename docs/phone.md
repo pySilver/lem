@@ -52,9 +52,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   one line for each agent, then the agents' own words, also as Markdown. The message attaches
   `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
-- The board server sends the other things that wait for you: a breaker, a plan to read, a block,
-  a fact for an investigation, a step of yours, and your order when the task did not run with
-  you. It sends each 10 to 20 seconds after it starts to wait. An answer
+- The board server sends the other things that wait for you. These are a breaker, a plan to read,
+  a block, a fact for an investigation and a step of yours. It also sends your order when the task did not
+  run with you. It sends each 10 to 20 seconds after it starts to wait. An answer
   in the session before then sends nothing to your phone. The note of a task with no session can
   go at once. A merge can go at once, or it waits for its explainer page, 20 minutes at most.
 - A merge that waits for you is one question with the link to the pull request and why the merge
@@ -82,7 +82,7 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   the door.
 
 On the board, the page of the task and its row in "Waits for you" link to its thread. When the
-Inbox does not run, a task cannot ask you a question of the Inbox, and the page of the task says
+Inbox does not run, a task cannot ask you a question of the Inbox. The page of the task then says
 why it has no link.
 
 Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude

@@ -75,8 +75,8 @@ The board only shows your tasks. It has no form and no button that answers, star
 It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to
 your phone.
 Each row of "Waits for you" says where you answer it. Each question has one place
-([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)): the task's session at the Mac
-while the task is in a talk with you, and else the task's thread in your Inbox.
+([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, it is the task's
+session at the Mac. Else it is the task's thread in your Inbox.
 
 - **At the Mac**, click the row, a card or the task's header. Lem goes to the task's session in
   agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there a
