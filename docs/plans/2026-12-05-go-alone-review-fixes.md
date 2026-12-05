@@ -101,12 +101,19 @@ flowchart TD
    (`tests/unit/owner/test_alone_breaker.py`), with only the imports it uses, and change the test
    line of criterion 4 in `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md` to that file.
    Run it on `bbb77cbc3` (the base of pull request 216) with the file laid over it, as the landing's
-   check of the criteria does, and put where and why it fails into the report. When it fails only
-   at an import or a field that the breaker's rule does not read, make the case reach the
-   breaker's rule on that base (the rows of `model/owner/waiting.py` and the Inbox's wait for a
-   task that goes alone) so its failure there is about criterion 4; when no form of the case can
-   fail there, because the breaker's behavior was the same before pull request 216, say so in the
-   report with the run's output, and the lead decides the line.
+   check of the criteria does, and put the exact line where it fails, and why, into the report.
+   What it can fail on there (question 4 of the plan talk): criterion 4 of pull request 216 says
+   the breaker stops a task that went alone "as it does today", and the breaker's rule is the same
+   on that base: `model/owner/held.py`, `hold_rows`, returns the breaker's row before it reads
+   whose turn it is, on `bbb77cbc3` and on `2c74b36df` alike, and the reviewer's run of the hold,
+   the row and the Inbox's draft gave the same result on both. So no form of the case fails on
+   the base at the breaker's rule, and the plan does not try one. What pull request 216 added to
+   that criterion is the task that goes alone by the owner's "busy": `records/busy.py` and the
+   `busy` of `model/owner/looks.py`, `Look`, which are not on that base. The new file imports
+   only what the case uses, so on the base it fails at that part of the case, the owner's
+   "busy" (the import of `lem.records.busy`, which the case's `busy` run uses), and at nothing
+   the case does not use: that is criterion 3 as the owner approved it. The case keeps both runs,
+   by his word and by his "busy"; the report quotes the base run's last lines.
 
 ## Decisions
 
