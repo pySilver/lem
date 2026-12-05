@@ -96,6 +96,25 @@ flowchart TD
      end is `answered`, never `stopped`: `owed.stopped` takes the end it writes, and
      `page_wait.program_ended` reads any end on record as Lem's close of the page, not only
      `stopped`. `lem ask page` then says that the answer came typed in the terminal.
+   - Each way a page ends after the change, with what `lem ask page` reports (`app/asks/page.py`,
+     `taken` returns the end on record, never a fixed `stopped`, and `SAID` keys its words by
+     end and cause):
+     - his pick or his note on the page: `answered`, "The owner answered on the page.";
+     - his close with no answer: `dismissed`, as today;
+     - an answer typed in the terminal, or (an old ask) from the Inbox: `answered`, "The owner
+       answered in the terminal (or the Inbox), and Lem closed the page.";
+     - "go alone" or "busy": `stopped`, "The task goes alone, and Lem took the picks: lem ask
+       show SLUG.";
+     - `lem ask close` of a parked or dropped task, or the criteria asked again over a page that
+       runs: `stopped`, "Lem withdrew the questions, and closed the page." Nobody answered, so
+       neither `answered` nor `dismissed` is true; no new value of `Ended` may come, since Lem
+       0.4.23 reads the record (`AGENTS.md`, the two releases). This is the plan's decision "A
+       typed answer closes a page as `answered`" below, which reads criterion 7 as the removal of
+       `stopped` for an answer from a second place;
+     - agterm did not show the page (`page_shown.not_shown`): no end is reported, since the
+       command refuses; the record keeps `stopped`, which the page that never reached him needs
+       for `page_wait`, and the refusal says why.
+     A test of `lem ask page` holds each of these.
    - "go alone" or "busy" ends a talk's open page with `stopped` and takes each question's
      recommended option (`alone_word`, `alone_picks`), as today. A talk's ask has no receipt, so
      `owed.settled` writes no `held_withdrawal` for an ask whose `place` is `session`, and no
