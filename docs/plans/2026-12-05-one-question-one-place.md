@@ -221,8 +221,12 @@ flowchart TD
      link while the record has no `tailnet_url` or no row of the task waits): it finds the
      task's thread in the server's Inbox record by the slug alone, from any message of the task
      with a `thread_id`, row or no row; a local viewer at the Mac goes to `record.url`, and a
-     viewer through the door, or a joined board's, goes to `tailnet_url`. With no thread yet it
-     answers a short page that says the message is on its way and to reload; with a thread but no
+     viewer through the door, or a joined board's, goes to `tailnet_url`. With no thread in the
+     record and a wait of the owner's on the task, it answers a short page that says the message
+     is on its way and to reload; with no thread and no wait of his (the server withdrew the last
+     question, `addons/inbox/delivery.py`, `withdraw`, which drops its entry), a short page that
+     says nothing of the task waits for the owner now (the ladder's gate, by criterion 4, which
+     asks for "the thread's link", decision of the plan talk's question 10); with a thread but no
      address the viewer reaches (no `tailnet_url` for a viewer through the door, an Inbox that does
      not run) it answers a short page with the reason, in the words of `closed`. A test holds a
      local viewer with a local Inbox and no `tailnet_url`, and a thread whose row is gone. The command cannot give the thread's own link: the server sends the message only when
