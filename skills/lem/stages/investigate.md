@@ -59,11 +59,14 @@ task.
    says neither. `--line` is the cause, the answer, or what was tried, in
    one line. `--where` is the cause's place, which a plain cause has.
    When you take another call than the report's (a one-rule fix whose cause is in reach of a
-   topic never takes the fast track), log yours and tell the owner why in one line.
+   topic never takes the fast track, and a task whose record says `plan_only` takes `full` in
+   place of a `small` call, since he asked for a plan to read), log yours and tell the owner why
+   in one line.
 4. **The path**, from the call:
    - *small*: the fast track, with its one criterion the rule that removes the cause, in his
-     words made exact, and with nothing careful: read the cause, its place and how far the report
-     says it reaches against each topic, as step 1 of "The request" reads an ask. The
+     words made exact, and with nothing careful; a task whose record says `plan_only` takes
+     *full* in its place, logged and said as step 3 says. Read the cause, its place and how far
+     the report says it reaches against each topic, as step 1 of "The request" reads an ask. The
      reproducing test is the criterion's test: the fast track's builder names it under the
      criterion. Move the task back to its shape and read it for the fast track:
 

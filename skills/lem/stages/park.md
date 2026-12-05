@@ -4,7 +4,7 @@ Read when the owner puts a task aside, `/lem park [task]`, or goes back to one, 
 [task]`, or says the same in plain words ("put the gift note aside", "let's go back to the gift
 note"). Parking is one of his three answers to a breaker, with his help and `/lem drop`: "abandon /
 return the task and keep the context or help" (2026-11-20). Which task: as `stages/correct.md` says
-under "Which task", and a breaker that waits is the likely one.
+under "Which task", and a breaker that waits is the guess.
 
 ## park
 

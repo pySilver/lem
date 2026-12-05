@@ -96,7 +96,7 @@ you to `SKILL_DIR/stages/feature.md` first.
   now" or `/lem drop SLUG`, as step 7 says: tell him so in one line, and run nothing that `lem
   task may-start SLUG` printed before his word. When that task landed or was answered, or its
   record names no `after` (his word removed his order or started it past a dropped task,
-  `SKILL_DIR/stages/start.md`, "`/lem build`"), it goes on where it stopped. A task its lead queued
+  `SKILL_DIR/stages/start.md`, "His word to build"), it goes on where it stopped. A task its lead queued
   (its record names a `lead`) takes `SKILL_DIR/stages/start.md`. A task no lead started is in the
   shape, and takes step 8 of "The request" by the `then` of its shape or its investigation. Before
   step 8:
@@ -281,7 +281,7 @@ read of that base is on record already and the merge is the board's server's: ru
 one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
 the front, wait for the next wake. A red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
 says. `owner` follows his word: his
-"start SLUG now" (`SKILL_DIR/stages/start.md`, "`/lem build`"), or his "go alone", "go alone, plan
+"start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"), or his "go alone", "go alone, plan
 only", "with me" or "busy" said outside this session, which ran already: read `alone`,
 `plan_only`, `criteria_his` and `guesses_due` in `lem task show SLUG`, log your guess for each
 question of `guesses_due`, and go on where the task stands (`SKILL_DIR/stages/correct.md`). An approval of the criteria that

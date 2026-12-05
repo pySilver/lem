@@ -191,6 +191,28 @@ def test_build_takes_a_slug_or_a_plan_file(tmp_path: Path) -> None:
     assert building.built(where, "2026-11-20-by-name.md").slug == "by-name"
 
 
+def test_his_build_clears_the_stop_after_the_plan_in_the_same_write(
+    tmp_path: Path,
+) -> None:
+    """A task opened for its plan only stops at its plan once: his build moves it to
+    `building` and clears `plan_only` in one write, so that a lead that reads the plan's step 3
+    again goes on (`docs/plans/2026-12-05-fewer-lem-commands.md`, question 3 of the talk)."""
+    where = spaces.workspace(tmp_path / "repo")
+    path = "docs/plans/2026-12-05-export-notes-in-order.md"
+    slug = "export-notes-in-order"
+    spaces.made(where, slug, status="planned", plan=Plan(path=path), plan_only=True)
+    ran = lem("task", "build", slug, cwd=where.checkout)
+    assert ran.code == 0, ran.stderr
+    record = spaces.read(where, slug)
+    assert (record.task.status, record.task.plan_only) == ("building", False)
+    last = record.journal[-1]
+    assert isinstance(last, StateNoted)
+    assert (last.status, last.line) == ("building", building.BUILD)
+    shown = spaces.result(lem("task", "show", slug, cwd=where.checkout))
+    assert shown["status"] == "building"
+    assert shown.get("plan_only", False) is False
+
+
 def test_build_with_no_name_lists_the_plans_that_wait(tmp_path: Path) -> None:
     where = spaces.workspace(tmp_path / "repo")
     path = "docs/plans/2026-11-25-gift-note.md"

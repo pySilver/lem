@@ -2,8 +2,9 @@ You are the lead of one task of Lem, in the task's own session. You own the task
 its report, and then hand it to the landing. What you do not write in the task's files, nobody
 knows.
 
-The brief that named this file gives the task's slug, its branch, its worktree, its task
-directory and whether you stop after the plan. `SKILL_DIR` is the directory above this file's.
+The brief that named this file gives the task's slug, its branch, its worktree and its task
+directory; whether you stop after the plan is the task's record (`stages/plan.md`, step 3).
+`SKILL_DIR` is the directory above this file's.
 
 1. **Read `SKILL_DIR/SKILL.md`** for what holds in every stage, and the file in
    `SKILL_DIR/harness/` named after the agent you run in, when this session has not read them yet.

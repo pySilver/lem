@@ -112,8 +112,8 @@ bullet.
   queues a task behind another open task whose result it needs, and the plugin's commands carry
   Lem's name.** `docs/settings.md` ("`[checks]`"); `skills/lem/stages/plan.md` (the paragraph before
   step 1); `AGENTS.md` ("A stage names a capability or a role, never a tool"). (decided 2026-11-17)
-- **`/lem build` takes a plan file too, and lists the waiting plans when it gets no name.**
-  `skills/lem/stages/start.md` ("`/lem build`"). (decided 2026-11-14 and 2026-11-15)
+- **His word "build" takes a plan file too, and lists the waiting plans when it gets no name.**
+  `skills/lem/stages/start.md` ("His word to build"). (decided 2026-11-14 and 2026-11-15)
 - **The size of a change decides its path.** `skills/lem/SKILL.md` (its opening, the fast track);
   `skills/lem/prompts/small.md`. (decided 2026-11-17)
 - **The commands of a task are `/lem be-careful [task]`, `/lem standard-track [task]` and `/lem
@@ -181,8 +181,6 @@ bullet.
   `src/lem/board/app.py` (the board app); `skills/lem/stages/status.md` ("The board"). (decided 2026-11-20)
 - **A check of the tracker is no command of the owner's.** `skills/lem-linear/SKILL.md` ("check").
   (2026-11-14)
-- **`/lem read KEY` shows a ticket.** `skills/lem/SKILL.md` ("Subcommands", the row `read
-  <ticket>`). (2026-11-19)
 - **Onboarding asks three questions.** `skills/lem/stages/init.md` ("3. Three questions"). (decided
   2026-11-17)
 - **The README tells a command he types from one a job or Lem runs.** `docs/index.md` ("What you

@@ -1,6 +1,6 @@
 ---
 name: lem-github
-description: "Lem's tracker skill for GitHub Issues: reads an issue into a task, assigns it when the build starts, and comments and closes it when the task lands. Lem's stages load it; the owner reads one issue with `/lem read 42`."
+description: "Lem's tracker skill for GitHub Issues: reads an issue into a task, assigns it when the build starts, and comments and closes it when the task lands. Lem's stages load it, and so does a session when the owner asks to see one ticket."
 disable-model-invocation: true
 ---
 
@@ -80,8 +80,9 @@ lem issue read 42
 5. `author` is the person who asked, for the rule of `request by: someone else` (`stages/new.md`,
    "Which path"): an issue the owner did not open is someone else's request.
 
-Reading writes nothing to the issue. The owner's `/lem read 42` (a number or an address) is this
-procedure alone: give him what step 1 gives, in a few lines, and start nothing.
+Reading writes nothing to the issue. When the owner asks to see one ticket ("show me #42", by a
+number or an address), this procedure is all: give him what step 1 gives, in a few lines, and
+start nothing.
 
 ## What was done to an issue is written down
 

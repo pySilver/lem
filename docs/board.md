@@ -34,7 +34,8 @@ due while the task's session does no work. After 45 minutes, the task waits for 
 the name of the step. This needs a live session whose work Lem can read. The task gets this row
 only when it has no other row. Lem sends the session no wake for it. With the Inbox on, the row goes there as
 a note.
-It never types into a session. `/lem serve stop` stops it.
+It never types into a session. To stop it, tell Lem "stop the board's server". The next `lem`
+command starts it again.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what
 changes. A hidden tab gets no changes, and shows "Loading ..." when you show it again. A card in

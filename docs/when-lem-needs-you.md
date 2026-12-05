@@ -15,7 +15,8 @@ The build asks you nothing. When you go away, [five words](#when-you-go-away) le
 without you. A task can also need you at other times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
-- A plan of `/lem plan` waits for your read.
+- A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`. Type
+  "build it" in the session of the task.
 - When the session of a task does no work for 55 minutes, the board server opens a fresh session
   one time. When that session also stops, the task waits for you as "stopped". When the server
   cannot read the work of the session, the task waits for you as "no work seen". Look at the

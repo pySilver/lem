@@ -1,7 +1,7 @@
 """`lem task build`: the build of a task whose plan the owner read, named by its slug or by its
 plan file, whose name is the settings' `paths.plan_file` with the task's slug in it; with no
-name, the plans that wait for him (the ruling "`/lem build` takes a plan file too, and lists the
-waiting plans when it gets no name"). A planned task goes to `building`."""
+name, the plans that wait for him (the ruling "His word "build" takes a plan file too, and lists
+the waiting plans when it gets no name"). A planned task goes to `building`."""
 
 from pathlib import PurePath
 from typing import TYPE_CHECKING
@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from lem.app import task_reads
 from lem.app.tasks import release
 from lem.kernel import clock, errors
-from lem.model.task import behind, holds, plans, table
+from lem.model.task import behind, build_word, plans, table
 from lem.records.base import Frozen
 from lem.settings.load import settings_of
 from lem.store import tasks
@@ -89,7 +89,8 @@ def refusal(task: Task, workspace: Workspace) -> errors.Refusal | None:
 
 
 def started(workspace: Workspace, slug: str) -> Built:
-    """Move the planned task `slug` to `building`."""
+    """Move the planned task `slug` to `building`, and clear its stop after the plan in the
+    same write."""
     record = release.checked(workspace.state, slug)
     refused = refusal(record.task, workspace)
     if refused is not None:
@@ -98,7 +99,7 @@ def started(workspace: Workspace, slug: str) -> Built:
     tasks.update(
         workspace.state,
         slug,
-        lambda one: holds.moved(one, status="building", line=BUILD, now=now),
+        lambda one: build_word.built(one, line=BUILD, now=now),
         record.revision,
     )
     plan = record.task.plan

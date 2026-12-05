@@ -140,9 +140,13 @@ the same board on his phone at the address `lem board --no-open` prints as `tail
 
 ## The board's server
 
-`/lem serve` and its words run one `lem serve` command each (the table in `SKILL.md`), and you say
-what its JSON says in one line: the board's address (`url`), and the phone's (`tailscale`) when the
-door is open. `lem serve door on` refuses with the step that is missing (Tailscale not installed,
+`/lem serve` and its words run one `lem serve` command each (the table in `SKILL.md`, and "What his
+plain words reach" after it), and you say what its JSON says in one line: the board's address
+(`url`), and the phone's (`tailscale`) when the door is open. His words on the joined computers
+run `lem serve peers`: say each computer of `peers` by its `name`, with whether it answers
+(`reachable`), and its `said` when it does not; with no computer joined, say that none is. His
+words to stop the server run `lem serve stop`: say whether it stopped (`stopped`), and its `said`
+when it did not (no server runs, or another install's server holds the port). `lem serve door on` refuses with the step that is missing (Tailscale not installed,
 not signed in, HTTPS off in the admin console): say that step as it is, and nothing else. The door
 stays open across restarts, since the machine's settings keep it. A command the owner types in a
 terminal with no agent (a remote login) is the app's `lem` by the path an update keeps: the `board

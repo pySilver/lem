@@ -10,9 +10,10 @@ request ends with these words, so that his next message can correct its read. A 
 says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
 
 **Which task.** The one he names. With none named, in a task's session, that session's task. In
-another session, the task this conversation is about, when exactly one fits: say which task you
-took in your answer. When more than one could be meant, ask once in the terminal, in one line, with
-the open tasks named. Never guess between two tasks.
+another session, the one question of `SKILL.md`, "When his words could mean two things", with the
+task this conversation is about as the guess when exactly one fits: "Drop gift-note-in-export?
+(y/n)". Nothing runs before his answer. When more than one could be meant, ask once in the
+terminal, in one line, with the open tasks named. Never guess between two tasks.
 
 **Where it runs.** What is a file (the brief's line, the record, a state) is written at once, in
 whichever session he typed it. A step of the task's work (its landing again, its interview) runs in

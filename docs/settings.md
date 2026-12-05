@@ -46,6 +46,8 @@ Edit and commit `.lem/settings.toml` yourself. For the other three files,
 `TABLE.KEY`, as in the tables below, such as `load.start`. VALUE `default` removes the line. The
 other lines and the comments of the file stay. Lem checks all the settings with the new line
 before it writes it. A wrong value in any file stops the command, and the file stays as it was.
+For a seat, you can also tell Lem in your words: "use codex/gpt-6.2-sol:high as the reviewer
+here". Lem writes the line, and tells you the seat and the file.
 
 ## Where each table is valid
 
