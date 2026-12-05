@@ -9,7 +9,9 @@ FAMILY=OPTION", one for each model family, and `--level` what each level that ra
 "NAME=ANSWER". `--by personas` takes two votes or more, each for the option `--chose` names;
 `--unsettled` goes with `--by lead`. `owner` is a word of the owner's: his help on breaker N
 (`--breaker N`, which settles it, with his words in `--words`), or a word nobody asked for;
-`lem` one that Lem took before the task had a lead. An important decision, `--by dialectic`,
+`lem` one that Lem took before the task had a lead, or one it took for the owner in a task that
+goes alone (a question's recommended option, or the session's own guess), which goes into the
+text of a pull request on record at once. An important decision, `--by dialectic`,
 `--by experts` or `--unsettled`, carries its story: `--case`, `--case-was` and `--cause`, which
 any other decision may carry too. `--chart FILE` is one mermaid chart, its flowchart texts in
 double quotes. `--experts FOLDER`, with `--by experts`, is
