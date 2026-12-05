@@ -6,7 +6,9 @@ each criterion they flag, and `--alone` approves them, on either track. Nothing 
 he wrote the request himself or because he said No to the criteria or changed them before. What
 still refuses: a task that does not go alone now; the criteria of a request somebody else wrote
 while they wait for his yes under "busy" (criterion 7: only his own "go alone" on that task lets
-them go); an approval on record with no wait after it, since nothing waits then; and criteria
+them go); an approval on record with no wait after it, since nothing waits then, unless the fast
+track approved without him grew into a full change (`grew`, `stages/new.md`, "The fast track",
+step 3), which takes that track's approval as a night's task does; and criteria
 that the newest ended read of the personas did not read, by the read's digest
 (`PersonaRead.digest`, as `clear.clear` checks it for `--read`; decision 3 of the task). The fast
 track's approval in his name (`--small`) is refused in such a task, so the word reaches the one
@@ -24,7 +26,7 @@ if TYPE_CHECKING:
 
     from lem.model.criteria.read import Sheet
     from lem.model.owner.alone import Alone
-    from lem.records.approvals import PersonaRead
+    from lem.records.approvals import Approval, PersonaRead
     from lem.records.busy import Busy
     from lem.records.record import Record
     from lem.records.task import Task
@@ -33,6 +35,12 @@ READ = (
     "the personas read the criteria first and the read is recorded with lem criteria read "
     "{0} done (stages/interview.md, step 5); then lem criteria approve {0} --file FILE --alone"
 )
+
+
+def grew(kept: Approval, sheet: Sheet) -> bool:
+    """Whether a fast-track task approved without him grew into a full change, which needs that
+    track's approval: in a night's task, or in a task of the day that goes alone."""
+    return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
 
 
 def in_his_name(task: Task) -> Refusal:
@@ -106,8 +114,8 @@ def of_the_day(
             "keeps them as his",
         )
     approvals = task.criteria.approvals
-    if approvals and waits.hold_of(task) is None:
-        kept = approvals[-1]
+    kept = approvals[-1] if approvals else None
+    if kept is not None and waits.hold_of(task) is None and not grew(kept, sheet):
         return Refusal(
             "approved",
             f"{task.slug} has approval {kept.number} of its criteria already (by {kept.by}), "

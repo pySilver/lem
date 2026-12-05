@@ -15,7 +15,6 @@ from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
-    from lem.records.approvals import Approval
     from lem.records.busy import Busy
     from lem.records.task import Task
 
@@ -85,12 +84,6 @@ def by_lem(
     )
 
 
-def grew(kept: Approval, sheet: Sheet) -> bool:
-    """Whether a fast-track task approved without him grew into a full change, which needs that
-    track's approval."""
-    return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
-
-
 def by_alone(
     task: Task, sheet: Sheet, other: str | None, busy: Busy | None
 ) -> Refusal | None:
@@ -114,7 +107,7 @@ def by_night(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
         )
     approvals = task.criteria.approvals
     kept = approvals[-1] if approvals else None
-    if kept is None or kept.by == "lem" or grew(kept, sheet):
+    if kept is None or kept.by == "lem" or alone_approval.grew(kept, sheet):
         return None
     return Refusal(
         APPROVED,

@@ -157,6 +157,29 @@ def test_the_fast_track_of_his_own_request_takes_the_read_and_never_his_name(
     assert pr_fast.UNREAD not in lines
 
 
+def test_a_fast_track_of_the_day_that_goes_alone_grows_to_the_standard_track_after_a_read(
+    checkout: Path,
+) -> None:
+    world.task(checkout, shape=SMALL_HIS, **WORD)
+    small = world.sheet(checkout, world.SMALL)
+    read_of(checkout, small)
+    first = approve.approved(checkout, world.SLUG, without_him(small))
+    assert (first.by, first.size) == ("alone", "small")
+    grown = world.sheet(checkout, world.FULL)
+    assert refused(checkout, without_him(grown)).code == "not-read"
+    read_of(checkout, grown)
+    made = approve.approved(checkout, world.SLUG, without_him(grown))
+    assert (made.by, made.size, made.number) == ("alone", "full", first.number + 1)
+    record = world.read(checkout)
+    (reason,) = green_owner.approval(record.task)
+    assert (reason.key.kind, reason.key.subject) == ("approved-alone", str(made.number))
+    assert reason.text is not None
+    assert reason.text.endswith(green_owner.ALONE)
+    again = world.sheet(checkout, world.FULL.replace("1042", "1043"))
+    read_of(checkout, again)
+    assert refused(checkout, without_him(again)).code == "approved"
+
+
 def test_busy_sends_his_own_request_alone_and_keeps_a_ticket_for_his_yes(
     checkout: Path,
 ) -> None:
