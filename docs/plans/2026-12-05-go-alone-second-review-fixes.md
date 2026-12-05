@@ -129,6 +129,78 @@ flowchart TD
    `src/lem/model/task/alone_word.py`,
    `tests/unit/owner/test_busy.py`, `tests/unit/addons/outside/test_busy_peers.py`.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high, as its pane's status line showed (the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`); it sat alone, with no stand-in. Another family
+  than the defender's.
+- The defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+Seven turns, under the bound of 22 (4 × 5 questions + 2). Agreement carries no authority: the
+review before the pull request reads each settled position as a claim.
+
+The list, as the reviewer numbered it:
+
+1. **Can a write from Lem 0.4.24 erase `went_on` during the update?** The old board's Inbox look
+   can clear a withdrawal carried due into a go-on that the new app published, and the whole-record
+   write of 0.4.24 (`store/tasks.py`, `update_held`) drops the key; `night_form.carried_open` then
+   gives the night's path back. Design choice. The defender refuted it twice: the old writer lives
+   only until the hand-over (`board/handover.py`, `LOOK` 5 seconds, then `lem serve ensure` stops
+   it, `board/ensure.py`), no mark survives a write of the release before (decision 1), the same
+   window stands for every key under the two-release rule of `AGENTS.md`, and the loss lands on the
+   safe side, his Inbox. The reviewer held it twice: `Handover.ended` may leave the old board
+   serving, so nothing bounds its last write. Goes to `stages/plan.md`, step 5.
+2. **Can two copies of the same peer word both get the wake for a newer word?** Two takes of one
+   joined word both pass the first read of `busy_take.taken` and both enter `busied`, so the place
+   of the sweep cannot say "heard again". Design choice. Repaired first (`8516e047e`): decision 2
+   changed, a "busy" that `busy.said` wrote under its lock is the typed or newer one. The reviewer
+   held it at the cause: a second typed `lem owner busy` in the same whole second as the first
+   (`kernel/clock.py`, `now`, drops fractions) gets `written` false and wakes nothing. The defender
+   refuted it (no person types again inside that second after a stop; the same moment is the same
+   "busy" by the ask's words); the reviewer held it again. Goes to `stages/plan.md`, step 5.
+3. **Does a full sweep wake a session after a newer word stops it?** "Changed or not" would wake
+   after a "back" during the Inbox read (`alone_one.while_held`) or a newer "with me"
+   (`alone_word.newer`), which give the same `(None, None)` as a valid sweep with no change.
+   Design choice. Repaired first (`7c9c748fa`): task 2 names the four outcomes of one task's sweep,
+   and `went` gives the picks `()` for a word that holds and changes nothing. The reviewer agreed
+   with the four outcomes and held the tests: the no-wake asserts pass with no live session, and the
+   "with me" case calls `one_swept` directly, past the full rule of `busied`. The defender refuted
+   it (the new live-session case of the same file needs the session in `shop`; `one_swept` goes
+   through `gone`); the reviewer held it again. Goes to `stages/plan.md`, step 5.
+4. **How does task 1 prove the approval in criterion 1, step 6?** The case checks
+   `takes_options`, while the approval takes `approvers.by_alone` and `no_on_record`. Settled:
+   repaired (`431cfae64`), a case in `tests/unit/owner/test_alone_criteria.py` approves the go-on
+   record with his No, the file and the read on record; the reviewer: closed. Settled by the two,
+   not checked by the review.
+5. **What does an equal peer word do when only an effect is due?** The chart wakes, task 2 woke
+   only on a change, and `one_owed` runs the effect with no sweep. Design choice. Repaired first
+   (`2e8791165`): the effect path wakes when fewer effects are due after the run than before, and
+   one that fails again wakes nothing. The reviewer held it, a layer over task 2's run of due
+   effects on the same "busy": the count falls also when the session's own `settled` cleared the
+   effect, and the effect path has no `while_held`, so a wake may follow a "back". The defender
+   refuted it (at most one extra line, on which the session reads its record,
+   `skills/lem/stages/correct.md`); the reviewer held it again. Goes to `stages/plan.md`, step 5.
+
+The mechanisms the repairs added:
+
+- The `written` of `busy.said` as the sign of a typed or newer "busy" (question 2): a change of
+  decision 2, at the cause (the reviewer's word); a design choice.
+- The picks `()` of `went` for a word that holds and changes nothing (question 3): a change of
+  task 2's wake rule, at its cause; a design choice on its tests.
+- The wake of `one_owed`'s effect path on a cleared effect (question 5): a layer over the run of due
+  effects on the same "busy", code of pull request 218 (`busy_task.one_owed`) and node E of the
+  chart in the approved criteria's "how" (the reviewer's word); a design choice.
+
+Task 2's wake rule was named by questions 2, 3 and 5. No question was raised after the list, and
+no addition was refused as unpriced.
+
+What changed in the plan: task 1 has a case for the approval of criterion 1, step 6 (question 4);
+task 2 tells a typed or newer "busy" by the `written` of `busy.said` (question 2, decision 2),
+names the four outcomes of one task's sweep and the picks `()` (question 3), and wakes on an effect
+that the same "busy" cleared (question 5).
+
 ## Decisions
 
 - **The mark of a go-on of this release is a new key of the record, `went_on`.** It rests on
