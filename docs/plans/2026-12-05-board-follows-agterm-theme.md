@@ -66,3 +66,41 @@ Each is the lead's, taken from the code, the directions and the agterm reference
 - The board in agterm itself under Nord and Catppuccin Latte. The browser level's own server is no risk (a Lem home of its own and a port the kernel gives, `tests/browser/server.py`, `serve`); the obstacle is the theme: a change of agterm's theme is a change of the owner's own terminal, which no builder makes. So the first "Done when" line of `task.md` is closed by the two pictures of task 2, which are Chromium's with agterm's own stylesheet text for each theme (decision 6), and the report says so in those words, never "in agterm". What stays unseen is WebKit's drawing of the board: the proof page drew the same `color-mix()` forms in agterm 0.44.1 under Nord (the ask), and the owner sees the board in his own agterm at the merge.
 - The hand-over page as agterm opens it as a file: agterm's reference says a file page gets the variables and reloads on a theme change; no test here opens a file page in agterm.
 - Contrast under any theme: criterion 4 drops that rule.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender's.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The talk had 7 turns over 9 questions (bound 38). Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
+The reviewer's list, and how each question ended:
+
+1. A theme with no ANSI slots, or with one invalid slot, leaves a bare `var()` of a slot with no value, and the mark loses its color (decisions 1 and 3). Settled: decision 3 gives each slot Lem's own hue as the fallback of its `var()` (`aa2011b4b`; agterm's `HtmlOverlayTheme.init` and `stylesheet(themed:)`). Settled by the two, not checked by the review.
+2. What closes the first "Done when" line of `task.md`, the board in agterm under Nord and Catppuccin Latte (task 2, "What the plan does not verify"). Repaired once (`c4475d4a7`: the server reason went, the pictures are named as Chromium's with agterm's stylesheet), then held twice. A design choice: the plan's position, that the approved criteria are the contract (Lem's `SKILL.md`), task 2 checks their values with agterm's own stylesheet text, and the live look is the owner's at the merge agent's call (`prompts/merge.md`, "a look that only the owner can give"); the reviewer's position, that the Chromium pictures do not close that line and only the owner's live check in agterm does (`task.md`, "Done when"; `prompts/merge.md`, the call for an observation the evidence cannot settle). The decision of `stages/plan.md`, step 5, is below.
+3. No case shows that a file page takes Lem's rule for the logo where agterm's rule differs (decision 2). Settled: task 2 opens the hand-over as a file under Hot Dog Stand `#ea3323`, dark by agterm's rule (Rec. 601 0.407) and light by Lem's (WCAG 0.200) (`e58da7e4e`). Settled by the two, not checked by the review.
+4. The number on a fill of `--you` (`board.css:110`, `:433`) keeps Lem's fixed ink, which no criterion names (decision 4). Refuted once, then repaired at the cause (`ee6d5cb3b`: a token `--on-you`, `#1d1a12` in Lem's palettes and the theme's background in agterm), then held. A design choice: the plan's position, the theme's background as the ink, as a terminal draws in reverse video (3:1 or more against slot 3 in 744 of agterm's 820 themes, measured by the defender on 2026-12-05); the reviewer's position, the theme's foreground, by criterion 1's "the text is the theme's foreground" (3:1 or more in 103 of the 820; under Nord `#d8dee9` on `#ebcb8b`). The decision of `stages/plan.md`, step 5, is below.
+5. No test checks a surface, a line or a quieter text (criterion 1). Settled: the Nord and Latte cases check a card's fill, its line and a dim text by their mixes (`fcc8374b8`). Settled by the two, not checked by the review.
+6. The stand-in set inline properties on `<html>`, so a refresh that drops agterm's style element would pass (decision 6). Settled at the cause: the stand-in prepends agterm's own `style#agterm-theme`, and a theme change reaches only the next load, as agterm's `applyTheme` (`af71d444e`). Settled by the two, not checked by the review.
+7. Nothing checks criterion 5 after the system changes its scheme (decision 7). Settled: a case turns the system light with no reload and finds Lem's `#fbf9f5` (`3ea323f30`). Settled by the two, not checked by the review.
+8. A body color under the one-workspace fixture proves nothing about the workspace list or the switcher (criterion 7). Settled: the list on `two_machines`, the opened switcher on `joined_board` (`46a0888a8`). Settled by the two, not checked by the review.
+9. The folded dot's new label named only a pull request that is not green, while `signed` sets it for every part in the owner's look (task 3). Settled: the label says that something in the column is marked for the owner (`f82f8436a`). Settled by the two, not checked by the review.
+
+Mechanisms that repairs added:
+
+- The fallback of each slot's `var()` (question 1): a layer over decision 3, which rests on criterion 2 and the owner's slot mapping in the directions; the reviewer's word: closed, layer over decision 3.
+- The stand-in's style element and its theme read from `sessionStorage` (question 6): decision 6 changed; the reviewer's word: closed, at the cause.
+- The token `--on-you` (question 4): decision 4 changed, which rested on the planner's choice only; the reviewer held it as a design choice.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Decision 3 (question 1): the fallbacks. Task 1.
+- Decision 4 and task 1 (question 4): `--on-you` and the two rules of `board.css` that read it.
+- Decision 6 (question 6): the stand-in. Task 2.
+- Task 2: the surfaces, the line and the dim text (question 5); the list and switcher fixtures (question 8); the system's change of scheme (question 7); the hand-over as a file page under Hot Dog Stand (question 3).
+- Task 3 (question 9): the label of the folded dot.
+- "What the plan does not verify" (question 2): the reason, and the words the report uses for the pictures.
