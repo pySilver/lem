@@ -1,6 +1,9 @@
 """What the owner's "busy" does in one repository of the machine's board: the merge marks, then,
 once the file says busy, the sweep of each task that goes alone by it
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1; `busy.py`)."""
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1; `busy.py`). The same "busy"
+heard again from a joined machine writes no mark: it sweeps only each task that still owes the
+owner something, and binds no reach in a repository where none does (`owed`;
+`docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2)."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -10,6 +13,7 @@ from msgspec.structs import replace
 from lem.app.owner import busy_marks, busy_task
 from lem.app.tasks.alone_one import Went
 from lem.kernel.errors import Refusal
+from lem.model.owner import owed as owing
 from lem.records.base import Frozen
 from lem.store import places
 
@@ -43,12 +47,11 @@ def reached(checkout: Path, heard: Busy) -> Swept:
     return Swept(checkout=str(checkout), marked=busy_marks.marked(state, heard))
 
 
-def swept(reach: Reach, now: Busy) -> Swept:
-    """Take each task that goes alone by "busy": its questions, its picks, its wake; with each
-    task it could not reach, and why."""
+def swept(reach: Reach, sweep: busy_task.Sweep) -> Swept:
+    """Take each task that goes alone by "busy" by `sweep`: its questions, its picks, its wake;
+    with each task it could not reach, and why."""
     found = tuple(
-        busy_task.one_swept(reach, record, now)
-        for record in busy_marks.going(reach.here.where.state)
+        sweep(reach, record) for record in busy_marks.going(reach.here.where.state)
     )
     return Swept(
         checkout=str(reach.here.where.checkout),
@@ -57,9 +60,24 @@ def swept(reach: Reach, now: Busy) -> Swept:
     )
 
 
-def sweep_of(one: Swept, bind: Binder, now: Busy) -> Swept:
-    """The repository `one` swept, with its marks; as it is when it was not reached."""
+def sweep_of(one: Swept, bind: Binder, sweep: busy_task.Sweep) -> Swept:
+    """The repository `one` swept by `sweep`, with its marks; as it is when it was not
+    reached."""
     if one.left:
         return one
     reach = bind(Path(one.checkout))
-    return replace(swept(reach, now), marked=one.marked)
+    return replace(swept(reach, sweep), marked=one.marked)
+
+
+def owed(checkout: Path, bind: Binder, now: Busy, home: Path) -> Swept:
+    """The same "busy" `now` heard again in one repository: the sweep of each task that still
+    owes the owner something, with no mark; with why, when it is no workspace of Lem's."""
+    try:
+        state = places.workspace(checkout).state
+    except Refusal as refusal:
+        return Swept(checkout=str(checkout), left=(refusal.why,))
+    found = Swept(checkout=str(checkout))
+    records = busy_marks.going(state)
+    if not any(owing.owes(one, now) for one in records):
+        return found
+    return sweep_of(found, bind, busy_task.sweeping_owed(now, home))

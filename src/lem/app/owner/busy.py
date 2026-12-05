@@ -12,10 +12,17 @@ else wrote stays (`busy_repos.py`). Each run of "busy" while the file says busy 
 also one whose moment is not newer than the file's: each step is safe to run twice, so a second
 run finishes what a stopped first run left (decision 6 of the task). "back" writes the file:
 each task that went alone only by "busy" asks him again, and the marks and the picks stay.
+
+The same "busy" that a joined machine holds too is swept again at each look of the two
+(`busy_repos.owed`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 2): no mark and
+no write of the file, only the sweep of each task that goes alone by it and still owes him a
+question or an effect, so a question that stayed open because the Inbox did not answer is taken
+later.
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.owner import busy_task
 from lem.app.owner.busy_marks import going
 from lem.app.owner.busy_repos import Binder, Swept, reached, sweep_of
 from lem.kernel import clock
@@ -74,7 +81,9 @@ def busied(home: Path, checkouts: tuple[Path, ...], heard: Busy, bind: Binder) -
     found = tuple(reached(checkout, heard) for checkout in checkouts)
     now, written = busy.said(home, heard)
     if now.word == "busy":
-        found = tuple(sweep_of(one, bind, now) for one in found)
+        found = tuple(
+            sweep_of(one, bind, busy_task.sweeping(now, home)) for one in found
+        )
     return heard_of(now, found, written=written)
 
 

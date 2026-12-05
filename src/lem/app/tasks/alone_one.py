@@ -8,6 +8,10 @@ after that write loses nothing: the withdrawals are due and run at the next look
 a decision that names its ask and its question. Then the withdrawals run, the picks go into the
 text of the task's pull request when one is on record (`app/landing/text_now.py`), and the task's
 live session is woken when the word was said outside it.
+
+A sweep of "busy" gives the check that its word still holds (`Holds`), which the write reads on
+the record it makes: when the word in force changed while his replies were read, the write
+changes nothing and takes no pick (`app/owner/busy_task.py`).
 """
 
 from functools import partial
@@ -22,7 +26,15 @@ from lem.model.task import alone_word
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.app.tasks.alone_reach import Reach
+    from lem.records.record import Record
+
+# Whether the word still holds when its write is made.
+type Holds = Callable[[], bool]
+# The write of a word on the record as it is, and the picks it takes.
+type Making = Callable[[Record], alone_word.Making]
 
 
 class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -43,11 +55,28 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     woke: bool = False
 
 
-def gone(reach: Reach, slug: str, word: alone_word.Word) -> Went:
-    """Say the word on the task `slug`: take his answers, write, run the withdrawals, wake."""
+def unchanged(record: Record) -> Record:
+    """The record as it is."""
+    return record
+
+
+def while_held(record: Record, *, making: Making, holds: Holds) -> alone_word.Making:
+    """The write of the word while it still holds; no change and no pick otherwise."""
+    if not holds():
+        return unchanged, None
+    return making(record)
+
+
+def gone(
+    reach: Reach, slug: str, word: alone_word.Word, holds: Holds | None = None
+) -> Went:
+    """Say the word on the task `slug`: take his answers, write, run the withdrawals, wake.
+    With `holds`, the write changes nothing when the word no longer holds."""
     replies = alone_acts.before(reach, slug, word)
     now = clock.now()
-    making = partial(alone_word.making, word=word, now=now, held=replies.held)
+    making: Making = partial(alone_word.making, word=word, now=now, held=replies.held)
+    if holds is not None:
+        making = partial(while_held, making=making, holds=holds)
     saved, picks = committed(reach.here.where.state, slug, making)
     if picks is None:
         return Went(

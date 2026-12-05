@@ -3,7 +3,8 @@ each look and sends its own to (`busy_word.py`).
 
 `GET` answers this machine's word, or `null` with none: a read, which passes the door as every
 read of the board does. `POST` takes a joined board's word when it is newer than this machine's,
-as `lem owner busy` or `lem owner back` takes it here, and answers the word in force after it.
+as `lem owner busy` or `lem owner back` takes it here, sweeps again when it is the same "busy"
+(`busy_take.py`), and answers the word in force after it.
 Only the door takes a word: a joined board reaches this one there, where the owner's Tailscale
 login was checked, and a change from a web page of another site was refused (`board/door.py`).
 On the main listener the owner types `lem owner busy` instead.
@@ -49,7 +50,7 @@ async def endpoint(request: Request) -> Response:
 
 async def heard(request: Request) -> Response:
     """Take the word a joined board sent through the door, when it is newer than this
-    machine's; the word in force after it."""
+    machine's, or sweep again on the same "busy"; the word in force after it."""
     if not listener.at_door(request):
         return PlainTextResponse(ONLY_DOOR, status_code=HTTPStatus.FORBIDDEN)
     body = await body_of(request)
