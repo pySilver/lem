@@ -63,6 +63,6 @@ Each is the lead's, taken from the code, the directions and the agterm reference
 
 ## What the plan does not verify
 
-- The board in agterm itself under Nord and Catppuccin Latte: a change of the owner's theme is an act on his machine, and a second board server from a worktree took over his server once (2026-11-24). Chromium with the variables stands in; the proof page showed in agterm 0.44.1 that a page by its address gets them (the ask).
+- The board in agterm itself under Nord and Catppuccin Latte. The browser level's own server is no risk (a Lem home of its own and a port the kernel gives, `tests/browser/server.py`, `serve`); the obstacle is the theme: a change of agterm's theme is a change of the owner's own terminal, which no builder makes. So the first "Done when" line of `task.md` is closed by the two pictures of task 2, which are Chromium's with agterm's own stylesheet text for each theme (decision 6), and the report says so in those words, never "in agterm". What stays unseen is WebKit's drawing of the board: the proof page drew the same `color-mix()` forms in agterm 0.44.1 under Nord (the ask), and the owner sees the board in his own agterm at the merge.
 - The hand-over page as agterm opens it as a file: agterm's reference says a file page gets the variables and reloads on a theme change; no test here opens a file page in agterm.
 - Contrast under any theme: criterion 4 drops that rule.
