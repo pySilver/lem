@@ -183,7 +183,7 @@ The list, numbered as the reviewer gave it:
    `src/lem/app/owner/listing.py`). It held a second time: **a design choice**, open. Kept: the
    rule in the tracker skills only, and the code's warning for the status, by criterion 2 and the
    direction "No fact is copied into several stages". Reversed: the status itself also tells the
-   owner to restore the files, as the reviewer holds. `stages/plan.md`, step 5, takes it.
+   owner to restore the files, as the reviewer holds. `stages/plan.md`, step 5, took it: the gate judged it cheap, and the kept decision stands (decision 3, `--by gate`).
 2. **How does the rule on files a later step needs reach a project's own builder?** Refuted first
    with the `spawn-builder` contract (`harness/README.md`); it held, since a project's builder file
    is not reached by an update while `SKILL.md` reaches the session today. Repaired at the cause
@@ -203,7 +203,7 @@ The list, numbered as the reviewer gave it:
    2026-11-16 text); the defender refuted with the test named for that phrase on the `owner` row. It
    held a second time: **a design choice**, open. Kept: the entry's historical phrase with `owner`
    in place of `held`. Reversed: the entry states the waits the row `owner` covers, with no "what
-   has no options". `stages/plan.md`, step 5, takes it.
+   has no options". `stages/plan.md`, step 5, took it: the gate judged it cheap, and the kept decision stands (decision 4, `--by gate`; the judge noted that "Documentation describes the current state." leans to the reversed one).
 6. **Where does the status stage find the two board commands?** Repaired (`1d450737f`): both
    `lem board` and `lem board --task SLUG` move to `stages/status.md`; `show-page.md` is not edited.
    Settled ("Subcommands", the status rows), settled by the two, not checked by the review.
