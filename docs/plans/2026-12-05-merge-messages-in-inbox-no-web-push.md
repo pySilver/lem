@@ -214,9 +214,12 @@ sequenceDiagram
    in that window, on that repository's checkout, so only the tasks of that machine: the pull request's title, number and link, who merged it and through what
    (`Merged.by` and `Merged.via`), and the one-line why of the newest read of the merged head
    with a verdict, `merge` or `call` (`merged_read.followed` takes only `merge`, so the digest
-   does not use it): "the merge agent merged it: WHY", or "the merge agent called the owner:
-   WHY" before his merge. A merge with no read of its head on record says "no read of the merge
-   agent on record", with who and through what as `Merged` says.
+   does not use it). The line states only what the records hold: who merged and through what
+   from `Merged`, then the read's verdict as the read's own words, never as an act ("merged by
+   the owner through the board; the merge agent's read said merge: WHY"), so a merge he made
+   after "I review this one" on a read that said merge is said as his. A merge with no read of
+   its head on record says "no read of the merge agent on record". A unit case runs the three
+   paths: the agent's merge, his merge after a call, his merge after a read that said merge.
    These keys stay after the prune (`store/retention/rules.py`, `cleared_landing`); a unit case
    prunes a task with `keep_days = 1` and finds it in the digest. Its subject names the machine
    (`Facts.host`) and the week; its idempotency key is the repository and the Monday, so a
@@ -241,7 +244,8 @@ sequenceDiagram
    again, so the file on disk is the version the Inbox kept and every line of a note points into
    it. The headings in it are Lem's only: the proposal's own text goes in as a quote, `> ` before
    each of its lines, so a heading of its Markdown is no heading of the file, and the note's
-   proposal is the nearest Lem heading above its line. Both files are in a folder of their own: `days.every`
+   proposal is the nearest Lem heading at or above its line: a note on a heading is a note on that
+   proposal (criterion 8; a unit case of the pure mapping holds it). Both files are in a folder of their own: `days.every`
    reads every `*.json` of `night/` and `retros/` and refuses a name that is not a day, in this
    release and in the release before, and `night/DAY.md` is the night report already
    (`app/owner/listing.py`, `night_report`). No reader of the release before opens `told/`. A
