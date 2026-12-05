@@ -180,7 +180,7 @@ def test_each_word_of_a_call_reaches_the_field_it_names(
         assert getattr(call, field) == word, field
     for flag in flags:
         given = msgspec.convert(parsed(command, [*argv, flag.opts[0]]), module.Call)
-        assert getattr(given, str(flag.name)) is True, flag.opts[0]
+        assert getattr(given, flag.name) is True, flag.opts[0]
 
 
 @pytest.mark.parametrize(("words", "path"), LEAVES, ids=IDS)
