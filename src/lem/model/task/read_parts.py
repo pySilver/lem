@@ -8,15 +8,26 @@ feature waits for each part that has not landed nor been answered: only the ends
 the owner's word, lift that wait.
 """
 
+from typing import TYPE_CHECKING
+
+from lem.model.task.behind import STARTED
 from lem.records.base import Frozen
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+    from lem.records.task import Status
 
 
 class Parts(Frozen, frozen=True, kw_only=True):
     """A feature's parts, as the tasks its `after` names show them: each part in the order of
-    `after`, and those it still waits for. A task with no parts has neither."""
+    `after`, and those it still waits for. A task with no parts has neither. Beside them, each
+    task of `after` that has not landed nor been answered, part or not (`unended`): while one
+    stays, the owner's order stays (`read_again.order_kept`)."""
 
     slugs: tuple[str, ...] = ()
     waits: tuple[str, ...] = ()
+    unended: tuple[str, ...] = ()
 
     def after(self, asked: tuple[str, ...]) -> tuple[str, ...]:
         """The task's `after` once read: its parts first, then the tasks the read asks for."""
@@ -26,3 +37,11 @@ class Parts(Frozen, frozen=True, kw_only=True):
         """What the task waits for once read: the tasks the read asks for, then each part
         that has not ended."""
         return tuple(dict.fromkeys((*asked, *self.waits)))
+
+
+def unended(
+    slugs: Iterable[str],
+    statuses: Mapping[str, Status],
+) -> tuple[str, ...]:
+    """Each of `slugs` that has not landed nor been answered, one with no status too."""
+    return tuple(slug for slug in slugs if statuses.get(slug) not in STARTED)

@@ -3,8 +3,9 @@ SLUG now".
 
 A task queued after others (`Task.after`) starts when each of them landed or was answered. When
 one was dropped, what it waited for never came, and it waits for the owner's word. A queue by
-his order (`Task.order`) is lifted only by his word; a queue by a need that went is lifted by the
-read of the request again, with no `--after`. No count of tasks stops a start: by day each start
+his order (`Task.order`) is lifted only by his word before the tasks it names landed or were
+answered; a queue by a need that went, or by an order met, is lifted by the read of the request
+again, with no `--after`. No count of tasks stops a start: by day each start
 is the owner's own request (the owner, 2026-11-18: "Why block him?").
 """
 

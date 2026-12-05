@@ -30,12 +30,14 @@ KEEPS_MARK = frozenset((None, "criteria"))
 
 class Again(Frozen, frozen=True, kw_only=True):
     """What a read says or takes beyond its shape: that the owner wrote the request
-    (`--owner-wrote`), the order and the tasks it names, and the shape of the dropped task
-    this one goes on from."""
+    (`--owner-wrote`), the order and the tasks it names, the tasks of the queue before that
+    have not ended (`Parts.unended`), and the shape of the dropped task this one goes on
+    from."""
 
     owner_wrote: bool = False
     order: str | None = None
     after: tuple[str, ...] = ()
+    unended: tuple[str, ...] = ()
     origin: Shape | None = None
 
 
@@ -71,9 +73,11 @@ def fits(task: Task, given: Shape, again: Again) -> bool:
 
 
 def order_kept(task: Task, again: Again) -> str | None:
-    """The order the queue holds after the read: a task queued by an order keeps it
-    (`read.queued`), else the read's."""
-    if task.after and task.order is not None:
+    """The order the queue holds after the read (`read.queued`): his order while a task of the
+    queue before has not landed nor been answered (`Again.unended`), which the read keeps
+    since `read.removal_refusal` refuses one that drops it; else the read's. Once each task of
+    it ended, his order was met, and the queue after the read is not his."""
+    if again.unended and task.order is not None:
         return task.order
     return again.order
 

@@ -352,6 +352,54 @@ def test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only
     assert code(lambda: shaped(where, slug="other")) == "order"
 
 
+@pytest.mark.parametrize("ended", ["landed", "answered"])
+def test_a_read_again_drops_the_task_of_his_order_once_it_ended(
+    tmp_path: Path, ended: Status
+) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status=ended)
+    made(where, "second", status="building")
+    made(where, SLUG, status="queued", after=("first",), order="after first")
+    shaped(where)
+    task = read(where, SLUG).task
+    assert (task.status, task.after, task.order, task.hold) == (
+        "shaping",
+        (),
+        None,
+        None,
+    )
+    made(where, "other", status="queued", after=("second",), order="after second")
+    assert code(lambda: shaped(where, slug="other")) == "order"
+    assert read(where, "other").task.status == "queued"
+    both = ("first", "second")
+    made(where, "both", status="queued", after=both, order="after both")
+    assert code(lambda: shaped(where, slug="both")) == "order"
+    assert read(where, "both").task.after == both
+
+
+def test_a_read_past_his_met_order_keeps_no_order_of_his(tmp_path: Path) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status="landed")
+    made(where, "third", status="building")
+    fitted = replace(SHAPE, fits=True)
+    ordered = {"status": "queued", "after": ("first",), "order": "after first"}
+    made(where, SLUG, shape=fitted, **ordered)
+    shaped(where, Queue(after=("third",)))
+    task = read(where, SLUG).task
+    assert (task.status, task.after, task.order) == ("queued", ("third",), None)
+    assert task.shape is not None
+    assert not task.shape.fits
+    # the lead's own need: a read again with no --after lifts it
+    shaped(where)
+    assert read(where, SLUG).task.status == "shaping"
+    made(where, "other", **ordered)
+    shaped(where, Queue(order="after the footer"), slug="other")
+    other = read(where, "other").task
+    assert (other.after, other.order) == ((), "after the footer")
+    assert isinstance(other.hold, OwnerHold)
+    assert (other.hold.on, other.hold.line) == ("order", ORDER_WAIT)
+
+
 @pytest.mark.parametrize("status", ["building", "planned", "ready", "open"])
 def test_the_read_is_written_while_the_task_is_shaping_or_queued(
     tmp_path: Path, status: Status
