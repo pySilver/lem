@@ -655,6 +655,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--question": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [

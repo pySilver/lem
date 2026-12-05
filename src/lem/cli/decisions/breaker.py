@@ -6,10 +6,13 @@ It records the stop with its number, its cause and its document, and holds the t
 line `breaker N waits for the owner`. FILE is `breaker.md` of the task's folder unless named, in
 the form of `templates/breaker.md`, which it keeps as `breaker-N.md`: refused without one of its
 parts, without `handoff.md` beside it, with work in the worktree that no commit holds, while
-another breaker of the task waits, and for a task with its landing or ended.
+another breaker of the task waits, and for a task with its landing or ended. Its `say` is the
+one line the session shows: the breaker in plain words, the board's address of the task's
+thread in the owner's Inbox, where the board's server sends it, and that he may type his answer
+in the session.
 """
 
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 import click
 import msgspec
@@ -17,12 +20,11 @@ import msgspec
 from lem.app.decisions import breaker as breaking
 from lem.app.decisions.stopping import Asked
 from lem.app.landing.frame import bound
-from lem.cli import place
+from lem.cli import place, thread
 from lem.cli.words import choice
+from lem.kernel.envelope import Envelope
+from lem.model.owner import inbox_line
 from lem.store import places
-
-if TYPE_CHECKING:
-    from lem.records.decisions import Breaker
 
 type Cause = Literal["irreversible", "criteria"]
 type Irreversible = Literal["data", "system", "person", "money"]
@@ -37,12 +39,18 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     document: str | None = None
 
 
-def run(call: Call) -> Breaker:
-    """Trip the breaker, and hold the task."""
+def run(call: Call) -> Envelope:
+    """Trip the breaker, hold the task, and say its line with the thread's address."""
     folder = place.folder()
-    ports = bound(places.workspace(folder))
+    space = places.workspace(folder)
     asked = Asked(cause=call.cause, kind=call.irreversible, document=call.document)
-    return breaking.tripped(ports, folder, call.slug, asked)
+    made = breaking.tripped(bound(space), folder, call.slug, asked)
+    link = thread.link(space, call.slug)
+    return Envelope(
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(made)),
+        say=inbox_line.breaker(made.id, made.what, call.slug, link),
+    )
 
 
 COMMAND = click.Command(

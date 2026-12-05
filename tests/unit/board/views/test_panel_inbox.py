@@ -47,9 +47,9 @@ def test_criterion_6_a_question_in_the_inbox_links_to_its_thread_at_the_mac_and_
 ) -> None:
     """`main`'s `test_board_model.py` Inbox.test_criterion_6_a_question_sent_while_he_is_
     away_links_to_its_thread_at_the_tailnet_address, changed on 2026-12-01 and 2026-12-02: the
-    Inbox holds the question; the breaker's card names both places and links to
-    the thread, at the Inbox's own address on a page at the Mac and at its tailnet address on
-    a page through the door."""
+    Inbox holds the question; the breaker's card names the Inbox, with the owner's words typed
+    in the session as its one exception, and links to the thread, at the Inbox's own address
+    on a page at the Mac and at its tailnet address on a page through the door."""
     there = world(tmp_path)
     at_mac = f"{LOCAL}#thread={THREAD}"
     assert said(there) == inbox.Said(thread=at_mac, asks=True)
@@ -57,7 +57,9 @@ def test_criterion_6_a_question_in_the_inbox_links_to_its_thread_at_the_mac_and_
     assert breaker is not None
     assert breaker.breaker is not None
     (way,) = [one for one in breaker.breaker.ways if one.kind == "inbox"]
-    assert way.said == "Answer in the task’s session on the Mac, or in the Inbox."
+    assert way.said == (
+        "Answer in the Inbox, or type your answer in the task’s session on the Mac."
+    )
     assert way.link is not None
     assert way.link.href == at_mac
     assert breaker.breaker.where is None

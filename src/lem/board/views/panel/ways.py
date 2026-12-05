@@ -1,6 +1,9 @@
 """The ways from a thing that waits for the owner to where he answers it (`board_task.
 session_action` and `inbox_action` on `main`): the task's session while it lives, that none does,
-and the task's thread in the Inbox or why the phone cannot open it. The click that goes to the
+and the task's thread in the Inbox or why the phone cannot open it. A question has one place, and
+the moment decides it (`docs/plans/2026-12-05-one-question-one-place.md`): the session for a
+talk's wait, and for every other the Inbox, where his words typed in the session are the one
+exception. The click that goes to the
 session is the header's and the row's (`go.py`): a way names the session in words, so that the
 panel shows the click once."""
 
@@ -10,7 +13,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.parts import Link
 from lem.board.inputs.ways import Way
 from lem.board.views import sessions
-from lem.board.views.panel import go, inbox, opening
+from lem.board.views.panel import go, inbox, opening, talks
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -66,7 +69,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(link),)
+        return (asked_way(link, talk=talks.talking(seen)),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
@@ -75,9 +78,15 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
     return (*session_ways(world, seen), note)
 
 
-def asked_way(link: Link) -> Way:
-    """A question in the Inbox: he answers in the task's session or there."""
-    answer = "Answer in the task’s session on the Mac, or in the Inbox."
+def asked_way(link: Link, *, talk: bool) -> Way:
+    """A question in the Inbox: in a talk, its one place is the task's session (a question
+    that an older release sent there too); else the Inbox, or his words typed in the
+    session."""
+    if talk:
+        return Way(said="Answer in the task’s session on the Mac.")
+    answer = (
+        "Answer in the Inbox, or type your answer in the task’s session on the Mac."
+    )
     return Way(said=answer, link=link, kind=INBOX)
 
 

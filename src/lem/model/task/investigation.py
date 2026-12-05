@@ -1,7 +1,10 @@
 """What the investigation of a bug or of a question found, in the one form the landing and the
 board read (`project.investigation_form` on `main`): its kind, the call that sets the next
 path, one line (the cause, the answer, or what was tried), the cause's place, and for a fix
-whether the bug was reproduced. Its record ends the investigation's span."""
+whether the bug was reproduced. Its record ends the investigation's span. A bug that was not
+reproduced waits for one more fact from the owner, whose one place is the server's message in his
+Inbox: its question (each try in a few words, and the one fact asked) is the hold's line, which
+the message shows (`docs/plans/2026-12-05-one-question-one-place.md`, task 3)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -9,7 +12,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import holds, spans
+from lem.model.task import fact, holds, spans
 from lem.records.base import Frozen
 from lem.records.work import Investigation
 
@@ -25,13 +28,13 @@ type FoundKind = Literal["bug", "none", "question", "unreproduced"]
 CALLS = MappingProxyType(
     {"fix": ("small", "full", "not-a-bug", "not-reproduced"), "question": ("answer",)}
 )
-UNREPRODUCED = "not-reproduced"
+UNREPRODUCED = fact.UNREPRODUCED
 # The calls of a plain cause, which has a place.
 PLAIN = frozenset(("small", "full"))
-FACT = "the investigation waits for one more fact"
 FORM = (
     "lem task investigated SLUG --kind fix|question --call CALL --line TEXT "
-    "[--where PATH:SYMBOL] [--reproduced|--not-reproduced, for a fix]"
+    "[--where PATH:SYMBOL] [--reproduced|--not-reproduced, for a fix] "
+    "[--question TEXT, with --call not-reproduced]"
 )
 
 
@@ -44,6 +47,7 @@ class Findings(Frozen, frozen=True, kw_only=True):
     found: FoundKind | None = None
     where: str | None = None
     reproduced: bool | None = None
+    question: str | None = None
 
 
 def common_refusal(given: Findings) -> str | None:
@@ -92,7 +96,7 @@ def investigation(
 ) -> Investigation:
     """The investigation's record from its findings, the report's path in the task's folder
     and the moment; refused when the findings are not in their form."""
-    why = common_refusal(given) or fix_refusal(given)
+    why = common_refusal(given) or fix_refusal(given) or fact.refusal(given)
     if why is not None:
         raise Refusal(
             "investigation",
@@ -111,11 +115,14 @@ def investigation(
     )
 
 
-def investigated(record: Record, *, found: Investigation, now: Moment) -> Record:
+def investigated(
+    record: Record, *, found: Investigation, now: Moment, question: str | None = None
+) -> Record:
     """The record with the investigation's findings, and its span ended when it is open; a
-    bug that was not reproduced waits for one more fact from the owner, in the same write."""
+    bug that was not reproduced waits for one more fact from the owner, in the same write,
+    with the question `question` in the hold's line."""
     task = replace(record.task, investigation=found)
     written = spans.ended_if_open(replace(record, task=task), "investigation", now)
     if found.call != UNREPRODUCED:
         return written
-    return holds.waiting(written, on="fact", line=FACT, now=now)
+    return holds.waiting(written, on="fact", line=fact.line_of(question), now=now)

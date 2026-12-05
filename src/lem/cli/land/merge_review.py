@@ -2,7 +2,8 @@
 
     lem land merge-review SLUG [--file FILE|--no-answer] [--tip TIP] [--base BASE] [--dispatch N]
 
-The step `land-merge` owns it.
+The step `land-merge` owns it. A read after which the merge is the owner's word says the one
+line of his Inbox question, with the board's address of the task's thread.
 """
 
 from typing import TYPE_CHECKING
@@ -11,7 +12,9 @@ import click
 import msgspec
 
 from lem.app.landing import mergeread
-from lem.cli import checks, place
+from lem.app.landing.called_line import Reply
+from lem.cli import checks, place, thread
+from lem.store import places
 
 if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
@@ -33,8 +36,10 @@ def run(call: Call) -> Envelope:
     `--tip` and `--base` that dispatch `--dispatch` started."""
     tip, base = call.tip, call.base
     brief = (tip, base, call.dispatch) if tip and base else None
+    folder = place.folder()
+    link = thread.link(places.workspace(folder), call.slug)
     return mergeread.run(
-        place.folder(), call.slug, call.reply, brief, no_answer=call.no_answer
+        folder, call.slug, Reply(call.reply, call.no_answer, link), brief
     )
 
 
