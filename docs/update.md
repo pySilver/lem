@@ -10,10 +10,9 @@ claude plugin marketplace update lem
 claude plugin update lem@lem --scope project
 ```
 
-Then start a new session, which loads the new plugin and replaces the board server. The first
-board page that you open then shows one note with the new release and the release that it
-replaced. Update the plugin in each repository: one board server serves them all. `lem doctor`
-shows each one you missed.
+Then start a new session, which loads the new plugin and replaces the board server. The board
+shows no note about the update. Update the plugin in each repository: one board server serves
+them all. `lem doctor` shows each one you missed.
 
 From the release after 0.4.2, the board server also replaces itself a few seconds after an
 update removes or changes its files. This occurs when:

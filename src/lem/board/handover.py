@@ -5,9 +5,8 @@ Every LOOK seconds the server looks at its install. When an update replaced it, 
 answer to `GET /api/server` says why, and the server starts `lem serve ensure` of the installed
 Lem once for each reason, as the serve hook does, with its output in the server's log. That
 `ensure` stops this server, whatever its release, and starts its own: the swap of a newer
-install, with the board's update notice when the release is higher. With no installed Lem, or
-when that `ensure` leaves this server as it is, the server says why in its log and keeps
-serving what it can.
+install, with no note of its own on the board. With no installed Lem, or when that `ensure`
+leaves this server as it is, the server says why in its log and keeps serving what it can.
 """
 
 import os
