@@ -131,8 +131,53 @@ def test_the_digests_monday_is_the_newest_monday_0800_local_time() -> None:
     assert week.monday_of(MONDAY - minute) == LAST_MONDAY
     assert week.monday_of(MONDAY) == MONDAY
     assert week.monday_of(MONDAY + timedelta(days=6, hours=15, minutes=59)) == MONDAY
-    window = week.window_of(MONDAY, None)
-    assert (window.monday, window.after) == (date(2026, 12, 7), LAST_MONDAY)
+    window = week.window_of(MONDAY, LAST_MONDAY)
+    assert (window.monday, window.after, window.until) == (
+        date(2026, 12, 7),
+        LAST_MONDAY,
+        MONDAY,
+    )
+    first = week.first_of(MONDAY + timedelta(days=5))
+    assert (first.monday, first.after, first.until) == (
+        date(2026, 12, 7),
+        MONDAY,
+        MONDAY,
+    )
+
+
+def test_the_first_look_with_no_record_sends_nothing_and_the_next_monday_tells_the_week_after(
+    tmp_path: Path,
+) -> None:
+    """Decision 24: Lem reaches the Mac on Saturday 2026-12-05, with no `digest.json`; its
+    first look sends nothing and marks Monday 2026-11-30 done at its 08:00. A task merged on
+    Monday 2026-11-30 at 07:00 stays out of every digest; one merged on Thursday 2026-12-03 is
+    in the digest of Monday 2026-12-07 08:00, which covers the 7 days from 2026-11-30 08:00."""
+    where = workspace(tmp_path / "book")
+    tasks.create(
+        where.state, merged("before-the-week", LAST_MONDAY - timedelta(hours=1))
+    )
+    thursday = datetime(2026, 12, 3, 16, 0, tzinfo=ZONE)
+    tasks.create(where.state, merged("on-thursday", thursday))
+    owners = Inbox()
+    saturday = datetime(2026, 12, 5, 10, 30, tzinfo=ZONE)
+    assert looked(where, "macbook", saturday, owners) is None
+    assert owners.taken == []
+    saved = digest_store.read(where.state)
+    assert (saved.monday, saved.at, saved.message, saved.pending) == (
+        date(2026, 11, 30),
+        LAST_MONDAY.astimezone(UTC),
+        None,
+        None,
+    )
+    assert looked(where, "macbook", MONDAY - timedelta(minutes=1), owners) is None
+    assert owners.taken == []
+    assert looked(where, "macbook", MONDAY, owners) is None
+    [told] = owners.taken
+    assert told["subject"] == (
+        "book on macbook: 1 task merged in the week before Monday 2026-12-07"
+    )
+    assert "`on-thursday`" in str(told["body"])
+    assert "before-the-week" not in str(told["body"])
 
 
 def test_criterion_5_one_digest_for_each_machine_at_0800_and_none_after_a_restart(

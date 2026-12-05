@@ -1,11 +1,13 @@
 """The week of the owner's digest: it is due from Monday 08:00 local time until the next Monday
 08:00, and it covers the tasks whose merge Lem recorded since the digest before.
 
-Each digest's window runs from the moment the digest before went (7 days before its Monday 08:00
-for the first one) to the moment this one goes, so each merge is in exactly one digest, by the
-moment Lem recorded it (`Merged.at`, which `model/landing/reconcile.made` writes). A server that did
-not run at 08:00 sends at its first look after it, up to the next Monday; a week the server never
-ran in has no digest of its own, and the next digest holds its merges.
+Each digest's window runs from the moment the digest before went to the moment this one goes, so
+each merge is in exactly one digest, by the moment Lem recorded it (`Merged.at`, which
+`model/landing/reconcile.made` writes). A repository's first look, with no digest before it, sends
+nothing: it marks the newest Monday 08:00 done, at that moment (`first_of`), and the next Monday's
+digest covers the 7 days from it. A server that did not run at 08:00 sends at its first look after
+it, up to the next Monday; a week the server never ran in has no digest of its own, and the next
+digest holds its merges.
 """
 
 from datetime import date, datetime, timedelta
@@ -40,12 +42,16 @@ def monday_of(local: datetime) -> datetime:
     return began if began <= local else began - WEEK
 
 
-def window_of(local: datetime, last: datetime | None) -> Window:
-    """The window of a digest that goes at `local`, after the digest that went at `last` (none
-    for the first one)."""
+def first_of(local: datetime) -> Window:
+    """The window that a repository's first look at `local` marks done and sends nothing of: its
+    newest Monday 08:00, which starts and ends it, so the next digest's merges count from there."""
     monday = monday_of(local)
-    after = monday - WEEK if last is None else last
-    return Window(monday=monday.date(), after=after, until=local)
+    return Window(monday=monday.date(), after=monday, until=monday)
+
+
+def window_of(local: datetime, last: datetime) -> Window:
+    """The window of a digest that goes at `local`, after the digest that went at `last`."""
+    return Window(monday=monday_of(local).date(), after=last, until=local)
 
 
 def inside(moment: datetime, window: Window) -> bool:

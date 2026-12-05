@@ -1,10 +1,12 @@
 """The weekly digest of what merged, one Inbox message for each repository on each machine
-(the plan of 2026-12-05, task 4; the task's decisions 6, 11, 16 and 19).
+(the plan of 2026-12-05, task 4; the task's decisions 6, 11, 16, 19 and 24).
 
 The board server's look at the Inbox asks it first, before the look's early return when nothing
 waits for the owner. It is due from Monday 08:00 local time while `digest.json` does not name
-that Monday (`week.py`); it waits for no look at GitHub. It reads the `task.json` of each task in
-this checkout's state folder, so only the tasks of this machine, which the prune keeps. A week
+that Monday (`week.py`); it waits for no look at GitHub. The first look of a repository with no
+`digest.json` sends nothing and marks the newest Monday done at its 08:00, so the first digest
+goes on the Monday after it and covers the 7 days before. It reads the `task.json` of each task
+in this checkout's state folder, so only the tasks of this machine, which the prune keeps. A week
 with no merge is marked done and sends nothing. The step catches its own fault: the look goes on
 to the merge questions, the fault is the Inbox record's problem of that look, and the server's
 log has it once while it stays the same.
@@ -52,16 +54,27 @@ def step(
 def looked(
     where: Workspace, local: week.Local, transport: httpx.BaseTransport | None
 ) -> None:
-    """Send the digest that waits for its receipt, or the one that is due, under the lock."""
+    """Send the digest that waits for its receipt, or the one that is due, or mark the first
+    look's Monday done, under the lock."""
     guard.writable(where.state)
     with locks.held(where.state / digest_store.LOCK):
         saved = digest_store.read(where.state)
         if saved.pending is not None:
             finished(where, saved.pending, transport)
             return
+        if saved.at is None:
+            first(where, week.first_of(local.at))
+            return
         window = week.window_of(local.at, saved.at)
         if saved.monday != window.monday:
             due(where, local, window, saved, transport)
+
+
+def first(where: Workspace, window: week.Window) -> None:
+    """Mark the first look's Monday done at its 08:00 and send nothing: the week before it ran
+    before the repository had a digest."""
+    done = digest_store.Digested(monday=window.monday, at=window.until.astimezone(UTC))
+    digest_store.write(where.state, done)
 
 
 def due(

@@ -1,8 +1,8 @@
 """The weekly digest's record of one repository, `state/digest.json`: the Monday of the last
-digest that went or that had no merge to tell, its moment, the Inbox's message, and the digest
-built and not yet received (`pending`); and, in the server's memory, the step's last fault that
-its log has (`Said`), so that a fault that stays, a record that does not read too, is in the
-log once and not at each look.
+digest that went, that had no merge to tell or that the repository's first look marked done, its
+moment, the Inbox's message, and the digest built and not yet received (`pending`); and, in the
+server's memory, the step's last fault that its log has (`Said`), so that a fault that stays, a
+record that does not read too, is in the log once and not at each look.
 
 A new file, which no release before reads (the two-release rule of AGENTS.md). The digest goes in
 two writes: the message is kept here before its send, and its Monday and moment are kept after the
@@ -37,8 +37,8 @@ class Pending(Frozen, frozen=True, kw_only=True):
 
 class Digested(Frozen, frozen=True, kw_only=True):
     """The last digest of the repository: its Monday, its moment (the start of the next one's
-    window), the Inbox's id of its message (None for a week with no merge), and the digest that
-    waits for its receipt."""
+    window), the Inbox's id of its message (None for a week with no merge and for the first
+    look's Monday), and the digest that waits for its receipt."""
 
     monday: Day | None = None
     at: Moment | None = None
