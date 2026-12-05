@@ -64,7 +64,16 @@ flowchart TD
    stages does not change. Tests: the run of criterion 1 as a unit case in
    `tests/unit/owner/test_alone_rule.py` (the rule) and `tests/unit/owner/test_alone_criteria.py`
    (the approval over his No), each failing on `main` before the fix. Also a case that a night's
-   task with no word since its open keeps the night's path.
+   task with no word since its open keeps the night's path. Step 6 of criterion 1 stays in the
+   owner's words; the command it names takes its file, as `cli/criteria/approve.py`, `wrong`,
+   requires (question 7 of the plan talk). So the case of the approval over his No in
+   `tests/unit/owner/test_alone_criteria.py` takes the command's own words for step 6, `lem
+   criteria approve tidy-export-names --file FILE --alone` with the task's criteria file: `wrong`
+   of `cli/criteria/approve.py` finds nothing wrong in them, and `run` of the same module with
+   their `Call` (`slug`, `path`, `alone`) returns the approval by `alone` and writes it in the
+   record. On `main` that `run` is refused with `said-no`. No test of this repository calls a
+   command through Click's runner, so the case calls the command's `Call`, `wrong` and `run`, as
+   the command does after Click parses the line.
 2. **"busy" between joined machines: the same word sweeps again, and a late "busy" marks no task
    whose "with me" is newer.** Criteria 2 and 4.
    - `src/lem/addons/peers/busy_take.py` and `busy_word.py`: at a look that finds the same
