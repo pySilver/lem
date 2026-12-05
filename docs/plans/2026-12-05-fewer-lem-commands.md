@@ -94,9 +94,14 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
 
 ## Decisions
 
-- **A seat with no place in his words goes to this repository on this machine** (`--local`), and
-  Lem says the file it wrote; it is the narrower of the two, and criterion 5's question comes when
-  his words fit both. It rests on the `set` row's own two places.
+- **A seat whose place his words name is written there with no question; words with no place get
+  criterion 5's one question, with this repository on this machine as the guess.** "here" or
+  "this repository" is `--local`, "every repository" or "this machine" is `--home`; "use
+  codex/gpt-6.2-sol:high as the reviewer" fits both of the old rows, so it gets "Set the reviewer
+  to codex/gpt-6.2-sol:high for this repository on this machine? (y/n)", since the two places act
+  differently when the repository's own file names a reviewer (`docs/settings.md`, "Which file
+  wins"). Lem says the seat and the file it wrote. It rests on criterion 5 and on the `set` row's
+  two places (question 6 of the talk).
 - **`/lem plan WORDS` typed from habit reads as plain words that ask for a plan only**, so it still
   stops after the plan; the ask keeps his words as he typed them, but for a ticket, whose ask is
   its text (`stages/new.md`, "Open the task" step 1). It rests on his rule that each
