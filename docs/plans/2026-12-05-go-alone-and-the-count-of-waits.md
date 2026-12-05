@@ -501,7 +501,7 @@ task's record, written into the plan in `a160f8fcd` and `122f8ecc5`):
 | 14 | 10 | gate, cheap | Lem's clock for a first send (the plan as it stood) |
 | 15 | 13 | personas, 2 of 2 | the asks' questions, after his yes by the moment they reached him |
 
-Nine picks reversed the kept decision and three kept it; for question 15 both personas chose
+Ten picks reversed the kept decision and three kept it; for question 15 both personas chose
 against the lead's pick, and the plan takes theirs. No pick tripped the breaker, and none changes
 an approved criterion; decision 5 departs from criterion 10's words "counts in the week it ended"
 for a reply Lem reads after that week's digest, and says so.
