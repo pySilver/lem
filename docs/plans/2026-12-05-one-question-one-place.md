@@ -1,0 +1,200 @@
+# One question, one place
+
+careful: yes, because it reaches three of the owner's topics: "A task's record is lost or wrong" (a new key on every ask, and the ends of a page), "A decision that is the owner's is taken without him" (the picks of "go alone" and "busy" over an open page, and where his yes to the criteria is asked), and "A change bends a ruling of the owner" (the ruling bullet on focus, and the place of each question).
+
+## Acceptance criteria
+
+Size: full, because it changes where every question of a task goes, the asks' records, the server's own messages, the board's text, and the texts that say where the owner answers.
+
+1. In a talk, a question of a task waits only in its session, and the task's Inbox thread gets nothing of it, now or later. A talk is a task that runs with the owner (no "go alone", no "busy") while its request, its order, its interview or its criteria wait for his answer: also when the board's server opened its session, when the criteria are asked again after a change, and for a task of the night that his "with me" took back.
+   1. The task gift-note runs with the owner and is in its interview; the server opened its session from the queue.
+   2. Its session asks "Keep the empty cell for a missing note?" with a bare Yes and No: it is one line in the terminal.
+   3. Its next ask holds three questions with context: it is one Plannotator page over the session.
+   4. The Inbox thread gift-note gets no message for either, also after `lem ask show` and after the server's next look; an unclear request or order of a task with him is asked in its session too, and the server sends no message for it.
+2. In a talk, the criteria for the owner's yes are asked in the session only, with no Inbox message and no attached copy of `criteria.md`: the set of the standard track is one page over the session, and the one criterion of the fast track is one line with a bare Yes and No. His yes or his note on that page, or typed in the session, is his answer, and his typed yes closes the open page. The owner leaves the Mac with the criteria of gift-note open: they wait in the session, and nothing moves them to the Inbox.
+3. Past the owner's yes, in a task that runs with him, a question of the task's session goes to the task's Inbox thread only: no page opens and no question is asked at the Mac. In the session it is one line that shows the question itself, the thread's link, and that he may type his answer there. After "go alone" or "busy" no question is asked at all: each takes its recommended option, logged, as today.
+   1. The criteria of gift-note are approved, and its session needs his answer to a question after his yes: "May the export keep the old column name for one release?"
+   2. The thread gift-note has the question; no page opens over the session, also when the owner looks at that session.
+   3. The session shows one line: the question, the thread's link, and "or type your answer here".
+4. The server's own questions of a task (a breaker, a plan to read, a merge that calls the owner, a blocked task) go to the task's Inbox thread only. The session shows one line, written when the thing happens and not later: what it is in plain words, the thread's link, and that he may type his answer there; it asks nothing more.
+   1. The build of price-rounding trips breaker 1, because the next step would delete the old price table.
+   2. The session shows at once: "Breaker 1: the next step deletes the old price table. Answer in the Inbox (link), or type your answer here."
+   3. The server sends breaker 1 to the thread price-rounding; the session shows no page and no second question.
+5. The one exception: the owner's words typed in the task's session answer an Inbox question of that task, and Lem withdraws the question in the Inbox (the server, at its next look, for its own questions). A typed "merge" merges only the commit that the Inbox question named, as today. He types "help: keep the old table and add a new one" in the session price-rounding while breaker 1 waits: his help is recorded from the terminal, and the thread shows breaker 1 as no longer asked.
+6. "go alone" or "busy", said while a page of a talk is open, ends the page, and each of its questions takes its recommended option, logged as a decision of Lem's; a question with no recommended option (one that asks for a name or a number) takes the session's own guess, logged the same way. Criteria that somebody else wrote stay with the owner under "busy": their page stays open. The owner has the interview page of gift-note open with two questions and types "busy" in another session: the page closes, the two recommended options are taken, and both are in the task's decisions.
+7. What served only the second place is gone: an Inbox answer to a question of a talk, the withdrawal of its Inbox copy, "answered before" between the page and the Inbox, `lem ask took --inbox` for a question of a talk, the later send of a talk's question that has no Inbox receipt, and the refusal of a talk's question when no Inbox runs. The end `stopped` of `lem ask page` stays only for a page that "go alone" or "busy" ended. The ask of a talk on gift-note is put while Plannotator's Inbox is down: it is asked in the session, and nothing refuses it.
+8. A record of an ask that Lem 0.4.23 (`BEFORE`) wrote still reads, with its pages, its answers from the Inbox and its owed withdrawals, and a record the new code writes from it still holds each old key. A question of a talk that 0.4.23 already sent to the Inbox and that still waits can still be answered there after the update. An ask of 0.4.23 whose page ended `stopped` and whose answer came from the Inbox reads in the new Lem, and its next write keeps `receipt`, `due` and `source: "inbox"`.
+9. Each text that says where the owner answers says one place for each question and the moment that decides it, and explains "go alone", "busy" and "the night" where it uses them: `skills/lem/harness/claude-code/ask-owner.md` (its sentence "No question falls back to a page or a line alone" is gone), `skills/lem/prompts/session.md`, each stage file and prompt that asks him, `docs/when-lem-needs-you.md`, `docs/phone.md`, the board's line "Answer in the task's session on the Mac, or in the Inbox", and the ruling bullet on focus in `docs/rulings/rulings.md`, which no longer says that a question of a talk waits in his Inbox. A search for "first answer counts" and "in the other places" in `skills/`, `src/lem/board/` and `docs/` outside `docs/plans/` finds no text that says a question waits in two places.
+
+## How it works
+
+The moment decides the place of each question.
+
+```mermaid
+flowchart TD
+  Q["A question of a task"] --> A{"Did the owner say go alone or busy?"}
+  A -->|"yes"| R["No question: the recommended option is taken and logged"]
+  A -->|"no"| S{"Does his request, order, interview or criteria wait?"}
+  S -->|"yes: a talk"| K{"One simple question?"}
+  K -->|"yes"| L["A line in the terminal of the session"]
+  K -->|"no, or the criteria"| P["One page over the session"]
+  S -->|"no: past his yes, or the server's breaker, plan, merge, block"| I["The task's thread in the Inbox only"]
+  I --> T["The session shows one line: the question, the link, type here"]
+```
+
+## Tasks
+
+1. **The place of an ask.** One rule in the model gives each ask of a task its place: the session
+   (a talk), the Inbox (every other case), or Lem's pick (the task goes alone, as today). A talk is
+   criterion 1's: the task takes no options (`alone_read.takes_options` is false) and its hold is
+   the owner's on `request`, `order`, `interview` or `criteria`. The rule is a function of the task
+   and the machine's word, in `src/lem/model/asks/` beside `kind.py`, and `past_yes` keeps only
+   its use for the whole-picture check of `checked.py`.
+   - `lem ask put` and `lem ask put --criteria` write a talk's ask with the new key `place:
+     "session"` on `Ask` (`records/asks.py`; default `"inbox"`, so each ask of the release before
+     reads as one the Inbox took or owes), send nothing, call no `inboxes.running`, and attach no
+     copy of `criteria.md`. Its `say` is the line's prompt alone for a line, and the `lem ask page`
+     line for a page. An Inbox ask is sent as today, and its `say` is one line: the question (the
+     prompt of a one-question ask, else the title), the thread's link, and "or type your answer
+     here"; the whole-picture checks of a page past his yes stay.
+   - `kept.unsent` returns no ask whose `place` is `session`, so neither `lem ask show` nor the
+     server's `carried.unsent` ever sends a talk's ask.
+   - `lem ask page` refuses an ask whose `place` is `inbox`, with a code of its own and a fix that
+     says the question waits in the Inbox, and the owner may type his answer in the session.
+   - The server makes no message for a talk's `request` or `order` hold (`addons/inbox/source.py`,
+     `shaped`, with the task's mode and the machine's word); a task that goes alone keeps today's
+     message.
+   - Serves criteria 1, 2, 3, 7, 8. Files: `src/lem/records/asks.py`, `src/lem/model/asks/kind.py`
+     (or a new module beside it), `src/lem/model/asks/kept.py`, `src/lem/app/asks/put.py`,
+     `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/criteria_ask.py`,
+     `src/lem/app/asks/page_start.py`, `src/lem/app/asks/send.py` (no send of a session ask),
+     `src/lem/addons/inbox/source.py`, and their tests in `tests/unit/asks/` and
+     `tests/unit/owner/`.
+2. **A page's end, and "go alone" or "busy" over an open page.**
+   - An answer typed in the session (`lem ask took --typed`, `lem criteria approve --source
+     typed`, `lem criteria change --typed`) to a talk's ask closes its open page, and the page's
+     end is `answered`, never `stopped`: `owed.stopped` takes the end it writes, and
+     `page_wait.program_ended` reads any end on record as Lem's close of the page, not only
+     `stopped`. `lem ask page` then says that the answer came typed in the terminal.
+   - "go alone" or "busy" ends a talk's open page with `stopped` and takes each question's
+     recommended option (`alone_word`, `alone_picks`), as today. A talk's ask has no receipt, so
+     `owed.settled` writes no `held_withdrawal` for an ask whose `place` is `session`, and no
+     withdrawal is due for it. A pick with no option still waits for the session's own guess,
+     logged as a decision of Lem's (`Went.picks`), and the stage text says so (task 5).
+   - Under "busy", the criteria of a request somebody else wrote stay open (`criteria_his`), and a
+     page of them stays open.
+   - What served only the second place goes: the `stopped` end of `lem ask page` that says "The
+     owner answered elsewhere", the stop of a page after an Inbox answer, and each branch that
+     binds a page's answer to an Inbox reply of the same question. The late-reply logic stays for
+     the one exception (an answer typed in the session to an Inbox question, then a late reply in
+     the Inbox): it is source-agnostic, and a record of the release before still needs it.
+   - A test reads an ask record of the release before with a page that ended `stopped`, an answer
+     of `source: "inbox"`, a `receipt` and a `due` withdrawal, takes one step on it, and finds each
+     old key in the record it writes (criterion 8, beside the two old-record tests that exist).
+   - Serves criteria 2, 6, 7, 8. Files: `src/lem/model/asks/owed.py`,
+     `src/lem/model/asks/answer_owes.py`, `src/lem/model/asks/criteria_asks.py`,
+     `src/lem/app/asks/page.py`, `src/lem/app/asks/page_wait.py`, `src/lem/app/asks/page_stop.py`,
+     `src/lem/app/asks/took_typed.py`, `src/lem/model/asks/unread.py`, `src/lem/model/asks/late.py`,
+     `src/lem/app/criteria/answer_asks.py`, and their tests (`test_took.py`, `test_page.py`,
+     `test_late_reply.py`, `test_show.py`, `tests/contract/test_ask_page.py`,
+     `tests/unit/owner/test_busy.py`, `test_go_alone.py`, `test_lem_takes_options.py`).
+3. **The server's own questions: the Inbox only, and one line at once.**
+   - The command that puts a task in such a wait says, in its `say`, the one line of criterion 4:
+     what it is in plain words, the link to the task's thread, and "or type your answer here".
+     These are `lem decisions breaker` (a breaker), the lead's move to `planned` with the line
+     "the owner reads the plan" (a plan to read), the record of a merge review that calls the owner,
+     and the commands that write a `blocked` hold from a session. The builder lists each command it
+     changed, and each source of the four waits it found that no session writes (the server's own
+     block), in its report.
+   - The link is the board's own address for the task's thread, `BOARD/inbox/SLUG`, which the
+     board answers with a redirect to the task's thread at the Inbox's address the viewer reaches
+     (the Mac's, or the tailnet's), as `board/views/panel/inbox.py` finds it today; before the
+     server sent the thing, it answers a short page that says the message is on its way and to
+     reload. The command cannot give the thread's own link: the server sends the message only when
+     the session's turn ended (`model/owner/held.py`, `hold_rows`) and one look later, and the
+     Inbox gives a thread its id only with its first message.
+   - The owner's typed answer to such a question stays the one exception: it is recorded from the
+     terminal, and the server withdraws the question at its next look, as it does today for a wait
+     that no longer waits. A typed "merge" merges only the commit the Inbox question named
+     (`model/landing/merge_asked.py`), as today. A test holds both.
+   - The board's line "Answer in the task's session on the Mac, or in the Inbox"
+     (`board/views/panel/ways.py`, `asked_way`) says one place by the moment: the session for a
+     talk's wait, the Inbox with the typed exception for the rest.
+   - Serves criteria 4, 5, and the board's part of 9. Files: `src/lem/cli/decisions/breaker.py`
+     and its app module, the planned and blocked moves in `src/lem/app/tasks/`, the merge call in
+     `src/lem/app/landing/`, a new route under `src/lem/board/` and its view, `src/lem/board/views/
+     panel/ways.py`, `src/lem/board/views/panel/inbox.py`, and their tests.
+4. **The texts of where the owner answers.** Each text that says where he answers says one place
+   for each question and the moment that decides it, and explains "go alone", "busy" and "the
+   night" where it uses them.
+   - `skills/lem/harness/claude-code/ask-owner.md`: a talk's ask is a line or a page in the session
+     and nothing else, with no Inbox and no refusal when the Inbox is down; an ask past his yes goes
+     to the Inbox only, with its one line; the typed answer is the one exception; the sentence "No
+     question falls back to a page or a line alone" goes; "A page's end" loses "he answered
+     elsewhere"; "Who sends" and `lem ask show` lose the later send of a talk's ask; the criteria's
+     ask in a talk has no copy attached.
+   - `skills/lem/prompts/session.md` ("While the owner is needed", "the first one closes it in the
+     other places"), `skills/lem/SKILL.md` (line 30, "or in its thread in his Inbox"),
+     `skills/lem/harness/claude-code.md` (`mark-waiting`), `skills/lem/harness/README.md`, and each
+     stage and prompt that asks him: `stages/interview.md`, `new.md`, `init.md`, `breaker.md`
+     ("the first answer counts"), `correct.md`, `plan.md` (step 3: the plan to read is the Inbox's,
+     with no page at the Mac), `land.md`, `feature.md`, `status.md`, `prompts/landing.md`.
+   - `docs/when-lem-needs-you.md`, `docs/phone.md`, `docs/board.md`, and the ruling bullet on focus
+     in `docs/rulings/rulings.md` (line 230), which no longer says that a question of a talk waits
+     in his Inbox; his yes to criterion 9 is his yes to those new words.
+   - The search of criterion 9 (`first answer counts`, `in the other places`) in `skills/`,
+     `src/lem/board/` and `docs/` outside `docs/plans/` finds no text that says a question waits in
+     two places; the builder reports the search's output. A backlog item that the search finds is
+     read: one that this change makes moot leaves by the item format's `git rm`, and one that still
+     holds keeps its defect and loses the sentence of two places.
+   - Serves criterion 9. Files: the ones named above. No test: a stage file's test is a real task;
+     the docs are built once with `zensical build --clean`, and each chart that changes is drawn on
+     the built site.
+5. **The sweep.** A fresh builder reads the diff of tasks 1 to 4 against criterion 7 and the list of
+   paths that served only the second place, removes each one left (a function no caller reaches, a
+   refusal code no command raises, a branch of a `Literal` no write produces, a test of a removed
+   path), keeps each value of a `Literal` that a record of the release before can hold, and reports
+   the removals with numbers (functions, lines, tests). It files the defect of `outside.md`
+   (`src/lem/app/asks/inbox_words.py:35-50` reads the records of every task to check one task's
+   questions) by the bar of rule 6. Serves criteria 7 and 8. Files: what the sweep finds.
+
+## Decisions of the plan
+
+- **A talk is told by the hold, not by an approval.** Criterion 1's own words name the waits
+  (request, order, interview, criteria) and the mode, so the rule reads the hold and
+  `takes_options`. It rests on the grilling's two obstacles, checked in the code:
+  `model/criteria/approve.py:124` keeps an approval when the criteria change, and
+  `model/criteria/approvers.py:63-80` approves the fast track's one criterion in his name, so an
+  approval does not tell a talk. A wait of his on a `fact`, a `step` or a `plan` is no talk, and its
+  question goes to the Inbox (the ruling: "In each other case it is the task's thread in the
+  Inbox"). This replaces the wording of decision 4 of the interview (`past_yes` false), whose
+  meaning it keeps.
+- **A new key, `place`, on the ask.** A talk's ask stays on the record (decision 5: "go alone"
+  takes its picks from the record, and the pull request lists them), and nothing may send it later.
+  An ask with no receipt is today an ask still owed to the Inbox (`kept.unsent`), so only a key can
+  tell the two. Its default, `"inbox"`, is what every ask of the release before was, and the
+  release before reads a record with the key, since msgspec ignores a field it does not know
+  (`records/base.py`, `Frozen`). No value of a `Literal` goes.
+- **A typed answer closes a page as `answered`.** Criterion 7 keeps `stopped` only for a page
+  that "go alone" or "busy" ended; criterion 2 has his typed yes close the open page. A page that
+  Lem closes because its questions were withdrawn for another reason (`lem ask close` of a parked
+  or dropped task, the criteria asked again) also ends `stopped`: it is no answer from a second
+  place, which is what criterion 7 removes. Undo: a criterion that names another end for it.
+- **Under "busy", criteria put while "busy" holds go to the Inbox.** A talk excludes "busy"
+  (criterion 1), and only a page already open stays (criterion 6). Undo: a criterion that keeps
+  them in the session.
+- **The link of the server's question is the board's address of the thread.** The thread's own id
+  exists only after the server's first message, which comes after the session's turn ends
+  (`hold_rows`), so a line "written when the thing happens" cannot hold it. The board already finds
+  the thread of a task's waits (`panel/inbox.py`), and a redirect is a view, which the ruling on the
+  board allows ("a view: no form and no button answers, starts or merges"). The harm without it: the
+  line has no link at the moment it is written. Its cost on a small task: nothing to do, one route.
+  Undo: the line gives the Inbox's address and the thread's name instead.
+
+## What it will not verify
+
+- A real Plannotator page over a real session with the owner at the Mac: the contract level runs
+  `lem ask page` against Plannotator's fake, as `tests/contract/test_ask_page.py` does today.
+- A real push of a breaker to the owner's phone: the server's send is tested at the unit level
+  against the Inbox's fake.
+- The stage files: their test is a real task after the merge.
