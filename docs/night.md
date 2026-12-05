@@ -6,7 +6,9 @@
 first. It builds each item without you, one after another, to its pull request. Lem approves the
 criteria for you, so each of these pull requests is not green. A night opens nothing while two or
 more pull requests of earlier nights wait for your merge. It leaves out an item that can affect
-what must never go wrong.
+what must never go wrong. A task of the day takes the same path after your "go alone" or "busy"
+([When you go away](when-lem-needs-you.md#when-you-go-away)). Your "with me" on a night task makes
+it ask you again.
 
 ## The retro
 

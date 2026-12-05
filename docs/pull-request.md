@@ -7,8 +7,9 @@ comes after.
 
 The first line says green or not green, and each reason for "not green" comes next. Then come your
 request, the acceptance criteria with their tests, the checks (your test commands), and each
-decision with who took it and why. The checks also list each obstacle that agents found in the
-criteria before your yes.
+decision with who took it and why. In a task that went alone, the decisions include each option
+that Lem took for you, also after the pull request opened. The checks also list
+each obstacle that agents found in the criteria before your yes.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It
@@ -33,7 +34,9 @@ A pull request is not green when one of these is true:
   `"owner"`, only experts of two model families that chose the same option settle it;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
-- Lem approved the criteria without you, in a night task;
+- Lem approved the criteria without you, in a night task or in a task that
+  [went alone](when-lem-needs-you.md#when-you-go-away). The pull request says "approved while the
+  task ran without the owner";
 - the task holds a decision that an older release of Lem took for you when you did not
   answer. The pull request holds the document of that event;
 - the personas did not answer, two times, when they read the criteria;

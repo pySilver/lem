@@ -36,7 +36,9 @@ of these reasons are a defect that the review missed, your eye, a criterion to c
 change you did not ask for. A builder closes its first gap, such as a missing test, and a fresh
 merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
 that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
-that task, but its review and its checks do not change. Nothing removes this word. A careful
+that task, but its review and its checks do not change. Nothing removes this word. You also
+merge a task that [went alone](when-lem-needs-you.md#when-you-go-away), also when it is green.
+A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 
 A call shows two rows in "Waits for you": "Read the merge review" and the merge.
