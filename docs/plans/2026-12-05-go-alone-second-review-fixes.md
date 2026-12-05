@@ -63,9 +63,17 @@ flowchart TD
    `test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path` holds step 7 of criterion 1. A
    case for the record's form: a record written with `went_on` decodes as the 0.4.24 `Record`
    would (each old key is there), and a record of the old form with no `went_on` decodes.
+   Step 6 of criterion 1, the approval, takes another route (`model/criteria/approvers.py`
+   `by_alone` and `no_on_record`, by `alone.night_path`), so it gets a case of its own in
+   `tests/unit/owner/test_alone_criteria.py` (question 4 of the plan talk), in the form of
+   `test_go_alone_after_with_me_and_his_no_on_a_nights_task_approves_without_him`: the go-on
+   record above, with his No on its criteria's wait, the sheet and the personas' read on record,
+   and `lem criteria approve SLUG --alone --file FILE` through `approve_command.run`, approves by
+   `alone`; on `de100cbea` it is refused `said-no` on the night's path.
    Correct the docstrings of `night_form.py` and `goes_on.py` `carried_record`.
    Files: `src/lem/records/record.py`, `src/lem/app/tasks/goes_on.py`,
-   `src/lem/store/night_form.py`, `tests/unit/owner/test_alone_rule.py`.
+   `src/lem/store/night_form.py`, `tests/unit/owner/test_alone_rule.py`,
+   `tests/unit/owner/test_alone_criteria.py`.
 2. **A typed or newer "busy" wakes; only the same "busy" heard again stays silent.** Criterion 2. `src/lem/model/task/alone_word.py` `went` gives the picks `None` when the record does
    not change, and `src/lem/app/tasks/alone_one.py` `gone` then returns before `woken`. A sweep of
    "busy" writes no word, and the marks are written before the sweep (`app/owner/busy.py`
