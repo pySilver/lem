@@ -1,8 +1,10 @@
 """The one rule of whether a task goes alone now, read from the task's own word and the owner's
 "busy" on the machine (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, "How it works",
 its second chart; criteria 6, 7 and 8), the night's path that his first word on a night's task
-ends (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1), and the record forms its
-words keep: a record of Lem 0.4.23 reads, and what the new code writes keeps each of its keys."""
+ends (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1) and that a go-on of this
+release keeps (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, criterion 1), and the
+record forms its words keep: a record of Lem 0.4.23 or 0.4.24 reads, and what the new code writes
+keeps each of its keys."""
 
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
@@ -13,14 +15,18 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.asks import put, put_alone, recorded
-from lem.app.tasks import opening
+from lem.app.tasks import goes_on, opening
 from lem.model.decisions import marks
 from lem.model.owner.alone import Alone, alone, takes_options
 from lem.model.task import resumes
 from lem.records.asks import Ask, Question
+from lem.records.base import Frozen
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
+from lem.records.journal.entry import Entry
+from lem.records.landing.record import Landing
+from lem.records.record import Record
 from lem.records.task import Shape, Task
 from lem.records.tickets import Ticket
 from lem.store import places, tasks
@@ -29,8 +35,6 @@ from unit.owner import alone_world
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    from lem.records.record import Record
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
 BUSY = Busy(word="busy", at=EIGHT, machine="macbook")
@@ -45,6 +49,11 @@ TIDY = "tidy-export-names"
 NIGHT_OPEN = datetime(2026, 12, 4, 2, 0, tzinfo=UTC)
 WITH_ME = NIGHT_OPEN + timedelta(hours=6)
 GO_ALONE = NIGHT_OPEN + timedelta(hours=7)
+# Criterion 1 of the second fixes: its breaker trips at 11:00, and it goes on in
+# tidy-export-names-2, which still names the release 0.4.24 it began on.
+BREAKER_AT = NIGHT_OPEN + timedelta(hours=9)
+GONE_ON = "tidy-export-names-2"
+BEFORE = "0.4.24"
 CELL = "Keep an empty cell for a missing name?"
 NEXT_QUESTION = f"""# The names of the export
 
@@ -228,6 +237,73 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
     tasks.create(state, replace(old, release="0.4.25", task=said))
     newer = tasks.read(state, "tidy-export-names-3").task
     assert alone(newer, None) == Alone(alone=True, by="word")
+
+
+def gone_on(world: alone_world.World) -> Record:
+    """Criterion 1 of the second fixes, steps 1 to 4: the night opens tidy-export-names on Lem
+    0.4.24, the owner's "go alone" at 09:00 on this release, and its breaker at 11:00, after
+    which this release's go-on writes tidy-export-names-2 on the release 0.4.24."""
+    nights_task(world.checkout)
+    world.said("alone", GO_ALONE, TIDY)
+    began = replace(world.read(TIDY), release=BEFORE)
+    went = resumes.breaker_task(began.task, GONE_ON, 1, BREAKER_AT)
+    state = world.checkout / places.STATE
+    tasks.create(state, goes_on.carried_record(began, went))
+    return tasks.read(state, GONE_ON)
+
+
+def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_lem_0_4_24_began(
+    tmp_path: Path,
+) -> None:
+    world = alone_world.world_of(tmp_path / "shop")
+    read = gone_on(world)
+    assert (read.release, read.task.mode_since) == (BEFORE, GO_ALONE)
+    assert alone(read.task, None) == Alone(alone=True, by="word")
+    assert takes_options(read.task, None) is True
+    sent = len(world.inbox.messages)
+    path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
+    asked = recorded.Asked(path=path, claude=asks.SESSION)
+    took = put.put(world.checkout, GONE_ON, asked, world.inbox)
+    assert isinstance(took, put_alone.Took)
+    assert len(world.inbox.messages) == sent
+    picks = [
+        (one.what, one.chose, one.by)
+        for one in world.read(GONE_ON).task.decisions
+        if isinstance(one, Taken) and one.what != marks.REVIEW
+    ]
+    assert picks == [(CELL, "Yes", "lem")]
+
+
+class RecordOfBefore(Frozen, frozen=True, kw_only=True, omit_defaults=False):
+    """The task record as Lem 0.4.24 reads it, with no `went_on`."""
+
+    schema: int
+    release: str
+    revision: int = 0
+    task: Task
+    landing: Landing | None = None
+    journal: tuple[Entry, ...] = ()
+
+
+def test_a_go_on_with_its_mark_reads_in_lem_0_4_24_and_a_record_with_none_reads(
+    tmp_path: Path,
+) -> None:
+    world = alone_world.world_of(tmp_path / "shop")
+    path = places.task_folder(world.checkout / places.STATE, GONE_ON) / "task.json"
+    written = gone_on(world)
+    assert isinstance(written.went_on, str)
+    body = path.read_bytes()
+    keys = set(msgspec.json.decode(body))
+    assert set(RecordOfBefore.__struct_fields__) | {"went_on"} == keys
+    old = msgspec.json.decode(body, type=RecordOfBefore)
+    assert (old.release, old.task, old.journal) == (
+        BEFORE,
+        written.task,
+        written.journal,
+    )
+    old_form = msgspec.json.encode(old)
+    assert msgspec.json.decode(old_form, type=Record).went_on is msgspec.UNSET
+    assert msgspec.json.encode(msgspec.json.decode(old_form, type=Record)) == old_form
 
 
 OLD_ASK = {

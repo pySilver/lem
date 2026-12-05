@@ -6,11 +6,17 @@ A night's open writes its word, `mode` `alone`, with the moment the task opened
 (`app/tasks/opening.py`), and the night's path holds while that word is the task's
 (`model/owner/alone.py`, `nights_word`). Lem 0.4.24 and every release before it had no "go alone"
 of the owner's, and its go-on after a breaker (`model/task/resumes.py`, `breaker_task`) kept the
-first open's moment as the word's while it set `opened` to the go-on. So a record of a night's
-task that such a release began, which goes on from another, holds the night's word with a moment
-before its own open: it is read with the moment of its open, as the go-on of this release writes
-it, and keeps the night's path. Its next write keeps that form. A release that no longer reads
-the records of 0.4.24 drops this read.
+first open's moment as the word's while it set `opened` to the go-on. So a night's go-on that
+such a release wrote holds the night's word with a moment before its own open: it is read with
+the moment of its open, as the go-on of this release writes it, and keeps the night's path. Its
+next write keeps that form.
+
+The release of a record cannot tell that go-on from one of this release: a go-on keeps the
+release its task began on (`app/tasks/goes_on.py`, `carried_record`), and a go-on of this release
+after the owner's "go alone" keeps his word's moment, before its own open, too. So a go-on of this
+release carries the mark `went_on`, the release that wrote it, which no go-on copies from the
+task it goes on from, and a record with that mark is read as it is. A release that no longer
+reads the records of 0.4.24 drops this read, and may drop the mark with it.
 """
 
 from typing import TYPE_CHECKING
@@ -27,10 +33,11 @@ CARRIED_OPEN = "0.4.24"
 
 
 def carried_open(record: Record) -> bool:
-    """Whether the record is a night's go-on of `CARRIED_OPEN` or before, whose word is the
-    night's with the moment of the first open, before its own."""
+    """Whether the record is a night's go-on that `CARRIED_OPEN` or a release before it wrote,
+    with no mark `went_on`, whose word is the night's with the moment of the first open, before
+    its own."""
     task = record.task
-    if newer(record.release, CARRIED_OPEN):
+    if isinstance(record.went_on, str) or newer(record.release, CARRIED_OPEN):
         return False
     if task.night is None or task.resumed_from is None or task.mode != "alone":
         return False
@@ -38,8 +45,8 @@ def carried_open(record: Record) -> bool:
 
 
 def read(record: Record) -> Record:
-    """The record, with the night's word of a go-on of `CARRIED_OPEN` or before at the moment of
-    its own open."""
+    """The record, with the night's word of a go-on that `CARRIED_OPEN` or before wrote at the
+    moment of its own open."""
     if not carried_open(record):
         return record
     task = record.task
