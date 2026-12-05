@@ -24,7 +24,7 @@ from unit.cli import shapes
 ROOT = Path(__file__).resolve().parents[3]
 # What no leaf may load when it is imported: the board's, the add-ons' and the settings'
 # libraries, and the commands of another noun.
-HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil", "pywebpush")
+HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil")
 
 type Leaf = tuple[tuple[str, ...], str]
 

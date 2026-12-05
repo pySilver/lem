@@ -232,7 +232,7 @@ doctor:agdoc skill	kept	unit.settings.doctor.test_tools.test_webrev_and_the_back
 doctor:agterm	kept	unit.settings.doctor.test_tools.test_agterm_without_its_skill_fails_and_says_outside_a_session	
 doctor:agterm skill	kept	unit.settings.doctor.test_tools.test_agterm_without_its_skill_fails_and_says_outside_a_session	
 doctor:backlog skill	kept	unit.settings.doctor.test_tools.test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository	
-doctor:board notifications	changed	unit.settings.doctor.test_board.test_the_notifications_row_counts_the_devices_and_the_last_push	the line is lem serve push-test (surfaces.md A); it reads push.json of Lem's home folder in main's form, whose new form board-service writes
+doctor:board notifications	dropped	unit.settings.doctor.test_board.test_no_row_reads_the_notifications_a_release_before_left_in_the_home	Web Push went on the owner's word of 2026-12-05 ("Plannotator Inbox sends pushes already"): the board sends nothing to a device (plan of 2026-12-05, no Web Push, task 1)
 doctor:board server	changed	unit.settings.doctor.test_board.test_the_server_row_names_which_install_serves	reads serve.json and asks the process table, never the server's port; names which install serves by the replace rule of part 5; the line is lem serve ensure by the app's stable path
 doctor:claude	kept	unit.settings.doctor.test_tools.test_without_claude_code_the_check_fails_and_there_is_no_builder_row	
 doctor:codex	kept	unit.settings.doctor.test_tools.test_with_no_codex_its_row_is_highly_recommended	

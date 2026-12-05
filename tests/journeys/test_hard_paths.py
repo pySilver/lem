@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from journeys.test_skeleton import Envelope, World
-    from lem.adapters.notify_push_devices import Said
 
 type Capsys = pytest.CaptureFixture[str]
 
@@ -310,13 +309,10 @@ class Board:
         self.base = "/" + address.rstrip("/")
 
 
-def test_two_failed_repairs_block_the_landing_on_the_board_and_send_one_push(
-    tmp_path: Path, own_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+def test_two_failed_repairs_block_the_landing_on_the_board(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
 ) -> None:
     from journeys import test_standard_track as standard
-    from lem.adapters.notify_push import PushNotifier
-    from lem.board import machine
-    from lem.board.push.watch import Watcher
 
     world = made(tmp_path, monkeypatch)
     standard.shaped(capsys, world)
@@ -334,19 +330,6 @@ def test_two_failed_repairs_block_the_landing_on_the_board_and_send_one_push(
         assert refused(capsys, world, "land", "checks", SLUG)["code"] == "red"
 
     board = Board(world)
-    sent: list[Said] = []
-
-    def told(
-        _notifier: PushNotifier, push: Said, _names: tuple[str, ...]
-    ) -> tuple[object, ...]:
-        sent.append(push)
-        return (object(),)
-
-    monkeypatch.setattr(PushNotifier, "told", told)
-    watcher = Watcher(own_home, machine.machine_name(), PushNotifier(own_home, {}))
-    watcher.look(0.0)
-    sent.clear()
-
     blocked = ok(capsys, world, "land", "checks", SLUG, "--repair-limit")
     why = "two builders could not repair the checks"
     assert why in blocked["say"]
@@ -356,11 +339,6 @@ def test_two_failed_repairs_block_the_landing_on_the_board_and_send_one_push(
     waits = board.client.get(f"{board.base}/waits")
     assert waits.status_code == 200
     assert why in waits.text
-    assert watcher.look(10.0) == 1
-    assert [(push.tag, push.url) for push in sent] == [
-        (f"lem-blocked:{SLUG}", f"{board.base}/tasks/{SLUG}")
-    ]
-    assert watcher.look(20.0) == 0
 
     fix = world.record()["task"]["hold"]["fix"]
     assert f"lem task move {SLUG} ready" in fix

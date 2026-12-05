@@ -31,7 +31,6 @@ MACHINE_PARTS: tuple[Part, ...] = (
     (old_settings.PARKED, OPTIONAL, old_settings.parked_rows),
     ("board server", OPTIONAL, board_rows.server_row),
     ("installed Lem", OPTIONAL, installed_rows),
-    ("board notifications", OPTIONAL, door_rows.notifications_row),
     ("board door", OPTIONAL, door_rows.door_row),
     ("joined machines", OPTIONAL, peer_rows),
     (old_settings.NAME, PROJECT, old_settings.settings_rows),

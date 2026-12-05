@@ -1,6 +1,6 @@
 """The loops of the board server's life: each one a step, off the event loop, every period
-until the server stops. The duties, the watcher of the notifications, the look at the server's
-own install, and the Inbox's when it is on are each one `Turn`.
+until the server stops. The duties, the watch that keeps each workspace's board, the look at the
+server's own install, and the Inbox's when it is on are each one `Turn`.
 
 A step's failure never ends the server: one fault of a tick of the duties ended the whole
 server through its task group on 2026-11-27, after `brew upgrade` removed the files of the

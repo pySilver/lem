@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 # What no leaf may load when it is imported (tests/unit/cli/test_tree.py).
-HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil", "pywebpush")
+HEAVY = ("starlette", "uvicorn", "jinja2", "httpx", "tomlkit", "psutil")
 TOOLS = (
     "git",
     "revmux",
@@ -158,6 +158,7 @@ def test_the_rows_name_the_commands_of_this_lem(tmp_path: Path, word: str) -> No
         "lem project handoff",
         "serve --ensure",
         "--push-test",
+        "lem serve push-test",
     ):
         assert old not in said
 

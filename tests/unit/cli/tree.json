@@ -2774,18 +2774,6 @@
           },
           "positionals": []
         },
-        "push-test": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
         "join": {
           "options": {
             "--help": {

@@ -1,5 +1,6 @@
-"""The rows of the board server, its door, its notifications and the installs of Lem it serves:
-each read from the files the server keeps in Lem's home folder, with no connection."""
+"""The rows of the board server, its door and the installs of Lem it serves: each read from the
+files the server keeps in Lem's home folder, with no connection. The board sends no notification,
+so no row reads the `push.json` a release before left in the home folder."""
 
 import os
 import subprocess
@@ -13,10 +14,11 @@ from lem.board import install
 from lem.board.facts import Facts, Install
 from lem.cli.doctor import plugins
 from lem.cli.doctor.board_rows import server_row
-from lem.cli.doctor.door_rows import door_row, notifications_row
+from lem.cli.doctor.door_rows import door_row
 from lem.cli.doctor.installed import install_row, installed_rows
+from lem.cli.doctor.rows import gathered
 from lem.kernel.errors import Refusal
-from unit.settings.doctor.stage import Stage
+from unit.settings.doctor.stage import Stage, names
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -108,30 +110,20 @@ def test_the_door_is_off_on_and_open_or_on_and_not_opened(stage: Stage) -> None:
     )
 
 
-def test_the_notifications_row_counts_the_devices_and_the_last_push(
+def test_no_row_reads_the_notifications_a_release_before_left_in_the_home(
     stage: Stage,
 ) -> None:
-    none = notifications_row(stage.look())
-    assert (none.need, none.found, none.line) == (
-        "optional",
-        False,
-        "lem serve push-test",
-    )
-    stage.write(
+    left = stage.write(
         "config/lem/push.json",
         '{"devices": [{"device": "iPhone"}], "last": {"at": "2026-11-25T10:00:00Z",'
         ' "results": [{"device": "iPhone", "status": 201}]}}',
     )
-    row = notifications_row(stage.look())
-    assert row.found
-    assert row.detail == (
-        "1 device (iPhone); the last push went at 2026-11-25T10:00:00Z (iPhone: 201)"
-    )
-    stage.write("config/lem/push.json", '{"devices": [{"device": "a"}, {}]}')
-    assert (
-        notifications_row(stage.look()).detail
-        == "2 devices (a, ?); no push has gone yet"
-    )
+    said = gathered(stage.look())
+    assert "board notifications" not in names(said)
+    assert not [
+        row for row in said if "push-test" in str(row) or "push.json" in str(row)
+    ]
+    assert left.is_file()
 
 
 def entry(project: str | None, version: str, scope: str = "project") -> plugins.Install:

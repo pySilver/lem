@@ -27,10 +27,8 @@ VIEWS = (
     ("/activity", "#stage"),
 )
 # What holds acts the owner sees at one time: a card, a row of "Waits for you" or of the backlog,
-# the push row, a bar, the sidebar, the status line, and a task's panel as a whole.
-HOLDERS = (
-    "article.tc, .wrow, .wstack, .bl-item, .push, .bar, .mbar, .side, .status, #panel"
-)
+# a bar, the sidebar, the status line, and a task's panel as a whole.
+HOLDERS = "article.tc, .wrow, .wstack, .bl-item, .bar, .mbar, .side, .status, #panel"
 # Each holder that shows two acts or links of one name and one target, as `[holder, name,
 # target, places]`, each place the nearest element of an act's parent that has an id or a class.
 # An act is a visible link, button or summary; its target is where a link goes, and for a button

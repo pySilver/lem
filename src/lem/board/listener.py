@@ -2,11 +2,10 @@
 
 The door checked every request already (`board/door.py`), an act's origin too. On the main
 listener an act of a page (the click that goes to a task's session, the jump to a joined
-computer's session, the board's notifications) is taken only from a page of this board on this
-Mac: the request comes from the loopback address, its `Host` is the listener's own with its port,
-its `Origin` is the board's own origin, and a `Sec-Fetch-Site` it carries says same-origin
-(`serve.action_refusal` on `main`). A page of another site that points a name of its own at this
-Mac carries that name.
+computer's session) is taken only from a page of this board on this Mac: the request comes from
+the loopback address, its `Host` is the listener's own with its port, its `Origin` is the board's
+own origin, and a `Sec-Fetch-Site` it carries says same-origin (`serve.action_refusal` on
+`main`). A page of another site that points a name of its own at this Mac carries that name.
 """
 
 from typing import TYPE_CHECKING

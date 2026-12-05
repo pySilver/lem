@@ -46,14 +46,11 @@ DOOR = replace(VIEWER, local=False, door=True)
 TABS = ("overview", "criteria", "checks", "timeline", "artifacts")
 VIEWS = ("tasks", "waits", "backlog", "activity", "done")
 # Every write the app takes: the one act, the jump to a joined computer's session, and the
-# server's own work (its stop, the push of notifications).
+# server's own work (its stop).
 WRITES = {
     ("/{host}/{workspace}/tasks/{slug}/session", "POST"),
     ("/{peer}/{workspace}/agterm/{session}", "POST"),
     ("/api/server/stop", "POST"),
-    ("/api/push/subscribe", "POST"),
-    ("/api/push/unsubscribe", "POST"),
-    ("/api/push/test", "POST"),
 }
 
 
