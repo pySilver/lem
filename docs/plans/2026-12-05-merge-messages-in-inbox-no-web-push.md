@@ -15,27 +15,47 @@ Size: full, because the merge's Inbox message, a new weekly digest, the Inbox me
    1. The merge agent calls the owner on `board-row-shows-age`.
    2. Its `media/` folder holds `row-before.png`, `row-after.png` and `legend.png`.
    3. His Inbox message shows the question "Merge board-row-shows-age at commit TIP?", the review, `row-before.png` beside `row-after.png`, then `legend.png`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_pictures.py` in `tests/unit/addons/outside/test_inbox_pictures.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_media.py` in `tests/unit/task/test_media.py`
 2. The message of every merge that is the owner's also attaches the explainer page, made by the pull request path of `plannotator-visual-explainer`: a short summary, the reason, a tour of the files, a map of the risk and where to look. That holds for each reason of the call: a careful change, a change that is not green, `branch.land = "owner"`, his "I review this one", and the merge agent's call on a green change for his eye. A setting, on by default, turns the page off.
    1. The task `board-row-shows-age` is green and not careful, and the merge agent calls the owner for the row's colors, a look that is his.
    2. His Inbox message attaches `explainer.html` beside the review.
    3. With the setting off, the same message comes with no explainer page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_explainer.py` in `tests/unit/addons/outside/test_inbox_explainer.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_own_explainer.py` in `tests/unit/settings/test_own_explainer.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_explainer_page.py` in `tests/unit/landing/test_explainer_page.py`
 3. A merge that the merge agent makes alone sends no Inbox message and makes no explainer page: the task `long-card-values-sit-well`, green and merged by the agent at 14:10, shows in the next digest and on the board's view of what merged, and nowhere in the Inbox before that.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_digest.py` in `tests/unit/addons/outside/test_inbox_digest.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_pictures.py` in `tests/unit/addons/outside/test_inbox_pictures.py`
 4. A part of the merge's message that Lem cannot attach never keeps the question from the owner: the message goes with the parts that are there and one line for each part that is not, with why. When the `plannotator-visual-explainer` skill is not where Claude Code reads it, the message of `board-row-shows-age` goes with its review and pictures and the line "Missing: the explainer page, because the skill plannotator-visual-explainer is not installed for Claude Code; run lem doctor".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_pictures.py` in `tests/unit/addons/outside/test_inbox_pictures.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_explainer.py` in `tests/unit/addons/outside/test_inbox_explainer.py`
 5. Each machine's board server sends one Inbox digest a week, on Monday at 08:00 local time, of the tasks that merged on that machine in the 7 days before: each task with its title, what merged and why from its merge review, and its pull request. The subject names the machine. A week with no merge sends nothing, and a restart of the server sends no second digest for the same week.
    1. In the week before Monday 2026-12-08, 48 tasks merged on the MacBook and 3 on the Mac mini.
    2. At 08:00 the MacBook's Inbox gets one digest of 48 tasks, with the MacBook in its subject.
    3. The Mac mini's server sends its own digest of 3 tasks, and no task is in both.
    4. The MacBook's server restarts at 08:05, and no second digest comes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_digest.py` in `tests/unit/addons/outside/test_inbox_digest.py`
 6. The digest lists each task that merged in its week, also when the task's files were removed before Monday: with `state.keep_days = 1`, the task `long-card-values-sit-well`, merged on Tuesday, still shows in Monday's digest with what merged and why.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_digest.py` in `tests/unit/addons/outside/test_inbox_digest.py`
 7. The night's proposals and the retro each reach the owner's Inbox as one message, after the reviewer's read, with a file attached that he can read and mark: each proposal with the reviewer's verdict, and the Backlog item it became. The night of 2026-12-06 with three proposals sends one message, whose file shows proposal 1 refuted and proposals 2 and 3 filed as items.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_proposals_told.py` in `tests/unit/addons/flow/test_proposals_told.py`
 8. The owner's note on a proposal's line of that file comes back to Lem after the night's or the retro's session has closed: the board's Backlog shows the note on that proposal's item, and the next retro reads it. The note starts no task and drops no item.
    1. His Inbox gets the night's message of 2026-12-06, and the night's session has closed.
    2. He puts the note "too big, split it" on the line of proposal 2.
    3. The Backlog item of proposal 2 shows "too big, split it" on the board.
    4. The next retro reads the note. The item stays undecided until he starts it or drops it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_proposals_notes.py` in `tests/unit/addons/flow/test_proposals_notes.py`, `tests/unit/addons/flow/told.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_backlog_notes.py` in `tests/unit/board/views/test_backlog_notes.py`, `tests/unit/addons/flow/told.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_notes.py` in `tests/unit/addons/outside/test_inbox_notes.py`, `tests/unit/addons/flow/told.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_file_notes.py` in `tests/unit/asks/test_file_notes.py`
 9. Lem sends no Web Push: no change of what waits sends a push to a device, the board has no notifications control, `lem serve` has no push test, and the app no longer depends on `pywebpush`. His phone gets its ping from the Plannotator Inbox alone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_no_web_push.py` in `tests/unit/board/service/test_no_web_push.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_board.py` in `tests/unit/settings/doctor/test_board.py`
 10. The board stays whole after Web Push goes: every view, the view of what merged and the night's too, each task's pictures, the way in from the phone through the door, and "Add to Home Screen" work as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_no_web_push.py` in `tests/unit/board/service/test_no_web_push.py`
 11. The docs say how Lem works now: `docs/phone.md` and `docs/rulings/history.md` no longer say that the board pushes, the docs name `plannotator review PR_URL` for the owner's read of a pull request's diff, and the candidates "Review" and "Digest" are gone from `docs/backlog/add-ons-after-the-core.md`, whose other candidates stay.
+   - no test: sentences of the pages `docs/phone.md`, `docs/when-lem-needs-you.md` and `docs/rulings/history.md` and of the backlog file, which the guides' cases build and read
 
 ## How it works
 
