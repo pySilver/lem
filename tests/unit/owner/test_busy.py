@@ -24,10 +24,13 @@ from lem.model.decisions import marks
 from lem.records.asks import CriteriaWait
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
+from lem.records.landing.merge import MergeIntent
+from lem.records.landing.record import Landing
 from lem.records.task import Shape
 from lem.store import busy as busy_file
 from lem.store import places
 from unit.asks import world as asks
+from unit.landing.worlds import TIP
 from unit.owner import alone_world
 from unit.task.spaces import workspace
 
@@ -205,6 +208,17 @@ def test_a_busy_older_than_the_files_back_marks_no_task(shop: World) -> None:
         assert merge_marks(shop, slug) == []
     assert shown(shop, EXPORT).alone is False
     assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
+
+
+def test_busy_leaves_a_task_whose_merge_went_to_github_as_it_is(shop: World) -> None:
+    intent = MergeIntent(tip=TIP, by="merger", via="server", at=EIGHT)
+    state = shop.checkout / places.STATE
+    updated(state, GIFT, lambda record: replace(record, landing=Landing(intent=intent)))
+    (repository,) = Machine(shop).busied().repositories
+    assert repository.marked == (EXPORT,)
+    assert GIFT not in {one.task for one in repository.went}
+    assert shop.read(GIFT).task.owner_review is None
+    assert merge_marks(shop, GIFT) == []
 
 
 def test_a_task_opened_while_he_is_busy_starts_alone_with_his_merge_mark(
