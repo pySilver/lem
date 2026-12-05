@@ -95,8 +95,9 @@ alone: give him what step 1 gives, in a few lines, and start nothing.
 
 `lem task show SLUG` gives, for a task that came from a ticket, its ticket and the steps written
 down: what Lem did to that ticket so far. Before a write, look there: a step that is listed was
-done, and it is never done again. After a write that the server took, write the step down at
-once:
+done, and it is never done again. When `ticket.holder_unknown` there names records that do not
+read, one of them may hold the ticket now: take no step, and tell the owner to restore those files.
+After a write that the server took, write the step down at once:
 
 ```bash
 lem task ticket SLUG started|commented|landed|dropped|answered

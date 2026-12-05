@@ -95,6 +95,9 @@ twice:
   that assignee again or the add failed;
 - `started`, `commented` and `landed`, `dropped`, `answered` after `gh` took the write.
 
+When `ticket.holder_unknown` in that output names records that do not read, one of them may hold
+the issue now: run no `lem issue` step, and tell the owner to restore those files.
+
 Each comment ends with a line of its own, `lem: SLUG landed`, `lem: SLUG dropped` or `lem: SLUG
 answered`, which the command adds, and before it posts, it reads the issue's comments for that
 line: a session cut off after the post posts no second comment. Each step takes the slug alone and

@@ -94,7 +94,8 @@ opens one.
 `lem session open SLUG --why owner`, and says its `say`. A pull request he reads on GitHub.
 
 A dropped, landed or answered task has no choice that waits. For an ended task, `ticket.owed` in
-the output of `lem task show SLUG` lists the tracker steps still due. Say which step the tracker
+the output of `lem task show SLUG` lists the tracker steps still due; a task that holds a ticket
+holds it alone until it ends. Say which step the tracker
 needs, by its kind (`settings.tracker.kind` in `lem settings show`). For
 `github` it is one line that any session, or the owner in a terminal, runs: `lem issue STEP SLUG`,
 STEP being the owed step's tracker step (`land` for `landed` or `commented`, `drop` for `dropped`,
