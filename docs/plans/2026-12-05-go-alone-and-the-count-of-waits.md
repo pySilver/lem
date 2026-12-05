@@ -337,3 +337,120 @@ One run of the words, on the machine of criterion 8:
 - A real reply of the owner's from his phone, and a real joined Mac mini: the cases use the
   Inbox's and the peer's stand-ins (`tests/fakes/`), as the tests of the Inbox and the peers do.
 - A real week of waits: the digest's cases set the clock.
+
+## Plan talk
+
+**Who argued it.** The reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`,
+its status line "GPT 6.2 Sol high"; another model family than the defender. The defender: Claude
+Code, its status line "Opus 5.5 high". Seven turns: the reviewer's list of 15 questions, one
+answer of the defender's to each (a repair for each), the reviewer's word on each, the
+defender's one more answer to each that held, the reviewer's last word, and the close.
+
+**The list, as the reviewer gave it, and how each ended.**
+
+1. Can the merge stay the owner's if `back` comes before the next board look? Repaired
+   (`77cda2196`, decision 4 changed: the mark is written where the task goes alone). Held on a
+   gap of the changed decision: `lem owner busy` writes the file before it marks a green task,
+   and the board's merge (`merge_called.called` writes its intent before GitHub) can read the
+   task in between; criterion 3 gives that merge to him with no pick taken. The defender's
+   refutation (a merge read before the mark is one "on its way", which criterion 3 carves out,
+   and no pick can pass the gap) did not close it. A design choice: the file first, then the
+   marks, against the marks first, then the file.
+2. How does `go alone` leave the record alone once a merge went to GitHub? Repaired
+   (`8ddb3c985`: a merge call on record refuses the word before any write). Held: after GitHub
+   confirms, `reconcile.taken` writes `merged` and clears `intent` and `accepted` while the task
+   is still `open`; no refutation. A design choice: the guard on `intent` and `accepted` against
+   the guard that also reads `landing.merged`.
+3. Which event wins when he answers and then says `go alone` before Lem reads it? Repaired
+   (`78ade9b88`: his replies first, then the withdrawal and the picks in one write). Held twice:
+   a question in words loses its guess after a stop before the lead reads the result (no
+   refutation), and the take of his replies has no upper bound, so a pick he sends after the
+   word counts, against criterion 1's "takes its recommended option" (refuted with SKILL.md "No
+   question of his is answered for him", not accepted). A design choice: repair 3 as written,
+   against a record of the guess due and a take bounded by the word's moment.
+4. How does a later question stay off the Inbox if the word lands during its send? Repaired
+   (`5ee252d42`: the receipt of an ask with nothing waiting puts the withdrawal due), a layer
+   over `send.py` (the ask on record before its send). Held: the look runs due effects only for a
+   task with no live session (`addons/inbox/asks.py`), and `owed.withdrawal` keeps no words
+   without a receipt; no refutation. A design choice: as written, against the due withdrawal run
+   by the command that wrote the receipt, with a stored reason.
+5. How does the criteria contract keep what he said? Repaired (`33bdd62cc`): the wait's Yes is
+   written for his own approval only (at the cause, not argued again), and `--alone` needs a read
+   ended after the newest change of the criteria, a layer over task 2's approval path. Held: the
+   change count is stamped at the read's end (`reads.ended`), so a read of text A passes for text
+   B; a read records the digest it read (`PersonaRead.digest`, which `clear.clear` checks); no
+   refutation. A design choice: the guard by change count against the guard by the read's digest.
+6. Which stage takes the fast-track criterion through the read? Settled (`19e89a6ad`: `--small`
+   refuses in a task that goes alone, and `stages/new.md`'s fast track step 1 takes the read and
+   `--alone`; a clean read of a complete request stays, `stages/plan.md` step 1), a layer over the
+   fast track's approval in task 2. Settled by the two, not checked by the review.
+7. When does the pull request show a pick taken after the merge agent's review? Repaired
+   (`5cbdb1ef5`, task 2's "next edit" changed: the command that wrote the pick edits the text at
+   once). Held: a due or failed edit leaves the pick out of the text while the merge agent calls
+   him, which criterion 3's case shows; the refutation (the text is edited after his merge too,
+   `merge_text.py`) did not close it. A design choice: the edit at once with its retry, against a
+   stronger hold of the pick before the call.
+8. Does a fresh `busy` cancel a task's earlier permission or its stop at the plan? Settled
+   (`1c7b6f57d`, decision 2 changed: "busy" only adds to a task's own word). Settled by the two,
+   not checked by the review.
+9. What ends a question already in the Inbox when a machine takes `busy`? Repaired
+   (`bbe49d00f`: busy withdraws as the word does, and the rule answers `alone` and
+   `criteria_his`). Held: task 2's "waits of the shape go on" on `alone` drops a ticket's
+   criteria wait from "Waits for you" (`turns.his_turn`, `held.hold_rows`); no refutation. A
+   design choice: `goes_on` on `alone` against `goes_on` on `alone` and not `criteria_his`.
+10. How does Lem find the thread if only a server message went there? Repaired (`77d78feb2`: the
+    thread by its name in the Inbox's list), a layer over task 3's lookup. Held: the list sorts
+    by all activity, up to its limit, so missed looks can push his reply below the limit; the
+    refutation (`asked_by`, `include_resolved`, `limit`, the newest first) did not close it. A
+    design choice: one list call as written against a lookup that cannot miss his reply.
+11. Which time orders a phone word against a terminal word, and what makes the replay safe?
+    Repaired (`7eaf876a4`: the Inbox's moment, a word not newer changes nothing, the mark only
+    when none). Held: with the busy file written first, a stop after it and a replay at an equal
+    moment does no work, and a task keeps its open ask with no wake; no refutation. A design
+    choice: the equal-moment rule with the file first, against an order or a record that lets a
+    second run finish the sweep. It names the same decision as question 1 (decision 4's order).
+12. Which fact means that the plan is already committed? Settled (`5a89fabfc`, and the
+    refutation that `lem task plan-file` gives `found`, the task's plan of any day,
+    `app/tasks/plans.py`). Settled by the two, not checked by the review.
+13. How does the digest keep a wait that ended just before its cutoff? Repaired (`b5e1b4dbf`: the
+    wait counts in the window of the moment Lem learned its end). Held: criterion 10 puts it in
+    the week it ended by the Inbox's date; no refutation. A design choice: the week of Lem's
+    moment against the week of the Inbox's date.
+14. Which Inbox times give the length? Repaired (`94585c4dd`: a replayed receipt and each answer
+    take their own message's time), a layer over task 6's `Receipt.at`. Held: a first send's start
+    is Lem's clock before the Inbox's call, early by seconds, which can cross the 30-minute line
+    (the reviewer's example, not a measurement); the refutation by size did not close it. A
+    design choice: Lem's clock of a first send against the Inbox's time of every send.
+15. Which waits does task 6 count when the question has no `Task.asks` row? Repaired
+    (`b3b126920`: the asks' questions only, and `after_yes` written on the ask). Held: criterion
+    10 counts a wait from delivery and excludes only the criteria question, and the server sends
+    a breaker, a plan and a merge as questions (`body.py` `question`); an ask written before his
+    yes and first sent after it waits wholly after it. The refutation (criterion 1 calls them
+    messages; the count's purpose) did not close it. A design choice: the asks' questions only
+    against every question of his after his yes, the server's too.
+
+**Mechanisms the repairs added.** The refusal of the word under a merge call on record (2), a
+layer over decision 1, which rests on existing code (`marks.py`); the withdrawal due at a late
+receipt (4), a layer over the ask on record before its send (`send.py`); the `--alone` guard of a
+read (5), a layer over task 2's night's path, which rests on criterion 2; the refusal of `--small`
+in a task that goes alone (6), a layer over the fast track's approval, on criterion 2; the one
+list call at each look (10), a layer over task 3's lookup, on criterion 1; the Inbox's time of a
+replayed receipt (14), a layer over task 6's `Receipt.at`. The reviewer called the repairs of 1,
+3, 7, 8, 9, 11, 12, 13 and 15 at the cause.
+
+**Raised, not argued.** Task 2 takes back a recorded skip of the personas' read when the task
+goes alone, also after his Yes; a build that relied on that skip can reach the landing with no
+read and no valid skip (`model/landing/propose_criteria.py` `unread`, `skipped`).
+
+**Additions refused as unpriced.** None.
+
+**What changed in the plan.** Task 1: the mark where the task goes alone, the refusal under a
+merge call, the take of his replies before one write of withdrawals and picks, the withdrawal at
+a late receipt, busy's withdrawal, the rule's two parts, the Inbox's moment of a word and the
+replay that writes nothing, the committed plan on the branch. Task 2: no Yes over his No, the
+read before `--alone`, the fast track's route, the edit of the pull request at once. Task 3: the
+thread by its name. Task 6: the week of Lem's moment, the Inbox's times, the asks' questions only,
+`after_yes`. Task 7: `stages/new.md`'s fast track. "How it works", its chart and decisions 2 and 4.
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
