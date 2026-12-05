@@ -221,9 +221,14 @@ sequenceDiagram
    (`app/owner/listing.py`, `night_report`). No reader of the release before opens `told/`. A
    record with no proposal, or one whose proposals have no verdict yet, sends nothing and says
    why. `night.md` and `learn.md` name the step.
-6. **The owner's notes come back** (criterion 8). The board server's Inbox look reads the
-   threads of the `told` records of the last 30 days (unmeasured estimate of how long a note
-   comes) with `read_thread`, after the cursor it keeps in `state/notes.json`, and takes each of
+6. **The owner's notes come back** (criterion 8). The board server's Inbox look takes the notes
+   before its early return when nothing waits (`workspace.tick`), beside task 4's digest, so a
+   quiet repository with no wait, entry or ask takes them too. It lists the project's threads
+   once (`read_thread` with no id, `include_resolved`, newest activity first, each row with its
+   `last_person_at`), and reads with `read_thread` only each thread of a `told/` record, of any
+   age, whose `last_person_at` is after the cursor it keeps in `state/notes.json`: a note on an
+   item that is still open is read however late it comes. A note that comes in the 10 seconds
+   between two looks just before a retro's step 1 reaches the retro after it. It takes each of
    the owner's notes on a line of the attached file: the heading above that line names the
    proposal, and the proposal's name finds its item by the item's `proposals` front matter, never
    by its file name (`tests/unit/landing/test_merged_item.py` shows names come back). The note
