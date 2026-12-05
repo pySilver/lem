@@ -94,6 +94,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A task order in his words stays.** A task also waits when his words put it after another task,
   as after X or when X lands; a lead never removes that order, and says so in its report when it
   sees no need for it. (2026-11-21)
+- **The rows `plan`, `build`, `read`, `set`, `serve peers` and `serve stop` leave his table of
+  `/lem`, his plain words reach each, and the app keeps its commands.** Words that fit a command
+  and name no task, or fit two rows, get one question in one line with Lem's guess first; in a
+  task's session, "its obvious that the task is implied". (2026-12-05)
 
 ## The interview, the criteria and the personas
 

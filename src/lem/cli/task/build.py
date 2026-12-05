@@ -3,8 +3,8 @@
     lem task build [SLUG|PLAN-FILE]
 
 A plan file names its task by the plan the task has, else by the slug in its name; with no name
-it lists the plans that wait for the owner (the ruling "`/lem build` takes a plan file too, and
-lists the waiting plans when it gets no name"). A planned task goes to `building`.
+it lists the plans that wait for the owner (the ruling "His word "build" takes a plan file too,
+and lists the waiting plans when it gets no name"). A planned task goes to `building`.
 """
 
 import click

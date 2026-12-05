@@ -1,7 +1,7 @@
 """`lem task build`: the build of a task whose plan the owner read, named by its slug or by its
 plan file, whose name is the settings' `paths.plan_file` with the task's slug in it; with no
-name, the plans that wait for him (the ruling "`/lem build` takes a plan file too, and lists the
-waiting plans when it gets no name"). A planned task goes to `building`."""
+name, the plans that wait for him (the ruling "His word "build" takes a plan file too, and lists
+the waiting plans when it gets no name"). A planned task goes to `building`."""
 
 from pathlib import PurePath
 from typing import TYPE_CHECKING
