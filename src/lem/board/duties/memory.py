@@ -5,8 +5,9 @@ For each workspace: when it last looked at the forge and pruned, each bookkeepin
 request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
 try), the merges and the cleanups this server runs (and the last failure of each cleanup, said
 once), the line of each merge's end, the problems its board shows (`serve.Workspace.forge`,
-`failed`, `pruned` and `session_problem` on `main`), and when the traceback of each fault of a
-duty last went to the server's log. Beside them, the problem of each loop of the server's life
+`failed`, `pruned` and `session_problem` on `main`), why the last try at each pull request's
+text that waits failed (`text.py`), and when the traceback of each fault of a duty last went to
+the server's log. Beside them, the problem of each loop of the server's life
 whose last step failed, which every board shows.
 """
 
@@ -66,6 +67,7 @@ class Kept:
     unclean: dict[str, str] = field(default_factory=dict)
     said: dict[str, str] = field(default_factory=dict)
     problems: dict[str, str] = field(default_factory=dict)
+    texts: dict[str, str] = field(default_factory=dict)
     traces: Traces = field(default_factory=Traces)
 
     merge_lock: threading.Lock = field(default_factory=threading.Lock)

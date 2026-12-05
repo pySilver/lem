@@ -6,8 +6,9 @@ next edit of the landing.
 
 The text waits on record (`text_waits`) before the forge's call, and a failed edit stays due as
 `merge_text.py` says: the merge agent's call to the owner waits while it does
-(`model/owner/merge_calls.calling`), and the next such command or the merge review tries the edit
-again. The world is read with no fetch of origin: the edit reads the pull request, not the base.
+(`model/owner/merge_calls.calling`), and the next such command, the merge review or Lem's board
+server, at each look at the forge (`board/duties/text.py`), tries the edit again. The world is
+read with no fetch of origin: the edit reads the pull request, not the base.
 """
 
 from typing import TYPE_CHECKING
