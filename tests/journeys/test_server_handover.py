@@ -3,8 +3,7 @@ folder of Lem, on a free port that is never the owner's, under a Homebrew prefix
 own. The server says once that no installed Lem is there, keeps serving, and its answer says
 why its install was replaced; once Homebrew's `opt/lem` names the new keg, it hands over to that
 `lem serve ensure`, which replaces it, whether the new keg holds a higher release or the same
-release at a new revision of the formula, and the board says once that Lem was updated, from
-which release, when the release is higher.
+release at a new revision of the formula, with no note of its own on the board.
 
 The servers are held by the supervisor of `test_server_slice.py`, which signals a process only
 while its pid, start time and command line still match.
@@ -16,7 +15,6 @@ import sys
 import time
 from typing import TYPE_CHECKING, Any
 
-import httpx
 import pytest
 
 from journeys.test_server_slice import (
@@ -86,21 +84,17 @@ def brewed(keg: Path, record: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("keg", "version", "notice"),
-    [
-        ("99.0.0", "99.0.0", {"version": "99.0.0", "previous_version": "1.0.0"}),
-        ("1.0.0_1", "1.0.0", None),
-    ],
+    ("keg", "version"),
+    [("99.0.0", "99.0.0"), ("1.0.0_1", "1.0.0")],
     ids=["a-higher-release", "the-same-release-at-a-new-revision"],
 )
-def test_a_server_whose_keg_an_update_removed_hands_over_and_the_board_says_lem_was_updated(
+def test_a_server_whose_keg_an_update_removed_hands_over_to_the_new_install_at_once(
     tmp_path: Path,
     env: dict[str, str],
     supervisor: Supervisor,
     free_port: Callable[[], int],
     keg: str,
     version: str,
-    notice: dict[str, str] | None,
 ) -> None:
     repo = workspace_at(tmp_path / "repo")
     port = free_port()
@@ -140,9 +134,4 @@ def test_a_server_whose_keg_an_update_removed_hands_over_and_the_board_says_lem_
     [replacing] = supervisor.running()
     assert replacing != serving
     assert replacing.pid == facts["pid"]
-    base = f"http://127.0.0.1:{port}"
-    told = f"{base}/api/server/update"
-    page = {"Origin": base}
-    if notice is not None:
-        assert httpx.post(told, headers=page).json() == notice
-    assert httpx.post(told, headers=page).status_code == 204
+    assert not (home / "serve-update.json").exists()

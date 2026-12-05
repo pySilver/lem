@@ -15,8 +15,8 @@ percentile and maximum in ms, and the 1-minute load of the machine at its start 
 
 It changes nothing on the board it measures: it sends no request that writes. The browser lets
 only GET pass, and stops every request under `/api/server/` and `/api/push/` whatever its method
-(the page's update notice posts to take the owner's notice, and the push controller's key is made
-at its first read); it prints each request it stopped.
+(the server's stop is one of them, and the push controller's key is made at its first read); it
+prints each request it stopped.
 """
 
 import argparse
@@ -48,7 +48,7 @@ PHONE = (
 # A throwaway profile's Chromium asks no keychain of the Mac.
 ARGS = ["--use-mock-keychain"]
 POOL = 8
-# What the board's page asks that writes or makes something: the update notice it takes, and the
+# What the board's page asks that writes or makes something: the server's own addresses, and the
 # push key made at its first read.
 WRITES = ("/api/server/", "/api/push/")
 CLOSE = "turbo-frame#task a.p-close:visible, turbo-frame#task a.p-back:visible"
@@ -154,7 +154,7 @@ def closed(page: Page, *, phone: bool) -> None:
 
 def guarded(route: Route, request: Request, *, stopped: list[str]) -> None:
     """Let a request that reads pass, and stop one that writes or that reaches the server's
-    update notice or its push key."""
+    own addresses or its push key."""
     path = urlsplit(request.url).path
     if request.method != "GET" or path.startswith(WRITES):
         stopped.append(f"{request.method} {path}")

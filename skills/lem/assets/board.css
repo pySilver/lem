@@ -122,10 +122,6 @@ html, body { height: 100%; overflow: hidden; }
 .board-loading { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 31; padding: 4px 12px;
   border-radius: var(--r-pill); background: var(--bg); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
   font-size: var(--text-sm); line-height: 1.5; color: var(--accent-ink); white-space: nowrap; pointer-events: none; animation: breathe 1.2s ease-in-out infinite; }
-.board-update { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 31;
-  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 4px 4px 4px 12px;
-  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--side); color: var(--dim); }
-.board-update b { color: var(--fg); }
 .chip { padding: 0 8px; line-height: 20px; }
 .chip .ic { font-size: var(--text-sm); }
 .btn { font-size: var(--text-body); padding: 4px 12px; border-radius: var(--r-sm); background: var(--tile); }

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import anyio
 
 from lem.board import facts as server_facts
-from lem.board import handover, serve_file, turns, update
+from lem.board import handover, serve_file, turns
 from lem.board.duties import runner
 
 if TYPE_CHECKING:
@@ -30,11 +30,11 @@ async def lived(
     home: Path,
     watches: tuple[turns.Turn, ...],
 ) -> AsyncIterator[None]:
-    """The server's life: its facts in `serve.json` and its release in the update record,
-    its event loop in the app's state (`loop`, where a loop's step in its worker thread starts
-    the looks at the joined computers), its loops while it runs; at the stop each ends, then
-    the looks that still run, and the file goes."""
-    recorded(home, facts)
+    """The server's life: its facts in `serve.json`, written before it serves, its event loop
+    in the app's state (`loop`, where a loop's step in its worker thread starts the looks at
+    the joined computers), its loops while it runs; at the stop each ends, then the looks that
+    still run, and the file goes."""
+    serve_file.write(home, facts)
     app.state.loop = anyio.lowlevel.current_token()
     stopping = anyio.Event()
     async with anyio.create_task_group() as group:
@@ -61,12 +61,6 @@ def turns_of(
     if inbox is not None:
         found.append(inbox)
     return found
-
-
-def recorded(home: Path, facts: server_facts.Facts) -> None:
-    """Write the facts of the server that starts, and record its release, before it serves."""
-    serve_file.write(home, facts)
-    update.at_start(home, facts.install.version)
 
 
 async def stopped(app: Starlette) -> None:
