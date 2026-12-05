@@ -525,7 +525,7 @@ def test_each_browser_case_file_is_in_the_part_of_what_it_reads_at_its_collectio
     None
 ):
     assert misplaced(TESTS, SITE) == []
-    # The three site case files import conftest.py for its types only, which the walk does
+    # The four site case files import conftest.py for its types only, which the walk does
     # not follow: conftest.py imports the board's server in the fixture board only.
     for name in SITE_CASE_FILES:
         assert "browser.conftest" in ast.dump(
