@@ -8,7 +8,8 @@ owner's ruling, reopened only by asking him, as a bullet of the list is.
 The full text of each, with the owner's words, is in git at `04ba08c`, a commit of `main` from
 before this change: `git show 04ba08c:docs/rulings/NAME.md`, and for a choice of the session the
 same NAME in the folder `.lem/decisions` of that commit, with NAME as the table of
-`docs/plans/2026-11-21-rulings-as-one-list.md` names it.
+`docs/plans/2026-11-21-rulings-as-one-list.md` names it. The bullets that left the list on
+2026-12-05 are in git at `64d4099e0`: `git show 64d4099e0:docs/rulings/rulings.md`.
 
 When a test or a place named here stops holding its rule, the rule goes back to the list as a
 bullet.
@@ -89,6 +90,17 @@ bullet.
   `tests/unit/addons/outside/test_jev.py::test_provider_uses_only_jev_key_and_never_sends_during_check`. (2026-11-18)
 - **A correction hook registered twice judges each message once.**
   `tests/hooks/test_corrections.py::test_a_hook_registered_twice_judges_each_message_once`. (decided 2026-11-17)
+- **The command keeps the name `lem`.**
+  `tests/unit/sessions/test_hook_rules.py::test_another_lem_first_is_named_by_its_real_path` (another
+  `lem` first on the path is named in one line with the fix);
+  `tests/unit/guides/test_rulings_held.py::test_the_command_keeps_the_name_lem` (the package's
+  command is `lem`). (2026-11-24)
+- **The landing page at `/` is a page of its own, the docs at `/docs/` come from the pages of
+  `docs/`, and the landing page holds no guide text of its own.**
+  `tests/unit/guides/test_home.py::test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text`
+  (it links each page of the docs, and its words stay under the bound);
+  `tests/unit/guides/test_home.py::test_the_landing_pages_install_lines_are_those_of_the_install_guide`
+  (its install lines are those of `docs/install.md`). (2026-11-27)
 
 ## Kept in one place
 
@@ -185,3 +197,11 @@ bullet.
   well-known library for each job, and its texts say "the owner""). (decided 2026-11-17)
 - **A night's brake: with two or more of its pull requests that nobody merged or closed, a night
   opens nothing.** `skills/lem/stages/night.md` (step 1, "The brake"). (decided 2026-11-18)
+- **Release, last-tag and the review of another person's pull request leave the core.**
+  `docs/backlog/add-ons-after-the-core.md` (what may come back as an add-on);
+  `tests/unit/guides/test_rulings_held.py::test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list`
+  (no stage of those names, and the list of add-ons is there). (2026-11-17 and 2026-11-18)
+- **Lem's code has a modern style that tools hold.** `tests/gates.py` (the gates: ruff, pyrefly,
+  wemake-python-styleguide, import-linter and ESLint); `AGENTS.md` ("The app is Python 3.14 on the
+  well-known library for each job, and its texts say "the owner"": the gates hold the style with no
+  `noqa`). (2026-11-23)

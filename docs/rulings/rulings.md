@@ -43,16 +43,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The app ships as a Homebrew program from his own tap, built with uv from the release's lock
   file, and the plugin keeps its own update.** "maybe a homebrew with uv?". When the two versions
   differ, Lem stops with one line that names the one that is behind. (2026-11-23, 2026-11-24)
-- **The command keeps the name `lem`.** Where another program named `lem` is first on the path,
-  Lem says so in one line with the fix. The name is fixed for good on the day the Homebrew formula
-  is published. (2026-11-24)
 - **Lem is his way of work in a repository, and its core is the path from a request to a merged
   pull request; he answers in Plannotator and looks at Lem's board.** A helper stays in the core
   when a step of the path uses it, and he can then call that step by hand. (2026-11-17 and
   2026-11-18, 2026-12-03, 2026-12-05)
-- **Release, last-tag and the review of another person's pull request leave the core.** They leave
-  the repository, and `docs/backlog/add-ons-after-the-core.md` lists what may come back as an
-  add-on. (2026-11-17 and 2026-11-18)
 - **No word of a Lem before is kept; a release reads the records of the release just before it,
   and no older ones.** No older command word and no refusal of a settings key that went; a task
   begun two releases back stops, and its message names the way on. (2026-11-18, 2026-11-23)
@@ -73,9 +67,6 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Lem uses the well-known open-source library for a job, and writes no copy of its own.** "I
   don't want to have our own implementation of things that are well known and available in
   opensource for ages". (2026-11-23)
-- **Lem's code has a modern style that tools hold.** uv, `pyproject.toml`, ruff and pyrefly for
-  Python, with mybaze and wemake-python-styleguide as the examples, and one popular convention for
-  JavaScript; the app is reshaped "to a pythonic state". (2026-11-23)
 
 ## A request: its type, its track and its commands
 
@@ -309,11 +300,6 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   agents that change Lem: that reading is the session's, and open to him. (2026-11-17)
 - **Lem's docs do not speak for another tool.** Of `.revmux/` in the removal steps: "its not our
   tool". (2026-11-17)
-- **The landing page at `/` is a page of its own, the docs at `/docs/` come from the pages of
-  `docs/`, and the landing page holds no guide text of its own (its install lines are checked
-  against `docs/install.md`).** "FrontPage can be a separate landing page if that's hard to keep a
-  beautiful layout with our docs system. So docs goes to "/docs" and FrontPage stays awesome
-  landing page." (2026-11-27)
 - **The docs and the landing page have one switch of light, dark and system, with system the
   default, and one pick holds on both.** "site should have the same switch (light | dark | system)
   with `system` as default". The board is out of it: it "stays dark only". (2026-11-27,
