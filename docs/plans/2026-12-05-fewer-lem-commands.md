@@ -42,13 +42,15 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    helpers becomes the one rule of criteria 5 and 6, and the sentence before the table that lists
    the commands with no task named becomes "every order with no task named". The rule takes his
    words in this order, in any session: (a) words that name their target (a task by its name, the
-   board's server, a ticket, a seat, the joined computers) go to it with no question, so "stop the
-   board's server" in a task's session stops the server; (b) in a task's session, words that fit
-   one row of a task's own (build, drop, park, be-careful, standard-track, i-review, land, status)
-   and name no task mean that session's task, with no question; (c) every other fit to a command
-   that names no target, and every fit to two rows (in a task's session too: "stop" fits `drop`
-   and `park`), gets the one question in one line, guess first, and nothing runs before his
-   answer. Outside a task's session, "build it" with one plan that waits gets "Build
+   board's server, a ticket, a seat, the joined computers) settle which thing they act on, with no
+   question about it, so "stop the board's server" in a task's session stops the server; (b) in a
+   task's session, words that fit one row of a task's own (build, drop, park, be-careful,
+   standard-track, i-review, land, status) or one of his words on a task ("go alone", "go alone,
+   plan only", "with me", `stages/correct.md`) and name no task mean that session's task, with no
+   question; (c) words whose action fits two rows get the one question in one line, guess first,
+   also when they name their target ("stop gift-note-in-export" fits `drop` and `park`), and so
+   does every other fit to a command that names no target; nothing runs before his answer (the
+   gate's pick on question 1, by criteria 5 and 6). Outside a task's session, "build it" with one plan that waits gets "Build
    export-notes-in-order? (y/n)": `stages/start.md`'s "One such task needs no question" becomes
    that question, and two or more plans stay its fixed choice. `stages/new.md`: the
    open takes `--plan-only` when his words ask for the plan only, and "The request" step 1 and
@@ -56,7 +58,9 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    when his words are one ticket's id or URL and words that ask for its plan only ("MBZ-12, plan
    only"): the ask is the ticket's text as step 1 gives it, with `--ticket` and `--plan-only`, and
    step 3's whole line as he typed it holds only for an ask that is no ticket (question 4 of the
-   talk). Words that ask to see a ticket ("show me MBZ-12") never reach "Open the task": the part
+   talk). "The request" step 1 reads `plan_only` in `lem task show SLUG` beside the ask's words:
+   when it is true, the task takes the standard track and its lead stops after the plan by that
+   record, whatever the ask's text says (the gate's pick on question 4, by criterion 2). Words that ask to see a ticket ("show me MBZ-12") never reach "Open the task": the part
    after the table in `SKILL.md` sends them to the tracker's "read", which opens no task.
    `stages/investigate.md`, step 4, *small*: a
    task whose record says `plan_only` takes `full` in place of a `small` call, logged and said in
@@ -72,11 +76,16 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    second-opinion.md`: the owner sets the seat in his words. `skills/lem-linear/SKILL.md` and
    `skills/lem-github/SKILL.md`: the description and the read part say "when the owner asks to see
    one ticket". `src/lem/app/tasks/building.py`, `started`: his build sets `plan_only` to false
-   as it moves the task to `building`, so that a lead which takes `stages/plan.md` step 3 again
-   after a new session does not stop at the plan a second time; the journal keeps his wish and
-   his build ("the owner's build of the plan"), and the record's form does not change. A case in
-   `tests/unit/task/test_plans.py` holds it, from a planned task opened with `plan_only`
-   (question 3 of the talk). `tests/unit/task/test_texts.py` holds the new form of the open; a new
+   in the same write that moves the task to `building`, so that a lead which takes
+   `stages/plan.md` step 3 again after a new session does not stop at the plan a second time; the
+   journal keeps his wish and his build ("the owner's build of the plan"), and the record's form
+   does not change. A case in `tests/unit/task/test_plans.py` holds it, from a planned task opened
+   with `plan_only` (question 3 of the talk). The stop after the plan lives in that one place
+   (the gate's pick on question 3, by the rule "Correct by construction where possible"): the
+   lead's brief has no `stop after the plan` line any more (`stages/new.md` step 6 and its
+   template, `prompts/lead.md`'s "whether you stop after the plan"), `stages/plan.md` step 3 reads
+   `plan_only` alone, and "His word to build" in `stages/start.md` changes no brief. A brief of an
+   older open that still says `yes` stops nothing: that open also wrote `plan_only`. `tests/unit/task/test_texts.py` holds the new form of the open; a new
    `tests/unit/guides/test_owner_commands.py` holds criterion 1 against the table.
 2. **The docs and the rulings** (the documentation task). Criterion 7. `docs/index.md` ("What you
    type": the `/lem plan` row becomes `` `/lem <request>, plan only` `` with "a standard-track task
@@ -109,7 +118,8 @@ The reviewer's list, numbered as it came, and how each ended:
    and (b)'s list leaves out "go alone" and "with me", which `stages/correct.md` ("Which task",
    "go-alone, with-me") already gives the session's task. A design choice: the repaired order
    against the order with (c)'s two-row question before (a)'s "no question" and with (b) naming
-   "go alone" and "with me"; `stages/plan.md`, step 5, takes it (below).
+   "go alone" and "with me". `stages/plan.md`, step 5: the gate settled it as checkable by
+   criteria 5 ("or fit two rows") and 6, and Task 1 takes the reviewer's order.
 2. **A plan-only bug whose investigation finds a one-rule fix takes the fast track.** Repaired in
    54ea0e947: `stages/investigate.md`, step 4, *small*, takes `full` for a task whose record says
    `plan_only`, through the step's own sentence for a call other than the report's. Closed, at the
@@ -122,15 +132,17 @@ The reviewer's list, numbered as it came, and how each ended:
    a fresh session that reads it and stops at `planned` again. The defender refuted the input as
    two adjacent acts of one turn, with one more word of his as the cost; the reviewer held a second
    time, since the owner may have left after his first yes. A design choice: the repair as it
-   stands against a build that leaves no stop behind in either place; `stages/plan.md`, step 5,
-   takes it (below).
+   stands against a build that leaves no stop behind in either place. `stages/plan.md`, step 5:
+   the gate settled it as checkable by the rule "Correct by construction where possible", and
+   Task 1 keeps the stop in the record's `plan_only` alone.
 4. **A plan-only ticket loses its ticket, or its wish.** Repaired in f18cfdcf3: "Open the task"
    step 1 reads a ticket with "plan only" beside it, its text as the ask, with `--ticket` and
    `--plan-only`; "show me MBZ-12" goes to the tracker's "read". Held twice: "The request" step 1
    reads the track "from the ask's words alone" (`stages/new.md`, "The request", step 1) and never
    the record's `plan_only`, so a plain ticket's text can take the fast track though he asked for
    its plan. A design choice: the repair as it stands against "The request" reading the wish from
-   the record; `stages/plan.md`, step 5, takes it (below).
+   the record. `stages/plan.md`, step 5: the gate settled it as checkable by criterion 2, and
+   Task 1 has "The request" read `plan_only`.
 5. **The server's stage says no result of peers or of the stop.** Repaired in e24a7561e: what to
    say from `reachable`, `stopped` and `said`. Closed. Settled by the two, not checked by the review.
 6. **A seat with no place goes to `--local` with no question.** Repaired in e0615841f, the first
