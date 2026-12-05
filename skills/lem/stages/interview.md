@@ -307,9 +307,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    approval of his, nor one with `--alone` in a task of the night or one that went alone: a clear
    read is no yes.
 
-**Without him.** A task of the night (`night` in `lem task show SLUG`), and a task of the day
-that goes alone (`alone` is true and `criteria_his` false in `lem task show SLUG`: his "go alone"
-on it, or his "busy", `stages/correct.md`), take these steps with no question to him, also from
+**Without him.** A task that goes alone (`alone` is true and `criteria_his` false in `lem task
+show SLUG`): a task of the night (`alone_by` is `night`), or a task of the day by his "go alone"
+on it or his "busy" (`stages/correct.md`), takes these steps with no question to him, also from
 the middle of the interview, where his word came:
 
 1. The questions that waited when his word came took their recommended options already, each a

@@ -6,7 +6,9 @@ with its moment (`Task.mode`, `mode_since`); a night's task is alone from its op
 word is "busy" or "back" (`busy.json`). "busy" only adds: a task's own "go alone" stands until
 his "with me" on it, busy or not; a "with me" gives way to a "busy" said after it; with no word on
 the task, "busy" decides. Under "busy", a request somebody else wrote goes alone in all but its
-criteria, which wait for his yes until his own "go alone" on that task (criterion 7).
+criteria, which wait for his yes until his own "go alone" on that task (criterion 7). A night's
+task takes the night's path while it goes alone by its open (`night_path`): his "with me" on it
+takes it back to him, as on any task, and a "busy" after that sends it on as a task of the day.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -39,6 +41,14 @@ def someone_else(task: Task) -> bool:
     return task.ticket is not None
 
 
+def night_path(task: Task) -> bool:
+    """Whether the task takes the night's path now: the night opened it, and no "with me" of
+    the owner's took it back since (a mode `with-owner` with no moment is no word of his)."""
+    if task.night is None:
+        return False
+    return task.mode == "alone" or task.mode_since is None
+
+
 def busy_holds(task: Task, busy: Busy | None) -> bool:
     """Whether the machine's "busy" reaches the task: he is busy, and the task has no "with
     me" of his said after it."""
@@ -50,7 +60,7 @@ def busy_holds(task: Task, busy: Busy | None) -> bool:
 def alone(task: Task, busy: Busy | None) -> Alone:
     """Whether the task goes alone now, by its word, a night, or his "busy"."""
     if task.mode == "alone":
-        cause: Cause = "word" if task.night is None else "night"
+        cause: Cause = "night" if night_path(task) else "word"
         return Alone(alone=True, by=cause, plan_only=task.plan_only)
     if busy_holds(task, busy):
         return Alone(

@@ -250,6 +250,19 @@ def test_a_nights_task_keeps_its_own_path(checkout: Path) -> None:
     assert world.read(checkout).task.owner_review is None
 
 
+def test_with_me_on_a_nights_task_takes_it_off_the_nights_path(checkout: Path) -> None:
+    back = {"mode": "with-owner", "mode_since": world.EARLY}
+    world.task(checkout, hold=world.WAITS, night=EIGHT.date(), **back)
+    task = world.read(checkout).task
+    assert alone.night_path(task) is False
+    assert alone.alone(task, None).alone is False
+    hold = turns.held(task)
+    assert hold is not None
+    assert turns.goes_on(task, hold, None) is False
+    path = world.sheet(checkout, world.FULL)
+    assert refused(checkout, without_him(path)).code == "not-his"
+
+
 # ---- the personas' read is never skipped ----
 
 

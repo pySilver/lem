@@ -63,7 +63,7 @@ def goes_on(task: Task, hold: OwnerHold, busy: Busy | None) -> bool:
     criteria that are his stays his once the interview's questions ended."""
     if hold.on not in GOES_ON:
         return False
-    if task.night is not None:
+    if alone.night_path(task):
         return True
     rule = alone.alone(task, busy)
     if not rule.criteria_his:

@@ -4,11 +4,12 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task of the night, and in a task of the day that goes alone now and
-whose criteria do not wait for his yes (`model/owner/alone.py`). His "No, read them", a change of
-the criteria's text, or his "go alone" or "busy" while the criteria still wait for an approval,
-takes the skip back, and the read runs. A skip with an approval of his after it stays as it was
-when the task goes alone later: the landing counts it (`model/landing/propose_criteria.py`).
+lead of the task started, in a task of the night until his "with me" on it, and in a task of
+the day that goes alone now and whose criteria do not wait for his yes (`model/owner/alone.py`).
+His "No, read them", a change of the criteria's text, or his "go alone" or "busy" while the
+criteria still wait for an approval, takes the skip back, and the read runs. A skip with an
+approval of his after it stays as it was when the task goes alone later: the landing counts it
+(`model/landing/propose_criteria.py`).
 """
 
 from typing import TYPE_CHECKING, Final, Literal
@@ -62,7 +63,7 @@ def refused(task: Task) -> Refusal | None:
             "always runs, as the only approval there (stages/plan.md, step 1)",
             f"the lead runs the read and records it with lem criteria read {slug} done",
         )
-    if task.night is not None:
+    if alone.night_path(task):
         return Refusal(
             "skip-night",
             f"{slug} is a task of the night: the personas' read of its criteria always runs",
@@ -75,7 +76,7 @@ def alone_refused(task: Task, rule: alone.Alone) -> Refusal | None:
     """Why the read of a task of the day that goes alone now (the rule `rule`) may not be
     skipped: its criteria take the night's path, read by the personas, unless they wait for
     his yes."""
-    if task.night is not None or not rule.alone or rule.criteria_his:
+    if alone.night_path(task) or not rule.alone or rule.criteria_his:
         return None
     slug = task.slug
     return Refusal(

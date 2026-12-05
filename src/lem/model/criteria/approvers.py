@@ -70,11 +70,12 @@ def by_lem(
             "the standard track waits for the owner's own yes",
         )
     rule = alone.alone(task, busy)
-    if task.night is None and rule.alone and not rule.criteria_his:
+    night = alone.night_path(task)
+    if not night and rule.alone and not rule.criteria_his:
         return alone_approval.in_his_name(task)
     if other is None:
         return first_contract(task, "lem")
-    if task.night is None:
+    if not night:
         return alone_approval.not_alone(task, other)
     return Refusal(
         "not-his",
@@ -95,8 +96,9 @@ def by_alone(
     task: Task, sheet: Sheet, other: str | None, busy: Busy | None
 ) -> Refusal | None:
     """An approval without him: a night's task on its own path, or a task of the day that goes
-    alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`)."""
-    if task.night is None:
+    alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`). A
+    night's task after his "with me" is one of the day."""
+    if not alone.night_path(task):
         rule = alone.alone(task, busy)
         approvals = task.criteria.approvals
         grown = bool(approvals) and grew(approvals[-1], sheet)

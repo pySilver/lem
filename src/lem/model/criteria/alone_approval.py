@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, waits
+from lem.model.owner import alone
 from lem.model.task import merge_mark
 
 if TYPE_CHECKING:
@@ -123,7 +124,7 @@ def of_the_day(
 def asked_of_him(task: Task, rule: Alone) -> Refusal | None:
     """The refusal of the criteria's ask to the owner in a task of the day that goes alone now
     and whose criteria wait for no yes of his, or None."""
-    if task.night is not None or not rule.alone or rule.criteria_his:
+    if alone.night_path(task) or not rule.alone or rule.criteria_his:
         return None
     return Refusal(
         "goes-alone",
