@@ -53,7 +53,8 @@ If `claude plugin list` does not show the plugin `plannotator@plannotator`, add 
 not installed or is off. Do these steps before you start the task sessions. A session that
 started before gets your reply only when it reads the thread again, at its next start or wake-up.
 
-A task cannot ask you while the Inbox does not run.
+While the Inbox does not run, a task cannot ask you a question of the Inbox. A question of a talk,
+at the Mac, needs no Inbox ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)).
 
 ### Recommended
 

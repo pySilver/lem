@@ -74,17 +74,19 @@ green with each reason. `Escape` closes the panel.
 The board only shows your tasks. It has no form and no button that answers, starts or merges.
 It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to
 your phone.
-Each row of "Waits for you" says where you answer it:
+Each row of "Waits for you" says where you answer it. Each question has one place
+([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)): the task's session at the Mac
+while the task is in a talk with you, and else the task's thread in your Inbox.
 
 - **At the Mac**, click the row, a card or the task's header. Lem goes to the task's session in
-  agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there.
+  agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there a
+  question of a talk. You can also type there your answer to a question of the Inbox.
 - **On your phone**, the row links to the task's thread in
-  [your Inbox](phone.md#answer-from-the-inbox). Answer there. A row of a task with no session has
-  **Open a session at the Mac**.
+  [your Inbox](phone.md#answer-from-the-inbox). Answer there a question of the Inbox. A row of a
+  task with no session has **Open a session at the Mac**.
 
-A question that a task asks after your yes to its criteria has no row. It is in the task's
-thread in the Inbox, and at the Mac in the task's session
-([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)).
+A question that a task asks after your yes to its criteria has no row. It is only in the task's
+thread in the Inbox, and the task's session shows one line with the link to the thread.
 
 The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a
 session. For a reviewer's item, `lem proposals drop <item>` drops it.

@@ -238,8 +238,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   with the rest; a breaker still stops its task, and a hold keeps its task. (2026-12-01)
 - **A session that Lem opens never takes the focus, also when it asks him a question.** Only his own
   act selects a session (his pick in the picker, his click in agterm or on the board); one that
-  waits for him shows it by its mark in the sidebar, its row on the board and his Inbox.
-  (2026-11-23, 2026-12-03, 2026-12-05)
+  waits for him shows it by its mark in the sidebar and its row on the board, and a question whose
+  one place is his Inbox shows there. (2026-11-23, 2026-12-03, 2026-12-05)
 
 ## The board and the pages for him
 
