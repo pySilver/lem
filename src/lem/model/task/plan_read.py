@@ -1,6 +1,6 @@
 """The owner's read of a committed plan (`docs/plans/2026-12-05-one-question-one-place.md`,
-criterion 4): a task that stops after its plan (its lead's brief says `stop after the plan: yes`,
-or his "go alone, plan only" set `plan_only`) stays `planned` with his hold on the plan. Its one
+criterion 4): a task that stops after its plan (its record says `plan_only`, which the open of a
+plan only or his "go alone, plan only" sets) stays `planned` with his hold on the plan. Its one
 place is the board's server's message in his Inbox, with the plan and the choices Build and Drop
 (`model/owner/held.py`, `kind_of`; `addons/inbox/body.py`). His build (`lem task build`) or his
 drop (`lem task move SLUG dropped`) moves the task, and the move clears the hold (`holds.left`).
