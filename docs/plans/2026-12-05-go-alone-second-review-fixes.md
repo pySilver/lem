@@ -200,6 +200,27 @@ The mechanisms the repairs added:
   effects on the same "busy", code of pull request 218 (`busy_task.one_owed`) and node E of the
   chart in the approved criteria's "how" (the reviewer's word); a design choice.
 
+The design choices, after the talk, by `stages/plan.md`, step 5 (the decisions log of the task):
+
+- Question 1, decision 1, by the personas (developer and a maintainer of Lem written for the
+  question, two of two, one family; the gate held it): the plan as it stands, the mark `went_on`,
+  with the gap accepted. A go-on that the old 0.4.24 board server saves in the seconds of an
+  update's hand-over loses the mark and asks the owner in his Inbox until his next word on it; the
+  same gap stands already for `went_alone`, `held_withdrawal` and `after_yes`, which 0.4.24 does
+  not know either. Not taken: the comparison with the first task of the line (a read of other
+  records in the path of every record read), a go-on that names the new release (a change of the
+  release stop), and no continuation while an old server serves (a wait with no end).
+- Question 2, decision 2, by the gate (checkable, approved criterion 2: "also when he types it a
+  second time"): reversed in part. The typed command takes the full wake whatever `written` says;
+  an Inbox reply and a joined machine's take go by `written` (decision 2, task 2).
+- Question 3, task 2's tests, by the gate (checkable: `alone_acts.woken` returns with no open
+  session; `docs/rulings/history.md`, "The tests are chosen by what can fail, and a task is
+  quick"): reversed. Each no-wake case has a live task session, and the "with me" case runs
+  through `busied` (task 2).
+- Question 5, task 2's effect path, by the gate (cheap: at most one extra line, on which the
+  session reads its record, and a small edit to change it): the plan as it stands, the wake when
+  fewer effects are due after the run than before.
+
 Task 2's wake rule was named by questions 2, 3 and 5. No question was raised after the list, and
 no addition was refused as unpriced.
 
@@ -218,7 +239,10 @@ that the same "busy" cleared (question 5).
   `opened`. The other way, to compare `mode_since` with the first open of the line read from the
   dropped task's record, reads a second record that retention may fold. The new key goes beside
   the old ones, as the rule for a change of a record's form says; the release after the next may
-  drop it with the read of `night_form.py`.
+  drop it with the read of `night_form.py`. A whole-record save by the old 0.4.24 board server in
+  the seconds of an update's hand-over drops the key, and that go-on then asks the owner in his
+  Inbox until his next word on it: a gap the personas accepted (question 1 of the plan talk), which
+  stands already for the keys of the ask that 0.4.24 does not know.
 - **"Typed or newer" is a "busy" that `store/busy.py` `said` wrote; "heard again" is one it did
   not write** (question 2 of the plan talk). `said` writes the file only for a word newer than
   the file's, under `busy.lock`, and gives `written`. The owner's typed `lem owner busy` carries
