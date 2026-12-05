@@ -128,9 +128,17 @@ sequenceDiagram
 2. **The pair rule moves down, and the merge message shows the pictures** (criteria 1, 3, 4).
    The rule of a Before and After pair moves from `board/views/panel/shots.py` (`PAIR`) to a pure
    module of `model` that the board, `app/landing/merge_artifacts.py` and the Inbox add-on all
-   read, with one list of picture suffixes. The merge message (`addons/inbox/prepare.py`,
-   `payload.py`, `body.py`, `merges.py`) puts each picture of the task's `media/` in its text, by
-   its absolute path: first each pair inside the question block in the Inbox's own form for it
+   read. It holds two lists of suffixes: the board's, as today (`merge_artifacts.PICTURES`, the
+   pattern of `PAIR`), which the board's views keep, and the Inbox's eight picture kinds (PNG,
+   JPEG, GIF, WebP, SVG, AVIF, BMP, ICO, `plannotator inbox --help`, "Images in body"), which the
+   merge message takes, so a `legend.svg` of `media/` is in the message. The merge message
+   (`addons/inbox/prepare.py`, `payload.py`, `body.py`, `merges.py`) puts each picture of the
+   task's `media/` in its text, by its absolute path, but for one that the Inbox will not show
+   by a fact Lem reads before the send: a file over the Inbox's 10 MB, or one that is not a
+   regular file; that one gets a `Missing:` line with why ("Missing: media/row-after.png, because
+   it is 14 MB and the Inbox shows a picture of 10 MB at most"), in its pair's place. What Lem
+   does not read (the 50 megapixels) the Inbox names itself: it sends the message and puts a line
+   in its text for each picture it will not show (the same help, `images_not_shown`). First each pair inside the question block in the Inbox's own form for it
    (`plannotator inbox --help before-after`, "Pictures and clips, with words": a `Where: media/NAME`
    line, then `Before: ![...](PATH)` and `After: ![...](PATH)`, which the card draws side by side
    and stacks on a phone), then the other pictures under the block, sorted; the review stays an
