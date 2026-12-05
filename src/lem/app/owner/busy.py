@@ -57,7 +57,15 @@ def heard_of(now: Busy, found: tuple[Swept, ...], *, written: bool) -> Heard:
 
 def busied(home: Path, checkouts: tuple[Path, ...], heard: Busy, bind: Binder) -> Heard:
     """The owner is busy: the marks in each repository, then the file, then the sweep while the
-    file says busy."""
+    file says busy. A word not newer than the file's writes no mark of its own: while the file
+    says busy, the marks and the sweep run by the file's word; while it says back, nothing
+    runs, so an old "busy" read late marks no task."""
+    before = busy.read(home)
+    if before is not None and heard.at <= before.at:
+        if before.word != "busy":
+            untouched = tuple(Swept(checkout=str(checkout)) for checkout in checkouts)
+            return heard_of(before, untouched, written=False)
+        heard = before
     found = tuple(reached(checkout, heard) for checkout in checkouts)
     now, written = busy.said(home, heard)
     if now.word == "busy":

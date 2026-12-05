@@ -194,6 +194,19 @@ def test_each_busy_while_he_is_busy_sweeps_also_one_not_newer_than_the_file(
     assert all(one.state == "withdrawn" for ask in asked for one in ask.questions)
 
 
+def test_a_busy_older_than_the_files_back_marks_no_task(shop: World) -> None:
+    machine = Machine(shop)
+    machine.backed()
+    late = machine.busied()
+    assert (late.word, late.since, late.written) == ("back", NOON, False)
+    assert late.repositories[0].marked == ()
+    for slug in (EXPORT, GIFT):
+        assert shop.read(slug).task.owner_review is None
+        assert merge_marks(shop, slug) == []
+    assert shown(shop, EXPORT).alone is False
+    assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
+
+
 def test_a_task_opened_while_he_is_busy_starts_alone_with_his_merge_mark(
     tmp_path: Path,
 ) -> None:
