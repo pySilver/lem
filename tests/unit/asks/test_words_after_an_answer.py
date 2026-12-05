@@ -91,7 +91,10 @@ def test_his_words_in_a_later_reply_for_a_question_answered_on_a_page_come_back_
     took = took_inbox.took(checkout, world.SLUG, reply, fake)
     assert took.recorded == ()
     (unread,) = took.unread
-    assert f"the question {FORM!r}: his own words" in unread
+    assert (
+        f"the question {FORM!r}, answered before with 'A' from the page at the Mac: his own "
+        "words"
+    ) in unread
     assert repr(WEEKLY) in unread
     assert f"--question {ask.id}/1 --reply {reply}" in unread
     assert reply not in world.ask_of(checkout).handled

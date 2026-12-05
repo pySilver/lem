@@ -1,7 +1,9 @@
 """The owner's answers written into an ask: the first answer of each question counts, and a second
 answer to a question answered before, or to one withdrawn, records nothing and says the answer
 on record and where it came from (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
-answer, wherever it comes from"; criterion 4).
+answer, wherever it comes from"; criterion 4). It says it once: the question keeps the Inbox
+reply of that late answer as read, and no later read says it again
+(`docs/plans/2026-12-04-answered-reply-clears.md`, criteria 1 and 2).
 
 A question of an ask is named by its key `ASK/N`: the ask's id and the question's number in it.
 """
@@ -11,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.model.asks import late
 from lem.records.asks import Answer, Ask, Source, State
 from lem.records.base import Frozen, Moment
 
@@ -44,12 +47,14 @@ class Taken(Frozen, frozen=True, kw_only=True):
 
 
 class Applied(Frozen, frozen=True, kw_only=True):
-    """An ask after the answers given to it: the ask, each answer it recorded, and each answer
-    it did not, since the question was answered or withdrawn before."""
+    """An ask after the answers given to it: the ask, each answer it recorded, each answer it
+    did not, since the question was answered or withdrawn before, and the Inbox replies of
+    those late answers it kept as read."""
 
     ask: Ask
     recorded: tuple[Taken, ...] = ()
     before: tuple[Taken, ...] = ()
+    marked: tuple[str, ...] = ()
 
 
 def key_of(ask: Ask, question: Question) -> str:
@@ -98,19 +103,21 @@ def recorded_of(was: Ask, done: Ask) -> tuple[Taken, ...]:
 
 def applied(ask: Ask, picks: tuple[Pick, ...], came: Came) -> Applied:
     """`ask` with each pick of `picks` recorded on its open question; `came` is where the
-    picks came from, when, and the page that carried them. A pick of a question answered
-    before is said again, but not the answer on record itself, which the Inbox gives at each
-    read of the thread (`Pick.repeats`)."""
+    picks came from, when, and the page that carried them. A pick of a question answered or
+    withdrawn before records nothing and says the answer on record once: the Inbox reply that
+    carried it is kept on that question as read (`model/asks/late.py`), so neither it nor the
+    answer on record itself, which the Inbox gives at each read of the thread, is said again
+    (`Pick.repeats`)."""
     by_number = {pick.number: pick for pick in picks}
+    met = late.late_of(ask, picks)
     questions = (
         answered_one(one, by_number.get(one.number), came) for one in ask.questions
     )
     done = replace(ask, questions=tuple(questions))
-    again = tuple(
-        taken(ask, one)
-        for one in ask.questions
-        if one.number in by_number
-        and one.state != OPEN
-        and not by_number[one.number].repeats(one)
+    again = (taken(ask, one) for one in ask.questions if one.number in met)
+    return Applied(
+        ask=late.kept(done, met),
+        recorded=recorded_of(ask, done),
+        before=tuple(again),
+        marked=late.replies(met),
     )
-    return Applied(ask=done, recorded=recorded_of(ask, done), before=again)

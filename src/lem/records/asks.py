@@ -7,9 +7,10 @@ An ask is written with its idempotency key before its send, and gets its receipt
 send that the Inbox took just before the session stopped comes back as the first message when it
 is sent again with the same key, never as a second one. Its sender is the session that sent it,
 with that session's Claude Code id, or Lem's server. Each question keeps its state, and its first
-answer with where it came from; each page the ask opened keeps the keys of the questions it shows,
-in their order. The effects an answer owes stay due until they ran. The criteria's ask keeps no
-answer of its own: it names the wait's question, which holds his answer.
+answer with where it came from, and the Inbox replies of his that answered it later and that a
+take read; each page the ask opened keeps the keys of the questions it shows, in their order. The
+effects an answer owes stay due until they ran. The criteria's ask keeps no answer of its own: it
+names the wait's question, which holds his answer.
 
 The cards of the release before in the task's `questions` (`records/questions.py`) stay
 readable, and no new card is written; `questions` still hold the owner's answer to a hold of his.
@@ -47,7 +48,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     """One question block of an ask: its number in the file (1 for the first block), its
     block, its prompt, its option labels and the session's guess (`recommended`, as its
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
-    state, and its first answer."""
+    state, its first answer, and the Inbox replies that answered it after it was answered or
+    withdrawn and that a take read (`late`), so that no later read gives them again."""
 
     number: int
     block: Block
@@ -57,6 +59,7 @@ class Question(Frozen, frozen=True, kw_only=True):
     key: str | None = None
     state: State = "open"
     answer: Answer | None = None
+    late: tuple[str, ...] = ()
 
 
 class Sender(Frozen, frozen=True, kw_only=True):

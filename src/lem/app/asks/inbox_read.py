@@ -10,7 +10,9 @@ alone, which the session reads; each fault keeps the reply that carried it. A qu
 answer on record came from the same reply gives no fault, so a later read of the thread does not
 report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision
 4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
-are still a fault, so they are never dropped with no word.
+are a fault until a take read that reply for that question (`Question.late`), so they are never
+dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria
+1 and 3).
 """
 
 from functools import reduce
@@ -90,9 +92,9 @@ def read_ask(ask: Ask, message: ThreadMessage) -> InboxRead:
 
 def carried(ask: Ask, reply: str, inbox: Inbox) -> tuple[int, ...]:
     """The number of each question of `ask` whose answer in the reply `reply` Lem could not
-    read, his words, which the session takes one by one, but one whose answer on record came
-    from that reply: read from the ask's message as its thread holds it now; none when the
-    thread no longer holds it."""
+    read, his words, which the session takes one by one, but one for which a take read that
+    reply (`Unread.taken`): read from the ask's message as its thread holds it now; none when
+    the thread no longer holds it."""
     if ask.receipt is None:
         return ()
     shown = {one.id: one for one in inbox.thread(ask.receipt.thread_id).messages}

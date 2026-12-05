@@ -203,7 +203,7 @@ def test_an_answer_lem_cannot_read_as_one_leaves_the_page_unread(
         pytest.param(
             ("Answer: Other: a file per week",),
             "his own words, which name no option: 'a file per week'",
-            unread.WORDS,
+            "a file per week",
             id="other",
         ),
     ],

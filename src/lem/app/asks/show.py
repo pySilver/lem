@@ -5,11 +5,13 @@ reply when the session that asked is gone" and "A wait from the release before")
 It runs each effect an answer owes that is still due (`due.py`), and sends each ask that has no
 receipt as the session that runs it, with the ask's stored idempotency key, and records that
 session as its sender (decision 2 of the plan's ladder). It lists each ask with the key `ASK/N`
-of each question that waits, the owner's replies that no `lem ask took` handled, by their ids,
-and the waits that no ask carries: an open card question of the release before, and the owner's
-hold of the interview or of the criteria with no ask open for it. It calls the Inbox only when an
-ask or an effect due needs it, and refuses an Inbox that does not run only when an ask is to be
-sent or read, or an old note is kept; an effect due that fails stays due.
+of each question that waits, the owner's replies that no `lem ask took` handled, by their ids, a
+late answer of his to an ask that no longer waits among them (`late_listed.py`), and the waits that
+no ask carries: an open card question of the release before, and the owner's hold of the
+interview or of the criteria with no ask open for it. It calls the Inbox only when an ask or an
+effect due needs it, and refuses an Inbox that does not run only when an ask is to be sent or
+read, or an old note is kept; an effect due that fails stays due. With no ask that waits, it
+reads the threads for late answers only when the Inbox runs.
 
 It also lists each note of the release before that Lem's board server keeps in the task's thread
 for the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
@@ -19,7 +21,7 @@ answer to the wait the note names, and asks nothing again that he answered there
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import due, old_listed, old_notes, replies, send
+from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
@@ -105,7 +107,7 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
     return Shown(
         asks=tuple(map(listed, record.task.asks)),
         sent=sent,
-        replies=replies.unhandled(inbox, kept.read_now(record)),
+        replies=replies.unhandled(inbox, late_listed.scanned(record, inbox)),
         waits=waits.unasked(record.task),
         due=failed,
         old=old_listed.read(places.task_folder(state, slug), slug, inbox)
