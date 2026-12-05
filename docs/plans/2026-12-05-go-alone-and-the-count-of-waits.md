@@ -188,9 +188,13 @@ One run of the words, on the machine of criterion 8:
    - The pull request: the not green reason of `model/landing/green_owner.py` says "approved
      while the task ran without the owner" for a task that went alone; the fast track's line
      (`app/landing/pr_fast.py` `approved_by`) stops saying that someone else wrote a request he
-     wrote, and stops saying the personas did not read it when a read is on record. Each decision
-     by Lem taken after the pull request opened reaches its text at the next edit before the merge
-     (`app/landing/merge_notes.py` `wanted`), so the owner reads each one before he merges.
+     wrote, and stops saying the personas did not read it when a read is on record. A decision by
+     Lem written while a pull request is on record is a line the text wants
+     (`app/landing/merge_notes.py` `wanted` and `body_of`), and the command that wrote it (the
+     word, `lem ask put`, `lem decisions log --by lem`) runs the edit of `merge_text.py` right
+     after its write, not at the next edit of the landing: the text waits on record
+     (`text_waits`) before the forge's call, and a failed edit stays due as that module says. So
+     the pick is on GitHub within the command that took it, before a merge he makes there.
    - The breaker stays as it is (criterion 4): its test proves that a task that goes alone and
      trips it holds `held` and its Inbox message goes out.
 3. **His words from the Inbox.** Criteria 1, 5, 6, 7, 8.
