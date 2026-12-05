@@ -52,7 +52,13 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    export-notes-in-order? (y/n)": `stages/start.md`'s "One such task needs no question" becomes
    that question, and two or more plans stay its fixed choice. `stages/new.md`: the
    open takes `--plan-only` when his words ask for the plan only, and "The request" step 1 and
-   step 6 say "a plan only" in place of `/lem plan`. `stages/investigate.md`, step 4, *small*: a
+   step 6 say "a plan only" in place of `/lem plan`. "Open the task" step 1 reads a ticket also
+   when his words are one ticket's id or URL and words that ask for its plan only ("MBZ-12, plan
+   only"): the ask is the ticket's text as step 1 gives it, with `--ticket` and `--plan-only`, and
+   step 3's whole line as he typed it holds only for an ask that is no ticket (question 4 of the
+   talk). Words that ask to see a ticket ("show me MBZ-12") never reach "Open the task": the part
+   after the table in `SKILL.md` sends them to the tracker's "read", which opens no task.
+   `stages/investigate.md`, step 4, *small*: a
    task whose record says `plan_only` takes `full` in place of a `small` call, logged and said in
    one line as the step already says for a call other than the report's, since he asked for a plan
    to read (question 2 of the talk). `stages/start.md`: the part "`/lem build`"
@@ -88,7 +94,8 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
   Lem says the file it wrote; it is the narrower of the two, and criterion 5's question comes when
   his words fit both. It rests on the `set` row's own two places.
 - **`/lem plan WORDS` typed from habit reads as plain words that ask for a plan only**, so it still
-  stops after the plan; the ask keeps his words as he typed them. It rests on his rule that each
+  stops after the plan; the ask keeps his words as he typed them, but for a ticket, whose ask is
+  its text (`stages/new.md`, "Open the task" step 1). It rests on his rule that each
   removed row still works from his words.
 - **A ticket's id alone (`/lem MBZ-12`) stays a new task from that ticket**, as the `new` row says;
   words that ask to see it ("show me MBZ-12", "read MBZ-12") read it and open no task.
