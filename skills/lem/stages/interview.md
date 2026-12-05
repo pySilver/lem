@@ -39,8 +39,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
    (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
-   question goes through `ask-owner`, which sends it to the task's thread in his Inbox too, and
-   you write it in one of two forms. A question he answers with a yes to your guess, or by typing
+   question goes through `ask-owner`. While the task runs with him it waits in this session
+   alone, and his Inbox gets nothing of it, also when he leaves the Mac; you write it in one of
+   two forms. A question he answers with a yes to your guess, or by typing
    a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or
@@ -196,9 +197,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      criteria approve` refuses while an agent of the grilling is open.
    - *Otherwise*, when the read is in or skipped and each agent of the grilling is closed
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
-     criteria's ask, which Lem writes itself. At the Mac it opens as one page over this session,
-     and the same text waits in his Inbox with a copy of `criteria.md` attached, so that he can
-     put a note on one of its lines. On top, Lem puts what the record holds: the one line of the
+     criteria's ask, which Lem writes itself. While the task runs with him it is one page over
+     this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
+     somebody else wrote go to the task's thread in his Inbox alone, with a copy of
+     `criteria.md` attached, so that he can put a note on one of its lines. On top, Lem puts what the record holds: the one line of the
      personas' read (who answered, in which families, how many criteria they flagged, and a
      split), or after a skip the line "The personas did not read these criteria, because each
      names only the developer. To have them read first, answer "No, read them"."; then your
@@ -218,15 +220,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      one question, Yes or No, with a box for his note, last. An obstacle is no question, and the
      ask asks one yes.
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
-   answer, on the page and in his Inbox (`ask-owner`): his Approve or Yes with no note is his
-   yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a
+   answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
+   is his yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a
    note that only gives a direction goes into `directions.md` in his words and touches no
    criterion, and it is his yes only with his own Approve or Yes; a page he closes is neither, and
-   the criteria still wait in his Inbox. Say in one line how you read each note. A change of a
-   criterion or of the set is never his yes, here or in his Inbox; it changes the criteria and
+   the criteria still wait in this session. Say in one line how you read each note. A change of a
+   criterion or of the set is never his yes, wherever he gives it; it changes the criteria and
    asks again.
    **His note on the attached file.** A note he puts on a line of the copy of `criteria.md` that
-   his Inbox's question attaches is his note on the criteria, read by the same rule; its words,
+   the Inbox's question of the criteria attaches is his note on the criteria, read by the same rule; its words,
    with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty rows" on
    criterion 2 is his change of criterion 2: the parts below, from the first. His "why 60?",
    which changes no criterion, is his No too: record it as the first part says, answer it in the
@@ -265,7 +267,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       then `--unchanged`, then the read of step 5, in this order, so that no row of his waits
       while the read runs; the next part comes with the personas' result.
    4. **Ask again**: the criteria's ask again, through `ask-owner`, which Lem writes from the
-      new `criteria.md` and which takes the older one out of his Inbox. Its grilling's lines
+      new `criteria.md`, in its one place as above, and which withdraws the older one and closes
+      its page. Its grilling's lines
       stay, with their line that they are of the criteria before the change: nobody grills the
       new text. Lem puts on top what the record holds: his note, quoted; each pair the change
       printed (the same as `lem criteria change SLUG --pairs`), a changed criterion's old text
@@ -282,13 +285,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       result of that read, with your part. His answer to this ask is this step again: his yes,
       or another change.
 
-   Only his yes approves the criteria: his yes on the page, replied in his Inbox or typed here
-   is step 7.
+   Only his yes approves the criteria: his yes on the page or typed here, or replied in his
+   Inbox when the criteria went there, is step 7.
 
 7. **Freeze them**, on his yes and never on his change (step 6). His yes to the criteria's ask
-   is recorded with the approval in one write, which also takes the question out of his Inbox
-   (`ask-owner` gives the command for each way it comes); his yes typed before the read was in,
-   with no ask put, is `lem criteria approve SLUG --file FILE`. Either keeps the bytes he
+   is recorded with the approval in one write, which also closes its page or withdraws its
+   question in his Inbox (`ask-owner` gives the command for each way it comes); his yes typed
+   with no ask put, or before the read was in, is `lem criteria approve SLUG --file FILE`, which
+   closes a criteria's page that runs too, as his No typed as `lem criteria change SLUG --typed
+   --words "HIS NOTE"` does. Either keeps the bytes he
    answered: the ask keeps the mark of the text it showed, and after a change the record keeps the
    `shown` that `lem criteria change` or its `--unchanged` printed, so that a text that moved
    since is approved by nobody. `approve` refuses `criteria.md` of other bytes with
@@ -315,7 +320,8 @@ on it or his "busy" (`stages/correct.md`), takes these steps with no question to
 the middle of the interview, where his word came:
 
 1. The questions that waited when his word came took their recommended options already, each a
-   decision of Lem's; for each one left in `guesses_due`, which asked for his words, log your own
+   decision of Lem's, and a page of them that was open over this session ended; for each one left
+   in `guesses_due`, which asked for his words, log your own
    guess as `stages/correct.md` says. Each question left takes your guess, first among its
    options, logged with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR
    GUESS" --why WHY`; in a task that goes alone, `lem ask put` takes the recommended option of
@@ -357,7 +363,9 @@ the middle of the interview, where his word came:
    flags and that the ladder has not settled yet takes the ladder too; one it settled keeps its
    pick.
 5. `lem criteria approve SLUG --file FILE --alone` with the criteria as the ladder left them, and
-   the end of step 7. In a task that goes alone nothing refuses it because he wrote the request
+   the end of step 7. When his word ended the criteria's page or withdrew their ask (the ask takes
+   no pick, since it has no recommended option), this approval also logs, in the same write, the
+   decision of Lem's "the criteria as written, approved without the owner". In a task that goes alone nothing refuses it because he wrote the request
    himself, said No to the criteria or changed them before.
 
 The read's answers go into the pull request, which is not green for it: "approved while the task
@@ -365,7 +373,7 @@ ran without the owner". A task that went alone is his to merge. Under "busy", a 
 somebody else wrote (`criteria_his` true) takes the questions of step 1 the same way, but its
 criteria wait for his yes by steps 6 and 7 until his own "go alone" on that task.
 
-When he leaves a task of the day with no word, nothing is written: the question waits in his
-Inbox, and at the Mac in this session, and the interview's owner hold stays in place: the
+When he leaves a task of the day with no word, nothing is written: the question waits in this
+session alone, nothing moves it to his Inbox, and the interview's owner hold stays in place: the
 interview and his yes to the criteria wait for him. His "with me" brings the next question back
 to him, and the interview goes on from its files with him.

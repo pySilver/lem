@@ -27,7 +27,9 @@ reads every proposed task, calls him with its review: for a request that is not 
 it found, for a task he said he reviews ("I review this one") or sent alone ("go alone", or
 "busy"), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
-He answers the shape and a breaker in the task's own session, or in its thread in his Inbox; the
+Each question has one place, which the moment decides: the shape, while the task runs with him,
+in the task's own session; a breaker and each question past his yes in its thread in his Inbox,
+where his words typed in that session answer too. The
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
@@ -262,9 +264,11 @@ background and a wake-up from the board's server.
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   breaker, and the pull request when the merge agent calls him; a task on the fast track needs him
-  at its pull request only. He answers in the task's own session, or from his inbox
-  (`inbox-reply`). A question that comes back to him after his yes goes through `ask-owner`, as
-  a page with the whole picture unless it is a bare yes or no, and the task goes on with the work that does not need its answer. The
+  at its pull request only. He answers each question in its one place (`ask-owner`): in the
+  task's own session while its shape waits for him in a task that runs with him, else in its
+  thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
+  that comes back to him after his yes goes through `ask-owner`, to his inbox, with the whole
+  picture unless it is a bare yes or no, and the task goes on with the work that does not need its answer. The
   build asks him nothing. A lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick of the dialectic, or one that no level settled, makes
@@ -394,7 +398,7 @@ Beside its status, a hold keeps a task where it is:
 
 | Hold | Means | Who clears it |
 | --- | --- | --- |
-| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner, in the task's session or in its thread in his Inbox |
+| `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
 | `breaker` | breaker N waits for his help, park or drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), or the base is red and it waits for the task that repairs it; a failure of the machinery and no choice, so its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
 | `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
