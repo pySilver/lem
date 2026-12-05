@@ -3,8 +3,12 @@ request somebody else wrote keeps its criteria for his yes, and "back" ends only
 started (criteria 7 and 8 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
 task 1; decisions 2 and 6 of the task). A "back" said while the sweep reads his Inbox wins
 (question 1 of the plan talk of `docs/plans/2026-12-05-go-alone-review-fixes.md`); the cases of a
-late "busy" (criterion 4) are in `test_busy_marks.py`."""
+late "busy" (criterion 4) are in `test_busy_marks.py`. The owner's typed `lem owner busy` wakes
+the live session of a task with no question that waits, also when he types it a second time
+(criterion 2 of `docs/plans/2026-12-05-go-alone-second-review-fixes.md`), and a sweep that a
+newer word of his stopped wakes none."""
 
+import dataclasses
 import os
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
@@ -14,17 +18,21 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.decisions.writing import updated
-from lem.app.owner import busy, busy_task
-from lem.app.tasks import alone_read, listing
+from lem.app.owner import busy
+from lem.app.sessions.opening import open_session
+from lem.app.tasks import alone, alone_acts, alone_read, listing
 from lem.app.tasks import open as opening
-from lem.app.tasks.alone_one import Went
+from lem.app.tasks.alone_reach import Reach
 from lem.app.tasks.opening import Asked
 from lem.board import workspaces
-from lem.kernel import folders, paths
+from lem.cli.owner import busy as typed_busy
+from lem.cli.owner import machine as owner_machine
+from lem.kernel import clock, folders, paths
 from lem.kernel.errors import Fault
 from lem.model.asks import kept
 from lem.model.decisions import marks
 from lem.model.owner import owed
+from lem.model.task.alone_word import Word
 from lem.records.asks import CriteriaWait
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
@@ -41,7 +49,6 @@ from unit.task.spaces import workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.app.tasks.alone_reach import Reach
     from lem.ports.plannotator_threads import Thread
     from unit.owner.alone_world import World
 
@@ -51,6 +58,7 @@ NOON = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 GIFT = "gift-note-in-export"
 EXPORT = alone_world.SLUG
 BUSY_LINE = "No longer asked: you are busy"
+WOKE = f"lem: {EXPORT} owner"
 
 
 def home() -> Path:
@@ -227,19 +235,42 @@ def test_busy_leaves_a_task_whose_merge_went_to_github_as_it_is(shop: World) -> 
     assert merge_marks(shop, GIFT) == []
 
 
+def woke(where: World) -> list[str]:
+    """Each line that woke export-notes-in-order's live session."""
+    return [line for _, line in where.terminal.told if line == WOKE]
+
+
+def live(where: World) -> None:
+    """export-notes-in-order's session is live, opened before 08:00's word."""
+    open_session(where.reach.here, EXPORT, "new", None, EIGHT)
+
+
 def test_a_with_me_written_during_the_busy_sweep_keeps_the_tasks_questions(
-    shop: World,
+    shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    said = word("busy")
-    busy_file.said(home(), said)
-    read_before = shop.read(EXPORT)
-    shop.said("with-me", at=NOON)
-    went = busy_task.one_swept(shop.reach, read_before, said, home())
-    assert isinstance(went, Went)
-    assert went.changed is False
-    assert shop.read(EXPORT).task.owner_review is None
+    live(shop)
+    inbox = shop.inbox
+    reads = inbox.thread
+    # The owner says "with me" in the task's own session, so his word wakes no session itself.
+    inside = Reach(
+        here=dataclasses.replace(shop.reach.here, caller="session-1"), inbox=inbox
+    )
+
+    def read_while_with_me(thread_id: str) -> Thread:
+        alone.said(inside, EXPORT, Word(said="with-me", at=NOON))
+        monkeypatch.setattr(inbox, "thread", reads)
+        return reads(thread_id)
+
+    monkeypatch.setattr(inbox, "thread", read_while_with_me)
+    heard = Machine(shop).busied()
+    assert heard.written
+    (repository,) = heard.repositories
+    (went,) = [one for one in repository.went if one.task == EXPORT]
+    assert (went.changed, went.woke) == (False, False)
+    assert shop.read(EXPORT).task.mode == "with-owner"
     assert all(one.state == "open" for one in shop.read().task.asks[0].questions)
     assert [m for _, m in shop.inbox.messages if m.supersedes] == []
+    assert woke(shop) == []
 
 
 def test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open(
@@ -253,9 +284,12 @@ def test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open(
         return reads(thread_id)
 
     monkeypatch.setattr(inbox, "thread", read_while_back)
+    live(shop)
     heard = Machine(shop).busied()
     assert busy_file.read(home()) == word("back", NOON)
     assert {one.changed for one in heard.repositories[0].went} == {False}
+    assert {one.woke for one in heard.repositories[0].went} == {False}
+    assert woke(shop) == []
     asked = shop.read().task
     assert all(one.state == "open" for one in asked.asks[0].questions)
     assert [
@@ -263,6 +297,51 @@ def test_a_back_said_while_the_sweep_reads_his_inbox_leaves_the_question_open(
     ] == []
     assert [m for _, m in inbox.messages if m.supersedes] == []
     assert shown(shop, EXPORT).alone is False
+
+
+@pytest.fixture
+def building(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
+    """export-notes-in-order in its build, with its session live and no question of it that
+    waits, on the machine's board; `lem owner busy` reaches it, with the clock held at 08:00."""
+    found = alone_world.world_of(tmp_path / "shop")
+    asks.task(found.checkout, status="building", hold=None)
+    board = Machine(found)
+    live(found)
+    monkeypatch.setattr(owner_machine, "reach_of", board.bind)
+    monkeypatch.setattr(clock, "now", lambda: EIGHT)
+    return found
+
+
+def typed() -> None:
+    """The owner types `lem owner busy` in another session."""
+    typed_busy.run(typed_busy.Call())
+
+
+def test_criterion_2_a_typed_busy_wakes_a_task_with_no_question_that_waits(
+    building: World,
+) -> None:
+    assert building.read().task.asks == ()
+    typed()
+    assert woke(building) == [WOKE]
+    assert listing.shown(building.checkout, EXPORT).alone_by == "busy"
+
+
+def test_criterion_2_a_second_typed_busy_wakes_the_session_a_stopped_first_did_not(
+    building: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def stopped(*_given: object) -> bool:
+        raise Fault("the command stopped")
+
+    with monkeypatch.context() as before_the_wake:
+        before_the_wake.setattr(alone_acts, "woken", stopped)
+        with pytest.raises(Fault):
+            typed()
+    written = busy_file.read(home())
+    assert written is not None
+    assert (written.word, written.at) == ("busy", EIGHT)
+    assert woke(building) == []
+    typed()
+    assert woke(building) == [WOKE]
 
 
 def test_a_task_opened_while_he_is_busy_starts_alone_with_his_merge_mark(

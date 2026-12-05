@@ -2,7 +2,9 @@
 criterion 2 and task 2): the night's path, with the personas' read of the very criteria approved,
 no refusal for his own request or his No before, never his yes, never in his name, never a skip
 of the read, and a pull request that says why it is not green; and a night's task that his first
-word takes off the night's path (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1)."""
+word takes off the night's path (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1),
+also in its go-on after its breaker (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`,
+criterion 1)."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -14,7 +16,7 @@ from msgspec.structs import replace
 
 from lem.app.criteria import approve, persona, skipping
 from lem.app.landing import pr_fast
-from lem.app.tasks import opening
+from lem.app.tasks import goes_on, opening
 from lem.cli.criteria import approve as approve_command
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
@@ -23,7 +25,7 @@ from lem.model.criteria.read import sheet_of
 from lem.model.decisions import marks
 from lem.model.landing import green_owner
 from lem.model.owner import alone, turns
-from lem.model.task import alone_word, merge_mark
+from lem.model.task import alone_word, merge_mark, resumes
 from lem.records.approvals import Approval
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
@@ -47,6 +49,14 @@ NIGHT_OPEN = datetime(2026, 12, 4, 2, 0, tzinfo=UTC)
 WITH_ME = NIGHT_OPEN + timedelta(hours=6)
 SAID_NO = WITH_ME + timedelta(minutes=30)
 GO_ALONE = NIGHT_OPEN + timedelta(hours=7)
+# Criterion 1 of `docs/plans/2026-12-05-go-alone-second-review-fixes.md`: its breaker trips at
+# 11:00, and it goes on in tidy-export-names-2 on the release 0.4.24 it began on; after its
+# breaker, its criteria wait for him again at 11:30, and he says No at 11:45.
+BREAKER_AT = NIGHT_OPEN + timedelta(hours=9)
+WAIT_AGAIN = BREAKER_AT + timedelta(minutes=30)
+NO_AGAIN = WAIT_AGAIN + timedelta(minutes=15)
+GONE_ON = "tidy-export-names-2"
+BEFORE = "0.4.24"
 WORD = {"mode": "alone", "mode_since": world.EARLY}
 OTHERS = Shape(type="feat", why="a ticket", track="full", someone_else=True)
 HIS = Shape(type="feat", why="his words", track="full")
@@ -285,11 +295,11 @@ def nights_task(checkout: Path, *, sent_alone: bool) -> Record:
     return tasks.create(checkout / places.STATE, made)
 
 
-def given_alone(path: Path) -> dict[str, object]:
-    """The words of `lem criteria approve tidy-export-names --file FILE --alone` as Click
-    gives them to the command."""
+def given_alone(path: Path, slug: str = TIDY) -> dict[str, object]:
+    """The words of `lem criteria approve SLUG --file FILE --alone` as Click gives them to the
+    command."""
     return {
-        "slug": TIDY,
+        "slug": slug,
         "path": str(path),
         "small": False,
         "read": False,
@@ -316,6 +326,29 @@ def test_go_alone_after_with_me_and_his_no_on_a_nights_task_approves_without_him
     assert task.hold is None
     answers = [one.answer for one in task.questions if one.topic == "criterion"]
     assert [one.option for one in answers if one] == ["no"]
+
+
+def test_go_alone_on_a_task_of_lem_0_4_24_approves_its_go_on_after_its_breaker_without_him(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    began = replace(nights_task(checkout, sent_alone=True), release=BEFORE)
+    went = resumes.breaker_task(began.task, GONE_ON, 1, BREAKER_AT)
+    waiting = waits.asked(went, WAIT_AGAIN, "the criteria wait for the owner", None)
+    question = waits.question_of(waiting)
+    assert question is not None
+    no = Answer(option="no", label="No", source="board", at=NO_AGAIN)
+    answered = waits.answered(waiting, question, no)
+    tasks.create(checkout / places.STATE, goes_on.carried_record(began, answered))
+    path = world.sheet(checkout, world.FULL, slug=GONE_ON)
+    read_of(checkout, path, GONE_ON)
+    given = given_alone(path, GONE_ON)
+    monkeypatch.chdir(checkout)
+    made = approve_command.run(msgspec.convert(given, approve_command.Call))
+    assert isinstance(made, Approval)
+    task = world.read(checkout, GONE_ON).task
+    assert (made.by, task.criteria.approvals[-1].by) == ("alone", "alone")
+    answers = [one.answer for one in task.questions if one.topic == "criterion"]
+    assert [one.option for one in answers if one] == ["no", "no"]
 
 
 def test_a_nights_task_with_no_word_since_its_open_keeps_the_nights_path(
