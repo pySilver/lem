@@ -96,6 +96,15 @@ flowchart TD
      end is `answered`, never `stopped`: `owed.stopped` takes the end it writes, and
      `page_wait.program_ended` reads any end on record as Lem's close of the page, not only
      `stopped`. `lem ask page` then says that the answer came typed in the terminal.
+   - Every command that ends the criteria's wait with his word typed in the terminal answers each
+     criteria's ask of that wait and closes its page in the same write, as the `--question` forms
+     do today (`app/criteria/answer_asks.py`, `with_asks`): also `lem criteria change SLUG
+     --typed --words NOTE` with no `--question` (`cli/criteria/change.py`, `run`, which goes to
+     `app/criteria/typed.py`, `typed`) and his yes as `lem criteria approve SLUG --file FILE
+     [--shown DIGEST]` (`cli/criteria/approve.py`, `run`). `--small`, `--read` and `--alone` are
+     no word of his and change nothing here. A test runs each of the two plain forms with a
+     criteria page that runs, and finds its question answered from `typed` and the page ended
+     `answered`.
    - Each way a page ends after the change, with what `lem ask page` reports (`app/asks/page.py`,
      `taken` returns the end on record, never a fixed `stopped`, and `SAID` keys its words by
      end and cause):
