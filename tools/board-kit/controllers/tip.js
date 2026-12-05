@@ -1,7 +1,8 @@
 // The hover of the time card of a task: what a band, a span or a mark is, how long it took and its two
 // clock times, from the attributes the server put on it (data-head, data-sub, data-from, data-to as ms
 // or `now`, data-fill). A tap shows it too, where there is no pointer to hover. The name of a stage
-// stands in its band only where it fits; the server cannot know the width the card gets.
+// stands in its band only where it fits with its 8 px before it and 4 px after it; the server cannot
+// know the width the card gets.
 import { Controller } from '@hotwired/stimulus'
 import { hms, span } from './time.js'
 
@@ -12,7 +13,7 @@ export default class extends Controller {
     this.fit = () => {
       for (const label of this.element.querySelectorAll('.tt-band em')) {
         label.removeAttribute('data-js-hidden')
-        label.toggleAttribute('data-js-hidden', label.offsetWidth + 10 > label.parentElement.clientWidth)
+        label.toggleAttribute('data-js-hidden', label.offsetWidth + 12 > label.parentElement.clientWidth)
       }
     }
     this.observer = new ResizeObserver(this.fit)

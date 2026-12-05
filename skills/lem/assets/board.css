@@ -199,6 +199,9 @@ html, body { height: 100%; overflow: hidden; }
 .tc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .tc-chips:empty { display: none; }
 .more { padding: 0 4px; font-size: var(--text-sm); color: var(--faint); text-align: center; }
+/* the page of the older tasks: a row as "Waits for you" draws it, its time at the right */
+.app #older .rows { gap: 8px; }
+.app #older .wrow { grid-template-columns: 24px minmax(0, 1fr) auto; }
 /* the way to the older tasks at the foot of Done, and the way back on their page: a quiet row, dim words after
    the clock, no underline and no visited color, in the accent under the pointer; at Done's foot it has a card's
    edges, and its words start where a card's words start (a card's 1 px line and 12 px) */
@@ -240,6 +243,8 @@ h2.p-title { font-family: var(--sans); color: var(--fg); }
 /* each fact keeps its own height, its value's first line level with its label: a long value beside it grows only its own cell */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 4px 16px; margin: 0; font-size: var(--text-body); line-height: 1.5; }
 @container (min-width: 760px) { .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); } }
+/* a fact's term and value are the grid's own cells: its wrapper takes no box */
+.fact { display: contents; }
 .facts dt { color: var(--dim); white-space: nowrap; }
 .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; }
 .facts dd .sub, .facts dd small { color: var(--dim); }
@@ -333,16 +338,17 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .rtext > p { margin: 4px 0 0; }
 .rtext .cmd, .cmd { font-family: var(--mono); font-size: var(--text-sm); }
 .rtime { font-size: var(--text-sm); line-height: 20px; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; text-align: right; }
-.feed .row { padding: 4px 0; }
 
 /* a decision: one folded row */
 .dec { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; box-shadow: inset 3px 0 0 var(--actor); }
 .dec + .dec, .row + .dec, .dec + .row { margin-top: 8px; }
 .dec-what { font-weight: 600; }
-/* the body of an open row keeps the side space of its summary */
-.dec-body { border-top: 1px solid var(--line); padding: 8px 12px 12px 16px; display: grid; grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); gap: 8px 16px; font-size: var(--text-body); line-height: 1.55; }
+/* the body of an open row keeps the side space of its summary: its parts (a note, the case, the
+   story, the chart, the tests, a detail) stand one under the other, a long name wraps */
+.dec-body { border-top: 1px solid var(--line); padding: 8px 12px 12px 16px; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-body); line-height: 1.55; overflow-wrap: anywhere; }
 .dec-body[hidden] { display: none; }
-@container (max-width: 560px) { .dec-body { grid-template-columns: minmax(0, 1fr); } }
+.dec-body :is(p, h3, h4) { margin: 0; }
+.dec-body > section { display: flex; flex-direction: column; gap: 4px; }
 
 /* a line to type, or the way to a task's session: the words and the command, then the buttons */
 kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); color: var(--dim); background: var(--bg); }
@@ -359,6 +365,10 @@ kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: 
 .legend i { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--actor); }
 .legend i.s-queued { background: color-mix(in srgb, var(--quiet) 45%, transparent); }
 .legend i.s-ready { background: color-mix(in srgb, var(--gate) 45%, transparent); }
+/* a legend in a card's head stands under its title, as a head's line does, and its note of how the
+   shares add up wraps as text */
+.card-head > .legend { flex: 1 0 100%; min-width: 0; }
+.legend .over { white-space: normal; }
 .legend .whole { color: var(--fg); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
 .legend em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--fg); font-size: var(--text-sm); }
 .tl-note { margin-top: 8px; font-size: var(--text-sm); color: var(--faint); }
@@ -424,7 +434,7 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .bl-where.stale { color: color-mix(in srgb, var(--bad) 58%, var(--fg)); display: flex; align-items: center; gap: 4px; }
 .bl-side { grid-row: 1 / span 2; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 46ch; }
 .bl-body { border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.bl-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-body); line-height: 1.6; max-width: 90ch; }
+.bl-text { overflow-wrap: anywhere; font-size: var(--text-body); line-height: 1.6; max-width: 90ch; }
 .keys { font-size: var(--text-sm); color: var(--dim); }
 /* a view's line of its keys, a row of the page under the stage, so it shows at the foot of the window and the view scrolls above it */
 .main > .keys { padding: 4px 16px; border-top: 1px solid var(--line); background: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -595,6 +605,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .app .wr-state { font-weight: 450; color: var(--dim); }
 .app .wr-what { font-size: var(--text-body); overflow-wrap: anywhere; }
 .app .wr-sub { font-size: var(--text-sm); color: var(--dim); overflow-wrap: anywhere; }
+/* a row's chip keeps its own width, as in a list of marks */
+.app .wr-main > .tag { align-self: flex-start; }
 .app .wr-marks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0; }
 .app .wr-where { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--dim); overflow-wrap: anywhere; }
 .app .wr-where b { color: var(--fg); font-weight: 600; }
@@ -803,7 +815,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > summary > em { font: 600 var(--text-sm)/20px var(--sans); font-style: normal; color: var(--ink); }
 .app .dec-choice:not(:empty)::before { content: "· "; color: var(--faint); }
 .app details.dec > summary::-webkit-details-marker { display: none; }
-.app details.dec > .dec-body { display: grid; }
+.app details.dec > .dec-body { display: flex; }
 
 /* where the time of one task went: one lane for each who held the work, the stages as bands behind */
 .app .tt { position: relative; --tt-label: 124px; }
@@ -993,13 +1005,16 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app ol.case > li { padding-left: 0; overflow-wrap: anywhere; }
 .app ol.case > li::marker { color: var(--dim); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .app .rtext ol.case { margin: 4px 0 0; font-size: var(--text-body); color: var(--fg); }
-.app .opt { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--tile); }
-.app .opt.taken { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--tile)); }
+/* a decision's story: its parts one under the other, and each option a tile, the one taken in green */
+.app .story { display: flex; flex-direction: column; gap: 8px; }
+.app .option { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--tile); }
+.app .option.taken { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--tile)); }
+.app .option small { display: block; color: var(--dim); }
 
 /* the artifacts' map: a document's row with its records as small gray links; an empty section's line */
 .app .a-row { display: flex; flex-direction: column; min-width: 0; }
 .app .a-recs { display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px 0 4px 32px; }
-.app .a-rec { font: var(--text-sm)/1.5 var(--mono); color: var(--faint); text-decoration: none; padding: 0 4px; border-radius: var(--r-sm); white-space: nowrap; }
+.app .a-rec { max-width: 100%; font: var(--text-sm)/1.5 var(--mono); color: var(--faint); text-decoration: none; padding: 0 4px; border-radius: var(--r-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .a-rec::before { content: "↳ "; color: var(--line-strong); }
 .app .a-rec:hover { color: var(--dim); background: var(--tile-hi); }
 .app .a-rec.sel { color: var(--fg); background: var(--card-hi); }
@@ -1037,7 +1052,6 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .fchip.zero em { color: var(--dim); }
 .app .fchip.a-bad:not(.zero) em { color: color-mix(in srgb, var(--bad) 62%, var(--fg)); }
 .app .bl-sum { margin: 0; }
-.app .bl-text.md { white-space: normal; font-size: var(--text-body); max-width: 90ch; }
 .app .backlog > .bl-bar input { flex: 1 1 260px; }
 
 /* the task's header: its key line and the fold of its details, on a phone and in a short window */
