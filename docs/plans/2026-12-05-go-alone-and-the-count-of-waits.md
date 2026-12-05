@@ -121,6 +121,16 @@ One run of the words, on the machine of criterion 8:
      with no recommended option is withdrawn in the same write and listed in the result for the
      session's own guess; the criteria's own ask is withdrawn and logs no decision (its path is
      task 2).
+   - A send in flight when the word lands: the ask is on record before its send and gets its
+     receipt after it (`app/asks/send.py`), so a withdrawal written between the two has no
+     message key to name (`owed.supersedes_of` gives none). The receipt's write
+     (`model/asks/kept.py` `received`) of an ask with no question that waits puts the withdrawal
+     due with the keys it now has, in that same write, and the next look runs it. This holds for
+     every withdrawal, `lem ask close` too. It prevents a question he can answer after Lem took
+     its pick; the input is a word from his phone during the second of a send by the session or
+     the server's send of an ask with no receipt (`carried.py` `unsent`); rare but real with a
+     server that sends for sessions that stopped; without it the message stays open in his
+     Inbox for good.
    - The machine's word: `lem owner busy` and `lem owner back` (the noun `owner` comes back;
      `64da7c8be` removed its old verbs). They write a new file of Lem's home folder,
      `busy.json` (the word, its moment, the machine that heard it first), never `owner.json`,
