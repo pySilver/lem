@@ -153,8 +153,8 @@ where the shell does not find it.
 ## Subcommands
 
 `/lem` runs in any session: a task's, or one of no task. Read the stage file when the subcommand
-runs, and follow it. Do not read the others. In a task's session, every order with no task named
-means that session's task, as "When his words could mean two things" below says.
+runs, and follow it. Do not read the others. In a task's session, an order on a task with no task
+named means that session's task, as "When his words could mean two things" below says.
 
 | Subcommand | Does | Read |
 | --- | --- | --- |
@@ -188,10 +188,12 @@ words, and still does what it did.
   plan", "stop at the plan"; `/lem plan WORDS` too) is `new` with those words: the open records
   his wish (`stages/new.md`, "Open the task", step 3), the task takes the standard track, and its
   lead stops at the committed plan for his read.
-- **His build.** In the session of a task whose plan waits for his read (`planned`), his "build
-  it", "yes, build it", or a bare "yes" or "go", starts its build, with no task named. Elsewhere
-  his words name the task, or a plan file of it, or get the one question below. His "start SLUG
-  now" starts a queued task. Each is `stages/start.md`, "His word to build".
+- **His build.** In the session of a task whose lead stopped at the plan for his read (the state
+  `planned` with the line `the owner reads the plan`), his "build it", "yes, build it", or a bare
+  "yes" or "go", starts its build, with no task named. A "yes" to a question of the lead is the
+  answer to that question, never his build. Elsewhere his words name the task, or a plan file of
+  it, or get the one question below. His "start SLUG now" starts a queued task. Each is
+  `stages/start.md`, "His word to build".
 - **A ticket to see.** Words that ask to see one ticket of the tracker, by its id or its URL ("show
   me MBZ-12", "read MBZ-12"), read it and open no task: `load-skill` the tracker's skill (the one
   `settings.tracker.kind` of `lem settings show` names), take its "read", and say what the ticket
@@ -204,15 +206,15 @@ words, and still does what it did.
   `AGENT/MODEL:EFFORT`, one or two whole seats joined by a comma for `experts`, `false` for
   `fallback` only, or `default`, which removes the line. Words that name the place set it there:
   "here" or "this repository" is `lem settings set seats.NAME VALUE --local`, which writes this
-  repository's `.lem/settings.local.toml`, for this machine only; "every repository" or "this
-  machine" is `lem settings set seats.NAME VALUE --home`, which writes
+  repository's `.lem/settings.local.toml`, for this machine only; "every repository" or "all
+  repositories" is `lem settings set seats.NAME VALUE --home`, which writes
   `~/.config/lem/settings.toml`, for each repository on this machine that names none. Words with
-  no place get the one question below, with this repository on this machine as the guess: "Set
-  the reviewer to codex/gpt-6.2-sol:high for this repository on this machine? (y/n)". The two
-  places differ when the repository's own file names that seat. A seat with no model or no effort
-  is refused, so words that leave a part out get one line that asks for it. Every other line of
-  the file stays, and nothing writes `.lem/settings.toml`. Say the seat the command prints and the
-  file it wrote (`from`).
+  no place, and "this machine" alone, which fits both places, get the one question below, with
+  this repository on this machine as the guess: "Set the reviewer to codex/gpt-6.2-sol:high for
+  this repository on this machine? (y/n)". The two places differ when the repository's own file
+  names that seat. A seat with no model or no effort is refused, so words that leave a part out
+  get one line that asks for it. Every other line of the file stays, and nothing writes
+  `.lem/settings.toml`. Say the seat the command prints and the file it wrote (`from`).
 - **The joined computers.** Words that ask which computers are joined to this board ("which
   computers are joined", "does my other computer answer") run `lem serve peers`:
   `stages/status.md`, "The board's server", says what to say from it.

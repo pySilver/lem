@@ -108,6 +108,33 @@ def test_his_words_to_see_a_ticket_open_no_task_and_write_nothing_to_it() -> Non
     assert 'its "read"' in seen
 
 
+def test_a_correction_that_names_no_task_outside_its_session_asks_first() -> None:
+    """Outside a task's session, `/lem drop` after a talk about one task gets the one question
+    with that task as the guess, and nothing runs before his answer
+    (`docs/plans/2026-12-05-fewer-lem-commands.md`, criterion 5)."""
+    correct = text("stages/correct.md")
+    which = correct[
+        correct.index("**Which task.**") : correct.index("**Where it runs.**")
+    ]
+    assert "say which task you took in your answer" not in which
+    assert "the one question" in which
+    assert '"Drop gift-note-in-export? (y/n)"' in which
+    assert "Nothing runs before his answer" in which
+
+
+def test_this_machine_alone_gets_the_seats_question_and_writes_no_home_file() -> None:
+    """His "this machine" fits both places of a seat, so it gets the one question with this
+    repository as the guess; only words of every repository write the home file
+    (`docs/plans/2026-12-05-fewer-lem-commands.md`, criteria 4 and 5)."""
+    skill = text("SKILL.md")
+    seat = skill[skill.index("**A seat.**") : skill.index("**The joined computers.**")]
+    home_words = seat.index("VALUE --local`")
+    home = seat[home_words : seat.index("seats.NAME VALUE --home")]
+    assert '"every repository"' in home
+    assert '"this machine"' not in home
+    assert '"this machine" alone' in seat
+
+
 def test_a_helper_starts_from_plain_words() -> None:
     helper = row("SKILL.md", "a helper")
     assert "Plain words start one too, with or without `/lem`" in helper

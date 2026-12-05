@@ -173,12 +173,13 @@ decisions took questions 4 (the ask of a ticket) and 6 (the seat).
 
 - **A seat whose place his words name is written there with no question; words with no place get
   criterion 5's one question, with this repository on this machine as the guess.** "here" or
-  "this repository" is `--local`, "every repository" or "this machine" is `--home`; "use
-  codex/gpt-6.2-sol:high as the reviewer" fits both of the old rows, so it gets "Set the reviewer
-  to codex/gpt-6.2-sol:high for this repository on this machine? (y/n)", since the two places act
-  differently when the repository's own file names a reviewer (`docs/settings.md`, "Which file
-  wins"). Lem says the seat and the file it wrote. It rests on criterion 5 and on the `set` row's
-  two places (question 6 of the talk).
+  "this repository" is `--local`, "every repository" or "all repositories" is `--home`; "this
+  machine" alone fits both places (the `--local` file is for this machine only), so it gets the
+  question too; "use codex/gpt-6.2-sol:high as the reviewer" fits both of the old rows, so it gets
+  "Set the reviewer to codex/gpt-6.2-sol:high for this repository on this machine? (y/n)", since
+  the two places act differently when the repository's own file names a reviewer
+  (`docs/settings.md`, "Which file wins"). Lem says the seat and the file it wrote. It rests on
+  criterion 5 and on the `set` row's two places (question 6 of the talk).
 - **`/lem plan WORDS` typed from habit reads as plain words that ask for a plan only**, so it still
   stops after the plan; the ask keeps his words as he typed them, but for a ticket, whose ask is
   its text (`stages/new.md`, "Open the task" step 1). It rests on his rule that each
