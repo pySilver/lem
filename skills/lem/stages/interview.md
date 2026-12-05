@@ -103,8 +103,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
-   developer (a customer, a clerk, a reader of a file), the read starts as below, and a task of
-   the night, or one that goes alone, takes no skip: its read always runs ("Without him"). When every
+   developer (a customer, a clerk, a reader of a file), the read starts as below, and a task on
+   the night's path (`alone_by` is `night` in `lem task show SLUG`), or one that goes alone, takes
+   no skip: its read always runs ("Without him"). When every
    criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
    write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
    criteria as plain text, each with the scout's facts that shaped it beside it, the load and the
@@ -146,7 +147,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    **The skip.** The landing takes it only with an approval of his after it and before any
    lead of the task started, and the pull request then says "the personas did not read these
    criteria, because each names only the developer", with his approval, and stays green. `lem
-   criteria skip` refuses it once a lead started, in a task of the night, and in a task that goes
+   criteria skip` refuses it once a lead started, in a task on the night's path (`alone_by` is
+   `night`, `skip-night`), and in a task that goes
    alone whose criteria wait for no yes of his (`skip-alone`): on the standard
    track from a complete request the read is the only approval (`stages/plan.md`, step 1), and
    such a task always takes it ("Without him"). His "No, read them" and a change of the text
