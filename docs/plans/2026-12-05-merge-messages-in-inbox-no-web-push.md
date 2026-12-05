@@ -239,7 +239,13 @@ sequenceDiagram
    the owner's notes on a line of the attached file: the heading above that line names the
    proposal, and the proposal's name finds its item by the item's `proposals` front matter, never
    by its file name (`tests/unit/landing/test_merged_item.py` shows names come back). The note
-   goes into the item file under `## The owner's notes`, with its day; the board's Backlog view
+   goes into the item file under `## The owner's notes`, with its day and the id of the reply it
+   came in; the import reads and writes the item under `proposals.lock`
+   (`store/reviewer_items.held`), as a drop and a removal do, writes no note whose reply id the
+   item holds already, and writes nothing when the item is gone (dropped, removed or started
+   meanwhile), with one line in the server's log. So a stop between the note's write and the
+   cursor's write gives no second note, and a drop wins over a note that came at the same time;
+   the cursor only spares the reads. The board's Backlog view
    shows that part on the item, and `lem proposals list` gives it to the next retro, whose
    `learn.md` step 1 reads it. The form in which an annotation on a file comes back in the reply
    is read from Plannotator's own docs or source, and the parser fails loudly on another form
