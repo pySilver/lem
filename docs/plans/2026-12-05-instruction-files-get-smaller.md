@@ -39,7 +39,8 @@ does not bear out is a decision of the build.
 | the task directory, `lem task dir SLUG`, `.lem/state/tasks/SLUG/`, shared by worktrees, never committed | every task's session and its lead | `prompts/session.md`, its opening, beside `task directory:` |
 | `task.json` is the one record, written only through `lem`; `lem task show` prints it | every task's session | `prompts/session.md` (it already says "The record is the truth") |
 | `sessions.jsonl`, `session-acts.jsonl`, `session.md`, `talk.md`, `handoff.md` | every task's session | `prompts/session.md`; a line another file already says is not written again |
-| `task.md`, `interview-notes.md`, `criteria-read.md`, `scout.md`, `grilling/`, `directions.md`, `outside.md`, `criteria.md`, `criteria-change.md` | the shape | `stages/interview.md`, each where it is written, unless it says the fact already |
+| `task.md`, `interview-notes.md`, `criteria-read.md`, `grilling/`, `directions.md`, `outside.md`, `criteria.md`, `criteria-change.md` | the shape | `stages/interview.md`, each where it is written, unless it says the fact already |
+| `scout.md` | the shape, the lead | nothing is written: step 1 of `stages/interview.md` already writes the scout's report word for word into `scout.md`. The old clause "which only the criteria use" is false (`prompts/lead.md` step 1 reads `scout.md` for the plan; `stages/new.md` step 1 of "The request" reads the scout's facts against the topics), so it goes, and the report names it. Plan talk, question 3 |
 | `investigation.md` | the investigation | `stages/investigate.md` |
 | `ask/` | `ask-owner` | `harness/claude-code/ask-owner.md`, unless it says it already |
 | `brief.md`, `talk-brief.md` | `start`, `plan` | where each is written (`stages/start.md`, `stages/plan.md`), unless said already |
