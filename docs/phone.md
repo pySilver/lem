@@ -14,10 +14,9 @@ another device.
 5. On the phone, open the `tailscale` address that Lem gives.
 6. In the browser's share menu, select "Add to Home Screen".
 7. Open Lem from the Home Screen, and open "Waits for you".
-8. Tap "Turn on", and allow notifications.
 
-The phone then gets a notification when something starts to wait for you. When the computer
-sleeps, the phone cannot open the board.
+The board sends no notifications. The phone gets them from [your Inbox](#answer-from-the-inbox).
+When the computer sleeps, the phone cannot open the board.
 
 The board on the phone only shows. Each row that waits links to the task's thread in
 [your Inbox](#answer-from-the-inbox), and you answer there. A task with no session has
@@ -29,13 +28,6 @@ The board on the phone only shows. Each row that waits links to the task's threa
 </picture>
 
 *The board on a phone. The picture shows demo data.*
-
-### The key and the devices
-
-You supply no key for the notifications. The board server makes its key, `push-key.pem` in
-`~/.config/lem/`, the first time that the board opens in a browser that can show notifications.
-The server signs each notification with this key. When a device turns on the notifications, the server adds the device
-to `push.json` in the same folder.
 
 ## Answer from the Inbox
 
@@ -57,15 +49,23 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
 - The board server sends the other things that wait for you: a breaker, a plan to read, a block,
   your order, a step of yours. It sends each 10 to 20 seconds after it starts to wait. An answer
-  in the session before then sends nothing to your phone. A merge, and the note of a task with no
-  session, can go at once.
-- A merge that waits for you goes with the first lines of the merge agent's review and the link to
-  the pull request. Your answer approves the commit that the question names.
+  in the session before then sends nothing to your phone. The note of a task with no session can
+  go at once. A merge can go at once, or it waits for its explainer page, 20 minutes at most.
+- A merge that waits for you is one question with the link to the pull request and why the merge
+  is yours. The message attaches the merge agent's review. It also attaches the explainer page,
+  which the session of the task makes. The page has a short summary, the reason, a tour of the
+  files, a map of the risk and where to look.
+  [`branch.explainer`](settings.md#configlemsettingstoml) stops the page. Each Before and After pair of the task's pictures shows side by side in the question, and
+  the other pictures show under it. For each part that cannot go, a `Missing:` line tells why,
+  and the question goes all the same. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
 - The first answer counts: in the Inbox, on the page or in the session. Lem then closes the
   question in the other places.
 - A task with no session gets a note with a link to its page on the board, and no question.
-  There, **Open a session at the Mac** opens one.
+  There, **Open a session at the Mac** opens one. A note about a merge also has the review and
+  the pictures.
+- Two messages ask you nothing: the weekly digest of what merged, and the proposals of the night
+  and the retro. [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
   message has no link to the board. In its place, one line says that `/lem serve tailscale` opens
   the door.

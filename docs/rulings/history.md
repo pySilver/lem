@@ -65,10 +65,9 @@ bullet.
   `tests/contract/test_harness.py::test_the_compaction_number_is_the_machines_and_zero_leaves_it_out`. (2026-11-21)
 - **The backlog is a part of Lem, and its view is a tab of the board.**
   `tests/unit/board/views/test_backlog_view.py::test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off`. (2026-11-15)
-- **An address for each workspace and task, two machines under one, and pushes.**
+- **An address for each workspace and task, and two machines under one.**
   `tests/journeys/test_server.py::test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good`;
-  `tests/journeys/test_peers.py` (the joined workspaces);
-  `tests/unit/board/service/test_push.py` (the pushes). (2026-11-20)
+  `tests/journeys/test_peers.py` (the joined workspaces). (2026-11-20)
 - **A seat is written `agent/model:effort`**
   The reviewer's too, and each of the three seats is written whole.
   `tests/unit/settings/test_load.py::test_a_seat_that_does_not_read_by_its_rule_is_refused`. (2026-11-17, 2026-11-18)

@@ -6,8 +6,9 @@ Lem.
 An agent's free hour is a scheduled session with nobody at the terminal. Here it is the night's:
 the scheduled `/lem night` of this repository takes it, and the scheduled `/lem retro` takes none
 (`AGENTS.md`). The owner's ruling is short: the free hour searches and proposes, and makes no
-branch. What it finds reaches him only as a backlog item that the reviewer passed. This page is
-how. A session of another repository never edits Lem (`skills/lem/stages/learn.md`).
+branch. What it finds reaches him only after the reviewer's read: as a backlog item, and in the
+retro's message to his Inbox, which gives each proposal with its verdict. This page is how. A
+session of another repository never edits Lem (`skills/lem/stages/learn.md`).
 
 ## Why the hour makes no branch
 
@@ -58,4 +59,6 @@ these items under "Decided against". The **Backlog** key excludes them. The revi
 proposals that pass as backlog items there, one for each area. The view shows each one as undecided,
 with its lines to copy: `/lem new PATH` starts a task from it in a session, and `lem proposals drop
 PATH` drops it. A task the owner starts from one lands as any task of Lem does, through its pull
-request.
+request. After the reviewer, the retro's `lem proposals tell` sends his Inbox one message with a
+file of the night's proposals, each with its verdict and its item; a note of his on a line of
+that file comes back to that proposal's item, and the next retro reads it.

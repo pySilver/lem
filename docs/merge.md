@@ -23,11 +23,12 @@ flowchart TD
 ```
 
 Lem merges a **safe** change itself: it is green, the verdict is merge, and the
-[settings](settings.md#branch) let the merge agent merge it. With `branch.land = "owner"`, you
-merge every pull request after its merge review. Your own `~/.config/lem/settings.toml` or
+[settings](settings.md#branch) let the merge agent merge it. Such a merge sends you no message,
+and [the weekly digest](when-lem-needs-you.md#what-lem-tells-you) lists it. With
+`branch.land = "owner"`, you merge every pull request after its merge review. Your own `~/.config/lem/settings.toml` or
 `.lem/settings.local.toml` can also say it, for the tasks on your computer
 ([Which file wins](settings.md#which-file-wins)). Until the verdict, the task stays in
-"Checks and review": no row in "Waits for you", no notification.
+"Checks and review": no row in "Waits for you", no message in your Inbox.
 
 A [careful](flow.md#careful) change gets the full review. The merge agent merges it when it
 finds it right, as any green change. It calls you for the same reasons as for any change. Some
@@ -43,7 +44,8 @@ A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 ## Merge it
 
 Use **Merge** on GitHub, or `/lem land <task>` in the task's session, or answer the merge
-question in [your Inbox](phone.md#answer-from-the-inbox). Lem records your approval for the commit
+question in [your Inbox](phone.md#answer-from-the-inbox). The question attaches the review and
+the explainer page, and shows the pictures of the task. Lem records your approval for the commit
 you see.
 
 If the base moves and the merge is yours, your rows and your Inbox question stay, and no merge

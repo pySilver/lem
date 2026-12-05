@@ -218,8 +218,10 @@ sequenceDiagram
    merged on GitHub at 07:55 that Lem records at 08:01 is in the next Monday's digest, once. A
    server that did not run at 08:00 sends at its first Inbox look after it, up to the next
    Monday. The digest's window runs
-   from the moment the last digest of the repository went (`digest.json` keeps it; 7 days before
-   Monday 08:00 for the first) to the moment of this one, so each task is in exactly one digest.
+   from the moment the last digest of the repository went (`digest.json` keeps it) to the moment
+   of this one, so each task is in exactly one digest. The first look of a repository with no
+   `digest.json` sends nothing and writes the newest Monday 08:00 as done, at that moment
+   (decision 24), so the next Monday's digest covers the 7 days from it.
    The digest reads the `task.json` of each task in the state folder whose `landing.merged.at` is
    in that window, on that repository's checkout, so only the tasks of that machine: the pull request's title, number and link, who merged it and through what
    (`Merged.by` and `Merged.via`), and the one-line why of the newest read of the merged head
@@ -475,7 +477,10 @@ merge-messages-in-inbox-no-web-push` by its number, and in the task above.
   (`project_path`), and Lem is one Lem for one repository (the ruling). A machine with one
   repository sends one digest; the subject names the machine.
 - **A Monday the server missed sends late, once.** Criterion 5 does not say; the first look after
-  08:00 in that week sends it. A week the server never ran in sends nothing.
+  08:00 in that week sends it. A week the server never ran in sends no message of its own: its
+  merges go in the next digest, whose window starts at the last digest's moment. The first look
+  of a repository with no `digest.json` sends nothing and marks the newest Monday 08:00 done
+  (decision 24).
 - **The digest reads `task.json`, not the review file.** The review file goes with the prune;
   the record keeps the pull request and the read's why (`cleared_landing`). That is criterion 6.
 - **The example's day of criterion 5 stays as he approved it.** 2026-12-08 is a Tuesday; the rule

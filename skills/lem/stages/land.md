@@ -254,7 +254,7 @@ turns true, say its `say` once.
    failure, count the builders that worked on it. If two builders worked on it, start no third
    builder and take the ladder when an approval stands through the recheck. Ask the owner only
    if a criterion must change or the breaker applies. In other landings, run
-   `lem land checks SLUG --repair-limit` to put the block on the board and send its notification.
+   `lem land checks SLUG --repair-limit` to put the block on the board, which sends it to his Inbox.
    Say its `say` line to the owner and wait for his word. On his word, run
    `lem task move SLUG ready --line "go on"` to lift the block.
 
