@@ -61,7 +61,12 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    board's server": the joined computers and the stop from his words. `harness/claude-code/
    second-opinion.md`: the owner sets the seat in his words. `skills/lem-linear/SKILL.md` and
    `skills/lem-github/SKILL.md`: the description and the read part say "when the owner asks to see
-   one ticket". `tests/unit/task/test_texts.py` holds the new form of the open; a new
+   one ticket". `src/lem/app/tasks/building.py`, `started`: his build sets `plan_only` to false
+   as it moves the task to `building`, so that a lead which takes `stages/plan.md` step 3 again
+   after a new session does not stop at the plan a second time; the journal keeps his wish and
+   his build ("the owner's build of the plan"), and the record's form does not change. A case in
+   `tests/unit/task/test_plans.py` holds it, from a planned task opened with `plan_only`
+   (question 3 of the talk). `tests/unit/task/test_texts.py` holds the new form of the open; a new
    `tests/unit/guides/test_owner_commands.py` holds criterion 1 against the table.
 2. **The docs and the rulings** (the documentation task). Criterion 7. `docs/index.md` ("What you
    type": the `/lem plan` row says "plan only" in his words, and "build it" in the task's
