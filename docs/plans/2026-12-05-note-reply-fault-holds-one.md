@@ -15,8 +15,11 @@ Size: full, because the ask holds three rules in two files: the per-reply read o
    4. One look writes "too big, split it" into the item of proposal 2.
    5. The same look gives one problem line, which names the first reply by its id and says why it does not read.
    6. The next look writes nothing again for the second reply, and gives the same problem line for the first.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_proposals_notes.py::test_criterion_1_a_reply_lem_cannot_read_holds_back_no_other_reply_of_its_thread` in `tests/unit/addons/flow/test_proposals_notes.py`
 2. His note keeps a `>` that he typed at the start of a later line: the note `> Split this.` with the next line `> as the review said` reads "Split this." and "> as the review said", on two lines.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_file_notes.py::test_a_quote_mark_he_typed_at_the_start_of_a_later_line_of_his_note_stays` in `tests/unit/asks/test_file_notes.py`
 3. The words a note marks run to their real end when a line of them ends in a double quote: a note on lines 20 to 21 whose words are `He said "wait"` and `and left`, with his words "no", marks `He said "wait"` and `and left`, and his note is "no" alone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_file_notes.py::test_the_marked_words_run_to_their_real_end_when_a_line_of_them_ends_in_a_quote` in `tests/unit/asks/test_file_notes.py`
 
 ## How it works
 
@@ -56,10 +59,12 @@ flowchart TD
      `gh api` on the repository's contents at that ref, a read only), and confirm that Plannotator
      puts `> ` before the first line of a comment only. When the source shows otherwise, stop and
      say so in the report: criterion 2 then rests on a wrong fact.
-   - `quoted` ends the marked words at their real end: from that same source, the line where his
-     words start (the first `> ` line) tells where the quote ends, and the quote's last line is the
-     last line before it that ends in `"`. A form the source does not let Lem tell stays a fault
-     that names it, never a note read wrong (the module's rule).
+   - `quoted` ends the marked words at their real end: from that same source, his words start
+     on the `> ` line right after the quote's last line, so the quote ends on the one line that
+     ends in `"` with a `>` line after it (with no `>` line, on the one line that ends in `"`).
+     Two lines that could each end it are a fault that names the line, since a marked line of the
+     told file may start with `>` too: a form the source does not let Lem tell stays a fault,
+     never a note read wrong (the module's rule; decision 4 of the task's record).
    - Update the module docstring where it describes the two forms.
    Tests in `tests/unit/asks/test_file_notes.py`: the case of criterion 2, and the case of
    criterion 3 with the words of a label entry too (`[Needs tests] Feedback on: "..."`). Every case
