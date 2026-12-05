@@ -64,7 +64,11 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    to read (question 2 of the talk). `stages/start.md`: the part "`/lem build`"
    becomes "His word to build", with its rules kept; each reference to it in `stages/plan.md`,
    `stages/feature.md`, `stages/new.md` and `prompts/session.md` follows. `stages/status.md`, "The
-   board's server": the joined computers and the stop from his words. `harness/claude-code/
+   board's server": the joined computers and the stop from his words, each with what to say from
+   its JSON: for `lem serve peers`, each computer by its `name` with whether it answers
+   (`reachable`) and its `said` when it does not; for `lem serve stop`, whether it stopped
+   (`stopped`), and its `said` when it did not (no server, or another install's on the port)
+   (question 5 of the talk). `harness/claude-code/
    second-opinion.md`: the owner sets the seat in his words. `skills/lem-linear/SKILL.md` and
    `skills/lem-github/SKILL.md`: the description and the read part say "when the owner asks to see
    one ticket". `src/lem/app/tasks/building.py`, `started`: his build sets `plan_only` to false
