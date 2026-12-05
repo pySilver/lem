@@ -11,7 +11,9 @@ your verdicts, which the retro sends, not you.
 The brief that named this file gives the repository's main checkout. `SKILL_DIR` is the directory
 above this file's. You have no worktree and no branch: you read the checkout and Lem's state
 folder (`lem path state` prints it), and you change no file of either by hand. Your one
-write is the verdict command below. No file that git tracks changes, nothing is committed, and no
+write is the verdict command below; the read below also takes the owner's notes on earlier
+proposals from his Inbox into their items, which is Lem's own write in the state folder. No file
+that git tracks changes, nothing is committed, and no
 file goes into `docs/backlog` or the folder `lem path backlog` prints: the items you pass
 and refute are in the state folder's `backlog/`, which git never sees, and the command writes them
 there.

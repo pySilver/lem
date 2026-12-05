@@ -101,7 +101,11 @@ no lesson by itself.
    all that the state folder keeps. The night's proposals since then (`undecided`, of the kind
    `night`) and every one already `refuted`, `passed` or `dropped` are what it does not propose
    again. When the read refuses, it names the file and the fix: say that line and stop there,
-   with no close, so that the session waits for the owner with it.
+   with no close, so that the session waits for the owner with it. The list first takes the
+   owner's notes on the told files back from his Inbox into their items: each `passed` and
+   `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
+   proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
+   not read, a line for the closing report.
 2. **What it reads**, since then: each task's decisions (`lem decisions list SLUG`: who took each,
    a pick past the personas, a breaker and the owner's help on it), the "not verified" and
    "outside defects" lines of each `report.md`, and each task's record
