@@ -15,12 +15,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   simple things complicated". (2026-11-16)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
-- **One Lem for one repository.** No ability across repositories, and no global Lem. (2026-11-14,
-  2026-11-19)
+- **One Lem for one repository.** No ability across repositories, and no global Lem; his "busy" is
+  his word on the machine, and holds in every repository its board shows. (2026-11-14, 2026-11-19,
+  2026-12-05)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
-  its own tasks, and they meet on GitHub. (2026-12-05)
+  its own tasks, they meet on GitHub, and "busy" and "back" reach each joined machine. (2026-12-05)
 - **Claude Code and agterm first, and Codex for reviews.** The reviewer may be Codex or a second
   Claude, and the harness file for Codex comes after Claude Code works. (2026-11-14, 2026-11-20)
 - **Opinionated.** Out of scope: a peer-planning flow, a skill-activation hook, language-server
@@ -94,7 +95,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **In an interview, when each acceptance criterion names only the developer, Lem starts no
   personas' read and asks no question ("No read and no question").** His criteria page says so
   in one line, and he can ask for the read there; a criterion that names anyone else, a complete
-  ticket and a task of the night get the read. (2026-12-02)
+  ticket, a task of the night and a task that goes alone get the read. (2026-12-02, 2026-12-05)
 - **Every project of Lem has personas, and a panel asks the project's own.** `/lem init` ends with a
   cast of two or more people who would notice different things; without one the setup is not
   finished, and no generic cast stands in. (2026-11-15)
@@ -117,7 +118,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-12-02)
 - **After he changes the criteria, he approves the changed criteria again, also when the change
   follows his own pick.** The second question shows him the final words and what his pick costs;
-  no pick and no word of his stands in for that yes. (2026-12-02)
+  no pick of his stands in for that yes, but his "go alone" lets the changed criteria go without
+  it. (2026-12-02, 2026-12-05)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
   taken.** (2026-11-22)
@@ -206,7 +208,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A task runs with him or alone, and he can let go at any stage, with two ends: "go alone" runs
   it to a pull request that he reviews, and "go alone, plan only" stops after the plan for his read
   of the criteria, the decisions and the plan.** Said in the middle of a talk, the talk's other
-  questions take their recommended options, each logged. (2026-11-17 and 2026-11-18, 2026-12-03)
+  questions take their recommended options, each logged. "with me" takes one task back; "busy"
+  sends every task alone, and "back" ends only what "busy" did. (2026-11-17 and 2026-11-18,
+  2026-12-03, 2026-12-05)
 - **The pick by time is parked: a question that waits for him waits for his answer, and Lem
   counts the tasks that waited on a question past his yes, and how long.** The count says when to
   build it again; a backlog item keeps its design. (2026-12-01, 2026-12-03)
