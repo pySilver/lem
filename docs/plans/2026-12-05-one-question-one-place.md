@@ -96,9 +96,15 @@ flowchart TD
      logged as a decision of Lem's (`Went.picks`), and the stage text says so (task 5).
    - Under "busy", the criteria of a request somebody else wrote stay open (`criteria_his`), and a
      page of them stays open.
+   - An answer from any place still closes each other page of its ask that runs
+     (`answer_owes.owes`, which calls `owed.stopped` for every source), now with the end
+     `answered`: no new page opens for an Inbox ask, but a page that Lem 0.4.23 opened for an ask
+     that it also sent can still be open after the update, and his answer on the phone closes it.
+     A test holds that case: an old ask with a page that runs and a receipt, his Inbox reply, and
+     the page ends `answered` with its stop due.
    - What served only the second place goes: the `stopped` end of `lem ask page` that says "The
-     owner answered elsewhere", the stop of a page after an Inbox answer, and each branch that
-     binds a page's answer to an Inbox reply of the same question. The late-reply logic stays for
+     owner answered elsewhere", and each branch that binds a page's answer to an Inbox reply of
+     the same question. The late-reply logic stays for
      the one exception (an answer typed in the session to an Inbox question, then a late reply in
      the Inbox): it is source-agnostic, and a record of the release before still needs it.
    - A test reads an ask record of the release before with a page that ended `stopped`, an answer
