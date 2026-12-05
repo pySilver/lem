@@ -31,7 +31,7 @@ Size: full, because the four fixes reach three rules of pull request 216: the ni
    1. At 10:00 the owner says "with me" on gift-note-in-export.
    2. A "busy" of 09:00 reaches this machine later, from the joined Mac mini.
    3. gift-note-in-export gets no merge mark from that "busy", and the merge agent reads it as a task of his.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy.py` in `tests/unit/owner/test_busy.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_marks.py` in `tests/unit/owner/test_busy_marks.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`, `tests/fakes/plannotator.py`
 
 ## How it works
 
