@@ -13,7 +13,8 @@ line, no obstacle, no guess of how the work can be built, no agent that failed.
 
 What shows the grilling today:
 
-- The criteria's ask of step 6, on its page at the Mac and in his Inbox: Lem's lines (`checks`
+- The criteria's ask of step 6, in its one place (a page over the session at the Mac in a talk,
+  else his Inbox): Lem's lines (`checks`
   of `lem criteria grilled SLUG`) after the criteria, then the agents' words as Markdown
   (`src/lem/app/criteria/grilled_words.py:grilled_of`).
 - The pull request, in its checks (`src/lem/app/landing/pr_tests.py:grilled`).
