@@ -2,9 +2,10 @@
 task runs at its start and on a wake (`docs/plans/2026-12-04-questions-on-plannotator.md`, "His
 reply when the session that asked is gone" and "A wait from the release before").
 
-It runs each effect an answer owes that is still due (`due.py`), and sends each ask that has no
-receipt as the session that runs it, with the ask's stored idempotency key, and records that
-session as its sender (decision 2 of the plan's ladder). It lists each ask with the key `ASK/N`
+It runs each effect an answer owes that is still due (`due.py`), and sends each ask of the Inbox
+that has no receipt (`kept.unsent`: never an ask of a talk) as the session that runs it, with the
+ask's stored idempotency key, and records that session as its sender (decision 2 of the plan's
+ladder). It lists each ask with the key `ASK/N`
 of each question that waits, the owner's replies that no `lem ask took` handled, by their ids, a
 late answer of his to an ask that no longer waits among them (`late_listed.py`), and the waits that
 no ask carries: an open card question of the release before, and the owner's hold of the

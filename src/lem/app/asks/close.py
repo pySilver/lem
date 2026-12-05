@@ -4,8 +4,9 @@ breaker replaced the question) withdrawn, with no answer of the owner
 
 Each question that still waits is marked withdrawn, in the same write as the withdrawal of those
 questions in the Inbox, with `No longer asked: WHY` as its message, and the stop of each page of
-the ask that runs; then those run. An ask the Inbox has not taken yet keeps the withdrawal's
-words until its receipt, which puts it due (`model/asks/held.py`). A session at its start closes
+the ask that runs; then those run. An ask of the Inbox that the Inbox has not taken yet keeps the
+withdrawal's words until its receipt, which puts it due (`model/asks/held.py`); an ask of a talk,
+which nothing sends, owes no withdrawal. A session at its start closes
 no ask before it read his replies with `lem ask show`.
 """
 
