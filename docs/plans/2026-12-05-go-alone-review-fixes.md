@@ -78,7 +78,11 @@ flowchart TD
      that.
    - `src/lem/app/owner/busy_marks.py`: `marked` skips a task whose "with me" is newer than the
      heard "busy" (the rule of `alone.busy_holds`). Keep the mark for every other task that did
-     not end, as today.
+     not end, as today. The skip is read on the record the write is given, inside the change that
+     `app/decisions/writing.py`, `updated`, runs under the record's lock, not only in the filter
+     of the list read before it (question 2 of the plan talk): a "with me" written between the
+     list and the write then still wins. The change gives the record back unchanged for such a
+     task, and `marked` names only the tasks it marked.
    - Tests: the run of criterion 2 in `tests/unit/addons/outside/test_busy_peers.py`, in both
      directions of the join, and the run of criterion 4 in `tests/unit/owner/test_busy.py`, each
      failing on `main` before the fix; the cost bound as a unit case.
