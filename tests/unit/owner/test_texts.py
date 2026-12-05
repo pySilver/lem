@@ -1,6 +1,7 @@
 """The rulings the owner's texts hold in one place (`docs/rulings/history.md`, "Kept in one place"):
 each is still in the text and the place the ruling names."""
 
+import re
 from pathlib import Path
 
 import msgspec
@@ -39,18 +40,24 @@ def row(name: str, head: str) -> str:
 
 
 def test_a_tasks_corrections_are_subcommands_and_no_text_marks_him_away() -> None:
-    """His presence has no command and no mark: no text of the skills names a command of a
-    mark, and a question that waits for him waits for his answer."""
+    """His presence has no away mark: no text of the skills names the removed `/lem im-away`
+    or `/lem im-back`, nor a verb of `lem owner` but `busy` and `back`, his one word on every
+    task of the machine (`stages/correct.md`); his words on a task are subcommands too."""
+    removed = re.compile(r"/lem im-away|/lem im-back|lem owner (?!busy\b|back\b)")
     named = [
         path.relative_to(SKILL.parent)
         for path in SKILL.parent.rglob("*.md")
-        for word in ("/lem im-away", "/lem im-back", "lem owner ")
-        if word in path.read_text(encoding="utf-8")
+        if removed.search(path.read_text(encoding="utf-8"))
     ]
     assert named == []
     assert not (SKILL / "stages" / "away.md").exists()
     corrections = row("SKILL.md", "`be-careful`, `standard-track`, `drop`")
     assert "`stages/correct.md`" in corrections
+    for words in ("`go-alone`, `with-me`", "`busy`, `back`"):
+        assert "`stages/correct.md`" in row("SKILL.md", words)
+    correct = text("stages/correct.md")
+    assert "`lem owner busy`" in correct
+    assert "`lem owner back`" in correct
 
 
 def test_read_shows_a_ticket_and_writes_nothing_to_it() -> None:

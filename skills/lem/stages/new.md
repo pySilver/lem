@@ -170,7 +170,9 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    answer" --words "HIS WORDS"`, and step 7 still reads the need. An answer that still names no
    task you can tell holds the task for him, as below. One question at most; his answer settles
    it, and you go on. A clear read asks nothing. For a task of the night (`night` in `lem task
-   show SLUG`), ask nothing: take the standard track, and careful in doubt.
+   show SLUG`), or one that goes alone (`alone`: a task he opened while busy, or his "go alone"
+   on it), ask nothing: take the standard track, and careful in doubt, and log each other guess
+   with `lem decisions log SLUG --by lem`.
    For the order, when exactly one open task fits his words, take that one: step 7 queues the task
    after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`, with the task you took and
    his words. When none fits, or more than one, read the request with his words and no task to
@@ -389,11 +391,12 @@ queued task").
    test line under the criterion in that file. An approval in his name is only ever a task's first
    contract: `lem criteria approve` refuses it once any approval exists. The personas do not read it; the pull
    request says so.
-   A request that is not his own sentence, a task of the night (`night` in `lem task show SLUG`)
-   or a ticket or an item somebody else wrote, gets no approval in his name: write the brief of
+   A request that is not his own sentence, a task of the night (`night` in `lem task show SLUG`),
+   a ticket or an item somebody else wrote, or a task that goes alone (`alone` in `lem task show
+   SLUG`: his "go alone" on it, or his "busy"), gets no approval in his name: write the brief of
    step 2 first, with the line `request by: someone else` for such a ticket or item. `lem criteria
-   approve` refuses `--small` for such a task, `--alone` for his own request, and `--alone` for a
-   task of the day (`mode` in `lem task show SLUG`):
+   approve` refuses `--small` for such a task, `--alone` for his own request in a task of the
+   night, and `--alone` for a task of the day that does not go alone:
    - *A ticket or an item somebody else wrote*: its criterion waits for his
      yes before its builder starts: nobody at the terminal read that request. Its read, at step 8
      of "The request", is this wait: `--wait criteria` puts the hold `owner: criteria` on the task.
@@ -421,6 +424,15 @@ queued task").
    - *A task of the night*: `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, and
      its builder starts with no wait. Its pull request is then not green, since he did not approve
      the criterion, and the merge agent calls him.
+   - *A task that goes alone*, whose criterion waits for no yes of his (`criteria_his` false):
+     the personas read its one criterion first, as `stages/interview.md` step 5 runs the read,
+     with its record, and never a skip; a criterion they flag is settled as "Without him" of that
+     file says, and a pick that changes its text takes the read again. Then `lem criteria approve
+     SLUG --file TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no
+     wait. `--alone` refuses criteria that the newest read did not read (`not-read`). Its pull
+     request is not green, and its merge is his. Under "busy", a ticket or an item somebody else
+     wrote (`criteria_his` true) waits for his yes as the first bullet says, until his own "go
+     alone" on that task.
 2. **The brief**, `brief.md` in the task directory, with this and nothing more:
 
    ```

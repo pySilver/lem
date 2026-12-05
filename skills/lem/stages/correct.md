@@ -1,8 +1,10 @@
-# `be-careful`, `standard-track`, `drop`, `i-review`
+# `be-careful`, `standard-track`, `drop`, `i-review`, `go-alone`, `with-me`, `busy`, `back`
 
 Read when the owner corrects a task: `/lem be-careful [task]`, `/lem standard-track [task]`,
-`/lem drop [task]`, `/lem i-review [task]`, or a sentence that plainly says the same ("be careful
-with this one", "drop the footer task", "I review this one", "let me merge this one"). Lem's
+`/lem drop [task]`, `/lem i-review [task]`, `/lem go-alone [task]`, `/lem with-me [task]`, or a
+sentence that plainly says the same ("be careful with this one", "drop the footer task", "I review
+this one", "let me merge this one", "go alone", "with me"); and when he says where he is, for
+every task of the machine: `/lem busy`, `/lem back`, or his plain "busy" or "back". Lem's
 first line for a
 request ends with these words, so that his next message can correct its read. A sentence that
 says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
@@ -60,6 +62,81 @@ written, read `lem decisions list SLUG` before you run it again: each new log of
 an approval he gave since. The word sets `owner_review`, which the merge rule reads when it
 decides, so the server never merges the task. Unlike `be-careful` it starts nothing: no new
 landing, no other review, no careful. Nothing clears it.
+
+## go-alone, with-me
+
+His word on one task, at any stage of it, and on a feature each of its parts that has not landed.
+He says it in one of three places, and each runs the same command:
+
+- **Typed in the task's session**: "go alone", "go alone, plan only" or "with me", or the
+  subcommand with no task named. Run the command below there.
+- **In any session of the repository**: `/lem go-alone SLUG`, `/lem go-alone SLUG` with "plan
+  only" in his words, or `/lem with-me SLUG`. Run the command in that session: it wakes the task's
+  live session with `lem: SLUG owner`, and that session reads `lem task show SLUG` and goes on.
+- **A reply in the task's thread of his Inbox** whose whole text is the word, in any case, with or
+  without one full stop, also when no question of the task waits there. Lem's board server takes
+  it at its next look and wakes the task's live session; a session that reads the thread first
+  takes it at `lem ask show` or `lem ask took --inbox`, which list it under `words` with its
+  line. Either way it ran once: run nothing for it again, and take it for no answer.
+
+The commands, `lem task alone SLUG` ("go alone"), `lem task alone SLUG --plan-only` ("go alone,
+plan only") and `lem task with-me SLUG` ("with me"), each print a `say` line: say that line, not
+your own. It is one of these:
+
+- "SLUG goes alone: Lem takes the recommended option of each question for the owner, and the
+  merge is his." "go alone, plan only" on a task whose plan is committed, or on the fast track,
+  which has no plan, works as "go alone", and the line adds that.
+- "SLUG asks the owner again: the options Lem took stay, and the merge stays his."
+- "SLUG has a newer word of the owner's on record, and this one changes nothing."
+- A refusal, before any write: the task ended (`ended`), or its merge went its way
+  (`merge-on-its-way`, `merged`). Say its `why` in one line: the word changes nothing.
+
+"go alone" first takes his answers in the task's Inbox threads, so that an answer he gave before
+the word stays his. Then it withdraws each question of the task that waits for him, with the line
+"No longer asked: you said go alone", logs each one's recommended option as a decision of Lem's,
+and writes his merge mark ("who merges the task: the owner", why "go alone") when the task has
+none. A question with no recommended option, one that asks for his words, is withdrawn too and
+waits for your own guess: the result's `picks` give it with no `chose`, and `lem task show SLUG`
+lists it under `guesses_due` by its key `ASK/N` until you log the guess, `lem decisions log SLUG
+--by lem --what "THE QUESTION" --chose "YOUR GUESS" --why "the task goes alone: ask ASK, question
+N"`. From then on the task goes alone (`alone` in `lem task show SLUG`): `lem ask put` sends him
+nothing and takes the recommended options itself (`ask-owner`), the interview and the criteria
+take "Without him" of `stages/interview.md`, and a lead that reads `plan_only` stops at its
+committed plan (`stages/plan.md`, step 3). A breaker still stops the task, and a block and a plan
+he reads still wait for him.
+
+"with me" ends his "go alone" on that task, also while he is busy: its next question goes to him
+again. What Lem took before stays, and so does his merge mark and a stop after the plan that his
+"go alone, plan only" set. A newer "busy" sends the task alone again.
+
+## busy, back
+
+His word on every task of this machine, in every repository the machine's board shows, and of
+each machine joined to that board (`lem serve join`, on either side). He types `/lem busy` or `/lem
+back` in any session, or replies "busy" or "back" in any task's thread of his Inbox, which Lem's
+board server takes as it takes "go alone". The commands are `lem owner busy` and `lem owner back`.
+Say the `say` line each prints:
+
+- "The owner is busy since TIME: every task of this machine goes alone.", TIME in UTC as
+  `2026-12-05T08:00Z`.
+- "The owner is back: each task that went alone only because he was busy asks him again."
+- "The owner's busy of TIME is older than his back of TIME, and changes nothing.", or the
+  reverse.
+
+"busy" writes his merge mark on every task that has not ended, then the word in `busy.json` of
+Lem's home folder, then for each task that goes alone by it withdraws each question that waits
+with the line "No longer asked: you are busy", takes its recommended option, and wakes its live
+session with `lem: SLUG owner`. A task opened while he is busy starts alone. A ticket or an item
+somebody else wrote goes alone too, but its criteria wait for his yes (`criteria_his` in `lem
+task show SLUG`) until his own "go alone" on that task. Each joined machine takes the word at the
+next look between the two, and a machine that sleeps takes the newer word when it answers again.
+The board says "You are busy since 08:00." on each machine that has the word, in its own local
+time.
+
+"back" ends only what "busy" did: a task that went alone only by "busy" asks him from its next
+question, and a task with his own "go alone" stays alone until his "with me" on it. The options
+taken while he was busy stay, and those merges stay his. It wakes no session: the next question
+of each task reads the rule.
 
 ## standard-track
 
