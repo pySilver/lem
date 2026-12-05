@@ -1,7 +1,7 @@
 {% import 'parts.html' as p %}
 {% macro decision_row(part, native, cases) %}
 <details class="dec a-{{ part.look }}" id="{{ 'dec' if part.kind == 'decision' else 'breaker' }}-{{ part.id }}"{% if part.important %} open{% endif %}>
-<summary><span class="dec-what">{{ part.what }}</span> <span class="dec-choice">{{ part.chose | inline | safe }}</span> <small>{{ part.who }}</small>{% if part.mark %}<em>{{ part.mark }}</em>{% endif %}</summary>
+<summary><span class="dec-text"><span class="dec-what">{{ part.what }}</span> <span class="dec-choice">{{ part.chose | inline | safe }}</span></span><small>{{ part.who }}</small>{% if part.mark %}<em>{{ part.mark }}</em>{% endif %}</summary>
 <div class="dec-body">
 {% if part.important %}<p>{{ part.important }}</p>{% endif %}
 {% if part.story %}{% set story = part.story %}

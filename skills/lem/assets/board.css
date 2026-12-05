@@ -252,6 +252,9 @@ h2.p-title { font-family: var(--sans); color: var(--fg); }
 /* the cards of a tab */
 .card { padding: 12px 16px; border-radius: var(--r-lg); background: var(--tile); }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+/* a head's line of text stands under its title, at the title's left edge; a time or a link keeps
+   the far side */
+.card-head > p { flex: 1 0 100%; margin: 0; font-size: var(--text-body); line-height: 20px; color: var(--dim); }
 /* a card's name: a label in sentence case */
 h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .empty { padding: 16px 0; text-align: center; color: var(--faint); font-size: var(--text-body); }
@@ -318,6 +321,7 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .rtext { font-size: var(--text-body); line-height: 20px; min-width: 0; overflow-wrap: anywhere; }
 .rtext b { color: var(--ink); }
 .rtext .sub { display: block; color: var(--dim); font-size: var(--text-sm); line-height: 1.5; }
+.rtext > p { margin: 4px 0 0; }
 .rtext .cmd, .cmd { font-family: var(--mono); font-size: var(--text-sm); }
 .rtime { font-size: var(--text-sm); line-height: 20px; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; text-align: right; }
 .feed .row { padding: 4px 0; }
@@ -325,10 +329,11 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 /* a decision: one folded row */
 .dec { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; box-shadow: inset 3px 0 0 var(--actor); }
 .dec + .dec, .row + .dec, .dec + .row { margin-top: 8px; }
-.dec-what { min-width: 0; font-weight: 600; font-size: var(--text-body); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dec-body { border-top: 1px solid var(--line); padding: 8px 12px 12px 44px; display: grid; grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); gap: 8px 16px; font-size: var(--text-body); line-height: 1.55; }
+.dec-what { font-weight: 600; }
+/* the body of an open row keeps the side space of its summary */
+.dec-body { border-top: 1px solid var(--line); padding: 8px 12px 12px 16px; display: grid; grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); gap: 8px 16px; font-size: var(--text-body); line-height: 1.55; }
 .dec-body[hidden] { display: none; }
-@container (max-width: 560px) { .dec-body { grid-template-columns: minmax(0, 1fr); padding-left: 12px; } }
+@container (max-width: 560px) { .dec-body { grid-template-columns: minmax(0, 1fr); } }
 
 /* a line to type, or the way to a task's session: the words and the command, then the buttons */
 kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); color: var(--dim); background: var(--bg); }
@@ -368,6 +373,10 @@ kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: 
 .av-meta { font: var(--text-sm)/1.5 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
 .av-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 24px; }
 .av-body.frame { padding: 0; overflow: hidden; }
+/* the line under an artifact, and the count under the files, keep the side space of the artifact's
+   text */
+.art-where { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
+.art-tally { margin: 0; padding: 8px 12px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
 .av-body iframe { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
 pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 /* markdown as a document to read */
@@ -508,6 +517,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .av-back { display: inline-flex; align-self: flex-start; margin: 0 0 4px -4px; }
   .av-head { padding: 8px 12px; }
   .av-body { padding: 12px 12px 24px; }
+  .art-where { padding: 8px 12px; }
+  .art-tally { padding: 8px; }
   .scroll { padding: 12px 12px 24px; }
   .bl-head { grid-template-columns: minmax(0, 1fr); }
   .bl-side { grid-row: auto; grid-column: 1; justify-content: flex-start; }
@@ -767,8 +778,17 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .stage.full .tabbody.arts-panel > * { max-width: none; }
 .app .card.verdict { --ink: color-mix(in srgb, var(--actor) 58%, var(--fg)); }
 
-/* a decision: a <details> whose summary is its folded row */
-.app details.dec > summary { list-style: none; }
+/* a criterion or a decision: a <details> whose summary is its folded row. The row's text starts past
+   the actor's bar and stays on one line, cut with "…"; who chose and the mark stay at the row's
+   right end; an open row wraps its text whole. */
+.app details.dec > summary { list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px 8px 16px; cursor: pointer; font-size: var(--text-body); line-height: 20px; }
+.app details.dec > summary > .ic { align-self: flex-start; height: 20px; color: var(--dim); }
+.app details.dec > summary > :is(b, small, em) { flex: none; white-space: nowrap; }
+.app details.dec > summary > :is(.dec-what, .dec-text) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app details.dec[open] > summary > :is(.dec-what, .dec-text) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.app details.dec > summary > small { font-size: var(--text-sm); color: var(--dim); }
+.app details.dec > summary > em { font: 600 var(--text-sm)/20px var(--sans); font-style: normal; color: var(--ink); }
+.app .dec-choice:not(:empty)::before { content: "· "; color: var(--faint); }
 .app details.dec > summary::-webkit-details-marker { display: none; }
 .app details.dec > .dec-body { display: grid; }
 
