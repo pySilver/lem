@@ -287,6 +287,129 @@ Tasks 1 and 2 touch no common file, and run at one time. Task 3 builds on task 2
 task 6 on task 5's records; task 4 and task 5 touch no common file but `addons/inbox/schedule.py`,
 so they run one after the other. Task 7 is last.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high (its pane's status line), the seat `codex/gpt-6.2-sol:high`
+  of `.lem/settings.toml`; another family than the defender. It sat alone, from its list to its
+  last word.
+- The defender: Claude Code, Opus 5.5 at high (its pane's status line).
+
+8 turns, 15 questions in the reviewer's first list, one more raised after it. Agreement carries no
+authority: the review before the pull request reads each settled position as a claim.
+
+The list, as the reviewer numbered it:
+
+1. **The told records break the proposals' reader.** Settled: `state/told/` is outside both globs
+   of `addons/proposals/days.every`, and `night/DAY.md`, the night report
+   (`app/owner/listing.night_report`), keeps its path (repair 5a0b65ca3, at the cause). Settled by
+   the two, not checked by the review.
+2. **An explainer step blocks the owner's merge.** Settled: the page is no step of the landing;
+   `phases.due` names his merge as today, and `merge_step.allowed` takes it (repair 25829c567, at
+   the cause). Settled by the two, not checked by the review.
+3. **A pending send that the Inbox refuses for an attachment is retried for ever.** A design
+   choice. The plan: the first payload and key are retried, as `rules.pending` does today (repair
+   821452e73, which removed the rebuild after a refusal); no file of an open task's pending
+   payload goes (`app/landing/mergeread.py`: the read's own file; task 3: a page for each tip;
+   `store/retention/rules.call_of`). The reviewer: the Inbox also refuses a file it cannot read or
+   one that changed while it read it (Plannotator 0.29.18, `packages/shared/inbox/attachments.ts`,
+   `recordInboxAttachments`), which task 2's checks do not see, and the retry then keeps that
+   payload. Decided after the talk: below, "Decisions of the ladder".
+4. **A late page withdraws the question and its saved pick; a page of tip A reaches tip B.**
+   Settled: the `Wait` gets no key; the hold makes no `Wait` while the page is owed; the page and
+   its record are under `explainer/TIP/` and `--made` takes `--tip` (repair 35ce1b10e, at the
+   cause). Settled by the two, not checked by the review.
+5. **A merge with no session sends the note alone.** Settled: `prepare` and `words_of` take the
+   parts for every merge wait; the stopped note keeps today's rule (`source.eligible_rows`)
+   (repair 9de77e93d). Settled by the two, not checked by the review.
+6. **No builder job may write the page.** Settled: a job of `prompts/landing.md`, named in the
+   builder's job line, with its one write named (repair 62d89f753, at the cause). Settled by the
+   two, not checked by the review.
+7. **One digest for each repository against "each machine" of criterion 5.** Settled by
+   refutation: the ruling "One Lem for one repository", and part 6 of
+   `docs/plans/2026-12-03-lem-on-plannotator.md` ("two checkouts of one project give two
+   messages"). Settled by the two, not checked by the review.
+8. **A merge on GitHub before Monday 08:00 that Lem records after it.** A design choice. The plan:
+   the digest waits for the server's look at GitHub that began after 08:00, and its window runs
+   from the last digest's moment (repair 6d932b7f7 and 4c474337a, after a refutation; a layer over
+   "the digest reads `Merged.at`", which cites `model/landing/reconcile.made`). The reviewer:
+   `board/duties/forge.tick` makes no look with no pull request to watch, so the wait can stop a
+   digest, and `forge_look.written` comes before `observed` records the merges, so the look's
+   moment does not show them recorded. Decided after the talk: below.
+9. **The digest's line for a read that called the owner.** A design choice. The plan: the newest
+   read of the merged head, merge or call, with who from `Merged` (repair 059c7ffc4, at the
+   cause). The reviewer: after "I review this one" on a read that said merge, the line says "the
+   merge agent merged it" beside `Merged.by = owner`
+   (`tests/unit/landing/test_owner_review.py`). Decided after the talk: below.
+10. **Which records the retro tells.** A design choice. The plan: every judged record with a
+    proposal no `told/` record names (repair 7cb05fe61, at the cause). The reviewer: no stable
+    key for a told send, so a send whose reply was lost posts again, and the batch can change
+    before a retry. Decided after the talk: below.
+11. **When the notes reach the next retro.** A design choice. The plan: the notes look runs
+    before the early return and reads told threads by `last_person_at` (repair bc5b5f538, a layer
+    over "the server takes the notes back", which cites criterion 8). The reviewer: the list
+    gives 20 threads by default and can miss a told thread after a long stop; a note seconds
+    before a retro's step 1 misses that retro. Decided after the talk: below.
+12. **Which version of the file names the proposal.** A design choice. The plan: one told file
+    for each send, written once, the proposal's text quoted, the nearest Lem heading above the
+    line (repair ae7e5ec1a, at the cause). The reviewer: a note on the heading of proposal 2 goes
+    to proposal 1. Decided after the talk: below.
+13. **A second note or a dropped item after a stop.** A design choice. The plan: the reply id in
+    the note and `proposals.lock` over the item (repair 5ba747b32, a layer over "the note goes
+    into the item file", which cites criterion 8). The reviewer: one reply with notes on two
+    proposals that passed into one item skips the second. Decided after the talk: below.
+14. **A picture the Inbox will not show has no Missing line.** A design choice. The plan: the
+    Inbox's eight kinds, and a Missing line for a picture over 10 MB (repair 3b7c84909, a layer
+    over "Pictures go in the text", which cites `plannotator inbox --help`). The reviewer: a
+    picture over 50 megapixels; the Inbox's own line is in the tool's result, not in his message
+    (`packages/server/inbox-mcp.ts`, `imagesNotShownText`), and `Sent` drops it. Decided after the
+    talk: below.
+15. **An older app refuses `branch.explainer`.** A design choice. The plan: the key in the
+    developer's own files only (repair 8451f1586, at the cause), and the older app's refusal is
+    loud with its fix (`settings/files.keyed`). The reviewer: an old app with its old plugin, or a
+    plain shell, passes the version guard, and the plan still says only the new app reads the
+    file. Decided after the talk: below.
+
+Raised, not argued:
+
+- 16. A digest send or a note parse that raises before the reconciliation can skip the merge
+  questions of that workspace for that look: tasks 4 and 6 put new work before the early return
+  of `addons/inbox/workspace.tick`, and `addons/inbox/schedule.cycle` catches after it.
+
+Mechanisms the repairs added, with the decision each sits on and the reviewer's word:
+
+- The hold of the merge question while the page is owed (question 4): on "The task's session makes
+  the page, the server waits for it", which cites `harness/claude-code/ask-merger.md`; the
+  reviewer: closed, at the cause.
+- The wait for the look at GitHub after Monday 08:00 (question 8): a layer over "the digest reads
+  `Merged.at`", which cites `reconcile.made`; it held.
+- The list of threads in each look (question 11): a layer over "the server takes the notes back",
+  which cites criterion 8; it held.
+- The reply id in a note, under `proposals.lock` (question 13): a layer over "the note goes into
+  the item file", which cites criterion 8; it held.
+- The size check of a picture (question 14): a layer over "Pictures go in the text", which cites
+  `plannotator inbox --help`; it held.
+
+No addition was refused as unpriced.
+
+What changed in the plan, by task:
+
+- Task 2: the message takes the Inbox's eight picture kinds and a Missing line for a picture over
+  10 MB (14); a pending send keeps its first payload and key (3); a merge with no session gets its
+  parts through `prepare` and `words_of`, and the stopped note stays (5).
+- Task 3: the key only in the developer's own files (15); no step of the landing (2); the brief a
+  job of `prompts/landing.md` (6); the page and its record under `explainer/TIP/`, `--tip`, and a
+  hold that makes no `Wait` (4).
+- Task 4: the digest waits for the look at GitHub after 08:00 and runs from the last digest's
+  moment, and its chart follows (8); its line reads the newest read of the merged head, merge or
+  call (9).
+- Task 5: the files in `state/told/` (1); the retro tells every judged record (10); one file for
+  each send, written once, the proposal's text quoted (12).
+- Task 6: the notes look before the early return, by `last_person_at`, of any age (11); the reply
+  id and the lock (13).
+- Decisions: "The task's session makes the page" and "New state goes in new files" follow.
+
 ## Decisions
 
 - **The review stays an attachment.** Criterion 1 says the message "holds" the review, and his
