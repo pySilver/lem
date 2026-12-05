@@ -1,6 +1,6 @@
 """No variable of the owner's Plannotator reaches a test (`tests/conftest.py`, `isolate`):
-`PLANNOTATOR_PAIRING` would send a case's `inbox call` and `card` to his paired Inbox before the
-data folder is read, and `PLANNOTATOR_SESSION_TAG` names his session."""
+`PLANNOTATOR_PAIRING` would send a case's `inbox call` to his paired Inbox before the data
+folder is read, and `PLANNOTATOR_SESSION_TAG` names his session."""
 
 import os
 from typing import TYPE_CHECKING, cast

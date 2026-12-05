@@ -4,12 +4,12 @@ the guide to install it by.
 
 The needs are the owner's: agterm, the mailbox chat and revmux stay required, Codex is highly
 recommended (2026-11-18), and cronn is optional, for the scheduled night and retro (2026-11-27).
-Plannotator, which is required with its Inbox and its Board (2026-12-03), has rows of its own
-(`plannotator_rows`, `plannotator_words`). A
-recommended tool is one Lem does not bring and a developer is better off with: its row has its
-guide, and Lem installs it only on his yes. A program that Homebrew ships names its formula or its
-cask, which the check's one install line takes; a recipe of the cookbook names its link, which
-`/lem init` follows on the owner's `install`.
+Plannotator, which is required with its Inbox (2026-12-03), has rows of its own
+(`plannotator_rows`, `plannotator_words`). A recommended tool is one Lem does not bring and a
+developer is better off with: its row has its guide, and Lem installs it only on his yes. A
+program that Homebrew ships names its formula or its cask, which the check's one install line
+takes; a recipe of the cookbook names its link, which `/lem init` follows on the owner's
+`install`.
 """
 
 import msgspec

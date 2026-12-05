@@ -1,16 +1,15 @@
-"""The words of Plannotator's rows: its program, its Inbox, the Inbox's Board, the Inbox's address
-on the tailnet, and the skill `plannotator-visual-explainer`.
+"""The words of Plannotator's rows: its program, its Inbox, the Inbox's address on the tailnet,
+and the skill `plannotator-visual-explainer`.
 
-Plannotator, its Inbox and its Board are required (the owner's ruling of 2026-12-03); the
-tailnet address is recommended, since a question goes to the Inbox with none and only the
-owner's phone needs it (criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`);
-the skill is recommended, since only the page of a merge that comes to the owner uses it. The
-fixes of the program, the Inbox, the Board and the skill name the same commands as
-`docs/install.md`: the install line of Plannotator's own install script, `plannotator update`, a
-bare `plannotator inbox`, which opens the Inbox's window and turns it on (`plannotator inbox
---help`, 0.29.17), the Inbox's Settings, Capabilities for the Board, and the install of the
-skill with the link that Claude Code reads. The fix of the tailnet address names the Inbox's
-own switch, `plannotator inbox --tailscale`.
+Plannotator and its Inbox are required (the owner's ruling of 2026-12-03); the tailnet address is
+recommended, since a question goes to the Inbox with none and only the owner's phone needs it
+(criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`); the skill is recommended,
+since only the page of a merge that comes to the owner uses it. The fixes of the program, the
+Inbox and the skill name the same commands as `docs/install.md`: the install line of
+Plannotator's own install script, `plannotator update`, a bare `plannotator inbox`, which opens
+the Inbox's window and turns it on (`plannotator inbox --help`, 0.29.17), and the install of the
+skill with the link that Claude Code reads. The fix of the tailnet address names the Inbox's own
+switch, `plannotator inbox --tailscale`.
 """
 
 from lem.adapters.plannotator_run import INSTALL
@@ -64,21 +63,6 @@ INBOX = Row(
     ),
     guide="https://plannotator.ai/inbox/",
     line=START,
-)
-BOARD = Row(
-    name="Plannotator Board",
-    need=REQUIRED,
-    found=False,
-    detail=None,
-    used_for=(
-        "the Board of the Plannotator Inbox, the cards of work of each project: Plannotator's "
-        "Board, not Lem's board"
-    ),
-    without_it=(
-        "the Inbox shows no cards: the owner turns the Board on in the Inbox, in Settings, "
-        "Capabilities"
-    ),
-    guide="https://plannotator.ai/docs/reference/inbox/",
 )
 TAILNET = Row(
     name="Plannotator Inbox on the tailnet",

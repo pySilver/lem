@@ -1,6 +1,5 @@
-"""The Inbox: whether it runs (`plannotator inbox status --json`), its switches
-(`plannotator inbox capability`), and a message to a task's thread with its receipt
-(`plannotator inbox call send_message`).
+"""The Inbox: whether it runs (`plannotator inbox status --json`), and a message to a task's
+thread with its receipt (`plannotator inbox call send_message`).
 
 `inbox status --json` prints every key, `null` where it has no value, and exits 0 when the Inbox
 runs, 1 when it is stopped or never started, and 2 when it does not answer (Plannotator's
@@ -22,25 +21,6 @@ class InboxStatus(Frozen, frozen=True, kw_only=True):
     url: str | None
     tailnet_url: str | None
     version: str | None
-
-
-class Switch(Frozen, frozen=True, kw_only=True):
-    """One capability of the Inbox, on or off."""
-
-    on: bool
-
-
-class Switches(Frozen, frozen=True, kw_only=True):
-    """The capabilities Lem reads: the Board."""
-
-    board: Switch
-
-
-class Capabilities(Frozen, frozen=True, kw_only=True):
-    """What `plannotator inbox capability` prints: a line for a person, and the switches."""
-
-    text: str
-    capabilities: Switches
 
 
 class Message(Frozen, frozen=True, kw_only=True):

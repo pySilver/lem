@@ -35,8 +35,7 @@ if TYPE_CHECKING:
 
     from lem.adapters.plannotator import PlannotatorCli
     from lem.ports.plannotator import Page, PageFile, Version
-    from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
-    from lem.ports.plannotator_inbox import Capabilities, InboxStatus, Message, Sent
+    from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
     from lem.ports.plannotator_pages import AnnotateEnd
     from lem.ports.plannotator_threads import Thread
     from lem.records.ask_steps import Page as Shown
@@ -58,7 +57,7 @@ WAIT = 30
 
 @dataclass
 class PagesHere:
-    """The installed program's pages, and the fake's Inbox and Board."""
+    """The installed program's pages, and the fake's Inbox."""
 
     pages: PlannotatorCli
     inbox: FakePlannotator
@@ -81,26 +80,11 @@ class PagesHere:
     def status(self) -> InboxStatus:
         return self.inbox.status()
 
-    def capabilities(self) -> Capabilities:
-        return self.inbox.capabilities()
-
     def send(self, message: Message) -> Sent:
         return self.inbox.send(message)
 
     def thread(self, thread_id: str) -> Thread:
         return self.inbox.thread(thread_id)
-
-    def create(self, card: NewCard) -> Card:
-        return self.inbox.create(card)
-
-    def move(self, card_id: str, column: Column, say: str | None) -> Card:
-        return self.inbox.move(card_id, column, say)
-
-    def say(self, card_id: str, text: str) -> Card:
-        return self.inbox.say(card_id, text)
-
-    def cards(self) -> CardList:
-        return self.inbox.cards()
 
 
 @pytest.fixture

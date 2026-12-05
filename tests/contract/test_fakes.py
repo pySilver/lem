@@ -95,8 +95,7 @@ class TestFakePlannotatorWithNoInbox(NoInboxContract):
         return self.fake
 
     def reached(self) -> list[str]:
-        sent = [message.body for _sent, message in self.fake.messages]
-        return [*sent, *self.fake.board]
+        return [message.body for _sent, message in self.fake.messages]
 
 
 def test_an_unreadable_terminal_is_told_from_an_empty_one() -> None:

@@ -1,6 +1,6 @@
 """The contract of the `Plannotator` port (`docs/plans/2026-12-03-plannotator-port.md`, task 2):
 what every `Plannotator` gives back when the owner answers a page, what a message to a task's
-thread and a card give, what a send from a shell that names a session gives
+thread gives, what a send from a shell that names a session gives
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3), and what every call does when no
 Inbox runs.
 
@@ -22,7 +22,6 @@ import pytest
 
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator import PageFile
-from lem.ports.plannotator_cards import NewCard
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed
 
@@ -98,11 +97,11 @@ class PagesContract:
 
 
 class InboxContract:
-    """What every `Plannotator` gives for a message to a task's thread and a card, while the
-    Inbox runs and its Board is on (criterion 10)."""
+    """What every `Plannotator` gives for a message to a task's thread while the Inbox runs
+    (criterion 10)."""
 
     def inbox(self, folder: Path) -> Plannotator:
-        """A port whose Inbox runs and whose Board is on."""
+        """A port whose Inbox runs."""
         raise NotImplementedError
 
     def delivered(self) -> list[Body]:
@@ -131,16 +130,6 @@ class InboxContract:
         port.send(Message(thread=THREAD, body="B it is.", reply_to=asked.message_id))
         reply = self.delivered()[1]
         assert (reply["thread"], reply["reply_to"]) == (THREAD, asked.message_id)
-
-    def test_a_card_made_for_a_task_gives_its_id_and_column(
-        self, tmp_path: Path
-    ) -> None:
-        port = self.inbox(tmp_path)
-        card = port.create(
-            NewCard(title="Plannotator port", column="in_progress", say="building")
-        )
-        assert card.id
-        assert (card.title, card.column) == ("Plannotator port", "in_progress")
 
 
 # The Claude Code session the shell names, and the questions of a message to it.
@@ -219,7 +208,7 @@ class SessionInboxContract:
 
 
 class NoInboxContract:
-    """What every call of the Inbox and the Board does when no Inbox runs: a refusal that names
+    """What every call of the Inbox does when no Inbox runs: a refusal that names
     the Inbox, never an empty receipt, and nothing that could start an Inbox the owner stopped
     (criterion 10, decision 1)."""
 
@@ -228,7 +217,7 @@ class NoInboxContract:
         raise NotImplementedError
 
     def reached(self) -> list[str]:
-        """What reached the Inbox or the Board beyond a read of its status."""
+        """What reached the Inbox beyond a read of its status."""
         raise NotImplementedError
 
     def test_a_call_when_no_inbox_runs_is_a_refusal_that_names_the_inbox(
@@ -238,11 +227,6 @@ class NoInboxContract:
         calls: tuple[Callable[[], object], ...] = (
             lambda: port.send(Message(thread=THREAD, body="Which one?")),
             lambda: port.thread("msg_0"),
-            lambda: port.create(NewCard(title="Plannotator port")),
-            lambda: port.move("crd_1", "done", None),
-            lambda: port.say("crd_1", "waits for the owner"),
-            port.cards,
-            port.capabilities,
         )
         for asked in calls:
             with pytest.raises(Refusal) as refused:
