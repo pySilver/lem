@@ -58,16 +58,19 @@ stateDiagram-v2
 
 Whether a task goes alone now is one rule, read from two words: the task's own word ("go
 alone", "go alone, plan only" or "with me", kept in its record with its moment) and the
-machine's word ("busy" or "back", kept in one file of Lem's home folder with its moment). The
-newer word wins; with no word on the task, "busy" decides; a request somebody else wrote goes
-alone only by its own word.
+machine's word ("busy" or "back", kept in one file of Lem's home folder with its moment).
+"busy" only adds: a task's own "go alone" or "go alone, plan only" stands, with its stop at
+the plan, until his "with me" on it, busy or not; a "with me" gives way to a "busy" said after
+it; with no word on the task, "busy" decides; a request somebody else wrote goes alone only by
+its own word.
 
 ```mermaid
 flowchart TD
   A["A step asks: does this task go alone now"] --> B{"A word of his on the task"}
   B -->|"none"| C{"Is he busy"}
-  B -->|"yes"| D{"Is he busy, and is busy newer than the task's word"}
-  D -->|"no"| E["The task's word decides"]
+  B -->|"go alone, or plan only"| E["It goes alone, with its own stop at the plan"]
+  B -->|"with me"| D{"Is busy newer than the with me"}
+  D -->|"no"| F
   D -->|"yes"| C
   C -->|"no"| F["It asks him"]
   C -->|"yes"| G{"Did somebody else write the request"}
@@ -256,9 +259,12 @@ One run of the words, on the machine of criterion 8:
    `owner_review` mark through `/lem i-review`'s decision. It rests on `model/decisions/marks.py`
    (nothing clears a mark, which is criteria 6 and 8: "the merge stays his") and on every merge
    reader already asking for it; `marks.said` already has criterion 3's line.
-2. **The newer word wins between a task's word and "busy".** Criterion 6 says "with me" wins
-   while he is busy; a "with me" of yesterday must not keep a task out of a later "busy", which
-   criterion 7 sends every task into. The moments are on record (`mode_since`, the file's moment).
+2. **"busy" only adds to a task's word.** A task's "go alone" (or "plan only") stands under any
+   "busy" until his "with me" on it (criterion 8: it "stays alone until his "with me""), so a
+   later "busy" never takes back a ticket's own permission or its stop at the plan. Between a
+   "with me" and "busy" the newer wins: criterion 6 says "with me" wins while he is busy, and a
+   "with me" of yesterday must not keep a task out of a later "busy", which criterion 7 sends
+   every task into. The moments are on record (`mode_since`, the file's moment).
 3. **"busy" lives in a new file of Lem's home folder.** Criterion 7 makes it hold in every
    repository of the machine. `owner.json` is not reused: Lem 0.4.7 left it on machines, and
    its old form would read as a word.
