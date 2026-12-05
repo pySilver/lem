@@ -53,6 +53,7 @@ flowchart TD
 
 - The mark is per question, not a new entry of `Ask.handled`: `handled` is per ask, and a reply marked handled for an ask drops the words it carried for every question of that ask (criterion 3). It rests on `replies.py`, line 47, which lists a reply while an ask has not handled it.
 - A later answer never replaces the first one: the first answer closes the question in every place (`skills/lem/prompts/session.md`, "While the owner is needed"), and the task's decision 1 left that out of this task.
+- A reply that comes after the messages of two asks of one thread that both wait stays listed for the other ask until that ask handles it, as every reply does today: `app/asks/replies.py`, `answering`, lists a reply for each waiting ask before it that has not handled it, and `answer_owes.owes` hands no reply for an ask that recorded nothing. This task does not change that rule for every reply; its take of such a reply again gives no fault and no `before` for the marked question, so nothing is said to him twice. Criterion 1, step 6 is a run of one ask, and holds (question 4 of the plan talk).
 - The late pick of criterion 2 is in this task, though the review named only his words: it is the same defect in the same two functions (`applied` and `owes`), and one mark fixes both.
 
 ## What it will not verify
