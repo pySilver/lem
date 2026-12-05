@@ -18,6 +18,8 @@ Size: full, because the two fixes reach two rules of pull request 218: how a nig
    5. The next question of tidy-export-names-2 takes its recommended option, is logged as a decision of Lem's, and does not reach his Inbox.
    6. `lem criteria approve tidy-export-names-2 --alone` approves its criteria without him.
    7. Another night's task, tidy-order-dates, went on after its breaker while Lem 0.4.24 still ran, with no word of his: its next question goes to his Inbox.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_criteria.py` in `tests/unit/owner/test_alone_criteria.py`
 2. The owner's typed `lem owner busy` wakes the live session of each task that goes alone by it with `lem: SLUG owner`, also a task with no question that waits, and also when he types it a second time. The same "busy" that a joined machine sends again wakes no session of a task that owes him nothing.
    1. Task export-notes-in-order is building, its session is live, and no question of it waits.
    2. At 08:00 the owner types `lem owner busy` in another session.
@@ -25,6 +27,8 @@ Size: full, because the two fixes reach two rules of pull request 218: how a nig
    4. A first `lem owner busy` stops after its write and before its wake; the owner types `lem owner busy` again, and the session gets `lem: export-notes-in-order owner`.
    5. The MacBook and the Mac mini hold the same "busy" of 08:00, and export-notes-in-order runs on the mini and owes him no question and no effect.
    6. At the next look of the two machines, the mini takes the same "busy" again, and the session of export-notes-in-order gets no line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy.py` in `tests/unit/owner/test_busy.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_busy_peers.py` in `tests/unit/addons/outside/test_busy_peers.py`
 
 ## How it works
 
