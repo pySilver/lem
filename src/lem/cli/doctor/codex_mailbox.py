@@ -3,8 +3,8 @@
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor import mailbox_hooks, mailbox_rules, tool_words
-from lem.cli.doctor.checkouts import main_checkout
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.settings import places
 from lem.settings.load import settings_of

@@ -12,8 +12,8 @@ import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.adapters import claude_installs
 from lem.board.workspaces import listed
-from lem.cli.doctor import plugins
 from lem.cli.doctor.board_rows import running
 from lem.cli.doctor.hook_bin import lem_for
 from lem.cli.doctor.row import OPTIONAL, Row
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 ENSURE = "lem serve ensure"
 
 
-def release_of(found: plugins.Install) -> str:
+def release_of(found: claude_installs.Install) -> str:
     """The release of an install: its folder's manifest, else the list's version."""
     manifest = Path(found.folder or "") / versions.MANIFEST
     if found.folder and manifest.is_file():
@@ -42,7 +42,9 @@ def which_older(theirs: str, server: str) -> str:
     return "the install is the older" if mine < other else "the server is the older"
 
 
-def install_row(repository: str, found: plugins.Install, server: str) -> Row | None:
+def install_row(
+    repository: str, found: claude_installs.Install, server: str
+) -> Row | None:
     """The row of one repository and the install it gets; None when it runs the server's
     release."""
     theirs = release_of(found)
@@ -75,7 +77,7 @@ def installed_rows(look: Look) -> tuple[Row, ...]:
     facts = running(look)
     if facts is None:
         return ()
-    found = plugins.installs(look.home)
+    found = claude_installs.installs(look.home)
     rows = (
         install_row(repository, mine, facts.install.version)
         for repository in listed(paths.home(look.environ))

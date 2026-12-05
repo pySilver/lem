@@ -1984,6 +1984,38 @@
             }
           ]
         },
+        "explainer": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--tip": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--made": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            },
+            "--missing": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "merge": {
           "options": {
             "--help": {

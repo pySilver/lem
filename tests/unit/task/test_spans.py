@@ -48,14 +48,15 @@ def refused(name: str, edge: Edge = "start", /, **fields: str) -> Refusal:
 
 
 # The builder's jobs of `main` (`project.BUILDER_JOBS`) but "the small change", which is the span
-# `small` now, with the close of a gap the merge agent names added; written here, so that a job the
-# rule drops fails this case.
+# `small` now, with the close of a gap the merge agent names and the explainer page of a merge that
+# is the owner's added; written here, so that a job the rule drops fails this case.
 BUILDER_JOBS = (
     "the repair of a conflict with the base",
     "the repair of a failed check",
     "the fix of a review's findings",
     "the removal of the task's item",
     "the close of a gap",
+    "the explainer page",
 )
 
 

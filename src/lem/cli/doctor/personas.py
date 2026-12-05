@@ -8,7 +8,7 @@ when it lands, as `doctor.project` on `main` asked the panel's script.
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import main_checkout
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.row import PROJECT, Row
 
 if TYPE_CHECKING:

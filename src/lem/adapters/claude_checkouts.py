@@ -1,7 +1,8 @@
-"""The checkouts the call of `lem doctor` is in, and Claude Code's settings files.
+"""The checkouts a folder is in, and Claude Code's settings files: what the rows of `lem doctor`
+and the finder of a skill (`claude_skill.py`) read.
 
 A file of a project's own that git does not track is in its main checkout only, so a task's
-worktree has no copy of it: the rows look in the checkout of the call, then in its main
+worktree has no copy of it: a reader looks in the checkout of the folder, then in its main
 checkout. Both are read from the files git keeps (`store.places.common_dir`), with no git
 started. A settings file of Claude Code is the agent's own and may read any way: one that is
 absent or reads another way is an empty table.

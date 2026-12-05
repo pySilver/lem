@@ -1147,7 +1147,7 @@ def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> 
         assert source.wait_of(found) is None
         with pytest.MonkeyPatch.context() as patched:
             patched.setattr(snapshot.door, "status", lambda: OPEN)
-            look = snapshot.look_of(facts, looked, now, frozenset())
+            look = snapshot.look_of(facts, looked, now, frozenset(), paged=frozenset())
         return found.row, look
 
     first_row, first = looked_at(None, began + timedelta(minutes=20))

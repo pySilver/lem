@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import roots
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import roots
 from lem.cli.doctor.row import REQUIRED, Row
 
 if TYPE_CHECKING:
@@ -48,14 +48,14 @@ def plugin_row(look: Look) -> Row:
     root = here[0] if here else None
     found = [
         one
-        for one in plugins.reaching(plugins.installs(look.home), here)
+        for one in claude_installs.reaching(claude_installs.installs(look.home), here)
         if one.key == KEY
     ]
     if not found:
         return msgspec.structs.replace(
             PLUGIN, detail="Claude Code has not installed it"
         )
-    if not plugins.enabled(KEY, look.home, root):
+    if not claude_installs.enabled(KEY, look.home, root):
         return msgspec.structs.replace(
             PLUGIN,
             detail="installed, and Claude Code's settings turn it off here",

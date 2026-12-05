@@ -27,6 +27,14 @@ def merge_rows(look: Look) -> Rows:
     return (review_row(record.task.slug, read), merge)
 
 
+def owner_called(look: Look) -> MergeRead | None:
+    """The read that calls the owner on a merge that waits for him, the one his merge review
+    row shows: the read whose tip the explainer page explains (`model/landing/explainer.py`)."""
+    if due.actor_of(look) != taker.OWNER:
+        return None
+    return merge_calls.calling(look)
+
+
 def merge_row(look: Look) -> Row:
     """His merge of the pull request, or his check of an unresolved call, with why his
     approval on record does not stand now, when it does not (`merge_approval.stands`), and,

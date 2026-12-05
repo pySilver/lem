@@ -6,10 +6,13 @@ tokens, and only the team's file, which everybody reads in git, turns them on. I
 days for the state folder, lower or higher than the team's: one developer's disk is not
 another's (the owner, 2026-11-21).
 
-Both files may say that the developer merges, `branch.land = "owner"`, and nothing else of
-`[branch]`: the owner's words of 2026-12-01, "My colleagues might want to avoid bad merges more
-than me - and so they might want to merge themselves by default". The value joins the team's by
-its own rule (`land.owner_said`).
+Both files may say that the developer merges, `branch.land = "owner"`: the owner's words of
+2026-12-01, "My colleagues might want to avoid bad merges more than me - and so they might want to
+merge themselves by default". The value joins the team's by its own rule (`land.owner_said`).
+Both may also say `branch.explainer = false`: no explainer page comes with a merge that is his
+(`model/landing/explainer.py`). Nothing else of `[branch]` stands in them. The team's file does
+not take `explainer`: it is committed, and the release before refuses a key it does not know on
+every machine that reads it (decision 17 of the task `merge-messages-in-inbox-no-web-push`).
 """
 
 from typing import Annotated, Literal
@@ -24,16 +27,24 @@ from lem.settings.table import Table
 type Minutes = Annotated[int, msgspec.Meta(ge=1)]
 # What the developer's own `[branch]` takes, and why: the fix of each refusal of it.
 OWN_LAND = (
-    'only branch.land = "owner" here: the owner\'s own file can make the merge his, and '
-    f"cannot give the project's merge to the agent; {TEAM.as_posix()} holds the rest of "
-    "[branch]"
+    'only branch.land = "owner" and branch.explainer = false here: the owner\'s own file can '
+    "make the merge his, and cannot give the project's merge to the agent; "
+    f"{TEAM.as_posix()} holds the rest of [branch]"
+)
+OWN_EXPLAINER = (
+    "branch.explainer: only false here, which sends no explainer page with a merge that is the "
+    "owner's"
 )
 
 
 class OwnBranch(Table, frozen=True, kw_only=True):
-    """`[branch]` of the developer's local or home file: only `land = "owner"`."""
+    """`[branch]` of the developer's local or home file: only `land = "owner"` and
+    `explainer = false`."""
 
     land: Annotated[Literal["owner"] | None, msgspec.Meta(description=OWN_LAND)] = None
+    explainer: Annotated[
+        Literal[False] | None, msgspec.Meta(description=OWN_EXPLAINER)
+    ] = None
 
 
 class LocalNaps(Table, frozen=True, kw_only=True):

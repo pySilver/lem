@@ -3,11 +3,12 @@
 
 What is true for the whole machine is in its file alone, and nothing overrides it; what guards
 a team's repository is in the team's file alone, so that one developer's local file cannot lift
-it. The one exception: the developer's own two files may say `branch.land = "owner"`, and
-nothing else of `[branch]` (`personal.OwnBranch`), so that they can make the merge his and never
-lift the team's word. The question page's defaults are the developer's. A value that more than
-one file may hold comes from the nearest file that holds it, in the order of NEAREST, else Lem's
-default; `branch.land` joins the files by its own rule (`land.owner_said`).
+it. The one exception: the developer's own two files may say `branch.land = "owner"` and
+`branch.explainer = false`, and nothing else of `[branch]` (`personal.OwnBranch`), so that they
+can make the merge his and never lift the team's word. The question page's defaults are the
+developer's. A value that more than one file may hold comes from the nearest file that holds it,
+in the order of NEAREST, else Lem's default; `branch.land` joins the files by its own rule
+(`land.owner_said`).
 """
 
 import enum

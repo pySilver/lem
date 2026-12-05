@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from fakes.trips import tripped
-from lem.cli.doctor import plugins
+from lem.adapters import claude_installs
 from lem.cli.doctor.correction_hook import correction_hook_rows
 from lem.cli.doctor.hook_bin import lem_hook_row, plugin_folder
 from lem.cli.doctor.hook_entries import hook_entries
@@ -319,5 +319,5 @@ def test_a_plugin_folder_outside_the_tests_own_folder_is_never_read(
     listed = [{"scope": "user", "installPath": "/opt/homebrew/opt/lem/libexec"}]
     stage.plugins({"plugins": {"lem@lem": listed}})
     with pytest.raises(Fault, match="outside its own folder"):
-        plugins.installs(stage.home)
+        claude_installs.installs(stage.home)
     tripped(Path("/opt/homebrew/opt/lem/libexec"))

@@ -6,7 +6,7 @@ waits for his answer; with the table off, or not there, no row.
 
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import main_checkout
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.row import OPTIONAL, PROJECT, Row
 from lem.kernel import paths
 from lem.settings import places

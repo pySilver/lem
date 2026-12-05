@@ -7,15 +7,15 @@ in its folder of plugins with the skill in it.
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor import plugins
-from lem.cli.doctor.checkouts import roots
+from lem.adapters import claude_installs
+from lem.adapters.claude_checkouts import roots
+from lem.adapters.claude_skill import SKILL, SKILLS, carries
 from lem.cli.doctor.row import Row
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
     from lem.cli.doctor.skill_words import Skill
 
-SKILLS = "skills"
 # Where each agent keeps a user's skills.
 HOMES = (
     Path(".claude") / SKILLS,
@@ -23,7 +23,6 @@ HOMES = (
     Path(".codex") / SKILLS,
     Path(".config") / "opencode" / SKILLS,
 )
-SKILL = "SKILL.md"
 CACHE = Path(".claude") / "plugins" / "cache"
 
 
@@ -37,17 +36,10 @@ def in_folders(name: str, bases: tuple[Path, ...]) -> str | None:
     return None
 
 
-def carries(install: plugins.Install, name: str) -> bool:
-    """Whether the folder of `install` holds the skill `name`."""
-    if not install.folder:
-        return False
-    return (Path(install.folder) / SKILLS / name / SKILL).is_file()
-
-
 def in_plugins(name: str, look: Look, found: tuple[Path, ...]) -> str | None:
     """`the plugin KEY` when an install this repository gets is the plugin `name`, else
     `the skill PLUGIN:NAME` when one carries the skill in its folder."""
-    reached = plugins.reaching(plugins.installs(look.home), found)
+    reached = claude_installs.reaching(claude_installs.installs(look.home), found)
     same = [one.key for one in reached if one.name == name]
     if same:
         return f"the plugin {same[0]}"

@@ -10,8 +10,8 @@ part 10). The check only reads: it marks no folder.
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.adapters.claude_checkouts import main_checkout
 from lem.board.workspaces import listed
-from lem.cli.doctor.checkouts import main_checkout
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.kernel import folders, paths
 from lem.kernel.errors import Refusal

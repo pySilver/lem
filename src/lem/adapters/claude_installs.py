@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.cli.doctor.checkouts import files_of, table_of
+from lem.adapters.claude_checkouts import files_of, table_of
 from lem.kernel import fence
 
 if TYPE_CHECKING:

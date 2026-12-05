@@ -4,7 +4,7 @@ turns it on: JEV_API_KEY, the one name Lem reads for it. The key is never printe
 
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.checkouts import main_checkout
+from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.machine_rows import machine_file
 from lem.cli.doctor.row import OPTIONAL, REQUIRED, Row
 from lem.hooks.corrections import machine_says_yes

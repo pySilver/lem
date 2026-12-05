@@ -26,13 +26,15 @@ DOOR_CLOSED = (
 
 class Material(Frozen, frozen=True, kw_only=True):
     """The plan path to attach, the breaker text to show above the question, and of a merge the
-    files to attach, each with what it is (the merge agent's review), and the pictures of the
-    task's `media/` folder to show in the text. No document's own Markdown stands in the message
+    files to attach, each with what it is (the merge agent's review, the explainer page), the
+    `Missing:` line of a part with no file, and the pictures of the task's `media/` folder to
+    show in the text. No document's own Markdown stands in the message
     but the breaker's, where an open fence or a block of its own could eat or add a question."""
 
     plan: str | None = None
     breaker: str | None = None
     files: tuple[Attached, ...] = ()
+    missing: tuple[str, ...] = ()
     pictures: Pictures = Pictures()
 
     def paths(self) -> tuple[str, ...]:
@@ -43,8 +45,9 @@ class Material(Frozen, frozen=True, kw_only=True):
 
     def named(self) -> tuple[str, ...]:
         """The line above the question that names each file: attached, or missing with why, as
-        the question still goes out for the merge that waits for him."""
-        return tuple(map(framed.named, self.files))
+        the question still goes out for the merge that waits for him; then the `Missing:` line
+        of each part that has no file (the explainer page that was not made)."""
+        return (*map(framed.named, self.files), *self.missing)
 
 
 def message(

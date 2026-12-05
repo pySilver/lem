@@ -22,13 +22,17 @@ from lem.addons.inbox.records import Entry, Look, Record, Wait
 from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner.looks import Look as TaskLook
-from lem.model.owner.looks import Row, Session
+from lem.model.owner.looks import MergeBasis, Row, Session
 from lem.store import guard, places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.landing.record import Landing
+
+# The explainer page is off in these cases (`branch.explainer = false`): its own are in
+# `test_inbox_explainer.py`.
+NO_PAGE = MergeBasis(explainer=False)
 
 OPEN = Door(
     running=True, url="http://127.0.0.1:19080", tailnet_url="https://phone.test.invalid"
@@ -145,6 +149,7 @@ def test_a_merge_question_attaches_the_merge_agents_review_and_names_it_above_th
         look=TaskLook(
             record=msgspec.structs.replace(record, landing=landing),
             session=Session(live=True, since=NOW),
+            basis=NO_PAGE,
         ),
         claude="first",
         now=LATER,
@@ -215,6 +220,7 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_no_even
         look=TaskLook(
             record=msgspec.structs.replace(record, landing=landing),
             session=Session(live=True, since=NOW),
+            basis=NO_PAGE,
         ),
         claude="first",
         now=LATER,

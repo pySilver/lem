@@ -28,7 +28,7 @@ from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look as TaskLook
-from lem.model.owner.looks import Row, Session
+from lem.model.owner.looks import MergeBasis, Row, Session
 from lem.records.landing.propose import MergeRead, Proposed
 from lem.records.landing.record import Landing, Pull
 from lem.store import guard, places, tasks
@@ -38,6 +38,10 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.addons.inbox.messages import Payload
+
+# The explainer page is off in these cases (`branch.explainer = false`): its own are in
+# `test_inbox_explainer.py`.
+NO_PAGE = MergeBasis(explainer=False)
 
 OPEN = Door(
     running=True, url="http://127.0.0.1:19080", tailnet_url="https://phone.test.invalid"
@@ -91,7 +95,9 @@ def merge_of(*, live: bool = True, review: str = REVIEW) -> source.RowFacts:
     )
     return source.RowFacts(
         row=Row(kind="merge", key=f"merge:{SLUG}", task=SLUG, since=NOW),
-        look=TaskLook(record=record, session=Session(live=live, since=NOW)),
+        look=TaskLook(
+            record=record, session=Session(live=live, since=NOW), basis=NO_PAGE
+        ),
         claude="first" if live else None,
         now=LATER,
     )

@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from lem.adapters import claude_installs
 from lem.board import install
 from lem.board.facts import Facts, Install
-from lem.cli.doctor import plugins
 from lem.cli.doctor.board_rows import server_row
 from lem.cli.doctor.door_rows import door_row
 from lem.cli.doctor.installed import install_row, installed_rows
@@ -126,9 +126,11 @@ def test_no_row_reads_the_notifications_a_release_before_left_in_the_home(
     assert left.is_file()
 
 
-def entry(project: str | None, version: str, scope: str = "project") -> plugins.Install:
+def entry(
+    project: str | None, version: str, scope: str = "project"
+) -> claude_installs.Install:
     """Lem's install for `project` (None: for the user), of `version`, with no folder."""
-    return plugins.Install(
+    return claude_installs.Install(
         key="lem@lem",
         scope=scope if project else "user",
         project=project,
