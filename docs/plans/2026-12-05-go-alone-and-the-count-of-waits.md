@@ -209,6 +209,16 @@ One run of the words, on the machine of criterion 8:
    - The breaker stays as it is (criterion 4): its test proves that a task that goes alone and
      trips it holds `held` and its Inbox message goes out.
 3. **His words from the Inbox.** Criteria 1, 5, 6, 7, 8.
+   - A task's threads are found by the task's name, not only by its asks' receipts: every
+     message of Lem's to a task goes to the thread named by its slug (`model/asks/made.py`,
+     `thread=slug`; `addons/inbox/payload.py`, `thread=wait.task`), and the Inbox's list of the
+     project's threads gives each one's `thread_name`, `last_person_message_id` and `unread`
+     (`plannotator inbox --help`, read_thread with no id). One function joins the threads of
+     that list whose name is the slug with those of the receipts, and both the server's look
+     and the session's take (`app/asks/inbox_thread.py` `threads_of`) use it, so a reply under a
+     plan message the server forgot is still found. The server's look makes that one list call
+     at each look also when its Inbox is idle (`workspace.py` `looked` returns before it today),
+     and reads a thread only when its `last_person_message_id` is one it has not taken.
    - The board server's look at the Inbox reads the owner's messages in each task's thread of
      each repository it shows, also with no question waiting, and takes a message whose whole
      text is one of the five words (any case, no full stop): "go alone", "go alone, plan only",
