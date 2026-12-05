@@ -222,14 +222,19 @@ flowchart TD
    - The owner's typed answer to such a question stays the one exception: it is recorded from the
      terminal, and the server withdraws the question at its next look, as it does today for a wait
      that no longer waits. A typed "merge" merges only the commit the Inbox question named
-     (`model/landing/merge_asked.py`), as today. The line of a merge that calls him names the
-     whole tip it is for, the tip of the merge review the command records, as the Inbox
-     question names it (`addons/inbox/body.py`, `merge`); his typed "merge" is
-     `lem land merge SLUG --by owner --tip TIP` with the tip of the newest such line in the
-     session, and `merge_asked.tip_why` refuses every other tip, so neither an older line nor
-     an older Inbox question merges a commit he did not see named. A test holds both, and one
-     more: a typed merge after a newer review's line, while the Inbox still holds the question
-     of the older tip, merges the newer tip only.
+     (`model/landing/merge_asked.py`), as today (criterion 5). The line of a merge that calls him
+     names the whole tip of the merge review the command records. His typed "merge" is
+     `lem land merge SLUG --by owner --tip TIP` with TIP the tip of the merge question the Inbox
+     holds now, the server's sent record of the task's merge row (`Sent.tip`,
+     `board/views/inbox_read.py`), which `lem land next SLUG` prints beside the proposal (the
+     builder adds it when no command prints it yet). While the server still holds the newer
+     row for its explainer (`addons/inbox/explaining.py`) the Inbox shows the older tip's
+     question, `merge_asked.tip_why` refuses that tip, nothing merges, and the session says in
+     one line that the question of the newer tip reaches the Inbox soon and he may type "merge"
+     again then; with no merge question in the Inbox yet, the session says the same and passes
+     nothing. A test holds both, and one more: a typed merge after a newer review's line, while
+     the Inbox still holds the question of the older tip, merges nothing (the ladder's gate, by
+     criterion 5, decision of the plan talk's question 1).
    - The board's line "Answer in the task's session on the Mac, or in the Inbox"
      (`board/views/panel/ways.py`, `asked_way`) says one place by the moment: the session for a
      talk's wait, the Inbox with the typed exception for the rest.
