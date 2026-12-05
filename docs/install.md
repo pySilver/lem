@@ -34,7 +34,6 @@ when you type `install`.
 - [Plannotator](https://plannotator.ai) 0.29.17 or newer to show plans and code reviews. Lem's
   tests used 0.29.17 on 2026-12-03.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
-- [Plannotator Board](https://plannotator.ai/docs/reference/inbox/), the cards of work in the Inbox.
 - [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
   reply in the Inbox back into the session of a task.
 
@@ -48,9 +47,8 @@ plannotator inbox
 
 If `claude plugin list` does not show the plugin `plannotator@plannotator`, add the marketplace
 `backnotprop/plannotator` and install the plugin from it. `lem doctor` fails while the plugin is
-not installed or is off. Turn the Board on in the Inbox, in Settings, Capabilities. Do
-these steps before you start the task sessions. A session that started before gets your reply
-only when it reads the thread again, at its next start or wake-up.
+not installed or is off. Do these steps before you start the task sessions. A session that
+started before gets your reply only when it reads the thread again, at its next start or wake-up.
 
 A task cannot ask you while the Inbox does not run.
 

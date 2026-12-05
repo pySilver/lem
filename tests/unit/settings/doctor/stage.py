@@ -86,25 +86,17 @@ class Stage:
         """The stand-in of a joined machine's board: whether its agterm runs Live sessions."""
         return self.boards.get(name, (None, f"no board answers at {name}:{port}"))
 
-    def plannotator(
-        self, version: str = "0.29.17", state: str = "running", *, board: bool = True
-    ) -> StandIn:
-        """A stand-in `plannotator` on the PATH: its version, its Inbox's status as
-        `inbox status --json` prints it (exit 0 when it runs, else 1), and the Board on or
-        off. It writes each call it got beside it."""
+    def plannotator(self, version: str = "0.29.17", state: str = "running") -> StandIn:
+        """A stand-in `plannotator` on the PATH: its version, and its Inbox's status as
+        `inbox status --json` prints it (exit 0 when it runs, else 1). It writes each call it
+        got beside it."""
         stand_in = StandIn(self.root)
-        switches = {"board": {"on": board}, "checklist": {"on": False}}
         stand_in.play(
             {
                 "--version": {"out": f"plannotator {version}\n"},
                 "inbox status": {
                     "out": status_of(state),
                     "code": 0 if state == "running" else 1,
-                },
-                "inbox capability": {
-                    "out": json.dumps(
-                        {"text": "Capabilities", "capabilities": switches}
-                    )
                 },
             }
         )

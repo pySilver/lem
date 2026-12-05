@@ -1,14 +1,13 @@
-"""The Inbox and the Board's cards of the Plannotator port, through Plannotator's own program
-(the plan's decision 1): `plannotator inbox status --json`, `plannotator inbox capability`,
-`plannotator inbox call ACTION -` and `plannotator card ... --json`, in the main checkout, each
-filed under the checkout's project.
+"""The Inbox of the Plannotator port, through Plannotator's own program (the plan's decision 1):
+`plannotator inbox status --json` and `plannotator inbox call ACTION -`, in the main checkout,
+each filed under the checkout's project.
 
-`inbox call`, `card` and `inbox capability` start an Inbox that the owner turned on and then
-stopped (Plannotator's `apps/hook/server/index.ts`, each branch's `ensureRunning`), and
-`inbox status` is the one that starts nothing (`statusCommand`). So each of those calls reads the
-status first, and with no Inbox that runs it is a refusal that names the Inbox, never an empty
-receipt, and no call of Lem starts an Inbox the owner stopped. `inbox status --json` exits 0, 1
-or 2 with its report, and each is a status, not a failure.
+`inbox call` starts an Inbox that the owner turned on and then stopped (Plannotator's
+`apps/hook/server/index.ts`, each branch's `ensureRunning`), and `inbox status` is the one that
+starts nothing (`statusCommand`). So each call of `inbox call` reads the status first, and with
+no Inbox that runs it is a refusal that names the Inbox, never an empty receipt, and no call of
+Lem starts an Inbox the owner stopped. `inbox status --json` exits 0, 1 or 2 with its report, and
+each is a status, not a failure.
 """
 
 import msgspec
@@ -16,7 +15,7 @@ import msgspec
 from lem.adapters.plannotator_run import PROGRAM, PlannotatorRun, decoded, refused
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
-from lem.ports.plannotator_inbox import Capabilities, InboxStatus, Message, Sent
+from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
 from lem.ports.plannotator_threads import Thread, ThreadRead
 
 STATUS = ("inbox", "status", "--json")
@@ -27,7 +26,7 @@ CALL = "plannotator inbox call"
 
 
 class InboxCalls(PlannotatorRun):
-    """The Inbox's status, its switches, a message, and a thread."""
+    """The Inbox's status, a message, and a thread."""
 
     def status(self) -> InboxStatus:
         """Whether the Inbox runs, with no command that can start it."""
@@ -48,11 +47,6 @@ class InboxCalls(PlannotatorRun):
                 f"the owner starts it with {OPEN_INBOX}, then run this again",
             )
         return found
-
-    def capabilities(self) -> Capabilities:
-        """The Inbox's switches, the Board among them."""
-        said = self.said("inbox", "capability")
-        return decoded(said, Capabilities, "plannotator inbox capability")
 
     def send(self, message: Message) -> Sent:
         """A message to a task's thread, filed under the checkout's project."""

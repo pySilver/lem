@@ -3,11 +3,10 @@ writes each call it got (its arguments, what it read on its standard input, its 
 variables and its process id) to `calls.jsonl` beside it.
 
 A play names what the stand-in does for one command (`annotate`, `inbox status`, `inbox call`,
-`card create`, `--version`): the ready line it appends to `PLANNOTATOR_READY_FILE` (with
-`--tailscale`, `READY` gives the tailnet's address `TAILNET`), how long it
-sleeps after it, what it prints on its output and its errors, how long it still runs after it
-printed them (`linger`), and its exit status. No case runs the real program or reaches the
-owner's Plannotator.
+`--version`): the ready line it appends to `PLANNOTATOR_READY_FILE` (with `--tailscale`, `READY`
+gives the tailnet's address `TAILNET`), how long it sleeps after it, what it prints on its output
+and its errors, how long it still runs after it printed them (`linger`), and its exit status. No
+case runs the real program or reaches the owner's Plannotator.
 """
 
 import json
@@ -36,7 +35,7 @@ seen = {{
 with (here / "calls.jsonl").open("a") as calls:
     calls.write(json.dumps(seen) + "\\n")
 plays = json.loads((here / "plays.json").read_text())
-key = " ".join(args[:2]) if args[0] in ("inbox", "card") else args[0]
+key = " ".join(args[:2]) if args[0] == "inbox" else args[0]
 play = plays[key]
 ready = os.environ.get("PLANNOTATOR_READY_FILE")
 if ready and "ready" in play:

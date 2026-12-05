@@ -8,7 +8,6 @@ import pytest
 from fakes.plannotator import FakePlannotator
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.plannotator import PageFile
-from lem.ports.plannotator_cards import NewCard
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_pages import Approved
 
@@ -36,7 +35,7 @@ def test_the_fake_keeps_the_rules_that_need_no_program() -> None:
     assert page.kind == "annotate"
 
 
-def test_the_fake_threads_messages_by_name_and_keeps_cards() -> None:
+def test_the_fake_threads_messages_by_name() -> None:
     fake = FakePlannotator()
     port: Plannotator = fake
     first = port.send(Message(thread="lem plannotator-port", body="Which one?"))
@@ -49,16 +48,10 @@ def test_the_fake_threads_messages_by_name_and_keeps_cards() -> None:
         "Which one?",
         "B.",
     ]
-    card = port.create(NewCard(title="Plannotator port"))
-    assert port.move(card.id, "done", None).column == "done"
 
 
-def test_the_fake_refuses_with_no_inbox_and_with_the_board_off() -> None:
+def test_the_fake_refuses_with_no_inbox() -> None:
     port: Plannotator = FakePlannotator(inbox_runs=False)
     with pytest.raises(Refusal) as refused:
         port.send(Message(thread="lem plannotator-port", body="Which one?"))
     assert refused.value.code == "plannotator-no-inbox"
-    port = FakePlannotator(board_on=False)
-    with pytest.raises(Refusal) as refused:
-        port.create(NewCard(title="Plannotator port"))
-    assert refused.value.code == "plannotator-board_off"

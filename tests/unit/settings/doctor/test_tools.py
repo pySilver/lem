@@ -37,8 +37,8 @@ def stage(tmp_path: Path) -> Stage:
 
 
 def furnished(stage: Stage) -> Stage:
-    """Every tool, Plannotator with its Inbox and its Board, every skill in the home, and
-    Lem's builder from a plugin for the user."""
+    """Every tool, Plannotator with its Inbox, every skill in the home, and Lem's builder from
+    a plugin for the user."""
     for name in TOOLS:
         stage.tool(name)
     stage.plannotator()

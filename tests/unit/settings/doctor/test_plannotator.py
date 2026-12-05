@@ -1,12 +1,14 @@
-"""The rows of Plannotator: its program at 0.29.17 or newer, whether its Inbox runs, and whether
-its Board is on; each on a stand-in `plannotator` in a home of its own, never the owner's. The row
-of the skill `plannotator-visual-explainer` is `test_explainer.py`'s."""
+"""The rows of Plannotator: its program at 0.29.17 or newer, whether its Inbox runs, its address
+on the tailnet and its plugin, and no row of the Plannotator Board; each on a stand-in
+`plannotator` in a home of its own, never the owner's. The row of the skill
+`plannotator-visual-explainer` is `test_explainer.py`'s."""
 
 import json
 from typing import TYPE_CHECKING
 
 import pytest
 
+from lem.cli.doctor import plannotator_words as words
 from lem.cli.doctor.plannotator_rows import plannotator_rows
 from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
@@ -16,6 +18,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.cli.doctor.row import Row
+    from unit.plannotator.stand_in import StandIn
 
 INSTALL = "curl -fsSL https://plannotator.ai/install.sh | bash"
 
@@ -59,11 +62,7 @@ def test_without_plannotator_its_row_fails_and_names_the_install(stage: Stage) -
     assert f"`{INSTALL}`" in (program.without_it or "")
     assert program.guide == "https://plannotator.ai"
     assert not reported((program,)).ok
-    for name in (
-        "Plannotator Inbox",
-        "Plannotator Board",
-        "Plannotator Inbox on the tailnet",
-    ):
+    for name in ("Plannotator Inbox", "Plannotator Inbox on the tailnet"):
         row = rows[name]
         assert row.found is False
         assert row.detail == "plannotator is not on PATH: see the plannotator row"
@@ -106,34 +105,65 @@ def test_a_version_the_adapter_does_not_read_fails_the_row_with_its_words(
     assert "plannotator --version printed no version" in (program.detail or "")
 
 
-def test_an_inbox_that_runs_with_its_board_on_passes_both_rows(stage: Stage) -> None:
-    stand_in = stage.plannotator()
+def test_an_inbox_that_runs_passes_its_row(stage: Stage) -> None:
+    stage.plannotator()
     plugin(stage)
     rows = rows_of(stage)
-    inbox, board = rows["Plannotator Inbox"], rows["Plannotator Board"]
+    inbox = rows["Plannotator Inbox"]
     assert (inbox.found, inbox.detail) == (
         True,
         "runs at http://localhost:4600, version 0.29.17",
     )
-    assert (board.found, board.detail) == (True, "on")
     assert reported(tuple(rows.values())).ok
     assert "Plannotator Inbox" in inbox.used_for
     assert inbox.guide == "https://plannotator.ai/inbox/"
-    assert "not Lem's board" in board.used_for
-    assert board.guide == "https://plannotator.ai/docs/reference/inbox/"
-    assert "inbox capability" in asked(stand_in.calls())
 
 
-def test_a_board_turned_off_fails_and_says_how_to_turn_it_on(stage: Stage) -> None:
-    stage.plannotator(board=False)
-    rows = rows_of(stage)
-    board = rows["Plannotator Board"]
-    assert (board.need, board.found) == ("required", False)
-    assert board.detail == "off in the Inbox's Settings"
-    assert "turns the Board on in the Inbox, in Settings, Capabilities" in (
-        board.without_it or ""
+def board_off(stage: Stage) -> StandIn:
+    """A stand-in whose Inbox runs and whose Board is off, were it asked."""
+    stand_in = stage.plannotator()
+    plays = json.loads((stand_in.bin / "plays.json").read_text())
+    switches = {"board": {"on": False}, "checklist": {"on": False}}
+    plays["inbox capability"] = {
+        "out": json.dumps({"text": "Capabilities", "capabilities": switches})
+    }
+    stand_in.play(plays)
+    return stand_in
+
+
+def kept_words(row: Row) -> tuple[object, ...]:
+    """What a row keeps of its words whatever it found: its name, its need, what Lem uses it
+    for, and its guide."""
+    return (row.name, row.need, row.used_for, row.guide)
+
+
+@pytest.mark.parametrize("installed", [True, False])
+def test_no_row_asks_for_the_plannotator_board_and_the_other_rows_stay(
+    stage: Stage, *, installed: bool
+) -> None:
+    stand_in = board_off(stage) if installed else None
+    plugin(stage)
+    rows = plannotator_rows(stage.look())
+    assert [row.name for row in rows] == [
+        "plannotator",
+        "Plannotator Inbox",
+        "Plannotator Inbox on the tailnet",
+        "plannotator@plannotator plugin",
+    ]
+    assert "Plannotator Board" not in {row.name for row in rows}
+    assert [kept_words(row) for row in rows[:3]] == [
+        kept_words(row) for row in (words.PROGRAM, words.INBOX, words.TAILNET)
+    ]
+    if stand_in is None:
+        return
+    assert "inbox capability" not in asked(stand_in.calls())
+    program, inbox, tailnet = rows[:3]
+    assert (program.found, inbox.found, tailnet.found) == (True, True, False)
+    assert (program.without_it, inbox.without_it, tailnet.without_it) == (
+        words.PROGRAM.without_it,
+        words.INBOX.without_it,
+        words.TAILNET.without_it,
     )
-    assert rows["Plannotator Inbox"].found
 
 
 @pytest.mark.parametrize("state", ["stopped", "never_started"])
@@ -146,24 +176,6 @@ def test_a_stopped_inbox_fails_and_names_the_command_that_starts_it(
     assert inbox.detail == f"the Inbox does not run (its state is {state})"
     assert inbox.line == "plannotator inbox"
     assert "starts it with `plannotator inbox`" in (inbox.without_it or "")
-
-
-@pytest.mark.parametrize(("state", "code"), [("stopped", 1), ("not_answering", 2)])
-def test_with_the_inbox_stopped_the_board_row_points_to_the_inbox_row_and_asks_nothing(
-    stage: Stage, state: str, code: int
-) -> None:
-    stand_in = stage.plannotator(state=state)
-    plays = json.loads((stand_in.bin / "plays.json").read_text())
-    plays["inbox status"]["code"] = code
-    stand_in.play(plays)
-    board = rows_of(stage)["Plannotator Board"]
-    assert board.found is False
-    assert board.detail is not None
-    assert "the Plannotator Inbox does not run" in board.detail
-    assert "see the Plannotator Inbox row" in board.detail
-    assert (board.without_it, board.line) == (None, None)
-    assert "inbox capability" not in asked(stand_in.calls())
-    assert "inbox status" in asked(stand_in.calls())
 
 
 def test_a_status_that_does_not_decode_is_the_inbox_rows_failure_and_every_row_comes(
@@ -183,39 +195,25 @@ def test_a_status_that_does_not_decode_is_the_inbox_rows_failure_and_every_row_c
         inbox.detail or ""
     )
     assert "state" in (inbox.detail or "")
-    assert named(rows, "Plannotator Board").found is False
     assert named(rows, "plannotator").found
     for name in ("git", "claude", "cronn", "lem on PATH"):
         named(rows, name)
 
 
-def test_with_a_status_it_could_not_read_the_board_row_says_so_and_not_that_the_inbox_stopped(
+def test_with_a_status_it_could_not_read_the_tailnet_row_says_so_and_not_that_the_inbox_stopped(
     stage: Stage,
 ) -> None:
     stand_in = stage.plannotator()
     plays = json.loads((stand_in.bin / "plays.json").read_text())
     plays["inbox status"] = {"out": '{"status": "running"}\n'}
     stand_in.play(plays)
-    board = rows_of(stage)["Plannotator Board"]
-    assert board.found is False
-    assert board.detail == (
-        "the check could not read the Plannotator Inbox's status, so it did not ask it "
-        "about the Board (that question could start it): see the Plannotator Inbox row"
+    row = rows_of(stage)["Plannotator Inbox on the tailnet"]
+    assert row.found is False
+    assert row.detail == (
+        "the check could not read the Plannotator Inbox's status: "
+        "see the Plannotator Inbox row"
     )
-    assert (board.without_it, board.line) == (None, None)
-    assert "inbox capability" not in asked(stand_in.calls())
-
-
-def test_a_board_question_that_fails_is_the_board_rows_failure(stage: Stage) -> None:
-    stand_in = stage.plannotator()
-    plays = json.loads((stand_in.bin / "plays.json").read_text())
-    plays["inbox capability"] = {"err": "inbox_off: the Inbox is off here\n", "code": 1}
-    stand_in.play(plays)
-    board = rows_of(stage)["Plannotator Board"]
-    assert board.found is False
-    assert board.detail == (
-        "plannotator inbox capability was refused: the Inbox is off here"
-    )
+    assert (row.without_it, row.line) == (None, None)
 
 
 def tailnet_of(stage: Stage, url: str | None) -> Row:

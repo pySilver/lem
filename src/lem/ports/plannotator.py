@@ -1,14 +1,13 @@
 """The `Plannotator` port: the pages Lem opens for the owner and his answers on them, and a task's
-thread in the Plannotator Inbox and its card on the Inbox's Board
-(`docs/plans/2026-12-03-plannotator-port.md`).
+thread in the Plannotator Inbox (`docs/plans/2026-12-03-plannotator-port.md`).
 
 Each record of the port's modules (`plannotator_pages`, `plannotator_inbox`,
-`plannotator_threads`, `plannotator_cards`) holds only the keys Lem reads. Each key is required
-where Plannotator always prints it, so a key that a release renames or leaves out fails the
-decode with an error that names it, never an empty answer. A key Lem does not read is read past,
-so a key a release adds fails no page (`lem.records.base`). The outputs are Plannotator
-0.29.17's and 0.29.18's, read from its source at the tags `v0.29.17` and `v0.29.18` and from runs
-of the program on 2026-12-03 and 2026-12-04.
+`plannotator_threads`) holds only the keys Lem reads. Each key is required where Plannotator
+always prints it, so a key that a release renames or leaves out fails the decode with an error
+that names it, never an empty answer. A key Lem does not read is read past, so a key a release
+adds fails no page (`lem.records.base`). The outputs are Plannotator 0.29.17's and 0.29.18's,
+read from its source at the tags `v0.29.17` and `v0.29.18` and from runs of the program on
+2026-12-03 and 2026-12-04.
 
 A page is one run of `plannotator annotate`, which ends when the owner answers: every page Lem
 opens is an annotate page (the owner's "obvious choice A1" of 2026-12-03). `Page` names it by its
@@ -21,8 +20,7 @@ from lem.ports.plannotator_messages import Messages
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
-    from lem.ports.plannotator_inbox import Capabilities, InboxStatus
+    from lem.ports.plannotator_inbox import InboxStatus
     from lem.ports.plannotator_pages import AnnotateEnd
 
 type PageKind = Literal["annotate"]
@@ -66,22 +64,12 @@ class Pages(Protocol):
 
 
 class Inbox(Messages, Protocol):
-    """The Inbox: whether it runs, its switches, a message to a task's thread, a thread."""
+    """The Inbox: whether it runs, a message to a task's thread, a thread."""
 
     def status(self) -> InboxStatus: ...
-    def capabilities(self) -> Capabilities: ...
 
 
-class Board(Inbox, Protocol):
-    """The Inbox, and the cards of the checkout's project on its Board."""
-
-    def create(self, card: NewCard) -> Card: ...
-    def move(self, card_id: str, column: Column, say: str | None) -> Card: ...
-    def say(self, card_id: str, text: str) -> Card: ...
-    def cards(self) -> CardList: ...
-
-
-class Plannotator(Pages, Board, Protocol):
+class Plannotator(Pages, Inbox, Protocol):
     """The whole port, and the version of the program behind it."""
 
     def version(self) -> Version: ...

@@ -39,7 +39,7 @@ from lem.ports.faults import Unanswered
 from lem.ports.plannotator import PageFile
 from lem.ports.plannotator_inbox import Message
 from unit.plannotator.stand_in import StandIn, status_of
-from unit.plannotator.test_records import CARD, SENT
+from unit.plannotator.test_records import SENT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -77,12 +77,8 @@ class TestThePagesOfTheInstalledProgram(PagesContract):
 class TestAnInboxThatRunsOnTheStandIn(InboxContract):
     def inbox(self, folder: Path) -> PlannotatorCli:
         self.stand_in = StandIn(folder / "stand-in")
-        plays = {"inbox call": SENT, "card create": CARD}
         self.stand_in.play(
-            {
-                "inbox status": {"out": status_of("running")},
-                **{key: {"out": out} for key, out in plays.items()},
-            }
+            {"inbox status": {"out": status_of("running")}, "inbox call": {"out": SENT}}
         )
         return self.stand_in.adapter()
 
@@ -113,11 +109,10 @@ class TestASendFromASessionToAnInboxOfTheInstalledProgram(SessionInboxContract):
 class TestNoInboxOnTheStandIn(NoInboxContract):
     def stopped(self, folder: Path) -> PlannotatorCli:
         self.stand_in = StandIn(folder / "stand-in")
-        plays = {"inbox call": SENT, "card create": CARD}
         self.stand_in.play(
             {
                 "inbox status": {"out": status_of("stopped"), "code": 1},
-                **{key: {"out": out} for key, out in plays.items()},
+                "inbox call": {"out": SENT},
             }
         )
         return self.stand_in.adapter()

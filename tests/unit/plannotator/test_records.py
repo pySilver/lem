@@ -8,8 +8,7 @@ import pytest
 from lem.adapters.plannotator_ends import ANNOTATE
 from lem.adapters.plannotator_run import decoded
 from lem.ports.faults import Unanswered
-from lem.ports.plannotator_cards import CardList, CardReceipt
-from lem.ports.plannotator_inbox import Capabilities, InboxStatus, Sent
+from lem.ports.plannotator_inbox import InboxStatus, Sent
 from lem.ports.plannotator_pages import Annotated, Approved, Dismissed, Ready
 from lem.ports.plannotator_threads import ThreadRead
 from unit.plannotator.stand_in import READY, status_of
@@ -19,11 +18,6 @@ ANNOTATED = '{"decision":"annotated","feedback":"# Notes\\n\\nfix it","annotatio
 DISMISSED = '{"decision":"dismissed","target":"/abs/doc.md"}'
 SENT = '{"message_id":"msg_1","thread_id":"msg_0","new_thread":false,"thread_name":"lem plannotator-port","project":{"id":"p1","name":"lem","root":"/r"},"questions":[{"key":"q-1","kind":"single","prompt":"Which?"}],"attachments":[],"superseded":[],"replayed":false,"cursor":7,"url":"http://localhost:4600/t/msg_0"}'
 THREAD = '{"thread":{"thread_id":"msg_0","subject":"S","thread_name":"lem plannotator-port","resolved_at":null,"project":{"id":"p1","name":"lem","root":"/r"},"message_count":2,"participants":[],"open_questions":[],"messages":[{"id":"msg_0","author":{"kind":"agent","name":"Lem"},"created_at":"2026-12-03T10:00:00Z","reply_to":null,"body":"Which one?"},{"id":"msg_1","author":{"kind":"person"},"created_at":"2026-12-03T10:05:00Z","reply_to":"msg_0","body":"B"}],"earlier":[]},"window":{"limit":10,"full":2,"lines":0,"left_out":0,"newest":2,"expanded":0},"cursor":9,"url":"http://localhost:4600/t/msg_0"}'
-CARD = '{"card":{"id":"crd_1","project_id":"p1","title":"Plannotator port","column":"in_progress","you":null,"said":"building","threads":[],"prs":[],"agent":"Lem","created_at":"2026-12-03T10:00:00Z","created_by":"Lem","moved_at":"2026-12-03T10:00:00Z","moved_by":"Lem"}}'
-CARDS = '{"project":{"id":"p1","name":"lem"},"cards":[{"id":"crd_1","project_id":"p1","title":"Plannotator port","column":"todo"}],"total":1}'
-CAPABILITIES = (
-    '{"text":"Board: on","capabilities":{"board":{"on":true},"checklist":{"on":false}}}'
-)
 
 
 def test_each_end_of_an_annotate_page_reads_as_its_record() -> None:
@@ -32,7 +26,7 @@ def test_each_end_of_an_annotate_page_reads_as_its_record() -> None:
     assert ANNOTATE.decode(DISMISSED) == Dismissed()
 
 
-def test_the_ready_line_the_inbox_and_the_cards_read_as_their_records() -> None:
+def test_the_ready_line_and_the_inbox_read_as_their_records() -> None:
     assert msgspec.json.decode(READY, type=Ready) == Ready(url="http://localhost:61201")
     sent = msgspec.json.decode(SENT, type=Sent)
     assert (sent.message_id, sent.thread_id, sent.new_thread) == (
@@ -45,10 +39,6 @@ def test_the_ready_line_the_inbox_and_the_cards_read_as_their_records() -> None:
         ("agent", "Which one?"),
         ("person", "B"),
     ]
-    card = msgspec.json.decode(CARD, type=CardReceipt).card
-    assert (card.id, card.column) == ("crd_1", "in_progress")
-    assert msgspec.json.decode(CARDS, type=CardList).total == 1
-    assert msgspec.json.decode(CAPABILITIES, type=Capabilities).capabilities.board.on
 
 
 @pytest.mark.parametrize(
@@ -66,7 +56,6 @@ def test_the_inbox_status_reads_in_its_indented_form_in_each_state(state: str) -
     [
         ('{"outcome":"approved","annotationCount":0}', ANNOTATE, "decision"),
         (SENT.replace('"message_id"', '"messageId"'), Sent, "message_id"),
-        (CARD.replace('"column"', '"lane"'), CardReceipt, "column"),
     ],
 )
 def test_a_renamed_key_fails_with_an_error_that_names_it_and_the_command(

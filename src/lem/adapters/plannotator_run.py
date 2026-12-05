@@ -4,8 +4,8 @@ page.
 
 A record that does not decode (a key renamed or missing) is `Unanswered` with the decoder's
 words, which name the key, and the command that printed it: never an empty answer. A refusal of
-`inbox call` or `card` (exit 1 or 2, `CODE: message` on standard error) is a refusal with
-Plannotator's code and words.
+`inbox call` (exit 1 or 2, `CODE: message` on standard error) is a refusal with Plannotator's
+code and words.
 
 A page starts from no `PLANNOTATOR_` variable of the caller's environment but the data folder, then
 sets each value it needs (the plan's decision 10): sharing off, local mode, off the tailnet
@@ -64,19 +64,9 @@ READY = "PLANNOTATOR_READY_FILE"
 SECONDS = 30
 # The install line of Plannotator's own install script.
 INSTALL = "curl -fsSL https://plannotator.ai/install.sh | bash"
-# The first line of a refusal of `inbox call` or `card`: `CODE: message`.
+# The first line of a refusal of `inbox call`: `CODE: message`.
 REFUSED = re.compile(r"(?P<code>[a-z_]+): (?P<said>.+)")
-# The fix of a refusal Lem knows, by Plannotator's code.
-FIXES = (
-    (
-        "board_off",
-        (
-            "the owner turns the Board on in the Plannotator Inbox's Settings, "
-            "Capabilities (or runs plannotator inbox capability board on), then run this "
-            "again"
-        ),
-    ),
-)
+# The fix of every refusal of Plannotator's.
 OTHER_FIX = (
     "read Plannotator's words; plannotator inbox --help says what each code means"
 )
@@ -125,16 +115,15 @@ def last_words(ran: subprocess.CompletedProcess[str]) -> str:
 
 
 def refused(ran: subprocess.CompletedProcess[str], command: str) -> Exception:
-    """A failed `inbox call` or `card`: exit 1 or 2 is Plannotator's refusal with its code and
-    words, anything else is `Unanswered`."""
+    """A failed `inbox call`: exit 1 or 2 is Plannotator's refusal with its code and words,
+    anything else is `Unanswered`."""
     found = REFUSED.match(ran.stderr.strip())
     if ran.returncode not in {1, 2} or found is None:
         return Unanswered(PROGRAM, f"{command} failed: {last_words(ran)}")
-    code = found["code"]
     return Refusal(
-        f"plannotator-{code}",
+        f"plannotator-{found['code']}",
         f"{command} was refused: {found['said']}",
-        dict(FIXES).get(code, OTHER_FIX),
+        OTHER_FIX,
     )
 
 

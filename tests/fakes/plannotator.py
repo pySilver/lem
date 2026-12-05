@@ -1,9 +1,10 @@
-"""The `Plannotator` port a test holds: it keeps the pages, the messages and the cards it was
-given, and answers as the test says.
+"""The `Plannotator` port a test holds: it keeps the pages and the messages it was given, and
+answers as the test says.
 
 A page's end is the one the test set for the page's name, or None while it has none (the page
-still runs); a decision the page printed while its program still runs is `on_disk`. It holds the port's rules that need no program: the heading of its own, and no
-Inbox or card call when the Inbox does not run or the Board is off, each with the adapter's code.
+still runs); a decision the page printed while its program still runs is `on_disk`. It holds
+the port's rules that need no program: the heading of its own, and no Inbox call when the Inbox
+does not run, with the adapter's code.
 
 Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
 its own (`tests/contract/test_plannotator.py`): a message is filed under the session the shell
@@ -31,15 +32,7 @@ from msgspec.structs import replace
 from lem.kernel.errors import Fault, Refusal
 from lem.ports import plannotator_inbox, plannotator_threads
 from lem.ports.plannotator import Page, PageFile, Version
-from lem.ports.plannotator_cards import Card, CardList, Column, NewCard
-from lem.ports.plannotator_inbox import (
-    Capabilities,
-    InboxStatus,
-    Message,
-    Sent,
-    Switch,
-    Switches,
-)
+from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
 from lem.ports.plannotator_threads import Author, Thread, ThreadMessage
 
 if TYPE_CHECKING:
@@ -55,16 +48,14 @@ OPENER = re.compile(
 
 @dataclass
 class FakePlannotator:
-    """Pages, messages and cards in memory, and the owner's answers the test set."""
+    """Pages and messages in memory, and the owner's answers the test set."""
 
     inbox_runs: bool = True
-    board_on: bool = True
     annotate_ends: dict[str, AnnotateEnd] = field(default_factory=dict)
     on_disk: dict[str, AnnotateEnd] = field(default_factory=dict)
     pages: list[tuple[Page, str, bool]] = field(default_factory=list)
     stopped: list[Page] = field(default_factory=list)
     messages: list[tuple[Sent, Message]] = field(default_factory=list)
-    board: dict[str, Card] = field(default_factory=dict)
     session: str | None = None
     tailnet: str | None = None
     posts: list[tuple[str, ThreadMessage]] = field(default_factory=list)
@@ -123,11 +114,6 @@ class FakePlannotator:
                 "the Plannotator Inbox does not run (its state is stopped)",
                 "the owner starts it with plannotator inbox --open, then run this again",
             )
-
-    def capabilities(self) -> Capabilities:
-        self.running()
-        board = Switches(board=Switch(on=self.board_on))
-        return Capabilities(text="Board", capabilities=board)
 
     def send(self, message: Message) -> Sent:
         self.running()
@@ -247,34 +233,3 @@ class FakePlannotator:
             answer=answer,
             sent_reply_id=reply,
         )
-
-    def carded(self) -> None:
-        self.running()
-        if not self.board_on:
-            raise Refusal(
-                "plannotator-board_off",
-                "plannotator card was refused: the Board is off",
-                "the owner turns the Board on in the Inbox's Settings, Capabilities",
-            )
-
-    def create(self, card: NewCard) -> Card:
-        self.carded()
-        made = Card(
-            id=f"crd_{len(self.board) + 1}", title=card.title, column=card.column
-        )
-        self.board[made.id] = made
-        return made
-
-    def move(self, card_id: str, column: Column, say: str | None) -> Card:
-        self.carded()
-        moved = Card(id=card_id, title=self.board[card_id].title, column=column)
-        self.board[card_id] = moved
-        return moved
-
-    def say(self, card_id: str, text: str) -> Card:
-        self.carded()
-        return self.board[card_id]
-
-    def cards(self) -> CardList:
-        self.carded()
-        return CardList(cards=tuple(self.board.values()), total=len(self.board))
