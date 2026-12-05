@@ -23,7 +23,8 @@ without you. A task can also need you at other times:
   fresh agent, and goes to it.
 - A step of an open pull request, or of the cleanup after a merge, can be due. The session of
   the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
-  This needs a live session whose work Lem can read. Each other row of the task comes first.
+  This needs a live session whose work Lem can read. The task gets this row only when it has no
+  other row.
   Lem sends the session no wake for it. With the Inbox on, the row goes there as a note. Go to the
   session from the row, and tell it to go on. The row goes when the step moves or the session
   works again.
