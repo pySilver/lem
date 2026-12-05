@@ -2,13 +2,16 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "His reply when the session that asked is
 gone").
 
-A reply counts for each ask whose message comes before it in the thread, whose questions still
-wait, and which has not handled it; each is listed once, with those asks. The session takes each
-with `lem ask took SLUG --inbox REPLY_ID` before it does anything else with those asks.
+A reply counts for each ask whose message comes before it in the thread and which has not handled
+it, while a question of the ask still waits; for an ask none of whose questions waits, only when
+it is his late answer to it (`late_listed.py`): a plain note or a skip after such an ask is not
+listed. Each is listed once, with those asks. The session takes each with `lem ask took SLUG
+--inbox REPLY_ID` before it does anything else with those asks.
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.asks import late_listed
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -40,11 +43,16 @@ def comes_after(places: dict[str, int], ask: Ask, index: int) -> bool:
 
 
 def answering(thread: Thread, index: int, asks: Asks) -> tuple[str, ...]:
-    """The asks the reply at `index` of the thread comes after and that have not handled it."""
+    """The asks the reply at `index` of the thread comes after, that have not handled it, and
+    that wait or that it gives a late answer."""
     places = {message.id: number for number, message in enumerate(thread.messages)}
     reply = thread.messages[index].id
     before = [ask for ask in asks if comes_after(places, ask, index)]
-    return tuple(ask.id for ask in before if reply not in ask.handled)
+    return tuple(
+        ask.id
+        for ask in before
+        if reply not in ask.handled and late_listed.owed(thread, ask, reply)
+    )
 
 
 def reply_of(thread: Thread, message: ThreadMessage, asks: tuple[str, ...]) -> Reply:

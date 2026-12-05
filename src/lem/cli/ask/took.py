@@ -13,7 +13,7 @@ Inbox holds for the task's asks, by their keys in their messages, with his own w
 reply no `took` handled, for the session's read; an answer Lem cannot read, his words with no
 pick too, comes back in `unread`, and its reply stays unhandled. `--typed`: his words as the
 answer to the question ASK/N, typed in the terminal or written in a reply with no pick (`--reply`
-names that reply, handled once no other question it carried words for waits).
+names that reply, handled once no other question of the ask holds words of it that no take read).
 
 The first answer of each question is recorded with the withdrawal of the questions it answered
 in the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the

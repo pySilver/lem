@@ -9,7 +9,10 @@ for the session's read; a reply is handled for an ask once an answer of it is re
 reply that carried an answer Lem could not read (`unread`: his words with the line of `lem ask
 took --typed` that takes them, any other fault with its why alone): it stays unhandled while a
 read of the thread gives that fault, so `lem ask show` lists it until the session took his words
-(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4).
+(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4). His pick for a question
+answered or withdrawn before records nothing and says the answer on record once: the question
+keeps that reply as read, and a take that recorded no answer hands only such a reply, never
+another of his replies (`docs/plans/2026-12-04-answered-reply-clears.md`, criterion 2).
 The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 """

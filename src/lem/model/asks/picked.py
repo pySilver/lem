@@ -13,6 +13,7 @@ waits.
 
 from typing import TYPE_CHECKING
 
+from lem.model.asks import late
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -31,12 +32,10 @@ class Pick(Frozen, frozen=True, kw_only=True):
     reply: str | None = None
 
     def repeats(self, question: Question) -> bool:
-        """Whether this pick is the answer on record of `question` itself, which the Inbox
-        gives again at each read of the thread: the same reply of his sent it."""
-        answer = question.answer
-        return (
-            answer is not None and self.reply is not None and answer.reply == self.reply
-        )
+        """Whether a take read this pick before, which the Inbox gives again at each read of
+        the thread: the answer on record of `question` itself, or a late answer a take said
+        once (`late.read_before`)."""
+        return late.read_before(question, self.reply)
 
 
 def spaced(text: str) -> str:
