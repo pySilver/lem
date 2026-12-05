@@ -49,22 +49,26 @@ class ServerInbox:
 
     def thread(self, thread_id: str) -> Thread:
         """The thread `thread_id` with every message, read without marking it read."""
-        given: dict[str, object] = {
-            "thread_id": thread_id,
-            "format": "full",
-            "project_path": str(self.service.cwd),
-        }
-        found = self.service.call("read_thread", given, None)
-        try:
-            return msgspec.convert(found, ThreadRead).thread
-        except msgspec.ValidationError as error:
-            raise client.failed(
-                f"the Inbox did not return the thread: {error}"
-            ) from error
+        return thread_read(self.service, thread_id)
 
     def stop(self, page: Page) -> None:
         """Stop a page that an answer elsewhere ended."""
         self.pages.stop(page)
+
+
+def thread_read(service: client.Inbox, thread_id: str) -> Thread:
+    """The thread `thread_id` with every message, through the look's call of the Inbox, under
+    the main checkout's project and no session."""
+    given: dict[str, object] = {
+        "thread_id": thread_id,
+        "format": "full",
+        "project_path": str(service.cwd),
+    }
+    found = service.call("read_thread", given, None)
+    try:
+        return msgspec.convert(found, ThreadRead).thread
+    except msgspec.ValidationError as error:
+        raise client.failed(f"the Inbox did not return the thread: {error}") from error
 
 
 def bound(called: Here, service: client.Inbox) -> ServerInbox:

@@ -3,7 +3,9 @@ passed or dropped on any day, and the newest run of each kind (`project.cmd_prop
 `main`).
 
 A morning whose reviewer did not finish is read on the next one: a proposal with no verdict is
-listed whatever its day. The newest run of each kind is the moment the next retro reads from.
+listed whatever its day. The newest run of each kind is the moment the next retro reads from. A
+refuted or a passed proposal carries the owner's notes on it that its item keeps
+(`note_items.py`), which the retro reads.
 """
 
 from itertools import chain
@@ -11,39 +13,52 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import days, heads, item_files, names
-from lem.addons.proposals.listed import (
-    DroppedOne,
-    Listed,
-    Newest,
-    PassedOne,
-    Read,
-    RefutedOne,
-)
+from lem.addons.proposals import days, names, notes_listed
+from lem.addons.proposals.listed import DroppedOne, Listed, Newest, Read
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.addons.proposals.record import DayRecord, Kind, Passed, Proposal, Run
+    from lem.addons.proposals.record import DayRecord, Kind, Proposal, Run
 
 GROUPS = ("undecided", "refuted", "passed", "dropped")
+
+type Judged = tuple[str, Listed]
+type Lists = dict[str, tuple[Listed, ...]]
 
 
 def listed(state: Path) -> Read:
     """Every proposal of the state folder's records, by its verdict, and the newest runs."""
     records = days.every(state)
-    every = tuple(chain.from_iterable(judged_of(state, found) for found in records))
-    lists = {
-        group: tuple(one for named, one in every if named == group) for group in GROUPS
-    }
-    return Read(**lists, newest=newest_runs(records))
+    refuted = notes_listed.refuted_items(state)
+    judged_all = (judged_of(state, found, refuted) for found in records)
+    every = tuple(chain.from_iterable(judged_all))
+    lists = grouped(every)
+    return Read(
+        undecided=lists["undecided"],
+        refuted=lists["refuted"],
+        passed=lists["passed"],
+        dropped=lists["dropped"],
+        newest=newest_runs(records),
+    )
 
 
-def judged_of(state: Path, found: days.Found) -> tuple[tuple[str, Listed], ...]:
-    """Each proposal of one record, with its group."""
+def grouped(every: tuple[Judged, ...]) -> Lists:
+    """The proposals of `every` by their group, each group in `GROUPS`."""
+    found: dict[str, list[Listed]] = {group: [] for group in GROUPS}
+    for named, one in every:
+        found[named].append(one)
+    return {group: tuple(kept) for group, kept in found.items()}
+
+
+def judged_of(
+    state: Path, found: days.Found, refuted: notes_listed.RefutedItems
+) -> tuple[tuple[str, Listed], ...]:
+    """Each proposal of one record, with its group; `refuted` gives the item of each refuted
+    proposal."""
     kind, path, record = found
     return tuple(
-        judged(state, record, base_of(kind, path, record, proposal))
+        judged(state, record, base_of(kind, path, record, proposal), refuted)
         for proposal in record.proposals
     )
 
@@ -55,7 +70,12 @@ def base_of(kind: Kind, path: Path, record: DayRecord, proposal: Proposal) -> Li
     return Listed(kind=kind, date=record.date, path=str(path), **fields)
 
 
-def judged(state: Path, record: DayRecord, one: Listed) -> tuple[str, Listed]:
+def judged(
+    state: Path,
+    record: DayRecord,
+    one: Listed,
+    refuted_items: notes_listed.RefutedItems,
+) -> tuple[str, Listed]:
     """The proposal's group and the proposal with its verdict and drop, when it has them: a
     drop first, then a refute, then a pass."""
     number = one.number
@@ -69,24 +89,11 @@ def judged(state: Path, record: DayRecord, one: Listed) -> tuple[str, Listed]:
         )
     refuted = next((entry for entry in record.refuted if entry.number == number), None)
     if refuted is not None:
-        return "refuted", RefutedOne(
-            **msgspec.structs.asdict(one), reason=refuted.reason, day=refuted.day
-        )
+        return "refuted", notes_listed.refuted_one(one, refuted, refuted_items)
     passed = next((entry for entry in record.passed if entry.number == number), None)
     if passed is None:
         return "undecided", one
-    return "passed", passed_one(state, one, passed)
-
-
-def passed_one(state: Path, one: Listed, passed: Passed) -> PassedOne:
-    """A passed proposal is still in the backlog when the current file names it."""
-    head = heads.read(item_files.file_of(state, passed.item_path))
-    return PassedOne(
-        **msgspec.structs.asdict(one),
-        item_path=passed.item_path,
-        day=passed.day,
-        there=one.name in head.proposals,
-    )
+    return "passed", notes_listed.passed_one(state, one, passed)
 
 
 def newest_runs(records: tuple[days.Found, ...]) -> dict[Kind, Newest | None]:
