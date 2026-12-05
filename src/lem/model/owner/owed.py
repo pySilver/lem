@@ -30,7 +30,7 @@ def asked(record: Record, *, criteria_his: bool) -> bool:
     return any(map(picked, record.task.asks))
 
 
-def owing(record: Record) -> bool:
+def effect_due(record: Record) -> bool:
     """Whether an effect of the task's asks is still due."""
     return any(ask.due for ask in record.task.asks)
 
@@ -41,4 +41,4 @@ def owes(record: Record, now: Busy) -> bool:
     rule = alone.alone(record.task, now)
     if rule.by != "busy":
         return False
-    return asked(record, criteria_his=rule.criteria_his) or owing(record)
+    return asked(record, criteria_his=rule.criteria_his) or effect_due(record)
