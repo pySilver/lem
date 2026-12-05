@@ -207,6 +207,29 @@ def test_a_nights_task_that_goes_on_after_its_breaker_keeps_whose_word_it_is() -
     assert alone(went_on, None) == Alone(alone=True, by="word")
 
 
+def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
+    tmp_path: Path,
+) -> None:
+    went_on_at = NIGHT_OPEN + timedelta(hours=9)
+    old = record(
+        "tidy-export-names-2",
+        opened=went_on_at,
+        night=NIGHT,
+        mode="alone",
+        mode_since=NIGHT_OPEN,
+        resumed_from=TIDY,
+    )
+    state = tmp_path / places.STATE
+    tasks.create(state, replace(old, release="0.4.24"))
+    read = tasks.read(state, "tidy-export-names-2").task
+    assert alone(read, None) == Alone(alone=True, by="night")
+    assert takes_options(read, None) is False
+    said = replace(old.task, slug="tidy-export-names-3", mode_since=WITH_ME)
+    tasks.create(state, replace(old, release="0.4.25", task=said))
+    newer = tasks.read(state, "tidy-export-names-3").task
+    assert alone(newer, None) == Alone(alone=True, by="word")
+
+
 OLD_ASK = {
     "id": "q1-20261205T080000Z",
     "kind": "line",
