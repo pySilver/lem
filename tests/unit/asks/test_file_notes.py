@@ -15,6 +15,10 @@ HEAD = (
     "The following feedback is on the files you attached, one section per file and "
     "version.\n\n"
 )
+SKILLS = (
+    "**Skills referenced** (the reviewer is asking you to invoke these skills when acting on "
+    "this reply):"
+)
 
 
 def part(label: str, count: int, entries: str) -> str:
@@ -92,6 +96,64 @@ def test_only_the_part_of_the_told_file_is_read_and_the_sent_version_is_the_same
         FileNote(number=1, first=9, last=9, words="y", text="yes"),
     )
     assert notes_on(body, "night-2026-12-07-1.md") == ()
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "",
+        "\n\n# Feedback on your running app\n\n## http://127.0.0.1:3000 (live site)\n\n---",
+        "\n\n# Feedback on the guided review\n\n### 1. no",
+        f"\n\n{SKILLS}\n- `split`\n\n---\nname: split\n---\n# Split",
+    ],
+)
+def test_a_rule_or_a_heading_in_his_note_ends_neither_his_note_nor_the_notes_after_it(
+    after: str,
+) -> None:
+    entries = (
+        '### 1. (line 14) Feedback on: "Verdict: filed."\n'
+        "> Split this.\n"
+        "---\n"
+        "Keep the tests.\n"
+        "# Why\n"
+        "because\n"
+        "\n"
+        "---\n"
+        "and the docs\n\n"
+        '### 2. (line 20) Feedback on: "Retry it"\n'
+        "> one of them\n"
+        "---\n"
+    )
+    body = f"My words.\n\n{HEAD}{part(NAME, 2, entries)}---{after}"
+
+    assert notes_on(body, NAME) == (
+        FileNote(
+            number=1,
+            first=14,
+            last=14,
+            words="Verdict: filed.",
+            text="Split this.\n---\nKeep the tests.\n# Why\nbecause\n\n---\nand the docs",
+        ),
+        FileNote(
+            number=2, first=20, last=20, words="Retry it", text="one of them\n---"
+        ),
+    )
+
+
+def test_a_rule_in_his_note_with_a_heading_lem_does_not_know_under_it_is_a_fault() -> (
+    None
+):
+    entries = (
+        '### 1. (line 14) Feedback on: "Verdict: filed."\n'
+        "> Split this.\n"
+        "---\n\n"
+        "# Why\n"
+        "too big\n\n"
+    )
+    body = f"{HEAD}{part(NAME, 1, entries)}---"
+
+    with pytest.raises(Fault, match="cannot tell whether his notes end there"):
+        notes_on(body, NAME)
 
 
 def test_a_reply_with_no_notes_on_attached_files_has_none() -> None:

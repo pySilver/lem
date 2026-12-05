@@ -10,19 +10,35 @@ from the project's folder when the file is in it, else whole, and ` (the version
 after it when his notes are on the version sent (`SENT_VERSION_SUFFIX`); the section ends with a
 line `---`. The line numbers are the file's own, from 1. A part on another file, and the rest of
 the reply, are not read here (`feedback.py` reads the answers).
+
+Plannotator writes his words as he typed them, so a line `---` or `# ...` of his own stands in the
+section too. The section's `---` is the one that the end of the reply, or a part Plannotator writes
+after the section (`FOLLOWERS`), follows; a `---` that his words follow is his. A `---` that an
+unknown level-1 heading follows is a fault, never a guess: it may be his words or a new part of the
+reply, and a guess could end his notes early or read another part as his note.
 """
 
 import re
 from pathlib import PurePosixPath
 
+from lem.kernel.errors import Fault
 from lem.model.asks.fenced_lines import outside, split, starts_of
 from lem.model.asks.file_entries import FileNote, entries_of
 
 TITLE = "# Feedback on the attached files"
 CLOSE = "---"
 PART = "## "
-# A level-1 heading of the next part of the reply (the notes on a running app or a guided review).
+# A level-1 heading, which may start the next part of the reply.
 NEXT = re.compile(r"# \S")
+# What Plannotator 0.29.18 writes after the section, one blank line below its `---`: the notes on a
+# running app (`INBOX_LIVE_SITE_FEEDBACK_TITLE`), on a guided review (`INBOX_GUIDE_FEEDBACK_TITLE`,
+# both of `packages/core/inbox-review.ts`), and the skills his notes name (`skillsReferencedHeading`
+# of `packages/core/skill-reference-block.ts`, which `withSkillsBlock` puts last).
+FOLLOWERS = (
+    "# Feedback on your running app",
+    "# Feedback on the guided review",
+    "**Skills referenced**",
+)
 # What a file's heading adds when the notes are on a version that was sent, not on the file as
 # it is now (`SENT_VERSION_SUFFIX` of `packages/inbox/attachments.ts`, v0.29.18).
 VERSIONS = (
@@ -41,16 +57,34 @@ def opens(lines: list[str], index: int) -> bool:
     return first and lines[index].rstrip() == TITLE
 
 
-def closes(line: str) -> bool:
-    """Whether `line`, outside a fence, ends the notes on attached files."""
-    return line.rstrip() == CLOSE or bool(NEXT.match(line))
+def closes(after: list[str], index: int) -> bool:
+    """Whether the line `---` at `index`, outside a fence, is the one that ends the notes on
+    attached files: the reply's end, or a part Plannotator writes after them, is the first line
+    under it that is not blank; a fault when an unknown level-1 heading is."""
+    under = (line for line in after[index + 1 :] if line.strip())
+    below = next(under, None)
+    if below is None or below.startswith(FOLLOWERS):
+        return True
+    if NEXT.match(below):
+        known = ", ".join(FOLLOWERS)
+        raise Fault(
+            f"the owner's reply has a line {CLOSE!r} with the heading {below!r} under it in "
+            f"his notes on attached files, and Lem cannot tell whether his notes end there; "
+            f"Plannotator 0.29.18 writes only {known} after them"
+        )
+    return False
 
 
 def end_of(after: list[str]) -> int:
-    """Where the notes on attached files end in the lines `after` their heading."""
+    """Where the notes on attached files end in the lines `after` their heading: at the
+    section's own `---`, never at a line of the owner's words."""
     flags = outside(after)
-    ends = [index for index, line in enumerate(after) if closes(line)]
-    return next((index for index in ends if flags[index]), len(after))
+    ends = (
+        index
+        for index, line in enumerate(after)
+        if flags[index] and line.rstrip() == CLOSE and closes(after, index)
+    )
+    return next(ends, len(after))
 
 
 def section_of(lines: list[str]) -> list[str]:
