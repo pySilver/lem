@@ -79,8 +79,10 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    (question 3 of the talk). `tests/unit/task/test_texts.py` holds the new form of the open; a new
    `tests/unit/guides/test_owner_commands.py` holds criterion 1 against the table.
 2. **The docs and the rulings** (the documentation task). Criterion 7. `docs/index.md` ("What you
-   type": the `/lem plan` row says "plan only" in his words, and "build it" in the task's
-   session), `docs/board.md` (the server's stop), `docs/tickets.md` (two lines of `/lem read`),
+   type": the `/lem plan` row becomes `` `/lem <request>, plan only` `` with "a standard-track task
+   that stops after its plan. "build it" in its session builds it", so that the row still starts
+   with `` `/lem `` as `test_the_readme_tells_the_commands_he_types_and_no_job_that_runs_by_itself`
+   in `tests/unit/guides/test_rulings_held.py` requires (question 7 of the talk)), `docs/board.md` (the server's stop), `docs/tickets.md` (two lines of `/lem read`),
    `docs/when-lem-needs-you.md` (the plan of `/lem plan`); `landing/` and `README.md` are checked,
    and changed only where one names a removed row. `docs/rulings/rulings.md`: his ruling of
    2026-12-05 as one bullet under "A request: its type, its track and its commands".
