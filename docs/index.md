@@ -114,7 +114,7 @@ for example:
 - "use codex/gpt-6.2-sol:high as the reviewer here" sets [the seat](settings.md#seats) for this
   repository on this computer.
 - "which computers are joined" lists the
-  [joined computers](phone.md#two-computers-one-address), and whether each answers.
+  [joined computers](two-computers.md#two-computers-one-address), and whether each answers.
 - "stop the board's server" stops the [board server](board.md#the-server).
 
 In the session of a task, an order on a task that names no task acts on that task: "drop it" drops
