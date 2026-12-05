@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import close, took_inbox, took_page, took_typed, woken
+from lem.app.asks import close, criteria_put, took_inbox, took_page, took_typed, woken
 from lem.app.asks.took_out import PageEnd, Took, Typed
 from lem.kernel.errors import Refusal
 from lem.model.task.release import BEFORE
@@ -17,6 +17,7 @@ from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
 from unit.asks import world
+from unit.criteria.world import FULL
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -350,7 +351,7 @@ def test_criterion_4_a_record_of_the_release_before_reads_and_keeps_each_old_key
     assert all("late" not in one for one in questions)
     path.write_text(json.dumps(old), encoding="utf-8")
     (unread,) = inbox(checkout, fake, reply).unread
-    assert unread.endswith(line(ask, 1, WEEKLY, reply))
+    assert f"--question {ask.id}/1 --reply {reply}" in unread
     typed(checkout, fake, f"{ask.id}/1", WEEKLY, reply)
     new = json.loads(path.read_text())
     assert key_paths(old) <= key_paths(new)
@@ -473,5 +474,41 @@ def test_a_skip_sent_after_the_pages_answer_is_not_listed(
 ) -> None:
     line_answered(checkout, fake, tmp_path)
     fake.owner_answers("msg_1", {"msg_1/q-1": ThreadAnswer(skipped=True)}, "Skipped 1.")
+    assert listed(checkout, fake) == []
+    assert woke(checkout, fake) == ((), [])
+
+
+def test_a_late_pick_to_an_ask_that_no_longer_waits_is_listed_and_said_once(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    ask = line_answered(checkout, fake, tmp_path)
+    reply = fake.owner_answers(
+        "msg_1", {"msg_1/q-1": ThreadAnswer(selected=("No",))}, "Answered 1."
+    )
+    assert listed(checkout, fake) == [reply]
+    assert woke(checkout, fake) == ((reply,), [world.SLUG])
+    took = inbox(checkout, fake, reply)
+    assert (took.recorded, took.unread) == ((), ())
+    assert came(took) == [(f"{ask.id}/1", "Yes", "page")]
+    assert world.ask_of(checkout).questions[0].late == (reply,)
+    assert listed(checkout, fake) == []
+    assert woke(checkout, fake) == ((), [])
+    again = inbox(checkout, fake, reply)
+    assert (again.recorded, again.before, again.unread) == ((), (), ())
+    assert on_record(checkout) == ("Yes", "page")
+
+
+def test_the_criteria_approved_by_his_yes_in_the_inbox_are_listed_no_more(
+    fake: FakePlannotator, tmp_path: Path
+) -> None:
+    checkout = world.workspace(tmp_path / "criteria")
+    world.criteria_task(checkout, FULL)
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    reply = fake.owner_answers(
+        "msg_1", {"msg_1/q-1": ThreadAnswer(selected=("Yes",))}, "Answered 1 question."
+    )
+    took = inbox(checkout, fake, reply)
+    assert took.criteria is not None
+    assert (took.criteria.reading, took.criteria.approval) == ("yes", 1)
     assert listed(checkout, fake) == []
     assert woke(checkout, fake) == ((), [])

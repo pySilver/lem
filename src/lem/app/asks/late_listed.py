@@ -7,8 +7,10 @@ he can still answer that question in his Inbox. Such a reply is listed for the a
 session for it, only when the Inbox's record of the ask's message holds an answer that reply
 sent to one of its questions that a take would say and that no take read: his pick, or words Lem
 cannot read. A plain note, a skip, or a note with no pick after such an ask is never listed and
-wakes nobody, since no take could read it as an answer. An ask whose question waits counts every
-reply after its message, as before.
+wakes nobody, since no take could read it as an answer. Neither is any reply after the criteria's
+ask that no longer waits: its answer is on the criteria's wait, so a take of the reply marks
+nothing and could never clear it. An ask whose question waits counts every reply after its
+message, as before.
 """
 
 from typing import TYPE_CHECKING
@@ -51,8 +53,11 @@ def late_answer(thread: Thread, ask: Ask, reply: str) -> bool:
 
 def owed(thread: Thread, ask: Ask, reply: str) -> bool:
     """Whether a take owes `ask` a read of the reply `reply` in `thread`: a question of it
-    waits, or the reply is a late answer of his to it."""
-    return made.waiting(ask) or late_answer(thread, ask, reply)
+    waits, or the reply is a late answer of his to it. The criteria's ask is never owed a late
+    answer: its answer lives on the criteria's wait, and no take of it marks a late reply."""
+    if made.waiting(ask):
+        return True
+    return ask.criteria is None and late_answer(thread, ask, reply)
 
 
 def sent(record: Record) -> tuple[Ask, ...]:
