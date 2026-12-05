@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.kernel.files import digest
-from lem.model.owner import merge_calls, picked
+from lem.model.owner import merge_calls
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
@@ -42,11 +42,6 @@ def identity(review: MergeRead | None) -> str | None:
 
 def documents(found: RowFacts) -> list[tuple[str, str]]:
     """What the merge message attaches, each with its name in the task's folder: the merge
-    agent's review, then the event of each pick by time."""
+    agent's review."""
     read = review_of(found)
-    review = [("the merge agent's review", read.review)] if read and read.review else []
-    picks = picked.picks(found.look.record.task)
-    events = [
-        (f"the event of decision {one.id}", picked.document(one)) for one in picks
-    ]
-    return review + events
+    return [("the merge agent's review", read.review)] if read and read.review else []

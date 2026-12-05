@@ -1,6 +1,6 @@
 """A merge review in the owner's Inbox: the question it sends with the merge agent's review
-attached, and the withdrawal after an answer at the Mac, also of a card's question that the
-release before put there."""
+attached and no event of a pick by time, and the withdrawal after an answer at the Mac, also of a
+card's question that the release before put there."""
 
 import dataclasses
 import json
@@ -171,7 +171,7 @@ def test_a_merge_question_attaches_the_merge_agents_review_and_names_it_above_th
     )
 
 
-def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_document(
+def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_no_event_of_it(
     tmp_path: Path,
 ) -> None:
     from lem.records.decisions import Taken
@@ -225,25 +225,12 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_its_doc
     assert drafted.payload is not None
     body = drafted.payload.body
     assert body.startswith(
-        "Attached: the merge agent's review, `merge-review-1.md`.\n\n"
-        "Attached: the event of decision 1, `event-1.md`.\n\n:::question\n"
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n:::question\n"
     )
-    assert document not in body and review not in body
-    assert "Lem took the recommended option “A dash”" in body
+    assert "event-1.md" not in body and "decision 1" not in body
+    assert "Lem took" not in body
     root = folder.resolve()
-    assert drafted.payload.attachments == (
-        str(root / "merge-review-1.md"),
-        str(root / "event-1.md"),
-    )
-    # a document that is not there is named as missing, and the question still goes out
-    (folder / "event-1.md").unlink()
-    without = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
-    assert without.payload is not None
-    assert (
-        "Missing: the event of decision 1, `event-1.md`, is not in the task's folder"
-        in (without.payload.body)
-    )
-    assert without.payload.attachments == (str(root / "merge-review-1.md"),)
+    assert drafted.payload.attachments == (str(root / "merge-review-1.md"),)
 
 
 def test_a_reply_that_wakes_the_next_session_writes_nothing_in_lems_home_folder(

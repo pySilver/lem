@@ -10,8 +10,8 @@ of the board's views, tight like Linear), and are no criterion's test line. Run
 tests/browser/test_room.py`
 
 to write the pictures, `FOLDER/NAME-before.png`, or with `after` once the look changed: the same
-views, sizes and data, named as the board's pairs of pictures (`PAIR` of
-`lem.board.views.panel.shots`). Without `BOARD_SHOTS` the case writes them into its temporary
+views, sizes and data, named as the board's pairs of pictures (`SIDE` of
+`lem.model.task.media`). Without `BOARD_SHOTS` the case writes them into its temporary
 folder, so that the suite keeps the picture maker working.
 """
 
