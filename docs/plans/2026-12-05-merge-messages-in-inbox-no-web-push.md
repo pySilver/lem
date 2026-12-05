@@ -163,9 +163,14 @@ sequenceDiagram
    task's session runs `lem land explainer SLUG` once the read that calls him is on record (step
    7 of `land.md`, the bullet of a wait that is his); it prints the brief for the tip of that
    read, or says that no page is owed and why (the setting off, the skill not found, a read that
-   does not call him); `lem land explainer SLUG` prints the brief (`skills/lem/prompts/explainer.md`: load the skill, take its pull request path,
-   write the page to the task's `explainer/TIP/explainer.html`, run no `plannotator annotate`,
-   change no other file); the session starts one builder with it (`spawn-builder`) and records
+   does not call him). The brief names `prompts/landing.md` and its job "the explainer page", a
+   new section of that file, as the landing's other jobs are (the builder's standing rules,
+   `agents/lem-builder.md`, list the landing's jobs by name, and that line gets this one): load
+   the skill, take its pull request path, write the page to the task's
+   `explainer/TIP/explainer.html`, run no `plannotator annotate`, commit nothing and change no
+   other file. The section allows that one write outside the worktree, as the job of the
+   proposals' reviewer has writes of its own beside rule 1. The session starts one builder with
+   it (`spawn-builder`) and records
    its end with `lem land explainer SLUG --tip TIP --made` or `--tip TIP --missing WHY`, which
    writes `explainer/TIP/explainer.json` (made, or the reason). Each file names its tip, so a
    builder of tip A that ends after tip B was proposed writes under A, and no message of B reads
