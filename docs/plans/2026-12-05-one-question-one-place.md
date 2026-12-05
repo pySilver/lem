@@ -46,8 +46,15 @@ flowchart TD
 
 1. **The place of an ask.** One rule in the model gives each ask of a task its place: the session
    (a talk), the Inbox (every other case), or Lem's pick (the task goes alone, as today). A talk is
-   criterion 1's: the task takes no options (`alone_read.takes_options` is false) and its hold is
-   the owner's on `request`, `order`, `interview` or `criteria`. The rule is a function of the task
+   criterion 1's: the task goes alone by no cause (`model/owner/alone.py`, `alone(...).alone` is
+   false) and takes no night's path (`alone.night_path` is false), and its hold is the owner's on
+   `request`, `order`, `interview` or `criteria`. `takes_options` alone cannot tell it: it is
+   false for a night's task that still goes alone, whose shape holds go on without him
+   (`model/owner/turns.py`, `goes_on`); after his "with me", `night_path` is false and the same
+   task is a talk. A test holds both records. The server's own questions (task 3) and the
+   criteria somebody else wrote under "busy" (task 2, `criteria_his`) are no asks of this rule:
+   the chart of "How it works" draws the asks of a session, and those two go as tasks 2 and 3
+   say, whatever the task's word. The rule is a function of the task
    and the machine's word, in `src/lem/model/asks/` beside `kind.py`, and `past_yes` keeps only
    its use for the whole-picture check of `checked.py`.
    - `lem ask put` and `lem ask put --criteria` write a talk's ask with the new key `place:
@@ -193,8 +200,8 @@ flowchart TD
 ## Decisions of the plan
 
 - **A talk is told by the hold, not by an approval.** Criterion 1's own words name the waits
-  (request, order, interview, criteria) and the mode, so the rule reads the hold and
-  `takes_options`. It rests on the grilling's two obstacles, checked in the code:
+  (request, order, interview, criteria) and the mode, so the rule reads the hold, `alone(...)`
+  and `night_path` (task 1). It rests on the grilling's two obstacles, checked in the code:
   `model/criteria/approve.py:124` keeps an approval when the criteria change, and
   `model/criteria/approvers.py:63-80` approves the fast track's one criterion in his name, so an
   approval does not tell a talk. A wait of his on a `fact`, a `step` or a `plan` is no talk, and its
