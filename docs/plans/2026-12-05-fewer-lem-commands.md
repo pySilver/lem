@@ -40,7 +40,17 @@ Size: full, because it changes the skill's table, its stage and tracker texts, f
    `set` row held (the seat's names and form, `--local` for this repository on this machine and
    `--home` for every repository on it, what `default` and `false` do); the paragraph of the
    helpers becomes the one rule of criteria 5 and 6, and the sentence before the table that lists
-   the commands with no task named becomes "every order with no task named". `stages/new.md`: the
+   the commands with no task named becomes "every order with no task named". The rule takes his
+   words in this order, in any session: (a) words that name their target (a task by its name, the
+   board's server, a ticket, a seat, the joined computers) go to it with no question, so "stop the
+   board's server" in a task's session stops the server; (b) in a task's session, words that fit
+   one row of a task's own (build, drop, park, be-careful, standard-track, i-review, land, status)
+   and name no task mean that session's task, with no question; (c) every other fit to a command
+   that names no target, and every fit to two rows (in a task's session too: "stop" fits `drop`
+   and `park`), gets the one question in one line, guess first, and nothing runs before his
+   answer. Outside a task's session, "build it" with one plan that waits gets "Build
+   export-notes-in-order? (y/n)": `stages/start.md`'s "One such task needs no question" becomes
+   that question, and two or more plans stay its fixed choice. `stages/new.md`: the
    open takes `--plan-only` when his words ask for the plan only, and "The request" step 1 and
    step 6 say "a plan only" in place of `/lem plan`. `stages/start.md`: the part "`/lem build`"
    becomes "His word to build", with its rules kept; each reference to it in `stages/plan.md`,
