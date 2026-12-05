@@ -145,8 +145,13 @@ sequenceDiagram
    an ended task only. The
    attachment of a pick by time (`merges.documents`' `event-N.md`, `merge_said`'s pick lines)
    goes, as `outside.md` says: no task of the release before has a pick. A merge with no live
-   session (`note.merge_note`) also gets the pictures and the review, since the board server
-   sends it either way.
+   session also gets the pictures and the review, since the board server sends it either way and
+   the merge is his on the board or GitHub: `prepare` loads the merge's files and pictures for
+   every merge wait, not only one with `wait.session`, and `payload.words_of` puts them above
+   the note (`note.merge_note`) when no session answers, as it puts them above the question when
+   one does. A task whose session the guard logged as stopped keeps today's rule
+   (`source.eligible_rows`): its one note stands for its other rows, the merge's too, and says
+   what he can do; this task does not change which row reaches him.
 3. **The explainer page** (criteria 2, 4). A setting `branch.explainer`, `true` by default, in
    the project's file, and in the developer's own files as `false` only (as `land` takes only
    `"owner"` there). The finder of the skill (`cli/doctor/explainer.py`'s folders and plugins)
