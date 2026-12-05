@@ -123,8 +123,14 @@ flowchart TD
      These are `lem decisions breaker` (a breaker), the lead's move to `planned` with the line
      "the owner reads the plan" (a plan to read), the record of a merge review that calls the owner,
      and the commands that write a `blocked` hold from a session. The builder lists each command it
-     changed, and each source of the four waits it found that no session writes (the server's own
-     block), in its report.
+     changed, and each source of the four waits it found that no session writes, in its report.
+   - A wait that the server writes with no session to take a reply (the refused cleanup of a
+     landed task, `app/landing/clean_server.py`, `kept`, and its row of
+     `model/owner/waiting.py`, `unclean_rows`; the `session`, `stopped` and `after_dropped`
+     rows) asks nothing: it is the Inbox's note of today (`addons/inbox/payload.py`, `noted`),
+     with what the owner does himself (`lem land clean SLUG`, the worktree), and no line, since
+     no session is there to write one. It is in one place already, and this task leaves it as it
+     is.
    - The link is the board's own address for the task's thread, `BOARD/inbox/SLUG`, which the
      board answers with a redirect to the task's thread at the Inbox's address the viewer reaches
      (the Mac's, or the tailnet's), as `board/views/panel/inbox.py` finds it today; before the
