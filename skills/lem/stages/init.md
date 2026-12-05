@@ -337,7 +337,7 @@ comes with the plugin, so nothing is registered and he has nothing to run.
 that file, `SKILL_DIR/assets/lem.css` and `SKILL_DIR/assets/lem.js` into the onboarding's directory, put the facts in the
 place of its words in capitals and of its example rows, repeat a block as the content needs and
 remove a section that has nothing to say. Keep its classes and add no style of your own. The
-stylesheet and the script are the ones the board uses, so the page looks like the same tool, in the same light or dark; the first
+stylesheet and the script are the ones the board uses, so the page looks like the same tool, in the same colors; the first
 onboarding's page was written by hand, and the owner found it "a bit old school" (2026-11-15).
 Its title names the repository and its first line is the
 root as an absolute path: every other path on the page is relative to it, and a page without it

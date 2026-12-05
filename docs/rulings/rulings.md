@@ -315,8 +315,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   tool". (2026-11-17)
 - **The docs and the landing page have one switch of light, dark and system, with system the
   default, and one pick holds on both.** "site should have the same switch (light | dark | system)
-  with `system` as default". The board is out of it: it "stays dark only". (2026-11-27,
-  2026-12-05)
+  with `system` as default". The board has no switch: in agterm, the selected theme's own colors,
+  light or dark; on the phone and in a browser, Lem's own palette, light or dark by the system.
+  (2026-11-27, 2026-12-05)
 - **A release publishes the site.** After the tag, the session that makes the release starts
   `.github/workflows/pages.yml` and looks at the published site. (2026-11-29)
 
