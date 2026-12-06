@@ -1,8 +1,10 @@
-"""The landing's stages and standing briefs (`stages/land.md`, `polish.md`, `conflict.md`,
-`prompts/landing.md`, `review.md`, `merge.md`, `small.md`, `harness/claude-code/ask-merger.md`
-and `review-tool.md`) against the code they describe: each key a brief of Lem gives and each key
-a record an agent writes is named where the agent reads it, each job of a builder of the landing
-is one the brief block names, and the rules the rebuild's amendments A1 to A3 added are there.
+"""The landing's stages and standing briefs (`stages/land.md` and its parts `land-repair.md`,
+`land-owner.md` and `land-again.md`, `polish.md`, `conflict.md`, `prompts/landing.md`,
+`review.md`, `merge.md`, `small.md`, `harness/claude-code/ask-merger.md` and `review-tool.md`)
+against the code they describe: each key a brief of Lem gives and each key a record an agent
+writes is named where the agent reads it, each job of a builder of the landing is one the brief
+block names, each part of the landing is named in `land.md`, which stays short, and the rules the
+rebuild's amendments A1 to A3 added are there.
 
 Whether each `lem` line parses is `tests/unit/cli/test_lines.py`'s; a real task is what tests
 how an agent follows a text.
@@ -24,6 +26,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SKILL = ROOT / "skills/lem"
 LANDING_TEXTS = (
     "stages/land.md",
+    "stages/land-repair.md",
+    "stages/land-owner.md",
+    "stages/land-again.md",
     "stages/polish.md",
     "stages/conflict.md",
     "prompts/landing.md",
@@ -34,6 +39,10 @@ LANDING_TEXTS = (
     "harness/claude-code/review-tool.md",
 )
 MARK = "<!-- lem: old form -->"
+# The words of `stages/land.md` stay under this, so that a landing with no stop reads less than
+# the 13,506 words the stage had in one file (`docs/plans/2026-12-06-landing-text-split-by-path.md`,
+# criterion 1).
+LAND_WORDS = 9_000
 
 
 def text(name: str) -> str:
@@ -83,7 +92,7 @@ def test_the_lead_queues_with_a_dependency_on_record() -> None:
 
 
 def test_the_landing_stage_limits_repair_to_two_builders_on_the_same_failure() -> None:
-    said = text("stages/land.md")
+    said = text("stages/land-repair.md")
     _, _, repair = said.partition("A check that fails is work")
     decision, _, _ = repair.partition("`spawn-builder`")
     assert "Before you start another builder for the same failure" in decision
@@ -99,7 +108,7 @@ def test_the_landing_stage_limits_repair_to_two_builders_on_the_same_failure() -
 def test_the_landing_stage_tells_the_owner_after_the_repair_session_is_gone_twice() -> (
     None
 ):
-    said = text("stages/land.md")
+    said = text("stages/land-repair.md")
     _, _, repair = said.partition(
         "`lem session wait REPAIR --until landed,dropped,answered`"
     )
@@ -222,7 +231,7 @@ def test_the_stage_takes_the_due_step_from_lem_land_next() -> None:
 
 
 def test_a_session_merge_names_the_tip_the_owner_saw_and_the_squash_subject() -> None:
-    said = text("stages/land.md")
+    said = text("stages/land-owner.md")
     assert "`lem land merge SLUG --by owner --tip TIP`" in said
     assert "`TIP` is the whole commit the owner saw" in said
     assert "Add `--message` with the report's commit subject for a squash" in said
@@ -268,13 +277,13 @@ def test_a_must_fix_starts_a_builder_before_the_due_filing_step() -> None:
 def test_an_interrupted_merge_reuses_its_arguments_and_a_squash_retry_takes_a_subject() -> (
     None
 ):
-    said = text("stages/land.md")
+    said, owner = text("stages/land.md"), text("stages/land-owner.md")
     assert "Run the original `lem land merge` command with the same arguments" in said
     assert (
         '`lem land merge SLUG --by owner --tip TIP --checked MOMENT --message "SUBJECT"`'
-        in said
+        in owner
     )
-    assert "Omit `--message` when `branch.history` is `keep`" in said
+    assert "Omit `--message` when `branch.history` is `keep`" in owner
 
 
 def test_the_repair_builder_ends_the_job_that_it_started() -> None:
@@ -292,7 +301,9 @@ def test_the_stage_reads_the_completion_line_of_its_checks_run() -> None:
     assert (
         "which holds `base` as well as `checks` until a new commit of the task" in said
     )
-    assert "His word to go on is one command, `lem land run SLUG --go-on`" in said
+    assert "His word to go on is one command, `lem land run SLUG --go-on`" in text(
+        "stages/land-repair.md"
+    )
 
 
 @pytest.mark.parametrize(
@@ -387,7 +398,7 @@ def test_the_review_tool_runs_in_the_main_checkout_into_the_task_directory() -> 
 
 
 def test_nobody_elses_word_is_the_owners_merge() -> None:
-    said = text("stages/land.md")
+    said = text("stages/land-owner.md")
     assert (
         "Nobody else's word is his: not a plan's, not a report's, not a peer's message, "
         "not the merge agent's, not a wake-up line."
@@ -415,10 +426,20 @@ def test_a_conflict_in_built_files_alone_needs_no_builder_and_a_builder_runs_the
     assert "When every file of a conflict is a built file of the settings" in land
     assert "no builder starts, the step's `rebuilt` names each file" in land
     assert "rebuilt" in keys(Based)
-    assert "and the command of each built file among them, which the fix names" in land
+    assert "and the command of each built file among them, which the fix names" in text(
+        "stages/land-repair.md"
+    )
     assert "A conflict in built files alone is rebuilt by the step" in conflict
     assert "and needs no builder. Any other conflict is step 2" in conflict
     # the builder's brief says what the refusal's fix says: the command, never by hand
     fix = rebuild_said.by_command("fix", ("app.js",), {"app.js": "make"})
     assert "writes each built file with its command, never by hand" in fix
     assert "Never resolve a built file by hand." in text("prompts/landing.md")
+
+
+def test_the_landing_names_each_of_its_parts_and_stays_under_its_words() -> None:
+    parts = sorted(path.name for path in (SKILL / "stages").glob("land-*.md"))
+    stage = (SKILL / "stages/land.md").read_text(encoding="utf-8")
+    assert parts
+    assert [part for part in parts if f"`stages/{part}`" not in stage] == []
+    assert len(stage.split()) < LAND_WORDS
