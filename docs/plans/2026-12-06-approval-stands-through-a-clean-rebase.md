@@ -76,6 +76,68 @@ flowchart TD
    verdict, so a fresh read runs (`phases.opened`, `merging.proposed_wait`), against his ruling
    that no fresh read runs for his merge. Serves criterion 4.
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, GPT 6.2 Sol, high (its pane's status line), the
+seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, the only reviewer that sat. The defender:
+Claude Code, Opus 5.5, high (its pane's status line). Two families. Eight turns, against a bound
+of 18.
+
+**The list**, as the reviewer gave it:
+
+1. **What limits the new carry to the owner's merge?** The plan put the new proof in
+   `carry.proposed_carries`, which `carry.read_carries` calls for every task, so a `merge` read of
+   a green tip with no approval of his would carry over two clean rebases with no fresh read.
+   Repaired at `0ac9eba2c`: the proof counts only while his approval on record is of the tip
+   proposed before. The reviewer: holds, at the cause. A `merge` read carried under that gate
+   outlives his approval when an approved criteria change ends it at the same proposal
+   (`proposal_carry.judged` takes the read before `merge_approval.judgment` ends the approval;
+   `propose_made.carried` keeps it; `merge.authority` sees the new contract). The defender's
+   refutation: main carries the same verdict over a criteria change after one rebase, since
+   `carry.py` has no criteria test, and the task puts the merge agent's own carry out of the
+   change. The reviewer: holds, since the new proof reaches a history where `carry.source` gives
+   nothing. **A design choice**, decided after the talk (the decision below in "Decisions").
+2. **Is one equal tree enough evidence?** It keeps a hand resolution of the same tree, and it ends
+   an approval over clean rebases when git's one merge meets a rename it cannot see. Repaired at
+   `67b45e2c4`: decision 1 says both cases. **Settled**: the owner approved this git test in the
+   criteria's "How it works" (digest `42916c645292`), and his ruling "The approval stands through a
+   moved base and a conflict" keeps the hand resolution. Settled by the two, not checked by the
+   review. Its point on the merge read after his approval ends is question 1's.
+3. **How does criterion 1 reach the board's merge?** No case reached the board, and a read with
+   no verdict carries nothing. Repaired at `f37ee3680`: a case in
+   `tests/unit/board/duties/test_merge_after_clean_rebase.py`, and the unusable-read history out of
+   the change, filed by Task 2. **Settled**: the backlog item
+   `the-merge-question-on-a-moved-base-gives-the-base-sentence-as-the-reason.md` records the real
+   `call` of pull request 192. Settled by the two, not checked by the review.
+4. **Why is the merge-tree in `world.gather`?** Each step's gather would run it, and a missing
+   object raises `Unanswered`. Repaired at `117a0df52`: it runs only where his approval is of the
+   tip proposed before, the tip moved and holds origin's base. The reviewer: holds, layer over
+   decision 4. The defender's refutation: `base_seen.seen` runs none when the tip holds the base,
+   so a gather runs one merge-tree as before the rebase, and the branch's reflog keeps the old tip.
+   The reviewer: holds, since the steps before the proposal still pay it, and the reflog gives no
+   guarantee after a cut push. **A design choice**, decided after the talk (the decision below in
+   "Decisions").
+
+**Mechanisms the repairs added.**
+
+- The gate of question 1, on his approval of the tip proposed before: it changes decision 2
+  (`root`), and it sits on `task.md`'s out-of-scope line and his ruling that no fresh read runs
+  for his merge. The reviewer: at the cause.
+- The gate of question 4, on where the merge-tree runs: a layer over decision 4 ("No new record
+  field", the two-release rule of `AGENTS.md`). The reviewer: layer over decision 4.
+
+Raised, not argued: none. Additions refused as unpriced: none.
+
+**What changed in the plan.** Task 1: the proof counts only for his approval (question 1); the
+merge-tree runs only where it can count (question 4); a unit case with no approval and two
+rebases, and a board case for criterion 1, steps 4 and 5 (questions 1 and 3). Task 2: one backlog
+item for the unusable-read history (question 3). Decision 1 says the hand resolution and the
+rename (question 2). Decision 2 is his approval's only (question 1). A new section, "Out of the
+change" (question 3).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
+
 ## Decisions
 
 - **The carry is judged from the tip proposed before, not from a chain of `Based` records.** Only
