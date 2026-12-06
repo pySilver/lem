@@ -94,12 +94,13 @@ def withdrawals(where: World) -> list[str]:
 
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
-    """export-notes-in-order in its interview, its ask in his Inbox, and gift-note-in-export
-    in its build."""
+    """export-notes-in-order in its interview, its ask in his Inbox as Lem 0.4.23 sent it (a
+    talk's question waits in the session today), and gift-note-in-export in its build."""
     found = alone_world.world_of(tmp_path / "shop")
     asks.task(found.checkout)
     asks.task(found.checkout, slug=GIFT, status="building", hold=None)
     found.put()
+    alone_world.sent_as_before(found)
     return found
 
 
@@ -179,6 +180,7 @@ def test_a_read_with_no_answer_leaves_that_task_and_sweeps_the_next(
         recorded.Asked(path=path, claude=asks.SESSION),
         shop.inbox,
     )
+    alone_world.sent_as_before(shop, LOGIN)
     inbox = shop.inbox
     reads = inbox.thread
 

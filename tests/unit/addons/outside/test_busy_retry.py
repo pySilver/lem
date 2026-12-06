@@ -138,10 +138,11 @@ def board_of(monkeypatch: pytest.MonkeyPatch, *worlds: World) -> Board:
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
     """export-notes-in-order in its interview, its question "Keep an empty cell for a missing
-    note?" in his Inbox."""
+    note?" in his Inbox as Lem 0.4.23 sent it (a talk's question waits in the session today)."""
     found = alone_world.world_of(tmp_path / "shop")
     asks.task(found.checkout)
     found.put()
+    alone_world.sent_as_before(found)
     return found
 
 
@@ -268,6 +269,7 @@ def test_a_fault_in_one_workspace_is_its_problem_and_the_next_is_tried(
     other = alone_world.world_of(tmp_path / "studio")
     asks.task(other.checkout)
     other.put()
+    alone_world.sent_as_before(other)
     board = board_of(monkeypatch, shop, other)
     shop.inbox.inbox_runs = False
     other.inbox.inbox_runs = False
