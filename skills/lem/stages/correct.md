@@ -102,9 +102,12 @@ to a pull request, and a lead that waits at its committed plan builds it with no
 one, as his build does, and its lead builds. A "go alone" that changes nothing on record does the
 same for a task that went alone and waits at its plan with no stop: its line is "SLUG has this
 word of the owner's or a newer one on record, and its plan waits with no stop after it: Lem woke
-its session to build it." A stop the open set ("plan only", `/lem plan`) stays: he did not rule
-on it, and only his build ends it. "go alone, plan only" said again, "with me" and "busy" end no
-stop.
+its session to build it." When Lem can neither wake nor open a session of such a task (agterm
+gives no answer, or has no workspace to open it in), the word still stands, and its line adds "Lem
+could not wake or open a session of SLUG (WHY): the owner's same word again wakes or opens one."
+No duty of Lem opens that session. A stop the open set ("plan only", `/lem plan`) stays: he did
+not rule on it, and only his build ends it. "go alone, plan only" said again, "with me" and "busy"
+end no stop.
 
 "go alone" first takes his answers in the task's Inbox threads, so that an answer he gave before
 the word stays his. A question he answered in his own words, which Lem cannot read as an option,
