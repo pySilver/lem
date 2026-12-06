@@ -43,13 +43,18 @@ flowchart TD
    `src/lem/app/landing/world.py` beside `item_carry.proposed`: whether git's merge-tree of
    `landing.proposed.tip` onto `world.base` is clean and is `world.tree`, with the tip holding
    origin's base (`world.base_in_tip`). `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
-   takes that fact as one more way the tip proposed before carries onto the tip now, so
-   `proposal_carry.carries` keeps his approval and `carry.read_carries` keeps the merge agent's
-   read over the same rebase. Unit cases of the rule in `tests/unit/landing/test_carry.py` and
+   takes that fact as one more way the tip proposed before carries onto the tip now, and only
+   while his approval on record is of that tip (`landing.standing.tip == landing.proposed.tip`):
+   so `proposal_carry.carries` keeps his approval, and `carry.read_carries` keeps the merge
+   agent's read over the same rebase for a merge that is his. A task with no approval of his
+   carries its read as today (question 1 of the talk). Unit cases of the rule in `tests/unit/landing/test_carry.py` and
    `tests/unit/landing/test_approval_through_rebase.py` for criteria 1 to 3 (each new case fails on
    the base commit for criteria 1 and 2), and one case with real git in a throwaway repository
    (`tests/contract/` or `tests/journeys/`, as the existing cases of `merge_tree` are placed) that
-   shows the fact on a clean rebase, on a rebase after a repair commit, and on a conflict. The
+   shows the fact on a clean rebase, on a rebase after a repair commit, and on a conflict. One
+   unit case in `tests/unit/landing/test_carry.py` gives a green proposal at `a2` a `merge` read
+   and no approval of his, rebases it twice with no conflict, and finds no read carried at `a4`,
+   as on the base commit. The
    module docstrings of `carry.py`, `proposal_carry.py`, `merge_approval.py` and `world.py` say the
    new carry. Serves criteria 1, 2 and 3.
 2. **The two items leave, and the design text says the new carry.** `git rm` the two backlog
@@ -66,10 +71,15 @@ flowchart TD
   one rebase and many alike, and it is the same test the review's carry already uses
   (`rebased.carried`). Rests on: `carry.source`, `base.judged` and `base_after.after` as read on
   2026-12-06 at `1535c5d9c`.
-- **The merge agent's read carries with his approval.** `read_carries` calls `proposed_carries`,
-  and his ruling "A merge that is the owner's stays his when origin's base moves: his row and his
-  Inbox question stay, and no fresh read of the merge agent runs for it" (2026-12-03, 2026-12-05)
-  wants no fresh read here. A read carries only with its real verdict, so a `call` stays a call.
+- **The new carry is his approval's only, and the merge agent's read carries with it.** The fact
+  counts in `proposed_carries` only while his approval on record is of the tip proposed before.
+  `read_carries` calls `proposed_carries`, and his ruling "A merge that is the owner's stays his
+  when origin's base moves: his row and his Inbox question stay, and no fresh read of the merge
+  agent runs for it" (2026-12-03, 2026-12-05) wants no fresh read for his merge. A merge that is
+  the merge agent's keeps today's carry of its read, which the task puts out of the change ("The
+  merge agent's own carry of a review onto a new base, apart from his approval", `task.md`), so
+  its `merge` verdict reaches no tip over a rebase it did not reach before. A read carries only
+  with its real verdict, so a `call` stays a call.
 - **The review's own carry (`based.carried`, `review_cover`) does not change.** The tip that no
   review covers stays not green for that reason; only his approval of it, which already accepted
   that reason, carries. Logged as decision 1 of the task.
