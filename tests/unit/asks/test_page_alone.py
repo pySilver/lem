@@ -30,7 +30,12 @@ if TYPE_CHECKING:
     from lem.model.task.alone_word import Said
     from unit.asks.pages import Pages, Tree
 
-WENT = f"The task goes alone, and Lem took the picks: lem ask show {world.SLUG}."
+# What the session says: the picks are decisions of Lem's, and the criteria's page takes none.
+WENT = f"The task goes alone, and Lem took the picks: lem decisions list {world.SLUG}."
+WENT_CRITERIA = (
+    "The task goes alone, and the criteria go to the approval without the owner, "
+    f"which lem decisions list {world.SLUG} shows once it is made."
+)
 
 
 @pytest.fixture
@@ -98,7 +103,7 @@ def test_go_alone_over_the_criteria_page_withdraws_it_and_the_approval_without_h
     fake.rounds = 5
     tree.then = worded(checkout, fake, "alone")
     paged = pages.shown(checkout, ask.id, mac)
-    assert (paged.ended, paged.say) == ("stopped", WENT)
+    assert (paged.ended, paged.say) == ("stopped", WENT_CRITERIA)
     record = world.read(checkout)
     (withdrawn,) = record.task.asks[0].questions
     assert (withdrawn.state, withdrawn.went_alone, withdrawn.answer) == (
