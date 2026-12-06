@@ -94,3 +94,48 @@ Tasks 1 to 6 run one after the other: tasks 3, 4 and 5 each change `skills/lem/h
 - How the owner reads the new pages: only his next tasks show whether the page is read rather than approved blind.
 - The Inbox on his phone, past what task 1 shows on this Mac.
 - The numbers 80, 150 and 300: unmeasured estimates, kept in the code with their source.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`); it sat alone, with no stand-in;
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Two families argued: no "same family".
+
+The list, as the reviewer numbered it, and how each question ended. Each "settled" below was settled by the two, not checked by the review.
+
+1. **How the owner confirms a breaker's change of a criterion under "go alone" or "busy".** Repaired at the cause (4eda6a3b6): the small question became Lem's own ask of a change on record. The reviewer found three issues in the changed decision: "busy" withdraws an open ask with no recommended option (`model/asks/alone_picks.py` `taken`); `model/asks/place.py` `talk` sends a breaker's question to the Inbox also in a talk, since a breaker is no `OwnerHold` of a talk; and a session that stops between `lem decisions criterion` and `lem ask put --change` leaves the change current with no ask. The defender had no refutation. **A design choice**, open: the kept decision (Lem's change ask after the logged change) against the reversed one (one Yes or No before his help is logged, said by the session). The ladder's decision is below.
+2. **Which record ties his Yes to the exact change.** The same decision as question 1, and the same repair. **A design choice**, with question 1.
+3. **A persona's rewrite and its record after a partial write.** Repaired (6f4698fed): the record first, then the file, and a retry ends a stopped rewrite; `lem ask put --criteria` refuses a rewrite on record that `criteria.md` does not show. The reviewer: a layer over "A persona's rewrite has its own record and command", which holds: the unscoped check refuses his later change of the same criterion, and his yes (`app/criteria/answer_yes.py` `making`, `approve.py` `make`) does not pass through `criteria_put`. The defender had no refutation. **A design choice**, open: the layer as written against a rewrite with no record of its own. The ladder's decision is below.
+4. **Which option a letter takes when two cards use the same letters.** Repaired (d7f1b5bdb): each option has its own code (`3b`, `O1b`), and a way round an obstacle is a direction by step 6, part 3, of `skills/lem/stages/interview.md`. **Settled**, cite: that step keeps a direction and asks again on unchanged criteria.
+5. **How the cards match the read.** Repaired (d4c3de75f): the read keeps `flagged_on` and `split_on`, and the ask needs one card for each number and each obstacle. The reviewer: a layer over the decision on the read's two keys, which holds: a read of the old form with `split` and `flagged` 0 needs no card (`model/criteria/reads.py` allows it). The defender had no refutation. **A design choice**, open: the check as written against one that also needs a card for an old read's split. The ladder's decision is below.
+6. **Where a complete request gets the page's material.** Repaired (0f6f7eab8): step 1 of `skills/lem/stages/plan.md`, at "A doubt", takes the copy of the read, the cards and the rewrite. **Settled**, cite: that step already runs the panel's read.
+7. **A plan's hold of the release before, with no summary.** Repaired (9f34f0b35): Build and Drop first and one line in the summary's place. **Settled**, a layer over "The plan's summary is the lead's file, checked by plan-waits", cite: `app/tasks/plan_read.py` `waits` keeps a hold that stands.
+8. **A summary that adds a second question.** Repaired (21c8e0e27): `inbox_fences.checked` on the summary, `unblocked` on the summary and the breaker's parts. The reviewer held it for a directive after display math in a breaker's part. The defender refuted it: `addons/inbox/prepare.py` `document` puts `breaker-N.md` whole in the message today, with no check, so the case predates the plan, and the builder takes it by rule 6 of `agents/lem-builder.md`. **Settled**, a layer over the cut of the breaker's document at its `## ` headings, cite: criterion 7.
+9. **The words a chart shows.** Repaired at the cause (1a8230d0c): a drawn fence counts its tokens with a letter but its first line, and every ask is counted outside its title and a line's block. The reviewer: a one-line `dot` graph puts all its labels on the line the rule skips (`dot -Tsvg` drew a 301-word label). The defender had no refutation. **A design choice**, open: every token with a letter, with no exception, against the plan as it stands. The ladder's decision is below.
+10. **Which result of the probe stops the plan.** Repaired at the cause (b0ad2d07c): a fact that is no or untested trips the breaker, and no task carries a fallback for a fold. **Settled**, cite: criteria 7, 10 and 12.
+11. **Where the read's line goes.** Repaired (5b0a01f27): the read's line comes right after the question; Lem's line and his note stand inside the question's block, and a change's pairs stand in place in the criteria. **Settled**, cite: `addons/inbox/body.py` `question` puts context inside a question today.
+
+The mechanisms the repairs added:
+
+- the ask `lem ask put SLUG --change ID` with the key `change` (questions 1 and 2): at the cause, replacing "The small question after a breaker is asked before his help is logged"; held by the reviewer, a design choice;
+- the rewrite's resume and the check of `lem ask put --criteria` (question 3): a layer over "A persona's rewrite has its own record and command", whose cite is the owner's ruling of 2026-12-06 in `directions.md`; held, a design choice;
+- the keys `flagged_on` and `split_on` and the check of the cards (question 5): a layer over the read's record, cite `src/lem/records/approvals.py`; held, a design choice;
+- the line in the summary's place (question 7): a layer over "The plan's summary is the lead's file", cite `app/tasks/plan_read.py` `waits`; it stayed;
+- the fence check and the unblock of the summary and the breaker's parts (question 8): a layer over the cut at the template's headings, cite criterion 7; it stayed.
+
+Raised, not argued: `skills/lem-panel/SKILL.md`, "Reading acceptance criteria", tells the caller to put the flagged criteria and their quotes first, which can bring back the old order of the page (mechanism: a session that follows the panel's skill; place: that file).
+
+No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- task 1: the probe checks the context lines in a question's block on both surfaces (11), uses an Inbox of its own and no renderer's source, and a no or untested fact trips the breaker (10);
+- task 2: the count of a drawn fence and of every ask, a line too (9);
+- task 3: codes for each option and a way round an obstacle as a direction (4), the keys and the check of the cards (5), the lead's path of a complete request (6), no fallback for a fold (10), the order of the page and the pairs in place (11);
+- task 4: the rewrite's order of writes and its resume (3), the lead's path (6);
+- task 5: the change ask (1, 2), the line for a plan's hold of the release before (7), the fence check and the unblock (8), no fallback for a fold (10);
+- task 6: no screenshot left out (10);
+- the decisions of the plan: the small question after a breaker (1, 2), the read's keys (5), a chart's words (9), a fact of task 1 that is no or untested (10).
