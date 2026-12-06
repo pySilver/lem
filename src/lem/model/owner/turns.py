@@ -10,13 +10,17 @@ without him: its interview and its criteria go on without him
 his. So does a task of the day that goes alone now, by his word on it or his "busy"
 (`model/owner/alone.py`), but for the criteria of a request somebody else wrote that wait for his
 yes under "busy": their wait stays his once the interview's questions ended, as their ask stays
-in his Inbox (decision 7 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`).
+in his Inbox (decision 7 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`). A wait
+of the shape of a task that goes alone by "busy" stays his too while a question of his that the
+sweep takes is open in the task: the sweep could not take it, and the row stays in "Waits for
+you" until a later sweep does (`model/owner/owed.py`;
+`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, criterion 2).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import grilling
-from lem.model.owner import alone
+from lem.model.owner import alone, owed
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
@@ -60,12 +64,15 @@ def his_turn(task: Task, busy: Busy | None) -> bool:
 def goes_on(task: Task, hold: OwnerHold, busy: Busy | None) -> bool:
     """Whether the wait `hold` goes on without him, with his word `busy` on the machine: a wait
     of the shape in a night's task, or in one that goes alone now; under "busy", the wait of
-    criteria that are his stays his once the interview's questions ended."""
+    criteria that are his stays his once the interview's questions ended, and every wait of the
+    shape stays his while a question that the sweep takes is open."""
     if hold.on not in GOES_ON:
         return False
     if alone.night_path(task):
         return True
     rule = alone.alone(task, busy)
+    if rule.by == "busy" and owed.open_in(task, criteria_his=rule.criteria_his):
+        return False
     if not rule.criteria_his:
         return rule.alone
     return hold.on == INTERVIEW and asked(task) is None

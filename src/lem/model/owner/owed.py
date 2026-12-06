@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
     from lem.records.busy import Busy
     from lem.records.record import Record
+    from lem.records.task import Task
 
 
 def taken_by_sweep(ask: Ask, *, criteria_his: bool) -> bool:
@@ -26,8 +27,14 @@ def taken_by_sweep(ask: Ask, *, criteria_his: bool) -> bool:
 
 def asked(record: Record, *, criteria_his: bool) -> bool:
     """Whether a question of the owner's that the sweep takes is open in the task's record."""
+    return open_in(record.task, criteria_his=criteria_his)
+
+
+def open_in(task: Task, *, criteria_his: bool) -> bool:
+    """Whether a question of the owner's that the sweep takes is open in the task: also what
+    keeps his wait's row while a sweep could not take it (`model/owner/turns.py`)."""
     picked = partial(taken_by_sweep, criteria_his=criteria_his)
-    return any(map(picked, record.task.asks))
+    return any(map(picked, task.asks))
 
 
 def effect_due(record: Record) -> bool:
