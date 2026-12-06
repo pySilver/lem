@@ -3,8 +3,10 @@
 careful: no. The one topic in reach is "A change bends a ruling of the owner", and no task bends
 one: every new button only copies a line ("no form and no button answers, starts or merges"), and
 the icons it uses (`check`, `copy`, `rotate`) are in the Pro subset already, with no new icon. No
-task writes a task record, settings, git or a pull request: the sidebar's width and the backlog's
-folds are the board's cookie, which only the browser keeps.
+task writes settings, git or a pull request: the sidebar's width and the backlog's
+folds are the board's cookie, which only the browser keeps. The one change outside the board
+(decision 8) lets `lem task open` find an item whose whole ask is its path, as it already finds a
+reviewer's item, so a task holds the item it was started from; no other record changes.
 
 ## Acceptance criteria
 
@@ -105,7 +107,14 @@ items with no new request; at 170 items this is the page of today.
    for them; key S in `backlog.js` still copies the start command. Every item has "Copy start
    command" (decision 7): `src/lem/board/views/backlog/holds.py` gives the start line also for an
    item that a task holds, which keeps its task link and its line beside the button, and for an
-   item whose name `SAFE_PATH` refuses, which keeps its `BAD_NAME` line beside the button. The groups become foldable,
+   item whose name has a character outside `SAFE_PATH` (a space, a quote). Such a line must still
+   name its item when it is run (decision 8): `item_of` of `src/lem/app/tasks/named_item.py` takes
+   the whole ask, trimmed, as the item when it is the path of a file of `docs/backlog/` (the checks
+   `named_in` makes), before it looks for a path among words, as it already does for a reviewer's
+   item through `reviewer_items.relative`; the drop line quotes its path with `shlex.quote`, which
+   leaves a name of `SAFE_PATH`'s characters as it is; `SAFE_PATH` and `BAD_NAME` then go. Tests: a
+   unit case of `item_of` with `docs/backlog/fix special cases.md` as the whole ask, and one of
+   `holds_of` with that name and with a reviewer's item of a quote in its name. The groups become foldable,
    open or folded by the chart under "How it works"; his folds are a key of the `lem_board`
    cookie, so the server draws the first paint right and a morph keeps them; a link to an item
    (`named()`), J and K, and a search or a pill open what they reach and store nothing (decision
@@ -137,6 +146,11 @@ Each is in `lem decisions list board-quirks-copy-mark-and-spacing`.
   narrower button would change the approved rule; the owner saw that narrowing on his criteria
   page and answered Yes to the text as written. The gate held it; the brief check showed that
   only this option keeps the rule, so the panel was not asked.
+- 8 (plan talk, question 1): an item whose name has a space or a quote gets the same two buttons,
+  and the copied start line, run alone, claims that item: today `named_in` finds only
+  `cases.md` in `docs/backlog/fix special cases.md`, and the task opens with no item. The fix is
+  at the parser, the rule a reviewer's item already has (the ask alone is the path), so no copied
+  line needs a second form. It sits on criterion 11 ("Each backlog item").
 
 ## What it will not verify
 
