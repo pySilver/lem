@@ -12,6 +12,7 @@ keeps its message.
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merges
+from lem.model.asks import place, place_kept
 from lem.model.criteria.waits import WAITING
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
@@ -28,8 +29,6 @@ from lem.records.base import Moment
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
 # The rows of the owner's hold: of the criteria, and of his other waits (`model/owner/held.py`).
 HELD = frozenset(("criteria", "held"))
-# The holds of a request or an order, whose question waits where the hold's `place` says.
-PLACED = frozenset(("request", "order"))
 # The rows the Inbox never sends: a merge review, which goes as the question of its merge.
 UNSENT = frozenset(("review",))
 type Live = dict[str, str]
@@ -77,7 +76,7 @@ def shaped(row: Row, task: Task) -> bool:
     hold = task.hold
     if not isinstance(hold, OwnerHold) or row.kind not in HELD:
         return False
-    in_session = hold.on in PLACED and hold.place == "session"
+    in_session = hold.on in place_kept.ON_HOLD and hold.place == place.IN_SESSION
     return hold.on in WAITING or in_session
 
 
