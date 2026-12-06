@@ -85,12 +85,22 @@ plan only") and `lem task with-me SLUG` ("with me"), each print a `say` line: sa
 your own. It is one of these:
 
 - "SLUG goes alone: Lem takes the recommended option of each question for the owner, and the
-  merge is his." "go alone, plan only" on a task whose plan is committed, or on the fast track,
-  which has no plan, works as "go alone", and the line adds that.
+  merge is his." "go alone, plan only" on a task with no stop after its plan whose plan is
+  committed, or on the fast track, which has no plan, works as "go alone", and the line adds
+  that. When the word ended a stop that his "go alone, plan only" set, the line adds "Its stop
+  after the plan, which go alone, plan only set, is gone: it runs to a pull request." When a stop
+  stays on the task, the open's or his "go alone, plan only" said again, the line adds "It still
+  stops after its plan for the owner's read: "build it" builds it."
 - "SLUG asks the owner again: the options Lem took stay, and the merge stays his."
 - "SLUG has a newer word of the owner's on record, and this one changes nothing."
 - A refusal, before any write: the task ended (`ended`), or its merge went its way
   (`merge-on-its-way`, `merged`). Say its `why` in one line: the word changes nothing.
+
+A later "go alone" ends the stop after the plan that his "go alone, plan only" set: the task runs
+to a pull request, and a lead that waits at its committed plan builds it with no "build it"
+(`stages/plan.md`, step 3). A stop the open set ("plan only", `/lem plan`) stays: he did not rule
+on it, and only his build ends it. "go alone, plan only" said again, "with me" and "busy" end no
+stop.
 
 "go alone" first takes his answers in the task's Inbox threads, so that an answer he gave before
 the word stays his. A question he answered in his own words, which Lem cannot read as an option,
