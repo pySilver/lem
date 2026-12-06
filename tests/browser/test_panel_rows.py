@@ -35,6 +35,8 @@ TEXT_START = """node => {
   return range.getClientRects()[0].left;
 }"""
 CUT = "node => node.scrollWidth > node.clientWidth + 1"
+# An ended task whose criterion 1 has a label at the row's right end.
+LABELED = "order-date-on-invoice"
 ELLIPSIS = "node => getComputedStyle(node).textOverflow === 'ellipsis'"
 
 
@@ -179,3 +181,30 @@ def test_the_line_under_an_artifact_starts_where_the_artifacts_text_starts(
         view_x, _, view_w, _ = box(page.locator("#arts-view"))
         x, _, w, _ = box(where)
         assert start >= view_x + SIDE and x + w <= view_x + view_w + NEAR, screen
+
+
+def test_an_open_criterion_gives_its_text_the_line_and_its_label_goes_under_it(
+    board: Board,
+    window: OpenWindow,
+) -> None:
+    """A criterion with a label ("held by its tests"), opened: its number and its text share the
+    first line, its text takes the rest of that line, and the label stands under it at the right
+    end. On a phone the label beside the text left the text a narrow column."""
+    for screen in SCREENS:
+        page = opened(window, screen)
+        visit(page, board.task(LABELED, "/criteria"), "#criteria")
+        first = page.locator("#criteria details.dec").first
+        label = first.locator("summary > small")
+        expect(label).to_have_text("held by its tests")
+        first.locator(":scope > summary").click()
+        expect(first).to_have_attribute("open", "")
+        number = first.locator("summary > b")
+        text = first.locator("summary > .dec-what")
+        one_line(number, text)
+        _, _, summary_w, _ = box(first.locator(":scope > summary"))
+        text_x, text_y, text_w, text_h = box(text)
+        assert text_w >= summary_w * 0.6, (screen, text_w, summary_w)
+        label_x, label_y, label_w, _ = box(label)
+        assert label_y >= text_y + text_h - NEAR, (screen, label_y, text_y + text_h)
+        assert abs(label_x + label_w - (text_x + text_w)) <= NEAR, screen
+        inside(label, first)
