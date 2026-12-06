@@ -33,9 +33,9 @@ def done(outcome: object) -> int:
 
 
 def refused(refusal: Refusal) -> int:
-    """Print a refusal with its code, why and fix."""
+    """Print a refusal with its code, why and fix, and its line for the owner when it has one."""
     said = Refused(code=refusal.code, why=refusal.why, fix=refusal.fix)
-    printed(Envelope(ok=False, refusal=said))
+    printed(Envelope(ok=False, say=refusal.say, refusal=said))
     return REFUSED
 
 

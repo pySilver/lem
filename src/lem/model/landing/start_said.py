@@ -4,6 +4,7 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.owner import inbox_line
 from lem.records.holds import Blocked
 
 if TYPE_CHECKING:
@@ -105,3 +106,15 @@ def no_checks(record: Record) -> Refusal:
         "add the commands to checks.commands in .lem/settings.toml, or, for the task "
         f"that sets up the checks, in its own branch's; then lem land start {slug} again",
     )
+
+
+def waits(refusal: Refusal, slug: str, link: str | None) -> Refusal:
+    """The refusal of the block for want of a command of the checks, with the one line the
+    session says, as for every block of the owner's: what the task waits for, the key to set
+    with one example, and the board's address `link` of the task's thread in his Inbox."""
+    what = (
+        f"{slug} waits for a check command: set checks.commands in .lem/settings.toml, "
+        'for example commands = ["make test"]'
+    )
+    said = inbox_line.line(what, slug, link)
+    return Refusal(refusal.code, refusal.why, refusal.fix, say=said)

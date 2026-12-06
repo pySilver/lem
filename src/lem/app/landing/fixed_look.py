@@ -50,13 +50,15 @@ class Look:
 @dataclasses.dataclass(kw_only=True, slots=True)
 class Driver:
     """One run of the command: the task's workspace and slug, the pause, the owner's word to go
-    on after his stop, the steps it took, whether its next look fetches origin (the first does;
-    a step fetches itself), and the line of the run of the checks it took."""
+    on after his stop, the board's address of the task's thread, the steps it took, whether its
+    next look fetches origin (the first does; a step fetches itself), and the line for the
+    owner: of the run of the checks it took, or of the block a step wrote."""
 
     workspace: places.Workspace
     slug: str
     pause: Pause
     go_on: bool = False
+    link: str | None = None
     ran: list[str] = dataclasses.field(default_factory=list)
     fetch: bool = True
     say: str | None = None

@@ -12,7 +12,7 @@ from lem.app.landing import frame, review_archive, say, step
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
-from lem.model.landing import begin, reconcile, start
+from lem.model.landing import begin, reconcile, start, start_said
 from lem.store import places, steps, tasks
 
 if TYPE_CHECKING:
@@ -21,18 +21,24 @@ if TYPE_CHECKING:
     from lem.records.landing.start import Started
 
 
-def act(context: frame.Context, *, conflicting: bool) -> Started:
-    """Record the start of the round, or the block of a task with no command of the checks."""
+def act(
+    context: frame.Context, *, conflicting: bool, link: str | None = None
+) -> Started:
+    """Record the start of the round, or the block of a task with no command of the checks,
+    whose refusal says the block's one line with the board's address `link` of the task's
+    thread."""
     record, world = context.record, context.world
     on = context.ports.git.branch_of(context.worktree) if world.tip else None
     facts = start.Facts(on_branch=on == world.branch)
     started = start.decide(record, world, facts, conflicting=conflicting)
     if isinstance(started, Refusal):
-        if started.code == "no-checks" and not begin.is_blocked(record):
+        if started.code != "no-checks":
+            raise started
+        if not begin.is_blocked(record):
             context.write(
                 record, partial(begin.blocked, refusal=started, now=world.now)
             )
-        raise started
+        raise start_said.waits(started, record.task.slug, link)
     review_archive.before_start(record, context.folder)
     context.write(record, partial(begin.begun, started=started))
     return started
@@ -51,7 +57,7 @@ def called(context: frame.Context) -> bool:
     return pull.mergeable == "conflicting" and pull.head == landing.proposed.tip
 
 
-def woken(folder: Path, slug: str) -> Envelope:
+def woken(folder: Path, slug: str, link: str | None) -> Envelope:
     """`lem land start SLUG --conflicting`: the start is due when the forge calls the pull
     request conflicting, else as any step is."""
     workspace = places.workspace(folder)
@@ -61,13 +67,20 @@ def woken(folder: Path, slug: str) -> Envelope:
         context = step.opened(workspace, slug, now)
         if not called(context):
             context = step.allowed(context, "start")
-        outcome = msgspec.Raw(msgspec.json.encode(act(context, conflicting=True)))
+        outcome = msgspec.Raw(
+            msgspec.json.encode(act(context, conflicting=True, link=link))
+        )
         following = say.following(slug, step.looked(context))
     return Envelope(ok=True, outcome=outcome, following=following)
 
 
-def run(folder: Path, slug: str, *, conflicting: bool) -> Envelope:
-    """`lem land start SLUG`."""
+def run(
+    folder: Path, slug: str, *, conflicting: bool, link: str | None = None
+) -> Envelope:
+    """`lem land start SLUG`, with the board's address `link` of the task's thread for the
+    line of a block."""
     if conflicting:
-        return woken(folder, slug)
-    return step.landed(folder, slug, "start", partial(act, conflicting=False))
+        return woken(folder, slug, link)
+    return step.landed(
+        folder, slug, "start", partial(act, conflicting=False, link=link)
+    )
