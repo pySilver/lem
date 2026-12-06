@@ -3,6 +3,9 @@
 its recommended option as a decision of Lem's, with the owner's merge mark, in one write; the pull
 request's text takes the picks at once when one is on record (`app/landing/text_now.py`); and the
 picks go back to the session.
+
+When the task went alone after the session's first check, the write that records the ask takes it
+instead, and the command says the same (`put_taken.py`).
 """
 
 from functools import partial
@@ -26,11 +29,13 @@ SAY = "{0} goes alone: Lem sent the owner nothing and took the recommended optio
 
 class Took(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """What the command says in a task that goes alone: each question Lem took for the owner,
-    the line the session says, and why the pull request's newer text waits, when it does."""
+    the line the session says, why the pull request's newer text waits, when it does, and each
+    question, by its key `ASK/N`, whose guess the session owes (`put_taken.py`)."""
 
     picks: tuple[alone_put.Taken, ...]
     say: str
     text_waits: tuple[str, ...] = ()
+    guesses_due: tuple[str, ...] = ()
 
 
 def making(

@@ -49,11 +49,12 @@ there.
 
    It refuses a document without one of its parts, a missing `handoff.md` and a second breaker while
    one waits; it records the stop with its number N and holds the task with the line
-   `breaker N waits for the owner`, which is what the board and Lem read.
+   `breaker N waits for the owner`, which is what the board and Lem read. Its `say` is the
+   breaker's one line: the breaker in plain words, the link to the task's thread in his Inbox,
+   and that he may type his answer here.
 5. **Then**, as a lead: `report.md` with the breaker under "held", as `stages/build.md` ends, and
-   wait in this session for the owner (`prompts/session.md`, "While the owner is needed"), with one
-   line: the document's title, that he can talk it through here, and his two other answers, `/lem
-   park SLUG` and `/lem drop SLUG`. As a defender: stop; the lead's wait for the talk ends on the
+   wait in this session for the owner (`prompts/session.md`, "While the owner is needed"), with
+   the `say` of step 4 as your one line, and ask nothing more. As a defender: stop; the lead's wait for the talk ends on the
    state, and the lead takes the breaker up in its session.
 
 ## After it
@@ -61,9 +62,10 @@ there.
 The board puts the document first on the task, and its "Waits for you" tells him. He answers
 one of three ways: he helps, in a talk about the document in the task's session; he parks the
 task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the
-talk after either. The breaker also reaches his inbox with the same three
-answers, and help, park or drop may come from there as well (`inbox-reply`): the
-first answer counts, and it is his as if typed here.
+talk after either. The breaker's question has one place, the task's thread in his Inbox, which the
+board's server sends with the same three answers (`inbox-reply`). His words typed in this session
+are the one exception: they answer it as his reply there would, and the server withdraws the
+question in the Inbox at its next look.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
   document, `handoff.md` and the code. "What do the experts say?" is the document's line of the

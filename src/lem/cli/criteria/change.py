@@ -7,7 +7,8 @@
 
 A change of the criteria from his note, on the standard track while they wait for his yes; it
 approves nothing, and the criteria wait for his yes again. `--typed`: his No, typed in the task's
-session, recorded as the answer to the wait before the new text is written; an answer of the
+session, recorded as the answer to the wait before the new text is written, with each criteria's
+ask of that wait answered in the same write and its page that runs closed; an answer of the
 board that came first refuses it. `--file`: the text he answered kept, FILE written as the task's
 `criteria.md`, and his yes asked again under a new question; it prints each changed criterion
 before and after (`pairs`), and run again with the same file it ends a change that stopped in
@@ -63,7 +64,7 @@ def run(call: Call) -> Shown | typed.Answered | typed.Again:
             folder, call.slug, words, (call.question, call.source), bound
         )
     if call.typed:
-        return typed.typed(folder, call.slug, words)
+        return typed.typed(folder, call.slug, words, inbox.bound(folder, os.environ))
     if call.pairs:
         return change.again(folder, call.slug)
     if call.unchanged:

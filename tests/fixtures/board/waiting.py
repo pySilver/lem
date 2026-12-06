@@ -97,8 +97,7 @@ CRITERIA = Wait(
     sub="The criteria changed from your note, and wait for your yes again",
     where=(
         "The criteria changed from your note, and wait for your yes again, each changed "
-        "one with its text before beside it. Approve or change them in the task’s session, "
-        "or in its thread in your Inbox."
+        "one with its text before beside it. Approve or change them in the task’s session."
     ),
 )
 REVIEW = Wait(

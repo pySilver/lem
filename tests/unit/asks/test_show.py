@@ -26,10 +26,14 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 
+# The task of `checkout` waits for one more fact of the owner's, no talk, so each ask it puts goes
+# to its Inbox thread (`world.inbox_task`); a case of a talk makes its own task.
+
+
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     found = world.workspace(tmp_path / "shop")
-    world.task(found)
+    world.inbox_task(found)
     return found
 
 
@@ -45,8 +49,10 @@ def put_line(checkout: Path, fake: FakePlannotator, folder: Path, name: str) -> 
 
 
 def test_a_task_with_no_ask_reads_no_inbox_and_lists_the_interview_that_waits(
-    checkout: Path,
+    tmp_path: Path,
 ) -> None:
+    checkout = world.workspace(tmp_path / "talk")
+    world.task(checkout)
     shown = world.show_asks(checkout, FakePlannotator(inbox_runs=False))
     assert (shown.asks, shown.sent, shown.replies) == ((), (), ())
     ((wait),) = shown.waits

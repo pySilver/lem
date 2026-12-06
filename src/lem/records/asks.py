@@ -1,22 +1,23 @@
 """A task's asks: each question Lem puts to the owner, written once as one Markdown file with
-Plannotator's question blocks, sent to the task's thread in the Plannotator Inbox and, at the
-Mac, shown as a page or a line (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
-question, one record").
+Plannotator's question blocks (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
+question, one record"), in one place (`docs/plans/2026-12-05-one-question-one-place.md`): in a
+talk, shown in the task's session as a page or a line; otherwise, sent to the task's thread in
+the Plannotator Inbox.
 
-An ask is written with its idempotency key before its send, and gets its receipt after it, so a
-send that the Inbox took just before the session stopped comes back as the first message when it
-is sent again with the same key, never as a second one. Its sender is the session that sent it,
-with that session's Claude Code id, or Lem's server. Each question keeps its state, and its first
-answer with where it came from, and the Inbox replies of his that answered it later and that a
-take read; each page the ask opened keeps the keys of the questions it shows, in their order. The
-effects an answer owes stay due until they ran. The criteria's ask keeps no answer of its own: it
-names the wait's question, which holds his answer.
+An ask of the Inbox is written with its idempotency key before its send, and gets its receipt
+after it, so a send that the Inbox took just before the session stopped comes back as the first
+message when it is sent again with the same key, never as a second one. Its sender is the
+session that sent it, with that session's Claude Code id, or Lem's server. Each question keeps
+its state, and its first answer with where it came from, and the Inbox replies of his that
+answered it later and that a take read; each page the ask opened keeps the keys of the questions
+it shows, in their order. The effects an answer owes stay due until they ran. The criteria's ask
+keeps no answer of its own: it names the wait's question, which holds his answer.
 
 The cards of the release before in the task's `questions` (`records/questions.py`) stay
 readable, and no new card is written; `questions` still hold the owner's answer to a hold of his.
 """
 
-from typing import Literal
+from typing import Literal, get_args
 
 from lem.records.ask_steps import Due, HeldWithdrawal, Page
 from lem.records.base import Frozen, Moment, TaskPath
@@ -27,7 +28,9 @@ type Kind = Literal["page", "line"]
 type Block = Literal["question", "question-multi", "question-text"]
 type State = Literal["open", "answered", "withdrawn"]
 type Source = Literal["page", "inbox", "typed"]
-SOURCES: tuple[Source, ...] = ("page", "inbox", "typed")
+# Where an ask waits: in the task's session (a talk), or in the task's thread in the Inbox.
+type Place = Literal["session", "inbox"]
+SOURCES: tuple[Source, ...] = get_args(Source.__value__)
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
@@ -110,7 +113,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     it, which its receipt puts due (`held_withdrawal`); and whether it reached the owner's
     Inbox, with a question that waited there, after his own yes to the task's criteria, and is
     no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
-    weekly digest counts its wait even after the prune cleared the criteria."""
+    weekly digest counts its wait even after the prune cleared the criteria; and where it waits
+    (`place`, `model/asks/place.py`): `session` for an ask of a talk, which nothing sends, and
+    `inbox` for every other, which is each ask of the release before."""
 
     id: str
     kind: Kind
@@ -132,3 +137,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     attachments: tuple[TaskPath, ...] = ()
     held_withdrawal: HeldWithdrawal | None = None
     after_yes: bool = False
+    place: Place = "inbox"

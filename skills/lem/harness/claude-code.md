@@ -155,8 +155,8 @@ program runs, the plugin's Stop hook (the plugin's `stop` hook) reads the file a
 `blocked` again. The file goes when the page ends. A question asked in the terminal, a line of
 `ask-owner` too, loses its mark.
 
-Its reverse, for an answer that came from elsewhere while the owner never visited the session
-(`inbox-reply`): `agtermctl session status idle --target "$AGTERM_SESSION_ID"` (the states of the
+Its reverse, for an answer to an Inbox question that came from the Inbox while the owner never
+visited the session (`inbox-reply`): `agtermctl session status idle --target "$AGTERM_SESSION_ID"` (the states of the
 same help, read 2026-11-22). Not run yet.
 
 ## Auto mode

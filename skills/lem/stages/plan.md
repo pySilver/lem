@@ -224,13 +224,16 @@ with each of its lines and that one. Your report says the same. A task he named 
    and not at the start: the record alone says whether you stop at the plan. The open of a plan
    only wrote it, his "go alone, plan only" may write it after your brief was written, and his
    build clears it. When `plan_only` is true, take the plan's decisions through step 5 first,
-   then write the state `planned` with the line `the owner reads the plan`. In a task that runs with him,
-   show him the plan to mark up (`show-page`). In a task that goes alone (`alone` is true) show no
-   page: he is away from the Mac, and the board's server sends the one message he reads, in the
-   task's thread in his Inbox, with each option Lem took for him first, then the criteria, the
-   other decisions and the plan. Then wait in this session for his build ("build it", or a bare
-   "yes" or "go": `stages/start.md`, "His word to build") or his "drop", typed here or replied in
-   the task's thread in his Inbox (`inbox-reply`).
+   then run `lem --repo WORKTREE task plan-waits SLUG`: the task stays `planned`, held for the
+   owner with the line `the owner reads the plan`. The plan to read has one place, the task's
+   thread in his Inbox, and no page opens at the Mac: the board's server sends the one message he
+   reads there, with each option Lem took for him first, then the criteria, the other decisions
+   and the plan, and his answers Build and Drop. The command's `say` is your one line: the plan
+   that waits, the thread's link, and that he may type his answer here; say it, and ask nothing
+   more. Then wait in this session for his build or his "drop", replied in the thread
+   (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
+   "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the
+   wait.
 4. **A careful or large plan gets a plan talk before any code**, in a pair you open under this
    session: its agent, the plan's defender (`prompts/defender.md`), holds the talk with the
    reviewer in its other pane by `stages/talk.md`, and writes its record into the plan as `##
@@ -263,7 +266,8 @@ with each of its lines and that one. Your report says the same. A task he named 
         `stages/breaker.md` says under "After it".
       - The `hold` is `blocked`: a seat of the talk gave an error, and no fallback could stand in for it. Close
         the pair, mark this session as waiting for the owner (`mark-waiting`), then say the
-        block's first line in one line, the last text of your turn, and wait. On his "go on",
+        block's first line in one line, with that it waits in the task's thread of his Inbox and
+        that he may type his answer here, the last text of your turn, and wait. On his "go on",
         run `lem --repo WORKTREE seat again SLUG`, which writes `building` again and
         names the seat it tries again, and open the pair at step 2 once more: its defender goes
         on from `talk-turns.md`.

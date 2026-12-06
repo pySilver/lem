@@ -12,8 +12,9 @@ import click
 import msgspec
 
 from lem.app.landing import checks_repair, checks_step, checks_watch
-from lem.cli import place
+from lem.cli import place, thread
 from lem.cli.checks import at_most_one
+from lem.store import places
 
 if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
@@ -35,7 +36,9 @@ def run(call: Call) -> Envelope | checks_watch.Status | checks_watch.Stopped:
     if call.stop:
         return checks_watch.stop(place.folder(), call.slug)
     if call.repair_limit:
-        return checks_repair.run(place.folder(), call.slug)
+        folder = place.folder()
+        link = thread.link(places.workspace(folder), call.slug)
+        return checks_repair.run(folder, call.slug, link)
     return checks_step.run(place.folder(), call.slug)
 
 

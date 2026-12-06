@@ -69,7 +69,7 @@ def where_of(
     task = seen.record.task
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
-    said = recovery(seen.record) or answer(task, after)
+    said = recovery(seen.record) or answer(task, after, busy=seen.busy)
     return None if said == line else said
 
 

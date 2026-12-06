@@ -80,4 +80,4 @@ def answered(seen: Seen, rows: Rows) -> str:
 
 def elsewhere(seen: Seen, rows: Rows) -> str:
     """Where he answers his rows but a session's: where the task says."""
-    return answer(seen.record.task, dropped_before(rows))
+    return answer(seen.record.task, dropped_before(rows), busy=seen.busy)

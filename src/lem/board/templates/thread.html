@@ -1,0 +1,4 @@
+{% from 'assets.html' import head, plain_top %}
+<!doctype html>
+<html lang="en"><head>{{ head(board.title ~ ' · Lem', '/assets', false) }}</head>
+<body class="app plain"><main class="page doc">{{ plain_top(board.title, none, board.said, '/assets') }}<a class="btn" href="{{ board.task }}">Open the board</a></main></body></html>

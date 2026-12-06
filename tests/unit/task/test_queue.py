@@ -613,8 +613,9 @@ def test_the_one_question_of_a_read_is_a_row_of_his_with_no_first_line_until_he_
     tmp_path: Path,
 ) -> None:
     """The read's one question is put on record before it is asked (`stages/new.md`, step 1):
-    the guess with the hold `request`, so that it is a row of "Waits for you" and goes to his
-    Inbox as an interview does; no first line is said until his answer reads it again."""
+    the guess with the hold `request`, so that it is a row of "Waits for you", whose question
+    waits in the task's session in a talk (its hold's `place`) and goes to his Inbox otherwise;
+    no first line is said until his answer reads it again."""
     where = workspace(tmp_path)
     made(where, SLUG, status="shaping")
     guess = ("--type", "fix", "--why", "the total is wrong", "--track", "small")

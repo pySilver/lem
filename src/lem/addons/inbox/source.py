@@ -1,14 +1,18 @@
 """The waits of the workspace, with the session that can receive their answers.
 
 The interview's and the criteria's holds make no message of their own (`shaped`): the task's
-session asks the owner there with its own ask, which is that message
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends"); so no note "SLUG waits for the
-owner." with an empty box goes out for them. Each other row keeps its message.
+session asks the owner with its own ask, in the session in a talk and in his Inbox otherwise
+(`model/asks/place.py`); so no note "SLUG waits for the owner." with an empty box goes out for
+them. A hold of a request or an order put in a talk makes none either, now or later: its question
+waits in the task's session, as the hold's `place` keeps it from the moment it was put, whatever
+word comes after (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 1). Each other row
+keeps its message.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merges
+from lem.model.asks import place, place_kept
 from lem.model.criteria.waits import WAITING
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
@@ -67,10 +71,13 @@ def eligible_rows(present: tuple[Row, ...]) -> tuple[Row, ...]:
 
 def shaped(row: Row, task: Task) -> bool:
     """Whether `row` of `task` is the interview's or the criteria's hold, which the task's
-    session asks with its own ask: no message of the server's goes out for it."""
+    session asks with its own ask, or the hold of a request or an order put in a talk, which
+    waits in the session: no message of the server's goes out for it."""
     hold = task.hold
-    held = isinstance(hold, OwnerHold) and hold.on in WAITING
-    return held and row.kind in HELD
+    if not isinstance(hold, OwnerHold) or row.kind not in HELD:
+        return False
+    in_session = hold.on in place_kept.ON_HOLD and hold.place == place.IN_SESSION
+    return hold.on in WAITING or in_session
 
 
 def shaped_rows(

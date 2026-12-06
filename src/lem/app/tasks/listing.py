@@ -11,6 +11,7 @@ from msgspec.structs import replace
 
 from lem.app import task_reads
 from lem.app.tasks import alone_read, first_line, shown_answer
+from lem.model.asks import place_kept
 from lem.model.task import claim, feature_parts, ticket_owner, tickets
 from lem.records import task, work
 from lem.records.base import Day, Frozen, Moment
@@ -45,10 +46,13 @@ class TicketRow(Frozen, frozen=True, kw_only=True):
 
 
 class Row(Frozen, frozen=True, kw_only=True):
-    """One task, as `lem task list` and `lem task show` print it: `alone` whether it goes alone
-    now, by what (`alone_by`: his word, his busy, a night), `criteria_his` while its criteria
-    still wait for his yes under his busy, and `guesses_due` each question its going alone
-    withdrew that still waits for the session's own guess."""
+    """One task, as `lem task list` and `lem task show` print it: `hold_place` where the
+    question of the owner's hold waits (`session` or `inbox`), by the place its write kept on
+    the hold for a request or an order and on the ask that carries the interview or the
+    criteria (`model/asks/place_kept.py`, `held_at`), as the board says it; `alone` whether it
+    goes alone now, by what (`alone_by`: his word, his busy, a night), `criteria_his` while its
+    criteria still wait for his yes under his busy, and `guesses_due` each question its going
+    alone withdrew that still waits for the session's own guess."""
 
     slug: str
     ask: str
@@ -56,6 +60,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     since: Moment
     hold: str | None = None
     hold_line: str | None = None
+    hold_place: str | None = None
     type: str | None = None
     track: str | None = None
     branch: str | None = None
@@ -117,8 +122,11 @@ def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
     )
 
 
-def row(record: Record, read: task_reads.Shown, rule: alone_read.Read) -> Row:
-    """One task's row, with whether it goes alone now (`rule`)."""
+def row(
+    record: Record, read: task_reads.Shown, rule: alone_read.Read, held: str | None
+) -> Row:
+    """One task's row, with whether it goes alone now (`rule`) and where the question of the
+    owner's hold waits (`held`, `place_kept.held_at`)."""
     task, shape = record.task, record.task.shape
     hold = task.hold
     return Row(
@@ -128,6 +136,7 @@ def row(record: Record, read: task_reads.Shown, rule: alone_read.Read) -> Row:
         since=task.since,
         hold=None if hold is None else type(hold).__name__,
         hold_line=hold_line(hold),
+        hold_place=held,
         type=None if shape is None else shape.type,
         track=None if shape is None else shape.track,
         branch=task.branch,
@@ -157,7 +166,12 @@ def listed(folder: Path, *, ended: bool) -> tuple[Row, ...]:
     read = task_reads.surveyed(state)
     said = alone_read.word()
     return tuple(
-        row(record, read, alone_read.read_of(record.task, said))
+        row(
+            record,
+            read,
+            alone_read.read_of(record.task, said),
+            place_kept.held_at(record.task, said),
+        )
         for record in read.records
         if ended or record.task.status not in claim.ENDED
     )
@@ -168,11 +182,13 @@ def shown(folder: Path, slug: str) -> Row:
     where = places.workspace(folder)
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)
+    said = alone_read.word()
     return replace(
         row(
             record,
             task_reads.surveyed(where.state),
-            alone_read.read_of(record.task, alone_read.word()),
+            alone_read.read_of(record.task, said),
+            place_kept.held_at(record.task, said),
         ),
         first_line=line,
         shape=record.task.shape,

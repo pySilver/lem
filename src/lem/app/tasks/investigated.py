@@ -1,6 +1,6 @@
 """`lem task investigated`: what the investigation of a bug or a question found, written after
 Lem read the investigator's report; it ends the investigation's span, and a bug that was not
-reproduced waits for one more fact from the owner."""
+reproduced waits for one more fact from the owner, with its question in the hold's line."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -27,6 +27,8 @@ def investigated(
     report = REPORT if (places.task_folder(state, slug) / REPORT).is_file() else None
     now = clock.now()
     found = investigation.investigation(given, report=report, now=now)
-    change = partial(investigation.investigated, found=found, now=now)
+    change = partial(
+        investigation.investigated, found=found, now=now, question=given.question
+    )
     tasks.update(state, slug, change, record.revision)
     return found

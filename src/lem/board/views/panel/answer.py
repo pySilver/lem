@@ -13,15 +13,16 @@ from lem.records.holds import Blocked, BreakerHold, OwnerHold, ReleaseHold
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Rows
+    from lem.records.busy import Busy
     from lem.records.task import Task
 
 MERGE = "Merge the pull request on GitHub, or tell the task’s session to land it."
 PLAN = "Read the plan, then tell the task’s session to build it or to drop the task."
 
 
-def answer(task: Task, after: tuple[str, ...] = ()) -> str:
-    """Where the owner answers the task; `after` names the dropped task it was queued
-    behind."""
+def answer(task: Task, after: tuple[str, ...] = (), *, busy: Busy | None) -> str:
+    """Where the owner answers the task, with his word `busy` on the machine; `after` names
+    the dropped task it was queued behind."""
     hold = task.hold
     if isinstance(hold, ReleaseHold) and task.status not in ENDED:
         return hold.say
@@ -29,17 +30,17 @@ def answer(task: Task, after: tuple[str, ...] = ()) -> str:
         return dropped(task.slug, after)
     if isinstance(hold, BreakerHold):
         return breaker(task.slug)
-    return going(task)
+    return going(task, busy)
 
 
-def going(task: Task) -> str:
+def going(task: Task, busy: Busy | None) -> str:
     """Where he answers a task no stop, drop or breaker holds: the merge, his own wait, the
     plan, his block, or the task's session."""
     hold = task.hold
     if task.status == "open":
         return MERGE
     if isinstance(hold, OwnerHold):
-        return PLAN if hold.on == "plan" else held.answer(task, hold)
+        return PLAN if hold.on == "plan" else held.answer(task, hold, busy)
     if task.status == "planned":
         return PLAN
     if isinstance(hold, Blocked) and hold.after is None:

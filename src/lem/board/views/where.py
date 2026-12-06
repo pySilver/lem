@@ -56,11 +56,11 @@ def where(seen: Seen, row: Row) -> str:
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
     if row.kind in {"review", "merge"}:
-        return merge(seen.record, row)
+        return merge(seen, row)
     landing = seen.record.landing
     if row.kind == "blocked" and landing is not None and landing.unclean is not None:
         return landing.unclean.fix
-    return answer_of(task, row.after)
+    return answer_of(task, row.after, busy=seen.busy)
 
 
 def lacking(status: str, row: Row) -> str:
@@ -116,9 +116,10 @@ def why(row: Row) -> str:
     return said if said.endswith((".", "!", "?")) else f"{said}."
 
 
-def merge(record: Record, row: Row) -> str:
+def merge(seen: Seen, row: Row) -> str:
     """Where he answers a merge review, or a merge: a refusal of the proposed tip, a
     conflict, or his merge."""
+    record = seen.record
     if row.kind == "review":
         return f"The merge review is the first card of the task’s Overview. {why(row)}"
     pending = recovery(record)
@@ -131,7 +132,7 @@ def merge(record: Record, row: Row) -> str:
         return refusal(refused)
     if row.conflict:
         return CONFLICT
-    return answer_of(record.task)
+    return answer_of(record.task, busy=seen.busy)
 
 
 def recovery(record: Record) -> str | None:

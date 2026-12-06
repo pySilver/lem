@@ -42,5 +42,6 @@ of `src/lem/model/decisions/event.py`).
 
 When to build it again: step 6 of the plan of 2026-12-03 counts the tasks that waited on a
 question past his yes, and how long; that count says when. A new build has no card page to wait
-in: its waiter is the ask's, `lem ask page` at the Mac or the task's thread in his Inbox, and it
+in: its waiter is the ask's, and past his yes an ask's one place is the task's thread in his
+Inbox, with no page at the Mac; and it
 needs a sign of his last message again, as the `heard` stamp was.

@@ -353,9 +353,11 @@ after the full review, calls the owner for one that is not green, and the owner 
 afterwards; "change land owner", and then the owner merges each one after its review), what lands,
 the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
-checks. Three more lines are always there. How Lem asks: "A task asks you each question in its thread of
-your Plannotator Inbox, and at the Mac also as one line in the terminal or one Plannotator page
-over the task's session", with no word that
+checks. Three more lines are always there. How Lem asks: "Each question of a task has one place.
+While the task talks with you (its request, its order, its interview or its criteria wait for your
+answer), it asks in its session at the Mac, as one line in the terminal or one Plannotator page over
+the session, and nothing goes to your Inbox. Every other question goes to the task's thread in your
+Plannotator Inbox alone, and you may also type your answer in the task's session", with no word that
 changes it, since a personal rule of his that names another asker would otherwise meet Lem's
 questions turn by turn and wonder which one holds. The three models a task runs on: the builder on Opus at high effort
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
