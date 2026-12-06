@@ -105,7 +105,14 @@ items with no new request; at 170 items this is the page of today.
    The rail's chevron gets even space left and right, and the logo 8 px or more below it. The
    count on a rail icon (`.rbtn em`) is a filled pill over the icon's top-right corner, `99+`
    above 99. The version leaves `#side-version` of `templates/sidebar.html` for the right end of
-   the footer of `templates/status.html`, shown also with the sidebar folded. `templates/bars.html`
+   the footer of `templates/status.html`, shown also with the sidebar folded. It stays on the line
+   of the live sign when the sign's details are open: on the phone the details take a line of
+   their own (`board.css` about 883, `flex-basis: 100%`), so the version stands in the markup
+   between `.st-live` and `.st-details`, with `margin-left: auto` and `flex: none`, and the details
+   go below the sign's line; on a wide screen the details stand beside the sign, before the
+   version (`order`). A long sign or warning wraps inside its own span and leaves the version
+   whole. `test_live_sign.py` adds the case at 375 px with the details open and a long warning:
+   the version's top is the sign's top. `templates/bars.html`
    loses `land on BASE`, and `Topbar.base` goes where nothing reads it; the sidebar's repository
    hover (`views/frame/sidebar.py`) keeps it. Tests that pin today's places change with it:
    `tests/browser/test_feet.py`, `tests/browser/test_views.py`, `tests/browser/test_live_sign.py`,
