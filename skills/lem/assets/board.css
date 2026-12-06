@@ -447,6 +447,30 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .bl-side { grid-row: 1 / span 2; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 46ch; }
 .bl-body { border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .bl-text { overflow-wrap: anywhere; font-size: var(--text-body); line-height: 1.6; max-width: 90ch; }
+/* the backlog's groups fold: each is a <details> whose head is its name and count; a closed one has no box for its items
+   (Chrome keeps one for what a closed <details> hides) */
+.app details.bl-group > summary { list-style: none; cursor: pointer; border-radius: var(--r-sm); }
+.app details.bl-group > summary::-webkit-details-marker { display: none; }
+.app details.bl-group > summary:hover { color: var(--fg); }
+.app details.bl-group > summary h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: inherit; color: inherit; }
+.app details.bl-group > summary .chev { flex: none; font-size: var(--text-xs); transition: transform .15s; }
+.app details.bl-group[open] > summary .chev { transform: rotate(90deg); }
+.app .bl-list { display: flex; flex-direction: column; gap: 4px; }
+.app details.bl-group:not([open]) > .bl-list { display: none; }
+/* an item's file: one line that scrolls sideways when it is longer than the box */
+.app .bl-path { overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; padding: 4px 8px; border-radius: var(--r-sm);
+  background: var(--card-hi); border: 1px solid var(--line); font: var(--text-sm)/20px var(--mono); }
+.app .bl-path code { font: inherit; }
+.app .bl-path + .bl-actions { margin-top: 0; }
+.app .btn.copy[data-js-copy-failed] .copy-label { display: none; }
+/* Read again turns its icon from the click until the read page arrives (backlog.js); where the owner asked for less motion,
+   it says so in words instead */
+@keyframes turn { to { transform: rotate(360deg); } }
+.app .bl-read[data-js-busy] .ic { animation: turn 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .app .bl-read[data-js-busy] .bl-read-word { display: none; }
+  .app .bl-read[data-js-busy]::after { content: "Reading…"; }
+}
 .keys { font-size: var(--text-sm); color: var(--dim); }
 /* a view's line of its keys, a row of the page under the stage, so it shows at the foot of the window and the view scrolls above it */
 .main > .keys { padding: 4px 16px; border-top: 1px solid var(--line); background: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1070,6 +1094,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .fchip.zero i { opacity: .45; }
 .app .fchip.zero em { color: var(--dim); }
 .app .fchip.a-bad:not(.zero) em { color: color-mix(in srgb, var(--bad) 62%, var(--fg)); }
+/* the pills keep room between them across and between their lines, at every width */
+.app .bl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .app .bl-sum { margin: 0; }
 .app .backlog > .bl-bar input { flex: 1 1 260px; }
 

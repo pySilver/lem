@@ -1,13 +1,14 @@
 """The view Backlog, `/HOST/WORKSPACE/backlog` (`board_pages.backlog_page` on `main`): the
 reviewer's items, the undecided ones first, then the backlog's items by the worth each gives
-itself, the reviewer's refuted ones under Decided against; the line of what it holds, the
-filter of the address and its chips."""
+itself, the reviewer's refuted ones under Decided against, each group open or folded as the
+owner left it on his device; the line of what it holds, the filter of the address and its
+chips."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.backlog import Backlog, Shelf
 from lem.board.inputs.layout import KeyGroup, Keys
-from lem.board.views.backlog import filters, groups
+from lem.board.views.backlog import filters, folds, groups
 from lem.board.views.backlog.entry import entry_of
 from lem.board.views.backlog.summary import summary_of
 
@@ -72,11 +73,14 @@ def reviewer_shelf(
     pairs = groups.reviewer_entries(shelved, records)
     if not pairs:
         return None
+    key = groups.REVIEWER
     return Shelf(
-        key="reviewer",
+        key=key,
         look="you",
         name="The reviewer's items",
         title=REVIEWER.format(folder=shelved.reviewer),
+        opens_first=key in folds.OPEN_FIRST,
+        opened=folds.opened(key, world.viewer),
         entries=tuple(entry_of(world, records, entry) for entry, _ in pairs),
     )
 
@@ -94,6 +98,8 @@ def worth_shelves(
             look=group.look,
             name=group.name,
             recessive=group.recessive,
+            opens_first=group.key in folds.OPEN_FIRST,
+            opened=folds.opened(group.key, world.viewer),
             entries=tuple(entry_of(world, records, entry) for entry in found),
         )
         for group, found in kept

@@ -17,25 +17,27 @@ class Added(Input, frozen=True, kw_only=True):
 
 
 class Holds(Input, frozen=True, kw_only=True):
-    """What the owner may do with an item: the task that builds it and the words after it
-    (`(parked) builds this item.`); else the line that starts a task from it in a session and,
-    for a reviewer's item that waits for him, the line that drops it, each of which a button
-    copies, with their note; or why no line would keep its path."""
+    """What the owner may do with an item: the line that starts a task from it in a session
+    and, for a reviewer's item that waits for him, the line that drops it, each of which a
+    button copies, with their note; and the task that builds it with the words after it
+    (`(parked) builds this item.`), beside the start line that Lem refuses while that task
+    holds the item."""
 
     held_by: Link | None = None
     held: Plain | None = None
-    typed: Plain | None = None
+    typed: Plain
     drop: Plain | None = None
     note: Plain | None = None
-    bad: Plain | None = None
 
 
 class Entry(Input, frozen=True, kw_only=True):
-    """An item: its key, its title, its worth, its tags (`held by SLUG`, `undecided`,
-    `today`), the place in the code it names and why that place no longer resolves, who added
-    it, its text, and what the owner may do with it."""
+    """An item: its key, its file's path from the main checkout's root, its title, its worth,
+    its tags (`held by SLUG`, `undecided`, `today`), the place in the code it names and why
+    that place no longer resolves, who added it, its text, and what the owner may do with
+    it."""
 
     key: Plain
+    path: Plain
     title: Inline
     worth: Worth
     tags: tuple[Chip, ...] = ()
@@ -48,14 +50,17 @@ class Entry(Input, frozen=True, kw_only=True):
 
 class Shelf(Input, frozen=True, kw_only=True):
     """A group of items (the reviewer's, `Worth doing`, `Later`, `No verdict in the item`,
-    `Decided against`): its key, its look, its name and hover, whether it stands back, and its
-    items."""
+    `Decided against`): its key, its look, its name and hover, whether it stands back, whether
+    it opens on a device where the owner never opened or folded it, whether it is open as the
+    page draws it (as he left it on this device, else as it opens first), and its items."""
 
     key: Plain
     look: Look
     name: Plain
     title: Plain | None = None
     recessive: bool = False
+    opens_first: bool = False
+    opened: bool = False
     entries: tuple[Entry, ...]
 
 

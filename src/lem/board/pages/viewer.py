@@ -42,6 +42,8 @@ def viewer_of(request: Request) -> Viewer:
         width=who.prefs.pw,
         head_open=who.prefs.head,
         side_width=who.prefs.sw,
+        shelves_open=who.prefs.opened,
+        shelves_shut=who.prefs.shut,
     )
 
 

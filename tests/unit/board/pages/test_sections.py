@@ -323,15 +323,72 @@ def test_backlog_filters_have_stable_ids_and_items_their_lines_to_copy() -> None
         f"item-{shelves.CHECK_ITEM.key}",
     ]
     assert not board.all(tag="form")
-    lines = [
-        code.words()
-        for code in reviewer.one(id_=f"item-{shelves.RECEIPT_ITEM.key}").all(tag="code")
-    ]
-    assert lines == [
-        f"/lem new {shelves.RECEIPT_PATH}",
-        f"lem proposals drop {shelves.RECEIPT_PATH}",
+    item = reviewer.one(id_=f"item-{shelves.RECEIPT_ITEM.key}")
+    assert item.one(cls="bl-path").words() == shelves.RECEIPT_PATH
+    assert copied(item) == [
+        ("Copy start command", f"/lem new {shelves.RECEIPT_PATH}"),
+        ("Copy drop command", f"lem proposals drop {shelves.RECEIPT_PATH}"),
     ]
     assert board.one(id_="group-no").has("recessive")
+
+
+def copied(item: Node) -> list[tuple[str, str | None]]:
+    """The buttons of an item's actions: the words each shows, and the line it copies."""
+    return [
+        (button.one(cls="copy-label").words(), button.attrs["data-copy-text-value"])
+        for button in item.one(cls="bl-actions").all(tag="button")
+    ]
+
+
+def test_each_backlog_item_shows_its_path_and_buttons_that_only_copy() -> None:
+    """Criterion 11: each item shows its file's path on a line of its own, and buttons that
+    copy, through the board's one copy control, the start command and, for a reviewer's item
+    that waits, the drop command; a held item keeps its task's link beside its start
+    command. No button runs anything: each is a copy."""
+    board = read(Page(frame=for_view("backlog", "Backlog"), backlog=shelves.BACKLOG))
+    held = board.one(id_=f"item-{shelves.CHECK_ITEM.key}")
+    assert held.one(cls="bl-path").words() == shelves.CHECK_ITEM.path
+    assert copied(held) == [("Copy start command", shelves.CHECK_ITEM.holds.typed)]
+    link = held.one(cls="bl-actions").one(tag="a")
+    assert shelves.CHECK_ITEM.holds.held_by is not None
+    assert link.attrs["href"] == shelves.CHECK_ITEM.holds.held_by.href
+    footer = board.one(id_=f"item-{shelves.FOOTER_ITEM.key}")
+    assert copied(footer) == [("Copy start command", shelves.FOOTER_ITEM.holds.typed)]
+    for button in board.one(id_="bl-groups").all(tag="button"):
+        assert button.attrs["data-controller"] == "copy"
+        assert button.attrs["data-action"] == "copy#copy"
+        assert button.has("copy")
+
+
+def test_each_backlog_group_folds_and_opens_as_the_view_draws_it() -> None:
+    """Criterion 12: each group is a fold whose head is its name and count; it is open as
+    the view draws it, and says whether it opens first, for the controller."""
+    folds = msgspec.structs.replace(
+        shelves.BACKLOG,
+        shelves=tuple(
+            msgspec.structs.replace(shelf, opened=shelf.key in {"later", "reviewer"})
+            for shelf in shelves.BACKLOG.shelves
+        ),
+    )
+    board = read(Page(frame=for_view("backlog", "Backlog"), backlog=folds))
+    drawn = {
+        group.attrs["data-key"]: (
+            "open" in group.attrs,
+            "data-opens-first" in group.attrs,
+        )
+        for group in board.all(cls="bl-group")
+    }
+    assert drawn == {
+        "reviewer": (True, True),
+        "yes": (False, True),
+        "later": (True, False),
+        "no": (False, False),
+    }
+    later = board.one(id_="group-later")
+    assert later.tag == "details"
+    head = later.all(tag="summary")[0]
+    assert head.attrs["data-action"] == "click->backlog#fold"
+    assert head.one(tag="h2").words() == "Later 1"
 
 
 def test_the_switcher_keeps_the_whole_workspace_name_on_one_machine() -> None:

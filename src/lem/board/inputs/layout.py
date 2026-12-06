@@ -19,7 +19,8 @@ class Viewer(Input, frozen=True, kw_only=True):
     came straight through the tailnet door (where a click opens a session a task lacks, at the
     Mac), whether it is the Hotwire Native app (every link a whole visit); and the cookie: the
     folded columns, the folded sidebar and its width in pixels, the panel across the whole
-    width, its width in pixels, and the task's header open."""
+    width, its width in pixels, the task's header open, and the backlog's groups the owner
+    opened and those he folded, by their keys."""
 
     host: Plain
     workspace: Plain
@@ -38,6 +39,8 @@ class Viewer(Input, frozen=True, kw_only=True):
     width: int | None = None
     head_open: bool = False
     side_width: int | None = None
+    shelves_open: tuple[Plain, ...] = ()
+    shelves_shut: tuple[Plain, ...] = ()
 
 
 class Head(Input, frozen=True, kw_only=True):

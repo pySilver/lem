@@ -59,6 +59,7 @@ QUERY_TEXT = (
 RECEIPT_PATH = f"{STATE}/read-the-receipt-s-total-by-its-label.md"
 RECEIPT_ITEM = Entry(
     key="-read-the-receipt-s-total-by-its-label",
+    path=f"{STATE}/read-the-receipt-s-total-by-its-label.md",
     title="Read the receipt's total by its label",
     worth="later",
     tags=(
@@ -77,13 +78,14 @@ RECEIPT_ITEM = Entry(
         drop=f"lem proposals drop {STATE}/read-the-receipt-s-total-by-its-label.md",
         note=(
             "Start a task from it in a session at the Mac. To drop it, ask a session, or "
-            "run the drop line: the day's record of the proposals keeps the drop, so no "
+            "run the drop command: the day's record of the proposals keeps the drop, so no "
             "later reviewer proposes it again."
         ),
     ),
 )
 CHECK_ITEM = Entry(
     key="-the-export-s-check-fails-by-chance",
+    path=f"{STATE}/the-export-s-check-fails-by-chance.md",
     title="The export's check fails by chance",
     worth="later",
     tags=(
@@ -107,10 +109,12 @@ CHECK_ITEM = Entry(
             "(parked) builds this item. It leaves the backlog with that task's landing, and "
             "is undecided again when the task is dropped."
         ),
+        typed=start(f"{STATE}/the-export-s-check-fails-by-chance.md"),
     ),
 )
 FOOTER_ITEM = Entry(
     key="invoice-footer-wraps",
+    path="docs/backlog/invoice-footer-wraps.md",
     title="The invoice footer wraps on A5",
     worth="yes",
     tags=(TODAY,),
@@ -120,6 +124,7 @@ FOOTER_ITEM = Entry(
 )
 QUERY_ITEM = Entry(
     key="export-in-one-query",
+    path="docs/backlog/export-in-one-query.md",
     title="Read the monthly export in one query",
     worth="later",
     tags=(TODAY,),
@@ -129,6 +134,7 @@ QUERY_ITEM = Entry(
 )
 LINT_ITEM = Entry(
     key="-run-make-lint-before-each-commit",
+    path=f"{STATE}/run-make-lint-before-each-commit.md",
     title="Run make lint before each commit",
     worth="no",
     tags=(TODAY,),
@@ -207,9 +213,18 @@ BACKLOG = Backlog(
                 "What the night and the retro proposed and the reviewer passed, in "
                 ".lem/state/backlog: start a task or drop it"
             ),
+            opens_first=True,
+            opened=True,
             entries=(RECEIPT_ITEM, CHECK_ITEM),
         ),
-        Shelf(key="yes", look="gate", name="Worth doing", entries=(FOOTER_ITEM,)),
+        Shelf(
+            key="yes",
+            look="gate",
+            name="Worth doing",
+            opens_first=True,
+            opened=True,
+            entries=(FOOTER_ITEM,),
+        ),
         Shelf(key="later", look="you", name="Later", entries=(QUERY_ITEM,)),
         Shelf(
             key="no",

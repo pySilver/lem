@@ -320,6 +320,11 @@ def test_backlog_and_other_views_keep_the_key_line_at_the_foot(
         backlog_item(board, f"browser-case-{number:02d}", f"Browser case {number:02d}")
     page = window((1200, 720)).pages[0]
     visit(page, f"{board.url}/backlog", "#backlog")
+    # every group open, as the list was before the groups folded, with no scroll of the view
+    page.evaluate(
+        "() => document.querySelectorAll('#bl-groups details.bl-group')"
+        ".forEach(group => { group.open = true })"
+    )
     keys = page.locator("#backlog-keys")
     status = page.locator("#status")
     _, foot, _, height = box(keys)

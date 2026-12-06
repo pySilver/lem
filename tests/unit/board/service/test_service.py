@@ -243,6 +243,33 @@ def test_the_cookie_keeps_the_sidebars_width_and_an_old_cookie_with_none_still_r
     assert prefs.prefs_of(f"lem_board={quote('{"sw":true}')}").sw is None
 
 
+def test_the_cookie_keeps_the_backlogs_folds_and_an_old_cookie_with_none_still_reads() -> (
+    None
+):
+    """Criterion 12 of task board-quirks-copy-mark-and-spacing: the groups the owner opened or
+    folded are one short object of the cookie (`bl`, `true` for open), each key a group of the
+    backlog; a cookie that 0.4.25 wrote, with the sidebar's width of this release or without
+    it, reads as before with no group named."""
+    for old in (
+        '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true}',
+        '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true,"sw":280}',
+    ):
+        found = prefs.prefs_of(f"lem_board={quote(old)}")
+        assert (found.folded, found.rail, found.pw, found.head) == (
+            ("done",),
+            True,
+            640,
+            True,
+        )
+        assert (found.opened, found.shut) == ((), ())
+    told = '{"sw":280,"bl":{"no":true,"later":true,"yes":false,"gone":true,"unset":1}}'
+    found = prefs.prefs_of(f"lem_board={quote(told)}")
+    assert (found.sw, found.opened, found.shut) == (280, ("later", "no"), ("yes",))
+    for wrong in ('{"bl":["no"]}', '{"bl":"no"}', '{"bl":null}'):
+        found = prefs.prefs_of(f"lem_board={quote(wrong)}")
+        assert (found.opened, found.shut) == ((), ()), wrong
+
+
 def test_a_workspace_goes_on_the_list_once_from_a_worktree_and_examples_stay_out(
     tmp_path: Path,
 ) -> None:

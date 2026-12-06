@@ -38,6 +38,9 @@ BY_WORTH = (
     Group("no", "Decided against", "quiet", recessive=True),
 )
 
+# The key of the reviewer's group, beside the worths.
+REVIEWER = "reviewer"
+
 # The worths an item may give itself; any other word, or none, is `unset`.
 WORTHS: Mapping[str, Worth] = MappingProxyType(
     {group.key: group.key for group in BY_WORTH if group.key != UNSET}

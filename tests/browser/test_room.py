@@ -167,6 +167,9 @@ def test_the_long_list_shows_as_many_cards_and_items_whole_as_today_and_cuts_no_
     cards = rows_of(page, "#col-build article.tc", CARD_PARTS, bar=True)
     assert len(cards) == long_list.CARDS
     visit(page, f"{long_board.url}/backlog", "#backlog")
+    # the long list's items are all of Later, which opens folded on a device where the owner
+    # never opened it (task board-quirks-copy-mark-and-spacing, criterion 12)
+    page.locator("#group-later > summary").click()
     items = rows_of(page, "#bl-groups details.bl-item > summary", ITEM_PARTS, bar=False)
     assert len(items) == len(long_list.ITEMS)
     for row in (*cards, *items):
@@ -199,7 +202,7 @@ def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     visit(page, f"{board.url}/backlog", "#backlog")
     item = page.locator("#item-invoice-footer-wraps")
     item.locator("summary").tap()
-    expect(item.get_by_role("button", name="Copy the start command")).to_be_visible()
+    expect(item.get_by_role("button", name="Copy start command")).to_be_visible()
     yield "backlog-item"
 
 

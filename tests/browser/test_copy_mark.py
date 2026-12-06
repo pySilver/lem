@@ -28,7 +28,7 @@ COPY = "svg:has(use[href='#i-copy'])"
 # Each copy icon of the board, by where it stands: the page, the fold that holds it (opened
 # first), its button.
 RESUME = "button[title='Copy the resume command']"
-START = "button[title='Copy the start command']"
+START = "button[title='Copy start command']"
 PLACES = (
     ("the Branch line", RECEIPT, "", None, "#fact-branch button"),
     ("an artifact's path", RECEIPT, "/artifacts/task.md", None, ".av-meta button"),
