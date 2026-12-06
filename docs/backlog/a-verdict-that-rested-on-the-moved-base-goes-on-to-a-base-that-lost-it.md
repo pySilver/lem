@@ -19,6 +19,5 @@ task to add exactly the missing test, and a revert of it inside the gap round.
 A verdict goes on to the new tip by design: the merge agent's text says so for `Base: another
 round.`, and the checks run on the new base. A rule that a read with a call on the base carries
 only onto a base with the tree it read closes this, and makes each round whose base moved once
-more take one more read. That trade belongs with the proof of a carry, which
-`a-proposal-of-a-rebased-tip-ends-his-approval-after-two-more-clean-rebases.md` holds for the
-owner's approval.
+more take one more read. That trade belongs with the proof of a carry, which for the owner's
+approval is git's merge of the tip he approved onto the new base (`carry.proposed_carries`).

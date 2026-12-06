@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, cast
 from msgspec.structs import replace
 
 from fakes.git import ModelGit
-from lem.app.landing import base, item_carry
+from lem.app.landing import base, item_carry, propose_onto
 from lem.model.landing import merge_texts, proposal_carry, propose
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, Standing
@@ -68,12 +68,14 @@ class Story:
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Proposal:
     """The proposal after the last rebase and its run: the record and the world it was made
-    on, the proposal with its judgment, and the merge read it carried, if any."""
+    on, the proposal with its judgment, the merge read it carried, if any, and the fact that
+    only `propose` asks git (`propose_onto.approved`)."""
 
     record: Record
     world: World
     proposed: Proposed
     read: MergeRead | None
+    onto: bool = False
 
 
 def seen(git: ModelGit, where: Path, record: Record, now: World) -> World:
@@ -196,15 +198,21 @@ def moved_again(story: Story) -> Story:
 
 
 def proposal(story: Story) -> Proposal:
-    """The new proposal after the last rebase and its run, judged as `propose` judges it."""
+    """The new proposal after the last rebase and its run, judged as `propose` judges it,
+    with git's merge of the tip he approved onto the base now, which `propose` asks."""
     context, tip = story.context, story.rebased[-1]
     now = world(
         base=context.world.base, tip=tip, tree=story.git.tree(context.worktree, tip)
     )
     now = seen(story.git, context.worktree, story.record, now)
+    landing = story.record.landing
+    assert landing is not None
+    onto = propose_onto.approved(story.git, context.worktree, landing, now)
     made = propose.made(story.record, now, ())
-    judged, read = proposal_carry.judged(story.record, now, made)
-    return Proposal(record=story.record, world=now, proposed=judged, read=read)
+    judged, read = proposal_carry.judged(story.record, now, made, onto=onto)
+    return Proposal(
+        record=story.record, world=now, proposed=judged, read=read, onto=onto
+    )
 
 
 def told(

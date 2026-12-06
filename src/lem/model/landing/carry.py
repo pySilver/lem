@@ -7,6 +7,15 @@ A review carries over a rebase only where that merge is clean and is the new tip
 same tree id, so the same content and modes; matching patch ids are not enough. A must-fix the
 review left stays open through any carry. A merge read carries over a clean rebase with its real
 verdict, and over a conflict only where one read of the resolution found nothing.
+
+The owner's approval of the tip proposed before carries by one more proof, its own and no
+review's: git's merge of that tip onto origin's base as it is now is clean and is the tree of the
+tip now, which holds that base (`onto`, which only `propose` asks git, in
+`app/landing/propose_onto.py`). It judges one clean rebase and many alike, a builder's
+resolution whose tree is that merge too, and never keeps a tip whose tree differs. It counts
+only while his approval on record is of the tip proposed before (`approved_tip`), so a read with
+no approval of his carries as before; the read carries by it only while his approval still
+stands after the new proposal (`proposal_carry.judged`).
 """
 
 from typing import TYPE_CHECKING
@@ -45,18 +54,31 @@ def source(landing: Landing, target: World | Proposed) -> Sha | None:
     return review.tip if reviewed == review.tip else None
 
 
-def proposed_carries(landing: Landing, world: World) -> bool:
+def approved_tip(landing: Landing) -> Sha | None:
+    """The tip proposed before, while his approval on record is of it: the one tip whose merge
+    onto origin's base as it is now can carry his approval (`onto`); else None."""
+    proposed, approval = landing.proposed, landing.standing
+    if proposed is None or approval is None or approval.tip != proposed.tip:
+        return None
+    return proposed.tip
+
+
+def proposed_carries(landing: Landing, world: World, *, onto: bool = False) -> bool:
     """Whether the tip proposed before is the change now: the same tip on the base its checks
     ran on, or the same tip that `base` put on origin's base as it is now and that holds it,
-    so that it merges as that tip; or the tip whose review a rebase git showed carried onto
-    the tip now (`land.tip_carry` on `main`, `same` and `rebase`), or that review's tip with
-    only the items Lem filed after it, as git proved (`World.proposal_items_from`), over each
-    clean rebase that review carried over."""
+    so that it merges as that tip; or, while his approval on record is of the tip proposed
+    before, the tip now whose tree is git's merge of that tip onto origin's base as it is now
+    (`onto`); or the tip whose review a rebase git showed carried onto the tip now
+    (`land.tip_carry` on `main`, `same` and `rebase`), or that review's tip with only the items
+    Lem filed after it, as git proved (`World.proposal_items_from`), over each clean rebase that
+    review carried over."""
     proposed = landing.proposed
     if proposed is None:
         return False
     if proposed.tip == world.tip:
         return proposed.base == world.base or moved_base.put_on(landing, world)
+    if onto and approved_tip(landing) is not None:
+        return True
     reviewed = source(landing, world)
     if reviewed is None:
         return False
@@ -77,13 +99,17 @@ def latest(landing: Landing) -> MergeRead | None:
     return None if last.verdict is None or last.no_answer else last
 
 
-def read_carries(landing: Landing, world: World) -> MergeRead | None:
+def read_carries(
+    landing: Landing, world: World, *, onto: bool = False
+) -> MergeRead | None:
     """The merge agent's read of the tip proposed before, carried onto the tip a clean rebase
-    made; else None."""
+    made, by the proofs of `proposed_carries` (`onto` too, which its caller gives only while
+    his approval stands after the new proposal); else None."""
     proposed, read = landing.proposed, latest(landing)
     if proposed is None or read is None or proposed.tip == world.tip:
         return None
-    return moved(read, world) if proposed_carries(landing, world) else None
+    carries = proposed_carries(landing, world, onto=onto)
+    return moved(read, world) if carries else None
 
 
 def moved(read: MergeRead, world: World) -> MergeRead:

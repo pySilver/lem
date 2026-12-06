@@ -174,7 +174,9 @@ def decide(
     )
     if isinstance(adopt, Refusal):
         return adopt
-    proposed, read = proposal_carry.judged(record, world, made(record, world, careful))
+    proposed, read = proposal_carry.judged(
+        record, world, made(record, world, careful), onto=facts.approved_onto
+    )
     return Proposal(
         push=world.remote != world.tip,
         adopt=adopt,
@@ -182,6 +184,8 @@ def decide(
         read=read,
         careful=careful,
         notes=notes,
-        approval=proposal_carry.approval(record, world, proposed),
+        approval=proposal_carry.approval(
+            record, world, proposed, onto=facts.approved_onto
+        ),
         own_land=world.rules.own_land,
     )

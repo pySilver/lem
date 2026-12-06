@@ -65,7 +65,8 @@ change on the new base. If the read names a gap that a builder closes, the board
 task's session one time. If the merge agent called you for a commit, the merge of that commit
 stays yours.
 
-After a rebase or conflict, approval stands if a review covers the change. The approved criteria
+After a rebase or conflict, approval stands if a review covers the change. It also stands if git's
+merge of the commit you approved onto the new base gives the same files. The approved criteria
 must also stay the same. A reason for "not green" in other words is the same reason. If a reason
 is new, your approval waits until that reason goes. The pull request says when your approval does
 not stand, and why. Approve the pull request again if your approval ends.
