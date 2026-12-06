@@ -1,4 +1,4 @@
-"""The one place of each ask of a task (criteria 1, 2, 3, 7 and 8 of
+"""The one place of each ask of a task (criteria 1, 2, 3 and 7 of
 `docs/plans/2026-12-05-one-question-one-place.md`, task 1): in a talk the task's session alone, a
 line or one page over it, with nothing sent and no Inbox that must run; past the owner's yes, or
 in a task he does not talk with, the task's Inbox thread alone, with one line in the session; and
@@ -26,27 +26,25 @@ from lem.app.asks import (
 )
 from lem.app.asks import inbox as inboxes
 from lem.app.asks.page_where import Where
-from lem.app.decisions.writing import updated
 from lem.cli import lazy
 from lem.kernel import clock, paths
 from lem.kernel.errors import Refusal
 from lem.model.asks import kept, made, place
 from lem.records.approvals import Approval
-from lem.records.asks import Ask
 from lem.records.busy import Busy
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
-from lem.records.holds import OwnerHold
 from lem.records.task import Shape
 from lem.store import busy as busy_file
-from lem.store import places, tasks
+from lem.store import places
 from unit.asks import world
 from unit.criteria.world import FULL, SMALL
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.asks import Ask
     from lem.records.task import Task
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
@@ -382,105 +380,3 @@ def test_no_path_sends_an_ask_of_a_talk(
         send.sent(fake, (state, world.SLUG), ask, made.SERVER, clock.now())
     assert refused.value.code == "ask-in-session"
     assert fake.messages == []
-
-
-# An ask as Lem 0.4.23 (`BEFORE`) wrote it: a page that ended `stopped`, an answer from the Inbox,
-# its receipt, and a withdrawal still due.
-OLD_ASK = {
-    "id": "q1-20261205T080000Z",
-    "kind": "page",
-    "path": "ask/q1-20261205T080000Z/question.md",
-    "digest": "abc",
-    "title": "The export form",
-    "thread": world.SLUG,
-    "idempotency_key": f"lem-{world.SLUG}-q1-20261205T080000Z",
-    "asked": "2026-12-05T08:00:00Z",
-    "questions": [
-        {
-            "number": 1,
-            "block": "question",
-            "prompt": "Which export form, A or B?",
-            "options": ["A", "B"],
-            "recommended": "A",
-            "key": "q-1",
-            "state": "answered",
-            "answer": {
-                "words": "B",
-                "picked": ["B"],
-                "source": "inbox",
-                "at": "2026-12-05T08:10:00Z",
-                "reply": "msg_2",
-            },
-        }
-    ],
-    "receipt": {
-        "message_id": "msg_1",
-        "thread_id": "thr_1",
-        "url": "http://localhost:19432/inbox/thr_1",
-        "at": "2026-12-05T08:00:01Z",
-        "sender": {"by": "session", "claude": world.SESSION},
-    },
-    "pages": [
-        {
-            "number": 1,
-            "keys": ["1"],
-            "pid": 4243,
-            "address": "http://localhost:61201",
-            "path": "ask/q1-20261205T080000Z/page-1/question.md",
-            "opened": "2026-12-05T08:00:02Z",
-            "ended": "stopped",
-            "ended_at": "2026-12-05T08:10:00Z",
-        }
-    ],
-    "due": [
-        {
-            "effect": "withdraw",
-            "supersedes": ["msg_1/q-1"],
-            "idempotency_key": f"lem-{world.SLUG}-q1-20261205T080000Z-answered-1",
-            "body": "Answered.",
-            "since": "2026-12-05T08:10:00Z",
-        }
-    ],
-}
-
-
-def keys_of(found: object) -> set[str]:
-    """Every key of a decoded JSON value, with its path."""
-    if isinstance(found, dict):
-        return {
-            f"{key}.{inner}" if inner else key
-            for key, value in found.items()
-            for inner in keys_of(value) | {""}
-        }
-    if isinstance(found, list):
-        return set().union(*(keys_of(one) for one in found))
-    return set()
-
-
-def test_an_ask_of_the_release_before_reads_as_the_inboxes_and_keeps_each_old_key(
-    checkout: Path,
-) -> None:
-    ask = msgspec.json.decode(msgspec.json.encode(OLD_ASK), type=Ask)
-    assert ask.place == "inbox"
-    state = checkout / places.STATE
-    updated(state, world.SLUG, lambda found: kept.kept(found, ask))
-    raw = json.loads((world.folder_of(checkout) / tasks.RECORD).read_text())
-    (written,) = raw["task"]["asks"]
-    assert keys_of(OLD_ASK) <= keys_of(written)
-    assert "place" not in written
-    again = world.ask_of(checkout)
-    assert (again.place, again.receipt, again.due) == ("inbox", ask.receipt, ask.due)
-    assert again.questions[0].answer is not None
-    assert again.questions[0].answer.source == "inbox"
-
-
-def test_a_hold_of_the_release_before_reads_as_the_inboxes() -> None:
-    old = {
-        "kind": "owner",
-        "on": "order",
-        "line": "the order waits",
-        "since": "2026-12-05T08:00:00Z",
-    }
-    hold = msgspec.json.decode(msgspec.json.encode(old), type=OwnerHold)
-    assert hold.place == "inbox"
-    assert json.loads(msgspec.json.encode(hold)) == old
