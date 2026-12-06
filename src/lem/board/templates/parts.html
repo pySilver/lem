@@ -1,6 +1,10 @@
 {% macro icon(name, cls='ic') -%}
 {% if name %}<svg class="{{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>{% endif %}
 {%- endmacro %}
+{# the count on an icon of the folded rail: a small pill, "99+" above 99 #}
+{% macro badge(count) -%}
+<em>{{ '99+' if count > 99 else count }}</em>
+{%- endmacro %}
 {% macro sprite(symbols) -%}
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="display:none">
 {% for name, symbol in symbols.items() %}<symbol id="i-{{ name }}" viewBox="{{ symbol.viewBox }}">{{ symbol.body | safe }}</symbol>{% endfor %}
@@ -34,8 +38,8 @@
 {% macro note(part) -%}
 {% if part %}<div class="act-note a-{{ part.look }}" role="status">{{ icon(part.icon) }}<div>{{ part.said | inline | safe }}</div></div>{% endif %}
 {%- endmacro %}
-{% macro copy(words, label) -%}
-<button class="ibtn" type="button" title="{{ label }}" aria-label="{{ label }}" data-controller="copy" data-action="copy#copy" data-copy-text-value="{{ words }}">{{ icon('copy') }}<span class="copy-failed" role="status">Copy failed</span></button>
+{% macro copy(words, label, shown=false) -%}
+<button class="{{ 'btn' if shown else 'ibtn' }} copy" type="button" title="{{ label }}" aria-label="{{ label }}" data-controller="copy" data-action="copy#copy" data-copy-text-value="{{ words }}">{{ icon('copy') }}{{ icon('check', 'ic done') }}{% if shown %}<span class="copy-label">{{ label }}</span>{% endif %}<span class="copy-failed" role="status">Copy failed</span></button>
 {%- endmacro %}
 {% macro go(part, cls='') -%}
 <button class="{{ cls }}" type="button" data-action="agterm#go" data-agterm-to-param="{{ part.to | address }}">{{ part.label }}</button>

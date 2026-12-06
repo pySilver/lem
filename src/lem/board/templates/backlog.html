@@ -5,13 +5,14 @@
 {{ p.note(board.note) }}
 <div class="backlog" id="backlog" data-controller="backlog" data-action="keydown@window->backlog#key" data-backlog-base-value="{{ viewer.base }}/backlog">
 <div class="bl-bar"><input type="search" id="bl-query" aria-label="Filter backlog" placeholder="Filter backlog" value="{{ view.query }}" maxlength="200" data-backlog-target="query" data-action="input->backlog#filter keydown->backlog#clear">
-<a href="{{ view.read_again | address }}" class="btn plain" data-hotkey="KeyR">{{ p.icon('rotate') }} Read again</a>
+<a href="{{ view.read_again | address }}" class="btn plain bl-read" data-hotkey="KeyR" data-backlog-target="read">{{ p.icon('rotate') }} <span class="bl-read-word">Read again</span></a>
 <div class="bl-filters">{{ filter(view.every, true) }}{% for part in view.filters %}{{ filter(part) }}{% endfor %}</div>
 <div class="bl-sum"><span data-backlog-target="count"></span>{{ view.summary }}</div></div>
 <div class="backlog" id="bl-groups">
 {% for shelf in view.shelves %}
-<div class="bl-group a-{{ shelf.look }}{% if shelf.recessive %} recessive{% endif %}" id="group-{{ shelf.key }}" data-backlog-target="group">
-<h2 class="lane-head"{% if shelf.title %} title="{{ shelf.title }}"{% endif %}>{{ shelf.name }} <em>{{ shelf.entries | length }}</em></h2>
+<details class="bl-group a-{{ shelf.look }}{% if shelf.recessive %} recessive{% endif %}" id="group-{{ shelf.key }}" data-backlog-target="group" data-key="{{ shelf.key }}"{% if shelf.opens_first %} data-opens-first{% endif %}{% if shelf.opened %} open{% endif %}>
+<summary class="lane-head" data-action="click->backlog#fold"{% if shelf.title %} title="{{ shelf.title }}"{% endif %}>{{ p.icon('chevron-right', 'ic chev') }}<h2>{{ shelf.name }} <em>{{ shelf.entries | length }}</em></h2></summary>
+<div class="bl-list">
 {% for entry in shelf.entries %}
 <details class="bl-item" id="item-{{ entry.key }}" data-backlog-target="item" data-worth="{{ entry.worth }}"{% if entry.where_problem %} data-stale{% endif %}>
 <summary class="bl-head"><span class="bl-title">{{ entry.title | inline | safe }}</span><span class="bl-side">{% for tag in entry.tags %}{{ p.chip(tag, native) }}{% endfor %}{{ p.icon('chevron-right', 'ic chev') }}</span>
@@ -19,15 +20,15 @@
 <div class="bl-body">
 {% if entry.added %}<div class="bl-added">{{ entry.added.said }}</div>{% endif %}
 {% if entry.body %}<div class="bl-text">{{ p.document(entry.body) }}</div>{% endif %}
+<div class="bl-path"><code>{{ entry.path }}</code></div>
 <div class="bl-actions">
+{{ p.copy(entry.holds.typed, 'Copy start command', true) }}
+{% if entry.holds.drop %}{{ p.copy(entry.holds.drop, 'Copy drop command', true) }}{% endif %}
 {% if entry.holds.held_by %}{{ p.href(entry.holds.held_by, native) }} {{ entry.holds.held or '' }}{% endif %}
-{% if entry.holds.typed %}<code>{{ entry.holds.typed }}</code>{{ p.copy(entry.holds.typed, 'Copy the start command') }}{% endif %}
-{% if entry.holds.drop %}<code>{{ entry.holds.drop }}</code>{{ p.copy(entry.holds.drop, 'Copy the drop command') }}{% endif %}
-{% if entry.holds.note %}<p>{{ entry.holds.note }}</p>{% endif %}
-{% if entry.holds.bad %}<p class="bad">{{ entry.holds.bad }}</p>{% endif %}
 </div>
+{% if entry.holds.note %}<p class="bl-note">{{ entry.holds.note }}</p>{% endif %}
 </div></details>
-{% endfor %}</div>
+{% endfor %}</div></details>
 {% endfor %}
 {% if view.empty %}<p class="empty">{{ view.empty }}</p>{% endif %}
 <p class="empty" data-backlog-target="none" data-js-out>No items match the filter.</p>

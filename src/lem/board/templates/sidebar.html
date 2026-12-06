@@ -34,16 +34,16 @@
 <nav class="rail" id="rail" data-part aria-label="Workspace views">
 {% for view in side.views %}
 <a class="rbtn{% if view.look %} a-{{ view.look }}{% endif %}" href="{{ view.href | address }}" data-hotkey="Key{{ view.kbd | upper }}" title="{{ view.rail_title }}" aria-label="{{ view.rail_title }}"{% if view.current %} aria-current="true"{% endif %}>
-{{ p.icon(view.icon) }}{% if view.count %}<em>{{ view.count }}</em>{% endif %}
+{{ p.icon(view.icon) }}{% if view.count %}{{ p.badge(view.count) }}{% endif %}
 </a>
 {% endfor %}
 {% if side.flags %}<hr>{% endif %}
 {% for flag in side.flags %}
-<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon(flag.icon) }}{% if flag.count is not none %}<em>{{ flag.count }}</em>{% endif %}</span>
+<span class="rbtn {{ flag.kind }}{% if flag.look %} a-{{ flag.look }}{% endif %}" title="{{ flag.title }}" aria-label="{{ flag.title }}">{{ p.icon(flag.icon) }}{% if flag.count is not none %}{{ p.badge(flag.count) }}{% endif %}</span>
 {% endfor %}
 </nav>
 <div class="side-foot" id="side-foot" data-part>{% set switch = side.switcher %}{% include 'switcher.html' %}
 <button class="ibtn" id="side-fold" type="button" data-action="fold#side" title="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar" aria-label="{{ 'Unfold' if viewer.rail else 'Fold' }} the sidebar">{{ p.icon('chevron-left') }}</button>
 </div>
-<div class="side-version" id="side-version" title="The release of Lem that serves this board">Lem {{ side.version }}</div>
 </aside>
+<div class="side-grip" id="side-grip" role="separator" aria-orientation="vertical" aria-label="The sidebar's width" data-controller="splitter" data-action="pointerdown->splitter#side dblclick->splitter#sideReset" title="Drag to resize. Double-click for the usual width."></div>

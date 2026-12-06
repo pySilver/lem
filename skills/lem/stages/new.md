@@ -11,7 +11,7 @@ task that `lem task show SLUG` gives `part_of` or `parts`, also read `stages/fea
 ## Open the task
 
 The part of the session where the owner typed the request. The night takes the same steps, with no
-talk to copy. The board starts no task: it shows a backlog item's line `/lem new PATH` to copy.
+talk to copy. The board starts no task: a backlog item's button copies its line `/lem new PATH`.
 
 1. **An ask that is a ticket.** When the ask is a ticket's id or its URL and `lem settings show`
    gives a `tracker`, the tracker reads it (`load-skill` the skill `tracker.kind` names, its

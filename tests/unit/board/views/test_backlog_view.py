@@ -15,6 +15,7 @@ from msgspec import structs
 from fixtures.board.frame import SEARCH
 from fixtures.board.moments import BASE, NOW
 from fixtures.board.shelves import BACKLOG, KEYS
+from lem.board import prefs
 from lem.board.views import pages
 from lem.board.views.backlog import groups, holds, search, view
 from lem.board.views.backlog.read import REVIEWER, read
@@ -86,7 +87,8 @@ def test_each_backlog_item_gives_only_the_lines_its_place_and_holder_allow(
     assert undecided.holds.typed == f"/lem new {path}"
     assert undecided.holds.drop == f"lem proposals drop {path}"
     assert held.holds.held_by and held.holds.held_by.label in held.holds.held_by.href
-    assert held.holds.typed is None and held.holds.drop is None
+    held_path = f"{REVIEWER}/{held.key.removeprefix('-')}.md"
+    assert (held.holds.typed, held.holds.drop) == (f"/lem new {held_path}", None)
     no = next(shelf for shelf in found.shelves if shelf.name == "Decided against")
     (refuted,) = no.entries
     assert refuted.holds.drop is None
@@ -203,3 +205,92 @@ def test_with_no_read_the_view_says_so_and_the_key_counts_nothing(
     assert shown.shelves == ()
     assert groups.undecided(None, records_of(seen)) is None
     assert search.search_rows(None, records_of(seen), BASE) == ()
+
+
+def entry_at(path: str, *, reviewer: bool = False, worth: str = "later") -> Entry:
+    """An item read at `path`, as the read names it."""
+    stem = path.rsplit("/", 1)[-1].removesuffix(".md")
+    return Entry(
+        path=path, key=f"-{stem}" if reviewer else stem, reviewer=reviewer, worth=worth
+    )
+
+
+def test_an_item_whose_name_has_a_space_or_a_quote_gets_both_lines_to_copy(
+    tmp_path: Path,
+) -> None:
+    """Criterion 11 and decision 10: every item has the start line, also one whose name has
+    a character the shell splits on or reads; the start line keeps the path as it is, which
+    `lem task open` takes whole, and the drop line, a line of the shell, quotes it."""
+    viewer = laid(tmp_path).viewer
+    spaced = "docs/backlog/fix special cases.md"
+    folder = holds.holds_of(viewer, entry_at(spaced), None)
+    assert (folder.typed, folder.drop) == (f"/lem new {spaced}", None)
+    quoted = ".lem/state/backlog/the owner's receipt.md"
+    reviewers = holds.holds_of(viewer, entry_at(quoted, reviewer=True), None)
+    assert reviewers.typed == f"/lem new {quoted}"
+    assert reviewers.drop == (
+        "lem proposals drop '.lem/state/backlog/the owner'\"'\"'s receipt.md'"
+    )
+    plain = ".lem/state/backlog/read-the-total.md"
+    kept = holds.holds_of(viewer, entry_at(plain, reviewer=True), None)
+    assert kept.drop == f"lem proposals drop {plain}"
+
+
+def test_a_held_item_keeps_its_task_and_gets_the_start_line_too(
+    tmp_path: Path,
+) -> None:
+    """Decision 7: a held item has the start line beside its task's link; run, Lem refuses
+    it with that task's name."""
+    seen = laid(tmp_path)
+    found = view.backlog(seen, Wanted())
+    entries = {entry.key: entry for shelf in found.shelves for entry in shelf.entries}
+    held = entries["-the-export-s-check-fails-by-chance"]
+    assert held.holds.held_by is not None
+    assert held.holds.typed == (
+        "/lem new .lem/state/backlog/the-export-s-check-fails-by-chance.md"
+    )
+    assert held.path == ".lem/state/backlog/the-export-s-check-fails-by-chance.md"
+    assert (
+        entries["invoice-footer-wraps"].path == "docs/backlog/invoice-footer-wraps.md"
+    )
+
+
+def test_the_reviewers_items_and_worth_doing_open_first_and_the_others_fold(
+    tmp_path: Path,
+) -> None:
+    """Criterion 12: on a device where the owner never opened or folded a group, the
+    reviewer's items and Worth doing open, and Later and Decided against are folded."""
+    found = view.backlog(laid(tmp_path), Wanted())
+    drawn = {shelf.key: (shelf.opens_first, shelf.opened) for shelf in found.shelves}
+    assert drawn == {
+        "reviewer": (True, True),
+        "yes": (True, True),
+        "later": (False, False),
+        "no": (False, False),
+    }
+
+
+def test_a_group_the_owner_opened_or_folded_is_drawn_as_he_left_it(
+    tmp_path: Path,
+) -> None:
+    """Criterion 12: a group he opens or folds stays so on his device: the cookie names it,
+    and the page draws it so, whatever it opens as first."""
+    seen = laid(tmp_path)
+    viewer = structs.replace(
+        seen.viewer, shelves_open=("no", "later"), shelves_shut=("yes",)
+    )
+    found = view.backlog(replace(seen, viewer=viewer), Wanted())
+    drawn = {shelf.key: (shelf.opens_first, shelf.opened) for shelf in found.shelves}
+    assert drawn == {
+        "reviewer": (True, True),
+        "yes": (True, False),
+        "later": (False, True),
+        "no": (False, True),
+    }
+
+
+def test_the_cookie_names_each_group_the_backlog_draws() -> None:
+    """The cookie's keys of the groups are the view's own, so that no fold names a group the
+    page does not draw."""
+    keys = {groups.REVIEWER, *(group.key for group in groups.BY_WORTH)}
+    assert set(prefs.SHELVES) == keys

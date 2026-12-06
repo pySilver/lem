@@ -155,7 +155,6 @@ SIDEBAR = Sidebar(
         name="shop",
         title="shop: 4 wait for you · 2 build · 1 in checks and review\n/work/shop",
     ),
-    version=release.running(),
 )
 
 
@@ -265,7 +264,7 @@ SEARCH = Search(
         ),
     ),
 )
-TOPBAR = Topbar(title="Tasks", base="main")
+TOPBAR = Topbar(title="Tasks")
 FRAME = Frame(
     viewer=VIEWER,
     head=Head(
@@ -284,6 +283,7 @@ FRAME = Frame(
         read=NOW,
         look="example tasks: no forge is asked",
         live="live-studio-shop",
+        version=release.running(),
     ),
     search=SEARCH,
     keys=Keys(

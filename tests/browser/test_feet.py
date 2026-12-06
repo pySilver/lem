@@ -1,6 +1,6 @@
 """Hold the inner space of the feet of the sidebar and of a column, on a computer and at two phone
-widths: the machine's box and the release of Lem stand where the rows of the views stand, and
-their words start where a view's icon starts; in the rail the arrow stands on the axis of the
+widths: the machine's box stands where the rows of the views stand, and its words start where a
+view's icon starts (the release of Lem stands in the footer, `test_live_sign.py`); in the rail the arrow stands on the axis of the
 icons above it; and the way to the older tasks at Done's foot, and the way back on their page, are
 quiet rows: dim words after the clock, no underline, in the accent under the pointer, the first
 with a card's edges and its words where a card's words start.
@@ -131,7 +131,6 @@ def test_the_sidebars_foot_stands_where_the_rows_of_the_views_stand(
         icon = row.locator("svg.ic")
         row_x, _, row_w, _ = box(row)
         icon_x, _, _, _ = box(icon)
-        words_end = row.evaluate(CONTENT_END)
         machine = page.locator("#ws-switcher summary")
         expect(machine.locator(".ws-host")).to_have_text(HOST)
         same(box(machine)[0], row_x, (screen, "the machine's box"))
@@ -141,10 +140,6 @@ def test_the_sidebars_foot_stands_where_the_rows_of_the_views_stand(
         for words in (".ws-host", ".ws-name"):
             start = machine.locator(words).evaluate(TEXT_START)
             same(start, icon_x, (screen, words))
-        version = page.locator("#side-version")
-        expect(version).to_be_in_viewport()
-        same(version.evaluate(TEXT_START), icon_x, (screen, "the release"))
-        same(version.evaluate(CONTENT_END), words_end, (screen, "the release's end"))
 
 
 def test_the_rails_arrow_stands_on_the_axis_of_its_icons(
@@ -170,7 +165,6 @@ def test_the_rails_arrow_stands_on_the_axis_of_its_icons(
         expect(arrow).to_be_visible()
         same(center(arrow), axis, (screen, "the arrow"))
         expect(page.locator("#ws-switcher")).to_be_hidden()
-        expect(page.locator("#side-version")).to_be_hidden()
 
 
 def ended(board: Board) -> None:

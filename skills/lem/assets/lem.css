@@ -9,7 +9,9 @@
    - Five text sizes and no others: 11, 12, 13, 14 and 16 px (--text-xs to --text-xl). The body is
      13 px, and 14 px on a phone (under 701 px, the board's phone width). A field the owner types
      into takes --text-field, 16 px on a phone, so that iOS does not zoom in. No size is above
-     16 px: a title shows by its weight, not by its size.
+     16 px: a title shows by its weight, not by its size. One exception: the number of a count on
+     a rail icon of the board (board.css, .rbtn em) is 10 px, as the owner asked it in smaller type
+     than the 11 px of every other count; it is the only size under 11 px.
    - Labels are words in sentence case, 12 px and dim, never spaced capitals.
    - Every line is 1 px. A state shows by a fill or a color, never by a thicker line. Two marks are
      no line: the actor's bar of 3 px (inset 3px 0 0), which says who acts, and the focus ring of

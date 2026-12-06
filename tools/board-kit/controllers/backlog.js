@@ -8,16 +8,35 @@
 // items shown, Enter opens or closes the one under it, S copies the line that starts a task from it,
 // and / goes to the field. The item the address names (#item-KEY, its file's stem, after a `-` for a reviewer's item, as the search's row of an item links to it) opens, takes the
 // cursor and comes into view, when the page comes and when the address's # changes.
+//
+// The groups fold. A group the owner opens or folds by its head stays so on the device: the cookie keeps it (`bl`, the
+// group's key with true for open), and the server draws the page with it. Else a group opens as the server says it opens
+// first (data-opens-first). A filter, words or a pill, opens each group that holds a hit and stores nothing; when the
+// filter goes, each group is again as the owner left it. A link to an item, and J and K, open the group of the item
+// they reach and store nothing. An update of the page (a push's morph, which keeps the `open` of a <details>, app.js)
+// opens and folds no group.
+//
+// Read again (R clicks it) is marked busy, its icon turning, from the start of its own visit (`turbo:visit` to its
+// address) until a page arrives (`turbo:load`) or its request fails; a push's morph, and a task frame's failed
+// request, leave the mark.
 import { Controller } from '@hotwired/stimulus'
+import { read, write } from './prefs.js'
 
 export default class extends Controller {
-  static targets = ['query', 'item', 'group', 'none', 'count', 'chip']
+  static targets = ['query', 'item', 'group', 'none', 'count', 'chip', 'read']
   static values = { base: String }
 
   connect () {
+    this.drawn = null
     this.onMorph = () => this.filter(false)
     this.onHash = () => this.named()
+    this.onVisit = ev => { if (this.reads(ev.detail?.url)) this.readTarget.setAttribute('data-js-busy', '') }
+    this.onLoad = () => this.readDone()
+    this.onFailed = ev => { if (this.reads(ev.detail?.request?.url)) this.readDone() }
     document.addEventListener('turbo:morph', this.onMorph)
+    document.addEventListener('turbo:visit', this.onVisit)
+    document.addEventListener('turbo:load', this.onLoad)
+    document.addEventListener('turbo:fetch-request-error', this.onFailed)
     window.addEventListener('hashchange', this.onHash)
     this.filter(false)
     this.named()
@@ -25,7 +44,45 @@ export default class extends Controller {
 
   disconnect () {
     document.removeEventListener('turbo:morph', this.onMorph)
+    document.removeEventListener('turbo:visit', this.onVisit)
+    document.removeEventListener('turbo:load', this.onLoad)
+    document.removeEventListener('turbo:fetch-request-error', this.onFailed)
     window.removeEventListener('hashchange', this.onHash)
+  }
+
+  // whether an address is Read again's
+  reads (url) {
+    return Boolean(url) && this.hasReadTarget && String(url) === this.readTarget.href
+  }
+
+  readDone () {
+    if (this.hasReadTarget) this.readTarget.removeAttribute('data-js-busy')
+  }
+
+  // the owner opens or folds a group by its head: the device keeps it (the click's own default does the fold)
+  fold (ev) {
+    const group = ev.currentTarget.closest('details')
+    if (!group) return
+    const told = this.told()
+    write({ bl: { ...told, [group.dataset.key]: !group.open } })
+  }
+
+  // the groups the owner opened (true) or folded (false) on this device
+  told () {
+    const told = read().bl
+    return told && typeof told === 'object' && !Array.isArray(told) ? told : {}
+  }
+
+  // a group as the owner left it on this device, else as it opens first
+  kept (group) {
+    const mine = this.told()[group.dataset.key]
+    return typeof mine === 'boolean' ? mine : group.hasAttribute('data-opens-first')
+  }
+
+  // the group of an item, open on the screen only
+  reach (item) {
+    const group = item.closest('details.bl-group')
+    if (group) group.open = true
   }
 
   // the item the address names, open, under the cursor and in view; words in the field that hide it go, and the
@@ -36,6 +93,7 @@ export default class extends Controller {
     const item = id.startsWith('item-') ? this.itemTargets.find(node => node.id === id) : null
     if (!item) return
     if (item.hasAttribute('data-js-out') && this.hasQueryTarget && this.queryTarget.value) { this.queryTarget.value = ''; this.filter(false) }
+    this.reach(item)
     item.open = true
     for (const other of this.itemTargets) other.toggleAttribute('data-js-cur', other === item)
     requestAnimationFrame(() => item.scrollIntoView({ block: 'start' }))
@@ -69,8 +127,16 @@ export default class extends Controller {
       item.toggleAttribute('data-js-out', !hit)
       if (hit) shown++
     }
-    for (const group of this.groupTargets) group.toggleAttribute('data-js-out', !group.querySelector('[data-backlog-target="item"]:not([data-js-out])'))
     const filtered = Boolean(words.length || state.worth || state.only)
+    // the groups open or fold only when the filter changed, so that an update of the page leaves them as they are
+    const drawn = JSON.stringify([words, state.worth, state.only])
+    const changed = drawn !== this.drawn
+    this.drawn = drawn
+    for (const group of this.groupTargets) {
+      const hit = Boolean(group.querySelector('[data-backlog-target="item"]:not([data-js-out])'))
+      group.toggleAttribute('data-js-out', !hit)
+      if (changed) group.open = filtered ? hit || group.open : this.kept(group)
+    }
     if (this.hasNoneTarget) this.noneTarget.toggleAttribute('data-js-out', !(filtered && !shown && this.itemTargets.length))
     if (this.hasCountTarget) this.countTarget.textContent = filtered ? `${shown} of ${this.itemTargets.length} shown · ` : ''
     // the chips carry the words typed, so that a pick keeps them
@@ -120,6 +186,7 @@ export default class extends Controller {
     const at = shown.indexOf(this.current())
     const next = shown[at < 0 ? (step > 0 ? 0 : shown.length - 1) : Math.min(shown.length - 1, Math.max(0, at + step))]
     for (const item of this.itemTargets) item.toggleAttribute('data-js-cur', item === next)
+    this.reach(next)
     next.scrollIntoView({ block: 'nearest' })
   }
 

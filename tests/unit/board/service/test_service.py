@@ -227,6 +227,49 @@ def test_a_cookie_nested_past_the_limit_is_no_preference_and_each_part_is_checke
     assert prefs.prefs_of(None) == prefs.Prefs()
 
 
+def test_the_cookie_keeps_the_sidebars_width_and_an_old_cookie_with_none_still_reads() -> (
+    None
+):
+    """Criterion 4 of task board-quirks-copy-mark-and-spacing: the sidebar's width is one
+    number beside the panel's, read only inside 168 to 320 px; a cookie that 0.4.25 wrote,
+    with no such number, reads as before."""
+    old = '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true}'
+    found = prefs.prefs_of(f"lem_board={quote(old)}")
+    assert found == prefs.Prefs(folded=("done",), rail=True, pw=640, head=True)
+    assert found.sw is None
+    for width, read in ((168, 168), (280, 280), (320, 320), (100, None), (400, None)):
+        told = f'{{"pw":640,"sw":{width}}}'
+        assert prefs.prefs_of(f"lem_board={quote(told)}").sw == read, width
+    assert prefs.prefs_of(f"lem_board={quote('{"sw":true}')}").sw is None
+
+
+def test_the_cookie_keeps_the_backlogs_folds_and_an_old_cookie_with_none_still_reads() -> (
+    None
+):
+    """Criterion 12 of task board-quirks-copy-mark-and-spacing: the groups the owner opened or
+    folded are one short object of the cookie (`bl`, `true` for open), each key a group of the
+    backlog; a cookie that 0.4.25 wrote, with the sidebar's width of this release or without
+    it, reads as before with no group named."""
+    for old in (
+        '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true}',
+        '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true,"sw":280}',
+    ):
+        found = prefs.prefs_of(f"lem_board={quote(old)}")
+        assert (found.folded, found.rail, found.pw, found.head) == (
+            ("done",),
+            True,
+            640,
+            True,
+        )
+        assert (found.opened, found.shut) == ((), ())
+    told = '{"sw":280,"bl":{"no":true,"later":true,"yes":false,"gone":true,"unset":1}}'
+    found = prefs.prefs_of(f"lem_board={quote(told)}")
+    assert (found.sw, found.opened, found.shut) == (280, ("later", "no"), ("yes",))
+    for wrong in ('{"bl":["no"]}', '{"bl":"no"}', '{"bl":null}'):
+        found = prefs.prefs_of(f"lem_board={quote(wrong)}")
+        assert (found.opened, found.shut) == ((), ()), wrong
+
+
 def test_a_workspace_goes_on_the_list_once_from_a_worktree_and_examples_stay_out(
     tmp_path: Path,
 ) -> None:

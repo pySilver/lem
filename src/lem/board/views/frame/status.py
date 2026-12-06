@@ -4,12 +4,14 @@ draws in the browser from the facts the server gives it here. The server knows w
 files, when it last looked at GitHub, and which open pull requests a missed look starves
 (`starved.py`); only the browser knows whether its stream is up and how much time passed since.
 With no pull request open the board asks GitHub nothing, and the sign's details say so in place
-of the last look's age."""
+of the last look's age. At the footer's right end stands the release of the Lem that serves the
+board, which the server reads once at its start."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.inputs.layout import Statusbar
 from lem.board.views.frame import starved
+from lem.kernel import release
 
 if TYPE_CHECKING:
     from lem.board.views.world import World
@@ -43,6 +45,7 @@ def statusbar(world: World, problems: tuple[str, ...] = ()) -> Statusbar:
         missed=round(max(hungry.values())) if hungry else None,
         warning=starved.warning(world, hungry) if hungry else None,
         live=f"live-{viewer.host}-{viewer.workspace}",
+        version=release.running(),
     )
 
 

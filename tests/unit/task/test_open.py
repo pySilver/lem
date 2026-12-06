@@ -544,3 +544,32 @@ def test_the_one_tracked_backlog_item_his_words_name_is_the_tasks_item(
         (where.checkout / name).write_text("# An item\n")
     opened(where, ask=ask)
     assert read(where, "gift-note").task.backlog_item == held
+
+
+@pytest.mark.parametrize(
+    ("ask", "held"),
+    [
+        ("docs/backlog/fix special cases.md", "docs/backlog/fix special cases.md"),
+        ("  docs/backlog/fix special cases.md\n", "docs/backlog/fix special cases.md"),
+        ("docs/backlog/the owner's receipt.md", "docs/backlog/the owner's receipt.md"),
+        ("docs/backlog/no such item.md", None),
+        ("docs/other/fix special cases.md", None),
+    ],
+    ids=["space", "trimmed", "quote", "no-file", "not-backlog"],
+)
+def test_an_item_whose_whole_ask_is_its_path_is_the_tasks_item_whatever_its_name(
+    tmp_path: Path, ask: str, held: str | None
+) -> None:
+    """Decision 10 of task board-quirks-copy-mark-and-spacing: the board's start line of an
+    item whose name has a space or a quote, run alone, claims that item, where the path among
+    words found only its last word (`cases.md`)."""
+    where = workspace(tmp_path)
+    for name in (
+        "docs/backlog/fix special cases.md",
+        "docs/backlog/the owner's receipt.md",
+        "docs/other/fix special cases.md",
+    ):
+        (where.checkout / name).parent.mkdir(parents=True, exist_ok=True)
+        (where.checkout / name).write_text("# An item\n")
+    opened(where, ask=ask)
+    assert read(where, "gift-note").task.backlog_item == held

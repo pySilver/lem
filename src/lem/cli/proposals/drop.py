@@ -3,9 +3,9 @@
     lem proposals drop PATH
 
 PATH is the item's path from the main checkout, `.lem/state/backlog/NAME.md`, or whole. A session
-runs it on the owner's word (`stages/status.md`, "A reviewer's item"), and the board shows it as a
-line to copy; the envelope's `result.proposals` names the proposals whose records keep the drop
-(`addons/proposals/dropping.py`).
+runs it on the owner's word (`stages/status.md`, "A reviewer's item"), and the board's button
+"Copy drop command" copies it; the envelope's `result.proposals` names the proposals whose records
+keep the drop (`addons/proposals/dropping.py`).
 """
 
 import click

@@ -27,8 +27,8 @@
 
 /* ---- the shell ---- */
 html, body { height: 100%; overflow: hidden; }
-.shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); height: 100vh; }
-@media (max-width: 1100px) { .shell { grid-template-columns: 216px minmax(0, 1fr); } }
+/* the sidebar is 200 px wide, or the width the owner dragged it to (--sw, from the cookie: 168 to 320 px) */
+.shell { position: relative; display: grid; grid-template-columns: var(--sw, 200px) minmax(0, 1fr); height: 100vh; }
 /* the main column: the bar, the stage, the view's line of its keys when it has one, and the status line */
 .main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; }
 .ic { width: auto; height: auto; font-size: var(--text-lg); }
@@ -85,22 +85,28 @@ html, body { height: 100%; overflow: hidden; }
 .vbtn[aria-current="true"] .ic { color: var(--accent-ink); }
 .vbtn em { margin-left: auto; font-size: var(--text-xs); font-weight: 500; font-style: normal; font-variant-numeric: tabular-nums; color: var(--dim); }
 .vbtn kbd { margin-left: 4px; }
-/* the foot: the workspace, and at its end the arrow that folds the sidebar, which stays at the foot of the rail;
-   under it, in small type, the release of Lem that serves the board, which the rail does not show. The foot
-   takes the side space of the views: its box stands where their rows stand, and the words in the box and the
-   release start where a row's icon starts */
-.side-foot { margin-top: auto; padding: 8px 8px 4px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+/* the foot: the workspace, and at its end the arrow that folds the sidebar, which stays at the foot of the rail.
+   The foot takes the side space of the views: its box stands where their rows stand, and the words in the box
+   start where a row's icon starts */
+.side-foot { margin-top: auto; padding: 8px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
 .side-foot > :not(#side-fold) { flex: 1; min-width: 0; }
-.side-version { padding: 0 16px 12px; font: 500 var(--text-xs)/16px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the grip on the sidebar's right edge, over its line: a drag gives the sidebar the owner's width (splitter.js), as
+   the panel's grip does; the folded rail and the phone's drawer have none */
+.side-grip { position: absolute; top: 0; bottom: 0; left: calc(var(--sw, 200px) - 4px); width: 8px; cursor: col-resize; z-index: 7; touch-action: none; }
+.side-grip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
+.side-grip:hover::after, .side-grip.drag::after { background: var(--accent); }
+.shell.railed .side-grip { display: none; }
 /* the sidebar folded to a rail: the mark, what waits, the views, the marks of a notice, each an icon
    with its count, and at the foot the arrow, turned to the right, that unfolds it */
 .shell.railed { grid-template-columns: 56px minmax(0, 1fr); }
 .shell.railed .side > :not(.brand, .rail, .side-foot) { display: none !important; }
-.shell.railed .brand { grid-template-columns: 32px; justify-content: center; justify-items: center; padding: 12px 0 4px; gap: 8px; }
+.shell.railed .brand { grid-template-columns: 32px; justify-content: center; justify-items: center; padding: 12px 0; gap: 8px; }
 .shell.railed .brand > :not(.mark) { display: none; }
 .shell.railed .side-foot { justify-content: center; padding: 16px 0; }
 .shell.railed .side-foot > :not(#side-fold) { display: none; }
-.shell.railed #side-fold .ic { transform: scaleX(-1); }
+/* the arrow turned to the right, at the size of the rail's icons: the glyph of chevron-left stands 32 of its 512
+   units left of its box's middle, so turned it stands as much right of it, and it moves back to the rail's middle */
+.shell.railed #side-fold .ic { font-size: var(--text-xl); transform: translateX(-.0625em) scaleX(-1); }
 .rail { display: none; flex-direction: column; align-items: center; gap: 4px; padding: 0 0 8px; }
 .shell.railed .rail { display: flex; }
 .rail hr { width: 24px; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
@@ -108,8 +114,12 @@ html, body { height: 100%; overflow: hidden; }
 .rbtn:hover { background: var(--tile-hi); color: var(--fg); }
 .rbtn[aria-current="true"] { background: var(--tile); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--line); }
 .rbtn .ic { font-size: var(--text-xl); }
-.rbtn em { position: absolute; top: 0; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill); font: 650 var(--text-xs)/14px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; text-align: center;
-  background: var(--tile); color: var(--dim); border: 1px solid var(--line-strong); }
+/* a count on an icon: a small filled pill over the icon's top-right corner, which moves no icon; "99+" above 99.
+   Its number is 10 px, the one size under lem.css's five: the owner asked for it in smaller type than the 11 px of a
+   count elsewhere (task board-quirks-copy-mark-and-spacing, criterion 6) */
+.rbtn em { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 14px; padding: 0 4px; border-radius: var(--r-pill); font: 600 10px/14px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; text-align: center;
+  background: var(--dim); color: var(--bg); }
+.rbtn.a-you em, .rbtn.a-bad em { background: var(--ink); }
 .rbtn.a-you, .rbtn.a-bad { color: var(--ink); }
 .rail .rbtn.demo { color: var(--dim); }
 .side-foot .btn { width: 100%; justify-content: flex-start; font-size: var(--text-body); padding: 4px 8px; }
@@ -117,8 +127,7 @@ html, body { height: 100%; overflow: hidden; }
 /* ---- the bar above a view ---- */
 .bar { display: flex; align-items: center; gap: 8px 16px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--line); min-width: 0; flex-wrap: wrap; }
 .bar h1 { margin: 0; font-size: var(--text-lg); font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
-/* the bar names the view and, quietly, the base its tasks land on, and holds no status */
-.bar .bar-base { color: var(--dim); font-size: var(--text-body); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the bar names the view and holds no status; the base its tasks land on is the hover of the sidebar's repository */
 .bar .meta { gap: 4px; margin-left: auto; }
 /* "Loading ..." over the board of a tab shown again, until the page it missed renders (tools/board-kit/loading.js) */
 .board-loading { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 31; padding: 4px 12px;
@@ -173,7 +182,9 @@ html, body { height: 100%; overflow: hidden; }
 @media (min-width: 701px) {
   .col.folded .col-amber { display: block; flex: none; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--you); outline: 1px solid var(--you); outline-offset: 2px; }
 }
-.ibtn { appearance: none; border: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--dim); flex: none; }
+/* an icon button: its icon in the middle of its box, with no padding of the browser's to push an icon wider than
+   what is left to the right */
+.ibtn { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--dim); flex: none; }
 .ibtn:hover { background: var(--card-hi); color: var(--fg); }
 .ibtn .ic { font-size: var(--text-body); }
 
@@ -392,10 +403,11 @@ kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: 
 .av-meta { font: var(--text-sm)/1.5 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
 .av-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 24px; }
 .av-body.frame { padding: 0; overflow: hidden; }
-/* the line under an artifact, and the count under the files, keep the side space of the artifact's
-   text */
+/* the line under an artifact keeps the side space of the artifact's text; the count under the files
+   starts where the names of their groups start: past the group's 8 px, its chevron of 12 px
+   (`.a-tree .chev`) and the gap of 8 px */
 .art-where { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
-.art-tally { margin: 0; padding: 8px 12px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
+.art-tally { margin: 0; padding: 8px 8px 8px 28px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
 .av-body iframe { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
 pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 /* markdown as a document to read */
@@ -435,15 +447,43 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .bl-side { grid-row: 1 / span 2; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 46ch; }
 .bl-body { border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .bl-text { overflow-wrap: anywhere; font-size: var(--text-body); line-height: 1.6; max-width: 90ch; }
+/* the backlog's groups fold: each is a <details> whose head is its name and count; a closed one has no box for its items
+   (Chrome keeps one for what a closed <details> hides) */
+.app details.bl-group > summary { list-style: none; cursor: pointer; border-radius: var(--r-sm); }
+.app details.bl-group > summary::-webkit-details-marker { display: none; }
+.app details.bl-group > summary:hover { color: var(--fg); }
+.app details.bl-group > summary h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: inherit; color: inherit; }
+.app details.bl-group > summary .chev { flex: none; font-size: var(--text-xs); transition: transform .15s; }
+.app details.bl-group[open] > summary .chev { transform: rotate(90deg); }
+.app .bl-list { display: flex; flex-direction: column; gap: 4px; }
+.app details.bl-group:not([open]) > .bl-list { display: none; }
+/* an item's file: one line that scrolls sideways when it is longer than the box */
+.app .bl-path { overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; padding: 4px 8px; border-radius: var(--r-sm);
+  background: var(--card-hi); border: 1px solid var(--line); font: var(--text-sm)/20px var(--mono); }
+.app .bl-path code { font: inherit; }
+.app .bl-path + .bl-actions { margin-top: 0; }
+.app .btn.copy[data-js-copy-failed] .copy-label { display: none; }
+/* Read again turns its icon from the click until the read page arrives (backlog.js); where the owner asked for less motion,
+   it says so in words instead */
+@keyframes turn { to { transform: rotate(360deg); } }
+.app .bl-read[data-js-busy] .ic { animation: turn 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .app .bl-read[data-js-busy] .bl-read-word { display: none; }
+  .app .bl-read[data-js-busy]::after { content: "Reading…"; }
+}
 .keys { font-size: var(--text-sm); color: var(--dim); }
 /* a view's line of its keys, a row of the page under the stage, so it shows at the foot of the window and the view scrolls above it */
 .main > .keys { padding: 4px 16px; border-top: 1px solid var(--line); background: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- the status line ---- */
 /* One live sign, its words beside its dot; a tap on it shows its details beside it, and both wrap
-   rather than cut a word the owner needs (a failure's own words are long). */
-.status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding: 4px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--dim); background: var(--side); }
-.status .st-details { min-width: 0; overflow-wrap: anywhere; }
+   rather than cut a word the owner needs (a failure's own words are long). At the right end, on the
+   sign's line, the release of Lem that serves the board, whole: its column keeps its width, and the
+   sign and the details share the rest. */
+.status { display: grid; grid-template-columns: auto auto minmax(max-content, 1fr); align-items: baseline; gap: 0 16px; padding: 4px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--dim); background: var(--side); }
+.status .st-live { grid-area: 1 / 1; }
+.status .st-details { grid-area: 1 / 2; min-width: 0; overflow-wrap: anywhere; }
+.status .st-version { grid-area: 1 / 3; justify-self: end; font: 500 var(--text-xs)/16px var(--mono); white-space: nowrap; }
 .beacon { width: 8px; height: 8px; }
 
 /* ---- the workspaces of the machine, when lem serve sends the page ---- */
@@ -492,7 +532,7 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .m-waits.you { color: color-mix(in srgb, var(--you) 58%, var(--fg)); border-color: color-mix(in srgb, var(--you) 55%, transparent); background: color-mix(in srgb, var(--you) 12%, var(--tile)); }
   .side { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(340px, 88vw); transform: translateX(-104%); transition: transform .2s ease; visibility: hidden; }
   /* the drawer folds nothing, but a sidebar folded in a wider window keeps at its foot the arrow that unfolds it */
-  .shell:not(.railed) #side-fold, #beacon { display: none; }
+  .shell:not(.railed) #side-fold, #beacon, .side-grip { display: none; }
   .brand { grid-template-columns: 32px minmax(0, 1fr); }
   .wlist.many { min-height: 114px; }
   .wi, .vbtn { min-height: 44px; }
@@ -538,7 +578,6 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .av-head { padding: 8px 12px; }
   .av-body { padding: 12px 12px 24px; }
   .art-where { padding: 8px 12px; }
-  .art-tally { padding: 8px; }
   .scroll { padding: 12px 12px 24px; }
   .bl-head { grid-template-columns: minmax(0, 1fr); }
   .bl-side { grid-row: auto; grid-column: 1; justify-content: flex-start; }
@@ -762,22 +801,19 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .stage.full .p-grip, .app .stage.native .p-grip { display: none; }
 /* the tabs across the whole width start where the column of 1180 px does */
 .app .stage.full .ptabs::before { content: ""; flex: none; width: max(0px, calc((100% - 1180px) / 2)); margin-right: -4px; }
-/* a stage under 760 px (the sidebar's width beside it: 216 px up to 1100 px of window, 56 px folded) */
-@media (min-width: 701px) and (max-width: 975px) {
-  .app .shell:not(.railed) .panel { width: 100%; border-left: 0; }
-  .app .shell:not(.railed) :is(.p-grip, .p-expand) { display: none; }
-  .app .shell:not(.railed) .stage.v-tasks:has(#task > .panel) .kanban::after { display: none; }
-}
-@media (min-width: 701px) and (max-width: 815px) {
-  .app .shell.railed .panel { width: 100%; border-left: 0; }
-  .app .shell.railed :is(.p-grip, .p-expand) { display: none; }
-  .app .shell.railed .stage.v-tasks:has(#task > .panel) .kanban::after { display: none; }
+/* a stage under 760 px, whatever the sidebar's width beside it, the stage's own width read as a container's;
+   under 700 px of window the panel is the phone's, over the whole screen */
+@media (min-width: 701px) { .app .stage { container: stage / inline-size; } }
+@container stage (max-width: 759px) {
+  .app .panel { width: 100%; border-left: 0; }
+  .app :is(.p-grip, .p-expand) { display: none; }
+  .app .stage.v-tasks:has(#task > .panel) .kanban::after { display: none; }
 }
 .app .p-back { display: none; }
 .app .p-top a.ibtn { color: var(--dim); }
 .app .p-top a.ibtn:hover { color: var(--fg); }
 .app .facts dd > .mono { font-family: var(--mono); }
-.app .ibtn.copy { width: 24px; height: 24px; }
+/* a copy: the check mark stands in place of the copy icon while the copy controller marks it done */
 .app .copy .done, .app .copy[data-js-done] .ic:not(.done) { display: none; }
 .app .copy[data-js-done] .done { display: inline; color: color-mix(in srgb, var(--ok) 58%, var(--fg)); }
 
@@ -853,7 +889,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .a-grp > summary, .app .a-sub > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--r-sm); cursor: pointer; min-width: 0; }
 .app .a-grp > summary::-webkit-details-marker, .app .a-sub > summary::-webkit-details-marker { display: none; }
 .app .a-grp > summary:hover, .app .a-sub > summary:hover { background: var(--tile-hi); }
-.app .a-tree .chev { font-size: var(--text-xs); color: var(--dim); transition: transform .15s; flex: none; }
+.app .a-tree .chev { width: 12px; font-size: var(--text-xs); color: var(--dim); transition: transform .15s; flex: none; }
 .app .a-tree details[open] > summary > .chev { transform: rotate(90deg); }
 .app .a-sub > summary { font-size: var(--text-body); color: var(--fg); padding-left: 8px; }
 .app .a-sub > summary > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -876,11 +912,14 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .p-expand, .app .p-close { display: none; }
   .app .stage.v-tasks:has(#task > .panel) .kanban::after { display: none; }
   .app .ptab { padding: 12px 8px; font-size: var(--text-lg); }
-  .app .a-item, .app .a-grp > summary, .app .a-sub > summary { min-height: 44px; }
+  .app .a-item, .app .a-grp > summary, .app .a-sub > summary, .app details.bl-group > summary { min-height: 44px; }
   .app .a-tree { font-size: var(--text-lg); }
-  /* the phone's sign is a target a thumb finds, and its details take a line of their own */
+  /* the phone's sign is a target a thumb finds, and its details take a line of their own under the sign and
+     the release */
   .app .st-live { padding: 4px 0; }
-  .app .status .st-details { flex-basis: 100%; padding-bottom: 4px; }
+  .app .status { grid-template-columns: minmax(0, 1fr) max-content; }
+  .app .status .st-version { grid-area: 1 / 2; }
+  .app .status .st-details { grid-area: 2 / 1 / 3 / -1; padding-bottom: 4px; }
 }
 
 /* ==== how a task reads: its documents, stories, charts, pictures and reasons ==== */
@@ -1055,6 +1094,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .fchip.zero i { opacity: .45; }
 .app .fchip.zero em { color: var(--dim); }
 .app .fchip.a-bad:not(.zero) em { color: color-mix(in srgb, var(--bad) 62%, var(--fg)); }
+/* the pills keep room between them across and between their lines, at every width */
+.app .bl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .app .bl-sum { margin: 0; }
 .app .backlog > .bl-bar input { flex: 1 1 260px; }
 

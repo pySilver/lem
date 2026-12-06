@@ -14,6 +14,7 @@ from fixtures.board.moments import NOW, ago
 from lem.board.inputs.page import Page
 from lem.board.pages import render
 from lem.board.pages.printing import milliseconds
+from lem.kernel import release
 from unit.board.pages.markup import Parsed
 from unit.board.pages.test_header_and_lines import drawn
 
@@ -41,10 +42,14 @@ def test_the_status_bar_of_every_view_holds_one_live_sign(
     tmp_path: Path, view: View
 ) -> None:
     """Criteria 4 and 6: Tasks, Waits for you, Backlog and Activity draw the same sign, the
-    stream's element, with its hidden line of details, and no other text. The footer is no
-    push part, and the server's facts are a hidden part of their own beside the sign."""
+    stream's element, with its hidden line of details, and no other text but the release of
+    Lem at the footer's right end (task board-quirks-copy-mark-and-spacing, criterion 7). The
+    footer is no push part, and the server's facts are a hidden part of their own beside the
+    sign."""
     footer = drawn(tmp_path, view).one(id_="status")
-    facts, sign, details = [kid for kid in footer.children if not isinstance(kid, str)]
+    facts, sign, version, details = [
+        kid for kid in footer.children if not isinstance(kid, str)
+    ]
     assert footer.attrs == {"class": "status", "id": "status"}
     assert facts.attrs["id"] == "status-facts"
     assert "data-part" in facts.attrs
@@ -60,7 +65,8 @@ def test_the_status_bar_of_every_view_holds_one_live_sign(
     )
     assert "hidden" in details.attrs
     assert "data-turbo-permanent" in details.attrs
-    assert footer.words() == "connecting…"
+    assert version.has("st-version")
+    assert footer.words() == f"connecting… Lem {release.running()}"
     assert not [gone for gone in GONE if gone in footer.raw()]
     assert facts.attrs["data-read"] == str(milliseconds(NOW))
     assert facts.attrs["data-look"] == "example tasks: no forge is asked"

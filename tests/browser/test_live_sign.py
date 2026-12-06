@@ -25,6 +25,7 @@ from lem.app.owner import forge
 from lem.board.duties import forge_look
 from lem.board.duties.memory import MEMORY
 from lem.board.pages import address, observations
+from lem.kernel import release
 from lem.records.task import Task
 from lem.store import tasks
 
@@ -134,7 +135,9 @@ def test_a_green_live_sign_tells_its_details_on_hover_and_on_a_tap(
     for tail, ready in VIEWS[1:]:
         visit(page, f"{board.url}{tail}", ready)
         shows(page, "live", "ok")
-        expect(page.locator("#status")).to_have_text("live", use_inner_text=True)
+        expect(page.locator("#status")).to_have_text(
+            f"live Lem {release.running()}", use_inner_text=True
+        )
         assert "entries" not in page.content()
 
 
@@ -359,3 +362,81 @@ def test_the_sign_reads_whole_at_each_width_in_light_and_dark(
         MEMORY.of(board.checkout).problems.pop(forge_look.PROBLEM, None)
     shows(page, "live", "ok")
     assert sign.evaluate(dot) != red
+
+
+# The first line of a part's words: its top and its bottom.
+FIRST_LINE = """part => {
+  const range = document.createRange()
+  range.selectNodeContents(part)
+  const first = range.getClientRects()[0]
+  return [first.top, first.bottom]
+}"""
+# The right edge of the footer's content: inside its padding.
+FOOTER_END = """part => part.getBoundingClientRect().right
+  - parseFloat(getComputedStyle(part).paddingRight)"""
+
+
+def on_the_signs_line(sign: Locator, version: Locator) -> None:
+    """The release stands on the first line of the sign's words: its middle lies between that
+    line's top and bottom."""
+    top, bottom = sign.evaluate(FIRST_LINE)
+    _, v_top, _, v_height = box(version)
+    assert top <= v_top + v_height / 2 <= bottom, (top, bottom, v_top, v_height)
+
+
+@pytest.mark.parametrize("screen", SCREENS, ids=lambda value: "x".join(map(str, value)))
+def test_the_release_of_lem_stands_at_the_footers_right_end_on_the_signs_line(
+    board: Board, window: OpenWindow, screen: tuple[int, int]
+) -> None:
+    """Task board-quirks-copy-mark-and-spacing, criterion 7: "Lem 0.4.25" stands at the right
+    end of the footer, on the line of the live sign, also with the sidebar folded; the sidebar
+    names no release."""
+    page = window(screen, phone=screen != DESKTOP).pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, f"{board.url}/", "#kanban")
+    footer = page.locator("#status")
+    sign = shows(page, "live", "ok")
+    version = footer.locator(".st-version")
+    expect(version).to_have_text(f"Lem {release.running()}")
+    expect(page.locator("#side-version")).to_have_count(0)
+    folds = (False, True) if screen == DESKTOP else (False,)
+    for folded in folds:
+        if folded:
+            page.locator("#side-fold").click()
+            expect(page.locator("#shell.railed")).to_be_visible()
+        expect(version).to_be_visible()
+        in_screen(version, screen)
+        whole(version)
+        x, _, width, _ = box(version)
+        assert abs(x + width - footer.evaluate(FOOTER_END)) <= 1, (screen, folded)
+        on_the_signs_line(sign, version)
+        apart(sign, version)
+
+
+def test_the_release_keeps_the_signs_line_on_a_phone_with_the_details_and_a_long_warning(
+    board: Board, window: OpenWindow
+) -> None:
+    """Criterion 7 at 375 px: the details open take a line of their own under the sign, and a
+    long warning wraps inside the sign; the release stays whole on the sign's first line."""
+    screen = (375, 812)
+    page = window(screen, phone=True).pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, f"{board.url}/", "#kanban")
+    sign = shows(page, "live", "ok")
+    sign.click()
+    details = page.locator(DETAILS)
+    expect(details).to_be_visible()
+    version = page.locator("#status .st-version")
+    MEMORY.of(board.checkout).problems[forge_look.PROBLEM] = GITHUB
+    try:
+        shows(page, GITHUB, "bad")
+        on_the_signs_line(sign, version)
+        whole(version)
+        whole(sign)
+        in_screen(version, screen)
+        apart(sign, version)
+        apart(details, version)
+        _, s_top, _, s_height = box(sign)
+        assert box(details)[1] >= s_top + s_height - 1
+    finally:
+        MEMORY.of(board.checkout).problems.pop(forge_look.PROBLEM, None)

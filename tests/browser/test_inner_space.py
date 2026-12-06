@@ -198,8 +198,8 @@ SCREENS = (DESKTOP, (375, 812), (430, 932))
 # The least space between a line of text and the edge of its box, inside its border and its bar.
 SIDE = 4
 # The parts made to scroll sideways, whose text goes on under their edge on purpose: the columns,
-# the tabs, a table, a chart and a block of code.
-SIDEWAYS = ".kanban, .ktabs, .ptabs, .tbl, .md table, .chart-svg, pre"
+# the tabs, a table, a chart, a block of code and a backlog item's path.
+SIDEWAYS = ".kanban, .ktabs, .ptabs, .tbl, .md table, .chart-svg, pre, .bl-path"
 # Every fold of the page open, so that the check reaches what a fold holds; the machine's menu
 # opens alone, as it covers the foot of the sidebar.
 UNFOLDED = """() => {

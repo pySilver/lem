@@ -18,8 +18,9 @@ class Viewer(Input, frozen=True, kw_only=True):
     the Mac of the joined board that relays it), whether a joined board relays it, whether it
     came straight through the tailnet door (where a click opens a session a task lacks, at the
     Mac), whether it is the Hotwire Native app (every link a whole visit); and the cookie: the
-    folded columns, the folded sidebar, the panel across the whole width, its width in pixels,
-    and the task's header open."""
+    folded columns, the folded sidebar and its width in pixels, the panel across the whole
+    width, its width in pixels, the task's header open, and the backlog's groups the owner
+    opened and those he folded, by their keys."""
 
     host: Plain
     workspace: Plain
@@ -37,6 +38,9 @@ class Viewer(Input, frozen=True, kw_only=True):
     full: bool = False
     width: int | None = None
     head_open: bool = False
+    side_width: int | None = None
+    shelves_open: tuple[Plain, ...] = ()
+    shelves_shut: tuple[Plain, ...] = ()
 
 
 class Head(Input, frozen=True, kw_only=True):
@@ -59,11 +63,10 @@ class Phonebar(Input, frozen=True, kw_only=True):
 
 
 class Topbar(Input, frozen=True, kw_only=True):
-    """The bar above the view: its name, and the base branch its tasks land on (`main`). It
-    holds no status: the view says its own."""
+    """The bar above the view: its name. It holds no status: the view says its own, and the
+    base branch its tasks land on is the hover of the sidebar's repository."""
 
     title: Plain
-    base: Plain
 
 
 class Statusbar(Input, frozen=True, kw_only=True):
@@ -71,8 +74,9 @@ class Statusbar(Input, frozen=True, kw_only=True):
     of what is wrong (the page's look bad) and the sign's words for it (`1 file does not read`),
     when the workspace's files were read, when the board last looked at the forge or the words
     in place of a look (`GitHub not asked yet`), the seconds of the longest wait of the open
-    pull requests a missed look starves at that read and the hover that names them, and the id
-    of the sign the stream draws."""
+    pull requests a missed look starves at that read and the hover that names them, the id
+    of the sign the stream draws, and the release of the Lem that serves the board (`0.4.25`),
+    at the footer's right end."""
 
     problems: tuple[Plain, ...] = ()
     bad: Plain | None = None
@@ -82,6 +86,7 @@ class Statusbar(Input, frozen=True, kw_only=True):
     missed: int | None = None
     warning: Plain | None = None
     live: Plain
+    version: Plain
 
 
 class KeyGroup(Input, frozen=True, kw_only=True):

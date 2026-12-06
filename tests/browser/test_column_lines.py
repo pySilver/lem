@@ -101,22 +101,21 @@ def whole(part: Locator) -> None:
 
 
 def bar_names_the_view(page: Page, title: str, screen: tuple[int, int]) -> None:
-    """Criteria 1 and 6: the bar holds the view's name and the base, and no status."""
+    """Criteria 1 and 6: the bar holds the view's name, and no status; the base its tasks
+    land on is the sidebar's repository hover only (task board-quirks-copy-mark-and-spacing,
+    criterion 8)."""
     bar = page.locator("#bar")
     name = bar.locator("h1")
-    base = bar.locator(".bar-base")
     expect(name).to_have_text(title)
-    expect(base).to_have_text("land on main")
+    expect(bar.locator(".bar-base")).to_have_count(0)
     expect(bar.locator(".chip")).to_have_count(0)
     expect(bar.locator(".sum")).to_have_count(0)
     whole(name)
-    whole(base)
-    apart(name, base)
-    in_screen(base, screen)
+    in_screen(name, screen)
     if screen[0] > PHONE_WIDTH:
         search = bar.locator(".bar-search")
         expect(search).to_be_visible()
-        apart(base, search)
+        apart(name, search)
 
 
 def line_under_its_name(page: Page, key: str, said: str, *, phone: bool) -> None:
