@@ -6,5 +6,6 @@ facts, which change with each draw, are a part of their own, with nothing perman
 <footer class="status" id="status">
 <i class="st-facts{% if status.problems %} bad{% endif %}" id="status-facts" data-part hidden data-read="{{ status.read | milliseconds }}"{% if status.looked %} data-looked="{{ status.looked | milliseconds }}"{% endif %}{% if status.look %} data-look="{{ status.look }}"{% endif %}{% if status.missed is not none %} data-missed="{{ status.missed * 1000 }}" data-warning="{{ status.warning }}"{% endif %}{% if status.bad %} data-bad="{{ status.bad }}" data-bad-lines="{{ status.problems | join('\n') }}"{% endif %}></i>
 <span class="st-live" id="{{ status.live }}" data-turbo-permanent data-controller="stream" data-stream-url-value="{{ frame.head.stream }}" data-stream-since-value="{{ frame.head.version }}" data-action="click->stream#toggle keydown.enter->stream#toggle keydown.space->stream#toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="{{ status.live }}-details">connecting…</span>
+<span class="st-version" id="status-version" title="The release of Lem that serves this board">Lem {{ status.version }}</span>
 <span class="st-details" id="{{ status.live }}-details" data-turbo-permanent hidden></span>
 </footer>

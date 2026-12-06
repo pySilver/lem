@@ -1,6 +1,10 @@
 {% macro icon(name, cls='ic') -%}
 {% if name %}<svg class="{{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>{% endif %}
 {%- endmacro %}
+{# the count on an icon of the folded rail: a small pill, "99+" above 99 #}
+{% macro badge(count) -%}
+<em>{{ '99+' if count > 99 else count }}</em>
+{%- endmacro %}
 {% macro sprite(symbols) -%}
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="display:none">
 {% for name, symbol in symbols.items() %}<symbol id="i-{{ name }}" viewBox="{{ symbol.viewBox }}">{{ symbol.body | safe }}</symbol>{% endfor %}

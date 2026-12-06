@@ -2,9 +2,10 @@
 the board's own state from its one cookie, whether the page is for this Mac, whether it may act,
 and whether it is the Hotwire Native app (`serve.prefs_of` and `board_pages.Ctx` on `main`).
 
-The cookie `lem_board` holds the folded columns, the folded sidebar, the panel's width and
-whether it is expanded, and whether a task's header shows its details on a phone, as JSON; a
-cookie that does not read, or is nested past what Python reads, is no preference.
+The cookie `lem_board` holds the folded columns, the folded sidebar and its width, the panel's
+width and whether it is expanded, and whether a task's header shows its details on a phone, as
+JSON; a cookie that does not read, or is nested past what Python reads, is no preference. A cookie
+of 0.4.25, which has no sidebar's width, reads as the usual width.
 """
 
 import re
@@ -24,6 +25,10 @@ COOKIE = "lem_board"
 # holds (`serve.PANEL_WIDTHS` on `main`).
 NARROWEST = 300
 WIDEST = 4000
+# The sidebar's widths a dragged width may take, in px: the owner's limits
+# (board-quirks-copy-mark-and-spacing, criterion 4), the same as `splitter.js` holds a drag to.
+SIDE_NARROWEST = 168
+SIDE_WIDEST = 320
 # A request relayed by a joined board, and its mark of a page the owner reads on that board's
 # Mac, where his agterm runs (`addons/peers/requests.py`).
 HOP = "Lem-Hop"
@@ -41,6 +46,7 @@ class Prefs(msgspec.Struct, frozen=True, kw_only=True):
     pw: int | None = None
     full: bool = False
     head: bool = False
+    sw: int | None = None
 
 
 class Asker(msgspec.Struct, frozen=True, kw_only=True):
@@ -61,17 +67,24 @@ def checked(given: object) -> Prefs:
     if not isinstance(given, dict):
         return Prefs()
     folded = given.get("folded")
-    width = given.get("pw")
-    fits = isinstance(width, int) and not isinstance(width, bool)
     return Prefs(
         folded=tuple(one for one in folded if one in COLUMNS)
         if isinstance(folded, list)
         else (),
         rail=given.get("rail") is True,
-        pw=width if fits and NARROWEST <= width <= WIDEST else None,
+        pw=width_of(given.get("pw"), NARROWEST, WIDEST),
         full=given.get("full") is True,
         head=given.get("head") is True,
+        sw=width_of(given.get("sw"), SIDE_NARROWEST, SIDE_WIDEST),
     )
+
+
+def width_of(given: object, narrowest: int, widest: int) -> int | None:
+    """A width in px the cookie gives, when it is a whole number from `narrowest` to
+    `widest`."""
+    if isinstance(given, bool) or not isinstance(given, int):
+        return None
+    return given if narrowest <= given <= widest else None
 
 
 def prefs_of(header: str | None) -> Prefs:

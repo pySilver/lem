@@ -1,14 +1,12 @@
 """The sidebar of every page of a workspace (`board_pages.sidebar`, `notices` and `rail` on
 `main`): the repository and the beacon, the notices, what waits for the owner, the views with
-their counts, the flags of the folded rail, the switcher of the workspaces, and at its foot the
-release of the Lem that serves the board, which the server reads once at its start."""
+their counts, the flags of the folded rail, and the switcher of the workspaces at its foot."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.names import plural
 from lem.board.inputs.sidebar import Flag, Sidebar
 from lem.board.views.frame import counted, notices, views, waiting
-from lem.kernel import release
 
 if TYPE_CHECKING:
     from lem.board.inputs.sidebar import Notice
@@ -42,7 +40,6 @@ def sidebar(
         views=views.buttons(world, counts, backlog),
         flags=flags(found),
         switcher=switcher,
-        version=release.running(),
     )
 
 

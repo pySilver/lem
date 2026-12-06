@@ -1,8 +1,9 @@
 """The page's head, the phone's bar and the bar above the view (`board_pages.layout` and `topbar`
 on `main`): the title with what builds and what waits, the stream, and the way to a new task where
-the page may act. The bar above the view names the view and the base branch its tasks land on, and
-holds no status: each column of Tasks says its own (`column_line`), each other view counts in its
-own headings, and the status bar says whether the board is live."""
+the page may act. The bar above the view names the view, and holds no status: each column of Tasks
+says its own (`column_line`), each other view counts in its own headings, and the status bar says
+whether the board is live. The base branch the tasks land on is the hover of the sidebar's
+repository."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -73,6 +74,6 @@ def phonebar(world: World, counts: counted.Counted) -> Phonebar:
     )
 
 
-def topbar(world: World, title: str) -> Topbar:
-    """The bar above the view: its name, and the base its tasks land on."""
-    return Topbar(title=title, base=world.place.base)
+def topbar(title: str) -> Topbar:
+    """The bar above the view: its name."""
+    return Topbar(title=title)

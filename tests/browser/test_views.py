@@ -266,12 +266,13 @@ def test_sidebar_fold_survives_the_switch_to_the_drawer_and_back(
 
 @pytest.mark.parametrize("dark", (False, True))
 @pytest.mark.parametrize("phone", (False, True))
-def test_the_sidebar_foot_names_the_release_of_lem_in_a_smaller_type_on_every_view(
+def test_the_footer_names_the_release_of_lem_in_a_smaller_type_on_every_view(
     board: Board, window: OpenWindow, *, phone: bool, dark: bool
 ) -> None:
-    """Criterion 1: each view's sidebar shows, at its foot, the release of the Lem that serves
-    the board, in a type smaller than the views' entries, at a computer and a phone width, in
-    light and dark; on the phone the sidebar is the drawer."""
+    """Criterion 1: each view shows the release of the Lem that serves the board, in a type
+    smaller than the views' entries, at a computer and a phone width, in light and dark; it
+    stands at the right end of the footer (task board-quirks-copy-mark-and-spacing, criterion
+    7), so the phone shows it with the drawer closed."""
     screen = PHONE if phone else DESKTOP
     page = window(screen, phone=phone, dark=dark).pages[0]
     for tail, ready in (
@@ -281,16 +282,11 @@ def test_the_sidebar_foot_names_the_release_of_lem_in_a_smaller_type_on_every_vi
         ("/activity", "#stage"),
     ):
         visit(page, f"{board.url}{tail}", ready)
-        if phone:
-            page.locator('[data-action="drawer#open"]').tap()
-            expect(page.locator("#shell")).to_have_attribute("data-js-drawer", "")
-        shown = page.locator("#side-version")
+        shown = page.locator("#status .st-version")
         expect(shown).to_have_text(f"Lem {release.running()}")
         expect(shown).to_be_in_viewport()
-        foot = box(page.locator("#side-foot"))
-        assert box(shown)[1] >= foot[1] + foot[3] - 1, tail
         sizes = page.evaluate(
-            """() => [document.querySelector('#side-version'),
+            """() => [document.querySelector('#status .st-version'),
                       document.querySelector('#views .vbtn')]
                 .map(part => parseFloat(getComputedStyle(part).fontSize))"""
         )
@@ -301,7 +297,7 @@ def test_the_phones_status_bar_says_live_and_a_warning_alone(
     board: Board, window: OpenWindow
 ) -> None:
     """The phone's status bar is the one live sign: "live", and a warning in its place, in
-    red, with no other text beside it."""
+    red, with no other text beside it but the release of Lem at its right end."""
     page = window(PHONE, phone=True).pages[0]
     visit(page, f"{board.url}/")
     sign = page.locator("#status .st-live")
@@ -312,7 +308,7 @@ def test_the_phones_status_bar_says_live_and_a_warning_alone(
     expect(sign).to_have_class(re.compile(r"\bbad\b"))
     expect(sign).to_be_visible()
     expect(page.locator("#status")).to_have_text(
-        "1 file does not read", use_inner_text=True
+        f"1 file does not read Lem {release.running()}", use_inner_text=True
     )
 
 

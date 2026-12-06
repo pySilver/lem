@@ -76,8 +76,8 @@ class Flag(Input, frozen=True, kw_only=True):
 class Sidebar(Input, frozen=True, kw_only=True):
     """The sidebar: the repository and its hover (`shop · tasks land on main`), the beacon's
     hover and whether it is bad, the notices, the head of what waits (its count and hover), one
-    row for each task that waits, the views, the flags of the folded rail, the switcher of the
-    workspaces, and the release of the Lem that serves the board (`0.4.4`), at its foot."""
+    row for each task that waits, the views, the flags of the folded rail, and the switcher of
+    the workspaces."""
 
     repo: Plain
     repo_title: Plain
@@ -90,4 +90,3 @@ class Sidebar(Input, frozen=True, kw_only=True):
     views: tuple[ViewButton, ...]
     flags: tuple[Flag, ...] = ()
     switcher: Switcher
-    version: Plain

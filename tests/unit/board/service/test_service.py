@@ -227,6 +227,22 @@ def test_a_cookie_nested_past_the_limit_is_no_preference_and_each_part_is_checke
     assert prefs.prefs_of(None) == prefs.Prefs()
 
 
+def test_the_cookie_keeps_the_sidebars_width_and_an_old_cookie_with_none_still_reads() -> (
+    None
+):
+    """Criterion 4 of task board-quirks-copy-mark-and-spacing: the sidebar's width is one
+    number beside the panel's, read only inside 168 to 320 px; a cookie that 0.4.25 wrote,
+    with no such number, reads as before."""
+    old = '{"folded":["done"],"rail":true,"pw":640,"full":false,"head":true}'
+    found = prefs.prefs_of(f"lem_board={quote(old)}")
+    assert found == prefs.Prefs(folded=("done",), rail=True, pw=640, head=True)
+    assert found.sw is None
+    for width, read in ((168, 168), (280, 280), (320, 320), (100, None), (400, None)):
+        told = f'{{"pw":640,"sw":{width}}}'
+        assert prefs.prefs_of(f"lem_board={quote(told)}").sw == read, width
+    assert prefs.prefs_of(f"lem_board={quote('{"sw":true}')}").sw is None
+
+
 def test_a_workspace_goes_on_the_list_once_from_a_worktree_and_examples_stay_out(
     tmp_path: Path,
 ) -> None:

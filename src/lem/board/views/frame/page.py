@@ -54,7 +54,7 @@ def frame(world: World, beside: Beside) -> Frame:
         sidebar=sidebar.sidebar(
             world, counts, beside.backlog, switcher, beside.problems
         ),
-        topbar=bars.topbar(world, title),
+        topbar=bars.topbar(title),
         statusbar=status.statusbar(world, beside.problems),
         search=searched(world, counts, beside),
         keys=keys.keys_of(world.viewer.view, counts) or beside.keys,

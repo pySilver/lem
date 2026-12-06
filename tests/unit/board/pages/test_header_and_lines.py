@@ -54,13 +54,13 @@ def test_the_bar_of_every_view_names_it_and_holds_no_status(
 ) -> None:
     bar = drawn(tmp_path, view).one(id_="bar")
     assert bar.one(tag="h1").words() == title
-    assert bar.one(cls="bar-base").words() == "land on main"
+    assert not bar.all(cls="bar-base")
     assert bar.one(cls="bar-search").attrs["aria-label"] == "Search"
     assert not bar.all(cls="new-task")
     assert not bar.all(cls="chip")
     assert not bar.all(cls="sum")
     said = bar.words()
-    assert said.removeprefix(title) == "land on main"
+    assert said == title
     assert not [gone for gone in GONE if gone in said]
 
 
