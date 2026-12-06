@@ -685,8 +685,9 @@ turns true, say its `say` once.
      line as the refusals below say. A git or `gh` call that failed is no refusal: nothing is
      kept, and the server tries the merge again a few minutes later.
    - When the owner says to land it in his own words in the session, run `lem land next SLUG`
-     first: `TIP` is its `result.inbox_tip`, the tip of the merge question his Inbox holds now, and
-     you run `lem land merge SLUG --by owner --tip TIP`. While the Inbox holds no question of the
+     first, then `lem land merge SLUG --by owner --tip TIP`. `TIP` is the whole commit the owner
+     saw: the `result.inbox_tip` of `lem land next`, the tip of the merge question his Inbox holds
+     now. While the Inbox holds no question of the
      proposed tip (`inbox_tip` is absent or another commit, as when the board's server holds the
      newer question for its explainer page), `lem land next` says so in its `say`: say it in one
      line, merge nothing, and wait for his "merge" again. Add `--message` with the report's commit
