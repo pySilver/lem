@@ -1,0 +1,58 @@
+# A later "go alone" runs to a pull request
+
+careful: yes, because a wrong clear builds a plan the owner asked to read before he read it ("A decision that is the owner's is taken without him"), and the change adds a key to the task's record ("A task's record is lost or wrong").
+
+## Acceptance criteria
+
+Size: full, because the record must tell a stop the open set from one his word set, and a stage text tells a lead at the stop to go on.
+
+1. After "go alone, plan only", a later "go alone" on the same task runs it to a pull request.
+   1. The task export-notes runs with the owner, and its lead has not committed a plan yet.
+   2. He says "go alone, plan only".
+   3. Later he says "go alone" on export-notes.
+   4. The lead commits its plan, does not stop for his read, builds, and opens a pull request whose merge is his.
+2. The line that his later "go alone" gets says that the stop after the plan is gone: "export-notes goes alone: Lem takes the recommended option of each question for the owner, and the merge is his. Its stop after the plan, which go alone, plan only set, is gone: it runs to a pull request."
+3. A lead that already waits at the plan for his read goes on to the build when his later "go alone" comes.
+   1. export-notes went alone with "go alone, plan only", and its lead waits at the committed plan.
+   2. He says "go alone" in the task's thread of his Inbox.
+   3. The lead builds the plan and opens a pull request, with no "build it" from him.
+4. A stop he asked for when he opened the task stays after a later "go alone": export-notes opened with "plan only" (or `/lem plan`) and later sent alone still stops after its plan for his read.
+5. "go alone, plan only" said again keeps the stop: export-notes waits at its committed plan after "go alone, plan only", he replies "go alone, plan only" once more, and it still waits for his read; the line does not say that the word works as go alone.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["The owner says go alone on a task"] --> B{"Does the task stop after its plan?"}
+  B -->|"no"| G["It runs to a pull request"]
+  B -->|"yes"| C{"Who set the stop?"}
+  C -->|"his go alone, plan only"| D["The stop goes"]
+  C -->|"the open, plan only or /lem plan"| E["The stop stays: the lead waits for his read"]
+  D --> F{"Does the lead wait at the plan already?"}
+  F -->|"no"| G
+  F -->|"yes"| H["The lead builds the plan"]
+  H --> G
+```
+
+## Tasks
+
+1. **The record and the rule.** Criteria 1, 2, 4 and 5. Files: `src/lem/records/task.py`, `src/lem/model/task/alone_word.py`, `src/lem/model/task/build_word.py`, `src/lem/app/tasks/alone.py`, and tests under `tests/unit/owner/` (beside `test_go_alone.py`, with `alone_world.py`).
+   - A new key on `Task`, `plan_only_word: bool = False`: the stop after the plan came from his "go alone, plan only". `Task.plan_only` keeps its meaning and its name, so the release before reads every record this one writes; this release reads a record with no new key as a stop the open set.
+   - `alone_word.worded`: "go alone, plan only" on a task with no stop sets `plan_only` and `plan_only_word`; on a task whose stop the open set, it keeps the open's stop as it is (`plan_only_word` stays false). "go alone" with no "plan only" on a task whose stop his word set clears both. "with me" and the sweep of "busy" change neither. The docstring says the new rule.
+   - `build_word.built` clears `plan_only_word` beside `plan_only`.
+   - `alone.said`: a "plan only" works as "go alone" (`plan_taken`) only on a task that has no stop yet, so that the word said again keeps the stop (criterion 5). `Said` gets a field that says the word cleared a stop his word set, read from the record the write changed, and `line` adds the sentence of criterion 2. A "go alone" or a "go alone, plan only" that leaves a stop on the task (the open's stop, criterion 4, or the word said again, criterion 5) adds "It still stops after its plan for the owner's read: "build it" builds it." in place of the line of `PLAN_TAKEN`. The module's docstring says it.
+   - Tests: criterion 1 (the record after the two words has no stop; the case fails on the base commit), criterion 2 (the line), criterion 4 (a task opened with `plan_only` keeps its stop after "go alone"; also after "go alone, plan only" then "go alone"), criterion 5, "with me" between the two words (the later "go alone" still clears), "build it" clears the new key, and a record of the old form (no `plan_only_word`, `plan_only` true) read by this release keeps its stop after "go alone", while a record this release writes decodes with every old key in it.
+2. **The texts.** Criterion 3, and the texts the change makes false. Files: `skills/lem/stages/plan.md` (step 3: a later "go alone" clears a stop that "go alone, plan only" set; a lead that waits at the plan reads `plan_only` false on its wake and goes on at step 5, then the build, with no "build it"), `skills/lem/stages/correct.md` (the "go alone" lines: a later "go alone" ends the stop his "go alone, plan only" set, the new line of criterion 2, and a stop of the open that stays), `docs/when-lem-needs-you.md` (the bullet of "go alone, plan only": a later "go alone" takes the stop away; a plan only asked at the open stays), and `skills/lem/prompts/session.md` only when its wake line for `owner` needs a word for the lead at the plan.
+   - no code; criterion 3 has no test: it is a stage text, and its test is a real task.
+
+## Decisions
+
+- **Where the stop came from is a new key, not a guess from the mode.** The mode cannot tell: a task opened with "plan only" that later went alone has the mode `alone` and a stop the owner did not rule on. The key rests on the two-release rule of `AGENTS.md`: a new key beside the old one, and no old key renamed.
+- **A stop the open set wins over a later "go alone, plan only" then "go alone".** He did not rule on a stop of the open; the open's stop stays until his build, as today. A record of the release before with a stop (no new key) counts as the open's, so a task that took "go alone, plan only" under the release before keeps its stop after a later "go alone": the safe side of the careful topic.
+- **The line says when a stop stays.** Both personas asked that the line of a "go alone" that keeps a stop say so and name the word that ends it; the owner's page of 2026-12-06 named that line beside criterion 4, and he approved the criteria as written.
+- **"busy" clears no stop.** His ruling names his "go alone" on the task; "busy" is his word on the machine and keeps every stop, as today.
+- **The lead at the plan goes on by the stage text, and the word moves no status.** The record write clears the stop and wakes the session; the lead reads the record and builds. A move to `building` inside the word would race the plan talk, whose end also writes `planned`.
+
+## What it will not verify
+
+- Criterion 3 runs only in a real task: no test drives a lead through the stage text.
