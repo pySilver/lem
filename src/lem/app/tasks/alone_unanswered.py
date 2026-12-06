@@ -1,11 +1,11 @@
 """The two acts around the one write of the owner's word whose call may give no answer
-(`Unanswered`: a call that timed out, or words no port reads), as the sweep of "busy" runs them
-(`alone_acts.py`, `alone_one.py`).
+(`Unanswered`: a call that timed out, or words no port reads; `alone_acts.py`, `alone_one.py`).
 
-The sweep reads his replies by `taken`: a read that gives no answer leaves that task with why, and
-the sweep goes on with the next. A wake that gives no answer after the write is said as why
-(`woke`), and the word stays said (`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task
-1, and decision 2 of its plan talk).
+The sweep of "busy" reads his replies by `taken`: a read that gives no answer leaves that task with
+why, and the sweep goes on with the next. Every word wakes the session by `woke`, the sweep's and
+a typed one's: a wake that gives no answer after the write is said as why, and the word stays
+said (`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 1, and decision 2 of its plan
+talk).
 """
 
 from typing import TYPE_CHECKING
