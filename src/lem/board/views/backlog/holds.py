@@ -49,7 +49,8 @@ def holds_of(viewer: Viewer, entry: Entry, held: Record | None) -> Holds:
 
 
 def held_holds(viewer: Viewer, entry: Entry, held: Record, typed: str) -> Holds:
-    """The task that builds the item, with its state, and when the item comes back."""
+    """The task that builds the item, with its state and when the item comes back, beside
+    the start line `typed`."""
     task = held.task
     word = "parked" if isinstance(task.hold, Parked) else task.status
     rest = HELD_REVIEWER if entry.reviewer else HELD_FOLDER

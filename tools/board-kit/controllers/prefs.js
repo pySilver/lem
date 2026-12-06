@@ -1,5 +1,5 @@
 // The board's state that is the browser's own and that the server renders: the folded columns, the
-// folded sidebar and its width, the panel's width. One cookie for the device, `lem_board`, a JSON object written
+// folded sidebar and its width, the panel's width, the backlog's groups the owner opened or folded. One cookie for the device, `lem_board`, a JSON object written
 // URL-encoded, SameSite=Lax, for every page of the server, kept a year. The server reads it at each
 // request, so the first paint is right and a morph keeps what the owner chose. Each write tells the
 // page's stream (`lem:prefs`), which opens again so that the server draws its pushes with it.
