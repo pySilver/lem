@@ -36,6 +36,7 @@ Size: full, because the ask holds thirteen changes of the board's look across th
 6. The count on a sidebar icon is a small filled pill on the icon's top-right corner, in smaller type, over the icon's corner and not beside it, and it does not move the icon. The backlog icon with 73 items shows "73"; with 120 items it shows "99+".
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_rail.py::test_a_count_is_a_filled_pill_over_its_icons_top_right_corner` in `tests/browser/test_rail.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_a_count_on_a_rail_icon_says_99_plus_above_99` in `tests/unit/board/pages/test_the_frame.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_rail.py::test_a_counts_number_is_in_smaller_type_and_99_plus_fits_its_pill` in `tests/browser/test_rail.py`
 7. Lem's version shows on the right side of the footer, on the line of the "live" sign, and no longer in the sidebar's foot. It shows also while the sidebar is collapsed: "Lem 0.4.25" stands at the footer's right end.
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_live_sign.py::test_the_release_of_lem_stands_at_the_footers_right_end_on_the_signs_line` in `tests/browser/test_live_sign.py`
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_live_sign.py::test_the_release_keeps_the_signs_line_on_a_phone_with_the_details_and_a_long_warning` in `tests/browser/test_live_sign.py`
@@ -180,6 +181,14 @@ items with no new request; at 170 items this is the page of today.
    `docs/free-hour.md` lines 59-61 say "with its lines to copy": name the two buttons. Look for
    any other page that names the sidebar's width, "land on main" in the header, or the version
    in the sidebar, and correct it.
+
+## The bar
+
+- tests/unit/board/pages/test_scale.py: the scale allows one size outside lem.css's five, by its
+  selector `.rbtn em` of board.css: the number of a count on a rail icon is 10 px, because
+  criterion 6 says the count is "in smaller type", the owner's words, and every count of the board
+  was already 11 px, the smallest of the five (decision 14). Any other size under 11 px still
+  fails.
 
 ## Plan talk
 
