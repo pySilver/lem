@@ -1,21 +1,27 @@
-"""Where the board says the owner answers the interview and the criteria: their one place, by
-the rule of `model/asks/place.py` (criterion 9 of
-`docs/plans/2026-12-05-one-question-one-place.md`): the task's session alone in a talk; else
-the task's thread in his Inbox, where his words typed in the session are the one exception. Once
-an ask or a hold of the wait is on record, the board says the place its write kept
-(`model/asks/place_kept.py`), whatever the owner's word says now."""
+"""Where the board says the owner answers the interview and the criteria (criterion 9 of
+`docs/plans/2026-12-05-one-question-one-place.md`): their one place, the task's session alone in
+a talk; else the task's thread in his Inbox, where his words typed in the session are the one
+exception. Once an ask of the wait is on record, the board says the place its write kept,
+whatever the owner's word says now.
+
+Each case reads the board's words through a view whose call the release before has too
+(`waiting.elsewhere`, `approve.card`), and builds an ask's place as the store decodes it, so
+that on that release the file fails on the words that name two places, not on a name it lacks.
+The rule of the place itself is tested in `tests/unit/asks/test_place.py` and
+`tests/unit/asks/test_place_kept.py`."""
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+import msgspec
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
 from lem.board.views import owed
 from lem.board.views.criteria import approve
-from lem.board.views.panel import held
-from lem.board.views.panel.answer import answer
-from lem.model.asks import place_kept, waits
+from lem.board.views.panel import waiting
+from lem.board.views.world import Seen
+from lem.model.asks import waits
 from lem.records.asks import Ask, CriteriaWait, Question
 from lem.records.busy import Busy
 from lem.records.holds import OwnerHold
@@ -25,8 +31,6 @@ from unit.board.views.afternoon import world
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.board.views.world import Seen
-    from lem.records.asks import Place
     from lem.records.task import Task
 
 STOCK = "stock-on-product-page"
@@ -41,6 +45,28 @@ INBOX_ONLY = (
     "Approve or change them in its thread in your Inbox, or type your answer in the "
     "task’s session."
 )
+INTERVIEW_IN_SESSION = (
+    "The interview runs in the task’s session. Answer its questions there, and "
+    "approve the criteria at its end."
+)
+INTERVIEW_IN_INBOX = (
+    "The interview’s questions wait in the task’s thread in your Inbox. Answer them there, "
+    "or type your answer in the task’s session."
+)
+CARD_IN_SESSION = (
+    "Approve them, or say what to change, in the task’s session at the Mac."
+)
+CARD_IN_INBOX = (
+    "Approve them, or say what to change, in the task’s thread in your Inbox, or type your "
+    "answer in the task’s session at the Mac."
+)
+
+
+def said(task: Task, busy: Busy | None) -> str:
+    """Where the board's panel says the owner answers `task`, with his word `busy` on the
+    machine."""
+    seen = Seen(record=replace(record(task.slug), task=task), busy=busy)
+    return waiting.elsewhere(seen, ())
 
 
 def criteria_task(**fields: object) -> Task:
@@ -49,23 +75,22 @@ def criteria_task(**fields: object) -> Task:
 
 
 def test_a_talks_criteria_are_answered_in_the_session_alone() -> None:
-    said = answer(criteria_task(), busy=None)
-    assert said.endswith(SESSION_ONLY)
-    assert "Inbox" not in said
+    where = said(criteria_task(), busy=None)
+    assert where.endswith(SESSION_ONLY)
+    assert "Inbox" not in where
 
 
 def test_criteria_somebody_else_wrote_under_busy_are_answered_in_the_inbox() -> None:
-    said = answer(criteria_task(shape=SOMEONE), busy=BUSY)
-    assert said.endswith(INBOX_ONLY)
+    assert said(criteria_task(shape=SOMEONE), busy=BUSY).endswith(INBOX_ONLY)
 
 
 def test_the_interview_of_a_talk_runs_in_the_session_and_of_a_nights_task_in_the_inbox() -> (
     None
 ):
     talk = record("gift-note", status="shaping", hold=INTERVIEW).task
-    assert answer(talk, busy=None) == held.INTERVIEW
+    assert said(talk, busy=None) == INTERVIEW_IN_SESSION
     night = replace(talk, night=MOMENT.date(), mode="alone")
-    assert answer(night, busy=None) == held.INTERVIEW_INBOX
+    assert said(night, busy=None) == INTERVIEW_IN_INBOX
 
 
 def with_task(seen: Seen, **fields: object) -> Seen:
@@ -79,21 +104,24 @@ def test_the_criteria_card_says_the_session_in_a_talk_and_the_inbox_under_busy(
 ) -> None:
     found = world(tmp_path)
     seen = owed.seen(found, STOCK)
-    talk = approve.card(found, seen)
-    assert talk.words == approve.IN_SESSION
-    assert "Inbox" not in approve.IN_SESSION
+    assert approve.card(found, seen).words == CARD_IN_SESSION
     busy = replace(with_task(seen, shape=SOMEONE), busy=BUSY)
-    inbox = approve.card(found, busy)
-    assert inbox.words == approve.IN_INBOX
+    assert approve.card(found, busy).words == CARD_IN_INBOX
 
 
-def asked(task: Task, where: Place) -> Ask:
-    """The criteria's ask of `task`, bound to the wait that stands, kept by its write in the
-    place `where`, with its question open."""
+def kept(ask: Ask, where: str) -> Ask:
+    """`ask` as the store decodes it with the place `where` its write kept."""
+    stored = {**msgspec.to_builtins(ask), "place": where}
+    return msgspec.json.decode(msgspec.json.encode(stored), type=Ask)
+
+
+def asked(task: Task, where: str, *, bound: bool = True) -> Ask:
+    """The newest ask of `task`, kept in the place `where`, with its question open: bound to
+    the criteria's wait that stands, or, with `bound` False, an ask of the interview."""
     hold = task.hold
     assert isinstance(hold, OwnerHold)
-    bound = CriteriaWait(question=waits.wait_id(task, hold), shown="d")
-    return Ask(
+    criteria = CriteriaWait(question=waits.wait_id(task, hold), shown="d")
+    ask = Ask(
         id="q1-20261205T080000Z",
         kind="page",
         path="ask/q1-20261205T080000Z/question.md",
@@ -105,12 +133,12 @@ def asked(task: Task, where: Place) -> Ask:
         questions=(
             Question(number=1, block="question", prompt="Approve the criteria?"),
         ),
-        criteria=bound,
-        place=where,
+        criteria=criteria if bound else None,
     )
+    return kept(ask, where)
 
 
-def kept_in(task: Task, where: Place) -> Task:
+def kept_in(task: Task, where: str) -> Task:
     """`task` with its criteria's ask kept in `where`."""
     return replace(task, asks=(asked(task, where),))
 
@@ -121,40 +149,26 @@ def test_busy_said_over_a_criteria_page_of_a_talk_leaves_the_board_saying_the_se
     """Criteria somebody else wrote, asked in a talk as a page over the session; then the
     owner says "busy". The page stays open (`criteria_his`), nothing sends it, and the board
     says the session, where it waits, never the Inbox."""
-    task = kept_in(criteria_task(shape=SOMEONE), "session")
-    said = answer(task, busy=BUSY)
-    assert said.endswith(SESSION_ONLY)
-    assert "Inbox" not in said
-    assert place_kept.in_session(task, BUSY)
+    where = said(kept_in(criteria_task(shape=SOMEONE), "session"), busy=BUSY)
+    assert where.endswith(SESSION_ONLY)
+    assert "Inbox" not in where
 
 
 def test_criteria_put_to_the_inbox_under_busy_stay_there_after_back() -> None:
     """Criteria somebody else wrote, asked under "busy" in the Inbox; then the owner says
     "back". The ask waits in the Inbox still, and the board says so."""
     task = kept_in(criteria_task(shape=SOMEONE), "inbox")
-    assert answer(task, busy=None).endswith(INBOX_ONLY)
-    assert not place_kept.in_session(task, None)
+    assert said(task, busy=None).endswith(INBOX_ONLY)
 
 
 def test_an_interview_ask_kept_in_the_inbox_is_answered_there_whatever_the_word_now() -> (
     None
 ):
     talk = record("gift-note", status="shaping", hold=INTERVIEW).task
-    inbox = replace(
-        talk, asks=(replace(asked(criteria_task(), "inbox"), criteria=None),)
-    )
-    assert answer(inbox, busy=None) == held.INTERVIEW_INBOX
-    session = replace(inbox, asks=(replace(inbox.asks[0], place="session"),))
-    assert answer(session, busy=BUSY) == held.INTERVIEW
-
-
-def test_a_request_or_order_hold_keeps_the_place_its_write_put() -> None:
-    for on in ("request", "order"):
-        kept = OwnerHold(on=on, line="it waits", since=MOMENT, place="session")
-        task = record("gift-note", status="shaping", hold=kept).task
-        assert place_kept.in_session(task, BUSY)
-        inbox = replace(task, hold=replace(kept, place="inbox"))
-        assert not place_kept.in_session(inbox, None)
+    ask = asked(criteria_task(), "inbox", bound=False)
+    assert said(replace(talk, asks=(ask,)), busy=None) == INTERVIEW_IN_INBOX
+    session = replace(talk, asks=(kept(ask, "session"),))
+    assert said(session, busy=BUSY) == INTERVIEW_IN_SESSION
 
 
 def test_the_criteria_card_says_the_place_their_ask_kept(tmp_path: Path) -> None:
@@ -164,6 +178,6 @@ def test_the_criteria_card_says_the_place_their_ask_kept(tmp_path: Path) -> None
     session = replace(
         with_task(seen, shape=SOMEONE, asks=(asked(task, "session"),)), busy=BUSY
     )
-    assert approve.card(found, session).words == approve.IN_SESSION
+    assert approve.card(found, session).words == CARD_IN_SESSION
     inbox = with_task(seen, shape=SOMEONE, asks=(asked(task, "inbox"),))
-    assert approve.card(found, inbox).words == approve.IN_INBOX
+    assert approve.card(found, inbox).words == CARD_IN_INBOX

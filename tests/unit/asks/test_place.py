@@ -35,6 +35,7 @@ from lem.records.busy import Busy
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
+from lem.records.holds import BreakerHold
 from lem.records.task import Shape
 from lem.store import busy as busy_file
 from lem.store import places, tasks
@@ -268,6 +269,23 @@ def test_the_place_of_a_question_is_read_from_the_task_and_the_machines_word(
             {"word": said, "at": EIGHT.replace(hour=7), "machine": "macbook"}, Busy
         )
     assert place.placed(task_of(**fields), word) == where
+
+
+def test_a_talk_is_a_wait_on_the_request_the_order_the_interview_or_the_criteria() -> (
+    None
+):
+    """The moment that makes a talk, which the board reads too: a wait of the owner's on the
+    request, the order, the interview or the criteria, while the task goes alone by no cause;
+    never a fact, a step, a plan or a breaker."""
+    for on in ("request", "order", "interview", "criteria"):
+        assert place.talk(task_of(hold=replace(INTERVIEW, on=on)), None)
+    for on in ("fact", "step", "plan"):
+        assert not place.talk(task_of(hold=replace(INTERVIEW, on=on)), None)
+    assert not place.talk(task_of(hold=BreakerHold(number=1, since=MOMENT)), None)
+    alone = task_of(hold=INTERVIEW, mode="alone", mode_since=EIGHT)
+    assert not place.talk(alone, None)
+    busy = Busy(word="busy", at=EIGHT, machine="macbook")
+    assert not place.talk(task_of(hold=replace(INTERVIEW, on="criteria")), busy)
 
 
 @pytest.fixture
