@@ -165,10 +165,15 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    is settled, what is open, the next
    step, what failed, and each file you changed by its path with its status. Link a plan, a record
    or a commit by its path or its id, and copy no text of it.
-4. `lem session next SLUG`. It opens the next session and prints its `say`, and `close` in its
-   result, the line that closes this one.
-5. Say its `say` in one line, start its `close` with `run-in-background`, and stop. The close
-   waits until the owner has left this session.
+4. `lem session next SLUG`, and wait for its result. It opens the next session and prints its
+   `say`, and `close` in its result, the line that closes this one. When it refuses, do its fix
+   and run it again, and start no close before it printed `ok`: until then no session takes the
+   task on, and `lem session close` refuses a handoff's close (a close started beside a refused
+   `next` left a task with no session for 40 minutes, go-alone-and-the-count-of-waits,
+   2026-12-05). When that fix is a step of the owner's, mark this session as waiting for him
+   (`mark-waiting`), say it in one line, and run `next` again only after his step.
+5. Once `next` printed `ok`, say its `say` in one line, start its `close` with
+   `run-in-background`, and stop. The close waits until the owner has left this session.
 
 **"hand off"**, in the owner's words, starts a fresh session in the same phase: the same steps,
 with no move of the record and `lem session next SLUG --same`.

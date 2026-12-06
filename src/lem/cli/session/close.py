@@ -2,8 +2,9 @@
 
     lem session close SLUG --why handoff|ended|owner [--session ID] [--when-unselected]
 
-It puts the close on record, then closes the session, never one the owner has selected
-(`app/sessions/closing.py`).
+It puts the close on record, then closes the session, never one the owner has selected, and
+for a handoff only once a session of the task opened after it, or while the task waits in the
+queue (`app/sessions/closing.py`).
 """
 
 import time

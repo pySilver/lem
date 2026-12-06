@@ -681,6 +681,142 @@ def test_a_close_the_owner_cut_off_by_his_click_is_never_said_done(
     assert "session-1" not in terminal.panes
 
 
+def moved(here: Here, slug: str, **fields: object) -> None:
+    """The task `slug` with `fields` over its record's task."""
+    current = tasks.read(here.where.state, slug)
+    task = msgspec.structs.replace(current.task, **fields)
+    tasks.update(
+        here.where.state,
+        slug,
+        lambda before: msgspec.structs.replace(before, task=task),
+        current.revision,
+    )
+
+
+def closes_of(here: Here, slug: str = SLUG) -> list[tuple[str, str]]:
+    """Each close on record of the task `slug`: its session and why."""
+    found = log.read(here.folder(slug))
+    return [(act.session, act.why) for act in found if isinstance(act, acts.Close)]
+
+
+def handed_over(tmp_path: Path, terminal: FakeTerminal) -> Here:
+    """`gift-note` in the build after the owner's yes, its shape session `session-1` the
+    caller, and a handoff whose `## Changed files` names no path and status."""
+    here = here_of(tmp_path, terminal)
+    made(here, status="shaping")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    here = dataclasses.replace(here, caller="session-1")
+    building(here)
+    unnamed = HANDOFF.replace(
+        "## Changed files\n\nnone", "## Changed files\n\nthe column"
+    )
+    (here.folder(SLUG) / "handoff.md").write_text(unnamed)
+    return here
+
+
+def test_a_handoff_close_refuses_until_next_opened_the_tasks_next_session(
+    tmp_path: Path,
+) -> None:
+    """Criterion 1: `next` refused, and the close started in the same turn refuses too and
+    leaves the session open with no close on record; once `next` opened the next session, the
+    same close goes on (go-alone-and-the-count-of-waits, 2026-12-05)."""
+    terminal = with_caller()
+    here = handed_over(tmp_path, terminal)
+    with pytest.raises(Refusal) as next_refused:
+        handing.hand_on(here, SLUG, same=False, now=LATER)
+    assert next_refused.value.code == "handoff-form"
+    asked = closing_of(session="session-1", when_unselected=True)
+    with pytest.raises(Refusal) as refused:
+        closing.close_session(here, asked, lambda _: None, lambda: LATER)
+    assert refused.value.code == "no-next-session"
+    assert refused.value.why == (
+        f"no session of {SLUG} opened after session-1: nobody takes {SLUG} on, so "
+        "session-1 stays open"
+    )
+    assert refused.value.fix == (
+        f"do what the refusal of `lem session next {SLUG}` said first and run it again; "
+        "once it printed ok, run the close it prints"
+    )
+    assert "session-1" in terminal.panes
+    assert terminal.closed == []
+    assert closes_of(here) == []
+    (here.folder(SLUG) / "handoff.md").write_text(HANDOFF)
+    assert handing.hand_on(here, SLUG, same=False, now=LATER).session == "session-2"
+    got = closing.close_session(here, asked, lambda _: None, lambda: LATER)
+    assert (got.session, got.closed) == ("session-1", True)
+    assert closes_of(here) == [("session-1", "handoff")]
+
+
+def test_a_handoff_close_after_next_opened_closes_once_the_owner_left_the_session(
+    tmp_path: Path,
+) -> None:
+    """Criterion 2: the task is in the build, not queued, and the close of the session before
+    waits only for the owner to leave it, since `next` opened the task's next session."""
+    terminal = with_caller()
+    here = handed_over(tmp_path, terminal)
+    (here.folder(SLUG) / "handoff.md").write_text(HANDOFF)
+    handing.hand_on(here, SLUG, same=False, now=LATER)
+    assert tasks.read(here.where.state, SLUG).task.status == "building"
+    terminal.panes["S-HIS"] = Pane(id="S-HIS", name="notes")
+    terminal.select("session-1")
+    looks: list[float] = []
+
+    def he_leaves(every: float) -> None:
+        looks.append(every)
+        terminal.select("S-HIS")
+
+    asked = closing_of(session="session-1", when_unselected=True, every=5.0)
+    got = closing.close_session(here, asked, he_leaves, lambda: LATER)
+    assert (got.session, got.closed, looks) == ("session-1", True, [5.0])
+    assert terminal.closed == ["session-1"]
+    assert "session-2" in terminal.panes
+    assert closes_of(here) == [("session-1", "handoff")]
+
+
+def test_a_queued_tasks_session_closes_for_a_handoff_with_no_next_session(
+    tmp_path: Path,
+) -> None:
+    """Criterion 3: a task queued after another closes its session for a handoff, though no
+    session of it opened after that one: the board's server opens the next at its turn."""
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "gift-note-in-export", status="building")
+    made(here, "gift-note-on-invoice", status="shaping")
+    opening.open_session(here, "gift-note-on-invoice", "new", None, MOMENT)
+    moved(here, "gift-note-on-invoice", status="queued", after=("gift-note-in-export",))
+    asked = closing.Closing(
+        slug="gift-note-on-invoice", why="handoff", when_unselected=True, every=0.0
+    )
+    got = closing.close_session(here, asked, lambda _: None, lambda: LATER)
+    assert (got.session, got.closed) == ("session-1", True)
+    assert terminal.closed == ["session-1"]
+    assert closes_of(here, "gift-note-on-invoice") == [("session-1", "handoff")]
+
+
+def test_a_close_for_the_end_or_for_the_owner_needs_no_next_session(
+    tmp_path: Path,
+) -> None:
+    """Criterion 4: the session of a landed task closes with `ended`, and the session of a
+    task the owner dropped with `owner`, each the task's one session."""
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, status="building")
+    made(here, "gift-wrap", status="building")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    opening.open_session(here, "gift-wrap", "new", None, MOMENT)
+    moved(here, SLUG, status="landed")
+    moved(here, "gift-wrap", status="dropped")
+    ended = closing.close_session(
+        here, closing_of(why="ended"), lambda _: None, lambda: LATER
+    )
+    dropped = closing.Closing(slug="gift-wrap", why="owner", every=0.0)
+    owner = closing.close_session(here, dropped, lambda _: None, lambda: LATER)
+    assert (ended.session, ended.closed) == ("session-1", True)
+    assert (owner.session, owner.closed) == ("session-2", True)
+    assert closes_of(here) == [("session-1", "ended")]
+    assert closes_of(here, "gift-wrap") == [("session-2", "owner")]
+
+
 def test_a_transcript_that_gives_nothing_is_no_sign_read(tmp_path: Path) -> None:
     harness = SigningHarness()
     here = here_of(tmp_path, with_caller(), harness)
