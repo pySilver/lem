@@ -50,12 +50,16 @@ flowchart TD
    machine goes alone but SLUG (WHY), ...; Lem tries each again when the Inbox answers." (question
    6 of the plan talk): it never says "every task goes alone" with no exception while one stays
    behind. A repository that is no workspace (a `left` with no `SLUG: ` prefix) is named as a
-   repository. With nothing left, the line stays word for word. A task's sweep that the Inbox
-   leaves with no answer, `Unanswered` of `ports/faults.py` (a call that timed out, or words no
-   port reads), is a task left with its reason too: `one_swept` and `effects_ran` in
-   `src/lem/app/owner/busy_task.py` catch it beside `Refusal`, so it stops neither the sweep of
-   the next task nor the typed command (question 3 of the plan talk). A `Fault` that is not
-   `Unanswered` stays a fault of Lem. `goes_on` in `src/lem/model/owner/turns.py` keeps a wait of the shape his under
+   repository. With nothing left, the line stays word for word. A task's sweep whose Inbox
+   read before the record's write gives no answer, `Unanswered` of `ports/faults.py` (a call that
+   timed out, or words no port reads), is a task left with its reason too: the catch of
+   `Unanswered` covers only that read (`alone_acts.before` in `app/tasks/alone_one.py`, `gone`)
+   and, in `effects_ran` of `src/lem/app/owner/busy_task.py`, only the run of the due effects,
+   so it stops neither the sweep of the next task nor the typed command (question 3 of the plan
+   talk, decision 2 by the gate). A wake that gives no answer after the write (`alone_acts.woken`,
+   `waking.sent`, the terminal's `tell`) leaves the task as went: `Went` says the wake failed with
+   its reason, in a field of its own, and the task is not named as left, since `owed.owes` finds
+   nothing to try again. A `Fault` that is not `Unanswered` stays a fault of Lem. `goes_on` in `src/lem/model/owner/turns.py` keeps a wait of the shape his under
    "busy" while the task's record holds a question that the sweep takes
    (`model/owner/owed.py`, `asked`), so `held.hold_rows` gives the row again. A task that went
    alone by its own "go alone" is not changed. Tests: a unit case of `line_of` with one `left`
@@ -116,28 +120,35 @@ The list, as the reviewer gave it (six questions), and how each ended:
    `busy.said` takes another lock, so a pick can land just after a back. The defender refuted
    (the order is the task lock's; closing the last write needs a shared lock of `busy.said` and
    every task write, refused as unpriced); it held again. **A design choice**: the read under
-   the lock, against one lock shared by the word and the task writes. The ladder takes it.
+   the lock, against one lock shared by the word and the task writes. The gate (decision 3,
+   cheap) kept the read under the lock: the gap is one local write after a check that ran before
+   the back, and its bad outcome is a logged pick he can overturn.
 2. **Does a "back" from another workspace reach the retry first?** (`schedule.cycle` ticks the
    workspaces one after another.) Repaired in 709997113: the retry is a pass after every
    workspace's look (Task 2, Decisions bullet 1). It held: a failed read of the second
    workspace's threads leaves its "back" unread while the pass takes a pick. The defender
    refuted (a word in a thread the poll could not read is not in force, `addons/inbox/words.py`);
    it held again. **A design choice**: the pass after every look, against a pass that runs only
-   when every workspace's words were read. The ladder takes it.
+   when every workspace's words were read. The gate (decision 4, cheap) kept the pass after every
+   look: the gap needs a fault on the one thread that holds his back, and lasts one poll.
 3. **Can a fault on one task stop each look for the other tasks?** (`one_swept` catches only
    `Refusal`; `Unanswered` is a `Fault`.) Repaired in 709997113: `one_swept` and `effects_ran`
    catch `Unanswered` (Task 1). It held, a layer over the rule that one Inbox refusal leaves one
    task: the catch wraps the wake after the write (`waking.sent`, `terminal.tell`, which raises
    `Unanswered` from `adapters/agterm_ctl.py`), so a task that went alone is named as left. The
    defender had no refutation. **A design choice**: the catch around `alone_one.gone`, against a
-   catch of `Unanswered` only around the Inbox read before the write. The ladder takes it.
+   catch of `Unanswered` only around the Inbox read before the write. The gate (decision 2,
+   checkable) took the catch around the read: criterion 1 promises a retry, and after the write
+   `owed.owes` finds none. Task 1 says so.
 4. **When does the retry finish if the read succeeds and the withdrawal fails?** Refuted: `owes`
    counts `effect_due`, so the next poll sends the withdrawal. It held: after "back", `owes` drops
    the task, and an idle live session may leave the withdrawal due. The defender refuted
    (criterion 2 ends the row at the pick; the woken session's `lem ask show` runs `due.ran`); it
    held again: the "owner" wake does not require that call. **A design choice**: the withdrawal
    left to the session's next ask command and the look, against a retry of due effects that
-   "back" does not end. The ladder takes it.
+   "back" does not end. The gate (decision 5, cheap) kept the existing paths, as
+   `docs/backlog/a-second-typed-busy-after-a-stopped-first-runs-no-due-withdrawal.md` accepted
+   for the same case; it named a third option, "back" itself sends what is still due.
 5. **How does the row rule tell a failed sweep from an answer the owner gave?** Refuted:
    `model/owner/held.py` `hold_rows` reads the record only, so a task not under busy shows the
    same row today while its own-words answer waits for its session. Closed. Settled by the two,
@@ -184,7 +195,8 @@ the new line to `correct.md` (question 6); the Decisions gain two bullets and ch
   the owner's (question 1 of the plan talk).
 - **A sweep the Inbox leaves with no answer is a task left, not a fault.** `Unanswered` is what a
   port raises when "the step or the duty tries again later" (`ports/faults.py`); the retry is
-  that later try (question 3 of the plan talk).
+  that later try (question 3 of the plan talk). Only a fault before the record's write leaves
+  the task; a wake's fault after it is said on the task that went (decision 2, by the gate).
 - **This changes a choice of 2026-12-05.** `docs/plans/2026-12-05-go-alone-review-fixes.md` left
   the retry on the first machine to a second typed `lem owner busy`. That was a choice of the
   maintaining session, not a ruling (no bullet of `docs/rulings/rulings.md` names it); this
