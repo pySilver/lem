@@ -71,7 +71,11 @@ items with no new request; at 170 items this is the page of today.
    change, take screenshots on the base commit of the places of the owner's images #21, #22, #23,
    #24 and #26 (`media/image-1.png` to `image-5.png` of the task directory), and of the Checks
    card, and name what main still shows wrong: commit 6d0355dde changed these rows after the
-   owner's release. Then: the `copy` macro of `src/lem/board/templates/parts.html` gets the check
+   owner's release. The pictures come from a copy of the task records in a throwaway workspace,
+   served by the browser tests' own server (`tests/browser/server.py`, `serve`, with its fake
+   terminal and forge), never from a second board server on this repository: a board server runs
+   its duties on the tasks it serves (`src/lem/board/duties/clean.py`, `tick`, cleans a landed
+   task), as plan `2026-12-05-board-padding-is-odd.md` decided for the same pictures. Then: the `copy` macro of `src/lem/board/templates/parts.html` gets the check
    icon, and the CSS of `skills/lem/assets/board.css` shows it while `data-js-done` stands, on
    every caller of the macro (the Branch line, the artifacts, "Waits for you", the ways page, the
    backlog); `tools/board-kit/controllers/copy.js` takes the done mark off at a refused copy, also
