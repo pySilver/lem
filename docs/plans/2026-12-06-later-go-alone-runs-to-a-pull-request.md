@@ -88,7 +88,7 @@ Agreement carries no authority: the review before the pull request reads each se
 - **A stop the open set wins over a later "go alone, plan only" then "go alone".** He did not rule on a stop of the open; the open's stop stays until his build, as today. A record of the release before with a stop (no new key) counts as the open's, so a task that took "go alone, plan only" under the release before keeps its stop after a later "go alone": the safe side of the careful topic.
 - **The line says when a stop stays.** Both personas asked that the line of a "go alone" that keeps a stop say so and name the word that ends it; the owner's page of 2026-12-06 named that line beside criterion 4, and he approved the criteria as written.
 - **"busy" clears no stop.** His ruling names his "go alone" on the task; "busy" is his word on the machine and keeps every stop, as today.
-- **The lead at the plan goes on by the stage text, and the word moves no status.** The record write clears the stop and wakes the session; the lead reads the record and builds. A move to `building` inside the word would race the plan talk, whose end also writes `planned`.
+- **The lead at the plan goes on by the stage text, and the word moves no status.** The record write clears the stop and wakes the session, or opens one when none carries a task that waits at its plan (`planned`), as his build does (review 1, finding 1); the lead reads the record and builds. A move to `building` inside the word would race the plan talk, whose end also writes `planned`.
 
 ## What it will not verify
 
