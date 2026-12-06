@@ -310,6 +310,15 @@ turns true, say its `say` once.
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
      task's record, for the retro.
+   - Before it publishes the brief, `lem land read SLUG` asks the Jev model once about each item
+     the branch adds with `worth: no`, which a builder or the polish pass filed. When Jev reads one
+     as over the bar, the read refuses one time (`jev-over`), names the item with its score, and
+     publishes no brief. Look at the item again, or have a builder do it: an item it now calls
+     over the bar becomes `worth: later` in a commit; an item it keeps under the bar keeps
+     `worth: no` with its `Decided against:` line, which the read asks for again while it is
+     missing. Then run `lem land next SLUG`: it names the checks after a commit, and then the read,
+     which does not ask Jev about that item a second time. So the review reads each item's `worth`
+     as it stays, and `propose` does not ask Jev about it again.
 
    What the record says decides the next step, which `next` names:
    - *a must-fix*: when `next` names `read` again because the last review left a must-fix, that
@@ -340,7 +349,13 @@ turns true, say its `say` once.
      then run the step again with `--same rN.M=PATH` (`--same rN.M=SLUG:PATH` for an item the
      refusal names with its task) for a defect that item holds (no file is
      written for it) or `--new rN.M` for a defect of its own, one for each defect named. With no
-     key or no answer, nothing is named. Those commits ask for no `checks` again, since they hold no
+     key or no answer, nothing is named. Then, before its one commit, the step asks the Jev model
+     once about each item it would write with `worth: no`. An item Jev reads as over the bar is
+     written `worth: later` in that same commit, with no `Decided against:` line; an item Jev reads
+     under the bar keeps `worth: no` and its reason. With no key, no answer, or Jev off in the
+     settings, the item keeps `worth: no`, and its line in the pull request says why Jev was not
+     asked. `propose` does not ask Jev about these items again, so no commit of `worth` comes after
+     the review. Those commits ask for no `checks` again, since they hold no
      code and no test, and the review still covers the change: new files of the backlog folder are
      no change the review did not see. An item written by hand asks for the checks, as any other
      commit does.
@@ -408,16 +423,18 @@ turns true, say its `say` once.
    then run the step again. A should finding takes the same calls: a missing test is `under:` with
    why a test is not worth it now, or an item.
 
-   Then the step asks the Jev model once about each finding called under the bar: each item the
-   branch adds with `worth: no`, and each `under:` line of those parts of the notes. When Jev reads
-   one as over the bar, `propose` refuses one time (`jev-over`) and names it with its score. Look
-   at the finding again, or have a builder do it: an item it now calls over the bar becomes `worth:
-   later` in a commit of its own, and `checks` runs before the step again; an item it keeps under
-   the bar keeps `worth: no` with its `Decided against:` line; a notes line keeps `under:` with its
-   reason. Then run the step again: it does not ask Jev about that finding a second time, and the
-   line of each finding in the pull request ends with Jev's score, or with why Jev was not asked
-   (no key, no answer, too long, off in the settings, no bar in the file of rule 6). Jev's read
-   never stops the landing for good.
+   Then the step asks the Jev model once about each finding called under the bar that no earlier
+   step asked about: each `under:` line of those parts of the notes, and each item the branch adds
+   with `worth: no` that neither `lem land file` nor the review's read asked about (an item
+   committed after the second round, or one whose review passed before the read asked Jev). When
+   Jev reads one as over the bar, `propose` refuses one time (`jev-over`) and names it with its
+   score. Look at the finding again: change the `under:` of a notes line in the notes, or keep it
+   with its reason; an item stays as it is, with or without its `Decided against:` line. Neither
+   is a commit: none comes after the last review.
+   Then run the step again: it does not ask Jev about that finding a second time, and the line of
+   each finding in the pull request ends with Jev's score, or with why Jev was not asked (no key,
+   no answer, too long, off in the settings, no bar in the file of rule 6). Jev's read never stops
+   the landing for good.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory):
    the first line says green or not green, and each reason it is not green stands before

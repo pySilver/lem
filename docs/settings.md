@@ -195,10 +195,13 @@ copies of personas. `lem prune --dry-run --days 7` shows what a number removes, 
 
 ### `[jev]`
 
-Before a pull request, Lem asks the Jev decision model about each defect outside the task that an
-agent calls under the [bar](pull-request.md#what-lem-saw-outside-the-task). Jev gives a score for whether the defect is over the bar, and the line of
-the defect in the pull request shows it. When the score is high, `lem land propose` stops one time,
-and the agent looks at the defect again. Before an agent files a defect, Lem also asks which items
+Lem asks the Jev decision model one time about each defect outside the task that an agent calls
+under the [bar](pull-request.md#what-lem-saw-outside-the-task). For an item that an agent filed,
+Lem asks before the review. For an item that `lem land file` writes, Lem asks before its commit.
+For a line of the notes, Lem asks before the pull request. Jev gives a score for whether the defect is over the bar, and the
+line of the defect in the pull request shows it. When the score is high, `lem land file` writes the
+item with `worth: later`. At the other steps, the step stops one time, and the agent looks at the
+defect again. Before an agent files a defect, Lem also asks which items
 of the backlog can hold the same defect. Each question sends the place, the title and the text of
 the defect to the provider of the model. The second question also sends the title, the place and
 the first line of each item. Lem sends nothing when your computer has no `JEV_API_KEY`.
