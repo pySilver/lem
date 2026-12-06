@@ -1,8 +1,9 @@
 """`lem criteria approve SLUG --file FILE --alone`: the approval of FILE without the owner
 (`approve.py`), and in the same write each criteria's ask that still waits withdrawn, with "No
 longer asked: the criteria were approved without you" and its withdrawal in the Inbox due
-(`model/asks/criteria_asks.py`, `approved_alone`); then that withdrawal runs, refused with the
-approval on record when it fails, and left due for the next `lem ask show`
+(`model/asks/criteria_asks.py`, `approved_alone`); then each effect the task's asks owe runs,
+that withdrawal among them, refused with the approval on record when one fails, and left due for
+the next `lem ask show`
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 
 A note of his on the criteria keeps their ask open past "go alone" and "busy" until the session
@@ -49,7 +50,8 @@ def making(
 
 def approved(folder: Path, slug: str, path: Path, plannotator: Plannotator) -> Approval:
     """Approve the criteria of the file `path` for the task `slug` without the owner, and run
-    the withdrawal of each criteria's ask that still waited."""
+    each effect the task's asks owe, the withdrawal of each criteria's ask that still waited
+    among them."""
     here = where.acting_of(folder, slug)
     asked = approve.Asked(by="alone", path=path)
     state = here.workspace.state
