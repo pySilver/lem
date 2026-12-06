@@ -44,15 +44,29 @@ Size: full, because the ask holds thirteen changes of the board's look across th
 8. The Tasks header has no "land on main": it shows "Tasks" and the search button. The sidebar's repository hover still says "lem · tasks land on main".
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_the_sidebars_repository_hover_names_the_base_and_the_bar_does_not` in `tests/unit/board/pages/test_the_frame.py`
 9. The backlog's filter pills have space between them across and between their lines at every width: at 375 px the second line ("Where no longer resolves 14") does not touch the first (image #32).
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_the_filter_pills_keep_room_across_and_between_their_lines` in `tests/browser/test_backlog.py`
 10. "Read again" shows that it reads: its icon turns from the click until the read page arrives, then stops. The key R does the same.
+    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_read_again_turns_until_the_read_page_arrives_through_a_push_and_a_failed_frame` in `tests/browser/test_backlog.py`
+    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_the_key_r_reads_again_and_with_less_motion_it_says_reading` in `tests/browser/test_backlog.py`
 11. Each backlog item shows its file path on one line that scrolls sideways when it is longer than the box, and a button "Copy start command" that copies `/lem new PATH`. A reviewer's item that waits has a second button, "Copy drop command", that copies `lem proposals drop PATH`. The buttons only copy: they run nothing. The key S still copies the start command.
     1. The owner opens the reviewer's item `.lem/state/backlog/a-correction-that-comes-back-after-its-item-passed-adds-its-new-cases-to-that-item.md`.
     2. He sees its path on one line, and scrolls it to read the end.
     3. He clicks "Copy drop command": `lem proposals drop .lem/state/backlog/a-correction-that-comes-back-after-its-item-passed-adds-its-new-cases-to-that-item.md` is on his clipboard.
+    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_an_item_shows_its_path_on_one_line_and_buttons_that_only_copy` in `tests/browser/test_backlog.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_sections.py::test_each_backlog_item_shows_its_path_and_buttons_that_only_copy` in `tests/unit/board/pages/test_sections.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_backlog_view.py::test_an_item_whose_name_has_a_space_or_a_quote_gets_both_lines_to_copy` in `tests/unit/board/views/test_backlog_view.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_backlog_view.py::test_a_held_item_keeps_its_task_and_gets_the_start_line_too` in `tests/unit/board/views/test_backlog_view.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_open.py::test_an_item_whose_whole_ask_is_its_path_is_the_tasks_item_whatever_its_name` in `tests/unit/task/test_open.py`
 12. The backlog's groups fold. On a device where the owner never folded or opened one, the reviewer's items and Worth doing open expanded, and Later, No verdict and Decided against open collapsed. A group he opens or folds stays so on that device, after a reload and after the server's next update of the page. A search hit, a filter that matches an item, a link to an item and the J and K keys open the group of the item they reach.
     1. The owner opens the backlog for the first time on his phone: Worth doing (8) is open, Decided against (97) is folded.
     2. He opens Decided against and reloads: it is still open.
     3. He follows a link to an item of Later: Later opens, and the item is shown.
+    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_the_groups_open_first_as_the_owner_asked_and_keep_his_folds_on_the_device` in `tests/browser/test_backlog.py`
+    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_backlog.py::test_a_link_the_keys_a_search_and_a_pill_open_what_they_reach_and_store_nothing` in `tests/browser/test_backlog.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_service.py::test_the_cookie_keeps_the_backlogs_folds_and_an_old_cookie_with_none_still_reads` in `tests/unit/board/service/test_service.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_backlog_view.py::test_the_reviewers_items_and_worth_doing_open_first_and_the_others_fold` in `tests/unit/board/views/test_backlog_view.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_backlog_view.py::test_a_group_the_owner_opened_or_folded_is_drawn_as_he_left_it` in `tests/unit/board/views/test_backlog_view.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_sections.py::test_each_backlog_group_folds_and_opens_as_the_view_draws_it` in `tests/unit/board/pages/test_sections.py`
 
 ## How it works
 
