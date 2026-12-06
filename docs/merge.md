@@ -53,10 +53,14 @@ A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 
 ## Merge it
 
-Use **Merge** on GitHub, or `/lem land <task>` in the task's session, or answer the merge
-question in [your Inbox](phone.md#answer-from-the-inbox). The question attaches the review and
-the explainer page, and shows the pictures of the task. Lem records your approval for the commit
-you see.
+Use **Merge** on GitHub, or answer the merge question in
+[your Inbox](phone.md#answer-from-the-inbox). The question attaches the review and the explainer
+page, and shows the pictures of the task. Lem records your approval for the commit you see.
+
+You can also type "merge" or `/lem land <task>` in the task's session. Then Lem merges the commit
+of the merge question in your Inbox. Your Inbox may not have the question of the last checked
+commit yet. Then the session merges nothing, and tells you to type "merge" again later. After
+GitHub refuses your merge, "merge" in the session merges that commit.
 
 If the base moves and the merge is yours, your rows and your Inbox question stay, and no merge
 agent reads the change again. Lem always rebases an approved task on a moved base, and runs the

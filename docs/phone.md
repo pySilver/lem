@@ -19,11 +19,12 @@ The board sends no notifications. The [Plannotator Inbox](#answer-from-the-inbox
 your phone.
 When the computer sleeps, the phone cannot open the board.
 
-The board on the phone only shows. Each row that waits links to the task's thread in
-[your Inbox](#answer-from-the-inbox), where you answer each question of the Inbox. A question of a
-talk waits only in the session at the Mac
-([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). A task with no session has
-**Open a session at the Mac**.
+The board on the phone only shows. A row that waits links to the task's thread in
+[your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there.
+Answer each question of the Inbox in the Inbox. The row of the interview or of the criteria has
+no link, and a row of a talk has no link. A question of a talk waits only in the session at the
+Mac ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). A task with no session
+has **Open a session at the Mac**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/phone-dark.png">

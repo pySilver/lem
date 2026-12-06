@@ -64,7 +64,9 @@ Nothing of a talk goes to your Inbox. When you go away from the Mac, the questio
 session. When you close a page with no answer, the session continues in the terminal, and the
 question waits. The session opens the page again only when you tell it to. When you say "go
 alone" or "busy" while a page is open, the page closes, and Lem takes the recommended option of
-each question.
+each question. The page of the acceptance criteria has no recommended option. After the read of
+the personas, Lem approves the criteria as they are written, and records this decision. Under
+"busy", the page of criteria that another person wrote stays open and waits for your yes.
 
 Each other question goes only to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox):
