@@ -11,7 +11,7 @@ from fakes.records import MOMENT, record
 from lem.app.tasks import listing, ticket
 from lem.kernel.errors import Refusal
 from lem.model.task import claim, tickets
-from lem.records.holds import BreakerHold
+from lem.records.holds import BreakerHold, OwnerHold
 from lem.records.tickets import Ticket, TicketStep
 from unit.task.spaces import made, read, refusal, result, rows, workspace
 
@@ -188,3 +188,18 @@ def test_dir_gives_the_tasks_folder(tmp_path: Path) -> None:
     ran = lem("task", "dir", SLUG, cwd=tmp_path)
     assert result(ran)["folder"] == str(where.state / "tasks" / SLUG)
     assert refusal(lem("task", "dir", "nothing", cwd=tmp_path))["code"] == ("no-task")
+
+
+def test_show_names_where_the_question_of_the_owners_hold_waits(tmp_path: Path) -> None:
+    """A session that takes a task up reads where its request's question waits: in the
+    session, where it asks it again, or in the owner's Inbox, where it asks nothing."""
+    where = workspace(tmp_path)
+    for name, place in (("talk", "session"), ("alone", "inbox")):
+        hold = OwnerHold(
+            on="request", line="the request waits", since=MOMENT, place=place
+        )
+        made(where, name, status="shaping", hold=hold)
+    assert result(lem("task", "show", "talk", cwd=tmp_path))["hold_place"] == "session"
+    assert result(lem("task", "show", "alone", cwd=tmp_path))["hold_place"] == "inbox"
+    made(where, "breaker", status="building", hold=BreakerHold(number=1, since=MOMENT))
+    assert "hold_place" not in result(lem("task", "show", "breaker", cwd=tmp_path))
