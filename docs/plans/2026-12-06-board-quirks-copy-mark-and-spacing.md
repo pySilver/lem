@@ -5,7 +5,7 @@ one: every new button only copies a line ("no form and no button answers, starts
 the icons it uses (`check`, `copy`, `rotate`) are in the Pro subset already, with no new icon. No
 task writes settings, git or a pull request: the sidebar's width and the backlog's
 folds are the board's cookie, which only the browser keeps. The one change outside the board
-(decision 8) lets `lem task open` find an item whose whole ask is its path, as it already finds a
+(decision 10) lets `lem task open` find an item whose whole ask is its path, as it already finds a
 reviewer's item, so a task holds the item it was started from; no other record changes.
 
 ## Acceptance criteria
@@ -55,8 +55,9 @@ flowchart TD
 ```
 
 A link to an item, and J or K that move onto an item, open that item's group on the screen and
-store nothing. So does each update of the page for the item under the cursor, also when the
-update moved it into a folded group.
+store nothing. An update of the page changes no group's open state, also when it moved the item
+under the cursor into a folded group: criterion 12 keeps his fold "after the server's next
+update of the page" (decision 8).
 
 ## How it holds the load
 
@@ -126,19 +127,22 @@ items with no new request; at 170 items this is the page of today.
 3. **The backlog: the pills, Read again, the path and its buttons, the folds** (criteria 9, 10,
    11, 12). `.bl-filters` gets a gap across and between lines. "Read again" (`backlog.html`, a
    Turbo visit to `?read=1`) is marked busy from the click and the key R until the visit ends, and
-   its `rotate` icon turns while the mark stands. The mark is `data-js-busy` on the link, set by
-   one click action (the key R clicks the link through `hotkeys.js`, so it takes the same path),
-   and taken off at `turbo:load`, which ends every visit, and at `turbo:fetch-request-error`;
-   never at `turbo:morph`, which a push of the stream also sends, and a push's morph keeps a
-   `data-js-` mark (`app.js`). A browser case holds the read's answer back while a push morphs
-   the backlog, and sees the icon still turn, then stop when the read page arrives; with reduce motion it does not turn and reads
+   its `rotate` icon turns while the mark stands. The mark follows the Read again visit itself
+   (decision 9): `data-js-busy` on the link is set at a `turbo:visit` whose address is the read
+   address (`read=1`), which a click and the key R both start (R clicks the link through
+   `hotkeys.js`), and taken off at `turbo:load`, or at a `turbo:fetch-request-error` whose
+   request is that address; never at `turbo:morph`, which a push of the stream also sends, and
+   a push's morph keeps a `data-js-` mark (`app.js`). A Command-click starts no visit in the tab,
+   so nothing turns there, and a task frame's fetch error leaves the mark. Browser cases hold the
+   read's answer back while a push morphs the backlog and while a task frame's fetch fails, and
+   see the icon still turn, then stop when the read page arrives; with reduce motion it does not turn and reads
    "Reading…" (decision 4). Each item shows its path on one line that scrolls sideways, and the
    buttons of criterion 11 with their labels, each through the `copy` macro, so task 1's mark holds
    for them; key S in `backlog.js` still copies the start command. Every item has "Copy start
    command" (decision 7): `src/lem/board/views/backlog/holds.py` gives the start line also for an
    item that a task holds, which keeps its task link and its line beside the button, and for an
    item whose name has a character outside `SAFE_PATH` (a space, a quote). Such a line must still
-   name its item when it is run (decision 8): `item_of` of `src/lem/app/tasks/named_item.py` takes
+   name its item when it is run (decision 10): `item_of` of `src/lem/app/tasks/named_item.py` takes
    the whole ask, trimmed, as the item when it is the path of a file of `docs/backlog/` (the checks
    `named_in` makes), before it looks for a path among words, as it already does for a reviewer's
    item through `reviewer_items.relative`; the drop line quotes its path with `shlex.quote`, which
@@ -148,10 +152,9 @@ items with no new request; at 170 items this is the page of today.
    open or folded by the chart under "How it works"; his folds are a key of the `lem_board`
    cookie, so the server draws the first paint right and a morph keeps them; a link to an item
    (`named()`), J and K, and a search or a pill open what they reach and store nothing (decision
-   5). The item under the cursor (`data-js-cur`, which a morph keeps) is one they reached: after
-   each `turbo:morph`, `filter(false)` is followed by the open of that item's group on the
-   screen, so an item whose worth changes while the owner reads it (Worth doing to Later) stays in
-   view in its new group; a test pushes that change with the item under the cursor. Files: `src/lem/board/templates/backlog.html`, `src/lem/board/views/backlog/`,
+   5). An update of the page (`turbo:morph`) opens and folds no group (decision 8): a test folds
+   by hand the group of an item a link opened, pushes an update, and sees the group still
+   folded. Files: `src/lem/board/templates/backlog.html`, `src/lem/board/views/backlog/`,
    `tools/board-kit/controllers/backlog.js`, `prefs.js`, `src/lem/board/prefs.py`, `board.css`.
    Tests: `tests/browser/test_room.py` (it opens items inside groups that may now fold),
    `tests/unit/board/pages/test_sections.py`, `test_showcase.py`, and new cases for the folds.
@@ -173,7 +176,7 @@ The list, as the reviewer gave it:
 
 1. **A start line of an item whose name has a space claims no item** (task 3, decision 7,
    criterion 11): `named_in` finds only `cases.md` in `docs/backlog/fix special cases.md`.
-   Settled, repaired at the cause (decision 8, 3baccae25): `item_of` takes the whole ask as the
+   Settled, repaired at the cause (decision 10, 3baccae25): `item_of` takes the whole ask as the
    item when it is the path of a file of `docs/backlog/`; the drop line quotes its path;
    `SAFE_PATH` and `BAD_NAME` go. Cite: `src/lem/app/tasks/named_item.py`, `item_of`. Settled by
    the two, not checked by the review.
@@ -186,7 +189,7 @@ The list, as the reviewer gave it:
    after a link to a Later item, a fold of Later by hand opens again at the next update, since
    `data-js-cur` stays (`tools/board-kit/app.js:14`). Its `?worth=` part was refuted: the one
    item link, `src/lem/board/views/backlog/search.py:55`, carries no query. A design choice:
-   the plan's repair against the plan before it. Step 5 of the plan stage takes it (decision 9).
+   the plan's repair against the plan before it. The ladder's gate took the plan before it (decision 8).
 4. **The sidebar's width under a whole-page morph before pointer-up** (task 2, decision 3,
    criterion 4). A browser case at 1000 px now drags across the stage's narrow line
    (a685b95c3). The morph race was refuted first, held, and got its one repair (79de69284): the
@@ -197,7 +200,7 @@ The list, as the reviewer gave it:
    never at `turbo:morph`. It held: a Command-click sets the mark where Turbo starts no visit
    (`clickEventIsSignificant` in the vendor bundle), and a task frame's fetch error ends it
    early. A design choice: the mark of the repair against a mark tied to the Read again visit
-   itself. Step 5 of the plan stage takes it (decision 10).
+   itself. The ladder's gate took the mark tied to the visit (decision 9).
 6. **A stale check mark** (task 1, criterion 1): a button that Turbo's cache restores on Back,
    and a fallback that throws. Settled, repaired (a918e23e4): `connect()` takes both marks off,
    and a throw is a refused copy. Settled by the two, not checked by the review.
@@ -207,10 +210,11 @@ The list, as the reviewer gave it:
    warning of `tests/browser/test_live_sign.py`. Settled by the two, not checked by the review.
 
 Mechanisms the repairs added: the open of the cursor's group at each morph (question 3), a layer
-over the rule for links and keys of criterion 12, which held; the copy controller's clean
-`connect()` (question 6), a layer over the success mark of criterion 1, which stayed; the
-Read again mark's events (question 5), a layer over the visit of criterion 10, which held.
-No question was raised after the list, and no addition was refused.
+over the rule for links and keys of criterion 12, which held, and which decision 8 took out; the
+copy controller's clean `connect()` (question 6), a layer over the success mark of criterion 1,
+which stayed; the Read again mark's events (question 5), a layer over the visit of criterion 10,
+which held, and which decision 9 replaced with the mark of the visit itself. No question was
+raised after the list, and no addition was refused.
 
 ## Decisions
 
@@ -229,7 +233,14 @@ Each is in `lem decisions list board-quirks-copy-mark-and-spacing`.
   narrower button would change the approved rule; the owner saw that narrowing on his criteria
   page and answered Yes to the text as written. The gate held it; the brief check showed that
   only this option keeps the rule, so the panel was not asked.
-- 8 (plan talk, question 1): an item whose name has a space or a quote gets the same two buttons,
+- 8 (plan talk, question 3, by the gate): an update of the backlog page opens and folds no
+  group. An item that moves into a folded group while the owner reads it goes out of view until
+  he opens that group; criterion 12 keeps his fold after the server's next update.
+- 9 (plan talk, question 5, by the gate): Read again's mark follows its own visit, by the read
+  address, from `turbo:visit` to `turbo:load` or that visit's fetch error. Criterion 10 asks the
+  turn until the read page arrives: a frame's error must not end it, and a Command-click reads
+  nothing in the tab.
+- 10 (plan talk, question 1): an item whose name has a space or a quote gets the same two buttons,
   and the copied start line, run alone, claims that item: today `named_in` finds only
   `cases.md` in `docs/backlog/fix special cases.md`, and the task opens with no item. The fix is
   at the parser, the rule a reviewer's item already has (the ask alone is the path), so no copied
