@@ -666,8 +666,10 @@ turns true, say its `say` once.
    - When the owner says to land it in his own words in the session, run `lem land next SLUG`
      first, then `lem land merge SLUG --by owner --tip TIP`. `TIP` is the whole commit the owner
      saw: the `result.inbox_tip` of `lem land next`, the tip of the merge question his Inbox holds
-     now. While the Inbox holds no question of the
-     proposed tip (`inbox_tip` is absent or another commit, as when the board's server holds the
+     now, or the proposed tip when a refusal of it is kept (GitHub refused his merge, and his
+     Inbox holds the refusal's note in place of the question): his word after he acted on GitHub
+     merges that tip. While the Inbox holds no question of the proposed tip and no refusal of it
+     is kept (`inbox_tip` is absent or another commit, as when the board's server holds the
      newer question for its explainer page), `lem land next` says so in its `say`: say it in one
      line, merge nothing, and wait for his "merge" again. Add `--message` with the report's commit
      subject for a squash. His answer to the inbox's merge question uses `--tip` with the commit

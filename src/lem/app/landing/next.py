@@ -8,13 +8,15 @@ world, since its due step depends on it. Who takes the step is the rule of
 `model/landing/taker.py`: a parked task's step is nobody's, and its `next` waits for the owner's
 resume.
 
-When the merge waits for the owner's word, the outcome holds beside the step the tip of the merge
-question his Inbox holds now (`inbox_tip`, which the command line reads from the board's server's
-record): his typed "merge" passes that tip, and `model/landing/merge_asked.tip_why` refuses every
-other. While the Inbox holds no question of the proposed tip (none yet, or the older tip's while
-the server holds the newer one for its explainer), the command's `say` tells him that the
-question of the proposed tip reaches the Inbox soon and that he may type "merge" again then
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 3).
+When the merge waits for the owner's word, the outcome holds beside the step the tip his typed
+"merge" passes (`inbox_tip`): the tip of the merge question his Inbox holds now, which the command
+line reads from the board's server's record, or the proposed tip when a refusal of it is kept,
+since the server then sends the refusal as a note and asks no merge question of that tip
+(`model/landing/typed_tip.py`). `model/landing/merge_asked.tip_why` refuses every other tip. While
+the Inbox holds no question of the proposed tip and no refusal of it is kept (none yet, or the
+older tip's while the server holds the newer one for its explainer), the command's `say` tells
+him that the question of the proposed tip reaches the Inbox soon and that he may type "merge"
+again then (`docs/plans/2026-12-05-one-question-one-place.md`, task 3).
 """
 
 from typing import TYPE_CHECKING
@@ -25,7 +27,7 @@ from lem.app.landing import called_line, clean_taken, following, frame, step_rel
 from lem.app.landing.world import gather
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
-from lem.model.landing import feature, phases, taker
+from lem.model.landing import feature, phases, taker, typed_tip
 from lem.model.landing.world import Due
 from lem.records.landing.record import Landing
 from lem.store import places
@@ -37,8 +39,9 @@ if TYPE_CHECKING:
 
 
 class Asked(Due, frozen=True, kw_only=True):
-    """The due step of the owner's merge, with the tip of the merge question his Inbox holds
-    now; none while it holds none."""
+    """The due step of the owner's merge, with the tip his typed "merge" passes: that of the
+    merge question his Inbox holds now, or the proposed tip whose refusal is kept; none while
+    neither is there."""
 
     inbox_tip: str | None = None
 
@@ -75,24 +78,25 @@ def due_now(folder: Path, slug: str, inbox_tip: str | None = None) -> Envelope:
 
 
 def asked_of(record: Record, due: Due, inbox_tip: str | None, then: Next) -> Envelope:
-    """The due step as printed, with what comes next; beside the owner's merge, the tip of
-    the Inbox's merge question and the line while the Inbox holds no question of the proposed
-    tip."""
+    """The due step as printed, with what comes next; beside the owner's merge, the tip his
+    typed "merge" passes (`typed_tip.typed_tip`) and the line while that tip is not the
+    proposed one."""
     if not called_line.on_his_word(due):
         encoded = msgspec.Raw(msgspec.json.encode(due))
         return Envelope(ok=True, outcome=encoded, following=then)
-    shown = Asked(**msgspec.structs.asdict(due), inbox_tip=inbox_tip)
+    typed = typed_tip.typed_tip(record, inbox_tip)
+    shown = Asked(**msgspec.structs.asdict(due), inbox_tip=typed)
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(shown)),
-        say=unasked(record, inbox_tip),
+        say=unasked(record, typed),
         following=then,
     )
 
 
 def unasked(record: Record, inbox_tip: str | None) -> str | None:
-    """The line while the owner's Inbox holds no merge question of the proposed tip; None
-    once it holds it."""
+    """The line while his typed "merge" has no tip of the proposal to pass; None once the
+    Inbox holds the merge question of the proposed tip or a refusal of it is kept."""
     proposed = (record.landing or Landing()).proposed
     tip = proposed.tip if proposed else None
     if tip is None or inbox_tip == tip:

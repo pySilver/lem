@@ -266,8 +266,12 @@ flowchart TD
      question, `merge_asked.tip_why` refuses that tip, nothing merges, and the session says in
      one line that the question of the newer tip reaches the Inbox soon and he may type "merge"
      again then; with no merge question in the Inbox yet, the session says the same and passes
-     nothing. A test holds both, and one more: a typed merge after a newer review's line, while
-     the Inbox still holds the question of the older tip, merges nothing (the ladder's gate, by
+     nothing. A refusal of the proposed tip that is kept (GitHub refused his merge) is the one
+     case with no question: the server sends the refusal as a note (`addons/inbox/merges.py`,
+     `review_of`), so `lem land next` prints the proposed tip as the one his typed "merge"
+     passes (`model/landing/typed_tip.py`), and his word merges it, as today. A test holds each
+     of these cases, and one more: a typed merge after a newer review's line, while the Inbox
+     still holds the question of the older tip, merges nothing (the ladder's gate, by
      criterion 5, decision of the plan talk's question 1).
    - The board's line "Answer in the task's session on the Mac, or in the Inbox"
      (`board/views/panel/ways.py`, `asked_way`) says one place by the moment: the session for a
