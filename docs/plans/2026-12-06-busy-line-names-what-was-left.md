@@ -15,19 +15,27 @@ Size: full, because the fix has three rules in three places: the command's line,
    2. The Inbox does not run.
    3. At 08:00 the owner types `/lem busy`.
    4. Lem's line says that he is busy since 08:00, names export-notes-in-order with the reason (the Inbox does not run), and says that Lem tries that task again when the Inbox answers.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_its_row` in `tests/unit/owner/test_busy_left.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_the_busy_line_names_each_task_it_left_with_why` in `tests/unit/owner/test_busy_left.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_a_read_with_no_answer_leaves_that_task_and_sweeps_the_next` in `tests/unit/owner/test_busy_left.py`
 2. A task whose question Lem could not take at a "busy" keeps its row in "Waits for you" while the question waits. The row leaves when a sweep takes the question.
    1. The same task, after the "busy" of criterion 1.
    2. "Waits for you" still shows export-notes-in-order with its question.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_its_row` in `tests/unit/owner/test_busy_left.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_his_turn_under_busy_holds_while_a_question_the_sweep_takes_is_open` in `tests/unit/owner/test_busy_left.py`
 3. While the owner is busy, the board's server tries each such task again at each look of the Inbox, and the first try that the Inbox answers sends the task alone.
    1. The same task, after the "busy" of criterion 1.
    2. At 08:05 the Inbox runs again.
    3. At the server's next look, the question leaves the owner's Inbox with "No longer asked: you are busy", and Lem takes its recommended option.
    4. The row of export-notes-in-order leaves "Waits for you".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_busy_retry.py::test_criterion_3_the_first_look_the_inbox_answers_sends_the_task_alone` in `tests/unit/addons/outside/test_busy_retry.py`
 4. After the owner's "back", the server tries no task again: a question that Lem could not take stays his.
    1. The same task, after the "busy" of criterion 1.
    2. At 08:03 the owner types `/lem back`.
    3. At 08:05 the Inbox runs again, and the server looks.
    4. The question stays in his Inbox, Lem takes no option for it, and its row stays in "Waits for you".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_busy_word_locked.py::test_a_back_written_while_the_try_again_waits_for_the_lock_takes_no_pick` in `tests/unit/task/test_busy_word_locked.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_busy_word_locked.py::test_a_word_that_holds_at_the_make_and_not_under_the_lock_writes_nothing` in `tests/unit/task/test_busy_word_locked.py`
 
 ## How it works
 
