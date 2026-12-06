@@ -57,3 +57,7 @@ flowchart TD
 ## What it will not verify
 
 - Criterion 3 runs only in a real task: no test drives a lead through the stage text.
+
+## A defect on the base, outside the change
+
+- No code writes the owner's wait on a plan (`OwnerHold(on="plan")`): the stop of `stages/plan.md`, step 3, is `lem task move SLUG planned`, and `holds.moved` clears the hold, so a plan that stops for his read has no row in "Waits for you" (`model/owner/held.py`, `hold_rows`) and no message in his Inbox (`addons/inbox/source.py`, `facts`), with or without this change (question 1 of the talk; the reviewer ran both records through `waiting.rows`). Criterion 3 does not need that message: his "go alone" reaches the task typed in its session, as `/lem go-alone SLUG` in any session, or as a reply in a thread of the task, which `app/owner/heard.py` reads. The repair writes a new wait at the stop, which reaches the open's stop of `/lem plan` that the ask leaves as it is, the plan talk's `planned` and the board, so it is a task of its own. Task 1's builder files it as a backlog item with this evidence, and the item says that a later "go alone" which clears the stop must clear that wait too.
