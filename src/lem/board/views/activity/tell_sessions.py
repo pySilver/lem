@@ -1,11 +1,11 @@
-"""The feed's words of Lem's acts on a task's sessions: an open, a close, a wake, a turn the guard
-saw, and its stop (`session.open`, `session.close`, `session.wake`, `session.worked` and
-`session.stopped` of `main`'s `SAYS`)."""
+"""The feed's words of Lem's acts on a task's sessions: an open, a close, a wake, a wake the
+terminal did not take, a turn the guard saw, and its stop (`session.open`, `session.close`,
+`session.wake`, `session.worked` and `session.stopped` of `main`'s `SAYS`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.sessions.acts import Close, Open, Stopped, Wake
+from lem.app.sessions.acts import Close, Missed, Open, Stopped, Wake
 from lem.board.views.activity import stops
 from lem.board.views.activity.told import LEM, QUIET, SPLIT, Told
 from lem.model.owner.stalled import QUIET_SECONDS
@@ -73,7 +73,7 @@ def act(done: Act, line: Timeline) -> Told:
         case Stopped():
             return stops.stopped(done, line)
         case _:
-            return WORKED
+            return missed(done) if isinstance(done, Missed) else WORKED
 
 
 def opened(done: Open) -> Told:
@@ -85,6 +85,16 @@ def opened(done: Open) -> Told:
     if done.why == "stopped":
         return Told(LEM, SPLIT, "A fresh session took the task over", done.name, sub)
     return Told(LEM, SPLIT, "The task’s session opened", done.name, sub)
+
+
+def missed(done: Missed) -> Told:
+    """A wake for the owner's word that the terminal did not take, which the board's server
+    sends again."""
+    said = (
+        f"agterm did not take the line ({done.said}); the board’s server sends it again"
+    )
+    head = "The wake for the owner’s word did not reach the task’s session"
+    return Told(LEM, SPLIT, head, said)
 
 
 def woken(done: Wake) -> Told:
