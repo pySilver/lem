@@ -7,7 +7,7 @@
 # word, in the commit that raises it. A new text's line, at its count, needs no word of his while
 # the total holds; a removed text's line goes with it.
 
-total = 112118
+total = 112782
 
 "agents/lem-builder.md" = 2434
 "skills/lem/SKILL.md" = 7114
@@ -24,14 +24,14 @@ total = 112118
 "skills/lem/harness/claude-code/show-page.md" = 287
 "skills/lem/harness/claude-code/start-nap.md" = 395
 "skills/lem/harness/claude-code/take-screenshot.md" = 319
-"skills/lem/harness/claude-code/task-session.md" = 2388
+"skills/lem/harness/claude-code/task-session.md" = 2412
 "skills/lem/harness/claude-code/tracker.md" = 205
 "skills/lem/harness/claude-code.md" = 1949
 "skills/lem/prompts/defender.md" = 697
 "skills/lem/prompts/feature-review.md" = 579
 "skills/lem/prompts/grilling.md" = 713
 "skills/lem/prompts/investigator.md" = 769
-"skills/lem/prompts/landing.md" = 3126
+"skills/lem/prompts/landing.md" = 3142
 "skills/lem/prompts/lead.md" = 804
 "skills/lem/prompts/merge.md" = 3601
 "skills/lem/prompts/nap.md" = 395
@@ -39,19 +39,19 @@ total = 112118
 "skills/lem/prompts/review.md" = 3239
 "skills/lem/prompts/reviewer.md" = 905
 "skills/lem/prompts/scout.md" = 363
-"skills/lem/prompts/session.md" = 4712
+"skills/lem/prompts/session.md" = 4803
 "skills/lem/prompts/small.md" = 1693
 "skills/lem/prompts/writing.md" = 1310
 "skills/lem/stages/breaker.md" = 922
 "skills/lem/stages/build.md" = 2756
 "skills/lem/stages/conflict.md" = 475
-"skills/lem/stages/correct.md" = 2909
+"skills/lem/stages/correct.md" = 3058
 "skills/lem/stages/feature.md" = 2114
 "skills/lem/stages/init.md" = 6092
 "skills/lem/stages/interview.md" = 5464
 "skills/lem/stages/investigate.md" = 1427
 "skills/lem/stages/ladder.md" = 1164
-"skills/lem/stages/land.md" = 12954
+"skills/lem/stages/land.md" = 13338
 "skills/lem/stages/learn.md" = 3387
 "skills/lem/stages/nap.md" = 416
 "skills/lem/stages/new.md" = 6809
