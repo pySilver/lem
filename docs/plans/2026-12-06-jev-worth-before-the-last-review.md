@@ -1,0 +1,120 @@
+# Jev reads an item before the review that covers it, never after
+
+careful: yes, because the change moves where Jev's worth bar meets the items a branch adds and
+what the review covers, which reaches the owner's topic "A pull request says green when it should
+not: a check failed, a review found a must-fix, an acceptance criterion changed, or the bar went
+lower".
+
+## Acceptance criteria
+
+Size: full, because the ask holds two rules in two steps of the landing (`lem land file` and the review's read) and the stage text that tells the session what to do after Jev's read.
+
+1. An item that `lem land file` writes under the bar, and that Jev reads as over the bar, is written `worth: later` in the one commit of `lem land file`, and the review still covers the tip.
+   1. Task serve-log-notes-problem-once has its second review on its tip, with no must-fix.
+   2. The review calls two defects outside the change under the bar.
+   3. `lem land file` asks Jev about each: Jev gives 0.77 and 0.70, over the bar of 0.7.
+   4. The one commit of `lem land file` holds both items with `worth: later`.
+   5. `propose` asks Jev nothing about the two items, refuses nothing, and the pull request says green.
+2. An item that `lem land file` writes under the bar, and that Jev reads under it, keeps `worth: no` with its `Decided against:` line, and Jev is asked about it once: the item with Jev's 0.30 is written `worth: no`, and its line in the pull request ends with "Jev: 0.30" with no second call to Jev at `propose`.
+3. When Jev is not asked at `lem land file` (no key, off in the settings, no answer), the item keeps the review's `worth: no`, and its line in the pull request says why Jev was not asked, as today.
+4. An item a builder filed with `worth: no` before the review, and that Jev reads as over the bar, is named before the review reads the tip, so that its change of `worth` is a commit the review reads.
+   1. The polish pass files an item with `worth: no` in a commit of its own.
+   2. `lem land read` asks Jev about it before it names the review that is due: Jev gives 0.81.
+   3. `lem land read` refuses once (`jev-over`) and names the item with its score.
+   4. A builder makes the item `worth: later` in a commit, the checks run on the new tip, and the review reads that tip.
+   5. `propose` asks Jev nothing about the item, and the pull request is green when nothing else stops it.
+5. No step of the landing tells the session to change an item's `worth` in a commit after the last review: `stages/land.md` and the refusal of `propose` no longer say "becomes `worth: later` in a commit of its own" after a `jev-over` of `propose`, and a `jev-over` of `propose` asks for a change of the notes, which is no commit.
+
+## How it works
+
+Jev reads each item the branch adds with `worth: no` once, before a review reads it or in the
+commit that writes it. Only a line of the notes is left for `propose` to ask about, and its
+change is no commit.
+
+```mermaid
+flowchart TD
+  A["A defect outside the change is called under the bar"] --> B{"Who files it?"}
+  B -->|"a builder, before the review"| C["The review's read asks Jev"]
+  B -->|"lem land file, after the review"| D["lem land file asks Jev before its one commit"]
+  B -->|"a line of the notes"| E["propose asks Jev"]
+  C -->|"over the bar"| F["The read refuses once, a builder changes the worth, the review reads it"]
+  C -->|"under the bar"| G["The item keeps worth no"]
+  D -->|"over the bar"| H["The item is written worth later in that commit"]
+  D -->|"under the bar"| G
+  E -->|"over the bar"| I["propose refuses once, the session changes the notes, no commit"]
+  F --> J["The review covers the tip"]
+  G --> J
+  H --> J
+  I --> J
+```
+
+## Tasks
+
+1. **`lem land file` asks Jev before its one commit** (criteria 1, 2, 3). In
+   `src/lem/app/landing/filing.py` `act`, between `filing.decide` and
+   `filing_commits.committed`, ask Jev's `over_bar` once about each `Write` whose worth is `no`,
+   through the same `ask` as `propose` (`src/lem/app/landing/propose_jev.py`) and the same send
+   rule (`judge_same.sends`). At a score of `propose_jev.OVER_AT` or more, the item and its `Filed`
+   place say `worth: later` (`src/lem/model/landing/filing_place.py`, `item_names.Written`/`body`:
+   find what a `worth: later` item holds in place of the `Decided against:` line, and keep the
+   review's reason where the item format of rule 6 of `agents/lem-builder.md` puts it). Keep each
+   read in the landing's record (`jev_reads.kept_all`) under the key that `propose` computes for
+   the written item (`model/landing/propose_jev.item_asked` of the item as the tip will hold it,
+   `alike.key_of`), so that `propose` finds it and does not ask again: a test asserts one call of
+   the fake judge across `file` and `propose`. Save each read before the next call, as
+   `propose_jev.gathered` does, so a run cut off finds it. The commit stays one for each review
+   round, and `items_after` keeps holding exactly the paths written. Tests: unit cases in
+   `tests/unit/landing/` for the three criteria (over gives `worth: later`, under keeps
+   `worth: no` and its read, not asked keeps `worth: no` with the read's `not_asked`), and one
+   journey in `tests/journeys/landing/test_review.py` or `test_propose.py` for criterion 1, from
+   a review that covers the tip, through `file`, `checks` and `propose`, to a pull request text
+   whose first line says green. Run the unit tests of the files changed and of their direct
+   callers, and that journey.
+2. **The review's read asks Jev about the items a builder filed** (criterion 4). Where
+   `lem land read SLUG` names the review that is due (`src/lem/app/landing/review.py` and
+   `review_brief.py`), before it publishes the brief: ask Jev once about each item the branch adds
+   with `worth: no` (the same facts `propose` takes as `facts.under`), with the same reads, cache
+   and `blocked` rule as `propose` (`app/landing/propose_jev.read` and
+   `model/landing/propose_jev`); a read Jev scores at the bar or more refuses once with
+   `jev-over` and names the item and its score, and its fix says to change the item's `worth` in
+   a commit, or keep `worth: no` with its `Decided against:` line, then run the checks and the
+   read again. A second read of the same item does not ask Jev again and does not refuse when the
+   item gives its reason (`propose_jev.blocked`). Share the code with `propose` rather than copy
+   it. `propose` then asks Jev about no item a read already asked about. Tests: unit cases for the
+   read's refusal and its second run, and the existing `jev-over` cases in
+   `tests/journeys/landing/test_propose.py` and `test_review.py` brought to the new place of the
+   item's refusal (an item filed before the review is refused at the read, a notes line still at
+   `propose`). Run the unit tests of the files changed and of their direct callers, and the
+   journeys of `tests/journeys/landing/` that name `jev-over`.
+3. **The texts** (criterion 5). `skills/lem/stages/land.md`: step 5 says that the read may refuse
+   once with `jev-over` for an item a builder filed, and what a builder does then, before the
+   review; the `lem land file` part says that `file` asks Jev before its commit and writes the
+   worth that the answer gives; step 6 drops "becomes `worth: later` in a commit of its own, and
+   `checks` runs before the step again", and says that a `jev-over` of `propose` names a line of
+   the notes, whose change is in the notes. `src/lem/model/landing/propose_jev.py`: the module
+   docstring and the fix of `refused` no longer tell the session to make a commit for an item.
+   `skills/lem/prompts/landing.md` and `skills/lem/prompts/small.md` where they speak of Jev's
+   read of an item under the bar. `docs/pull-request.md` ("A second look by Jev") and
+   `docs/settings.md` (`[jev]`, "Before a pull request, Lem asks"): when Jev reads an item. Remove
+   `docs/backlog/the-worth-commit-of-the-jev-step-after-the-last-review-makes-the-request-not-green.md`
+   in the same branch, and run `tests/unit/guides/` and `.venv/bin/zensical build --clean`.
+
+## Decisions
+
+- **The review's read asks about a builder's items too (criterion 4), beyond the ask's words.**
+  The ask names `lem land file`. The same defect comes from an item the polish pass or a builder
+  filed with `worth: no` before the review: `propose` asks Jev about it after the last review, and
+  the stage told the session to change it in a commit after that review. Without criterion 4,
+  criterion 5 cannot hold: the stage would still need a commit after the review for that item.
+  Taken by the lead; the plan talk argues it.
+- **The other fix is out of scope**: coverage that accepts a `worth` edit after the review, and
+  the item
+  `a-run-of-the-checks-on-the-tip-file-made-drops-the-items-after-the-review-so-the-review-no-longer-covers-it.md`
+  it needs (decision 1 of the record).
+- **The bar stays at 0.7** (`propose_jev.OVER_AT`), with its source: the same number at `file`, at
+  the read and at `propose`.
+
+## What it will not verify
+
+- Jev's real scores: the tests use a fake judge, as the existing `jev-over` cases do. No call
+  goes to the model provider.
