@@ -96,19 +96,18 @@ flowchart TD
    whose review passed before the update to this release (the read is no longer due on that
    tip: `review.holds`, `step.allowed`), and from an item a builder committed while no review was
    due (after the second round, `review_cover.gone_on`). `propose` asks Jev about it once, as
-   today, and never refuses for it: no commit can follow the last review for it (criterion 5),
-   and an item with no `Decided against:` line, which rule 6 allows, would stop `blocked` on every
-   run. Its line in the pull request ends with Jev's score. A score at `propose_jev.OVER_AT` or more
-   makes the request not green: a reason of its own in `green_reason` (kind `jev-late`, the
-   item's path as its subject; `ReasonKey.kind` is a `str`, so no record changes form), with
-   the words "Jev reads `PATH` over the bar (0.81), and no review read a change of its worth". It
-   comes from `green.found`, so that the keys of the owner's standing approval
-   (`merge_approval_keys`) hold it too; the read that gives it is kept in the landing's record
-   with what tells it from a read made before the last review, a new key beside the old ones of
-   `JevRead` (the two-release rule of `AGENTS.md`). A notes line keeps its refusal at `propose`
-   (criterion 5). Tests: unit cases of such an item at 0.81 (no refusal, not green with that
-   reason) and at 0.30 (green, its line ends with "Jev: 0.30"), and one that reads a `JevRead`
-   of the old form.
+   today, and at a score of `propose_jev.OVER_AT` or more refuses once (`jev-over`), naming the
+   item and its score, with a fix that names no commit: look at the item again, and run the
+   step again. The next run asks Jev nothing about it and passes, with or without a
+   `Decided against:` line, which rule 6 makes optional: at `propose`, an item's refused read no
+   longer stops it again for want of a reason (`propose_jev.blocked`), while the read of Task 2
+   keeps that rule before the review. The item's line in the pull request ends with Jev's score,
+   which the merge agent reads, and the request is green when nothing else stops it. A notes line
+   keeps its refusal at `propose` (criterion 5). No new not-green reason and no new key of a
+   record. This is the ladder's pick of the plan talk's question 1 (decision 3 of the record, by
+   the gate). Tests: unit cases of such an item at 0.81 with no `Decided against:` line (one
+   refusal, whose fix names no commit, then a pass with "Jev: 0.81" on its line) and at 0.30 (no
+   refusal, its line ends with "Jev: 0.30").
 
    Tests: unit cases for the read's refusal and its second run, and the existing `jev-over` cases in
    `tests/journeys/landing/test_propose.py` and `test_review.py` brought to the new place of the
@@ -120,9 +119,9 @@ flowchart TD
    review; the `lem land file` part says that `file` asks Jev before its commit and writes the
    worth that the answer gives; step 6 drops "becomes `worth: later` in a commit of its own, and
    `checks` runs before the step again", and says that a `jev-over` of `propose` names a line of
-   the notes, whose change is in the notes, and that an item no earlier step asked Jev about gets
-   its score on its line and, over the bar, makes the request not green (Task 2, question 1).
-   `src/lem/model/landing/green_reason.py`: the kind `jev-late` in the module docstring's list. `src/lem/model/landing/propose_jev.py`: the module
+   the notes, whose change is in the notes, and that an item no earlier step asked Jev about
+   stops the step once, over the bar, and passes the next run with its score on its line (Task 2,
+   question 1). `src/lem/model/landing/propose_jev.py`: the module
    docstring and the fix of `refused` no longer tell the session to make a commit for an item.
    `skills/lem/prompts/landing.md` and `skills/lem/prompts/small.md` where they speak of Jev's
    read of an item under the bar. `docs/pull-request.md` ("A second look by Jev") and
@@ -159,6 +158,9 @@ in `talk-turns.md` of the task directory; the bound is 14.
      names no commit, and passes the next run with its score on its line, with or without a
      `Decided against:` line; green when nothing else stops it. Its cite: today's
      `propose_jev.blocked` (an item with its reason goes green after one refusal) and criterion 5.
+   - *The ladder's pick: B*, by the gate (decision 3 of the record, verdict cheap: no ruling
+     answers it; B adds no not-green kind and no record key, and a later task can add the reason).
+     Task 2, Task 3 and the Decisions now hold B.
 2. *Which key lets `file` find a read after a run cut off* (Task 1; `model/landing/items.py::read`,
    `model/landing/propose_jev.py::item_asked`, `app/landing/propose_jev.py::gathered`).
    **Settled**, repair `f7c48b447`: the read is keyed by the item's `worth: no` form, the text
@@ -173,14 +175,14 @@ in `talk-turns.md` of the task directory; the bound is 14.
 **Mechanisms a repair added.** The not-green reason `jev-late` (question 1, `7ae92bdc6`), which
 sits on Task 2's decision that `propose` asks about no item a read asked about (criteria 4 and
 5). The reviewer's word: holds, a layer over that decision; its own not-green rule has no cite.
-It stays in the plan only as option A until the ladder decides.
+The ladder took B, so it left the plan.
 
 **Raised, not argued:** none. **Refused as unpriced:** none.
 
 **What changed in the plan.** Task 1: the key of a read (question 2) and the journey's steps
-(question 3). Task 2: the paragraph "An item with no read on record at `propose`" (question 1).
-Task 3: the stage's line on such an item and the kind in `green_reason`'s docstring (question
-1). Decisions: the line on an item no earlier step asked Jev about (question 1).
+(question 3). Task 2: the paragraph "An item with no read on record at `propose`" (question 1,
+as the ladder's pick B). Task 3: the stage's line on such an item (question 1). Decisions: the
+line on an item no earlier step asked Jev about (question 1).
 
 ## Decisions
 
@@ -194,15 +196,16 @@ Task 3: the stage's line on such an item and the kind in `green_reason`'s docstr
   the item
   `a-run-of-the-checks-on-the-tip-file-made-drops-the-items-after-the-review-so-the-review-no-longer-covers-it.md`
   it needs (decision 1 of the record).
-- **An item no earlier step asked Jev about makes the request not green, and `propose` refuses
-  nothing for it** (plan talk, question 1). The failure it prevents: a proposal that `propose`
-  refuses on every run (an item with no `Decided against:` line), or a stage that tells a commit
-  after the last review (against criterion 5), or a green request with an item Jev reads over the
-  bar (the topic "the bar went lower"). The input: an item with no read on record at `propose`, from
-  a task whose review passed before this release, or an item committed after the second round.
-  Realistic: once for each task in its landing at the update; the second kind is not green already.
-  It sits on the decision of Task 2 that `propose` asks about no item a read asked about, which
-  rests on criteria 4 and 5, and on the topic of `.lem/settings.toml`.
+- **An item no earlier step asked Jev about stops `propose` once, and passes the next run with
+  its score on its line** (plan talk, question 1; decision 3 of the record, by the gate, verdict
+  cheap). Its input: an item with no read on record at `propose`, from a task whose review passed
+  before this release, or an item committed after the second round. Without it, `propose`
+  refuses such an item with no `Decided against:` line on every run, or the stage tells a commit
+  after the last review (against criterion 5). It widens today's `propose_jev.blocked`, under
+  which an item that gives its reason passes after one refusal, to an item that gives none,
+  which rule 6 allows (`docs/rulings/rulings.md`, "The review, the pull request and the merge").
+  The plan talk's option A, a not-green reason `jev-late`, was not taken: its not-green rule had
+  no cite, since the topic's "the bar went lower" is the checks' bar.
 - **The bar stays at 0.7** (`propose_jev.OVER_AT`), with its source: the same number at `file`, at
   the read and at `propose`.
 
