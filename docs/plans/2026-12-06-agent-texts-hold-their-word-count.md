@@ -71,3 +71,7 @@ Questions raised after the first turn: none. Additions refused as unpriced: none
 What changed in the plan: task 1 (questions 3 and 4) keeps two duties of rules 10 and 4; task 2 (questions 2, 5 and 6) takes its counts on the newest base, writes the ruling bullet and gives three messages; the decisions gain "How each criterion is proved" (question 1) and "Until this task lands, its table follows its own base" (question 2).
 
 Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
+### The ladder's picks
+
+- **Questions 1 and 2: the guard stays a ceiling** (decision 2 of the record, by the gate: cheap). No ruling answers it. A move to an exact table later costs a few lines of the test and one update of the table, and meanwhile no text grows past today's count, which is the owner's aim. What stays open, said so that the review reads it: a rebase that only lowers a count (`skills/lem/stages/status.md`, 2,084 to 2,081 at `4104c5cf2`) leaves that file's limit above its count at the landing, so criterion 4's equality holds for each file the guard or the builder's count reached, and the review reads the table against the counts of the landed tip.
