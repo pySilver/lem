@@ -46,6 +46,37 @@ flowchart TD
 2. **The texts.** Criterion 3, and the texts the change makes false. Files: `skills/lem/stages/plan.md` (step 3: a later "go alone" clears a stop that "go alone, plan only" set. A lead that waits at the plan took its decisions through step 5 before it stopped, so on its wake with `plan_only` false it goes on at step 6, the build, with no "build it", and logs no decision again. A lead that has not stopped yet, whose plan talk or step 5 still runs, reads `plan_only` once more just before it writes the stop, and with `plan_only` false it goes on at step 6 and writes no stop; question 3 of the talk), `skills/lem/stages/correct.md` (the "go alone" lines: a later "go alone" ends the stop his "go alone, plan only" set, the new line of criterion 2, and a stop of the open that stays), `docs/when-lem-needs-you.md` (the bullet of "go alone, plan only": a later "go alone" takes the stop away; a plan only asked at the open stays), and `skills/lem/prompts/session.md` only when its wake line for `owner` needs a word for the lead at the plan.
    - no code; criterion 3 has no test: it is a stage text, and its test is a real task.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed ("GPT 6.2 Sol high"); the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender.
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed ("Opus 5.5 high").
+
+Seven turns: the request, the reviewer's list of six questions, and two answers of each side, then "nothing further". No question was raised after the list, and no addition was refused.
+
+The list, as the reviewer gave it:
+
+1. **How does criterion 3 get the plan message in the Inbox?** No code writes `OwnerHold(on="plan")`; the stop's `lem task move SLUG planned` clears the hold (`holds.moved`), so neither "Waits for you" (`model/owner/held.py`, `hold_rows`) nor the Inbox (`addons/inbox/source.py`, `facts`) has a plan row. Settled: the defect is on the base; the plan names it in "A defect on the base, outside the change", and Task 1's builder files it as a backlog item (commit aff8942b0). The reviewer held once (a complete request whose first word came at the Mac has no Inbox thread); the defender refuted it: criterion 3's case names the task's thread, which `app/asks/inbox_words.py` (`ids_of`) finds and `app/owner/heard.py` (`on_task`) applies, and the case without a thread is the base defect's. Settled by the two, not checked by the review.
+2. **How does Task 1 keep the owner's own words through the write?** `alone.said` turned a "plan only" into "go alone" before the write, out of the lock, so a stop another word saved in between could be cleared by the new rule. Settled: `Word` keeps `plan_only` as said, with `plan_committed` beside it, and `worded` makes the choice on the record under the lock (commit 70aa7a86d). The reviewer: closed, at the cause (`app/decisions/writing.py` gives the record of each try). Settled by the two, not checked by the review.
+3. **Why does Task 2 send a lead that already waits back to step 5?** The waiting lead took step 5 before it stopped, and `model/decisions/log.py` (`logged`) would log the decisions again. Settled: a waiting lead goes on at step 6; a lead that has not stopped yet reads `plan_only` again just before it writes the stop (commit 5052c69d3). The reviewer: closed, a layer over the decision that the lead owns the move to `building` (`stages/plan.md`, step 6, existing text). Settled by the two, not checked by the review.
+4. **How does the decision for records of the release before fit criteria 1 and 3?** A task that took "go alone, plan only" under 0.4.25 and "go alone" after the update keeps its stop. A design choice. The defender's position: on a record of 0.4.25 with mode `alone` and `plan_only` true, the open's stop and his word's stop are the same bytes (`app/tasks/opening.py`, `fresh`, writes no trace of the open's stop; `alone_word.went` writes none of the word), so no rule meets both criterion 1 and criterion 4 there; the careful topic and `SKILL.md` ("in doubt the answer is careful") keep the stop, and the line tells him that "build it" builds it. The reviewer's position: the careful rule explains the choice but no approved criterion approves the exception; clearing it would meet criterion 1 at the risk of a build he asked to read. Open: `stages/plan.md`, step 5, takes it; its decision is below.
+5. **Does criterion 1 hold when the two words reach `lem task alone` in the same second?** `kernel/clock.py` (`now`) is to the second and `alone_word.newer` refuses an equal moment, so the second, different word changes nothing and the line is OLDER. A design choice. The defender's position: no route issues his two words in one second (a typed word is a turn of a session's agent; an Inbox reply carries its own moment, `heard.py`, `on_task`); the commit 61e730a09 case had an approved criterion that asked for no limit of time, and an equal-moment rule widens the replay guard. The reviewer's position: `stages/correct.md` lets him give a word from any session, two sessions can reach `run` in one second, and the result is untested; the choice is the strict order against telling an equal-time word from a replay. Open: `stages/plan.md`, step 5, takes it; its decision is below.
+6. **Where does Task 2 correct the command's description?** `src/lem/cli/task/alone.py` said that a "plan only" on a committed plan works as "go alone". Settled: Task 1 names its module docstring and the help of `--plan-only` (commit 2cd61c799). Settled by the two, not checked by the review.
+
+The mechanisms the repairs added:
+
+- the choice of a "plan only" made under the write's lock (question 2): it sits on criterion 5; the reviewer's word: at the cause.
+- the second read of `plan_only` before the stop, and step 6 for a lead that waits (question 3): it sits on the lead's own move to `building` (`stages/plan.md`, step 6); the reviewer's word: a layer over that decision, which has its cite in existing text.
+
+What changed in the plan, by question and by task:
+
+- Task 1: `alone_one.py` and `cli/task/alone.py` join its files (questions 2 and 6); `Word` gets `plan_committed`, `alone.said` no longer rewrites the word, and `worded` chooses under the lock, with a test of a stop saved between the read and the write (question 2); its builder files the missing plan wait as a backlog item (question 1).
+- Task 2: the text of `stages/plan.md`, step 3, sends a waiting lead to step 6 and has a lead that has not stopped read `plan_only` again (question 3).
+- A new section, "A defect on the base, outside the change" (question 1).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a claim, not as a fact.
+
 ## Decisions
 
 - **Where the stop came from is a new key, not a guess from the mode.** The mode cannot tell: a task opened with "plan only" that later went alone has the mode `alone` and a stop the owner did not rule on. The key rests on the two-release rule of `AGENTS.md`: a new key beside the old one, and no old key renamed.
