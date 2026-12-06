@@ -1,12 +1,13 @@
 """Where the owner answers his own wait (`board_model.answer_of` on `main`, its branches of the
-interview and the criteria), in its one place (`model/asks/place.py`;
-`docs/plans/2026-12-05-one-question-one-place.md`): in a talk, the task's session alone; else the
-task's thread in his Inbox, where his words typed in the session are the one exception."""
+interview and the criteria), in its one place, as the write of its ask or its hold kept it
+(`model/asks/place_kept.py`; `docs/plans/2026-12-05-one-question-one-place.md`): in a talk, the
+task's session alone; else the task's thread in his Inbox, where his words typed in the session
+are the one exception. A word of his said after that write moves nothing."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.views import words
-from lem.model.asks import place
+from lem.model.asks import place_kept
 from lem.model.criteria import waits
 from lem.model.owner import turns
 
@@ -35,14 +36,14 @@ FAST = (
 def where_of(task: Task, busy: Busy | None) -> str:
     """The one place of the wait's question, as a sentence ends with it: the task's session
     in a talk, else the task's thread in his Inbox, with his words typed in the session."""
-    return IN_SESSION if place.talk(task, busy) else IN_INBOX
+    return IN_SESSION if place_kept.in_session(task, busy) else IN_INBOX
 
 
 def answer(task: Task, hold: OwnerHold, busy: Busy | None) -> str:
     """Where he answers the wait `hold` of the task, with the owner's word `busy` on the
     machine."""
     if hold.on == "interview" and turns.asked(task) is None:
-        return INTERVIEW if place.talk(task, busy) else INTERVIEW_INBOX
+        return INTERVIEW if place_kept.in_session(task, busy) else INTERVIEW_INBOX
     if hold.on == "interview":
         return (
             "The criteria wait for your yes. Approve or change them "

@@ -3,7 +3,8 @@ session_action` and `inbox_action` on `main`): the task's session while it lives
 and the task's thread in the Inbox or why the phone cannot open it. A question has one place, and
 the moment decides it (`docs/plans/2026-12-05-one-question-one-place.md`): the session for a
 talk's wait, and for every other the Inbox, where his words typed in the session are the one
-exception. The click that goes to the
+exception. The board reads that place as the write of the wait's ask or hold kept it
+(`model/asks/place_kept.py`). The click that goes to the
 session is the header's and the row's (`go.py`): a way names the session in words, so that the
 panel shows the click once."""
 
@@ -14,7 +15,7 @@ from lem.board.inputs.parts import Link
 from lem.board.inputs.ways import Way
 from lem.board.views import sessions
 from lem.board.views.panel import go, inbox, opening
-from lem.model.asks import place
+from lem.model.asks import place_kept
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -70,7 +71,9 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(link, talk=place.talk(seen.record.task, seen.busy)),)
+        return (
+            asked_way(link, talk=place_kept.in_session(seen.record.task, seen.busy)),
+        )
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
@@ -80,9 +83,9 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
 
 
 def asked_way(link: Link, *, talk: bool) -> Way:
-    """A question in the Inbox: in a talk, its one place is the task's session (a question
-    that an older release sent there too); else the Inbox, or his words typed in the
-    session."""
+    """A question in the Inbox: when the question of his wait stands in the task's session,
+    that is its one place (a question that an older release sent there too); else the Inbox, or
+    his words typed in the session."""
     if talk:
         return Way(said="Answer in the task’s session on the Mac.")
     answer = (
