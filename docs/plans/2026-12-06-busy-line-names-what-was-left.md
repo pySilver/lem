@@ -15,13 +15,13 @@ Size: full, because the fix has three rules in three places: the command's line,
    2. The Inbox does not run.
    3. At 08:00 the owner types `/lem busy`.
    4. Lem's line says that he is busy since 08:00, names export-notes-in-order with the reason (the Inbox does not run), and says that Lem tries that task again when the Inbox answers.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_its_row` in `tests/unit/owner/test_busy_left.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criterion_1_a_busy_with_the_inbox_down_names_the_task_it_left` in `tests/unit/owner/test_busy_left.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_the_busy_line_names_each_task_it_left_with_why` in `tests/unit/owner/test_busy_left.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_a_read_with_no_answer_leaves_that_task_and_sweeps_the_next` in `tests/unit/owner/test_busy_left.py`
 2. A task whose question Lem could not take at a "busy" keeps its row in "Waits for you" while the question waits. The row leaves when a sweep takes the question.
    1. The same task, after the "busy" of criterion 1.
    2. "Waits for you" still shows export-notes-in-order with its question.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_its_row` in `tests/unit/owner/test_busy_left.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_criterion_2_a_task_the_busy_left_keeps_its_row_until_a_sweep_takes_it` in `tests/unit/owner/test_busy_left.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_busy_left.py::test_his_turn_under_busy_holds_while_a_question_the_sweep_takes_is_open` in `tests/unit/owner/test_busy_left.py`
 3. While the owner is busy, the board's server tries each such task again at each look of the Inbox, and the first try that the Inbox answers sends the task alone.
    1. The same task, after the "busy" of criterion 1.
@@ -60,10 +60,11 @@ flowchart TD
    repository. With nothing left, the line stays word for word. A task's sweep whose Inbox
    read before the record's write gives no answer, `Unanswered` of `ports/faults.py` (a call that
    timed out, or words no port reads), is a task left with its reason too: the catch of
-   `Unanswered` covers only that read (`alone_acts.before` in `app/tasks/alone_one.py`, `gone`)
-   and, in `effects_ran` of `src/lem/app/owner/busy_task.py`, only the run of the due effects,
+   `Unanswered` covers only that read (`alone_acts.before` in `app/tasks/alone_one.py`, `gone`),
    so it stops neither the sweep of the next task nor the typed command (question 3 of the plan
-   talk, decision 2 by the gate). A wake that gives no answer after the write (`alone_acts.woken`,
+   talk, decision 2 by the gate). A due effect whose run alone (`effects_ran` of
+   `src/lem/app/tasks/alone_due.py`) gives no answer stays due on `Went.due` and is tried again,
+   since `app/asks/due.py`, `ran`, keeps each effect that failed as due. A wake that gives no answer after the write (`alone_acts.woken`,
    `waking.sent`, the terminal's `tell`) leaves the task as went: `Went` says the wake failed with
    its reason, in a field of its own, and the task is not named as left, since `owed.owes` finds
    nothing to try again. A `Fault` that is not `Unanswered` stays a fault of Lem. `goes_on` in `src/lem/model/owner/turns.py` keeps a wait of the shape his under
@@ -71,8 +72,8 @@ flowchart TD
    (`model/owner/owed.py`, `asked`), so `held.hold_rows` gives the row again. A task that went
    alone by its own "go alone" is not changed. Tests: a unit case of `line_of` with one `left`
    task and with none; a unit case of `his_turn` under "busy" with an open question and with
-   none; one case where the sweep's Inbox call is refused for one task (the fake Inbox of
-   `tests/fakes/plannotator.py`), which shows the line and the row; one case where the first of
+   none; two cases where the sweep's Inbox call is refused for one task (the fake Inbox of
+   `tests/fakes/plannotator.py`), one that shows the line and one that shows the row; one case where the first of
    two tasks' Inbox calls raises `Unanswered`, which names that task and sweeps the second.
    Files: `src/lem/app/owner/busy.py`, `src/lem/app/owner/busy_task.py`,
    `src/lem/model/owner/turns.py`, tests under `tests/unit/owner/`.
@@ -84,8 +85,9 @@ flowchart TD
    `busy_repos.owed` for each workspace with that word, bound as the server binds the take of a
    joined machine's word (`alone_reach.served`). It runs only while the Inbox runs
    (`door.status().running`, as `words.step`), so a poll with the Inbox down reads nothing. Its
-   fault in one workspace is reported under that workspace's name by the poll's `report`, as
-   `problem_of` reports a look's, and stops neither the other workspaces nor their looks. After
+   fault in one workspace is reported under that workspace's name by the poll's `report`, beside
+   the problem of that workspace's look, since the server keeps one line for each name, and stops
+   neither the other workspaces nor their looks. After
    "back", `owed` sweeps nothing (`owed.owes` reads the word in force). The sweep's write reads
    `busy.json` again under the task's lock (question 1 of the plan talk): the change that
    `alone_one.gone` hands to `app/decisions/writing.py` runs its `holds` check inside
