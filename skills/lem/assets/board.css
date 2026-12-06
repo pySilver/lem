@@ -863,13 +863,13 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 /* the lanes keep a width at which their marks stand apart, --tt-room after the names (a guess, under the
    389 px the panel gives them in a window of 1440 px): in a narrower card the chart scrolls sideways
    inside it, the names and the day stay at its left edge, and it fades at each edge it cuts (the edges
-   controller), the start 4 px into the 8 px of room after the names' words. The box reaches 6 px into
+   controller), the start 4 px into the 8 px of room after the names' words. The box reaches 8 px into
    the card's padding at its end, so that a mark at the end, half of it past the lanes, and the last
    grid line make no scroll of their own, and 4 px at its start, where a name's background begins, 4 px
    before its words (a name sticks to the box's edge, past its padding); that background leaves the
    name's room clear, where a mark at the start shows whole */
 .app .tt-scroll { --cut-start: #000; --cut-end: #000; --cut-at: var(--tt-label);
-  margin: 0 -6px 0 -4px; padding: 0 6px 0 4px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  margin: 0 -8px 0 -4px; padding: 0 8px 0 4px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
   -webkit-mask-image: linear-gradient(to right, #000 var(--cut-at), var(--cut-start) var(--cut-at), #000 calc(var(--cut-at) + 32px), #000 calc(100% - 32px), var(--cut-end));
   mask-image: linear-gradient(to right, #000 var(--cut-at), var(--cut-start) var(--cut-at), #000 calc(var(--cut-at) + 32px), #000 calc(100% - 32px), var(--cut-end)); }
 .app .tt-scroll[data-js-cut-start] { --cut-start: transparent; }
