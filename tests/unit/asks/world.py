@@ -12,7 +12,7 @@ from fakes.records import record
 from lem.app.asks import put, recorded, show
 from lem.app.decisions.writing import updated
 from lem.kernel import paths
-from lem.model.asks import kept, place
+from lem.model.asks import kept
 from lem.records.ask_steps import Page
 from lem.records.busy import Busy
 from lem.records.holds import OwnerHold
@@ -22,8 +22,6 @@ from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from fakes.plannotator import FakePlannotator
     from lem.records.asks import Ask
@@ -242,9 +240,82 @@ def inbox_criteria_task(
     return path
 
 
-def as_before(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Each ask of a talk goes to the task's Inbox thread, as Lem 0.4.23 (`BEFORE`) sent it:
-    the record it writes is the one that release wrote, since an ask of the Inbox leaves its
-    `place` out, and such an ask still waits there after the update (criterion 8 of
-    `docs/plans/2026-12-05-one-question-one-place.md`)."""
-    monkeypatch.setattr(place, "talk", lambda task, busy: False)
+# An ask as Lem 0.4.23 (`BEFORE`) wrote it: a page that ended `stopped`, a first question answered
+# from the Inbox, a second that still waits, its receipt, and a withdrawal still due.
+OLD_ASK = {
+    "id": "q1-20261205T080000Z",
+    "kind": "page",
+    "path": "ask/q1-20261205T080000Z/question.md",
+    "digest": "abc",
+    "title": "The export form",
+    "thread": SLUG,
+    "idempotency_key": f"lem-{SLUG}-q1-20261205T080000Z",
+    "asked": "2026-12-05T08:00:00Z",
+    "questions": [
+        {
+            "number": 1,
+            "block": "question",
+            "prompt": "Which export form, A or B?",
+            "options": ["A", "B"],
+            "recommended": "A",
+            "key": "q-1",
+            "state": "answered",
+            "answer": {
+                "words": "B",
+                "picked": ["B"],
+                "source": "inbox",
+                "at": "2026-12-05T08:10:00Z",
+                "reply": "msg_2",
+            },
+        },
+        {
+            "number": 2,
+            "block": "question",
+            "prompt": "Keep the empty cell? (y/n)",
+            "options": ["Yes", "No"],
+            "recommended": "Yes",
+            "key": "q-2",
+        },
+    ],
+    "receipt": {
+        "message_id": "msg_1",
+        "thread_id": "thr_1",
+        "url": "http://localhost:19432/inbox/thr_1",
+        "at": "2026-12-05T08:00:01Z",
+        "sender": {"by": "session", "claude": SESSION},
+    },
+    "pages": [
+        {
+            "number": 1,
+            "keys": ["1", "2"],
+            "pid": 4243,
+            "address": "http://localhost:61201",
+            "path": "ask/q1-20261205T080000Z/page-1/question.md",
+            "opened": "2026-12-05T08:00:02Z",
+            "ended": "stopped",
+            "ended_at": "2026-12-05T08:10:00Z",
+        }
+    ],
+    "due": [
+        {
+            "effect": "withdraw",
+            "supersedes": ["msg_1/q-1"],
+            "idempotency_key": f"lem-{SLUG}-q1-20261205T080000Z-answered-1",
+            "body": "Answered.",
+            "since": "2026-12-05T08:10:00Z",
+        }
+    ],
+}
+
+
+def keys_of(found: object) -> set[str]:
+    """Every key of a decoded JSON value, with its path."""
+    if isinstance(found, dict):
+        return {
+            f"{key}.{inner}" if inner else key
+            for key, value in found.items()
+            for inner in keys_of(value) | {""}
+        }
+    if isinstance(found, list):
+        return set().union(*(keys_of(one) for one in found))
+    return set()
