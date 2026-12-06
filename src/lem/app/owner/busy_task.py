@@ -27,10 +27,11 @@ the session at each look while his Inbox does not answer. A task that owes nothi
 the Inbox, not written and not woken.
 
 A task whose read of his replies, before the write, gives no answer (`Unanswered`: a call that
-timed out, or words no port reads; `alone_unanswered.taken`), or whose run of due effects alone
-gives none, is left with why, as a refusal of the Inbox leaves it, and the sweep goes on with the
-next task; the line of `lem owner busy` names it (`app/owner/busy_left.py`). A wake that gives no
-answer after the write leaves the task as went, with why on `Went` (`alone_unanswered.woke`)
+timed out, or words no port reads; `alone_unanswered.taken`) is left with why, as a refusal of the
+Inbox leaves it, and the sweep goes on with the next task; the line of `lem owner busy` names it
+(`app/owner/busy_left.py`). A due effect whose run alone gives no answer stays due on `Went.due`
+and is tried again (`alone_due.effects_ran`). A wake that gives no answer after the write leaves
+the task as went, with why on `Went` (`alone_unanswered.woke`)
 (`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 1).
 """
 
