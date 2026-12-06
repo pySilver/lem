@@ -73,8 +73,11 @@ flowchart TD
    `tests/unit/landing/` for the three criteria (over gives `worth: later`, under keeps
    `worth: no` and its read, not asked keeps `worth: no` with the read's `not_asked`), and one
    journey in `tests/journeys/landing/test_review.py` or `test_propose.py` for criterion 1, from
-   a review that covers the tip, through `file`, `checks` and `propose`, to a pull request text
-   whose first line says green. Run the unit tests of the files changed and of their direct
+   a review that covers the tip, through `file`, then `lem land next SLUG`, which names
+   `propose` because the checks and the review still cover the tip by the item chain
+   (`checks.holds` and `review_cover.covers` take `items_after`, so a run of `checks` there is
+   refused as `not-due`; plan talk, question 3), then `propose`, to a pull request text whose
+   first line says green. Run the unit tests of the files changed and of their direct
    callers, and that journey.
 2. **The review's read asks Jev about the items a builder filed** (criterion 4). Where
    `lem land read SLUG` names the review that is due (`src/lem/app/landing/review.py` and
