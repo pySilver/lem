@@ -9,6 +9,7 @@ data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{
 <div class="legend"><span class="whole">{{ time.whole }}</span>{% for track in time.tracks %}{% if track.held %}<span title="{{ track.held_title }}"><i style="background:{{ track.fill }}"></i>{{ track.label }} {{ track.held }}</span>{% endif %}{% endfor %}{% if time.over %}<span class="over">{{ time.over }}</span>{% endif %}</div>
 </header>
 <div class="tt" id="tt" data-controller="tip" data-action="pointermove->tip#move pointerleave->tip#hide click->tip#move">
+<div class="tt-scroll" data-controller="edges" data-edges-axis-value="x">
 <div class="tt-plot">
 <div class="tt-back" style="grid-row:1 / {{ time.tracks | length + 2 }}">
 {% for tick in time.ticks %}<i class="tt-grid" style="left:{{ tick.left }}%"></i>{% endfor %}
@@ -22,6 +23,7 @@ data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{
 </div>{% endfor %}
 <div class="tt-day" style="grid-row:{{ time.tracks | length + 1 }}">{{ time.day }}</div>
 <div class="tt-axis" style="grid-row:{{ time.tracks | length + 1 }}">{{ events.ticks(time.ticks) }}</div>
+</div>
 </div>
 <div class="tip" data-tip-target="box" role="tooltip" hidden></div>
 </div>
