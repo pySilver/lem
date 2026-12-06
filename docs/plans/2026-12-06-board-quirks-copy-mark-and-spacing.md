@@ -110,7 +110,12 @@ items with no new request; at 170 items this is the page of today.
 3. **The backlog: the pills, Read again, the path and its buttons, the folds** (criteria 9, 10,
    11, 12). `.bl-filters` gets a gap across and between lines. "Read again" (`backlog.html`, a
    Turbo visit to `?read=1`) is marked busy from the click and the key R until the visit ends, and
-   its `rotate` icon turns while the mark stands; with reduce motion it does not turn and reads
+   its `rotate` icon turns while the mark stands. The mark is `data-js-busy` on the link, set by
+   one click action (the key R clicks the link through `hotkeys.js`, so it takes the same path),
+   and taken off at `turbo:load`, which ends every visit, and at `turbo:fetch-request-error`;
+   never at `turbo:morph`, which a push of the stream also sends, and a push's morph keeps a
+   `data-js-` mark (`app.js`). A browser case holds the read's answer back while a push morphs
+   the backlog, and sees the icon still turn, then stop when the read page arrives; with reduce motion it does not turn and reads
    "Reading…" (decision 4). Each item shows its path on one line that scrolls sideways, and the
    buttons of criterion 11 with their labels, each through the `copy` macro, so task 1's mark holds
    for them; key S in `backlog.js` still copies the start command. Every item has "Copy start
