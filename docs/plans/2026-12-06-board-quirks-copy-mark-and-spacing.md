@@ -95,7 +95,12 @@ items with no new request; at 170 items this is the page of today.
    splitter's way (`tools/board-kit/controllers/splitter.js`, `prefs.js`), drags it from 168 to
    320 px with a resize cursor and no icon; the width is a new key of the `lem_board` cookie
    beside `pw` in `src/lem/board/prefs.py` (an old cookie with no such key still reads), and the
-   server draws it on the shell. The task panel's narrow-stage rules (`board.css` about 765-775,
+   server draws it on the shell. The sidebar's limits are two fixed numbers, so its grip does
+   not measure the element at pointer-up as the panel's grip does (the panel's limits depend on
+   the stage): it keeps the width of the last pointer move, held to 168-320 px, sets that width
+   on the shell, and writes that number. A whole-page morph (a refresh when the stream opens
+   again) that puts the old width back between the last move and pointer-up then changes nothing
+   the cookie gets. The task panel's narrow-stage rules (`board.css` about 765-775,
    now written for a 216 px sidebar under 1100 px) read the stage's own width with a container
    query, so they hold at any sidebar width; under 700 px the sidebar stays the drawer of today.
    None of the widths the tests render makes a drag of the sidebar cross the stage's narrow line,
