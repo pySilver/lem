@@ -6,7 +6,8 @@ no take of his words, which goes on to the next task and the next word: it goes 
 `Missed` act of the task's sessions, with the terminal's words, and the board's server sends it
 again (`board/duties/missed.py`; `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task
 3). The wake or the open of his "go alone" on a task that waits at its plan puts its miss on
-record the same way (`app/tasks/alone_wake.py`, `built`).
+record the same way, and an open the terminal refused too (`app/tasks/alone_wake.py`,
+`stranded`).
 """
 
 from typing import TYPE_CHECKING

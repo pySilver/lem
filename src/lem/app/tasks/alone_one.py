@@ -63,9 +63,11 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     and stays due, why the pull request's newer text with the picks waits, when it does,
     whether the task's live session got `lem: SLUG owner`, why its wake gave no answer, when it
     gave none (`unwoken`), whether a session was opened for the task that waits at its plan
-    (`opened`), and what the word did to the stop after the plan (`model/task/alone_word.py`,
-    `Stop`): his "plan only" worked as "go alone" (`plan_taken`), the stop his "go alone, plan
-    only" set is gone (`stop_cleared`), or a stop stays (`stop_stays`)."""
+    (`opened`), why Lem could neither wake nor open one for it, when it saw no live session to
+    send the missed wake to again (`stranded`, `alone_wake.Roused`), and what the word did to
+    the stop after the plan (`model/task/alone_word.py`, `Stop`): his "plan only" worked as "go
+    alone" (`plan_taken`), the stop his "go alone, plan only" set is gone (`stop_cleared`), or a
+    stop stays (`stop_stays`)."""
 
     task: str
     changed: bool
@@ -78,6 +80,7 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     woke: bool = False
     unwoken: str | None = None
     opened: bool = False
+    stranded: str | None = None
     plan_taken: bool = False
     stop_cleared: bool = False
     stop_stays: bool = False
@@ -102,6 +105,7 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
             woke=roused.woke,
             unwoken=roused.unwoken,
             opened=roused.opened,
+            stranded=roused.stranded,
         )
 
 
@@ -168,6 +172,7 @@ def written(
         woke=roused.woke,
         unwoken=roused.unwoken,
         opened=roused.opened,
+        stranded=roused.stranded,
         plan_taken=stop.taken,
         stop_cleared=stop.cleared,
         stop_stays=stop.stays,

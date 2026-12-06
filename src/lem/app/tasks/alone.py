@@ -13,7 +13,9 @@ pull request, and keeps a stop he asked for at the open
 (`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, task 1). The line for the owner
 says which, from what the one write did to the task (`alone_one.Went`); a word that wrote
 nothing, on a task that waits at its plan with no stop, says that Lem woke its session to build
-it (`alone_wake.unwritten`). On a feature, a refusal of the feature itself refuses the word; a
+it (`alone_wake.unwritten`). When Lem could neither wake nor open a session of such a task, the
+line says so, with the terminal's words, and that his same word again wakes or opens one
+(`alone_wake.Roused.stranded`). On a feature, a refusal of the feature itself refuses the word; a
 part whose merge went its way is named in the line and keeps its record.
 """
 
@@ -44,9 +46,16 @@ OLDER = (
 )
 # A word that changed nothing on record, on a task that waits at its plan with no stop after it:
 # the same word run again after a fault of the wake, or one older than the word on record.
-ROUSED = (
+WAITS = (
     "{slug} has this word of the owner's or a newer one on record, and its plan waits with no "
-    "stop after it: Lem woke its session to build it."
+    "stop after it"
+)
+ROUSED = f"{WAITS}: Lem woke its session to build it."
+# Lem could neither wake nor open a session of a task that waits at its plan, and saw no live
+# session for the board's server to wake again (`alone_wake.Roused.stranded`).
+STRANDED = (
+    " Lem could not wake or open a session of {slug} ({said}): the owner's same word again "
+    "wakes or opens one."
 )
 PLAN_TAKEN = (
     " Its plan is committed, or it is on the fast track, so go alone, plan only works as go "
@@ -86,6 +95,14 @@ class Said(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         if self.plan_taken:
             return PLAN_TAKEN
         return ""
+
+    def stranded_line(self) -> str:
+        """A sentence for each task whose session Lem could neither wake nor open, or none."""
+        return "".join(
+            STRANDED.format(slug=one.task, said=one.stranded)
+            for one in self.tasks
+            if one.stranded is not None
+        )
 
 
 def on_branch(reach: Reach, task: Task) -> bool:
@@ -135,15 +152,24 @@ def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
     )
 
 
+def unchanged_line(slug: str, done: Said) -> str:
+    """The line after a word that changed no task: its session woken or opened, no session
+    of a task that waits at its plan took it, or an older word."""
+    if any(one.woke or one.opened for one in done.tasks):
+        return ROUSED.format(slug=slug)
+    if any(one.stranded is not None for one in done.tasks):
+        return f"{WAITS.format(slug=slug)}."
+    return OLDER.format(slug=slug)
+
+
 def line(slug: str, done: Said) -> str:
     """The line for the owner after his word."""
     if not any(one.changed for one in done.tasks):
-        roused = any(one.woke or one.opened for one in done.tasks)
-        return (ROUSED if roused else OLDER).format(slug=slug)
+        return unchanged_line(slug, done) + done.stranded_line()
     said_line = (WITH_ME if done.word == "with-me" else ALONE).format(slug=slug)
     said_line += done.stop_line()
     if done.past_merge:
         said_line += PAST_MERGE.format(listed=", ".join(done.past_merge))
     if done.ended:
         said_line += ENDED.format(listed=", ".join(done.ended))
-    return said_line
+    return said_line + done.stranded_line()
