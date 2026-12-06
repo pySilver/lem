@@ -11,13 +11,22 @@ Size: full, because every view of the board is looked at, and the style of many 
    2. Criterion 1, "The landing page says where each thing happens, in the owner's words: …", shows "1." and its text on the same line, ending in "…" before the card's right edge.
    3. The decision "out of scope: the trial of step 11 on the Mac mini" starts its text after the green bar, with the same space as criterion 1.
    4. A click on criterion 1 opens it, and its whole text shows, inside the same side space.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py` in `tests/browser/test_panel_rows.py`
 2. A row of an event shows its icon, its text and its time on one line, as the rows of the Activity view do: the personas' read row of the criteria ("2 of 9 criteria flagged · read by 3 of 3 personas …", "18:23") and the rows of the "Checks and review" tab, at desktop width.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py` in `tests/browser/test_panel_rows.py`
 3. A card's title and the line that goes with it read as one head: on the "Criteria" card of docs-and-site-after-plannotator, the line "standard track, because the site's charts move …" stands at the title's left edge, not at the far side of the card with an empty gap.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py` in `tests/browser/test_panel_rows.py`
 4. The line under an artifact has the same left space as the artifact's text above it: "It is at criteria-read.md in the task's folder." starts where the heading "The personas' read of the criteria (first read)" starts.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py` in `tests/browser/test_panel_rows.py`
 5. The foot of the sidebar lines up with the sidebar above it: the machine box ("macbook-pro-slvr", "lem") and the line "Lem 0.4.24" have the same left edge and side space as the rows of "Views", in the open sidebar and in the narrow rail.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_feet.py` in `tests/browser/test_feet.py`
 6. The link to older tasks at the foot of a column is a quiet row: the "Done" column's "66 older" shows dim text with the clock icon, no underline and no visited color, with the same side space as the cards above it, and takes the accent color when the pointer is on it. The way back on the page of older tasks has the same look.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_feet.py` in `tests/browser/test_feet.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_activity_older.py` in `tests/unit/board/views/test_activity_older.py`
 7. One look for the whole board: each view (Tasks, Waits for you, Backlog, Activity, the page of older tasks, the machine switcher, and each tab of a task's panel: Overview, Criteria and decisions, Checks and review, Timeline, Artifacts), opened on the real tasks of this repository, gives the same kind of box (a card, a row, a list item, a column) the same inner space everywhere, and shows no text that touches an edge or a colored bar.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_inner_space.py` in `tests/browser/test_inner_space.py`
 8. The same holds at a phone width: criteria 1 to 7 hold at 375 px and at 430 px wide, as at desktop width.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py tests/browser/test_feet.py tests/browser/test_inner_space.py` in `tests/browser/test_panel_rows.py`, `tests/browser/test_feet.py`, `tests/browser/test_inner_space.py`
 
 ## Why it broke
 
