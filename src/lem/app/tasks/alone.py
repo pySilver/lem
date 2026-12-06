@@ -15,8 +15,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app import task_reads
-from lem.app.tasks import alone_one, plans, release
-from lem.kernel.errors import Refusal
+from lem.app.tasks import alone_one, alone_parts, plans, release
 from lem.model.task import alone_word, claim, feature_parts
 from lem.records.base import Frozen
 
@@ -40,15 +39,18 @@ PLAN_TAKEN = (
     "alone."
 )
 PAST_MERGE = " The merge of {listed} went its way, and the word changes nothing there."
+ENDED = " {listed} ended, and the word changes nothing there."
 
 
 class Said(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """The word on each task it reached, the parts whose merge went its way, and whether a
-    "plan only" works as "go alone"."""
+    """The word on each task it reached, the parts whose merge went its way, the parts that
+    ended (dropped or answered) after the read of the parts, and whether a "plan only" works as
+    "go alone"."""
 
     word: str
     tasks: tuple[alone_one.Went, ...]
     past_merge: tuple[str, ...] = ()
+    ended: tuple[str, ...] = ()
     plan_taken: bool = False
 
 
@@ -77,16 +79,6 @@ def reached(reach: Reach, record: Record) -> tuple[str, ...]:
     return (record.task.slug, *going)
 
 
-def part_went(reach: Reach, slug: str, word: alone_word.Word) -> alone_one.Went | str:
-    """The word on one part; its name, when its merge went its way."""
-    try:
-        return alone_one.gone(reach, slug, word)
-    except Refusal as refusal:
-        if refusal.code in {"merged", "merge-on-its-way"}:
-            return slug
-        raise
-
-
 def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
     """Say the word on the task `slug`, and on each part of it that did not end: a refusal of
     the task itself refuses the word."""
@@ -96,12 +88,13 @@ def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
     targets = reached(reach, record)
     went = (
         alone_one.gone(reach, targets[0], word),
-        *(part_went(reach, one, word) for one in targets[1:]),
+        *(alone_parts.part_went(reach, one, word) for one in targets[1:]),
     )
     return Said(
         word=word.said,
-        tasks=tuple(one for one in went if not isinstance(one, str)),
-        past_merge=tuple(one for one in went if isinstance(one, str)),
+        tasks=tuple(one for one in went if not isinstance(one, alone_parts.Past)),
+        past_merge=alone_parts.named(went, ended=False),
+        ended=alone_parts.named(went, ended=True),
         plan_taken=taken,
     )
 
@@ -115,4 +108,6 @@ def line(slug: str, done: Said) -> str:
         said_line += PLAN_TAKEN
     if done.past_merge:
         said_line += PAST_MERGE.format(listed=", ".join(done.past_merge))
+    if done.ended:
+        said_line += ENDED.format(listed=", ".join(done.ended))
     return said_line

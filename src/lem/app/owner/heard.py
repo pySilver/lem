@@ -12,11 +12,15 @@ workspace of the machine at once (`addons/inbox/words_all.py`), and a session of
 
 Once a word ran, or was refused for good (the task ended, its merge went its way), its reply goes
 on the task's record (`Task.heard`), and no take runs it again: the server's after a session's,
-a session's after the server's, or either after a stop. A refusal that may pass (no Inbox, a
-write that came first) leaves the reply to the next take, with its why. A take that two runs
-make at once, or a stop before the reply is kept, runs the word again, which changes nothing:
-a word not newer than the task's own, the mark only where none is, "busy" at the file's own
-moment only sweeps again.
+a session's after the server's, or either after a stop. A word refused for good first gets one
+message in the thread of its reply, which says why it changed nothing (`heard_told.py`), before
+the reply is kept: a send that fails leaves the reply to the next take, which sends it again
+under the same key. A refusal that may pass (no Inbox, a write that came first) leaves the reply
+to the next take, with its why, and sends nothing, as the next take tries the word again
+(`docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 2 and decision 1). A take
+that two runs make at once, or a stop before the reply is kept, runs the word again, which
+changes nothing: a word not newer than the task's own, the mark only where none is, "busy" at
+the file's own moment only sweeps again, and a message again is the first one.
 
 The threads of a task that ended are read too, as his "busy" or "back" there is his word all the
 same; a word on such a task is refused as `ended`. Of the "busy" and "back" that one look of the
@@ -29,7 +33,7 @@ and the newest is the state he left
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_heard
-from lem.app.owner import busy_heard, heard_kept
+from lem.app.owner import busy_heard, heard_kept, heard_told
 from lem.app.tasks import alone
 from lem.kernel.errors import Refusal
 from lem.model.decisions import book
@@ -41,8 +45,8 @@ if TYPE_CHECKING:
     from lem.app.tasks.alone_reach import Reach
 
 # The refusals of a word that no later take can change: the task ended, or its merge went its
-# way (`model/task/alone_word.py`, `model/decisions/book.py`).
-FINAL = frozenset(("ended", "merged", "merge-on-its-way"))
+# way (`model/task/alone_word.py`, `model/decisions/book.py`), each with its message.
+FINAL = frozenset(heard_told.TOLD)
 type Taken = tuple[inbox_heard.WordTaken, ...]
 
 
@@ -60,6 +64,13 @@ def on_task(reach: Reach, slug: str, heard: inbox_heard.Heard) -> str:
     return alone.line(slug, alone.said(reach, slug, word))
 
 
+def waits(heard: inbox_heard.Heard, why: str) -> inbox_heard.WordTaken:
+    """The word of `heard` left to the next take, with why it waits."""
+    return inbox_heard.WordTaken(
+        reply=heard.reply, word=heard.word, said=why, took=False
+    )
+
+
 def ran(
     reach: Reach, machine: busy_heard.Machine, slug: str, heard: inbox_heard.Heard
 ) -> str:
@@ -72,15 +83,16 @@ def ran(
 def one(
     reach: Reach, machine: busy_heard.Machine, slug: str, heard: inbox_heard.Heard
 ) -> inbox_heard.WordTaken:
-    """Run one word, and keep its reply on the task's record once it ran or was refused for
-    good."""
+    """Run one word, and keep its reply on the task's record once it ran, or once it was
+    refused for good and the message that says why went to the reply's thread."""
     try:
         said = ran(reach, machine, slug, heard)
     except Refusal as refusal:
         if refusal.code not in FINAL:
-            return inbox_heard.WordTaken(
-                reply=heard.reply, word=heard.word, said=refusal.why, took=False
-            )
+            return waits(heard, refusal.why)
+        untold = heard_told.told(reach.inbox, slug, heard, refusal.code)
+        if untold is not None:
+            return waits(heard, f"{refusal.why}; {heard_told.UNTOLD}: {untold}")
         said = refusal.why
     heard_kept.keep(reach.here.where.state, slug, heard.reply)
     return inbox_heard.WordTaken(

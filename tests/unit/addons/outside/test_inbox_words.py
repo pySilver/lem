@@ -5,8 +5,10 @@ every thread of the project once, also when nothing waits; it reads a task's thr
 task that ended, only when the owner's last message in it is new to it; a reply that is his word
 runs it in no session and wakes the task's live session; a word that waits is read again at the
 next look; the list's call names any session's threads, archived ones too, with the most rows the
-Inbox gives; of the "busy" and "back" one look finds in every workspace, only the newest runs. The
-Inbox is the fake port, and the look's own calls go to a stand-in that answers from it."""
+Inbox gives; of the "busy" and "back" one look finds in every workspace, only the newest runs; a
+word refused for good gets one message in its reply's thread, which says why (criterion 2 of the
+plan of 2026-12-06, task 2). The Inbox is the fake port, and the look's own calls go to a
+stand-in that answers from it."""
 
 import dataclasses
 import json
@@ -35,7 +37,8 @@ from lem.addons.inbox import workspace as inbox_workspace
 from lem.addons.inbox.messages import Door
 from lem.addons.inbox.records import Record as InboxRecord
 from lem.addons.inbox.records import Taken
-from lem.app.owner import busy_heard, heard, heard_kept
+from lem.app.asks import inbox_heard
+from lem.app.owner import busy_heard, heard, heard_kept, heard_told
 from lem.app.sessions import opening
 from lem.app.tasks import listing
 from lem.app.tasks.alone_reach import Reach
@@ -45,6 +48,8 @@ from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_list import MOST_ROWS, ThreadList
 from lem.ports.plannotator_threads import ThreadRead
 from lem.records.decisions import Taken as Took
+from lem.records.landing.merge import MergeIntent
+from lem.records.landing.record import Landing
 from lem.store import busy as busy_file
 from lem.store import places, tasks
 from unit.asks import world as asks
@@ -436,3 +441,96 @@ def test_go_alone_in_the_thread_of_a_landed_task_of_an_older_release_is_refused_
     assert taken(world, ears) == ()
     task = world.read(GIFT).task
     assert (task.heard, task.hold, task.mode) == ((reply,), None, "with-owner")
+    said = [body for _, body in answers(world, reply)]
+    assert said == [ENDED.replace("14:00", "08:00")]
+
+
+# ---- criterion 2 of the plan of 2026-12-06: a word refused for good gets one message ----
+
+TWO_PM = datetime(2026, 12, 5, 14, 0, tzinfo=UTC)
+ON_ITS_WAY = (
+    'The owner\'s "go alone" of 14:00 UTC changed nothing, because the merge of '
+    f"{GIFT} is on its way to GitHub, and Lem does not take it back."
+)
+ENDED = (
+    'The owner\'s "go alone" of 14:00 UTC changed nothing, because '
+    f"{GIFT} ended, and Lem changes nothing of a task that ended."
+)
+
+
+def on_its_way(world: World) -> str:
+    """gift-note-in-export, whose merge is on its way to GitHub, with a message of Lem's in its
+    thread: the thread's id."""
+    asks.task(world.checkout, slug=GIFT, status="building", hold=None)
+    intent = MergeIntent(tip="1" * 40, by="merger", via="server", at=MORNING)
+    state = where_of(world).state
+    revision = world.read(GIFT).revision
+    tasks.update(
+        state,
+        GIFT,
+        lambda one: msgspec.structs.replace(one, landing=Landing(intent=intent)),
+        revision,
+    )
+    return world.inbox.send(Message(thread=GIFT, body="# The pull request")).thread_id
+
+
+def answers(world: World, reply: str) -> list[tuple[str, str]]:
+    """Each message of Lem's that answers the reply `reply`: its thread, and its text."""
+    return [
+        (thread, message.body)
+        for thread, message in world.inbox.posts
+        if message.reply_to == reply
+    ]
+
+
+def test_go_alone_on_a_task_whose_merge_is_on_its_way_gets_one_message_in_its_thread(
+    world: World,
+) -> None:
+    thread = on_its_way(world)
+    reply = world.inbox.owner_reply(thread, "go alone", at=TWO_PM)
+    ears, _ = ears_of(world)
+    found = inbox_heard.heard_in(world.read(GIFT), (world.inbox.thread(thread),))
+    assert taken(world, ears) == ()
+    assert answers(world, reply) == [(thread, ON_ITS_WAY)]
+    task = world.read(GIFT).task
+    assert (task.heard, task.mode) == ((reply,), "with-owner")
+    assert taken(world, ears) == ()
+    again = heard.taken(ears.reach, ears.machine, GIFT, found)
+    assert [one.took for one in again] == [True]
+    assert answers(world, reply) == [(thread, ON_ITS_WAY)]
+
+
+def test_go_alone_in_a_landed_tasks_thread_gets_one_message_that_it_ended(
+    world: World,
+) -> None:
+    thread = landed(world)
+    reply = world.inbox.owner_reply(thread, "go alone", at=TWO_PM)
+    ears, _ = ears_of(world)
+    assert taken(world, ears) == ()
+    assert answers(world, reply) == [(thread, ENDED)]
+    assert world.read(GIFT).task.heard == (reply,)
+    assert taken(world, ears) == ()
+    assert answers(world, reply) == [(thread, ENDED)]
+
+
+def test_a_message_that_did_not_go_keeps_the_word_for_the_next_look(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    thread = landed(world)
+    reply = world.inbox.owner_reply(thread, "go alone", at=TWO_PM)
+    ears, reading = ears_of(world)
+
+    def stopped(_: Message) -> None:
+        raise Refusal("plannotator-no-inbox", "the Inbox stopped", "start it")
+
+    monkeypatch.setattr(world.inbox, "send", stopped)
+    (why,) = taken(world, ears)
+    assert why.startswith(f"{GIFT}: go alone: {GIFT} is landed")
+    assert why.endswith(f"{heard_told.UNTOLD}: the Inbox stopped")
+    assert world.read(GIFT).task.heard == ()
+    assert store.read(where_of(world).state).taken == ()
+    monkeypatch.undo()
+    assert taken(world, ears) == ()
+    assert answers(world, reply) == [(thread, ENDED)]
+    assert world.read(GIFT).task.heard == (reply,)
+    assert reading.read == [thread, thread]
