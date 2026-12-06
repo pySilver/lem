@@ -20,6 +20,7 @@ Size: full, because the ask holds two rules in two steps of the landing (`lem la
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_a_file_cut_off_after_its_read_asks_jev_nothing_when_it_runs_again` in `tests/unit/landing/test_filing_jev.py`
 2. An item that `lem land file` writes under the bar, and that Jev reads under it, keeps `worth: no` with its `Decided against:` line, and Jev is asked about it once: the item with Jev's 0.30 is written `worth: no`, and its line in the pull request ends with "Jev: 0.30" with no second call to Jev at `propose`.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_an_item_jev_reads_under_the_bar_keeps_worth_no_and_propose_asks_nothing_more` in `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level journeys "tests/journeys/landing/test_review.py::test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip"` in `tests/journeys/landing/test_review.py`
 3. When Jev is not asked at `lem land file` (no key, off in the settings, no answer), the item keeps the review's `worth: no`, and its line in the pull request says why Jev was not asked, as today.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_with_jev_not_asked_an_item_keeps_worth_no_and_its_line_says_why` in `tests/unit/landing/test_filing_jev.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_a_team_that_sends_no_finding_to_jev_keeps_worth_no_and_says_so` in `tests/unit/landing/test_filing_jev.py`
@@ -33,6 +34,7 @@ Size: full, because the ask holds two rules in two steps of the landing (`lem la
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_the_read_stops_an_item_over_the_bar_until_it_gives_its_reason` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
 5. No step of the landing tells the session to change an item's `worth` in a commit after the last review: `stages/land.md` and the refusal of `propose` no longer say "becomes `worth: later` in a commit of its own" after a `jev-over` of `propose`, and a `jev-over` of `propose` asks for a change of the notes, which is no commit.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_propose_stops_an_item_no_step_asked_about_once_and_names_no_commit` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_propose.py::test_a_jev_refusal_names_every_score_and_the_existing_decision_options` in `tests/unit/landing/test_propose.py`
 
 ## How it works
 
