@@ -9,7 +9,7 @@ nothing: the withdrawals are due and run at the next look, and each pick is a de
 its ask and its question. Then the withdrawals run, the picks go into the text of the task's pull
 request when one is on record (`app/landing/text_now.py`), and the task's live session is woken
 when the word was said outside it; a word that cleared the stop of a task that waits at its plan
-opens its session when none carries it (`alone_acts.roused`).
+opens its session when none carries it (`alone_wake.py`).
 
 A sweep of "busy" gives the check that its word still holds (`Holds`), which the write reads on
 the record it makes: when the word in force changed while his replies were read, the write
@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.decisions.writing import committed
 from lem.app.landing import text_now
-from lem.app.tasks import alone_acts
+from lem.app.tasks import alone_acts, alone_wake
 from lem.kernel import clock
 from lem.model.asks import alone_picks
 from lem.model.task import alone_word
@@ -153,11 +153,11 @@ def written(
     now: Moment,
 ) -> Went:
     """The acts after a write `saved` that changed the task, in their order: the withdrawals,
-    the text of the pull request, and the wake (`alone_acts.roused`)."""
+    the text of the pull request, and the wake (`alone_wake.py`)."""
     picks, stop = taken
     due_now = alone_acts.ran(reach, saved)
     text_waits = texted(reach, saved.task.slug, picks)
-    roused = alone_acts.roused(reach.here, saved, stop, now)
+    roused = alone_wake.roused(reach.here, saved, stop, now)
     return Went(
         task=saved.task.slug,
         changed=True,
