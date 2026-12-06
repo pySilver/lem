@@ -912,7 +912,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .p-expand, .app .p-close { display: none; }
   .app .stage.v-tasks:has(#task > .panel) .kanban::after { display: none; }
   .app .ptab { padding: 12px 8px; font-size: var(--text-lg); }
-  .app .a-item, .app .a-grp > summary, .app .a-sub > summary { min-height: 44px; }
+  .app .a-item, .app .a-grp > summary, .app .a-sub > summary, .app details.bl-group > summary { min-height: 44px; }
   .app .a-tree { font-size: var(--text-lg); }
   /* the phone's sign is a target a thumb finds, and its details take a line of their own under the sign and
      the release */

@@ -4,7 +4,10 @@ each thing the owner taps on the phone is. Beside them, the pictures of the boar
 report.
 
 The measures pass on that commit by design: they guard what must not get worse (criteria 4 and 5
-of the board's views, tight like Linear), and are no criterion's test line. Run
+of the board's views, tight like Linear), and are no criterion's test line. The rows of the
+heads of the Backlog's groups came later, with the groups that fold (task
+board-quirks-copy-mark-and-spacing): 44 px tall on the phone, as the heads of the groups in a
+task's panel. Run
 
 `BOARD_SHOTS=FOLDER BOARD_SHOTS_SIDE=before .venv/bin/python -I -B tests --level browser
 tests/browser/test_room.py`
@@ -134,6 +137,14 @@ TAPS = r"""() => {
             Math.round(box.height * 10) / 10]
   })
 }"""
+# Every group of the Backlog view open, as the owner opens each by its head on the phone: the
+# groups fold, and a folded group's items are still things the owner taps (task
+# board-quirks-copy-mark-and-spacing, criterion 12). It sets `open` and clicks nothing, so the
+# cookie keeps no group; on a page with no groups it does nothing.
+GROUPS_OPEN = (
+    "() => document.querySelectorAll('#bl-groups details.bl-group')"
+    ".forEach(group => { group.open = true })"
+)
 # A box keeps its size within half a pixel of today's, so that a rounding of the layout is no loss.
 SLACK = 0.5
 # The largest least height the board gives a thing to tap on the phone (`.sr`, `min-height: 48px`
@@ -190,6 +201,7 @@ def phone_scenes(board: Board, page: Page) -> Iterator[str]:
         ("panel", f"/tasks/{RECEIPT}", "#panel"),
     ):
         visit(page, f"{board.url}{tail}", ready)
+        page.evaluate(GROUPS_OPEN)
         yield scene
     visit(page, f"{board.url}/", "#kanban")
     page.locator('[data-action="drawer#open"]').tap()
@@ -200,6 +212,7 @@ def phone_scenes(board: Board, page: Page) -> Iterator[str]:
     expect(page.locator("#search-list")).to_be_visible()
     yield "search"
     visit(page, f"{board.url}/backlog", "#backlog")
+    page.evaluate(GROUPS_OPEN)
     item = page.locator("#item-invoice-footer-wraps")
     item.locator("summary").tap()
     expect(item.get_by_role("button", name="Copy start command")).to_be_visible()

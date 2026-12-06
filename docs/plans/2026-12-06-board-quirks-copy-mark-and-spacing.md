@@ -203,6 +203,13 @@ items with no new request; at 170 items this is the page of today.
   criterion 6 says the count is "in smaller type", the owner's words, and every count of the board
   was already 11 px, the smallest of the five (decision 14). Any other size under 11 px still
   fails.
+- tests/browser/test_inner_space.py: `.bl-path` joins `SIDEWAYS`, the parts whose text may run
+  under their box's edge, because criterion 11 asks for an item's path on one line that scrolls
+  sideways, the same case as `pre` and `.tbl`. Every other box keeps its inner space.
+- tests/browser/test_feet.py: the asserts on `#side-version` go, because criterion 7 takes the
+  release of Lem out of the sidebar's foot into the footer; the release's place is now held by
+  `tests/unit/board/pages/test_the_frame.py`, `tests/browser/test_live_sign.py` and
+  `tests/browser/test_views.py`.
 
 ## Plan talk
 
