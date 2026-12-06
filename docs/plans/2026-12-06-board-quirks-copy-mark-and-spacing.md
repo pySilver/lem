@@ -162,6 +162,56 @@ items with no new request; at 170 items this is the page of today.
    any other page that names the sidebar's width, "land on main" in the header, or the version
    in the sidebar, and correct it.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, seat `codex/gpt-6.2-sol:high` from
+`.lem/settings.toml` (its status line: GPT 6.2 Sol, high), one reviewer for the whole talk; the
+defender, Claude Code (its status line: Opus 5.5, high). Not the same family. 8 messages, 7
+questions, within the bound of 30.
+
+The list, as the reviewer gave it:
+
+1. **A start line of an item whose name has a space claims no item** (task 3, decision 7,
+   criterion 11): `named_in` finds only `cases.md` in `docs/backlog/fix special cases.md`.
+   Settled, repaired at the cause (decision 8, 3baccae25): `item_of` takes the whole ask as the
+   item when it is the path of a file of `docs/backlog/`; the drop line quotes its path;
+   `SAFE_PATH` and `BAD_NAME` go. Cite: `src/lem/app/tasks/named_item.py`, `item_of`. Settled by
+   the two, not checked by the review.
+2. **Where the base pictures are served** (task 1, decision 6). Settled, repaired (efa1f55b8): a
+   copy of the records served by `tests/browser/server.py`, never a second server on this
+   repository (`src/lem/board/duties/clean.py`, `tick`). Settled by the two, not checked by the
+   review.
+3. **An update hides an item that moved into a folded group** (task 3, decision 5, criterion
+   12). The repair (8adf43522) opens the group of the cursor's item at each morph. It held:
+   after a link to a Later item, a fold of Later by hand opens again at the next update, since
+   `data-js-cur` stays (`tools/board-kit/app.js:14`). Its `?worth=` part was refuted: the one
+   item link, `src/lem/board/views/backlog/search.py:55`, carries no query. A design choice:
+   the plan's repair against the plan before it. Step 5 of the plan stage takes it (decision 9).
+4. **The sidebar's width under a whole-page morph before pointer-up** (task 2, decision 3,
+   criterion 4). A browser case at 1000 px now drags across the stage's narrow line
+   (a685b95c3). The morph race was refuted first, held, and got its one repair (79de69284): the
+   sidebar's grip writes the width of its last move, held to 168-320 px, and measures nothing.
+   Settled, at the cause. Settled by the two, not checked by the review.
+5. **Read again's busy mark** (task 3, decision 4, criterion 10). The repair (ac3907c60) sets
+   `data-js-busy` at the click and ends it at `turbo:load` and `turbo:fetch-request-error`,
+   never at `turbo:morph`. It held: a Command-click sets the mark where Turbo starts no visit
+   (`clickEventIsSignificant` in the vendor bundle), and a task frame's fetch error ends it
+   early. A design choice: the mark of the repair against a mark tied to the Read again visit
+   itself. Step 5 of the plan stage takes it (decision 10).
+6. **A stale check mark** (task 1, criterion 1): a button that Turbo's cache restores on Back,
+   and a fallback that throws. Settled, repaired (a918e23e4): `connect()` takes both marks off,
+   and a throw is a refused copy. Settled by the two, not checked by the review.
+7. **The version leaves the live sign's line on the phone** (task 2, criterion 7). Repaired
+   (2b16dda8f): the version stands between the sign and its details. It held (a long sign
+   fills the line); refuted with the plan's own outcome and its 375 px test with the `GITHUB`
+   warning of `tests/browser/test_live_sign.py`. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: the open of the cursor's group at each morph (question 3), a layer
+over the rule for links and keys of criterion 12, which held; the copy controller's clean
+`connect()` (question 6), a layer over the success mark of criterion 1, which stayed; the
+Read again mark's events (question 5), a layer over the visit of criterion 10, which held.
+No question was raised after the list, and no addition was refused.
+
 ## Decisions
 
 Each is in `lem decisions list board-quirks-copy-mark-and-spacing`.
