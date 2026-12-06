@@ -130,6 +130,58 @@ flowchart TD
    `docs/backlog/the-worth-commit-of-the-jev-step-after-the-last-review-makes-the-request-not-green.md`
    in the same branch, and run `tests/unit/guides/` and `.venv/bin/zensical build --clean`.
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line:
+"GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, a family other than
+the defender's. The defender: Claude Code, Opus 5.5 at `high` (its pane's status line). Five turns,
+in `talk-turns.md` of the task directory; the bound is 14.
+
+**The list**, as the reviewer gave it, and how each question ended:
+
+1. *What `propose` does with an item no step asked Jev about* (Tasks 2 and 3;
+   `model/landing/review.py::holds`, `app/landing/step.py::allowed`,
+   `model/landing/propose_jev.py::blocked`). The read is not due on a tip a review covers, so an
+   item of a task whose review passed before this release reaches `propose` unasked; rule 6 makes
+   `Decided against:` optional, so `blocked` would stop it on every run, and a fix that names a
+   commit goes against criterion 5. **A design choice**, open for `stages/plan.md`, step 5:
+   - *A, the plan as it stands* (repair `7ae92bdc6`): `propose` asks once, refuses nothing for a
+     late item, ends its line with the score, and over the bar the request is not green (`jev-late`).
+     Its cite: criterion 5 for "no refusal". The reviewer: "holds, layer over" Task 2's decision
+     that `jev-over` at `propose` is for notes only; the not-green part has no cite, since the
+     topic's "the bar went lower" is the checks' bar (`model/landing/bar.py::reasons`,
+     `docs/rulings/history.md`, line 56), and today `blocked` lets an item with its reason go green
+     after one refusal. Two issues of A's text: `propose.decide` sets green and who merges before
+     `propose_marks.marked` has the score (`app/landing/propose.py::written`); and nothing clears a
+     saved `jev-late` read once a later review covers the item made `worth: later`
+     (`green.found` and `merge_approval_keys.now` get no `facts.under`).
+   - *B, the smaller option*: a late item gets today's one refusal of `blocked`, with a fix that
+     names no commit, and passes the next run with its score on its line, with or without a
+     `Decided against:` line; green when nothing else stops it. Its cite: today's
+     `propose_jev.blocked` (an item with its reason goes green after one refusal) and criterion 5.
+2. *Which key lets `file` find a read after a run cut off* (Task 1; `model/landing/items.py::read`,
+   `model/landing/propose_jev.py::item_asked`, `app/landing/propose_jev.py::gathered`).
+   **Settled**, repair `f7c48b447`: the read is keyed by the item's `worth: no` form, the text
+   `filing.decide` gives; `items.read` leaves `Decided against:` out of the key. Settled by the
+   two, not checked by the review.
+3. *Whether the journey of criterion 1 runs `checks` after `file`* (Task 1;
+   `model/landing/checks.py::holds`, `app/landing/step.py::allowed`). **Settled**, repair
+   `e912756fb`: the checks and the review cover the tip by the item chain, so the journey asks
+   `lem land next` for `propose` and runs no `checks`. Settled by the two, not checked by the
+   review.
+
+**Mechanisms a repair added.** The not-green reason `jev-late` (question 1, `7ae92bdc6`), which
+sits on Task 2's decision that `propose` asks about no item a read asked about (criteria 4 and
+5). The reviewer's word: holds, a layer over that decision; its own not-green rule has no cite.
+It stays in the plan only as option A until the ladder decides.
+
+**Raised, not argued:** none. **Refused as unpriced:** none.
+
+**What changed in the plan.** Task 1: the key of a read (question 2) and the journey's steps
+(question 3). Task 2: the paragraph "An item with no read on record at `propose`" (question 1).
+Task 3: the stage's line on such an item and the kind in `green_reason`'s docstring (question
+1). Decisions: the line on an item no earlier step asked Jev about (question 1).
+
 ## Decisions
 
 - **The review's read asks about a builder's items too (criterion 4), beyond the ask's words.**
