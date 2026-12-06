@@ -22,8 +22,6 @@ from lem.records.asks import Ask
 from lem.records.base import Frozen, Moment
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
 
@@ -88,14 +86,12 @@ def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
     return notes_of((inbox_read.own_words(reply.body),), reply=reply.id)
 
 
-def read(
-    state: Path, record: Record, reply_id: str | None, plannotator: Plannotator
-) -> ThreadsRead:
+def read(record: Record, reply_id: str | None, plannotator: Plannotator) -> ThreadsRead:
     """The task's threads after the owner's reply `reply_id`, or with no reply named, as the
     owner's "go alone" reads them before it takes his questions; refused with no Inbox that
     runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
-    threads = inbox_words.threads_of(state, record, plannotator)
+    threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
     sent = tuple(ask for ask in record.task.asks if ask.receipt)

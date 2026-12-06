@@ -19,7 +19,7 @@ from lem.kernel import paths
 from lem.model.decisions import marks
 from lem.model.owner import words
 from lem.ports.plannotator_inbox import Message
-from lem.ports.plannotator_list import Far, ThreadRow
+from lem.ports.plannotator_list import MOST_ROWS, Far, ThreadRow
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
 from lem.records.record import Record
@@ -177,10 +177,10 @@ def test_a_thread_is_found_by_the_tasks_name_and_by_its_asks_receipts(
     world.put()
     asked = thread_of(world)
     gone = world.inbox.send(Message(thread="another-task", body="# Other")).thread_id
-    rows = inbox_words.rows(world.inbox, world.checkout / ".lem" / "state")
+    rows = inbox_words.rows(world.inbox)
     assert {row.thread_id for row in rows} == {asked, gone}
     assert inbox_words.ids_of(world.read(), rows) == (asked,)
-    assert world.inbox.lists == [1 + inbox_words.MARGIN]
+    assert world.inbox.lists == [MOST_ROWS]
 
 
 class Linked:
@@ -204,7 +204,7 @@ class Linked:
 
 
 def test_a_thread_of_another_computer_is_no_thread_of_the_task(world: World) -> None:
-    rows = inbox_words.rows(Linked(), world.checkout / ".lem" / "state")
+    rows = inbox_words.rows(Linked())
     assert inbox_words.ids_of(world.read(), rows) == ("msg_7",)
 
 

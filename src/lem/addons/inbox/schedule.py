@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import week, workspace
+from lem.addons.inbox import week, words, workspace
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 type Targets = Callable[[], tuple[Target, ...]]
 type Report = Callable[[str, str | None], None]
+# The problem line of each workspace, None for one with none.
+type Problems = tuple[str | None, ...]
 
 # The Inbox poll interval on main, 2026-11-25.
 INTERVAL = 10
@@ -34,8 +36,10 @@ class Target(Frozen, frozen=True, kw_only=True):
 
 
 def cycle(targets: Targets, report: Report) -> None:
-    """One failure does not keep another workspace from its Inbox. The look's moment is the
-    kernel's clock, and the weekly digest reads it in the machine's local time."""
+    """One failure does not keep another workspace from its Inbox. The owner's words of every
+    workspace are taken first, before the look of any (`words.py`), so of the "busy" and "back"
+    he said in all of them only the newest runs. The look's moment is the kernel's clock, and
+    the weekly digest reads it in the machine's local time."""
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:
@@ -43,9 +47,24 @@ def cycle(targets: Targets, report: Report) -> None:
         return
     report("*", None)
     now = clock.now()
-    for target in listed:
-        name = target.name or target.where.checkout.name
-        report(name, problem_of(target, now))
+    for target, said in zip(listed, heard_of(listed, now), strict=True):
+        reported(report, target, now, said)
+
+
+def reported(report: Report, target: Target, now: Moment, said: str | None) -> None:
+    """Look at one workspace, and report its problem beside the line `said` of the owner's
+    words in it."""
+    name = target.name or target.where.checkout.name
+    report(name, workspace.joined_line(problem_of(target, now), said))
+
+
+def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:
+    """The problem line of the owner's words in each workspace of `listed`, by their order: a
+    fault of the whole step is the line of each."""
+    try:
+        return words.steps(tuple(target.where for target in listed), now)
+    except (Fault, Refusal, OSError) as error:
+        return tuple(str(error) for _ in listed)
 
 
 def problem_of(target: Target, now: Moment) -> str | None:

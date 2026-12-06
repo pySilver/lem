@@ -28,7 +28,6 @@ from lem.addons.inbox import (
     digest_store,
     merged_lines,
     week,
-    words,
 )
 from lem.addons.inbox import workspace as inbox_workspace
 from lem.addons.inbox.messages import Door
@@ -407,8 +406,6 @@ def test_a_digest_fault_is_the_looks_problem_and_the_merge_questions_go_on(
         return InboxRecord(problem="the Inbox did not answer")
 
     monkeypatch.setattr(inbox_workspace.reconcile, "looked", reconciled)
-    # The owner's words are a step of their own, whose cases are `test_inbox_words.py`.
-    monkeypatch.setattr(words, "step", lambda *_: None)
     local = Local(host="macbook", at=MONDAY)
     link = "https://board.test.invalid"
     with caplog.at_level(logging.WARNING, logger=digest.__name__):
