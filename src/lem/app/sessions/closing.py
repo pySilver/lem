@@ -6,12 +6,15 @@ a handoff closes the one before it. The record comes first, since a session that
 ends with this command; a session the terminal no longer has is put on record as closed and given
 as not closed by Lem. A close that waits ends with no close and no record when the session is
 woken while it waits (a queued task's `lem: SLUG queue`): it has work again, and the close of its
-next change of phase or of its end is the one that closes it.
+next change of phase or of its end is the one that closes it. A close for a handoff is refused,
+before any record, while no session of the task opened after the one it closes and the task does
+not wait in the queue: a refused `lem session next` would leave the task with nobody on it
+(`taken_on.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.app.sessions import log, seen
+from lem.app.sessions import log, seen, taken_on
 from lem.app.sessions.acts import Act, Close, Open, Wake
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -77,7 +80,10 @@ def close_session(
 ) -> Closed:
     """Close the task's session once nobody looks at it, and put the close on record first."""
     folder = here.folder(closing.slug)
-    session = chosen(closing, log.read(folder))
+    acts = log.read(folder)
+    session = chosen(closing, acts)
+    if closing.why == "handoff":
+        taken_on.checked(here, closing.slug, acts, session)
     wakes = woken(folder, session)
     closed = None
     while closed is None:

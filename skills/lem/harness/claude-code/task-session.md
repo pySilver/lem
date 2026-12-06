@@ -55,7 +55,8 @@ message, and `prompts/session.md` reads the state before anything else, so it go
 
 `lem session close SLUG [--session ID] --why ...` logs the close and then runs `agtermctl session
 close --target ID --undoable`. An `ID` is refused unless Lem opened it for that task (an older session of the
-task counts). It refuses a session the owner has selected; with
+task counts). With `--why handoff` it refuses (`no-next-session`) while no session of the task
+opened after the one it closes and the task is not `queued`. It refuses a session the owner has selected; with
 `--when-unselected` it looks every 5 seconds (a guess) and closes it once he left it, so it runs in
 the background; a wake of that session meanwhile ends the wait with no close (`closed: false`,
 `woken: true`). `lem session list` gives each task's newest session: whether it lives, runs an
