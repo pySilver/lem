@@ -57,12 +57,18 @@ flowchart TD
    rule (`judge_same.sends`). At a score of `propose_jev.OVER_AT` or more, the item and its `Filed`
    place say `worth: later` (`src/lem/model/landing/filing_place.py`, `item_names.Written`/`body`:
    find what a `worth: later` item holds in place of the `Decided against:` line, and keep the
-   review's reason where the item format of rule 6 of `agents/lem-builder.md` puts it). Keep each
-   read in the landing's record (`jev_reads.kept_all`) under the key that `propose` computes for
-   the written item (`model/landing/propose_jev.item_asked` of the item as the tip will hold it,
-   `alike.key_of`), so that `propose` finds it and does not ask again: a test asserts one call of
-   the fake judge across `file` and `propose`. Save each read before the next call, as
-   `propose_jev.gathered` does, so a run cut off finds it. The commit stays one for each review
+   review's reason where the item format of rule 6 of `agents/lem-builder.md` puts it). Jev reads
+   the item in its `worth: no` form, the text `filing.decide` gives, and each read is kept in the
+   landing's record (`jev_reads.kept_all`) under the key of that form
+   (`model/landing/propose_jev.item_asked` of the item as `items.read` reads that text,
+   `alike.key_of`), never under the key of the `worth: later` text it may become: `items.read`
+   leaves the `Decided against:` line out of the key, and a reason kept as a paragraph of a
+   `worth: later` item would key otherwise (plan talk, question 2). So a run cut off after a read
+   and before the commit, whose `filing.decide` gives the `worth: no` text again, finds the read
+   and does not ask again; and `propose`, which asks only about the items that stay `worth: no`,
+   finds the read of each of them under the same key: a test asserts one call of the fake judge
+   across `file` and `propose`, and one call across a `file` cut off after its read and the
+   `file` that runs again. Save each read before the next call, as `propose_jev.gathered` does. The commit stays one for each review
    round, and `items_after` keeps holding exactly the paths written. Tests: unit cases in
    `tests/unit/landing/` for the three criteria (over gives `worth: later`, under keeps
    `worth: no` and its read, not asked keeps `worth: no` with the read's `not_asked`), and one
