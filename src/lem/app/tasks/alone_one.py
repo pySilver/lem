@@ -8,17 +8,20 @@ that his note answers, which stay open for the session's take. A stop after that
 nothing: the withdrawals are due and run at the next look, and each pick is a decision that names
 its ask and its question. Then the withdrawals run, the picks go into the text of the task's pull
 request when one is on record (`app/landing/text_now.py`), and the task's live session is woken
-when the word was said outside it; a word that cleared the stop of a task that waits at its plan
-opens its session when none carries it (`alone_wake.py`).
+when the word was said outside it; "go alone" on a task that waits at its plan with no stop
+after it wakes its session, or opens one when none carries it (`alone_wake.py`).
 
-A sweep of "busy" gives the check that its word still holds (`alone_way.Way`, `holds`), which the
-write reads on the record it makes: when the word in force changed while his replies were read,
-the write changes nothing and takes no pick (`app/owner/busy_task.py`). A word that no longer
-holds, or that is not newer than the task's own, writes nothing and wakes no session. A newer word
-that leaves the record as it was writes nothing either (`model/task/alone_word.py`), and wakes the
-session only when the sweep says so (`wakes`): the sweep of a typed or newer "busy" does, on a
-task with no question that waits too; the same "busy" heard again, over a question his own words
-answer, does not (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2).
+A sweep of "busy" gives the check that its word still holds (`alone_way.Way`, `holds`), which
+the write reads on the record it makes: when the word in force changed while his replies were
+read, the write changes nothing and takes no pick (`app/owner/busy_task.py`). A word that no
+longer holds, or that is not newer than the task's own, writes nothing and wakes no session, but
+a "go alone" on a task that waits at its plan with no stop after it, which a fault after an
+earlier write of the word can leave with no session: that one wakes or opens it
+(`alone_wake.unwritten`). A newer word that leaves the record as it was writes nothing either
+(`model/task/alone_word.py`), and wakes the session only when the sweep says so (`wakes`): the
+sweep of a typed or newer "busy" does, on a task with no question that waits too; the same "busy"
+heard again, over a question his own words answer, does not
+(`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2).
 
 The sweep of "busy" reads his replies itself and gives them (`replies`), so that a read that gives
 no answer leaves that task and the sweep goes on with the next (`alone_unanswered.taken`). A wake
@@ -43,11 +46,9 @@ from lem.app.tasks import alone_acts, alone_unanswered, alone_wake, alone_way
 from lem.kernel import clock
 from lem.model.asks import alone_picks
 from lem.model.task import alone_word
-from lem.records.base import Frozen, Moment
+from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from lem.app.tasks.alone_reach import Reach
     from lem.records.record import Record
 
@@ -86,6 +87,23 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         woke, unwoken = wake
         return replace(self, woke=woke, unwoken=unwoken)
 
+    @classmethod
+    def unchanged(
+        cls, slug: str, replies: alone_acts.Replies, roused: alone_wake.Roused
+    ) -> Went:
+        """The word on the task `slug` that wrote nothing, with the answers taken before and
+        the wake after it (`alone_wake.unwritten`)."""
+        return cls(
+            task=slug,
+            changed=False,
+            answers=replies.answers,
+            unread=replies.unread,
+            criteria=replies.criteria,
+            woke=roused.woke,
+            unwoken=roused.unwoken,
+            opened=roused.opened,
+        )
+
 
 def gone(
     reach: Reach,
@@ -109,10 +127,20 @@ def gone(
         ),
     )
     if picks is None or stop is None:
-        return as_it_was(
-            reach, slug, replies, now, wakes=picks is not None and way.wakes
+        return Went.unchanged(
+            slug,
+            replies,
+            alone_wake.unwritten(
+                reach.here, saved, word, now, wakes=way.wakes and picks is not None
+            ),
         )
-    return written(reach, replies, saved, (picks, stop), now)
+    return written(
+        reach,
+        replies,
+        saved,
+        (picks, stop),
+        partial(alone_wake.roused, reach.here, word=word, now=now),
+    )
 
 
 def written(
@@ -120,14 +148,14 @@ def written(
     replies: alone_acts.Replies,
     saved: Record,
     taken: tuple[alone_word.Picks, alone_word.Stop],
-    now: Moment,
+    rouse: alone_wake.Rouse,
 ) -> Went:
     """The acts after a write `saved` that changed the task, in their order: the withdrawals,
-    the text of the pull request, and the wake (`alone_wake.py`)."""
+    the text of the pull request, and the wake `rouse` (`alone_wake.roused`)."""
     picks, stop = taken
     due_now = alone_acts.ran(reach, saved)
     text_waits = texted(reach, saved.task.slug, picks)
-    roused = alone_wake.roused(reach.here, saved, stop, now)
+    roused = rouse(saved)
     return Went(
         task=saved.task.slug,
         changed=True,
@@ -144,27 +172,6 @@ def written(
         stop_cleared=stop.cleared,
         stop_stays=stop.stays,
     )
-
-
-def as_it_was(
-    reach: Reach,
-    slug: str,
-    replies: alone_acts.Replies,
-    now: datetime,
-    *,
-    wakes: bool,
-) -> Went:
-    """The word that left the task's record as it was; with `wakes`, its live session woken."""
-    went = Went(
-        task=slug,
-        changed=False,
-        answers=replies.answers,
-        unread=replies.unread,
-        criteria=replies.criteria,
-    )
-    if not wakes:
-        return went
-    return went.rung(alone_unanswered.woke(reach.here, slug, now))
 
 
 def texted(
