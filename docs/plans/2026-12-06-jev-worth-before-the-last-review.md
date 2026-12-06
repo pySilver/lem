@@ -15,15 +15,24 @@ Size: full, because the ask holds two rules in two steps of the landing (`lem la
    3. `lem land file` asks Jev about each: Jev gives 0.77 and 0.70, over the bar of 0.7.
    4. The one commit of `lem land file` holds both items with `worth: later`.
    5. `propose` asks Jev nothing about the two items, refuses nothing, and the pull request says green.
+   - test: `.venv/bin/python -I -B tests --level journeys "tests/journeys/landing/test_review.py::test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip"` in `tests/journeys/landing/test_review.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_an_item_jev_reads_over_the_bar_is_written_worth_later_in_file_s_commit` in `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_a_file_cut_off_after_its_read_asks_jev_nothing_when_it_runs_again` in `tests/unit/landing/test_filing_jev.py`
 2. An item that `lem land file` writes under the bar, and that Jev reads under it, keeps `worth: no` with its `Decided against:` line, and Jev is asked about it once: the item with Jev's 0.30 is written `worth: no`, and its line in the pull request ends with "Jev: 0.30" with no second call to Jev at `propose`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_an_item_jev_reads_under_the_bar_keeps_worth_no_and_propose_asks_nothing_more` in `tests/unit/landing/test_filing_jev.py`
 3. When Jev is not asked at `lem land file` (no key, off in the settings, no answer), the item keeps the review's `worth: no`, and its line in the pull request says why Jev was not asked, as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_with_jev_not_asked_an_item_keeps_worth_no_and_its_line_says_why` in `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_jev.py::test_a_team_that_sends_no_finding_to_jev_keeps_worth_no_and_says_so` in `tests/unit/landing/test_filing_jev.py`
 4. An item a builder filed with `worth: no` before the review, and that Jev reads as over the bar, is named before the review reads the tip, so that its change of `worth` is a commit the review reads.
    1. The polish pass files an item with `worth: no` in a commit of its own.
    2. `lem land read` asks Jev about it before it names the review that is due: Jev gives 0.81.
    3. `lem land read` refuses once (`jev-over`) and names the item with its score.
    4. A builder makes the item `worth: later` in a commit, the checks run on the new tip, and the review reads that tip.
    5. `propose` asks Jev nothing about the item, and the pull request is green when nothing else stops it.
+   - test: `.venv/bin/python -I -B tests --level journeys "tests/journeys/landing/test_review.py::test_the_read_asks_jev_about_a_builder_s_item_before_the_review_reads_the_tip"` in `tests/journeys/landing/test_review.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_the_read_stops_an_item_over_the_bar_until_it_gives_its_reason` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
 5. No step of the landing tells the session to change an item's `worth` in a commit after the last review: `stages/land.md` and the refusal of `propose` no longer say "becomes `worth: later` in a commit of its own" after a `jev-over` of `propose`, and a `jev-over` of `propose` asks for a change of the notes, which is no commit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_propose_stops_an_item_no_step_asked_about_once_and_names_no_commit` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
 
 ## How it works
 
