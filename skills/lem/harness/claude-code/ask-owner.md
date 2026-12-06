@@ -47,9 +47,8 @@ it in the write that records the ask, and no later word moves it.
   the Mac, the question waits here for him.
 - **Every other ask**: past his yes, a fact or a step of his, a task of the night. It goes to the
   task's thread in his Inbox alone, as this session, and no page opens at the Mac (`lem ask page`
-  refuses it, `ask-in-inbox`). Its `say` is one line: the question (each question by its number
-  and its prompt, `Q1. ... Q2. ...`, for an ask of more than one), the thread's link, and "or type
-  your answer here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
+  refuses it, `ask-in-inbox`). Its `say` is one line: the questions, the thread's link, and "or type your answer
+  here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
   (`plannotator-no-inbox`) and writes nothing: say its `why` and its fix, `lem doctor`, in one
   line, mark the session as waiting, and put the ask again once he says the Inbox runs. When the
   Inbox reads another number of questions in the message than the ask holds, `put` refuses with
@@ -88,6 +87,9 @@ its shape (`stages/interview.md`, "Without him"); any other question of it goes 
 - **A page** is every other file: more than one block, an option with what it would cause, any
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
   cause is a page; for a line, write the bare form. In a talk it opens over this session (below).
+
+Past its title and a line's block, an ask holds 300 words at most, a chart's labels counted and
+none in a closed `<details>` fold (`ask-words`).
 
 An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind.
 
@@ -128,8 +130,8 @@ cannot read gives no `result`: the command exits 1 with `ask-unread`, whose `why
 could not read. It recorded no answer, and every question of the page still waits. Say in one line
 what Lem could not read.
 
-`unseen`, when present, says that agterm's tree could not be read while the page ran, so a close
-of its overlay was not seen: say it in one line.
+`unseen`, when present, says that a close of the page's overlay may have gone unseen: say it in
+one line.
 
 **His answer** goes through `lem ask took SLUG`, from the place of its question or typed here. It
 records the first answer of each question with where it came from, withdraws in the Inbox each
