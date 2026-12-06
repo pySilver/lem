@@ -1026,6 +1026,12 @@ def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip
     reviewed(capsys, world, outside=[UNDER, STALE])
     filed = file_step()(capsys, world)
     assert filed["ok"] is True, filed
+    # Criterion 2: `file` itself keeps Jev's 0.30 read of the item that stays `worth: no`.
+    reads = world.record()["landing"].get("jev", [])
+    assert [(read.get("path"), read.get("score")) for read in reads] == [
+        (None, 0.77),
+        (None, 0.30),
+    ]
     assert [(one["finding"], one.get("worth")) for one in filed["result"]] == [
         ("r1.1", "later"),
         ("r1.2", "no"),
