@@ -11,10 +11,15 @@ Size: full, because the rules of the landing move into several files, and other 
    2. Its one read leaves no must-fix, and its pull request opens green.
    3. The merge agent says `Verdict: merge.`, the board's server merges it, and the session cleans up.
    4. The session read `land.md` and no part of the landing: no repair, no new round, no merge of the owner's.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_landing_texts.py` in `tests/unit/texts/test_landing_texts.py`
 2. Each part of the landing that only one path needs is a file beside `land.md`, and the step that chooses that path names the file in one line: a red run of the checks at step 4 names the file of the repairs, a merge that waits for the owner at step 7 names the file of the owner's merge, and a new round of an open task (another round on a moved base, a gap, a merge refused for a moved base or a moved tip) names the file of the new round.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_landing_texts.py` in `tests/unit/texts/test_landing_texts.py`
 3. No rule of the landing is lost or changed by the split: each sentence of `land.md` at `087c87363` is in exactly one of the new files with the same words, or is a sentence the split removes because it repeats another one or only pointed at a moved paragraph, and the report lists each such sentence with the one that keeps its rule.
+   - no test: the change keeps behavior; the suite holds it, and the sentence check of task 1 (its report, `reports/01-split.md` in the task directory) found no base sentence in more places than the base and lists each removed sentence with the one that keeps its rule
 4. The word table holds the split: `tests/unit/texts/word_limits.toml` has one line for `land.md` and one for each new part, each at its file's count, their sum is at or under 13,506, and the table's `total` does not go up.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py` in `tests/unit/texts/test_word_counts.py`, `tests/unit/texts/word_limits.toml`
 5. Each text that points at a moved part names its new file: a stage file, a prompt, a harness file, a shipped skill, `docs/rulings/history.md`, a code comment of `src/lem/` and a test of `tests/` that reads a sentence of the landing. A pointer by step number to a step that stays in `land.md` stays as it is: `stages/land.md`, step 6, still finds `propose`.
+   - no test: the pointers are sentences of texts an agent reads; the report of task 2 (`reports/02-pointers.md` in the task directory) lists each one changed and each one left, with why, and the review reads them
 
 ## How it works
 
