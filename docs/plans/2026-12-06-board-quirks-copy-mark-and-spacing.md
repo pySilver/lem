@@ -55,7 +55,8 @@ flowchart TD
 ```
 
 A link to an item, and J or K that move onto an item, open that item's group on the screen and
-store nothing.
+store nothing. So does each update of the page for the item under the cursor, also when the
+update moved it into a folded group.
 
 ## How it holds the load
 
@@ -122,7 +123,10 @@ items with no new request; at 170 items this is the page of today.
    open or folded by the chart under "How it works"; his folds are a key of the `lem_board`
    cookie, so the server draws the first paint right and a morph keeps them; a link to an item
    (`named()`), J and K, and a search or a pill open what they reach and store nothing (decision
-   5). Files: `src/lem/board/templates/backlog.html`, `src/lem/board/views/backlog/`,
+   5). The item under the cursor (`data-js-cur`, which a morph keeps) is one they reached: after
+   each `turbo:morph`, `filter(false)` is followed by the open of that item's group on the
+   screen, so an item whose worth changes while the owner reads it (Worth doing to Later) stays in
+   view in its new group; a test pushes that change with the item under the cursor. Files: `src/lem/board/templates/backlog.html`, `src/lem/board/views/backlog/`,
    `tools/board-kit/controllers/backlog.js`, `prefs.js`, `src/lem/board/prefs.py`, `board.css`.
    Tests: `tests/browser/test_room.py` (it opens items inside groups that may now fold),
    `tests/unit/board/pages/test_sections.py`, `test_showcase.py`, and new cases for the folds.
