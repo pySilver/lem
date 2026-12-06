@@ -31,9 +31,9 @@ Size: full, because the ask holds two rules in two steps of the landing (`lem la
    4. A builder makes the item `worth: later` in a commit, the checks run on the new tip, and the review reads that tip.
    5. `propose` asks Jev nothing about the item, and the pull request is green when nothing else stops it.
    - test: `.venv/bin/python -I -B tests --level journeys "tests/journeys/landing/test_review.py::test_the_read_asks_jev_about_a_builder_s_item_before_the_review_reads_the_tip"` in `tests/journeys/landing/test_review.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_the_read_stops_an_item_over_the_bar_until_it_gives_its_reason` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_the_read_stops_an_item_over_the_bar_until_it_gives_its_reason` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`, `tests/unit/landing/test_propose_unasked_item.py`
 5. No step of the landing tells the session to change an item's `worth` in a commit after the last review: `stages/land.md` and the refusal of `propose` no longer say "becomes `worth: later` in a commit of its own" after a `jev-over` of `propose`, and a `jev-over` of `propose` asks for a change of the notes, which is no commit.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_jev_stops.py::test_propose_stops_an_item_no_step_asked_about_once_and_names_no_commit` in `tests/unit/landing/test_jev_stops.py`, `tests/unit/landing/test_filing_jev.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_propose_unasked_item.py::test_propose_stops_an_item_no_step_asked_about_once_and_names_no_commit` in `tests/unit/landing/test_propose_unasked_item.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_propose.py::test_a_jev_refusal_names_every_score_and_the_existing_decision_options` in `tests/unit/landing/test_propose.py`
 
 ## How it works
