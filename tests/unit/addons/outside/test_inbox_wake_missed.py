@@ -1,7 +1,7 @@
-"""A wake for the owner's Inbox word that the terminal does not take (criterion 3 of
-`docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 3): the look's take keeps the
-reply, runs the next word of the look and puts the miss on record; the board server's duty sends
-the wake again at its next tick, and not after that."""
+"""A wake for the owner's Inbox word that the terminal does not take, or for which it gives no look
+at its sessions (criterion 3 of `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task
+3): the look's take keeps the reply, runs the next word of the look and puts the miss on record;
+the board server's duty sends the wake again at its next tick, and not after that."""
 
 import os
 from typing import TYPE_CHECKING
@@ -27,12 +27,13 @@ from unit.asks import world as asks
 from unit.board.duties.world import duty_of
 from unit.owner import alone_world
 from unit.owner.alone_world import MORNING, SLUG
-from unit.sessions.deaf import deafened
+from unit.sessions.deaf import deafened, unseen
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from unit.owner.alone_world import World
+    from unit.sessions.deaf import Blind
 
 WOKE = ("session-1", f"lem: {SLUG} owner")
 
@@ -85,4 +86,24 @@ def test_a_go_alone_whose_wake_fails_is_kept_lets_the_next_word_run_and_is_woken
     assert isinstance(last, acts.Wake)
     assert (last.session, last.why) == ("session-1", "owner")
     missed.tick(duty_of(here, NOW, kept))
+    assert world.terminal.told == [WOKE]
+
+
+@pytest.mark.parametrize("how", ["no list", "no answer"])
+def test_a_go_alone_whose_look_at_the_sessions_fails_is_kept_and_woken_later(
+    world: World, monkeypatch: pytest.MonkeyPatch, how: Blind
+) -> None:
+    blind = unseen(world.terminal, monkeypatch, how)
+    reply = world.inbox.owner_reply("msg_1", "go alone", at=MORNING)
+    back = world.inbox.owner_reply(landed(world), "back", at=BACK_AT)
+    ears, _ = ears_of(world)
+    assert taken(world, ears) == ()
+    task = world.read().task
+    assert (task.mode, task.heard) == ("alone", (reply,))
+    assert world.read(GIFT).task.heard == (back,)
+    assert misses(world) == [("session-1", "owner")]
+    assert world.terminal.told == []
+    blind.clear()
+    here = served_of(world).here
+    missed.tick(duty_of(here, NOW, Kept()))
     assert world.terminal.told == [WOKE]
