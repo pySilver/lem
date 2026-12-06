@@ -150,6 +150,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
   landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
   to an open pull request starts it as an event of the pull request. (2026-11-17, 2026-12-01)
+- **A text for agents grows past its limit in `tests/unit/texts/word_limits.toml`, and the texts
+  past the table's total, only on the owner's word; a repair that adds a sentence removes one.**
+  (2026-12-06)
 
 ## A decision without him: the ladder, the experts and the breaker
 
