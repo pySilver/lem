@@ -155,11 +155,12 @@ def studio(tmp_path: Path) -> World:
 
 def left_by_busy(board: Board, world: World) -> None:
     """The owner's "busy" at 08:00 while the Inbox does not run: it leaves export-notes-in-order
-    with its question open."""
+    with its question open. Its row is not checked here: it is criterion 2's, and a case of a
+    later look checks it after that look."""
     world.inbox.inbox_runs = False
     heard = board.busied()
     assert any(one.startswith(f"{EXPORT}: ") for one in heard.repositories[0].left)
-    assert still_his(world)
+    assert unanswered(world)
     world.inbox.inbox_runs = True
 
 
@@ -180,15 +181,19 @@ def waits_for_him(world: World) -> list[str]:
     return [row.task for row in held.hold_rows(look)]
 
 
-def still_his(world: World) -> bool:
-    """The question waits for the owner: open, no pick, no withdrawal, and its row shown."""
+def unanswered(world: World) -> bool:
+    """Nothing took the owner's question: open, no pick, no withdrawal."""
     questions = [one for ask in world.read().task.asks for one in ask.questions]
     return (
         all(one.state == "open" for one in questions)
         and picks(world) == []
         and withdrawals(world) == []
-        and waits_for_him(world) == [EXPORT]
     )
+
+
+def still_his(world: World) -> bool:
+    """The question waits for the owner: nothing took it, and its row shown."""
+    return unanswered(world) and waits_for_him(world) == [EXPORT]
 
 
 def test_criterion_3_the_first_look_the_inbox_answers_sends_the_task_alone(
@@ -198,7 +203,7 @@ def test_criterion_3_the_first_look_the_inbox_answers_sends_the_task_alone(
     left_by_busy(board, shop)
     shop.inbox.inbox_runs = False
     board.polled(SHUT)
-    assert still_his(shop)
+    assert unanswered(shop)
     shop.inbox.inbox_runs = True
     board.polled()
     assert all(
