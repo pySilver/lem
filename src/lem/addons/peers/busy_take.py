@@ -10,7 +10,8 @@ look. The same "busy" that this machine holds already writes no mark and no file
 each task that goes alone by it and still owes the owner a question or an effect
 (`busy_repos.owed`), so a question that stayed open because the Inbox did not answer at the
 first take is taken at a later look (`docs/plans/2026-12-05-go-alone-review-fixes.md`,
-criterion 2).
+criterion 2). The board server's Inbox poll sweeps the same way at each of its looks while the
+Inbox runs, on a machine with no joined machine too (`addons/inbox/busy_retry.py`).
 """
 
 from collections.abc import Callable

@@ -1,9 +1,10 @@
 """Whether a task that goes alone by the owner's "busy" still owes him something, which the same
-"busy" heard again from a joined machine sweeps (`app/owner/busy_task.py`;
-`docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2): a question of his open that the sweep
-takes, or an effect of its asks still due. A task that owes nothing is not swept, so a look of the
-joined machines, which may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), reads no
-Inbox and writes no record for it.
+"busy" heard again from a joined machine, or tried again at a look of the board server's Inbox
+poll, sweeps (`app/owner/busy_task.py`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2;
+`addons/inbox/busy_retry.py`): a question of his open that the sweep takes, or an effect of its
+asks still due. A task that owes nothing is not swept, so a look of the joined machines, which may
+run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), or of the Inbox, every 10 seconds
+(`addons/inbox/schedule.py`, `INTERVAL`), reads no Inbox and writes no record for it.
 """
 
 from functools import partial

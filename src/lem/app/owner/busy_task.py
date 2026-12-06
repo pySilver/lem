@@ -7,21 +7,24 @@ The sweep reads his replies in the Inbox first and writes after, and nothing els
 machine's word between the two. So its write reads `busy.json` again and takes nothing, no pick
 and no withdrawal, when the word in force is no longer that "busy": a "back" said while the sweep
 read his Inbox wins (`docs/plans/2026-12-05-go-alone-review-fixes.md`, question 1 of the plan
-talk). What stays open is a "back" written between that read and the record's write: the wait
-for the record's lock and one local write (an unmeasured estimate), a gap the task accepted
-(decision 4).
+talk); and the write reads it once more under the task's lock, so a "back" said while the write
+waited for that lock wins too (`app/tasks/alone_way.py`;
+`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 2). What stays open is a "back"
+written after that last read and before the record's one local write.
 
 The sweep of a typed or newer "busy" wakes the live session of each task it sweeps, also one
 whose record it leaves as it was, as a task with no question that waits (`sweeping`, with
 `wakes`; `docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2). The same "busy" heard
-again from a joined machine sweeps only a task that still owes the owner something (`one_owed`,
-by `model/owner/owed.py`), and wakes its session only when it changed the task: a question of his
-open that the sweep takes, or an effect still due, which runs alone (`app/tasks/alone_due.py`),
-with no read of his replies, on the record read through the release stop as the sweep reads it
-(`app/tasks/release.py`, `checked`), so that a task begun two releases back runs no effect, and
-wakes the session when the run cleared one. An effect that fails again wakes nothing, so a look
-of the joined machines every few seconds does not wake the session at each look while his Inbox
-does not answer. A task that owes nothing is not read in the Inbox, not written and not woken.
+again from a joined machine, or tried again at each look of the board server's Inbox poll while
+the Inbox runs (`addons/inbox/busy_retry.py`), sweeps only a task that still owes the owner
+something (`one_owed`, by `model/owner/owed.py`), and wakes its session only when it changed the
+task: a question of his open that the sweep takes, or an effect still due, which runs alone
+(`app/tasks/alone_due.py`), with no read of his replies, on the record read through the release
+stop as the sweep reads it (`app/tasks/release.py`, `checked`), so that a task begun two releases
+back runs no effect, and wakes the session when the run cleared one. An effect that fails again
+wakes nothing, so a look of the joined machines or of the Inbox every few seconds does not wake
+the session at each look while his Inbox does not answer. A task that owes nothing is not read in
+the Inbox, not written and not woken.
 
 A task whose read of his replies, before the write, gives no answer (`Unanswered`: a call that
 timed out, or words no port reads; `alone_unanswered.taken`), or whose run of due effects alone
