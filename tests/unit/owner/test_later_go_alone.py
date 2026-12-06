@@ -12,6 +12,7 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.decisions.writing import updated
+from lem.app.sessions import log, opening
 from lem.app.tasks import alone
 from lem.model.task import alone_word, build_word
 from lem.records.record import Record
@@ -80,6 +81,19 @@ def plan_committed(world: World) -> None:
     )
 
 
+def waits_at_plan(world: World) -> None:
+    """The lead of export-notes commits its plan and stops for the owner's read."""
+    plan = Plan(path="docs/plans/2026-12-06-export-notes.md")
+    updated(
+        world.checkout / places.STATE,
+        EXPORT,
+        lambda before: replace(
+            before,
+            task=replace(before.task, plan=plan, status="planned", hold=None),
+        ),
+    )
+
+
 def stop(world: World) -> tuple[bool, bool]:
     """The stop after the plan of export-notes on its record: `plan_only`, `plan_only_word`."""
     task = world.read(EXPORT).task
@@ -109,35 +123,65 @@ def test_the_line_of_the_later_go_alone_says_the_stop_is_gone(world: World) -> N
 def test_a_stop_of_the_open_stays_after_a_later_go_alone(tmp_path: Path) -> None:
     world = opened_with_plan_only(tmp_path)
     went = world.said("alone", MORNING, EXPORT)
-    assert stop(world) == (True, False)
-    assert (went.stop_stays, went.stop_cleared) == (True, False)
     said_line = alone.line(EXPORT, went)
     assert said_line.endswith(f" {STAYS}")
     assert "is gone" not in said_line
+    assert stop(world) == (True, False)
+    assert (went.stop_stays, went.stop_cleared) == (True, False)
 
 
 def test_a_stop_of_the_open_stays_after_plan_only_then_go_alone(tmp_path: Path) -> None:
     world = opened_with_plan_only(tmp_path)
     world.said("alone", MORNING, EXPORT, plan_only=True)
-    assert stop(world) == (True, False)
+    between = world.read(EXPORT).task
     went = world.said("alone", LATER, EXPORT)
-    assert stop(world) == (True, False)
     assert alone.line(EXPORT, went).endswith(f" {STAYS}")
+    assert (between.plan_only, between.plan_only_word) == (True, False)
+    assert stop(world) == (True, False)
 
 
 def test_plan_only_said_again_on_a_committed_plan_keeps_the_stop(world: World) -> None:
     world.said("alone", MORNING, EXPORT, plan_only=True)
     plan_committed(world)
     again = world.said("alone", LATER, EXPORT, plan_only=True)
+    said_line = alone.line(EXPORT, again)
+    assert TAKEN not in said_line
+    assert said_line.endswith(f" {STAYS}")
     assert stop(world) == (True, True)
     assert (again.plan_taken, again.stop_stays, again.stop_cleared) == (
         False,
         True,
         False,
     )
-    said_line = alone.line(EXPORT, again)
-    assert TAKEN not in said_line
-    assert said_line.endswith(f" {STAYS}")
+
+
+def test_a_later_go_alone_opens_the_session_of_a_task_that_waits_at_its_plan(
+    world: World,
+) -> None:
+    """The lead stopped at the plan, then its session ended; his later "go alone" opens one,
+    since nothing else builds the task (review 1, finding 1)."""
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    world.terminal.end_agent("session-1")
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert went.stop_cleared
+    assert (went.woke, went.opened) == (False, True)
+    newest = log.newest_open(log.read(world.reach.here.folder(EXPORT)))
+    assert newest is not None
+    assert (newest.session, newest.why, newest.phase) == ("session-2", "owner", "build")
+
+
+def test_a_later_go_alone_wakes_the_live_session_of_a_task_that_waits_at_its_plan(
+    world: World,
+) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert (went.woke, went.opened) == (True, False)
+    assert ("session-1", f"lem: {EXPORT} owner") in world.terminal.told
+    assert len(world.terminal.openings) == 1
 
 
 def test_plan_only_on_a_committed_plan_with_no_stop_still_works_as_go_alone(
