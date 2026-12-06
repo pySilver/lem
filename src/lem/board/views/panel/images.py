@@ -17,6 +17,6 @@ def images(files: shots.Files, media: str) -> tuple[Picture, ...]:
 
 
 def image(path: str, media: str) -> Picture:
-    """One picture, which opens at its full size, named by its file."""
+    """One picture, which opens large over the board at a click, named by its file."""
     src = shots.address(path, media)
     return Picture(src=src, href=src, alt=path.removeprefix("media/"))

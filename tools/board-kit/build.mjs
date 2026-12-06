@@ -1,5 +1,6 @@
 // Builds skills/lem/assets/vendor/: board-app.js (app.js: the served board's one script, with Turbo,
-// Stimulus, the controllers and the markdown reader of entry.js), board-icons.json, the icons as SVG
+// Stimulus, the controllers, the markdown reader of entry.js, and PhotoSwipe with its stylesheet for the
+// pictures), board-icons.json, the icons as SVG
 // symbols that the server inlines into each page it renders, and pele.js, the diagram library as
 // the Pele package ships it, which a page loads only when it has a chart (charts.js).
 //
@@ -7,7 +8,8 @@
 //
 // The icons come from the Font Awesome Pro download named by FA_SVGS (default: the 6.7.2 web download in
 // ~/Downloads), only those icons.mjs lists, with their comments taken out. The build fails when an icon
-// is missing, and when the bundle holds an address that a page would load from the network.
+// is missing. It prints each address in the bundle that a page would load from the network, and fails on
+// none.
 import { build } from 'esbuild'
 import { copyFileSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -33,11 +35,13 @@ function svg (name) {
 await build({
   entryPoints: [join(HERE, 'app.js')],
   bundle: true,
+  // a stylesheet a script imports (PhotoSwipe's) comes in as its text, which the script puts into the page
+  loader: { '.css': 'text' },
   format: 'iife',
   target: ['safari17', 'chrome120'],
   minify: true,
   legalComments: 'none',
-  banner: { js: '/* Lem board kit, built by tools/board-kit: Turbo and Stimulus (37signals, MIT), marked (MIT). */' },
+  banner: { js: '/* Lem board kit, built by tools/board-kit: Turbo and Stimulus (37signals, MIT), marked (MIT), PhotoSwipe (Dmytro Semenov, MIT). */' },
   outfile: join(OUT, 'board-app.js'),
   logLevel: 'warning',
 })

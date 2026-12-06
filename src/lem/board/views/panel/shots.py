@@ -38,7 +38,7 @@ def shot(name: str, sides: dict[str, str], media: str) -> Shot:
 
 
 def picture(path: str, caption: str, side: str, media: str) -> Picture:
-    """A picture, which opens at its full size."""
+    """A picture, which opens large over the board at a click."""
     src = address(path, media)
     return Picture(src=src, href=src, alt=f"{caption}, {side}")
 

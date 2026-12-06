@@ -14,6 +14,7 @@ import FoldController from './fold.js'
 import HotkeysController from './hotkeys.js'
 import MarkdownController from './markdown.js'
 import PanelController from './panel.js'
+import PicturesController from './pictures.js'
 import SearchController from './search.js'
 import SplitterController from './splitter.js'
 import StreamController from './stream.js'
@@ -34,6 +35,7 @@ export const CONTROLLERS = {
   hotkeys: HotkeysController,
   markdown: MarkdownController,
   panel: PanelController,
+  pictures: PicturesController,
   search: SearchController,
   splitter: SplitterController,
   stream: StreamController,

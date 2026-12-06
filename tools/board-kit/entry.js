@@ -66,7 +66,7 @@ marked.use({
       const path = url && !/^[a-z]+:|^\//i.test(url) && PICTURE.test(url) ? within(reading.dir, url) : null
       if (!path || !path.startsWith('media/') || !reading.media) return escape(alt || '')
       const src = reading.media + path.slice('media/'.length).split('/').map(encodeURIComponent).join('/')
-      return `<a class="pic" href="${escape(src)}" target="_blank" rel="noopener" title="Open the picture at its full size"><img src="${escape(src)}" alt="${escape(alt || '')}" loading="lazy" data-name="${escape(path)}"></a>`
+      return `<a class="pic" href="${escape(src)}" title="Open the picture large"><img src="${escape(src)}" alt="${escape(alt || '')}" loading="lazy" data-name="${escape(path)}"></a>`
     },
     heading (text, level) {
       const words = typeof text === 'object' ? this.parser.parseInline(text.tokens) : text

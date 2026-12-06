@@ -862,21 +862,22 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .md blockquote.alert-warning { --c: var(--you); } .app .md blockquote.alert-caution { --c: var(--bad); }
 .app .md blockquote.alert > :last-child { margin-bottom: 0; }
 .app .md .alert-title { font: 600 var(--text-sm)/16px var(--sans); color: color-mix(in srgb, var(--c) 62%, var(--fg)); margin-bottom: 4px; }
-/* pictures: a figure with its caption, a pair side by side */
+/* pictures: a figure with its caption, a pair side by side. Before a click a picture is at most as wide
+   as its column and as tall as the window (on a phone, the screen under the tab bar), with the
+   browser's own bars shown, its proportions kept, so a tall screenshot gets narrower. It is never made
+   larger than its own size, and its link holds it with no room around it. */
 .app .md .figure { margin: 0 0 16px; color: var(--dim); font-size: var(--text-sm); }
 .app a.pic { display: block; width: fit-content; max-width: 100%; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: var(--card); cursor: zoom-in; }
-.app a.pic img { display: block; max-width: 100%; height: auto; }
+.app a.pic img { display: block; max-width: 100%; max-height: 100svh; width: auto; height: auto; }
 .app .md .figure em { display: block; margin-top: 4px; }
 .app .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; align-items: start; }
 .app .pair > * { margin: 0; min-width: 0; }
-.app .pair a.pic { width: 100%; }
-.app .pair a.pic img { width: 100%; }
 @container (max-width: 520px) { .app .pair { grid-template-columns: minmax(0, 1fr); } }
 /* the images of a task's media on its Overview, in its card with no margin of their own */
 .app .card-images .pair { margin: 0; }
 .app .shots { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .app .shots figure { margin: 0; }
-/* a before-and-after pair in "What we are building": side by side, each picture at the width of its half */
+/* a before-and-after pair in "What we are building": side by side, each picture at most the width of its half */
 .app .shots .pair { margin: 0; }
 .app .shots small { display: block; margin-top: 4px; font-size: var(--text-sm); color: var(--dim); }
 .app .shots figcaption { font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); margin-top: 4px; }
@@ -917,6 +918,15 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .cl-pane svg { display: block; max-width: none; }
 .cl-pane svg .node rect, .cl-pane svg rect.actor { rx: 8px; ry: 8px; }
 @media (max-width: 700px) { .cl-hint { display: none; } }
+/* a picture opened large (pictures.js): PhotoSwipe in the board's colors, its controls the board's icons */
+.app .pswp { --pswp-bg: var(--bg); --pswp-placeholder-bg: var(--card); --pswp-icon-color: var(--fg); --pswp-icon-color-secondary: var(--bg);
+  --pswp-icon-stroke-color: var(--bg); --pswp-preloader-color: var(--line-strong); --pswp-preloader-color-secondary: var(--fg); --pswp-error-text-color: var(--dim); }
+.app .pswp__button { color: var(--pswp-icon-color); }
+.app .pswp__button svg.ic { position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; fill: currentColor; pointer-events: none; }
+.app .pswp__button--arrow svg.ic { width: 32px; height: 32px; }
+.app .pswp__button--zoom .pz-out, .app .pswp--zoomed-in .pswp__button--zoom .pz-in { display: none; }
+.app .pswp--zoomed-in .pswp__button--zoom .pz-out { display: inline; }
+.app .pswp__counter { font: 600 var(--text-sm)/30px var(--sans); text-shadow: none; }
 .app .chart-src { margin-top: 4px; font-size: var(--text-sm); color: var(--dim); }
 .app .chart-src > summary { cursor: pointer; width: fit-content; list-style: none; padding: 4px 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .app .chart-src > summary::-webkit-details-marker { display: none; }
@@ -1031,6 +1041,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .arts { height: auto; }
   .app .arts-side, .app .av-body { overflow: visible; }
   .app .av-body.frame { height: calc(100dvh - 150px); }
+  /* a picture is no taller than the screen under the tab bar, with the browser's own bars shown */
+  .app a.pic img { max-height: calc(100svh - 48px); }
   .app .p-title { font-size: var(--text-xl); }
   .app .p-sum { padding-top: 0; }
   .app .fchip { height: 36px; }
