@@ -168,9 +168,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    that goes alone (his "go alone" on it, or his "busy" on the machine) or a task of the night,
    the board's server sends it to the task's thread in his Inbox: say in one line that it waits
    there and that he may type his answer here, and ask nothing more. A session that takes the
-   task up reads that line (`hold_line` of `lem task show SLUG`) and, for a question of this
-   session, asks it again. His answer is the read of step 8, with no `--wait`. A
-   question on the order names each answer, so that no answer
+   task up reads that line and its place (`hold_line` and `hold_place` of `lem task show
+   SLUG`): for `session` it asks the question again in the session, and for `inbox` it says
+   in one line that the question waits in his Inbox and asks nothing. His answer is the read of
+   step 8, with no `--wait`. A question on the order names each answer, so that no answer
    has two readings: each open task that fits his words, and "no order": "Queue this after
    gift-note-in-export, after gift-note-on-invoice, or no order?". When one task fits, or none,
    it names your guess, another task and "no order": "Queue this after gift-note-in-export, after

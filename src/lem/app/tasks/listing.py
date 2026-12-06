@@ -45,10 +45,12 @@ class TicketRow(Frozen, frozen=True, kw_only=True):
 
 
 class Row(Frozen, frozen=True, kw_only=True):
-    """One task, as `lem task list` and `lem task show` print it: `alone` whether it goes alone
-    now, by what (`alone_by`: his word, his busy, a night), `criteria_his` while its criteria
-    still wait for his yes under his busy, and `guesses_due` each question its going alone
-    withdrew that still waits for the session's own guess."""
+    """One task, as `lem task list` and `lem task show` print it: `hold_place` where the
+    question of the owner's hold waits, as the write that put the hold kept it (`session` or
+    `inbox`, `model/asks/place.py`); `alone` whether it goes alone now, by what (`alone_by`: his
+    word, his busy, a night), `criteria_his` while its criteria still wait for his yes under his
+    busy, and `guesses_due` each question its going alone withdrew that still waits for the
+    session's own guess."""
 
     slug: str
     ask: str
@@ -56,6 +58,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     since: Moment
     hold: str | None = None
     hold_line: str | None = None
+    hold_place: str | None = None
     type: str | None = None
     track: str | None = None
     branch: str | None = None
@@ -128,6 +131,7 @@ def row(record: Record, read: task_reads.Shown, rule: alone_read.Read) -> Row:
         since=task.since,
         hold=None if hold is None else type(hold).__name__,
         hold_line=hold_line(hold),
+        hold_place=hold.place if isinstance(hold, OwnerHold) else None,
         type=None if shape is None else shape.type,
         track=None if shape is None else shape.track,
         branch=task.branch,
