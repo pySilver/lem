@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 RECEIPT = "#item--read-the-receipt-s-total-by-its-label"
 RECEIPT_PATH = ".lem/state/backlog/read-the-receipt-s-total-by-its-label.md"
 QUERY_ITEM = "export-in-one-query"
-READ = "#backlog .bl-read"
+READ = "#backlog a[data-hotkey='KeyR']"
 # The room the pills keep between them across and between their lines, less half a pixel of
 # the layout's rounding.
 ROOM = 8 - 0.5
