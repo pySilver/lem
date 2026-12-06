@@ -48,16 +48,21 @@ def cycle(targets: Targets, report: Report) -> None:
         return
     report("*", None)
     now = clock.now()
-    for target, said in zip(listed, heard_of(listed, now), strict=True):
+    looked = tuple(
         reported(report, target, now, said)
-    busy_retry.passed(listed, report)
+        for target, said in zip(listed, heard_of(listed, now), strict=True)
+    )
+    busy_retry.passed(listed, looked, report)
 
 
-def reported(report: Report, target: Target, now: Moment, said: str | None) -> None:
+def reported(
+    report: Report, target: Target, now: Moment, said: str | None
+) -> str | None:
     """Look at one workspace, and report its problem beside the line `said` of the owner's
-    words in it."""
-    name = target.name or target.where.checkout.name
-    report(name, workspace.joined_line(problem_of(target, now), said))
+    words in it: the line reported, which the try again of "busy" keeps beside its own."""
+    line = workspace.joined_line(problem_of(target, now), said)
+    report(target.name or target.where.checkout.name, line)
+    return line
 
 
 def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:

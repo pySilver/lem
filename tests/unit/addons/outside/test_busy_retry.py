@@ -289,3 +289,23 @@ def test_a_fault_in_one_workspace_is_its_problem_and_the_next_is_tried(
     assert still_his(shop)
     assert withdrawals(other) == [BUSY_LINE]
     assert waits_for_him(other) == []
+
+
+def test_a_fault_of_the_try_again_keeps_the_problem_of_the_look_beside_it(
+    shop: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    board = board_of(monkeypatch, shop)
+    left_by_busy(board, shop)
+
+    def bind(folder: Path) -> Reach:
+        raise Fault("the ports of shop could not be bound")
+
+    def look(target: schedule.Target) -> str:
+        return "the Inbox's threads could not be read"
+
+    monkeypatch.setattr(board, "bind", bind)
+    board.polled(look=look)
+    assert board.problems == {
+        "shop": "the Inbox's threads could not be read; the owner's busy tried again in "
+        "shop: the ports of shop could not be bound"
+    }

@@ -12,16 +12,17 @@ none (`words.steps`). A task is swept in no session, as the server takes his wor
 (`app/tasks/alone_reach.py`, `served`). The sweep's write reads the word again under the task's
 lock (`app/tasks/alone_way.py`), so a "back" said while it read his Inbox takes no pick.
 
-A fault in one workspace is the problem of that workspace's look, with the pass's name, and stops
-the pass in no other workspace; a fault of the word's file is the machine's problem. A workspace
-whose pass has no fault reports nothing, so it keeps the problem of its own look.
+A fault in one workspace is reported beside the problem of that workspace's look, with the pass's
+name, since the server keeps one line for each workspace, and stops the pass in no other
+workspace; a fault of the word's file is the machine's problem. A workspace whose pass has no
+fault reports nothing, so it keeps the problem of its own look.
 """
 
 import os
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import door
+from lem.addons.inbox import door, workspace
 from lem.app.owner import busy_repos
 from lem.app.tasks import alone_reach
 from lem.kernel import paths
@@ -31,16 +32,16 @@ from lem.store import busy
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.addons.inbox.schedule import Report, Target
+    from lem.addons.inbox.schedule import Problems, Report, Target
     from lem.records.busy import Busy
 
 STEP = "the owner's busy tried again"
 
 
-def passed(listed: tuple[Target, ...], report: Report) -> None:
+def passed(listed: tuple[Target, ...], looked: Problems, report: Report) -> None:
     """Sweep again, in each workspace of `listed`, each task that still owes the owner something
     while he is busy and the Inbox runs; `report` gets the fault of each workspace that had
-    one."""
+    one, beside the line its look reported, which `looked` gives by the order of `listed`."""
     home = paths.home(os.environ)
     try:
         now = busy.read(home)
@@ -51,10 +52,13 @@ def passed(listed: tuple[Target, ...], report: Report) -> None:
         return
     if not door.status().running:
         return
-    for target in listed:
+    for target, line in zip(listed, looked, strict=True):
         problem = problem_of(target, now, home)
         if problem is not None:
-            report(target.name or target.where.checkout.name, problem)
+            report(
+                target.name or target.where.checkout.name,
+                workspace.joined_line(line, problem),
+            )
 
 
 def problem_of(target: Target, now: Busy, home: Path) -> str | None:
