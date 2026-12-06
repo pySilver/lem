@@ -108,11 +108,11 @@ take "Without him" of `stages/interview.md`, and a lead that reads `plan_only` s
 committed plan (`stages/plan.md`, step 3). A breaker still stops the task, and a block and a plan
 he reads still wait for him.
 
-His note on the criteria, sent in his Inbox before the word, is the one answer the word neither
-takes nor withdraws: only you can tell whether it changes a criterion. The criteria's question
-stays open with it, and the result's `criteria` line names each reply that carries it: "the
-owner's note on the criteria waits for the session: lem ask took SLUG --inbox REPLY gives his
-words". Run each `lem ask took` it names: its `notes` hold his words, which "Without him" of
+His note on the criteria, sent in his Inbox before the word, is, like his own words on a
+question, an answer the word neither takes nor withdraws: only you can tell whether it changes a
+criterion. The criteria's question stays open with it, and the result's `criteria` line names
+each reply that carries it: "the owner's note on the criteria waits for the session: lem ask took
+SLUG --inbox REPLY gives his words". Run each `lem ask took` it names: its `notes` hold his words, which "Without him" of
 `stages/interview.md`, step 1, reads before the criteria are approved. A session that `lem: SLUG
 owner` woke has no such result: it runs `lem ask show SLUG`, which lists each such reply while
 the question waits, takes each the same way, and only then goes on.
