@@ -24,9 +24,11 @@ SCROLL = "#tl-card .tt-scroll"
 # The width the lanes keep (`--tt-room` of board.css).
 ROOM = 360
 PHONES = ((375, 812), (390, 844), (430, 932))
-# A desktop window whose task panel gives the card less than the lanes and their names need: at
-# 1000 px the panel's card is 487 px wide, at 1440 px 527 px (measured on this fixture, 2026-12-07).
-NARROW = (1000, 900)
+# A desktop window whose task panel gives the card less than the lanes and their names need. With
+# the sidebar at its 200 px, the panel stands beside the board from a window of 960 px, and its card
+# is 463 px wide at 960 px, 473 px at 970 px, 503 px at 1000 px and 527 px at 1440 px; the lanes
+# need a card of about 498 px (measured on this fixture, 2026-12-07).
+NARROW = (970, 900)
 STATE = """(box) => {
   const card = box.closest('.card');
   const at = (part) => card.querySelector(part).getBoundingClientRect();
