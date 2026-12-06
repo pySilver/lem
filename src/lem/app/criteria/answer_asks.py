@@ -46,6 +46,16 @@ def with_asks(change: Change, given: Given, current: Record) -> Record:
     return replace(after, task=task)
 
 
+def with_wait(change: Change, words: tuple[Source, str], current: Record) -> Record:
+    """`with_asks` for his answer to the criteria's wait that stands in `current`, which the
+    command names by no question; the record after `change` alone when nothing waits."""
+    question = criteria_asks.standing(current.task)
+    if question is None:
+        return change(current)
+    came, said = words
+    return with_asks(change, (question, came, said), current)
+
+
 def ran(state: Path, slug: str, plannotator: Plannotator, on_record: str) -> None:
     """Run each effect the task's asks owe, the criteria's asks' among them; refused, with what
     is on record and each effect that failed, when one fails."""

@@ -12,6 +12,7 @@ VERBS = (
 
 COMMAND = LazyGroup(
     "ask",
-    "A task's questions to the owner, each written once and sent to its Inbox thread.",
+    "A task's questions to the owner, each written once and put in its one place: the "
+    "task's session in a talk, or else its Inbox thread.",
     VERBS,
 )

@@ -36,9 +36,11 @@ BUSY = Busy(word="busy", at=EIGHT, machine="macbook")
 EXPORT = alone_world.SLUG
 GIFT = "gift-note-in-export"
 LOGIN = "fix-the-login"
+# The why of `inbox.running`, in the words that criterion 9 of
+# `docs/plans/2026-12-05-one-question-one-place.md` gives it: one place for each question.
 STOPPED = (
-    "the Plannotator Inbox does not run (its state is stopped), and Lem asks the owner there: "
-    "nothing goes to a page or a line alone"
+    "the Plannotator Inbox does not run (its state is stopped), and this question of Lem's goes "
+    "to the owner there alone"
 )
 TODAY = (
     "The owner is busy since 2026-12-05T08:00Z: every task of this machine goes alone."
@@ -94,12 +96,13 @@ def withdrawals(where: World) -> list[str]:
 
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
-    """export-notes-in-order in its interview, its ask in his Inbox, and gift-note-in-export
-    in its build."""
+    """export-notes-in-order in its interview, its ask in his Inbox as Lem 0.4.23 sent it (a
+    talk's question waits in the session today), and gift-note-in-export in its build."""
     found = alone_world.world_of(tmp_path / "shop")
     asks.task(found.checkout)
     asks.task(found.checkout, slug=GIFT, status="building", hold=None)
     found.put()
+    alone_world.sent_as_before(found)
     return found
 
 
@@ -179,6 +182,7 @@ def test_a_read_with_no_answer_leaves_that_task_and_sweeps_the_next(
         recorded.Asked(path=path, claude=asks.SESSION),
         shop.inbox,
     )
+    alone_world.sent_as_before(shop, LOGIN)
     inbox = shop.inbox
     reads = inbox.thread
 

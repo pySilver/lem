@@ -4,7 +4,9 @@ facts, and where he answers.
 
 On a page of this Mac a click on the verb goes to the task's session, opened first when none
 carries it; through the tailnet door only the row of a session the task lacks opens one, at the
-Mac, and every other row links to the task's thread in the Inbox.
+Mac. A row links the task's thread in the Inbox only when the server's record holds a message of
+that row (`ways.inbox_link`): a talk's wait, whose question has its one place in the task's
+session, makes no message (`addons/inbox/source.py`, `shaped`), so its row links no thread.
 """
 
 from typing import TYPE_CHECKING

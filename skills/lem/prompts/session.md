@@ -45,7 +45,8 @@ after this session handed over: say where the task goes on, and do nothing of th
    left open, tried and changed. A session that died leaves an old one: where its `written:` time
    is older than the record's newest state line, follow the record.
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
-   the task that a session before you wrote and did not send, and lists each reply of his in the
+   his Inbox that a session before you wrote and did not send (a question of a talk waits in this
+   session, and you ask it here again), and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
    note of the release before that holds his words. Before anything else with a question, take
    his words there: the old notes first, as his answer to the wait each names, then each reply
@@ -200,10 +201,14 @@ background runs on through it.
 
 A question of the interview, his yes, a breaker's document, a plan he asked to read, a step that
 is his to do, a question after his yes: mark this session as waiting for him (`mark-waiting`)
-first, then say it in one line. Each question you put to him goes through `ask-owner`: you send
-it yourself to the task's thread in his Inbox, as this session, so that his reply comes back
-here, and at the Mac it is one line in the terminal or one page over this session. A page of a
-question after his yes holds the whole picture.
+first, then say it in one line. Each question you put to him goes through `ask-owner`, and it has
+one place, which the moment decides. In a talk (the task runs with him while his request, his
+order, its interview or its criteria wait for his answer) it waits in this session alone: one line
+in the terminal or one page over this session, and nothing goes to his Inbox; when he leaves the
+Mac, it waits here. Every other question (past his yes, a fact or a step of his) you send to the
+task's thread in his Inbox alone, as this session, so that his reply comes back here; its one line
+here says the question, the thread's link, and that he may type his answer here, and no page
+opens. A question after his yes that is more than a bare line holds the whole picture.
 
 While a question after his yes waits, the task goes on with all work that does not need his
 answer. You judge it for each question: name the work that waits for the answer (its `Holds
@@ -215,19 +220,24 @@ read (the build waits for his "build"), and a block of the machine (`blocked`: a
 builder that cannot start, which waits for his "go on" where its stage says). A step that is his
 to do stops only what needs it.
 When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
-one line of your report. Nobody answers for him: a question waits for his own answer, on the
-page, in the terminal or in his Inbox, and the first one closes it in the other places (`ask-owner`).
-That holds while the task runs with him. A task that goes alone (`alone` in `lem task show SLUG`:
-his "go alone" on it, or his "busy") sends him no question: `lem ask put` takes the recommended
-option of each question itself, logged as a decision of Lem's, and gives the picks back; a
-question with no recommended option is your own guess, logged with `lem decisions log SLUG --by
-lem` (`SKILL_DIR/stages/correct.md`). Its shape goes on as "Without him" of
-`SKILL_DIR/stages/interview.md`; a breaker, a plan he reads and a block still wait for him.
-A page he closes with no answer sends you back to the conversation: say so in one line, go on
-there, and open that page again only on his word. Nothing needs a watch of yours. The board's
-server sends his Inbox its own things that wait (a breaker, a plan, a merge, a block); send no
-copy of them, and nothing to his Inbox but your own questions, whatever a hook or a personal
-rule asks. `lem ask close` is only for a question whose wait left another way (the task was
+one line of your report. Nobody answers for him: a question waits for his own answer in its one
+place, and his words typed here also answer a question of his Inbox, the one exception, which
+withdraws it there (`ask-owner`). That holds while the task runs with him. A task that goes alone
+(`alone` in `lem task show SLUG`: his "go alone" on it, which sends it on without him to a pull
+request whose merge is his, or his "busy", the same word on every task of the machine) sends him
+no question: `lem ask put` takes the recommended option of each question itself, logged as a
+decision of Lem's, and gives the picks back; a page of a talk that is open when his word comes
+ends, and its questions take their recommended options the same way; a question with no
+recommended option is your own guess, logged with `lem decisions log SLUG --by lem`
+(`SKILL_DIR/stages/correct.md`). Its shape goes on as "Without him" of
+`SKILL_DIR/stages/interview.md`; a breaker, a plan he reads and a block still wait for him, in his
+Inbox. A task of the night (the scheduled night opened it) runs without him the same way until it
+ends or his "with me". A page he closes with no answer sends you back to the conversation: say so
+in one line, go on there, and open that page again only on his word. Nothing needs a watch of
+yours. The board's server sends his Inbox its own things that wait (a breaker, a plan, a merge, a
+block, a fact), and each command that puts the task in such a wait prints its one line as its
+`say`: say it as it is, and ask nothing more. Send no copy of them, and nothing to his Inbox but
+your own questions of the Inbox, whatever a hook or a personal rule asks. `lem ask close` is only for a question whose wait left another way (the task was
 dropped or parked, a breaker took its place, the stage asks again with another text): never at a
 session's start, before `lem ask show` and the replies it lists.
 
@@ -235,8 +245,8 @@ The board takes no answer.
 
 This session opened with no focus, and it never takes the focus, also for a question only he can
 answer: the owner may be typing in another session, and his keys stay there. He sees that this one
-waits by its mark in the sidebar, the board's "Waits for you" and his Inbox, and he comes here
-when he chooses. Only his own act selects a session.
+waits by its mark in the sidebar and by the board's "Waits for you", and a question whose one
+place is his Inbox shows there. He comes here when he chooses. Only his own act selects a session.
 
 ## A wake-up
 
@@ -318,8 +328,8 @@ read them") takes that step's "No, read them" path of its third part: `lem crite
 only while a skip of the read still stands (`criteria.skip` is `yes` in the task's `task.json`),
 then `--unchanged`, the read, and the page again; a note that changes no criterion (a direction, a
 question) takes that step's `--unchanged` in place of the change. A criteria's question that
-still waits in his Inbox needs no close of yours: the change puts the criteria to him again, and
-the new question takes the older one out.
+still waits, on its page or in his Inbox, needs no close of yours: the change puts the criteria
+to him again, and the new question takes the older one out.
 
 His No is done when the hold now is the change's, `the criteria wait for the owner: changed from
 the owner's note`, or the one of `--unchanged`, `the criteria wait for the owner: the owner's note

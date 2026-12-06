@@ -170,10 +170,11 @@ def test_a_question_with_no_recommended_option_refuses_the_put_before_any_write(
     assert world.read().task.decisions == before.task.decisions
 
 
-def test_a_task_with_him_sends_its_ask_as_before(world: World) -> None:
+def test_a_task_with_him_in_its_interview_asks_in_its_session(world: World) -> None:
     done = put_file(world, CHOSEN)
     assert isinstance(done, put.Put)
-    assert len(world.inbox.messages) == 1
+    assert world.inbox.messages == []
+    assert world.read().task.asks[-1].place == "session"
     assert takens(world.read()) == []
 
 

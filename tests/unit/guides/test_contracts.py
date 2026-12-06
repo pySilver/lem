@@ -165,8 +165,9 @@ def test_two_computers_has_a_page_that_tells_a_task_on_the_other_mac_before_the_
         ),
         "In a session of that window, type `/lem the footer says Terms`.",
         (
-            "The task, its worktree and its checks are on the Mac mini. Its questions go to the "
-            "Inbox of the Mac mini."
+            "The task, its worktree and its checks are on the Mac mini. A question of a "
+            "[talk](when-lem-needs-you.md#how-a-task-asks-you) shows in the session of the "
+            "task, in that window. Each other question goes to the Inbox of the Mac mini."
         ),
         (
             "The board of the Mac mini shows the task. The board of the MacBook shows it too "

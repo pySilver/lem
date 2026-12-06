@@ -90,10 +90,10 @@ class Machine:
 
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
-    """export-notes-in-order in its interview, its ask in his Inbox, and gift-note-in-export
-    in its build."""
+    """export-notes-in-order waiting for one more fact of the owner's, no talk, its ask in his
+    Inbox, and gift-note-in-export in its build."""
     found = alone_world.world_of(tmp_path / "shop")
-    asks.task(found.checkout)
+    asks.inbox_task(found.checkout)
     asks.task(found.checkout, slug=GIFT, status="building", hold=None)
     found.put()
     return found

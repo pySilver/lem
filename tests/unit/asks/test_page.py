@@ -8,67 +8,30 @@ the end the case set, and ends a page Lem stopped with no decision; `Tree` runs 
 owner's at its first look, as a page's overlay is read while the page runs.
 """
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.plannotator import FakePlannotator
-from fakes.terminal import FakeTerminal
 from lem.app.asks import page, took_typed
-from lem.app.asks.at_mac import Mac
 from lem.app.asks.took_out import Typed
 from lem.hooks import page_mark
 from lem.kernel.errors import Refusal
 from lem.model.asks import page_text
-from lem.ports.faults import Unanswered
 from lem.ports.plannotator_pages import Annotated
-from lem.ports.terminal import Pane
-from unit.asks import world
+from unit.asks import pages, world
+from unit.asks.pages import SESSION, Pages, Tree
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from lem.ports.plannotator import Page
-    from lem.ports.plannotator_pages import AnnotateEnd
-    from lem.ports.terminal import Unreadable
+    from lem.app.asks.at_mac import Mac
 
-SESSION = "7174E6F7-D29C-40DB-83AD-E83B8407A521"
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
 PICKED_A = Annotated(
     feedback=world.feedback(world.answer(1, FORM, "Answer: A (your recommendation)"))
 )
-
-
-@dataclass
-class Pages(FakePlannotator):
-    """The page runs `rounds` waits of `lem ask page`, then ends with the end the case set; a
-    page Lem stopped ends with no decision, as a term to its program leaves none."""
-
-    rounds: int = 0
-
-    def annotated(self, page: Page, seconds: float) -> AnnotateEnd | None:
-        if page in self.stopped:
-            raise Unanswered("plannotator", "the page ended with no decision")
-        if self.rounds > 0:
-            self.rounds -= 1 if seconds else 0
-            return None
-        return super().annotated(page, seconds)
-
-
-@dataclass
-class Tree(FakeTerminal):
-    """agterm's tree, which runs the owner's act `then` at its first look."""
-
-    then: Callable[[], object] | None = None
-
-    def overlays(self, session: str) -> tuple[str, ...] | Unreadable:
-        act, self.then = self.then, None
-        if act is not None:
-            act()
-        return super().overlays(session)
 
 
 def closing(tree: Tree) -> Callable[[], None]:
@@ -90,22 +53,17 @@ def checkout(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def fake() -> Pages:
-    return Pages(session=world.SESSION)
+    return pages.pages()
 
 
 @pytest.fixture
 def tree() -> Tree:
-    return Tree(panes={SESSION: Pane(id=SESSION, name=world.SLUG)})
+    return pages.tree()
 
 
 @pytest.fixture
 def mac(fake: Pages, tree: Tree, tmp_path: Path) -> Mac:
-    return Mac(
-        plannotator=fake,
-        terminal=tree,
-        session=SESSION,
-        temporary=str(tmp_path / "tmp"),
-    )
+    return pages.mac_of(fake, tree, tmp_path)
 
 
 def asked(
@@ -118,7 +76,7 @@ def asked(
 
 def shown(checkout: Path, ask: str, mac: Mac, *, again: bool = False) -> page.Paged:
     """`lem ask page SLUG ASK` in the task's session."""
-    return page.page(checkout, world.SLUG, (ask, again), mac)
+    return pages.shown(checkout, ask, mac, again=again)
 
 
 def marker(mac: Mac) -> Path:
@@ -179,7 +137,7 @@ def test_the_session_waits_while_the_page_runs_and_its_file_names_the_pages_proc
     assert '"pid": 1000' in said
 
 
-def test_lems_stop_after_an_answer_in_the_terminal_ends_the_page_with_no_read(
+def test_his_answer_typed_in_the_terminal_closes_the_page_and_is_reported_as_answered(
     checkout: Path, fake: Pages, tree: Tree, mac: Mac, tmp_path: Path
 ) -> None:
     ask = asked(checkout, fake, tmp_path)
@@ -187,8 +145,12 @@ def test_lems_stop_after_an_answer_in_the_terminal_ends_the_page_with_no_read(
     typed = Typed(question=f"{ask}/1", words="A")
     tree.then = lambda: took_typed.took(checkout, world.SLUG, typed, fake)
     paged = shown(checkout, ask, mac)
-    assert (paged.ended, paged.took) == ("stopped", None)
-    assert paged.say == "The owner answered elsewhere, and Lem closed the page."
+    # Task 2 of `docs/plans/2026-12-05-one-question-one-place.md`: the record keeps Lem's stop,
+    # which a `lem ask page` of Lem 0.4.23 reads, and the report says the cause.
+    assert (paged.ended, paged.took) == ("answered", None)
+    assert paged.say == (
+        "The owner answered in the terminal (or the Inbox), and Lem closed the page."
+    )
     after = world.ask_of(checkout)
     assert after.pages[0].ended == "stopped"
     assert after.dismissed is None

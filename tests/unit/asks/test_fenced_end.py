@@ -30,6 +30,9 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator_inbox import Message, Sent
 
+# Each ask here goes to the task's Inbox thread: its wait is no talk (`world.inbox_task`, or the
+# criteria of a request somebody else wrote under "busy").
+
 # Criterion 1: option B holds a code sample in a fence of backticks, and one line of it is `:::`.
 FENCED = """# The export form
 
@@ -63,7 +66,7 @@ SAYS_THE_RULE = "Keep every `:::` line out of a question block, also inside a fe
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     found = world.workspace(tmp_path / "shop")
-    world.task(found)
+    world.inbox_task(found)
     return found
 
 
@@ -163,7 +166,7 @@ def test_the_criterias_ask_is_refused_before_it_is_recorded_and_goes_out_once_fi
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     checkout = world.workspace(tmp_path / "shop")
-    world.criteria_task(checkout, FULL)
+    world.inbox_criteria_task(checkout, FULL)
     fake = FakePlannotator(session=world.SESSION)
     broken = f"{GRILLED}\n$$x$$ :::note"
     monkeypatch.setattr(criteria_draft, "grilled_of", lambda folder, task: broken)

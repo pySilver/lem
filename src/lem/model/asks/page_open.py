@@ -35,9 +35,9 @@ def refusal(ask: Ask, slug: str, *, again: bool) -> Refusal | None:
     if ask.kind == "line":
         return Refusal(
             "ask-line",
-            f"the ask {ask.id} is a line: it is said in the terminal with the thread's link, "
+            f"the ask {ask.id} is a line: it is said in the terminal, "
             "and opens no page",
-            "say its question in the terminal; the owner answers there or in the Inbox",
+            "say its question in the terminal; the owner answers there",
         )
     if not waiting(ask):
         return Refusal(
@@ -49,7 +49,7 @@ def refusal(ask: Ask, slug: str, *, again: bool) -> Refusal | None:
         return Refusal(
             "ask-dismissed",
             f"the owner closed a page of the ask {ask.id} with no answer, so Lem opens no "
-            "page of it again by itself; its questions still wait in the Inbox",
+            "page of it again by itself; its questions still wait in the session",
             f"go on in the chat; when the owner asks for the page, lem ask page {slug} "
             f"{ask.id} --again",
         )

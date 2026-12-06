@@ -65,7 +65,7 @@ def test_approval_shows_the_text_the_file_holds_and_where_he_answers(
     seen = awaiting(OLD, mark)
     shown = card(world(seen), seen)
     assert shown.criteria and shown.criteria.text == OLD
-    assert shown.words == approve.ELSEWHERE
+    assert shown.words == approve.IN_SESSION
 
 
 @pytest.mark.parametrize("topic", ("plan", "breaker"))

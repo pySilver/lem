@@ -25,6 +25,12 @@ from unit.criteria.world import FULL, SMALL
 if TYPE_CHECKING:
     from lem.records.asks import Ask
 
+# Each ask here goes to the task's Inbox thread: its wait is no talk (`world.inbox_task`, or the
+# criteria of a request somebody else wrote under "busy"). A page laid on such an ask by hand
+# (`world.opened`) is a record that only Lem 0.4.23 wrote, since `lem ask page` refuses an ask of
+# the Inbox now: the cases that open one hold that record on purpose (criterion 8 of
+# `docs/plans/2026-12-05-one-question-one-place.md`).
+
 PROMPT = f"Approve the criteria of {world.SLUG}?"
 # A line that opens a block of the Inbox: `:::` and a name, at any indent (Plannotator 0.29.17,
 # `DIRECTIVE_OPEN_RE`).
@@ -57,8 +63,9 @@ def put(checkout: Path, fake: FakePlannotator) -> Ask:
 
 
 def asked(checkout: Path, fake: FakePlannotator, text: str = FULL) -> Ask:
-    """The criteria wait for his yes, asked as an ask, with its page open at the Mac."""
-    world.criteria_task(checkout, text)
+    """The criteria wait for his yes, asked as an ask in his Inbox, with its page open at the
+    Mac: a record of Lem 0.4.23."""
+    world.inbox_criteria_task(checkout, text)
     ask = put(checkout, fake)
     world.opened(checkout, ask)
     return world.ask_of(checkout)
@@ -111,7 +118,7 @@ def test_criteria_of_65_lines_with_a_chart_reach_the_inbox_whole_with_one_questi
     )
     text = "\n".join(lines) + "\n"
     assert len(text.splitlines()) == 65
-    world.criteria_task(checkout, text)
+    world.inbox_criteria_task(checkout, text)
     ask = put(checkout, fake)
     ((sent, message),) = fake.messages
     body = message.body
@@ -161,7 +168,7 @@ def test_a_line_of_the_criteria_that_opens_a_block_changes_and_no_other_line_doe
         "Stopped: yes",
     ]
     text = FULL + "\n" + "\n".join(case) + "\n"
-    world.criteria_task(checkout, text)
+    world.inbox_criteria_task(checkout, text)
     put(checkout, fake)
     ((_, message),) = fake.messages
     body = message.body.split("\n")
@@ -187,7 +194,7 @@ def test_the_copy_of_the_criteria_is_attached_line_for_line_with_its_block_lines
     lines = ["", *FULL.rstrip("\n").split("\n"), *works]
     at = lines.index("  :::question")
     text = "\n".join(lines) + "\n"
-    world.criteria_task(checkout, text)
+    world.inbox_criteria_task(checkout, text)
     put(checkout, fake)
     ((_, message),) = fake.messages
     (copy,) = message.attachments
@@ -463,7 +470,7 @@ def test_a_second_yes_names_the_approval_that_ended_its_wait_when_the_record_nam
 def test_the_fast_tracks_one_criterion_is_a_line_and_its_yes_approves_it(
     checkout: Path, fake: FakePlannotator
 ) -> None:
-    world.criteria_task(checkout, SMALL)
+    world.inbox_criteria_task(checkout, SMALL)
     ask = put(checkout, fake)
     assert ask.kind == "line"
     assert ask.criteria is not None
@@ -480,7 +487,7 @@ def test_the_fast_tracks_one_criterion_is_a_line_and_its_yes_approves_it(
 def test_the_fast_tracks_no_with_no_words_records_nothing_and_asks_what_it_should_say(
     checkout: Path, fake: FakePlannotator
 ) -> None:
-    world.criteria_task(checkout, SMALL)
+    world.inbox_criteria_task(checkout, SMALL)
     ask = put(checkout, fake)
     took = took_inbox.took(checkout, world.SLUG, inbox_yes(fake, label="No"), fake)
     assert took.criteria is not None
@@ -493,7 +500,7 @@ def test_the_fast_tracks_no_with_no_words_records_nothing_and_asks_what_it_shoul
 def test_the_criteria_asked_again_withdraw_the_older_ask(
     checkout: Path, fake: FakePlannotator
 ) -> None:
-    world.criteria_task(checkout, SMALL)
+    world.inbox_criteria_task(checkout, SMALL)
     first = put(checkout, fake)
     (world.folder_of(checkout) / "criteria.md").write_text(
         SMALL.replace("receive", "receives")

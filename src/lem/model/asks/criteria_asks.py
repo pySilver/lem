@@ -6,8 +6,10 @@ plan's ladder).
 The answer is the wait's question's, which holds it; each ask bound to that question that still
 waits has its question marked answered, with no answer of its own, and owes the withdrawal of its
 question in the Inbox, with an idempotency key of the ask and the answer, and the stop of each
-page of it that still runs. So his answer, given anywhere, takes the criteria's question out of
-the other places.
+page of it that still runs. So his answer typed in the terminal closes the criteria's page that
+runs, and his answer on any source withdraws the question of an ask that the Inbox took (an ask
+past his yes, or one of Lem 0.4.23). `lem criteria approve --file` and `change --typed` with no
+`--question` answer the wait that stands (`standing`).
 
 An approval of the criteria without him (`lem criteria approve --alone`) withdraws each criteria's
 ask that still waits, in the same write as the approval, with "No longer asked: the criteria
@@ -21,7 +23,8 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answer_owes, made, owed
+from lem.model.asks import answer_owes, made, owed, waits
+from lem.model.criteria import waits as criteria_waits
 
 if TYPE_CHECKING:
     from lem.records.asks import Ask
@@ -47,6 +50,13 @@ def answered(task: Task, question: str, words: tuple[str, str], now: Moment) -> 
         for ask in task.asks
     )
     return replace(task, asks=asks)
+
+
+def standing(task: Task) -> str | None:
+    """The id of the question of the criteria's wait that stands, which its asks are bound to;
+    None when the criteria wait for nothing."""
+    hold = criteria_waits.hold_of(task)
+    return None if hold is None else waits.wait_id(task, hold)
 
 
 # The owner's line, and the part of the withdrawal's key, after an approval without him.

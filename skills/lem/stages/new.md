@@ -162,11 +162,16 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    and the question on record, `lem task read SLUG --type TYPE --why "WHY" --track TRACK --wait
    request --question "THE QUESTION, YOUR GUESS FIRST"`, with no `--order` and no `--after`: it
    prints no `say`, the task stays `shaping`, and the hold's line, `the request waits for the
-   owner: ` and the question, is its row in "Waits for you" and its question in his Inbox. Then
-   ask it in the session in the same words. A session that takes the task up reads that line
-   (`hold_line` of `lem task show SLUG`) and asks it again. His answer, here or in his Inbox, is
-   the read of step 8, with no `--wait`. A
-   question on the order names each answer, so that no answer
+   owner: ` and the question, is its row in "Waits for you". The hold keeps the question's one
+   place from the moment it is put. While the task runs with him, ask it in the session in the
+   same words: it waits here alone, and his Inbox gets nothing of it, now or later. In a task
+   that goes alone (his "go alone" on it, or his "busy" on the machine) or a task of the night,
+   the board's server sends it to the task's thread in his Inbox: say in one line that it waits
+   there and that he may type his answer here, and ask nothing more. A session that takes the
+   task up reads that line and its place (`hold_line` and `hold_place` of `lem task show
+   SLUG`): for `session` it asks the question again in the session, and for `inbox` it says
+   in one line that the question waits in his Inbox and asks nothing. His answer is the read of
+   step 8, with no `--wait`. A question on the order names each answer, so that no answer
    has two readings: each open task that fits his words, and "no order": "Queue this after
    gift-note-in-export, after gift-note-on-invoice, or no order?". When one task fits, or none,
    it names your guess, another task and "no order": "Queue this after gift-note-in-export, after
@@ -418,17 +423,20 @@ queued task").
      Say its `say`, which tells him that the criterion waits for his yes. Then show him the
      criterion as `criteria.md` has it, its case with it, and put it to him through `ask-owner`,
      as the criteria's ask: for the fast track's one criterion it is a line, "Approve the criteria
-     of SLUG?" with the link to the task's thread, where his Inbox asks the same with a copy of
-     `criteria.md` attached. A yes to one criterion he can read above it is a fixed choice with no
-     other context, so it stays in the conversation, as a yes to a guess does in the interview
-     (`stages/interview.md`, step 2). The board shows the same wait in "Waits for you". His yes,
-     typed here or replied in his Inbox, is his approval, recorded as `ask-owner` says, and the
-     pull request is green for it. After his approval, `stages/start.md`: it starts the one
-     builder. His words on what the criterion should say, with his No or in a note on a line of
-     the attached copy, are a change of his: they go into `criteria.md` in his words, the read
-     with `--wait criteria` is given again, and the criterion is put to him again as a new ask, so
+     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox. A yes to one criterion he
+     can read above it is a fixed choice with no other context, so it stays in the conversation,
+     as a yes to a guess does in the interview (`stages/interview.md`, step 2). Under his "busy"
+     (his word that sends every task of the machine alone, `stages/correct.md`), the criterion
+     goes to the task's thread in his Inbox alone, with a copy of `criteria.md` attached, and you
+     say its one line. The board shows the same wait in "Waits for you". His
+     yes, typed here or replied in his Inbox when the criterion went there, is his approval,
+     recorded as `ask-owner` says, and the pull request is green for it. After his approval,
+     `stages/start.md`: it starts the one builder. His words on what the criterion should say,
+     with his No or in a note on a line of the attached copy, are a change of his: they go into
+     `criteria.md` in his words, the read with `--wait criteria` is given again, and the criterion is put to him again as a new ask, so
      that he is asked his yes to the new text. Such a change is never his yes, also when the same
-     reply says "Yes". His No with no words asks him in the thread what the criterion should say.
+     reply says "Yes". His No with no words asks him what the criterion should say, where the
+     criterion waits.
      His "standard", or a change that makes it more than one plain change, takes the standard
      track as `/lem standard-track` does.
    - *A task on the night's path* (`alone_by` is `night`: the night opened it, and no word of his

@@ -67,7 +67,7 @@ def word(said: str, at: datetime, heard_on: str = "macbook") -> Busy:
 @dataclass
 class Mac:
     """A machine: Lem's home folder, and one repository on its board with export-notes-in-order
-    in its interview, whose question waits in the owner's Inbox."""
+    waiting for one more fact of the owner's, no talk, whose question waits in his Inbox."""
 
     home: Path
     shop: World
@@ -104,7 +104,7 @@ class Mac:
 def mac_of(home: Path, checkout: Path) -> Mac:
     folders.home_marked(home)
     shop = alone_world.world_of(checkout)
-    asks.task(shop.checkout)
+    asks.inbox_task(shop.checkout)
     shop.put()
     workspaces.changed(home, str(shop.checkout), add=True)
     return Mac(home=home, shop=shop)

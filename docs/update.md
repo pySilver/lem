@@ -57,7 +57,8 @@ handoff names. The old session closes when you are not in it. If it gets more wo
 it only tells you where the task continues.
 
 A question of the release before that you did not answer is asked again. The new session writes
-it again for your Inbox and, at the Mac, as a line or a page. You can answer the interview or the
+it again in its one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a
+talk, that is a line or a page at the Mac. Else it is your Inbox. You can answer the interview or the
 criteria in the Inbox before the update. Then the new session reads your answer first and does
 not ask again. Then the board server takes the old question out of the Inbox.
 

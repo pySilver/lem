@@ -35,6 +35,10 @@ FIX = Findings(
 QUESTION = Findings(
     kind="question", call="answer", line="the refund writes a credit note"
 )
+# The one fact a not-reproduced bug asks of the owner, after each try.
+FACT = (
+    "the totals of orders 1042 and 1043 were right: which order showed the wrong total?"
+)
 TALK = Talk(
     reviewer="codex",
     turns=6,
@@ -97,8 +101,8 @@ def test_a_fix_and_a_question_in_their_form() -> None:
 
 
 def test_a_bug_that_is_none_or_unreproduced_needs_no_place() -> None:
-    for call in ("not-a-bug", "not-reproduced"):
-        given = replace(FIX, call=call, where=None, reproduced=False)
+    for call, asked in (("not-a-bug", None), ("not-reproduced", FACT)):
+        given = replace(FIX, call=call, where=None, reproduced=False, question=asked)
         assert investigation.investigation(given, report=None, now=MOMENT).where is None
 
 
@@ -161,14 +165,19 @@ def test_the_record_ends_the_investigations_span_and_an_unreproduced_bug_waits()
     assert written.task.investigation == found
     assert written.task.spans[0].end == LATER
     assert written.task.hold is None
-    unreproduced = replace(FIX, call="not-reproduced", where=None, reproduced=False)
+    unreproduced = replace(
+        FIX, call="not-reproduced", where=None, reproduced=False, question=FACT
+    )
     held = investigation.investigated(
         record(SLUG, status="building"),
         found=investigation.investigation(unreproduced, report=None, now=LATER),
         now=LATER,
+        question=FACT,
     )
     assert held.task.hold == OwnerHold(
-        on="fact", line="the investigation waits for one more fact", since=LATER
+        on="fact",
+        line=f"the investigation waits for one more fact: {FACT}",
+        since=LATER,
     )
 
 

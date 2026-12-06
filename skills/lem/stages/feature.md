@@ -71,7 +71,7 @@ in the conversation before it the order of the parts and the parts that start at
 his note "One pull request" builds them as one. His yes approves the criteria and the split
 together:
 
-- **His yes**, on the page, in his Inbox or typed: step 7, and then "The split", in the place of
+- **His yes**, on the page or typed here (in his Inbox when the criteria went there): step 7, and then "The split", in the place of
   `stages/start.md`.
 - **"One pull request"**, his note with his Approve or Yes: his yes to the criteria and his no to
   the parts, a direction that changes no criterion. His yes is recorded as step 7 says; split

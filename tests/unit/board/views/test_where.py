@@ -106,16 +106,16 @@ def test_a_task_after_a_dropped_one_a_block_and_a_wait_say_where_each_is_answere
     assert "“the seat failed”" in where(blocked, row("blocked"))
     asking = OwnerHold(on="interview", line="the interview waits", since=MOMENT)
     interview = Seen(record=record(status="shaping", hold=asking))
-    assert answer(interview.record.task).startswith("The interview runs")
+    assert answer(interview.record.task, busy=None).startswith("The interview runs")
 
 
 def test_a_plan_and_a_held_step_are_answered_in_the_session_or_on_the_board() -> None:
     plan = OwnerHold(on="plan", line="the plan waits", since=MOMENT)
     planned = Seen(record=record(status="planned", hold=plan))
-    assert answer(planned.record.task).startswith("Read the plan")
+    assert answer(planned.record.task, busy=None).startswith("Read the plan")
     step = OwnerHold(on="fact", line="which date counts", since=MOMENT)
     held = Seen(record=record(status="building", hold=step))
-    assert answer(held.record.task) == (
+    assert answer(held.record.task, busy=None) == (
         "It waits on what its state says: “which date counts”. "
         "The task’s session says what to do."
     )

@@ -3,7 +3,8 @@ terminal, the agterm session the command runs in, which is the task's session th
 over, and the system's temporary folder, which the Stop hook reads too
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac").
 
-A command that runs in no agterm session shows no page: the owner answers in the Inbox there.
+A command that runs in no agterm session shows no page: the session says the questions in its
+terminal instead, and takes the owner's words with `lem ask took --typed`.
 """
 
 from dataclasses import dataclass
@@ -45,8 +46,8 @@ def bound(folder: Path, environ: Mapping[str, str]) -> Mac:
             "no-agterm-session",
             "lem ask page shows the page over the task's session in agterm, and this command "
             "runs in no agterm session",
-            "run it from the task's session; at another terminal the owner answers in the "
-            "Inbox",
+            "run it from the task's session; at another terminal, say its questions there and "
+            "take the owner's words with lem ask took SLUG --typed WORDS --question ASK/N",
         )
     return Mac(
         plannotator=inbox.bound(folder, environ),

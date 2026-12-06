@@ -28,8 +28,8 @@ if TYPE_CHECKING:
 
 UNREAD = "ask-unread"
 TOLD = (
-    "say in the terminal what Lem could not read; the questions wait in the Inbox, and the "
-    "owner's words there or in the terminal are taken with lem ask took --typed"
+    "say in the terminal what Lem could not read; the questions still wait, and the owner's "
+    "words in the terminal are taken with lem ask took --typed"
 )
 
 type Where = tuple[Path, str]

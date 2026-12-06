@@ -4,7 +4,9 @@
 
 Only the reviewer, the planner and the merge agent have a fallback.
 The fallback stands in from then on, or the task is blocked with the seat named
-(`app/sessions/seats.py`).
+(`app/sessions/seats.py`). A block's one place is the board's server's message in the owner's
+Inbox: then the command's `say` is the one line the session shows, with the board's address of
+the task's thread and that he may type his answer in the session.
 """
 
 from typing import Literal
@@ -12,12 +14,15 @@ from typing import Literal
 import click
 import msgspec
 
-from lem.app.sessions import here, seat_lines, seats
+from lem.app.sessions import here, seats
 from lem.cli import place
+from lem.cli.seat import blocked
 from lem.cli.words import choice
 from lem.kernel import clock
+from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.records.work import SeatError, StandIn
+from lem.store import places
 
 type Role = Literal["reviewer", "planner", "merger"]
 
@@ -32,8 +37,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     said: str | None = None
 
 
-def run(call: Call) -> seat_lines.Decision:
-    """The fallback stands in, or the task is blocked."""
+def run(call: Call) -> Envelope:
+    """The fallback stands in, or the task is blocked and the line of the block is said."""
     said = call.said
     if said is not None and (not said.strip() or "\n" in said):
         raise Refusal(
@@ -48,7 +53,13 @@ def run(call: Call) -> seat_lines.Decision:
         said=said.strip() if said else None,
         at=clock.now(),
     )
-    return seats.failed(here.bound(place.folder()), call.slug, failure)
+    folder = place.folder()
+    decided = seats.failed(here.bound(folder), call.slug, failure)
+    return Envelope(
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(decided)),
+        say=blocked.line_of(places.workspace(folder), decided),
+    )
 
 
 COMMAND = click.Command(

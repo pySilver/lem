@@ -12,21 +12,26 @@ numbered case, what he would see with each option, and `Holds up:` or `Stopped:`
 
 Lem checks the file, tells its kind from its parts (a line: one bare Yes and No, or one question
 in words, with nothing that draws; a page: every other file), copies it with its pictures to
-`ask/ID/question.md` of the task's folder, records it with its idempotency key, and sends it to
-the task's thread in the Plannotator Inbox as the session that runs it. With no Inbox that runs
-it is refused, and nothing is written. `--replaces` names an open card question of the release
-before that this ask asks again.
+`ask/ID/question.md` of the task's folder, and records it with its idempotency key in its one
+place, which the moment decides. In a talk (the task runs with the owner, and his request, his
+order, its interview or its criteria wait for his answer) the ask waits in the task's session
+alone: nothing is sent, no Inbox need run, and `say` is the line's question or the `lem ask page`
+line of its page. Otherwise it is sent to the task's thread in the Plannotator Inbox alone, as
+the session that runs it, and `say` is one line with the questions, the thread's link and "or
+type your answer here"; with no Inbox that runs it is refused, and nothing is written.
+`--replaces` names an open card question of the release before that this ask asks again.
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes: above
 the criteria his note when they are asked again after his No, the one line of the personas' read
 or of its skip, the session's part, a change's pairs and loads, and his directions; then the
-task's `criteria.md` whole as the Inbox draws it, its grilling, and one question with Yes and No,
-bound to the wait's own question; a line for the fast track's one criterion, a page for the
-standard track's set. `--above FILE` is the session's part, Markdown with no `:::` line: the
-personas' result in one line, a split between the families first, and each criterion a persona
-flagged with the answers that flagged it; a read of this text that flagged a criterion or split
-refuses the ask without it. His answer is recorded by `lem criteria approve` or `change --typed`
-with `--question`.
+task's `criteria.md` whole as the Inbox draws it, its grilling, and one question with Yes and
+No, bound to the wait's own question; a line for the fast track's one criterion, a page for the
+standard track's set. In a talk it waits in the session alone, with no copy attached; otherwise
+it goes to the Inbox with a copy of the criteria attached. `--above FILE` is the session's part,
+Markdown with no `:::` line: the personas' result in one line, a split between the families
+first, and each criterion a persona flagged with the answers that flagged it; a read of this
+text that flagged a criterion or split refuses the ask without it. His answer is recorded by
+`lem criteria approve` or `change --typed` with `--question`.
 
 In a task that goes alone now, by the owner's word on it or his "busy", the ask is not sent and
 not recorded: each question takes its recommended option as a decision of Lem's, and the result
@@ -61,7 +66,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> put.Put | put_alone.Took:
-    """Check the ask, write it once, and send it to the task's Inbox thread."""
+    """Check the ask, write it once in its place, and send it when that is the Inbox."""
     folder = place.folder()
     claude = os.environ.get(SESSION)
     bound = inbox.bound(folder, os.environ)
@@ -116,5 +121,8 @@ COMMAND = click.Command(
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
-    help="Put a question to the owner: check it, record it, and send it to the task's Inbox.",
+    help=(
+        "Put a question to the owner: check it, record it in its one place, the task's "
+        "session in a talk or else the task's Inbox, and send it there when that is the Inbox."
+    ),
 )

@@ -39,7 +39,7 @@ pull request #44". Each thing's line carries the facts of its kind, from the ent
 task in the group of that kind (`breaker` in `breakers`, `session` in `no_session`, `plan` in
 `plans`, `review` in `reviews`, `merge` in `pull_requests`, and every other kind in the group of
 its own name), as the list below gives them. A question that a task's session asks him after his
-yes has no row: his Inbox shows it, and the session's mark in the sidebar while its page is open.
+yes has no row: it goes to his Inbox, its one place, and his Inbox shows it.
 
 1. `breakers`: each breaker of a task that waits for him, as `lem decisions pending` gives it:
    the task and the document's title;

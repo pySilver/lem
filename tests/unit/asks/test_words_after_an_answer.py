@@ -18,6 +18,12 @@ if TYPE_CHECKING:
 
     from lem.records.asks import Ask
 
+# Each ask here goes to the task's Inbox thread: its wait is no talk (`world.inbox_task`, or the
+# criteria of a request somebody else wrote under "busy"). A page laid on such an ask by hand
+# (`world.opened`) is a record that only Lem 0.4.23 wrote, since `lem ask page` refuses an ask of
+# the Inbox now: the cases that open one hold that record on purpose (criterion 8 of
+# `docs/plans/2026-12-05-one-question-one-place.md`).
+
 FORM = "Which export form?"
 CELL = "Keep the empty cell?"
 ASK = f"""# The export
@@ -47,7 +53,7 @@ WEEKLY = "a file per week"
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     found = world.workspace(tmp_path / "shop")
-    world.task(found)
+    world.inbox_task(found)
     return found
 
 
@@ -57,6 +63,7 @@ def fake() -> FakePlannotator:
 
 
 def asked(checkout: Path, fake: FakePlannotator, tmp_path: Path) -> Ask:
+    """The ask, sent to the Inbox and open on a page at the Mac: a record of Lem 0.4.23."""
     world.put_ask(checkout, fake, world.ask_file(tmp_path / "session", ASK))
     ask = world.ask_of(checkout)
     world.opened(checkout, ask)

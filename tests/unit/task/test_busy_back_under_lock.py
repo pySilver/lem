@@ -44,10 +44,12 @@ def home() -> Path:
 
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
-    """export-notes-in-order in its interview, its question in his Inbox."""
+    """export-notes-in-order in its interview, its question in his Inbox as Lem 0.4.23 sent it
+    (a talk's question waits in the session today)."""
     found = alone_world.world_of(tmp_path / "shop")
     asks.task(found.checkout)
     found.put()
+    alone_world.sent_as_before(found)
     return found
 
 
