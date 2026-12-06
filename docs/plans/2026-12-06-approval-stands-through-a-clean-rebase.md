@@ -54,14 +54,19 @@ flowchart TD
    while his approval on record is of that tip (`landing.standing.tip == landing.proposed.tip`):
    so `proposal_carry.carries` keeps his approval, and `carry.read_carries` keeps the merge
    agent's read over the same rebase for a merge that is his. A task with no approval of his
-   carries its read as today (question 1 of the talk). Unit cases of the rule in `tests/unit/landing/test_carry.py` and
+   carries its read as today (question 1 of the talk). The read carries by the new fact only
+   when his approval still stands after the new proposal (`merge_approval.judgment` at that
+   proposal finds no reason it ends); where the same proposal ends it, the read carries only by
+   today's proofs, and else a fresh read runs (decision 5 of the task). Unit cases of the rule in `tests/unit/landing/test_carry.py` and
    `tests/unit/landing/test_approval_through_rebase.py` for criteria 1 to 3 (each new case fails on
    the base commit for criteria 1 and 2), and one case with real git in a throwaway repository
    (`tests/contract/` or `tests/journeys/`, as the existing cases of `merge_tree` are placed) that
    shows the fact on a clean rebase, on a rebase after a repair commit, and on a conflict. One
    unit case in `tests/unit/landing/test_carry.py` gives a green proposal at `a2` a `merge` read
    and no approval of his, rebases it twice with no conflict, and finds no read carried at `a4`,
-   as on the base commit. One case in
+   as on the base commit. One more gives the same history his approval of `a2` and an approved
+   change of the criteria before the proposal at `a4`: his approval ends, no read is carried,
+   and `merge.authority` does not let the merge agent's merge go. One case in
    `tests/unit/board/duties/test_merge_after_clean_rebase.py` holds criterion 1, steps 4 and 5:
    his approval of a tip that no review covers, whose merge agent's read is a `call`, a clean
    rebase, and the board server's merge with no fresh read (question 3 of the talk). The
@@ -168,6 +173,12 @@ as a claim.
   merge agent's own carry of a review onto a new base, apart from his approval", `task.md`), so
   its `merge` verdict reaches no tip over a rebase it did not reach before. A read carries only
   with its real verdict, so a `call` stays a call.
+- **The read carries by the new proof only while his approval still stands after the new
+  proposal** (question 1 of the talk, decision 5 of the task, by the gate: checkable, from
+  `task.md`'s out-of-scope line). The options were a carry whenever his approval on record was of
+  the tip proposed before, also when the same proposal ends it (for a changed contract), and a
+  carry only while it still stands. Once his approval ends, the merge is the merge agent's, and
+  the first option would carry its verdict over rebases that main does not carry it over.
 - **The review's own carry (`based.carried`, `review_cover`) does not change.** The tip that no
   review covers stays not green for that reason; only his approval of it, which already accepted
   that reason, carries. Logged as decision 1 of the task.
