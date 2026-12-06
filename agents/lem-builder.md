@@ -64,7 +64,7 @@ What holds for every builder, unless your job says otherwise as above:
    document's sentence, or a change that keeps behavior, which the whole suite holds), your
    report says why, and you write no test for its sake.
 4. **Check what you changed**: the tests of its files and their direct callers, and the
-   formatter, linter and type checker the project's `AGENTS.md` names; never the whole suite,
+   formatter, linter and type checker the project's `AGENTS.md` names. Never the whole suite,
    whatever your brief says: the landing's checks run it before the pull request. Run each test
    as `lem fence -- COMMAND`, as Lem's hook asks; it may wait, so run it in the background while
    other work is left. A `checks.serial` test runs through your brief's `lem serial` line.
