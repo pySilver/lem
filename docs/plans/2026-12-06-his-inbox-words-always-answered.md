@@ -63,3 +63,36 @@ Each builder corrects the docstrings of the modules it changes, and checks the "
 ## What it will not verify
 
 A live failure of agterm's message: the tests fail the terminal port. The count of task 1 is this Mac's alone.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `gpt-6.2-sol`, effort high (pane status line: "GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. Another model family than the defender's.
+- Defender: Claude Code, Opus 5.5, effort high (pane status line: "Opus 5.5 high").
+
+Seven turns: the request, the list, the repairs, the reviewer's answers, the defender's second answers, the reviewer's answer on question 2, and "nothing further". Turns are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer numbered it:
+
+1. **Late "busy" and "back."** Two late words wait in the Inbox; the old "busy" takes today's question before the old "back" runs. Repaired in 1cd225079: of the "busy" and "back" that one take finds, only the newest runs (decision 2 changed). The reviewer held it at the cause: the take is per workspace (`addons/inbox/schedule.py`, `cycle`; `workspace.py`, `tick`), and the word acts on the machine, so a "busy" in one repository's thread and a later "back" in another's still run in turn. No refutation: **a design choice**, the plan's rule per workspace against a rule across the machine's workspaces; `stages/plan.md`, step 5, decides it.
+2. **Thread list limit.** The Inbox gives at most 100 rows (`ports/plannotator_list.py`, `MOST_ROWS`); the plan's limit counted records. Repaired in e4cbeb6b3: the list asks for 100 rows at each call, and a reply brings its thread to the top. The reviewer held it at the cause: a reply from before the release whose thread has 100 or more newer threads above it is never read, and criterion 1 and the Outcome do not limit the promise to replies after the release. The defender's refutation (criterion 1's case is read "at the next look", and the backlog is a set fixed at the release that task 1 names) did not close it: **a design choice**, the backlog named and left against each ended task's thread read by its receipt; step 5 decides it. Wording slip left in task 1: "more than 100" reads "100 or more".
+3. **A failed wake can stop a later "back."** A failed wake raises `Unanswered`, which stops the whole take. Repaired with 4 in 061d7ec9b: `alone_acts.woken` catches the fault of `waking.wake`, writes a `Missed` act, and a duty of the board's server wakes again (decision 3 changed). The reviewer held it at the cause, with three flaws of the repair's own text: `waking.carried` calls `seen.look`, whose `foregrounds` raises the same fault outside the catch; `clock.now` keeps whole seconds, so a `Wake` in the same second as a `Missed` hides it under "at its moment or after"; and `Timed.kind` of `BEFORE`'s retention reader (`store/retention/activity.py`) has no `missed`, so it skips that line's moment. No refutation: **a design choice**, the `Missed` act and the duty with these three flaws mended against another proof of a due wake; step 5 decides it.
+4. **Proof that a wake is due or went.** `mode_since` cannot show a failed wake (another word's wake after it; "busy" keeps none). Repaired with 3 (061d7ec9b). The reviewer closed it as a design choice on the same decision as 3; it goes with 3.
+5. **One refusal after a repeat send.** Two takes, or a stop between the send and the keep, can send two messages. Repaired in 3fb3a66d6: one fixed body for each refusal code, the key `lem-SLUG-heard-REPLY-CODE`, the send before the keep. The reviewer held it as a layer over task 2's one message per reply: a stop after the send and a landing before the next take give two codes and two messages, which step 5 of criterion 2 forbids. No refutation: **a design choice**, one body per code against a body that cannot change with the code; step 5 decides it.
+6. **A landed task from an older release.** `alone.said` ran `release.checked` first, which refuses with `release`, outside `FINAL`, and writes a release hold on an ended record. Repaired in 38ec2f335: `heard.on_task` refuses a task that ended as `ended` (`model/decisions/book.py`, `writable`) before `alone.said`. **Settled**, closed at the cause; settled by the two, not checked by the review.
+7. **A refusal after part of the word ran.** A part that ends between the read and its write raised `ended` as the refusal of the whole word. Repaired in 792dac544: `alone.part_went` takes `ended` as it takes a merged part. The reviewer held it at the cause: the line then says "The merge of X went its way" (`alone.py`, `PAST_MERGE`) for a part that was dropped or answered. No refutation: **a design choice** on the line's words; step 5 decides it.
+
+Mechanisms a repair added:
+
+- The `Missed` act of a failed wake and the server's duty that wakes again (question 3): it sits on decision 3 as changed, which rests on criterion 3 and on the retry of the server's other wakes (`board/duties/wakes.py`, `aimed`). The reviewer: holds at the cause, with the three flaws of question 3.
+- The key `lem-SLUG-heard-REPLY-CODE` and one body per code (question 5): a layer over task 2's one message per reply, which rests on criterion 2. The reviewer: holds, layer over that decision.
+
+No question was raised after the list. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the list asks for 100 rows, and `limit_of` and `MARGIN` go (question 2); the take reads all fresh threads before any word runs, and only the newest "busy" or "back" runs (question 1); a word on an ended task is refused as `ended` before the release check (question 6); the count says whether each pending reply's thread is in the first 100 rows (question 2); two new tests (questions 1 and 6).
+- Task 2: one fixed body for each code, the key of the reply and the code, the send before the keep (question 5); `part_went` takes an ended part (question 7); two new tests (questions 6 and 7).
+- Task 3: rewritten: the wake catches the port's fault, writes a `Missed` act, and a duty of the server wakes again; the reply is kept once the word ran (questions 3 and 4).
+- Decisions: decision 2 now says that only the newest "busy" or "back" of one look runs (question 1); decision 3 now says that a failed wake is a fact on record that the server sends again (questions 3 and 4).
