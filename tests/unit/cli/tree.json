@@ -1157,10 +1157,24 @@
               "required": false,
               "type": "int"
             },
+            "--flagged-on": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true,
+              "type": "int"
+            },
             "--split": {
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--split-on": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true,
+              "type": "int"
             },
             "--digest": {
               "aliases": [],
@@ -1307,7 +1321,7 @@
               "value": false,
               "required": false
             },
-            "--above": {
+            "--cards": {
               "aliases": [],
               "value": true,
               "required": false

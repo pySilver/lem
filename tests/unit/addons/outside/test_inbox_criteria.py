@@ -250,18 +250,21 @@ def grilled_task(checkout: Path) -> None:
 def test_the_grilling_stands_after_the_criteria_as_markdown_under_lems_lines(
     checkout: Path, fake: FakePlannotator
 ) -> None:
-    """The body the criteria's ask sends: the criteria, then their grilling as Markdown in no
-    fence, Lem's lines first, and the agent's line `:::note` as `\\:::note`, which opens no block
-    of the Inbox; the question is the one block, last."""
+    """The body the criteria's ask sends: the question first, then the criteria, then their
+    grilling as Markdown in no fence in the closed fold "What the code check found", Lem's lines
+    first, and the agent's line `:::note` as `\\:::note`, which opens no block of the Inbox; the
+    question is the one block."""
     grilled_task(checkout)
     criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
     ((_, message),) = fake.messages
     body = message.body
     criteria = unblocked(FULL).rstrip("\n")
     assert f"{criteria}\n\n" in body
+    assert body.index(f"Approve the criteria of {world.SLUG}?") < body.index(criteria)
     _, _, after = body.partition(criteria + "\n\n")
-    grilling, _, question = after.partition("\n\n:::question\n")
-    assert question.startswith(f"Approve the criteria of {world.SLUG}?")
+    head = "<details>\n<summary>What the code check found</summary>\n\n"
+    assert after.startswith(head)
+    grilling = after.removeprefix(head).removesuffix("\n\n</details>\n")
     assert grilling.split("\n\n") == [
         "Fable (1) read the criteria against the code: 1 obstacle.",
         "Astra (2) failed; why is in the block below.",

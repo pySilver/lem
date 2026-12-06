@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import asdict, replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import read_sources
+from lem.model.criteria import read_numbers, read_sources
 from lem.model.criteria.digest import LENGTH
 from lem.records.approvals import PersonaRead, Silent
 from lem.records.base import Frozen
@@ -41,7 +41,8 @@ NOBODY = (
 
 class Found(Frozen, frozen=True, kw_only=True):
     """What a read found: the personas asked and answered, the families that answered, the
-    silent, the criteria read and flagged, a split, and the mark of the criteria read."""
+    silent, the criteria read and flagged, a split, the mark of the criteria read, and the
+    numbers of the criteria flagged and of those the families answered differently."""
 
     asked: int
     answered: int
@@ -51,6 +52,8 @@ class Found(Frozen, frozen=True, kw_only=True):
     flagged: int
     split: bool = False
     digest: str
+    flagged_on: tuple[int, ...] = ()
+    split_on: tuple[int, ...] = ()
 
 
 def silent_of(said: str) -> Silent:
@@ -85,7 +88,7 @@ def counted(found: Found) -> str | None:
 
 def refused(found: Found) -> str | None:
     """Why `found` is no read's result, or None."""
-    said = counted(found)
+    said = counted(found) or read_numbers.numbered(found)
     if said is not None or not MARK.fullmatch(found.digest):
         return said or DIGEST
     doubts = found.families or found.flagged or found.split

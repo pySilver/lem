@@ -195,18 +195,19 @@ reply or page the take read (in doubt, ask him once).
 itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
 (under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
-Above the criteria it puts what it reads in the record and folder: why the request is not his,
-with its source; his note when they are asked again after his No; the one line of the personas'
-read, or the skip's line; after a change, each pair of `lem criteria change SLUG --pairs`
-and `load_before` beside `load_after`; and `directions.md`. Then `criteria.md` whole as the Inbox
-draws it, its grilling, and one question, "Approve the criteria of SLUG?", with Yes and No, always
-last. Your part is `--above FILE`, Markdown with no `:::` line: the personas' result in one line, a
-split between the families first, then each criterion a persona flagged as you wrote it, with the
-answers that flagged it quoted beside it, and the grilling's line `said` when no agent of it
-started. While the newest read of this text flagged a criterion or
-split, `put` refuses the ask without it (`personas-part`); a `:::` line or a picture that is not
-there refuses it too (`above-markdown`). A line of the whole text that the Inbox would still read
-as a block (`$$x$$ :::note` after display math) refuses it with `ask-blocks`, before anything is on
+The decision comes first: one question, "Approve the criteria of SLUG?", with, inside it, why the
+request is not his, with its source (a page only), Lem's line on notes and, after his No, his note,
+and Yes and No;
+the read's line, or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
+criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
+the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
+line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`,
+`--split-on`) and a `### Obstacle K: PLACE` card, K from 1, for each obstacle of a grilling of this
+text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem adds its own line
+under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
+words or other text over 150 (`ask-words`), and a `:::` line or a missing picture
+(`cards-markdown`). A line of the whole text that the Inbox would still read
+as a block refuses it with `ask-blocks`, before anything is on
 record: change that line where it stands and put the criteria's ask again. Its kind comes from the `Size:` line: a line for the fast
 track's one criterion, a page for the standard track's set, which `lem ask page` opens in a talk.
 Putting it again withdraws the older one and closes its page. Its answer is the wait's own

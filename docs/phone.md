@@ -46,14 +46,15 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   message. When no session runs the task, the board server sends the question. A question of a
   talk never goes to the Inbox.
 - Criteria that wait for your yes go to the Inbox only when you said
-  ["busy"](when-lem-needs-you.md#when-you-go-away) and another person wrote the request. They go as one question with Yes and No, under the full text of
+  ["busy"](when-lem-needs-you.md#when-you-go-away) and another person wrote the request. They go as one question with Yes and No, over the full text of
   `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts.
-  Above the criteria, the question first tells why the request is not yours: another person
-  wrote it, or the night started the task. That line also names the source of the request, the
-  backlog item or the ticket, when the task has one. Then it shows the result of the personas'
-  read. After a change, it
-  also shows your note and each changed criterion before and after. The question also shows the result of the [check against the code](flow.md#the-standard-track):
-  one line for each agent, then the agents' own words, also as Markdown. The message attaches
+  For the criteria of the standard track, the first line inside the question tells why the
+  request is not yours. Another person wrote it, or the night started the task. That line also
+  names the source of the request, the backlog item or the ticket, when the task has one.
+  Under the question are the result of the personas' read, the criteria and one card for each
+  flag. After a change, the question also shows your note, and each changed criterion shows its
+  text before. The result of the [check against the code](flow.md#the-standard-track) is in a
+  closed fold at the end. It has one line for each agent, then the agents' own words. The message attaches
   `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
 - The board server sends the other things that wait for you. These are a breaker, a plan to read,

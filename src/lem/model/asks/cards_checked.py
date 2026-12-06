@@ -1,0 +1,68 @@
+"""The checks of the session's cards (`criteria_cards.py`; criteria 2, 3 and 6 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): each card has a `Lem's read:`
+line, the obstacle cards are numbered 1, 2, 3 in order, and Lem counts what the owner reads
+(`words_read.counted`): a card over `CARD` words, or the other text over `CARDS_OTHER`, is
+refused with its count. A closed fold of a card counts nothing.
+"""
+
+import re
+
+from lem.kernel.errors import Refusal
+from lem.model.asks import words_read
+from lem.model.asks.criteria_cards import CODE, FORM, Cards, cards_of
+
+READ = re.compile(r"^[*_]*Lem['’]s read:", re.IGNORECASE)
+WORDS = "ask-words"
+SHORTER = (
+    "cut that text, or move its detail into a closed fold (<details> with no open), then run "
+    "lem ask put SLUG --criteria --cards FILE again"
+)
+
+
+def over(path: str, what: str, count: int, limit: int) -> Refusal | None:
+    """The refusal of the text `what` of the file `path` at `count` words over `limit`, or
+    None when it is within it."""
+    if count <= limit:
+        return None
+    return Refusal(WORDS, f"{path}: {what} has {count} words, {limit} at most", SHORTER)
+
+
+def counted_fault(cards: Cards, path: str) -> Refusal | None:
+    """The first text of `cards` over its limit, named with its count, or None."""
+    for card in cards.cards:
+        count = words_read.counted(card.text)
+        refusal = over(path, card.named(), count, words_read.CARD)
+        if refusal is not None:
+            return refusal
+    count = words_read.counted(cards.other)
+    return over(path, "the text outside the cards", count, words_read.CARDS_OTHER)
+
+
+def read_in(text: str) -> bool:
+    """Whether `text` has a `Lem's read:` line."""
+    lines = (line.strip() for line in text.split("\n"))
+    return any(map(READ.match, lines))
+
+
+def form_fault(cards: Cards, path: str) -> Refusal | None:
+    """A card with no `Lem's read:` line, or obstacles not numbered 1, 2, 3 in order, or None."""
+    for card in cards.cards:
+        if not read_in(card.text):
+            return Refusal(
+                CODE, f"{path}: {card.named()} has no Lem's read: line", FORM
+            )
+    obstacles = cards.numbers("obstacle")
+    if obstacles == tuple(range(1, len(obstacles) + 1)):
+        return None
+    listed = list(obstacles)
+    said = f"{path}: the obstacle cards are numbered {listed}, not 1, 2, 3 in order"
+    return Refusal(CODE, said, FORM)
+
+
+def checked(text: str, path: str) -> Cards:
+    """The cards of the file `path`, read and checked: their form, then their counts."""
+    cards = cards_of(text, path)
+    refusal = form_fault(cards, path) or counted_fault(cards, path)
+    if refusal is not None:
+        raise refusal
+    return cards

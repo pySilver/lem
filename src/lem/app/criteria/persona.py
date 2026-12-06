@@ -67,7 +67,7 @@ def noted(
                 why,
                 "lem criteria read SLUG done --by lem|lead --asked N --answered N "
                 '[--family F]... [--silent "PERSONA, FAMILY: WHY"]... --criteria N '
-                "--flagged N [--split] --digest D",
+                "--flagged N [--flagged-on N]... [--split] [--split-on N]... --digest D",
             )
     here = where.acting_of(folder, slug)
     return written(here.workspace.state, slug, partial(noting, moment, by, found))

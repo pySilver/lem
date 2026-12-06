@@ -92,17 +92,21 @@ the Inbox, and `lem doctor` tells you what to do.
 
 In a talk, the criteria of the standard track come to you as one page over the session at the Mac.
 Nothing goes to the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
-instead, as one question. At the top, the text has these parts:
+instead, as one question. The decision is first. The text has these parts, in this order:
 
+- The question, with Yes and No. When the session asks again after your No, your note is in the
+  question.
 - The result of the personas' read in one line, or why the personas did not read the criteria.
-- Each criterion that a persona flagged, with the answers that flagged it.
-- After a change: your note, each changed criterion before and after, and the load before and
-  after.
-- Your directions.
+- The full text of `criteria.md`. After a change, a changed criterion shows "(changed)" and its
+  text before. A removed criterion shows "(removed)", and an added criterion shows "(added)".
+- One card for each criterion that a persona flagged, and one card for each obstacle that the
+  [check against the code](flow.md#the-standard-track) found. A card shows the case, the doubt,
+  two options with their cost, and "Lem's read", the view of the session. To take an option,
+  answer No and write its code in your note, for example "3b".
+- Closed folds: your directions, the words of the personas, and the result of the check against
+  the code.
 
-Under these parts are the full text of `criteria.md`, the result of the
-[check against the code](flow.md#the-standard-track), and one question with Yes and No. Lem reads
-your answer by one rule:
+Lem reads your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
 - No with no note: this is your No. The session asks you what to change.

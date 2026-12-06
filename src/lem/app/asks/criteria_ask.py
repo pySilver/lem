@@ -22,6 +22,7 @@ from lem.model.asks import criteria_text, made, reading
 
 if TYPE_CHECKING:
     from lem.app.criteria.where import Here
+    from lem.model.asks.criteria_cards import Cards
     from lem.records.asks import Ask
     from lem.records.record import Record
 
@@ -43,10 +44,10 @@ def stored_ask(
     return ask, digested
 
 
-def written(here: Here, record: Record, raw: bytes, session: str | None = None) -> Ask:
+def written(here: Here, record: Record, raw: bytes, cards: Cards | None = None) -> Ask:
     """The criteria's ask on record with its stored file and its copy, in its place, before
-    any send; the session's part `session` above the criteria."""
-    draft = criteria_draft.drafted(here, record, raw, session)
+    any send; the session's cards `cards` after the criteria."""
+    draft = criteria_draft.drafted(here, record, raw, cards)
     wait = criteria_text.wait_of(record.task, draft.shown)
     ask, digested = stored_ask(here, record, draft)
     bound = made.bound(ask, digested, replaces=None, criteria=wait)
