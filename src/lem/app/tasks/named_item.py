@@ -28,12 +28,7 @@ def named_in(checkout: Path, words: str) -> str | None:
     words name, alone or among other words, as the board's "+" and a `/lem` line give them;
     None when they name none, or more than one. It checks that the file is there in the
     checkout, not that git tracks the file itself."""
-    found = {
-        named
-        for named in NAMED.findall(words)
-        if str(PurePosixPath(named).parent) == polish.BACKLOG
-        and (checkout / named).is_file()
-    }
+    found = {named for named in NAMED.findall(words) if in_backlog(checkout, named)}
     return found.pop() if len(found) == 1 else None
 
 
@@ -43,11 +38,15 @@ def alone(checkout: Path, words: str) -> str | None:
     is found here, where `named_in` finds only its last word (`cases.md` of
     `docs/backlog/fix special cases.md`)."""
     named = words.strip()
-    if not named.endswith(".md"):
-        return None
-    if str(PurePosixPath(named).parent) != polish.BACKLOG:
-        return None
-    return named if (checkout / named).is_file() else None
+    return named if named.endswith(".md") and in_backlog(checkout, named) else None
+
+
+def in_backlog(checkout: Path, named: str) -> bool:
+    """Whether `named` is a file right in the backlog folder of `checkout`."""
+    return (
+        str(PurePosixPath(named).parent) == polish.BACKLOG
+        and (checkout / named).is_file()
+    )
 
 
 def item_of(workspace: Workspace, asked: Asked) -> str | None:
