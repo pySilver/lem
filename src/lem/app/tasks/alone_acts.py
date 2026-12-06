@@ -12,10 +12,7 @@ carries the note, which `lem ask took SLUG --inbox REPLY` gives again while the 
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1). After the write, the
 withdrawals it put due run, and a word said outside the task's live session wakes it with `lem:
 SLUG owner`; a wake the terminal does not take goes on record, and the board's server sends it
-again (`app/sessions/owner_wake.py`). A word that cleared the stop of a task that waits at its
-plan (`planned`) opens its session when none carries it, as the owner's build does
-(`stages/start.md`, "His word to build"): nothing else builds the task
-(`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, review 1, finding 1).
+again (`app/sessions/owner_wake.py`).
 
 The sweep of "busy" takes his replies through `alone_unanswered.py`, where a read that gives no
 answer leaves that task with why, and every word wakes the session through it, where a wake that
@@ -26,7 +23,7 @@ gives no answer is said on the word's result
 from typing import TYPE_CHECKING
 
 from lem.app.asks import due, took_inbox
-from lem.app.sessions import log, owner_wake, waking
+from lem.app.sessions import owner_wake
 from lem.app.tasks import release
 from lem.model.asks import answering, kept
 from lem.model.task import alone_word
@@ -44,16 +41,6 @@ if TYPE_CHECKING:
 NOTE_WAITS = "the owner's note on the criteria waits for the session: {taken}"
 TAKE = "lem ask took {slug} --inbox {reply} gives his words"
 SHOW = "lem ask show {slug} lists his reply"
-
-
-class Roused(Frozen, frozen=True, kw_only=True):
-    """The wake after the write: whether the task's live session got `lem: SLUG owner`, why
-    its wake gave no answer, when it gave none (`unwoken`), and whether a session was opened for
-    it."""
-
-    woke: bool = False
-    unwoken: str | None = None
-    opened: bool = False
 
 
 class Replies(Frozen, frozen=True, kw_only=True):
@@ -138,18 +125,3 @@ def woken(here: Here, slug: str, now: datetime) -> tuple[bool, str | None]:
     whether it got the line, and the terminal's words when it did not take the wake, which is on
     record as missed and is no wake."""
     return owner_wake.woken(here, slug, now)
-
-
-def roused(here: Here, saved: Record, stop: alone_word.Stop, now: datetime) -> Roused:
-    """After the write `saved`: the task's live session woken, unless the word was said in
-    it; and when the word cleared the stop of a task that waits at its plan, a session opened
-    when none carries it."""
-    slug = saved.task.slug
-    if not (stop.cleared and saved.task.status == "planned"):
-        woke, unwoken = woken(here, slug, now)
-        return Roused(woke=woke, unwoken=unwoken)
-    newest = log.newest_open(log.read(here.folder(slug)))
-    if newest is not None and log.same(newest.session, here.caller):
-        return Roused()
-    made = waking.wake(here, slug, "owner", None, now)
-    return Roused(woke=made.woke, opened=made.opened)
