@@ -169,7 +169,8 @@ turns true, say its `say` once.
    tip before is clean and is the new tip's tree. Otherwise the step goes on and keeps `unshown`
    on the record, its reason, which names the paths and each commit the rebase left out: no review
    carries over it, `read` asks for a read with that reason, and `propose` ends the owner's merge
-   with it. A rebase that leaves no commit of a change it could not show kept (the change sat only
+   with it, unless git's merge of the tip he approved onto the new base is the new tip's tree
+   (step 8). A rebase that leaves no commit of a change it could not show kept (the change sat only
    in a merge commit) is refused `merge-only` with the tip before it and the `git reset --hard`
    that puts it back: that goes to the owner.
    A rebase that git refuses or stops with no file in conflict (a hook of git that refuses it, a
@@ -611,9 +612,12 @@ turns true, say its `say` once.
    that ends with no answer is written down with `--no-answer` (`ask-merger`) and counts as such an
    answer: its second end of one brief is recorded the same way, on a base that did not move with a
    `why` that says its last try ended with no answer. A proposal made again keeps the merge read
-   of the tip proposed before in two cases, each with no commit after it: a rebase that met no
+   of the tip proposed before in three cases, each with no commit after it: a rebase that met no
    conflict and kept the review, an open must-fix of it too (another round on a moved base, or a
-   conflict (`stages/conflict.md`) that git rebased by itself); and a builder's resolution of a
+   conflict (`stages/conflict.md`) that git rebased by itself); a rebase of the tip the owner
+   approved, while his approval stands after the new proposal, when git's merge of that tip onto
+   the new base is clean and is the new tip's tree, whether or not a review carries over it; and
+   a builder's resolution of a
    conflict, or the step's rebuild of its built files, whose one read found nothing (no must-fix, no should, no nit), on a request that no
    call makes careful, neither a reason of `careful` now nor the newest round's call. Then the
    proposal on the task's record says `merge_review: carried`, a read of the new tip that names
@@ -621,8 +625,8 @@ turns true, say its `say` once.
    they are now (a request that became not green calls the owner), and `lem land
    next SLUG` names the merge as after step 7. Start no merge agent then. Any other new proposal
    gets a fresh read (a builder's commit, a read of the resolution that found something, did not
-   answer or did not run, a careful request, a review that does not cover the change, no read of
-   the earlier tip on record): `next` names `merge-review`, since a read of an earlier tip counts
+   answer or did not run, a careful request, a review that does not cover the change and no
+   approval of his that carries the read, no read of the earlier tip with a verdict on record): `next` names `merge-review`, since a read of an earlier tip counts
    for nothing.
 8. **The merge.** One route for every merge: `lem land merge` merges the
    pull request through GitHub, at the commit that was proposed, so GitHub's own rules hold. It
@@ -699,13 +703,15 @@ turns true, say its `say` once.
      that stands, at the moment of his word, for the tip he saw, and the server merges it after the front with no second word; on a moved base it takes
      its run when it holds the front. Tell him in one line that it waits behind the task the
      refusal names and that his approval stands.
-     When the new proposal keeps review coverage, the same criteria and no reason for not
-     green that he did not approve (a reworded one is the same), it says his merge `stands`. The
+     When the new proposal keeps review coverage, or git's merge of the tip he approved onto the
+     new base is clean and is the new tip's tree (over one rebase or several, whether or not a
+     review covers it), with the same criteria and no reason for not green that he did not
+     approve (a reworded one is the same), it says his merge `stands`. The
      server runs `lem land merge SLUG --by owner --via server --standing` on that checked tip. Do
-     not run that merge yourself. When the change is not the one he approved (no review covers
-     it, a commit came after the rebase or the resolution, the rebase met a conflict and its
-     resolution did not carry, as step 7 says), the criteria changed, or a start over ended it
-     (step 1), his approval ends: the pull request says why, `lem land next SLUG` says the owner
+     not run that merge yourself. When the change is not the one he approved (neither proof
+     holds: no review covers it, a commit came after the rebase or the resolution, the rebase met
+     a conflict and its resolution did not carry, as step 7 says), the criteria changed, or a
+     start over ended it (step 1), his approval ends: the pull request says why, `lem land next SLUG` says the owner
      merges it, and the merge waits for his word again. When only a reason is new (a must-fix of
      a later review, a bar lowered further), his approval does not stand while that reason is
      there and stands again when it goes, with no second word: the board's row names the why.
