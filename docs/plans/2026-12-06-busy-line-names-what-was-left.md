@@ -99,6 +99,75 @@ flowchart TD
    of the plan talk), and its paragraph on what "busy" does says that the board's server tries
    such a task again while he is busy.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: codex, GPT 6.2 Sol, effort high (its pane's status line), the task's seat
+  `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. One reviewer sat; no stand-in. Another
+  family than the defender's.
+- The defender: claude, Opus 5.5, effort high (its pane's status line).
+
+The list, as the reviewer gave it (six questions), and how each ended:
+
+1. **Can the retry take a choice after "back"?** (`busy_task.still` read before the task lock.)
+   Repaired in 709997113: the sweep's write reads `busy.json` under the task's lock (Task 2). It
+   held, "at the cause": the check under the lock still comes before `files.write_whole`, and
+   `busy.said` takes another lock, so a pick can land just after a back. The defender refuted
+   (the order is the task lock's; closing the last write needs a shared lock of `busy.said` and
+   every task write, refused as unpriced); it held again. **A design choice**: the read under
+   the lock, against one lock shared by the word and the task writes. The ladder takes it.
+2. **Does a "back" from another workspace reach the retry first?** (`schedule.cycle` ticks the
+   workspaces one after another.) Repaired in 709997113: the retry is a pass after every
+   workspace's look (Task 2, Decisions bullet 1). It held: a failed read of the second
+   workspace's threads leaves its "back" unread while the pass takes a pick. The defender
+   refuted (a word in a thread the poll could not read is not in force, `addons/inbox/words.py`);
+   it held again. **A design choice**: the pass after every look, against a pass that runs only
+   when every workspace's words were read. The ladder takes it.
+3. **Can a fault on one task stop each look for the other tasks?** (`one_swept` catches only
+   `Refusal`; `Unanswered` is a `Fault`.) Repaired in 709997113: `one_swept` and `effects_ran`
+   catch `Unanswered` (Task 1). It held, a layer over the rule that one Inbox refusal leaves one
+   task: the catch wraps the wake after the write (`waking.sent`, `terminal.tell`, which raises
+   `Unanswered` from `adapters/agterm_ctl.py`), so a task that went alone is named as left. The
+   defender had no refutation. **A design choice**: the catch around `alone_one.gone`, against a
+   catch of `Unanswered` only around the Inbox read before the write. The ladder takes it.
+4. **When does the retry finish if the read succeeds and the withdrawal fails?** Refuted: `owes`
+   counts `effect_due`, so the next poll sends the withdrawal. It held: after "back", `owes` drops
+   the task, and an idle live session may leave the withdrawal due. The defender refuted
+   (criterion 2 ends the row at the pick; the woken session's `lem ask show` runs `due.ran`); it
+   held again: the "owner" wake does not require that call. **A design choice**: the withdrawal
+   left to the session's next ask command and the look, against a retry of due effects that
+   "back" does not end. The ladder takes it.
+5. **How does the row rule tell a failed sweep from an answer the owner gave?** Refuted:
+   `model/owner/held.py` `hold_rows` reads the record only, so a task not under busy shows the
+   same row today while its own-words answer waits for its session. Closed. Settled by the two,
+   not checked by the review.
+6. **Which line does the owner get when a task stays behind?** Repaired in 709997113: with a task
+   left, the line names it as the exception and never says "every task goes alone" alone; Task 3
+   lists the line in `skills/lem/stages/correct.md`. Closed. Settled by the two, not checked by
+   the review.
+
+The mechanisms the repairs added:
+
+- The read of `busy.json` under the task's lock (question 1): it changes decision 4 of
+  `docs/plans/2026-12-05-go-alone-review-fixes.md`, a gate pick that rested on the planner's
+  choice and named this change as its reversal. The reviewer's word: at the cause; then a design
+  choice.
+- The retry as a pass after every workspace's look (question 2): it changes this plan's first
+  decision, which rested on the planner's choice. Then a design choice.
+- The catch of `Unanswered` in `one_swept` and `effects_ran` (question 3): a layer over
+  `one_swept`'s catch of `Refusal` (existing code) and `ports/faults.py` ("the step or the duty
+  tries again later"). The reviewer's word: layer over the rule that one Inbox refusal leaves one
+  task; then a design choice.
+
+The first decision was named by questions 2 and 3. No question was raised after the list.
+Refused as unpriced: one lock shared by `busy.said` and every task write (question 1).
+
+What changed in the plan: Task 1 names the tasks left as the line's exception (question 6) and
+catches `Unanswered` per task (question 3); Task 2 runs the retry after every workspace's look
+(question 2) and reads the word under the task's lock for every sweep (question 1); Task 3 adds
+the new line to `correct.md` (question 6); the Decisions gain two bullets and change the first.
+
 ## Decisions
 
 - **The retry runs in the server's Inbox poll, after every workspace's look, not in a board
