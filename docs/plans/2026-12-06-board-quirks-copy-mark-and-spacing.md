@@ -94,6 +94,10 @@ items with no new request; at 170 items this is the page of today.
    server draws it on the shell. The task panel's narrow-stage rules (`board.css` about 765-775,
    now written for a 216 px sidebar under 1100 px) read the stage's own width with a container
    query, so they hold at any sidebar width; under 700 px the sidebar stays the drawer of today.
+   None of the widths the tests render makes a drag of the sidebar cross the stage's narrow line,
+   so a browser case takes a window of 1000 px with a task's panel open: a drag of the sidebar
+   from 200 to 280 px gives the panel the narrow stage's rules (the whole width, no grip), a
+   drag back to 200 px gives the panel its column again, and the cookie holds what shows.
    The rail's chevron gets even space left and right, and the logo 8 px or more below it. The
    count on a rail icon (`.rbtn em`) is a filled pill over the icon's top-right corner, `99+`
    above 99. The version leaves `#side-version` of `templates/sidebar.html` for the right end of
