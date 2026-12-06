@@ -808,12 +808,11 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > summary > :is(b, small, em) { flex: none; white-space: nowrap; }
 .app details.dec > summary > :is(.dec-what, .dec-text) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app details.dec[open] > summary > :is(.dec-what, .dec-text) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
-/* an open decision gives its text the whole line, and who chose and the mark go under it, at the
-   right end */
-.app details.dec[open] > summary:has(> .dec-text) { flex-wrap: wrap; }
-/* an open criterion keeps its number beside its text, which takes the rest of the line, and its label
-   goes under it, at the right end: on a phone the label beside it left the text a narrow column */
-.app details.dec[open] > summary:has(> .dec-what) { flex-wrap: wrap; }
+/* an open row wraps. An open decision gives its text the whole line, and who chose and the mark go
+   under it, at the right end. An open criterion keeps its number beside its text, which takes the
+   rest of the line, and its label goes under it, at the right end: on a phone the label beside it
+   left the text a narrow column */
+.app details.dec[open] > summary { flex-wrap: wrap; }
 .app details.dec[open] > summary > .dec-what { flex-basis: 0; }
 .app details.dec[open] > summary:has(> .dec-what) > small { flex-basis: 100%; text-align: right; }
 .app details.dec > summary > small { margin-left: auto; font-size: var(--text-sm); color: var(--dim); }
