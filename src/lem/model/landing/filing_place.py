@@ -11,6 +11,8 @@ saw it word for word, or a run cut off after its commit), and never the old one'
 
 from typing import TYPE_CHECKING, Literal
 
+from msgspec.structs import replace
+
 from lem.model.landing import items
 from lem.model.landing.elsewhere import Elsewhere, keys, shown
 from lem.model.landing.holders import Holders
@@ -74,11 +76,22 @@ class Shelf(Frozen, frozen=True, kw_only=True):
 
 
 class Write(Frozen, frozen=True, kw_only=True):
-    """An item to write: its path, its text, and the review round whose commit takes it."""
+    """An item to write: its path, its defect, what its text says besides, and the review
+    round whose commit takes it."""
 
     path: str
-    text: str
+    defect: items.Defect
+    written: Written
     round: int
+
+    @property
+    def text(self) -> str:
+        """The item's whole text, in the item format of rule 6."""
+        return body(self.defect, self.written)
+
+    def later(self) -> Write:
+        """The same item with `worth: later`, which gives no `Decided against:` line."""
+        return replace(self, written=replace(self.written, worth="later"))
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
@@ -151,5 +164,5 @@ def itemized(
         worth=worth, added=seen.today, seen=seen.line(), why=finding.why, cites=old
     )
     return filed, Write(
-        path=path, text=body(defect_of(finding), written), round=seen.round
+        path=path, defect=defect_of(finding), written=written, round=seen.round
     )

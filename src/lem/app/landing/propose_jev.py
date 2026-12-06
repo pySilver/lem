@@ -1,5 +1,7 @@
-"""Jev's read at a proposal (`model/landing/propose_jev.py`): ask once about a finding
-called under the bar and keep the answer before refusing one Jev reads as over the bar."""
+"""Jev's read of a finding called under the bar (`model/landing/propose_jev.py`): ask once
+about each, keep each answer before the next call, and at a proposal refuse one Jev reads as over
+the bar. `file` asks through `asked_once` before its commit (`app/landing/filing.py`), under the
+same key, so `propose` finds that read and does not ask again."""
 
 from dataclasses import replace as with_record
 from typing import TYPE_CHECKING
@@ -68,14 +70,20 @@ def stop(context: Context, over: dict[propose_jev.Asked, float]) -> None:
     )
 
 
-def read(context: Context, findings: Findings) -> tuple[Words, Record]:
-    """Check the saved verdicts against the findings as they stand on this proposal."""
+def asked_once(context: Context, findings: Findings) -> tuple[Context, Words]:
+    """Jev's read of each finding, asked once, through the judge when the team sends a
+    finding's text to Jev (`judge_same.sends`), and kept in the record before the next call."""
     judge = (
         context.ports.judge
         if findings and judge_same.sends(context.workspace.checkout)
         else None
     )
-    context, reads = gathered(context, findings, judge)
+    return gathered(context, findings, judge)
+
+
+def read(context: Context, findings: Findings) -> tuple[Words, Record]:
+    """Check the saved verdicts against the findings as they stand on this proposal."""
+    context, reads = asked_once(context, findings)
     over = {
         one: score
         for one in findings

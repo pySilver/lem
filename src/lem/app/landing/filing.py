@@ -4,12 +4,16 @@ on `main`).
 In a clean worktree only: the places are decided (`model.landing.filing`), Jev is asked whether
 a defect about to get a file of its own is one an item holds already, of the tip or of another
 open task's branch (`app/landing/backlog_elsewhere.py`), and nothing is written when it names
-one. Then each item is written and committed (`app/landing/filing_commits.py`),
-and the record names each place and the items in `items_after`. The checks and review cover
+one. Jev is then asked once about each item to write with `worth: no`, and one it reads over the
+bar is written `worth: later` (`model/landing/filing_jev.py`), so that no commit after the
+review changes its worth. Then each item is written and committed
+(`app/landing/filing_commits.py`), and the record names each place and the items in
+`items_after`. The checks and review cover
 the new tip only while Git proves that its later commits add those items alone. A run cut off
 after a commit finds each item again by its defect.
 """
 
+import dataclasses
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -22,10 +26,11 @@ from lem.app.landing import (
     filing_commits,
     judge_same,
     propose_items,
+    propose_jev,
     propose_seen,
 )
 from lem.kernel.errors import Refusal
-from lem.model.landing import filing, filing_flags
+from lem.model.landing import filing, filing_flags, filing_jev
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -89,6 +94,17 @@ def act(context: frame.Context, *, flags: filing_flags.Flags) -> tuple[Filed, ..
     if isinstance(placed, Refusal):
         raise placed
     record = judge_same.checked(context, placed.asks, shelf)
+    context, placed = weighed(dataclasses.replace(context, record=record), placed)
     done = filing_commits.committed(context, placed.writes)
-    context.write(record, partial(filed, places=placed.filed, written=done))
+    context.write(context.record, partial(filed, places=placed.filed, written=done))
     return placed.filed
+
+
+def weighed(
+    context: frame.Context, placed: filing.Placed
+) -> tuple[frame.Context, filing.Placed]:
+    """Jev's read of each item to write with `worth: no`, kept in the record, and the
+    places with each item Jev reads over the bar raised to `worth: later`."""
+    findings = filing_jev.under(placed)
+    context, reads = propose_jev.asked_once(context, findings)
+    return context, filing_jev.raised(placed, filing_jev.over(findings, reads))

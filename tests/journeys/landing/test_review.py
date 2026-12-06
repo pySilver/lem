@@ -967,3 +967,51 @@ def test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit(
     assert next_step(capsys, world)["result"]["step"] == "checks"
     assert command("land", "checks", "SLUG")(capsys, world)["ok"] is True
     assert next_step(capsys, world)["result"]["step"] == "read"
+
+
+STALE = {
+    "where": "NOTES.md:stale",
+    "title": "the notes keep a stale link",
+    "what": "NOTES.md links to a page the wiki moved",
+    "bar": "under",
+    "why": "nobody follows the link",
+}
+
+
+def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    judge = judge_of(world)
+    judge.over[UNDER["title"]] = 0.77
+    judge.over[STALE["title"]] = 0.30
+    reviewed(capsys, world, outside=[UNDER, STALE])
+    filed = file_step()(capsys, world)
+    assert filed["ok"] is True, filed
+    assert [(one["finding"], one.get("worth")) for one in filed["result"]] == [
+        ("r1.1", "later"),
+        ("r1.2", "no"),
+    ]
+    assert commits_of(world) == [
+        f"docs(backlog): what review round 1 saw outside {SLUG}"
+    ]
+    raised = (world.worktree / "docs/backlog/the-notes-have-no-date.md").read_text()
+    assert raised.startswith("---\nworth: later\nwhere: NOTES.md\n")
+    assert "Decided against" not in raised
+    kept = (world.worktree / "docs/backlog/the-notes-keep-a-stale-link.md").read_text()
+    assert kept.rstrip().endswith("Decided against: nobody follows the link")
+    # The checks and the review cover the tip by the items `file` added.
+    assert next_step(capsys, world)["result"]["step"] == "propose"
+    proposed = proposal(capsys, world)
+    assert proposed["ok"] is True, proposed
+    assert proposed["result"]["green"] is True
+    body = world.forge.bodies[1]
+    assert body.startswith("**Green.**")
+    stale = next(
+        line
+        for line in body.splitlines()
+        if line.startswith("- `docs/backlog/the-notes-keep-a-stale-link.md`")
+    )
+    assert stale.endswith("Jev: 0.30")
+    assert [defect.title for defect in judge.asked] == [UNDER["title"], STALE["title"]]
