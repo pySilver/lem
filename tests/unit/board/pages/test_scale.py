@@ -1,7 +1,7 @@
 """Hold the one scale of Lem's look, read from the stylesheets of every page for the owner (the
 board's views, tight like Linear, criteria 1, 2, 3 and 8): five text sizes in all, the 13 px body
-and the 14 px body of a phone among them, and the 16 px of a field; one line width, 1 px, but for
-the actor's bar and the focus ring, each named here by its selector; padding, margins and gaps in
+and the 14 px body of a phone among them, and the 16 px of a field, and no size under 11 px but the
+one exception named here by its selector; one line width, 1 px, but for the actor's bar and the focus ring, each named here by its selector; padding, margins and gaps in
 steps of 4 px; three corners, the pill among them; and the six hues at their values. Beside them,
 the merge sheet's scrolling body on a phone ends in 8 px of padding or more. Under the mark of the
 agterm theme every color comes from the theme's variables (task board-follows-agterm-theme,
@@ -35,6 +35,11 @@ READS = {
 PHONE = "(max-width: 700px)"
 BODY, PHONE_BODY, FIELD = 13.0, 14.0, 16.0
 MOST_SIZES = 5
+SMALLEST = 11.0
+# The one size outside the five, by its sheet and selector: the number of a count on a rail icon
+# is 10 px, as the owner asked it "in smaller type" than the 11 px of every other count (task
+# board-quirks-copy-mark-and-spacing, criterion 6). Any other size under 11 px fails.
+SMALLER = {(BOARD, ".rbtn em"): 10.0}
 LINE = 1.0
 STEP = 4
 MOST_CORNERS = 3
@@ -229,24 +234,31 @@ def pixels(value: str) -> float:
     return float(number)
 
 
+def sized(sheet: str, media: str | None = None) -> set[tuple[str, float]]:
+    """Each selector of `sheet` with each text size it sets, as read under `media`."""
+    known = definitions(sheet)
+    found: set[tuple[str, float]] = set()
+    for rule in rules_of(sheet):
+        size = size_of(rule)
+        if size is None or size == "inherit":
+            continue
+        if media is not None and rule.media not in {"", media}:
+            continue
+        found |= {
+            (rule.selector, pixels(value)) for value in resolved(size, known, media)
+        }
+    return found
+
+
 def sizes_of(
     sheet: str, media: str | None = None, selector: str | None = None
 ) -> set[float]:
     """The text sizes of `sheet`, or of its rules for `selector`, as read under `media`."""
-    known = definitions(sheet)
-    found: set[float] = set()
-    for rule in rules_of(sheet):
-        size = size_of(rule)
-        if (
-            size is None
-            or size == "inherit"
-            or (selector and rule.selector != selector)
-        ):
-            continue
-        if media is not None and rule.media not in {"", media}:
-            continue
-        found |= {pixels(value) for value in resolved(size, known, media)}
-    return found
+    return {
+        size
+        for found, size in sized(sheet, media)
+        if selector is None or found == selector
+    }
 
 
 def plain(value: str) -> str:
@@ -285,12 +297,24 @@ def terms_of(rule: Rule, known: dict[str, dict[str, set[str]]]) -> list[str]:
 
 
 def test_every_page_for_the_owner_uses_five_text_sizes_and_the_13_px_body() -> None:
-    sizes = set().union(*(sizes_of(sheet) for sheet in SHEETS))
+    sizes = {
+        size
+        for sheet in SHEETS
+        for selector, size in sized(sheet)
+        if SMALLER.get((sheet, selector)) != size
+    }
     assert len(sizes) <= MOST_SIZES, sorted(sizes)
+    assert min(sizes) >= SMALLEST, sorted(sizes)
     assert {BODY, PHONE_BODY, FIELD} <= sizes, sorted(sizes)
     assert max(sizes) <= FIELD, sorted(sizes)
     assert sizes_of(LEM, "", "body") == {BODY}
     assert sizes_of(LEM, PHONE, "body") == {PHONE_BODY}
+
+
+def test_the_one_size_under_11_px_is_the_count_on_a_rail_icon() -> None:
+    for (sheet, selector), size in SMALLER.items():
+        assert size < SMALLEST
+        assert sizes_of(sheet, selector=selector) == {size}, (sheet, selector)
 
 
 def test_a_field_the_owner_types_into_on_a_phone_is_16_px() -> None:

@@ -1,7 +1,8 @@
 """Hold the sidebar folded to its rail (task board-quirks-copy-mark-and-spacing, criteria 5 and
 6): the arrow at its foot has the same space on its left and its right, the Lem logo has 8 px or
 more below it before the first icon, and the count on an icon is a small filled pill over the
-icon's top-right corner that does not move the icon. In light and in dark.
+icon's top-right corner that does not move the icon, its number in smaller type than the 11 px of
+every other count, with "99+" inside the pill. In light and in dark.
 
 On 0.4.25 the owner saw the arrow off the rail's middle (image #29), the logo on the first icon's
 box (image #30), and "73" in an outlined pill the color of the page (image #31)."""
@@ -22,6 +23,9 @@ if TYPE_CHECKING:
 
 NEAR = 1
 LOGO_ROOM = 8
+# The smallest of lem.css's five text sizes, which a count's number on the rail stays under.
+SMALLEST = 11
+PILL_HEIGHT = 14
 # Text and marks the owner reads apart from what lies under them (WCAG's 3:1 for a mark).
 FILLED = 3
 # The edges of the painted glyph of the rail's arrow, and the inner edges of the rail.
@@ -49,6 +53,15 @@ CONTRAST = """([one, two]) => {
   }
   const [a, b] = [light(one), light(two)].sort((x, y) => y - x)
   return (a + 0.05) / (b + 0.05)
+}"""
+
+
+# The box of the painted number of a pill, and whether the number fits inside the pill.
+NUMBER = """pill => {
+  const range = document.createRange()
+  range.selectNodeContents(pill)
+  const { x, y, width, height } = range.getBoundingClientRect()
+  return [[x, y, width, height], pill.scrollWidth <= pill.clientWidth]
 }"""
 
 
@@ -107,3 +120,35 @@ def test_a_count_is_a_filled_pill_over_its_icons_top_right_corner(
             [pill.evaluate("part => getComputedStyle(part).color"), background(pill)],
         )
         assert words >= FILLED, (index, words)
+
+
+@pytest.mark.parametrize("dark", (False, True), ids=("light", "dark"))
+def test_a_counts_number_is_in_smaller_type_and_99_plus_fits_its_pill(
+    board: Board, window: OpenWindow, *, dark: bool
+) -> None:
+    page = railed(window, board, dark=dark)
+    counted = page.locator("#rail .rbtn:has(em)")
+    expect(counted.first).to_be_visible()
+    for index in range(counted.count()):
+        pill = counted.nth(index).locator("em")
+        size = pill.evaluate("part => parseFloat(getComputedStyle(part).fontSize)")
+        assert size < SMALLEST, (index, size)
+    button = counted.first
+    icon = button.locator("svg.ic")
+    before = box(icon)
+    pill = button.locator("em")
+    pill.evaluate("part => { part.textContent = '99+' }")
+    x, y, width, height = box(pill)
+    assert abs(height - PILL_HEIGHT) <= NEAR, height
+    (n_x, n_y, n_width, n_height), fits = pill.evaluate(NUMBER)
+    assert fits, (x, width, n_x, n_width)
+    assert x <= n_x and n_x + n_width <= x + width, ((x, width), (n_x, n_width))
+    assert abs(n_y + n_height / 2 - (y + height / 2)) <= NEAR, (
+        (y, height),
+        (n_y, n_height),
+    )
+    after = box(icon)
+    assert after == before, (before, after)
+    i_x, i_y, i_width, _ = after
+    assert x < i_x + i_width < x + width, ((x, width), i_x + i_width)
+    assert y < i_y < y + height, ((y, height), i_y)

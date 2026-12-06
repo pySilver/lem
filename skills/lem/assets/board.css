@@ -114,8 +114,10 @@ html, body { height: 100%; overflow: hidden; }
 .rbtn:hover { background: var(--tile-hi); color: var(--fg); }
 .rbtn[aria-current="true"] { background: var(--tile); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--line); }
 .rbtn .ic { font-size: var(--text-xl); }
-/* a count on an icon: a small filled pill over the icon's top-right corner, which moves no icon; "99+" above 99 */
-.rbtn em { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 14px; padding: 0 4px; border-radius: var(--r-pill); font: 600 var(--text-xs)/14px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; text-align: center;
+/* a count on an icon: a small filled pill over the icon's top-right corner, which moves no icon; "99+" above 99.
+   Its number is 10 px, the one size under lem.css's five: the owner asked for it in smaller type than the 11 px of a
+   count elsewhere (task board-quirks-copy-mark-and-spacing, criterion 6) */
+.rbtn em { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 14px; padding: 0 4px; border-radius: var(--r-pill); font: 600 10px/14px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; text-align: center;
   background: var(--dim); color: var(--bg); }
 .rbtn.a-you em, .rbtn.a-bad em { background: var(--ink); }
 .rbtn.a-you, .rbtn.a-bad { color: var(--ink); }

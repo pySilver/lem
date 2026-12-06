@@ -8,7 +8,7 @@
 import { Controller } from '@hotwired/stimulus'
 import { icon, renamed } from '../charts.js'
 
-// the smallest size in CSS pixels at which a chart's words still read, a guess (the board's own smallest text is 11 px)
+// the smallest size in CSS pixels at which a chart's words still read, a guess (the board's own smallest text is 11 px, but the 10 px count on a rail icon)
 const READABLE = 10
 const ZOOM = { min: 0.2, max: 6 }
 
