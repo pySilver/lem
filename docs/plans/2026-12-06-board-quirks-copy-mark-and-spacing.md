@@ -80,7 +80,11 @@ items with no new request; at 170 items this is the page of today.
    icon, and the CSS of `skills/lem/assets/board.css` shows it while `data-js-done` stands, on
    every caller of the macro (the Branch line, the artifacts, "Waits for you", the ways page, the
    backlog); `tools/board-kit/controllers/copy.js` takes the done mark off at a refused copy, also
-   one that comes while an earlier check mark still shows, and the vendor bundle is built again
+   one that comes while an earlier check mark still shows; a fallback whose `execCommand` throws
+   is a refused copy too (today the throw leaves `copy()` before any mark changes). Its
+   `connect()` takes both marks off, so a button that Turbo's cache restored on Back, marked and
+   with no timer of its own, shows the copy icon; a browser case copies, goes to another page
+   before 1.5 s, goes Back, and sees the copy icon. The vendor bundle is built again
    (`built` in `.lem/settings.toml`). The Criteria, Decisions, Review and Checks cards
    (`task/criteria.html`, `task/decision.html`, `task/checks.html`, `parts.html` `row`) and the
    artifacts (`task/artifacts.html`) get the space criteria 2 and 3 name, for what the base still
