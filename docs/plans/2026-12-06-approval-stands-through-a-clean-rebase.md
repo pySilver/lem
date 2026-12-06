@@ -39,16 +39,17 @@ flowchart TD
 
 ## Tasks
 
-1. **The carry of his approval from the tip he approved.** A new fact of the world, gathered in
-   `src/lem/app/landing/world.py` beside `item_carry.proposed`: whether git's merge-tree of
-   `landing.proposed.tip` onto `world.base` is clean and is `world.tree`, with the tip holding
-   origin's base (`world.base_in_tip`). The world is where facts of git come from (`World`'s
-   module says the model starts no process), and `base_seen.seen` already runs one merge-tree
-   in each gather. The new merge-tree runs only where its answer can count (question 4 of the
-   talk): his approval on record is of the tip proposed before, the tip now is another commit,
-   and the tip holds origin's base; else the fact stays unset. The tip proposed before is a
-   commit that git has: Lem pushes the task's branch only in `propose_push`, so origin's task
-   branch holds that tip until the next proposal replaces it. `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
+1. **The carry of his approval from the tip he approved.** A new fact that the propose step
+   gathers in its own `Facts` (`src/lem/app/landing/propose.py`), before `propose.decide`, and
+   passes to `proposal_carry`: whether git's merge-tree of `landing.proposed.tip` onto
+   `world.base` is clean and is `world.tree`, with the tip holding origin's base
+   (`world.base_in_tip`). No other step runs it, since only `propose.decide` reads it (decision 4
+   of the task, from question 4 of the talk). It runs only where its answer can count: his
+   approval on record is of the tip proposed before, the tip now is another commit, and the tip
+   holds origin's base; else the fact stays unset. The tip proposed before is a commit that git
+   has: origin's task branch holds it until the next proposal replaces it, and after a push that
+   a forge error cut, the branch's reflog does; a missing object is `Unanswered`, a loud fault of
+   the propose step. `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
    takes that fact as one more way the tip proposed before carries onto the tip now, and only
    while his approval on record is of that tip (`landing.standing.tip == landing.proposed.tip`):
    so `proposal_carry.carries` keeps his approval, and `carry.read_carries` keeps the merge
@@ -170,8 +171,12 @@ as a claim.
 - **The review's own carry (`based.carried`, `review_cover`) does not change.** The tip that no
   review covers stays not green for that reason; only his approval of it, which already accepted
   that reason, carries. Logged as decision 1 of the task.
-- **No new record field.** The fact is gathered fresh in the world before each proposal, so no
-  record changes form and the two-release rule is not reached.
+- **No new record field.** The fact is gathered fresh by the propose step before each proposal,
+  so no record changes form and the two-release rule is not reached.
+- **Only the propose step runs the new merge-tree** (question 4 of the talk, decision 4 of the
+  task, by the gate: cheap). The options were `world.gather` under the same limit, which each step
+  before the proposal pays and which a missing object stops, and the propose step's own `Facts`.
+  The pick runs it at the one step that reads it.
 
 ## Out of the change
 
