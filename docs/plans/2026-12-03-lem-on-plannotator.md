@@ -74,6 +74,10 @@ flowchart LR
 - The page is `plannotator annotate FILE --gate --json`, shown in an agterm overlay at
   `http://127.0.0.1:PORT/`. **[test]** It needs no proxy and no Tailscale on the same Mac; only
   the Inbox sends a browser to `plannotator.localhost`, which agterm refuses over plain http.
+- The page opens in a `--persistent` overlay, so Plannotator's first-visit choices, which it keeps
+  as cookies of the page's host, stay for `127.0.0.1`: a page on another port showed no dialog
+  again; a page on another host has its own, and a new "news" dialog of an update shows once.
+  **[test]** (2026-12-05, Plannotator 0.29.18, agterm 0.44.1)
 - On a second Mac the page starts with `--tailscale` and the overlay opens its https address.
   **[test]** Pictures of the Mac mini showed on the MacBook's page and in its Inbox.
 - The task's session sends its own question to the Inbox, so that his reply comes back to it, and
@@ -262,11 +266,10 @@ of the board in other words.
   It needs a line that keeps huddle out of a Lem task; the session changes it only on his word.
 - **Kept out of Claude Code.** `plannotator-setup-goal` as a skill: it is a second process for
   the job of Lem's shape. Its pages are not used either (part 3). **[his word]**
-- **Needs an install for Claude Code.** `plannotator-visual-explainer` is in `~/.agents/skills/`,
-  which Claude Code does not read.
+- **Linked for Claude Code.** `plannotator-visual-explainer` is in `~/.agents/skills/`, and
+  `~/.claude/skills/plannotator-visual-explainer` links it there. **[his word]** ("link", 2026-12-05)
 
 ## 10. Not tested
 
-- agterm's `--persistent` against Plannotator's first-visit quiz on an `annotate` page.
 - A small HTML sample in an `annotate` page.
 - What Lem's prompt hook sees of a Start message in a busy task session.

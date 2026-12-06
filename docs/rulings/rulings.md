@@ -270,6 +270,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   reopens this. (2026-11-21, 2026-12-05)
 - **The board sends no push to his phone: the Plannotator Inbox does.** "I see no point in having
   Web Push there. Plannotator Inbox sends pushes already." (2026-12-05)
+- **A page that asks for his decision is visual, structured and short, so that he reads it: a long
+  one gets an approval he did not read.** "Visual and beautifully structured pages with limited
+  number of text will be read by a human. The opposite will not and will lead to blind approvals
+  which I want to avoid a lot." (2026-12-05)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
 - **A newer install replaces Lem's server at once, with no note of its own:** the report of the
