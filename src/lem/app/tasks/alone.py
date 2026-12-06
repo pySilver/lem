@@ -2,11 +2,18 @@
 or on a feature and each of its parts that did not end
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criteria 1, 3, 5 and 6, task 1).
 
-"go alone, plan only" on a task whose plan is committed (on record, or in its branch at the path
-of `lem task plan-file SLUG`, as a restart of its lead reads it before the record says so) or on
-the fast track, which has no plan, works as "go alone", and the line for the owner says so. On a
-feature, a refusal of the feature itself refuses the word; a part whose merge went its way is
-named in the line and keeps its record.
+Whether the task's plan is committed (on record, or in its branch at the path of `lem task
+plan-file SLUG`, as a restart of its lead reads it before the record says so), or the task is on
+the fast track, which has no plan, is read before the write and goes with the word
+(`plan_committed`); the word keeps his "plan only" as he said it, and the write chooses on the
+record it changes, under its lock (`model/task/alone_word.py`). So "go alone, plan only" on a task
+with no stop whose plan is committed works as "go alone"; on a task with a stop it keeps that
+stop. A later "go alone" clears the stop his "go alone, plan only" set, so the task runs to a
+pull request, and keeps a stop he asked for at the open
+(`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, task 1). The line for the owner
+says which, from what the one write did to the task (`alone_one.Went`). On a feature, a refusal
+of the feature itself refuses the word; a part whose merge went its way is named in the line and
+keeps its record.
 """
 
 from pathlib import PurePosixPath
@@ -38,20 +45,40 @@ PLAN_TAKEN = (
     " Its plan is committed, or it is on the fast track, so go alone, plan only works as go "
     "alone."
 )
+STOP_GONE = (
+    " Its stop after the plan, which go alone, plan only set, is gone: it runs to a pull "
+    "request."
+)
+STOP_STAYS = (
+    ' It still stops after its plan for the owner\'s read: "build it" builds it.'
+)
 PAST_MERGE = " The merge of {listed} went its way, and the word changes nothing there."
 ENDED = " {listed} ended, and the word changes nothing there."
 
 
 class Said(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The word on each task it reached, the parts whose merge went its way, the parts that
-    ended (dropped or answered) after the read of the parts, and whether a "plan only" works as
-    "go alone"."""
+    ended (dropped or answered) after the read of the parts, and what it did to the task's stop
+    after the plan: a "plan only" works as "go alone" (`plan_taken`), the stop his "go alone,
+    plan only" set is gone (`stop_cleared`), or a stop stays (`stop_stays`)."""
 
     word: str
     tasks: tuple[alone_one.Went, ...]
     past_merge: tuple[str, ...] = ()
     ended: tuple[str, ...] = ()
     plan_taken: bool = False
+    stop_cleared: bool = False
+    stop_stays: bool = False
+
+    def stop_line(self) -> str:
+        """The sentence on the task's stop after the plan, or none."""
+        if self.stop_cleared:
+            return STOP_GONE
+        if self.stop_stays:
+            return STOP_STAYS
+        if self.plan_taken:
+            return PLAN_TAKEN
+        return ""
 
 
 def on_branch(reach: Reach, task: Task) -> bool:
@@ -83,11 +110,11 @@ def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
     """Say the word on the task `slug`, and on each part of it that did not end: a refusal of
     the task itself refuses the word."""
     record = release.checked(reach.here.where.state, slug)
-    taken = word.plan_only and planned(reach, record)
-    word = replace(word, plan_only=word.plan_only and not taken)
+    word = replace(word, plan_committed=word.plan_only and planned(reach, record))
     targets = reached(reach, record)
+    first = alone_one.gone(reach, targets[0], word)
     went = (
-        alone_one.gone(reach, targets[0], word),
+        first,
         *(alone_parts.part_went(reach, one, word) for one in targets[1:]),
     )
     return Said(
@@ -95,7 +122,9 @@ def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
         tasks=tuple(one for one in went if not isinstance(one, alone_parts.Past)),
         past_merge=alone_parts.named(went, ended=False),
         ended=alone_parts.named(went, ended=True),
-        plan_taken=taken,
+        plan_taken=first.plan_taken,
+        stop_cleared=first.stop_cleared,
+        stop_stays=first.stop_stays,
     )
 
 
@@ -104,8 +133,7 @@ def line(slug: str, done: Said) -> str:
     if not any(one.changed for one in done.tasks):
         return OLDER.format(slug=slug)
     said_line = (WITH_ME if done.word == "with-me" else ALONE).format(slug=slug)
-    if done.plan_taken:
-        said_line += PLAN_TAKEN
+    said_line += done.stop_line()
     if done.past_merge:
         said_line += PAST_MERGE.format(listed=", ".join(done.past_merge))
     if done.ended:

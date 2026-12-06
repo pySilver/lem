@@ -1,0 +1,218 @@
+"""A later "go alone" on a task: it clears the stop after the plan that his "go alone, plan only"
+set, so the task runs to a pull request, and keeps a stop he asked for at the open or by the word
+said again (criteria 1, 2, 4 and 5 of
+`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, task 1)."""
+
+from datetime import timedelta
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from fakes.records import record
+from lem.app.decisions.writing import updated
+from lem.app.tasks import alone
+from lem.model.task import alone_word, build_word
+from lem.records.record import Record
+from lem.records.work import Plan
+from lem.store import places
+from unit.asks import world as asks
+from unit.owner import alone_world
+from unit.owner.alone_world import LATER, MORNING, World
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+EXPORT = "export-notes"
+# Criterion 2's line, word for word.
+CLEARED_LINE = (
+    "export-notes goes alone: Lem takes the recommended option of each question for the owner, "
+    "and the merge is his. Its stop after the plan, which go alone, plan only set, is gone: it "
+    "runs to a pull request."
+)
+STAYS = 'It still stops after its plan for the owner\'s read: "build it" builds it.'
+TAKEN = "works as go alone"
+NOON = LATER + timedelta(hours=2)
+# A task record of Lem 0.4.25 after "go alone, plan only": its stop has no `plan_only_word`.
+OLD_TASK: dict[str, object] = {
+    "slug": EXPORT,
+    "ask": "export the notes in order",
+    "opened": "2026-12-05T07:00:00Z",
+    "status": "building",
+    "since": "2026-12-05T07:00:00Z",
+    "plan_only": True,
+    "mode": "alone",
+    "mode_since": "2026-12-05T08:00:00Z",
+}
+OLD_RECORD: dict[str, object] = {
+    "schema": 1,
+    "release": "0.4.25",
+    "revision": 3,
+    "task": OLD_TASK,
+    "landing": None,
+    "journal": [],
+}
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> World:
+    """The task export-notes in its interview, with no plan committed yet."""
+    found = alone_world.world_of(tmp_path / "shop")
+    asks.task(found.checkout, slug=EXPORT)
+    return found
+
+
+def opened_with_plan_only(tmp_path: Path) -> World:
+    """The task export-notes, opened with "plan only"."""
+    found = alone_world.world_of(tmp_path / "shop")
+    asks.task(found.checkout, slug=EXPORT, plan_only=True)
+    return found
+
+
+def plan_committed(world: World) -> None:
+    """The lead commits the plan of export-notes."""
+    plan = Plan(path="docs/plans/2026-12-06-export-notes.md")
+    updated(
+        world.checkout / places.STATE,
+        EXPORT,
+        lambda before: replace(before, task=replace(before.task, plan=plan)),
+    )
+
+
+def stop(world: World) -> tuple[bool, bool]:
+    """The stop after the plan of export-notes on its record: `plan_only`, `plan_only_word`."""
+    task = world.read(EXPORT).task
+    return task.plan_only, task.plan_only_word
+
+
+def test_a_later_go_alone_clears_the_stop_his_plan_only_set(world: World) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    assert world.read(EXPORT).task.plan_only
+    later = world.said("alone", LATER, EXPORT)
+    assert not world.read(EXPORT).task.plan_only
+    assert stop(world) == (False, False)
+    assert (later.stop_cleared, later.stop_stays, later.plan_taken) == (
+        True,
+        False,
+        False,
+    )
+    assert world.read(EXPORT).task.mode == "alone"
+
+
+def test_the_line_of_the_later_go_alone_says_the_stop_is_gone(world: World) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    later = world.said("alone", LATER, EXPORT)
+    assert alone.line(EXPORT, later) == CLEARED_LINE
+
+
+def test_a_stop_of_the_open_stays_after_a_later_go_alone(tmp_path: Path) -> None:
+    world = opened_with_plan_only(tmp_path)
+    went = world.said("alone", MORNING, EXPORT)
+    assert stop(world) == (True, False)
+    assert (went.stop_stays, went.stop_cleared) == (True, False)
+    said_line = alone.line(EXPORT, went)
+    assert said_line.endswith(f" {STAYS}")
+    assert "is gone" not in said_line
+
+
+def test_a_stop_of_the_open_stays_after_plan_only_then_go_alone(tmp_path: Path) -> None:
+    world = opened_with_plan_only(tmp_path)
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    assert stop(world) == (True, False)
+    went = world.said("alone", LATER, EXPORT)
+    assert stop(world) == (True, False)
+    assert alone.line(EXPORT, went).endswith(f" {STAYS}")
+
+
+def test_plan_only_said_again_on_a_committed_plan_keeps_the_stop(world: World) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    plan_committed(world)
+    again = world.said("alone", LATER, EXPORT, plan_only=True)
+    assert stop(world) == (True, True)
+    assert (again.plan_taken, again.stop_stays, again.stop_cleared) == (
+        False,
+        True,
+        False,
+    )
+    said_line = alone.line(EXPORT, again)
+    assert TAKEN not in said_line
+    assert said_line.endswith(f" {STAYS}")
+
+
+def test_plan_only_on_a_committed_plan_with_no_stop_still_works_as_go_alone(
+    world: World,
+) -> None:
+    plan_committed(world)
+    went = world.said("alone", MORNING, EXPORT, plan_only=True)
+    assert stop(world) == (False, False)
+    assert went.plan_taken
+    assert TAKEN in alone.line(EXPORT, went)
+
+
+def test_a_stop_his_word_saved_after_the_read_stays_under_plan_only_on_a_committed_plan() -> (
+    None
+):
+    """The read saw no stop and a committed plan; before the write, his earlier "go alone, plan
+    only" saved its stop. The choice is made on the record the write changes."""
+    saved = record(
+        EXPORT,
+        status="building",
+        mode="alone",
+        mode_since=MORNING,
+        plan_only=True,
+        plan_only_word=True,
+    )
+    word = alone_word.Word(
+        said=alone_word.ALONE, at=LATER, plan_only=True, plan_committed=True
+    )
+    after, _ = alone_word.went(saved, word, LATER)
+    assert (after.task.plan_only, after.task.plan_only_word) == (True, True)
+    told = word.stopped(saved.task, after.task)
+    assert told == alone_word.Stop(stays=True)
+
+
+def test_with_me_between_the_two_words_keeps_the_stop_and_go_alone_still_clears_it(
+    world: World,
+) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    back = world.said("with-me", LATER, EXPORT)
+    assert stop(world) == (True, True)
+    assert not back.stop_cleared
+    went = world.said("alone", NOON, EXPORT)
+    assert stop(world) == (False, False)
+    assert alone.line(EXPORT, went) == CLEARED_LINE
+
+
+def test_build_it_clears_the_stop_and_its_mark() -> None:
+    waiting = record(
+        EXPORT, status="planned", mode="alone", plan_only=True, plan_only_word=True
+    )
+    built = build_word.built(waiting, line="the owner builds the plan", now=LATER)
+    assert (built.task.plan_only, built.task.plan_only_word) == (False, False)
+
+
+def test_a_stop_on_a_record_of_lem_0_4_25_stays_after_go_alone_and_keeps_its_keys() -> (
+    None
+):
+    old = msgspec.convert(OLD_RECORD, Record)
+    assert (old.task.plan_only, old.task.plan_only_word) == (True, False)
+    word = alone_word.Word(said=alone_word.ALONE, at=LATER)
+    after, _ = alone_word.went(old, word, LATER)
+    assert after.task.plan_only
+    assert word.stopped(old.task, after.task) == alone_word.Stop(stays=True)
+    written = msgspec.to_builtins(after)
+    assert set(OLD_RECORD) <= set(written)
+    assert set(OLD_TASK) <= set(written["task"])
+    assert written["task"]["plan_only"] is True
+
+
+def test_a_stop_his_word_set_is_written_in_keys_lem_0_4_25_reads() -> None:
+    word = alone_word.Word(said=alone_word.ALONE, at=LATER, plan_only=True)
+    after, _ = alone_word.went(record(EXPORT, status="building"), word, LATER)
+    written = msgspec.to_builtins(after)
+    assert (written["task"]["plan_only"], written["task"]["plan_only_word"]) == (
+        True,
+        True,
+    )
+    assert set(OLD_TASK) <= set(written["task"])
