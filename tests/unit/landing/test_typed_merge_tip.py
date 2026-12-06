@@ -14,11 +14,12 @@ from lem.app.landing import frame
 from lem.app.landing import next as next_step
 from lem.board.views.inbox_read import Delivery, Inbox, Receipt, Saved, Sent
 from lem.cli.land import next as next_command
-from lem.model.landing import merge_asked
+from lem.model.landing import merge, merge_asked, merge_call
 from lem.model.landing.world import Rules
+from lem.records.landing.merge import Refused
 from lem.store import tasks
 from unit.landing.merges import BY_OWNER, facing, opened
-from unit.landing.worlds import TIP
+from unit.landing.worlds import MOMENT, TIP, TREE
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
 
     import pytest
 
+    from lem.records.record import Record
     from lem.store.places import Workspace
 
 SLUG = "fix-the-login"
@@ -38,12 +40,16 @@ SOON = (
 
 
 def next_of(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inbox_tip: str | None
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    inbox_tip: str | None,
+    record: Record | None = None,
 ) -> dict[str, Any]:
-    """What `lem land next` prints of an open task whose merge waits for the owner, with the
-    tip `inbox_tip` of the merge question his Inbox holds."""
+    """What `lem land next` prints of an open task whose merge waits for the owner (`record`,
+    else one with no refusal), with the tip `inbox_tip` of the merge question his Inbox
+    holds."""
     where = workspace(tmp_path / "repo")
-    made = tasks.create(where.state, opened())
+    made = tasks.create(where.state, record or opened())
     monkeypatch.setattr(frame, "bound", Mock())
     monkeypatch.setattr(next_step, "gather", lambda *_, **__: facing(rules=OWNERS))
     said = next_step.due_now(where.checkout, made.task.slug, inbox_tip)
@@ -71,6 +77,28 @@ def test_criterion_5_a_typed_merge_of_the_older_tip_merges_nothing() -> None:
     why = merge_asked.tip_why(opened(), typed, facing(rules=OWNERS))
     assert why == f"the owner's merge names {OLDER}, and the proposal is {TIP}"
     assert merge_asked.tip_why(opened(), BY_OWNER, facing(rules=OWNERS)) is None
+
+
+def test_after_githubs_refusal_his_typed_merge_passes_the_refused_proposed_tip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GitHub refused the merge of the proposed tip, so the server sent the refusal as a note
+    and holds no merge question of it: his typed "merge" passes that tip, and it merges."""
+    refused = Refused(
+        tip=TIP, source="github", kind="rule", line="checks", by="owner", at=MOMENT
+    )
+    record = opened(refused=refused)
+    for held in (None, OLDER):
+        printed = next_of(tmp_path / str(held), monkeypatch, held, record)
+        assert (printed["result"]["step"], printed["result"]["inbox_tip"]) == (
+            "merge",
+            TIP,
+        )
+        assert "say" not in printed
+    typed = replace(BY_OWNER, tip=printed["result"]["inbox_tip"])
+    world = facing(rules=OWNERS)
+    assert merge_asked.tip_why(record, typed, world) is None
+    assert isinstance(merge.decide(record, world, typed, TREE), merge_call.Merging)
 
 
 def written(where: Workspace, *sent: tuple[str, str | None]) -> None:
