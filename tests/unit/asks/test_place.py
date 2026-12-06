@@ -37,14 +37,16 @@ from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
 from lem.records.task import Shape
 from lem.store import busy as busy_file
-from lem.store import places
+from lem.store import places, tasks
 from unit.asks import world
 from unit.criteria.world import FULL, SMALL
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.app.decisions.writing import Change
     from lem.records.asks import Ask
+    from lem.records.record import Record
     from lem.records.task import Task
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
@@ -306,6 +308,38 @@ def test_a_busy_said_between_the_check_and_the_write_takes_the_ask_in_that_write
     ]
     assert done.guesses_due == ()
     assert "goes alone" in done.say
+    assert fake.messages == []
+    assert kept.unsent(world.read(checkout)) == ()
+
+
+@pytest.fixture
+def busy_at_the_update(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The owner says "busy" after the write of the ask was made and before the task's lock
+    takes it: his sweep finds nothing to change on the task, so the record keeps its revision."""
+    update = tasks.update
+
+    def said_busy(state: Path, slug: str, change: Change, expect: int) -> Record:
+        busy()
+        return update(state, slug, change, expect)
+
+    monkeypatch.setattr(tasks, "update", said_busy)
+
+
+@pytest.mark.usefixtures("busy_at_the_update")
+def test_a_busy_said_between_the_make_and_the_update_takes_the_ask_in_that_write(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    done = put_file(checkout, fake, world.INTERVIEW_ASK)
+    assert isinstance(done, put_alone.Took)
+    ask = world.ask_of(checkout)
+    assert [(one.state, one.went_alone) for one in ask.questions] == [
+        ("withdrawn", True)
+    ] * 3
+    assert [(one.number, one.chose) for one in done.picks] == [
+        (1, "A"),
+        (2, "Yes"),
+        (3, "Date and Title"),
+    ]
     assert fake.messages == []
     assert kept.unsent(world.read(checkout)) == ()
 
