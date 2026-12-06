@@ -55,7 +55,9 @@ class Task(Frozen, frozen=True, kw_only=True):
     words; `part_of` is the feature whose branch a part starts from and lands on; `mode` is the
     owner's own word on the task, `alone` from his "go alone" or a night's open, `with-owner`
     from his "with me" or by default, with its moment in `mode_since` (none by default), and
-    `plan_only` that it stops after its plan, which "go alone, plan only" sets too; whether it
+    `plan_only` that it stops after its plan, which "go alone, plan only" sets too, with
+    `plan_only_word` when that word set it, so that a later "go alone" clears it while a stop
+    of the open stays (a record with no `plan_only_word` holds a stop of the open); whether it
     goes alone now also reads his "busy" (`model/owner/alone.py`); `owner_careful` is when the owner
     said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
     said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
@@ -78,6 +80,7 @@ class Task(Frozen, frozen=True, kw_only=True):
     ticket: Ticket | None = None
     night: Day | None = None
     plan_only: bool = False
+    plan_only_word: bool = False
     after: tuple[Slug, ...] = ()
     order: str | None = None
     part_of: Slug | None = None
