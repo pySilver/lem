@@ -1,9 +1,10 @@
 """Whether a task that goes alone by the owner's "busy" still owes him something, which the same
-"busy" heard again from a joined machine sweeps (`app/owner/busy_task.py`;
-`docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2): a question of his open that the sweep
-takes, or an effect of its asks still due. A task that owes nothing is not swept, so a look of the
-joined machines, which may run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), reads no
-Inbox and writes no record for it.
+"busy" heard again from a joined machine, or tried again at a look of the board server's Inbox
+poll, sweeps (`app/owner/busy_task.py`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2;
+`addons/inbox/busy_retry.py`): a question of his open that the sweep takes, or an effect of its
+asks still due. A task that owes nothing is not swept, so a look of the joined machines, which may
+run every 5 seconds (`addons/peers/look.py`, `LIST_FRESH`), or of the Inbox, every 10 seconds
+(`addons/inbox/schedule.py`, `INTERVAL`), reads no Inbox and writes no record for it.
 """
 
 from functools import partial
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
     from lem.records.busy import Busy
     from lem.records.record import Record
+    from lem.records.task import Task
 
 
 def taken_by_sweep(ask: Ask, *, criteria_his: bool) -> bool:
@@ -26,8 +28,14 @@ def taken_by_sweep(ask: Ask, *, criteria_his: bool) -> bool:
 
 def asked(record: Record, *, criteria_his: bool) -> bool:
     """Whether a question of the owner's that the sweep takes is open in the task's record."""
+    return open_in(record.task, criteria_his=criteria_his)
+
+
+def open_in(task: Task, *, criteria_his: bool) -> bool:
+    """Whether a question of the owner's that the sweep takes is open in the task: also what
+    keeps his wait's row while a sweep could not take it (`model/owner/turns.py`)."""
     picked = partial(taken_by_sweep, criteria_his=criteria_his)
-    return any(map(picked, record.task.asks))
+    return any(map(picked, task.asks))
 
 
 def effect_due(record: Record) -> bool:

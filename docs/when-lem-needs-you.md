@@ -150,6 +150,11 @@ Five words let tasks go on without you, and bring them back to you:
   computer [joined to the board](two-computers.md#two-computers-one-address). A task that you open while
   you are busy starts alone. A ticket or an item that another person wrote waits for your yes to
   its criteria until you say "go alone" on that task. The board shows "You are busy since 08:00."
+  If Lem cannot take the question of a task, Lem tells you the task and the reason. A reason can
+  be that your Inbox does not run. The task keeps its row in "Waits for you". While
+  you are busy, the board server tries the task again each time it looks at your Inbox. At the
+  first try that your Inbox answers, the task goes alone and its row goes away. After "back",
+  the question stays yours.
 - **"back"**: each task that went alone only because you were busy asks you again. A task with
   its own "go alone" stays alone until your "with me" on it.
 

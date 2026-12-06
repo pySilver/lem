@@ -23,14 +23,15 @@ if TYPE_CHECKING:
 WHY: WakeWhy = "owner"
 
 
-def woken(here: Here, slug: str, now: datetime) -> bool:
-    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it; a
-    wake the terminal did not take goes on record as `Missed`, and is no wake."""
+def woken(here: Here, slug: str, now: datetime) -> tuple[bool, str | None]:
+    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it:
+    whether it got the line, and the terminal's words when it did not take the wake, which goes
+    on record as `Missed` and is no wake."""
     newest = log.newest_open(log.read(here.folder(slug)))
     if newest is None or log.same(newest.session, here.caller):
-        return False
+        return False, None
     try:
-        return waking.carried(here, slug, now) and (
+        woke = waking.carried(here, slug, now) and (
             waking.wake(here, slug, WHY, None, now).woke
         )
     except (Unanswered, seen.Unlisted) as error:
@@ -39,4 +40,5 @@ def woken(here: Here, slug: str, now: datetime) -> bool:
             here.folder(slug),
             Missed(at=now, session=newest.session, why=WHY, said=said),
         )
-        return False
+        return False, said
+    return woke, None

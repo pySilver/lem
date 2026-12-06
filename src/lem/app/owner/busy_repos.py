@@ -1,10 +1,12 @@
 """What the owner's "busy" does in one repository of the machine's board: the merge marks, then,
 once the file says busy, the sweep of each task that goes alone by it
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1; `busy.py`). The same "busy"
-heard again from a joined machine writes no mark: it sweeps only each task that still owes the
+heard again from a joined machine, or tried again at a look of the board server's Inbox poll
+(`addons/inbox/busy_retry.py`), writes no mark: it sweeps only each task that still owes the
 owner something, wakes a task's session only when it changed the task, and binds no reach in a
 repository where none does (`owed`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, task 2;
-`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2)."""
+`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2;
+`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 2)."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING

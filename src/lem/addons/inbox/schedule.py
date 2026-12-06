@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import week, words, workspace
+from lem.addons.inbox import busy_retry, week, words, workspace
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -38,8 +38,9 @@ class Target(Frozen, frozen=True, kw_only=True):
 def cycle(targets: Targets, report: Report) -> None:
     """One failure does not keep another workspace from its Inbox. The owner's words of every
     workspace are taken first, before the look of any (`words.py`), so of the "busy" and "back"
-    he said in all of them only the newest runs. The look's moment is the kernel's clock, and
-    the weekly digest reads it in the machine's local time."""
+    he said in all of them only the newest runs. After the look of every workspace, a "busy" in
+    force is tried again (`busy_retry.py`). The look's moment is the kernel's clock, and the
+    weekly digest reads it in the machine's local time."""
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:
@@ -47,15 +48,21 @@ def cycle(targets: Targets, report: Report) -> None:
         return
     report("*", None)
     now = clock.now()
-    for target, said in zip(listed, heard_of(listed, now), strict=True):
+    looked = tuple(
         reported(report, target, now, said)
+        for target, said in zip(listed, heard_of(listed, now), strict=True)
+    )
+    busy_retry.passed(listed, looked, report)
 
 
-def reported(report: Report, target: Target, now: Moment, said: str | None) -> None:
+def reported(
+    report: Report, target: Target, now: Moment, said: str | None
+) -> str | None:
     """Look at one workspace, and report its problem beside the line `said` of the owner's
-    words in it."""
-    name = target.name or target.where.checkout.name
-    report(name, workspace.joined_line(problem_of(target, now), said))
+    words in it: the line reported, which the try again of "busy" keeps beside its own."""
+    line = workspace.joined_line(problem_of(target, now), said)
+    report(target.name or target.where.checkout.name, line)
+    return line
 
 
 def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:

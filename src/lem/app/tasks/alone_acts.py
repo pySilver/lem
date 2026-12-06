@@ -13,6 +13,11 @@ carries the note, which `lem ask took SLUG --inbox REPLY` gives again while the 
 withdrawals it put due run, and a word said outside the task's live session wakes it with `lem:
 SLUG owner`; a wake the terminal does not take goes on record, and the board's server sends it
 again (`app/sessions/owner_wake.py`).
+
+The sweep of "busy" takes his replies through `alone_unanswered.py`, where a read that gives no
+answer leaves that task with why, and every word wakes the session through it, where a wake that
+gives no answer is said on the word's result
+(`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 1).
 """
 
 from typing import TYPE_CHECKING
@@ -115,7 +120,8 @@ def ran(reach: Reach, saved: Record) -> tuple[str, ...]:
     return due.ran(reach.here.where.state, saved.task.slug, reach.inbox)
 
 
-def woken(here: Here, slug: str, now: datetime) -> bool:
-    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it; a
-    wake the terminal did not take is on record as missed, and is no wake."""
+def woken(here: Here, slug: str, now: datetime) -> tuple[bool, str | None]:
+    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it:
+    whether it got the line, and the terminal's words when it did not take the wake, which is on
+    record as missed and is no wake."""
     return owner_wake.woken(here, slug, now)

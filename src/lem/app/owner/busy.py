@@ -20,16 +20,22 @@ stopped first one did not, also in the same whole second. A "busy" that did not 
 from his Inbox or a joined machine, wakes only a task whose record the sweep changed
 (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2, decision 2).
 
-The same "busy" that a joined machine holds too is swept again at each look of the two
-(`busy_repos.owed`; `docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 2): no mark and
-no write of the file, only the sweep of each task that goes alone by it and still owes him a
-question or an effect, so a question that stayed open because the Inbox did not answer is taken
-later; it wakes a task's session only when it changed the task.
+The same "busy" is swept again at each look of the board server's Inbox poll while the Inbox
+runs (`addons/inbox/busy_retry.py`; `docs/plans/2026-12-06-busy-line-names-what-was-left.md`,
+criterion 3), and, when a joined machine holds it too, at each look of the two
+(`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 2): no mark and no write of the file,
+only the sweep of each task that goes alone by it and still owes him a question or an effect
+(`busy_repos.owed`), so a question that stayed open because the Inbox did not answer is taken
+later; it wakes a task's session only when it changed the task. After "back", nothing is swept
+again: a question that the sweep could not take stays his.
+
+The line of "busy" names each task the sweep left, with why, and each repository it could not
+reach (`busy_left.py`; `docs/plans/2026-12-06-busy-line-names-what-was-left.md`, criterion 1).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import busy_task
+from lem.app.owner import busy_left, busy_task
 from lem.app.owner.busy_marks import going
 from lem.app.owner.busy_repos import Binder, Swept, reached, sweep_of
 from lem.kernel import clock
@@ -128,8 +134,8 @@ def backed(home: Path, checkouts: tuple[Path, ...], heard: Busy) -> Heard:
 
 
 def line_of(said: Busy, done: Heard) -> str:
-    """The line for the owner after his word `said`: "busy" or "back" in force, or that a word
-    older than the one in the file changes nothing."""
+    """The line for the owner after his word `said`: "busy" in force with each task it left,
+    "back" in force, or that a word older than the one in the file changes nothing."""
     since = clock.minute(done.since)
     if done.word != said.word:
         return (
@@ -138,4 +144,4 @@ def line_of(said: Busy, done: Heard) -> str:
         )
     if done.word == "back":
         return BACK
-    return f"The owner is busy since {since}: every task of this machine goes alone."
+    return busy_left.line(since, done.repositories)
