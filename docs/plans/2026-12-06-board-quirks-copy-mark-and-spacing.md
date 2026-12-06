@@ -27,10 +27,21 @@ Size: full, because the ask holds thirteen changes of the board's look across th
    1. The owner drags the sidebar's edge to 280 px.
    2. He reloads the board: the sidebar is 280 px.
    3. He drags it to 100 px: it stops at 168 px.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_sidebar_width.py::test_the_sidebar_opens_at_200_px_and_keeps_a_dragged_width_after_a_reload` in `tests/browser/test_sidebar_width.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_sidebar_width.py::test_a_drag_of_the_sidebar_across_the_stages_narrow_line_moves_the_panel_with_it` in `tests/browser/test_sidebar_width.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_service.py::test_the_cookie_keeps_the_sidebars_width_and_an_old_cookie_with_none_still_reads` in `tests/unit/board/service/test_service.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_the_shell_takes_the_sidebars_width_that_the_cookie_keeps` in `tests/unit/board/pages/test_the_frame.py`
 5. The collapsed sidebar shows its chevron with the same space on its left and its right (image #29), and the Lem logo has at least 8 px of space below it before the first menu item (image #30).
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_rail.py::test_the_rails_arrow_has_even_space_and_the_logo_room_below_it` in `tests/browser/test_rail.py`
 6. The count on a sidebar icon is a small filled pill on the icon's top-right corner, in smaller type, over the icon's corner and not beside it, and it does not move the icon. The backlog icon with 73 items shows "73"; with 120 items it shows "99+".
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_rail.py::test_a_count_is_a_filled_pill_over_its_icons_top_right_corner` in `tests/browser/test_rail.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_a_count_on_a_rail_icon_says_99_plus_above_99` in `tests/unit/board/pages/test_the_frame.py`
 7. Lem's version shows on the right side of the footer, on the line of the "live" sign, and no longer in the sidebar's foot. It shows also while the sidebar is collapsed: "Lem 0.4.25" stands at the footer's right end.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_live_sign.py::test_the_release_of_lem_stands_at_the_footers_right_end_on_the_signs_line` in `tests/browser/test_live_sign.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_live_sign.py::test_the_release_keeps_the_signs_line_on_a_phone_with_the_details_and_a_long_warning` in `tests/browser/test_live_sign.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_the_footer_names_the_release_of_lem_and_the_sidebar_does_not` in `tests/unit/board/pages/test_the_frame.py`
 8. The Tasks header has no "land on main": it shows "Tasks" and the search button. The sidebar's repository hover still says "lem · tasks land on main".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_the_frame.py::test_the_sidebars_repository_hover_names_the_base_and_the_bar_does_not` in `tests/unit/board/pages/test_the_frame.py`
 9. The backlog's filter pills have space between them across and between their lines at every width: at 375 px the second line ("Where no longer resolves 14") does not touch the first (image #32).
 10. "Read again" shows that it reads: its icon turns from the click until the read page arrives, then stops. The key R does the same.
 11. Each backlog item shows its file path on one line that scrolls sideways when it is longer than the box, and a button "Copy start command" that copies `/lem new PATH`. A reviewer's item that waits has a second button, "Copy drop command", that copies `lem proposals drop PATH`. The buttons only copy: they run nothing. The key S still copies the start command.
