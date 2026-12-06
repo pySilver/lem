@@ -284,7 +284,9 @@ says. `owner` follows his word: his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"), or his "go alone", "go alone, plan
 only", "with me" or "busy" said outside this session, which ran already: read `alone`,
 `plan_only`, `criteria_his` and `guesses_due` in `lem task show SLUG`, log your guess for each
-question of `guesses_due`, and go on where the task stands (`SKILL_DIR/stages/correct.md`). An approval of the criteria that
+question of `guesses_due`, take each reply that `lem ask show SLUG` lists with `lem ask took SLUG
+--inbox REPLY` (his note on the criteria from before the word is one, which step 1 of "Without
+him" in `SKILL_DIR/stages/interview.md` reads), and go on where the task stands (`SKILL_DIR/stages/correct.md`). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
 start of the build; a task he parked ends this session ("The end"). `inbox` says that his reply
 came to the owner's Inbox in a thread whose session no longer runs the task: run `lem ask show

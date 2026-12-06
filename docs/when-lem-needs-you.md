@@ -131,8 +131,10 @@ at the interview or the criteria: it approves its own criteria without you.
 Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
-  that waits for you goes out of your Inbox, with a line that says that you said go alone. The
-  task takes the recommended option, and Lem records it as a decision of Lem's. A question with no
+  that waits for you goes out of your Inbox, with a line that says that you said go alone. A note
+  on the criteria that you wrote before the word keeps the question of the criteria until the
+  task reads your note. When your note changes a criterion, the task changes the
+  criteria before it approves them. The task takes the recommended option, and Lem records it as a decision of Lem's. A question with no
   recommended option takes the guess of the task. Lem sends no later question of the task, and
   takes its option the same way. The personas read the criteria, the ladder settles each
   criterion that they flag, and Lem approves the criteria. The task goes on to a pull request.

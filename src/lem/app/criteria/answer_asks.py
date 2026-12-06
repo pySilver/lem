@@ -47,13 +47,14 @@ def with_asks(change: Change, given: Given, current: Record) -> Record:
 
 
 def ran(state: Path, slug: str, plannotator: Plannotator, on_record: str) -> None:
-    """Run what the criteria's asks owe; refused, with what is on record, when one fails."""
+    """Run each effect the task's asks owe, the criteria's asks' among them; refused, with what
+    is on record and each effect that failed, when one fails."""
     failed = due.ran(state, slug, plannotator)
     if not failed:
         return
     why = "; ".join(failed)
     raise Refusal(
         "ask-effect-due",
-        f"{on_record}, and the withdrawal of the criteria's question stays due: {why}",
+        f"{on_record}, and an effect the task's questions owe did not run and stays due: {why}",
         f"once the Inbox runs (lem doctor), lem ask show {slug} runs it again",
     )

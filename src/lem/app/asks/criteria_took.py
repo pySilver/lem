@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.asks import criteria_read
 from lem.app.asks.took_out import CriteriaTook, Took, words_of
 from lem.app.criteria import answer_no, answer_yes, approve
@@ -142,13 +144,22 @@ def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaToo
 
 
 def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took:
-    """Take his answer `read` to the criteria's ask, which came from `came`."""
+    """Take his answer `read` to the criteria's ask, which came from `came`, with each Inbox
+    reply that carries a note of his."""
     pick, notes, approved = read
-    reading = criteria_rule.reading(pick, words_of(notes), approved=approved)
-    said = acted(
-        where, ask, Answered(reading=reading, pick=pick, approved=approved), came
+    answer = Answered(
+        reading=criteria_rule.reading(pick, words_of(notes), approved=approved),
+        pick=pick,
+        approved=approved,
     )
-    return Took(task=where.slug, notes=notes, criteria=said)
+    said = acted(where, ask, answer, came)
+    return Took(
+        task=where.slug,
+        notes=notes,
+        criteria=replace(
+            said, replies=tuple(dict.fromkeys(one.reply for one in notes if one.reply))
+        ),
+    )
 
 
 def from_page(
