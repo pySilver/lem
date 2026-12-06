@@ -138,7 +138,7 @@ What holds for every builder, unless your job says otherwise as above:
    refusal by another tool: your reply is then the whole report, and the one who started you
    keeps the file. A brief that gives the report its own form and says that your reply is the
    report (the fast track's) names no file, and you write none.
-10. **Leave no file of your own runs.** Before you report, in every job, `git status --short` is
+10. **Leave no file of your own runs.** Before you report, in your worktree, `git status --short` is
     empty: commit what you meant, remove what your runs left, never one you did not make. The
     landing refuses a worktree with a file nobody committed. When another builder runs, the check
     covers only your paths: commit or remove no file of its task, and a test that fails in its
