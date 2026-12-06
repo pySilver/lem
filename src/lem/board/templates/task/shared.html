@@ -4,7 +4,7 @@
 {%- endmacro %}
 {% macro facts(parts, native, cls='facts') -%}
 {% if parts %}<dl class="{{ cls }}">{% for fact in parts %}
-<div class="fact{% if fact.yours %} a-you{% endif %}" style="display: contents" id="fact-{{ fact.key }}"{% if fact.title %} title="{{ fact.title }}"{% endif %}>
+<div class="fact{% if fact.yours %} a-you{% endif %}" id="fact-{{ fact.key }}"{% if fact.title %} title="{{ fact.title }}"{% endif %}>
 <dt>{{ fact.term }}</dt><dd>
 {% if fact.bold %}<b>{{ fact.bold }}</b> {% endif %}
 {% if fact.text %}{% if fact.mono %}<code>{{ fact.text }}</code>{% else %}{{ fact.text | inline | safe }}{% endif %}{% endif %}

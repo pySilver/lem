@@ -67,8 +67,10 @@ def ended_at(world: World, where: standing.Standing) -> When:
 
 
 def newer_link(world: World, count: int) -> Link:
-    """The way back to the ended tasks that have their card in Done."""
+    """The way back to the ended tasks that have their card in Done, with the clock of Done's
+    way to the older ones (`tasks.older_link`)."""
     verb = "is" if count == 1 else "are"
     newer = names.plural(count, "newer one")
+    label = f"the {newer} {verb} in Done"
     base = world.viewer.base
-    return Link(href=f"{base}/", label=f"the {newer} {verb} in Done")
+    return Link(href=f"{base}/", label=label, icon="clock")

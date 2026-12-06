@@ -25,8 +25,11 @@
 {% macro document(part) -%}
 <div class="md" id="{{ part.id }}" data-keep="{{ part.id }}" data-controller="markdown" data-markdown-key-value="{{ part.id }}"{% if part.media %} data-markdown-media-value="{{ part.media }}"{% endif %}{% if part.folder %} data-markdown-dir-value="{{ part.folder }}"{% endif %}><template>{{ part.text }}</template></div>
 {%- endmacro %}
+{% macro mark(name) -%}
+{% if name %}<span class="fi">{{ icon(name) }}</span>{% else %}<span></span>{% endif %}
+{%- endmacro %}
 {% macro row(part) -%}
-<div class="ev a-{{ part.look }}" id="{{ part.id }}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ icon(part.icon) }}<div><b>{{ part.head | inline | safe }}</b>{% if part.text %} {{ part.text | inline | safe }}{% endif %}{% for sub in part.subs %}<div class="ev-sub">{{ sub | inline | safe }}</div>{% endfor %}</div>{% if part.time %}<time>{{ part.time }}</time>{% endif %}</div>
+<div class="row ev a-{{ part.look }}" id="{{ part.id }}"{% if part.title %} title="{{ part.title }}"{% endif %}>{{ mark(part.icon) }}<div class="rtext"><b>{{ part.head | inline | safe }}</b>{% if part.text %} {{ part.text | inline | safe }}{% endif %}{% for sub in part.subs %}<div class="sub ev-sub">{{ sub | inline | safe }}</div>{% endfor %}</div>{% if part.time %}<time class="rtime">{{ part.time }}</time>{% endif %}</div>
 {%- endmacro %}
 {% macro note(part) -%}
 {% if part %}<div class="act-note a-{{ part.look }}" role="status">{{ icon(part.icon) }}<div>{{ part.said | inline | safe }}</div></div>{% endif %}

@@ -46,7 +46,10 @@ def test_done_keeps_every_ended_task_and_the_ones_after_its_newest_20_are_the_ol
         "task-01",
         "task-00",
     ]
-    assert page.newer.label == "the 20 newer ones are in Done"
+    assert (page.newer.label, page.newer.icon) == (
+        "the 20 newer ones are in Done",
+        "clock",
+    )
     assert page.empty is None
     none = older.older(world(*map(seen, ended(20))))
     assert (none.rows, none.empty) == (
