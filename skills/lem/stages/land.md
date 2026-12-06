@@ -303,7 +303,7 @@ turns true, say its `say` once.
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
-   `criteria-silent`, `own-item`): read `stages/land-repair.md` now and follow it.
+   `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
    standing word for this push and this pull request, and asking here stops the task one step
@@ -312,6 +312,7 @@ turns true, say its `say` once.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
    words. Then `lem land next SLUG`, at once: `merge-review` is step 7.
+   When it names the merge instead: read `stages/land-again.md` now and follow it.
 7. **The merge agent**, for every proposed task, the fast track's too. `lem land merge-review SLUG`
    fetches the base, keeps the merge agent's dispatch on the task's record and publishes its brief,
    `merge-brief-TIP-BASE-ROUND-N.md` in the task directory, and its `result` names the brief

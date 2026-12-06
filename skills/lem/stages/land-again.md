@@ -40,10 +40,7 @@ waits for him as `stages/land-owner.md` says: "Waits for you" shows "Read the me
 ## Step 7
 
 - It names `start`: the read said `Base: another round.` Nothing merges, and the owner is not
-  asked. Lem keeps a refusal of the tip for the base, as step 8 does, which only a new landing
-  answers: run the steps `lem land next SLUG` names (`start`, `base`, `checks`, the review that
-  is due, `propose`), as "the base moved" of step 8 below says for a read that said another round.
-  Tell him in one line that the task is checked again on the new base, with the read's `why`.
+  asked. Tell him in one line that the task is checked again on the new base, with the read's `why`.
 - It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
   (a missing test, a test that asserts less than its criterion), in a careful change,
   nothing else makes him merge, and the task had no gap round yet; in any other change a call with

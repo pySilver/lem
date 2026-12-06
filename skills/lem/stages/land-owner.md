@@ -31,11 +31,13 @@ of `stages/land.md`.
   `merge` (a call, or that second answer), or when the rules above make the merge his whatever the
   verdict. His rows in "Waits for you" and his Inbox question stay, `lem land next SLUG` names his
   merge, and you start no merge agent; his merge rebases the task onto the new base and runs the
-  checks before it merges, as step 8 below says of Lem's refusal of his merge for a moved base. A
-  read of a tip that called him, but for a gap that `lem land gap` takes, keeps the merge of that
-  tip his: a later read of that tip that says `merge`, on any base, gives it to the merge agent no
-  more. A move that makes the pull request conflict takes `stages/conflict.md` instead, and his
-  Inbox gets the conflict's note in place of his merge question.
+  checks before it merges, as step 8 below says of Lem's refusal of his merge for a moved base.
+  While GitHub shows the pull request behind its base under a rule that wants it up to date,
+  `lem land next SLUG` names a new round instead (`stages/land-again.md`). A read of a tip that
+  called him, but for a gap that `lem land gap` takes, keeps the merge of that tip his: a later read
+  of that tip that says `merge`, on any base, gives it to the merge agent no more. A move that makes
+  the pull request conflict takes `stages/conflict.md` instead, and his Inbox gets the conflict's
+  note in place of his merge question.
 
 ## Step 8
 
@@ -99,10 +101,10 @@ intent moment from the refusal and the report's commit subject. Omit `--message`
   base is clean and is the new tip's tree (over one rebase or several, whether or not a review
   covers it), with the same criteria and no reason for not green that he did not approve (a reworded
   one is the same), it says his merge `stands`. The server runs
-  `lem land merge SLUG --by owner --via server --standing` on that checked tip. When the change is
-  not the one he approved (neither proof holds: no review covers it, a commit came after the rebase
-  or the resolution, the rebase met a conflict and its resolution did not carry, as
-  `stages/land-again.md` says), the criteria changed, or a start over ended it
+  `lem land merge SLUG --by owner --via server --standing` on that checked tip. Do not run that
+  merge yourself. When the change is not the one he approved (neither proof holds: no review
+  covers it, a commit came after the rebase or the resolution, the rebase met a conflict and its
+  resolution did not carry, as `stages/land-again.md` says), the criteria changed, or a start over ended it
   (`stages/land-again.md`), his approval ends: the pull request says why, `lem land next SLUG` says
   the owner merges it, and the merge waits for his word again. When only a reason is new (a must-fix
   of a later review, a bar lowered further), his approval does not stand while that reason is there
