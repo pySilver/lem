@@ -157,8 +157,10 @@ flowchart TD
      - his close with no answer: `dismissed`, as today;
      - an answer typed in the terminal, or (an old ask) from the Inbox: `answered`, "The owner
        answered in the terminal (or the Inbox), and Lem closed the page.";
-     - "go alone" or "busy": `stopped`, "The task goes alone, and Lem took the picks: lem ask
-       show SLUG." This is the only report of `stopped` (criterion 7);
+     - "go alone" or "busy": `stopped`, "The task goes alone, and Lem took the picks: lem
+       decisions list SLUG."; on the criteria's page, which takes no pick, "The task goes alone,
+       and the criteria go to the approval without the owner, which lem decisions list SLUG shows
+       once it is made." This is the only report of `stopped` (criterion 7);
      - `lem ask close` of a parked or dropped task, or the criteria asked again over a page that
        runs: `withdrawn`, "Lem withdrew the questions, and closed the page.";
      - agterm did not show the page (`page_shown.not_shown`): no end is reported, since the

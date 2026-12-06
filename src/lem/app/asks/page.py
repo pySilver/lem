@@ -51,8 +51,16 @@ BY_LEM = (
         "answered",
         "The owner answered in the terminal (or the Inbox), and Lem closed the page.",
     ),
-    ("stopped", "The task goes alone, and Lem took the picks: lem ask show {slug}."),
+    (
+        "stopped",
+        "The task goes alone, and Lem took the picks: lem decisions list {slug}.",
+    ),
     ("withdrawn", "Lem withdrew the questions, and closed the page."),
+)
+# What the session says when "go alone" or "busy" ended the criteria's page, which takes no pick.
+CRITERIA_ALONE = (
+    "The task goes alone, and the criteria go to the approval without the owner, "
+    "which lem decisions list {slug} shows once it is made."
 )
 
 
@@ -72,10 +80,14 @@ class Paged(Frozen, frozen=True, kw_only=True):
 
 
 def by_lem(where: Where, started: Started) -> tuple[page_cause.Report, None, str]:
-    """Lem's stop of the page, by its cause on record, and the line the session says."""
+    """Lem's stop of the page, by its cause on record, and the line the session says: the
+    criteria's page, stopped, has its own."""
     ask = taking.found(tasks.read(where.state, where.slug), started.ask)
     cause = page_cause.cause_of(ask, started.page.number)
-    return cause, None, dict(BY_LEM)[cause].format(slug=where.slug)
+    line = dict(BY_LEM)[cause]
+    if cause == "stopped" and ask.criteria is not None:
+        line = CRITERIA_ALONE
+    return cause, None, line.format(slug=where.slug)
 
 
 def read_end(
