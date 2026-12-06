@@ -57,8 +57,8 @@ in the file that holds it: a night's proposal in the night's file, `.lem/state/n
 and as an item of its own in `.lem/state/backlog/`, `worth: no` with that reason. The board shows
 these items under "Decided against". The **Backlog** key excludes them. The reviewer writes the
 proposals that pass as backlog items there, one for each area. The view shows each one as undecided,
-with its lines to copy: `/lem new PATH` starts a task from it in a session, and `lem proposals drop
-PATH` drops it. A task the owner starts from one lands as any task of Lem does, through its pull
+with two buttons: **Copy start command** copies `/lem new PATH`, which starts a task from it in a
+session, and **Copy drop command** copies `lem proposals drop PATH`, which drops it. A task the owner starts from one lands as any task of Lem does, through its pull
 request. After the reviewer, the retro's `lem proposals tell` sends his Inbox one message with a
 file of the night's proposals, each with its verdict and its item; a note of his on a line of
 that file comes back to that proposal's item, and the next retro reads it.

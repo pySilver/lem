@@ -125,9 +125,12 @@ It has four views (keys T, W, B and A): "Tasks", each task in the column of who 
 for you", one row for each thing the owner does, as `lem waiting` gives them above; "Backlog", the
 reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
 (a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not
-counted), then the items of the backlog path by their own `worth`, each with the line `/lem new
-PATH` to copy, but a held one, and on an undecided reviewer's item the line `lem proposals drop
-PATH`, with the count of the undecided ones on its key; and "Activity". The board only shows: it
+counted), then the items of the backlog path by their own `worth`, each group folded or open as
+the owner left it on that device (at first the reviewer's items and "Worth doing" open, the
+others folded), each item with its path and the button "Copy start command" that copies `/lem
+new PATH` (a held one too, whose line Lem refuses while its task holds it), and on an undecided
+reviewer's item "Copy drop command" that copies `lem proposals drop PATH`, with the count of the
+undecided ones on its key; and "Activity". The board only shows: it
 takes no answer, starts no task and merges nothing (the owner, 2026-12-01).
 
 Each row that waits says where he answers: at the Mac a click on the row, a card or the task's
@@ -154,7 +157,7 @@ server` row of `lem doctor` gives that line for this computer.
 
 ## A reviewer's item
 
-His word to drop an item the reviewer of the proposals filed (`.lem/state/backlog/NAME.md`, which
-the board shows with the line `lem proposals drop PATH` to copy): run `lem proposals drop PATH`, and
+His word to drop an item the reviewer of the proposals filed (`.lem/state/backlog/NAME.md`, whose
+button "Copy drop command" on the board copies the line `lem proposals drop PATH`): run `lem proposals drop PATH`, and
 say in one line that the item is gone and which proposals keep the drop (`proposals`); it refuses
 an item of the backlog folder and one a task holds, and you say the refusal's `why`. His word to start a task from an item is `/lem new PATH` (`stages/new.md`).

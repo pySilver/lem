@@ -51,12 +51,17 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 - **Waits for you** (`W`): what must I do?
   [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
 - **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the
-  backlog in groups by worth, each item with the day it was added when it names one.
+  backlog in groups by worth, each item with the day it was added when it names one. Click the
+  name of a group to fold or open it. At first, the reviewer's items and "Worth doing" are open,
+  and the other groups are folded. The board keeps your folds on that computer or phone. A search,
+  a filter, a link or the keys `J` and `K` open the group of an item they find. They do not
+  change your folds.
 - **Activity** (`A`): where did the time go? A chart of each task, and every event.
 
-The footer shows one sign: "live", or a warning or an error in words when something is wrong, as
-"GitHub not checked for 12m". Hover over it, or tap it, to see when the board read the state and
-looked at GitHub. The sign shows a warning when the board did not look at an open pull request
+The footer shows one sign on its left. The sign is "live", or a warning or an error in words when
+something is wrong, as "GitHub not checked for 12m". Hover over the sign, or tap it, to see when the board
+read the state and looked at GitHub. On its right, the footer shows the release of Lem that serves
+the board, as "Lem 0.4.25". The sign shows a warning when the board did not look at an open pull request
 for two of its look intervals. With no pull request open, the board asks GitHub nothing.
 
 **Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
@@ -90,8 +95,10 @@ session at the Mac. Else it is the task's thread in your Inbox.
 A question that a task asks after your yes to its criteria has no row. It is only in the task's
 thread in the Inbox, and the task's session shows one line with the link to the thread.
 
-The board shows the copy lines of a backlog item: `/lem new <item>` starts a task from it in a
-session. For a reviewer's item, `lem proposals drop <item>` drops it.
+Each backlog item shows its path, and the button **Copy start command**, which copies
+`/lem new <item>`. Paste that line into a session to start a task from the item. A reviewer's
+item that waits for you also has **Copy drop command**, which copies `lem proposals drop <item>`.
+Run that line to drop the item. The buttons only copy, and run nothing.
 
 ## The reviewer's items
 

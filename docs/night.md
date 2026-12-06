@@ -25,8 +25,8 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
   **Decided against** chip counts them.
 - While a task builds an item, the item shows the task's name, and leaves the backlog when the
   task merges. When you drop the task, the item is "undecided" again.
-- To drop a reviewer's item, tell a session, or run `lem proposals drop <item>`, which the board
-  shows to copy. The item goes at once, and no later reviewer passes that proposal again. While a
+- To drop a reviewer's item, tell a session, or run `lem proposals drop <item>`, which the item's
+  button **Copy drop command** copies on the board. The item goes at once, and no later reviewer passes that proposal again. While a
   task builds the item, Lem refuses the drop and names the task.
 
 Then the retro sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each night
