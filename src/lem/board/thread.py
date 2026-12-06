@@ -5,8 +5,10 @@ the link of the one line a session shows when a question of its task goes to the
 The command writes the line when the wait begins, before the board's server sends its message:
 the Inbox gives a thread its id only with its first message. So the address finds the thread at
 each visit, and goes there at the address the viewer reaches (`views/thread_why.py`), or answers
-a short page that says why it cannot: a page at the Mac goes to the Inbox's own address, a page
-through the door, and one a joined board relays, to its tailnet address.
+a short page that says why it cannot: a page at the Mac goes to the Inbox's own address, and a
+page through the door to its tailnet address. A read a joined board relays gets a short page with
+the thread's tailnet address as its button, and no redirect: the relay drops a `Location` off its
+own origin, and the owner would see a blank page.
 """
 
 from http import HTTPStatus
@@ -48,8 +50,10 @@ def answered(request: Request, space: places.Workspace, slug: str) -> Response:
 
 
 def page(why: Why, task: str, status: int = HTTPStatus.OK) -> Response:
-    """The short page of `why`, with the way back to the task's address `task`."""
-    shown = Thread(title=why.title, said=why.said, task=task)
+    """The short page of `why`, with the thread's address when it has one and the way back
+    to the task's address `task`."""
+    title, said, thread = why
+    shown = Thread(title=title, said=said, task=task, thread=thread)
     return HTMLResponse(
         render.section("thread.html", shown), status_code=status, headers=render.HEADERS
     )

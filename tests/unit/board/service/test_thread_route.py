@@ -5,18 +5,25 @@ alone, row or no row, and goes there at the address the viewer reaches; with no 
 says that the message is on its way, or that nothing of the task waits for the owner; with a
 thread and no address the viewer reaches, it says why."""
 
+import asyncio
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
+import httpx
 import msgspec
+from starlette.applications import Starlette
 
 from fakes.records import MOMENT, record
+from lem.addons.peers import registry, routes, table
 from lem.board.views.inbox_read import Delivery, Inbox, Receipt, Saved, Sent
 from lem.records.holds import BreakerHold
 from lem.store import tasks
 from unit.board.pages.markup import Parsed
-from unit.board.service.given import DOOR, MAC, OWNER
+from unit.board.service.given import DOOR, HOST, MAC, OWNER
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from starlette.testclient import TestClient
 
     from unit.board.service.given import Board
@@ -27,6 +34,8 @@ LOCAL = "http://plannotator.localhost:50026/"
 TAILNET = "https://studio.example.ts.net:8443"
 ADDRESS = f"/studio/shop/inbox/{SLUG}"
 OWN = {"Host": f"{MAC}:{DOOR}", "Tailscale-User-Login": OWNER}
+# The board of the other Mac, which relays the read to this board's door.
+ENTRY = "http://127.0.0.1:4536"
 
 
 def inbox(board: Board, door: Inbox, *sent: Sent) -> None:
@@ -98,6 +107,55 @@ def test_through_the_door_with_no_tailnet_address_the_page_says_why(
     inbox(opened, Inbox(running=True, url=LOCAL, tailnet_url=TAILNET), breaker())
     went = opened.door().get(ADDRESS, headers=OWN, follow_redirects=False)
     assert went.headers["location"] == f"{TAILNET}/#thread={THREAD}"
+
+
+def relayed(board: Board, entry: Path) -> httpx.Response:
+    """The read of the address on the board of the other Mac, `entry`, which relays it to
+    this board's door: its machine table names this board, and `tailscale serve` passes the
+    read on with the owner's login."""
+    home = entry / "alpha"
+    table.change(home, HOST, DOOR)
+    made = Starlette(routes=list(routes.ROUTES))
+    made.state.home = home
+    made.state.facts = SimpleNamespace(host="alpha", door=None)
+    made.state.environ = {"HOME": str(entry), "PATH": "/usr/bin:/bin"}
+    made.state.peer_own_rows = lambda request: ()
+
+    async def address(host: str, port: int) -> str:
+        assert (host, port) == (HOST, DOOR)
+        return f"https://{MAC}:{DOOR}"
+
+    door = httpx.ASGITransport(app=board.app, client=("127.0.0.1", 50002))
+
+    async def served(request: httpx.Request) -> httpx.Response:
+        request.headers["Tailscale-User-Login"] = OWNER
+        return await door.handle_async_request(request)
+
+    made.state.peer_registry = registry.Registry(
+        home=home, own="alpha", address=address, transport=httpx.MockTransport(served)
+    )
+
+    async def run() -> httpx.Response:
+        transport = httpx.ASGITransport(app=made, client=("127.0.0.1", 50003))
+        async with httpx.AsyncClient(transport=transport, base_url=ENTRY) as client:
+            return await client.get(ADDRESS, follow_redirects=False)
+
+    return asyncio.run(run())
+
+
+def test_criterion_4_a_read_a_joined_board_relays_shows_the_thread_as_a_button(
+    opened: Board, tmp_path: Path
+) -> None:
+    # The session line's link is opened in the remote window of the other Mac, whose board
+    # relays the read here: a redirect off its origin would lose its `Location` there.
+    tasks.create(opened.state, record(SLUG, status="building"))
+    inbox(opened, Inbox(running=True, url=LOCAL, tailnet_url=TAILNET), breaker())
+    answer = relayed(opened, tmp_path)
+    assert answer.status_code == 200
+    page = Parsed(answer.text).root
+    assert page.one(tag="h1").words() == "The thread opens in the Inbox"
+    buttons = {link.attrs["href"]: link.words() for link in page.all(cls="btn")}
+    assert buttons[f"{TAILNET}/#thread={THREAD}"] == "Open the thread"
 
 
 def test_an_unknown_task_is_not_found(board: Board) -> None:
