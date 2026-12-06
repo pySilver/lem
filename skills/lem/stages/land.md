@@ -458,8 +458,8 @@ read it then, and at no other time.
 
 Every way out of this stage leaves the task in another status than `landing`, or holds it: `open`,
 `landed`, `dropped` for a pull request the owner closed, `planned` for a missed plan talk, `shaping`
-for a task on the fast track that step 4 found to need the standard track, whose interview starts
-with it, or `blocked` by `start` for want of checks.
+for a task on the fast track that a track change moved to the standard track, whose interview
+starts with it, or `blocked` by `start` for want of checks.
 
 
 The brief for each builder of this stage is these lines and nothing more. Its standing text is
