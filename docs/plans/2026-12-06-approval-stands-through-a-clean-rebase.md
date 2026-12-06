@@ -42,7 +42,13 @@ flowchart TD
 1. **The carry of his approval from the tip he approved.** A new fact of the world, gathered in
    `src/lem/app/landing/world.py` beside `item_carry.proposed`: whether git's merge-tree of
    `landing.proposed.tip` onto `world.base` is clean and is `world.tree`, with the tip holding
-   origin's base (`world.base_in_tip`). `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
+   origin's base (`world.base_in_tip`). The world is where facts of git come from (`World`'s
+   module says the model starts no process), and `base_seen.seen` already runs one merge-tree
+   in each gather. The new merge-tree runs only where its answer can count (question 4 of the
+   talk): his approval on record is of the tip proposed before, the tip now is another commit,
+   and the tip holds origin's base; else the fact stays unset. The tip proposed before is a
+   commit that git has: Lem pushes the task's branch only in `propose_push`, so origin's task
+   branch holds that tip until the next proposal replaces it. `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
    takes that fact as one more way the tip proposed before carries onto the tip now, and only
    while his approval on record is of that tip (`landing.standing.tip == landing.proposed.tip`):
    so `proposal_carry.carries` keeps his approval, and `carry.read_carries` keeps the merge
