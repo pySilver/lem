@@ -5,8 +5,10 @@
 From his word on, the task goes on without him: each question of it that waits for him is
 withdrawn in his Inbox and takes its recommended option, logged as a decision of Lem's, and the
 merge is his. `--plan-only` is his "go alone, plan only": the lead stops after the committed
-plan; on a task whose plan is committed, or on the fast track, it works as "go alone"
-(`app/tasks/alone.py`).
+plan. It works as "go alone" only on a task with no stop whose plan is committed, or on the fast
+track; said again on a task with a stop, it keeps the stop. A later "go alone" with no
+`--plan-only` clears the stop his "go alone, plan only" set, and the task runs to a pull request;
+a stop he asked for when he opened the task stays (`app/tasks/alone.py`).
 """
 
 import os
@@ -47,7 +49,11 @@ COMMAND = click.Command(
         click.Option(
             ["--plan-only"],
             is_flag=True,
-            help="the owner's go alone, plan only: the lead stops after the committed plan",
+            help=(
+                "the owner's go alone, plan only: the lead stops after the committed plan; it "
+                "works as go alone only on a task with no stop whose plan is committed, or on "
+                "the fast track, and said again on a task with a stop it keeps the stop"
+            ),
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

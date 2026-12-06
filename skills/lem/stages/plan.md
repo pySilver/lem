@@ -223,7 +223,16 @@ with each of its lines and that one. Your report says the same. A task he named 
    Read `plan_only` and `alone` in `lem --repo WORKTREE task show SLUG` here, after the commit
    and not at the start: the record alone says whether you stop at the plan. The open of a plan
    only wrote it, his "go alone, plan only" may write it after your brief was written, and his
-   build clears it. When `plan_only` is true, take the plan's decisions through step 5 first,
+   build clears it. His later "go alone" clears it too when his "go alone, plan only" wrote it,
+   and leaves the open's stop as it is. A lead that waits at the plan (below) and reads
+   `plan_only` false after his "go alone" (typed here, or the wake `lem: SLUG owner`), or a lead
+   of a task in the state `planned` with the line `the owner reads the plan` that reads it false
+   (his "go alone" opens a session when none carries the task), stands after decisions taken
+   through step 5 before the stop: it logs none of them again and goes on at step 6, the build,
+   with no "build it". A `planned` with any other line (step 2's, the plan talk's end, a
+   landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
+   step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
+   cleared it meanwhile, write no stop and go on at step 6. When it is still true,
    then write the state `planned` with the line `the owner reads the plan`. In a task that runs with him,
    show him the plan to mark up (`show-page`). In a task that goes alone (`alone` is true) show no
    page: he is away from the Mac, and the board's server sends the one message he reads, in the
