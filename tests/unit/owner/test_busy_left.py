@@ -36,9 +36,11 @@ BUSY = Busy(word="busy", at=EIGHT, machine="macbook")
 EXPORT = alone_world.SLUG
 GIFT = "gift-note-in-export"
 LOGIN = "fix-the-login"
+# The why of `inbox.running`, in the words that criterion 9 of
+# `docs/plans/2026-12-05-one-question-one-place.md` gives it: one place for each question.
 STOPPED = (
-    "the Plannotator Inbox does not run (its state is stopped), and Lem asks the owner there: "
-    "nothing goes to a page or a line alone"
+    "the Plannotator Inbox does not run (its state is stopped), and this question of Lem's goes "
+    "to the owner there alone"
 )
 TODAY = (
     "The owner is busy since 2026-12-05T08:00Z: every task of this machine goes alone."
