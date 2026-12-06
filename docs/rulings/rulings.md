@@ -218,11 +218,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 ## A task's session, and whether he is there
 
 - **A task runs with him or alone, and he can let go at any stage, with two ends: "go alone" runs
-  it to a pull request that he reviews, and "go alone, plan only" stops after the plan for his read
-  of the criteria, the decisions and the plan.** Said in the middle of a talk, the talk's other
-  questions take their recommended options, each logged. "with me" takes one task back; "busy"
-  sends every task alone, and "back" ends only what "busy" did. (2026-11-17 and 2026-11-18,
-  2026-12-03, 2026-12-05)
+  it to a pull request that he reviews, also after "go alone, plan only", and "go alone, plan only"
+  stops after the plan for his read of the criteria, the decisions and the plan.** Said in the
+  middle of a talk, the talk's other questions take their recommended options, each logged. "with
+  me" takes one task back; "busy" sends every task alone, and "back" ends only what "busy" did.
+  (2026-11-17 and 2026-11-18, 2026-12-03, 2026-12-05, 2026-12-06)
 - **The pick by time is parked: a question that waits for him waits for his answer, and Lem
   counts the tasks that waited on a question past his yes, and how long.** The count says when to
   build it again; a backlog item keeps its design. (2026-12-01, 2026-12-03)
