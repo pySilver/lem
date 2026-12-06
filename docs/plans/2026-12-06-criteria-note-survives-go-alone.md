@@ -1,0 +1,48 @@
+# His note on the criteria survives "go alone" and "busy"
+
+careful: yes, because the change reaches two topics of the owner's: "A task's record is lost or wrong: its state, its decisions and its approved criteria", since his No and his note decide the criteria the task builds; and "A decision that is the owner's is taken without him", since today the task builds the old criteria after his No.
+
+## Acceptance criteria
+
+Size: full, because the repair changes what two words of the owner's, "go alone" and "busy", do with his answer to the criteria, which two careful topics reach.
+
+1. His note on the criteria, sent in his Inbox before he says "go alone", reaches the task's session, and the task goes on alone with the criteria that his note asks for.
+   1. The criteria of export-notes say that the export takes every row.
+   2. In his Inbox he answers the criteria's question: No, with the note "Exclude archived rows".
+   3. Then he sends "go alone".
+   4. The criteria's question stays open, and the task's session gets his note to read.
+   5. The session reads the note as his No, and the criteria change to "the export leaves out archived rows".
+   6. The task goes on alone with the changed criteria.
+2. His "busy" in place of "go alone" ends the same way: in the case of criterion 1, with "busy" at step 3, the task goes on alone with the criteria that leave out archived rows.
+3. When the session records what his note means, no question about the old criteria waits for him in his Inbox: after step 5 of criterion 1, the old criteria's question in the thread of export-notes is closed.
+
+## How it works
+
+The word takes his Inbox replies first, then makes its one write. The change is in the branch of a note on the criteria.
+
+```mermaid
+flowchart TD
+  A["He says go alone or busy"] --> B["Lem takes his Inbox replies to the task"]
+  B --> C{"A note of his on the criteria"}
+  C -->|"no"| D["The criteria's question is withdrawn, as today"]
+  C -->|"yes"| E["The criteria's question stays open"]
+  E --> F["The session reads his note"]
+  F --> G["The criteria change, or his direction is kept"]
+  G --> H["The old criteria's question closes"]
+  H --> I["The task goes on alone"]
+  D --> I
+```
+
+## Tasks
+
+1. **The word keeps his note on the criteria.** Serves criteria 1, 2 and 3. When the take of his replies before "go alone" or before the sweep of "busy" reads a note of his on the criteria's ask (`criteria_rule.reading` gives `note`), the word's write leaves that ask open, as it leaves open a question that his own words answer (`held`), and takes no pick for it. The word's result gives the session the criteria's line that `lem ask took` gives for a note today (`CriteriaTook.say`), so that the session that typed the word reads it, and `lem ask show SLUG` lists his reply until the session records what the note means, so that a session that a word from outside woke reads it too. With no note on the criteria, the word withdraws the criteria's ask as it does today. Tests: the case of criterion 1 through `lem task alone`; the same case through the sweep of "busy" for his own request (`criteria_his` false); and, for criterion 3, the session's `lem criteria change SLUG --typed --words "Exclude archived rows" --question Q --source inbox` after the word, which leaves no criteria's question open in the record. Expected files: `src/lem/app/tasks/alone_acts.py`, `src/lem/app/tasks/alone_one.py`, `src/lem/model/asks/alone_picks.py` and their docstrings, `src/lem/app/asks/late_listed.py` when the listing needs it, and tests beside `tests/unit/owner/test_go_alone.py` and `tests/unit/owner/test_busy.py`.
+2. **The stage text says where the session finds his note.** Serves criterion 1. `skills/lem/stages/correct.md`, the part on "go alone": the result's criteria line is read as `lem ask took` says for a note, and a session that `lem: SLUG owner` woke runs `lem ask show SLUG` and takes each reply it lists before it goes on. `skills/lem/prompts/session.md`, the `owner` wake, says the same in one clause. The docstrings of task 1 that say the criteria's ask is always withdrawn are task 1's.
+
+## Decisions
+
+- The note stays with the criteria's ask that is open, and gets no new field in the task's record: the record keeps its form, so the two-release rule of `AGENTS.md` does not apply, and the session takes the note with the commands that take it today (`lem ask took`, `lem criteria change --typed`, `lem criteria approve --shown`). It rests on `took_inbox.criteria_of`, which reads the criteria's ask only while it waits, and on `late_listed.owed`, which lists a reply only for an ask that waits.
+- A note he sends after "go alone", to a criteria's question that the word withdrew, is left out of this task: the ask names his note sent before the word, and his Inbox shows the withdrawn question as "No longer asked".
+
+## What it will not verify
+
+- A live reply in the Plannotator Inbox: the tests use the Inbox port's fake, as the tests of "go alone" do.
