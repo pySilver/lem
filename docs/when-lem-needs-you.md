@@ -142,8 +142,11 @@ Five words let tasks go on without you, and bring them back to you:
   each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
   thread of the task. The message opens with each option that Lem took for you. Then it gives the
-  criteria and the other decisions, and it attaches the plan. Answer "Build" or "Drop". On the
-  fast track, or after the plan is committed, this word works as "go alone".
+  criteria and the other decisions, and it attaches the plan. Answer "Build" or "Drop". When you
+  say "go alone" on the task later, Lem removes this stop, and the task goes on to a pull request.
+  When you say "go alone, plan only" again, the stop stays. When you open a task with "plan only",
+  a later "go alone" does not remove that stop. On the fast track, or after the plan is committed,
+  this word works as "go alone" if the task has no stop.
 - **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays
   yours.
 - **"busy"**: each task on this computer goes alone, in each repository of the board, and on each
