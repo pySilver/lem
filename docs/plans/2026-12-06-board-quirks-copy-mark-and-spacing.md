@@ -1,0 +1,145 @@
+# The board's quirks: the copy mark, the spacing, the sidebar and the backlog
+
+careful: no. The one topic in reach is "A change bends a ruling of the owner", and no task bends
+one: every new button only copies a line ("no form and no button answers, starts or merges"), and
+the icons it uses (`check`, `copy`, `rotate`) are in the Pro subset already, with no new icon. No
+task writes a task record, settings, git or a pull request: the sidebar's width and the backlog's
+folds are the board's cookie, which only the browser keeps.
+
+## Acceptance criteria
+
+Size: full, because the ask holds thirteen changes of the board's look across the task panel, the sidebar, the footer and the backlog, and two of them add a new act (a sidebar width the owner drags, backlog groups that fold).
+
+1. Every copy icon of the board shows that the copy happened: after a click it turns into a check mark for about 1.5 seconds, then back into the copy icon. A copy the browser refuses shows no check mark. This holds for each copy icon: the Branch line of a task's panel, an artifact's path, a resume command of "Waits for you", the ways page and the backlog's buttons.
+   1. The owner clicks the copy icon beside "Branch fix/board-quirks-copy-mark-and-spacing".
+   2. The branch name is on his clipboard, and the icon is a check mark.
+   3. About 1.5 seconds later it is the copy icon again.
+2. In the Criteria, Decisions, Review and Checks cards of a task's panel, each entry has visible space between it and the next, and each entry's icon and time sit on the line of that entry and inside its box. In image #23, "14:24" belongs to round 1 and the check mark under it is round 2's icon, and after the change no reader can take one round's icon or time for the other's.
+3. No text of the task panel touches the edge of its box: the numbered criteria of image #21 ("✓ 1. An item that lem land file writes…") and the decisions of image #22 have the same inner space on every side, and the line under an artifact ("It is at docs/plans/… in the task's worktree", image #24) and the count of the artifacts tree ("25 documents, read 16:27", image #26) start where the text above them starts.
+4. The sidebar opens at 200 px wide in place of 252 px, and the owner drags its right edge to any width from 168 to 320 px. The board keeps his width on that device, as it keeps the task panel's width today, also after a reload. The edge shows a resize cursor and adds no new icon.
+   1. The owner drags the sidebar's edge to 280 px.
+   2. He reloads the board: the sidebar is 280 px.
+   3. He drags it to 100 px: it stops at 168 px.
+5. The collapsed sidebar shows its chevron with the same space on its left and its right (image #29), and the Lem logo has at least 8 px of space below it before the first menu item (image #30).
+6. The count on a sidebar icon is a small filled pill on the icon's top-right corner, in smaller type, over the icon's corner and not beside it, and it does not move the icon. The backlog icon with 73 items shows "73"; with 120 items it shows "99+".
+7. Lem's version shows on the right side of the footer, on the line of the "live" sign, and no longer in the sidebar's foot. It shows also while the sidebar is collapsed: "Lem 0.4.25" stands at the footer's right end.
+8. The Tasks header has no "land on main": it shows "Tasks" and the search button. The sidebar's repository hover still says "lem · tasks land on main".
+9. The backlog's filter pills have space between them across and between their lines at every width: at 375 px the second line ("Where no longer resolves 14") does not touch the first (image #32).
+10. "Read again" shows that it reads: its icon turns from the click until the read page arrives, then stops. The key R does the same.
+11. Each backlog item shows its file path on one line that scrolls sideways when it is longer than the box, and a button "Copy start command" that copies `/lem new PATH`. A reviewer's item that waits has a second button, "Copy drop command", that copies `lem proposals drop PATH`. The buttons only copy: they run nothing. The key S still copies the start command.
+    1. The owner opens the reviewer's item `.lem/state/backlog/a-correction-that-comes-back-after-its-item-passed-adds-its-new-cases-to-that-item.md`.
+    2. He sees its path on one line, and scrolls it to read the end.
+    3. He clicks "Copy drop command": `lem proposals drop .lem/state/backlog/a-correction-that-comes-back-after-its-item-passed-adds-its-new-cases-to-that-item.md` is on his clipboard.
+12. The backlog's groups fold. On a device where the owner never folded or opened one, the reviewer's items and Worth doing open expanded, and Later, No verdict and Decided against open collapsed. A group he opens or folds stays so on that device, after a reload and after the server's next update of the page. A search hit, a filter that matches an item, a link to an item and the J and K keys open the group of the item they reach.
+    1. The owner opens the backlog for the first time on his phone: Worth doing (8) is open, Decided against (97) is folded.
+    2. He opens Decided against and reloads: it is still open.
+    3. He follows a link to an item of Later: Later opens, and the item is shown.
+
+## How it works
+
+A backlog group is open or folded by one rule, read in this order at each draw of the page.
+
+```mermaid
+flowchart TD
+  A["The backlog draws a group"] --> B{"A search or a filter pill is active?"}
+  B -->|"yes"| C{"The group holds a hit?"}
+  C -->|"yes"| D["Shown open, nothing stored"]
+  C -->|"no"| E["Hidden, as today"]
+  B -->|"no"| F{"The owner opened or folded it on this device?"}
+  F -->|"yes"| G["As he left it"]
+  F -->|"no"| H{"Reviewer's items or Worth doing?"}
+  H -->|"yes"| I["Open"]
+  H -->|"no"| J["Folded"]
+```
+
+A link to an item, and J or K that move onto an item, open that item's group on the screen and
+store nothing.
+
+## How it holds the load
+
+The backlog held 170 items in five groups on 2026-12-06, and Decided against (97) grows with each
+retro. The folds are one short list of group keys in the board's cookie (five keys at most), and
+the sidebar's width is one number beside the panel's `pw`: the cookie does not grow with the
+backlog. A folded group is still drawn by the server, so a search, J and K and a link reach its
+items with no new request; at 170 items this is the page of today.
+
+## Tasks
+
+1. **The task panel: the copy mark, the rows and the inner space** (criteria 1, 2, 3). Before any
+   change, take screenshots on the base commit of the places of the owner's images #21, #22, #23,
+   #24 and #26 (`media/image-1.png` to `image-5.png` of the task directory), and of the Checks
+   card, and name what main still shows wrong: commit 6d0355dde changed these rows after the
+   owner's release. Then: the `copy` macro of `src/lem/board/templates/parts.html` gets the check
+   icon, and the CSS of `skills/lem/assets/board.css` shows it while `data-js-done` stands, on
+   every caller of the macro (the Branch line, the artifacts, "Waits for you", the ways page, the
+   backlog); `tools/board-kit/controllers/copy.js` takes the done mark off at a refused copy, also
+   one that comes while an earlier check mark still shows, and the vendor bundle is built again
+   (`built` in `.lem/settings.toml`). The Criteria, Decisions, Review and Checks cards
+   (`task/criteria.html`, `task/decision.html`, `task/checks.html`, `parts.html` `row`) and the
+   artifacts (`task/artifacts.html`) get the space criteria 2 and 3 name, for what the base still
+   shows wrong. Tests: `tests/unit/board/pages/browser.js`, `tests/browser/test_panel_rows.py`,
+   `tests/browser/test_inner_space.py`, or a new browser test file for the copy mark.
+2. **The frame: the sidebar's width, the rail, the logo, the badge, the version and the header**
+   (criteria 4, 5, 6, 7, 8). The sidebar opens at 200 px; a grip on its right edge, the panel
+   splitter's way (`tools/board-kit/controllers/splitter.js`, `prefs.js`), drags it from 168 to
+   320 px with a resize cursor and no icon; the width is a new key of the `lem_board` cookie
+   beside `pw` in `src/lem/board/prefs.py` (an old cookie with no such key still reads), and the
+   server draws it on the shell. The task panel's narrow-stage rules (`board.css` about 765-775,
+   now written for a 216 px sidebar under 1100 px) read the stage's own width with a container
+   query, so they hold at any sidebar width; under 700 px the sidebar stays the drawer of today.
+   The rail's chevron gets even space left and right, and the logo 8 px or more below it. The
+   count on a rail icon (`.rbtn em`) is a filled pill over the icon's top-right corner, `99+`
+   above 99. The version leaves `#side-version` of `templates/sidebar.html` for the right end of
+   the footer of `templates/status.html`, shown also with the sidebar folded. `templates/bars.html`
+   loses `land on BASE`, and `Topbar.base` goes where nothing reads it; the sidebar's repository
+   hover (`views/frame/sidebar.py`) keeps it. Tests that pin today's places change with it:
+   `tests/browser/test_feet.py`, `tests/browser/test_views.py`, `tests/browser/test_live_sign.py`,
+   `tests/browser/test_column_lines.py`, `tests/unit/board/pages/test_header_and_lines.py`, and
+   `tests/unit/board/test_prefs*` or the test file that holds `Prefs`.
+3. **The backlog: the pills, Read again, the path and its buttons, the folds** (criteria 9, 10,
+   11, 12). `.bl-filters` gets a gap across and between lines. "Read again" (`backlog.html`, a
+   Turbo visit to `?read=1`) is marked busy from the click and the key R until the visit ends, and
+   its `rotate` icon turns while the mark stands; with reduce motion it does not turn and reads
+   "Reading…" (decision 4). Each item shows its path on one line that scrolls sideways, and the
+   buttons of criterion 11 with their labels, each through the `copy` macro, so task 1's mark holds
+   for them; key S in `backlog.js` still copies the start command. Every item has "Copy start
+   command" (decision 7): `src/lem/board/views/backlog/holds.py` gives the start line also for an
+   item that a task holds, which keeps its task link and its line beside the button, and for an
+   item whose name `SAFE_PATH` refuses, which keeps its `BAD_NAME` line beside the button. The groups become foldable,
+   open or folded by the chart under "How it works"; his folds are a key of the `lem_board`
+   cookie, so the server draws the first paint right and a morph keeps them; a link to an item
+   (`named()`), J and K, and a search or a pill open what they reach and store nothing (decision
+   5). Files: `src/lem/board/templates/backlog.html`, `src/lem/board/views/backlog/`,
+   `tools/board-kit/controllers/backlog.js`, `prefs.js`, `src/lem/board/prefs.py`, `board.css`.
+   Tests: `tests/browser/test_room.py` (it opens items inside groups that may now fold),
+   `tests/unit/board/pages/test_sections.py`, `test_showcase.py`, and new cases for the folds.
+4. **The documents** (no criterion). `docs/board.md`: its line 57 says the footer shows one sign;
+   it shows Lem's version on its right too. Its Backlog lines (53-54 and 89-90) say how the
+   groups fold and which open first, and name the two buttons in place of "the copy lines".
+   `docs/free-hour.md` lines 59-61 say "with its lines to copy": name the two buttons. Look for
+   any other page that names the sidebar's width, "land on main" in the header, or the version
+   in the sidebar, and correct it.
+
+## Decisions
+
+Each is in `lem decisions list board-quirks-copy-mark-and-spacing`.
+
+- 1 and 2: the examples of criteria 2 and 8 were wrong about today's board; the rule of each is
+  the same (`lem decisions changes`).
+- 3: the sidebar drags wherever it is a column beside the stage; the panel's narrow rules read the
+  stage's width; the phone's drawer stays.
+- 4: with reduce motion, "Read again" reads "Reading…" in place of a turn.
+- 5: a search or a pill opens its hits' groups and stores nothing.
+- 6: task 1 judges images #21 to #24 and #26 on main's board first; a place main already fixed
+  gets no new test, and the report shows its picture.
+- 7: every backlog item shows "Copy start command", as criterion 11 says: a held item keeps its
+  task link beside it, and the copied line, run, gets Lem's refusal that names that task. A
+  narrower button would change the approved rule; the owner saw that narrowing on his criteria
+  page and answered Yes to the text as written. The gate held it; the brief check showed that
+  only this option keeps the rule, so the panel was not asked.
+
+## What it will not verify
+
+- The owner's own Mac and phone: the builders render in the test Chromium at 1440, 1100, 820, 430
+  and 375 px, light and dark; the owner sees it on his board after the release.
+- A drag by a finger on a tablet: the grip is tried with a mouse in the test browser only.
