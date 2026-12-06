@@ -34,8 +34,7 @@ Size: full, because the fix has three rules in three places: the command's line,
    2. At 08:03 the owner types `/lem back`.
    3. At 08:05 the Inbox runs again, and the server looks.
    4. The question stays in his Inbox, Lem takes no option for it, and its row stays in "Waits for you".
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_busy_word_locked.py::test_a_back_written_while_the_try_again_waits_for_the_lock_takes_no_pick` in `tests/unit/task/test_busy_word_locked.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_busy_word_locked.py::test_a_word_that_holds_at_the_make_and_not_under_the_lock_writes_nothing` in `tests/unit/task/test_busy_word_locked.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_busy_back_under_lock.py::test_a_back_written_while_the_try_again_waits_for_the_lock_takes_no_pick` in `tests/unit/task/test_busy_back_under_lock.py`
 
 ## How it works
 
