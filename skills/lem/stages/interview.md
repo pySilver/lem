@@ -208,8 +208,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      of a grilling of this text:
      - `### Criterion N: DOUBT`: the case, the doubt in one line, two rewrites with what each
        costs, coded `3a` and `3b`, how to take one (No, with its code in his note), and
-       `Lem's read:` with your pick. Never reword the criterion before he sees it: what changes
-       it is his;
+       `Lem's read:` with your pick. Take a persona's rewrite that keeps the rule first, `lem
+       criteria rewrite SLUG --number N --was TEXT --now TEXT --by PERSONA`; reword nothing
+       else: what changes it is his;
      - `### Obstacle K: PLACE`, K from 1: "the code check, before your yes", where and why it
        can stop the work, two ways round with their cost, coded `O1a` and `O1b`, and
        `Lem's read:`;

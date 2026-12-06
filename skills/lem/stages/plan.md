@@ -119,11 +119,12 @@ with each of its lines and that one. Your report says the same. A task he named 
      board can show them with Yes and No, and the panel's `criteria-read.md` beside it. Move to
      `shaping`, then repeat the task's read with
      `--track full --then lead --wait criteria` to record the hold. Write the cards file and put
-     them to him here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes: it writes
-     the changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
+     them to him here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes,
+     and you stay the task's lead meanwhile.
      After his yes, move back to `building`. The plan's section takes the approved criteria word for word, as the first
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
-     on. Leave a flagged criterion as you wrote it: what you would change goes
+     on. Leave a flagged criterion as you wrote it, but for a persona's rewrite that keeps its rule
+     (step 6 there): what you would change goes
      beside it, as a proposal, and he decides. A task that runs without him (`alone` is true and
      `criteria_his` false in `lem --repo WORKTREE task show SLUG`: a task of the night, or his "go
      alone" on it or his "busy", also one said while you wait here) waits for nothing of this, a

@@ -62,3 +62,17 @@ class PersonaRead(Frozen, frozen=True, kw_only=True):
     changes: int = 0
     flagged_on: tuple[int, ...] = ()
     split_on: tuple[int, ...] = ()
+
+
+class Rewrite(Frozen, frozen=True, kw_only=True):
+    """A persona's rewrite of a criterion's sentence that keeps its rule, taken while the
+    criteria wait for the owner's first yes after a read (`lem criteria rewrite`): the
+    criterion's number, its sentence before and after, the persona who gave it, and when it
+    was taken. The read stays the read of the rewritten text, and his page shows the sentence
+    marked as changed with the one before under it (`model/criteria/rewrites.py`)."""
+
+    number: int
+    was: str
+    now: str
+    by: str
+    at: Moment

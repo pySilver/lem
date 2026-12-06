@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.criteria import texts, where
 from lem.kernel.errors import Refusal
-from lem.model.criteria import grill_lines
+from lem.model.criteria import grill_lines, rewrites
 from lem.model.criteria.approve import untested_criterion
 from lem.model.criteria.digest import of_texts
 
@@ -27,7 +27,8 @@ if TYPE_CHECKING:
 def marks_now(task: Task, sheet_path: Path) -> grill_lines.Marks | None:
     """The marks of the criteria a reader shows: the newest approval's, or before one those
     of `criteria.md` of the task's folder (`sheet_path`); a file that does not read has a
-    mark that no grilling has, so that the reader says the criteria changed."""
+    mark that no grilling has, so that the reader says the criteria changed. A persona's
+    rewrite taken since the grilling is no change (`model/criteria/rewrites.py`)."""
     approved = grill_lines.approved_marks(task)
     if approved is not None or not sheet_path.is_file():
         return approved
@@ -35,7 +36,7 @@ def marks_now(task: Task, sheet_path: Path) -> grill_lines.Marks | None:
         sheet = texts.sheet_at(sheet_path, THE_CRITERIA)
     except Refusal:
         return "", None
-    return marks_of(sheet)
+    return rewrites.grilled(task, marks_of(sheet), sheet.size, sheet.criteria)
 
 
 def marks_of(sheet: Sheet) -> tuple[str, str | None]:

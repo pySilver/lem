@@ -62,9 +62,10 @@ among the personas it concerns. A criterion is a short run through a change as a
 
 For each of those criteria, as that person: is the outcome what you would expect? Is anything in it
 confusing, missing, or wrong for you? Say so in one to three sentences, in your own words, with no
-internal terms. If a criterion reads right to you, say "reads right" and why in one short sentence. You
-are read-only: change no file. Reply with your answers, numbered as the criteria are, and nothing
-else.
+internal terms. When its words confuse you, add the criterion as you would write it, in one sentence
+that keeps its rule: "Rewrite: SENTENCE". If a criterion reads right to you, say "reads right" and why
+in one short sentence. You are read-only: change no file. Reply with your answers, numbered as the
+criteria are, and nothing else.
 ```
 
 ## Review

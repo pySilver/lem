@@ -10,7 +10,7 @@ counted as none: only an agent that ended says "no obstacle".
 
 from typing import TYPE_CHECKING
 
-from lem.model.criteria import grill_block, grilling
+from lem.model.criteria import grill_block, grilling, rewrites
 from lem.records.base import Frozen
 from lem.records.grilling import Grilling
 
@@ -96,9 +96,12 @@ def told(task: Task, marks: Marks | None) -> Told:
 
 
 def approved_marks(task: Task) -> Marks | None:
-    """The marks of the criteria of the task's newest approval, or None before one."""
+    """The marks of the criteria of the task's newest approval, or None before one; the
+    grilling's own when they differ from its text only by a persona's rewrite
+    (`rewrites.grilled`)."""
     approvals = task.criteria.approvals
     if not approvals:
         return None
     newest = approvals[-1]
-    return newest.digest, newest.load
+    marks = (newest.digest, newest.load)
+    return rewrites.grilled(task, marks, newest.size, newest.criteria)

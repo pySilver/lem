@@ -99,6 +99,8 @@ instead, as one question. The decision is first. The text has these parts, in th
 - The result of the personas' read in one line, or why the personas did not read the criteria.
 - The full text of `criteria.md`. After a change, a changed criterion shows "(changed)" and its
   text before. A removed criterion shows "(removed)", and an added criterion shows "(added)".
+  When a persona gave a better sentence for a criterion with the same rule, the session uses it.
+  That criterion shows "(changed)" and its original text under it.
 - One card for each criterion that a persona flagged, and one card for each obstacle that the
   [check against the code](flow.md#the-standard-track) found. A card shows the case, the doubt,
   two options with their cost, and "Lem's read", the view of the session. To take an option,

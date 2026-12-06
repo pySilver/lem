@@ -1013,6 +1013,44 @@
             }
           ]
         },
+        "rewrite": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--number": {
+              "aliases": [],
+              "value": true,
+              "required": true,
+              "type": "int"
+            },
+            "--was": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--now": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--by": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "digest": {
           "options": {
             "--help": {
